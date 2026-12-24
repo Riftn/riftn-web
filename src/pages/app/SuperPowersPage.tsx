@@ -164,7 +164,7 @@ export default function SuperPowersPage() {
       <PageIsland className="max-w-3xl mx-auto" icon="superpowers" title={t('superpowers.title')} />
 
       <PageBody className="max-w-3xl mx-auto">
-        <header className="flex flex-col gap-2">
+        <header className="flex flex-col gap-2 px-1">
           <p className="text-sm text-zinc-400 max-w-prose">
             {t('superpowers.currentIntro', {
               defaultValue:
@@ -175,7 +175,7 @@ export default function SuperPowersPage() {
             size="lg"
             type="button"
             onClick={() => setTeamUpOpen(true)}
-            className={cn(POWER_ACTION, 'w-fit self-start')}
+            className={cn(POWER_ACTION, 'w-fit flex-none self-start')}
           >
             {t('superpowers.orbit.openTeamUp', { defaultValue: 'Open Team up' })}
           </Button>

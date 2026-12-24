@@ -8,7 +8,7 @@ import type { Refusal, Said, useTogether } from './useTogether';
 type Props = { together: ReturnType<typeof useTogether>; signIn: () => void; voice: boolean; hidden: boolean };
 
 /** Talk to the other people in HQ. A panel beside the room on a computer, a sheet over it on a phone. */
-export function HqChat({ together: { state, guest, me, people, lines, waves, say, emote }, signIn, voice, hidden }: Props) {
+export function HqChat({ together: { state, guest, own, people, lines, waves, say, emote }, signIn, voice, hidden }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(() => innerWidth > 1100 && innerHeight > 620);
   const [who, setWho] = useState(false);
@@ -54,9 +54,9 @@ export function HqChat({ together: { state, guest, me, people, lines, waves, say
     if (refusal) { setTrouble(refusal); setText(now => now || line); }
   };
   const total = state === 'in' ? people.length + 1 : 0, unread = !open && last > seen;
-  const act = ({ from, name, did }: Said) => did === 'dance' ?
-    from === me ? t('hq.youCelebrated', 'You started a celebration') : t('hq.celebrated', { defaultValue: '{{name}} started a celebration', name }) :
-    from === me ? t('hq.youWaved', 'You waved') : t('hq.waved', { defaultValue: '{{name}} waved', name });
+  const act = (line: Said, { name, did } = line) => did === 'dance' ?
+    own(line) ? t('hq.youCelebrated', 'You started a celebration') : t('hq.celebrated', { defaultValue: '{{name}} started a celebration', name }) :
+    own(line) ? t('hq.youWaved', 'You waved') : t('hq.waved', { defaultValue: '{{name}} waved', name });
   const hand = waves > 0 && <span key={waves} className="hq-hand" aria-hidden="true"><Hand strokeWidth={1.6} /></span>;
   const heard = new Map(call.people.map(person => [person.name, person]));
   const title = t('hq.chat', 'Chat'), hereNow = t('hq.hereNow', 'In HQ now');
@@ -90,15 +90,15 @@ export function HqChat({ together: { state, guest, me, people, lines, waves, say
       })}
     </ul> : <ul className="hq-said" ref={list} aria-live="polite">
       {!lines.length && !status && <li className="hq-hush">{people.length ? t('hq.sayHi', 'Say hi to everyone here') : t('hq.alone', 'Nobody else is here yet')}</li>}
-      {lines.map(line => <li key={line.id} data-mine={line.from === me || undefined}>{line.did ? <b>{act(line)}</b> :
-        <><b>{line.from === me ? t('hq.you', 'You') : line.name}</b> <span dir="auto">{line.text}</span></>}</li>)}
+      {lines.map(line => <li key={line.id} data-mine={own(line) || undefined} data-sending={line.sending || undefined}>{line.did ? <b>{act(line)}</b> :
+        <><b>{own(line) ? t('hq.you', 'You') : line.name}</b> <span dir="auto">{line.text}</span></>}</li>)}
     </ul>}
     {trouble && problem[trouble] && <p role="alert">{problem[trouble]}</p>}
     {guest ? <button className="hq-ask" onClick={signIn}>{t('hq.signIn', 'Sign in to chat')}</button> :
       <form onSubmit={send}><input ref={input} value={text}
         onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); event.currentTarget.blur(); } }}
         onChange={event => setText(event.target.value)} maxLength={200} enterKeyHint="send" autoComplete="off"
-        placeholder={t('hq.say', 'Say something')} aria-label={t('hq.say', 'Say something')} disabled={state !== 'in'} />
-        <button className="hq-ask" disabled={!text.trim() || state !== 'in'}>{t('hq.send', 'Send')}</button></form>}
+        placeholder={t('hq.say', 'Say something')} aria-label={t('hq.say', 'Say something')} disabled={state === 'moved'} />
+        <button className="hq-ask" disabled={!text.trim() || state === 'moved'}>{t('hq.send', 'Send')}</button></form>}
   </aside></>;
 }

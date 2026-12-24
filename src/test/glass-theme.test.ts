@@ -35,4 +35,13 @@ describe('Glass coverage', () => {
     expect(scene).toContain('subscribeBackgroundPaused');
     expect(scene).toContain("removeEventListener('visibilitychange'");
   });
+  it('puts lists that have no panes of their own on one quiet pane', () => {
+    const css = source('src/styles/glass.css');
+    expect(css).toContain("html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento]))");
+    expect(css).toContain("html[data-theme='glass'] [data-music-sections]");
+    expect(source('src/components/app/feeds/MusicFeed.tsx')).toContain('data-music-sections');
+  });
+  it('keeps the SuperPowers intro button at full button height', () => {
+    expect(source('src/pages/app/SuperPowersPage.tsx')).toContain("cn(POWER_ACTION, 'w-fit flex-none self-start')");
+  });
 });

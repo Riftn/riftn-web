@@ -84,9 +84,11 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     }
     const panel=surface(768,200),p=panel.ctx;
     p.fillStyle='#0a0f26';p.fillRect(0,0,768,200);
-    p.font='bold 80px system-ui';p.fillStyle='#effaff';p.fillText(d.name,44,98);
-    p.font='500 38px system-ui';p.fillStyle='#c9d2e6';p.fillText(d.role.toUpperCase(),48,158);
-    p.font='300 112px system-ui';p.fillText('0'+(desks.indexOf(d)+1),560,139);
+    p.font='bold 80px system-ui';p.fillStyle='#effaff';p.fillText(d.name,44,112);
+    // On one line, high up, so the buttons at the bottom of the screen never cover half of it.
+    const beside=64+p.measureText(d.name).width;
+    p.font='500 34px system-ui';p.fillStyle='#c9d2e6';p.fillText(d.role.toUpperCase(),beside,110,540-beside);
+    p.font='300 112px system-ui';p.fillText('0'+(desks.indexOf(d)+1),560,128);
     sign(x,.498,z+.418,1.74,.47,panel.map);
     part(x,.094,z,2.42,.022,.92,accent,true);
     const mx=x+s*.54;
