@@ -272,6 +272,7 @@ export function TipFlow({
                 amounts={amounts}
                 selected={typed ? parsed : null}
                 unit={unitWord}
+                coin={unitIcon}
                 label={{ back: t('common.back', 'Back'), on: t('common.next', 'Next') }}
                 onPick={(value) => { onAmount(String(value)); afterAmount(); }}
                 other={{ label: t('tip.otherAmount', 'Other amount'), onPick: () => go('amount') }}

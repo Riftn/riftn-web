@@ -396,7 +396,7 @@ export default function SuperPowersPage() {
           Root still sees it — see the note in ui/drawer.tsx. */}
       <SpendPowerDrawer power={spending} onOpenChange={open => !open && setSpending(null)} />
       <TeamUpDrawer open={teamUpOpen} onOpenChange={(open) => { setTeamUpOpen(open); if (!open) setTeamUpSearch(undefined); }} initialSearch={teamUpSearch} />
-      <LiveGiftBuyDrawer open={buyOpen} onOpenChange={setBuyOpen} neededDhb={1} returnTo="SuperPowers" onFunded={() => { setBuyOpen(false); void refetchStatus(); }} />
+      <LiveGiftBuyDrawer open={buyOpen} onOpenChange={setBuyOpen} returnTo="SuperPowers" onFunded={() => { setBuyOpen(false); void refetchStatus(); }} />
 
       <Drawer open={!!historyPower} onOpenChange={open => !open && setHistoryPower(null)}>
         <DrawerContent scrollable column glass className="px-4 pb-6">

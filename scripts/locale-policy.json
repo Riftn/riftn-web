@@ -68,6 +68,7 @@
     "live",
     "goLive",
     "premium",
+    "premiumPlan",
     "pricing",
     "tokens",
     "tokenPaywall"

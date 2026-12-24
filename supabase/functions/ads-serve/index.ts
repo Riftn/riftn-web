@@ -36,6 +36,16 @@ import { AB_TEST_MS, abPair, abVersion, abWinner } from '../_shared/ad-ab.ts';
 /** Crocodile is the 7th rung from the top of thirteen: it and every tier above get Premium free. */
 const FREE_PREMIUM_MIN_TIER = 7;
 
+/** Paid, on someone's plan or free with a badge. The API knows; when it can't be reached, no. */
+async function hasPremium(wallet: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://api.dehub.io/api/premium/status/${wallet}`, { signal: AbortSignal.timeout(2_000) });
+    return res.ok && (await res.json())?.premium === true;
+  } catch {
+    return false;
+  }
+}
+
 interface ServeRequest {
   supportPostId?: string;
   viewerWallet?: string;
@@ -116,13 +126,7 @@ Deno.serve(async (req) => {
     // (Crocodile and up, on their own stake) get Premium free. Support ads
     // stay: the viewer asks for those to pay a creator.
     if (wallet && !support) {
-      const { data: premium } = await supabase
-        .from('premium_subscriptions')
-        .select('id')
-        .ilike('wallet_address', wallet)
-        .in('status', ['active', 'trialing'])
-        .limit(1);
-      if (premium?.length) return jsonResponse({ ads: [] });
+      if (await hasPremium(wallet)) return jsonResponse({ ads: [] });
       const { weight } = await resolveVoteWeight(wallet, false, { ownOnly: true });
       if (weight >= FREE_PREMIUM_MIN_TIER) return jsonResponse({ ads: [] });
     }
@@ -216,13 +220,7 @@ Deno.serve(async (req) => {
 
     let viewerPremium: boolean | undefined;
     if (wallet && needs((t) => t.premium === true)) {
-      const { data } = await supabase
-        .from('premium_subscriptions')
-        .select('id')
-        .ilike('wallet_address', wallet)
-        .in('status', ['active', 'trialing'])
-        .limit(1);
-      viewerPremium = !!data?.length;
+      viewerPremium = await hasPremium(wallet);
     }
 
     let viewerCommunities: Set<string> | undefined;

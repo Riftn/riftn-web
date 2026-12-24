@@ -498,6 +498,16 @@ export function useProfilePage({ activeTab = 'home' }: UseProfilePageOptions = {
     };
   }, [userContentData, repostsData, proposalRepostsData, isContentFiltered, pinnedIds, pinsData, hasNextContentPage]);
 
+  // Someone else's profile, open for a moment: count the visit for its owner.
+  const visitedAddress = isAuthenticated && !isViewingOwnProfile ? apiProfile?.walletAddress : undefined;
+  useEffect(() => {
+    if (!visitedAddress) return;
+    const timer = setTimeout(() => {
+      void import('@/lib/api/dehub/premium').then((m) => m.countProfileVisit(visitedAddress)).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [visitedAddress]);
+
   // Comment count — lazy-loaded after a short delay to avoid blocking initial paint
   const [commentCountEnabled, setCommentCountEnabled] = useState(false);
   useEffect(() => {

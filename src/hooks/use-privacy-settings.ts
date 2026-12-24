@@ -52,6 +52,9 @@ export const FOLLOWING_LIST_VISIBILITY_KEY = 'followingListVisibility';
 /** Absent means private: everyone's likes start hidden. */
 export const LIKES_VISIBILITY_KEY = 'likesVisibility';
 
+/** Absent means private: a visit is counted for the profile's owner but not named. */
+export const VISITS_VISIBILITY_KEY = 'profileVisitsVisibility';
+
 /** Absent means public: replies show on the profile unless the owner hides them. */
 export const REPLIES_VISIBILITY_KEY = 'repliesVisibility';
 
@@ -149,6 +152,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       show_following_list?: boolean;
       show_follower_counts?: boolean;
       show_likes?: boolean;
+      show_visits?: boolean;
       show_replies?: boolean;
       show_tip_name?: boolean;
       show_collected?: boolean;
@@ -232,6 +236,9 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       if (updates.show_likes !== undefined) {
         customsUpdates[LIKES_VISIBILITY_KEY] = updates.show_likes ? 'public' : 'private';
       }
+      if (updates.show_visits !== undefined) {
+        customsUpdates[VISITS_VISIBILITY_KEY] = updates.show_visits ? 'public' : 'private';
+      }
       if (updates.show_replies !== undefined) {
         customsUpdates[REPLIES_VISIBILITY_KEY] = updates.show_replies ? 'public' : 'private';
       }
@@ -311,6 +318,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     show_following_list?: boolean;
     show_follower_counts?: boolean;
     show_likes?: boolean;
+    show_visits?: boolean;
     show_replies?: boolean;
     show_tip_name?: boolean;
     show_collected?: boolean;
@@ -337,6 +345,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     showFollowersList,
     showFollowingList,
     showLikes: likesArePublic(customs as Record<string, unknown> | undefined),
+    showVisits: customs?.[VISITS_VISIBILITY_KEY] === 'public',
     showReplies: repliesArePublic(customs as Record<string, unknown> | undefined),
     showTipName: tipNameShown(customs as Record<string, unknown> | undefined),
     showCollected: collectedIsPublic(customs as Record<string, unknown> | undefined),

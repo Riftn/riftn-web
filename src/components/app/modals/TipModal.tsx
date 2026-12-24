@@ -593,7 +593,6 @@ function TipModalBody({
                         inFlow
                         open={open && stage === 'buy'}
                         onClose={done}
-                        neededDhb={Math.max(1, (typed && !directToken ? parsedAmount : 0) - (dhbBalance ?? 0))}
                         onFunded={() => { void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] }); done(); }}
                         returnTo={liveGift ? 'gift' : t('tip.title', 'Tip')}
                       />

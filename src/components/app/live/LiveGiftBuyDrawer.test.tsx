@@ -13,8 +13,6 @@ vi.mock('@/components/app/wallet/CryptoTokenBuy', () => ({
   CryptoTokenBuy: ({ onDelivered }: { onDelivered: () => void }) => <button onClick={onDelivered}>Token packs</button>,
 }));
 vi.mock('@/components/app/token-launch/TokenLaunchNotify', () => ({ TokenLaunchNotify: () => <div>Launch list</div> }));
-vi.mock('@/components/app/NearIntentBuy', () => ({ NearIntentBuy: () => null }));
-vi.mock('@/lib/stripe', () => ({ getStripe: vi.fn(), isPaymentsConfigured: () => false }));
 vi.mock('@/components/ui/drawer', () => ({
   Drawer: ({ open, children }: any) => (open ? <div>{children}</div> : null),
   DrawerContent: ({ children }: any) => <div>{children}</div>,
@@ -25,7 +23,7 @@ vi.mock('@/components/ui/drawer', () => ({
 const show = (onFunded = vi.fn()) => {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <LiveGiftBuyDrawer open onOpenChange={vi.fn()} neededDhb={1} onFunded={onFunded} />
+      <LiveGiftBuyDrawer open onOpenChange={vi.fn()} onFunded={onFunded} />
     </QueryClientProvider>,
   );
   return onFunded;

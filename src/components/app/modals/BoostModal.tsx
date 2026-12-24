@@ -404,7 +404,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
         )}
       </DrawerContent>
     </Drawer>
-    <LiveGiftBuyDrawer open={open && buyOpen} onOpenChange={setBuyOpen} neededDhb={1} returnTo="post" onFunded={() => setBuyOpen(false)} />
+    <LiveGiftBuyDrawer open={open && buyOpen} onOpenChange={setBuyOpen} returnTo="post" onFunded={() => setBuyOpen(false)} />
     </>
   );
 }

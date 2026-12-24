@@ -19,6 +19,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getAgentAvatarFallback } from '@/constants/agent-avatars.constants';
 import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
+import { PremiumMark } from '@/components/premium/PremiumMark';
+import { useIsPremium } from '@/hooks/use-premium-status';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { useSocialAvatar } from '@/hooks/use-social-avatar';
@@ -151,6 +153,7 @@ export function CardHeader({
     }
   };
 
+  const premium = useIsPremium(creatorId);
   const isClickable = !!(creatorId || creatorUsername);
   
   // Format handle to ensure it starts with @
@@ -253,9 +256,10 @@ export function CardHeader({
             disabled={!isClickable}
             className={`inline-flex items-center h-6 -my-0.5 shrink min-w-[24px] max-w-full text-base leading-5 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
           >
-            <span className="font-semibold text-white truncate min-w-0 leading-5">{username}</span>
+            <span className={`font-semibold text-white truncate min-w-0 leading-5 ${premium ? 'premium-name' : ''}`}>{username}</span>
           </button>
           <BadgeIcon cardTarget artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} className="w-[1em] h-[1em]" />
+          {premium && <PremiumMark />}
           <NewMemberChip address={creatorId} className="shrink-0 ml-0.5" />
           {verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
           <CoAuthorNames users={coAuthors} />
