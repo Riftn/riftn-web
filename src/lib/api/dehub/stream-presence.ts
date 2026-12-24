@@ -110,6 +110,32 @@ export function watchStreamPlayback(streamId: string, onPaused: (paused: boolean
 }
 
 /**
+ * A private live's door: `onChange` runs when the streamer answers this viewer,
+ * or, for the streamer, when the waiting room changes. The events only say that
+ * something moved; what is true is read back from the server.
+ */
+export function watchPrivateLive(streamId: string, onChange: () => void): StreamPresence {
+  const conn = acquireStreamSocket();
+  const { socket } = conn;
+  const heard = (data: { streamId?: string }) => {
+    if (String(data?.streamId) === streamId) onChange();
+  };
+  socket.on('stream.private.waiting', heard);
+  socket.on('stream.private.answer', heard);
+  // Answers sent while the connection was down were missed.
+  socket.on('connect', onChange);
+  let left = false;
+  return { leave: () => {
+    if (left) return;
+    left = true;
+    socket.off('stream.private.waiting', heard);
+    socket.off('stream.private.answer', heard);
+    socket.off('connect', onChange);
+    releaseStreamSocket(conn);
+  } };
+}
+
+/**
  * End your own broadcast now, the same request the app sends: the room hears
  * it at once and the replay starts saving. The server checks the owner.
  */

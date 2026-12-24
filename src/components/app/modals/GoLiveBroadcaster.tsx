@@ -107,6 +107,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { resolveLikeCount } from '@/lib/engagement';
 import { useStreamAudience } from '@/hooks/use-stream-audience';
+import { PrivateLiveRequestsButton } from '@/components/app/live/private/PrivateLiveRequests';
+import { useIsMyPrivateLive } from '@/components/app/live/private/use-private-live';
 import { BroadcasterViewersSheet } from '@/components/app/live/BroadcasterViewersSheet';
 import { LiveReactionFlow } from '@/components/app/live/LiveReactionFlow';
 import { HostGiftEffects } from '@/components/app/live/HostGiftEffects';
@@ -799,6 +801,7 @@ export function GoLiveBroadcaster({
    */
   const watching = useStreamAudience(streamId, phase === 'live' || phase === 'reconnecting') ?? 0;
   const [viewersOpen, setViewersOpen] = useState(false);
+  const isPrivateLive = useIsMyPrivateLive(streamId ?? undefined);
 
   // The Stages voice-effect graph, reused as-is: mic → effect chain →
   // MediaStreamDestination. The broadcast publishes that destination rather
@@ -2872,6 +2875,7 @@ export function GoLiveBroadcaster({
             <span className={cn(GLASS_PILL, 'font-mono text-[11px] text-white')}>
               {formatElapsed(elapsed)}
             </span>
+            {streamId && fullBleed && isPrivateLive && <PrivateLiveRequestsButton streamId={streamId} className="h-8" />}
           </div>
         )}
 
@@ -3126,6 +3130,9 @@ export function GoLiveBroadcaster({
               <Users className="h-3.5 w-3.5" />
               {watching}{_copy("copy.dcb8e1a4fcaa", { defaultValue: " watching" })}
             </button>
+          )}
+          {streamId && !fullBleed && isPrivateLive && (
+            <PrivateLiveRequestsButton streamId={streamId} />
           )}
           <span className="flex items-center gap-1.5 leading-none">
             <Heart className="h-3.5 w-3.5 shrink-0" />

@@ -271,6 +271,7 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
       && (nft as any).stream?.isActive !== false
       && ['live', 'active'].includes(String((nft as any).stream?.status || '').toLowerCase()),
     liveStreamId: (nft as any).stream?._id || (nft as any).stream?.streamId,
+    privateLive: nft.stream?.privateLive,
     soundtrackUrl,
     soundtrackTitle,
     soundtrackCreator,
@@ -441,6 +442,7 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     creatorPaymentsDisabled: nft.minterUser?.hideBadgeAndBalance === true,
     replayUrl: extractReplayUrl(nft.stream),
     replayRecord: replayRecordOf(nft.stream),
+    privateLive: nft.stream?.privateLive,
     replayTruncated: isReplayTruncated(nft.stream),
     // Access, read from the same streamInfo a video post carries. Go Live
     // writes it through the same composer switches, so a stream can be sold or
@@ -742,6 +744,7 @@ export function mapApiLiveStreamToLocal(stream: ApiLiveStream, index: number): L
     likeCount,
     replayUrl: extractReplayUrl(stream),
     replayRecord: replayRecordOf(stream),
+    privateLive: (stream as any).privateLive,
     replayTruncated: isReplayTruncated(stream),
     // `id` above is the stream's ObjectId, which every /api/live route wants.
     // A PPV payment is recorded against the POST, so the tokenId is carried

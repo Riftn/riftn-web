@@ -33,6 +33,8 @@ const LivePostChat = lazy(() =>
   import('./LivePostChat').then((m) => ({ default: m.LivePostChat })),
 );
 import { LiveEndedMedia } from './LiveEndedMedia';
+import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
+import { PrivateLiveChatNote, PrivateLiveCover } from '../live/private/PrivateLiveCover';
 // Lazy: only an on-air stream renders it, so the HLS glue stays off the boot path.
 const LiveFeedPreview = lazy(() => import('./LiveFeedPreview').then(m => ({ default: m.LiveFeedPreview })));
 
@@ -238,7 +240,9 @@ export function LiveCard({ stream }: LiveCardProps) {
             className="pointer-events-none absolute inset-0 h-full w-full max-w-none scale-125 object-cover blur-2xl brightness-[.55] saturate-150"
           />
         )}
-        {stream.isLive && (stream.playbackUrl || stream.playbackUrls?.length) ? (
+        {isPrivateLiveShut(stream.privateLive) ? (
+          <PrivateLiveCover view={stream.privateLive} cover={coverUrl} ended={!stream.isLive} />
+        ) : stream.isLive && (stream.playbackUrl || stream.playbackUrls?.length) ? (
           /* On air: the carousel card plays the stream, not a still of it. */
           <Suspense fallback={null}>
             <LiveFeedPreview
@@ -317,7 +321,9 @@ export function LiveCard({ stream }: LiveCardProps) {
         <div className="mt-3" data-no-navigate onClick={(e) => e.stopPropagation()}>
           <Suspense fallback={<ChatLinesLoading size="live" count={6} />}>
             <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
-              <LivePostChat tokenId={postId} streamId={stream.streamId} isOffline={!stream.isLive} />
+              {isPrivateLiveShut(stream.privateLive)
+                ? <PrivateLiveChatNote hostName={stream.streamer} />
+                : <LivePostChat tokenId={postId} streamId={stream.streamId} isOffline={!stream.isLive} />}
             </LiveAudienceProfileContext.Provider>
           </Suspense>
         </div>

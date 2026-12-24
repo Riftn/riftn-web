@@ -153,6 +153,11 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const [freeImagesTarget, setFreeImagesTarget] = useState<'post' | 'article-cover' | null>(null);
   const articleFreeImagesButton = useRef<HTMLButtonElement | null>(null);
   const [allowLyricSongs, setAllowLyricSongs] = useState(false);
+  // Off again with every new live: nobody should find their next one private by surprise, or the reverse.
+  const [isPrivateLive, setIsPrivateLive] = useState(false);
+  const [askJoinNote, setAskJoinNote] = useState(false);
+  const choosingLive = isOpen && state.liveMode === 'video' && !isQuoting;
+  useEffect(() => { if (!choosingLive) { setIsPrivateLive(false); setAskJoinNote(false); } }, [choosingLive]);
   const canOfferLyrics = isOpen && !articleMode && !attachedSound && !isQuoting && !state.liveMode && !state.media.length
     && !state.poll && !state.quiz && !state.isSubscribersOnly && !state.isPPV && !state.isTokenGated
     && !state.isMature && !state.contentWarning && !authUser?.isPrivate
@@ -524,6 +529,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         setShowTitle={actions.setShowTitlePref}
         isMature={state.isMature}
         setIsMature={actions.setIsMature}
+        isPrivateLive={isPrivateLive}
+        setIsPrivateLive={choosingLive ? setIsPrivateLive : undefined}
+        askJoinNote={askJoinNote}
+        setAskJoinNote={choosingLive ? setAskJoinNote : undefined}
         allowLyricSongs={allowLyricSongs}
         setAllowLyricSongs={canOfferLyrics ? setAllowLyricSongs : undefined}
         quotePolicy={state.quotePolicy}
@@ -803,6 +812,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           const soundtrackTag = attachedSound ? buildSoundtrackTag(attachedSound) : undefined;
           actions.handlePost({
             soundtrackTag,
+            privateLive: choosingLive && isPrivateLive ? { askNote: askJoinNote } : undefined,
             allowLyricSongs: canOfferLyrics && allowLyricSongs,
             lyricSong: !!lyricSongFile && state.media.some(item => item.file === lyricSongFile),
           });

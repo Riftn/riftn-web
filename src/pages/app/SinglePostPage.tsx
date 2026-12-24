@@ -51,6 +51,7 @@ import { hasSharedVideoLanding, holdBackForViewer, takeSharedVideoLanding } from
 import { useLayoutEffect, useEffect, useState, useRef, useCallback, useMemo, useContext, Suspense, type ReactNode } from 'react';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useOpenedOnce } from '@/hooks/use-opened-once';
+import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
 import { initialPostSlug, takePrefetchedPost } from '@/lib/post-prefetch';
 import { loadPostData } from '@/lib/post-warm';
 import { Clock, Code } from "lucide-react";
@@ -141,6 +142,12 @@ import { LiveShelf } from './LiveShelf';
 import { postVideoSet } from '@/features/post/lib/video-set';
 const LiveStreamCard = lazyWithRetry(() =>
   import('@/components/app/cards/LiveStreamCard').then((m) => ({ default: m.LiveStreamCard })),
+);
+const PrivateLivePost = lazyWithRetry(() =>
+  import('@/components/app/live/private/PrivateLivePost').then((m) => ({ default: m.PrivateLivePost })),
+);
+const PrivateLiveWatch = lazyWithRetry(() =>
+  import('@/components/app/live/private/PrivateLiveWatch').then((m) => ({ default: m.PrivateLiveWatch })),
 );
 const StreamShopRail = lazyWithRetry(() =>
   import('@/components/app/live/StreamShop').then((m) => ({ default: m.StreamShopRail })),
@@ -720,6 +727,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     playbackUrls: buildLivePlaybackUrls(nft),
     replayUrl: extractReplayUrl(streamObj),
     replayRecord: replayRecordOf(streamObj),
+    privateLive: streamObj?.privateLive,
     replayTruncated: isReplayTruncated(streamObj),
     startedAt: streamObj?.startedAt || undefined,
     totalTips: streamObj?.totalTips ?? 0,
@@ -765,8 +773,21 @@ function LivePostWithStatus({ liveData, post, chatSlot, immersive }: { liveData:
     const timer = setTimeout(() => setOpened(true), LIVE_SHAPE_WAIT_MS);
     return () => clearTimeout(timer);
   }, [wait]);
+  // A private live is loaded again when its streamer lets this viewer in, or
+  // takes them out: the server hands over, or takes back, everything in it.
+  const queryClient = useQueryClient();
+  const reload = useCallback(() => { void queryClient.invalidateQueries({ queryKey: ['single-post'] }); }, [queryClient]);
+  if (isPrivateLiveShut(liveData.privateLive)) {
+    return (
+      <Suspense fallback={<LiveRoomLoading />}>
+        <PrivateLivePost stream={mergedStream} immersive={immersive} onOpened={reload} />
+      </Suspense>
+    );
+  }
   if (wait) return <LiveRoomLoading />;
-  return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} /></Suspense>;
+  return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} />
+    {liveData.privateLive?.status === 'accepted' && <PrivateLiveWatch streamId={liveData.streamId} hostName={liveData.streamer} onShownOut={reload} />}
+  </Suspense>;
 }
 
 /**

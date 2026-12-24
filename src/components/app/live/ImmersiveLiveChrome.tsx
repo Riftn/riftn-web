@@ -150,6 +150,8 @@ export interface ImmersiveLiveChromeProps {
   onClose?: () => void;
   /** Keep the live playing in a corner window while the viewer browses. */
   onMinimise?: () => void;
+  /** The streamer's own way to who is waiting, on a private live. */
+  privateSlot?: React.ReactNode;
   /** Pause, rewind and back-to-live for a broadcast on air. */
   timeshift?: LiveTimeshift;
 }
@@ -178,6 +180,7 @@ export function ImmersiveLiveChrome({
   streamId,
   onClose,
   onMinimise,
+  privateSlot,
   timeshift,
 }: ImmersiveLiveChromeProps) {
   const { t } = useTranslation();
@@ -410,6 +413,7 @@ export function ImmersiveLiveChrome({
           </span>
         ) : null}
 
+        {privateSlot}
         {/* Who's here: newest faces and the head count. Tap for the sheet. */}
         {streamId ? (
           <button

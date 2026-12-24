@@ -59,7 +59,7 @@ import { confirmEvmMint } from '@/lib/api/dehub/solana';
 import { extractAvatarPath, buildAvatarUrl } from '@/lib/media-url';
 import { useOptimisticPosts } from '@/hooks/use-optimistic-posts';
 import { useAuth } from '@/contexts/AuthContext';
-import { buildStreamInfo } from '../lib/stream-info';
+import { buildStreamInfo, privateLiveInfo } from '../lib/stream-info';
 import { parsePpvPreviewSeconds } from '../lib/ppv-preview';
 import { attachShopListings } from '@/lib/attach-shop-listings';
 import { crossPost } from '@/lib/multipost';
@@ -1633,7 +1633,7 @@ export function usePostForm(
     }
   }, []);
 
-  const handlePost = useCallback(async (extra?: { allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => {
+  const handlePost = useCallback(async (extra?: { privateLive?: { askNote: boolean }; allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => {
     if (isPosting) return;
     if (playlistUpload && (!hasAudio || hasVideo || hasImage || liveMode || visibility !== 'public' || extra?.articleBody)) {
       toast.error(_copy('bookmarks.playlist.audioRequired', { defaultValue: 'Choose a public audio post for this playlist.' }));
@@ -1823,6 +1823,7 @@ export function usePostForm(
       }
 
       const { streamInfo, subscriberPlanIds } = access;
+      if (extra?.privateLive && postType === 'live') Object.assign(streamInfo, privateLiveInfo(extra.privateLive.askNote));
       if (extra?.allowLyricSongs && postType === 'feed-simple' && !isQuoting && !extra.articleBody
         && !isSubscribersOnly && !isTokenGated && !isPPV && !user?.isPrivate
         && visibility === 'public' && quotePolicy === 'public' && text.trim()) {
@@ -2134,6 +2135,7 @@ export function usePostForm(
 
       const attemptSignature = [
         extra?.allowLyricSongs ? 'lyrics' : '',
+        extra?.privateLive ? `private:${extra.privateLive.askNote}` : '',
         extra?.lyricSong ? 'song' : '',
         sentFile ? `${sentFile.fileId}:${sentFile.price}` : '',
         quotedPost?.tokenId ?? '',
