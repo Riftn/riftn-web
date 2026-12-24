@@ -2,15 +2,13 @@ import { describe, expect, it } from 'vitest';
 import catalog from '../../supabase/functions/_shared/ai-plan-offers.json';
 import { AI_PLAN_POLICY_VERSION, aiPlanPriceMatches, invoicePlanMetadata, planGrantDhb } from '../../supabase/functions/_shared/ai-plans';
 import { MARGIN, quotePriceDhb } from '../../supabase/functions/_shared/ai-pricing';
-import { aiPlanBreakdownVars, getAiPlanOffer } from '../lib/ai-plan-offers';
+import { tokenExamples } from '../lib/ai-plan-offers';
 
 describe('subscription offer contract', () => {
   it.each(Object.entries(catalog.offers))('%s stays within its provider budget', (key, offer) => {
     // Spent in full, an allowance still leaves at least 25% of the plan price before fees.
     expect(offer.monthlyAllowanceDhb * 0.001 * (1 - MARGIN)).toBeLessThanOrEqual(offer.displayPriceUsd * 0.75);
     expect(planGrantDhb(key, 1, AI_PLAN_POLICY_VERSION)).toBe(offer.monthlyAllowanceDhb * offer.periodMonths);
-    const [tier, billing] = key.split('_');
-    expect(getAiPlanOffer(tier as 'creator', billing as 'monthly')).toEqual(offer);
   });
 
   it('preserves unversioned renewals and scales annual grants per seat', () => {
@@ -43,7 +41,6 @@ describe('subscription offer contract', () => {
     expect(catalog.examplePricesDhb.nanoBananaPro).toBe(quotePriceDhb('image', 'nano-banana-pro'));
     expect(catalog.examplePricesDhb.veoFast).toBe(quotePriceDhb('video', 'veo-3.1-fast', { durationSeconds: 8 }));
     expect(catalog.examplePricesDhb.veo).toBe(quotePriceDhb('video', 'veo-3.1', { durationSeconds: 8 }));
-    expect(aiPlanBreakdownVars('pricing.dhbPerMonth', 'creator', 'annual')).toEqual({ amount: '12,000' });
-    expect(aiPlanBreakdownVars('pricing.equivalence', 'creator', 'annual')?.images).toBe('60');
+    expect(tokenExamples(20_000)).toMatchObject({ videos: 12, images: '100' });
   });
 });

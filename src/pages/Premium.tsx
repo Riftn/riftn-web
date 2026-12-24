@@ -1,16 +1,11 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Crown, Zap, Shield, PlayCircle, ImageIcon, Palette, Rocket, Heart, Infinity as InfinityIcon } from "lucide-react";
-import Check from "@/components/ui/cut-icons/check";
+import { Crown, Zap, Shield, Rocket, Heart } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Users from "@/components/ui/cut-icons/communities";
-import Video from "@/components/ui/cut-icons/video";
 import Eye from "@/components/ui/cut-icons/visibility";
-import Lock from "@/components/ui/cut-icons/privacy";
-
-import MessageSquare from "@/components/ui/cut-icons/messages";
 
 import { SEOHead } from '@/components/SEOHead';
 import {
@@ -19,12 +14,15 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { PaymentTestModeBanner } from '@/components/PaymentTestModeBanner';
-import { PremiumCheckoutModal } from '@/components/premium/PremiumCheckoutModal';
+import { PremiumMembership } from '@/components/premium/PremiumMembership';
+import { PremiumPlanDrawer } from '@/components/premium/PremiumPlanDrawer';
+import { TokenAmount } from '@/components/app/subscriptions/TokenAmount';
 import { useAuth } from '@/contexts/AuthContext';
-import { usePlanFromLink } from '@/hooks/usePlanFromLink';
+import { usePremium } from '@/hooks/use-premium';
+import type { PremiumPlanId } from '@/lib/api/dehub/premium';
+import { planFromLink, PREMIUM_PLANS } from '@/lib/premium-plans';
 
-const PREMIUM_PRICE_IDS = ['dehub_extra_monthly', 'dehub_family_monthly', 'dehub_xl_monthly'] as const;
+const PremiumInsights = lazy(() => import('@/components/premium/PremiumInsights'));
 
 /**
  * Each perk, deep-dive and question is one key stem: `…Label`/`…Detail` for a
@@ -34,41 +32,34 @@ const PREMIUM_PRICE_IDS = ['dehub_extra_monthly', 'dehub_family_monthly', 'dehub
  */
 const EXTRA_PERKS = [
   { icon: Shield, key: 'adFree' },
-  { icon: PlayCircle, key: 'background' },
-  { icon: Crown, key: 'badge' },
-  { icon: Palette, key: 'themes' },
-  { icon: Eye, key: 'profileInsights' },
-  { icon: Heart, key: 'followerInsights' },
-  { icon: Lock, key: 'sneakPeeks' },
-  { icon: Rocket, key: 'boost' },
-  { icon: MessageSquare, key: 'assistantMsgs' },
-  { icon: ImageIcon, key: 'aiImages' },
-  { icon: Video, key: 'aiVideo' },
+  { icon: Crown, key: 'mark' },
+  { icon: Eye, key: 'visitors' },
+  { icon: Heart, key: 'engagers' },
+  { icon: Rocket, key: 'boost2w' },
+  { icon: Sparkles, key: 'aiExtra' },
 ];
 
 const FAMILY_PERKS = [
   { icon: Users, key: 'fiveSeats' },
-  { icon: Zap, key: 'perksPerSeat' },
-  { icon: Shield, key: 'oneBill' },
+  { icon: Zap, key: 'eachSeat' },
+  { icon: Sparkles, key: 'aiFamily' },
+  { icon: Shield, key: 'onePayment' },
 ];
 
 const XL_PERKS = [
   { icon: Users, key: 'twentySeats' },
-  { icon: Rocket, key: 'maxBoosts' },
-  { icon: InfinityIcon, key: 'skyHighAi' },
-  { icon: Lock, key: 'unlimitedPeeks' },
-  { icon: Palette, key: 'allThemes' },
-  { icon: Eye, key: 'proProfileInsights' },
-  { icon: Heart, key: 'proFollowerInsights' },
+  { icon: Rocket, key: 'boostXl' },
+  { icon: Eye, key: 'insightsXl' },
+  { icon: Sparkles, key: 'aiXl' },
 ];
 
 const DEEP_DIVES = [
   { icon: Shield, key: 'adFree' },
-  { icon: PlayCircle, key: 'background' },
-  { icon: Sparkles, key: 'ai' },
+  { icon: Eye, key: 'people' },
+  { icon: Sparkles, key: 'aiTokens' },
 ];
 
-const FAQ_KEYS = ['whatIsAnAd', 'switchPlans', 'familySeats', 'topTierStaker', 'payInDhb'];
+const FAQ_KEYS = ['whatIsAnAd', 'howToPay', 'changePlan', 'sharing', 'badgeHolder'];
 
 /** `adFree` → `premium.diveAdFreeTitle` — one helper so the stems stay short. */
 function stem(prefix: string, key: string, suffix: string) {
@@ -94,6 +85,19 @@ function GlassCard({ children, highlight = false }: { children: React.ReactNode;
   );
 }
 
+function PlanPrice({ plan }: { plan: PremiumPlanId }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline gap-1.5">
+        <TokenAmount value={PREMIUM_PLANS[plan].tokens} className="text-4xl font-bold [&_img]:h-7 [&_img]:w-7" />
+        <span className="text-zinc-400 text-sm">{t('premium.perMonth')}</span>
+      </div>
+      <p className="mt-1 text-sm text-zinc-400">{t('premiumPlan.about', { defaultValue: 'About {{price}}', price: PREMIUM_PLANS[plan].usd })}</p>
+    </div>
+  );
+}
+
 function PerkRow({ icon: Icon, perkKey }: { icon: React.ElementType; perkKey: string }) {
   const { t } = useTranslation();
   return (
@@ -112,27 +116,43 @@ function PerkRow({ icon: Icon, perkKey }: { icon: React.ElementType; perkKey: st
 export default function Premium() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { walletAddress, user, openLoginModal } = useAuth() as any;
-  const [checkoutPriceId, setCheckoutPriceId] = useState<string | null>(null);
-  usePlanFromLink({ allowed: PREMIUM_PRICE_IDS, walletAddress, openLoginModal, onPlan: setCheckoutPriceId });
+  const { isAuthenticated, openLoginModal } = useAuth();
+  const { me, onSale } = usePremium();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [wanted, setWanted] = useState<PremiumPlanId | null>(null);
 
-  const startCheckout = (priceId: string) => {
-    if (!walletAddress) {
-      openLoginModal?.();
-      return;
-    }
-    setCheckoutPriceId(priceId);
+  // `?plan=` opens that plan, the link the app and older posts use.
+  const linked = planFromLink(searchParams.get('plan'));
+  useEffect(() => {
+    if (!searchParams.has('plan') && !searchParams.has('gpt')) return;
+    if (linked) setWanted(linked);
+    const next = new URLSearchParams(searchParams);
+    next.delete('plan');
+    next.delete('gpt');
+    setSearchParams(next, { replace: true });
+  }, [linked, searchParams, setSearchParams]);
+
+  const choose = (plan: PremiumPlanId) => {
+    setWanted(plan);
+    if (!isAuthenticated) openLoginModal();
+  };
+
+  const planButton = (plan: PremiumPlanId, label: string, className: string) => {
+    const current = me?.paid?.plan === plan && !me.paid.nextPlan;
+    return (
+      <button type="button" disabled={!onSale || current} onClick={() => choose(plan)} className={`${className} disabled:opacity-60`}>
+        {current ? t('premiumPlan.current', 'Your plan') : onSale ? label : t('premiumPlan.soon', 'Opening soon')}
+      </button>
+    );
   };
 
   return (
     <div data-glass-page className="min-h-screen bg-[#0a0a0a] text-white">
       <SEOHead
         title={t('premium.seoTitle')}
-        description={t('premium.seoDescription')}
+        description={t('premium.metaDescription')}
         url="https://riftn.com/premium"
       />
-
-      <PaymentTestModeBanner />
 
       {/* Ambient backdrop */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
@@ -166,16 +186,10 @@ export default function Premium() {
           </span>
         </h1>
         <p className="mt-5 text-zinc-400 max-w-xl mx-auto text-base sm:text-lg">
-          {t('premium.heroBlurb')}
+          {t('premium.heroText')}
         </p>
         <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
-          <button
-            type="button"
-            onClick={() => startCheckout('dehub_extra_monthly')}
-            className="px-6 py-3 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors"
-          >
-            {t('premium.getDehubExtra')}
-          </button>
+          {planButton('extra', t('premium.getDehubExtra'), 'px-6 py-3 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors')}
           <a
             href="#tiers"
             className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-semibold hover:bg-white/10 transition-colors"
@@ -190,6 +204,13 @@ export default function Premium() {
         </p>
       </section>
 
+      {me?.plan && (
+        <>
+          <PremiumMembership me={{ ...me, plan: me.plan }} />
+          <Suspense fallback={null}><PremiumInsights /></Suspense>
+        </>
+      )}
+
       {/* Tiers */}
       <section id="tiers" className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid md:grid-cols-3 gap-5">
         {/* Extra */}
@@ -199,21 +220,12 @@ export default function Premium() {
             <h2 className="text-lg font-semibold">{_copy("copy.71320997a469", { defaultValue: "Riftn Extra" })}</h2>
           </div>
           <p className="text-sm text-zinc-400">{t('premium.extraTagline')}</p>
-          <div className="mt-5 flex items-baseline gap-1">
-            <span className="text-4xl font-bold">$4.99</span>
-            <span className="text-zinc-400 text-sm">{t('premium.perMonth')}</span>
-          </div>
+          <PlanPrice plan="extra" />
           <p className="mt-1 text-xs text-zinc-500">{t('premium.freeForTop7')}</p>
           <ul className="mt-6 space-y-3">
             {EXTRA_PERKS.map((p) => <PerkRow key={p.key} icon={p.icon} perkKey={p.key} />)}
           </ul>
-          <button
-            type="button"
-            onClick={() => startCheckout('dehub_extra_monthly')}
-            className="mt-7 w-full text-center px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-sm font-semibold hover:bg-white/15 transition-colors"
-          >
-            {t('premium.getExtra')}
-          </button>
+          {planButton('extra', t('premium.getExtra'), 'mt-7 w-full text-center px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-sm font-semibold hover:bg-white/15 transition-colors')}
         </GlassCard>
 
 
@@ -224,26 +236,17 @@ export default function Premium() {
             <h2 className="text-lg font-semibold">{_copy("copy.08f72fb72234", { defaultValue: "Riftn Family" })}</h2>
           </div>
           <p className="text-sm text-zinc-400">{t('premium.familyTagline')}</p>
-          <div className="mt-5 flex items-baseline gap-1">
-            <span className="text-4xl font-bold">$11.99</span>
-            <span className="text-zinc-400 text-sm">{t('premium.perMonth')}</span>
-          </div>
+          <PlanPrice plan="family" />
           <p className="mt-1 text-xs text-zinc-500">{t('premium.freeForTop4')}</p>
 
           <div className="mt-6 rounded-xl bg-white/5 border border-white/10 p-3 text-xs text-zinc-300">
-            {t('premium.familyIncludes')}
+            {t('premium.familyHas')}
           </div>
 
           <ul className="mt-5 space-y-3">
             {FAMILY_PERKS.map((p) => <PerkRow key={p.key} icon={p.icon} perkKey={p.key} />)}
           </ul>
-          <button
-            type="button"
-            onClick={() => startCheckout('dehub_family_monthly')}
-            className="mt-7 w-full text-center px-5 py-3 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors"
-          >
-            {t('premium.getFamily')}
-          </button>
+          {planButton('family', t('premium.getFamily'), 'mt-7 w-full text-center px-5 py-3 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors')}
         </GlassCard>
 
 
@@ -253,36 +256,19 @@ export default function Premium() {
             <Rocket className="w-4 h-4 text-white" />
             <h2 className="text-lg font-semibold">{_copy("copy.a74a0480b56d", { defaultValue: "Riftn Extra Large" })}</h2>
           </div>
-          <p className="text-sm text-zinc-400">{t('premium.xlTagline')}</p>
-          <div className="mt-5 flex items-baseline gap-1">
-            <span className="text-4xl font-bold">$50.00</span>
-            <span className="text-zinc-400 text-sm">{t('premium.perMonth')}</span>
-          </div>
+          <p className="text-sm text-zinc-400">{t('premium.xlFor')}</p>
+          <PlanPrice plan="xl" />
           <p className="mt-1 text-xs text-zinc-500">{t('premium.freeForTop2')}</p>
 
-          <div className="mt-4 rounded-xl bg-white/10 border border-white/25 p-3 text-xs text-white">
-            <div className="flex items-center gap-1.5 font-semibold uppercase tracking-wide text-[10px] text-white/80 mb-1">
-              <Sparkles className="w-3 h-3" /> {t('premium.firstFiftyOnly')}
-            </div>
-            {t('premium.cashback')}
-          </div>
-
-
           <div className="mt-3 rounded-xl bg-white/5 border border-white/10 p-3 text-xs text-zinc-300">
-            {t('premium.xlIncludes')}
+            {t('premium.xlHas')}
           </div>
 
 
           <ul className="mt-5 space-y-3">
             {XL_PERKS.map((p) => <PerkRow key={p.key} icon={p.icon} perkKey={p.key} />)}
           </ul>
-          <button
-            type="button"
-            onClick={() => startCheckout('dehub_xl_monthly')}
-            className="mt-7 w-full text-center px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-sm font-semibold hover:bg-white/15 transition-colors"
-          >
-            {t('premium.getExtraLarge')}
-          </button>
+          {planButton('xl', t('premium.getExtraLarge'), 'mt-7 w-full text-center px-5 py-3 rounded-2xl bg-white/10 border border-white/15 text-sm font-semibold hover:bg-white/15 transition-colors')}
 
         </GlassCard>
       </section>
@@ -319,7 +305,7 @@ export default function Premium() {
             {t('premium.stakeGetPremium')}
           </h3>
           <p className="mt-3 text-zinc-400 max-w-lg mx-auto text-sm sm:text-base">
-            {t('premium.stakeBlurb')}
+            {t('premium.stakeText')}
           </p>
           <Link
             to="/app/stake"
@@ -358,16 +344,10 @@ export default function Premium() {
             {t('premium.readyWhenYouAre')}
           </h3>
           <p className="mt-3 text-zinc-400 text-sm sm:text-base">
-            {t('premium.readyBlurb')}
+            {t('premium.readyText')}
           </p>
           <div className="mt-7 flex items-center justify-center gap-3 flex-wrap">
-            <button
-              type="button"
-              onClick={() => startCheckout('dehub_extra_monthly')}
-              className="px-6 py-3 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors"
-            >
-              {t('premium.tryDehubExtra')}
-            </button>
+            {planButton('extra', t('premium.tryDehubExtra'), 'px-6 py-3 rounded-2xl bg-white text-black text-sm font-semibold hover:bg-white/90 transition-colors')}
             <a
               href="#tiers"
               className="px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm font-semibold hover:bg-white/10 transition-colors"
@@ -380,23 +360,17 @@ export default function Premium() {
 
       <footer className="border-t border-white/5 py-8 text-center text-xs text-zinc-500">
         <p>{t('premium.footerNote')}</p>
-        {/* /premium (Extra membership) vs /pricing (Creator Studio AI plans) are
+        {/* /premium (Extra membership) vs /pricing (Tokens for AI) are
             different products — disambiguate for both users and search. */}
         <p className="mt-2">
-          {t('premium.lookingForCreatorPlans')}{' '}
+          {t('premium.lookingForTokens')}{' '}
           <Link to="/pricing" className="text-zinc-300 underline underline-offset-4 hover:text-white">
-            {t('premium.seeCreatorPricing')}
+            {t('premium.seeTokens')}
           </Link>
         </p>
       </footer>
 
-      <PremiumCheckoutModal
-        open={!!checkoutPriceId}
-        onOpenChange={(o) => { if (!o) setCheckoutPriceId(null); }}
-        priceId={checkoutPriceId ?? 'dehub_extra_monthly'}
-        walletAddress={walletAddress ?? ''}
-        customerEmail={user?.email}
-      />
+      <PremiumPlanDrawer plan={onSale && isAuthenticated ? wanted : null} onClose={() => setWanted(null)} />
     </div>
   );
 }

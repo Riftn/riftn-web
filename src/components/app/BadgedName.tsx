@@ -12,6 +12,8 @@
 import { cn } from '@/lib/utils';
 import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { VerifiedBadge } from './VerifiedBadge';
+import { PremiumMark } from '@/components/premium/PremiumMark';
+import { useIsPremium } from '@/hooks/use-premium-status';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import type { BadgeLock } from '@/lib/staking-badges';
 
@@ -46,6 +48,7 @@ export function BadgedName({
   className,
   wrapperClassName,
 }: BadgedNameProps) {
+  const premium = useIsPremium(lookupId);
   return (
     <span
       className={cn(
@@ -55,7 +58,7 @@ export function BadgedName({
     >
       {/* min-w-0 so the name can shrink below its content width and actually
           ellipsise — a flex child defaults to min-width:auto and would not. */}
-      <span className={cn('truncate min-w-0', className)}>{children}</span>
+      <span className={cn('truncate min-w-0', premium && 'premium-name', className)}>{children}</span>
       <BadgeIcon
         artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined}
         badgeBalance={badgeBalance}
@@ -64,6 +67,7 @@ export function BadgedName({
         badgeLock={badgeLock}
         className="w-[1em] h-[1em]"
       />
+      {premium && <PremiumMark />}
       {verified && <VerifiedBadge />}
     </span>
   );

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TipFlow, type TipStage } from '@/components/app/tips/TipFlow';
+import { tipKeyPlace } from '@/components/app/tips/tip-key-place';
 import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
 import type { TipVoiceClip } from '@/lib/live/tip-voice';
 
@@ -41,7 +42,7 @@ function Sheet({ gifts = false, note = true, held = 1_000_000, onSend = vi.fn(),
       parsed={parsed}
       min={1}
       short={parsed > held}
-      unitIcon=""
+      unitIcon="coin.png"
       unitWord="Tokens"
       note={note ? {
         id: 'note', value: words, onChange: setWords, placeholder: 'Add a note', maxLength: 200,
@@ -173,5 +174,37 @@ describe('the tip sheet, a step at a time', () => {
     tap('[data-tip-voice-remove]');
     await waitFor(() => expect(document.querySelector('[data-tip-voice="idle"]')).toBeTruthy());
     expect(screen.getByText('Skip')).toBeTruthy();
+  });
+});
+
+describe('the amount keys of a tip', () => {
+  const rows = (count: number, across: number) => {
+    const grid: number[][] = [[], []];
+    for (let i = 0; i < count; i++) {
+      const at = tipKeyPlace(i, count, across);
+      grid[at.gridRow - 1][at.gridColumn - 1] = i;
+    }
+    return grid;
+  };
+
+  it('read left to right, a screenful at a time', () => {
+    expect(rows(9, 3)).toEqual([
+      [0, 1, 2, 6, 7],
+      [3, 4, 5, 8],
+    ]);
+  });
+
+  it('fill both rows when every key fits on one screen', () => {
+    expect(rows(9, 5)).toEqual([
+      [0, 1, 2, 3, 4],
+      [5, 6, 7, 8],
+    ]);
+  });
+
+  it('show the coin being sent on every amount', () => {
+    render(<Sheet />);
+    const key = document.querySelector('[data-tip-amount-key="5000"]');
+    expect(key?.querySelector('img')).not.toBeNull();
+    expect(document.querySelector('[data-tip-other-amount] img')).toBeNull();
   });
 });

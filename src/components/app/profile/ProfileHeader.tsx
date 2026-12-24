@@ -51,6 +51,8 @@ import { cn } from '@/lib/utils';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { buildAvatarCdnFallbackUrl, cdnImageSrcSet } from '@/lib/media-url';
+import { PremiumMark } from '@/components/premium/PremiumMark';
+import { useIsPremium } from '@/hooks/use-premium-status';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
@@ -327,6 +329,7 @@ export function ProfileHeader({
         return null;
     }
   };
+  const premium = useIsPremium(profile.walletAddress);
   const nameSplit = (profile.name ?? '').lastIndexOf(' ');
   const nameHead = nameSplit > 0 ? profile.name.slice(0, nameSplit + 1) : '';
   const nameTail = nameSplit > 0 ? profile.name.slice(nameSplit + 1) : profile.name;
@@ -757,13 +760,14 @@ export function ProfileHeader({
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1">
               <span className="min-w-0 inline-flex items-baseline gap-1">
                 <h2 data-profile-identity className="text-2xl font-bold leading-8 text-white break-words line-clamp-2 [text-wrap:balance]">
-                  {nameHead}
+                  {nameHead && <span className={premium ? 'premium-name' : undefined}>{nameHead}</span>}
                   <span className="inline-flex max-w-full items-center align-baseline whitespace-nowrap">
-                    <span className="min-w-0 truncate">{nameTail}</span>
+                    <span className={cn('min-w-0 truncate', premium && 'premium-name')}>{nameTail}</span>
                     {/* The ceremony flies the badge out of this slot and back
                         into it, so it needs an element to measure. */}
                     <span data-inline-name-badges className="inline-flex shrink-0 items-center">
                       {gluedBadges.map((id, i) => nameBadge(id, i === 0 ? 'ml-1' : 'ml-1.5'))}
+                      {premium && <PremiumMark size={18} className="ml-1.5" />}
                     </span>
                   </span>
                 </h2>

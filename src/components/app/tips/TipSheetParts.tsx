@@ -17,6 +17,7 @@ import { formatCount } from '@/lib/format-count';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { ButtonLoader } from '@/components/app/DeHubLoader';
 import type { GiftTier } from '@/lib/live/gift-tiers';
+import { tipKeyPlace } from './tip-key-place';
 
 /** A still of each gift, drawn from the same art the gift plays with. */
 const giftThumb = (key: string) => `/gift-show/thumbs/${key}.webp`;
@@ -169,10 +170,10 @@ function TipSideRows({ children, mark, label }: { children: ReactNode; mark: Rec
         {children}
       </div>
       {ends.start ? null : (
-        <button type="button" aria-label={label.back} onClick={() => push(-1)} className={cn(ARROW, 'left-0')}><Back className="h-4 w-4" /></button>
+        <button type="button" data-keep-dark aria-label={label.back} onClick={() => push(-1)} className={cn(ARROW, 'left-0')}><Back className="h-4 w-4" /></button>
       )}
       {ends.end ? null : (
-        <button type="button" aria-label={label.on} onClick={() => push(1)} className={cn(ARROW, 'right-0')}><Back className="h-4 w-4 rotate-180" /></button>
+        <button type="button" data-keep-dark aria-label={label.on} onClick={() => push(1)} className={cn(ARROW, 'right-0')}><Back className="h-4 w-4 rotate-180" /></button>
       )}
     </div>
   );
@@ -279,38 +280,66 @@ export function TipGiftGrid({ tiers, selected, onPick, nameOf, priceOf, other, l
   );
 }
 
-/** The amounts of a tip that is not a live gift, as keys to tap. The last key types another one. */
-export function TipAmountGrid({ amounts, selected, onPick, unit, other, label }: {
+const KEY_WIDTH = 112;
+const KEY_GAP = 8;
+
+/**
+ * The amounts of a tip that is not a live gift, as keys to tap, each with the
+ * coin it sends in its corner. The last key types another amount.
+ * They read left to right, a screenful at a time: the first row, then the
+ * second, then the next screenful.
+ */
+export function TipAmountGrid({ amounts, selected, onPick, unit, coin, other, label }: {
   amounts: readonly number[];
   selected: number | null;
   onPick: (amount: number) => void;
   unit: string;
+  /** The picture of what is sent. */
+  coin?: string;
   other: { label: string; onPick: () => void };
   label: { back: string; on: string };
 }) {
-  const KEY = 'flex h-[88px] w-[112px] snap-start flex-col items-center justify-center rounded-xl px-2 ring-1 ring-inset transition-[transform,background-color] active:scale-[0.97]';
+  const box = useRef<HTMLDivElement>(null);
+  const [across, setAcross] = useState(3);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    /* The rows run 16px past this box on each side. A key counts once half of it shows: the eye reads it as part of the screenful. */
+    const read = () => setAcross(Math.max(1, Math.floor((el.clientWidth + 16 + KEY_GAP + KEY_WIDTH / 2) / (KEY_WIDTH + KEY_GAP))));
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(read);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const count = amounts.length + 1;
+  const KEY = 'relative flex h-[88px] w-[112px] snap-start flex-col overflow-hidden rounded-xl ring-1 ring-inset transition-[transform,background-color] active:scale-[0.97]';
   return (
-    <TipSideRows mark={{ 'data-tip-amounts': true }} label={label}>
-      {amounts.map((value) => {
-        const on = selected === value;
-        return (
-          <button
-            key={value}
-            type="button"
-            data-tip-amount-key={value}
-            aria-pressed={on}
-            onClick={() => onPick(value)}
-            className={cn(KEY, on ? 'bg-white/[0.14] ring-white/60' : 'bg-white/[0.06] ring-white/10 [@media(hover:hover)]:hover:bg-white/10')}
-          >
-            <span className="text-[22px] font-semibold leading-7 tabular-nums text-white">{formatCount(value)}</span>
-            <span className="max-w-full truncate text-[11px] leading-4 text-white/60">{unit}</span>
-          </button>
-        );
-      })}
-      <button type="button" data-tip-other-amount onClick={other.onPick} className={cn(KEY, 'bg-transparent ring-white/10 [@media(hover:hover)]:hover:bg-white/[0.06]')}>
-        <span className="max-w-full text-center text-[13px] font-semibold leading-[18px] text-white/80">{other.label}</span>
-      </button>
-    </TipSideRows>
+    <div ref={box}>
+      <TipSideRows mark={{ 'data-tip-amounts': true }} label={label}>
+        {amounts.map((value, i) => {
+          const on = selected === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              data-tip-amount-key={value}
+              aria-pressed={on}
+              onClick={() => onPick(value)}
+              style={tipKeyPlace(i, count, across)}
+              className={cn(KEY, 'items-start pl-3 pt-2.5 text-left', on ? 'bg-white/[0.14] ring-white/60' : 'bg-white/[0.06] ring-white/10 [@media(hover:hover)]:hover:bg-white/10')}
+            >
+              {coin ? <img aria-hidden src={coin} alt="" draggable={false} className="pointer-events-none absolute -bottom-4 -right-4 h-14 w-14" /> : null}
+              <span className="relative text-[22px] font-semibold leading-7 tabular-nums text-white">{formatCount(value)}</span>
+              <span className="relative max-w-[64px] truncate text-[11px] leading-4 text-white/60">{unit}</span>
+            </button>
+          );
+        })}
+        <button type="button" data-tip-other-amount onClick={other.onPick} style={tipKeyPlace(amounts.length, count, across)} className={cn(KEY, 'items-center justify-center bg-transparent px-2 ring-white/10 [@media(hover:hover)]:hover:bg-white/[0.06]')}>
+          <span className="max-w-full text-center text-[13px] font-semibold leading-[18px] text-white/80">{other.label}</span>
+        </button>
+      </TipSideRows>
+    </div>
   );
 }
 

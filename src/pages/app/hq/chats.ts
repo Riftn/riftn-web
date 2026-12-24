@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { heardIt, heardOf, pickNew, wasHeard } from './bag';
 import { posted } from './the-list';
 
@@ -88,5 +88,5 @@ export function useChats(on: boolean) {
     // After the last part it starts again.
     try { localStorage.setItem(HEARD, String(heard() + 1)); } catch { /* From the start next time. */ }
   }, []);
-  return { find, next, known, past, begun, told };
+  return useMemo(() => ({ find, next, known, past, begun, told }), [find, next, known, past, begun, told]);
 }

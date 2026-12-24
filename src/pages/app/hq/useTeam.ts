@@ -383,36 +383,40 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
     return () => { over = true; };
   }, [alarm, prepare, tell]);
 
+  /** What they do when it is their turn. Kept out of the clock below, so nothing on the page can set that back. */
+  const turn = useRef<() => void>(() => undefined);
+  turn.current = () => {
+    const { near, busy, crowd, plan } = latest.current, news = fresh.current; fresh.current = null;
+    if (news && Date.now() - news.at < FRESH_MS) {
+      void converse(news.turns.map(({ who, text, audio }) => ({ who, text, from: audio ? bytes(audio) : null })));
+      return;
+    }
+    const mood = Math.random();
+    // The written chats are what there is most of, so they get most of the turns.
+    if (mood < 0.3 && catchUp()) return;
+    // With company they only say what everyone can hear.
+    if (crowd || mood < 0.85) { void chat(); return; }
+    const who = near >= 0 ? near : Math.floor(Math.random() * desks.length);
+    if (plan[who].lunch) return;
+    const moment = busy[who] && Math.random() < 0.6 ? 'work' : 'idle';
+    void prepare(who, moment).then(() => { if (!mouths.current.size && !withYou() && !latest.current.alarm) void tell(who, moment); });
+  };
   useEffect(() => {
     if (!chatty || elsewhere || alarm) return;
     let wait = 12000;
     spoke.current = Math.max(spoke.current, Date.now());
     const timer = setInterval(() => {
-      const { near, close, busy, crowd, plan } = latest.current;
       // Real people talking to each other come first.
-      if (away() || withYou() || close >= 0 || mouths.current.size || gameVoice.getState().live) return;
+      if (away() || withYou() || latest.current.close >= 0 || mouths.current.size || gameVoice.getState().live) return;
       const since = Date.now() - spoke.current;
       // Real news does not wait as long as small talk.
       if (since < (fresh.current ? 8000 : wait) || (!fresh.current && Date.now() - led.current < LED_MS)) return;
       wait = QUIET_MS * (1 + Math.random());
       spoke.current = Date.now();
-      const news = fresh.current; fresh.current = null;
-      if (news && Date.now() - news.at < FRESH_MS) {
-        void converse(news.turns.map(({ who, text, audio }) => ({ who, text, from: audio ? bytes(audio) : null })));
-        return;
-      }
-      const mood = Math.random();
-      // The written chats are what there is most of, so they get most of the turns.
-      if (mood < 0.3 && catchUp()) return;
-      // With company they only say what everyone can hear.
-      if (crowd || mood < 0.85) { void chat(); return; }
-      const who = near >= 0 ? near : Math.floor(Math.random() * desks.length);
-      if (plan[who].lunch) return;
-      const moment = busy[who] && Math.random() < 0.6 ? 'work' : 'idle';
-      void prepare(who, moment).then(() => { if (!mouths.current.size && !withYou() && !latest.current.alarm) void tell(who, moment); });
+      turn.current();
     }, 1000);
     return () => clearInterval(timer);
-  }, [alarm, catchUp, chat, chatty, converse, elsewhere, prepare, tell, withYou]);
+  }, [alarm, chatty, elsewhere, withYou]);
 
   // The television is off and you walk on in: Kai can't stand it. Once a visit, and never while either of them is out.
   const asked = useRef(false), scenes = useRef<Promise<TvScene[]>>();

@@ -3632,7 +3632,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                         inFlow
                         open={showGiftDrawer && giftStage === 'buy'}
                         onClose={done}
-                        neededDhb={Math.max(1, Number(giftAmount) - (dhbBalance ?? 0))}
                         onFunded={() => { setGiftBalanceVersion(v => v + 1); done(); }}
                       />
                     </Suspense>

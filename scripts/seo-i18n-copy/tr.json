@@ -58,7 +58,7 @@
   },
   "/premium": {
     "h1": "Riftn Extra",
-    "body": "<ul>\n<li>Videolar ve görseller için daha yüksek yükleme sınırları.</li>\n<li>Creator Studio’da öncelikli yapay zekâ kredileri ve daha kısa kuyruklar.</li>\n<li>Ek yer imi klasörleri, kayıtlı promptlar ve profil özelleştirme.</li>\n<li>Özel çıkışlar, rozetler ve topluluk etkinlikleri.</li>\n</ul>\n<p>Riftn Extra aylık faturalandırılır ve ağın tamamında geçerlidir: sosyal, video, müzik ve TV. Bunun yerine Creator Studio planlarını arıyorsanız <a href=\"https://riftn.com/pricing\">fiyatlandırmaya</a> bakın.</p>"
+    "body": "<ul>\n<li>Akışında reklam yok.</li>\n<li>Adının yanında hareketli Premium rozeti.</li>\n<li>İki haftada bir öne çıkarma.</li>\n<li>Profil ziyaretçilerin ve en çok etkileşen takipçilerin.</li>\n<li>Ödenen her ay AI Token'ı: Extra'da 3.300, Family'de 7.900, Extra Large'da 33.300.</li>\n</ul>\n<p>Extra ayda 4.990 Token, Family sen ve 5 kişiye kadar 11.990, Extra Large sen ve 20 kişiye kadar 50.000. Planlar Token bakiyenden yenilenir ve istediğin zaman iptal edilir.</p>"
   },
   "/feedbuilder": {
     "h1": "Riftn Feed Builder",
