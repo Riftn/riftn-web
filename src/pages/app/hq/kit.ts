@@ -126,34 +126,3 @@ export function polish(width: number, depth: number, strength: number, compact: 
   layer.onBeforeRender = (...args) => { if (!drawn) { drawn = true; draw.apply(layer, args); } };
   return { layer, next: () => { drawn = false; } };
 }
-
-/** Paper bits thrown in the air. */
-export function confetti(scene: T.Scene) {
-  const limit = 500, mesh = new T.InstancedMesh(new T.PlaneGeometry(0.07, 0.11), new T.MeshBasicMaterial({ side: T.DoubleSide }), limit);
-  const bits: { p: T.Vector3; v: T.Vector3; spin: number; life: number; color: string }[] = [], pose = new T.Object3D(), tint = new T.Color();
-  const papers = ['#45faff', '#c591ff', '#5dffa8', '#f4f8ff'];
-  mesh.count = 0; mesh.frustumCulled = false; airy(mesh); scene.add(mesh);
-  return {
-    throwAt(from: T.Vector3, amount: number, power: number) {
-      for (let i = 0; i < amount; i++) {
-        const angle = Math.random() * 6.28, reach = Math.sqrt(Math.random()) * power;
-        bits.push({ p: from.clone(), v: at(Math.cos(angle) * reach, (1 + Math.random()) * power * 0.8, Math.sin(angle) * reach), spin: Math.random() * 6, life: 1.7 + Math.random() * 1.7, color: papers[i % 4] });
-      }
-      if (bits.length > limit) bits.splice(0, bits.length - limit);
-    },
-    step(dt: number) {
-      if (!bits.length && !mesh.count) return;
-      for (let i = bits.length; i--;) {
-        const bit = bits[i];
-        bit.life -= dt; bit.spin += dt * 7; bit.v.y -= 4.3 * dt; bit.v.multiplyScalar(1 - dt * 0.9); bit.p.addScaledVector(bit.v, dt);
-        if (bit.life <= 0 || bit.p.y < 0) bits.splice(i, 1);
-      }
-      bits.forEach((bit, i) => {
-        pose.position.copy(bit.p); pose.rotation.set(bit.spin, bit.spin * 0.7, 0); pose.scale.setScalar(Math.min(1, bit.life * 2)); pose.updateMatrix();
-        mesh.setMatrixAt(i, pose.matrix); mesh.setColorAt(i, tint.set(bit.color));
-      });
-      mesh.count = bits.length; mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    },
-  };
-}

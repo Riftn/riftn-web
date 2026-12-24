@@ -150,11 +150,16 @@ export function visitors(scene: T.Scene) {
       const box = seen(bubble), edge = 0.98 - box.width / 2, side = Math.max(-edge, Math.min(edge, box.x)) - box.x;
       // Someone just off to the side still gets their whole bubble on screen.
       if (box.ahead && edge > 0 && side) { box.x += side; bubble.sprite.position.addScaledVector(point.setFromMatrixColumn(camera.matrixWorld, 0), side * box.away / across); }
+      // Someone close is taller than the picture: their words stay under the menu.
+      const top = (camera.aspect < 1 ? 0.6 : 0.78) - box.height, down = Math.min(0, top - box.y);
+      if (box.ahead && down) { box.y += down; bubble.sprite.position.addScaledVector(point.setFromMatrixColumn(camera.matrixWorld, 1), down * box.away / upward); }
       return { bubble, box };
     }).filter(({ box }) => box.ahead);
     lifts(names, bubbles.map(({ box }) => box), bubbles.map(({ bubble }) => bubble.lift), ease(5, dt)).forEach((lift, i) => {
       const { bubble, box } = bubbles[i];
       bubble.lift = lift;
+      // No room left above: the oldest words are over the menu, so they go.
+      if (box.y + lift + box.height > 0.99) bubble.sprite.visible = false;
       bubble.sprite.position.addScaledVector(point.setFromMatrixColumn(camera.matrixWorld, 1), lift * box.away / upward);
     });
   }
@@ -189,13 +194,19 @@ export function visitors(scene: T.Scene) {
     dance(seconds: number) { for (const visitor of here.values()) visitor.dance = seconds; },
     step(dt: number, camera: T.PerspectiveCamera) {
       const you = camera.position;
+      camera.updateMatrixWorld();
+      /** How far in front of you something is, which sets how big it looks. */
+      const depth = (spot: T.Vector3) => Math.max(0.3, -point.set(spot.x, you.y, spot.z).applyMatrix4(camera.matrixWorldInverse).z);
       for (const visitor of here.values()) {
         const { root, body, hand, tag, bubble, goal } = visitor, spot = root.position;
         const gapX = goal[0] - spot.x, gapZ = goal[1] - spot.z, gap = Math.hypot(gapX, gapZ);
         // Close the distance smoothly, or go straight there after a long jump.
         const pull = gap > 5 ? 1 : ease(8, dt), pace = gap > 5 ? 0 : gap * pull / Math.max(dt, 0.001);
         spot.x += gapX * pull; spot.z += gapZ * pull;
-        visitor.grown += (1 - visitor.grown) * ease(6, dt); root.scale.setScalar(visitor.grown);
+        visitor.grown += (1 - visitor.grown) * ease(6, dt); 
+        const away = Math.hypot(you.x - spot.x, you.z - spot.z);
+        // Someone right beside you shrinks instead of filling the screen.
+        root.scale.setScalar(visitor.grown * Math.min(1, 0.25 + away * 0.45));
         visitor.clock += dt;
         visitor.dance = Math.max(0, visitor.dance - dt); visitor.wave = Math.max(0, visitor.wave - dt); visitor.spoke = Math.max(0, visitor.spoke - dt);
         // Pictures always face you, bob in the air, lean into a walk and bounce to a dance.
@@ -205,22 +216,23 @@ export function visitors(scene: T.Scene) {
         body.rotation.set(0, Math.atan2(you.x - spot.x, you.z - spot.z), visitor.lean + party * Math.sin(beat) * 0.3 + hello * Math.sin(visitor.clock * 9) * 0.08);
         body.position.y = HEIGHT + Math.sin(visitor.clock * 1.7) * 0.025 + party * Math.abs(Math.sin(beat)) * 0.13;
         hand.visible = hello > 0; hand.scale.setScalar(Math.max(0.001, hello)); hand.rotation.z = Math.sin(visitor.clock * 11) * 0.42;
-        const away = Math.hypot(you.x - spot.x, you.z - spot.z);
         // Nobody stands inside your eyes.
-        root.visible = away > 0.55;
-        const size = Math.max(0.62, away * 0.155);
-        tag.sprite.visible = root.visible; tag.sprite.position.set(spot.x, (body.position.y + RADIUS + 0.06) * visitor.grown, spot.z); tag.sprite.scale.set(size, size * tag.ratio, 1);
+        root.visible = away > 0.7;
+        const near = depth(spot), size = Math.min(Math.max(0.62, near * 0.155), near * 0.3);
+        tag.sprite.visible = root.visible; tag.sprite.position.set(spot.x, (body.position.y + RADIUS + 0.06) * root.scale.y, spot.z); tag.sprite.scale.set(size, size * tag.ratio, 1);
         const shown = Math.min(1, visitor.spoke * 3);
         bubble.sprite.visible = root.visible && shown > 0; bubble.sprite.material.opacity = shown;
         bubble.sprite.position.set(spot.x, tag.sprite.position.y + 0.02 + size * tag.ratio, spot.z); bubble.sprite.scale.set(size * 1.7, size * 1.7 * bubble.ratio, 1);
       }
-      camera.updateMatrixWorld();
       for (const voice of team.values()) {
-        const { bubble: { sprite, ratio }, spot } = voice, size = Math.max(0.8, Math.hypot(you.x - spot.x, you.z - spot.z) * (camera.aspect < 1 ? 0.31 : 0.36));
+        const { bubble: { sprite, ratio }, spot } = voice, size = depth(spot) * (camera.aspect < 1 ? 0.31 : 0.36);
         voice.spoke = Math.max(0, voice.spoke - dt);
         const shown = Math.min(1, voice.spoke * 3);
         sprite.visible = shown > 0; sprite.material.opacity = shown;
         sprite.position.set(spot.x, 1.9, spot.z); sprite.scale.set(size, size * ratio, 1);
+        // The words of someone at your shoulder are held at arm's length, or they would fill the screen.
+        const ahead = -point.copy(sprite.position).applyMatrix4(camera.matrixWorldInverse).z;
+        if (ahead > 0 && ahead < 0.3) sprite.position.addScaledVector(point.setFromMatrixColumn(camera.matrixWorld, 2), ahead - 0.3);
       }
       makeRoom(dt, camera);
     },

@@ -6,13 +6,20 @@ import { useTranslation } from 'react-i18next';
 import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
 import { formatCount } from '@/lib/format-count';
 import { useActivity } from '../useActivity';
+import { away } from './away';
 import { desks } from './floor';
-import { enter, type Screen } from './scene';
+import { enter } from './scene';
+import type { Screen } from './screens';
+import { code as codeFor } from './code';
 import { briefing, type Evidence } from './briefing';
-import { ago, apps, beats, covering, isOpen, landed, newest, step, tint, useLiveWork, type App, type Work } from './live';
+import { ago, apps, beats, covering, isOpen, landed, newest, step, tint, useCode, useLiveWork, type App, type Work } from './live';
 import { useDeskSpeech } from './useDeskSpeech';
+import { lasted, parts, useOutage, type Part } from './outage';
+import { lines as said } from './lines';
+import { isFeatureStatusEditor } from '@/hooks/use-feature-requests';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { Arrival } from './Arrival';
 import { HqChat } from './HqChat';
 import { useTogether, type Cue, type Turn } from './useTogether';
 import { occasion } from './luck';
@@ -35,6 +42,11 @@ type Props = {
 };
 /** The song, and a breath after it. The server keeps the same gap for the whole room. */
 const PARTY_MS = 21000;
+/** What you were writing when the server went away. */
+const UNSENT = 'riftn.hqUnsent';
+const unsent = () => { try { return localStorage.getItem(UNSENT) ?? ''; } catch { return ''; } };
+const emergency = said.flatMap((moments, who) => (['down', 'snap', 'back'] as const).flatMap(moment =>
+  moments[moment].map((_, i) => '/sounds/hq/voices/' + desks[who].name.toLowerCase() + '/' + moment + '-' + i + '.mp3')));
 
 export default function Office({lists,errors,close,draft,open,embedded}: Props) {
   const { t, i18n } = useTranslation();
@@ -51,7 +63,8 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const [answer, setAnswer] = useState<{ lines: Evidence[]; text: string; audio?: ArrayBuffer | null; coming?: boolean } | null>(null);
   const asked = useRef(0);
   const [failed,fail] = useState(false);
-  const [prompt,write] = useState('');
+  const [ready,setReady] = useState(false), [arriving,setArriving] = useState(true);
+  const [prompt,write] = useState(unsent);
   const [full,setFull] = useState(false);
   const [feed,show] = useState(0);
   const [only,setOnly] = useState<App | null>(null);
@@ -72,7 +85,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     const surface=host.current!;
     const unavailable=()=>fail(true);
     surface.addEventListener('webglcontextlost',unavailable,true);
-    try { game.current=enter(surface,{proximity:setNear,inspect,wall:setSection,pick:setPicked,cheer:()=>party.current()}); } catch { fail(true); }
+    try { game.current=enter(surface,{proximity:setNear,inspect,turn:i=>turnTo.current(i),wall:setSection,pick:setPicked,cheer:()=>party.current(),ready:()=>setReady(true)}); } catch { fail(true); }
     return ()=>{
       surface.removeEventListener('webglcontextlost',unavailable,true);
       game.current?.dispose();game.current=null;root.close();
@@ -81,7 +94,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   useEffect(()=>{
     // Requests move too: pick up new, queued and shipped ones while HQ is open.
     const timer=setInterval(()=>{
-      if(document.hidden)return;
+      if(away())return;
       for(const list of ['feature-requests','feature-requests-in-progress','feature-requests-shipped'])
         void client.invalidateQueries({queryKey:[list],refetchType:'active'});
     },30000);
@@ -90,13 +103,16 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   useEffect(()=>game.current?.pause(desk>=0||failed,desk),[desk,failed]);
   const {walletAddress,isAuthenticated,openLoginModal}=useAuth(), kids=useKidsModeLock();
   const alone=failed||kids;
+  // The board's owners can see what an outage looks like: /build?hq=1&drill=1
+  const [rehearse]=useState(()=>new URLSearchParams(location.search).get('drill')==='1');
+  const outage=useOutage(rehearse && !arriving && isFeatureStatusEditor(walletAddress)), alarm=outage.down.length>0, noServer=outage.down.includes('server');
   const heard=useRef({onTalk:(_:Turn[]):void=>undefined,onParty:(_:string):void=>undefined,onCue:(_:Cue):void=>undefined});
   const together=useTogether({game,on:!alone,embedded,account:isAuthenticated?walletAddress??'':'',
     onTalk:turns=>heard.current.onTalk(turns),onParty:who=>heard.current.onParty(who),onCue:cue=>heard.current.onCue(cue)});
   const sound=useSound(), busyDesks=useRef<boolean[]>([]);
-  const team=useTeam({game,sound,near:section<0?near:-1,desk,busy:busyDesks.current,
+  const team=useTeam({game,sound,near:section<0 && !arriving?near:-1,desk,busy:busyDesks.current,
     known:facts(live.data?.items??[],lists.map(list=>(list??[]).filter(row=>!row.is_private && row.title).slice(0,8).map(({id,title})=>({id,title})))),
-    crowd:together.people.length>0,lead:together.cue});
+    alarm,crowd:together.people.length>0,lead:together.cue});
   const [partying,setPartying]=useState(false), partyEnds=useRef(0);
   const cheering=(channels:string[],what:string)=>{
     partyEnds.current=Date.now()+PARTY_MS;setPartying(true);
@@ -106,7 +122,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   };
   // One celebration at a time, and it is everyone's: the same dances, song and shouts on every screen.
   const celebrate=(who=together.me)=>{
-    if(Date.now()<partyEnds.current)return false;
+    if(alarm || Date.now()<partyEnds.current)return false;
     const what=occasion(who);
     game.current?.cheer(what);cheering([],what);
     return true;
@@ -117,9 +133,60 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     const timer=setTimeout(setPartying,PARTY_MS,false);
     return ()=>clearTimeout(timer);
   },[partying]);
+  /** From the desk you are at to someone else's, or back to where you stood. */
+  const turn=(i:number)=>{
+    speech.stop();
+    if(i<0){select(-1);return;}
+    game.current?.visit(i);
+    inspect(i);
+    if(embedded)draft(desks[i].name);
+  };
+  const turnTo=useRef(turn);turnTo.current=turn;
   const start=()=>{if(celebrate())together.emote('dance');};
   const party=useRef(start);party.current=start;
   const launch=useRef(cheering);launch.current=cheering;
+  const {keep,wail,quiet}=sound;
+  // Everything an emergency needs is fetched while all is well, a little after you walk in.
+  useEffect(()=>{
+    if(!sound.on || (navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)return;
+    const timer=setTimeout(()=>void keep(emergency),12000);
+    return ()=>clearTimeout(timer);
+  },[keep,sound.on]);
+  useEffect(()=>{game.current?.alarm(alarm);},[alarm]);
+  useEffect(()=>{
+    if(!alarm || !sound.on)return;
+    // The browser may still be waiting for a tap before it allows sound.
+    const start=()=>{if(!away())wail();}, timer=setInterval(start,1000);
+    start();
+    return ()=>{clearInterval(timer);quiet();};
+  },[alarm,sound.on,wail,quiet]);
+  const [moment,setMoment]=useState(0);
+  useEffect(()=>{
+    if(!alarm)return;
+    setMoment(Date.now());
+    const timer=setInterval(()=>setMoment(Date.now()),1000);
+    return ()=>clearInterval(timer);
+  },[alarm]);
+  const partNames:Record<Part,string>={site:t('hq.website','Website'),server:t('hq.server','Server')};
+  const clock=lasted(moment-outage.since);
+  const status=alarm?parts.map(part=>{
+    const good=!outage.down.includes(part);
+    return {title:partNames[part],good,note:good?t('hq.working','Working'):t('hq.downFor',{defaultValue:'Down {{time}}',time:clock})};
+  }):[];
+  const posted=JSON.stringify(status);
+  useEffect(()=>{if(posted!=='[]')game.current?.status(JSON.parse(posted));},[posted]);
+  // Chatting to them now gets you an answer, just not a nice one.
+  const mine=[...together.lines].reverse().find(line=>line.from===together.me && line.text)?.id ?? 0, answered=useRef(0);
+  useEffect(()=>{
+    if(mine<=answered.current)return;
+    answered.current=mine;
+    if(alarm)void team.tell(near>=0?near:Math.floor(Math.random()*desks.length),'snap');
+  },[mine,alarm,near,team]);
+  // Words that could not be sent are still here next time, until they are.
+  useEffect(()=>{
+    try{ if(!prompt.trim())localStorage.removeItem(UNSENT);else if(noServer && !outage.drill)localStorage.setItem(UNSENT,prompt.slice(0,1500)); }catch{ /* This visit only. */ }
+  },[prompt,noServer,outage.drill]);
+  const later=t('hq.later','We are down right now. Your words stay here, so you can send them when we are back.');
   const names=[t('hq.requests','Requests'),t('hq.queue','Queued'),t('hq.done','Shipped'),t('hq.live','Live now'),t('hq.summary','Overview')];
   const waiting=t('hq.loading','Loading…'), unavailable=t('hq.unavailable','Unavailable');
   const items=lists.map(list=>list?.filter(row=>!row.is_private).slice(0,16));
@@ -164,22 +231,24 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   const overview=[...(live.data?totals.map(({app,open,done})=>appNames[app]+' · '+progress+' '+formatCount(open)+' · '+today+' '+formatCount(done)):[idle]),
     ...items.map((list,i)=>names[i]+' · '+(errors[i]?unavailable:list?.length??waiting)),
     activity.history?'Riftn Git · '+formatCount(activity.history.commits)+' '+t('hq.commits','commits')+' · '+activity.history.asOf:activity.error?unavailable:waiting];
+  const broken=outage.down.map(part=>partNames[part]).join(' + ')+' '+t('hq.down','down');
   const screens:Screen[]=desks.map((_,i)=>{
-    if(i===0)return {title:names[0],rows:rows[0].map(text=>({text})),busy:!!openTotal};
-    const mine=covering(work,beats[i]), open=mine.filter(isOpen);
-    const lines=open.length?open:mine;
+    if(alarm)return {title:broken,job:t('hq.fixingIt','Getting it back up'),busy:true,alert:true};
+    if(i===0)return {title:names[0],job:rows[0][0],busy:!!openTotal};
+    const mine=covering(work,beats[i]), open=mine.filter(isOpen), item=newest(open) ?? newest(mine);
     return {
       title:i===4?names[3]:beats[i].map(app=>appNames[app]).join(' + '),
       count:live.data?formatCount(open.length):undefined,
       busy:!!open.length,
-      rows:lines.length?lines.slice(0,4).map(item=>({
-        text:(beats[i].length>1?appNames[item.app]+' · ':'')+label(item),note:steps[step(item)]+' · '+age(item),color:tint[step(item)],
-      })):[{text:idle}],
+      job:item?label(item):idle,
+      note:item && (beats[i].length>1?appNames[item.app]+' · ':'')+steps[step(item)]+' · '+age(item),
     };
   });
   busyDesks.current=screens.map(({busy})=>busy);
   const signature=JSON.stringify(screens);
   useEffect(()=>{game.current?.update(JSON.parse(signature));},[signature]);
+  const typed=JSON.stringify(useCode().data ?? null);
+  useEffect(()=>{game.current?.write(codeFor(JSON.parse(typed) ?? undefined));},[typed]);
   // The back wall: everything still on its way out, up to fifty per app.
   const lots=apps.map(app=>{
     const mine=work.filter(item=>item.app===app && item.stage!=='released'), open=mine.filter(isOpen), out=launched.filter(item=>item.app===app);
@@ -210,6 +279,16 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     };
     const mine = ++asked.current;
     speech.stop();
+    if (alarm && question.trim()) {
+      // They snap at you first. With the server up, a real answer still follows.
+      const line = team.tell(desk,'snap');
+      if (noServer || !robot || kids) {
+        setAnswer({lines:[],text:later});
+        if (requestId) tellApp(later,true);
+        return;
+      }
+      void line;
+    }
     if (robot && question.trim() && !kids) {
       // The robot answers for itself, and the board is there when it can't.
       setAnswer({lines:[],text:waiting,coming:true});
@@ -281,8 +360,9 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   return createPortal(<dialog ref={modal} className="night-hq" tabIndex={-1} aria-label="Riftn HQ"
     onCancel={e=>{e.preventDefault();if(desk>=0)select(-1);else close();}}>
     <div className="hq-world" ref={host}/>
+    {arriving && <Arrival loaded={ready || failed?1:.85} leave={close} done={()=>setArriving(false)}/>}
     <p className="sr-only" role="status">{news}</p>
-    <header><strong><i aria-hidden="true"/>Riftn HQ</strong><div><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
+    <header><img className="hq-logo" src="/hq/logo.svg" alt="Riftn HQ" width="147" height="32"/><div><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
       {sound.on?<Volume aria-hidden="true"/>:<VolumeX aria-hidden="true"/>}</button>
       <button className="hq-sound hq-chatter" data-off={!team.chatty || undefined} aria-label={team.chatty?t('hq.chatterOff','Stop the team chatting'):t('hq.chatterOn','Let the team chat')} onClick={team.toggle}><Messages aria-hidden="true"/></button>
       <button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></div></header>
@@ -292,7 +372,9 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
         {!failed && <button aria-pressed={section>=0} onClick={()=>game.current?.wall()}><span aria-hidden="true">06</span>{t('hq.wall','Wall')}</button>}</nav>
       {section>=0 && <nav className="hq-apps" aria-label={t('hq.wall','Wall')}>{apps.map((app,i)=>
         <button key={app} aria-pressed={section===i} onClick={()=>game.current?.wall(i)}>{appNames[app]} <b>{formatCount(lots[i].lines.length)}</b></button>)}</nav>}
-      {latest && section<0 && <button className="hq-ticker" key={latest.id+latest.at} data-stale={live.isError || undefined}
+      {alarm && section<0 && <p className="hq-ticker hq-alert" role="alert"><i aria-hidden="true"/><b>{broken}</b><span aria-hidden="true">{clock}</span>
+        {outage.drill && <small>{t('hq.drill','Preview, only you see this')}</small>}</p>}
+      {latest && !alarm && section<0 && <button className="hq-ticker" key={latest.id+latest.at} data-stale={live.isError || undefined}
         aria-label={names[3]+' · '+progress+' '+formatCount(openTotal)} onClick={()=>inspect(4)}>
         <i aria-hidden="true"/><b>{live.isError?t('hq.reconnecting','Reconnecting'):names[3]} {openTotal>0 && formatCount(openTotal)}</b>
         <span>{appNames[latest.app]} · {steps[step(latest)]} · {label(latest)}</span>{!launched.length && <small>{age(latest)}</small>}</button>}
@@ -332,12 +414,11 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
           <button className="hq-cheer" aria-label={t('common.next','Next')} onClick={()=>game.current?.slide(1)}>›</button></div>
       </footer>}
       {!failed && section<0 && <footer>
-        <small>{t('hq.move','Drag to look · Move with arrows or WASD')}</small>
         <div>{near>=0 && <button onClick={()=>inspect(near)}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
             <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
           </svg>{t('hq.talk','Talk to')} {desks[near].name} <kbd>E</kbd></button>}
-          <button className="hq-cheer" disabled={partying} onClick={start}>{t('hq.celebrate','Celebrate')} <kbd>C</kbd></button></div>
+          <button className="hq-cheer" disabled={partying || alarm} onClick={start}>{t('hq.celebrate','Celebrate')} <kbd>C</kbd></button></div>
       </footer>}
     </>}
     {!alone && <HqChat together={together} hidden={desk>=0 || section>=0} voice={!embedded} signIn={()=>{
@@ -347,11 +428,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     {person && <section>
       <div className="hq-line"><strong>{person.name} · {person.role}</strong><button onClick={()=>select(-1)}>{t('hq.back','Back')}</button></div>
       <nav>{desks.map((d,i)=><button key={d.name} aria-pressed={desk===i} onClick={()=>{
-        if(i===desk)return;
-        speech.stop();
-        game.current?.visit(i);
-        inspect(i);
-        if(embedded)draft(d.name);
+        if(i!==desk)turn(i);
       }}>{d.name}</button>)}</nav>
       <nav>{names.map((name,i)=><button key={i} aria-pressed={feed===i} onClick={()=>{speech.stop();asked.current++;setAnswer(null);show(i);}}>{name}</button>)}</nav>
       {answer ? <div className="hq-list hq-answer" ref={answerRef} aria-live="polite">
@@ -381,7 +458,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
           <div className="hq-line"><HoldToTalkButton beforeStart={()=>{speech.stop();sound.hush();return false;}} disabled={prompt.length>=1500}
             onText={text=>{const said=(prompt+' '+text).trim().slice(0,1500);write(said);ask(said);}}/>
             <button className="hq-ask" onClick={()=>ask(prompt)}>{t('notifications.catchUp.ask')}</button>
-            <button disabled={!prompt.trim()} onClick={()=>setFull(!draft(person.name+' · '+prompt.trim()))}>{t('hq.review','Review in Build')} →</button></div>
+            <button disabled={!prompt.trim()} onClick={()=>{if(noServer)ask(prompt);else setFull(!draft(person.name+' · '+prompt.trim()));}}>{t('hq.review','Review in Build')} →</button></div>
         </>}
     </section>}
   </dialog>,document.body);

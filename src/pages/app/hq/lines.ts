@@ -1,5 +1,5 @@
 /** Everything the team can say. Each line is a recording in /sounds/hq/<name>/<moment>-<place in the list>.mp3, so keep the order. */
-export type Moment = 'hello' | 'tap' | 'work' | 'idle' | 'live' | 'party' | 'report' | 'wait' | 'lost';
+export type Moment = 'hello' | 'tap' | 'work' | 'idle' | 'live' | 'party' | 'report' | 'wait' | 'lost' | 'down' | 'snap' | 'back';
 
 export const lines: Record<Moment, string[]>[] = [
   {
@@ -55,6 +55,22 @@ export const lines: Record<Moment, string[]>[] = [
     lost: [
       'Nope! No idea! Sorry!',
       'My voice box is hot! Ask me again later!',
+    ],
+    down: [
+      'We are down! We are down! Everybody type faster!',
+      'Red light! Red light! I do not like the red light!',
+      'I am pressing every key! Something has to work!',
+      'Who unplugged it? It was not me! Was it me?',
+    ],
+    snap: [
+      'Not now! Can you not see the red lights?',
+      'A question? Now? Really? Now?',
+      'Take a number! The number is later!',
+      'Questions later! Panic first!',
+    ],
+    back: [
+      'It is back! It is back! Can I breathe now?',
+      'We fixed it! Somebody hold me!',
     ],
   },
   {
@@ -112,6 +128,22 @@ export const lines: Record<Moment, string[]>[] = [
       'I looked everywhere. I do not know.',
       'I am resting my voice. Try me again later.',
     ],
+    down: [
+      'Nobody touch anything. Except everything. Fix it.',
+      'I am calm. This is my calm voice.',
+      'Something is broken, and it is not my corners.',
+      'Kai, stop spinning and pass me that cable.',
+    ],
+    snap: [
+      'I am holding this up with both hands. Not now.',
+      'Do I look available? I am flashing red.',
+      'You want something new? I want something that works.',
+      'Put it on the pile. The pile is on fire.',
+    ],
+    back: [
+      'It is back. I was never worried.',
+      'We are up. My hair would be a mess, if I had any.',
+    ],
   },
   {
     hello: [
@@ -167,6 +199,22 @@ export const lines: Record<Moment, string[]>[] = [
     lost: [
       'No results. I even turned myself off and on.',
       'My voice is on silent for now. Try later.',
+    ],
+    down: [
+      'No signal! No signal anywhere!',
+      'I tried turning it off and on. Twice!',
+      'Every phone on this desk is ringing!',
+      'Which cable? They are all the same cable!',
+    ],
+    snap: [
+      'I have nine cables in my teeth! Later!',
+      'Can it wait? It can wait. It is waiting.',
+      'Do not poke me! I am holding up a wall!',
+      'Call back later! Everybody else is!',
+    ],
+    back: [
+      'Signal! Sweet, beautiful signal!',
+      'We are back. Nobody ask me which cable it was.',
     ],
   },
   {
@@ -224,6 +272,22 @@ export const lines: Record<Moment, string[]>[] = [
       'I am afraid that episode is missing.',
       'That is all for tonight. Tune in later.',
     ],
+    down: [
+      'We have lost the picture! I repeat, we have lost the picture!',
+      'Technical difficulties! The worst kind of show!',
+      'Keep typing! The audience is waiting!',
+      'I did not rehearse for this!',
+    ],
+    snap: [
+      'Not during my disaster scene!',
+      'Questions are for after the show!',
+      'Do you heckle the firefighters too?',
+      'Security! There is a human with ideas!',
+    ],
+    back: [
+      'And we are back on the air! Applause!',
+      'What a comeback! I cried. Oil, mostly.',
+    ],
   },
   {
     hello: [
@@ -279,6 +343,22 @@ export const lines: Record<Moment, string[]>[] = [
     lost: [
       'Even I cannot see that.',
       'My voice must recharge. Return later.',
+    ],
+    down: [
+      'All hands to your desks. This is the bad kind of red.',
+      'I see the problem. It is everywhere.',
+      'Nobody panic. I am panicking for all of us.',
+      'Echo. Stop pressing everything.',
+    ],
+    snap: [
+      'Traveller. Read the room. It is red.',
+      'Your question is noted. And ignored. For now.',
+      'I contain the universe. I do not contain patience.',
+      'Step away from the desk. Slowly.',
+    ],
+    back: [
+      'Systems restored. We shall never speak of this.',
+      'The lights are white again. Good work, crew.',
     ],
   },
 ];

@@ -56,7 +56,6 @@ import { toast } from 'sonner';
 import { wasShownToUser } from '@/lib/chat-refusal';
 import { useBuyAlerts, type BuyAlertMessage } from '@/hooks/use-buy-alerts';
 import { BuyAlertCard } from './BuyAlertCard';
-import { AssistantReplyCard } from './AssistantReplyCard';
 import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
 import { isAssistantAddress } from '@/lib/assistant';
 import { useAssistantReplies, useAssistantReplyEngine } from '@/hooks/use-assistant-replies';
@@ -367,7 +366,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       userName: 'assistant',
       content: r.content,
       timestamp: r.timestamp,
-      type: 'assistant_reply' as Message['type'],
+      type: 'text',
       replyTo: r.replyToName ? { id: '', content: '', senderName: r.replyToName } : undefined,
     }));
 
@@ -932,7 +931,10 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   // unread marker does. Kept as one memoised list so scroll-driven state
   // (the jump button, unread counts) re-renders the frame, not every line.
   const messageRows = useMemo(() => filteredMessages.map((message) => {
-      const replyTargetId = message.replyTo?.id;
+      // @assistant's lines take reactions, replies and the full menu like any
+      // other. A reply that only exists on this screen can't be acted on.
+      const assistant = isAssistantAddress(message.userId) || message.id.startsWith('assistant-reply-');
+      const saved = !assistant || canPickLine(message);
       const row = (
       message.id.startsWith('buy-alert-') ? (
         buyBotHidden ? null : (
@@ -943,47 +945,38 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             onHide={hideBuyBot}
           />
         )
-      ) : isAssistantAddress(message.userId) || message.id.startsWith('assistant-reply-') ? (
-        <AssistantReplyCard
-          key={message.id}
-          rowId={chatMessageDomId(message.id)}
-          content={message.content}
-          timestamp={message.timestamp}
-          replyToName={message.replyTo?.senderName}
-          onReplyPress={replyTargetId ? () => handleReplyPress(replyTargetId) : undefined}
-          onReply={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? () => handleReply(message) : undefined}
-        />
       ) : (
       <ChatMessage
         key={message.clientKey ?? message.id}
         message={message}
-        showActions={isModerator}
+        assistant={assistant}
+        showActions={isModerator && saved}
         moderators={roomDetails?.moderators}
         currentUserAddress={walletAddress || undefined}
-        onBan={canBanSender(message.userId) ? handleBanUser : undefined}
-        onUnban={handleUnbanUser}
+        onBan={!assistant && canBanSender(message.userId) ? handleBanUser : undefined}
+        onUnban={assistant ? undefined : handleUnbanUser}
         onDelete={handleDeleteMessage}
         onEdit={handleEditMessage}
-        onReact={isAuthenticated ? addReaction : promptSignIn}
+        onReact={!saved ? undefined : isAuthenticated ? addReaction : promptSignIn}
         onRemoveReaction={removeReaction}
-        onReply={isAuthenticated ? handleReply : undefined}
-        onReplyPress={handleReplyPress}
+        onReply={isAuthenticated && saved ? handleReply : undefined}
+        onReplyPress={message.replyTo?.id ? handleReplyPress : undefined}
         onRetrySend={retrySend}
         onDiscardSend={discardSend}
-        onSeeMessages={handleSeeMessages}
+        onSeeMessages={saved ? handleSeeMessages : undefined}
         onCopyLink={canLinkMessage(message.id) ? handleCopyLink : undefined}
         onForward={isAuthenticated && /^[0-9a-f]{24}$/i.test(message.id) ? setForwardLine : undefined}
         onSelect={isAuthenticated && canPickLine(message) ? startPick : undefined}
         replying={!!replyTo && replyTo.id === message.id}
         onTogglePin={isModerator ? handleTogglePin : undefined}
-        onMoveToDebate={isModerator && selectedRoomId === 'global' && /^[0-9a-f]{24}$/i.test(message.id) && !message.movedToDebate ? handleMoveToDebate : undefined}
+        onMoveToDebate={isModerator && !assistant && selectedRoomId === 'global' && /^[0-9a-f]{24}$/i.test(message.id) && !message.movedToDebate ? handleMoveToDebate : undefined}
         isPinned={pinnedMessage?.id === message.id}
-        onDownvote={selectedRoomId === 'global' && !staff.includes(message.userId.toLowerCase())
+        onDownvote={selectedRoomId === 'global' && !assistant && !staff.includes(message.userId.toLowerCase())
           ? (isAuthenticated ? toggleDownvote : promptSignIn)
           : undefined}
         lineActions
         onSignIn={isAuthenticated ? undefined : promptSignIn}
-        onTip={selectedRoomId === 'global' && /^[0-9a-f]{24}$/i.test(message.id)
+        onTip={selectedRoomId === 'global' && !assistant && /^[0-9a-f]{24}$/i.test(message.id)
           ? (isAuthenticated ? handleTip : promptSignIn)
           : undefined}
       />
