@@ -292,7 +292,7 @@ function AllSection({
   // Every chart shows its own placeholder under its real title, so the page
   // keeps its shape while the songs load.
   return (
-    <div data-music-wide={wide ? '' : undefined} className={wide ? "space-y-7 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-7 pb-32"}>
+    <div data-music-sections data-music-wide={wide ? '' : undefined} className={wide ? "space-y-7 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-7 pb-32"}>
       {audioChart}
       {videoChart}
       <div>

@@ -42,7 +42,7 @@ export function artwork(way: Way, words: Words, logo?: HTMLImageElement, face?: 
   if (!g) return canvas;
   [way === 'vault' ? words.opening : words.checking, way === 'vault' ? words.aboard : words.cleared].forEach((text, i) => {
     const middle = 1536, top = i * 256;
-    if (way === 'vault' && logo) g.drawImage(logo, middle - 250, top + 18, 500, 500 * 213 / 976);
+    if (way === 'vault' && logo) g.drawImage(logo, middle - 280, top + 18, 560, 560 * 213 / 1122);
     g.font = `700 ${way === 'vault' ? 54 : 68}px ${FONT}`; g.textAlign = 'center'; g.fillStyle = way === 'pass' && i ? '#a6ffd0' : '#e8eefb'; g.fillText(short(g, text, 960), middle, top + (way === 'vault' ? 216 : 150)); g.textAlign = 'left';
   });
   if (way === 'vault') {
@@ -57,7 +57,7 @@ export function artwork(way: Way, words: Words, logo?: HTMLImageElement, face?: 
   const x = 162, y = 12, w = 700, h = 1000, left = x + 70, inner = w - 140;
   const slab = g.createLinearGradient(x, y, x + w, y + h); slab.addColorStop(0, '#2b3854'); slab.addColorStop(0.42, '#121a2b'); slab.addColorStop(1, '#0a0f1a'); g.fillStyle = slab; g.fillRect(x, y, w, h);
   g.fillStyle = '#04060b'; g.beginPath(); g.roundRect(x + w / 2 - 62, y + 30, 124, 20, 10); g.fill();
-  if (logo) g.drawImage(logo, left, y + 92, 330, 330 * 213 / 976);
+  if (logo) g.drawImage(logo, left, y + 92, 380, 380 * 213 / 1122);
   mark(g, x + w - 112, y + 128, 84, '#ffffff');
   const size = inner, top = y + 206, room = 440;
   g.save(); g.beginPath(); g.roundRect(left, top, size, room, 44); g.clip();

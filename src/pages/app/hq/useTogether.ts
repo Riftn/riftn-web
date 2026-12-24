@@ -4,9 +4,10 @@ import { DEHUB_API_BASE, getAuthToken, isTokenExpired, refreshTokenShared } from
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 import type { enter } from './scene';
 import type { Spot, Visitor } from './visitors';
+import { act, hear, settle, write, type Heard, type Said } from './chat-log';
 
-/** A line in chat. A wave or a celebration is a line with no words. */
-export type Said = { id: number; from: string; name: string; text: string; did?: 'wave' | 'dance' };
+export type { Said };
+
 export type Refusal = 'signin' | 'slow' | 'refused' | 'banned' | 'away' | 'empty';
 type Bridge = { postMessage: (message: string) => void };
 type Snapshot = [id: string, ...pose: Spot][];
@@ -14,7 +15,9 @@ type Snapshot = [id: string, ...pose: Spot][];
 /** What the team talks about next: which of the saved conversations, and the work it is about. */
 export type Cue = { kind: 'news' | 'talk'; pick: number; about?: string };
 
-const KEEP = 60;
+/** How long to wait before asking for a place, or sending your words, once more. */
+const AGAIN_MS = 3000;
+const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
 
 /** The account's sign-in. Inside the app the page has none of its own, so it asks the app. */
 export function signIn(embedded: boolean, signal: AbortSignal): Promise<string> {
@@ -61,14 +64,19 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
   /** The conversation everyone in the room is about to hear. */
   onCue: (cue: Cue) => void;
 }) {
-  const told = useRef({ onTalk, onParty, onCue }); told.current = { onTalk, onParty, onCue };
-  const [state, setState] = useState<'joining' | 'in' | 'moved'>('joining');
+    const [state, setState] = useState<'joining' | 'in' | 'moved'>('joining');
   const [guest, setGuest] = useState(true);
   const [me, setMe] = useState('');
   const [people, setPeople] = useState<Visitor[]>([]);
   const [lines, setLines] = useState<Said[]>([]);
   const [waves, setWaves] = useState(0);
+  const told = useRef({ onTalk, onParty, onCue, lines }); told.current = { onTalk, onParty, onCue, lines };
   const line = useRef<Socket | null>(null);
+  /** Every id you have had here: coming back after a dropped connection gives you a new one. */
+  const mineIds = useRef(new Set<string>());
+  /** Your words that are not out yet, oldest first. They go one at a time, and wait while the line is down. */
+  const outbox = useRef<{ text: string; done: (trouble?: Refusal) => void }[]>([]);
+  const flush = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     if (!on) return;
@@ -76,7 +84,39 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
     let socket: Socket | undefined, timer: ReturnType<typeof setInterval> | undefined, mine = '', sent = '', token = '';
     let here: Visitor[] = [];
     const show = (next: Visitor[]) => { here = next; setPeople(next); game.current?.others.all(next); };
-    const hear = (said: Said[]) => setLines(old => [...old.filter(({ id }) => !said.some(line => line.id === id)), ...said].slice(-KEEP));
+    const add = (heard: Heard[]) => setLines(old => hear(old, heard, mineIds.current));
+    let seated = false, sending = false;
+    const take = () => socket!.timeout(5000).emitWithAck('quick', { pose: game.current?.where() }).catch(() => undefined) as Promise<{ ok?: boolean; error?: string } | undefined>;
+    flush.current = async () => {
+      if (sending) return;
+      sending = true;
+      while (seated && socket?.connected && outbox.current.length) {
+        const [{ text, done }] = outbox.current;
+        const { error }: { error?: Refusal } = await socket.timeout(8000).emitWithAck('chat', { text }).catch(() => ({ error: 'away' }));
+        if (life.signal.aborted) return;
+        if (error === 'slow') { await wait(1200); continue; }
+        if (error === 'away') {
+          // Maybe it arrived and only the answer was lost. Walking in again brings the latest lines, which settles it.
+          seated = false;
+          if (socket.connected) void enter();
+          break;
+        }
+        // The latest lines may have settled this one while its answer was on the way.
+        if (outbox.current[0]?.done !== done) continue;
+        outbox.current.shift();
+        setLines(old => settle(old, text, !error)); done(error);
+      }
+      sending = false;
+    };
+    const enter = async () => {
+      const at = socket!;
+      while (!seated && at.connected && !life.signal.aborted) {
+        const seat = await take();
+        if (seat?.error === 'signin') { setGuest(true); return; }
+        if (seat?.ok) return;
+        await wait(AGAIN_MS);
+      }
+    };
     setState('joining');
     void Promise.all([import('socket.io-client'), signIn(embedded, life.signal)]).then(([{ io }, account]) => {
       if (life.signal.aborted) return;
@@ -92,13 +132,12 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
         // Someone's activity leads to the floor they are on. Full or closed, or no floor asked for: the busiest one.
         const floor = new URLSearchParams(location.search).get('floor');
         const seat: { ok?: boolean; error?: string } = floor ? await line.timeout(5000).emitWithAck('join', { code: floor, pose }).catch(() => ({})) : {};
-        if (seat.ok || !line.connected) return;
-        const any: { error?: string } | undefined = seat.error === 'signin' ? seat : await line.timeout(5000).emitWithAck('quick', { pose }).catch(() => undefined);
-        if (any?.error === 'signin') setGuest(true);
+        if (seat.error === 'signin') setGuest(true);
+        else if (!seat.ok) void enter();
       });
-      socket.on('disconnect', () => { setState(now => now === 'moved' ? now : 'joining'); show([]); });
+      socket.on('disconnect', () => { seated = false; setState(now => now === 'moved' ? now : 'joining'); show([]); });
       socket.on('lobby', ({ you, players }: { you: string; players: Visitor[] }) => {
-        mine = you; sent = ''; setMe(you); setState('in');
+        mine = you; sent = ''; mineIds.current.add(you); setMe(you); setState('in');
         show(players.filter(({ id }) => id !== you));
       });
       socket.on('joined', (visitor: Visitor) => show([...here.filter(({ id }) => id !== visitor.id), visitor]));
@@ -111,16 +150,21 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
         // Your own wave comes back once everyone has it, so what you see is what they saw.
         if (id === mine && e === 'wave') { game.current?.wavedAt(); setWaves(n => n + 1); }
         const name = here.find(visitor => visitor.id === id)?.name ?? '';
-        setLines(old => {
-          // Doing it again moves the line, it does not fill the chat. Just after the last id, so the next words still follow it.
-          const rest = old.filter((line, i) => line.did !== e || line.from !== id || i < old.length - 1);
-          return [...rest, { id: (old[old.length - 1]?.id ?? 0) + 0.001, from: id, name, text: '', did: e }].slice(-KEEP);
-        });
+        setLines(old => act(old, id, name, e));
       });
       socket.on('talk', ({ turns }: { turns: Turn[] }) => told.current.onTalk(turns));
       socket.on('cue', (cue: Cue) => told.current.onCue(cue));
-      socket.on('past', hear);
-      socket.on('chat', (said: Said) => { hear([said]); if (said.from !== mine) game.current?.others.say(said.from, said.text); });
+      // Comes with your place on the floor, so from here your words can go out.
+      socket.on('past', (heard: Heard[]) => {
+        add(heard);
+        const known = new Set(told.current.lines.map(({ no }) => no));
+        for (const { id, from, text } of heard) {
+          const at = known.has(id) || !mineIds.current.has(from) ? -1 : outbox.current.findIndex(entry => entry.text === text);
+          if (at >= 0) outbox.current.splice(at, 1)[0].done();
+        }
+        seated = true; flush.current();
+      });
+      socket.on('chat', (said: Heard) => { add([said]); if (said.from !== mine) game.current?.others.say(said.from, said.text); });
       // The same account opened HQ somewhere else, and the newest one stays.
       socket.on('closed', () => { setState('moved'); show([]); socket?.disconnect(); });
       if (!embedded) {
@@ -141,12 +185,15 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
     };
   }, [on, embedded, account, game]);
 
-  const say = useCallback(async (text: string): Promise<Refusal | undefined> => {
-    if (!line.current?.connected) return 'away';
-    const reply: { error?: Refusal } = await line.current.timeout(8000).emitWithAck('chat', { text }).catch(() => ({ error: 'away' }));
-    return reply.error;
-  }, []);
+  /** Puts your words in the chat at once and sends them. Settles when they are out, or with why they can't be. */
+  const say = useCallback((text: string) => new Promise<Refusal | undefined>(done => {
+    setLines(old => write(old, '', text));
+    outbox.current.push({ text, done });
+    flush.current();
+  }), []);
   const emote = useCallback((e: 'wave' | 'dance') => { line.current?.emit('emote', { e }); }, []);
   const cue = useCallback((next: Cue) => { line.current?.emit('cue', next); }, []);
-  return { state, guest, me, people, lines, waves, say, emote, cue };
+  /** Whether a line in chat is your own, from before a reconnect too. */
+  const own = useCallback(({ from }: Said) => !from || mineIds.current.has(from), []);
+  return { state, guest, me, own, people, lines, waves, say, emote, cue };
 }

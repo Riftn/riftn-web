@@ -59,14 +59,16 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
   scene.add(airy(pane), wall);
   wall.position.set(0, glass.y, glass.z + 0.03); wall.scale.setScalar(size);
 
+  /** 0 shows the lists, 1 the headlines. One is gone before the other comes, so their words are never on top of each other. */
+  const swap = { value: 0 };
   // Columns are reused as they slide out of view, so a long list costs no more than a short one.
   const shape = new T.PlaneGeometry(columnWidth, pages.height, 12, 1);
   const columns = Array.from({ length: shown + 2 }, () => {
     const { ctx, map } = surface(wide, tall);
     const mesh = new T.Mesh(shape, new T.ShaderMaterial({
-      uniforms: { map: { value: map }, reach: { value: glass.width / 2 }, far: uniforms.far }, transparent: true, depthWrite: false,
+      uniforms: { map: { value: map }, reach: { value: glass.width / 2 }, swap }, transparent: true, depthWrite: false,
       vertexShader: 'varying vec2 at; varying float side; void main() { at = uv; vec4 p = modelMatrix * vec4(position, 1.); side = p.x; p.z += ' + bend + ' * p.x * p.x; gl_Position = projectionMatrix * viewMatrix * p; }',
-      fragmentShader: 'uniform sampler2D map; uniform float reach, far; varying vec2 at; varying float side; void main() { vec4 c = texture2D(map, at, -.6); gl_FragColor = vec4(c.rgb * 1.05, c.a * (1. - far) * smoothstep(reach - .015, reach - .1, abs(side))); }',
+      fragmentShader: 'uniform sampler2D map; uniform float reach, swap; varying vec2 at; varying float side; void main() { vec4 c = texture2D(map, at, -.6); gl_FragColor = vec4(c.rgb * 1.05, c.a * smoothstep(.45, 0., swap) * smoothstep(reach - .015, reach - .1, abs(side))); }',
     }));
     mesh.renderOrder = 3; wall.add(airy(mesh));
     return { ctx, map, mesh, key: '' };
@@ -76,9 +78,9 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
   const posters = Array.from({ length: shown }, (_, i) => {
     const { ctx, map } = surface(wide, tall);
     const mesh = new T.Mesh(shape, new T.ShaderMaterial({
-      uniforms: { map: { value: map }, far: uniforms.far }, transparent: true, depthWrite: false,
+      uniforms: { map: { value: map }, swap }, transparent: true, depthWrite: false,
       vertexShader: 'varying vec2 at; void main() { at = uv; vec4 p = modelMatrix * vec4(position, 1.); p.z += ' + bend + ' * p.x * p.x; gl_Position = projectionMatrix * viewMatrix * p; }',
-      fragmentShader: 'uniform sampler2D map; uniform float far; varying vec2 at; void main() { vec4 c = texture2D(map, at, -.6); gl_FragColor = vec4(c.rgb * 1.1, c.a * far); }',
+      fragmentShader: 'uniform sampler2D map; uniform float swap; varying vec2 at; void main() { vec4 c = texture2D(map, at, -.6); gl_FragColor = vec4(c.rgb * 1.1, c.a * smoothstep(.55, 1., swap)); }',
     }));
     mesh.position.x = (i - (shown - 1) / 2) * columnWidth; mesh.renderOrder = 3; wall.add(airy(mesh));
     return { g: ctx, map, mesh, key: '' };
@@ -168,11 +170,14 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
       return place && row >= 0 && row < rows ? sections[place.section].lines[place.page * rows + row]?.id : undefined;
     },
     /** The app whose headline is at a point on the glass, while headlines show. */
-    app(point: T.Vector3) { return uniforms.far.value > 0.5 ? T.MathUtils.clamp(Math.floor((point.x + glass.width / 2) / columnWidth / size), 0, shown - 1) : undefined; },
+    app(point: T.Vector3) { return swap.value > 0.5 ? T.MathUtils.clamp(Math.floor((point.x + glass.width / 2) / columnWidth / size), 0, shown - 1) : undefined; },
     pick(id: string) { picked = id; },
     step(dt: number, time: number, idle: boolean, away: number) {
       const far = T.MathUtils.smoothstep(away, 5.2, 7.4);
-      uniforms.far.value = far; posters.forEach(({ mesh, key }) => { mesh.visible = far > 0.01 && !!key; });
+      uniforms.far.value = far;
+      // Which of the two you get has some give, so standing on the line does not flip it back and forth.
+      swap.value = T.MathUtils.clamp(swap.value + (away > (swap.value > 0.5 ? 6 : 6.6) ? dt : -dt) / 0.4, 0, 1);
+      posters.forEach(({ mesh, key }) => { mesh.visible = swap.value > 0.55 && !!key; });
       if (!strip.length) return;
       if (settle > 0 && (settle -= dt) <= 0) goal = snap(goal);
       // Left alone, it moves on to the next app by itself.
@@ -185,7 +190,7 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
         const index = from + i, column = columns[((index % columns.length) + columns.length) % columns.length];
         column.mesh.position.x = (index - spot) * columnWidth;
         draw(column, index);
-        if (far > 0.99 || Math.abs(column.mesh.position.x) > (pages.width + columnWidth) / 2) column.mesh.visible = false;
+        if (swap.value > 0.45 || Math.abs(column.mesh.position.x) > (pages.width + columnWidth) / 2) column.mesh.visible = false;
       }
     },
     /** Draws what is behind the glass, from where the visitor stands. */
