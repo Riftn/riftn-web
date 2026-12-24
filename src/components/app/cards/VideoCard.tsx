@@ -161,6 +161,8 @@ import { openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { TipModalLazy as TipModal } from '../modals/TipModalLazy';
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
+import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
+import { PrivateLiveChatNote, PrivateLiveCover } from '../live/private/PrivateLiveCover';
 import type { ReplayPhase } from '@/lib/live-replay';
 import { useLiveReplayItem } from './live-replay-item';
 import { LiveAudienceProfileContext, usePreviewAudienceProfile } from '../live/live-audience-profile';
@@ -2773,7 +2775,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       <Suspense fallback={<ChatLinesLoading size="live" />}>
         <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
           <LiveWatchPanelContext.Provider value={true}>
-            <LivePostChat tokenId={video.id} streamId={video.liveStreamId} isOffline={!video.isLiveNow} />
+            {isPrivateLiveShut(video.privateLive)
+              ? <PrivateLiveChatNote hostName={video.channel} />
+              : <LivePostChat tokenId={video.id} streamId={video.liveStreamId} isOffline={!video.isLiveNow} />}
           </LiveWatchPanelContext.Provider>
         </LiveAudienceProfileContext.Provider>
       </Suspense>
@@ -3311,6 +3315,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 />
                 <AltTextBadge text={video.mediaDescriptions?.[0]} className="absolute left-2 top-2" />
               </>
+            ) : video.isLivePost && isPrivateLiveShut(video.privateLive) ? (
+              <PrivateLiveCover view={video.privateLive} cover={thumbnail || undefined} ended={!video.isLiveNow} />
             ) : video.isLivePost && video.isLiveNow ? (
               /* On air: play the stream right here. The feed used to show only
                  a poster for a live post, so a stream that was actually running
@@ -4046,11 +4052,11 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 <div className="mt-3" data-no-navigate onClick={(e) => e.stopPropagation()}>
                   <Suspense fallback={<ChatLinesLoading size="live" count={6} />}>
                     <LiveAudienceProfileContext.Provider value={openAudienceProfile}>
-                      <LivePostChat
+                      {isPrivateLiveShut(video.privateLive) ? <PrivateLiveChatNote hostName={video.channel} /> : <LivePostChat
                         tokenId={video.id}
                         streamId={video.liveStreamId}
                         isOffline={!video.isLiveNow}
-                      />
+                      />}
                     </LiveAudienceProfileContext.Provider>
                   </Suspense>
                 </div>

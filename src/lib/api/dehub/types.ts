@@ -249,6 +249,10 @@ export interface DeHubNFT {
     lockContentChainIds?: number[];
     /** Holders of this NFT id (or lockContentAmount of its fractions) only. */
     lockContentNftTokenId?: string;
+    /** A live only the people its streamer lets in can watch. Set when it is made, never after. */
+    isPrivateLive?: boolean;
+    /** Ask each person for a short note with their request. */
+    askJoinNote?: boolean;
     isPayPerView?: boolean;
     payPerViewAmount?: number;
     /** The token a PPV price is denominated in. Absent means the chain's DHB. */
@@ -305,6 +309,8 @@ export interface DeHubNFT {
     totalTips?: number;
     duration?: number;
     streamDelay?: number;
+    /** Only on a private live: where the viewer stands with its streamer. */
+    privateLive?: import('./private-live').PrivateLiveView;
   };
   chainId?: number;
   mintTxHash?: string;

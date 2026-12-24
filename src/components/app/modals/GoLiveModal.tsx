@@ -19,6 +19,7 @@ import Video from "@/components/ui/cut-icons/video";
 import X from "@/components/ui/cut-icons/close";
 
 import { EndStreamConfirmDialog } from '@/components/app/modals/EndStreamConfirmDialog';
+import { EncoderPrivateList } from '@/components/app/live/private/PrivateLiveRequests';
 import { BroadcasterViewersSheet } from '@/components/app/live/BroadcasterViewersSheet';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
@@ -55,7 +56,7 @@ import {
 // of the entry bundle (scripts/check-entry-bundle.mjs fails the build
 // otherwise). BASE_CHAIN_ID comes from the light dhb-token module.
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
-import { buildStreamInfo } from '@/features/post/lib/stream-info';
+import { buildStreamInfo, privateLiveInfo } from '@/features/post/lib/stream-info';
 import type { Currency } from '@/features/post/types';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { useCreatorPlansLite } from '@/hooks/use-creator-plans';
@@ -288,6 +289,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [tokenSymbol, setTokenSymbol] = useState('');
   const [tokenAmount, setTokenAmount] = useState('');
   const [isMature, setIsMature] = useState(false);
+  /** Only people the streamer lets in may watch. Decided here, never changed on air. */
+  const [isPrivateLive, setIsPrivateLive] = useState(false);
+  const [askJoinNote, setAskJoinNote] = useState(false);
   // A big event plays to viewers over HLS from about twenty seconds behind
   // live instead of a WebRTC session each — the creator's call, never a default.
   const [isBigEvent, setIsBigEvent] = useState(false);
@@ -371,6 +375,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       tokenSymbol,
       tokenAmount,
       isMature,
+      isPrivateLive,
+      askJoinNote,
       isBigEvent,
       shopLinks,
       shopListingIds,
@@ -396,6 +402,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       if (saved.tokenSymbol !== undefined) setTokenSymbol(saved.tokenSymbol);
       if (saved.tokenAmount !== undefined) setTokenAmount(saved.tokenAmount);
       if (saved.isMature) setIsMature(true);
+      if (saved.isPrivateLive) setIsPrivateLive(true);
+      if (saved.askJoinNote) setAskJoinNote(true);
       if (saved.isBigEvent) setIsBigEvent(true);
       // Restored on the same truthy rule, and worth more than the switches:
       // these are URLs somebody typed by hand.
@@ -750,6 +758,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     setTokenSymbol('');
     setTokenAmount('');
     setIsMature(false);
+    setIsPrivateLive(false);
+    setAskJoinNote(false);
     setShopLinks([]);
     setShopListingIds([]);
     setStreamData(null);
@@ -844,6 +854,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     }
     if (playlist && (isPPV || isTokenGated || isSubscribersOnly)) {
       toast.error('External streams are public. Turn off paid, token and subscriber access.');
+      return;
+    }
+    if (playlist && isPrivateLive) {
+      toast.error(t('privateLive.notExternal', { defaultValue: 'A stream from your own server is open to everyone. Turn off Private live, or stream with Riftn.' }));
       return;
     }
     // The access switches become the same `streamInfo` blob a normal post
@@ -1006,13 +1020,14 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         // record of the relay itself failing — an edge that refuses the SDP
         // POST refuses it every time, and Livepeer is the fallback then.
         externalHls: playlist || undefined,
-        ingestPreference: playlist ? undefined :
+        // A private live only runs on our own server, where the lock is.
+        ingestPreference: playlist || isPrivateLive ? undefined :
           ((await ingestReachable) && !hadRecentIngestFailure()) ||
           ((await turnServers).length > 0 && !hadRecentRelayFailure())
             ? undefined
             : 'livepeer',
         latencyMode: isBigEvent ? 'event' : undefined,
-        streamInfo: access.streamInfo,
+        streamInfo: isPrivateLive ? { ...access.streamInfo, ...privateLiveInfo(askJoinNote) } : access.streamInfo,
         plans: access.subscriberPlanIds,
         contentRating: isMature ? 'mature' : undefined,
         // On the mint, so the Shop button has something behind it for the
@@ -1754,6 +1769,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   showTitle
                   setShowTitle={() => undefined}
                   hasVideoOrAudio
+                  isPrivateLive={isPrivateLive}
+                  setIsPrivateLive={setIsPrivateLive}
+                  askJoinNote={askJoinNote}
+                  setAskJoinNote={setAskJoinNote}
                   isMature={isMature}
                   setIsMature={setIsMature}
                   isForKids={false}
@@ -1798,7 +1817,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     // publishes there. The props above are left alone on
                     // purpose — changing the key would restart the capture.
                     onSelfHostedUnreachable={
-                      streamData.streamId
+                      // The lock is on our server, so a private live never moves off it.
+                      streamData.streamId && !isPrivateLive
                         ? () => fallBackToLivepeer(String(streamData.streamId))
                         : undefined
                     }
@@ -1869,6 +1889,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     <BroadcasterViewersSheet streamId={streamData.streamId} open={viewersOpen}
                       onOpenChange={setViewersOpen} live />
                   )}
+                  {isPrivateLive && streamData.streamId && <EncoderPrivateList streamId={streamData.streamId} />}
                   {/* The same room viewers chat in, so a host streaming from
                       OBS sees chat here instead of opening the post in a tab. */}
                   {streamData.tokenId != null && (

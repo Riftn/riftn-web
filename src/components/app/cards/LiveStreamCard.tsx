@@ -75,6 +75,8 @@ import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preferences';
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
+import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
+import { PrivateLiveCover } from '../live/private/PrivateLiveCover';
 import { StreamShopPinnedCard } from '../live/StreamShop';
 import { rememberVisitorMute, useVisitorLiveSound } from '@/hooks/use-visitor-live-sound';
 import { ImmersiveLiveChrome } from '../live/ImmersiveLiveChrome';
@@ -174,6 +176,7 @@ const StreamWichMeterChip = lazy(() => import('@/components/app/arcade/StreamWic
 const HypeTrainBar = lazy(() => import('@/components/app/live/overlay/hype-train').then((m) => ({ default: m.HypeTrainBar })));
 const CoStreamViewerLayer = lazy(() => import('@/components/app/live/costream/CoStreamViewerLayer'));
 const CoStreamAskButton = lazy(() => import('@/components/app/live/costream/CoStreamAskButton'));
+const PrivateLiveRequestsButton = lazy(() => import('@/components/app/live/private/PrivateLiveRequests').then((m) => ({ default: m.PrivateLiveRequestsButton })));
 const ReplayOverlayLayer = lazy(() => import('@/components/app/live/overlay/ReplayOverlayLayer'));
 import { speakTipMessage, warmTipTts, setTipTtsEnabled, MAX_TTS_CHARS } from '@/lib/live/tip-tts';
 import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from '@/lib/live/tip-voice';
@@ -794,7 +797,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // Clips are keyed by the post's number. On the /api/live path `id` is the
   // stream's own 24-hex id and the number is in `tokenId`.
   const clipTokenId = [stream.tokenId, stream.id].map(String).find(id => /^\d+$/.test(id)) ?? '';
-  const clippable = !!clipTokenId && !externalUrl && !stream.isPPV && !stream.isLocked && (streamEnded ? !!stream.replayUrl : !!stream.isLive);
+  const clippable = !!clipTokenId && !externalUrl && !stream.privateLive && !stream.isPPV && !stream.isLocked && (streamEnded ? !!stream.replayUrl : !!stream.isLive);
   const clipMomentRef = useRef<() => ClipMoment>(() => ({}));
   const liveClip = useLiveClip(clipTokenId, () => clipMomentRef.current());
   const containerRef = useRef<HTMLDivElement>(null);
@@ -2707,7 +2710,13 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
     : undefined;
   const titleFirst = desktop && postPage && stream.isLive && !streamEnded && !!displayTitle;
-  const titleRow = (displayTitle || canAskToJoin) && (
+  /** Your own private live, watched back from another screen (an encoder, say). */
+  const privatePill = (className?: string) => stream.privateLive?.status === 'host' && stream.streamId && !streamEnded ? (
+    <Suspense fallback={null}>
+      <PrivateLiveRequestsButton streamId={stream.streamId} className={className} />
+    </Suspense>
+  ) : null;
+  const titleRow = (displayTitle || canAskToJoin || stream.privateLive?.status === 'host') && (
     <div data-live-title className={cn("flex items-start justify-end gap-3", titleFirst ? "mb-2" : "mt-1")}>
       {displayTitle && <h3 className="min-w-0 flex-1 text-white text-sm">{displayTitle}</h3>}
       {canAskToJoin && (
@@ -2715,6 +2724,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           <CoStreamAskButton streamId={stream.streamId} owner={stream.creatorId} className="-mt-1.5" />
         </Suspense>
       )}
+      {!immersive && privatePill('-mt-1.5')}
     </div>
   );
   const card = (
@@ -2811,6 +2821,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           }}
           preview={stream.thumbnail || undefined}
         >
+        {isPrivateLiveShut(stream.privateLive) && <div className="absolute inset-0 z-30"><PrivateLiveCover view={stream.privateLive} cover={stream.thumbnail || undefined} ended={!stream.isLive} /></div>}
         {externalUrl && trustedUrl !== externalUrl && stream.isLive && !streamEnded && (
           <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/80 p-6 text-center text-white">
             <div className="max-w-xs">
@@ -3340,6 +3351,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             badgeBalance={stream.creatorBadgeBalance}
             avatar={stream.avatar}
             title={stream.title?.trim() || undefined}
+            privateSlot={privatePill('h-7 rounded-[10px] px-2.5')}
             quotedPost={stream.quoteRevoked ? null : stream.quotedPost}
             isLive={!!stream.isLive && !streamEnded}
             isEnded={streamEnded}

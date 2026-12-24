@@ -62,9 +62,15 @@ import type { CreateType } from '../page/types';
 import { ChoiceTile, Tile } from '../page/Tile';
 import { CrossPostTile } from '../page/CrossPostTile';
 import Music from '@/components/ui/cut-icons/music';
+import Lock from '@/components/ui/cut-icons/privacy';
 
 interface PostAccessTogglesProps {
   draftScope?: string;
+  /** A live only the people its streamer lets in can watch. Passed for a live, and only then. */
+  isPrivateLive?: boolean;
+  setIsPrivateLive?: (value: boolean) => void;
+  askJoinNote?: boolean;
+  setAskJoinNote?: (value: boolean) => void;
   /** Gate this post behind the creator's own subscription plans. */
   isSubscribersOnly: boolean;
   setIsSubscribersOnly: (value: boolean) => void;
@@ -177,6 +183,10 @@ const NO_PAYWALL: ReadonlySet<CreateType> = new Set(['comic', 'article']);
 
 export function PostAccessToggles({
   draftScope = "post:new",
+  isPrivateLive = false,
+  setIsPrivateLive,
+  askJoinNote = false,
+  setAskJoinNote,
   isSubscribersOnly,
   setIsSubscribersOnly,
   isPPV,
@@ -625,6 +635,14 @@ export function PostAccessToggles({
   /** The same settings as the rows above, as tiles in the create post page's side column. */
   const settingTiles = () => (
     <div className="cp-tiles">
+      {setIsPrivateLive && (
+        <Tile toggles icon={<Lock />} label={t('privateLive.switch', { defaultValue: 'Private live' })} value={isPrivateLive ? on : off} on={isPrivateLive}
+          title={t('privateLive.switchHint', { defaultValue: 'People wait until you let them in' })} onClick={() => setIsPrivateLive(!isPrivateLive)} />
+      )}
+      {setAskJoinNote && isPrivateLive && (
+        <Tile toggles icon={<MessageCircle />} label={t('privateLive.noteSwitch', { defaultValue: 'Ask for a short note' })} value={askJoinNote ? on : off} on={askJoinNote}
+          onClick={() => setAskJoinNote(!askJoinNote)} />
+      )}
       {setVisibility && (
         <ChoiceTile icon={<Eye />} label={t('postVisibility.label')} value={visibility} offValue="public"
           options={[
@@ -757,6 +775,27 @@ export function PostAccessToggles({
           )}
           style={{ maskImage: 'linear-gradient(to bottom, black calc(100% - 12px), transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black calc(100% - 12px), transparent 100%)' }}
         >
+        {setIsPrivateLive && (
+          <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 py-0.5">
+            <span className="flex min-w-0 items-center gap-2">
+              <Lock className="h-4 w-4 shrink-0 text-white" />
+              <span className="min-w-0">
+                <span className="block text-sm text-white">{t('privateLive.switch', { defaultValue: 'Private live' })}</span>
+                <span className="block text-xs text-white/70">{t('privateLive.switchHint', { defaultValue: 'People wait until you let them in' })}</span>
+              </span>
+            </span>
+            <Switch aria-label={t('privateLive.switch', { defaultValue: 'Private live' })} checked={isPrivateLive} onCheckedChange={setIsPrivateLive} className="data-[state=checked]:bg-white" />
+          </label>
+        )}
+        {setAskJoinNote && isPrivateLive && (
+          <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 py-0.5">
+            <span className="flex min-w-0 items-center gap-2">
+              <MessageCircle className="h-4 w-4 shrink-0 text-white" />
+              <span className="text-sm text-white">{t('privateLive.noteSwitch', { defaultValue: 'Ask for a short note' })}</span>
+            </span>
+            <Switch aria-label={t('privateLive.noteSwitch', { defaultValue: 'Ask for a short note' })} checked={askJoinNote} onCheckedChange={setAskJoinNote} className="data-[state=checked]:bg-white" />
+          </label>
+        )}
         {/* Mint post — off by default, so a first post needs no wallet at all */}
         <label
           className={cn(

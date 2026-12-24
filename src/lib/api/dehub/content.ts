@@ -4,6 +4,9 @@ import type { ContentRating, PostVisibility, QuotePolicy, ReplyPolicy, ShopLink 
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 export interface StreamInfo {
+  /** A live only the people its streamer lets in can watch. */
+  isPrivateLive?: boolean;
+  askJoinNote?: boolean;
   isLockContent?: boolean;
   lockContentContractAddress?: string;
   lockContentTokenSymbol?: string;

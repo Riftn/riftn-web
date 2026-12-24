@@ -320,6 +320,8 @@ export interface VideoItem extends BaseFeedItem {
   isLiveNow?: boolean;
   /** Cached MongoDB stream ID for live post navigation */
   liveStreamId?: string;
+  /** Set on a private live: where this viewer stands with its streamer. */
+  privateLive?: import('@/lib/api/dehub/private-live').PrivateLiveView;
   /** The stream record's recording/timing fields, for an ended live's replay state. */
   liveReplayRecord?: { recording?: unknown; endedAt?: string; updatedAt?: string; startedAt?: string };
   /** Soundtrack URL (plays over the video via synced audio overlay) */
@@ -485,6 +487,8 @@ export interface LiveStream extends BaseFeedItem {
   startedAt?: string;
   /** DHB tipped to this stream, all told — the gift figure on the viewer. */
   totalTips?: number;
+  /** Set only on a private live: where this viewer stands with its streamer. */
+  privateLive?: import('@/lib/api/dehub/private-live').PrivateLiveView;
   /** Creator's user ID for navigation */
   creatorId?: string;
   /** Creator's username for URL-based navigation */

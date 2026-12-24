@@ -224,6 +224,8 @@ export interface UnifiedFeedItem {
     playbackUrl?: string;
     /** Set the first time the stream went on air — absent means it never did. */
     startedAt?: string;
+    /** Only on a private live: where the viewer stands with its streamer. */
+    privateLive?: import('@/lib/api/dehub/private-live').PrivateLiveView;
     /** Captured replay of a finished stream; playable only at status 'ready'. */
     recording?: {
       status?: string;
@@ -441,6 +443,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
       && (item.stream as any)?.isActive !== false
       && ['live', 'active'].includes(String(item.stream?.status || '').toLowerCase()),
     liveStreamId: item.stream?._id || item.stream?.streamId,
+    privateLive: item.stream?.privateLive,
     liveReplayRecord: item.postType === 'live' ? replayRecordOf(item.stream) : undefined,
     totalTips: item.totalTips ?? 0,
   };
