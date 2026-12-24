@@ -86,9 +86,16 @@ it('still asks first when no devices were picked (a scheduled stream)', async ()
   expect(await screen.findByText('goLive.devices')).toBeInTheDocument();
   expect(screen.queryByTestId('on-air')).toBeNull();
   expect(invoke).not.toHaveBeenCalled();
+  // Nothing is on until it is tapped, and Go Live waits for it.
+  const go = () => screen.getAllByText('goLive.goLive').at(-1)!;
+  expect(screen.getByLabelText('goLive.sourceCamera')).not.toBeChecked();
+  expect(screen.getByLabelText('goLive.microphone')).not.toBeChecked();
+  fireEvent.click(go());
+  expect(screen.queryByTestId('on-air')).toBeNull();
+  fireEvent.click(screen.getByLabelText('goLive.microphone'));
   // The footer button comes last; the title above it carries the same words.
-  fireEvent.click(screen.getAllByText('goLive.goLive').at(-1)!);
-  await waitFor(() => expect(screen.getByTestId('on-air')).toHaveTextContent('true:true'));
+  fireEvent.click(go());
+  await waitFor(() => expect(screen.getByTestId('on-air')).toHaveTextContent('false:true'));
 });
 
 it('asks first when both devices were off', async () => {

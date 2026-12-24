@@ -53,8 +53,8 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
   const me = wallet.toLowerCase();
   const [state, setState] = useState<CoStreamState | null>(null);
   const [remotes, setRemotes] = useState<RemoteMedia[]>([]);
-  const [micOn, setMicOn] = useState(true);
-  const [camOn, setCamOn] = useState(true);
+  const [micOn, setMicOn] = useState(false);
+  const [camOn, setCamOn] = useState(false);
   const [connecting, setConnecting] = useState(true);
   const selfRef = useRef<HTMLVideoElement | null>(null);
   const [camTrack, setCamTrack] = useState<MediaStreamTrack | null>(null);
@@ -88,7 +88,7 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
     };
   }, [me]);
 
-  // Camera, microphone, and the link.
+  // The link. Camera and microphone stay off until the guest taps them on.
   useEffect(() => {
     let cancelled = false;
     let off: (() => void) | null = null;
@@ -105,8 +105,6 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
     devicesRef.current = devices;
     void (async () => {
       try {
-        await devices.open();
-        if (cancelled) return;
         const rtc = await joinCoStreamRtc(roomId, me);
         if (cancelled) { await rtc.leave(); return; }
         rtcRef.current = rtc;
@@ -243,6 +241,12 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
           ))}
         </div>
       </div>
+
+      {!connecting && !hostMuted && !micOn && !camOn && (
+        <p role="status" className="mx-auto mt-2 px-4 text-center text-[13px] text-white/80">
+          {t('costream.bothOff', { defaultValue: 'Your mic and camera are off. Tap to turn them on.' })}
+        </p>
+      )}
 
       {hostMuted && (
         <p className="mx-auto mt-2 rounded-lg bg-white/10 px-3 py-1.5 text-[11px] text-white/80">

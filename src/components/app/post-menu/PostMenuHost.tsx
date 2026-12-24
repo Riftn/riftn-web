@@ -25,6 +25,7 @@ import Ban from '@/components/ui/cut-icons/blocked';
 import VolumeX from '@/components/ui/cut-icons/mute';
 import UserPlus from '@/components/ui/cut-icons/add-account';
 import Link2 from '@/components/ui/cut-icons/link';
+import Camera from '@/components/ui/cut-icons/camera';
 import OpenExternally from '@/components/ui/cut-icons/open-externally';
 import ImagesIcon from '@/components/ui/cut-icons/images';
 import VideoIcon from '@/components/ui/cut-icons/video';
@@ -59,6 +60,7 @@ import { viewerLiveShareUrl, viewerShareUrl } from '@/lib/share-url';
 import { getVoteCache } from '@/lib/vote-cache';
 import { isPostReposted, markReposted, unmarkReposted } from '@/lib/repost-cache';
 import { REACTION_LIST, type PostReaction } from '@/lib/reactions';
+import { openPostShot } from '@/lib/post-shot';
 import { askPostBar, closePostMenu, openPostLook, openWhySeeing, usePostMenuState, type PostMenuOpen, type PostMenuTarget } from '@/lib/post-menu';
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { ReportModal } from '@/components/app/modals/ReportModal';
@@ -303,6 +305,9 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     add({
       key: 'copy-link', label: t('postOptions.copyLink', 'Copy link'), icon: <Link2 />, hint: 'L', divided: !media,
       onSelect: () => { void copy(link(), t('postOptions.postUrlCopied', 'Post link copied')).then((ok) => { if (ok) trackLinkCopy(target.id, walletAddress, linkCopyCount); }); },
+    });
+    add(!!target.screenshot && tokenId > 0 && {
+      key: 'screenshot', label: t('postShot.post', 'Screenshot post'), icon: <Camera />, onSelect: () => openPostShot({ tokenId }),
     });
     // Desktop: right-click hides the browser's own "Open link in new tab".
     add(!phone && {

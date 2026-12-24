@@ -121,6 +121,8 @@ export const WORKER_ASSET_ROUTES = [
   'docs-content', 'blog-content', 'version.json',
   // The page the app draws tip gifts from (public/gift-show/index.html).
   'gift-show',
+  // The page the app draws post screenshots with (public/post-shot/index.html).
+  'post-shot',
 ];
 
 /**

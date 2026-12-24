@@ -542,7 +542,10 @@ export function GoLiveBroadcaster({
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>('starting');
   const [errorMessage, setErrorMessage] = useState('');
-  const hasVideo = !!initialScreenStream || captureCard || cameraEnabled;
+  // A camera left off at the start can still join once live (see addCamera).
+  const [cameraAdded, setCameraAdded] = useState(false);
+  const cameraAddedRef = useRef(false);
+  const hasVideo = !!initialScreenStream || captureCard || cameraEnabled || cameraAdded;
   const [micOn, setMicOn] = useState(micEnabled);
   const [hasMic, setHasMic] = useState(micEnabled);
   const [videoOn, setVideoOn] = useState(hasVideo);
@@ -659,6 +662,9 @@ export function GoLiveBroadcaster({
   const [bgMode, setBgMode] = useState<BackgroundMode>('none');
   // The handed-over capture is consumed exactly once, on mount.
   const initialScreenRef = useRef<MediaStream | null>(initialScreenStream);
+  // Opens the broadcast again on the devices it has now. Null until it is on air.
+  const republishRef = useRef<(() => Promise<boolean>) | null>(null);
+  const addingDeviceRef = useRef(false);
   // Mirrors for the async swap paths, which run long after their closures were
   // created and must not act on a stale toggle.
   const videoOnRef = useRef(hasVideo);
@@ -809,7 +815,9 @@ export function GoLiveBroadcaster({
   } = useVoiceEffects();
 
   const probeCameras = useCallback(() => {
-    if (!cameraEnabled) return;
+    // Read through a ref: the connect effect depends on this callback, and a
+    // camera joining a running broadcast must not start it over.
+    if (!cameraEnabled && !cameraAddedRef.current) return;
     navigator.mediaDevices
       ?.enumerateDevices()
       .then((devices) => {
@@ -1742,6 +1750,8 @@ export function GoLiveBroadcaster({
         // Resolves false when there is nothing to move or the move failed, and
         // the caller shows its error as before.
         let livepeerFallbackUsed = false;
+        // The route on air now, for putting a new device on it.
+        let onRelay = false;
         const fallBackToLivepeer = async (dead: WhipSession | null): Promise<boolean> => {
           const ask = onSelfHostedUnreachableRef.current;
           if (livepeerFallbackUsed || !ask || !directBits.url) return false;
@@ -1755,6 +1765,8 @@ export function GoLiveBroadcaster({
             if (cancelled) return true;
             if (!moved?.streamKey || moved.provider === 'mediamtx') return false;
             logger.warn('self-hosted ingest unreachable; publishing on Livepeer');
+            // This session is on other credentials than openSession knows.
+            republishRef.current = null;
             const next = await publishToWhip({
               streamKey: moved.streamKey,
               stream,
@@ -1897,6 +1909,7 @@ export function GoLiveBroadcaster({
           });
           acceptedAt = Date.now();
           opened = session;
+          onRelay = viaRelay;
           return session;
         };
 
@@ -1972,6 +1985,11 @@ export function GoLiveBroadcaster({
           setPhase('error');
           setErrorMessage(t('goLive.connectionFailed'));
           void teardown();
+        };
+
+        republishRef.current = async () => {
+          await reconnectAfterDrop(program.unwrap(guestMixer.unwrap(sessionRef.current)), onRelay);
+          return !cancelled && !!sessionRef.current;
         };
 
         let session: WhipSession;
@@ -2057,6 +2075,7 @@ export function GoLiveBroadcaster({
 
     return () => {
       cancelled = true;
+      republishRef.current = null;
       void teardown();
     };
     // facingMode deliberately excluded: switching cameras swaps the track in
@@ -2199,12 +2218,86 @@ export function GoLiveBroadcaster({
     };
   }, [phase, streamId]);
 
+  /**
+   * A broadcast can start with only a camera, only a mic, or only a screen.
+   * Whatever was left off is asked for here, on the creator's own tap, and
+   * nothing else may call these: a scene must never open a device by itself.
+   */
+  const addMic = async () => {
+    if (addingDeviceRef.current || !streamRef.current || !sessionRef.current) return;
+    addingDeviceRef.current = true;
+    try {
+      const track = await acquireMic();
+      if (!track) {
+        toast.error(t('square.cameraBlocked'));
+        return;
+      }
+      // The live may have ended while the browser was asking.
+      const stream = streamRef.current;
+      if (!stream) {
+        track.stop();
+        rawMicStreamRef.current?.getTracks().forEach((raw) => raw.stop());
+        rawMicStreamRef.current = null;
+        cleanupVoice();
+        return;
+      }
+      const hadSound = stream.getAudioTracks().length > 0;
+      micTrackRef.current = track;
+      sceneMutedMicRef.current = false;
+      await applySystemAudio(systemAudioRef.current);
+      setHasMic(true);
+      setMicOn(true);
+      // Without the audio desk a silent start has no sound to swap into.
+      if (!hadSound) await republishRef.current?.();
+    } finally {
+      addingDeviceRef.current = false;
+    }
+  };
+
+  const addCamera = async () => {
+    if (addingDeviceRef.current || videoSwapRef.current || !streamRef.current || !republishRef.current) return;
+    addingDeviceRef.current = true;
+    videoSwapRef.current = true;
+    let track: MediaStreamTrack | null = null;
+    try {
+      const capture = await navigator.mediaDevices.getUserMedia({ video: { ...cameraConstraints(), facingMode }, audio: false });
+      track = capture.getVideoTracks()[0] ?? null;
+      const stream = streamRef.current;
+      const republish = republishRef.current;
+      if (!track || !stream || !republish) return;
+      const camera = track;
+      stream.addTrack(camera);
+      track = null; // the stream's now: teardown stops it
+      videoOnRef.current = true;
+      if (videoRef.current) videoRef.current.srcObject = stream;
+      setMirror(camera.getSettings?.().facingMode !== 'environment');
+      cameraAddedRef.current = true;
+      setCameraAdded(true);
+      probeCameras();
+      setVideoOn(true);
+      // A sound-only connection has no place for a picture, so it is opened
+      // again with both. Viewers see the same short pause as a dropped network.
+      // Handing the track over once more puts it in a picture shared with guests.
+      if (await republish()) await sessionRef.current?.replaceTrack('video', camera);
+    } catch (error) {
+      logger.warn('Could not turn the camera on', error);
+      toast.error(t('square.cameraBlocked'));
+    } finally {
+      track?.stop();
+      addingDeviceRef.current = false;
+      videoSwapRef.current = false;
+    }
+  };
+
   const toggleMic = () => {
     // Muting happens at the RAW capture, upstream of the effect graph — never
     // on the published track. The published track is the graph's output, which
     // also carries soundboard clips and, when a screen is shared, the system
     // audio; disabling it would take all of that off air with the voice.
-    if (!rawMicStreamRef.current) return;
+    if (!rawMicStreamRef.current) {
+      void addMic();
+      return;
+    }
     const next = !micOn;
     // The mic is the creator's again, so a scene that had muted it must not
     // turn it back on when it ends.
@@ -2303,7 +2396,10 @@ export function GoLiveBroadcaster({
 
   const toggleVideo = () => {
     const track = streamRef.current?.getVideoTracks()[0];
-    if (!track) return;
+    if (!track) {
+      void addCamera();
+      return;
+    }
     track.enabled = !track.enabled;
     // With a look on, the published track is a canvas: disabling that alone
     // would leave the camera capturing — and its indicator light on — behind a
@@ -2811,11 +2907,9 @@ export function GoLiveBroadcaster({
           floating={fullBleed}
           active={micOn}
           onClick={toggleMic}
-          disabled={phase === 'error' || !hasMic}
+          disabled={phase === 'error' || (!hasMic && (isCard || phase !== 'live'))}
           label={
-            !hasMic && !micEnabled && !isCard
-              ? t('goLive.micOff')
-              : !hasMic
+            !hasMic && isCard
               ? _copy("copy.87c132fee0b3", { defaultValue: "No microphone available" })
               : micOn
                 ? _copy("copy.2d1be6900bbe", { defaultValue: "Mute microphone" })
@@ -2829,7 +2923,7 @@ export function GoLiveBroadcaster({
           floating={fullBleed}
           active={videoOn}
           onClick={toggleVideo}
-          disabled={!hasVideo || phase === 'error'}
+          disabled={phase === 'error' || (!hasVideo && phase !== 'live')}
           label={
             videoOn
               ? isScreen

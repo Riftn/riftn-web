@@ -54,6 +54,8 @@ export interface PostMenuTarget {
   onAir?: boolean;
   visibility?: PostVisibility | null;
   quotePolicy?: QuotePolicy | null;
+  /** The post is open to everyone, so it can be made into a picture. */
+  screenshot?: boolean;
   myReaction?: PostReaction | null;
   isReposted?: boolean;
   /** The author turned tips off. */

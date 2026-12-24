@@ -252,8 +252,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [viewersOpen, setViewersOpen] = useState(false);
   const startSource: StreamSource = initialSource ?? 'camera';
   const [externalInput, setExternalInput] = useState('');
-  const [cameraEnabled, setCameraEnabled] = useState(true);
-  const [micEnabled, setMicEnabled] = useState(true);
+  // Always off until the creator turns them on, every time.
+  const [cameraEnabled, setCameraEnabled] = useState(false);
+  const [micEnabled, setMicEnabled] = useState(false);
   const [source, setSource] = useState<StreamSource>(startSource);
   // Phone browsers have no screen capture at all; the tile explains and points to the app.
   const screenInApp = source === 'screen' && !canShareScreen;
@@ -728,6 +729,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     setStep('setup');
     setExternalInput('');
     setSource(startSource);
+    setCameraEnabled(false);
+    setMicEnabled(false);
     setTitle('');
     setDescription('');
     setSelectedCategory('');

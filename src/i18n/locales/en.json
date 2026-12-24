@@ -11465,6 +11465,7 @@
       "saveBadgeError": "Could not save your badge. Please try again."
     }
   },
+  "costream": {"bothOff": "Your mic and camera are off. Tap to turn them on."},
   "goLive": {
     "resumeTitle": "You are still live",
     "resumeBody": "The page was refreshed. Continue to go back on air. Your viewers and chat are still there.",
@@ -17200,6 +17201,25 @@
     "howFirefox": "Firefox can't install apps. Open this page in Chrome, Edge or Safari to install Riftn.",
     "desktopMeta": "Windows · Mac · Linux · ChromeOS",
     "microsoftStore": "Prefer the Microsoft Store? Get it there instead."
+  },
+  "postShot": {
+    "post": "Screenshot post",
+    "comment": "Screenshot comment",
+    "short": "Screenshot",
+    "preview": "Preview of the picture",
+    "postAlt": "Picture of the post",
+    "commentAlt": "Picture of the comment",
+    "showPost": "Show the original post",
+    "saveToPhotos": "Save to photos",
+    "saved": "Picture saved",
+    "copied": "Picture copied",
+    "copyFailed": "Couldn't copy the picture",
+    "shareFailed": "Couldn't open the share screen",
+    "quoteGone": "This post is no longer available",
+    "restricted": "This post isn't open to everyone, so it can't be made into a picture.",
+    "photoFailed": "A photo in this post didn't load, so the picture wasn't made. Check your connection and try again.",
+    "tooLong": "This post is too long to fit in one picture.",
+    "failed": "Couldn't make the picture. Try again."
   },
   "postStage": {
     "back": "Go back",

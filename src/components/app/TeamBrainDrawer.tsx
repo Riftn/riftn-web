@@ -117,8 +117,8 @@ export default function TeamBrainDrawer({ close }: { close: () => void }) {
                   <div>
                     <Label htmlFor="team-brain-key" className="mb-1.5 block text-xs text-zinc-300">{data.page.key}</Label>
                     <Input
-                      id="team-brain-key" type="password" autoComplete="off" autoCapitalize="none" data-1p-ignore data-lpignore="true" spellCheck={false}
-                      value={secret} onChange={(event) => setSecret(event.target.value)} className={field}
+                      id="team-brain-key" type="text" autoComplete="off" autoCapitalize="none" data-1p-ignore data-lpignore="true" spellCheck={false}
+                      value={secret} onChange={(event) => setSecret(event.target.value)} className={`${field} [-webkit-text-security:disc]`}
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={!secret.trim()} loading={change.isPending}>{t('common.save')}</Button>

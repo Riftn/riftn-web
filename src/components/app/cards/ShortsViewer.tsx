@@ -1,6 +1,7 @@
 import { isReel, reelPlayerStyle, useImmersiveViewer } from '@/lib/immersive-viewer';
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { canShareToMoment } from '@/lib/moment-share';
+import { canScreenshotPost, openPostShot } from '@/lib/post-shot';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { cdnImageSource } from "@/lib/media-url";
 import { useVideoDownload } from "@/hooks/use-video-download";
@@ -25,6 +26,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { openPostInfo } from '@/lib/preload-post-page';
 import { ChevronUp, ChevronDown, UserCheck, Loader2, Globe, RotateCcw, Code } from "lucide-react";
 import Music2 from "@/components/ui/cut-icons/music";
+import Camera from '@/components/ui/cut-icons/camera';
 import NextIcon from "@/components/ui/cut-icons/next";
 import PowerIcon from "@/components/ui/cut-icons/superpowers";
 import WorldIcon from "@/components/ui/cut-icons/world";
@@ -3853,6 +3855,11 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             <button onClick={() => { setSharePanelOpen(false); handleCopyLink(); }} className={SHARE_ROW}>
               <Link className="w-5 h-5" />{t('copy.724e78a3254c')}
             </button>
+            {!currentShort.gated && canScreenshotPost(currentShort) && /^\d+$/.test(String(currentShort.id)) && (
+              <button data-shorts-screenshot onClick={() => { setSharePanelOpen(false); openPostShot({ tokenId: currentShort.id }); }} className={SHARE_ROW}>
+                <Camera className="w-5 h-5" />{t('postShot.post', 'Screenshot post')}
+              </button>
+            )}
             <button onClick={() => {
               setSharePanelOpen(false);
               const url = viewerShareUrl(window.location.origin + postSharePath(currentShort.id, currentShort.articleSlug));

@@ -19,7 +19,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { useState, useCallback, useEffect, useRef, useImperativeHandle, lazy, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Code, ImageDown } from "lucide-react";
+import { Code } from "lucide-react";
+import Camera from "@/components/ui/cut-icons/camera";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
 import type { PostVisibility, QuotePolicy } from '@/lib/api/dehub/types';
 import ThumbsDown from "@/components/ui/cut-icons/dislike";
@@ -104,6 +105,7 @@ import type { PostStageValue } from '@/components/app/post-stage/post-stage-cont
 const RepostShareSheet = lazy(() => import('@/components/app/post-stage/RepostShareSheet').then(m => ({ default: m.RepostShareSheet })));
 import { viewerLiveShareUrl, viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
+import { openPostShot, setPostShotClosed } from '@/lib/post-shot';
 import { POST_MENU_EVENT, type PostMenuBridgeDetail } from '@/lib/post-menu';
 
 interface ActionBarProps {
@@ -208,8 +210,13 @@ interface ActionBarProps {
   onSeeEngagements?: () => void;
   /** Whether voting buttons should be disabled (e.g. mutation pending) */
   disabled?: boolean;
-  /** Handler for share-as-image action (text posts only) */
-  onShareAsImage?: () => Promise<void>;
+  /**
+   * Whether the post can be made into a picture ("Screenshot post"): open to
+   * everyone, signed out. Omitted on things that are not posts.
+   */
+  canScreenshot?: boolean;
+  /** The post's player, so the picture can show the frame it is on. */
+  screenshotVideo?: React.RefObject<HTMLVideoElement>;
   canShareToMoment?: boolean;
   /** A public stream that can be shared as a linked Moment. */
   streamMomentTokenId?: number;
@@ -434,7 +441,8 @@ export function ActionBar({
   onTip,
   tipped = false,
   onSeeEngagements,
-  onShareAsImage,
+  canScreenshot,
+  screenshotVideo,
   canShareToMoment,
   streamMomentTokenId,
   disabled: externalDisabled = false,
@@ -516,26 +524,9 @@ export function ActionBar({
   // Same reason: whether this bar has a tray at all is worked out below.
   const reactionsEnabledRef = useRef(false);
   const [reactionInfoOpen, setReactionInfoOpen] = useState(false);
-  const [isSharingImage, setIsSharingImage] = useState(false);
   // Track when user voted locally so we don't let stale API refetches overwrite optimistic state
   const lastVoteTimeRef = useRef(cachedVote ? Date.now() : 0);
   const VOTE_GUARD_MS = 10000; // ignore prop syncs for 10s after a local vote
-
-  const handleShareAsImage = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!onShareAsImage || isSharingImage) return;
-    // Blur focused element before closing to prevent aria-hidden conflict
-    (document.activeElement as HTMLElement)?.blur();
-    setIsSharingImage(true);
-    setSheetOpen(false);
-    // Wait for drawer close animation before capturing
-    await new Promise((r) => setTimeout(r, 350));
-    try {
-      await onShareAsImage();
-    } finally {
-      setIsSharingImage(false);
-    }
-  };
 
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   // Left-handed mode mirrors the whole row so the thumb lands on the left.
@@ -977,6 +968,15 @@ export function ActionBar({
   const isPublicPost = !visibility || visibility === 'public';
   const publicTokenId = isPublicPost && tokenId != null && tokenId > 0 && Number.isSafeInteger(tokenId)
     && postId === String(tokenId) ? tokenId : undefined;
+  const screenshotTokenId = canScreenshot ? publicTokenId : undefined;
+  useEffect(() => {
+    if (canScreenshot !== undefined && postId) setPostShotClosed(postId, !canScreenshot);
+  }, [canScreenshot, postId]);
+  const handleScreenshot = () => {
+    if (screenshotTokenId == null) return;
+    setSheetOpen(false);
+    openPostShot({ tokenId: screenshotTokenId, video: screenshotVideo?.current });
+  };
   const momentTokenId = streamMomentTokenId ?? (canShareToMoment ? publicTokenId : undefined);
   const canNativeShare = (!!nativeShare || publicTokenId != null) && typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const handleNativeShare = () => {
@@ -1121,16 +1121,6 @@ export function ActionBar({
         <span className="font-medium"><TranslationText name="copy.eb4cdebd82bf" fallback={"Quote"} /></span>
       </button>
       )}
-      {onShareAsImage && (
-        <button
-          onClick={handleShareAsImage}
-          disabled={isSharingImage}
-          className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200 disabled:opacity-50"
-        >
-          <ImageDown className="w-5 h-5" />
-          <span className="font-medium">{isSharingImage ? _copy("copy.58c753bf3fe8", { defaultValue: "Capturing..." }) : _copy("copy.c431035b32d3", { defaultValue: "Share as Image" })}</span>
-        </button>
-      )}
       {momentTokenId != null && (
         <Button
           type="button"
@@ -1189,6 +1179,15 @@ export function ActionBar({
         <Link className="w-5 h-5" />
         <span className="font-medium"><TranslationText name="copy.724e78a3254c" fallback={"Copy Link"} /></span>
       </button>
+      {screenshotTokenId != null && (
+        <button
+          onClick={(e) => { e.stopPropagation(); handleScreenshot(); }}
+          className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
+        >
+          <Camera className="w-5 h-5" />
+          <span className="font-medium">{_copy('postShot.post', 'Screenshot post')}</span>
+        </button>
+      )}
       {publicTokenId != null && (
         <button
           onClick={(e) => {
@@ -1447,6 +1446,7 @@ export function ActionBar({
           canRepost={isPublicPost}
           shareUrl={getShareUrl()}
           onCopyLink={handleCopyLink}
+          onScreenshot={screenshotTokenId != null ? handleScreenshot : undefined}
           quoteCount={stage.quoteCount}
           repostCount={Math.max(0, stage.repostCount + repostDelta)}
           onViewQuotes={() => { setSheetOpen(false); stage.openQuotes(); }}
