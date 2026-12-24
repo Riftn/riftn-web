@@ -1,7 +1,7 @@
 import { Resvg } from '@resvg/resvg-wasm';
 import { resvgReady } from './resvg.js';
 import { brandCard, bytesToUri, loadAssets, loadCdnImage, renderPng, shareBadgeAsset } from './post-share-image.js';
-import { YEAR_CARD_VERSION, pickYearPictures, yearIsShared, renderYearCardSvg, yearCardData, yearFillSvg, yearPictureReads, yearThumbsSvg, yearWordsSvg } from './year-share-card.js';
+import { YEAR_CARD_VERSION, pickYearPictures, renderYearCardSvg, yearCardData, yearFillSvg, yearPictureReads, yearThumbsSvg, yearWordsSvg } from './year-share-card.js';
 
 // Short, because switching the picture off has to take it down.
 const PAGE = 'public, max-age=60';
@@ -42,26 +42,28 @@ function wordsEnd(svg, fontBuffers) {
 }
 
 /**
- * /_og/year/<version>/<handle>/<year>.png: the link picture for someone's year.
- * A year is private, so anyone who has not switched theirs on gets Riftn's own
- * card, and so does a lookup that fails: guessing an address shows nothing.
+ * /_og/year/<version>/<link>/<year>.png: the link picture for someone's year.
+ * A year is private, so a link that is not shared gets Riftn's own card, and so
+ * do a username and a lookup that fails: guessing shows nothing. Links tell
+ * capitals apart, so one is never lowercased.
  */
-export async function handleYearShareImage(request, env, ctx, handle, year, fetchAccount, price) {
+export async function handleYearShareImage(request, env, ctx, link, year, fetchOwner, fetchAccount, price) {
   const headers = { 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' };
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS' } });
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers });
   const cache = typeof caches !== 'undefined' ? caches.default : undefined;
-  const latest = new Request(`https://riftn.com/_og/year/${YEAR_CARD_VERSION}/${encodeURIComponent(handle.toLowerCase())}/${year}.png?latest=1`);
+  const latest = new Request(`https://riftn.com/_og/year/${YEAR_CARD_VERSION}/${encodeURIComponent(link)}/${year}.png?latest=1`);
   const answer = (stored) => {
     const hit = new Response(request.method === 'HEAD' ? null : stored.body, stored);
     hit.headers.set('Cache-Control', PAGE);
     return hit;
   };
-  const [account, last] = await Promise.all([
-    fetchAccount(handle).then((found) => found || fetchAccount(handle)).catch(() => null),
+  const [owner, last] = await Promise.all([
+    fetchOwner(link, year).catch(() => null),
     cache?.match(latest).catch(() => null),
   ]);
-  if (!yearIsShared(account, year)) {
+  const account = owner && await fetchAccount(owner.address).then((found) => found || fetchAccount(owner.address)).catch(() => null);
+  if (!account) {
     if (last) ctx.waitUntil(cache.delete(latest).catch(() => {}));
     try { return await brandCard(request, env, headers, 'private'); }
     catch { return new Response('Share image temporarily unavailable', { status: 503, headers: { ...headers, 'Retry-After': '30' } }); }
@@ -76,7 +78,7 @@ export async function handleYearShareImage(request, env, ctx, handle, year, fetc
       price?.().catch(() => null),
     ]);
     const data = yearCardData(account, posts, year, tokenPrice?.prices?.DHB);
-    if (!data || data.handle.toLowerCase() !== handle.toLowerCase()) return brandCard(request, env, headers, 'unavailable');
+    if (!data || account.address.toLowerCase() !== owner.address.toLowerCase()) return brandCard(request, env, headers, 'unavailable');
     const [, [font, mark, bold], avatar, badge, back, ink, loaded] = await Promise.all([
       resvgReady(), loadAssets(env), picture(data.avatar, 1000, 1000),
       data.badge ? shareBadgeAsset(env, data.badge) : null,

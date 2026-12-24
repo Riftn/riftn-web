@@ -585,6 +585,21 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
   .call-stage[data-video="true"] .call-room-chat { height: min(680px, 88vh); }
 }
 
+/* Full screen button and the corners you drag: computers only, see the block below. */
+.call-stage__full, .call-stage__grip { display: none; }
+.call-stage__grip { position: absolute; z-index: 4; width: 22px; height: 22px; padding: 0; border: 0; background: none; touch-action: none; }
+.call-stage__grip[data-corner="nw"] { left: 0; top: 0; cursor: nwse-resize; }
+.call-stage__grip[data-corner="ne"] { right: 0; top: 0; cursor: nesw-resize; }
+.call-stage__grip[data-corner="sw"] { left: 0; bottom: 0; cursor: nesw-resize; }
+.call-stage__grip[data-corner="se"] { right: 0; bottom: 0; width: 28px; height: 28px; cursor: nwse-resize; }
+/* The one you can see: a short curve inside the bottom right corner. */
+.call-stage__grip[data-corner="se"]::after {
+  content: ""; position: absolute; right: 7px; bottom: 7px; width: 14px; height: 14px;
+  border: solid var(--cs-mu); border-width: 0 2px 2px 0; border-radius: 0 0 14px 0;
+}
+.call-stage__grip:hover::after, .call-stage__grip:focus-visible::after { border-color: var(--cs-fg); }
+.call-stage__grip:focus-visible { outline: 2px solid var(--cs-fg); outline-offset: -4px; border-radius: 10px; }
+
 /* Video rooms on computers: the window is as big as the screen allows and
    shaped so the stage comes out 16:9 (its bars above and below take 220px,
    the people beside it 130px). Everyone else sits in a column on the right,
@@ -598,6 +613,22 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
   .call-stage:is([data-video="true"], :has(.th-shot--screen)):has(.th, .group-call-grid) .call-stage__win {
     width: min(var(--room-w), (var(--room-h) - 220px) * 16 / 9 + 130px); height: var(--room-h);
   }
+  /* A size of your own (dragged corners), then full screen, which beats it. */
+  .call-stage[data-room-sized="true"]:has(.th, .group-call-grid) { --room-h: min(var(--room-own-h), 98vh) !important; }
+  .call-stage[data-room-sized="true"]:has(.th, .group-call-grid) .call-stage__win { width: min(var(--room-own-w), var(--room-w)) !important; }
+  .call-stage[data-room-full="true"]:has(.th, .group-call-grid) { --room-h: 100vh !important; gap: 0; }
+  .call-stage[data-room-full="true"]:has(.th, .group-call-grid) .call-stage__win { width: 100% !important; border-width: 0; border-radius: 0; }
+  .call-stage[data-room-full="true"][data-aside="true"]:has(.th, .group-call-grid) .call-stage__win { width: calc(100% - 380px) !important; }
+  /* Full screen means no page scrollbar down the side either. */
+  html:has(.call-stage[data-room-full="true"]), html:has(.call-stage[data-room-full="true"]) body { scrollbar-width: none; }
+  .call-stage[data-room-full="true"] .call-room-chat { border-width: 0 0 0 1px; border-radius: 0; }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)):has(.th, .group-call-grid):not([data-room-dragging="true"]) .call-stage__win { transition: width 0.22s ease, height 0.22s ease; }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)):has(.th, .group-call-grid) .call-stage__full { display: grid; }
+  .call-stage:has(.call-stage__full) .call-stage__fx { right: 64px; }
+  .call-stage:has(.call-stage__full) .call-stage__layout:not(.call-stage__full) { right: 64px; }
+  .call-stage:has(.call-stage__full) .call-stage__layout[data-beside-fx="true"] { right: 112px; }
+  .call-stage:has(.call-stage__full) .call-stage__top { padding-left: 164px !important; padding-right: 164px !important; }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)):has(.th, .group-call-grid):not([data-room-full="true"]) .call-stage__grip { display: block; }
   .call-stage:is([data-video="true"], :has(.th-shot--screen)):has(.th, .group-call-grid) .call-room-chat { height: var(--room-h); }
   .call-stage:is([data-video="true"], :has(.th-shot--screen)) .th { flex-direction: row; gap: 10px; }
   .call-stage:is([data-video="true"], :has(.th-shot--screen)) .th-strip { flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; padding: 0 2px; }
@@ -608,4 +639,4 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
   .th-shot__video video { object-fit: contain !important; }
 }
 @keyframes call-room-chat-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .call-room-chat { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .call-room-chat { animation: none; } .call-stage .call-stage__win { transition: none !important; } }

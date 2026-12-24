@@ -27,6 +27,8 @@ export interface YearNumbers {
   tips: { sent: number; earned: number; people: number; months: number[] };
   /** Whether a link to it may show their name and picture. Missing means no. */
   shared?: boolean;
+  /** The random code in their own link. Only ever told to them. */
+  link?: string | null;
 }
 
 /** Turn the picture on a link to your year on or off. Answers what it is now. */

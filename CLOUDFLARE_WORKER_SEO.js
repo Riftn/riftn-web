@@ -12,7 +12,7 @@ import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
 import { jobCardFacts } from './server/job-share-card.js';
 import { findJob, jobCardUrl, jobPath } from './src/lib/careers-links.ts';
-import { yearIsShared, yearShareImageUrl } from './server/year-share-card.js';
+import { yearShareImageUrl } from './server/year-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
 import { readableSlug, listingPreview, proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
 import { feedbackPage } from './server/feedback-page.js';
@@ -119,7 +119,7 @@ export function isFilePath(pathname) {
   return FILE_EXTENSION.test(segments[segments.length - 1]);
 }
 
-/** Someone's year, riftn.com/<username>/2026wrapup. Private to them, so never indexed. */
+/** Someone's year, riftn.com/<link>/2026wrapup. Private to them, so never indexed. */
 const YEAR_PAGE = /^\/(?:@|%40)?([a-z0-9_.-]{1,40})\/(2026)wrapup\/?$/i;
 
 /**
@@ -3271,6 +3271,21 @@ async function fetchFeedRowsOrNull(query, limit = 12) {
 }
 
 /** The account behind a handle (address, displayName, uploads), or null on any failure. */
+/**
+ * Whose wrap up a link opens, or null. The API answers only for a link whose
+ * owner lets it show their name, and a username is never such a link.
+ */
+async function fetchYearOwner(link, year) {
+  if (!/^[A-Za-z0-9]{18}$/.test(link)) return null;
+  try {
+    const res = await fetch(`${DEHUB_API}/post-stats/year/link/${link}?year=${year}`, { signal: AbortSignal.timeout(5000) });
+    const owner = res.ok ? (await res.json())?.result : null;
+    return owner && typeof owner.address === 'string' ? owner : null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchAccountInfo(handle) {
   try {
     const res = await fetch(`${DEHUB_API}/account_info/${encodeURIComponent(handle)}`, {
@@ -9132,10 +9147,10 @@ async function handleRequest(request, env, ctx) {
     const { handleProfileShareImage } = await import('./server/post-share-image.js');
     return handleProfileShareImage(request, env, ctx, profileCard[1], fetchAccountInfo);
   }
-  const yearCard = pathname.match(/^\/_og\/year\/v[1234]\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
+  const yearCard = pathname.match(/^\/_og\/year\/v[12345]\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
   if (yearCard) {
     const { handleYearShareImage } = await import('./server/year-share-image.js');
-    return handleYearShareImage(request, env, ctx, yearCard[1], yearCard[2], fetchAccountInfo, fetchShareBadgePrice);
+    return handleYearShareImage(request, env, ctx, yearCard[1], yearCard[2], fetchYearOwner, fetchAccountInfo, fetchShareBadgePrice);
   }
   const stageCard = pathname.match(/^\/_og\/stage\/v[1-7]\/([0-9a-fA-F-]{16,64})\.png$/);
   if (stageCard) {
@@ -9250,16 +9265,17 @@ async function handleRequest(request, env, ctx) {
   const yearPage = pathname.match(YEAR_PAGE);
   if (yearPage && ['GET', 'HEAD'].includes(request.method) && couldBeProfileSegment(yearPage[1].toLowerCase(), SYSTEM_ROUTES)) {
     if (!isBot) return noindexShell(await guardNext());
-    const [, handle, year] = yearPage;
-    const shared = yearIsShared(await fetchAccountInfo(handle), year);
+    const [, link, year] = yearPage;
+    const handle = (await fetchYearOwner(link, year))?.username;
+    const shared = !!handle;
     const title = shared ? `@${handle}'s ${year} on Riftn` : `Your ${year} on Riftn`;
     const description = `A look back at ${year} on Riftn: hours watched, favourite people, the biggest post and more.`;
     return guard(new Response(entityHtml({
-      canonicalUrl: `${APP_URL}/${handle}/${year}wrapup`,
+      canonicalUrl: `${APP_URL}/${link}/${year}wrapup`,
       title,
       description,
-      image: shared ? yearShareImageUrl(handle, year) : shareImage('fallback'),
-      jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: `${APP_URL}/${handle}/${year}wrapup` },
+      image: shared ? yearShareImageUrl(link, year) : shareImage('fallback'),
+      jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: `${APP_URL}/${link}/${year}wrapup` },
       breadcrumb: `<a href="${APP_URL}">Riftn</a>${shared ? ` › <a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)}</a>` : ''}`,
       heading: title,
       bodyHtml: `<p>${description}</p>${shared ? `<p><a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)} on Riftn</a></p>` : ''}`,

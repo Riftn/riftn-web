@@ -23,6 +23,7 @@ import {
 import { CallCaptionsControl, CallCaptionsOverlay } from './CallCaptions';
 import { CallBackgroundPanel, CallFxButton, useCallBackgroundAvailable } from './CallBackgroundPicker';
 import { TownHall } from './TownHall';
+import { RoomWindowControls } from './RoomWindowControls';
 import { GroupScreenShot, ScreenShareBar, ScreenShareControl } from './CallScreenShare';
 
 const CallRoomChat = React.lazy(() => import('./CallRoomChat').then(m => ({ default: m.CallRoomChat })));
@@ -170,6 +171,7 @@ const GroupCallModal: React.FC = () => {
       >
         <MessageCircle className="h-[18px] w-[18px]" />
       </button>
+      {isVideo || groupScreen ? <RoomWindowControls /> : null}
       <ScreenShareBar />
       <div className="call-stage__top">
         <div className="call-stage__chip">

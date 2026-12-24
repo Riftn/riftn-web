@@ -622,6 +622,9 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-st-glass] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+[data-sv-who] b[data-badged] { display: flex; align-items: center; gap: 4px; }
+[data-sv-who] b[data-badged] > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+[data-sv-who] b[data-badged] > img { flex: none; width: 16px; height: 16px; object-fit: contain; }
 [data-sv-who] small {
   display: block;
   font-size: 11px;
@@ -1774,6 +1777,11 @@ html:is([data-theme='hazy'], [data-theme='osaka'], [data-theme='jungle'], [data-
 [data-sv-page]:has([data-year-page]) [data-sv-timing] :is(i, [data-played='true']), [data-sv-page]:has([data-year-page]) [data-sv-timing] span[data-played='true'] { background: var(--year, #fff); }
 html:not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-cta]:not([data-sv-cta-second]) { background: var(--year, #fff) !important; border-radius: 0; font-size: 15px; transition: background-color 300ms ease, transform 120ms cubic-bezier(0.25, 0.8, 0.25, 1); }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page]) [data-sv-reply] > button[data-sv-cta-second] { border-radius: 0; background: #000 !important; box-shadow: inset 0 0 0 1px var(--year, #fff); }
+/* The last page wears real gold: a polished bar with light running over it now and then. */
+html:not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page='wishes']:not([data-year-ghost])) [data-sv-cta]:not([data-sv-cta-second]) { position: relative; overflow: hidden; background: linear-gradient(176deg, #fff6d0 0%, #f8d978 20%, #e2ab37 47%, #c4851a 53%, #e9b74a 78%, #fbe39a 100%) !important; color: #221400 !important; font-weight: 700; text-shadow: 0 1px 0 rgb(255 246 214 / 0.55); box-shadow: inset 0 0 0 1px #ffe9a6, inset 0 0 0 2px rgb(122 74 6 / 0.38), 0 0 22px rgb(240 184 72 / 0.32) !important; }
+html:not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page='wishes']:not([data-year-ghost])) [data-sv-cta]:not([data-sv-cta-second])::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.75) 50%, transparent 62%); transform: translateX(-100%); animation: year-gold 4.5s cubic-bezier(0.45, 0, 0.1, 1) 1.2s infinite; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-year-page='wishes']:not([data-year-ghost])) [data-sv-reply] > button[data-sv-cta-second] { box-shadow: inset 0 0 0 1px #e6b54b; color: #ffe7a3; }
+@keyframes year-gold { 45%, 100% { transform: translateX(100%); } }
 [data-sv-page]:has([data-year-page]) [data-sv-cta][data-year-save='icon'] { width: 44px; padding: 0; }
 
 /* Drawn by the scene, so the page keeps only their place. */
@@ -1800,7 +1808,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-ye
 [data-year-page='card'] [data-year-digits] { margin-bottom: 14px; font-size: min(42cqw, 26cqh); }
 
 /* Four lines on a phone, two in a wide window. */
-[data-year-wishes] { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 0.3em; margin: 3cqh 0 auto; font-weight: 800; letter-spacing: -0.05em; line-height: 0.96; white-space: nowrap; font-size: max(48px, min(calc(142cqw / var(--len)), 9cqh)); }
+[data-year-wishes] { align-self: center; display: flex; flex-direction: column; align-items: center; margin: 3cqh 0 auto; font-weight: 800; letter-spacing: -0.05em; line-height: 0.96; white-space: nowrap; font-size: max(40px, min(calc(150cqw / var(--len)), 10cqh)); }
 [data-year-wishes] > span { display: flex; flex-direction: column; align-items: center; }
 [data-year-wishes] > span > span { display: flex; gap: 0.26em; }
 [data-year-bars] { width: 100%; flex: 0 1 36cqh; min-height: 100px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; }
@@ -1841,6 +1849,12 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-ye
 [data-year-tiles] :is(img, i) { width: 100%; aspect-ratio: 1; border-radius: 20%; object-fit: cover; background: #1c1c20; }
 [data-year-tiles] b { margin-top: 8px; font-size: 13px; line-height: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-year-tiles] small { font-size: 12px; line-height: 16px; font-weight: 500; color: rgb(255 255 255 / 0.84); }
+
+/* A badge beside a name, as tall as the letters around it. */
+[data-year-page] [data-year-named] { display: inline-flex; align-items: center; gap: 0.24em; width: auto; max-width: 100%; vertical-align: bottom; font: inherit; color: inherit; }
+[data-year-page] [data-year-named] > span { display: block; min-width: 0; font: inherit; color: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-year-page] [data-year-tick][data-year-tick] { display: inline-block; flex: none; width: 1.1em; height: 1.1em; aspect-ratio: auto; border-radius: 0; background: none; object-fit: contain; vertical-align: -0.18em; margin-inline-start: 0.24em; }
+[data-year-page] [data-year-named] > [data-year-tick][data-year-tick] { margin: 0; }
 
 /* The host sits where the rings start. */
 [data-year-core] { align-self: center; margin-bottom: calc(var(--m) * 0.14); animation: year-beat 1.5s ease-in-out infinite; }

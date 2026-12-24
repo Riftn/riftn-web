@@ -1043,7 +1043,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             )}
           </span>
           <button type="button" data-sv-who onClick={openAuthor}>
-            <b>{own && !item.activity ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
+            <b data-badged={item.activity?.badge ? '' : undefined}>{item.activity?.badge ? <><span>{nameOf(a)}</span><img src={item.activity.badge} alt="" draggable={false} /></> : own && !item.activity ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
             {item.activity ? (
               <small>{item.activity.when ?? item.activity.detail}</small>
             ) : (
