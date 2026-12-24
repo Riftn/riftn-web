@@ -331,6 +331,11 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     void team.answer(who,coming);
     void coming.then(({text,more})=>{if(text)together.answered(desks[who].name,more?text+'\n\n'+more:text);});
   };
+  /** The phone app has the question box, and shows or reads out what comes back. */
+  const answerApp = (requestId: string | undefined, text: string, spoken: boolean, listed = false) => {
+    (window as Window & {ReactNativeWebView?: {postMessage:(s:string)=>void}}).ReactNativeWebView
+      ?.postMessage(JSON.stringify({type:'hq:reply',requestId,desk:person?.name,text:text.slice(0,420),spoken,listed}));
+  };
   const ask = (question: string, requestId?: string, robot = isAuthenticated && !embedded) => {
     if (!person) return;
     const evidence: Evidence[] = lists.flatMap((list,index) =>
@@ -343,10 +348,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
       lists.includes(undefined) || live.isLoading ? waiting : t('filters.noMatches');
     const text = lines.length ? lines.map(line => names[line.feed] + ' · ' + line.title.slice(0,90)).join('. ') : empty;
     const found = {lines:lines.map(({title,id,feed})=>({title,id,feed})),text};
-    const tellApp = (text: string, spoken: boolean) => {
-      const bridge = (window as Window & { ReactNativeWebView?: {postMessage:(s:string)=>void} }).ReactNativeWebView;
-      bridge?.postMessage(JSON.stringify({type:'hq:reply',requestId,desk:person.name,text:text.slice(0,420),spoken}));
-    };
+    const tellApp = (text: string, spoken: boolean) => answerApp(requestId,text,spoken);
     const mine = ++asked.current;
     speech.stop();
     if (alarm && question.trim()) {
@@ -386,13 +388,17 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     requestAnimationFrame(()=>answerRef.current?.scrollIntoView({block:'nearest'}));
   };
   /** The button for it: no talking about it first. */
-  const add = (wish:string) => {
-    if(noServer){ask(wish);return;}
+  const add = (wish:string,requestId='') => {
+    if(noServer){ask(wish,requestId);return;}
     const mine=++asked.current;
     speech.stop();setAnswer({lines:[],text:waiting,coming:true});
     const coming=list(wish);
     void team.answer(desk,coming);
-    void coming.then(({text='',mood})=>{if(mine===asked.current)setAnswer({lines:[],text});if(mood==='added')write('');});
+    void coming.then(({text='',mood})=>{
+      if(requestId)answerApp(requestId,text,true,mood==='added');
+      if(mine===asked.current)setAnswer({lines:[],text});
+      if(mood==='added')write('');
+    });
   };
   useEffect(()=>{
     if(!embedded || !person) return;
@@ -403,9 +409,12 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
       if (typeof raw !== 'string' || raw.length > 5000) return;
       try {
         const data = JSON.parse(raw);
-        if (data?.type === 'hq:ask' && data.desk === person.name &&
+        if ((data?.type === 'hq:ask' || data?.type === 'hq:list') && data.desk === person.name &&
             typeof data.requestId === 'string' && /^\d{1,18}$/.test(data.requestId) &&
-            typeof data.question === 'string') ask(data.question.slice(0,1500),data.requestId,data.live === true);
+            typeof data.question === 'string') {
+          if (data.type === 'hq:list') add(data.question.trim().slice(0,1500),data.requestId);
+          else ask(data.question.slice(0,1500),data.requestId,data.live === true);
+        }
       } catch { return; }
     };
     document.addEventListener('message',receive);

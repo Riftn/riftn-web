@@ -107,6 +107,7 @@ export interface Extra {
   rsvpOpen?: boolean;
   text?: string | null;
   video?: string | null;
+  views?: number | null;
 }
 
 /** Row order: whatever is closest to now, so "5m ago" and "in 10m" both beat yesterday. */

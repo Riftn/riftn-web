@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { ArrowRight, Bell, Check, ChevronRight, Hand, Plus } from 'lucide-react';
+import { Bell, Check, Hand } from 'lucide-react';
 import Gift from '@/components/ui/cut-icons/gifts';
 import Send from '@/components/ui/cut-icons/send';
 import { Button } from '@/components/ui/button';
@@ -20,8 +20,9 @@ import { voteOnPost } from '@/lib/api/dehub/social';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import { formatReplayTime } from '@/lib/live-replay';
 import { personName } from '@/lib/person-name';
-import type { ActivityPlay, ActivityShow, ActivityToggle } from './activity-play';
-import { MomentHeart, MomentShare } from './moment-icons';
+import { tagWord } from './activity';
+import { openWord, type ActivityPlay, type ActivityShow, type ActivityToggle } from './activity-play';
+import { MomentHeart } from './moment-icons';
 
 const JackpotControl = lazy(() => import('@/components/app/jackpot/JackpotControl').then(m => ({ default: m.JackpotControl })));
 const NftSheet = lazy(() => import('@/components/app/nft-market/NftSheet').then(m => ({ default: m.NftSheet })));
@@ -44,8 +45,9 @@ interface Props {
 }
 
 /**
- * The foot of an activity page: each kind gets the thing you would do there,
- * done in place. The picture above it opens the full page.
+ * The foot of an activity page, the same row on every kind: a glass bar with
+ * the quick thing you would do there, done in place, and a white key that
+ * opens the real page.
  */
 export function ActivityControls(props: Props) {
   const { play, author, face, own, following, video, onFocus } = props;
@@ -54,22 +56,27 @@ export function ActivityControls(props: Props) {
   switch (show?.type) {
     case 'stage': return <StageControl spaceId={show.spaceId} play={play} onFocus={onFocus} />;
     case 'lobby': return <LobbyControl show={show} play={play} face={face} />;
-    case 'replay': return <ReplayControl video={video} onFocus={onFocus} />;
+    case 'replay': return <ReplayControl play={play} video={video} onFocus={onFocus} />;
     case 'mint': return <MintControl show={show} play={play} onFocus={onFocus} />;
-    case 'jackpot': return <><Suspense fallback={<span className="flex-1" />}><JackpotControl onPress={play.main.run} fallback={play.main.label} /></Suspense>{play.share && <ShareKey path={play.share} />}</>;
-    case 'post': if (play.heart) return <PostControl tokenId={play.heart} share={play.share} onFocus={onFocus} />;
+    case 'jackpot': return <Suspense fallback={<span className="flex-1" />}><JackpotControl onPress={play.main.run} label={play.main.label} /></Suspense>;
+    case 'post': if (play.heart) return <PostControl play={play} tokenId={play.heart} onFocus={onFocus} />;
   }
   switch (play.toggle?.type) {
-    case 'rsvp': return <EventControl eventId={play.toggle.eventId} />;
-    case 'stageReminder': return <StageReminder spaceId={play.toggle.spaceId} />;
-    case 'notifyLive': return <LiveReminder toggle={play.toggle} following={following} />;
+    case 'rsvp': return <EventControl play={play} eventId={play.toggle.eventId} />;
+    case 'stageReminder': return <StageReminder play={play} spaceId={play.toggle.spaceId} />;
+    case 'notifyLive': return <LiveReminder play={play} toggle={play.toggle} following={following} />;
   }
+  // Nothing to do in place: the key takes the whole row, with its full words.
+  return <button type="button" data-sv-open data-wide onClick={play.main.run}>{play.main.label}</button>;
+}
+
+/** The white key: one short word, the same size and place on every kind. */
+export function OpenKey({ play, onClick, disabled }: { play: ActivityPlay; onClick?: () => void; disabled?: boolean }) {
+  const { t } = useTranslation();
   return (
-    <>
-      <button type="button" data-sv-field data-sv-act onClick={play.main.run}>{play.main.label}<ArrowRight aria-hidden /></button>
-      {play.heart && <HeartKey tokenId={play.heart} />}
-      {play.share && <ShareKey path={play.share} />}
-    </>
+    <button type="button" data-sv-open disabled={disabled} onClick={onClick ?? play.main.run} title={play.main.label}>
+      {openWord(play.kind, t)}
+    </button>
   );
 }
 
@@ -91,36 +98,17 @@ export function HeartKey({ tokenId }: { tokenId: string }) {
   );
 }
 
-function ShareKey({ path }: { path: string }) {
-  const { t } = useTranslation();
-  const share = async () => {
-    const url = new URL(path, window.location.origin).href;
-    try {
-      if (navigator.share) return await navigator.share({ url });
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      toast.success(t('stories.linkCopied', { defaultValue: 'Link copied' }));
-    } catch {
-      toast.error(t('common.tryAgain', { defaultValue: 'Try again' }));
-    }
-  };
-  return (
-    <button type="button" data-sv-key onClick={() => void share()} aria-label={t('stories.share', { defaultValue: 'Share' })}>
-      <MomentShare className="w-[22px] h-[22px]" />
-    </button>
-  );
-}
-
 /** One line to say something, with a send key while it is in use. */
-function SayField({ placeholder, maxLength, onTyping, onSend, children }: {
+function SayField({ placeholder, label = placeholder, maxLength, onTyping, onSend, open, children }: {
   placeholder: string;
+  label?: string;
   maxLength: number;
   onTyping: (typing: boolean) => void;
   /** Rejects when the words did not go out; they stay in the field then. */
   onSend: (text: string) => Promise<void>;
+  /** The key beside the bar; it makes room for the send key while the bar is in use. */
+  open: React.ReactNode;
+  /** Quick keys inside the bar. */
   children: React.ReactNode;
 }) {
   const { t } = useTranslation();
@@ -152,31 +140,33 @@ function SayField({ placeholder, maxLength, onTyping, onSend, children }: {
     }
   };
   if (!isAuthenticated) {
-    return <><button type="button" data-sv-field data-sv-say onClick={() => openLoginModal()}>{placeholder}</button>{children}</>;
+    return <><div data-sv-bar><button type="button" data-sv-say aria-label={label} onClick={() => openLoginModal()}>{placeholder}</button>{children}</div>{open}</>;
   }
   return (
     <>
-      <input
-        ref={input}
-        data-sv-field
-        value={text}
-        maxLength={maxLength}
-        readOnly={sending}
-        enterKeyHint="send"
-        autoComplete="off"
-        placeholder={placeholder}
-        aria-label={placeholder}
-        onChange={e => setText(e.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void send(); }}
-      />
+      <div data-sv-bar>
+        <input
+          ref={input}
+          value={text}
+          maxLength={maxLength}
+          readOnly={sending}
+          enterKeyHint="send"
+          autoComplete="off"
+          placeholder={placeholder}
+          aria-label={label}
+          onChange={e => setText(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void send(); }}
+        />
+        {!using && children}
+      </div>
       {using ? (
         <Button type="button" size="icon" data-sv-key data-sv-send onPointerDown={e => e.preventDefault()}
           onClick={() => void send()} disabled={!text.trim()} loading={sending} aria-label={t('stories.do.send', { defaultValue: 'Send' })}>
           {!sending && <Send className="!size-5" />}
         </Button>
-      ) : children}
+      ) : open}
     </>
   );
 }
@@ -213,7 +203,9 @@ function LiveControl({ play, live, tokenId, author, own, onFocus }: { play: Acti
     <>
       {inRoom && <ChatRoom tokenId={tokenId} onReady={setLine} />}
       <SayField
-        placeholder={t('stories.do.sayTo', { name, defaultValue: 'Say something to {{name}}' })}
+        placeholder={t('hq.say', { defaultValue: 'Say something' })}
+        label={t('stories.do.sayTo', { name, defaultValue: 'Say something to {{name}}' })}
+        open={<OpenKey play={play} />}
         maxLength={500}
         onTyping={typing => { if (typing) setInRoom(true); onFocus(typing ? 'typing' : null); }}
         onSend={say}
@@ -273,45 +265,39 @@ function StageControl({ spaceId, play, onFocus }: { spaceId: string; play: Activ
   };
   return (
     <>
-      <button type="button" data-sv-field data-sv-act data-on={up ? 'true' : undefined} aria-pressed={up} disabled={asking} onClick={() => void press()}>
+      <button type="button" data-sv-bar data-on={up ? 'true' : undefined} aria-pressed={up} disabled={asking} onClick={() => void press()}>
         {up ? <Check aria-hidden /> : <Hand aria-hidden />}
-        {speaking ? t('stories.do.onStage', { defaultValue: "You're on stage" })
+        <b>{speaking ? t('stories.do.onStage', { defaultValue: "You're on stage" })
           : up ? t('stories.do.handUp', { defaultValue: 'Hand is up' })
-          : t('stories.do.askToSpeak', { defaultValue: 'Ask to speak' })}
+          : t('stories.do.askToSpeak', { defaultValue: 'Ask to speak' })}</b>
       </button>
-      {play.share && <ShareKey path={play.share} />}
+      <OpenKey play={play} />
     </>
   );
 }
 
-const MAX_SEATS = 8;
+const MAX_SEATS = 6;
 
-/** The seats of the lobby: the next free one is yours. */
+/** The seats of the lobby; Join takes the next free one. */
 function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type: 'lobby' }>; play: ActivityPlay; face: string | null }) {
   const { t } = useTranslation();
   const seats = Math.min(MAX_SEATS, Math.max(1, show.max));
   const taken = Math.min(seats, show.players);
   const full = show.players >= show.max;
-  const label = full ? t('stories.do.lobbyFull', { defaultValue: 'Lobby full' }) : show.enter ?? t('stories.do.takeSeat', { defaultValue: 'Take a seat' });
   return (
-    <button type="button" data-sv-seats disabled={full} onClick={show.seat ?? play.main.run} aria-label={label}>
-      <span data-sv-foot-line>
-        <b>{label}</b>
-        <span>{t('stories.do.seats', { n: show.players, max: show.max, defaultValue: '{{n}} of {{max}}' })}</span>
-      </span>
-      <span data-sv-seat-row style={{ '--seats': seats } as React.CSSProperties}>
-        {Array.from({ length: seats }, (_, i) => (
-          <i key={i} data-seat={i < taken ? 'taken' : i === taken ? 'next' : 'free'}>
-            {i === 0 && taken > 0 && face ? <img src={face} alt="" draggable={false} /> : i === taken ? <Plus aria-hidden /> : null}
-          </i>
+    <>
+      <div data-sv-bar data-seats={full ? undefined : 'true'}>
+        {full ? <b>{t('stories.do.lobbyFull', { defaultValue: 'Lobby full' })}</b> : Array.from({ length: seats }, (_, i) => (
+          <i key={i} aria-hidden data-seat={i < taken ? 'taken' : 'free'}>{i === 0 && taken > 0 && face ? <img src={face} alt="" draggable={false} /> : null}</i>
         ))}
-      </span>
-    </button>
+      </div>
+      <OpenKey play={play} disabled={full} onClick={show.seat} />
+    </>
   );
 }
 
 /** The replay's own timeline: slide to any moment of it. */
-function ReplayControl({ video, onFocus }: { video: HTMLVideoElement | null; onFocus: Props['onFocus'] }) {
+function ReplayControl({ play, video, onFocus }: { play: ActivityPlay; video: HTMLVideoElement | null; onFocus: Props['onFocus'] }) {
   const { t } = useTranslation();
   const [pos, setPos] = useState({ at: 0, of: 0 });
   const focus = useRef(onFocus);
@@ -331,34 +317,35 @@ function ReplayControl({ video, onFocus }: { video: HTMLVideoElement | null; onF
   }, [video]);
   const at = pos.of ? Math.min(1, pos.at / pos.of) : 0;
   return (
-    <div data-sv-scrub>
-      <div data-sv-scrub-track style={{ '--at': at } as React.CSSProperties}>
-        <span aria-hidden><i /></span>
-        <em aria-hidden />
-        <input
-          type="range" min={0} max={Math.max(1, Math.floor(pos.of))} step={1} value={Math.floor(pos.at)} disabled={!pos.of}
-          aria-label={t('stories.do.slideMoment', { defaultValue: 'Slide to any moment' })}
-          aria-valuetext={formatReplayTime(pos.at)}
-          onChange={e => {
-            if (!video) return;
-            const to = Number(e.target.value);
-            // Whoever picks a moment is watching: the page stays until it ends.
-            onFocus('hold');
-            setPos(p => ({ ...p, at: to }));
-            video.currentTime = to;
-            void video.play().catch(() => {});
-          }}
-        />
+    <>
+      <div data-sv-bar data-scrub>
+        <small aria-hidden>{formatReplayTime(pos.at)}</small>
+        <div data-sv-scrub-track style={{ '--at': at } as React.CSSProperties}>
+          <span aria-hidden><i /></span>
+          <em aria-hidden />
+          <input
+            type="range" min={0} max={Math.max(1, Math.floor(pos.of))} step={1} value={Math.floor(pos.at)} disabled={!pos.of}
+            aria-label={t('stories.do.slideMoment', { defaultValue: 'Slide to any moment' })}
+            aria-valuetext={formatReplayTime(pos.at)}
+            onChange={e => {
+              if (!video) return;
+              const to = Number(e.target.value);
+              // Whoever picks a moment is watching: the page stays until it ends.
+              onFocus('hold');
+              setPos(p => ({ ...p, at: to }));
+              video.currentTime = to;
+              void video.play().catch(() => {});
+            }}
+          />
+        </div>
+        <small aria-hidden>{pos.of ? formatReplayTime(pos.of) : ''}</small>
       </div>
-      <div data-sv-foot-line aria-hidden>
-        <span>{formatReplayTime(pos.at)}</span>
-        <span>{pos.of ? formatReplayTime(pos.of) : ''}</span>
-      </div>
-    </div>
+      <OpenKey play={play} />
+    </>
   );
 }
 
-/** Slide across to collect; the sheet that opens asks before anything is paid. */
+/** The price beside Collect; the sheet that opens asks before anything is paid. */
 function MintControl({ show, play, onFocus }: { show: Extract<ActivityShow, { type: 'mint' }>; play: ActivityPlay; onFocus: Props['onFocus'] }) {
   const { t } = useTranslation();
   const [target, setTarget] = useState<NftSheetTarget | null>(null);
@@ -369,10 +356,12 @@ function MintControl({ show, play, onFocus }: { show: Extract<ActivityShow, { ty
     setTarget({ ...show.nft, name: play.title, image: show.image, postTokenId: show.postId });
     onFocus('sheet');
   };
-  const label = t('stories.do.slideCollect', { defaultValue: 'Slide to collect' });
   return (
     <>
-      <SlideKey label={show.price ? `${label} · ${show.price}` : label} onDone={collect} onHold={hold => onFocus(hold ? 'hold' : null)} />
+      {show.price || !play.second
+        ? <div data-sv-bar><b>{show.price ?? tagWord('mint', t)}</b></div>
+        : <button type="button" data-sv-bar onClick={play.second.run}><b>{play.second.label}</b></button>}
+      <OpenKey play={play} onClick={collect} />
       {opened && (
         <OverViewer>
           <Suspense fallback={null}>
@@ -384,55 +373,9 @@ function MintControl({ show, play, onFocus }: { show: Extract<ActivityShow, { ty
   );
 }
 
-const DONE_AT = 0.86;
-
-function SlideKey({ label, onDone, onHold }: { label: string; onDone: () => void; onHold: (hold: boolean) => void }) {
-  const track = useRef<HTMLDivElement>(null);
-  const grip = useRef<{ x: number; room: number } | null>(null);
-  const [at, setAt] = useState(0);
-  const reached = useRef(0);
-  const [moving, setMoving] = useState(false);
-  const rtl = () => document.documentElement.dir === 'rtl';
-  const down = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (!e.isPrimary || e.button !== 0 || !track.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    grip.current = { x: e.clientX, room: Math.max(1, track.current.clientWidth - e.currentTarget.offsetWidth - 8) };
-    setMoving(true);
-    onHold(true);
-  };
-  const move = (e: React.PointerEvent) => {
-    if (!grip.current) return;
-    const dx = (e.clientX - grip.current.x) * (rtl() ? -1 : 1);
-    reached.current = Math.min(1, Math.max(0, dx / grip.current.room));
-    setAt(reached.current);
-  };
-  const up = (released: boolean) => {
-    if (!grip.current) return;
-    const done = released && reached.current >= DONE_AT;
-    reached.current = 0;
-    grip.current = null;
-    setMoving(false);
-    setAt(0);
-    if (done) onDone();
-    else onHold(false);
-  };
-  return (
-    <div ref={track} data-sv-slide data-moving={moving ? 'true' : undefined} style={{ '--at': at } as React.CSSProperties}>
-      <i aria-hidden />
-      <span aria-hidden>{label}</span>
-      <button type="button" aria-label={label}
-        onPointerDown={down} onPointerMove={move} onPointerUp={e => { move(e); up(true); }} onPointerCancel={() => up(false)}
-        // Keys and screen readers press it; a finger or mouse has to slide it.
-        onClick={e => { if (e.detail === 0) onDone(); }}>
-        <ChevronRight aria-hidden />
-      </button>
-    </div>
-  );
-}
-
 type Answer = 'going' | 'maybe' | 'no';
 
-function EventControl({ eventId }: { eventId: string }) {
+function EventControl({ play, eventId }: { play: ActivityPlay; eventId: string }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const rsvp = useEventRsvp(eventId);
@@ -453,46 +396,50 @@ function EventControl({ eventId }: { eventId: string }) {
     ['no', t('stories.do.cant', { defaultValue: "Can't" })],
   ];
   return (
-    <div data-sv-answer>
-      {options.map(([key, label]) => (
-        <button key={key} type="button" aria-pressed={answer === key} onClick={() => pick(key)}>
-          {answer === key && <Check aria-hidden />}{label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div data-sv-bar data-answers>
+        {options.map(([key, label]) => (
+          <button key={key} type="button" aria-pressed={answer === key} onClick={() => pick(key)}>{label}</button>
+        ))}
+      </div>
+      <OpenKey play={play} />
+    </>
   );
 }
 
-function RemindRow({ on, busy, detail, onClick }: { on: boolean; busy?: boolean; detail: string; onClick: () => void }) {
+function RemindRow({ play, on, busy, detail, onClick }: { play: ActivityPlay; on: boolean; busy?: boolean; detail: string; onClick: () => void }) {
   const { t } = useTranslation();
   return (
-    <button type="button" role="switch" aria-checked={on} data-sv-remind disabled={busy} onClick={onClick}>
-      <Bell aria-hidden />
-      <span><b>{t('stages.remindMeShort', { defaultValue: 'Remind me' })}</b><small>{detail}</small></span>
-      <i aria-hidden />
-    </button>
+    <>
+      <button type="button" role="switch" aria-checked={on} title={detail} data-sv-bar disabled={busy} onClick={onClick}>
+        <Bell aria-hidden />
+        <b>{t('stages.remindMeShort', { defaultValue: 'Remind me' })}</b>
+        <i data-sv-switch aria-hidden />
+      </button>
+      <OpenKey play={play} />
+    </>
   );
 }
 
-function StageReminder({ spaceId }: { spaceId: string }) {
+function StageReminder({ play, spaceId }: { play: ActivityPlay; spaceId: string }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const { hasReminder, toggleReminder, isToggling } = useStageReminder(spaceId);
-  return <RemindRow on={hasReminder} busy={isToggling} detail={t('stories.do.beforeStart', { defaultValue: '10 minutes before it starts' })}
+  return <RemindRow play={play} on={hasReminder} busy={isToggling} detail={t('stories.do.beforeStart', { defaultValue: '10 minutes before it starts' })}
     onClick={() => (isAuthenticated ? toggleReminder() : openLoginModal())} />;
 }
 
 /** Followers are told when someone goes live, so this is on for whoever follows. */
-function LiveReminder({ toggle, following }: { toggle: Extract<ActivityToggle, { type: 'notifyLive' }>; following: boolean }) {
+function LiveReminder({ play, toggle, following }: { play: ActivityPlay; toggle: Extract<ActivityToggle, { type: 'notifyLive' }>; following: boolean }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const notify = useNotifyWhenLive();
   const [asked, setAsked] = useState(false);
-  return <RemindRow on={asked || following} detail={t('stories.do.whenLive', { defaultValue: 'When it goes live' })}
+  return <RemindRow play={play} on={asked || following} detail={t('stories.do.whenLive', { defaultValue: 'When it goes live' })}
     onClick={() => { if (!isAuthenticated) return openLoginModal(); void notify(toggle.creator, toggle.name).then(() => setAsked(true)); }} />;
 }
 
-function PostControl({ tokenId, share, onFocus }: { tokenId: string; share?: string; onFocus: Props['onFocus'] }) {
+function PostControl({ play, tokenId, onFocus }: { play: ActivityPlay; tokenId: string; onFocus: Props['onFocus'] }) {
   const { t } = useTranslation();
   const say = async (content: string) => {
     try {
@@ -504,10 +451,9 @@ function PostControl({ tokenId, share, onFocus }: { tokenId: string; share?: str
     }
   };
   return (
-    <SayField placeholder={t('stories.do.comment', { defaultValue: 'Add a comment' })} maxLength={500}
+    <SayField placeholder={t('stories.do.comment', { defaultValue: 'Add a comment' })} maxLength={500} open={<OpenKey play={play} />}
       onTyping={typing => onFocus(typing ? 'typing' : null)} onSend={say}>
       <HeartKey tokenId={tokenId} />
-      {share && <ShareKey path={share} />}
     </SayField>
   );
 }

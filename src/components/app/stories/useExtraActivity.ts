@@ -9,6 +9,7 @@ import { useKidsModeLock } from "@/hooks/use-kids-mode";
 import { mapApiLiveStreamToLocal, useDeHubLive } from "@/hooks/use-dehub-feed";
 import { useEvents } from "@/hooks/use-events";
 import { extractReplayUrl } from "@/lib/live-replay";
+import { resolveViewCount } from "@/lib/engagement";
 import { cacheNftForNavigation } from "@/lib/post-cache";
 import { searchNFTs } from "@/lib/api/dehub/feed";
 import { apiCall } from "@/lib/api/dehub/core";
@@ -88,7 +89,7 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
       if (at && stream.status?.toLowerCase() === "scheduled" && stream.tokenId != null) {
         found.push({ ...identity, kind: "scheduledLive", at, tokenId: String(stream.tokenId), path: "/app/post/" + stream.tokenId, open: () => navigate("/app/post/" + stream.tokenId) });
       } else if (stream.endedAt && extractReplayUrl(stream)) {
-        found.push({ ...identity, kind: "replay", at: stream.endedAt, replayUrl: extractReplayUrl(stream),
+        found.push({ ...identity, kind: "replay", at: stream.endedAt, replayUrl: extractReplayUrl(stream), views: local.postViews,
           tokenId: stream.tokenId != null ? String(stream.tokenId) : null,
           path: "/app/post/" + id, open: () => navigate("/app/post/" + id) });
       }
@@ -116,7 +117,7 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
     if (post) found.push({ kind: "post", id: String(post.tokenId), wallet: RIFTN_ACCOUNT, name: "Riftn",
       avatar: post.minterAvatarUrl || post.minterUser?.avatarImageUrl || post.creator?.avatarImageUrl,
       at: post.createdAt, cover: post.imageUrl || post.thumbnail_url || null, title: post.title || null,
-      text: post.description || null, tokenId: String(post.tokenId), video: post.videoUrl || null,
+      text: post.description || null, tokenId: String(post.tokenId), video: post.videoUrl || null, views: resolveViewCount(post),
       path: "/app/post/" + post.tokenId, open: () => { cacheNftForNavigation(queryClient, post); navigate("/app/post/" + post.tokenId); } });
     return rankActivity(found, Date.now());
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new minute starts and ends things
