@@ -19,6 +19,7 @@ import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { prepareAdMedia } from '@/lib/ads/ad-media';
 import type {
   AdAccount,
   AdCampaign,
@@ -278,17 +279,20 @@ const MEDIA_EXT: Record<string, string> = {
   'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov',
 };
 
-/** Upload creative media to the public ad-media bucket → public URL. */
-export async function uploadAdMedia(wallet: string, file: File | Blob, contentType: string): Promise<string> {
-  const ext = MEDIA_EXT[contentType] ?? contentType.split('/')[1] ?? 'bin';
-  const path = `${wallet.toLowerCase()}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from('ad-media').upload(path, file, {
-    contentType,
+/**
+ * Upload creative media → public URL. It lives in store-media because the
+ * ad-media bucket is private: its public links answer 404 and the ad is blank.
+ */
+export async function uploadAdMedia(wallet: string, file: File): Promise<string> {
+  const ready = await prepareAdMedia(file);
+  const path = `${wallet.toLowerCase()}/ads/${crypto.randomUUID()}.${MEDIA_EXT[ready.type]}`;
+  const { error } = await supabase.storage.from('store-media').upload(path, ready, {
+    contentType: ready.type,
     cacheControl: '31536000',
     upsert: false,
   });
   if (error) throw error;
-  const { data } = supabase.storage.from('ad-media').getPublicUrl(path);
+  const { data } = supabase.storage.from('store-media').getPublicUrl(path);
   return data.publicUrl;
 }
 

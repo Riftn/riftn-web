@@ -3,7 +3,7 @@ import { desks } from './floor';
 import { skyline } from './skyline';
 import { station } from './station';
 import { turned } from './screens';
-import { airy, bake, block, matte, polish as reflect, put, surface } from './kit';
+import { airy, bake, block, matte, painted, polish as reflect, put, surface } from './kit';
 
 export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   sky.anisotropy=16;
@@ -11,18 +11,19 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   // Just over white: a clean tube with a thin halo, not a wash of light.
   const neon=1.12;
   const shapes={box:new T.BoxGeometry(),leaf:new T.SphereGeometry(1,8,6),tube:new T.CylinderGeometry(.5,.5,1,24)};
-  const groups=new Map<string,{shape:T.BufferGeometry,material:T.Material,poses:T.Matrix4[]}>();
+  const groups=new Map<string,{shape:T.BufferGeometry,material:T.Material,poses:T.Matrix4[],tints:T.Color[],finish:number[]}>();
   const pose=new T.Object3D();
   function part(x:number,y:number,z:number,w:number,h:number,d:number,tint:number,lit=false,
       shape:keyof typeof shapes='box',pitch=0,yaw=0,roll=0) {
-    const key=[shape,tint,lit].join('/');
-    if(!groups.has(key))groups.set(key,{shape:shapes[shape],poses:[],
-      material:lit?new T.MeshBasicMaterial({color:new T.Color(tint).multiplyScalar(neon)}):new T.MeshStandardMaterial({
-        color:tint,roughness:tint===chrome ? .16 : tint===iron ? .3 : .58,metalness:tint===chrome ? 1 : tint===iron ? .62 : .1,
-      })});
+    // Lights keep a material each, so a party can play them. Everything solid of one shape is drawn at once.
+    const key=lit?[shape,tint].join('/'):shape;
+    if(!groups.has(key))groups.set(key,{shape:shapes[shape],poses:[],tints:[],finish:[],
+      material:lit?new T.MeshBasicMaterial({color:new T.Color(tint).multiplyScalar(neon)}):painted()});
     pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.set(pitch,yaw,roll);
     pose.updateMatrix();
-    groups.get(key)!.poses.push(pose.matrix.clone());
+    const group=groups.get(key)!;
+    group.poses.push(pose.matrix.clone());
+    if(!lit){group.tints.push(new T.Color(tint));group.finish.push(tint===chrome ? .16 : tint===iron ? .3 : .58,tint===chrome ? 1 : tint===iron ? .62 : .1);}
   }
   function sign(x:number,y:number,z:number,w:number,h:number,map:T.Texture,yaw=0) {
     const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
@@ -63,8 +64,8 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   const gloss=reflect(15,18,.55,compact);scene.add(gloss.layer);
   const view=skyline(scene,sky,compact);
-  station(scene,{part,glow});
   const fittings=new T.Group();scene.add(fittings);
+  station(fittings,{part,glow});
   const top=matte(0x1b2440,.3,.35), brew=matte(0x2a170d,.25);
   const violet=matte(0x7a5cc4,.3), teal=matte(0x2f8f9c,.3), shade=matte(0xc4cad3,.16,1), trim=matte(0xc4cad3,.16,1);
   const mug=new T.LatheGeometry([[0,0],[.036,0],[.044,.008],[.047,.1],[.043,.1],[.04,.014],[0,.014]].map(([r,y])=>new T.Vector2(r,y)),28);
@@ -159,8 +160,13 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     }
   }
   plant(scene,blades);
-  for(const {shape,material,poses} of groups.values()){
-    const mesh=new T.InstancedMesh(shape,material,poses.length);
+  for(const {shape,material,poses,tints,finish} of groups.values()){
+    const own=tints.length?shape.clone():shape, mesh=new T.InstancedMesh(own,material,poses.length);
+    if(tints.length){
+      own.setAttribute('finish',new T.InstancedBufferAttribute(new Float32Array(finish),2));
+      own.setAttribute('color',new T.BufferAttribute(new Float32Array(own.attributes.position.count*3).fill(1),3));
+      tints.forEach((tint,i)=>mesh.setColorAt(i,tint));
+    }
     poses.forEach((m,i)=>mesh.setMatrixAt(i,m));
     mesh.castShadow=mesh.receiveShadow=!(material instanceof T.MeshBasicMaterial);
     mesh.frustumCulled=false;scene.add(mesh);

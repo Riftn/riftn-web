@@ -11,7 +11,7 @@ type Tools = {
 const light = () => new T.MeshBasicMaterial({ color: new T.Color(0xf6f8ff).multiplyScalar(1.15) });
 const pane = () => new T.MeshPhysicalMaterial({ color: 0x9fc4d8, metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.09, side: T.DoubleSide, depthWrite: false });
 
-function add(scene: T.Scene, shape: T.BufferGeometry, material: T.Material) {
+function add(scene: T.Object3D, shape: T.BufferGeometry, material: T.Material) {
   const mesh = new T.Mesh(shape, material);
   if (material.transparent) airy(mesh);
   else mesh.castShadow = mesh.receiveShadow = !(material instanceof T.MeshBasicMaterial);
@@ -30,7 +30,7 @@ export const ceiling = (x: number) => {
 };
 
 /** The building: a glass dome above the city, on slim frames with light in them, open to the stars. */
-export function station(scene: T.Scene, { part, glow }: Tools) {
+export function station(scene: T.Object3D, { part, glow }: Tools) {
   const under = add(scene, new T.PlaneGeometry(16.4, 19.6), new T.MeshBasicMaterial({ color: 0x060b13 }));
   under.rotation.x = -Math.PI / 2; under.position.y = -0.03;
   const points = [...dome.map(([x, y]) => [-x, y]), ...[...dome].reverse()];

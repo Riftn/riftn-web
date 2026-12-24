@@ -3804,7 +3804,7 @@
     "privateDesc": "Kun du kan se dette opslag",
     "notMinted": "Ikke præget",
     "mintToGenerate": "Mint dette opslag for at generere dette afsnit",
-    "mintDetailsLater": "Transaktions-, ejerskabs- og brøkdetaljer vises, når opslaget er på kæden.",
+    "mintDetailsLater": "Transaktions-, ejerskabs- og brøkdetaljer vises, når opslaget er mintet.",
     "mintPost": "Mint opslag",
     "categories": "Kategorier",
     "tipsOnPost": "Tips til dette opslag",

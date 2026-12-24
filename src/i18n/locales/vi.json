@@ -3849,7 +3849,7 @@
     "privateDesc": "Chỉ bạn mới có thể xem bài đăng này",
     "notMinted": "Chưa đúc",
     "mintToGenerate": "Hãy mint bài đăng này để tạo phần này",
-    "mintDetailsLater": "Chi tiết giao dịch, quyền sở hữu và phân số xuất hiện sau khi bài đăng được đưa vào chuỗi.",
+    "mintDetailsLater": "Chi tiết giao dịch, quyền sở hữu và phân số xuất hiện sau khi được mint.",
     "mintPost": "Mint bài đăng",
     "categories": "Danh mục",
     "tipsOnPost": "Tiền thưởng cho bài đăng này",

@@ -98,7 +98,7 @@ function moon() {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const u = x / size, v = y / size; let rough = 0;
     for (let k = 0, f = 9, a = 0.5; k < 5; k++, f *= 2.1, a *= 0.55) rough += noise(u * f + k * 7, v * f) * a;
-    const sea = noise(u * 3.1 + 4.4, v * 3.1 + 1.7) * 0.62 + noise(u * 6.4 + 9, v * 6.4) * 0.26 + rough * 0.16;
+    const sea = noise(u * 3.1 + 26, v * 3.1 + 5.2) * 0.62 + noise(u * 6.4 + 9, v * 6.4) * 0.26 + rough * 0.16;
     high[y * size + x] = rough * 5; pale[y * size + x] = 0.98 - 0.52 * smooth(Math.min(1, Math.max(0, (sea - 0.47) / 0.16))) + (rough - 0.5) * 0.24;
   }
   for (let i = 0; i < 420; i++) {

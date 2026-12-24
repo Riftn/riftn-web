@@ -110,7 +110,7 @@ export function PromoteDrawer({ onClose, onLaunched }: { onClose: () => void; on
     if (!file || !walletAddress) return;
     setUploading(true);
     try {
-      const picture = await uploadAdMedia(walletAddress, file, file.type);
+      const picture = await uploadAdMedia(walletAddress, file);
       setOther((now) => ({ ...now, picture }));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('ads.uploadFailed'));
@@ -190,7 +190,7 @@ export function PromoteDrawer({ onClose, onLaunched }: { onClose: () => void; on
                           <label className="ads-upload">
                             <AdPicture creative={{ kind: versionB.picture ? 'image' : 'text', media_url: versionB.picture, thumbnail_url: null }} wide />
                             <span>{uploading ? <Loader2 className="size-4 animate-spin" /> : t('ads.changePicture', 'Change picture')}</span>
-                            <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ''; }} />
+                            <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ''; }} />
                           </label>
                           <p className="ads-version">{t('ads.versionB', 'Version B')} · 50%</p>
                         </div>
