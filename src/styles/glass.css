@@ -314,7 +314,7 @@ html[data-theme='glass'] [data-glass-playback-surface] {
   background: var(--glass-highlight), var(--theme-control-fill) !important;
   border-color: transparent; border-radius: var(--glass-r-bar); box-shadow: var(--glass-edge-flat);
 }
-html[data-theme='glass'] :is([data-glass-playback-control], [data-glass-playback-surface] button, [data-glass-mini-audio] button, [data-glass-audio-options] button, [data-glass-playback-surface] a[download]) {
+html[data-theme='glass'] :is([data-glass-playback-control], [data-glass-playback-surface] button, [data-glass-mini-audio] button:not([data-open-now-playing]), [data-glass-audio-options] button, [data-glass-playback-surface] a[download]) {
   background: linear-gradient(180deg, rgb(225 255 255 / .16), color-mix(in srgb, var(--tint-accent) 12%, transparent)) !important;
   color: #efffff !important; border-color: transparent; border-radius: var(--glass-r-button);
   box-shadow: var(--glass-edge-flat);
@@ -336,7 +336,7 @@ html[data-theme='glass'] [data-shorts-viewer] .viewer-control {
   html[data-theme='glass'] [data-shorts-viewer] > .relative > [data-media-full]:not(:fullscreen) { border-radius:var(--glass-r-bento); box-shadow:var(--glass-edge-flat); }
 }
 @media (hover:hover) {
-  html[data-theme='glass'] :is([data-glass-playback-control], [data-glass-playback-surface] button, [data-glass-mini-audio] button):hover { filter: brightness(1.12); }
+  html[data-theme='glass'] :is([data-glass-playback-control], [data-glass-playback-surface] button, [data-glass-mini-audio] button:not([data-open-now-playing])):hover { filter: brightness(1.12); }
 }
 
 /* Full-screen chat: the open chat's header and message box sit straight on

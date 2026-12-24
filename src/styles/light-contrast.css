@@ -315,6 +315,6 @@ html:is([data-theme='light'], [data-system-tone='light'])
    the light panel the played part vanished, so the song's progress could not
    be seen. Ink bars instead: the opacity per bar still separates played from
    unplayed. */
-html:is([data-theme='light'], [data-system-tone='light']) [data-glass-mini-audio] svg rect {
+html:is([data-theme='light'], [data-system-tone='light']) :is([data-glass-mini-audio], [data-audio-now-playing]) svg rect {
   fill: #0b0b0d;
 }

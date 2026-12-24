@@ -75,6 +75,8 @@ export interface AudioPostPlaybackState {
   queueLength: number;
   /** Where in that playlist we are, 0-based, in play order. */
   queuePos: number;
+  /** The playlist in play order; empty for a single popped-out post. */
+  tracks: AudioPostTrack[];
   shuffle: boolean;
   /** Seconds the end of one track blends into the next. 0 = off. */
   crossfade: number;
@@ -99,6 +101,7 @@ const IDLE: AudioPostPlaybackState = {
   duration: 0,
   queueLength: 0,
   queuePos: 0,
+  tracks: [],
   shuffle: false,
   crossfade: 0,
 };
@@ -429,6 +432,8 @@ const shuffled = (n: number, first?: number) => {
   return first === undefined ? rest : [first, ...rest];
 };
 
+const inPlayOrder = () => (queue ? queue.order.map(i => queue!.tracks[i]) : IDLE.tracks);
+
 const hasNext = () => !!queue && state.queuePos + 1 < queue.order.length;
 
 let fadeMix = 1;
@@ -535,7 +540,7 @@ export function playAudioQueue(tracks: AudioPostTrack[], opts: { start?: number;
   const start = opts.start != null ? Math.max(0, Math.min(list.length - 1, opts.start)) : shuffle ? Math.floor(Math.random() * list.length) : 0;
   const order = shuffle ? shuffled(list.length, start) : [...list.keys()];
   queue = { tracks: list, order };
-  publish({ queueLength: list.length, shuffle });
+  publish({ queueLength: list.length, tracks: inPlayOrder(), shuffle });
   playAt(shuffle ? 0 : start);
 }
 
@@ -552,13 +557,34 @@ export function skipAudioQueue(step: 1 | -1) {
   playAt(pos);
 }
 
+/** Jump to a track of the playlist by its place in the play order. */
+export function playAudioQueueAt(pos: number) {
+  if (!queue || pos < 0 || pos >= queue.order.length) return;
+  endFade();
+  playAt(pos);
+}
+
+/**
+ * Give a song playing on its own the songs that come after it. It keeps
+ * playing where it is; a playlist that is already going is left alone.
+ */
+export function queueAfterAudioPost(tracks: AudioPostTrack[]) {
+  const current = state.track;
+  if ((queue && queue.tracks.length > 1) || !graph || !current) return;
+  const next = tracks.filter(t => !!t.audioUrl && t.tokenId !== current.tokenId);
+  if (!next.length) return;
+  const list = [current, ...next];
+  queue = { tracks: list, order: [...list.keys()] };
+  publish({ queueLength: list.length, queuePos: 0, tracks: inPlayOrder(), shuffle: false });
+}
+
 /** Shuffle on or off for the rest of the playlist; the track playing keeps playing. */
 export function toggleAudioQueueShuffle() {
   if (!queue) return;
   const current = queue.order[state.queuePos];
   const shuffle = !state.shuffle;
   queue.order = shuffle ? shuffled(queue.tracks.length, current) : [...queue.tracks.keys()];
-  publish({ shuffle, queuePos: queue.order.indexOf(current) });
+  publish({ shuffle, queuePos: queue.order.indexOf(current), tracks: inPlayOrder() });
 }
 
 /** Set crossfade seconds (one of CROSSFADE_STEPS). Remembered on this device. */

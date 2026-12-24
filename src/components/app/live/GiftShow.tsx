@@ -26,6 +26,9 @@ import type { GiftCelebration } from '@/components/app/live/GiftAnimationOverlay
 /** The most gifts waiting their turn. Older ones give way in a flood. */
 const MAX_WAITING = 3;
 
+/** Where the banner starts on a narrow card in the feed: clear of the Live badge in its corner. */
+const NARROW_CARD_TOP = 36;
+
 /** A desktop-sized screen and a landscape player: room to play the gift centre stage. */
 function wideStage(canvas: HTMLElement): boolean {
   if (typeof window === 'undefined' || !window.matchMedia?.('(min-width: 1024px)').matches) return false;
@@ -60,12 +63,14 @@ function bannerTop(canvas: HTMLElement): number {
   return below < base.height * 0.3 ? Math.max(rest, below) : rest;
 }
 
-export function GiftShow({ items, lift = 0, boxed = false, className }: {
+export function GiftShow({ items, lift = 0, boxed = false, named = false, className }: {
   items: GiftCelebration[];
   /** px covered at the foot of the player, which the small gifts clear. */
   lift?: number;
   /** Drawn in a box over a bigger picture (a stream overlay) instead of over a whole player. */
   boxed?: boolean;
+  /** Always say who sent it in the banner: for a picture too small for the tip card (a live's card in the feed). */
+  named?: boolean;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -110,7 +115,7 @@ export function GiftShow({ items, lift = 0, boxed = false, className }: {
         if (!alive.current || playing.current !== slot) return;
         const key = job.tier.key;
         if (!mod || !mod.GIFT_SECONDS[key]) { playing.current = null; return next(); }
-        const stage = boxed || wideStage(el);
+        const stage = boxed || named || wideStage(el);
         const run = mod.playGift(el, key, { name: job.username, target: boxed ? undefined : streamerPoint(el), lift: liftRef.current, boxed });
         slot.stop = run.stop;
         if (stage) setShown(job);
@@ -130,17 +135,18 @@ export function GiftShow({ items, lift = 0, boxed = false, className }: {
       });
     };
     next();
-  }, [items, boxed]);
+  }, [items, boxed, named]);
 
   // Each centre-stage gift slides its banner in once.
   useEffect(() => {
     const b = banner.current;
     if (!shown || !b) return;
-    if (!boxed && canvas.current) b.style.top = `${bannerTop(canvas.current)}px`;
+    // On a narrow card the banner reaches the Live badge in the corner, so it starts under it.
+    if (!boxed && canvas.current) b.style.top = `${named && canvas.current.clientWidth < 480 ? NARROW_CARD_TOP : bannerTop(canvas.current)}px`;
     b.getAnimations().forEach(a => a.cancel());
     b.animate([{ opacity: 0, transform: 'translate(-50%, -8px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }],
       { duration: 280, delay: 120, easing: 'cubic-bezier(0.25,0.8,0.25,1)', fill: 'both' });
-  }, [shown, boxed]);
+  }, [shown, boxed, named]);
 
   return (
     <>
@@ -159,7 +165,7 @@ export function GiftShow({ items, lift = 0, boxed = false, className }: {
             <span className="min-w-0 truncate">
               {shown.username && <span className="font-semibold">{shown.username} · </span>}
               <span className="text-white/80">{t(shown.tier.labelKey, shown.tier.name)}</span>
-              {boxed && shown.message && <span className="block truncate text-[13px] leading-4 text-white/90">{shown.message}</span>}
+              {(boxed || named) && shown.message && <span className="block truncate text-[13px] leading-4 text-white/90">{shown.message}</span>}
             </span>
             <span className="shrink-0 font-extrabold tabular-nums">{shown.amount.toLocaleString()}</span>
           </>

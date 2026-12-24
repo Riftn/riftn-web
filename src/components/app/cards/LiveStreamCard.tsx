@@ -152,7 +152,7 @@ import { bumpLiveLikes, useLiveLikes } from '@/lib/live/like-count';
 import { coinFlightPlan } from '@/lib/live/coin-flight';
 import { useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { hidesTipMessage, playsGift, showsPaidTipsOnly } from '@/lib/live-overlay/built-in';
-import { noteSentGift, sentFromHere } from '@/lib/live/sent-gifts';
+import { noteSentGift, openLiveVideoStage, sentFromHere, shownShare } from '@/lib/live/sent-gifts';
 import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveReactionFlow';
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import type { PostReaction } from '@/lib/reactions';
@@ -971,6 +971,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     if (!playsGift(overlay, Number(gift.amount) || 0, own)) return;
     enqueueGift(!own && hidesTipMessage(overlay) ? { ...gift, message: undefined } : gift);
   }, [enqueueGift]);
+  // A gift to this live paid from somewhere else in the tab (the tip sheet behind the
+  // post's menu) plays on this player, where the room sees it, not over the whole window.
+  useEffect(() => {
+    if (!stream.isLive || streamEnded) return;
+    return openLiveVideoStage(stream.creatorId, {
+      play: (gift) => { addToTipTotal(Number(gift.amount) || 0); playGift(gift, true); },
+      shown: () => shownShare(containerRef.current),
+    });
+  }, [stream.isLive, streamEnded, stream.creatorId, addToTipTotal, playGift]);
   /**
    * The tier the amount currently in the box will play — whether it was
    * picked from a tile or typed. A custom amount is not a lesser gift; it

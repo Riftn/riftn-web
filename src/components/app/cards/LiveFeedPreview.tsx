@@ -30,7 +30,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * the garbage — it uses hls.js where MSE exists and otherwise shows the poster.
  */
 
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import { lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked } from '@/lib/live/whep-memory';
 import { dropWarmLiveHls, hasWarmFragment, LIVE_BEHIND_SEC, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls } from '@/lib/live/hls-standby';
@@ -69,6 +69,9 @@ import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveR
 import { useAuth } from '@/contexts/AuthContext';
 import { rememberLiveAspect } from '@/hooks/use-media-aspect';
 import { useLivePlaybackFeedback } from '@/hooks/use-live-playback-feedback';
+
+/** Fetched when a live is first watched here, not with the feed. */
+const LiveVideoGifts = lazy(() => import('../live/LiveVideoGifts'));
 
 interface LiveFeedPreviewProps {
   /** Above the fold: load the cover now (it can be the LCP). */
@@ -171,6 +174,10 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const { broadcastPaused, broadcastEnded, waitingTooLong } = useLivePlaybackFeedback(streamId, loading, visible && !postOpen, streamStatus);
+  // Gifts play on this picture once it has been watched: the layer stays after that, so a gift
+  // sent from this card finds it while the tip sheet is still closing over the video.
+  const [giftsWanted, setGiftsWanted] = useState(false);
+  useEffect(() => { if (visible && !postOpen && streamId) setGiftsWanted(true); }, [visible, postOpen, streamId]);
   const onEndedRef = useRef(onEnded);
   onEndedRef.current = onEnded;
   useEffect(() => { if (broadcastEnded) onEndedRef.current?.(); }, [broadcastEnded]);
@@ -582,6 +589,11 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
         onPause={() => { setPaused(true); setLoading(false); }}
         onEnded={() => { setPaused(true); setPlaying(false); setLoading(false); }}
       />
+      {giftsWanted && streamId && (
+        <Suspense fallback={null}>
+          <LiveVideoGifts streamId={streamId} creatorId={creatorId} watching={visible && !postOpen} onTop={!postOpen} />
+        </Suspense>
+      )}
       {liveBadge}
       <LiveReactionFlow feed streamId={streamId} enabled={visible && !postOpen} self={selfReaction} bottom={56} />
       {visible && !postOpen && (
