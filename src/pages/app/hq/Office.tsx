@@ -473,7 +473,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     <div className="hq-world" ref={host}/>
     {arriving && <Arrival loaded={ready || failed?1:.85} leave={close} done={()=>setArriving(false)}/>}
     <p className="sr-only" role="status">{news}</p>
-    <header><img className="hq-logo" src="/hq/logo.svg" alt="Riftn HQ" width="169" height="32"/><div><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
+    <header><img className="hq-logo" src="/hq/logo-door-plate.svg" alt="Riftn HQ" width="159" height="38"/><div><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
       {sound.on?<Volume aria-hidden="true"/>:<VolumeX aria-hidden="true"/>}</button>
       <button className="hq-sound hq-chatter" data-off={!team.chatty || undefined} aria-label={team.chatty?t('hq.chatterOff','Stop the team chatting'):t('hq.chatterOn','Let the team chat')} onClick={team.toggle}><Messages aria-hidden="true"/></button>
       <button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></div></header>

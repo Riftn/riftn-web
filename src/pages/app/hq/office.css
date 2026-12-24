@@ -37,8 +37,8 @@
     linear-gradient(#03091499, transparent 19%, transparent 74%, #0309149c);
 }
 .night-hq header { font-size: 15px; }
-.hq-logo { height:32px;width:auto;margin-top:-5px;filter:drop-shadow(0 1px 6px #000a);user-select:none; }
-@media(max-width:440px) { .hq-logo { height:min(28px,6.6vw); } }
+.hq-logo { height:38px;width:auto;margin-top:-5px;filter:drop-shadow(0 1px 6px #000a);user-select:none; }
+@media(max-width:440px) { .hq-logo { height:min(36px,8.2vw); } }
 .night-hq header button { font-size:13px; padding: 8px 14px; min-height:36px; }
 .night-hq>nav {
   top:var(--top);
@@ -81,7 +81,7 @@
 @media(max-height:520px) {
   .night-hq section { top:0;bottom:0;max-height:none;right:0;width:60%;border-radius:0; }
   .night-hq>nav { top:var(--top);max-width:54vw; }
-  .hq-logo {height:25px;}
+  .hq-logo {height:30px;}
 }
 
 .night-hq .hq-stick {
