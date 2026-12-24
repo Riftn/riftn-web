@@ -980,6 +980,8 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     requestAnimationFrame(() => {
       const box = promptRef.current;
       if (!box) return;
+      // On a phone, focusing brings the keyboard back up over the Post button.
+      if (window.matchMedia?.('(pointer: coarse)').matches) return;
       box.focus({ preventScroll: true });
       box.setSelectionRange(box.value.length, box.value.length);
       box.scrollTop = box.scrollHeight;
