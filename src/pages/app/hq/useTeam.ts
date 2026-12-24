@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { gameVoice } from '@/lib/game-voice/game-voice';
+import { away } from './away';
 import { desks } from './floor';
 import { lines, news, talks, type About, type Moment } from './lines';
 import { isOpen, newest, type Work } from './live';
@@ -63,6 +64,8 @@ type Team = {
   desk: number;
   busy: boolean[];
   known: Facts;
+  /** Something is down, and nobody has time for small talk. */
+  alarm: boolean;
   /** Other people are in the room. */
   crowd: boolean;
   /** Tells everyone in the room what the team is about to say. */
@@ -70,10 +73,11 @@ type Team = {
 };
 
 /** The five of them talking: hellos, small talk while you walk around, and cheering a launch. */
-export function useTeam({ game, sound, near, desk, busy, known, crowd, lead }: Team) {
+export function useTeam({ game, sound, near, desk, busy, known, alarm, crowd, lead }: Team) {
   const { say } = sound;
-  const latest = useRef({ near, desk, busy, known, crowd, lead }); latest.current = { near, desk, busy, known, crowd, lead };
+  const latest = useRef({ near, desk, busy, known, alarm, crowd, lead }); latest.current = { near, desk, busy, known, alarm, crowd, lead };
   const [chatty, setChatty] = useState(() => { try { return localStorage.getItem(CHOICE) !== 'off'; } catch { return true; } });
+  const calls = useRef(chatty); calls.current = chatty;
   const fresh = useRef<{ turns: Turn[]; at: number } | null>(null), told = useRef(new Map<string, number>()), talking = useRef(0), led = useRef(0);
   const met = useRef<number[]>([]), spoke = useRef(0), turn = useRef(0);
 
@@ -152,7 +156,7 @@ export function useTeam({ game, sound, near, desk, busy, known, crowd, lead }: T
     if (!(kind === 'news' ? news : talks)[pick]) return;
     led.current = Date.now();
     // Someone in the middle of something here is not interrupted.
-    if (!chatty || document.hidden || latest.current.desk >= 0 || Date.now() - spoke.current < 1500 || gameVoice.getState().live) return;
+    if (!chatty || away() || latest.current.alarm || latest.current.desk >= 0 || Date.now() - spoke.current < 1500 || gameVoice.getState().live) return;
     if (kind === 'talk') { void small(pick); return; }
     const fact = Object.values(latest.current.known).flat().find(({ id }) => id === about);
     // This page may not have the news yet, and then it can't say what it is about.
@@ -173,24 +177,44 @@ export function useTeam({ game, sound, near, desk, busy, known, crowd, lead }: T
   useEffect(() => {
     if (near < 0 || desk >= 0 || Date.now() - (met.current[near] ?? 0) < 90000) return;
     // Only someone you stop beside says hello, not everyone you walk past.
-    const timer = setTimeout(() => { met.current[near] = Date.now(); void tell(near, 'hello'); }, 700);
+    const timer = setTimeout(() => { met.current[near] = Date.now(); void tell(near, alarm ? 'snap' : 'hello'); }, 700);
     return () => clearTimeout(timer);
-  }, [near, desk, tell]);
+  }, [near, desk, alarm, tell]);
 
   useEffect(() => {
     if (desk < 0) return;
     met.current[desk] = Date.now();
-    void tell(desk, 'tap');
+    void tell(desk, latest.current.alarm ? 'snap' : 'tap');
   }, [desk, tell]);
 
+  // Loud when it breaks, and loud when it is fixed. Whoever spoke up last leaves the next line to someone else.
+  const was = useRef(false);
   useEffect(() => {
-    if (!chatty) return;
+    if (alarm === was.current) return;
+    was.current = alarm;
+    met.current = [];
+    let over = false, last = -1;
+    const next = () => { const who = (last < 0 ? Math.floor(Math.random() * 5) : last + 1 + Math.floor(Math.random() * 4)) % desks.length; last = who; return who; };
+    const run = async () => {
+      if (!alarm) { if (calls.current && await tell(next(), 'back') && !over) await tell(next(), 'back'); return; }
+      while (!over) {
+        if (!away() && calls.current && latest.current.desk < 0 && !gameVoice.getState().live && Date.now() - spoke.current > 700) await tell(next(), 'down');
+        // Flat out at first, then with gaps, so there is room to talk to them.
+        await new Promise(done => setTimeout(done, 1200 + Math.random() * 3200));
+      }
+    };
+    void run();
+    return () => { over = true; };
+  }, [alarm, tell]);
+
+  useEffect(() => {
+    if (!chatty || alarm) return;
     let wait = 6000;
     spoke.current = Math.max(spoke.current, Date.now());
     const timer = setInterval(() => {
       const { near, desk, busy, crowd } = latest.current;
       // Real people talking to each other come first.
-      if (document.hidden || desk >= 0 || Date.now() - spoke.current < wait || gameVoice.getState().live) return;
+      if (away() || desk >= 0 || Date.now() - spoke.current < wait || gameVoice.getState().live) return;
       if (!fresh.current && Date.now() - led.current < LED_MS) return;
       wait = 3500 + Math.random() * 5000;
       const news = fresh.current; fresh.current = null;
@@ -206,7 +230,7 @@ export function useTeam({ game, sound, near, desk, busy, known, crowd, lead }: T
       void tell(who, busy[who] && Math.random() < 0.6 ? 'work' : 'idle');
     }, 1000);
     return () => clearInterval(timer);
-  }, [catchUp, chat, chatty, converse, tell]);
+  }, [alarm, catchUp, chat, chatty, converse, tell]);
 
   /** Everyone shouts over the music in turn: what went live first, then the dance. */
   const cheer = useCallback(async (channels: string[], occasion: string) => {

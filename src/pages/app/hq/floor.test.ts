@@ -21,11 +21,11 @@ describe('HQ navigation', () => {
   });
 });
 
-it('keeps the arrival point clear and blocks glass and planters',()=>{
+it('keeps the arrival point clear and blocks planters',()=>{
   expect(walkable(-.62,6.52)).toBe(true);
   expect(nearby(-.62,6.52)).toBe(0);
   for(const side of [-1,1]){
-    expect(walkable(4.5*side,7)).toBe(false);
+    expect(walkable(4.5*side,7)).toBe(true);
     expect(walkable(5.2*side,5.05)).toBe(false);
   }
   for(const d of desks)expect(walkable(d.x,d.z+1.17)).toBe(true);

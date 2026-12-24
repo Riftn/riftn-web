@@ -27,10 +27,10 @@ export const DEFAULT_LOOK = { 'data-system-tone': 'dark', 'data-shorts-enabled':
 
 /**
  * Attributes the boot script sets on <html> by route and load state, not by
- * preference (feed still loading, a route with no welcome card, the chat boot
- * layout). A condition on one of them may be true, so it is ignored.
+ * preference (feed still loading, a route with no welcome card, the Christmas
+ * welcome card, the chat boot layout). A condition on one of them may be true, so it is ignored.
  */
-const VARIES = /\[data-(?:feed-loading|home-intro|boot-shelf|boot-chat)(?:[*^$~|]?="[^"]*")?\]/g;
+const VARIES = /\[data-(?:feed-loading|home-intro|welcome-tree|boot-shelf|boot-chat)(?:[*^$~|]?="[^"]*")?\]/g;
 
 /** Pseudo-classes and elements that say nothing about whether the element exists. */
 const STATE = /::?(?:before|after|placeholder|selection|backdrop|marker|file-selector-button|first-letter|first-line|-webkit-[\w-]+|-moz-[\w-]+|hover|focus-visible|focus-within|focus|active|visited|link|any-link|target|checked|disabled|enabled|required|optional|invalid|valid|indeterminate|default|read-only|read-write|placeholder-shown|autofill|open|popover-open|fullscreen|modal|user-invalid|user-valid|in-range|out-of-range)\b(?!\()/g;

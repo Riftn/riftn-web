@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { DEHUB_API_BASE } from '@/lib/api/dehub/core';
+import type { Code } from './code';
+import { inApp } from './away';
 
 export const apps = ['web', 'mobile', 'tv', 'xbox'] as const;
 export type App = typeof apps[number];
@@ -58,8 +60,9 @@ export function ago(at: string, now: string, language: string) {
 export function useLiveWork() {
   return useQuery({
     queryKey: ['hq', 'live'],
-    // Asks again every five seconds while HQ is on screen, and never in the background.
-    refetchInterval: 5000,
+    // The team keeps talking on another tab, so what they know has to stay true there too, just less often.
+    refetchInterval: () => document.hidden ? 20000 : 5000,
+    refetchIntervalInBackground: !inApp(),
     staleTime: 0,
     retry: false,
     queryFn: async ({ signal }): Promise<Live> => {
@@ -68,6 +71,21 @@ export function useLiveWork() {
       const live: Live = await response.json();
       if (!Array.isArray(live?.items)) throw new Error('Live work unavailable');
       return live;
+    },
+  });
+}
+
+/** The newest public lines of code. HQ has some of its own until these arrive. */
+export function useCode() {
+  return useQuery({
+    queryKey: ['hq', 'code'],
+    refetchInterval: 90000,
+    staleTime: 60000,
+    retry: false,
+    queryFn: async ({ signal }): Promise<Code> => {
+      const response = await fetch(DEHUB_API_BASE + '/api/hq/code', { signal, credentials: 'omit' });
+      if (!response.ok) throw new Error('Code unavailable');
+      return response.json();
     },
   });
 }

@@ -52,6 +52,22 @@ function play(pose: Pose, name: Move, time: number) {
   pose.turns.forEach((into, i) => turn(into, a + 3 + i * 3).slerp(turn(next, b + 3 + i * 3), blend));
 }
 
+/** The Riftn mark, seven centimetres tall, drawn from the brand file. */
+function crest() {
+  const size = 0.07 / 1175, x = (value: number) => (value - 956.5) * size, y = (value: number) => (825 - value) * size;
+  const arm = (side: 1 | -1) => {
+    const shape = new T.Shape(), at = (value: number) => side * x(value);
+    shape.moveTo(at(878), y(1412)); shape.bezierCurveTo(at(640), y(1345), at(507), y(1180), at(507), y(990));
+    shape.lineTo(at(507), y(504)); shape.lineTo(at(597), y(504)); shape.bezierCurveTo(at(640), y(508), at(667), y(545), at(667), y(585));
+    shape.lineTo(at(667), y(980)); shape.bezierCurveTo(at(667), y(1090), at(740), y(1190), at(840), y(1232)); shape.bezierCurveTo(at(868), y(1250), at(878), y(1280), at(878), y(1310));
+    return shape;
+  };
+  const bar = new T.Shape();
+  bar.moveTo(x(882), y(838)); bar.lineTo(x(882), y(300)); bar.bezierCurveTo(x(882), y(262), x(912), y(238), x(950), y(238));
+  bar.lineTo(x(1047), y(238)); bar.lineTo(x(1047), y(776)); bar.bezierCurveTo(x(1047), y(814), x(1015), y(838), x(978), y(838));
+  return new T.ExtrudeGeometry([arm(1), arm(-1), bar], { depth: 0.003, bevelEnabled: false, curveSegments: 8 });
+}
+
 const down = at(0, -1, 0);
 /** Where a joint is and how it is turned, measured from the figure's feet. */
 function trace(pose: Pose, joint: number): { spot: T.Vector3; turn: T.Quaternion } {
@@ -123,6 +139,22 @@ function stand(pose: Pose, time: number, seed: number) {
   });
 }
 
+/** Beside themselves: knees bent, head shaking, and both arms up in the air or clutching the head. */
+function panic(pose: Pose, time: number, seed: number) {
+  const shake = Math.sin(time * 9 + seed), hop = Math.abs(Math.sin(time * 5.5 + seed)), clutch = T.MathUtils.smoothstep(Math.sin(time * 1.3 + seed * 3), 0.1, 0.5);
+  pose.hips.set(shake * 0.02, -0.05 + hop * 0.035, 0);
+  set(pose, HIPS, 0.04, shake * 0.06, 0); set(pose, SPINE, 0.08, shake * 0.05, shake * 0.03); set(pose, CHEST, 0.06 + clutch * 0.1, shake * -0.1, 0);
+  set(pose, NECK, clutch * 0.12, shake * 0.16, 0); set(pose, HEAD, clutch * 0.16 - 0.06, shake * 0.24, Math.sin(time * 6 + seed) * 0.08);
+  sides.forEach(({ sign, clav, upper, lower, hand, thigh, shin, foot }, i) => {
+    const flap = Math.sin(time * 11 + seed + i * 2.2);
+    set(pose, clav, 0, 0, sign * 0.12);
+    reach(pose, thigh, shin, foot, at(sign * 0.16, 0.08, i ? 0.06 : -0.03), at(sign * 0.3, 0, 1), new T.Quaternion().setFromEuler(spin.set(0, sign * 0.26, 0)));
+    const up = at(sign * (0.42 + flap * 0.08), 1.84 + flap * 0.07, 0.16), hold = at(sign * 0.19, 1.62, 0.05);
+    reach(pose, upper, lower, hand, up.lerp(hold, clutch), at(sign, -0.35, 0.15));
+    for (let k = 0; k < 5; k++) pose.fingers[i * 5 + k] = 0.12 + clutch * 0.3;
+  });
+}
+
 /** A figure with a full skeleton, fingers included. It types, grooves, dances, walks and waves. */
 export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
   const root = new T.Group();
@@ -139,6 +171,8 @@ export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
   root.updateMatrixWorld(true);
 
   const cloth = matte(coat, 0.62, 0.05), dark = matte(trim, 0.55, 0.3), sole = matte(shoe, 0.5), light = lit(glow, 2);
+  // Satin, not a mirror: light slides over it softly instead of drawing the room's shapes on it.
+  const head = new T.MeshPhysicalMaterial({ color: '#1b1e25', roughness: 0.46, clearcoat: 0.45, clearcoatRoughness: 0.42 });
   const shell = new T.MeshPhysicalMaterial({ color: '#16181d', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06 });
   const parts = new Map<T.Material, T.BufferGeometry[]>();
   /** Fixes a shape to one joint. Every joint of one material is drawn in a single call. */
@@ -155,9 +189,11 @@ export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
   for (let i = 0; i < 4; i++) wear(bones[SPINE], new T.TorusGeometry(0.128 + i * 0.005, 0.021, 10, 28).rotateX(Math.PI / 2).scale(1, 1, 0.72), dark, 0, -0.005 + i * 0.033, 0);
   wear(bones[CHEST], turned([[0, -0.07], [0.13, -0.07], [0.163, -0.045], [0.176, 0.02], [0.198, 0.14], [0.194, 0.22], [0.15, 0.285], [0.075, 0.315], [0, 0.32]], 0.7), cloth);
   wear(bones[CHEST], block(0.026, 0.2, 0.012, 0.005), dark, 0, 0.06, 0.13, -0.06);
-  wear(bones[CHEST], block(0.035, 0.035, 0.012, 0.006), light, 0.085, 0.17, 0.129, -0.1, 0.3);
+  // The Riftn mark on the left of the chest, where a uniform has it. Dark on a pale coat so it always shows.
+  const { r, g, b } = new T.Color(coat);
+  wear(bones[CHEST], crest(), r * 0.21 + g * 0.72 + b * 0.07 > 0.4 ? dark : light, 0.084, 0.182, 0.1325, -0.02, 0.36);
   wear(bones[NECK], turned([[0, -0.01], [0.082, 0], [0.084, 0.05], [0.062, 0.085], [0, 0.09]], 0.95), dark);
-  wear(bones[HEAD], new T.SphereGeometry(0.128, 32, 24).scale(0.92, 1.14, 1), shell, 0, 0.13, 0.01);
+  wear(bones[HEAD], new T.SphereGeometry(0.128, 48, 32).scale(0.92, 1.14, 1), head, 0, 0.13, 0.01);
   wear(bones[HEAD], new T.TorusGeometry(0.132, 0.013, 8, 32, Math.PI), dark, 0, 0.13, -0.005);
   sides.forEach(({ sign, upper, lower, hand, thigh, shin, foot }, i) => {
     wear(bones[HEAD], new T.CylinderGeometry(0.046, 0.046, 0.035, 20).rotateZ(Math.PI / 2), cloth, sign * 0.13, 0.125, -0.004);
@@ -184,16 +220,17 @@ export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
   }
 
   const wanted = new Pose(), shown = new Pose(), before = new Pose();
-  let doing: Move | 'work' | 'stand' = 'work', started = 0, fade = 1, waving = 0, looking = 0, fresh = true;
+  let doing: Move | 'work' | 'stand' | 'panic' = 'work', started = 0, fade = 1, waving = 0, looking = 0, fresh = true;
   return {
     root,
-    /** `see` is what the figure looks at, in its own space. `rest` stands instead of working. */
-    act({ time, dt, move, rest, typing, groove, wave, turn, see }: { time: number; dt: number; move?: Move; rest?: boolean; typing: boolean; groove: number; wave: boolean; turn: number; see?: T.Vector3 }) {
-      const now = move ?? (rest ? 'stand' : 'work');
+    /** `see` is what the figure looks at, in its own space. `rest` stands instead of working. `alarm` is for emergencies: faster steps, or arms in the air. */
+    act({ time, dt, move, rest, alarm, typing, groove, wave, turn, see }: { time: number; dt: number; move?: Move; rest?: boolean; alarm?: boolean; typing: boolean; groove: number; wave: boolean; turn: number; see?: T.Vector3 }) {
+      const now = move ?? (rest ? alarm ? 'panic' : 'stand' : 'work');
       if (now !== doing) { before.copy(shown); doing = now; started = time; fade = 0; }
       if (now === 'work') work(wanted, time, { seed, typing, groove, turn });
       else if (now === 'stand') stand(wanted, time, seed);
-      else { play(wanted, now, time - started); wanted.fingers.fill(0.45 + Math.sin(time * 7 + seed) * 0.15); }
+      else if (now === 'panic') panic(wanted, time, seed);
+      else { play(wanted, now, (time - started) * (alarm ? 1.9 : 1)); wanted.fingers.fill(0.45 + Math.sin(time * 7 + seed) * 0.15); }
       looking += ((see && now === 'work' ? 1 : 0) - looking) * ease(5, dt);
       if (see && looking > 0.01) {
         const yaw = T.MathUtils.clamp(Math.atan2(see.x, see.z), -1.2, 1.2), pitch = T.MathUtils.clamp(-Math.atan2(see.y - 1.62, Math.hypot(see.x, see.z)), -0.4, 0.4);

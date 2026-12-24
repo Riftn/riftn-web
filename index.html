@@ -321,6 +321,10 @@
           // LCP element — paints with the first frame instead of after the
           // bundle. Hide it exactly when HomeIntro itself would return null.
           if (location.pathname !== '/' || introDismissed || introSignedIn) d.dataset.homeIntro = 'off';
+          // The welcome panel wears its Christmas tree until the end of 6 January,
+          // local time (same end as src/lib/christmas-decor.ts). Decided here, not
+          // in the component, so the prerendered card has it in the first frame.
+          if (Date.now() < new Date(2027, 0, 7).getTime()) d.dataset.welcomeTree = 'on';
           if (location.pathname === '/' && (!location.search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(location.search)) && !location.hash && !introDismissed && !introSignedIn) {
             var phoneViewport = window.matchMedia('(max-width: 767px)');
             if (phoneViewport.matches) {
@@ -583,7 +587,15 @@
             // Match the first HomeIntroPanel image so it starts before the
             // parser reaches the feed. The other slides load with React.
             var hero = document.createElement("link");
-            if ("imageSrcset" in hero) {
+            // The Christmas card shows its tree instead of the globe and the plate.
+            var tree = document.documentElement.dataset.welcomeTree === "on";
+            if (tree) {
+              hero.rel = "preload";
+              hero.as = "image";
+              hero.href = window.matchMedia("(max-width: 639px)").matches ? "/brand-kit/bg/welcome-tree-phone.webp" : "/brand-kit/bg/welcome-tree.webp";
+              hero.setAttribute("fetchpriority", "high");
+              document.head.appendChild(hero);
+            } else if ("imageSrcset" in hero) {
               hero.rel = "preload";
               hero.as = "image";
               hero.imageSrcset = "/brand-kit/icons/globe-240.webp 240w, /brand-kit/icons/globe-480.webp 480w";
@@ -597,7 +609,7 @@
             plate.href = "/brand-kit/bg/bg-16.jpg";
             plate.setAttribute("fetchpriority", "high");
             // Phones never show this plate: they draw the inline crop below.
-            if (!window.matchMedia("(max-width: 639px)").matches) document.head.appendChild(plate);
+            if (!tree && !window.matchMedia("(max-width: 639px)").matches) document.head.appendChild(plate);
           }
 
           if (p === "/" || p === "/app" || p === "/app/") {

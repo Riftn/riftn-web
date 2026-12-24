@@ -8,14 +8,15 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { luck } from './luck';
 import { desks, nearby, walkable, route } from './floor';
 import { fitOut } from './atrium';
+import { redAlert, type Status } from './alarm';
 import { airBanner } from './banner';
-import { airy, at, confetti, crisp, ease, surface, wrap } from './kit';
+import { deskScreen, type Screen, type Snippet } from './screens';
+import { at, crisp, ease, surface } from './kit';
+import { celebration } from './celebrate';
 import { dances, person, type Move } from './people';
 import { visitors, type Spot } from './visitors';
 import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
-
-export type Screen = { title: string; count?: string; busy: boolean; rows: { text: string; note?: string; color?: string }[] };
 
 const looks=[
   {coat:'#5d4d92',trim:'#191a2a'},
@@ -26,10 +27,14 @@ const looks=[
 ];
 
 type Report={proximity:(index:number)=>void;inspect:(index:number)=>void;
+  /** While with someone, you tapped somebody else, or nobody (-1). */
+  turn:(index:number)=>void;
   /** The app the wall shows while you stand at it, or -1, and the piece of work you tapped. */
   wall:(section:number)=>void;pick:(id:string)=>void;
   /** Someone pressed the celebrate key. */
-  cheer:()=>void};
+  cheer:()=>void;
+  /** The room is drawn, city and all, so the way in can open. */
+  ready:()=>void};
 /** Where you stand to read the wall. */
 const front={x:0,z:-6.3};
 
@@ -68,27 +73,34 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   composer.addPass(new UnrealBloomPass(new T.Vector2(4,4),.38,.7,1));
   composer.addPass(new OutputPass());
   const edges=new ShaderPass(crisp);composer.addPass(edges);
-  const sky=new T.TextureLoader().load(skyline);
+  let citySeen=false, drawn=0;
+  const sky=new T.TextureLoader().load(skyline,({image})=>{mirror(image);citySeen=true;},undefined,()=>{citySeen=true;});
   sky.colorSpace=T.SRGBColorSpace;
-  const env=surface(768,384);
-  const g=env.ctx;
-  g.fillStyle='#192533';g.fillRect(0,0,768,384);
-  g.fillStyle='#070b11';g.fillRect(0,200,768,184);
-  for(let i=0;i<8;i++){
-    g.fillStyle=i%2?'#aaf4ff':'#ffd299';
-    g.fillRect(i*96+12,68+i%3*20,i%3===0?36:8,104);
-  }
-  g.fillStyle='white';g.fillRect(30,40,705,18);
+  // What polished metal mirrors: the city outside, and the white strips inside.
+  const env=surface(1024,512);
+  const mirror=(city?:CanvasImageSource)=>{
+    const g=env.ctx;
+    g.fillStyle='#141b26';g.fillRect(0,0,1024,512);
+    if(city){g.filter='brightness(1.7)';g.drawImage(city,0,70,1024,330);g.filter='none';}
+    const ground=g.createLinearGradient(0,290,0,400);
+    ground.addColorStop(0,'#0d111a00');ground.addColorStop(1,'#1b2130');
+    g.fillStyle=ground;g.fillRect(0,290,1024,222);
+    g.fillStyle='#f3f6ff';
+    for(let i=0;i<8;i++)g.fillRect(i*128+20,84+i%3*14,i%3===0?20:6,96);
+    g.fillRect(0,40,1024,13);
+    env.map.needsUpdate=true;
+  };
+  mirror();
   env.map.mapping=T.EquirectangularReflectionMapping;
-  scene.environment=env.map;scene.environmentIntensity=.52;
-  scene.add(new T.HemisphereLight(0xceddff,0x4a5580,1.5));
-  for(const [x,y,z,tint,power] of [[-5,4,2,0xbeaaff,2.1],[4,2,-3,0x71ddff,2.4]]){
+  scene.environment=env.map;scene.environmentIntensity=.8;
+  scene.add(new T.HemisphereLight(0xe6ecff,0x4a5268,1.35));
+  for(const [x,y,z,tint,power] of [[-5,6,2,0xf2f4ff,1.5],[4,5,-3,0xf2f4ff,1.1]]){
     const sun=new T.DirectionalLight(tint,power);
     sun.position.set(x,y,z);scene.add(sun);
   }
   // Every desk lamp throws light and shadow. A phone keeps one, which follows you from desk to desk.
   const lamps=(compact?desks.slice(0,1):desks).map(desk=>{
-    const lamp=new T.SpotLight(0xdce8ff,26,5.5,1.12,.75,1.7);
+    const lamp=new T.SpotLight(0xfff6ea,26,5.5,1.12,.75,1.7);
     lamp.castShadow=true;lamp.shadow.mapSize.setScalar(compact?768:1024);
     lamp.shadow.camera.near=.12;lamp.shadow.bias=-.0006;lamp.shadow.normalBias=.012;lamp.shadow.radius=4;
     scene.add(lamp,lamp.target);
@@ -98,35 +110,20 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },desk};
   });
   lamps.forEach(({light,desk})=>light(desk));
-  // Two coloured lamps over the aisle that only wake up for a dance.
-  const party=[[0xb36bff,-.9,2.4],[0x2ff0ff,.9,-2.2]].map(([tint,x,z])=>{
-    const glow=new T.PointLight(tint,0,9,1.4);
-    glow.position.set(x,3.1,z);scene.add(glow);
-    return glow;
-  });
   const {gloss,orbit,behind}=fitOut(scene,sky,compact);
   const wall=workWall(scene,behind,compact);
-  const paper=confetti(scene), banner=airBanner(scene), others=visitors(scene);
+  const party=celebration(scene,compact,still), banner=airBanner(scene), alert=redAlert(scene,compact), others=visitors(scene);
   const people=desks.map(({x,z},i)=>{
-    const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:x<0?'#c096ff':'#83efff'},i*1.7);
+    const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:'#ffffff'},i*1.7);
     const post=at(x-s*.56,0,z-.609);
     actor.root.position.copy(post);
     scene.add(actor.root);
     // Round the back of the desk and into the aisle.
     const free=s*Math.min(1,Math.abs(x)-1.72), way=[at(post.x,0,z-1.32),at(free,0,z-1.32),at(free,0,z-.4)];
-    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home',leg:0,until:0,move:dances[i]};
+    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home'|'rush',leg:0,until:0,goal:at(),pause:0,move:dances[i]};
   });
-  const displays=desks.map(({x,z})=>{
-    const display=surface(896,448);
-    const screen=new T.Mesh(new T.PlaneGeometry(1.34,.687),new T.MeshBasicMaterial({map:display.map}));
-    screen.position.set(x+Math.sign(x)*.54,1.38,z+.039);scene.add(screen);
-    // Seen from across the room a screen shows its headline, big enough to read.
-    const sign=surface(448,230);
-    const headline=new T.Mesh(screen.geometry,new T.MeshBasicMaterial({map:sign.map,transparent:true,opacity:0}));
-    headline.position.copy(screen.position);headline.position.z+=.002;headline.visible=false;scene.add(airy(headline));
-    return {...display,sign,headline,far:0};
-  });
-  const marker=new T.Mesh(new T.RingGeometry(.19,.225,40),new T.MeshBasicMaterial({color:0x70ffff}));
+  const displays=desks.map((desk,i)=>deskScreen(scene,desk,people[i].post.x,compact));
+  const marker=new T.Mesh(new T.RingGeometry(.19,.225,40),new T.MeshBasicMaterial({color:0xffffff}));
   marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
   let path:ReturnType<typeof route>=[];
   const targets=desks.map(({x,z},i)=>{
@@ -152,6 +149,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   const controls=new AbortController();
   const options={signal:controls.signal};
   const hello=desks.map(()=>0);
+  let alarm=false;
   let clock=0, atWall=false, near=0, holding=false;
   const glide={time:1,from:at(),yaw:0,pitch:0};
   let paused=false, last=-1, previous=0, step=0;
@@ -159,14 +157,12 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   const before=new T.Vector3(), rotation=new T.Euler();
   /** Everyone celebrates. The same occasion gives the same dances on every screen. */
   const cheer=(what:string)=>{
-    others.dance(14);
-    const ahead=at(0,0,-2.6).applyEuler(new T.Euler(0,camera.rotation.y,0)).add(camera.position);
-    paper.throwAt(ahead.setY(1.9),130,3.4);
+    others.dance(14);party.begin();
     // Everyone leaves the desk for the aisle, each with a dance of their own.
     const shuffle=Math.floor(luck(what+' dances')()*dances.length);
     people.forEach((actor,i)=>{
       actor.move=dances[(shuffle+i)%dances.length];actor.until=clock+11+i*.4;
-      if(focus===i||actor.state==='out'||actor.state==='party')return;
+      if(focus===i||actor.state!=='desk' && actor.state!=='home')return;
       if(actor.state==='desk')actor.leg=0;
       actor.state='out';
     });
@@ -188,6 +184,20 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const r=canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
     return ray.intersectObject(wall.pane,false)[0]?.point;
+  };
+  /** Who the last touch landed on, wherever they are standing, or else whose desk. -1 when it is nobody else's. */
+  const middle=new T.Vector3();
+  const whom=()=>{
+    let found=-1,nearest=Infinity;
+    people.forEach(({root},i)=>{
+      for(const height of [.5,1,1.45]){
+        middle.copy(root.position).y+=height;
+        const away=middle.distanceTo(ray.ray.origin);
+        // Far away they are small, so a near miss still counts.
+        if(away<nearest && ray.ray.distanceToPoint(middle)<.19+away*.03){found=i;nearest=away;}
+      }
+    });
+    return found>=0?found:ray.intersectObjects(targets,false).find(({object})=>object.userData.index!==focus)?.object.userData.index ?? -1;
   };
   const metres=(pixels:number)=>pixels*2*Math.tan(camera.fov*Math.PI/360)*Math.abs(camera.position.z-glass.z)/canvas.clientHeight;
   canvas.addEventListener('pointerdown',e=>{
@@ -215,8 +225,16 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   },{...options,passive:false});
   canvas.addEventListener('pointerup',e=>{
     release();
-    if(paused||Math.hypot(e.clientX-startX,e.clientY-startY)>6)return;
-    const spot=touch(e), hit=ray.intersectObjects(targets,false)[0];
+    if(Math.hypot(e.clientX-startX,e.clientY-startY)>6)return;
+    const spot=touch(e);
+    if(paused){
+      // Up close with someone: a tap on somebody else goes to them, a tap anywhere else steps back.
+      if(focus<0)return;
+      const who=whom();
+      if(who!==focus)report.turn(who);
+      return;
+    }
+    const hit=ray.intersectObjects(targets,false)[0];
     if(hit && !atWall && (!spot || hit.distance<spot.distanceTo(camera.position))){inspect(hit.object.userData.index);return;}
     if(spot){
       if(!atWall){toWall(wall.app(spot));return;}
@@ -321,13 +339,26 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       let move:Move|undefined, heading=0;
       if(actor.state==='out'||actor.state==='home'){
         const goal=actor.state==='out'?way[actor.leg]:actor.leg<0?post:way[actor.leg];
-        const gap=goal.clone().sub(here).setY(0), pace=1.55*dt;
+        const gap=goal.clone().sub(here).setY(0), pace=(alarm?2.9:1.55)*dt;
         move='walk';heading=Math.atan2(gap.x,gap.z);
         if(gap.length()<=pace){
           here.copy(goal);
-          if(actor.state==='out'){ if(++actor.leg===way.length){actor.state='party';actor.leg--;} }
+          if(actor.state==='out'){ if(++actor.leg===way.length){actor.state=alarm?'rush':'party';actor.leg--;actor.goal.copy(here);actor.pause=0;} }
           else if(--actor.leg<-1)actor.state='desk';
         }else here.addScaledVector(gap.normalize(),pace);
+      }else if(actor.state==='rush'){
+        // Up and down the aisle, each in a lane of their own, with a stop now and then to despair.
+        const gap=actor.goal.clone().sub(here).setY(0), pace=2.9*dt;
+        if(!alarm||focus===i){
+          const [,,free]=way;
+          if(here.distanceTo(free)<.1)actor.state='home';
+          else{actor.goal.copy(free);actor.pause=0;}
+        }
+        if(actor.pause>0){actor.pause-=dt;heading=Math.atan2(p.x-here.x,p.z-here.z);}
+        else if(gap.length()<=pace){
+          here.copy(actor.goal);
+          actor.goal.set(s*(.35+.3*(i%3)),0,Math.random()*11-6);actor.pause=Math.random()<.6?1.4+Math.random()*1.8:0;
+        }else{here.addScaledVector(gap.normalize(),pace);move='walk';heading=Math.atan2(gap.x,gap.z);}
       }else if(actor.state==='party'){
         move=actor.move;
         // Dance towards whoever is watching.
@@ -335,47 +366,50 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
         if(clock>actor.until || focus===i)actor.state='home';
       }else{
         here.lerp(post,ease(5,dt));
+        // Echo, Kai and Juno can't sit still in an emergency.
+        if(alarm && (i===0||i===2||i===3) && focus!==i && clock>actor.until){actor.state='out';actor.leg=0;}
       }
       const turn=heading-root.rotation.y;
       root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*ease(8,dt);
-      act({time:clock,dt,move,typing:actor.busy,groove:watched?.7:1,wave:hello[i]>0 && !move,turn:s*.5,
+      const upset=alarm && actor.state==='desk' && Math.sin(clock*.8+i*2.4)>.55 && focus!==i;
+      act({time:clock,dt,move,alarm,rest:actor.state==='rush'||upset,typing:actor.busy||alarm,groove:watched?.7:1,wave:hello[i]>0 && !move,turn:s*.5,
         // Back to the keys while you watch, with a look up now and then.
         see:hello[i]>0||(watched && Math.sin(clock*.55+i)>.25)?root.worldToLocal(p.clone()):undefined});
     });
-    const dancing=people.some(actor=>actor.state==='party');
-    party.forEach((glow,i)=>{
-      const beat=.72+.28*Math.cos(clock*1.8*Math.PI*2+i*Math.PI);
-      glow.intensity+=((dancing?22*beat:0)-glow.intensity)*ease(6,dt);
-      glow.position.x=Math.sin(clock*1.1+i*Math.PI)*1.3;
-    });
     wall.step(dt,clock,!atWall && !still && !holding,camera.position.distanceTo(wall.pane.position));
-    displays.forEach(display=>{
-      const {headline}=display, gap=headline.position.distanceTo(p);
-      // One face at a time: the screen dims to dark, then the other lights up. It never rests between the two.
-      const wide=gap>(display.far>.5?4.7:5.1), pace=dt/.35;
-      display.far=still?Number(wide):T.MathUtils.clamp(display.far+(wide?pace:-pace),0,1);
-      headline.material.opacity=Math.min(1,display.far*2);
-      headline.material.color.setScalar(Math.max(0,display.far*2-1));
-      headline.visible=display.far>0;
-    });
-    others.step(dt,camera);paper.step(dt);banner.step(dt,clock,camera,near);
+    displays.forEach((display,i)=>display.step(dt,p,people[i].state==='desk',still));
+    others.step(dt,camera);party.step(dt,canvas.height);banner.step(dt,clock,camera,near);alert.step(dt,clock,near,still);
     // Phones refresh shadows every other picture.
     odd=!odd;renderer.shadowMap.autoUpdate=!compact||odd;
     wall.render(renderer,camera);
     gloss.next();composer.render(dt);
     renderer.autoClear=false;renderer.render(others.signs,camera);renderer.autoClear=true;
+    // A few pictures in, everything has reached the graphics card and it runs smoothly.
+    if(citySeen && drawn<4 && ++drawn===4)report.ready();
   }
   renderer.setAnimationLoop(frame);
   return {
     analog,cheer,
     /** Something went live: a banner in the air, and everyone dances. */
     announce(text:string,what:string){banner.say(text);cheer(what);},
+    /** Red alert, or all clear. */
+    alarm(on:boolean){
+      if(on===alarm)return;
+      alarm=on;alert.set(on);
+      people.forEach((actor,i)=>{actor.until=on?clock+.6+i*.9:0;});
+    },
+    /** What the sign over the wall says. */
+    status(rows:Status){alert.write(rows);},
     /** One of the team says something. */
-    words(who:number,text:string,seconds:number,about?:string){others.words(who,people[who].root.position,text,seconds,about);hello[who]=Math.min(1.5,seconds);},
+    words(who:number,text:string,seconds:number,about?:string){
+      hello[who]=Math.min(1.5,seconds);
+      // Nothing is drawn on another tab, so bubbles would pile up until you are back.
+      if(!document.hidden)others.words(who,people[who].root.position,text,seconds,about);
+    },
     /** The other people in here. */
     others,
     /** Someone else waved, or started the dancing. */
-    did(id:string,kind:string){const spot=others.emote(id,kind);if(spot && kind==='dance')paper.throwAt(at(spot.x,1.9,spot.z),60,2.4);},
+    did(id:string,kind:string){const spot=others.emote(id,kind);if(spot && kind==='dance')party.pop(at(spot.x,1.9,spot.z),60);},
     /** You waved: the team looks up and waves back. */
     wavedAt(){hello.fill(2.4);},
     where():Spot{
@@ -403,42 +437,13 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },
     stock(sections:Section[]){wall.update(sections);},
     update(screens:Screen[]){
-      displays.forEach(({ctx:c,map,sign},i)=>{
-        const {title,count,rows}=screens[i], b=sign.ctx;
-        b.fillStyle='#0b1c28';b.fillRect(0,0,448,230);
-        b.fillStyle=desks[i].x<0?'#d3acff':'#78e0ef';b.fillRect(0,0,448,9);
-        b.font='800 72px Manrope,system-ui';b.fillStyle='#fff';
-        b.fillText(title,24,90,count===undefined?400:376-b.measureText(count).width);
-        if(count!==undefined){b.textAlign='right';b.fillStyle='#5dffa8';b.fillText(count,424,90);b.textAlign='left';}
-        b.font='700 42px Manrope,system-ui';b.fillStyle='#dcebf2';
-        wrap(b,rows[0]?.text??'',400,2).forEach((line,j)=>b.fillText(line,24,154+j*48));
-        sign.map.needsUpdate=true;
-        people[i].busy=screens[i].busy;
-        const accent=desks[i].x<0?'#d3acff':'#78e0ef';
-        const grad=c.createLinearGradient(0,0,875,440);
-        grad.addColorStop(0,'#142d39');grad.addColorStop(1,'#060d16');c.fillStyle=grad;c.fillRect(0,0,896,448);
-        c.fillStyle=accent;c.font='600 24px Manrope,system-ui';c.fillText('R I F T N    /    0'+(i+1),42,53);
-        c.font='600 47px Manrope,system-ui';c.fillStyle='white';c.fillText(title,42,124,count===undefined?810:750-c.measureText(count).width);
-        if(count!==undefined){
-          c.textAlign='right';c.fillText(count,852,124);
-          c.fillStyle='#5dffa8';c.beginPath();c.arc(838-c.measureText(count).width-8,107,10,0,7);c.fill();
-          c.textAlign='left';
-        }
-        rows.slice(0,4).forEach(({text,note,color},j)=>{
-          c.fillStyle='#9fb9c526';c.fillRect(42,158+j*70,810,2);
-          c.fillStyle=color??accent;c.fillRect(44,184+j*70,9,note?30:9);
-          c.font='30px Manrope,system-ui';c.fillStyle='#dae5e9';
-          let line=text;
-          while(line && c.measureText(line).width>767)line=line.slice(0,-2).trimEnd()+'…';
-          c.fillText(line,78,note?192+j*70:202+j*70);
-          if(note){c.font='22px Manrope,system-ui';c.fillStyle=color??accent;c.fillText(note,78,219+j*70,767);}
-        });
-        map.needsUpdate=true;
-      });
+      screens.forEach((screen,i)=>{people[i].busy=screen.busy;displays[i].show(screen);});
     },
+    /** What each of the team is typing. */
+    write(code:Snippet[][]){displays.forEach((display,i)=>display.load(code[i]??[]));},
     dispose(){
       renderer.setAnimationLoop(null);controls.abort();observer.disconnect();
-      gloss.layer.getRenderTarget().dispose();wall.dispose();others.dispose();
+      gloss.layer.getRenderTarget().dispose();wall.dispose();displays.forEach(display=>display.dispose());others.dispose();
       const resources=new Set<{dispose():void}>([sky,env.map]);
       scene.traverse(o=>{
         if(o instanceof T.InstancedMesh||o instanceof T.SpotLight)resources.add(o);
