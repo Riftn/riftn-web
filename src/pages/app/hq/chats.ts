@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { heardIt, heardOf, pickNew, wasHeard } from './bag';
+import { DEHUB_API_BASE } from '@/lib/api/dehub/core';
+import { heardIt, heardOf, pickFrom, pickNew, wasHeard } from './bag';
 import { posted } from './the-list';
 
 /** A ready-made conversation between members of the team. Who speaks is on every line, since a third one can butt in. */
@@ -29,12 +30,28 @@ export function nextChat(index: Record<string, number>, story: number, draw: (ba
   return pair + '-' + String(at).padStart(3, '0');
 }
 
+/** How much of the story there is without a gap. */
+const partsIn = (ids: string[]) => { const there = new Set(ids); let parts = 0; while (parts < PARTS && there.has(STORY + '-' + String(parts).padStart(3, '0'))) parts++; return parts; };
+
+/** The same, out of the chats that were read out already. */
+export function nextReady(ids: string[], story: number, draw: (bag: string, choices: number[]) => number, random = Math.random) {
+  const parts = partsIn(ids), alone = new Map<string, number[]>();
+  for (const id of ids) {
+    const place = placeOf(id);
+    if (place && !partOf(place.pair, place.at)) alone.set(place.pair, [...(alone.get(place.pair) ?? []), place.at - from(place.pair)]);
+  }
+  if (parts && (!alone.size || random() < 0.15)) return STORY + '-' + String(story % parts).padStart(3, '0');
+  if (!alone.size) return;
+  const [pair, choices] = [...alone][Math.floor(random() * alone.size)];
+  return pair + '-' + String(draw('chat ' + pair, choices) + from(pair)).padStart(3, '0');
+}
+
 /** As many as the server looks at. */
 const KNOWN = 1500;
 const recordings = new Map<string, Promise<{ id: string; said: string[] } | null>>();
 /**
  * Where to hear a written line or a whole chat. The first time anyone wants it, it is read out on the spot and kept.
- * When that can't be done today you get another that is ready and not one of `known`, so go by the `id` that comes back, or nothing.
+ * When that can't be done you get another that is ready and not one of `known`, so go by the `id` that comes back, or nothing.
  */
 export function voiced(id: string, embedded: boolean, known: string[] = []) {
   const kept = recordings.get(id);
@@ -49,13 +66,16 @@ export function voiced(id: string, embedded: boolean, known: string[] = []) {
 
 /** The conversations, fetched a file at a time and only when one is about to be heard. */
 export function useChats(on: boolean) {
-  const index = useRef<Record<string, number>>({}), files = useRef(new Map<string, Promise<Chat[]>>());
+  const index = useRef<Record<string, number>>({}), ready = useRef<string[]>([]), story = useRef(PARTS), files = useRef(new Map<string, Promise<Chat[]>>());
   useEffect(() => {
     if (!on) return;
     let over = false;
     const timer = setTimeout(() => void fetch('/hq/chats/index.json').then(answer => (answer.ok ? answer.json() : {}) as Promise<Record<string, number>>).then(found => {
       if (!over && found && typeof found === 'object') index.current = found;
     }).catch(() => undefined), 3000);
+    void fetch(DEHUB_API_BASE + '/api/hq/voices').then(answer => (answer.ok ? answer.json() : {}) as Promise<{ whole?: string[] }>).then(({ whole }) => {
+      if (!over && Array.isArray(whole)) ready.current = whole.filter(id => placeOf(id));
+    }).catch(() => undefined);
     return () => { over = true; clearTimeout(timer); };
   }, [on]);
   const find = useCallback(async (id: string) => {
@@ -66,13 +86,18 @@ export function useChats(on: boolean) {
     const chats = await files.current.get(file)!.catch(() => { files.current.delete(file); return []; });
     return chats.find(chat => chat.id === id);
   }, []);
-  /** The next one, from the pairs that are both in. */
-  const next = useCallback((free: (pair: string) => boolean) => nextChat(Object.fromEntries(Object.entries(index.current).filter(([pair]) => free(pair))), heard(), pickNew), []);
+  /** The next one, from the pairs that are both in. Out loud it is one that was read out before; to read there are thousands. */
+  const next = useCallback((free: (pair: string) => boolean, loud: boolean) => {
+    const parts = partsIn(ready.current), aloud = loud && ready.current.length > 0;
+    story.current = aloud && parts ? parts : PARTS;
+    return aloud ? nextReady(ready.current.filter(id => free(placeOf(id)!.pair)), heard(), pickFrom)
+      : nextChat(Object.fromEntries(Object.entries(index.current).filter(([pair]) => free(pair))), heard(), pickNew);
+  }, []);
   /** Whether you have had this one, or it is a part of the story whose turn it is not. */
   const known = useCallback((id: string) => {
     const place = placeOf(id);
     if (!place) return true;
-    return partOf(place.pair, place.at) ? place.at !== heard() % Math.min(PARTS, index.current[STORY] || 1) : wasHeard('chat ' + place.pair, place.at - from(place.pair));
+    return partOf(place.pair, place.at) ? place.at !== heard() % story.current : wasHeard('chat ' + place.pair, place.at - from(place.pair));
   }, []);
   /** Every one you have had, so the server does not offer it again. */
   const past = useCallback(() => Object.entries(index.current).flatMap(([pair, size]) =>
@@ -84,7 +109,7 @@ export function useChats(on: boolean) {
   /** Remembers how far the story got, once a part of it has been told to the end. */
   const told = useCallback((id: string) => {
     const place = placeOf(id);
-    if (!place || !partOf(place.pair, place.at) || place.at !== heard() % Math.min(PARTS, index.current[STORY] || 1)) return;
+    if (!place || !partOf(place.pair, place.at) || place.at !== heard() % story.current) return;
     // After the last part it starts again.
     try { localStorage.setItem(HEARD, String(heard() + 1)); } catch { /* From the start next time. */ }
   }, []);

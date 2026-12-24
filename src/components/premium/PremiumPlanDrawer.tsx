@@ -23,6 +23,10 @@ export function PremiumPlanDrawer({ plan, onClose }: { plan: PremiumPlanId | nul
   const name = plan ? PREMIUM_PLANS[plan].name : '';
   const upgrade = !!plan && !later && cost < PREMIUM_PLANS[plan].tokens;
 
+  // Their badge already covers this plan or a bigger one, so say what paying adds.
+  const covered = !!plan && me?.source === 'staking' && !!me.plan && RANK.indexOf(plan) <= RANK.indexOf(me.plan) ? me.plan : null;
+  const renews = t('premiumPlan.renewNote', 'Renews every 30 days from your Token balance. Cancel any time.');
+
   const confirm = () => {
     if (!plan) return;
     if (short) {
@@ -53,7 +57,9 @@ export function PremiumPlanDrawer({ plan, onClose }: { plan: PremiumPlanId | nul
                 ? t('premiumPlan.startsLater', { defaultValue: 'You keep your current plan until {{date}}, then this one takes over.', date: new Date(paid.paidUntil).toLocaleDateString(i18n.language) })
                 : upgrade
                   ? t('premiumPlan.upgradeNote', 'The unused days of your current plan are already taken off. A new month starts today.')
-                  : t('premiumPlan.renewNote', 'Renews every 30 days from your Token balance. Cancel any time.')}
+                  : plan && covered
+                    ? `${t('premiumPlan.alreadyFree', { defaultValue: 'Your staking badge already gives you {{plan}} free. Paying adds {{amount}} AI Tokens every month.', plan: PREMIUM_PLANS[covered].name, amount: PREMIUM_PLANS[plan].aiTokens.toLocaleString(i18n.language) })} ${renews}`
+                    : renews}
           />
           <Button className="w-full" loading={change.isPending} disabled={!me} onClick={confirm}>
             {short ? t('badgeShowcase.buyTokens') : later ? t('premiumPlan.switch', 'Switch plan') : t('premiumPlan.start', { defaultValue: 'Start {{plan}}', plan: name })}

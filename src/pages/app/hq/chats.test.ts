@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { nextReady } from './chats';
 import { desks } from './floor';
 
 type Chat = { id: string; mood: string; said: [who: number, words: string][] };
@@ -51,5 +52,14 @@ describe('the HQ team chats', () => {
       for (const [j, both] of shared) if (both > 3 && both / (one.size + words[j].size - both) > 0.4) close.push(chats[j].id + ' ' + chats[i].id);
     });
     expect(close).toEqual([]);
+  });
+
+  it('goes round the recorded ones, and tells the story only as far as it was read out', () => {
+    const ids = ['0-1-007', '1-2-000', '1-2-001', '1-2-003', '1-2-104'], first = (_: string, choices: number[]) => choices[0];
+    expect([0, 1, 2].map(told => nextReady(ids, told, first, () => 0))).toEqual(['1-2-000', '1-2-001', '1-2-000']);
+    expect(nextReady(ids, 0, first, () => 0.5)).toBe('1-2-104');
+    expect(nextReady(ids, 0, first, () => 0.4)).toBe('0-1-007');
+    expect(nextReady(['1-2-000'], 5, first, () => 0.9)).toBe('1-2-000');
+    expect(nextReady([], 0, first)).toBeUndefined();
   });
 });
