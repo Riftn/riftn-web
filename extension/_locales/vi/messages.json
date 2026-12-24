@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Chia sẻ bài đăng, video, liên kết và trích dẫn từ mọi nơi lên Riftn và xem thông báo của bạn."
+  },
+  "riftIt": {
+    "message": "Lên Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Chia sẻ lên Riftn"
+  },
+  "riftThisPage": {
+    "message": "Chia sẻ trang này"
+  },
+  "openRiftn": {
+    "message": "Mở Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ thông báo chưa đọc",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Đăng nhập trên riftn.com để xem thông báo."
+  }
+}
