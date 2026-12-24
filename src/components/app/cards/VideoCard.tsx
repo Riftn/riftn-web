@@ -3,6 +3,7 @@ import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment, getStreamMomentTokenId } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import FastForward from "@/components/ui/cut-icons/fast-forward";
 import Rewind from "@/components/ui/cut-icons/rewind";
@@ -2738,6 +2739,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     isOwn: isOwnPost,
     visibility: video.visibility,
     quotePolicy: video.quotePolicy,
+    screenshot: canScreenshotPost(video),
     myReaction: video.myReaction,
     isReposted: video.isReposted,
     noTip: !!video.creatorPaymentsDisabled,
@@ -3990,6 +3992,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               articleSlug={video.articleSlug}
               newPostSlug={video.status === 'signed' ? video.newPostId ?? null : null}
               canShareToMoment={!video.isLivePost && momentEligible}
+              canScreenshot={canScreenshotPost(video)}
+              screenshotVideo={videoRef}
               tokenId={parseInt(video.id, 10) || undefined}
               streamMomentTokenId={video.isLivePost ? getStreamMomentTokenId({ ...video, isLive: !!video.isLiveNow }) : undefined}
               isOwnPost={!!isOwnPost}

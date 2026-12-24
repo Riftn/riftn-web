@@ -9118,6 +9118,15 @@ async function handleRequest(request, env, ctx) {
       price: fetchShareBadgePrice,
     });
   }
+  // What "Screenshot post" draws, for the site and the app (server/post-shot.js).
+  const postShot = pathname.match(/^\/_shot\/([1-9]\d{0,14})\.json$/);
+  if (postShot) {
+    const { handlePostShot } = await import('./server/post-shot.js');
+    const comment = url.searchParams.get('comment');
+    return handlePostShot(request, postShot[1], /^[1-9]\d{0,14}$/.test(comment || '') ? comment : '', fetchPostRecord, {
+      rows: supabaseRows, price: fetchShareBadgePrice,
+    });
+  }
   const profileCard = pathname.match(/^\/_og\/profile\/v(?:1|2|3|4)\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\.png$/);
   if (profileCard) {
     const { handleProfileShareImage } = await import('./server/post-share-image.js');

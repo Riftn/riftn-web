@@ -11656,6 +11656,7 @@
       "saveBadgeError": "Kon je insigne niet opslaan. Probeer het opnieuw."
     }
   },
+  "costream": {"bothOff": "Je microfoon en camera staan uit. Tik om ze aan te zetten."},
   "goLive": {
     "resumeTitle": "Je bent nog live",
     "resumeBody": "De pagina is vernieuwd. Ga verder om weer in de uitzending te komen. Je kijkers en de chat zijn er nog.",
@@ -17450,6 +17451,25 @@
     "howFirefox": "Firefox kan geen apps installeren. Open deze pagina in Chrome, Edge of Safari om Riftn te installeren.",
     "desktopMeta": "Windows · Mac · Linux · ChromeOS",
     "microsoftStore": "Wil je de Microsoft Store? Haal het daar in plaats daarvan."
+  },
+  "postShot": {
+    "post": "Bericht als afbeelding",
+    "comment": "Reactie als afbeelding",
+    "short": "Afbeelding",
+    "preview": "Voorbeeld van de afbeelding",
+    "postAlt": "Afbeelding van het bericht",
+    "commentAlt": "Afbeelding van de reactie",
+    "showPost": "Oorspronkelijk bericht tonen",
+    "saveToPhotos": "Opslaan in Foto's",
+    "saved": "Afbeelding opgeslagen",
+    "copied": "Afbeelding gekopieerd",
+    "copyFailed": "Kan de afbeelding niet kopiëren",
+    "shareFailed": "Kan het deelscherm niet openen",
+    "quoteGone": "Dit bericht is niet meer beschikbaar",
+    "restricted": "Dit bericht is niet voor iedereen zichtbaar en kan dus geen afbeelding worden.",
+    "photoFailed": "Een foto in dit bericht is niet geladen, dus de afbeelding is niet gemaakt. Controleer je verbinding en probeer het opnieuw.",
+    "tooLong": "Dit bericht is te lang voor één afbeelding.",
+    "failed": "Kan de afbeelding niet maken. Probeer het opnieuw."
   },
   "postStage": {
     "back": "Ga terug",

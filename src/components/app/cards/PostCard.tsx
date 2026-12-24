@@ -1,4 +1,5 @@
 import { canShareToMoment } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
@@ -450,41 +451,6 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     ...(post.subscriberPlans?.length ? { plansDetails: post.subscriberPlans } : {}),
   }), [post, isOwnPost]);
 
-  const handleShareAsImage = useCallback(async () => {
-    try {
-      // Loaded on demand: share-as-image is a menu action, not first paint.
-      const { buildPostShareImage } = await import('@/lib/build-post-share-image');
-      const blob = await buildPostShareImage({
-        postId: post.id,
-      });
-
-      const file = new File([blob], 'riftn-post.png', { type: 'image/png' });
-      const postUrl = viewerShareUrl(`https://riftn.com${postOwnPath(post)}`);
-
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          text: post.content?.slice(0, 100) ?? '',
-          url: postUrl,
-        });
-        void import('@/lib/analytics').then((m) => m.trackShare('image', { kind: 'post' }));
-        reportPostEvent(post.id, 'share');
-      } else {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'riftn-post.png';
-        a.click();
-        URL.revokeObjectURL(a.href);
-        toast.success(_copy("copy.c37f27200a86", { defaultValue: "Image downloaded" }));
-      }
-    } catch (err) {
-      if ((err as Error)?.name !== 'AbortError') {
-        console.error('[ShareAsImage]', err);
-        toast.error(_copy("copy.5d00a37c220c", { defaultValue: "Failed to share image" }));
-      }
-    }
-  }, [post.id, post.newPostId, post.content, _copy]);
-
   // Right-click anywhere on the card: every action for the post at the pointer.
   const buildMenuTarget = (): PostMenuTarget => ({
     id: post.id,
@@ -498,6 +464,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     isOwn: isOwnPost,
     visibility: post.visibility,
     quotePolicy: post.quotePolicy,
+    screenshot: canScreenshotPost(post),
     myReaction: post.myReaction,
     isReposted: post.isReposted,
     noTip: !!post.author.paymentsDisabled,
@@ -986,7 +953,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             }}
             onRepost={handleRepost}
             onQuote={handleQuote}
-            onShareAsImage={handleShareAsImage}
+            canScreenshot={canScreenshotPost(post)}
             isLiked={post.isLiked}
             isDisliked={post.isDisliked}
             myReaction={post.myReaction}

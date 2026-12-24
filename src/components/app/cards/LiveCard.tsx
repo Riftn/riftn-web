@@ -58,6 +58,7 @@ import type { LiveStream } from '@/types/feed.types';
 import { formatCount } from '@/lib/format-count';
 import { publicChatShareTokenId } from '@/lib/live-public-chat-share';
 import { getStreamMomentTokenId } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 interface LiveCardProps {
   stream: LiveStream;
 }
@@ -296,6 +297,7 @@ export function LiveCard({ stream }: LiveCardProps) {
           postId={postId}
           tokenId={stream.tokenId ? Number(stream.tokenId) || undefined : undefined}
           streamMomentTokenId={getStreamMomentTokenId(stream)}
+          canScreenshot={canScreenshotPost(stream)}
           utilityDesktopAnchor
           className="p-0 mb-2"
           onComment={() => setShowComments(prev => !prev)}

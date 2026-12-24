@@ -135,7 +135,7 @@ export default function CoStreamJoinPage() {
                   setRoomOpen(true);
                 })}
               >
-                {t('costream.joinWithCamera', { defaultValue: 'Join with camera' })}
+                {t('costream.joinLive', { defaultValue: 'Join live' })}
               </button>
               <button type="button" className="w-full text-xs text-zinc-400" disabled={busy}
                 onClick={() => void act(() => declineInvite(me, seat.id))}>

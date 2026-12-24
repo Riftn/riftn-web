@@ -4,6 +4,7 @@
  */
 import type { ImagePost, ShortVideo, TextPost, VideoItem } from '@/types/feed.types';
 import type { PostMenuTarget } from './post-menu';
+import { canScreenshotPost } from './post-shot';
 import { videoNeedsAccess } from '@/lib/api/dehub/video-access';
 
 const signedSlug = (p: { status?: string; newPostId?: number }) => (p.status === 'signed' ? p.newPostId ?? null : null);
@@ -21,6 +22,7 @@ export function textPostMenuTarget(post: TextPost): PostMenuTarget {
     isOwn: !!post.isOwner,
     visibility: post.visibility,
     quotePolicy: post.quotePolicy,
+    screenshot: canScreenshotPost(post),
     myReaction: post.myReaction,
     isReposted: post.isReposted,
     noTip: !!post.author?.paymentsDisabled,
@@ -40,6 +42,7 @@ export function imagePostMenuTarget(post: ImagePost): PostMenuTarget {
     isOwn: !!post.isOwner,
     visibility: post.visibility,
     quotePolicy: post.quotePolicy,
+    screenshot: canScreenshotPost(post),
     myReaction: post.myReaction,
     isReposted: post.isReposted,
     noTip: !!post.creatorPaymentsDisabled,
@@ -59,6 +62,7 @@ export function videoMenuTarget(video: VideoItem): PostMenuTarget {
     isOwn: !!video.isOwner,
     visibility: video.visibility,
     quotePolicy: video.quotePolicy,
+    screenshot: canScreenshotPost(video),
     myReaction: video.myReaction,
     isReposted: video.isReposted,
     noTip: !!video.creatorPaymentsDisabled,

@@ -55,6 +55,7 @@ const PostPreviewSheet = lazy(() => import('./components/PostPreviewSheet').then
 
 /** Closing with more words than this saves the post to Drafts. */
 const AUTO_DRAFT_MIN_WORDS = 3;
+const DEVICES_OFF: LiveDevices = { camera: false, mic: false };
 const stripTags = (html: string) => html.replace(/<[^>]*>/g, ' ');
 const countWords = (value: string) => value.split(/\s+/).filter(Boolean).length;
 
@@ -103,8 +104,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   // Where a live post goes once its mint has provisioned the stream. Held here
   // rather than in the action bar so it survives the bar's own re-renders, and
   // cleared on close so reopening the composer never reopens a dead broadcast.
-  const [liveDevices, setLiveDevices] = useState<LiveDevices>({ camera: true, mic: true });
+  const [liveDevices, setLiveDevices] = useState<LiveDevices>(DEVICES_OFF);
   const { liveStream, goOnAir, openLiveStream, clearLiveStream } = useLiveHandoff(isOpen, liveDevices);
+  // Off again for every new live: last time's choice must not put anyone on air.
+  useEffect(() => { if (!liveStream) setLiveDevices(DEVICES_OFF); }, [isOpen, liveStream]);
   const [articleMode, setArticleMode] = useDraftState(draftScope + ':articleMode', false);
   const [articleBody, setArticleBody] = useDraftState(draftScope + ':articleBody', '');
   const [articleImage, setArticleImage] = useState<File | null>(null);

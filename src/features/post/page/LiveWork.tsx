@@ -60,9 +60,9 @@ export function LiveWork({ devices, onDevices, title, onTitle, onAir, scheduled 
         {showing ? <b className="cp-live-note">{t('createPage.live.onlyYou', { defaultValue: 'Only you can see this' })}</b> : (
           <div className="cp-live-off">
             <VideoOff />
-            <b>{refused ? t('createPage.live.blocked', { defaultValue: 'Your browser is blocking the camera' }) : devices.camera ? t('createPage.live.check', { defaultValue: 'Check your camera and mic first' }) : t('createPage.live.cameraOff', { defaultValue: 'Camera off, mic only' })}</b>
-            {devices.camera && <button type="button" className="cp-btn" data-solid="" data-contrast-solid="" onClick={start}>{t('createPage.live.turnOn', { defaultValue: 'Turn on camera' })}</button>}
-            {devices.camera && !refused && <span>{t('createPage.live.private', { defaultValue: 'Nobody sees it until you go live.' })}</span>}
+            <b>{refused ? t('createPage.live.blocked', { defaultValue: 'Your browser is blocking the camera' }) : devices.camera ? t('createPage.live.check', { defaultValue: 'Check your camera and mic first' }) : devices.mic ? t('createPage.live.cameraOff', { defaultValue: 'Camera off, mic only' }) : t('goLive.selectDevice', { defaultValue: 'Choose a camera or microphone to go live.' })}</b>
+            <button type="button" className="cp-btn" data-solid="" data-contrast-solid="" onClick={() => { if (!devices.camera) onDevices({ ...devices, camera: true }); start(); }}>{t('createPage.live.turnOn', { defaultValue: 'Turn on camera' })}</button>
+            {!refused && <span>{t('createPage.live.private', { defaultValue: 'Nobody sees it until you go live.' })}</span>}
           </div>
         )}
         <div className="cp-media-bar">

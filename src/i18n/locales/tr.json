@@ -11470,6 +11470,7 @@
       "saveBadgeError": "Rozetiniz kaydedilemedi. Lütfen tekrar deneyin."
     }
   },
+  "costream": {"bothOff": "Mikrofonun ve kameran kapalı. Açmak için dokun."},
   "goLive": {
     "resumeTitle": "Hâlâ canlı yayındasın",
     "resumeBody": "Sayfa yenilendi. Yayına dönmek için devam et. İzleyicilerin ve sohbet hâlâ orada.",
@@ -17209,6 +17210,25 @@
     "howFirefox": "Firefox uygulama kuramaz. Riftn'i kurmak için bu sayfayı Chrome, Edge veya Safari'de açın.",
     "desktopMeta": "Windows · Mac · Linux · ChromeOS",
     "microsoftStore": "Microsoft Store'ı tercih ediyorsanız, oradan alın."
+  },
+  "postShot": {
+    "post": "Gönderinin ekran görüntüsü",
+    "comment": "Yorumun ekran görüntüsü",
+    "short": "Ekran görüntüsü",
+    "preview": "Görselin önizlemesi",
+    "postAlt": "Gönderinin görseli",
+    "commentAlt": "Yorumun görseli",
+    "showPost": "Asıl gönderiyi göster",
+    "saveToPhotos": "Fotoğraflara kaydet",
+    "saved": "Görsel kaydedildi",
+    "copied": "Görsel kopyalandı",
+    "copyFailed": "Görsel kopyalanamadı",
+    "shareFailed": "Paylaşım ekranı açılamadı",
+    "quoteGone": "Bu gönderi artık mevcut değil",
+    "restricted": "Bu gönderi herkese açık değil, bu yüzden görsele dönüştürülemez.",
+    "photoFailed": "Bu gönderideki bir fotoğraf yüklenmedi, bu yüzden görsel oluşturulmadı. Bağlantını kontrol edip tekrar dene.",
+    "tooLong": "Bu gönderi tek bir görsele sığmayacak kadar uzun.",
+    "failed": "Görsel oluşturulamadı. Tekrar dene."
   },
   "postStage": {
     "back": "Geri dön",

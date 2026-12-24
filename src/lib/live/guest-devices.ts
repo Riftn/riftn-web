@@ -1,7 +1,8 @@
 /**
  * A guest's camera and microphone.
  *
- * Each is asked for on its own, so someone with no camera can still talk, and
+ * Both start off and are only opened when the guest turns them on. Each is
+ * asked for on its own, so someone with no camera can still talk, and
  * turning the camera off really releases it (the light goes out). The
  * microphone is only silenced: asking for it again can prompt on some phones.
  */
@@ -13,8 +14,6 @@ const CONSTRAINTS: Record<DeviceKind, MediaStreamConstraints> = {
 };
 
 export interface GuestDevices {
-  /** Both at once, for the first prompt; whatever is missing stays off. */
-  open: () => Promise<void>;
   set: (kind: DeviceKind, on: boolean) => Promise<void>;
   isOn: (kind: DeviceKind) => boolean;
   /** The live track while that kind is on. */
@@ -73,21 +72,6 @@ export function createGuestDevices(
   };
 
   return {
-    async open() {
-      wanted.video = true;
-      wanted.audio = true;
-      try {
-        const media = await getUserMedia({ ...CONSTRAINTS.video, ...CONSTRAINTS.audio });
-        adopt('video', media.getVideoTracks()[0]);
-        adopt('audio', media.getAudioTracks()[0]);
-        onChange();
-      } catch {
-        if (closed) return;
-        const results = await Promise.allSettled([ask('audio'), ask('video')]);
-        const failed = results.every((r) => r.status === 'rejected');
-        if (failed && !closed) throw (results[0] as PromiseRejectedResult).reason;
-      }
-    },
     set,
     isOn: (kind) => wanted[kind],
     track: (kind) => (wanted[kind] ? live(kind) : null),

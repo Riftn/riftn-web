@@ -1,4 +1,5 @@
 import Bell from '@/components/ui/cut-icons/alerts';
+import Camera from '@/components/ui/cut-icons/camera';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import ArrowUpDown from '@/components/ui/cut-icons/sort';
@@ -161,6 +162,7 @@ import { useAssistantPendingReply } from '@/hooks/use-assistant-pending-reply';
 import { useSocialAvatar } from '@/hooks/use-social-avatar';
 import { ASSISTANT_AVATAR, mentionsAssistant, isAssistantAddress } from '@/lib/assistant';
 import { UserMentionDropdown } from '@/components/app/mentions';
+import { canScreenshotComment, openPostShot } from '@/lib/post-shot';
 import { mapApiComment, type Comment, type VoiceNote } from '@/lib/comment-mapper';
 import { gifLink, pastedGif } from '@/lib/pasted-gif';
 import { gifAsFile, isCommentGif } from '@/lib/gif-file';
@@ -656,6 +658,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
     : isThreadEntry
     ? dehubLinkFor.threadEntry(tokenId, comment.id)
     : `${window.location.origin}/app/post/${tokenId}?comment=${comment.id}`);
+  const canScreenshot = !permalink && !comment.hiddenByCreator && canScreenshotComment(tokenId, comment.id);
   const holdActions: ChatHoldAction[] = [
     { key: 'reply', prime: true, icon: <Reply />, label: i18n.t('liveChat.reply', 'Reply'), onSelect: () => onReply(comment.id) },
   ];
@@ -666,6 +669,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
     ? { key: 'original', icon: <RotateCcw />, label: i18n.t('chatHold.showOriginal', 'Original'), onSelect: () => { void translation.handleShowOriginal(); } }
     : { key: 'translate', icon: <Languages />, label: i18n.t('chatHold.translate', 'Translate'), onSelect: () => { void translation.handleTranslate(); } });
   holdActions.push({ key: 'link', icon: <Link />, label: i18n.t('chatHold.link', 'Link'), onSelect: () => { void navigator.clipboard?.writeText(commentUrl()); trackShare('copy_link', { kind: 'comment' }); toast.success(i18n.t('comments.linkCopied')); } });
+  if (canScreenshot) holdActions.push({ key: 'screenshot', icon: <Camera />, label: i18n.t('postShot.comment', 'Screenshot comment'), onSelect: () => openPostShot({ tokenId, commentId: comment.id }) });
   if (isAuthenticated && !permalink && Number.isSafeInteger(Number(tokenId)) && /^\d+$/.test(comment.id)) {
     holdActions.push({
       key: 'thread-notifications',
@@ -1237,6 +1241,15 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                   <Link className="w-4 h-4" />
                   {i18n.t('postOptions.copyLink')}
                 </DropdownMenuItem>
+                {canScreenshot && (
+                  <DropdownMenuItem
+                    onClick={() => openPostShot({ tokenId, commentId: comment.id })}
+                    className="text-zinc-300 rounded-lg cursor-pointer focus:bg-transparent focus:text-white gap-2"
+                  >
+                    <Camera className="w-4 h-4" />
+                    {i18n.t('postShot.comment', 'Screenshot comment')}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   onClick={() => toast.info(i18n.t('toasts.repost_from_comments_coming_soon'))}
                   className="text-zinc-300 rounded-lg cursor-pointer focus:bg-transparent focus:text-white gap-2"

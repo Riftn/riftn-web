@@ -2,6 +2,7 @@ import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -1255,6 +1256,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     isOwn: isOwnPost,
     visibility: post.visibility,
     quotePolicy: post.quotePolicy,
+    screenshot: canScreenshotPost(post),
     myReaction: post.myReaction,
     isReposted: post.isReposted,
     noTip: !!post.creatorPaymentsDisabled,
@@ -1846,6 +1848,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           articleSlug={post.articleSlug}
           newPostSlug={post.status === 'signed' ? post.newPostId ?? null : null}
           canShareToMoment={momentEligible}
+          canScreenshot={canScreenshotPost(post)}
           tokenId={parseInt(post.id, 10) || undefined}
           isOwnPost={!!isOwnPost}
           quotePolicy={post.quotePolicy}

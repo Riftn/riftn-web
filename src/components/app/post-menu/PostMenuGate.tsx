@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { usePostMenuState, useWhySeeingState } from '@/lib/post-menu';
+import { usePostShotRequest } from '@/lib/post-shot';
 import { useItemMenuState, watchItemMenus } from '@/lib/item-menu';
 import { BUBBLE_PICKER_EVENT } from '@/lib/chat-bubble-color';
 
@@ -7,6 +8,7 @@ const PostMenuHost = lazy(() => import('./PostMenuHost'));
 const ChatBubbleColorHost = lazy(() => import('@/components/app/chat/ChatBubbleColorHost'));
 const ItemMenuHost = lazy(() => import('./ItemMenuHost'));
 const WhySeeingHost = lazy(() => import('./WhySeeingSheet'));
+const PostShotSheet = lazy(() => import('@/components/app/post-shot/PostShotSheet'));
 
 /**
  * Loads the post right-click menu on the first right-click and keeps it
@@ -19,6 +21,8 @@ export function PostMenuGate() {
   const [itemLoaded, setItemLoaded] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [whyLoaded, setWhyLoaded] = useState(false);
+  const shot = usePostShotRequest();
+  const [shotLoaded, setShotLoaded] = useState(false);
   // The colour picker a message menu opens; the host takes over from its first call on.
   const [bubbleFor, setBubbleFor] = useState<string | null>(null);
   useEffect(() => {
@@ -30,6 +34,7 @@ export function PostMenuGate() {
   useEffect(() => { if (item) setItemLoaded(true); }, [item]);
   useEffect(() => { if (open) setLoaded(true); }, [open]);
   useEffect(() => { if (why) setWhyLoaded(true); }, [why]);
+  useEffect(() => { if (shot) setShotLoaded(true); }, [shot]);
   return (
     <>
       {(loaded || open) && (
@@ -50,6 +55,11 @@ export function PostMenuGate() {
       {(whyLoaded || why) && (
         <Suspense fallback={null}>
           <WhySeeingHost />
+        </Suspense>
+      )}
+      {(shotLoaded || shot) && (
+        <Suspense fallback={null}>
+          <PostShotSheet />
         </Suspense>
       )}
     </>

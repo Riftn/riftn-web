@@ -17,19 +17,30 @@ function stream(c: MediaStreamConstraints) {
 }
 
 describe('createGuestDevices', () => {
+  it('opens nothing until the guest turns something on', async () => {
+    const ask = vi.fn(async (c: MediaStreamConstraints) => stream(c));
+    const devices = createGuestDevices(ask, vi.fn());
+    expect(ask).not.toHaveBeenCalled();
+    expect(devices.isOn('audio') || devices.isOn('video')).toBe(false);
+    await devices.set('audio', true);
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(devices.isOn('video')).toBe(false);
+  });
+
   it('lets a guest without a camera in with just a microphone', async () => {
     const devices = createGuestDevices(async (c) => {
       if (c.video) throw new DOMException('none', 'NotFoundError');
       return stream(c);
     }, vi.fn());
-    await devices.open();
+    await devices.set('audio', true);
+    await expect(devices.set('video', true)).rejects.toThrow();
     expect(devices.track('audio')).not.toBeNull();
     expect(devices.isOn('video')).toBe(false);
   });
 
   it('releases the camera when it is turned off and gets it back when on', async () => {
     const devices = createGuestDevices(async (c) => stream(c), vi.fn());
-    await devices.open();
+    await Promise.all([devices.set('audio', true), devices.set('video', true)]);
     const first = devices.track('video')!;
     await devices.set('video', false);
     expect(first.stop).toHaveBeenCalled();
@@ -53,13 +64,13 @@ describe('createGuestDevices', () => {
   it('keeps the same microphone through mute and unmute', async () => {
     const ask = vi.fn(async (c: MediaStreamConstraints) => stream(c));
     const devices = createGuestDevices(ask, vi.fn());
-    await devices.open();
+    await Promise.all([devices.set('audio', true), devices.set('video', true)]);
     const mic = devices.track('audio');
     await devices.set('audio', false);
     expect(mic!.enabled).toBe(false);
     expect(devices.track('audio')).toBeNull();
     await devices.set('audio', true);
     expect(devices.track('audio')).toBe(mic);
-    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask).toHaveBeenCalledTimes(2);
   });
 });

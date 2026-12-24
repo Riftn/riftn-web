@@ -4,6 +4,7 @@ import { externalPlaylist } from '@/lib/external-playlist';
 import { rewindEndedVideo } from '@/lib/browser-playback-recovery';
 import { hasStreamEnded } from '@/lib/live-status';
 import { getStreamMomentTokenId } from '@/lib/moment-share';
+import { canScreenshotPost } from '@/lib/post-shot';
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
@@ -3098,6 +3099,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       onTip={() => { if (isFullscreen) toggleFullscreen(); setShowGiftDrawer(true); }}
                       nativeShare={{ title: stream.title }}
                       streamMomentTokenId={streamMomentTokenId}
+                      canScreenshot={canScreenshotPost(stream)}
                     />
                   </div>
                   )}
@@ -3428,6 +3430,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 onTip={streamEnded ? undefined : () => setShowGiftDrawer(true)}
                 nativeShare={{ title: stream.title }}
                 streamMomentTokenId={streamMomentTokenId}
+                canScreenshot={canScreenshotPost(stream)}
               />
               {canAskToJoin && (
                 <Suspense fallback={null}>
@@ -3472,6 +3475,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             onTip={() => setShowGiftDrawer(true)}
             nativeShare={{ title: stream.title }}
             streamMomentTokenId={streamMomentTokenId}
+            canScreenshot={canScreenshotPost(stream)}
             utilityDesktopAnchor
             onComment={toggleRoom}
             className="p-0 mb-2"
