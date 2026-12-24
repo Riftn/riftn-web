@@ -32,10 +32,13 @@ export interface LifetimeToast {
   description?: unknown;
   action?: unknown;
   cancel?: unknown;
+  /** A `toast.custom` card. */
+  jsx?: unknown;
 }
 
 function hasButtons(t: LifetimeToast): boolean {
-  if (t.action || t.cancel) return true;
+  // Custom cards all carry their own controls (undo, a switch).
+  if (t.action || t.cancel || t.jsx) return true;
   // A React element in the body is how this app adds its own buttons
   // (the version and notification prompts); plain text never has one.
   const isElement = (v: unknown) => v != null && typeof v === 'object';
