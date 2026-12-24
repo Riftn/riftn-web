@@ -63,17 +63,17 @@ import { useFollowStatuses } from '@/hooks/use-follow-status';
 import '@/styles/live-audience.css';
 import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
 import { pullOf, turnsOver, yearTurn } from './year/year-turn';
-import { ActivityPage } from './ActivityPage';
+import { ActivityPage, PeekPicture } from './ActivityPage';
+import { CardMelt, CardTag, CardWords, FootBar } from './CardWords';
 import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
 import Gem from '@/components/ui/cut-icons/diamond';
 import { ActivityControls, HeartKey, type ActivityFocus } from './ActivityControls';
 import { markActivityViewed } from '@/lib/activity-viewed';
-import { hideLabel, playLabel, viewedKey } from './activity-play';
+import { hideLabel, peekTitle, viewedKey } from './activity-play';
 import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-shelf-preferences';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import '@/styles/stories.css';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { activityLabel, colors as activityColors } from './activity';
 import { personName } from '@/lib/person-name';
 import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
 import { useYearSong } from './year/year-song';
@@ -770,21 +770,22 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         : cur));
     }
   };
-  const copyLink = async () => {
+  const copyLink = async (url = momentUrl) => {
     try {
-      await navigator.clipboard.writeText(momentUrl);
+      await navigator.clipboard.writeText(url);
       dismissSheet();
       toast.success(t('stories.linkCopied', { defaultValue: 'Link copied' }));
     } catch {
       toast.error(t('stories.copyLinkFailed', { defaultValue: "Couldn't copy the story link." }));
     }
   };
-  const shareOutside = async () => {
+  const shareLink = async (url = momentUrl) => {
+    if (typeof navigator.share !== 'function') return copyLink(url);
     try {
-      await navigator.share({ url: momentUrl });
+      await navigator.share({ url });
       dismissSheet();
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) await copyLink();
+      if (!(error instanceof DOMException && error.name === 'AbortError')) await copyLink(url);
     }
   };
   const openOriginal = async () => {
@@ -938,6 +939,15 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 {linkedKind !== 'text' && media}
                 {boxedPhoto && mentionTargets}
               </SharedMomentCard>
+              {item.postFill === true && linkedKind !== 'text' && !item.caption && (
+                <>
+                  <CardMelt src={item.posterUrl} />
+                  <CardWords kind="moment" title={linkedPost.data?.title || linkedPost.data?.description}
+                    faces={[linkedPost.data?.avatarUrl]}
+                    line={[linkedPost.data?.authorName || item.postAuthorName, linkedPost.data?.views
+                      ? t('stories.spot.views', { count: linkedPost.data.views, n: formatCount(linkedPost.data.views), defaultValue: '{{n}} views' }) : null].filter(Boolean).join(', ')} />
+                </>
+              )}
             </>
           ) : item.activity ? (
             <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted || (own && !!item.activity.live)} onReady={setLoaded} onVideo={setReplayVideo} />
@@ -1001,10 +1011,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           <button type="button" data-sv-who onClick={openAuthor}>
             <b>{own && !item.activity ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
             {item.activity ? (
-              <small>
-                <span data-sv-activity-chip style={{ '--activity-dark': activityColors[item.activity.kind][0] } as React.CSSProperties}>{playLabel(item.activity.kind, t)}</span>
-                {item.activity.detail ? ` · ${item.activity.detail}` : ''}
-              </small>
+              <small>{item.activity.when ?? item.activity.detail}</small>
             ) : (
             <small>
               {/* Other languages bring their own "ago" ("9 sa. önce"); "now" never takes one. */}
@@ -1088,7 +1095,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
 
         {item.activity ? (
-          <div data-sv-reply style={sheet ? { visibility: 'hidden' } : undefined}>
+          <div data-sv-reply data-row={item.activity.year ? undefined : 'true'} style={sheet ? { visibility: 'hidden' } : undefined}>
             {item.activity.year ? (
               <>
                 <button type="button" data-sv-cta onClick={item.activity.main.run}>
@@ -1110,64 +1117,65 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 {item.activity.heart && <HeartKey key={item.id} tokenId={item.activity.heart} />}
               </>
             ) : (
-              <>
-                <button type="button" className="sr-only" onClick={item.activity.main.run}>{item.activity.main.label}</button>
-                <ActivityControls key={item.id} play={item.activity} author={a} face={face ?? null} own={own}
-                  following={following} video={replayVideo} onFocus={setFocus} />
-              </>
+              <ActivityControls key={item.id} play={item.activity} author={a} face={face ?? null} own={own}
+                following={following} video={replayVideo} onFocus={setFocus} />
             )}
           </div>
         ) : (
-        <div data-sv-reply style={sheet ? { visibility: 'hidden' } : undefined}>
-          {own ? (
-            <button type="button" data-sv-field data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
-              <Eye className="w-[18px] h-[18px]" />
-              {viewsLabel}
-              {(item.likeCount ?? 0) > 0 && (<><MomentHeart className="w-4 h-4 ml-1.5" filled />{formatCount(item.likeCount ?? 0)}</>)}
+        <div data-sv-reply data-row={linkedPostId != null ? 'true' : undefined} style={sheet ? { visibility: 'hidden' } : undefined}>
+          <FootBar on={linkedPostId != null}>
+            {own ? (
+              <button type="button" data-sv-field data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
+                <Eye className="w-[18px] h-[18px]" />
+                {viewsLabel}
+                {(item.likeCount ?? 0) > 0 && (<><MomentHeart className="w-4 h-4 ml-1.5" filled />{formatCount(item.likeCount ?? 0)}</>)}
+              </button>
+            ) : !isAuthenticated ? (
+              <button type="button" data-sv-field onClick={() => openLoginModal()}>
+                {linkedPostId != null ? t('messages.reply', { defaultValue: 'Reply' }) : t('stories.signInToReply', { defaultValue: 'Sign in to reply' })}
+              </button>
+            ) : item.allowReplies ? (
+              <input
+                key={item.id}
+                ref={replyInput}
+                data-sv-field
+                value={reply}
+                maxLength={500}
+                readOnly={sending}
+                onChange={e => setReply(e.target.value)}
+                onFocus={() => setTyping(true)}
+                onBlur={() => setTyping(false)}
+                onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submitReply(); }}
+                placeholder={linkedPostId != null ? t('messages.reply', { defaultValue: 'Reply' }) : t('stories.privateReply', { defaultValue: 'Send a private reply…' })}
+                aria-label={t('stories.sendPrivateReply', { defaultValue: 'Send a private reply' })}
+              />
+            ) : (
+              <span data-sv-field data-off>{t('stories.repliesOff', { defaultValue: 'Replies are off' })}</span>
+            )}
+            {/* Makes room for the words while a reply is being typed. */}
+            {!own && !typing && !reply && !sending && (
+              <button type="button" data-sv-key data-sv-tip onClick={() => (isAuthenticated ? setSheet('tip') : openLoginModal())} aria-label={t('comments.tip', { defaultValue: 'Tip' })}>
+                <Gem className="w-[22px] h-[22px]" />
+              </button>
+            )}
+            {!own && (
+              <button type="button" data-sv-key data-on={item.liked ? 'true' : 'false'} onClick={toggleLike} aria-label={t('stories.like', { defaultValue: 'Like' })} aria-pressed={item.liked}>
+                <MomentHeart className="w-[22px] h-[22px]" filled={item.liked} />
+              </button>
+            )}
+            <button ref={commentsButtonRef} type="button" data-sv-key onClick={() => setSheet('comments')} aria-label={t('stories.comments', { defaultValue: 'Comments' })}>
+              <MomentComment className="w-[22px] h-[22px]" />
+              {(item.commentCount ?? 0) > 0 && <span data-sv-count>{formatCount(item.commentCount ?? 0)}</span>}
             </button>
-          ) : !isAuthenticated ? (
-            <button type="button" data-sv-field onClick={() => openLoginModal()}>
-              {t('stories.signInToReply', { defaultValue: 'Sign in to reply' })}
-            </button>
-          ) : item.allowReplies ? (
-            <input
-              key={item.id}
-              ref={replyInput}
-              data-sv-field
-              value={reply}
-              maxLength={500}
-              readOnly={sending}
-              onChange={e => setReply(e.target.value)}
-              onFocus={() => setTyping(true)}
-              onBlur={() => setTyping(false)}
-              onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submitReply(); }}
-              placeholder={t('stories.privateReply', { defaultValue: 'Send a private reply…' })}
-              aria-label={t('stories.sendPrivateReply', { defaultValue: 'Send a private reply' })}
-            />
-          ) : (
-            <span data-sv-field data-off>{t('stories.repliesOff', { defaultValue: 'Replies are off' })}</span>
-          )}
-          {/* Makes room for the words while a reply is being typed. */}
-          {!own && !typing && !reply && !sending && (
-            <button type="button" data-sv-key data-sv-tip onClick={() => (isAuthenticated ? setSheet('tip') : openLoginModal())} aria-label={t('comments.tip', { defaultValue: 'Tip' })}>
-              <Gem className="w-[22px] h-[22px]" />
-            </button>
-          )}
-          {!own && (
-            <button type="button" data-sv-key data-on={item.liked ? 'true' : 'false'} onClick={toggleLike} aria-label={t('stories.like', { defaultValue: 'Like' })} aria-pressed={item.liked}>
-              <MomentHeart className="w-[22px] h-[22px]" filled={item.liked} />
-            </button>
-          )}
-          <button ref={commentsButtonRef} type="button" data-sv-key onClick={() => setSheet('comments')} aria-label={t('stories.comments', { defaultValue: 'Comments' })}>
-            <MomentComment className="w-[22px] h-[22px]" />
-            {(item.commentCount ?? 0) > 0 && <span data-sv-count>{formatCount(item.commentCount ?? 0)}</span>}
-          </button>
+          </FootBar>
           {!own && isAuthenticated && item.allowReplies && (typing || reply || sending) ? (
             <Button type="button" size="icon" data-sv-key data-sv-send onPointerDown={e => e.preventDefault()}
               onClick={submitReply} disabled={!reply.trim()} loading={sending}
               aria-label={t('stories.sendPrivateReply', { defaultValue: 'Send a private reply' })}>
               {!sending && <Send className="!size-5" />}
             </Button>
+          ) : linkedPostId != null ? (
+            <button type="button" data-sv-open onClick={() => void openLinkedPost()}>{t('stories.do.open', { defaultValue: 'Open' })}</button>
           ) : shareable ? (
             <button type="button" data-sv-key onClick={() => setSheet('share')} aria-label={t('stories.share', { defaultValue: 'Share' })}>
               <MomentShare className="w-[22px] h-[22px]" />
@@ -1216,14 +1224,15 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               {sheet === 'share' && shareable && (
                 <div className="flex flex-col">
                   {isAuthenticated && <SheetButton onClick={() => setSheet('share-dm')}><Send className="size-[18px]" />{t('copy.20e392c29da3', { defaultValue: 'Send in a message' })}</SheetButton>}
-                  <SheetButton onClick={copyLink}><Link2 className="size-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
-                  {typeof navigator.share === 'function' && <SheetButton onClick={shareOutside}><ShareIcon className="size-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
+                  <SheetButton onClick={() => void copyLink()}><Link2 className="size-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
+                  {typeof navigator.share === 'function' && <SheetButton onClick={() => void shareLink()}><ShareIcon className="size-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
                   <SheetButton onClick={remix}><Repeat2 className="size-[18px]" />{t('stories.addToMoment', { defaultValue: 'Add to your Story' })}</SheetButton>
                   <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
               )}
               {sheet === 'more' && item.activity && (
                 <div className="flex flex-col">
+                  {item.activity.share && <SheetButton onClick={() => void shareLink(new URL(item.activity!.share!, window.location.origin).href)}><ShareIcon className="w-[18px] h-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
                   <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t, item.activity.show)}</SheetButton>
                   <SheetButton onClick={() => { setActivityBarHidden(true); close(); }}><EyeOff className="w-[18px] h-[18px]" />{t('stories.activity.hideBar', { defaultValue: 'Hide activity bar' })}</SheetButton>
                   {!own && !entry.own && !house && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
@@ -1237,8 +1246,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   {!own && <SheetButton onClick={() => hideCurrent([`story:${item.id}`])}><EyeOff className="w-[18px] h-[18px]" />{hideLabel('moment', t)}</SheetButton>}
                   {shareable && (
                     <>
+                      {linkedPostId != null && <SheetButton onClick={() => setSheet('share')}><ShareIcon className="w-[18px] h-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
                       <SheetButton onClick={remix}><Repeat2 className="w-[18px] h-[18px]" />{t('stories.remix', { defaultValue: 'Remix' })}</SheetButton>
-                      <SheetButton onClick={copyLink}><Link2 className="w-[18px] h-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
+                      <SheetButton onClick={() => void copyLink()}><Link2 className="w-[18px] h-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
                     </>
                   )}
                   <SheetButton onClick={() => void translateItem()}><Languages className="size-[18px]" />{t('stories.translate', { defaultValue: 'Translate' })}</SheetButton>
@@ -1296,26 +1306,27 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             const e = entries[authorIdx + step];
             if (!e) return null;
             const first = e.items[startIndex(e)] ?? e.items[0];
-            const peekFace = first?.activity?.house ? first.activity.house.face : e.author.avatarImageUrl ? buildAvatarUrl(e.author.address, e.author.avatarImageUrl) : buildAvatarCdnFallbackUrl(e.author.address, undefined);
             const kind = first?.activity?.kind ?? 'moment';
             const cover = first?.posterUrl || (first?.type === 'photo' ? first.mediaUrl : null);
+            const face = first?.activity?.house ? first.activity.house.face : e.author.avatarImageUrl ? buildAvatarUrl(e.author.address, e.author.avatarImageUrl) : buildAvatarCdnFallbackUrl(e.author.address, undefined);
             const detail = first?.activity ? first.activity.detail : first ? (ageLabel(first.createdAt) === 'now' ? localAge(first.createdAt, i18n.language) : t('stories.agoLabel', { time: ageLabel(first.createdAt), defaultValue: '{{time}} ago' })) : null;
             return (
               <button
                 key={first?.activity?.house ? first.id : e.author.address}
                 type="button"
                 data-sv-peek={step}
+                data-kind={kind}
                 data-seen={e.seen ? 'true' : undefined}
                 onClick={() => { setAuthorIdx(authorIdx + step); setItemIdx(startIndex(e)); }}
                 aria-label={nameOf(e.author)}
               >
-                {cover && <img data-sv-peek-cover src={cover} alt="" draggable={false} onError={ev => { ev.currentTarget.style.display = 'none'; }} />}
-                <span data-sv-peek-face>{peekFace && <img src={peekFace} alt="" draggable={false} />}</span>
-                <b>{nameOf(e.author)}</b>
-                <small style={{ color: activityColors[kind][0] }}>
-                  {kind === 'moment' ? t('stories.play.story', { defaultValue: 'Story' }) : activityLabel(kind, t)}
-                  {detail ? ` · ${detail}` : ''}
-                </small>
+                <PeekPicture show={first?.activity?.show} cover={cover} face={face ?? null} />
+                <span data-sv-peek-words>
+                  <CardTag kind={kind} />
+                  {kind === 'jackpot'
+                    ? <><b dir="auto">{detail}</b><small>{nameOf(e.author)}</small></>
+                    : <><b dir="auto">{(first?.activity && peekTitle(first.activity)) || nameOf(e.author)}</b>{detail && <small>{detail}</small>}</>}
+                </span>
               </button>
             );
           })}

@@ -1,6 +1,6 @@
 /**
  * The Christmas Jackpot inside the Stories viewer: the tree with the newest
- * players hanging on it, the whole prize, and the clock down to the draw. The
+ * players hanging on it, the whole prize, and the time left to the draw. The
  * draw lands here live, so whoever is watching at midnight sees who won.
  */
 import { useEffect } from 'react';
@@ -8,7 +8,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { JACKPOT_SCENE } from '@/lib/jackpot-shelf';
 import { formatTokens, useJackpotCopy, useJackpotStatus } from '@/lib/jackpot';
 import { personName } from '@/lib/person-name';
-import { DhbCoin } from '@/components/app/DhbAmount';
+import { tokenLabel } from '@/lib/token-label';
+import { timeLeft } from '@/components/app/stories/activity';
+import { CardWords } from '@/components/app/stories/CardWords';
 import { JackpotMaker } from './JackpotMaker';
 import { Confetti, GlassBauble, PersonAvatar, Snowfall, useCountdown } from './JackpotParts';
 
@@ -27,10 +29,7 @@ export function JackpotSlide({ onReady }: { onReady: () => void }) {
 
   const winner = data?.result?.winner;
   const drawing = !!data && !winner && (data.status === 'locked' || (data.status === 'open' && clock.left <= 0));
-  const cells = [
-    ...(clock.days > 0 ? [[clock.days, tx('days')] as const] : []),
-    [clock.hours, tx('hours')] as const, [clock.minutes, tx('minutes')] as const, [clock.seconds, tx('seconds')] as const,
-  ];
+  const prize = data ? formatTokens(data.result?.prize ?? data.pot, lang) : '';
   return (
     <div data-sv-jackpot data-keep-dark data-media-scrim>
       <div data-jp-scene aria-hidden>
@@ -47,31 +46,15 @@ export function JackpotSlide({ onReady }: { onReady: () => void }) {
       <div data-jp-shade aria-hidden />
       <Confetti run={!!winner} />
       {data && (
-        <div data-jp-words>
-          {winner ? (
-            <>
-              <PersonAvatar person={winner} size={84} ring="#f3c969" />
-              <small data-jp-label>{tx('winnerTitle')}</small>
-              <b data-jp-name>{personName(winner)}</b>
-            </>
-          ) : <small data-jp-label>{tx('eyebrow')}</small>}
-          <strong data-jp-prize style={{ '--len': formatTokens(data.pot, lang).length } as React.CSSProperties}>
-            <span>{formatTokens(data.result?.prize ?? data.pot, lang)}</span>
-            <DhbCoin />
-          </strong>
-          {drawing ? <p data-jp-drawing role="status">{tx('drawing')}</p> : !winner && data.status === 'open' && (
-            <>
-              <small>{tx('drawIn')}</small>
-              <div data-jp-clock role="timer" aria-live="off">
-                {cells.map(([value, label]) => (
-                  <span key={label}><b>{String(value).padStart(2, '0')}</b><small>{label}</small></span>
-                ))}
-              </div>
-            </>
+        <CardWords kind="jackpot" beside={<JackpotMaker />}
+          title={winner ? personName(winner) : (
+            <span data-jp-prize style={{ '--len': prize.length } as React.CSSProperties}><span>{prize}</span><em>{tokenLabel()}</em></span>
           )}
-          {winner && <p>{tx('merry')}</p>}
-          <JackpotMaker />
-        </div>
+          line={winner ? tx('theyWon', { amount: `${prize} ${tokenLabel()}` })
+            : drawing ? <span role="status">{tx('drawing')}</span>
+            : data.status === 'open' ? <span role="timer" aria-live="off">{tx('drawIn')} {timeLeft(data.drawAt, Date.parse(data.drawAt) - clock.left)}</span> : tx('closed')}>
+          {winner && <PersonAvatar person={winner} size={84} ring="#f3c969" />}
+        </CardWords>
       )}
     </div>
   );

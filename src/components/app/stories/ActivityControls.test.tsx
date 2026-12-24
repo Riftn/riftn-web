@@ -70,7 +70,7 @@ describe('the foot of an activity page', () => {
   it('asks a signed-out reader to sign in', () => {
     h.signedIn = false;
     draw(live);
-    fireEvent.click(screen.getByText('Say something to Mira'));
+    fireEvent.click(screen.getByLabelText('Say something to Mira'));
     expect(h.login).toHaveBeenCalled();
   });
 
@@ -87,23 +87,29 @@ describe('the foot of an activity page', () => {
     await waitFor(() => expect(h.stage.raiseHand).toHaveBeenCalledTimes(1));
   });
 
-  it('does not collect on a tap, only on a full slide', () => {
-    draw({ kind: 'mint', show: { type: 'mint', postId: '1', price: '0.02 ETH' } });
-    const grip = screen.getByRole('button', { name: 'Slide to collect · 0.02 ETH' });
-    grip.setPointerCapture = vi.fn();
-    Object.defineProperty(grip.parentElement!, 'clientWidth', { value: 308 });
-    const slide = (to: number) => {
-      const pointer = (type: string, clientX: number) => fireEvent(grip, Object.assign(new MouseEvent(type, { bubbles: true, clientX }), { isPrimary: true, pointerId: 1 }));
-      pointer('pointerdown', 0);
-      pointer('pointermove', to);
-      pointer('pointerup', to);
-      fireEvent.click(grip, { detail: 1 });
-    };
-    slide(0);
-    slide(150);
-    expect(run).not.toHaveBeenCalled();
-    slide(300);
-    expect(run).toHaveBeenCalledTimes(1);
+  it('opens the full page from the same white key on every kind', () => {
+    const kinds: [Partial<ActivityPlay>, string][] = [
+      [live, 'Join'], [{ kind: 'stage', show: { type: 'stage', spaceId: 's1' } }, 'Join'], [{ kind: 'replay', show: { type: 'replay', url: 'x' } }, 'Watch'],
+      [{ kind: 'mint', show: { type: 'mint', postId: '1', price: '0.02 ETH' } }, 'Collect'], [{ kind: 'event', toggle: { type: 'rsvp', eventId: 'e' } }, 'Open'],
+      [{ show: { type: 'post' }, heart: '9' }, 'Open'], [{ kind: 'scheduledStage', toggle: { type: 'stageReminder', spaceId: 's1' } }, 'Open'],
+      [{ kind: 'scheduledLive', toggle: { type: 'notifyLive', creator: '0xa' } }, 'Open'],
+    ];
+    kinds.forEach(([play, word], i) => {
+      const view = draw(play);
+      fireEvent.click(screen.getByRole('button', { name: word }));
+      expect(run).toHaveBeenCalledTimes(i + 1);
+      view.unmount();
+    });
+  });
+
+  it('shows the price of a mint, or the way to its post when it has none', () => {
+    const view = draw({ kind: 'mint', show: { type: 'mint', postId: '1', price: '0.02 ETH' } });
+    expect(screen.getByText('0.02 ETH')).toBeTruthy();
+    view.unmount();
+    const post = vi.fn();
+    draw({ kind: 'mint', show: { type: 'mint', postId: '1' }, second: { label: 'Go to post', icon: 'go', run: post } });
+    fireEvent.click(screen.getByText('Go to post'));
+    expect(post).toHaveBeenCalled();
   });
 
   it('answers an event with Going, Maybe or Can’t', () => {
@@ -128,10 +134,11 @@ describe('the foot of an activity page', () => {
     const seat = vi.fn();
     const show = { type: 'lobby' as const, game: 'G', players: 3, max: 8, cover: '', seat };
     const view = draw({ kind: 'lobby', show });
-    fireEvent.click(screen.getByRole('button', { name: 'Take a seat' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Join' }));
     expect(seat).toHaveBeenCalled();
     view.unmount();
     draw({ kind: 'lobby', show: { ...show, players: 8 } });
-    expect(screen.getByRole('button', { name: 'Lobby full' })).toBeDisabled();
+    expect(screen.getByText('Lobby full')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Join' })).toBeDisabled();
   });
 });

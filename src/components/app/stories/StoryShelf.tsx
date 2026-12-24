@@ -219,15 +219,16 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   };
   const closeViewer = () => useStoriesStore.getState().closeViewer();
   const liveCover = (item: LiveNowItem) => item.cover || null;
+  const onNow = t('stories.play.liveNow', { defaultValue: 'Live now' });
   const livePlay = (item: LiveNowItem): ActivityPlay => item.kind === 'stage' ? {
     kind: 'stage', hideIds: [liveKey(item)], title: item.title,
-    detail: item.count ? t('stories.spot.listening', { n: item.count, defaultValue: '{{n}} listening' }) : null,
+    detail: item.count ? t('stories.spot.listening', { n: item.count, defaultValue: '{{n}} listening' }) : null, when: elapsed(item.at) || onNow,
     show: { type: 'stage', spaceId: item.id }, share: '/stages/' + item.id,
     main: { label: t('stories.play.joinStage', { defaultValue: 'Join stage' }), icon: 'mic', run: () => { closeViewer(); openLive(item); } },
   } : {
     kind: 'stream', hideIds: [liveKey(item)], title: item.title,
-    detail: item.count ? t('stories.spot.watching', { n: item.count, defaultValue: '{{n}} watching' }) : null,
-    crowd: item.count || null,
+    detail: item.count ? t('stories.spot.watching', { n: item.count, defaultValue: '{{n}} watching' }) : null, when: elapsed(item.at) || onNow,
+    share: item.tokenId ? '/app/post/' + item.tokenId : undefined,
     live: item.playbackUrls?.length ? { streamId: item.id, urls: item.playbackUrls, tokenId: item.tokenId } : undefined,
     heart: item.tokenId ? String(item.tokenId) : undefined,
     main: { label: t('stories.play.joinLive', { defaultValue: 'Join live' }), icon: 'play', run: () => { leaveTo('/app/post/' + item.id); openLive(item); } },
@@ -238,19 +239,20 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
       open();
     } });
     const toPost = t('stories.play.goToPost', { defaultValue: 'Go to post' });
-    const base = { kind: row.kind, hideIds: [row.kind + ':' + row.id], title: row.title, detail: detailOf(row) };
+    const base = { kind: row.kind, hideIds: [row.kind + ':' + row.id], title: row.title, detail: detailOf(row), share: row.path,
+      when: row.kind === 'event' || row.kind.startsWith('scheduled') ? t('stories.activity.inTime', { time: timeLeft(row.at, Date.now()), defaultValue: 'in {{time}}' }) : elapsed(row.at) };
     const postPath = row.tokenId ? '/app/post/' + row.tokenId : undefined;
     const goPost = postPath && row.openPost ? go(toPost, 'go', postPath, row.openPost) : undefined;
     switch (row.kind) {
       case 'replay': return { ...base, heart: row.tokenId ?? undefined,
-        show: row.replayUrl ? { type: 'replay', url: row.replayUrl } : undefined,
+        show: row.replayUrl ? { type: 'replay', url: row.replayUrl, views: row.views } : undefined,
         main: go(t('stories.play.watchReplay', { defaultValue: 'Watch replay' }), 'play') };
       case 'mint': return { ...base,
         show: { type: 'mint', postId: row.id, price: row.price, image: row.cover, nft: row.nft },
         main: go(row.price ? t('stories.play.collectPrice', { price: row.price, defaultValue: 'Collect · {{price}}' }) : t('stories.play.collect', { defaultValue: 'Collect' })),
         second: goPost };
       case 'event': return { ...base,
-        show: { type: 'event', eventId: row.id, place: row.place, going: row.going },
+        show: { type: 'event', eventId: row.id, at: row.at, place: row.place, going: row.going },
         toggle: row.rsvpOpen ? { type: 'rsvp', eventId: row.id } : undefined,
         main: go(t('stories.play.goToEvent', { defaultValue: 'Go to event' })) };
       case 'scheduledStage': return { ...base,
@@ -262,7 +264,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
         toggle: { type: 'notifyLive', creator: row.wallet, name: row.name },
         main: go(toPost) };
       default: return { ...base, heart: row.tokenId ?? undefined,
-        show: { type: 'post', text: row.text, video: row.video }, share: postPath,
+        show: { type: 'post', text: row.text, video: row.video, views: row.views }, share: postPath,
         main: go(toPost) };
     }
   };
@@ -275,7 +277,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const jackpotEntry = (): ShelfEntry => {
     const author: StoryAuthor = { address: RIFTN_ACCOUNT, username: null, displayName: t('jackpotPage.title', { defaultValue: 'Christmas Jackpot' }), avatarImageUrl: null };
     return { author, own: false, following: false, seen: false, latestAt: null, items: [activityItem(author, jackpotKey, null, JACKPOT_SCENE, {
-      kind: 'jackpot', hideIds: [JACKPOT_KEY], detail: jackpotPrize, show: { type: 'jackpot' }, house: { face: JACKPOT_FACE }, share: JACKPOT_PATH,
+      kind: 'jackpot', hideIds: [JACKPOT_KEY], detail: jackpotPrize, when: t('jackpotPage.eyebrow', { defaultValue: 'One night. One winner.' }), show: { type: 'jackpot' }, house: { face: JACKPOT_FACE }, share: JACKPOT_PATH,
       main: { label: t('stories.play.seeJackpot', { defaultValue: 'See the jackpot' }), icon: 'go', run: openJackpot },
     })] };
   };
@@ -299,7 +301,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
       const author = authorOf(room.hostAddress, room.host.replace(/^@/, ''), lobbyFace(room));
       const place = roomPlace(room), enter = room.hqFloor ? t('hq.enter', 'Enter HQ') : undefined;
       person(author).activity.push(activityItem(author, 'lobby:' + room.code, null, null, {
-        kind: 'lobby', hideIds: ['lobby:' + room.code], title: room.hqFloor ? null : room.name || null, detail: room.players + '/' + room.max,
+        kind: 'lobby', hideIds: ['lobby:' + room.code], title: room.hqFloor ? null : room.name || null, detail: room.players + '/' + room.max, when: onNow, share: place.href,
         show: { type: 'lobby', game: place.name, players: room.players, max: room.max, cover: place.cover, enter,
           seat: () => window.location.assign(place.href) },
         main: { label: enter ?? t('stories.play.joinGame', { defaultValue: 'Join game' }), icon: 'game', run: () => { closeViewer(); select(room.code); } },
