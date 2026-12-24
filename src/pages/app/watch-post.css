@@ -1,0 +1,238 @@
+@media (min-width: 1024px) {
+  /* Keep the shell, including search, at its normal width throughout loading.
+     Only the contents below search can change on a post route. */
+  [data-app-columns]:has(> [data-post-route]) [data-right-rail-skeleton] > :not(:first-child),
+  [data-app-columns]:has(> [data-post-route]):not(:has([data-post-page], [data-retained-post-dock])) [data-rail-panels],
+  [data-app-columns]:has(> [data-post-route] [data-post-page] .post-quiet-loader) [data-rail-panels] {
+    visibility: hidden;
+  }
+
+  /* The post owns the entire surface, including the strip under search.
+     Keep the feed and header at their original widths. */
+  [data-app-columns]:has([data-watch-joined]) [data-desktop-right-rail] {
+    pointer-events: none;
+  }
+
+  [data-app-columns]:has([data-watch-joined]) [data-search-bento] {
+    pointer-events: auto;
+  }
+
+  [data-app-columns]:has([data-watch-joined]) [data-rail-panels] {
+    display: none;
+  }
+
+  [data-post-overlay]:has([data-watch-joined]) {
+    width: calc(var(--app-feed-layer-width, var(--app-main-width, 100%)) + var(--watch-extension)) !important;
+    padding-right: var(--watch-extension);
+    pointer-events: none;
+  }
+
+  [data-post-overlay]:has([data-watch-joined]) [data-watch-post] {
+    pointer-events: auto;
+  }
+
+  [data-feed-item][data-watch-joined] {
+    width: calc(100% + var(--watch-extension));
+    max-width: none;
+  }
+
+  /* The related posts under a joined card take its full width, so the
+     page reads as one column instead of a wide card over a narrow list. */
+  [data-post-page]:has([data-watch-joined]) [data-watch-related] {
+    width: calc(100% + var(--watch-extension, 0px));
+  }
+
+  /* Only the media column is narrow. The creator row reaches the far
+     corner of the shared card, including when chat sits under search. */
+  [data-feed-item][data-watch-joined] > :is([data-watch-body], [data-read-body]) {
+    max-width: calc(100% - var(--watch-extension));
+  }
+
+  [data-feed-item][data-watch-joined] [data-watch-body] > [data-live-streamer] {
+    width: calc(100% + var(--watch-extension));
+  }
+
+  /* Reserve the navigation, creator, caption and action rows so reaching
+     Comment does not push the top of the post under the fixed navigation. */
+  [data-watch-post] [data-watch-body] {
+    --post-media-max-h: clamp(18rem, 100dvh - 15rem, 80dvh);
+  }
+
+  [data-watch-body][data-live-card] > [data-media-full]:not([data-live-fullscreen]) {
+    max-height: var(--post-media-max-h);
+  }
+
+  /* Keep the corners, replay badge and controls on the picture when the
+     viewport height limits a portrait player before it fills its half. */
+  /* A portrait stream beside its chat is as tall as the same video in the
+     feed (75% of the screen), never a smaller tile. */
+  [data-watch-body][data-watch-split] > [data-media-full]:not([data-live-fullscreen]) {
+    width: min(calc((100% + var(--watch-extension) - 16px) / 2), calc(max(var(--post-media-max-h), 75svh) * var(--watch-stream-ratio)));
+    max-height: max(var(--post-media-max-h), 75svh);
+    aspect-ratio: var(--watch-stream-ratio);
+    background-color: transparent;
+  }
+
+  /* The room takes its shape at once. Reduced motion sets a tiny duration on
+     every element, and the default property list then animates aspect-ratio:
+     the frame was measured and painted at its old 16:9 height first. */
+  [data-watch-body][data-live-card] > [data-media-full] {
+    transition-property: none !important;
+  }
+
+  /* Only the temporary cover fills the column. Never crop the recording. */
+  [data-watch-cover] > [data-media-full] video {
+    object-fit: cover;
+  }
+
+  [data-watch-post]:has([data-watch-split], [data-live-fullscreen]) [data-watch-related] {
+    display: none;
+  }
+
+  [data-watch-body] {
+    position: relative;
+  }
+
+  [data-watch-anchor] {
+    display: none;
+  }
+
+  :is([data-watch-inline], [data-watch-hug]) [data-watch-aspect] > [data-video-picture] {
+    width: var(--watch-picture-width);
+    right: auto;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  /* Glass themes: comments open beside the video sit on the card's own glass.
+     Only the picture keeps its black; the frame behind the discussion and the
+     control strip under both stay clear. The id beats the canvas themes'
+     untagged-slab nets, which would otherwise repaint the frame. */
+  html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) :is(#app-root, #root) [data-watch-inline] [data-watch-aspect] {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) :is(#app-root, #root) [data-watch-inline] [data-watch-aspect] > [data-video-picture] {
+    background-color: #000;
+  }
+
+  html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) :is(#app-root, #root) [data-watch-inline] [data-watch-aspect] [data-video-control-strip] {
+    background-color: transparent !important;
+  }
+
+  /* Tall clips: the same size as in the feed, never smaller, and the
+     transport sits on the picture like the feed player instead of in a
+     strip under the picture and the comments. */
+  html[data-theme] body [data-watch-tall] [data-watch-aspect]:not(#_):not(#_) {
+    height: var(--watch-tall-height) !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    padding-bottom: 0 !important;
+  }
+
+  html[data-theme] body [data-watch-tall] [data-watch-aspect] > [data-video-picture]:not(#_) {
+    bottom: 0;
+  }
+
+  /* Only the picture is black. The frame behind the comments stays clear in
+     every theme, light ones included (they force the player frame black). */
+  html[data-theme] body :is([data-watch-inline], [data-watch-hug]) [data-watch-aspect]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  html[data-theme] body :is([data-watch-inline], [data-watch-hug]) [data-watch-aspect] > [data-video-picture]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    background-color: #000;
+  }
+
+  html[data-theme] body :is([data-watch-tall], [data-watch-hug]) [data-watch-aspect] [data-video-control-strip]:not(#_):not(#_) {
+    left: var(--watch-picture-left, 0px);
+    right: auto;
+    width: var(--watch-picture-width);
+    height: auto;
+    padding: 2rem 0 0.375rem !important;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.6), transparent) !important;
+    /* Round the seek line into the picture's own bottom corners; the frame
+       preview above the line still shows. */
+    clip-path: inset(-100vh 0 0 round 0 0 var(--watch-picture-radius, 0px) var(--watch-picture-radius, 0px));
+  }
+
+  html[data-theme] body :is([data-watch-tall], [data-watch-hug]) [data-watch-aspect] [data-video-control-strip][data-strip-idle]:not(#_):not(#_) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-watch-inline] > [data-watch-anchor]:has(> :not([hidden])),
+  [data-watch-split] > [data-watch-anchor]:has(> :not([hidden])),
+  [data-watch-anchor][data-rail-discussion]:has(> :not([hidden])) {
+    display: block;
+    position: absolute;
+    z-index: 2;
+  }
+
+  /* Wide feeds have deliberately disabled their right column. */
+  [data-no-right-rail] [data-watch-body]:not([data-watch-inline], [data-watch-split], [data-watch-feed]) > [data-watch-anchor]:has(> :not([hidden])) {
+    display: block;
+    height: min(70dvh, 38rem);
+    margin-top: 1rem;
+  }
+
+  [data-watch-discussion] {
+    container-type: inline-size;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+  }
+
+  html[data-theme] [data-watch-discussion] > [data-comments-wrapper] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html[data-theme] [data-watch-discussion] [data-comments-wrapper] > [data-comments-section] {
+    padding-inline: 0 !important;
+  }
+
+  [data-watch-discussion] [data-comments-list] > div {
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+
+  /* In the feed the comments never hold the wheel: at their end it carries on
+     down the feed. */
+  [data-watch-feed] [data-watch-discussion] [data-comments-list] > div {
+    overscroll-behavior: auto;
+  }
+
+  [data-watch-discussion] [data-comments-list] > div::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-watch-discussion] [data-comment-field] textarea {
+    min-width: 0;
+  }
+
+  /* Tuck the discussion tools under the title on narrow columns. */
+  @container (max-width: 20rem) {
+    [data-stage-comments-head] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-stage-comments-head] > div {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @container (width > 20rem) and (width < 25rem) {
+    .watch-sort-label {
+      display: none;
+    }
+  }
+}
