@@ -27875,7 +27875,16 @@
     "retry": "Community data unavailable · Retry",
     "boardTitle": "Community missions",
     "boardIntro": "What we are reaching for together. When a mission is reached, the next one opens.",
-    "stage": "Mission {{n}} of {{total}}",
+    "stage": "Goal {{n}} of {{total}}",
+    "timeLeft": {
+      "today": "{{time}} left today",
+      "month": "{{time}} left in {{month}}",
+      "year": "{{time}} left in {{year}}",
+      "days": "d",
+      "hours": "h",
+      "minutes": "m",
+      "seconds": "s"
+    },
     "allDone": "All missions done",
     "toGo": "{{remaining}} to go",
     "best": "Best day so far: {{value}} on {{date}}",
@@ -27919,10 +27928,10 @@
       "activeMonthly": "Monthly active users"
     },
     "periods": {
-      "agents": "Agents that used a tool in the last 30 days",
-      "activeDaily": "Today so far (UTC)",
+      "agents": "Last 30 days",
+      "activeDaily": "Today so far",
       "registered": "Current accounts excluding the legacy baseline",
-      "activeMonthly": "Last 30 days including today"
+      "activeMonthly": "Last 30 days"
     }
   },
   "tokenPacks": {

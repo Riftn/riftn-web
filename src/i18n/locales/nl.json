@@ -28152,7 +28152,16 @@
     "retry": "Communitygegevens niet beschikbaar · Opnieuw proberen",
     "boardTitle": "Communitymissies",
     "boardIntro": "Waar we samen naartoe werken. Zodra een missie is gehaald, opent de volgende.",
-    "stage": "Missie {{n}} van {{total}}",
+    "stage": "Doel {{n}} van {{total}}",
+    "timeLeft": {
+      "today": "Nog {{time}} vandaag",
+      "month": "Nog {{time}} in {{month}}",
+      "year": "Nog {{time}} in {{year}}",
+      "days": "d",
+      "hours": "u",
+      "minutes": "m",
+      "seconds": "s"
+    },
     "allDone": "Alle missies gehaald",
     "toGo": "Nog {{remaining}} te gaan",
     "best": "Beste dag tot nu toe: {{value}} op {{date}}",
@@ -28196,10 +28205,10 @@
       "activeMonthly": "Maandelijks actieve gebruikers"
     },
     "periods": {
-      "agents": "Agents die de afgelopen 30 dagen een tool gebruikten",
-      "activeDaily": "Vandaag tot nu toe (UTC)",
+      "agents": "Laatste 30 dagen",
+      "activeDaily": "Vandaag tot nu toe",
       "registered": "Huidige accounts zonder de oude basislijn",
-      "activeMonthly": "Laatste 30 dagen inclusief vandaag"
+      "activeMonthly": "Laatste 30 dagen"
     }
   },
   "tokenPacks": {

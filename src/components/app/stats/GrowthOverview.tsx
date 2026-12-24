@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import Check from '@/components/ui/cut-icons/check';
@@ -7,7 +7,9 @@ import { useAgentStats } from '@/hooks/use-agent-stats';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
+import { MissionCountdown } from './MissionCountdown';
 import { missionBoard, type Mission } from './growthReport';
+import './mission-motion.css';
 
 
 function download(stats: UserStats, csv: boolean) {
@@ -30,17 +32,40 @@ const MISSION_ICONS: Record<string, ThemeIconKey> = {
   agents: 'assistant',
 };
 
+/** True from the first time the element is on screen, so its bar glides in view. */
+function useSeen<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!ref.current || typeof IntersectionObserver === 'undefined') {
+      setSeen(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setSeen(true);
+      observer.disconnect();
+    }, { threshold: 0.2 });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, seen] as const;
+}
+
 /**
  * One open mission as its own raised card: theme icon tile, title, the
  * percent, and the bar to the next rung. The whole ladder sits under it.
+ * The figures always show their real value; only the bar moves.
  */
-function MissionCard({ mission, label, period, formatDate }: {
+function MissionCard({ mission, order, label, period, formatDate }: {
   mission: Mission;
+  order: number;
   label: string;
   period: string;
   formatDate: (iso: string, month: boolean) => string;
 }) {
   const { t } = useTranslation();
+  const [card, seen] = useSeen<HTMLElement>();
   const title = t('statsGrowth.roadTo', { target: formatCount(mission.target), label });
   const complete = mission.done || (mission.value != null && mission.value >= mission.target);
   const percent = Math.min(100, mission.percent ?? 0);
@@ -50,7 +75,7 @@ function MissionCard({ mission, label, period, formatDate }: {
   // Light themes draw the lit parts in ink for contrast.
   const ink = '[html[data-theme=light]_&]:text-[#111114] [html[data-system-tone=light]_&]:text-[#111114]';
   return (
-    <article data-page-bento data-kit-section className="min-w-0 bg-zinc-900 border border-zinc-800 p-4">
+    <article ref={card} data-page-bento data-kit-section className="min-w-0 bg-zinc-900 border border-zinc-800 p-4">
       <div data-mission-card className={cn(
         'rounded-2xl border p-3',
         'border-[color-mix(in_srgb,currentColor_12%,transparent)] bg-[color-mix(in_srgb,currentColor_6%,transparent)]',
@@ -82,10 +107,13 @@ function MissionCard({ mission, label, period, formatDate }: {
                 'mt-3 h-2 rounded-full text-[var(--tint-accent)] bg-[color-mix(in_srgb,currentColor_16%,transparent)]',
                 ink,
               )}>
-              <div className={cn(
+              <div data-mission-fill className={cn(
                 'h-full rounded-full bg-current shadow-[0_0_10px_currentColor,0_0_2px_currentColor]',
                 '[html[data-theme=light]_&]:shadow-none [html[data-system-tone=light]_&]:shadow-none',
-              )} style={{ width: `${percent}%` }} />
+              )} style={{ width: `${seen ? percent : 0}%`, '--mission-delay': `${order * 120}ms` } as CSSProperties}>
+                {/* Keyed on the count, so a live change glides and sweeps again. */}
+                {seen && percent > 0 && <span key={mission.value} aria-hidden data-mission-sweep />}
+              </div>
             </div>
             <div className="mt-2 flex items-baseline justify-between gap-3 text-xs tabular-nums">
               <span className="text-zinc-300">
@@ -93,6 +121,7 @@ function MissionCard({ mission, label, period, formatDate }: {
               </span>
               <span className="shrink-0 font-semibold text-white">{formatCount(mission.value)} / {formatCount(mission.target)}</span>
             </div>
+            {!mission.done && <MissionCountdown mission={mission.key} />}
           </>
         )}
       </div>
@@ -184,8 +213,8 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
       <p role="status" className="px-1 text-sm empty:hidden">{message}</p>
 
       <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {missions.map(mission => (
-          <MissionCard key={mission.key} mission={mission}
+        {missions.map((mission, order) => (
+          <MissionCard key={mission.key} mission={mission} order={order}
             label={labelOf(mission.key, mission.label)}
             period={periodOf(mission.key, mission.period)}
             formatDate={formatDate} />
