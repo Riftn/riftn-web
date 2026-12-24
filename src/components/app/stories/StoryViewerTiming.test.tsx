@@ -101,7 +101,7 @@ it.each([false, true])('keeps private replies and comments separate (docked=%s)'
 
   expect(getStoryComments).not.toHaveBeenCalled();
   expect(view.queryByPlaceholderText(/^Add a comment/)).toBeNull();
-  const message = view.getByPlaceholderText('Send a private reply…');
+  const message = view.getByPlaceholderText('Reply');
   fireEvent.change(message, { target: { value: 'Private' } });
   fireEvent.keyDown(message, { key: 'Enter' });
   await waitFor(() => expect(message).toHaveValue(''));

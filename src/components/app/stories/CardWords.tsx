@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { tagFills, tagWord, type ActivityKind } from './activity';
 
 /** The picture melts into its own dark colour at the foot, so the words on it always read. */
-export function CardMelt({ src }: { src?: string | null }) {
-  return <div data-sv-melt aria-hidden>{src && <img src={src} alt="" draggable={false} onError={e => { e.currentTarget.style.display = 'none'; }} />}</div>;
+export function CardMelt({ src, soft }: { src?: string | null; /** Lets more of the picture through. */ soft?: boolean }) {
+  return <div data-sv-melt data-soft={soft ? '' : undefined} aria-hidden>{src && <img src={src} alt="" draggable={false} onError={e => { e.currentTarget.style.display = 'none'; }} />}</div>;
 }
 
 export function CardTag({ kind }: { kind: ActivityKind }) {
@@ -19,7 +19,7 @@ export function CardTag({ kind }: { kind: ActivityKind }) {
 export function CardWords({ kind, title, size, line, faces, beside, children }: {
   kind: ActivityKind;
   title?: React.ReactNode;
-  size?: 'medium' | 'text';
+  size?: 'medium' | 'text' | 'long';
   line?: React.ReactNode;
   /** Small pictures in front of the facts. */
   faces?: (string | null | undefined)[];
@@ -32,7 +32,7 @@ export function CardWords({ kind, title, size, line, faces, beside, children }: 
     <div data-sv-words>
       {children}
       <span data-sv-word-row><CardTag kind={kind} />{beside}</span>
-      {title && <b data-sv-word-title data-size={size} dir="auto">{title}</b>}
+      {title && (typeof title === 'string' ? <b data-sv-word-title data-size={size} dir="auto">{title}</b> : <div data-sv-word-title data-size={size} dir="auto">{title}</div>)}
       {line && (
         <span data-sv-word-line>
           {pictures.length > 0 && <i data-sv-word-faces>{pictures.map(src => <img key={src} src={src} alt="" draggable={false} onError={e => { e.currentTarget.style.display = 'none'; }} />)}</i>}
@@ -41,9 +41,4 @@ export function CardWords({ kind, title, size, line, faces, beside, children }: 
       )}
     </div>
   );
-}
-
-/** Puts the things to do with a shared post in one glass bar, so its row matches every other card. */
-export function FootBar({ on, children }: { on: boolean; children: React.ReactNode }) {
-  return on ? <div data-sv-bar>{children}</div> : <>{children}</>;
 }
