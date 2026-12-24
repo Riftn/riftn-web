@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { atCostDhb, isVeniceImage, isVeniceVideo, veniceVideoOptions } from '../../supabase/functions/_shared/venice-catalog';
+import { isVeniceImage, isVeniceVideo, veniceDhb, veniceVideoOptions } from '../../supabase/functions/_shared/venice-catalog';
 import { generateVeniceImage, quoteVenice, veniceFetch, VeniceError } from '../../supabase/functions/_shared/venice';
+import { MARKUP } from '../../supabase/functions/_shared/ai-pricing';
 import { IMAGE_MODELS, getImageCostUsd } from '../constants/image-models.constants';
 import { VIDEO_MODELS } from '../constants/video-models.constants';
 
@@ -14,22 +15,22 @@ function api(...responses: Response[]) {
 }
 
 describe('Venice pricing and requests', () => {
-  it('uses the live image cost, with no margin or whole-DHB rounding', async () => {
+  it('uses the live image cost, with the current margin and thousandth-DHB rounding', async () => {
     api(Response.json({ data: [{ id: 'z-image-turbo', model_spec: { pricing: { generation: { usd: 0.012345 } } } }] }));
-    expect(await quoteVenice('venice-z-image-turbo', { quantity: 4 })).toMatchObject({ priceDhb: 49.38, priceUsd: 0.04938, markup: 0 });
-    expect(atCostDhb(0.000123)).toBe(0.123);
+    expect(await quoteVenice('venice-z-image-turbo', { quantity: 4 })).toMatchObject({ priceDhb: 65.84, priceUsd: 65.84 / 1000, markup: MARKUP });
+    expect(veniceDhb(0.000123, 0)).toBe(0.123);
     expect(getImageCostUsd(IMAGE_MODELS['venice-z-image-turbo'])).toBe(0.01);
   });
   it('rejects missing, offline and invalid prices instead of using a fallback estimate', async () => {
     api(Response.json({ data: [] }), Response.json({ data: [{ id: 'z-image-turbo', model_spec: { offline: true } }] }));
     await expect(quoteVenice('venice-z-image-turbo')).rejects.toThrow('unavailable');
     await expect(quoteVenice('venice-z-image-turbo')).rejects.toThrow('unavailable');
-    for (const price of [NaN, Infinity, 0, -1]) expect(() => atCostDhb(price)).toThrow();
+    for (const price of [NaN, Infinity, 0, -1]) expect(() => veniceDhb(price, 0)).toThrow();
   });
   it('prices the exact video resolution and duration and omits aspect on image-to-video', async () => {
     const fetcher = api(Response.json({ quote: 0.173125 }));
     const quote = await quoteVenice('venice-wan-2-7-image', { durationSeconds: 10, resolution: '1080p', aspectRatio: '9:16' });
-    expect(quote.priceDhb).toBe(173.125);
+    expect(quote.priceDhb).toBe(230.834);
     expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ model: 'wan-2-7-image-to-video', duration: '10s', resolution: '1080p' });
     expect(() => veniceVideoOptions('venice-wan-2-7-text', { durationSeconds: 7 })).toThrow();
     expect(() => veniceVideoOptions('venice-wan-2-7-text', { resolution: '480p' })).toThrow();

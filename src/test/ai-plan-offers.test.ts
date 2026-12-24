@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import catalog from '../../supabase/functions/_shared/ai-plan-offers.json';
 import { AI_PLAN_POLICY_VERSION, aiPlanPriceMatches, invoicePlanMetadata, planGrantDhb } from '../../supabase/functions/_shared/ai-plans';
-import { MARKUP, MARKUP_OVERRIDES, quotePriceDhb } from '../../supabase/functions/_shared/ai-pricing';
+import { MARKUP, quotePriceDhb } from '../../supabase/functions/_shared/ai-pricing';
 import { aiPlanBreakdownVars, getAiPlanOffer } from '../lib/ai-plan-offers';
 
 describe('subscription offer contract', () => {
@@ -40,11 +40,11 @@ describe('subscription offer contract', () => {
   });
 
   it('uses current generation quotes for the displayed examples', () => {
-    expect(Math.min(MARKUP, ...Object.values(MARKUP_OVERRIDES))).toBeGreaterThanOrEqual(0.1);
+    expect(MARKUP).toBeGreaterThanOrEqual(0.1);
     expect(catalog.examplePricesDhb.nanoBananaPro).toBe(quotePriceDhb('image', 'nano-banana-pro'));
-    expect(catalog.examplePricesDhb.veoFast).toBe(quotePriceDhb('video', 'veo-3.1-fast'));
-    expect(catalog.examplePricesDhb.veo).toBe(quotePriceDhb('video', 'veo-3.1'));
+    expect(catalog.examplePricesDhb.veoFast).toBe(quotePriceDhb('video', 'veo-3.1-fast', { durationSeconds: 8 }));
+    expect(catalog.examplePricesDhb.veo).toBe(quotePriceDhb('video', 'veo-3.1', { durationSeconds: 8 }));
     expect(aiPlanBreakdownVars('pricing.dhbPerMonth', 'creator', 'annual')).toEqual({ amount: '12,000' });
-    expect(aiPlanBreakdownVars('pricing.equivalence', 'creator', 'annual')?.images).toBe('111');
+    expect(aiPlanBreakdownVars('pricing.equivalence', 'creator', 'annual')?.images).toBe('60');
   });
 });
