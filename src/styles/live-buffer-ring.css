@@ -1,0 +1,98 @@
+/* Buffering mark for live video: the Riftn mark in a glass disc. The mark's
+   stem lifts out, runs round the ring and drops back in. Sits on video, so it
+   keeps one dark-glass look on every theme; only the ring colour follows the
+   theme. Nothing here uses opacity or filter on the frosted disc itself. */
+.live-buffer-ring {
+  --lbr-accent: #fff;
+  --lbr-size: 72px;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--lbr-size);
+  height: var(--lbr-size);
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 28px rgba(0, 0, 0, 0.35);
+}
+html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .live-buffer-ring {
+  --lbr-accent: color-mix(in srgb, var(--tint-accent) 64%, white);
+}
+.live-buffer-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.live-buffer-ring .lbr-cups { fill: #fff; }
+.live-buffer-ring :is(.lbr-track, .lbr-arc, .lbr-stem) {
+  fill: none;
+  stroke-linecap: round;
+}
+.live-buffer-ring .lbr-track { stroke: rgba(255, 255, 255, 0.14); stroke-width: 3; }
+.live-buffer-ring .lbr-arc {
+  stroke: var(--lbr-accent);
+  stroke-width: 3;
+  stroke-dasharray: 1 100;
+  opacity: 0;
+}
+.live-buffer-ring .lbr-stem {
+  stroke: var(--lbr-accent);
+  stroke-width: 3.6;
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+.live-buffer-ring .lbr-glow { fill: none; stroke: var(--lbr-accent); stroke-width: 7; stroke-linecap: round; filter: blur(3px); opacity: 0; }
+
+/* In: nothing for the first 0.3 s of a stall, then the disc grows in. */
+.live-buffer-ring[data-phase='in'] { animation: lbr-in 260ms cubic-bezier(0.25, 0.8, 0.25, 1) 300ms both; }
+.live-buffer-ring[data-phase='in'] svg { animation: lbr-ink-in 260ms cubic-bezier(0.25, 0.8, 0.25, 1) 300ms both; }
+.live-buffer-ring[data-phase='out'] { animation: lbr-out 200ms cubic-bezier(0.45, 0, 0.1, 1) both; }
+.live-buffer-ring[data-phase='out'] svg { animation: lbr-ink-out 200ms cubic-bezier(0.45, 0, 0.1, 1) both; }
+@keyframes lbr-in {
+  from { transform: scale(0.82); background-color: rgba(255, 255, 255, 0); backdrop-filter: blur(0) saturate(1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0), inset 0 1px 0 rgba(255, 255, 255, 0), 0 8px 28px rgba(0, 0, 0, 0); }
+  to { transform: none; }
+}
+@keyframes lbr-out {
+  to { transform: scale(0.9); background-color: rgba(255, 255, 255, 0); backdrop-filter: blur(0) saturate(1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0), inset 0 1px 0 rgba(255, 255, 255, 0), 0 8px 28px rgba(0, 0, 0, 0); }
+}
+@keyframes lbr-ink-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lbr-ink-out { to { opacity: 0; } }
+
+/* The loop. One clock (2 s) drives the stem and the ring so they hand over
+   cleanly: stem up, head runs round, tail catches up, stem back down. */
+@media (prefers-reduced-motion: no-preference) {
+  .live-buffer-ring .lbr-stem { animation: lbr-stem 2s cubic-bezier(0.45, 0, 0.1, 1) infinite; animation-delay: var(--lbr-delay, 560ms); }
+  .live-buffer-ring :is(.lbr-arc, .lbr-glow) { animation: lbr-arc 2s linear infinite; animation-delay: var(--lbr-delay, 560ms); }
+  .live-buffer-ring .lbr-glow { animation-name: lbr-glow; }
+}
+@keyframes lbr-stem {
+  0%, 6% { transform: none; opacity: 1; }
+  16% { transform: translateY(-11.5px) scaleY(0.12); opacity: 1; }
+  17%, 88% { transform: translateY(-11.5px) scaleY(0.12); opacity: 0; }
+  89% { transform: translateY(-11.5px) scaleY(0.12); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes lbr-arc {
+  0%, 15% { opacity: 0; stroke-dasharray: 1 100; stroke-dashoffset: 0; }
+  16% { opacity: 1; stroke-dasharray: 1 100; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  52% { opacity: 1; stroke-dasharray: 84 100; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1); }
+  89% { opacity: 1; stroke-dasharray: 1 100; stroke-dashoffset: -99; }
+  90%, 100% { opacity: 0; stroke-dasharray: 1 100; stroke-dashoffset: -99; }
+}
+@keyframes lbr-glow {
+  0%, 15% { opacity: 0; stroke-dasharray: 1 100; stroke-dashoffset: 0; }
+  16% { opacity: 0.22; stroke-dasharray: 1 100; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+  52% { opacity: 0.22; stroke-dasharray: 84 100; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1); }
+  89% { opacity: 0.22; stroke-dasharray: 1 100; stroke-dashoffset: -99; }
+  90%, 100% { opacity: 0; stroke-dasharray: 1 100; stroke-dashoffset: -99; }
+}
+/* Reduced motion: the still mark inside a quiet full ring. */
+@media (prefers-reduced-motion: reduce) {
+  .live-buffer-ring .lbr-track { stroke: color-mix(in srgb, var(--lbr-accent) 55%, transparent); }
+}
