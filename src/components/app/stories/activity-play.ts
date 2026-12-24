@@ -43,6 +43,8 @@ export interface ActivityPlay {
   when?: string | null;
   /** On-air stream: played muted-or-not right in the page. */
   live?: { streamId: string; urls: string[]; tokenId?: number };
+  /** Their badge, beside the name at the top. */
+  badge?: string | null;
   /** A page of "Your year". */
   year?: YearSlide;
   /** What its share sheet sends out. The main button opens that sheet. */

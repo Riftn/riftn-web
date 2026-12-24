@@ -62,5 +62,5 @@ test('the card escapes the name and still shows the year without its layers', ()
   assert.match(svg, /Ada &lt;Vale&gt;&apos;s year on Riftn|Ada&apos;s year on Riftn/);
   assert.doesNotMatch(svg, />2<\/text>/);
   assert.match(renderYearCardSvg(data, {}), />2<\/text>/);
-  assert.equal(yearShareImageUrl('ada', 2026), 'https://riftn.com/_og/year/v4/ada/2026.png');
+  assert.equal(yearShareImageUrl('Ab3', 2026), 'https://riftn.com/_og/year/v5/Ab3/2026.png');
 });

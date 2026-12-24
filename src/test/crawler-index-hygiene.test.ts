@@ -761,31 +761,39 @@ describe('old /stream/<id> video links', () => {
   });
 });
 
-describe("someone's year, /<username>/2026wrapup", () => {
+describe("someone's year, /<link>/2026wrapup", () => {
   it('opens the app for a person and stays out of the index', async () => {
     const page = await get('/ada/2026wrapup', CHROME);
     expect(page.status).toBe(200);
     expect(page.robots).toContain('noindex');
     expect(page.body).toContain('<div id="root">');
   });
-  it('names nobody in a link preview until they switch their picture on', async () => {
-    for (const sharedYears of [undefined, [], [2025]]) {
-      upstream = (u) => (u.pathname === '/api/account_info/ada' ? Response.json({ result: { address: `0x${'a'.repeat(40)}`, username: 'ada', sharedYears } }) : undefined);
-      const page = await get('/ada/2026wrapup', FACEBOOK);
+  const link = 'Kq7ZtB2mXw9RfHdN4s';
+  const shared = (u: URL) => (u.pathname === `/api/post-stats/year/link/${link}` ? Response.json({ result: { address: `0x${'a'.repeat(40)}`, username: 'ada' } }) : undefined);
+  it('names nobody for a username, or for a link that is not shared', async () => {
+    const asked: string[] = [];
+    upstream = (u) => {
+      asked.push(u.pathname);
+      if (u.pathname.startsWith('/api/post-stats/year/link/')) return new Response('{}', { status: 404 });
+      return u.pathname === '/api/account_info/ada' ? Response.json({ result: { address: `0x${'a'.repeat(40)}`, username: 'ada', sharedYears: [2026] } }) : undefined;
+    };
+    for (const at of ['ada', link]) {
+      const page = await get(`/${at}/2026wrapup`, FACEBOOK);
       expect(page.status).toBe(200);
       expect(page.robots).toContain('noindex');
       expect(page.body).toContain('Your 2026 on Riftn');
       expect(page.body).not.toContain('/_og/year/');
       expect(page.body).not.toContain('@ada');
     }
+    expect(asked).toContain(`/api/post-stats/year/link/${link}`);
   });
-  it('gives a link preview the name and nothing from the year once it is on', async () => {
-    upstream = (u) => (u.pathname === '/api/account_info/ada' ? Response.json({ result: { address: `0x${'a'.repeat(40)}`, username: 'ada', sharedYears: [2026] } }) : undefined);
-    const page = await get('/ada/2026wrapup', FACEBOOK);
+  it('gives a shared link the name and nothing from the year', async () => {
+    upstream = shared;
+    const page = await get(`/${link}/2026wrapup`, FACEBOOK);
     expect(page.status).toBe(200);
     expect(page.robots).toContain('noindex');
-    expect(page.body).toContain('ada&#39;s 2026 on Riftn'.replace('&#39;', page.body.includes('&#39;') ? '&#39;' : "'"));
-    expect(page.body).toContain('/_og/year/v4/ada/2026.png');
+    expect(page.body).toMatch(/@ada(&#39;|')s 2026 on Riftn/);
+    expect(page.body).toContain(`/_og/year/v5/${link}/2026.png`);
   });
   it('leaves other years and pages alone', async () => {
     expect((await get('/ada/2025wrapup', CHROME)).status).toBe(301);

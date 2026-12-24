@@ -8,7 +8,7 @@ import { formatCount } from '@/lib/format-count';
 import { MomentHeart } from '../moment-icons';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { inviteText, prepareYearSlide, qrModules, yearStatLabel } from './year-card';
-import { hourName, spent, yearWishes, yearWords, yearLabels } from './year-words';
+import { badgeSpot, hourName, spent, yearWishes, yearWords, yearLabels } from './year-words';
 import { YearScene } from './YearScene';
 import type { YearSlide } from './year';
 
@@ -33,6 +33,14 @@ const CLOCK = [[0, 12], [12, 88]];
 function Face({ src, ...rest }: { src: string | null } & React.HTMLAttributes<HTMLElement>) {
   return src ? <img src={src} alt="" draggable={false} {...rest} /> : <i {...rest} />;
 }
+
+/** A name with its badge. A long one is cut short before the badge is. */
+function Named({ name, badge }: { name: string; badge?: string | null }) {
+  return badge ? <span data-year-named><span>{name}</span><img data-year-tick src={badge} alt="" draggable={false} /></span> : <>{name}</>;
+}
+
+/** How much wider a badge makes a big name, in characters. */
+const wide = (name: string, badge?: string | null) => ({ '--len': [...name].length + (badge ? 1.9 : 0) }) as React.CSSProperties;
 
 /** Runs from 0 to 1 once, after `wait`. */
 function useRun(length: number, wait = 0) {
@@ -67,6 +75,13 @@ function Decode({ text, wait = 0 }: { text: string; wait?: number }) {
   );
 }
 
+/** A line, with a badge beside the person it names. */
+function Said({ text, wait, name, badge }: { text: string; wait: number; name: string; badge?: string | null }) {
+  const spot = badge ? badgeSpot(text, name) : null;
+  if (!spot) return <Decode text={text} wait={wait} />;
+  return <><Decode text={spot[0]} wait={wait} />{'\u2060'}<img data-year-tick src={badge!} alt="" draggable={false} />{spot[1] && <Decode text={spot[1]} wait={wait} />}</>;
+}
+
 /** A small number running up to where it lands. */
 function Count({ value, wait = 0 }: { value: number; wait?: number }) {
   const p = useRun(900, wait);
@@ -87,10 +102,10 @@ function Big({ value }: { value: number | string }) {
 }
 
 /** Everyone after the first, smaller and in order. */
-function Rows({ people, from = 1 }: { people: { name: string; avatar: string | null; value: React.ReactNode }[]; from?: number }) {
+function Rows({ people, from = 1 }: { people: { name: string; avatar: string | null; badge?: string | null; value: React.ReactNode }[]; from?: number }) {
   return people.length ? (
     <div data-year-rows>
-      {people.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><em>{i + from}</em><Face src={p.avatar} /><b>{p.name}</b><span>{p.value}</span></div>)}
+      {people.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><em>{i + from}</em><Face src={p.avatar} /><b><Named {...p} /></b><span>{p.value}</span></div>)}
     </div>
   ) : null;
 }
@@ -110,9 +125,10 @@ function Invite({ url }: { url: string }) {
 }
 
 /** One page of someone's year inside the story viewer. */
-export function YearPage({ slide, name, face, year, onReady }: {
+export function YearPage({ slide, name, badge, face, year, onReady }: {
   slide: YearSlide;
   name: string;
+  badge?: string | null;
   face?: string | null;
   year: string;
   onReady: () => void;
@@ -123,16 +139,16 @@ export function YearPage({ slide, name, face, year, onReady }: {
   useEffect(() => { onReady(); }, [slide, onReady]);
   // Drawn once they settle on a page: a share sheet only opens right inside a tap.
   useEffect(() => {
-    const id = window.setTimeout(() => void prepareYearSlide(slide, { t, locale, year, name, tier: tierLabel, face: face ?? null }), 500);
+    const id = window.setTimeout(() => void prepareYearSlide(slide, { t, locale, year, name, badge, tier: tierLabel, face: face ?? null }), 500);
     return () => window.clearTimeout(id);
-  }, [slide, t, locale, year, name, tierLabel, face]);
+  }, [slide, t, locale, year, name, badge, tierLabel, face]);
   const months = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 1).toLocaleDateString(locale, { month: 'narrow' }));
   const top = (values: number[]) => values.indexOf(Math.max(...values));
   const day = (at: string, options: Intl.DateTimeFormatOptions) => new Date(at).toLocaleDateString(locale, options);
   const words = yearWords(slide, { t, locale, year, name, tier: tierLabel });
   const say = (
     <div data-year-words>
-      <b><Decode key={words.title} text={words.title} wait={250} /></b>
+      <b><Said key={words.title} text={words.title} wait={250} {...(slide.type === 'stayed' ? { name: slide.host, badge: slide.badge } : { name, badge })} /></b>
       {words.detail && <span><Decode key={words.detail} text={words.detail} wait={550} /></span>}
     </div>
   );
@@ -166,10 +182,10 @@ export function YearPage({ slide, name, face, year, onReady }: {
         return [
           <>
             {say}
-            <div data-year-first><strong style={{ '--len': [...first.name].length } as React.CSSProperties}>{first.name}</strong><b>{spent(first.minutes, t)}</b></div>
+            <div data-year-first><strong style={wide(first.name, first.badge)}><Named {...first} /></strong><b>{spent(first.minutes, t)}</b></div>
             {rest.length > 0 && (
               <div data-year-tiles style={{ '--n': Math.max(rest.length, 3) } as React.CSSProperties}>
-                {rest.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><Face src={p.avatar} /><b>{p.name}</b><small>{spent(p.minutes, t)}</small></div>)}
+                {rest.map((p, i) => <div key={i} style={{ animationDelay: `${160 + i * 60}ms` }}><Face src={p.avatar} /><b><Named {...p} /></b><small>{spent(p.minutes, t)}</small></div>)}
               </div>
             )}
           </>,
@@ -181,7 +197,7 @@ export function YearPage({ slide, name, face, year, onReady }: {
       case 'reach': return [<>{big}{say}<Totals items={[[slide.views ? slide.likes : 0, label.likes], [slide.comments, label.comments], [slide.followers, label.followers]]} /></>];
       case 'fan': return [
         <>
-          <strong data-year-name style={{ '--len': [...slide.name].length } as React.CSSProperties}>{slide.name}</strong>
+          <strong data-year-name style={wide(slide.name, slide.badge)}><Named {...slide} /></strong>
           {say}
           <Totals items={[[slide.likes, label.likes], [slide.comments, label.comments], [slide.lives, label.lives], [slide.tips, label.tips]]} />
         </>,
@@ -194,7 +210,7 @@ export function YearPage({ slide, name, face, year, onReady }: {
             {slide.people.map((p, i) => (
               <div key={i}>
                 <i data-mark="bar" data-lying data-peak={i === 0 || undefined} style={{ width: `calc(64px + (100% - 64px) * ${(p.likes / most).toFixed(3)})`, animationDelay: `${i * 90}ms` }}><Face src={p.avatar} /></i>
-                <p><b>{p.name}</b><span><MomentHeart className="size-[14px]" filled /><Count value={p.likes} wait={200 + i * 90} /></span></p>
+                <p><b><Named {...p} /></b><span><MomentHeart className="size-[14px]" filled /><Count value={p.likes} wait={200 + i * 90} /></span></p>
               </div>
             ))}
           </div>
@@ -205,7 +221,7 @@ export function YearPage({ slide, name, face, year, onReady }: {
         return [
           <>
             {say}
-            <div data-year-first><strong style={{ '--len': [...first.name].length } as React.CSSProperties}>{first.name}</strong><b><MessageCircle className="size-[18px]" />{formatCount(first.messages)}</b></div>
+            <div data-year-first><strong style={wide(first.name, first.badge)}><Named {...first} /></strong><b><MessageCircle className="size-[18px]" />{formatCount(first.messages)}</b></div>
             <Rows from={2} people={rest.map(p => ({ ...p, value: <><MessageCircle className="size-[16px]" />{formatCount(p.messages)}</> }))} />
           </>,
           <div data-year-duo data-year-held><Face src={face ?? null} data-mark="picture" data-tilt="0.05" /><Face src={first.avatar} data-mark="picture" data-tilt="0.04" /></div>,
@@ -275,7 +291,7 @@ export function YearPage({ slide, name, face, year, onReady }: {
         <>
           <div data-year-card-who>
             <Face src={face ?? null} />
-            <b>{name}</b>{slide.tier && <img data-tier src={badgeImage(slide.tier) ?? undefined} alt={tierLabel(slide.tier)} draggable={false} />}
+            <b>{name}</b>{slide.tier && <img data-tier src={badge ?? badgeImage(slide.tier) ?? undefined} alt={tierLabel(slide.tier)} draggable={false} />}
             <img data-wordmark src={wordmark} alt="Riftn" draggable={false} />
           </div>
           {slide.stats.length > 0 && (

@@ -1,8 +1,10 @@
 /**
- * /<username>/2026wrapup: someone's year, in the story viewer.
+ * /<link>/2026wrapup: someone's year, in the story viewer.
  *
- * Link only for now, and only its owner can open it: the hours and people in
- * it are nobody else's business. A page leaves only as a picture they looked at
+ * Only its owner can open it: the hours and people in it are nobody else's
+ * business. The link is a random code, so it can't be worked out from a name;
+ * your own username still opens it and turns into the code. Anybody else sees a
+ * page that names nobody, whether the link exists or not. A page leaves only as a picture they looked at
  * first, in a post or a story they send themselves. Closing it lands on their
  * profile.
  */
@@ -14,16 +16,17 @@ import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { prepareYearSlide, saveYearCard } from '@/components/app/stories/year/year-card';
-import { yearEntry, yearSlides, type YearSlide } from '@/components/app/stories/year/year';
+import { yearEntry, yearFaces, yearSlides, type YearSlide } from '@/components/app/stories/year/year';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
+import { badgeUrls } from '@/hooks/use-badge-balance';
 import { useAuth } from '@/contexts/AuthContext';
 import { findAffiliateCode } from '@/lib/affiliate';
 import { getYourYear, shareYearLink } from '@/lib/api/dehub/your-year';
 import { buildInviteUrl } from '@/lib/inviteLink';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl } from '@/lib/media-url';
 import { personName } from '@/lib/person-name';
-import { getBadgeName } from '@/lib/staking-badges';
-import { WRAP_YEAR, wrapUpPath } from '@/lib/year-wrap';
+import { getBadgeName, getBadgeUrl } from '@/lib/staking-badges';
+import { isWrapUpCode, WRAP_YEAR, wrapUpPath } from '@/lib/year-wrap';
 import { pictureToApp, tellApp, yearInApp } from '@/components/app/stories/year/year-app';
 import { useStoriesStore } from '@/store/storiesStore';
 
@@ -40,20 +43,30 @@ export default function YourYearPage() {
   const navigate = useNavigate();
   const { user, walletAddress, isLoading: authLoading, connect } = useAuth();
   const me = walletAddress?.toLowerCase() ?? null;
-  const own = !!me && (handle.toLowerCase() === user?.username?.toLowerCase() || handle.toLowerCase() === me);
+  const named = !!me && (handle.toLowerCase() === user?.username?.toLowerCase() || handle.toLowerCase() === me);
+  const coded = !named && isWrapUpCode(handle);
   const waiting = authLoading || (!!me && !user);
 
   const year = useQuery({
     queryKey: ['your-year', YEAR, me],
-    enabled: own,
+    enabled: !!me && (named || coded),
     staleTime: 10 * 60_000,
     queryFn: async () => {
       const [data, code] = await Promise.all([getYourYear(me!, YEAR, timeZone()), findAffiliateCode(me!).catch(() => null)]);
-      return { data, code: code?.code ?? null };
+      return { data, code: code?.code ?? null, badges: await badgeUrls(yearFaces(data)).catch(() => ({})) };
     },
   });
+  // Only ever your own year is asked for, so a code is yours when it is the one that came with it.
+  const link = year.data?.data.link ?? null;
+  const own = named || (coded && link === handle);
+  const profile = `/${user?.username || me || ''}`;
+  const moving = named && !!link && !yearInApp();
+  useEffect(() => {
+    if (moving) navigate(wrapUpPath(link!), { replace: true });
+  }, [moving, link, navigate]);
 
-  const name = user ? personName(user) : handle;
+  const name = user ? personName(user) : '';
+  const badge = user && user.hideBadgeAndBalance !== true ? getBadgeUrl(user.badgeBalance, user.username, { lock: user.badgeLock }) : null;
   const face = (me && (user?.avatarImageUrl ? buildAvatarUrl(me, user.avatarImageUrl) : buildAvatarCdnFallbackUrl(me))) || null;
   const slides = useMemo(() => {
     if (!own || !year.data || !user) return null;
@@ -62,7 +75,7 @@ export default function YourYearPage() {
       tier: getBadgeName(user.badgeBalance, user.username, { lock: user.badgeLock }),
       hideBadge: user.hideBadgeAndBalance === true,
       invite,
-    });
+    }, year.data.badges);
   }, [own, year.data, user, name, me]);
 
   const openViewer = useStoriesStore(s => s.openViewer);
@@ -80,8 +93,8 @@ export default function YourYearPage() {
   useEffect(() => { linkShown.current = year.data?.data.shared === true; }, [year.data]);
 
   useEffect(() => {
-    if (!slides || opened || sending || !me) return;
-    const picture = (slide: YearSlide) => prepareYearSlide(slide, { t, locale: i18n.language || 'en', year: String(YEAR), name, face, tier: tierLabel });
+    if (!slides || opened || sending || !me || moving) return;
+    const picture = (slide: YearSlide) => prepareYearSlide(slide, { t, locale: i18n.language || 'en', year: String(YEAR), name, badge, face, tier: tierLabel });
     const save = async (slide: YearSlide) => {
       const ready = await picture(slide);
       if (!ready) return void toast.error(t('year.shareFailed', { defaultValue: "Couldn't make your picture. Try again." }));
@@ -117,20 +130,20 @@ export default function YourYearPage() {
     openViewer([yearEntry(author, YEAR, slides, {
       picture, post, story, save: slide => void save(slide), open, showLink,
       ...(yearInApp() && { elsewhere: (file: File) => pictureToApp('share', file), copy: async (text: string) => tellApp({ do: 'copy', text }) }),
-      link: `https://riftn.com${wrapUpPath(user?.username || me)}`, linkShown: () => linkShown.current,
-    }, t)], 0, { item: startAt.current });
+      link: `https://riftn.com${wrapUpPath(link ?? (user?.username || me))}`, linkShown: () => linkShown.current,
+    }, t, badge)], 0, { item: startAt.current });
     setOpened(true);
-  }, [slides, opened, sending, me, user, openViewer, closeViewer, openPhotoMoment, queryClient, navigate, t, i18n.language, name, face, tierLabel]);
+  }, [slides, opened, sending, me, user, openViewer, closeViewer, openPhotoMoment, queryClient, navigate, t, i18n.language, name, badge, face, tierLabel, moving, link]);
 
   useEffect(() => () => closeViewer(), [closeViewer]);
   useEffect(() => {
     if (!opened || viewer || leaving.current || sending) return;
     if (yearInApp()) tellApp({ do: 'close' });
-    else navigate(`/${handle}`, { replace: true });
-  }, [opened, viewer, sending, navigate, handle]);
+    else navigate(profile, { replace: true });
+  }, [opened, viewer, sending, navigate, profile]);
 
   // The app covers this page until there is something to look at.
-  const settled = opened || (!waiting && (!own || year.isError));
+  const settled = opened || (!waiting && (!(named || coded) || year.isError || (year.isSuccess && !own)));
   useEffect(() => {
     if (settled && yearInApp()) tellApp({ do: 'ready' });
   }, [settled]);
@@ -148,33 +161,35 @@ export default function YourYearPage() {
   }, [storyDone]);
 
   const title = t('year.pageTitle', { year: YEAR, defaultValue: 'Your {{year}}' });
+  const retry = (
+    <PageEmpty icon="trophy" title={t('year.loadFailed', { defaultValue: "Couldn't load your year" })}
+      action={<KitButton variant="quiet" onClick={() => void year.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>} />
+  );
   const body = () => {
     if (sending) return null;
-    if (waiting || (own && !year.isError)) {
+    if (waiting || own || (coded && !!me && year.isPending)) {
+      if (year.isError) return retry;
       return <PageRowsLoading />;
     }
     if (!me) {
       return <PageEmpty icon="trophy" title={t('year.signIn', { year: YEAR, defaultValue: 'Sign in to see your {{year}}' })}
         action={<KitButton onClick={() => void connect()}>{t('myWeek.signInAction', { defaultValue: 'Sign in' })}</KitButton>} />;
     }
-    if (!own) {
-      return <PageEmpty icon="lock" title={t('year.private', { name: handle, defaultValue: 'Only @{{name}} can open this' })}
-        action={user?.username ? <KitButton onClick={() => navigate(`/${user.username}/${YEAR}wrapup`, { replace: true })}>{t('year.seeYours', { defaultValue: 'See yours' })}</KitButton> : undefined} />;
-    }
-    return <PageEmpty icon="trophy" title={t('year.loadFailed', { defaultValue: "Couldn't load your year" })}
-      action={<KitButton variant="quiet" onClick={() => void year.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>} />;
+    if (year.isError) return retry;
+    return <PageEmpty icon="lock" title={t('year.privateLink', { defaultValue: 'Only the person it belongs to can open this' })}
+        action={user?.username ? <KitButton onClick={() => navigate(wrapUpPath(user.username!), { replace: true })}>{t('year.seeYours', { defaultValue: 'See yours' })}</KitButton> : undefined} />;
   };
 
   return (
     <div className="min-h-screen">
       <SEOHead
-        title={t('year.seoTitle', { name: handle, year: YEAR, defaultValue: "@{{name}}'s {{year}} on Riftn" })}
+        title={t('year.linkTitle', { year: YEAR, defaultValue: 'Your {{year}} on Riftn' })}
         description={t('year.seoDescription', { year: YEAR, defaultValue: 'A look back at {{year}} on Riftn: hours watched, favourite people, the biggest post and more.' })}
         url={`https://riftn.com/${handle}/${YEAR}wrapup`}
         noindex
       />
       <div className="mx-auto max-w-3xl">
-        <PageIsland back backFallback={`/${handle}`} icon="trophy" title={title} />
+        <PageIsland back backFallback={own ? profile : '/app'} icon="trophy" title={title} />
         <PageBody><PageSection>{body()}</PageSection></PageBody>
       </div>
       {sending?.files && (

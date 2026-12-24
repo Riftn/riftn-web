@@ -49,7 +49,7 @@ export function ActivityPage({ play, cover, author, face, muted, onReady, onVide
   const show = play.show;
   const tint = colors[play.kind];
   if (play.year) {
-    return <Suspense fallback={null}><YearPage slide={play.year} name={personName(author)} face={face} year={play.detail ?? ''} onReady={onReady} /></Suspense>;
+    return <Suspense fallback={null}><YearPage slide={play.year} name={personName(author)} badge={play.badge} face={face} year={play.detail ?? ''} onReady={onReady} /></Suspense>;
   }
   return (
     <div data-sv-activity data-activity-kind={play.kind} data-show={show?.type ?? (play.live ? 'live' : 'cover')} style={{ '--activity-dark': tint[0], '--activity-deep': tint[1] } as React.CSSProperties}>

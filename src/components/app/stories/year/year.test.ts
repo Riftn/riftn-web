@@ -2,8 +2,8 @@ import { pairCells } from './year-world';
 import { pullOf, turnsOver } from './year-turn';
 import { describe, expect, it } from 'vitest';
 import type { YearData } from '@/lib/api/dehub/your-year';
-import { badgeSteps, yearKind, yearSlides } from './year';
-import { yearWishes } from './year-words';
+import { badgeSteps, yearFaces, yearKind, yearSlides } from './year';
+import { badgeSpot, yearWishes } from './year-words';
 
 const empty: YearData = {
   year: 2026, pictures: [], watched: { hours: 0, months: Array(12).fill(0) },
@@ -34,6 +34,16 @@ describe('yearSlides', () => {
     expect(slides.some(s => s.type === 'hosted')).toBe(false);
   });
 
+  it('puts a badge beside everyone who has one, and only them', () => {
+    const who = (address: string, name: string) => ({ address, username: name, displayName: name, avatarImageUrl: null });
+    const [kai, noor] = [who('0xK', 'Kai'), who('0xn', 'Noor')];
+    const data = { ...empty, people: [{ ...kai, minutes: 9 }, { ...noor, minutes: 5 }], fan: { ...kai, likes: 1, comments: 0, tips: 0, lives: 0 }, friends: [{ ...noor, messages: 3 }] };
+    expect(yearFaces(data)).toEqual(['0xk', '0xn']);
+    const slides = yearSlides(data, me, { '0xk': 'crab.png' });
+    expect(slides.find(s => s.type === 'people')).toMatchObject({ people: [{ name: 'Kai', badge: 'crab.png' }, { name: 'Noor', badge: undefined }] });
+    expect(slides.find(s => s.type === 'fan')).toMatchObject({ badge: 'crab.png' });
+  });
+
   it('names someone after what they did most', () => {
     expect(yearKind({ ...empty, posts: 60, lives: 5 })).toEqual({ kind: 'creator', value: 60 });
     expect(yearKind(empty).kind).toBe('explorer');
@@ -48,8 +58,17 @@ describe('yearSlides', () => {
 describe('yearWishes', () => {
   it('breaks a greeting where its halves are most even', () => {
     const t = ((_: string, o: { defaultValue: string }) => o.defaultValue) as unknown as Parameters<typeof yearWishes>[0];
-    expect(yearWishes(t)).toEqual([['Merry', 'Christmas'], ['Happy', 'New Year']]);
+    expect(yearWishes(t)).toEqual([['Merry', 'Christmas'], ['And A Happy', 'New Year']]);
     expect(yearWishes((() => 'Noel') as unknown as Parameters<typeof yearWishes>[0])[0]).toEqual(['Noel']);
+  });
+});
+
+describe('badgeSpot', () => {
+  it('stands after the name, or after the line when the name runs on', () => {
+    expect(badgeSpot('Kai, this was your year', 'Kai')).toEqual(['Kai', ', this was your year']);
+    expect(badgeSpot('See you in 2027, Kai', 'Kai')).toEqual(['See you in 2027, Kai', '']);
+    expect(badgeSpot("in Kai's live", 'Kai')).toEqual(["in Kai's live", '']);
+    expect(badgeSpot('Your best friends', 'Kai')).toBeNull();
   });
 });
 

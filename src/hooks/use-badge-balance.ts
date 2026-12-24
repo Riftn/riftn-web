@@ -34,6 +34,7 @@ import {
   parseBadgeLock,
   type BadgeLock,
 } from '@/lib/staking-badges';
+import { activeBadgeScale } from '@/lib/staking-badge-rules';
 import { useBadgeScale } from '@/hooks/use-badge-scale';
 import { useSelfBadge, preferLiveBalance } from '@/hooks/use-self-badge-balance';
 
@@ -137,6 +138,15 @@ function lookupBadge(key: string): Promise<ResolvedBadge> {
     else waiting.set(key, [{ resolve, reject }]);
     if (!flushTimer) flushTimer = setTimeout(() => { void flushBadgeLookups(); }, BATCH_WINDOW_MS);
   });
+}
+
+/** The badge pictures of several accounts at once, for a page drawn outside React. Nobody without one, or hiding theirs, is in it. */
+export async function badgeUrls(addresses: string[]): Promise<Record<string, string | null>> {
+  const found = await Promise.all(addresses.map(async (address) => {
+    const badge = await lookupBadge(badgeKey(address)).catch(() => null);
+    return [address, badge && !badge.hideBadgeAndBalance ? getBadgeUrl(badge.badgeBalance, badge.username, { scale: activeBadgeScale(), lock: badge.badgeLock }) : null] as const;
+  }));
+  return Object.fromEntries(found.filter(([, url]) => url));
 }
 
 export function useBadgeBalance(

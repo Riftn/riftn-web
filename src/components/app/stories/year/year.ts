@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { ShelfEntry, StoryAuthor } from '@/lib/api/dehub/stories';
-import type { YearData } from '@/lib/api/dehub/your-year';
+import type { YearData, YearNumbers } from '@/lib/api/dehub/your-year';
 import { formatProgress } from '@/lib/api/arcade-leaderboard';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl, buildFeedImageUrls, buildImageUrl } from '@/lib/media-url';
 import { personName } from '@/lib/person-name';
@@ -9,7 +9,7 @@ import { activeBadgeScale } from '@/lib/staking-badge-rules';
 import { activityItem, type ActivityAction } from '../activity-play';
 
 /** One person in the year: their face, name and how long you watched. */
-export interface YearPerson { name: string; avatar: string | null; minutes: number }
+export interface YearPerson { name: string; avatar: string | null; badge?: string | null; minutes: number }
 
 /** How someone used Riftn most this year. */
 export type YearKind = 'owl' | 'builder' | 'host' | 'creator' | 'regular' | 'supporter' | 'explorer';
@@ -24,12 +24,12 @@ export type YearSlide =
   | { type: 'clock'; peak: number; share: number; hours: number[] }
   | { type: 'people'; people: YearPerson[] }
   | { type: 'streak'; days: number; active: number; busiest: string | null }
-  | { type: 'stayed'; host: string; avatar: string | null; title: string; minutes: number; at: string }
+  | { type: 'stayed'; host: string; avatar: string | null; badge?: string | null; title: string; minutes: number; at: string }
   | { type: 'hosted'; title: string; at: string; crowd: number; lives: number; minutes: number; longest: number }
   | { type: 'reach'; views: number; likes: number; comments: number; followers: number }
-  | { type: 'fan'; name: string; avatar: string | null; likes: number; comments: number; tips: number; lives: number }
-  | { type: 'likers'; people: { name: string; avatar: string | null; likes: number }[] }
-  | { type: 'friends'; people: { name: string; avatar: string | null; messages: number }[] }
+  | { type: 'fan'; name: string; avatar: string | null; badge?: string | null; likes: number; comments: number; tips: number; lives: number }
+  | { type: 'likers'; people: { name: string; avatar: string | null; badge?: string | null; likes: number }[] }
+  | { type: 'friends'; people: { name: string; avatar: string | null; badge?: string | null; messages: number }[] }
   | { type: 'kind'; kind: YearKind; value: number }
   | { type: 'post'; picture: string | null; text: string; views: number; likes: number; comments: number; reposts: number }
   | { type: 'builds'; posted: number; live: number; ideas: { title: string; at: string; live: boolean }[] }
@@ -61,7 +61,7 @@ export interface YearActions {
 export interface YearShare { slide: YearSlide; page: number; year: number; actions: YearActions }
 
 /** Someone's year as one entry for the story viewer, a page per slide. */
-export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[], actions: YearActions, t: TFunction): ShelfEntry {
+export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[], actions: YearActions, t: TFunction, badge?: string | null): ShelfEntry {
   const extra = (slide: YearSlide): ActivityAction | undefined => {
     switch (slide.type) {
       case 'builds': return { label: t('year.openBuild', { defaultValue: 'Open Build' }), icon: 'go', run: () => actions.open('/app/features') };
@@ -75,6 +75,7 @@ export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[]
       kind: 'year',
       hideIds: [],
       detail: String(year),
+      badge,
       year: slide,
       main: {
         label: slide.type === 'card' ? t('year.shareCard', { defaultValue: 'Share my year' }) : t('year.shareSlide', { defaultValue: 'Share this' }),
@@ -119,8 +120,14 @@ export function yearKind(data: YearData): { kind: YearKind; value: number } {
   return top.value / top.busy >= 0.5 ? { kind: top.kind, value: top.value } : { kind: 'explorer', value: data.streak?.active ?? 0 };
 }
 
-/** A year with nothing in a part of it skips that page. */
-export function yearSlides(data: YearData, me: { tier: string | null; hideBadge: boolean; invite: string }): YearSlide[] {
+/** Everyone a year names. */
+export const yearFaces = (data: YearNumbers): string[] => [...new Set(
+  [...data.people, data.stayed?.host, data.fan, ...(data.likers ?? []), ...(data.friends ?? [])].flatMap(p => (p?.address ? [p.address.toLowerCase()] : [])),
+)];
+
+/** A year with nothing in a part of it skips that page. `badges` holds the badge picture of the people in it, by address. */
+export function yearSlides(data: YearData, me: { tier: string | null; hideBadge: boolean; invite: string }, badges: Record<string, string | null> = {}): YearSlide[] {
+  const badge = (p: { address: string }) => badges[p.address.toLowerCase()] ?? undefined;
   const src = (p: { tokenId: number; imageUrl: string | null; imageUrls: string[] } | null | undefined, width?: number) =>
     (p && (buildFeedImageUrls(p.imageUrls, width)?.[0] || buildImageUrl(p.tokenId, p.imageUrl, width))) || null;
   const face = (p: { address: string; avatarImageUrl: string | null }, width?: number) =>
@@ -141,11 +148,11 @@ export function yearSlides(data: YearData, me: { tier: string | null; hideBadge:
 
   const people = data.people.filter(p => p.minutes > 0);
   if (people.length) {
-    slides.push({ type: 'people', people: people.map((p, i) => ({ name: personName(p), avatar: face(p, i ? undefined : 1080), minutes: p.minutes })) });
+    slides.push({ type: 'people', people: people.map((p, i) => ({ name: personName(p), avatar: face(p, i ? undefined : 1080), badge: badge(p), minutes: p.minutes })) });
   }
   if (data.stayed && data.stayed.minutes >= 5) {
     const { host, title, minutes, at } = data.stayed;
-    slides.push({ type: 'stayed', host: personName(host), avatar: face(host, 480), title, minutes, at });
+    slides.push({ type: 'stayed', host: personName(host), avatar: face(host, 480), badge: badge(host), title, minutes, at });
   }
 
   if (data.hosted) {
@@ -155,13 +162,13 @@ export function yearSlides(data: YearData, me: { tier: string | null; hideBadge:
   if (data.reach && (data.reach.views > 0 || data.reach.likes > 0)) slides.push({ type: 'reach', ...data.reach });
   if (data.fan) {
     const { likes, comments, tips, lives } = data.fan;
-    slides.push({ type: 'fan', name: personName(data.fan), avatar: face(data.fan, 1080), likes, comments, tips, lives });
+    slides.push({ type: 'fan', name: personName(data.fan), avatar: face(data.fan, 1080), badge: badge(data.fan), likes, comments, tips, lives });
   }
   if (data.likers && data.likers.length > 1) {
-    slides.push({ type: 'likers', people: data.likers.map(p => ({ name: personName(p), avatar: face(p), likes: p.likes })) });
+    slides.push({ type: 'likers', people: data.likers.map(p => ({ name: personName(p), avatar: face(p), badge: badge(p), likes: p.likes })) });
   }
   if (data.friends?.length) {
-    slides.push({ type: 'friends', people: data.friends.map((p, i) => ({ name: personName(p), avatar: face(p, i ? undefined : 480), messages: p.messages })) });
+    slides.push({ type: 'friends', people: data.friends.map((p, i) => ({ name: personName(p), avatar: face(p, i ? undefined : 480), badge: badge(p), messages: p.messages })) });
   }
   if (data.bestPost) {
     const { text, views, likes, comments, reposts, picture } = data.bestPost;
