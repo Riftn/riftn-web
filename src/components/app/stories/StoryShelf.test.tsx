@@ -349,6 +349,17 @@ it('takes the ring off anything already viewed and leaves its word tag', () => {
   }
 });
 
+it('keeps the ring on a live after it was watched, for as long as it is on', () => {
+  prefs.onAir = true;
+  try {
+    const { container } = render(<StoryShelf />);
+    act(() => markActivityViewed(['stream:6b2a692a735fe7767824e663']));
+    expect(container.querySelector('[data-activity="stream"]')).toHaveAttribute('data-seen', 'false');
+  } finally {
+    prefs.onAir = false;
+  }
+});
+
 it('shows Moment details and live rooms and keeps the word tags separate from avatars', () => {
   prefs.storiesEnabled = true;
   const { container } = render(<StoryShelf />);

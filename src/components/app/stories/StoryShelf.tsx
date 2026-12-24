@@ -400,7 +400,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
         )}
         {storiesEnabled && isLoading && [0, 1, 2].map(index => <LoadingPill key={index} />)}
         {liveOne.map(item => (
-          <LiveTile key={liveKey(item)} item={item} seen={viewed.has(liveKey(item))} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(item.wallet, el, viewing(liveKey(item), () => openLive(item)))}
+          <LiveTile key={liveKey(item)} item={item} seen={item.kind === 'stage' && viewed.has(liveKey(item))} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(item.wallet, el, viewing(liveKey(item), () => openLive(item)))}
             onMenu={event => openMenu(event, {
               kind: item.kind, ids: [liveKey(item)], open: viewing(liveKey(item), () => openLive(item)),
               creator: { address: item.wallet, name: item.displayName || item.username },

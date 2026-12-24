@@ -195,7 +195,6 @@ import { isDmCallNotice, localizeDmCallPreview } from '@/lib/dm-call-notice';
 import { CallNoteCard } from './calls/CallNoteCard';
 import { VoiceStripPlayer } from '@/components/app/audio/VoiceStripPlayer';
 import { QUICK_CHAT_REACTIONS } from './reaction-options';
-import { useEveryTick } from '@/lib/chat-every-tick-pref';
 import { ReactionGlyph, RollingCount, useReactionHost } from './ReactionArrival';
 import { profilePath } from '@/lib/profile-path';
 import { isAssistantAddress } from '@/lib/assistant';
@@ -706,8 +705,6 @@ const MessageBubble = memo(function MessageBubble({
   onRetrySend,
   onDiscardSend,
   cozy,
-  showTicks,
-  ticksBeside,
   callPeerAddress,
   showPet,
   allowDoubleTapLike = true,
@@ -747,10 +744,6 @@ const MessageBubble = memo(function MessageBubble({
   allowDoubleTapLike?: boolean;
   /** Set in the cozy layout: where this bubble sits in its sender's run. */
   cozy?: CozyGroupPos;
-  /** Your last line they have read, with unread ones under it: shows its ticks inside a run too. */
-  showTicks?: boolean;
-  /** Settings > Messages: time and ticks sit beside the words of every line you send. */
-  ticksBeside?: boolean;
   highlightText?: string;
   /** Locally-confirmed payment tx for this message (prop, not ref — memo-safe). */
   txConfirmed?: boolean;
@@ -1088,13 +1081,12 @@ const MessageBubble = memo(function MessageBubble({
   const canTranslateTo = (message.msgType === 'msg' || (message.msgType === 'media' && !!message.content))
     && /\p{L}/u.test(textContent) && !message.undecryptable && !message.isDeleted;
   // Beside the words only when the bubble is nothing but words; the rest keeps its line under it.
-  const ticksInline = !!ticksBeside && !!cozy && isOwnMessage && message.msgType === 'msg' && !message.isDeleted && !message.undecryptable
+  const ticksInline = !!cozy && isOwnMessage && message.msgType === 'msg' && !message.isDeleted && !message.undecryptable
     && message.sendState !== 'failed' && message.tipAmount == null && !message.paymentStatus && !message.publicQuote && !message.whenOnline
     && !isPostShare && !momentReply && !isTranslated && !isEditing && !/https?:\/\//i.test(message.content || '') && !isDmCallNotice(message.content);
-  // Cozy layout: the avatar and the time line belong to the run, so only its
-  // last bubble carries them. A failed or sending bubble keeps its line, since
-  // that is where Retry and the spinner live.
-  const cozyShowMeta = !ticksInline && (!cozy || cozy.last || showTicks || message.sendState === 'failed' || message.sendState === 'sending');
+  // Cozy layout: the other person's avatar and time belong to the run, so only
+  // its last bubble carries them. Your own lines all show their time and ticks.
+  const cozyShowMeta = !ticksInline && (!cozy || cozy.last || isOwnMessage);
   // Translate also translates every message above this one that still needs it.
   // Your own lines never join that, and a Translate on one only does that one.
   const theirs = !isOwnMessage && !sentPair;
@@ -2044,7 +2036,6 @@ const MAX_READ_SPOT_PAGES = 10;
 const UNREAD_MARKER_TOP_GAP = 48;
 
 export function DirectMessageChat({ conversation, onBack, fullscreen = false, initialComposerText, dock = false, headerActions, dockBack = false, focusComposer = false, cozy = false, phoneB = false, options }: DirectMessageChatProps) {
-  const [everyTick] = useEveryTick();
   const { t: _copy } = _useCopy();
   const { user, walletAddress, openLoginModal, connectionSource } = useAuth();
   const isChatActive = useContext(CachedPageActiveContext);
@@ -3770,8 +3761,6 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         chatId={conversation.id}
         isOwnMessage={isOwnMessage}
         cozy={cozyPos}
-        ticksBeside={isOwnMessage && everyTick}
-        showTicks={isOwnMessage && (everyTick || (!!message.isRead && !!nextMsg && isOwn(nextMsg) && !nextMsg.isRead))}
         highlightText={searchLower}
         txConfirmed={
           !!(message.paymentTxHash &&
@@ -3809,7 +3798,6 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       </Fragment>
     )});
   }, [
-    everyTick,
     // txConfirmations: re-reads confirmedTxHashes (a ref) after a payment lands.
     retryEncryption, encryptionStatus, messages, searchQuery, walletAddress, user?._id, cozy, unreadAnchor, txConfirmations,
     editingMessageId, canPinHere, handlePinMessage, handleForward, handleReply, handleCameraReply, handleStartEdit,

@@ -125,10 +125,9 @@ import { useKidsMode } from '@/hooks/use-kids-mode';
 import { CallAccessSetting } from '@/components/app/settings/CallAccessSetting';
 import { RingtoneSetting } from '@/components/app/settings/RingtoneSetting';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing, CheckCheck } from 'lucide-react';
+import { Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
-import { useEveryTick } from '@/lib/chat-every-tick-pref';
 import { useShortsWhole } from '@/lib/shorts-whole-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
@@ -4398,21 +4397,6 @@ function SmartRepliesToggle() {
   );
 }
 
-function EveryTickToggle() {
-  const { t } = useTranslation();
-  const [on, setOn] = useEveryTick();
-  return (
-    <SettingsRow
-      as="label"
-      icon={<CheckCheck />}
-      anchor="every-tick"
-      title={t('settings.everyTick', 'Time and ticks on every message')}
-      description={t('settings.everyTickDesc', 'Usually only the last message in a row shows them. Turn on to see them beside each one.')}
-      action={<Switch checked={on} onCheckedChange={setOn} />}
-    />
-  );
-}
-
 function MessagesSettings() {
   const { statusesHidden } = useActivityShelfPreferences();
   const { t } = useTranslation();
@@ -4505,7 +4489,6 @@ function MessagesSettings() {
             action={<Switch checked={!statusesHidden} onCheckedChange={show => setActivityBarHidden(!show, 'status')} />}
           />
           <SmartRepliesToggle />
-          <EveryTickToggle />
           <SettingsRow
             icon={<Lock />}
             anchor="e2e-encryption"
