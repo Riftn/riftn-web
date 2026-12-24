@@ -7,6 +7,9 @@
  * the track with you while you browse, so it waits to be asked, same rule as
  * the stage recording player.
  *
+ * Tapping the song opens the full player with the songs that come next
+ * (`AudioNowPlaying`), over whatever page is showing.
+ *
  * **Pause and close are two different buttons.** The round control holds the
  * track where it is; the X ends playback and dismisses the panel.
  *
@@ -17,6 +20,7 @@
  * @module components/app/audio/AudioPostMiniPlayer
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AudioLines, Loader2, Shuffle, Volume2, VolumeX, SkipBack, SkipForward } from "lucide-react";
 import Pause from "@/components/ui/cut-icons/pause";
@@ -24,6 +28,7 @@ import Play from "@/components/ui/cut-icons/play";
 import X from "@/components/ui/cut-icons/close";
 
 import { cn } from '@/lib/utils';
+import { AudioNowPlaying } from '@/components/app/audio/AudioNowPlaying';
 import { StaticWaveform } from '@/components/app/audio/StaticWaveform';
 import { setMediaMuted, setVolume, useMediaMuted, useMediaVolume } from '@/lib/video-preferences';
 import { useStagePlayback } from '@/lib/stage-playback';
@@ -49,6 +54,7 @@ export function AudioPostMiniPlayer() {
   const { t } = useTranslation();
   const { tokenId, track, isPlaying, isLoading, progress, currentTime, duration, queueLength, queuePos, shuffle, crossfade } =
     useAudioPostPlayback();
+  const [open, setOpen] = useState(false);
   const stage = useStagePlayback();
   const volume = useMediaVolume();
   const muted = useMediaMuted() || volume === 0;
@@ -68,20 +74,29 @@ export function AudioPostMiniPlayer() {
     >
       <div data-glass-mini-audio className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl shadow-2xl p-3">
         <div className="flex items-center gap-3">
-          <div className="shrink-0 w-9 h-9 rounded-xl overflow-hidden bg-white/10 flex items-center justify-center">
+          <button
+            type="button"
+            data-open-now-playing
+            onClick={() => setOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={`${t('stages.nowPlaying', { defaultValue: 'Now playing' })}: ${track.title}`}
+            className="flex min-w-0 flex-1 items-center gap-3 text-left"
+          >
+          <span className="shrink-0 w-9 h-9 rounded-xl overflow-hidden bg-white/10 flex items-center justify-center">
             {track.artworkUrl && !track.artworkUrl.split('?')[0].endsWith('/placeholder.svg') ? (
               <img src={track.artworkUrl} alt="" className="w-full h-full object-cover" />
             ) : (
               <AudioLines className="w-4 h-4 text-white/60" />
             )}
-          </div>
+          </span>
 
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-white truncate leading-5">{track.title}</p>
-            <p className="text-[11px] text-white/50 truncate tabular-nums leading-4">
+          <span className="flex-1 min-w-0">
+            <span className="block text-xs font-medium text-white truncate leading-5">{track.title}</span>
+            <span className="block text-[11px] text-white/50 truncate tabular-nums leading-4">
               {`${track.artist}  ·  ${formatTime(currentTime)} / ${formatTime(duration)}`}
-            </p>
-          </div>
+            </span>
+          </span>
+          </button>
 
           <button
             type="button"
@@ -169,6 +184,7 @@ export function AudioPostMiniPlayer() {
           </div>
         )}
       </div>
+      <AudioNowPlaying open={open} onOpenChange={setOpen} />
     </div>
   );
 }

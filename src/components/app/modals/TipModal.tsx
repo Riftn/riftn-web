@@ -235,7 +235,7 @@ function TipModalBody({
         address: walletAddress ?? undefined,
         faceName: user?.displayName || user?.username,
         message: messagePrivate ? undefined : message.trim() || undefined,
-      });
+      }, creatorAddress);
     },
     onSuccess: afterTipSent,
     onConfirmed: afterTipConfirmed,
@@ -278,7 +278,7 @@ function TipModalBody({
           address: walletAddress,
           faceName: user?.displayName || user?.username,
           message: messagePrivate ? undefined : message.trim() || undefined,
-        });
+        }, creatorAddress);
       }
       sending.current = { amount: paid, unit: tokensWord() };
       afterTipSent();
