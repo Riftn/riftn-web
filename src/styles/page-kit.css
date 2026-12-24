@@ -214,3 +214,51 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
 
 /* Minimal Light: the picked filter chip is ink, as on System Light. */
 html[data-theme='light'] [data-market-chip][aria-pressed='true']:not(#_):not(#_) { background: #111114 !important; color: #fff !important; border-color: transparent !important; }
+
+/* Music on the scene themes: each chart is its own card with the page's 12px
+   inset and the theme's card fill, instead of rows and square search strips
+   sitting straight on the scene. Glass paints its card in glass.css. */
+html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-music-sections] [data-listening-desk] {
+  background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(var(--tint-bento, .46) * 100%), transparent);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgb(225 240 255 / .12), inset 0 1px 1px rgb(255 255 255 / .18);
+  backdrop-filter: blur(12px);
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-music-sections] [data-listening-desk] { padding: 12px; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-music-sections] input[data-search-surface] { border-radius: 12px; }
+html[data-theme='war'] [data-music-sections] :is([data-listening-desk], input[data-search-surface]) { border-radius: 2px; }
+
+/* Scene themes: lists that are not in a card (Explore, Leaderboards, Books,
+   SuperPowers) sit on one pane with the theme's own card fill, never darker
+   than its cards, and the page's 12px inset. Glass paints its own in glass.css. */
+html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) {
+  /* No blur on a pane this tall, so it carries a little more tint than a blurred card to look the same. */
+  background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) 68%, transparent);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgb(225 240 255 / .12), inset 0 1px 1px rgb(255 255 255 / .18);
+}
+html[data-theme='war'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { border-radius: 2px; }
+@media (max-width: 1023px) {
+  html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { margin-inline: 8px; width: auto; padding-inline: 12px; }
+}
+
+/* Stores and Careers on the scene themes: the large picture is a rounded card
+   inside the page inset, not a square slab edge to edge, and the rows under it
+   (shelves, product grid, the "Hiring?" line) are cards. The Chat page's first
+   row is a card too. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page .show-hero { margin-inline: 0; border-radius: 16px; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page { padding-top: 8px; }
+html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane]) {
+  background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(max(var(--tint-bento, .46), .5) * 100%), transparent);
+  box-shadow: inset 0 0 0 1px rgb(225 240 255 / .12), inset 0 1px 1px rgb(255 255 255 / .18);
+}
+html[data-theme='glass'] :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane]) { background: var(--glass-pane); box-shadow: var(--glass-edge-flat); }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane]) { border-radius: 16px; padding: 12px; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page .show-body > .show-line { border-bottom: 0; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-chat-list-row]:first-child { border-top: 0; margin: 8px 12px; width: calc(100% - 24px); }
+html[data-theme='war'] :is(.show-page .show-hero, :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane])) { border-radius: 2px; }
+
+/* Scene themes: the picked filter chip on Fractions and Stores wears the theme's
+   own chip colour like every other picked chip (it was white, and on Glass it
+   could not be told from the chips beside it). */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-market-chip][aria-pressed='true']:not(#_):not(#_):not(#_) { background: var(--kit-chip-active-bg) !important; color: var(--kit-chip-active-ink) !important; border-color: transparent !important; }

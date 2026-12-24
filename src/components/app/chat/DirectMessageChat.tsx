@@ -704,6 +704,7 @@ const MessageBubble = memo(function MessageBubble({
   onRetrySend,
   onDiscardSend,
   cozy,
+  readUpToHere,
   callPeerAddress,
   showPet,
   allowDoubleTapLike = true,
@@ -743,6 +744,8 @@ const MessageBubble = memo(function MessageBubble({
   allowDoubleTapLike?: boolean;
   /** Set in the cozy layout: where this bubble sits in its sender's run. */
   cozy?: CozyGroupPos;
+  /** Your last line they have read, with unread ones under it: shows its ticks inside a run too. */
+  readUpToHere?: boolean;
   highlightText?: string;
   /** Locally-confirmed payment tx for this message (prop, not ref — memo-safe). */
   txConfirmed?: boolean;
@@ -774,7 +777,7 @@ const MessageBubble = memo(function MessageBubble({
   // Cozy layout: the avatar and the time line belong to the run, so only its
   // last bubble carries them. A failed or sending bubble keeps its line, since
   // that is where Retry and the spinner live.
-  const cozyShowMeta = !cozy || cozy.last || message.sendState === 'failed' || message.sendState === 'sending';
+  const cozyShowMeta = !cozy || cozy.last || readUpToHere || message.sendState === 'failed' || message.sendState === 'sending';
   // Answer an opened view-once / on-open photo you got with the camera.
   const cameraFile = !isOwnMessage && onCameraReply ? (file: File) => onCameraReply(message, file) : undefined;
   const pickable = !!onStartPick && !message.isDeleted && message.sendState !== 'sending' && message.sendState !== 'failed';
@@ -3727,8 +3730,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         cozyDayKey(a.createdAt) === cozyDayKey(b.createdAt) &&
         Math.abs(new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) < COZY_GROUP_GAP_MS;
       const prevMsg = filtered[index - 1];
+      const nextMsg = filtered[index + 1];
       const cozyPos: CozyGroupPos | undefined = cozy
-        ? cozyPosFor(!joins(prevMsg, message), !joins(message, filtered[index + 1]))
+        ? cozyPosFor(!joins(prevMsg, message), !joins(message, nextMsg))
         : undefined;
       const dayPill = cozy && (!prevMsg || cozyDayKey(prevMsg.createdAt) !== cozyDayKey(message.createdAt))
         ? <CozyDayPill iso={message.createdAt} />
@@ -3746,6 +3750,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         chatId={conversation.id}
         isOwnMessage={isOwnMessage}
         cozy={cozyPos}
+        readUpToHere={isOwnMessage && !!message.isRead && !!nextMsg && isOwn(nextMsg) && !nextMsg.isRead}
         highlightText={searchLower}
         txConfirmed={
           !!(message.paymentTxHash &&
