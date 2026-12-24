@@ -1,43 +1,37 @@
-import { useTranslation as _useCopy } from 'react-i18next';
 /**
- * The "Connect wallet" step — and the only thing in the login flow that needs
- * RainbowKit.
+ * The "Connect wallet" step.
  *
- * It has its own lazily-loaded module because RainbowKit's shared UI is ~270 KB
- * of JavaScript that has to be *evaluated*, not merely downloaded, before
- * anything it wraps can render. Held inside LoginModal (where it used to be, as
- * a provider wrapped around the whole Drawer) that evaluation sat between the
- * click on "Log in" and the sheet's first frame — the sheet waited on code for
- * a step most people never open.
- *
- * RainbowKitProvider moving down here — inside the sheet rather than around it —
- * changes nothing about how RainbowKit behaves. Its theme is a `[data-rk]`
- * stylesheet, which is document-global wherever the provider renders, and its
- * connect modal portals to `document.body` and stamps `data-rk` on its own root.
+ * The rows are drawn straight away. RainbowKit and wagmi (~400 KB that has to
+ * be evaluated, not merely downloaded) load behind them in LoginWalletKit, for
+ * the two rows that need them. People used to look at an empty box until all
+ * of it had run. A tap that beats the kit is kept, with its spinner showing,
+ * and carried out as soon as the kit is up.
  */
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyRound, Loader2 } from "lucide-react";
-import ChevronRight from "@/components/ui/cut-icons/next";
-
-import { WalletButton, RainbowKitProvider, darkTheme } from '@rainbow-me/rainbowkit';
-import '@rainbow-me/rainbowkit/styles.css';
+import { KeyRound, Loader2 } from 'lucide-react';
+import ChevronRight from '@/components/ui/cut-icons/next';
 import { Button } from '@/components/ui/button';
-import { isMobileDevice } from '@/lib/web3auth';
+import { isMobileDevice, isWalletInAppBrowser } from '@/lib/web3auth';
 import { METAMASK_LOGO, TRUST_LOGO } from './wallet-logos';
 import phantomLogo from '@/assets/phantom-logo.png';
+import type { KitWallet } from './LoginWalletKit';
 
-const MetaMaskIcon = () => (
-  <img src={METAMASK_LOGO} width="20" height="20" alt="MetaMask" className="rounded-full object-contain" />
-);
+const loadKit = () => Promise.all([
+  import('./LoginWalletKit'),
+  import('@/components/app/WagmiScope'),
+]).then(([{ LoginWalletKit }, { WagmiScope }]) => ({
+  default: (props: React.ComponentProps<typeof LoginWalletKit>) => (
+    <WagmiScope><LoginWalletKit {...props} /></WagmiScope>
+  ),
+}));
+const Kit = lazy(loadKit);
 
-const PhantomIcon = () => (
-  <img src={phantomLogo} width="20" height="20" alt="Phantom" className="rounded-full object-cover" />
-);
-
-const TrustIcon = () => (
-  <img src={TRUST_LOGO} width="20" height="20" alt="Trust Wallet" className="rounded-full object-contain" />
-);
+/** The pointer is on the way in: start the wallet code before the tap lands. */
+export function warmWalletKit(): void {
+  void loadKit().catch(() => {});
+  void import('@/lib/wagmi-wallets').catch(() => {});
+}
 
 const WalletConnectIcon = () => (
   <svg width="20" height="20" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -71,6 +65,8 @@ interface LoginWalletsStepProps {
   onImportWallet?: () => void;
 }
 
+const direct = () => {};
+
 export function LoginWalletsStep({
   isConnecting,
   activeProvider,
@@ -80,111 +76,43 @@ export function LoginWalletsStep({
   onWalletConnectConnect,
   onImportWallet,
 }: LoginWalletsStepProps) {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
+  // The row waiting for RainbowKit. Everything else connects through wagmi
+  // directly (connectWithWallet loads what it needs).
+  const [queued, setQueued] = useState<KitWallet | null>(null);
+  const active = queued ?? (isConnecting ? activeProvider : null);
 
-  // The curated connectors are not in the boot config (lib/wagmi-wallets):
-  // WalletButton throws "Connector not found" for a wallet that is missing,
-  // so the rows wait for them, holding their space blank (no grey pills).
-  const [connectorsReady, setConnectorsReady] = useState(false);
-  const [connectorError, setConnectorError] = useState(false);
-  const [connectorAttempt, setConnectorAttempt] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    setConnectorError(false);
-    import('@/lib/wagmi-wallets').then((m) => {
-      m.ensureWalletConnectors();
-      if (alive) setConnectorsReady(true);
-    }).catch(() => {
-      if (alive) setConnectorError(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [connectorAttempt]);
-
-  if (connectorError) {
-    return (
-      <div className="space-y-3 py-4" role="alert">
-        <p className="text-sm text-white/70 text-center">
-          {t('loginModal.walletLoadFailed', 'Could not load wallets. Please try again.')}
-        </p>
-        <Button className={walletButtonClass} onClick={() => setConnectorAttempt(n => n + 1)}>
-          {t('common.retry', 'Retry')}
-        </Button>
-      </div>
-    );
-  }
-
-  if (!connectorsReady) {
-    return (
-      <div className="space-y-3 invisible" aria-hidden>
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="w-full h-12" />
-        ))}
-      </div>
-    );
-  }
+  const row = (id: string, icon: ReactNode, name: string, onClick: () => void) => (
+    <Button key={id} disabled={isConnecting} onClick={onClick} className={walletButtonClass}>
+      {active === id ? <Loader2 className="w-5 h-5 animate-spin flex-shrink-0" /> : icon}
+      <span className="flex-1 text-left truncate">{name}</span>
+      <ChevronRight className="w-4 h-4 text-white/40" />
+    </Button>
+  );
+  const logo = (src: string) => <img src={src} width="20" height="20" alt="" className="flex-shrink-0 rounded-full object-contain" />;
 
   return (
-    <RainbowKitProvider theme={darkTheme()} modalSize="compact">
+    <div>
+      <Suspense fallback={null}>
+        <Kit
+          queued={queued}
+          onTaken={() => setQueued(null)}
+          onConnect={(wallet, connect) => {
+            if (wallet === 'trust') onWalletConnect('trust', connect);
+            else onWalletConnectConnect(connect);
+          }}
+        />
+      </Suspense>
       <div className="space-y-3">
-        <WalletButton.Custom wallet="metamask">
-          {({ mounted, connect }) => (
-            <Button
-              disabled={isConnecting || !mounted}
-              onClick={() => onWalletConnect('metamask', connect)}
-              className={walletButtonClass}
-            >
-              {activeProvider === 'metamask' && isConnecting ? (
-                <Loader2 className="w-5 h-5 animate-spin flex-shrink-0" />
-              ) : (
-                <div className="flex-shrink-0"><MetaMaskIcon /></div>
-              )}
-              <span className="flex-1 text-left">MetaMask</span>
-              <ChevronRight className="w-4 h-4 text-white/40" />
-            </Button>
-          )}
-        </WalletButton.Custom>
-
-        <WalletButton.Custom wallet="phantom">
-          {({ mounted, connect }) => (
-            <Button
-              disabled={isConnecting || !mounted}
-              onClick={() => onWalletConnect('phantom', connect)}
-              className={walletButtonClass}
-            >
-              {activeProvider === 'phantom' && isConnecting ? (
-                <Loader2 className="w-5 h-5 animate-spin flex-shrink-0" />
-              ) : (
-                <div className="flex-shrink-0"><PhantomIcon /></div>
-              )}
-              <span className="flex-1 text-left">{_copy("copy.08b6a3efc2b5", { defaultValue: "Phantom" })}</span>
-              <ChevronRight className="w-4 h-4 text-white/40" />
-            </Button>
-          )}
-        </WalletButton.Custom>
-
+        {row('metamask', logo(METAMASK_LOGO), 'MetaMask', () => onWalletConnect('metamask', direct))}
+        {row('phantom', logo(phantomLogo), t('copy.08b6a3efc2b5', { defaultValue: 'Phantom' }), () => onWalletConnect('phantom', direct))}
         {/* Always Trust's own connector: on a phone outside a wallet browser it
-            hands off to the Trust app over WalletConnect and comes back here. */}
-        <WalletButton.Custom wallet="trust">
-          {({ mounted, connect }) => (
-            <Button
-              disabled={isConnecting || !mounted}
-              onClick={() => onWalletConnect('trust', connect)}
-              className={walletButtonClass}
-            >
-              {activeProvider === 'trust' && isConnecting ? (
-                <Loader2 className="w-5 h-5 animate-spin flex-shrink-0" />
-              ) : (
-                <div className="flex-shrink-0"><TrustIcon /></div>
-              )}
-              <span className="flex-1 text-left">{_copy("copy.2ef54eee0edd", { defaultValue: "Trust Wallet" })}</span>
-              <ChevronRight className="w-4 h-4 text-white/40" />
-            </Button>
-          )}
-        </WalletButton.Custom>
-
+            hands off to the Trust app over WalletConnect and comes back here,
+            and that hand-off is RainbowKit's. */}
+        {row('trust', logo(TRUST_LOGO), t('copy.2ef54eee0edd', { defaultValue: 'Trust Wallet' }), () => {
+          if (isMobileDevice() && !isWalletInAppBrowser()) setQueued('trust');
+          else onWalletConnect('trust', direct);
+        })}
         {/*
           Everything else this browser announced over EIP-6963. wagmi has been
           discovering these all along — the sheet simply threw them away and
@@ -192,69 +120,21 @@ export function LoginWalletsStep({
           "MetaMask" would sometimes reach their wallet and sometimes reach
           whichever extension won the injection race.
         */}
-        {discoveredWallets.map((wallet) => (
-          <div key={wallet.id} className="space-y-3">
-            <Button
-              disabled={isConnecting}
-              onClick={() => onDiscoveredWalletConnect?.(wallet.id)}
-              className={walletButtonClass}
-            >
-              {activeProvider === wallet.id && isConnecting ? (
-                <Loader2 className="w-5 h-5 animate-spin flex-shrink-0" />
-              ) : wallet.icon ? (
-                <img
-                  src={wallet.icon}
-                  width="20"
-                  height="20"
-                  alt=""
-                  className="flex-shrink-0 rounded-full object-contain"
-                />
-              ) : (
-                <div className="w-5 h-5 flex-shrink-0 rounded-full bg-white/10" />
-              )}
-              <span className="flex-1 text-left truncate">{wallet.name}</span>
-              <ChevronRight className="w-4 h-4 text-white/40" />
-            </Button>
-          </div>
+        {discoveredWallets.map((wallet) => row(
+          wallet.id,
+          wallet.icon ? logo(wallet.icon) : <div className="w-5 h-5 flex-shrink-0 rounded-full bg-white/10" />,
+          wallet.name,
+          () => onDiscoveredWalletConnect?.(wallet.id),
         ))}
-
-        <WalletButton.Custom wallet="walletconnect">
-          {({ connect }) => (
-            <Button
-              disabled={isConnecting}
-              onClick={() => onWalletConnectConnect(connect)}
-              className={walletButtonClass}
-            >
-              {activeProvider === 'walletconnect' && isConnecting ? (
-                <Loader2 className="w-5 h-5 animate-spin flex-shrink-0" />
-              ) : (
-                <div className="flex-shrink-0"><WalletConnectIcon /></div>
-              )}
-              <span className="flex-1 text-left">WalletConnect</span>
-              <ChevronRight className="w-4 h-4 text-white/40" />
-            </Button>
-          )}
-        </WalletButton.Custom>
-
-        {onImportWallet && (
-          <Button
-            disabled={isConnecting}
-            onClick={onImportWallet}
-            className={walletButtonClass}
-          >
-            <KeyRound className="w-5 h-5 flex-shrink-0" />
-            <span className="flex-1 text-left">{_copy('copy.a865110e919b', { defaultValue: 'Import wallet' })}</span>
-            <ChevronRight className="w-4 h-4 text-white/40" />
-          </Button>
-        )}
-
+        {row('walletconnect', <div className="flex-shrink-0"><WalletConnectIcon /></div>, 'WalletConnect', () => setQueued('walletconnect'))}
+        {onImportWallet && row('import', <KeyRound className="w-5 h-5 flex-shrink-0" />, t('copy.a865110e919b', { defaultValue: 'Import wallet' }), onImportWallet)}
         <p className="text-white/40 text-[10px] text-center mt-2 px-2">
           {isMobileDevice()
             ? t('loginModal.walletInfoMobile')
             : t('loginModal.walletInfoDesktop')}
         </p>
       </div>
-    </RainbowKitProvider>
+    </div>
   );
 }
 

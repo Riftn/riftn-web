@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { JACKPOT_PATH, useShelfJackpot, type ShelfJackpot } from "@/lib/jackpot-shelf";
 import { rankActivity, RIFTN_ACCOUNT, type Extra } from "./activity";
 import { useNavigate } from "react-router-dom";
@@ -9,6 +9,7 @@ import { useKidsModeLock } from "@/hooks/use-kids-mode";
 import { mapApiLiveStreamToLocal, useDeHubLive } from "@/hooks/use-dehub-feed";
 import { useEvents } from "@/hooks/use-events";
 import { extractReplayUrl } from "@/lib/live-replay";
+import { cacheNftForNavigation } from "@/lib/post-cache";
 import { searchNFTs } from "@/lib/api/dehub/feed";
 import { apiCall } from "@/lib/api/dehub/core";
 import type { MarketActivityEvent } from "@/hooks/use-market-activity";
@@ -45,6 +46,7 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
   const visible = useHomePostFilter();
   const active = enabled && !kids;
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const spaces = useScheduledSpaces();
   const live = useDeHubLive({ enabled: active });
   // Mints, news and events are extras: they start after Home itself has
@@ -115,9 +117,9 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
       avatar: post.minterAvatarUrl || post.minterUser?.avatarImageUrl || post.creator?.avatarImageUrl,
       at: post.createdAt, cover: post.imageUrl || post.thumbnail_url || null, title: post.title || null,
       text: post.description || null, tokenId: String(post.tokenId), video: post.videoUrl || null,
-      path: "/app/post/" + post.tokenId, open: () => navigate("/app/post/" + post.tokenId) });
+      path: "/app/post/" + post.tokenId, open: () => { cacheNftForNavigation(queryClient, post); navigate("/app/post/" + post.tokenId); } });
     return rankActivity(found, Date.now());
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new minute starts and ends things
-  }, [active, minute, spaces, live.data, market.data, events.data, official.data, visible, navigate]);
+  }, [active, minute, spaces, live.data, market.data, events.data, official.data, visible, navigate, queryClient]);
   return { rows, jackpot, openJackpot: () => navigate(JACKPOT_PATH), loading: active && (!quiet || live.isLoading || market.isLoading || events.isLoading || official.isLoading) };
 }

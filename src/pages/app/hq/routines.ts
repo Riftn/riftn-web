@@ -3,7 +3,8 @@ import { at } from './kit';
 import { CHEST, HEAD, HIPS, NECK, type Pose, reach, set, sides, SPINE } from './skeleton';
 
 /** Moves worked out joint by joint, on the beat of the celebration song. */
-export type Made = 'pogo' | 'floss' | 'robot' | 'wave' | 'pump' | 'shuffle' | 'disco' | 'stretch' | 'think' | 'nod' | 'tap';
+export type Made = 'pogo' | 'floss' | 'robot' | 'wave' | 'pump' | 'shuffle' | 'disco' | 'stretch' | 'think' | 'nod' | 'tap' |
+  'hail' | 'bow' | 'clap' | 'shrug' | 'facepalm' | 'laugh' | 'salute' | 'fists' | 'heart' | 'shy' | 'shake' | 'tilt' | 'flex' | 'point';
 
 const BEATS = 123.75 / 60;
 /** Slow out, slow in, between -1 and 1, once every two beats. */
@@ -26,6 +27,9 @@ const body = (pose: Pose, hips: [number, number, number], chest: [number, number
   set(pose, HIPS, ...hips); set(pose, SPINE, chest[0] * 0.5, chest[1] * 0.4, chest[2] * 0.5); set(pose, CHEST, ...chest);
   set(pose, NECK, head[0] * 0.4, head[1] * 0.4, head[2] * 0.4); set(pose, HEAD, head[0] * 0.6, head[1] * 0.6, head[2] * 0.6);
 };
+
+/** Into a gesture, quickly but not at once. */
+const settle = (time: number) => T.MathUtils.smoothstep(time, 0, 0.35);
 
 export const made: Record<Made, (pose: Pose, time: number, seed: number) => void> = {
   /** Up and down with both fists in the air. */
@@ -107,5 +111,88 @@ export const made: Record<Made, (pose: Pose, time: number, seed: number) => void
     pose.hips.set(right ? -0.05 : 0.05, -0.03, 0.03); body(pose, [0.05, right ? -0.15 : 0.15, 0], [0.12, right ? -0.2 : 0.2, 0], [0.24, right ? -0.35 : 0.35, 0]);
     const phone = at(0.36, 1.07 + scroll, 0.4 + press * 0.025), key = at(0.13, 1, 0.26);
     place(pose, { hands: right ? [key, phone] : [phone, key], fists: 0.9 }); pose.fingers[right * 5 + 1] = 0.08;
+  },
+  /** A big hello with one arm. */
+  hail(pose, time, seed) {
+    const right = Math.round(seed * 10) % 2, sway = Math.sin(time * 8.5) * settle(time);
+    pose.hips.set(0, -0.01, 0); body(pose, [0, 0, 0], [-0.03, 0, right ? 0.05 : -0.05], [-0.05, 0, sway * 0.06]);
+    const up = at(0.34 + sway * 0.1, 1.86, 0.12), low = at(0.3, 0.96, 0.05);
+    place(pose, { hands: right ? [low, up] : [up, low], fists: 0.08 });
+  },
+  /** Down from the hips, one arm across. */
+  bow(pose, time) {
+    const k = T.MathUtils.smoothstep(Math.sin(Math.min(1, time / 2.6) * Math.PI), 0, 0.7);
+    pose.hips.set(0, -0.03 * k, -0.08 * k); body(pose, [0.25 * k, 0, 0], [0.42 * k, 0, 0], [0.2 * k, 0, 0]);
+    place(pose, { hands: [at(0.3, 0.96, 0.05).lerp(at(-0.05, 1.02, 0.3), k), at(0.3, 0.96, 0.05).lerp(at(0.44, 1.02, -0.14), k)], fists: 0.2 });
+  },
+  clap(pose, time) {
+    const gap = 0.02 + Math.abs(Math.sin(time * 9)) * 0.15, bob = Math.abs(Math.sin(time * 4.5));
+    pose.hips.set(0, -0.02 - bob * 0.02, 0); body(pose, [0, 0, 0], [0.02, 0, 0], [bob * 0.1 - 0.05, 0, Math.sin(time * 4.5) * 0.06]);
+    place(pose, { hands: [at(gap, 1.36, 0.32), at(gap, 1.34, 0.32)], lean: at(0.8, -0.7, 0), fists: 0.02 });
+  },
+  /** Shoulders up, palms out: who knows. */
+  shrug(pose, time) {
+    const k = settle(time) * (0.75 + Math.sin(time * 3.2) * 0.25);
+    pose.hips.set(0, -0.01, 0); body(pose, [0, 0, 0], [-0.03 * k, 0, 0.03], [0.02, 0, 0.2 * k]);
+    place(pose, { hands: [at(0.3, 1, 0.1).lerp(at(0.5, 1.26, 0.24), k), at(0.3, 1, 0.1).lerp(at(0.5, 1.26, 0.24), k)], lean: at(0.3, -1, -0.2), fists: 0.05 });
+  },
+  facepalm(pose, time) {
+    const k = settle(time), sigh = Math.sin(time * 2.2) * 0.03;
+    pose.hips.set(0, -0.03 * k, 0); body(pose, [0, 0, 0], [0.1 * k + sigh, 0, 0], [0.3 * k, Math.sin(time * 4) * 0.09 * k, 0]);
+    place(pose, { hands: [at(0.3, 1, 0.1).lerp(at(0.02, 1.6, 0.21), k), at(-0.08, 1.2, 0.2)], lean: at(0.6, -0.9, 0.2), fists: 0.1 });
+  },
+  /** Shoulders shaking, a hand on the belly. */
+  laugh(pose, time) {
+    const shake = Math.abs(Math.sin(time * 11)), back = Math.sin(time * 1.9) * 0.14;
+    pose.hips.set(0, -0.03 - shake * 0.012, 0); body(pose, [0, 0, 0], [back + shake * 0.04, 0, 0], [back * 1.4 - 0.08, 0, shake * 0.04]);
+    place(pose, { hands: [at(0.02, 1.13 + shake * 0.015, 0.21), at(0.32, 1.05 + shake * 0.02, 0.18)], lean: at(0.9, -0.4, 0), fists: 0.4 });
+  },
+  salute(pose, time) {
+    const k = settle(time);
+    pose.hips.set(0, 0, 0.01); body(pose, [0, 0, 0], [-0.06 * k, 0, 0], [-0.05 * k, 0, 0]);
+    place(pose, { hands: [at(0.3, 0.96, 0.05).lerp(at(0.17, 1.72, 0.13), k), at(0.27, 0.92, 0)], lean: at(1, 0.1, 0), fists: 0.02 });
+  },
+  /** Both fists up and shaken: we did it. */
+  fists(pose, time) {
+    const hit = Math.abs(Math.sin(time * 7));
+    pose.hips.set(0, -0.05 + hit * 0.04, 0); body(pose, [0, 0, 0], [-0.06, Math.sin(time * 3.5) * 0.1, 0], [-0.15 + hit * 0.1, 0, 0]);
+    place(pose, { hands: [at(0.32, 1.62 + hit * 0.12, 0.14), at(0.32, 1.62 + hit * 0.12, 0.14)], fists: 1.3 });
+  },
+  /** Both hands on the heart. */
+  heart(pose, time) {
+    const k = settle(time), beat = Math.max(0, Math.sin(time * 5)) ** 4 * 0.03;
+    pose.hips.set(Math.sin(time * 1.6) * 0.03, -0.01, 0); body(pose, [0, 0, 0], [0.02, 0, Math.sin(time * 1.6) * 0.05], [0.1 * k, 0, 0.12 * k]);
+    place(pose, { hands: [at(0.3, 1, 0.1).lerp(at(0.02, 1.38, 0.2 + beat), k), at(0.3, 1, 0.1).lerp(at(-0.01, 1.33, 0.23 + beat), k)], lean: at(0.8, -0.8, 0.1), fists: 0.1 });
+  },
+  /** Hands behind the back, a look at the floor and a toe that turns. */
+  shy(pose, time) {
+    const sway = Math.sin(time * 2.4);
+    pose.hips.set(sway * 0.05, -0.02, 0); body(pose, [0, sway * 0.18, 0], [0.04, sway * 0.12, 0], [0.24, sway * -0.24, 0.1]);
+    place(pose, { hands: [at(0.06, 0.98, -0.2), at(0.06, 0.96, -0.2)], feet: [at(0.12, 0.08, 0.02), at(0.13 + sway * 0.03, 0.09, 0.12)], lean: at(1, -0.2, -0.4), fists: 0.5 });
+  },
+  /** A slow no, one finger along with it. */
+  shake(pose, time) {
+    const no = Math.sin(time * 5.2) * settle(time);
+    pose.hips.set(0.02, -0.01, 0); body(pose, [0, 0, 0], [0, no * -0.08, 0], [0.02, no * 0.42, 0]);
+    place(pose, { hands: [at(0.24 + no * 0.06, 1.5, 0.28), at(0.24, 1.02, 0.06)], lean: at(0.6, -1, 0), fists: 1.3 }); pose.fingers[1] = 0;
+  },
+  /** The head to one side, then the other: hm? */
+  tilt(pose, time) {
+    const lean = Math.sin(time * 1.7);
+    pose.hips.set(lean * 0.02, -0.01, 0); body(pose, [0, 0, 0], [0.06, 0, lean * 0.05], [0.04, 0, lean * 0.42]);
+    place(pose, { hands: [at(0.2, 1.05, 0.2), at(0.2, 1.04, 0.2)], lean: at(0.9, -0.6, -0.2), fists: 0.4 });
+  },
+  /** Both arms up and bent, one after the other. */
+  flex(pose, time) {
+    const side = Math.sin(time * 2.6), squeeze = Math.abs(side) * 0.05;
+    pose.hips.set(side * 0.04, -0.03, 0); body(pose, [0, 0, 0], [-0.05, side * 0.2, side * 0.08], [0, side * 0.6, 0]);
+    place(pose, { hands: [at(0.36 - squeeze, 1.68, 0.08), at(0.36 - squeeze, 1.68, 0.08)], lean: at(1, 0, -0.1), fists: 1.3 });
+  },
+  /** You there. */
+  point(pose, time, seed) {
+    const right = Math.round(seed * 10) % 2, jab = Math.max(0, Math.sin(time * 5)) * 0.06 * settle(time);
+    pose.hips.set(right ? -0.02 : 0.02, -0.02, 0); body(pose, [0, 0, 0], [0.04, right ? 0.16 : -0.16, 0], [0, right ? -0.1 : 0.1, 0.05]);
+    const out = at(0.12, 1.42, 0.48 + jab), hip = at(0.24, 1, 0.03);
+    place(pose, { hands: right ? [hip, out] : [out, hip], lean: at(0.8, -0.6, 0), fists: 1.2 }); pose.fingers[right * 5 + 1] = 0;
   },
 };

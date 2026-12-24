@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openedVideoMuted } from '@/lib/video-preferences';
 import { away } from './away';
-import { deskSounds, type Heard } from './desk-sounds';
+import { deskSounds, type Heard, type Voice } from './desk-sounds';
 
 const CHOICE = 'riftn.hqSound';
 
@@ -65,12 +65,21 @@ export function useSound() {
   const [on, setOn] = useState(chosen);
   const allowed = useRef(on), context = useRef<AudioContext>();
   const song = useRef<{ source: AudioBufferSourceNode; level: GainNode } | null>(null);
-  const voice = useRef<AudioBufferSourceNode | null>(null);
+  /** Whoever is talking. Each of the five has one mouth, and they can all talk at once. */
+  const talking = useRef(new Map<number, { source: AudioBufferSourceNode; reach: GainNode; side: StereoPannerNode }>());
+  const ears = useRef<{ voices: Voice[]; front: number }>({ voices: [], front: -1 });
   const files = useRef(new Map<string, Promise<AudioBuffer>>()), kept = useRef(new Map<string, ArrayBuffer>());
   const room = useRef<ReturnType<typeof deskSounds> | null>(null);
   const siren = useRef<{ level: GainNode; stop: () => void } | null>(null);
 
-  const hush = useCallback(() => { voice.current?.stop(); voice.current = null; }, []);
+  const hush = useCallback((who?: number) => {
+    for (const [each, { source }] of [...talking.current]) if (who === undefined || each === who) { talking.current.delete(each); source.stop(); }
+  }, []);
+  /** Everyone further off is quieter, and the one you are talking with is always easy to hear. */
+  const reachOf = useCallback((who: number) => {
+    const { voices, front } = ears.current, { loud, side } = voices[who] ?? { loud: 1, side: 0 };
+    return { loud: who === front ? Math.max(0.9, loud) : talking.current.has(front) ? loud * 0.5 : loud, side };
+  }, []);
   const quiet = useCallback(() => { siren.current?.stop(); siren.current = null; }, []);
   const stop = useCallback(() => { song.current?.source.stop(); song.current = null; quiet(); hush(); room.current?.stop(); room.current = null; }, [hush, quiet]);
 
@@ -101,6 +110,8 @@ export function useSound() {
       if (!files.current.has(from)) files.current.set(from, fetched(from, kept.current).then(data => speaker.decodeAudioData(data)));
       buffer = await files.current.get(from)!.catch(() => { files.current.delete(from); return null; });
     } else buffer = await speaker.decodeAudioData(from.slice(0)).catch(() => null);
+    // The browser put the sound to sleep: after a nap of the computer it only takes asking.
+    if (speaker.state !== 'running') await Promise.race([speaker.resume().catch(() => undefined), new Promise(done => setTimeout(done, 500))]);
     if (buffer && allowed.current && speaker.state === 'running' && !away()) return { speaker, buffer };
   }, []);
 
@@ -110,7 +121,7 @@ export function useSound() {
     const found = await ready(url);
     if (!found || song.current) return;
     const { speaker, buffer } = found;
-    const source = new AudioBufferSourceNode(speaker, { buffer }), level = new GainNode(speaker, { gain: voice.current ? 0.2 : 0.5 });
+    const source = new AudioBufferSourceNode(speaker, { buffer }), level = new GainNode(speaker, { gain: talking.current.size ? 0.2 : 0.5 });
     source.connect(level).connect(speaker.destination);
     source.onended = () => { if (song.current?.source === source) song.current = null; };
     song.current = { source, level };
@@ -142,38 +153,47 @@ export function useSound() {
     return true;
   }, []);
 
-  /** One of the team speaks. `begin` gets the length just as it starts, and the promise ends with the line. */
+  /** One of the team speaks, from where they are, and never over themselves. `begin` gets the length just as it starts, and the promise ends with the line. */
   const say = useCallback(async (who: number, from: string | ArrayBuffer, begin?: (seconds: number) => void) => {
     const found = await ready(from);
     if (!found) return false;
-    hush();
-    const { speaker, buffer } = found;
+    hush(who);
+    const { speaker, buffer } = found, { loud, side } = reachOf(who);
     const source = new AudioBufferSourceNode(speaker, { buffer });
     const volume = new GainNode(speaker, { gain: typeof from === 'string' ? 1 : level(buffer) });
-    const done = machine(speaker, who, source.connect(volume), speaker.destination);
+    const reach = new GainNode(speaker, { gain: loud }), place = new StereoPannerNode(speaker, { pan: side });
+    place.connect(reach).connect(speaker.destination);
+    const done = machine(speaker, who, source.connect(volume), place);
     // The music steps back while someone talks.
     song.current?.level.gain.setTargetAtTime(0.2, speaker.currentTime, 0.08);
-    voice.current = source; begin?.(buffer.duration);
+    talking.current.set(who, { source, reach, side: place }); begin?.(buffer.duration);
     return new Promise<boolean>(end => {
       source.onended = () => {
         done();
-        const last = voice.current === source;
-        if (last) voice.current = null;
-        if (!voice.current) song.current?.level.gain.setTargetAtTime(0.5, speaker.currentTime, 0.25);
+        // Let the last of an echo out before the way to the speakers closes.
+        setTimeout(() => reach.disconnect(), 400);
+        const last = talking.current.get(who)?.source === source;
+        if (last) talking.current.delete(who);
+        if (!talking.current.size) song.current?.level.gain.setTargetAtTime(0.5, speaker.currentTime, 0.25);
         end(last);
       };
       source.start();
     });
-  }, [hush, ready]);
+  }, [hush, reachOf, ready]);
 
-  /** The computers around you, from where you are. Call it a few times a second. */
-  const around = useCallback((heard: Heard[]) => {
+  /** The computers and the voices around you, from where you are, and whose conversation you are in. Call it a few times a second. */
+  const around = useCallback((heard: Heard[], voices: Voice[], front: number) => {
     const speaker = context.current;
+    ears.current = { voices, front };
+    if (speaker) for (const [who, { reach, side }] of talking.current) {
+      const now = reachOf(who);
+      reach.gain.setTargetAtTime(now.loud, speaker.currentTime, 0.12); side.pan.setTargetAtTime(now.side, speaker.currentTime, 0.12);
+    }
     if (!allowed.current || !speaker || speaker.state !== 'running' || away()) return;
     room.current ??= deskSounds(speaker, speaker.destination);
     // Without a picture there is no one walking past the desks.
-    room.current.from(heard, document.hidden ? 0 : siren.current ? 0.3 : song.current ? 0.35 : voice.current ? 0.55 : 1);
-  }, []);
+    room.current.from(heard, document.hidden ? 0 : siren.current ? 0.3 : song.current ? 0.35 : talking.current.size ? 0.55 : 1);
+  }, [reachOf]);
   const tap = useCallback((who: number) => room.current?.tap(who), []);
 
   const toggle = useCallback(() => {

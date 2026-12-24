@@ -2973,7 +2973,7 @@ function AssistantPageForAccount() {
                     <h2 className="text-[22px] lg:text-[28px] font-extrabold leading-tight text-white [text-wrap:balance]">
                       {greetings[greetingIndex]}
                     </h2>
-                    <p className="mt-1.5 text-sm text-white/55">{voiceStatusLine.idle}</p>
+                    <p className="mt-1.5 text-sm text-white/80">{voiceStatusLine.idle}</p>
                   </div>
                   {linkedAction && <AssistantActionCard actionId={linkedAction} />}
                   <div className="w-full">{composer}</div>

@@ -42,6 +42,13 @@ function key(speaker: BaseAudioContext, deep: number) {
   return buffer;
 }
 
+/** How a voice reaches you: full beside you, and still there from the far end of the room. */
+export function voiceFrom(from: { x: number; z: number; turn: number }, spot: { x: number; z: number }) {
+  const { side } = hearing(from, spot), away = Math.hypot(spot.x - from.x, spot.z - from.z);
+  return { loud: 0.22 + 0.78 * softly((13 - away) / 11), side };
+}
+export type Voice = ReturnType<typeof voiceFrom>;
+
 /** The five computers and their keyboards, quiet until you walk up to them. */
 export function deskSounds(speaker: BaseAudioContext, to: AudioNode) {
   const all = new GainNode(speaker, { gain: 1 }), air = rushing(speaker), keys = Array.from({ length: 9 }, (_, i) => key(speaker, i > 6 ? 0.62 : 1)), running: AudioScheduledSourceNode[] = [];

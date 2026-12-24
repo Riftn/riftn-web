@@ -8,11 +8,11 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock('./usePhoneCheck', () => ({ usePhoneCheck: () => ({ widget: null, check: async () => ({ deviceId: 'd', turnstileToken: 't' }) }) }));
 const loginMethods = vi.hoisted(() => ({ loginMethodsEnabled: vi.fn(async () => true)}));
 vi.mock('@/lib/login-methods', () => loginMethods);
-vi.mock('wagmi', () => ({
-  useAccount: () => ({ isConnected: false }), useConnectors: () => [],
-  useConnect: () => ({ connectAsync: vi.fn() }), useDisconnect: () => ({ disconnectAsync: vi.fn() }),
+vi.mock('@/lib/wallet-runtime', () => ({
+  useWalletRuntime: () => ({ isConnected: false, connectors: [], connectAsync: vi.fn(), disconnectAsync: vi.fn() }),
 }));
 vi.mock('@/components/app/WagmiScope', () => ({ WagmiScope: ({ children }: any) => children }));
+vi.mock('@/lib/passkey-support', () => ({ usePasskeySupport: () => true }));
 const auth = vi.hoisted(() => ({
   isConnecting: false,
   isAuthenticated: false,
@@ -27,11 +27,10 @@ const auth = vi.hoisted(() => ({
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('@/hooks/use-surface-draft', () => ({ useSurfaceDraft: (_key: string, value: string) => useState(value) }));
 vi.mock('@/lib/web3auth', () => ({ getWalletDeepLink: vi.fn(), isMobileDevice: () => false, isWalletInAppBrowser: () => false }));
-vi.mock('@/lib/wagmi', () => ({ clearWagmiStorage: vi.fn() }));
 vi.mock('@/lib/passkey-login', () => ({ PasskeyCancelledError: class extends Error {}, PasskeyLoginError: class extends Error {}, PasskeyUnsupportedError: class extends Error {} }));
-vi.mock('@/lib/login-probes', () => ({ loginProbesSnapshot: () => ({ passkey: true, telegram: false }), resolveLoginProbes: vi.fn() }));
 vi.mock('./LoginSavedProfiles', () => ({ LoginSavedProfiles: () => null }));
 vi.mock('./LoginWalletsStep', () => ({
+  warmWalletKit: vi.fn(),
   LoginWalletsStep: ({ onWalletConnect }: { onWalletConnect: (wallet: 'metamask', connect: () => void) => void }) => (
     <button onClick={() => onWalletConnect('metamask', () => {})}>MetaMask</button>
   ),

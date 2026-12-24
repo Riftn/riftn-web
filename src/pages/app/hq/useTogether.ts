@@ -4,7 +4,7 @@ import { DEHUB_API_BASE, getAuthToken, isTokenExpired, refreshTokenShared } from
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 import type { enter } from './scene';
 import type { Spot, Visitor } from './visitors';
-import { act, hear, settle, write, type Heard, type Said } from './chat-log';
+import { act, hear, note, settle, write, type Heard, type Said } from './chat-log';
 
 export type { Said };
 
@@ -55,7 +55,7 @@ export function signIn(embedded: boolean, signal: AbortSignal): Promise<string> 
 export type Turn = { who: number; text: string; audio?: string | null };
 
 /** Shares HQ with everyone else who has it open: where they stand, what they say, and their voices. */
-export function useTogether({ game, on, embedded, account, onTalk, onParty, onCue }: {
+export function useTogether({ game, on, embedded, account, onTalk, onParty, onCue, onSaid }: {
   game: RefObject<ReturnType<typeof enter> | null>; on: boolean; embedded: boolean; account: string;
   /** The team has fresh news for everyone in HQ. */
   onTalk: (turns: Turn[]) => void;
@@ -63,6 +63,8 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
   onParty: (who: string) => void;
   /** The conversation everyone in the room is about to hear. */
   onCue: (cue: Cue) => void;
+  /** Somebody typed something just now, you included. `key` is the same on every screen. */
+  onSaid: (text: string, key: string, own: boolean) => void;
 }) {
     const [state, setState] = useState<'joining' | 'in' | 'moved'>('joining');
   const [guest, setGuest] = useState(true);
@@ -70,7 +72,7 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
   const [people, setPeople] = useState<Visitor[]>([]);
   const [lines, setLines] = useState<Said[]>([]);
   const [waves, setWaves] = useState(0);
-  const told = useRef({ onTalk, onParty, onCue, lines }); told.current = { onTalk, onParty, onCue, lines };
+  const told = useRef({ onTalk, onParty, onCue, onSaid, lines }); told.current = { onTalk, onParty, onCue, onSaid, lines };
   const line = useRef<Socket | null>(null);
   /** Every id you have had here: coming back after a dropped connection gives you a new one. */
   const mineIds = useRef(new Set<string>());
@@ -164,7 +166,7 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
         }
         seated = true; flush.current();
       });
-      socket.on('chat', (said: Heard) => { add([said]); if (said.from !== mine) game.current?.others.say(said.from, said.text); });
+      socket.on('chat', (said: Heard) => { add([said]); if (said.from !== mine) game.current?.others.say(said.from, said.text); told.current.onSaid(said.text, said.id + said.text, said.from === mine); });
       // The same account opened HQ somewhere else, and the newest one stays.
       socket.on('closed', () => { setState('moved'); show([]); socket?.disconnect(); });
       if (!embedded) {
@@ -195,5 +197,6 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
   const cue = useCallback((next: Cue) => { line.current?.emit('cue', next); }, []);
   /** Whether a line in chat is your own, from before a reconnect too. */
   const own = useCallback(({ from }: Said) => !from || mineIds.current.has(from), []);
-  return { state, guest, me, own, people, lines, waves, say, emote, cue };
+  const answered = useCallback((name: string, text: string) => setLines(old => note(old, name, text)), []);
+  return { state, guest, me, own, answered, people, lines, waves, say, emote, cue };
 }
