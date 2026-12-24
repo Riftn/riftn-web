@@ -247,7 +247,10 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                 )}
               </div>
               {loading ? (
-                <Skeleton className="aspect-[1200/630] w-full rounded-2xl" />
+                <>
+                  <Skeleton className="aspect-[1200/630] w-full rounded-2xl" />
+                  <Skeleton className="h-[30rem] w-full rounded-2xl min-[540px]:h-[25rem]" />
+                </>
               ) : !stats?.code ? (
                 <AppState kind="error" size="compact" title={t("common.failedToLoad")} primaryAction={{ label: t("common.retry"), onClick: retry, loading: refreshing }} />
               ) : (
@@ -287,7 +290,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                       {BACKGROUNDS.map(({ id, icon }) => (
                         <button key={id} type="button" aria-pressed={background === id}
                           onClick={() => { setBackground(id); saveBackground(id); }}
-                          className="rounded-xl border border-white/15 bg-black/50 p-2 text-white/65 hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
+                          className="rounded-xl border border-white/15 bg-white/[0.04] p-2 text-white/65 hover:border-white/50 aria-pressed:border-white aria-pressed:bg-white/10 aria-pressed:text-white">
                           <svg viewBox="0 0 32 32" className="mx-auto h-8 w-8" aria-hidden="true">
                             <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.5" />
                           </svg>
@@ -314,12 +317,10 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                       <button type="button" key={value} aria-pressed={format === value} onClick={() => setFormat(value)}
                         className="min-h-10 rounded-full px-3 text-white/60 hover:text-white aria-pressed:bg-white/10 aria-pressed:text-white">{label}</button>
                     ))}
-                    {imgLoaded && (
-                      <a className="inline-flex min-h-10 items-center gap-1.5 px-2 text-white/80 hover:text-white"
-                        href={`${shareImageUrl}&download=1`} download={`riftn-${stats.code}-${background}-${design}-${format}.png`}>
-                        <Download className="h-4 w-4" />{t("common.download")}
-                      </a>
-                    )}
+                    <a className={`inline-flex min-h-10 items-center gap-1.5 px-2 text-white/80 hover:text-white ${imgLoaded ? '' : 'invisible'}`}
+                      href={`${shareImageUrl}&download=1`} download={`riftn-${stats.code}-${background}-${design}-${format}.png`}>
+                      <Download className="h-4 w-4" />{t("common.download")}
+                    </a>
                     <button type="button" disabled={refreshing} onClick={retry} aria-label={_copy("copy.7ce64141b163", { defaultValue: " Refresh" })} className="p-3 text-white/60 hover:text-white">
                       <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
                     </button>

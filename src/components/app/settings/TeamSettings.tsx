@@ -634,13 +634,13 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
               <h3 className={SETTINGS_HEADING_CLASS}>{t('teamAccess.teamsHeading', 'Accounts you help run')}</h3>
               <div className="space-y-2">
                 {teams.map((team) => (
-                  <div key={team.owner.address} className="flex items-center gap-3 rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
+                  <div key={team.owner.address} onClick={busy ? undefined : () => void open(team.owner.address)} className="flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
                     <Face person={team.owner} />
                     <PersonLine person={team.owner} extra={roleCopy(t, team.role).title} />
-                    <Button type="button" variant="secondary" className={cn(SETTINGS_CONTROL_CLASS, 'text-red-300')} disabled={busy === team.owner.address} onClick={() => void leave(team.owner.address)}>
+                    <Button type="button" variant="secondary" className={cn(SETTINGS_CONTROL_CLASS, 'text-red-300')} disabled={busy === team.owner.address} onClick={(e) => { e.stopPropagation(); void leave(team.owner.address); }}>
                       {t('teamAccess.leave', 'Leave')}
                     </Button>
-                    <Button type="button" className="h-9 rounded-xl" loading={busy === team.owner.address} disabled={busy === team.owner.address} onClick={() => void open(team.owner.address)}>
+                    <Button type="button" className="h-9 rounded-xl" loading={busy === team.owner.address} disabled={busy === team.owner.address} onClick={(e) => { e.stopPropagation(); void open(team.owner.address); }}>
                       {t('teamAccess.open', 'Open')}
                     </Button>
                   </div>

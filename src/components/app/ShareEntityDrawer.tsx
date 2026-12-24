@@ -56,6 +56,8 @@ interface ShareEntityDrawerProps {
     detail?: string;
     onRepost: () => Promise<void> | void;
   };
+  /** The share moved on to the composer: a sheet waiting behind this one should close too. */
+  onLeave?: () => void;
 }
 
 function ShareAction({
@@ -91,10 +93,12 @@ export function ShareEntityDrawer({
   shareTitle,
   postCategory,
   repost,
+  onLeave,
 }: ShareEntityDrawerProps) {
   const { t: _copy } = _useCopy();
   const { openPostModal } = useGlobalDropZone();
-  const [dmOpen, setDmOpen] = useState(false);
+  // The people picker replaces this sheet, and the caller hears it closed once that is done too.
+  const [toDm, setToDm] = useState<'no' | 'leaving' | 'open'>('no');
   const [reposting, setReposting] = useState(false);
 
   const link = parseDehubLink(url);
@@ -143,7 +147,7 @@ export function ShareEntityDrawer({
 
   return (
     <>
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer open={open && toDm === 'no'} onOpenChange={onOpenChange}>
         <DrawerContent column glass className="max-h-[60dvh]" data-no-navigate>
           <DrawerHeader className="sr-only">
             <DrawerTitle>{_copy("copy.29887a5ff984", { defaultValue: "Share" })}</DrawerTitle>
@@ -160,12 +164,12 @@ export function ShareEntityDrawer({
               label={_copy("copy.20e392c29da3", { defaultValue: "Send in a message" })}
               detail="Share it directly with someone"
               onClick={() => {
-                onOpenChange(false);
+                setToDm('leaving');
                 trackShare('dm', { kind: link?.kind });
                 reportShare();
                 // The sheet animates out first; opening both at once leaves the
                 // outgoing drawer's scrim over the new one.
-                setTimeout(() => setDmOpen(true), 250);
+                setTimeout(() => setToDm('open'), 250);
               }}
             />
             {repost && (
@@ -182,6 +186,7 @@ export function ShareEntityDrawer({
               detail="Write a post with it attached"
               onClick={() => {
                 onOpenChange(false);
+                onLeave?.();
                 trackShare('feed', { kind: link?.kind });
                 reportShare();
                 setTimeout(() => openPostModal(url, postCategory), 250);
@@ -199,9 +204,9 @@ export function ShareEntityDrawer({
         </DrawerContent>
       </Drawer>
 
-      {dmOpen && (
+      {toDm === 'open' && (
         <Suspense fallback={null}>
-          <ShareToDmModal open={dmOpen} onOpenChange={setDmOpen} url={url} />
+          <ShareToDmModal open onOpenChange={(next) => { if (!next) { setToDm('no'); onOpenChange(false); } }} url={url} />
         </Suspense>
       )}
     </>

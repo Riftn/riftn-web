@@ -160,7 +160,8 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
   };
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <>
+    <Drawer open={open && !sendOpen} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg">{t('wholeSale.title', 'Whole post')}</DrawerTitle>
@@ -311,19 +312,19 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
             </p>
           </div>
         </div>
-
-        {isSeller && sale.winner && (
-          <SendFractionsDrawer
-            tokenId={sale.tokenId}
-            chainId={sale.chainId}
-            open={sendOpen}
-            onOpenChange={(v) => { setSendOpen(v); if (!v) void check(); }}
-            presetTo={sale.winner}
-            presetQuantity={1000}
-          />
-        )}
       </DrawerContent>
     </Drawer>
+    {isSeller && sale.winner && (
+      <SendFractionsDrawer
+        tokenId={sale.tokenId}
+        chainId={sale.chainId}
+        open={sendOpen}
+        onOpenChange={(v) => { setSendOpen(v); if (!v) void check(); }}
+        presetTo={sale.winner}
+        presetQuantity={1000}
+      />
+    )}
+    </>
   );
 }
 

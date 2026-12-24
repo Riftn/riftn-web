@@ -63,3 +63,14 @@ html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] :i
   background: rgb(0 0 0 / 0.05) !important;
 }
 html:is([data-theme="light"], [data-system-tone="light"]) [data-welcome-flow] [data-welcome-caret] { background: #0b0b0d; }
+
+/* Your look: the three families share the row, so none of them hides past its edge. */
+[data-welcome-themes] > div > div:first-child {
+  gap: 0.5rem;
+}
+[data-welcome-themes] > div > div:first-child > button {
+  width: calc((100% - 1rem) / 3);
+}
+[data-welcome-themes] > div > div:first-child > button > [data-theme-option] {
+  width: 100%;
+}
