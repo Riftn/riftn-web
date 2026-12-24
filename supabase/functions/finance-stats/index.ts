@@ -289,7 +289,7 @@ async function readDatabase(r: Reading, dhbUsd: number) {
         q.eq('status', 'succeeded')),
       selectAll<{ model: string; created_at: string }>('ai_free_generations', 'model, created_at'),
     ]);
-    for (const j of jobs) push(r, 'cost', 'ai_generation_cost', j.created_at, jobProviderCostUsd(Number(j.price_dhb), j.model));
+    for (const j of jobs) push(r, 'cost', 'ai_generation_cost', j.created_at, jobProviderCostUsd(Number(j.price_dhb), j.model, j.created_at));
     let unpriced = 0;
     for (const f of free) {
       const cost = freeJobProviderCostUsd(f.model);

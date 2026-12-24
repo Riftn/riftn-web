@@ -8,7 +8,7 @@
  * filled with an estimate.
  */
 
-import { DHB_USD_PEG, MARKUP, MARKUP_OVERRIDES, providerCostUsd, type JobKind } from '../_shared/ai-pricing.ts';
+import { DHB_USD_PEG, MARKUP, providerCostUsd, type JobKind } from '../_shared/ai-pricing.ts';
 
 export type FinanceKind = 'revenue' | 'cost';
 
@@ -84,19 +84,28 @@ export function spreadMonthAmount(source: string, month: string, usd: number, th
   return days.map((date) => ({ date, source, usd: usd / days.length }));
 }
 
+/** When every model moved to the same 25% margin, and the markups before it. */
+const FLAT_MARGIN_SINCE = '2026-12-24T12:00';
+const OLD_MARKUPS: Record<string, number> = {
+  'z-image-turbo': 0.1,
+  'gemini-3.1-flash-image': 0.1,
+  'veo-3.1-fast': 0.3,
+  'veo-3.1': 0.3,
+};
+const oldMarkup = (model: string) => model.startsWith('venice-') ? 0 : OLD_MARKUPS[model] ?? 0.2;
+
 /**
  * What the provider charged for one paid generation, recovered from what the
  * creator was charged for it.
  *
  * Retail is provider cost x (1 + markup) converted at the gateway peg and
  * rounded up to whole DHB (see _shared/ai-pricing.ts), so dividing the markup
- * back out gives the provider cost to within that rounding. Using the price
- * the job actually paid, rather than today's table, keeps an old job at the
- * cost it had on the day it ran.
+ * back out gives the provider cost to within that rounding. Jobs from before
+ * the flat 25% margin divide by the markup they were sold at.
  */
-export function jobProviderCostUsd(priceDhb: number, model: string): number {
+export function jobProviderCostUsd(priceDhb: number, model: string, createdAt?: string): number {
   if (!Number.isFinite(priceDhb) || priceDhb <= 0) return 0;
-  const markup = MARKUP_OVERRIDES[model] ?? MARKUP;
+  const markup = createdAt && createdAt < FLAT_MARGIN_SINCE ? oldMarkup(model) : MARKUP;
   return (priceDhb * DHB_USD_PEG) / (1 + markup);
 }
 

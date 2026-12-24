@@ -14,7 +14,7 @@ import { falQueueUrls } from "../_shared/fal-queue.ts";
 import { CREATOR_FAL_VIDEO_MODELS } from '../_shared/creator-fal-catalog.ts';
 import { buildCreatorFalVideoRequest } from '../_shared/creator-fal-input.ts';
 import { buildSeedance2Input, buildSeedance2Request, seedance2RoutingDecision, seedance2QuoteRoute } from '../_shared/seedance2-input.ts';
-import { quotePriceDhb } from '../_shared/ai-pricing.ts';
+import { MARKUP, quotePriceDhb } from '../_shared/ai-pricing.ts';
 import { AVATAR_MODEL, AVATAR_ENDPOINT, prepareAvatar, verifyAvatarQuote, avatarDeliveryReleased, type AvatarInputs } from '../_shared/creator-avatar.ts';
 import { referenceVideoDuration } from '../_shared/creator-reference-video.ts';
 import { requireDeHubAuth } from '../_shared/auth.ts';
@@ -68,7 +68,7 @@ const VIDEO_MODELS: Record<string, {
   falOmitAudio?: boolean;
 }> = {
   ...Object.fromEntries(Object.entries(VENICE_VIDEO_MODELS).map(([id, model]) => [id, {
-    id, name: model.name, description: 'Venice video at provider cost',
+    id, name: model.name, description: 'Venice video, priced from a live quote',
     supports: [model.imageRequired ? 'image-to-video' : 'text-to-video'],
     duration: '5–15s', provider: 'venice' as const,
   }])),
@@ -496,7 +496,7 @@ function buildFalInput(family: FalFamily, o: FalInputOptions): Record<string, un
         prompt,
         duration: `${snapDuration(duration, [4, 6, 8])}s`,
         aspect_ratio: aspectRatio === '9:16' ? '9:16' : '16:9',
-        resolution: snapResolution(resolution, ['720p', '1080p', '4k'], '720p'),
+        resolution: snapResolution(resolution, ['720p', '1080p'], '720p'),
         generate_audio: true,
         ...(sourceImage && { image_url: sourceImage }),
         ...(negativePrompt && { negative_prompt: negativePrompt }),
@@ -563,7 +563,7 @@ function buildFalInput(family: FalFamily, o: FalInputOptions): Record<string, un
         prompt,
         duration: `${snapDuration(duration, [5, 9])}s`,
         aspect_ratio: aspectRatio === '1:1' ? '16:9' : aspectRatio,
-        resolution: snapResolution(resolution, ['540p', '720p', '1080p'], '720p'),
+        resolution: snapResolution(resolution, ['540p', '720p'], '720p'),
         loop: false,
         ...(sourceImage && { image_url: sourceImage }),
       };
@@ -999,7 +999,7 @@ serve(async (req) => {
           hasVideoReferences: !!videoUrls?.length,
           hasInlineMedia: ![sourceImage, endFrameUrl, ...(referenceImageUrls ?? []), ...(audioUrls ?? []), ...(videoUrls ?? [])].filter(Boolean).every(kieUsableUrl),
         }, !!kieKey());
-        providerPriceDhb = quotePriceDhb('video', model, { durationSeconds: validatedDuration, videoProvider: seedanceRoute.provider }) ?? undefined;
+        providerPriceDhb = quotePriceDhb('video', model, { durationSeconds: validatedDuration }) ?? undefined;
         if (!providerPriceDhb) throw new Error('The selected video route has no verified price');
         console.log('[video-routing]', { model, ...seedanceRoute });
       } catch (error) {
@@ -1082,7 +1082,7 @@ serve(async (req) => {
         return await recordGeneration(charged, new Response(JSON.stringify({
           status: 'starting', predictionId: result.queue_id, provider: 'venice',
           veniceModel: result.model, downloadUrl: result.download_url,
-          providerCostUsd: charged.priceDhb / 1000, markup: 0,
+          providerCostUsd: charged.priceDhb / 1000 / (1 + MARKUP), markup: MARKUP,
         }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }));
       }
       const kieResponse = seedanceRoute?.provider === 'fal' ? null : await tryKieGeneration(model, {
@@ -1173,7 +1173,7 @@ async function handleVeniceStatus(queueId: string, ticket: any, wallet: string):
   const signed = await db.storage.from('creator-assets').createSignedUrl(path, 3600);
   if (signed.error || !signed.data?.signedUrl) throw new Error('Video link is pending. Reconnect to collect it.');
   const videoUrl = signed.data.signedUrl;
-  return new Response(JSON.stringify({ status: 'succeeded', predictionId: queueId, provider: 'venice', videoUrl, model: ticket.veniceModel, providerCostUsd: ticket.providerCostUsd, markup: 0 }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify({ status: 'succeeded', predictionId: queueId, provider: 'venice', videoUrl, model: ticket.veniceModel, providerCostUsd: ticket.providerCostUsd, markup: ticket.markup ?? 0 }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 }
 
 // ─── fal.ai generation ───

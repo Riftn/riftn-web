@@ -496,3 +496,6 @@ verify_jwt = false
 
 [functions.affiliate-invite-send]
   verify_jwt = false
+
+[functions.assistant-error-logs]
+verify_jwt = false

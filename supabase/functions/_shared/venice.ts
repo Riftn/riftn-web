@@ -1,4 +1,5 @@
-import { atCostDhb, isVeniceImage, VENICE_IMAGE_MODELS, veniceVideoOptions } from './venice-catalog.ts';
+import { MARKUP } from './ai-pricing.ts';
+import { isVeniceImage, VENICE_IMAGE_MODELS, veniceDhb, veniceVideoOptions } from './venice-catalog.ts';
 
 const BASE = 'https://api.venice.ai/api/v1';
 export class VeniceError extends Error {
@@ -46,8 +47,8 @@ export async function quoteVenice(modelId: string, opts: { durationSeconds?: num
   if (typeof cost !== 'number') throw new VeniceError('Venice did not return a valid price');
   const quantity = opts.quantity ?? 1;
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 4) throw new Error('Invalid generation quantity');
-  const priceDhb = atCostDhb(cost) * quantity;
-  return { priceDhb, priceUsd: priceDhb / 1000, provider: 'venice', markup: 0 };
+  const priceDhb = Math.round(veniceDhb(cost, MARKUP) * quantity * 1_000) / 1_000;
+  return { priceDhb, priceUsd: priceDhb / 1000, provider: 'venice', markup: MARKUP };
 }
 
 export async function generateVeniceImage(modelId: string, prompt: string, aspect = '1:1') {
