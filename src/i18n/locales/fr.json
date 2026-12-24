@@ -27908,7 +27908,16 @@
     "retry": "Données de la communauté indisponibles · Réessayer",
     "boardTitle": "Missions de la communauté",
     "boardIntro": "Ce que nous visons ensemble. Dès qu'une mission est atteinte, la suivante s'ouvre.",
-    "stage": "Mission {{n}} sur {{total}}",
+    "stage": "Objectif {{n}} sur {{total}}",
+    "timeLeft": {
+      "today": "{{time}} restantes aujourd'hui",
+      "month": "{{time}} avant la fin de {{month}}",
+      "year": "{{time}} avant la fin de {{year}}",
+      "days": "j",
+      "hours": "h",
+      "minutes": "min",
+      "seconds": "s"
+    },
     "allDone": "Toutes les missions accomplies",
     "toGo": "Encore {{remaining}}",
     "best": "Meilleur jour à ce jour : {{value}} le {{date}}",
@@ -27952,10 +27961,10 @@
       "activeMonthly": "Utilisateurs actifs par mois"
     },
     "periods": {
-      "agents": "Agents ayant utilisé un outil au cours des 30 derniers jours",
-      "activeDaily": "Aujourd'hui jusqu'à présent (UTC)",
+      "agents": "30 derniers jours",
+      "activeDaily": "Aujourd'hui",
       "registered": "Comptes actuels hors base historique",
-      "activeMonthly": "30 derniers jours, aujourd'hui compris"
+      "activeMonthly": "30 derniers jours"
     }
   },
   "tokenPacks": {

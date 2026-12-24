@@ -27084,7 +27084,16 @@
     "retry": "Daneyên civakê ne berdest in · Dîsa biceribîne",
     "boardTitle": "Mîsyonên civakê",
     "boardIntro": "Ew tiştê ku em bi hev re digihîjin. Dema ku armancek pêk tê, ya din vedibe.",
-    "stage": "Mîsyona {{n}} ya {{total}}",
+    "stage": "Armanc {{n}} ji {{total}}",
+    "timeLeft": {
+      "today": "Îro {{time}} maye",
+      "month": "{{time}} heta dawiya {{month}} maye",
+      "year": "{{time}} heta dawiya {{year}} maye",
+      "days": "r",
+      "hours": "st",
+      "minutes": "dq",
+      "seconds": "çrk"
+    },
     "allDone": "Hemû mîsyon hatin qedandin.",
     "toGo": "{{remaining}} biçin",
     "best": "Rojê herî baş heta niha: {{value}} li ser {{date}}",
@@ -27128,10 +27137,10 @@
       "activeMonthly": "Bikarhênerên mehane yên çalak"
     },
     "periods": {
-      "agents": "Agentên ku di 30 rojên dawî de amûrek bikar anîne",
-      "activeDaily": "Heta niha îro (UTC)",
+      "agents": "30 rojên dawî",
+      "activeDaily": "Heta niha îro",
       "registered": "Hesabên heyî, ji bilî bingeha kevnar",
-      "activeMonthly": "30 rojên dawî, îro jî tê de"
+      "activeMonthly": "30 rojên dawî"
     }
   },
   "tokenPacks": {
