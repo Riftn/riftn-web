@@ -451,7 +451,7 @@ async function signWithProvider(
     signature = await waitForWalletSignature<string>(() => provider.request({
       method: 'personal_sign',
       params: [encodedMessage, address],
-    })) as string;
+    }), provider) as string;
   } catch (e) {
     const error = e as { code?: number; message?: string };
     if (error?.code !== -32602 && !/invalid params|invalid parameters/i.test(error?.message ?? '')) throw e;
@@ -459,7 +459,7 @@ async function signWithProvider(
     signature = await waitForWalletSignature<string>(() => provider.request({
       method: 'personal_sign',
       params: [address, encodedMessage],
-    })) as string;
+    }), provider) as string;
   }
 
   return { ...challenge, signature };

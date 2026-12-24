@@ -47,3 +47,20 @@ describe('wallet relay readiness', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+it('reconnects when the person comes back from the wallet app, and does not count the time away', async () => {
+  vi.useFakeTimers();
+  try {
+    const relay = { connected: true, restartTransport: vi.fn().mockResolvedValue(undefined) };
+    let answer!: (value: string) => void;
+    const signed = waitForWalletSignature(() => new Promise<string>(resolve => { answer = resolve; }), { client: { core: { relayer: relay } } }, 1000);
+    vi.advanceTimersByTime(900);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(relay.restartTransport).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(900);
+    answer('0xsigned');
+    await expect(signed).resolves.toBe('0xsigned');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(relay.restartTransport).toHaveBeenCalledTimes(1);
+  } finally { vi.useRealTimers(); }
+});
