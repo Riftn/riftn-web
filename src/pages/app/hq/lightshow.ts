@@ -14,7 +14,7 @@ export const palettes = [
 ];
 
 /** One clock for every light that joins a party. `swing` is how far a light drops between two beats. */
-const show = { party: { value: 0 }, beat: { value: 0 }, swing: { value: 1 }, one: { value: new T.Color() }, two: { value: new T.Color() }, act: { value: 0 } };
+export const show = { party: { value: 0 }, beat: { value: 0 }, swing: { value: 1 }, one: { value: new T.Color() }, two: { value: new T.Color() }, act: { value: 0 } };
 const uniforms = 'uniform float party, beat, swing; uniform vec3 one, two; uniform float act;';
 
 /** Adds the show to a plain material: the code sees `diffuseColor` and may change it. */

@@ -11,6 +11,10 @@ import time
 import urllib.request
 
 
+# Seedance per billable second, a 25% margin over fal's $0.132 draft and $0.698 final second.
+SEEDANCE_TARIFFS = {'MABOROSHI_DRAFT_MICROS_PER_SECOND': '177000', 'MABOROSHI_HD_MICROS_PER_SECOND': '932000'}
+
+
 def run(*args):
     subprocess.run(args, check=True)
 
@@ -57,8 +61,7 @@ def install(revision):
             'MABOROSHI_MEDIA_SECRET': secrets.token_hex(32),
             'MABOROSHI_MESH_PYTHON': str(base / 'mesh-venv/bin/python'),
             'MABOROSHI_PREPARE_MICROS': '1000000',
-            'MABOROSHI_DRAFT_MICROS_PER_SECOND': '160000',
-            'MABOROSHI_HD_MICROS_PER_SECOND': '850000',
+            **SEEDANCE_TARIFFS,
         }
         fd = os.open(config, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, 'w') as output:
@@ -66,7 +69,7 @@ def install(revision):
                 output.write(f'{key}="{value}"\n')
     # Retire the one-use credential form and migrate its initial retail tariff.
     lines = [line for line in config.read_text().splitlines() if not line.startswith(('MABOROSHI_SETUP_', 'REPLICATE_', 'ENHANCOR_'))]
-    tariffs = {'MABOROSHI_DRAFT_MICROS_PER_SECOND': '160000', 'MABOROSHI_HD_MICROS_PER_SECOND': '850000'}
+    tariffs = dict(SEEDANCE_TARIFFS)
     tariffs.update(MABOROSHI_KLING_MICROS_PER_SECOND='280000', MABOROSHI_KLING_OVERHEAD_MICROS='350000')
     lines = [f'{key}="{tariffs[key]}"' if (key := line.partition('=')[0]) in tariffs else line for line in lines]
     present = {line.partition('=')[0] for line in lines}

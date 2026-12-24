@@ -111,10 +111,15 @@ html[data-system-tone="light"] .login-stack-corner {
 .login-stack__title {
   position: relative;
   margin-top: -64px;
-  --ls-ink: #fff;
+  /* The logo and headline are painted as backgrounds, and browsers that force
+     dark mode (Samsung Internet) darken light backgrounds: both went near-black
+     on the dark sheet. So the ink is written as its opposite, which is already
+     dark and left alone, and invert(1) in --ls-shade turns it back.
+     Shown: #fff, Hazy #efe4ff, Osaka #ffe1f0. Light themes do the same below. */
+  --ls-ink: #000;
 }
-html[data-theme="hazy"] .login-stack__title { --ls-ink: #efe4ff; }
-html[data-theme="osaka"] .login-stack__title { --ls-ink: #ffe1f0; }
+html[data-theme="hazy"] .login-stack__title { --ls-ink: #101b00; }
+html[data-theme="osaka"] .login-stack__title { --ls-ink: #001e0f; }
 .login-stack__logo {
   position: absolute;
   left: 0;
@@ -151,16 +156,20 @@ html[data-theme="osaka"] .login-stack__title { --ls-ink: #ffe1f0; }
    each line, a darker lip at the foot of the logo, and a tight shadow just
    under the letters. Light themes get the same in ink. */
 .login-stack__title {
-  /* Mixed from the theme's own ink, so tinted themes keep their colour. */
-  --ls-face: linear-gradient(180deg, var(--ls-ink) 0%, color-mix(in srgb, var(--ls-ink) 94%, #8a8f99) 50%, color-mix(in srgb, var(--ls-ink) 84%, #8a8f99) 90%, color-mix(in srgb, var(--ls-ink) 55%, #8a8f99) 100%);
-  --ls-face-text: linear-gradient(180deg, var(--ls-ink) 0%, color-mix(in srgb, var(--ls-ink) 95%, #8a8f99) 45%, color-mix(in srgb, var(--ls-ink) 80%, #8a8f99) 80%, color-mix(in srgb, var(--ls-ink) 72%, #8a8f99) 100%);
-  --ls-shade: drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.55)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+  /* Mixed from the theme's own ink, so tinted themes keep their colour. The
+     grey is #8a8f99, inverted like the ink. */
+  --ls-face: linear-gradient(180deg, var(--ls-ink) 0%, color-mix(in srgb, var(--ls-ink) 94%, #757066) 50%, color-mix(in srgb, var(--ls-ink) 84%, #757066) 90%, color-mix(in srgb, var(--ls-ink) 55%, #757066) 100%);
+  --ls-face-text: linear-gradient(180deg, var(--ls-ink) 0%, color-mix(in srgb, var(--ls-ink) 95%, #757066) 45%, color-mix(in srgb, var(--ls-ink) 80%, #757066) 80%, color-mix(in srgb, var(--ls-ink) 72%, #757066) 100%);
+  --ls-shade: invert(1) drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.55)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
 }
 html[data-theme="light"] .login-stack__title,
 html[data-system-tone="light"] .login-stack__title {
-  --ls-face: linear-gradient(180deg, #2c313a 0%, #21252d 55%, #15181e 100%);
+  /* Shown: #2c313a to #15181e. A forced dark browser turns the sheet dark and
+     darkens these light opposites with it, so the words come back light. */
+  --ls-ink: #fff;
+  --ls-face: linear-gradient(180deg, #d3cec5 0%, #dedad2 55%, #eae7e1 100%);
   --ls-face-text: var(--ls-face);
-  --ls-shade: drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.22)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22));
+  --ls-shade: invert(1) drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.22)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22));
 }
 .login-stack__title .login-stack__logo-mark { background-color: var(--ls-ink); background-image: var(--ls-face); }
 .login-stack__title .login-stack__headline {

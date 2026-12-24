@@ -113,23 +113,23 @@ Every step above except the render is cheap to run. Normalising, the audio split
 - **Make you check first.** You approve the mask before paying, so fewer paid renders get thrown away.
 - **Charge no subscription.** You pay for the clip in front of you, and credit topped up on Riftn [never expires](/guides/dehub-creator-vs-higgsfield-ai-credits).
 
-![Cost of a 15-second swap: Higgsfield $7.20 at 1080p, $5.20 at 720p and $2.00 at 480p, against Riftn Maboroshi at $4.55 and Riftn Creator's Kling O3 swap at $3.02](/media/maboroshi/how/cost-chart-riftn.jpg)
+![Cost of a 15-second swap: Higgsfield $7.20 at 1080p, $5.20 at 720p and $2.00 at 480p, against Riftn Maboroshi at $4.55 and Riftn Creator's Kling O3 swap at $3.36](/media/maboroshi/how/cost-chart-riftn.jpg)
 
 **A 15-second clip, side by side:**
 
 - Higgsfield Genjutsu, 1080p: 144 credits, about **$7.20**, plan required
 - Higgsfield Genjutsu, 720p: 104 credits, about **$5.20**, plan required
 - Riftn Maboroshi, Kling route, with mask review and original audio: **$4.55**
-- Riftn Creator, Kling O3 Character Swap at 1080p: **$3.02**
+- Riftn Creator, Kling O3 Character Swap at 1080p: **$3.36**
 - Higgsfield Genjutsu, 480p: 40 credits, about **$2.00**, plan required
 
 **Shorter clips, where per-second billing wins:**
 
-- 5 seconds: Maboroshi **$1.75**, Creator swap **$1.01**
-- 10 seconds: Maboroshi **$3.15**, Creator swap **$2.02**
-- 15 seconds: Maboroshi **$4.55**, Creator swap **$3.02**
+- 5 seconds: Maboroshi **$1.75**, Creator swap **$1.12**
+- 10 seconds: Maboroshi **$3.15**, Creator swap **$2.24**
+- 15 seconds: Maboroshi **$4.55**, Creator swap **$3.36**
 
-![Per-length prices on Riftn: $1.75, $3.15 and $4.55 on Maboroshi, and $1.01, $2.02 and $3.02 on Creator's Kling O3 swap, under Higgsfield's 15-second lines](/media/maboroshi/how/cost-per-second-riftn.jpg)
+![Per-length prices on Riftn: $1.75, $3.15 and $4.55 on Maboroshi, and $1.12, $2.24 and $3.36 on Creator's Kling O3 swap, under Higgsfield's 15-second lines](/media/maboroshi/how/cost-per-second-riftn.jpg)
 
 Two honest caveats. If all you need is a 480p clip and you already pay for a Higgsfield plan, its $2.00 is cheaper. And our Seedance Premium route at full 1080p costs much more than Higgsfield, at about $31 for 15 seconds, because it bills every input and output second at close to what the model costs us. We break that down in our [Higgsfield Genjutsu alternative guide](/guides/higgsfield-genjutsu-alternative).
 
@@ -174,7 +174,7 @@ In Maboroshi: Demucs for audio, Video Depth Anything for depth, SAM 3 Video for 
 
 ### Is Maboroshi cheaper than Higgsfield Genjutsu?
 
-At 720p and 1080p, yes. A 15-second clip costs $4.55 on Maboroshi's Kling route and $3.02 with Creator's Kling O3 Character Swap, against about $5.20 and $7.20 on Higgsfield. Neither Riftn option needs a subscription. Higgsfield's 480p option, at about $2.00, is cheaper if you already have a plan.
+At 720p and 1080p, yes. A 15-second clip costs $4.55 on Maboroshi's Kling route and $3.36 with Creator's Kling O3 Character Swap, against about $5.20 and $7.20 on Higgsfield. Neither Riftn option needs a subscription. Higgsfield's 480p option, at about $2.00, is cheaper if you already have a plan.
 
 ### What is Higgsfield Katana, and does Riftn have something like it?
 

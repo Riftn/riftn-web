@@ -21,6 +21,16 @@ export function nearby(x: number, z: number) {
   return best;
 }
 
+/** Who you are standing right on top of, or -1. */
+export function tooClose(x: number, z: number, team: { x: number; z: number }[]) {
+  let best = -1, distance = 1.95;
+  team.forEach((one, i) => {
+    const delta = Math.hypot(x - one.x, z - one.z);
+    if (delta < distance) { best = i; distance = delta; }
+  });
+  return best;
+}
+
 type Spot = {x:number;z:number};
 export function route(start:Spot,end:Spot):Spot[] {
   const clear=(a:Spot,b:Spot)=>{

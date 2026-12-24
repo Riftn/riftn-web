@@ -111,16 +111,16 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     onTalk:turns=>heard.current.onTalk(turns),onParty:who=>heard.current.onParty(who),onCue:cue=>heard.current.onCue(cue)});
   const sound=useSound(), busyDesks=useRef<boolean[]>([]);
   const keyed=useRef(sound.tap);keyed.current=sound.tap;
-  const {around}=sound;
+  const {around}=sound, [facing,setFacing]=useState(-1);
   useEffect(()=>{
     if(arriving)return;
-    const timer=setInterval(()=>{const heard=game.current?.heard();if(heard)around(heard);},120);
+    const timer=setInterval(()=>{const room=game.current;if(room){around(room.heard());setFacing(room.close());}},120);
     return ()=>clearInterval(timer);
   },[around,arriving]);
-  const team=useTeam({game,sound,near:section<0 && !arriving?near:-1,desk,busy:busyDesks.current,
+  const [partying,setPartying]=useState(false), partyEnds=useRef(0);
+  const team=useTeam({game,sound,near:section<0 && !arriving?near:-1,desk,close:partying?-1:facing,busy:busyDesks.current,
     known:facts(live.data?.items??[],lists.map(list=>(list??[]).filter(row=>!row.is_private && row.title).slice(0,8).map(({id,title})=>({id,title})))),
     alarm,crowd:together.people.length>0,lead:together.cue});
-  const [partying,setPartying]=useState(false), partyEnds=useRef(0);
   const cheering=(channels:string[],what:string)=>{
     partyEnds.current=Date.now()+PARTY_MS;setPartying(true);
     void sound.play('/sounds/hq/high-voltage.mp3');

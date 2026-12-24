@@ -12,7 +12,7 @@
  * tables in sync" test would sit there unexecuted while the tables drifted.
  * Quoting from one side removes the question.
  *
- * Prices are in DHB. Retail is provider cost x (1 + MARKUP), converted at the
+ * Prices are in DHB. Retail is provider cost / (1 - MARGIN), converted at the
  * gateway peg, which makes 1,000 DHB = $1 of generation.
  */
 
@@ -21,125 +21,76 @@ import { CREATOR_FAL_IMAGE_MODELS, CREATOR_FAL_VIDEO_MODELS } from './creator-fa
 /** Sale price of one DHB, matching the fiat gateway peg. */
 export const DHB_USD_PEG = 0.001;
 
-/**
- * Default markup over provider cost — 20% wherever MARKUP_OVERRIDES below
- * does not band a model up or down.
- *
- * Was 100%. The thinner margin only works because provider cost is now the
- * kie.ai rate wherever kie serves the model (see the tables below): kie
- * undercuts fal by 20-70% on those entries, so the sticker price falls on
- * both axes at once. Entries still bought from fal/Replicate keep their old
- * cost basis and get cheaper for the creator via the margin cut alone.
- *
- * At 20% there is no headroom for charging below cost: any entry here must be
- * the CEILING of what the routed provider can bill for that model across the
- * options the composer exposes (the resolution rule — see the kie-priced
- * video entries).
- */
-export const MARKUP = 0.2;
+/** Share of every sale kept as margin. The same on every model, no exceptions. */
+export const MARGIN = 0.25;
 
 /**
- * Per-model markup bands. Anything not listed pays the default MARKUP.
+ * The margin expressed as a markup over provider cost: price = cost / 0.75.
  *
- * The flat rate turned out to be wrong in both directions at once: too thin
- * to fund a free allowance out of margin, and not thin enough to matter on
- * the entry images. So the rate bands per model instead of moving for
- * everyone.
- *
- * The entry images drop to 10% because their absolute prices are pennies and
- * the round-up to whole DHB in quotePriceDhb already protects the floor —
- * z-image-turbo retails at $0.0066 and bills as 7 DHB, so the ceil adds back
- * most of what the band gives up.
- *
- * The two Veos rise to 30% because kie bills them flat per video: at 20%
- * they sat 46% and 20% under the main competitor's price, which is deeper
- * than anyone comparison-shops. At 30% they still undercut it (42% and 13%)
- * and the difference is what pays for the free allowance grants in
- * ai-plans.ts.
- *
- * The ceiling rule above survives banding: whatever the markup, the cost
- * entry must be the CEILING of what the routed provider can bill for that
- * model across the options the composer exposes, so no override may take the
- * price below the routed provider ceiling.
- *
- * Keys are bare model ids, looked up regardless of kind — so an id listed
- * here must stay unique across all four cost tables, the same convention the
- * tables themselves already rely on. The client display constants mirror
- * these bands (VIDEO_MARKUP_OVERRIDES / IMAGE_MARKUP_OVERRIDES in
- * src/constants); a band added here alone makes the video paywall understate
- * the debit and pass users the server will 402.
+ * It only holds while each cost entry below is the CEILING of what the routed
+ * provider can bill for that model across the options the composer exposes. A
+ * cheaper pick widens the margin; nothing may take the price below it. Costs
+ * were read off the providers' own price pages on 24 Dec 2026.
  */
-export const MARKUP_OVERRIDES: Record<string, number> = {
-  'z-image-turbo': 0.1,
-  'gemini-3.1-flash-image': 0.1,
-  'veo-3.1-fast': 0.3,
-  'veo-3.1': 0.3,
-};
+export const MARKUP = 1 / (1 - MARGIN) - 1;
 
 export type JobKind = 'image' | 'video' | 'model3d' | 'tool' | 'dub';
 export type TextureQuality = 'none' | 'standard' | 'HD';
 
-/**
- * Provider cost per image, in USD.
- *
- * The four entries marked `kie` are what kie.ai bills at the tier the
- * generation function requests (2K for the nano-bananas, basic/2K for
- * Seedream, 1K for Flux); the rest are still fal/gateway rates.
- */
+/** Provider cost per image, in USD, at the size the generation function requests. */
 export const IMAGE_COST_USD: Record<string, number> = {
   ...Object.fromEntries(Object.values(CREATOR_FAL_IMAGE_MODELS).map(m => [m.id, m.baseCostUsd])),
   'z-image-turbo': 0.006,
-  'gemini-3.1-flash-image': 0.01,
-  'gemini-2.5-flash': 0.02,
-  'qwen-image': 0.02,
-  'grok-imagine': 0.02,
-  'flux-2-pro': 0.025, // kie: $0.025 at 1K (fal was $0.03)
+  'gemini-3.1-flash-image': 0.067,
+  'gemini-2.5-flash': 0.067, // served by gemini-3.1-flash-image
+  'qwen-image': 0.03, // an edit; text to image is $0.02
+  'grok-imagine': 0.022,
+  'flux-2-pro': 0.045, // output plus one reference; text to image is $0.03
   'recraft-v4.1': 0.035,
-  'seedream-v4.5': 0.0325, // kie: $0.0325 flat (fal was $0.04)
+  'seedream-v4.5': 0.04,
   'flux-2-flex': 0.05,
-  'grok-2-image': 0.06,
+  'grok-2-image': 0.07,
   'ideogram-v3': 0.06,
-  'gemini-3-pro-image': 0.08,
-  'nano-banana-2': 0.06, // kie: $0.06 at 2K (fal was $0.08)
+  'gemini-3-pro-image': 0.134,
+  'nano-banana-2': 0.12, // 2K
   'flux-kontext-max': 0.08,
   'recraft-v4.1-vector': 0.08,
-  'nano-banana-pro': 0.09, // kie: $0.09 at 1K/2K (fal was $0.15)
+  'nano-banana-pro': 0.15, // 1K/2K
 };
 
 /**
  * Provider cost per video. `perSecond` bills by duration where the provider
- * does; the rest charge a flat rate whatever the length.
+ * does; the rest charge a flat rate whatever the length. `lengths` are the only
+ * clips a provider renders: a request in between is snapped down by
+ * generate-video, so it is billed at the length it gets. `minSeconds` is the
+ * shortest clip where any length goes.
  *
- * Entries marked `kie` are kie.ai's rate at the most expensive tier the
- * composer can reach on the kie route — 720p for the Seedances (the kie path
- * snaps them there), 1080p for Veo and Wan, audio-on for Kling — so a cheaper
- * pick widens the margin and an expensive one can never invert it. The two
- * Veos are the big win: kie bills them flat per video, so their `perSecond`
- * is gone and an 8-second render costs the same as a 4-second one.
+ * Each rate is the most expensive tier the composer can reach: 1080p where it
+ * is offered, sound on where the model has it.
  */
-export const VIDEO_COST_USD: Record<string, { base: number; perSecond?: number }> = {
-  ...Object.fromEntries(Object.values(CREATOR_FAL_VIDEO_MODELS).map(m => [m.id, { base: m.baseCostUsd, perSecond: m.perSecondCostUsd }])),
+export const VIDEO_COST_USD: Record<string, { base: number; perSecond?: number; minSeconds?: number; lengths?: number[] }> = {
+  ...Object.fromEntries(Object.values(CREATOR_FAL_VIDEO_MODELS).map(m => [m.id, { base: m.baseCostUsd, perSecond: m.perSecondCostUsd, minSeconds: m.minDuration }])),
   'ltx-video': { base: 0.085 },
   'ltx-13b': { base: 0.1, perSecond: 0.02 },
-  'luma-ray2-flash': { base: 0.2 },
-  'pixverse-v5': { base: 0.2 },
-  'minimax-video': { base: 0.22 },
-  'kling-2.5-turbo': { base: 0.21, perSecond: 0.042 }, // kie (fal was 0.07/s)
-  'veo-3.1-fast': { base: 0.325 }, // kie: flat per video, 1080p ceiling (fal was 0.15/s)
+  'luma-ray2-flash': { base: 0.4, perSecond: 0.08, lengths: [5, 9] }, // 720p ceiling
+  'pixverse-v5': { base: 0.4 }, // 5s at 1080p or 8s at 720p, whichever is picked
+  'minimax-video': { base: 0.5 },
+  'kling-2.5-turbo': { base: 0.35, perSecond: 0.07, lengths: [5, 10] },
+  'veo-3.1-fast': { base: 0.6, perSecond: 0.15, lengths: [4, 6, 8] },
   'hailuo-2.3-fast': { base: 0.33 },
   'hailuo-2.3': { base: 0.49 },
-  'kling-3.0-standard': { base: 0.5, perSecond: 0.1 }, // kie, audio on (fal was 0.126/s)
-  'runway-gen4': { base: 0.5 },
-  'wan-2.5': { base: 0.5, perSecond: 0.1 }, // routed to kie; 1080p ceiling matches the old fal rate
-  'wan-2.6': { base: 0.525, perSecond: 0.105 }, // kie 1080p ceiling (720p costs us 0.07/s)
-  'luma-ray2': { base: 0.65 },
-  'seedance-1.5-pro': { base: 0.65 },
-  'kling-3.0': { base: 0.675, perSecond: 0.135 }, // kie pro, audio on (fal was 0.168/s)
-  'seedance-2.0-fast': { base: 1.2095, perSecond: 0.2419 }, // fal 720p, official pricing checked 26 Oct 2026
-  'seedance-2.0': { base: 0.825, perSecond: 0.165 }, // kie 720p (fal was 0.31/s)
-  'kling-2.6-pro': { base: 1.1 },
-  'veo-3.1': { base: 1.275 }, // kie: flat per video, 1080p ceiling (fal was 0.40/s)
-  'seedance-2.5': { base: 1.575, perSecond: 0.315 }, // kie 720p (fal was 0.473/s)
+  'kling-3.0-standard': { base: 0.63, perSecond: 0.126, minSeconds: 3 },
+  'runway-gen4': { base: 0.5, perSecond: 0.05, lengths: [5, 10] },
+  'wan-2.5': { base: 0.75, perSecond: 0.15, lengths: [5, 10, 15] },
+  'wan-2.6': { base: 0.75, perSecond: 0.15, lengths: [5, 10, 15] },
+  'luma-ray2': { base: 0.9 },
+  'seedance-1.5-pro': { base: 0.6, perSecond: 0.12, minSeconds: 2 },
+  'kling-3.0': { base: 0.84, perSecond: 0.168, minSeconds: 3 },
+  'seedance-2.0-fast': { base: 1.2095, perSecond: 0.2419, minSeconds: 4 },
+  'seedance-2.0': { base: 1.517, perSecond: 0.3034, minSeconds: 4 },
+  'kling-2.6-pro': { base: 0.7, perSecond: 0.14, lengths: [5, 10] },
+  'veo-3.1': { base: 1.6, perSecond: 0.4, lengths: [4, 6, 8] },
+  'seedance-2.5': { base: 2.365, perSecond: 0.473, minSeconds: 4 },
 };
 
 /**
@@ -150,10 +101,10 @@ export const MODEL3D_COST_USD: Record<
   string,
   { base: number; textured?: number; hd?: number }
 > = {
-  'hunyuan3d-v2': { base: 0.06, textured: 3 },
-  'trellis': { base: 0.08, hd: 1.4 },
-  'tripo-2.5': { base: 0.2, hd: 1.5 },
-  'rodin-hyper3d': { base: 0.45, hd: 1.6 },
+  'hunyuan3d-v2': { base: 0.16, textured: 3 },
+  'trellis': { base: 0.02 },
+  'tripo-2.5': { base: 0.25, textured: 1.4, hd: 1.8 }, // $0.20 / $0.30 / $0.40 plus $0.05 for quads,
+  'rodin-hyper3d': { base: 0.4 },
 };
 
 /** Provider cost per single-shot tool run (audio, upscale, matting, STT). */
@@ -164,7 +115,7 @@ export const TOOL_COST_USD: Record<string, number> = {
   'aura-sr': 0.04,
   'ace-step': 0.05,
   'creative-upscaler': 0.08,
-  'minimax-music': 0.165,
+  'minimax-music': 0.03,
   // Cloning a host's voice for stage dubbing. Unlike everything else in this
   // table the provider does not bill per call — ElevenLabs instant cloning is
   // included in the plan. What it consumes is a VOICE SLOT, and the plan has a
@@ -209,21 +160,25 @@ export const TOOL_COST_USD: Record<string, number> = {
  * below cost. Which voice a stage actually uses is reported to the client for
  * display, and changes nothing about the bill.
  *
- * At 60 seconds and the default markup this is 111 DHB.
+ * At 60 seconds this is 124 DHB.
  */
 export const DUB_COST_USD: Record<string, { perSecond: number }> = {
   'dub-live': { perSecond: 0.0925 / 60 },
 };
 
 export interface QuoteOptions {
-  /** Derived by the server from required capabilities and configured provider access. */
-  videoProvider?: 'kie' | 'fal';
   /** Video length in seconds, for the models that bill per second. */
   durationSeconds?: number;
   /** Texture quality, for 3D. */
   quality?: TextureQuality;
   /** Images per run — the studio composer batches up to 4. */
   quantity?: number;
+}
+
+/** The clip length the provider renders, and bills, for a requested one. */
+function billedSeconds(entry: { minSeconds?: number; lengths?: number[] }, seconds: number): number {
+  if (!entry.lengths) return Math.max(seconds, entry.minSeconds ?? 0);
+  return Math.max(entry.lengths[0], ...entry.lengths.filter((length) => length <= seconds));
 }
 
 /** Provider cost in USD for one job, before markup. */
@@ -247,11 +202,8 @@ export function providerCostUsd(kind: JobKind, modelId: string, opts: QuoteOptio
     case 'video': {
       const entry = VIDEO_COST_USD[modelId];
       if (!entry) return null;
-      // Official fal standard 720p T2V $0.3034/s; I2V/R2V $0.3024/s.
-      // One verified ceiling covers the supported fal routes; normal Kie pricing stays unchanged.
-      if (modelId === 'seedance-2.0' && opts.videoProvider === 'fal') return 0.3034 * (opts.durationSeconds ?? 5);
       if (entry.perSecond && opts.durationSeconds) {
-        return entry.perSecond * opts.durationSeconds;
+        return entry.perSecond * billedSeconds(entry, opts.durationSeconds);
       }
       return entry.base;
     }
@@ -268,6 +220,11 @@ export function providerCostUsd(kind: JobKind, modelId: string, opts: QuoteOptio
   }
 }
 
+/** Whole DHB, rounded up, without floating point noise adding one. */
+function wholeDhb(usd: number): number {
+  return Math.ceil(Number((usd / DHB_USD_PEG).toFixed(6)));
+}
+
 /**
  * What to charge for one job, in DHB.
  *
@@ -279,15 +236,11 @@ export function quotePriceDhb(kind: JobKind, modelId: string, opts: QuoteOptions
   if (cost === null || !Number.isFinite(cost) || cost <= 0) return null;
 
   const quantity = Math.max(1, Math.floor(opts.quantity ?? 1));
-  const markup = MARKUP_OVERRIDES[modelId] ?? MARKUP;
   // Images in a batch are separate jobs, each drawn at its own rounded price,
   // so the batch quote is exactly the sum of its parts. Other quantities
   // (seconds of music, minutes of audio) are one job and round once.
-  if (kind === "image") return Math.ceil((cost * (1 + markup)) / DHB_USD_PEG) * quantity;
-  const retailUsd = cost * (1 + markup) * quantity;
-
-  // Whole DHB. Rounding up keeps a batch from costing less than its parts.
-  return Math.ceil(retailUsd / DHB_USD_PEG);
+  if (kind === "image") return wholeDhb(cost * (1 + MARKUP)) * quantity;
+  return wholeDhb(cost * (1 + MARKUP) * quantity);
 }
 
 /** Convenience for surfaces that want to show the dollar value of a balance. */

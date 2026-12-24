@@ -51,7 +51,8 @@ const DEFAULT_MODEL = BUILDER_MODELS[0].id;
 // Legacy picker keys the @assistant bridge may still send.
 const MODEL_ALIASES: Record<string, string> = { best: DEFAULT_MODEL, fast: "anthropic/claude-haiku-5.5" };
 
-const MARKUP = 1.3;
+/** Price over provider cost: a 25% margin, like every other generation. */
+const MARKUP = 1 / 0.75;
 const MAX_OUTPUT_TOKENS = 32000;
 /** What a typical turn writes — used for the "about $x per prompt" quote only. */
 const TYPICAL_OUTPUT_TOKENS = 12000;

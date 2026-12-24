@@ -62,17 +62,16 @@ describe('Seedance 2.0 verified provider contract', () => {
       expect(VIDEO_MODELS[model].resolutions).toEqual(['480p', '720p']);
     }
   });
-  it('quotes the selected provider while preserving cheaper compatible direct requests', () => {
+  it('quotes one price that covers every provider route', () => {
     const quote = (model: string, hints: Parameters<typeof seedance2QuoteRoute>[1], available = true) => {
       const route = seedance2QuoteRoute(model, hints, available);
-      const options = { durationSeconds: 5, videoProvider: route.provider };
+      const options = { durationSeconds: 5 };
       return { route, cost: providerCostUsd('video', model, options), price: quotePriceDhb('video', model, options) };
     };
-    expect(quote('seedance-2.0', {}).cost).toBeCloseTo(0.825);
+    expect(quote('seedance-2.0', {}).cost).toBeCloseTo(1.517);
     for (const hints of [{ hasEndFrame: true }, { hasAudioReferences: true }, { hasVideoReferences: true }, { hasInlineMedia: true }]) {
       expect(quote('seedance-2.0', hints).route.provider).toBe('fal');
-      expect(quote('seedance-2.0', hints).cost).toBeCloseTo(1.517);
-      expect(quote('seedance-2.0', hints).price).toBeGreaterThan(quote('seedance-2.0', {}).price!);
+      expect(quote('seedance-2.0', hints).price).toBe(quote('seedance-2.0', {}).price);
     }
     expect(quote('seedance-2.0', {}, false).route.reason).toBe('direct-provider-unavailable');
     expect(quote('seedance-2.0-fast', {}).cost).toBeCloseTo(1.2095);

@@ -1,7 +1,7 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 /**
  * fal.ai AI Tools Configuration
- * All tools use DHB pay-per-use with 20% markup
+ * All tools use DHB pay-per-use at a 25% margin
  */
 
 export interface AiToolModel {
@@ -23,9 +23,9 @@ export interface AiToolModel {
 export type AiToolCategory = 'music' | 'tts' | 'background-removal' | 'upscale' | 'speech-to-text';
 
 /**
- * Markup percentage (20% = 1.2x cost)
+ * A 25% margin: price = cost / 0.75
  */
-export const AI_TOOLS_MARKUP = 0.2;
+export const AI_TOOLS_MARKUP = 1 / 3;
 
 export const getToolCostUsd = (model: AiToolModel): number => {
   return model.baseCostUsd * (1 + AI_TOOLS_MARKUP);
@@ -46,7 +46,7 @@ export const AI_TOOL_MODELS: Record<string, AiToolModel> = {
     emoji: '🎵',
     category: 'music',
     tier: 'premium',
-    baseCostUsd: 0.165,
+    baseCostUsd: 0.03,
   },
   'ace-step': {
     id: 'ace-step',
