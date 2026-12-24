@@ -5,16 +5,18 @@ import { wantsAnswer, wishes } from './reactions';
 
 it('knows where a chat is kept, and nothing else', () => {
   expect(placeOf('1-2-026')).toEqual({ pair: '1-2', at: 26 });
-  for (const wrong of ['', '5-1-000', '1-2-', '../1-2-001', '1-2-0001']) expect(placeOf(wrong)).toBeUndefined();
+  for (const wrong of ['', '5-1-000', '1-2-', '../1-2-001', '1-2-26', '1-2-0001']) expect(placeOf(wrong)).toBeUndefined();
 });
 
 it('tells the story in order, starts it again at the end, and draws the rest from a bag', () => {
   const index = { '0-1': 25, '1-2': 50, '3-4': 0 };
   expect(nextChat(index, 7, () => 0, () => 0)).toBe('1-2-007');
   expect(nextChat(index, 50, () => 0, () => 0)).toBe('1-2-000');
+  expect(nextChat({ '1-2': 400 }, 100, () => 0, () => 0)).toBe('1-2-000');
+  expect(nextChat({ '1-2': 400 }, 7, () => 5, () => 0.9)).toBe('1-2-105');
   const bags: string[] = [];
   expect(nextChat(index, 7, bag => { bags.push(bag); return 0; }, () => 0.9)).toBe('0-1-000');
-  expect(bags).toEqual(['pairs', 'chat 0-1']);
+  expect(bags).toEqual(['chat 0-1']);
   expect(nextChat({}, 0, () => 0)).toBeUndefined();
 });
 

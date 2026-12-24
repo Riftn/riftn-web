@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { gameVoice } from '@/lib/game-voice/game-voice';
 import { away } from './away';
+import { draw, heardIt, heardOf, pickNew } from './bag';
 import { desks } from './floor';
 import { useChats, voiced } from './chats';
 import { lines, news, talks, type About, type Moment } from './lines';
@@ -28,18 +29,6 @@ const HELLO = { after: 2500, apart: 90000, again: 10 * 60000 };
 const WHISPER = { after: 5000, odds: 0.5, again: 6 * 60000 };
 /** Small talk that is one of the long chats: older pages don't know this number and stay quiet. */
 const LONG = 999;
-const left = new Map<string, number[]>();
-
-/** The next pick out of a shuffled bag, so nothing repeats until everything has had a turn. */
-export function draw(bag: string, size: number, random = Math.random) {
-  let rest = left.get(bag);
-  if (!rest?.length) {
-    rest = Array.from({ length: size }, (_, i) => i);
-    for (let i = size - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-    left.set(bag, rest);
-  }
-  return rest.pop()!;
-}
 
 /** Real work the team can point at, by what it is about. */
 export type Facts = Record<About, Pick<Work, 'id' | 'title' | 'stage'>[]>;
@@ -85,25 +74,29 @@ type Team = {
   /** How many. */
   people: number;
   embedded: boolean;
+  /** You are in HQ on another screen too, and that is the one that talks. */
+  elsewhere: boolean;
   /** Tells everyone in the room what the team is about to say. */
   lead: (cue: Cue) => void;
 };
 
 /** The five of them talking: hellos, small talk while you walk around, and cheering a launch. */
-export function useTeam({ game, sound, near, desk, close, busy, known, alarm, crowd, people, embedded, lead }: Team) {
+export function useTeam({ game, sound, near, desk, close, busy, known, alarm, crowd, people, embedded, elsewhere, lead }: Team) {
   const { say } = sound;
   const latest = useRef({ near, desk, close, busy, known, alarm, crowd, people, lead, loud: sound.on }); latest.current = { near, desk, close, busy, known, alarm, crowd, people, lead, loud: sound.on };
   const [chatty, setChatty] = useState(() => { try { return localStorage.getItem(CHOICE) !== 'off'; } catch { return true; } });
-  const calls = useRef(chatty); calls.current = chatty;
+  const calls = useRef(chatty); calls.current = chatty && !elsewhere;
   const fresh = useRef<{ turns: Turn[]; at: number } | null>(null), told = useRef(new Map<string, number>()), talking = useRef(0), led = useRef(0);
   const met = useRef<number[]>([]), greeted = useRef(0), spoke = useRef(0), leaned = useRef<number[]>([]);
   /** The latest line of each of the five, and who is in the middle of one. They can all talk at once, but nobody over themselves. */
   const latestLine = useRef(desks.map(() => 0)), mouths = useRef(new Set<number>()), partying = useRef(0), reaction = useRef(0);
   const company = useRef({ who: -1, until: 0 }), reacted = useRef(0);
   const engaged = useCallback((who: number) => company.current.who === who && Date.now() < company.current.until, []);
+  /** Someone is talking with you, so nobody starts anything new. What was already going on goes on around you. */
+  const withYou = useCallback(() => latest.current.desk >= 0 || Date.now() < company.current.until, []);
   const chats = useChats(chatty);
 
-  /** One line. True once it was heard to the end, or read in a bubble with the sound off. With the sound on there is never a bubble without a voice. */
+  /** One line, over whoever is talking, so ask first if that matters. True once it was heard to the end, or read in a bubble with the sound off. With the sound on there is never a bubble without a voice. */
   const speak = useCallback(async (who: number, from: string | ArrayBuffer | null, text: string, about?: string, quiet?: boolean) => {
     const mine = ++latestLine.current[who];
     mouths.current.add(who); spoke.current = Date.now();
@@ -134,10 +127,14 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
 
   /** Which of the many ways one of them takes something, or -1 when there is none to be heard right now. */
   const way = useCallback(async (who: number, mood: Mood, random = Math.random) => {
-    const size = reactions[who][mood].length, pick = random === Math.random ? draw(who + mood, size) : Math.floor(random() * size);
-    if (!latest.current.loud) return pick;
-    const found = await voiced(['r', who, mood, pick].join('-'), embedded);
-    return found ? Number(found.id.split('-')[3]) : -1;
+    const size = reactions[who][mood].length, bag = 'r' + who + mood, name = (at: number) => ['r', who, mood, at].join('-');
+    // With company everyone has to hear the same one, so what you have heard before can't count.
+    const pick = random === Math.random || !latest.current.people ? pickNew(bag, size) : Math.floor(random() * size);
+    const found = latest.current.loud ? await voiced(name(pick), embedded, heardOf(bag, size).map(name)) : { id: name(pick) };
+    if (!found) return -1;
+    const at = Number(found.id.split('-')[3]);
+    heardIt(bag, at);
+    return at;
   }, [embedded]);
   /** They take it that way, with a gesture to go with it. */
   const feel = useCallback(async (who: number, mood: Mood, pick: number, random = Math.random) => {
@@ -160,7 +157,10 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
     met.current[who] = Date.now();
     if (own && named >= 0) company.current = { who, until: Date.now() + WITH_MS };
     const pick = await way(who, mood, next);
-    if (await feel(who, mood, pick, next) && joins && mine === reaction.current && !mouths.current.has(other)) await feel(other, mood, await way(other, mood, next), next);
+    if (mine !== reaction.current) return;
+    // Two who are chatting finish the line they are on and listen.
+    talking.current++;
+    if (await feel(who, mood, pick, next) && joins && mine === reaction.current && !mouths.current.size) await feel(other, mood, await way(other, mood, next), next);
   }, [feel, way]);
 
   /** Answers a visitor: saved lines while they wait, then the real answer. */
@@ -190,35 +190,37 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
     await speak(who, audio ?? null, text);
   }, [feel, game, speak, tell, way]);
 
-  /** Two of them talk, until someone interrupts. */
+  /** Two of them talk, one conversation in the room at a time, until someone wants one of them for something else. */
   const converse = useCallback(async (said: { who: number; text: string; from: string | ArrayBuffer | null; about?: string }[]) => {
-    // Someone in the middle of talking with you is left out of it, and so is the rest of the conversation. Anyone else's goes on around you.
-    if (said.some(({ who, from }) => engaged(who) || (!from && latest.current.loud))) return false;
+    if (withYou() || mouths.current.size || said.some(({ from }) => !from && latest.current.loud)) return false;
     const mine = ++talking.current;
     for (const { who, text, from, about } of said) {
       if (mine !== talking.current || engaged(who) || !(await speak(who, from, text, about))) return false;
       await new Promise(done => setTimeout(done, 250));
     }
     return mine === talking.current;
-  }, [engaged, speak]);
+  }, [engaged, speak, withYou]);
   const small = useCallback((pick: number) => {
+    heardIt('talk', pick);
     return converse(talks[pick].map(([who, text], i) => ({ who, text, from: 'talk-' + pick + '-' + i })));
   }, [converse]);
   const report = useCallback((pick: number, title?: string) =>
     converse(news[pick].said.map(([who, text], i) => ({ who, text, from: 'news-' + pick + '-' + i, about: i ? undefined : title }))), [converse]);
   /** One of the long ones, or whichever can be heard instead of it. `lead` hears which one just before it starts. */
   const long = useCallback(async (id: string, lead?: (id: string) => void) => {
-    const before = talking.current, heard = latest.current.loud ? await voiced(id, embedded) : { id, said: [] };
+    const before = talking.current, heard = latest.current.loud ? await voiced(id, embedded, lead ? chats.past() : []) : { id, said: [] };
+    // Nothing new can be read out right now, and an old one is no treat.
+    if (heard && heard.id !== id && chats.known(heard.id)) return false;
     const found = heard && await chats.find(heard.id);
     if (!found || before !== talking.current || (heard.said.length && heard.said.length !== found.said.length)) return false;
-    lead?.(found.id);
+    lead?.(found.id); chats.begun(found.id);
     if (await converse(found.said.map(([who, text], i) => ({ who, text, from: heard.said[i] ?? null })))) chats.told(found.id);
     return true;
   }, [chats, converse, embedded]);
   const chat = useCallback(async () => {
-    const id = Math.random() < 0.8 ? chats.next(draw) : undefined, lead = (id: string) => latest.current.lead({ kind: 'talk', pick: LONG, about: id });
+    const id = Math.random() < 0.8 ? chats.next() : undefined, lead = (id: string) => latest.current.lead({ kind: 'talk', pick: LONG, about: id });
     if (id && await long(id, lead)) return;
-    const pick = draw('talk', talks.length);
+    const pick = pickNew('talk', talks.length);
     latest.current.lead({ kind: 'talk', pick });
     await small(pick);
   }, [chats, long, small]);
@@ -235,13 +237,13 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
     if (!lengthy && !(kind === 'news' ? news : talks)[pick]) return;
     led.current = Date.now();
     // Nobody here is interrupted.
-    if (!chatty || away() || latest.current.alarm || mouths.current.size || gameVoice.getState().live) return;
+    if (!calls.current || away() || latest.current.alarm || withYou() || mouths.current.size || gameVoice.getState().live) return;
     if (lengthy) { void long(about); return; }
     if (kind === 'talk') { void small(pick); return; }
     const fact = Object.values(latest.current.known).flat().find(({ id }) => id === about);
     // This page may not have the news yet, and then it can't say what it is about.
     if (fact?.title) { told.current.set(fact.title, told.current.size + 1); void report(pick, fact.title); }
-  }, [chatty, long, report, small]);
+  }, [long, report, small, withYou]);
   /** News made just now, said as soon as they have a moment. */
   const hear = useCallback((turns: Turn[]) => {
     if (Array.isArray(turns) && turns.every(({ who, text }) => desks[who] && typeof text === 'string')) fresh.current = { turns, at: Date.now() };
@@ -259,11 +261,11 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
     if (near < 0 || desk >= 0 || now - (met.current[near] ?? 0) < (alarm ? 60000 : HELLO.again)) return;
     // Only someone you stop beside says hello, not everyone you walk past, and not one after the other.
     const timer = setTimeout(() => {
-      if (mouths.current.has(near) || Date.now() - greeted.current < (alarm ? 8000 : HELLO.apart)) return;
+      if (elsewhere || mouths.current.size || Date.now() - spoke.current < 1000 || Date.now() - greeted.current < (alarm ? 8000 : HELLO.apart)) return;
       met.current[near] = greeted.current = Date.now(); void tell(near, alarm ? 'snap' : 'hello');
     }, alarm ? 900 : HELLO.after);
     return () => clearTimeout(timer);
-  }, [near, desk, alarm, tell]);
+  }, [near, desk, alarm, elsewhere, tell]);
 
   useEffect(() => {
     if (desk < 0) return;
@@ -275,7 +277,7 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
   useEffect(() => {
     if (close < 0 || desk >= 0 || alarm || Date.now() - (leaned.current[close] ?? -Infinity) < WHISPER.again) return;
     const timer = setTimeout(() => {
-      if (away() || gameVoice.getState().live || mouths.current.has(close)) return;
+      if (away() || gameVoice.getState().live || mouths.current.size) return;
       const first = leaned.current[close] === undefined;
       if (!first && Math.random() > WHISPER.odds) return;
       met.current[close] = leaned.current[close] = Date.now();
@@ -307,13 +309,13 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
   }, [alarm, tell]);
 
   useEffect(() => {
-    if (!chatty || alarm) return;
+    if (!chatty || elsewhere || alarm) return;
     let wait = 12000;
     spoke.current = Math.max(spoke.current, Date.now());
     const timer = setInterval(() => {
-      const { near, desk, close, busy, crowd } = latest.current;
+      const { near, close, busy, crowd } = latest.current;
       // Real people talking to each other come first.
-      if (away() || desk >= 0 || close >= 0 || mouths.current.size || gameVoice.getState().live) return;
+      if (away() || withYou() || close >= 0 || mouths.current.size || gameVoice.getState().live) return;
       const since = Date.now() - spoke.current;
       // Real news does not wait as long as small talk.
       if (since < (fresh.current ? 8000 : wait) || (!fresh.current && Date.now() - led.current < LED_MS)) return;
@@ -329,11 +331,10 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
       // With company they only say what everyone can hear.
       if (crowd || mood < 0.8) { void chat(); return; }
       const who = near >= 0 ? near : Math.floor(Math.random() * desks.length);
-      if (engaged(who)) return;
       void tell(who, busy[who] && Math.random() < 0.6 ? 'work' : 'idle');
     }, 1000);
     return () => clearInterval(timer);
-  }, [alarm, catchUp, chat, chatty, converse, engaged, tell]);
+  }, [alarm, catchUp, chat, chatty, converse, elsewhere, tell, withYou]);
 
   /** Everyone shouts over the music in turn: what went live first, then the dance. */
   const cheer = useCallback(async (channels: string[], occasion: string) => {

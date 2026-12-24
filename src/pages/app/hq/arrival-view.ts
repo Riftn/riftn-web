@@ -2,7 +2,7 @@ import { advance, OPENING, type Way } from './arrival';
 
 /** What the page tells the picture, and what the picture tells the page. */
 export type Tell = { size?: [number, number, number]; loaded?: number; art?: ImageBitmap; sky?: ImageBitmap };
-export type Heard = 'opening' | 'open' | 'none';
+export type Heard = 'drawn' | 'opening' | 'open' | 'none';
 
 const shared = `#version 300 es
 precision highp float;
@@ -198,7 +198,7 @@ void main() {
 /** Draws a way in on its own clock. It runs in a worker where it can, so building the room never makes it stutter. */
 export function view(canvas: HTMLCanvasElement | OffscreenCanvas, way: Way, say: (heard: Heard) => void) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, powerPreference: 'high-performance' }) as WebGL2RenderingContext | null;
-  let goal = 0, shown = 0, opened = 0, time = 0, last = 0, wide = 1, tall = 1, sharp = 1, quality = 1, slow = 0, timer = 0, over = false, told = false;
+  let goal = 0, shown = 0, opened = 0, time = 0, last = 0, wide = 1, tall = 1, sharp = 1, quality = 1, slow = 0, timer = 0, drawn = 0, over = false, told = false;
   const built = gl && build(gl, way === 'vault' ? vault : pass);
   const step = (now: number) => {
     if (over) return;
@@ -214,6 +214,8 @@ export function view(canvas: HTMLCanvasElement | OffscreenCanvas, way: Way, say:
       const w = Math.max(1, Math.round(wide * sharp * quality)), h = Math.max(1, Math.round(tall * sharp * quality));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       gl.viewport(0, 0, w, h); built.draw({ time, loaded: shown, opened, size: [w, h] });
+      // The first ones are on the screen by now.
+      if (++drawn === 3) say('drawn');
     }
     timer = requestAnimationFrame(step);
   };

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { desks } from './floor';
 import { lines, news, talks } from './lines';
 import type { Work } from './live';
-import { draw, facts, nextNews } from './useTeam';
+import { draw, heardOf, pickNew } from './bag';
+import { facts, nextNews } from './useTeam';
 
 const recorded = (file: string) => existsSync('public/sounds/hq/voices/' + file + '.mp3');
 
@@ -12,6 +13,16 @@ describe('the HQ team talking', () => {
     const round = Array.from({ length: 7 }, () => draw('test', 7));
     expect(new Set(round).size).toBe(7);
     expect(draw('test', 7)).toBeLessThan(7);
+  });
+
+  it('remembers what was heard, also when there is more to choose from later', () => {
+    const first = Array.from({ length: 12 }, () => draw('visits', 12));
+    expect(JSON.parse(localStorage.getItem('riftn.hqHeard')!).visits).toHaveLength(3);
+    const later = Array.from({ length: 988 }, () => draw('visits', 1000));
+    expect(new Set([...first, ...later]).size).toBe(1000);
+    expect(heardOf('visits', 1000)).toHaveLength(1000);
+    expect(pickNew('visits', 1000)).toBeLessThan(1000);
+    expect(heardOf('visits', 1000)).toEqual([]);
   });
 
   it('has a recording for every line', () => {

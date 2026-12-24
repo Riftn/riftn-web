@@ -8,7 +8,7 @@ import { view, type Heard, type Tell } from './arrival-view';
 import skyline from './night.webp';
 
 /** One arrival. Its picture moves along when the page swaps the first loading screen for the room behind the second. */
-type Trip = { way: Way; canvas: HTMLCanvasElement; tell: (words: Tell, pass?: Transferable[]) => void; heard: (what: Heard) => void; stop: () => void };
+type Trip = { way: Way; canvas: HTMLCanvasElement; drawn?: boolean; tell: (words: Tell, pass?: Transferable[]) => void; heard: (what: Heard) => void; stop: () => void };
 let trip: Trip | null = null;
 let showing = 0;
 
@@ -23,7 +23,7 @@ function depart(): Trip {
     one.tell = (words, pass = []) => { if (words.size) kept.size = words.size; if (words.loaded !== undefined) kept.loaded = words.loaded; worker.postMessage(words, pass); }; one.stop = () => worker.terminate();
     // The worker file did not arrive: carry on here, so the room still opens.
     worker.onerror = () => {
-      worker.terminate();
+      worker.terminate(); one.drawn = false;
       const fresh = document.createElement('canvas'), here = view(fresh, way, what => one.heard(what));
       fresh.setAttribute('aria-hidden', 'true'); one.canvas.replaceWith(fresh); one.canvas = fresh; one.tell = here.tell; one.stop = here.stop; here.tell(kept);
     };
@@ -58,7 +58,9 @@ export function Arrival({ loaded, leave, done }: { loaded: number; leave: () => 
     showing++;
     const now = trip ??= depart();
     box.prepend(now.canvas); delete box.dataset.open;
+    if (now.drawn) box.dataset.drawn = '';
     now.heard = what => {
+      if (what === 'drawn') { now.drawn = true; box.dataset.drawn = ''; }
       // The room is yours as soon as the way in starts to open.
       if (what === 'opening') box.dataset.open = '';
       if (what === 'open') { now.stop(); if (trip === now) trip = null; latest.current.done?.(); }

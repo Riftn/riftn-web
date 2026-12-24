@@ -133,7 +133,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   const [partying,setPartying]=useState(false), partyEnds=useRef(0);
   const team=useTeam({game,sound,near:section<0 && !arriving?near:-1,desk,close:partying?-1:facing,busy:busyDesks.current,
     known:facts(live.data?.items??[],[wished ?? lists[0], ...lists.slice(1)].map(list=>((list??[]) as Row[]).filter(row=>!row.is_private && row.title).slice(0,8).map(({id,title})=>({id,title})))),
-    alarm,crowd:together.people.length>0,people:together.people.length,embedded,lead:together.cue});
+    alarm,crowd:together.people.length>0,people:together.people.length,embedded,elsewhere:together.state==='moved',lead:together.cue});
   // Whoever you are with is the one you hear best.
   front.current=()=>desk>=0?desk:team.company.current.until>Date.now()?team.company.current.who:-1;
   const cheering=(channels:string[],what:string)=>{
