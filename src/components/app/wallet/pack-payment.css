@@ -1,0 +1,147 @@
+.pack-payment {
+  container-type: inline-size;
+  --soft: color-mix(in srgb, currentColor 6%, transparent);
+  --line: color-mix(in srgb, currentColor 14%, transparent);
+  --highlight: color-mix(in srgb, #e6b76a 74%, currentColor);
+}
+
+.pack-payment button:focus-visible,
+.pack-search input:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 2px;
+}
+
+.pack-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.pack-switch button,
+.pack-total button,
+.pack-card,
+.pack-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  gap: 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.pack-switch button[aria-pressed="true"],
+.pack-switch button[aria-expanded="true"] {
+  background: color-mix(in srgb, #e6b76a 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #e6b76a 55%, transparent);
+}
+
+.pack-search { padding-block-start: 12px; }
+.pack-search input {
+  min-height: 46px;
+  flex: 1;
+  min-width: 0;
+  padding-inline: 14px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 16px;
+  color: inherit;
+}
+.pack-search input::placeholder { color: inherit; opacity: .73; }
+.pack-search-results {
+  display: grid;
+  max-height: min(36dvh, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 8px;
+  scroll-padding: 6px;
+}
+.pack-search-results button {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.pack-search-results button strong { min-width: 36px; }
+.pack-search-results button:focus-visible { outline-offset: -2px; }
+.pack-search-results button[aria-pressed="true"] { background: var(--soft); }
+.pack-total {
+  min-height: 84px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 4px;
+}
+.pack-total span, .pack-method small, .pack-note {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: .75;
+}
+.pack-total bdi {
+  display: block;
+  font-size: clamp(26px, 9cqi, 36px);
+  font-weight: 650;
+  letter-spacing: -.04em;
+  line-height: 1.22;
+  font-variant-numeric: tabular-nums;
+}
+.pack-total strong { display: block; margin-top: 5px; font-size: 15px; }
+.pack-total button { width: 46px; background: var(--soft); flex-shrink: 0; }
+.pack-prices, .pack-skeleton { display: grid; gap: 6px; }
+.pack-method {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: start;
+  min-height: 72px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+}
+.pack-method:disabled { cursor: default; }
+.pack-method[aria-pressed="true"] {
+  border-color: var(--highlight);
+  background: color-mix(in srgb, #e6b76a 7%, transparent);
+}
+.pack-dot {
+  width: 18px; height: 18px; flex-shrink: 0;
+  border-radius: 50%; border: 2px solid currentColor; opacity: .46;
+}
+.pack-method[aria-pressed="true"] .pack-dot {
+  opacity: 1; border: 5px solid var(--highlight);
+}
+.pack-card, .pack-submit { width: 100%; padding: 12px 14px; gap: 10px; }
+.pack-card { margin-block-start: 12px; background: var(--soft); border: 1px solid var(--line); }
+.pack-submit { background: #f4d49c; color: #221b11; }
+.pack-skeleton i { height: 72px; border-radius: 12px; background: var(--soft); }
+
+@container (max-width: 23rem) {
+  .pack-switch button { font-size: 12px; gap: 4px; flex-wrap: wrap; }
+  .pack-method { gap: 8px; padding-inline: 9px; font-size: 14px; }
+  .pack-method small { font-size: 12px; }
+}
+@container (min-width: 32rem) {
+  .pack-search-results { grid-template-columns: 1fr 1fr; column-gap: 18px; }
+}
+@media (hover: hover) {
+  .pack-payment button:not(:disabled, [aria-pressed="true"], .pack-submit):hover { background-color: var(--soft); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pack-payment button { transition: transform .14s ease, background-color .14s ease, border-color .14s ease; }
+  .pack-payment button:active:not(:disabled) { transform: scale(.985); }
+  .pack-prices { animation: pack-appear .18s ease-out; }
+}
+@keyframes pack-appear {
+  from { opacity: .4; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
