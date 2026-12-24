@@ -175,6 +175,8 @@ const CoStreamViewerLayer = lazy(() => import('@/components/app/live/costream/Co
 const CoStreamAskButton = lazy(() => import('@/components/app/live/costream/CoStreamAskButton'));
 const ReplayOverlayLayer = lazy(() => import('@/components/app/live/overlay/ReplayOverlayLayer'));
 import { speakTipMessage, warmTipTts, setTipTtsEnabled, MAX_TTS_CHARS } from '@/lib/live/tip-tts';
+import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from '@/lib/live/tip-voice';
+import type { SendGiftData } from '@/lib/api/dehub/livestream';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
@@ -569,6 +571,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const playbackStatusUp = Boolean(isBuffering || error || broadcastPaused);
   const [giftAmount, setGiftAmount] = useSurfaceDraft("components/app/cards/LiveStreamCard.tsx:giftAmount", '', draftIdentity(stream));
   const [giftMessage, setGiftMessage] = useSurfaceDraft("components/app/cards/LiveStreamCard.tsx:giftMessage", '', draftIdentity(stream));
+  // The line said by the sender instead of typed. Held here until the gift is paid.
+  const [giftVoice, setGiftVoice] = useState<TipVoiceClip | null>(null);
+  const clearGiftVoice = () => setGiftVoice((clip) => {
+    if (clip) URL.revokeObjectURL(clip.url);
+    return null;
+  });
   // USDC/USDT to pay the gift with, sent straight to the creator. The gift is
   // still picked in DHB tiers; it costs those DHB at the sale peg in dollars.
   const [giftPayWith, setGiftPayWith] = useState<TipFundingSource | null>(null);
@@ -1022,7 +1030,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         playGift({ ...waiting, amount: paid.paidAmount, selectedTier: undefined });
       }
       if (streamOverlay?.controls?.readAloudMuted) return;
-      speakTipMessage(paid.message);
+      speakTipMessage(paid.message, paid.voice);
     },
   );
 
@@ -2142,8 +2150,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       // The sender hears their own message on the same beat as the celebration
       // they paid for. Their echo off `streamer.tip` is dropped on the wallet
       // address, so this is the only place it is spoken for them.
-      speakTipMessage(spokenMessage);
-      const payload = {
+      const ownVoice = giftVoice;
+      if (!ownVoice) speakTipMessage(spokenMessage);
+      const payload: SendGiftData = {
         transactionHash: txHash,
         tokenId: stream.id,
         amount,
@@ -2175,11 +2184,24 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           }
         });
       };
-      record(1);
+      if (!ownVoice) {
+        record(1);
+        return;
+      }
+      // The payment is already on its way, so a recording that will not
+      // store falls back to the typed line rather than holding the gift.
+      uploadTipVoice(ownVoice.blob)
+        .then((voice) => {
+          payload.voice = voice;
+          speakTipMessage(spokenMessage, voice);
+        })
+        .catch(() => speakTipMessage(spokenMessage))
+        .finally(() => record(1));
     },
     onSuccess: () => {
       setGiftAmount.complete(giftAmount, '');
       setGiftMessage.complete(giftMessage, '');
+      clearGiftVoice();
     },
   });
 
@@ -2197,6 +2219,18 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     noteSentGift(appGiftKey.current);
     setSendingAppGift(true);
     try {
+      // The recording is stored before anything is paid: a gift is never
+      // charged for a voice the room then would not hear.
+      let voice: string | undefined;
+      if (giftVoice) {
+        try {
+          voice = await uploadTipVoice(giftVoice.blob);
+        } catch {
+          toast.error(t('liveGift.voiceFailed', 'Your recording was not sent. Try again, or remove it.'));
+          setShowGiftDrawer(true);
+          return;
+        }
+      }
       const res = await tipWithAppTokens({
         tokenId: numericTokenId,
         to: stream.creatorId,
@@ -2204,6 +2238,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         key: appGiftKey.current,
         selectedTier: tierFromAmount(amount).name,
         message: giftMessage.trim().slice(0, MAX_TTS_CHARS) || undefined,
+        voice,
       });
       appGiftKey.current = null;
       const paid = Number(res.amount) || amount;
@@ -2219,7 +2254,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         faceName: user?.displayName || user?.username,
         message: spokenMessage || undefined,
       }, true);
-      speakTipMessage(spokenMessage);
+      speakTipMessage(spokenMessage, voice);
       toast.success(t('tip.appSent', 'Tip of {{amount}} tokens sent!', { amount: paid.toLocaleString() }));
       // The server puts a paid tip in the room itself. This second record is
       // for the window where the stream is on air but the server has not
@@ -2234,6 +2269,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           tokenAddress: 'app-dhb',
           selectedTier: tierFromAmount(paid).name,
           message: spokenMessage || undefined,
+          voice,
           timestamp: Date.now(),
         };
         const record = (attempt: number) => {
@@ -2246,6 +2282,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       }
       setGiftAmount.complete(giftAmount, '');
       setGiftMessage.complete(giftMessage, '');
+      clearGiftVoice();
     } catch (err: any) {
       // The server answered (not enough Tokens, tips off...): that attempt is
       // over. A dropped connection keeps the key, so the next tap finishes
@@ -3547,6 +3584,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 placeholder: t('liveGift.ttsLabel', 'Say something out loud'),
                 hint: t('liveGift.ttsHint', 'Read aloud to everyone watching when your gift lands.'),
                 maxLength: MAX_TTS_CHARS,
+                voice: { clip: giftVoice, onClip: setGiftVoice, maxSeconds: TIP_VOICE_SECONDS },
                 trailing: giftMessage ? (
                   <span className="text-xs tabular-nums text-white/45">{giftMessage.length}/{MAX_TTS_CHARS}</span>
                 ) : null,

@@ -12,7 +12,7 @@ export interface ColdWalletStatus {
   outgoing: { username: string | null; readyAt: string; expiresAt: string; ready: boolean } | null;
 }
 
-export type ColdWalletPurpose = 'link' | 'recovery-setup' | 'recover';
+export type ColdWalletPurpose = 'link' | 'recovery-setup' | 'recover' | 'count';
 export interface ColdWalletChallenge { challengeId: string; wallet: string; message: string; expiresAt: string }
 export interface ColdWalletProof { challengeId: string; signature: string }
 export interface TwoFactorProof { twoFactorCode?: string; twoFactorBackupCode?: string }

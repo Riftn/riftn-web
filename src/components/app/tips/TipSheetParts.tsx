@@ -390,7 +390,7 @@ export function TipAmountChips({ amounts, selected, onPick, max }: {
 }
 
 /** The note of its own step: room to write on a phone, and who reads it under the words. */
-export function TipNoteField({ id, value, onChange, placeholder, isPrivate, onTogglePrivate, privateLabel, publicLabel, maxLength, trailing }: {
+export function TipNoteField({ id, value, onChange, placeholder, isPrivate, onTogglePrivate, privateLabel, publicLabel, maxLength, leading, trailing }: {
   id: string;
   value: string;
   onChange: (next: string) => void;
@@ -400,6 +400,8 @@ export function TipNoteField({ id, value, onChange, placeholder, isPrivate, onTo
   privateLabel?: string;
   publicLabel?: string;
   maxLength: number;
+  /** Sits with the visibility switch, at the start of the row under the words. */
+  leading?: ReactNode;
   trailing?: ReactNode;
 }) {
   return (
@@ -415,8 +417,9 @@ export function TipNoteField({ id, value, onChange, placeholder, isPrivate, onTo
         placeholder={placeholder}
         className="block min-h-[66px] w-full flex-1 resize-none bg-transparent text-[16px] leading-[22px] text-white outline-none placeholder:text-white/45"
       />
-      {onTogglePrivate || trailing ? (
+      {onTogglePrivate || leading || trailing ? (
         <div className="mt-1 flex min-h-8 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-3">
           {onTogglePrivate ? (
             <button
               type="button"
@@ -427,7 +430,9 @@ export function TipNoteField({ id, value, onChange, placeholder, isPrivate, onTo
               {isPrivate ? <Lock className="h-3.5 w-3.5 shrink-0" /> : <Globe className="h-3.5 w-3.5 shrink-0" />}
               <span className="truncate">{isPrivate ? privateLabel : publicLabel}</span>
             </button>
-          ) : <span />}
+          ) : null}
+          {leading}
+          </div>
           {trailing}
         </div>
       ) : null}

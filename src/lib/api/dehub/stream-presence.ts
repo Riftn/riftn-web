@@ -469,6 +469,8 @@ export interface StreamGiftBroadcast {
   /** The sender's own picture. Absent for an anonymous tip. */
   avatarImageUrl?: string;
   message?: string;
+  /** The sender's own recording of the line, as its storage key. See tip-voice.ts. */
+  voice?: string;
   /** Sender's wallet, lowercased, so a card can spot its own gift. */
   address?: string;
   /** The tip's tx hash, lowercased. The one key that says "this is mine"
@@ -483,6 +485,8 @@ export interface StreamGiftBroadcast {
 export interface StreamPaidGift {
   paidAmount: number;
   message?: string;
+  /** The sender's own recording of the line, as its storage key. */
+  voice?: string;
   address?: string;
   transactionHash?: string;
 }
@@ -534,6 +538,7 @@ export function watchStreamGifts(
       ...sender,
       avatarImageUrl: sender.anonymous ? undefined : account?.avatarImageUrl || payload?.user?.avatarImageUrl || meta.avatarImageUrl || undefined,
       message: meta.message || undefined,
+      voice: typeof meta.voice === 'string' ? meta.voice : undefined,
       address: String(meta.address || payload?.gift?.address || payload?.address || '').toLowerCase() || undefined,
       transactionHash: String(meta.transactionHash || payload?.transactionHash || '').toLowerCase() || undefined,
     });
@@ -546,6 +551,7 @@ export function watchStreamGifts(
     onPaid({
       paidAmount,
       message: typeof data?.message === 'string' && data.message.trim() ? data.message : undefined,
+      voice: typeof data?.voice === 'string' ? data.voice : undefined,
       address: String(data?.address || '').toLowerCase() || undefined,
       transactionHash: String(data?.transactionHash || '').toLowerCase() || undefined,
     });
@@ -593,6 +599,7 @@ export type LiveRoomEvent =
       user?: StreamJoinUser;
       selectedTier?: string;
       message?: string;
+      voice?: string;
     }
   | { type: 'follow' | 'share' | 'join'; user: StreamJoinUser }
   | { type: 'subscribe'; user: StreamJoinUser; planName?: string }
@@ -666,6 +673,7 @@ export function watchLiveRoomEvents(streamId: string, onEvent: (event: LiveRoomE
       user: data?.user ? roomUser(data.user) : undefined,
       selectedTier: data?.selectedTier || undefined,
       message: data?.message || undefined,
+      voice: typeof data?.voice === 'string' ? data.voice : undefined,
     });
   };
 

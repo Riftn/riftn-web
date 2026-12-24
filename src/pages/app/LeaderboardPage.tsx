@@ -375,6 +375,9 @@ export default function LeaderboardPage() {
 
   /** The line under a name: the handle, or on the Live board what they streamed. */
   const subline = (entry: LeaderboardEntry): string => {
+    if (category === 'holdings' && entry.linkedWallets) {
+      return `${getHandle(entry)} · ${t('leaderboard.linkedWallets', { defaultValue: '{{count}} linked wallets', count: entry.linkedWallets })}`;
+    }
     if (category !== 'live') return getHandle(entry);
     if (liveMetric === 'total') {
       return String(t('leaderboard.liveStreams', { defaultValue: '{{count}} streams', count: entry.liveStreams ?? 0 }));

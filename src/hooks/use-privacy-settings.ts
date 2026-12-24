@@ -10,6 +10,7 @@ import { parseDefaultProfileTab } from '@/components/app/profile/ProfileConstant
 import { getAiScrapingPreference, mergeAiScrapingPreference, type AiScrapingPreference } from '@/lib/ai-scraping';
 import { getShowOnline, mergeShowOnline } from '@/lib/online-presence';
 import { getShowLastSeen, mergeShowLastSeen } from '@/lib/last-seen';
+import { TV_TIPS_CUSTOMS_KEY, tvTipsOn } from '@/lib/tv-tips';
 import { getShowListening, mergeShowListening } from '@/lib/now-playing';
 import { BOOKS_ROW_VISIBILITY_KEY, STREAMER_LEVEL_VISIBILITY_KEY, booksRowShown, streamerLevelShown } from '@/lib/profile-cards';
 import { AUTO_CHAPTERS_KEY, autoChaptersShown } from '@/lib/watch-chapters';
@@ -142,6 +143,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       show_online?: boolean;
       show_last_seen?: boolean;
       show_listening?: boolean;
+      tv_tips?: boolean;
       show_dislikes?: boolean;
       show_followers_list?: boolean;
       show_following_list?: boolean;
@@ -246,6 +248,10 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
         customsUpdates[BOOKS_ROW_VISIBILITY_KEY] = updates.show_books ? 'shown' : 'hidden';
       }
 
+      if (updates.tv_tips !== undefined) {
+        customsUpdates[TV_TIPS_CUSTOMS_KEY] = updates.tv_tips ? 'on' : 'off';
+      }
+
       let mergedCustoms: Record<string, string> | undefined;
       if (Object.keys(customsUpdates).length > 0) {
         const existingCustoms = (customs ?? {}) as Record<string, string>;
@@ -299,6 +305,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     show_online?: boolean;
     show_last_seen?: boolean;
     show_listening?: boolean;
+    tv_tips?: boolean;
     show_dislikes?: boolean;
     show_followers_list?: boolean;
     show_following_list?: boolean;
@@ -325,6 +332,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     showOnline,
     showLastSeen,
     showListening,
+    tvTips: tvTipsOn(customs),
     showDislikes: dislikesArePublic(customs as Record<string, unknown> | undefined),
     showFollowersList,
     showFollowingList,
