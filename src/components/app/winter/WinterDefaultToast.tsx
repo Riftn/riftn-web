@@ -1,0 +1,43 @@
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
+import { markWinterNoticeSeen, winterNoticeDue } from '@/lib/default-theme';
+
+const DELAY_MS = 2_500;
+const STAY_MS = 15_000;
+
+/**
+ * Once per device: tells people who got Winter Drops as the default that it
+ * is on, with a button back to System. Anyone who picked Winter never sees it.
+ */
+export function WinterDefaultToast() {
+  const { t } = useTranslation();
+  const { themeChoice, setTheme } = useAppTheme();
+  const { isAuthenticated, isLoading } = useAuth();
+  const hydrated = useUserPreferences()?.hydrated ?? false;
+  // A signed-in account may still bring its own theme.
+  const ready = themeChoice === 'winter' && !isLoading && (!isAuthenticated || hydrated);
+
+  useEffect(() => {
+    if (!ready || !winterNoticeDue() || window.self !== window.top) return;
+    const timer = window.setInterval(() => {
+      if (!winterNoticeDue()) { window.clearInterval(timer); return; }
+      // Wait out the December intro, sign-in sheets and other dialogs.
+      if (document.hidden || document.querySelector('[role="dialog"], [role="alertdialog"], .riftn-xmas-intro')) return;
+      window.clearInterval(timer);
+      markWinterNoticeSeen();
+      toast(t('winterDefault.title', { defaultValue: 'Winter Drops is on' }), {
+        id: 'winter-default',
+        description: t('winterDefault.body', { defaultValue: 'Riftn has a new look for winter. Change it any time in Settings.' }),
+        duration: STAY_MS,
+        action: { label: t('winterDefault.turnOff', { defaultValue: 'Turn off' }), onClick: () => setTheme('system') },
+      });
+    }, DELAY_MS);
+    return () => window.clearInterval(timer);
+  }, [ready, setTheme, t]);
+
+  return null;
+}
