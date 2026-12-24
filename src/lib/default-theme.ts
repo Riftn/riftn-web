@@ -69,7 +69,7 @@ export function savePickedTheme(value: string) {
   if (value === 'system' || value === 'winter') write(DEFAULT_THEME_KEY, value);
 }
 
-/** True until the "Winter Drops is on" toast has shown to someone who did not pick it. */
+/** True until the toast about the Winter Drops default has shown to someone who did not pick it. */
 export function winterNoticeDue(): boolean {
   return !read(THEME_KEY) && read(DEFAULT_THEME_KEY) === 'winter' && read(NOTICE_KEY) === null;
 }
