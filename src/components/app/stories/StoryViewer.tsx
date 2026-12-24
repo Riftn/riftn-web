@@ -988,7 +988,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         {/* Who posted it, straight on the picture like the live player: the
             face with Follow as a small glass +, name and age, then bare icons. */}
         <div data-sv-head>
-          <span data-sv-face>
+          <span data-sv-face data-house={house ? 'true' : undefined}>
             <button type="button" onClick={openAuthor} aria-label={nameOf(a)}>
               {face ? <img src={face} alt="" /> : <span />}
             </button>

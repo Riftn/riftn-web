@@ -9,6 +9,7 @@ import { JACKPOT_SCENE } from '@/lib/jackpot-shelf';
 import { formatTokens, useJackpotCopy, useJackpotStatus } from '@/lib/jackpot';
 import { personName } from '@/lib/person-name';
 import { DhbCoin } from '@/components/app/DhbAmount';
+import { JackpotMaker } from './JackpotMaker';
 import { Confetti, GlassBauble, PersonAvatar, Snowfall, useCountdown } from './JackpotParts';
 
 /** Where the players hang, in % of the picture: the part a phone always shows. */
@@ -69,6 +70,7 @@ export function JackpotSlide({ onReady }: { onReady: () => void }) {
             </>
           )}
           {winner && <p>{tx('merry')}</p>}
+          <JackpotMaker />
         </div>
       )}
     </div>
