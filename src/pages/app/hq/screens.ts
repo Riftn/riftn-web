@@ -9,7 +9,10 @@ export type Snippet = { file: string; lines: string[] };
 /** How far the big screen turns towards whoever sits at the desk. */
 export const turned = 0.24;
 
-const wide = 896, tall = 460, first = 156, step = 27, rows = 11, columns = 66;
+const wide = 896, tall = 460;
+/** How tall a page is for each unit of its width. */
+export const screenSize = tall / wide;
+const first = 156, step = 27, rows = 11, columns = 66;
 const ink = { word: '#c6a8ff', plain: '#e3e9f3', quiet: '#7f8ba0', text: '#ffc98f' };
 const words = /^(import|export|from|const|let|return|if|else|for|of|in|function|async|await|type|interface|switch|case|default|new|null|true|false|undefined|void|typeof|class|extends|val|var|fun|when|override|private|suspend|object|data)$/;
 
@@ -51,11 +54,11 @@ export function typist(pieces: Snippet[]) {
 
 /**
  * Glass that reads the right way round from both sides: each side has its own face, and a face is never seen from behind.
- * The big pane is for visitors. The small one stands in front of the keyboard, turned to the one who types.
+ * The laptop in front of the one who types has the same page open.
  */
-export function deskScreen(scene: T.Scene, { x, z }: { x: number; z: number }, seat: number, compact: boolean) {
+export function deskScreen(scene: T.Scene, { x, z }: { x: number; z: number }, compact: boolean) {
   const scale = compact ? 0.75 : 1, page = surface(wide * scale, tall * scale), sign = surface(768, 394);
-  // Dark glass that nothing shows through, so two screens in a line never mix their words.
+  // Dark glass that nothing shows through, so screens in a line never mix their words.
   const faces = (map: T.Texture, w: number) => {
     const material = new T.MeshBasicMaterial({ map }), shape = new T.PlaneGeometry(w, w * tall / wide), pane = new T.Group();
     for (const side of [0, Math.PI]) {
@@ -65,11 +68,10 @@ export function deskScreen(scene: T.Scene, { x, z }: { x: number; z: number }, s
     scene.add(pane);
     return { pane, material };
   };
-  const big = faces(page.map, 1.36), far = faces(sign.map, 1.36), small = faces(page.map, 0.62);
+  const big = faces(page.map, 1.36), far = faces(sign.map, 1.36);
   const spot = new T.Vector3(x + Math.sign(x) * 0.54, 1.38, z);
   big.pane.position.copy(spot); far.pane.position.copy(spot);
   big.pane.rotation.y = far.pane.rotation.y = Math.sign(x) * turned;
-  small.pane.position.set(seat, 1.08, z + 0.02); small.pane.rotation.x = 0.24;
   let screen: Screen = { title: '', job: '', busy: false }, typing = typist([]), away = 0, since = 0, stale = true;
 
   /** From across the room: what they are on, and the same code in letters big enough to see. */
@@ -127,6 +129,7 @@ export function deskScreen(scene: T.Scene, { x, z }: { x: number; z: number }, s
   }
 
   return {
+    page: page.map,
     show(next: Screen) {
       screen = next; stale = true;
     },

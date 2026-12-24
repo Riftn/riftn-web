@@ -4,7 +4,7 @@ import { advance, arrivals, nextWay } from './arrival';
 beforeEach(() => localStorage.clear());
 
 it('shows each way in once before starting again', () => {
-  expect(Array.from({ length: 4 }, nextWay)).toEqual([...arrivals, arrivals[0]]);
+  expect(Array.from({ length: arrivals.length + 1 }, nextWay)).toEqual([...arrivals, arrivals[0]]);
 });
 
 it('never claims more than has loaded, and always finishes', () => {

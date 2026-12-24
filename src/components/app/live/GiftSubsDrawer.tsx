@@ -51,7 +51,48 @@ interface Props {
   streamId?: string | null;
 }
 
+/** Gifting subscriptions as a sheet of its own. */
 export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName, streamId }: Props) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  return (
+    <Drawer open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
+      <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
+        <DrawerHeader className="border-b border-white/10 mb-4">
+          <DrawerTitle className="text-white flex items-center gap-2">
+            <Gift className="w-5 h-5" />
+            {t('liveHype.gift.title')}
+          </DrawerTitle>
+        </DrawerHeader>
+        <GiftSubsPanel
+          open={open}
+          onClose={() => onOpenChange(false)}
+          onBusy={setBusy}
+          creatorAddress={creatorAddress}
+          creatorName={creatorName}
+          streamId={streamId}
+        />
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+interface PanelProps extends Omit<Props, 'onOpenChange'> {
+  /** Done, or called off: back to what it was opened from. */
+  onClose: () => void;
+  /** A gift being paid must not be closed over. */
+  onBusy?: (busy: boolean) => void;
+  /** Shown inside a sheet that already draws its own way back. */
+  inFlow?: boolean;
+  /** Where a sender who is short buys tokens, when the sheet around this has its own step for it. */
+  onBuyTokens?: () => void;
+}
+
+/**
+ * Gifting subscriptions, without a sheet around it: the tip sheet shows it as
+ * one of its own steps.
+ */
+export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorName, streamId, inFlow = false, onBuyTokens }: PanelProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { plans, isLoading } = useCreatorPlans(creatorAddress, open);
@@ -70,7 +111,8 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
   const tokenPay = useTokenCheckout(cost, open);
   // The tokens page takes cards, bank and crypto.
   const buyTokens = () => {
-    onOpenChange(false);
+    if (onBuyTokens) return onBuyTokens();
+    onClose();
     navigate('/app/buy');
   };
 
@@ -129,7 +171,7 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ['plans'] });
       toast.success(t('liveHype.gift.done', { count: result.granted || result.count }));
-      onOpenChange(false);
+      onClose();
     },
     onError: (err: Error) => {
       const refused = tokenPayError(err);
@@ -148,18 +190,11 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
   }, [open]);
 
   const busy = gift.isPending;
+  useEffect(() => { onBusy?.(busy); }, [busy, onBusy]);
   const canSend = !!plan && !busy && (mode === 'random' ? !!streamId : recipient.trim().length > 1);
   const stageLabel = stage === 'idle' ? '' : t(`liveHype.gift.stage.${stage}`);
 
   return (
-    <Drawer open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
-        <DrawerHeader className="border-b border-white/10 mb-4">
-          <DrawerTitle className="text-white flex items-center gap-2">
-            <Gift className="w-5 h-5" />
-            {t('liveHype.gift.title')}
-          </DrawerTitle>
-        </DrawerHeader>
         <div data-vaul-no-drag data-drawer-pull className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
           {isLoading ? (
             <div className="flex justify-center py-6">
@@ -286,11 +321,11 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
               )}
             </>
           )}
-          <Button variant="glass" className="w-full py-5 rounded-xl" disabled={busy} onClick={() => onOpenChange(false)}>
-            {t('liveHype.gift.cancel')}
-          </Button>
+          {inFlow ? null : (
+            <Button variant="glass" className="w-full py-5 rounded-xl" disabled={busy} onClick={onClose}>
+              {t('liveHype.gift.cancel')}
+            </Button>
+          )}
         </div>
-      </DrawerContent>
-    </Drawer>
   );
 }

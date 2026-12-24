@@ -11,9 +11,12 @@ import { fitOut } from './atrium';
 import { redAlert, type Status } from './alarm';
 import { airBanner } from './banner';
 import { deskScreen, type Screen, type Snippet } from './screens';
-import { at, crisp, ease, surface } from './kit';
+import { at, bake, crisp, ease, surface } from './kit';
 import { celebration } from './celebrate';
-import { dances, person, type Move } from './people';
+import { gear } from './gear';
+import { cleaners } from './cleaners';
+import { BEAT, fixtures, LENGTH } from './lightshow';
+import { breaks, dances, person, type Move } from './people';
 import { visitors, type Spot } from './visitors';
 import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
@@ -112,7 +115,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   lamps.forEach(({light,desk})=>light(desk));
   const {gloss,orbit,behind}=fitOut(scene,sky,compact);
   const wall=workWall(scene,behind,compact);
-  const party=celebration(scene,compact,still), banner=airBanner(scene), alert=redAlert(scene,compact), others=visitors(scene);
+  const banner=airBanner(scene), others=visitors(scene);
   const people=desks.map(({x,z},i)=>{
     const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:'#ffffff'},i*1.7);
     const post=at(x-s*.56,0,z-.609);
@@ -120,9 +123,15 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     scene.add(actor.root);
     // Round the back of the desk and into the aisle.
     const free=s*Math.min(1,Math.abs(x)-1.72), way=[at(post.x,0,z-1.32),at(free,0,z-1.32),at(free,0,z-.4)];
-    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home'|'rush',leg:0,until:0,goal:at(),pause:0,move:dances[i]};
+    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home'|'rush',leg:0,until:0,goal:at(),pause:0,routine:[dances[i]],began:0,moment:undefined as Move|undefined,rest:6+i*5+Math.random()*9};
   });
-  const displays=desks.map((desk,i)=>deskScreen(scene,desk,people[i].post.x,compact));
+  const displays=desks.map((desk,i)=>deskScreen(scene,desk,compact));
+  const tech=new T.Group();scene.add(tech);
+  desks.forEach(({z},i)=>gear(tech,people[i].post.x,z,i,displays[i].page));
+  bake(tech);
+  const lit=fixtures(scene), party=celebration(scene,lit,compact,still), alert=redAlert(scene,lit,compact);
+  const tidy=cleaners(scene,desks,party);
+  let messy=false;
   const marker=new T.Mesh(new T.RingGeometry(.19,.225,40),new T.MeshBasicMaterial({color:0xffffff}));
   marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
   let path:ReturnType<typeof route>=[];
@@ -157,11 +166,13 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   const before=new T.Vector3(), rotation=new T.Euler();
   /** Everyone celebrates. The same occasion gives the same dances on every screen. */
   const cheer=(what:string)=>{
-    others.dance(14);party.begin();
-    // Everyone leaves the desk for the aisle, each with a dance of their own.
-    const shuffle=Math.floor(luck(what+' dances')()*dances.length);
+    messy=true;tidy.clear();others.dance(14);party.begin(camera,luck(what+' party'));
+    // Everyone leaves the desk for the aisle with a routine of three dances. One party in three they all do the same one.
+    const roll=luck(what+' dances'), deck=[...dances];
+    for(let i=deck.length;--i;){const j=Math.floor(roll()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+    const together=roll()<.34;
     people.forEach((actor,i)=>{
-      actor.move=dances[(shuffle+i)%dances.length];actor.until=clock+11+i*.4;
+      actor.routine=[0,1,2].map(turn=>deck[(turn*5+(together?0:i))%deck.length]);actor.began=clock;actor.moment=undefined;actor.until=clock+11+i*.4;
       if(focus===i||actor.state!=='desk' && actor.state!=='home')return;
       if(actor.state==='desk')actor.leg=0;
       actor.state='out';
@@ -361,12 +372,18 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
           actor.goal.set(s*(.35+.3*(i%3)),0,Math.random()*11-6);actor.pause=Math.random()<.6?1.4+Math.random()*1.8:0;
         }else{here.addScaledVector(gap.normalize(),pace);move='walk';heading=Math.atan2(gap.x,gap.z);}
       }else if(actor.state==='party'){
-        move=actor.move;
+        move=actor.routine[Math.floor((clock-actor.began)/(BEAT*8))%actor.routine.length];
         // Dance towards whoever is watching.
         heading=Math.atan2(p.x-here.x,p.z-here.z);
         if(clock>actor.until || focus===i)actor.state='home';
       }else{
         here.lerp(post,ease(5,dt));
+        // Between two lines of code: a stretch, a thought, a nod, or a try on the phone.
+        if(!alarm && !watched && !still && (actor.rest-=dt)<=0){
+          actor.moment=actor.moment?undefined:breaks[Math.floor(Math.random()*breaks.length)];
+          actor.rest=actor.moment?3.4:11+Math.random()*22;
+        }else if(alarm||watched)actor.moment=undefined;
+        move=actor.moment;
         // Echo, Kai and Juno can't sit still in an emergency.
         if(alarm && (i===0||i===2||i===3) && focus!==i && clock>actor.until){actor.state='out';actor.leg=0;}
       }
@@ -379,7 +396,9 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     });
     wall.step(dt,clock,!atWall && !still && !holding,camera.position.distanceTo(wall.pane.position));
     displays.forEach((display,i)=>display.step(dt,p,people[i].state==='desk',still));
-    others.step(dt,camera);party.step(dt,canvas.height);banner.step(dt,clock,camera,near);alert.step(dt,clock,near,still);
+    others.step(dt,camera);party.step(dt,canvas.width,canvas.height);
+    if(messy && party.time>LENGTH+1.2){messy=false;tidy.begin();}
+    tidy.step(dt);banner.step(dt,clock,camera,near);alert.step(dt,clock,near,still);
     // Phones refresh shadows every other picture.
     odd=!odd;renderer.shadowMap.autoUpdate=!compact||odd;
     wall.render(renderer,camera);

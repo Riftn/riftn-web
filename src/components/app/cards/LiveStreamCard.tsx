@@ -59,7 +59,6 @@ import Play from "@/components/ui/cut-icons/play";
 import ReelFilter from "@/components/ui/cut-icons/filter";
 import Bookmark from "@/components/ui/cut-icons/save";
 import Gem from "@/components/ui/cut-icons/diamond";
-import X from "@/components/ui/cut-icons/close";
 
 import { useTranslation as useI18n } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -93,8 +92,10 @@ import Scissors from '@/components/ui/cut-icons/trim';
 import { ShopBoardLazy } from '../live/ShopBoardLazy';
 import { PostAIChatLazy } from './PostAIChatLazy';
 import { ReportModal } from '../modals/ReportModal';
-import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { TipAmountField, TipFace, TipGiftStrip, TipMessageField, TipPayButton, TipSheetHeader } from '@/components/app/tips/TipSheetParts';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { TipFace, TipPanelLoading } from '@/components/app/tips/TipSheetParts';
+import { TipFlow, type TipStage } from '@/components/app/tips/TipFlow';
+import { BadgedName } from '@/components/app/BadgedName';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -160,8 +161,8 @@ import type { PostReaction } from '@/lib/reactions';
 import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
 import { PersonName } from '@/components/app/person/PersonName';
 
-const LiveGiftBuyDrawer = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(m => ({ default: m.LiveGiftBuyDrawer })));
-const GiftSubsDrawer = lazy(() => import('@/components/app/live/GiftSubsDrawer').then(m => ({ default: m.GiftSubsDrawer })));
+const LiveGiftBuyPanel = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(m => ({ default: m.LiveGiftBuyPanel })));
+const GiftSubsPanel = lazy(() => import('@/components/app/live/GiftSubsDrawer').then(m => ({ default: m.GiftSubsPanel })));
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
 const EditPostModal = lazy(() => import('@/components/app/modals/EditPostModal').then(m => ({ default: m.EditPostModal })));
 // The creator's overlay; lazy, most streams have none.
@@ -329,7 +330,6 @@ interface LiveStreamCardProps {
 const giftCostIn = (dhb: number) => Math.round(dhb * DHB_PRELISTING_USD * 1e6) / 1e6;
 /** The live gift ladder, cheapest first. */
 const GIFT_LADDER = [...GIFT_TIERS].reverse();
-const GIFT_FOOT_LINK = 'flex h-10 items-center px-3 text-[13px] font-medium text-white/60 transition-colors [@media(hover:hover)]:hover:text-white';
 
 /** A tip stays for as long as its coins take to fly. */
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
@@ -392,7 +392,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [clearedChat, setClearedChat] = useState(false);
   // Where the newest chat line is drawn while the screen is cleared.
   const [clearedLineSlot, setClearedLineSlot] = useState<HTMLElement | null>(null);
-  const [showGiftSubs, setShowGiftSubs] = useState(false);
+  /** Where in the gift sheet the sender is: the gifts, a line to say, the confirmation, or buying tokens and gifting subs. */
+  const [giftStage, setGiftStage] = useState<TipStage>('pick');
+  const [giftSubsBusy, setGiftSubsBusy] = useState(false);
+  useEffect(() => {
+    if (!showGiftDrawer) return;
+    setGiftStage('pick');
+    // The other coins are offered on the last step: fetched as the sheet opens, so they are there when it is reached.
+    void import('@/components/app/tips/TipPayWith');
+  }, [showGiftDrawer]);
   // Offered once the stream API takes gift checkouts; asked when the gift sheet first opens.
   const { data: giftSubsReady } = useQuery({
     queryKey: ['live-hype-supported'],
@@ -401,7 +409,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     staleTime: Infinity,
     retry: false,
   });
-  const [showBuyDrawer, setShowBuyDrawer] = useState(false);
   const [giftBalanceVersion, setGiftBalanceVersion] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   // Starts loading: a live autoplays, so the first thing in the middle is the
@@ -981,16 +988,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       shown: () => shownShare(containerRef.current),
     });
   }, [stream.isLive, streamEnded, stream.creatorId, addToTipTotal, playGift]);
-  /**
-   * The tier the amount currently in the box will play — whether it was
-   * picked from a tile or typed. A custom amount is not a lesser gift; it
-   * still lands on a rung, and the drawer says which one so nobody sends
-   * 499,000 DHB expecting a Golden Screen.
-   */
-  const selectedGiftTier = useMemo(() => {
-    const amt = Number(giftAmount);
-    return Number.isFinite(amt) && amt > 0 ? tierFromAmount(amt) : null;
-  }, [giftAmount]);
   /**
    * Hashes of the gifts this card itself submitted. The broadcast carries
    * the hash back, and that alone says "already played here". Never the
@@ -3495,15 +3492,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       )}
 
       {/* Gift Drawer */}
-      <Drawer open={showGiftDrawer && !showBuyDrawer} onOpenChange={setShowGiftDrawer}>
+      <Drawer open={showGiftDrawer} onOpenChange={(next) => { if (!giftSubsBusy) setShowGiftDrawer(next); }}>
         <DrawerContent column glass hideClose scrollable data-tip-sheet className="max-h-[85dvh]">
           <div className="mx-auto w-full max-w-[520px] px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <TipSheetHeader
-              face={<TipFace name={stream.streamer || stream.creatorUsername} address={stream.creatorId} avatarUrl={stream.avatar} className="h-10 w-10" />}
-              title={
-                <DrawerTitle className="truncate text-left text-[15px] font-semibold leading-5 tracking-normal text-white">
+            <TipFlow
+              stage={giftStage}
+              onStage={setGiftStage}
+              face={(size) => <TipFace name={stream.streamer || stream.creatorUsername} address={stream.creatorId} avatarUrl={stream.avatar} className={size} />}
+              heading={
+                <BadgedName badgeBalance={stream.creatorBadgeBalance} lookupId={stream.creatorUsername || stream.creatorId} username={stream.creatorUsername} className="text-white">
                   {t('tip.toCreator', 'Tip {{name}}', { name: stream.streamer || stream.creatorUsername })}
-                </DrawerTitle>
+                </BadgedName>
               }
               /* Gifts move real tokens, so the line shows what the sender really holds. */
               line={!giftPayWith && balanceLoading
@@ -3514,108 +3513,108 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     unit: giftPayWith?.symbol ?? tokensWord(),
                   })
                   : undefined}
-              close={
-                <DrawerClose
-                  data-drawer-close
-                  aria-label={t('common.close', 'Close')}
-                  className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-white/80 transition-transform active:scale-95"
-                >
-                  <X className="h-5 w-5" />
-                </DrawerClose>
-              }
-            />
-            <div className="flex flex-col gap-4">
-              <TipAmountField
-                label={_copy("copy.49e96d7cdf58", { defaultValue: "Amount" })}
-                value={giftAmount}
-                onChange={setGiftAmount}
-                unit={<>
-                  <img src={dehubCoin} alt="" className="h-4 w-4" />
-                  {tokensWord()}
-                </>}
-                note={selectedGiftTier
-                  ? t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(selectedGiftTier.labelKey, selectedGiftTier.name) })
-                  : undefined}
-              />
-
-              {/* The ladder. Tapping a gift fills the amount rather than sending
-                  anything: the gift is still one tip, and the tier is what that
-                  amount buys on screen. Cheapest first: the picker opens on what
-                  most viewers will actually send. */}
-              <TipGiftStrip
-                tiers={GIFT_LADDER}
-                selected={Number(giftAmount) || null}
-                onPick={(tier) => setGiftAmount(String(tier.min))}
-                nameOf={(tier) => t(tier.labelKey, tier.name)}
-              />
-
-              {/* Tip-to-speech. Optional: a gift with an empty box is exactly the
-                  gift it was before, and nothing is spoken. The cap is the
-                  synthesiser's, not a style choice: past it a single tip holds
-                  the stream's audio for too long. */}
-              <div>
-                <TipMessageField
-                  id={`gift-tts-${stream.id}`}
-                  value={giftMessage}
-                  onChange={(next) => setGiftMessage(next.slice(0, MAX_TTS_CHARS))}
-                  placeholder={t('liveGift.ttsLabel', 'Say something out loud')}
-                  maxLength={MAX_TTS_CHARS}
-                  trailing={giftMessage ? (
-                    <span className="pb-2 pr-1.5 text-xs tabular-nums text-white/45">{giftMessage.length}/{MAX_TTS_CHARS}</span>
-                  ) : null}
-                />
-                {giftMessage ? (
-                  <p className="mt-1.5 text-[11px] leading-4 text-white/60">
-                    {t('liveGift.ttsHint', 'Read aloud to everyone watching when your gift lands.')}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <TipPayButton
-                  busy={isSendingGift || fundingGift || sendingAppGift}
-                  busyLabel={t('tip.sending', 'Sending...')}
-                  disabled={!giftAmount}
-                  onClick={handleSendGift}
-                  label={Number(giftAmount) > 0
-                    ? giftDirect
-                      ? t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: giftCostIn(Number(giftAmount)).toLocaleString(), unit: giftDirect.symbol })
-                      : t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: Number(giftAmount).toLocaleString(), unit: tokensWord() })
-                    : t('tip.send', 'Send')}
-                />
-                {/* The other ways in, kept quiet under the one that pays in Tokens. */}
-                <div className="flex flex-wrap items-center justify-center gap-x-2">
-                  {showGiftDrawer && walletAddress ? (
-                    <Suspense fallback={null}>
-                      <TipPayWith
-                        quiet
-                        amountDhb={0}
-                        value={giftPayWith}
-                        onChange={setGiftPayWith}
-                        direct
-                        recipientName={stream.streamer || stream.creatorUsername}
-                        tokenBalance={appGiftBalance ?? undefined}
+              busy={isSendingGift || fundingGift || sendingAppGift || giftSubsBusy}
+              /* The ladder. Tapping a gift picks the amount rather than sending
+                 anything: the gift is still one tip, and the tier is what that
+                 amount buys on screen. Cheapest first: the picker opens on what
+                 most viewers will actually send. */
+              gifts={{
+                tiers: GIFT_LADDER,
+                nameOf: (tier) => t(tier.labelKey, tier.name),
+                amountOf: (tier) => tier.min,
+                tierOf: (value) => tierFromAmount(value),
+                plays: (tier) => t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(tier.labelKey, tier.name) }),
+              }}
+              amounts={GIFT_LADDER.map((tier) => tier.min)}
+              amount={giftAmount}
+              onAmount={setGiftAmount}
+              parsed={giftAmount.trim() === '' ? NaN : Number(giftAmount)}
+              min={minimumGift}
+              short={Number(giftAmount) > 0 && (giftDirect
+                ? displayedGiftBalance != null && giftCostIn(Number(giftAmount)) > displayedGiftBalance
+                : !giftPayWith && !balanceLoading && displayedGiftBalance != null && Number(giftAmount) > displayedGiftBalance)}
+              buyWhenShort={!giftPayWith}
+              unitIcon={dehubCoin}
+              unitWord={tokensWord()}
+              /* Tip-to-speech. Optional: a gift with an empty box is exactly the
+                 gift it was before, and nothing is spoken. The cap is the
+                 synthesiser's, not a style choice: past it a single tip holds
+                 the stream's audio for too long. */
+              note={{
+                id: `gift-tts-${stream.id}`,
+                value: giftMessage,
+                onChange: (next) => setGiftMessage(next.slice(0, MAX_TTS_CHARS)),
+                placeholder: t('liveGift.ttsLabel', 'Say something out loud'),
+                hint: t('liveGift.ttsHint', 'Read aloud to everyone watching when your gift lands.'),
+                maxLength: MAX_TTS_CHARS,
+                trailing: giftMessage ? (
+                  <span className="text-xs tabular-nums text-white/45">{giftMessage.length}/{MAX_TTS_CHARS}</span>
+                ) : null,
+              }}
+              pay={{
+                busyLabel: t('tip.sending', 'Sending...'),
+                disabled: !(Number(giftAmount) > 0),
+                onClick: handleSendGift,
+                label: Number(giftAmount) > 0
+                  ? giftDirect
+                    ? t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: giftCostIn(Number(giftAmount)).toLocaleString(), unit: giftDirect.symbol })
+                    : t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: Number(giftAmount).toLocaleString(), unit: tokensWord() })
+                  : t('tip.send', 'Send'),
+              }}
+              /* The other coins, kept quiet under the button that pays in Tokens. */
+              payWith={showGiftDrawer && walletAddress ? (
+                <Suspense fallback={null}>
+                  <TipPayWith
+                    quiet
+                    amountDhb={0}
+                    value={giftPayWith}
+                    onChange={setGiftPayWith}
+                    direct
+                    recipientName={stream.streamer || stream.creatorUsername}
+                    tokenBalance={appGiftBalance ?? undefined}
+                  />
+                </Suspense>
+              ) : undefined}
+              links={[
+                { key: 'buy', label: _copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" }), stage: 'buy' as const },
+                ...(giftSubsReady && stream.creatorId && !isOwnStream
+                  ? [{ key: 'subs', label: t('liveHype.gift.open'), stage: 'subs' as const }]
+                  : []),
+              ]}
+              panels={{
+                buy: {
+                  title: _copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" }),
+                  body: ({ done }) => (
+                    <Suspense fallback={<TipPanelLoading />}>
+                      <LiveGiftBuyPanel
+                        inFlow
+                        open={showGiftDrawer && giftStage === 'buy'}
+                        onClose={done}
+                        neededDhb={Math.max(1, Number(giftAmount) - (dhbBalance ?? 0))}
+                        onFunded={() => { setGiftBalanceVersion(v => v + 1); done(); }}
                       />
                     </Suspense>
-                  ) : null}
-                  <button type="button" onClick={() => setShowBuyDrawer(true)} className={GIFT_FOOT_LINK}>
-                    {_copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" })}
-                  </button>
-                  {giftSubsReady && stream.creatorId && !isOwnStream ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowGiftDrawer(false);
-                        setShowGiftSubs(true);
-                      }}
-                      className={GIFT_FOOT_LINK}
-                    >
-                      {t('liveHype.gift.open')}
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            </div>
+                  ),
+                },
+                subs: stream.creatorId ? {
+                  title: t('liveHype.gift.title'),
+                  body: ({ go }) => (
+                    <Suspense fallback={<TipPanelLoading />}>
+                      <GiftSubsPanel
+                        inFlow
+                        open={showGiftDrawer && giftStage === 'subs'}
+                        onClose={() => setShowGiftDrawer(false)}
+                        onBusy={setGiftSubsBusy}
+                        onBuyTokens={() => go('buy')}
+                        creatorAddress={stream.creatorId!}
+                        creatorName={stream.streamer || stream.creatorUsername}
+                        streamId={stream.isLive && !streamEnded ? stream.streamId : null}
+                      />
+                    </Suspense>
+                  ),
+                } : undefined,
+              }}
+            />
           </div>
         </DrawerContent>
       </Drawer>
@@ -3630,29 +3629,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             currentTitle={stream.title}
             currentDescription={stream.game ?? ''}
             onSuccess={(edited) => applyOptimisticEdit(queryClient, editTokenId!, edited)}
-          />
-        </Suspense>
-      )}
-
-      {showGiftSubs && stream.creatorId && (
-        <Suspense fallback={null}>
-          <GiftSubsDrawer
-            open={showGiftSubs}
-            onOpenChange={setShowGiftSubs}
-            creatorAddress={stream.creatorId}
-            creatorName={stream.streamer || stream.creatorUsername}
-            streamId={stream.isLive && !streamEnded ? stream.streamId : null}
-          />
-        </Suspense>
-      )}
-
-      {showBuyDrawer && (
-        <Suspense fallback={null}>
-          <LiveGiftBuyDrawer
-            open={showBuyDrawer}
-            onOpenChange={setShowBuyDrawer}
-            neededDhb={Math.max(1, Number(giftAmount) - (dhbBalance ?? 0))}
-            onFunded={() => { setShowBuyDrawer(false); setGiftBalanceVersion(v => v + 1); }}
           />
         </Suspense>
       )}
