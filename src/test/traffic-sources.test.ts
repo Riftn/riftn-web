@@ -28,6 +28,14 @@ it.each([['gemini.google.com', 'Other AI assistants'], ['google.co.uk', 'Google'
   'a click from %s', (host, name) => expect(referrerName(host)).toBe(name),
 );
 
+describe('a bot that is not on the list', () => {
+  it('is named only when Cloudflare verified it', () => {
+    const ua = 'Mozilla/5.0 (compatible; NewsyBot/2.0; +https://newsy.example/bot)';
+    expect(trafficSource({ userAgent: ua, verifiedBotCategory: 'Search Engine Crawler' })).toEqual({ name: 'NewsyBot', group: 'bot' });
+    expect(trafficSource({ userAgent: ua, verifiedBotCategory: '' }).name).toBe('Other bots that say who they are');
+  });
+});
+
 describe('one day of traffic', () => {
   it('adds the zones up and gives away no visitor detail', () => {
     const out = summariseTraffic('2026-12-20', [
@@ -66,6 +74,17 @@ describe('one day of traffic', () => {
     expect(run).toHaveBeenCalledTimes(3);
     await readTrafficSources(day, ['plan'], run);
     expect(run).toHaveBeenCalledTimes(4);
+  });
+
+  it('reads several days at once while it is still learning what is refused', async () => {
+    const run = vi.fn(async (query: string) => {
+      await Promise.resolve();
+      for (const field of ['clientRefererHost', 'clientAsn']) if (query.includes(field)) throw new Error(`no access to '${field}'`);
+      return { body: { data: { viewer: { zones: [{ total: [], rows: [row(5, CHROME)] }] } } } };
+    });
+    const day = trafficDay('2026-12-20', Date.parse('2026-12-21'))!;
+    const days = await Promise.all([1, 2, 3, 4].map(() => readTrafficSources(day, ['at once'], run)));
+    expect(days.map((d) => d.counted)).toEqual([5, 5, 5, 5]);
   });
 
   it('passes a rate limit on instead of asking twice', async () => {

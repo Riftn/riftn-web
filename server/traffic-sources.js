@@ -11,6 +11,8 @@
  * differ a little from the exact daily total, which is returned next to it.
  */
 
+/** Raise this when sources are named differently, so saved days are read again. */
+export const TRAFFIC_SPLIT = 2;
 export const TRAFFIC_LOOKBACK_DAYS = 30;
 const ROW_LIMIT = 10000;
 const COUNTRY_LIMIT = 12;
@@ -50,6 +52,7 @@ const NAMED = [
   [/uptime|pingdom|statuscake|monitor|lighthouse|pagespeed|gtmetrix/i, 'Uptime and speed checkers', 'script'],
 ];
 const SCRIPT = /^\s*$|curl\/|wget|python|aiohttp|httpx|axios|node-fetch|undici|^node$|got \(|go-http-client|java\/|libwww|ruby|postman|insomnia|httpie|scrapy|colly|guzzle|reqwest|okhttp|apache-httpclient|php\//i;
+const VERIFIED_NAME = /\b([A-Za-z][A-Za-z-]{1,22}(?:bot|crawler|spider))\b/i;
 const OTHER_BOT = /bot\b|bot\/|crawl|spider|scrape|fetcher|archiver|preview|\+https?:\/\//i;
 
 /** Sites people click through from. Any other site is only counted, never named. */
@@ -87,7 +90,11 @@ const SERVER_NETWORKS = new Set([
 export function trafficSource(row) {
   const ua = String(row.userAgent || '');
   for (const [pattern, name, group] of NAMED) if (pattern.test(ua)) return { name, group };
-  if (row.verifiedBotCategory) return { name: 'Other bots that say who they are', group: 'bot' };
+  if (row.verifiedBotCategory) {
+    // Cloudflare checked who this is, so the name it gives can be shown.
+    const name = VERIFIED_NAME.exec(ua)?.[1];
+    return { name: name || 'Other bots that say who they are', group: 'bot' };
+  }
   if (SCRIPT.test(ua)) return { name: 'Scripts', group: 'script' };
   if (OTHER_BOT.test(ua)) return { name: 'Other bots that say who they are', group: 'bot' };
   if (row.clientAsn && SERVER_NETWORKS.has(String(row.clientAsn))) {
@@ -180,6 +187,7 @@ export function summariseTraffic(date, zones) {
   const sorted = (map) => [...map.entries()].sort((a, b) => b[1] - a[1]);
   return {
     ok: true,
+    split: TRAFFIC_SPLIT,
     date,
     pageViews,
     counted,
@@ -204,17 +212,19 @@ export async function readTrafficSources(day, zoneTags, run) {
     const missing = refused.get(zoneTag) || new Set();
     refused.set(zoneTag, missing);
     for (;;) {
+      // Another day read at the same moment may learn of a refusal meanwhile.
+      const left = new Set(missing);
       try {
-        const { body } = await run(query(missing), variables);
+        const { body } = await run(query(left), variables);
         const zone = body?.data?.viewer?.zones?.[0];
         if (!zone) throw new Error('zone not readable');
         return {
           total: zone.total || [], rows: zone.rows || [], guides: zone.guides || [], arrivals: zone.arrivals || [],
-          withNetwork: !missing.has('clientAsn'), withReferrers: !missing.has('clientRefererHost'),
+          withNetwork: !left.has('clientAsn'), withReferrers: !left.has('clientRefererHost'),
         };
       } catch (err) {
         const message = String(err?.message).toLowerCase();
-        const field = OPTIONAL_FIELDS.find((name) => !missing.has(name) && message.includes(name.toLowerCase()));
+        const field = OPTIONAL_FIELDS.find((name) => !left.has(name) && message.includes(name.toLowerCase()));
         if (!field) throw err;
         missing.add(field);
       }

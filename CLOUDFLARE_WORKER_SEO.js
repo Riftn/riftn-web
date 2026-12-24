@@ -25,7 +25,7 @@ import { handleDomainHandoff } from './server/domain-handoff.js';
 import { isMediaPath, serveMediaWithRanges } from './server/media-range.js';
 import { profileFieldLinks, verifiedGithubUrl } from './server/profile-fields.js';
 import { apRelayTarget, handleApRelay } from './server/activitypub-relay.js';
-import { readTrafficSources, trafficDay } from './server/traffic-sources.js';
+import { TRAFFIC_SPLIT, readTrafficSources, trafficDay } from './server/traffic-sources.js';
 import { handleMastodonRelay, mastodonRelayTarget } from './server/mastodon-relay.js';
 import { embedRoute, handleEmbedPage, handleOembed, oembedLinkTag } from './server/post-embed.js';
 import { chatEmbedRoute, handleChatEmbed } from './server/chat-embed.js';
@@ -7152,7 +7152,7 @@ async function handleTrafficSources(request, env) {
 
   // Keyed on the day alone, so extra parameters cannot force a fresh read.
   const cache = caches.default;
-  const cacheKey = new Request(`${url.origin}/api/stats/sources?date=${day.date}`, { method: 'GET' });
+  const cacheKey = new Request(`${url.origin}/api/stats/sources?date=${day.date}&split=${TRAFFIC_SPLIT}`, { method: 'GET' });
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
   try {
