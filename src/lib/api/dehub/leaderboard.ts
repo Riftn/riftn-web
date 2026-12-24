@@ -17,6 +17,8 @@ export interface LeaderboardEntry extends AudienceFields {
   subscribers?: number;
   delta?: number;
   badgeBalance?: number;
+  /** Outside wallets counted in `total`, when there are any. */
+  linkedWallets?: number;
   /** Live board: seconds of the longest stream, all live time, and how many streams. */
   liveLongest?: number;
   liveTotal?: number;

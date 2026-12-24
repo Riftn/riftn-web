@@ -2,7 +2,9 @@ import type { ColdWalletStatus } from '@/lib/api/dehub/cold-wallet';
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import type { ColdCoin } from '@/lib/wallet/cold-wallet';
 import { DEFAULT_TOKENS } from '@/lib/wallet/tokens';
+import type { LinkedWallets } from '@/lib/api/dehub/linked-wallets';
 import { ColdWalletSettings, type ColdWalletStep } from './ColdWalletSettings';
+import { LinkedWalletsSettings } from './LinkedWalletsSettings';
 
 const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 const linked: ColdWalletStatus = {
@@ -26,6 +28,28 @@ export function ColdWalletGallery({ step }: { step: string | null }) {
   return (
     <section data-cold-wallet-gallery className="mb-5 max-w-xl">
       <ColdWalletSettings key={step} preview={{ step: at, status, coins, code: 'K7QMD-2XWPA-R4TNH-6JZVE', closed: step === 'alert' }} />
+    </section>
+  );
+}
+
+const several: LinkedWallets = {
+  limit: 3, waitDays: 7, cooldownDays: 30, own: 3_000_000, total: 5_100_000, coldWallet: null,
+  wallets: [
+    { wallet: '0x8f3ac1d07be08a35516c2e47fb1d0a93c5e721c4', tokens: 1_200_000, countsFrom: inDays(-9), state: 'counting' },
+    { wallet: '0x51be41d7be08a35516c2e47fb1d0a93c5e7b90d7', tokens: 900_000, countsFrom: inDays(-7), state: 'counting' },
+  ],
+};
+const mixed: LinkedWallets = {
+  ...several, total: 3_000_000, coldWallet: linked.wallet,
+  wallets: [{ ...several.wallets[0], countsFrom: inDays(6), state: 'waiting' }, { ...several.wallets[1], state: 'has_account' }],
+};
+
+/** State gallery: `?linkedwallets=home|mixed|empty|link|unlink`. */
+export function LinkedWalletsGallery({ step }: { step: string | null }) {
+  const data = step === 'mixed' ? mixed : step === 'empty' ? { ...several, total: several.own, wallets: [], coldWallet: null } : several;
+  return (
+    <section data-linked-wallets-gallery className="mb-5 max-w-xl">
+      <LinkedWalletsSettings key={step} preview={{ step: step === 'link' || step === 'unlink' ? step : 'home', data }} />
     </section>
   );
 }

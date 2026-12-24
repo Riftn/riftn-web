@@ -52,6 +52,7 @@ import Ban from "@/components/ui/cut-icons/blocked";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 import Radio from "@/components/ui/cut-icons/live";
 import ListeningIcon from "@/components/ui/cut-icons/music";
+import LiveTvIcon from "@/components/ui/cut-icons/live-tv";
 import LastSeenIcon from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pause from "@/components/ui/cut-icons/pause";
@@ -155,6 +156,7 @@ import { useNewMemberSelf } from '@/hooks/use-new-members';
 import { useWalletUnlockInterval, type WalletUnlockIntervalOption } from '@/hooks/use-wallet-unlock-interval';
 import { WalletRecoveryTools } from '@/components/app/settings/WalletRecoveryTools';
 import { ColdWalletSettings } from '@/components/app/settings/cold-wallet/ColdWalletSettings';
+import { LinkedWalletsSettings } from '@/components/app/settings/cold-wallet/LinkedWalletsSettings';
 import { ResetWalletSettings } from '@/components/app/settings/ResetWalletSettings';
 import { BiometricUnlockSettings } from '@/components/app/settings/BiometricUnlockSettings';
 import { EmailNotificationsSetting } from '@/components/app/settings/EmailNotificationsSetting';
@@ -2005,7 +2007,7 @@ function ActivityPrivacyToggle() {
 function PrivacySettings() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, showDislikes, showLikes, showReplies, showTipName, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isUpdating, isLoading } = usePrivacySettings();
+  const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, tvTips, showDislikes, showLikes, showReplies, showTipName, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
   const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
@@ -2227,6 +2229,15 @@ function PrivacySettings() {
             disabled={isUpdating || isLoading}
           />
           <SettingToggle
+            icon={LiveTvIcon}
+            anchor="tv-tips"
+            title={t('settings.tvTips')}
+            description={t('settings.tvTipsDesc')}
+            defaultChecked={tvTips}
+            onCheckedChange={(checked) => updateSettings({ tv_tips: checked })}
+            disabled={isUpdating || isLoading}
+          />
+          <SettingToggle
             icon={ThumbsDown}
             anchor="show-dislikes"
             title={t('settings.showDislikes')}
@@ -2425,6 +2436,9 @@ function PrivacySettings() {
           </div>
           <div data-setting-anchor="cold-wallet">
             <ColdWalletSettings />
+          </div>
+          <div data-setting-anchor="linked-wallets">
+            <LinkedWalletsSettings />
           </div>
           <div data-setting-anchor="reset-wallet">
             <ResetWalletSettings />

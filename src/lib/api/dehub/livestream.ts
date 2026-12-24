@@ -176,6 +176,8 @@ export interface SendGiftData {
   tokenAddress: string;
   message?: string;
   selectedTier?: string;
+  /** The sender's own recording of the line, from uploadTipVoice. */
+  voice?: string;
   timestamp: number;
 }
 

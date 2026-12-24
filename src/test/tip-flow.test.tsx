@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TipFlow, type TipStage } from '@/components/app/tips/TipFlow';
 import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
+import type { TipVoiceClip } from '@/lib/live/tip-voice';
 
 const GIFT_LADDER = [...GIFT_TIERS].reverse();
 
@@ -11,12 +12,13 @@ vi.mock('@/components/ui/drawer', () => ({
   DrawerClose: ({ children, ...rest }: any) => <button {...rest}>{children}</button>,
 }));
 
-type Options = { gifts?: boolean; note?: boolean; held?: number; onSend?: () => void };
+type Options = { gifts?: boolean; note?: boolean; held?: number; onSend?: () => void; voice?: boolean; clip?: boolean };
 
-function Sheet({ gifts = false, note = true, held = 1_000_000, onSend = vi.fn() }: Options) {
+function Sheet({ gifts = false, note = true, held = 1_000_000, onSend = vi.fn(), voice = false, clip = false }: Options) {
   const [stage, setStage] = useState<TipStage>('pick');
   const [amount, setAmount] = useState('');
   const [words, setWords] = useState('');
+  const [recorded, setRecorded] = useState<TipVoiceClip | null>(clip ? { blob: new Blob(['x']), url: 'blob:clip', seconds: 7 } : null);
   const parsed = amount.trim() === '' ? NaN : Number(amount);
   return (
     <TipFlow
@@ -41,7 +43,10 @@ function Sheet({ gifts = false, note = true, held = 1_000_000, onSend = vi.fn() 
       short={parsed > held}
       unitIcon=""
       unitWord="Tokens"
-      note={note ? { id: 'note', value: words, onChange: setWords, placeholder: 'Add a note', maxLength: 200 } : undefined}
+      note={note ? {
+        id: 'note', value: words, onChange: setWords, placeholder: 'Add a note', maxLength: 200,
+        voice: voice ? { clip: recorded, onClip: setRecorded, maxSeconds: 15 } : undefined,
+      } : undefined}
       pay={{ label: `Send ${amount} Tokens`, busyLabel: 'Sending...', disabled: false, onClick: onSend }}
       payWith={<span>Pay with another coin</span>}
       links={[{ key: 'buy', label: 'Buy tokens', stage: 'buy' }]}
@@ -137,5 +142,36 @@ describe('the tip sheet, a step at a time', () => {
     expect(stage()).toBe('buy');
     tap('[data-tip-back]');
     expect(stage()).toBe('pick');
+  });
+
+  it('offers to record the line of a live gift, and not on a tip that is never read out', async () => {
+    const { unmount } = render(<Sheet gifts voice />);
+    tap('[data-gift-tier="chocolate"]');
+    await waitFor(() => expect(document.querySelector('[data-tip-voice="idle"]')).toBeTruthy());
+    expect(screen.getByText('Skip')).toBeTruthy();
+    unmount();
+
+    render(<Sheet />);
+    tap('[data-tip-amount-key="5000"]');
+    expect(stage()).toBe('note');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(document.querySelector('[data-tip-voice]')).toBeNull();
+  });
+
+  it('counts a recording as the note: it goes on, is shown on the confirmation, and can be removed', async () => {
+    render(<Sheet gifts voice clip />);
+    tap('[data-gift-tier="chocolate"]');
+    await waitFor(() => expect(document.querySelector('[data-tip-voice="recorded"]')).toBeTruthy());
+    expect(screen.getByText('Next')).toBeTruthy();
+    tap('[data-tip-next]');
+    expect(stage()).toBe('confirm');
+    expect(document.querySelector('[data-tip-note-shown]')?.textContent).toContain('Your voice');
+
+    tap('[data-tip-note-shown]');
+    expect(stage()).toBe('note');
+    await waitFor(() => expect(document.querySelector('[data-tip-voice-remove]')).toBeTruthy());
+    tap('[data-tip-voice-remove]');
+    await waitFor(() => expect(document.querySelector('[data-tip-voice="idle"]')).toBeTruthy());
+    expect(screen.getByText('Skip')).toBeTruthy();
   });
 });

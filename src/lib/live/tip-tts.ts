@@ -16,8 +16,13 @@
  * and sounds like a person rather than a speak-and-spell. A browser with no
  * speech engine or no voice for the language stays silent; the celebration and
  * the on-screen text still play.
+ *
+ * A sender can record the line themselves. Their clip then takes the reading's
+ * place in the same queue, under the same switches, and the typed words are
+ * only spoken if the clip will not play.
  */
 import { loadVoices, pickVoice, primeSpeech, synth } from '@/hooks/dub-preference';
+import { tipVoiceUrl } from '@/lib/live/tip-voice';
 
 /**
  * Long enough for a real message, short enough that one tip cannot hold the
@@ -88,7 +93,8 @@ export function tipVoiceLang(text: string, viewerLang: string | null | undefined
   return SCRIPT_OF_LANG[base] ? 'en' : viewer;
 }
 
-type Line = { text: string; host?: symbol };
+/** `clip` is the sender's own recording: it plays in place of the reading of `text`. */
+type Line = { text: string; clip?: string; host?: symbol };
 const queue: Line[] = [];
 let current: Line | undefined;
 let draining = false;
@@ -111,10 +117,7 @@ export function isTipTtsEnabled(): boolean {
 export function stopTipTts(): void {
   current = undefined;
   queue.length = 0;
-  if (cutCurrent) {
-    synth()?.cancel();
-    cutCurrent();
-  }
+  cutCurrent?.();
 }
 
 function viewerLanguage(): string {
@@ -132,6 +135,8 @@ async function drain(): Promise<void> {
       current = line;
       const { text } = line;
       try {
+        if (line.clip && (await playClip(line.clip))) continue;
+        if (!text || current !== line) continue;
         const s = synth();
         if (!s) continue;
         const lang = tipVoiceLang(text, viewerLanguage());
@@ -161,10 +166,14 @@ function speakLine(s: SpeechSynthesis, text: string, voice: SpeechSynthesisVoice
     const done = () => {
       if (timer !== null) clearTimeout(timer);
       timer = null;
-      if (cutCurrent === done) cutCurrent = null;
+      if (cutCurrent === cut) cutCurrent = null;
       resolve();
     };
-    cutCurrent = done;
+    const cut = () => {
+      s.cancel();
+      done();
+    };
+    cutCurrent = cut;
     u.onend = done;
     u.onerror = done;
     // Some engines never fire onend (Chrome drops it on long idle tabs), and
@@ -174,17 +183,68 @@ function speakLine(s: SpeechSynthesis, text: string, voice: SpeechSynthesisVoice
   });
 }
 
+/** A recorded clip is capped at 15 seconds; a little more for a slow start. */
+const CLIP_TIMEOUT_MS = 20_000;
+
+/** One player for every clip, so the tap that unlocks it once covers them all. */
+let clipPlayer: HTMLAudioElement | null = null;
+function clipElement(): HTMLAudioElement | null {
+  if (typeof Audio === 'undefined') return null;
+  if (!clipPlayer) {
+    clipPlayer = new Audio();
+    clipPlayer.preload = 'auto';
+  }
+  return clipPlayer;
+}
+
 /**
- * Read a tip message out over the stream.
- *
- * Safe to call for every gift: one with no message, or nothing left after
- * sanitising, is simply not queued.
+ * Play the sender's own recording. Answers false when it could not start, so
+ * the line can still be read instead; true once it played or was cut short.
  */
-export function speakTipMessage(message: string | undefined | null): void {
+function playClip(url: string): Promise<boolean> {
+  const el = clipElement();
+  if (!el) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    let started = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const finish = (played: boolean) => {
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+      el.onended = null;
+      el.onerror = null;
+      if (cutCurrent === cut) cutCurrent = null;
+      resolve(played);
+    };
+    const cut = () => {
+      el.pause();
+      finish(true);
+    };
+    cutCurrent = cut;
+    el.onended = () => finish(true);
+    el.onerror = () => finish(started);
+    timer = setTimeout(() => {
+      el.pause();
+      finish(started);
+    }, CLIP_TIMEOUT_MS);
+    el.muted = false;
+    el.src = url;
+    el.play().then(() => { started = true; }).catch(() => finish(false));
+  });
+}
+
+/**
+ * Read a tip message out over the stream, or play the sender's own recording
+ * of it when the gift came with one.
+ *
+ * Safe to call for every gift: one with no message and no recording, or
+ * nothing left after sanitising, is simply not queued.
+ */
+export function speakTipMessage(message: string | undefined | null, voice?: string | null): void {
   if (!enabled) return;
   const text = sanitiseTtsText(message);
-  if (!text) return;
-  enqueueLine({ text });
+  const clip = tipVoiceUrl(voice);
+  if (!text && !clip) return;
+  enqueueLine({ text, clip });
 }
 
 function enqueueLine(line: Line) {
@@ -200,11 +260,7 @@ function cancelLines(host: symbol | undefined) {
   }
   if (!current || current.host !== host) return;
   current = undefined;
-  if (cutCurrent) {
-    const done = cutCurrent;
-    synth()?.cancel();
-    done();
-  }
+  cutCurrent?.();
 }
 
 /** One reader per broadcast. Only the payment confirmation may feed it. */
@@ -213,11 +269,12 @@ export function createHostTipReader() {
   const recent = new Set<string>();
   return {
     stop: () => cancelLines(host),
-    confirmed(payment: { paidAmount?: unknown; transactionHash?: unknown; message?: unknown }) {
+    confirmed(payment: { paidAmount?: unknown; transactionHash?: unknown; message?: unknown; voice?: unknown }) {
       const amount = Number(payment?.paidAmount);
-      if (!Number.isFinite(amount) || amount <= 0 || typeof payment?.message !== "string") return;
-      const text = sanitiseTtsText(payment.message);
-      if (!text) return;
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      const text = typeof payment?.message === "string" ? sanitiseTtsText(payment.message) : "";
+      const clip = tipVoiceUrl(payment?.voice);
+      if (!text && !clip) return;
       const hash = typeof payment.transactionHash === "string" ? payment.transactionHash.trim().toLowerCase() : "";
       if (hash) {
         if (recent.has(hash)) return;
@@ -227,12 +284,14 @@ export function createHostTipReader() {
           if (!first.done) recent.delete(first.value);
         }
       }
-      enqueueLine({ text, host });
+      enqueueLine({ text, clip, host });
     },
   };
 }
 
 let primeArmed = false;
+/** A few silent samples, enough for a browser to count the player as started by a tap. */
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 
 /**
  * List the device voices ahead of the first gift (Chrome fills them in late),
@@ -245,6 +304,13 @@ export function warmTipTts(): void {
   primeArmed = true;
   const prime = () => {
     primeSpeech();
+    // The same tap lets the clip player start later from a socket event.
+    const el = clipElement();
+    if (el && el.paused && !el.src) {
+      el.muted = true;
+      el.src = SILENCE;
+      el.play().then(() => el.pause()).catch(() => undefined).finally(() => { el.muted = false; });
+    }
     document.removeEventListener('pointerdown', prime, true);
   };
   document.addEventListener('pointerdown', prime, true);

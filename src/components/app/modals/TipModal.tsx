@@ -25,6 +25,7 @@ import { emitPostTipped, commentTipKey } from '@/lib/tip-events';
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useOpenedOnce } from '@/hooks/use-opened-once';
 import { useTranslation } from 'react-i18next';
+import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from '@/lib/live/tip-voice';
 import { useQueryClient } from '@tanstack/react-query';
 
 import dehubCoin from '@/assets/dehub-coin.png';
@@ -125,6 +126,7 @@ function TipModalBody({
   // The message that goes with a post tip. Kept as a draft like a reply, so
   // closing the sheet doesn't lose it.
   const [message, setMessage] = useSurfaceDraft("components/app/modals/TipModal.tsx:message", '', JSON.stringify([creatorAddress, tokenId]));
+  const [giftVoice, setGiftVoice] = useState<TipVoiceClip | null>(null);
   const [messagePrivate, setMessagePrivate] = useState(false);
   /** The server's id for the message registered with the tip in flight. */
   const tipMessageId = useRef<string | null>(null);
@@ -262,6 +264,16 @@ function TipModalBody({
     if (!appTipKey.current) appTipKey.current = newAppTokenKey();
     if (liveGift) noteSentGift(appTipKey.current);
     const postId = /^[1-9]\d*$/.test(String(resolvedTokenId ?? '')) ? String(resolvedTokenId) : undefined;
+    // The sender's own recording of the line is stored before anything is paid.
+    let voice: string | undefined;
+    if (liveGift && giftVoice && !messagePrivate) {
+      try {
+        voice = await uploadTipVoice(giftVoice.blob);
+      } catch {
+        toast.error(t('liveGift.voiceFailed', 'Your recording was not sent. Try again, or remove it.'));
+        return;
+      }
+    }
     try {
       const res = await tipWithAppTokens({
         tokenId: postId,
@@ -275,6 +287,7 @@ function TipModalBody({
           selectedTier: tierFromAmount(dhb).name,
           // A public line is read out on the live, like the live's own gift box.
           ...(message.trim() && !messagePrivate ? { message: message.trim().slice(0, 200) } : {}),
+          ...(voice ? { voice } : {}),
         } : {}),
       });
       appTipKey.current = null;
@@ -296,6 +309,10 @@ function TipModalBody({
         }, creatorAddress);
       }
       sending.current = { amount: paid, unit: tokensWord() };
+      setGiftVoice((clip) => {
+        if (clip) URL.revokeObjectURL(clip.url);
+        return null;
+      });
       afterTipSent();
     } catch (err: any) {
       // The server answered (not enough DHB, tips off…): that attempt is over,
@@ -536,6 +553,10 @@ function TipModalBody({
                 publicLabel: t('tip.messagePublic', 'Public'),
                 maxLength: TIP_MESSAGE_MAX_LENGTH + 20,
                 tooLong: messageTooLong,
+                // On a live the line is read out to the room, so it can be said instead. Tokens only.
+                voice: liveGift && appTokens && !directToken && !messagePrivate
+                  ? { clip: giftVoice, onClip: setGiftVoice, maxSeconds: TIP_VOICE_SECONDS }
+                  : undefined,
                 trailing: message.length >= TIP_MESSAGE_MAX_LENGTH - 40 ? (
                   <span className={`text-xs tabular-nums ${messageTooLong ? 'text-red-400' : 'text-white/45'}`}>
                     {message.length}/{TIP_MESSAGE_MAX_LENGTH}
