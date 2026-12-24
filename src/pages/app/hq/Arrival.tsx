@@ -77,7 +77,7 @@ export function Arrival({ loaded, leave, done }: { loaded: number; leave: () => 
     let gone = false;
     const words = JSON.parse(spelled) as Words;
     void (async () => {
-      const [logo] = await Promise.all([fetched('/hq/logo.svg'), document.fonts?.load('700 60px Manrope').catch(() => undefined)]);
+      const [logo] = await Promise.all([fetched('/hq/logo-door-plate.svg'), document.fonts?.load('700 60px Manrope').catch(() => undefined)]);
       const send = async (face?: HTMLImageElement) => {
         const now = trip;
         if (gone || !now) return;
