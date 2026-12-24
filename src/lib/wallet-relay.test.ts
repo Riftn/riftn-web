@@ -14,6 +14,29 @@ describe('wallet relay readiness', () => {
     await pending;
     expect(ready).toBe(true);
   });
+  const working = (request: ReturnType<typeof vi.fn>) => ({
+    connected: true, request, subscriber: { topics: ['a'] }, handleBatchMessageEvents: vi.fn().mockResolvedValue(undefined),
+    restartTransport: vi.fn().mockResolvedValue(undefined),
+  });
+
+  it('keeps a socket that answers, and collects what was waiting', async () => {
+    const relay = working(vi.fn().mockResolvedValue({ messages: [{ topic: 'a' }] }));
+    await prepareWalletRelay({ client: { core: { relayer: relay } } });
+    expect(relay.request).toHaveBeenCalledWith({ method: 'irn_batchFetchMessages', params: { topics: ['a'] } });
+    expect(relay.handleBatchMessageEvents).toHaveBeenCalledWith([{ topic: 'a' }]);
+    expect(relay.restartTransport).not.toHaveBeenCalled();
+  });
+
+  it('replaces a socket that says nothing', async () => {
+    vi.useFakeTimers();
+    const relay = working(vi.fn(() => new Promise(() => {})));
+    const ready = prepareWalletRelay({ client: { core: { relayer: relay } } });
+    await vi.advanceTimersByTimeAsync(4_000);
+    await ready;
+    expect(relay.restartTransport).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('does not touch injected providers', async () => {
     const request = vi.fn();
     await prepareWalletRelay({ request });
@@ -56,11 +79,13 @@ it('reconnects when the person comes back from the wallet app, and does not coun
     const signed = waitForWalletSignature(() => new Promise<string>(resolve => { answer = resolve; }), { client: { core: { relayer: relay } } }, 1000);
     vi.advanceTimersByTime(900);
     document.dispatchEvent(new Event('visibilitychange'));
+    await Promise.resolve();
     expect(relay.restartTransport).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(900);
     answer('0xsigned');
     await expect(signed).resolves.toBe('0xsigned');
     document.dispatchEvent(new Event('visibilitychange'));
+    await Promise.resolve();
     expect(relay.restartTransport).toHaveBeenCalledTimes(1);
   } finally { vi.useRealTimers(); }
 });
