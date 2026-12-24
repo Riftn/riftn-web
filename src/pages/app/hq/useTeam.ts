@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { gameVoice } from '@/lib/game-voice/game-voice';
 import { away } from './away';
-import { heardIt, heardOf, pickFrom, pickNew } from './bag';
+import { heardIt, heardOf, pickFrom, pickNew, wasHeard } from './bag';
 import { desks } from './floor';
 import { useChats, voiced } from './chats';
 import { lines, news, talks, type About, type Moment } from './lines';
@@ -139,7 +139,8 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
     const work = (async () => {
       const found = pick < own ? null : latest.current.loud ? await voiced(name(pick), embedded, heardOf(bag, all.length).map(name)) : { id: name(pick), said: [] };
       const at = found ? Number(found.id.split('-')[3]) : pick;
-      if (all[at] && (found || pick < own)) ahead.current.set(bag, { pick: at, from: found?.said[0] ?? null }); else ahead.current.delete(bag);
+      // The ones that come with the page are better than one you know.
+      if (all[at] && (found ? at === pick || !wasHeard(bag, at) : pick < own)) ahead.current.set(bag, { pick: at, from: found?.said[0] ?? null }); else ahead.current.delete(bag);
     })();
     ahead.current.set(bag, work);
     return work;
@@ -277,7 +278,7 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
   }, [report]);
   const chat = useCallback(async () => {
     const free = (who: number) => !latest.current.plan[who].lunch, lead = (id: string) => latest.current.lead({ kind: 'talk', pick: LONG, about: id });
-    const id = Math.random() < 0.9 ? chats.next(pair => pair.split('-').every(who => free(Number(who)))) : undefined, before = talking.current;
+    const id = Math.random() < 0.9 ? chats.next(pair => pair.split('-').every(who => free(Number(who))), latest.current.loud) : undefined, before = talking.current;
     if (id && await long(id, lead)) return;
     // Somebody else began while it was being fetched.
     if (before !== talking.current) return;
