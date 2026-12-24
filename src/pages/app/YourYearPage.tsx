@@ -23,11 +23,13 @@ import { buildInviteUrl } from '@/lib/inviteLink';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl } from '@/lib/media-url';
 import { personName } from '@/lib/person-name';
 import { getBadgeName } from '@/lib/staking-badges';
+import { WRAP_YEAR, wrapUpPath } from '@/lib/year-wrap';
+import { pictureToApp, tellApp, yearInApp } from '@/components/app/stories/year/year-app';
 import { useStoriesStore } from '@/store/storiesStore';
 
 const PostModal = lazy(() => import('@/features/post').then(m => ({ default: m.PostModal })));
 
-const YEAR = 2026;
+const YEAR = WRAP_YEAR;
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
 export default function YourYearPage() {
@@ -83,20 +85,24 @@ export default function YourYearPage() {
     const save = async (slide: YearSlide) => {
       const ready = await picture(slide);
       if (!ready) return void toast.error(t('year.shareFailed', { defaultValue: "Couldn't make your picture. Try again." }));
+      if (yearInApp()) return pictureToApp('save', ready);
       saveYearCard(ready);
       toast.success(t('year.saved', { defaultValue: 'Your picture is saved' }));
     };
     const post = (file: File, page: number) => {
+      if (yearInApp()) return void pictureToApp('post', file);
       const held = new DataTransfer();
       held.items.add(file);
       setSending({ page, files: held.files });
       closeViewer();
     };
     const story = (file: File, page: number) => {
+      if (yearInApp()) return void pictureToApp('story', file);
       setSending({ page, files: null });
       openPhotoMoment(file);
     };
     const open = (path: string) => {
+      if (yearInApp()) return tellApp({ do: 'open', path });
       leaving.current = true;
       closeViewer();
       navigate(path);
@@ -110,15 +116,24 @@ export default function YourYearPage() {
     const author = { address: me, username: user?.username ?? null, displayName: user?.displayName ?? null, avatarImageUrl: user?.avatarImageUrl ?? null };
     openViewer([yearEntry(author, YEAR, slides, {
       picture, post, story, save: slide => void save(slide), open, showLink,
-      link: `https://riftn.com/${user?.username || me}/${YEAR}wrapup`, linkShown: () => linkShown.current,
+      ...(yearInApp() && { elsewhere: (file: File) => pictureToApp('share', file), copy: async (text: string) => tellApp({ do: 'copy', text }) }),
+      link: `https://riftn.com${wrapUpPath(user?.username || me)}`, linkShown: () => linkShown.current,
     }, t)], 0, { item: startAt.current });
     setOpened(true);
   }, [slides, opened, sending, me, user, openViewer, closeViewer, openPhotoMoment, queryClient, navigate, t, i18n.language, name, face, tierLabel]);
 
   useEffect(() => () => closeViewer(), [closeViewer]);
   useEffect(() => {
-    if (opened && !viewer && !leaving.current && !sending) navigate(`/${handle}`, { replace: true });
+    if (!opened || viewer || leaving.current || sending) return;
+    if (yearInApp()) tellApp({ do: 'close' });
+    else navigate(`/${handle}`, { replace: true });
   }, [opened, viewer, sending, navigate, handle]);
+
+  // The app covers this page until there is something to look at.
+  const settled = opened || (!waiting && (!own || year.isError));
+  useEffect(() => {
+    if (settled && yearInApp()) tellApp({ do: 'ready' });
+  }, [settled]);
 
   // Back to the page they shared from, whether it was sent or not.
   const back = () => {

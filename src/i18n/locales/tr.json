@@ -137,6 +137,7 @@
   "year": {
     "label": "Yılın",
     "pageTitle": "{{year}} yılın",
+    "profileButton": "{{year}} özeti",
     "signIn": "{{year}} yılını görmek için giriş yap",
     "private": "Bunu yalnızca @{{name}} açabilir",
     "seeYours": "Seninkini gör",

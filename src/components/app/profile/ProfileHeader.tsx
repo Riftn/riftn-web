@@ -1,6 +1,6 @@
 import { ProfileFollowButton } from './ProfileFollowButton';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { Star, EllipsisVertical, Loader2, Mail } from "lucide-react";
+import { Star, EllipsisVertical, Loader2, Mail, Trophy } from "lucide-react";
 import { JoinedInfo } from "./JoinedInfo";
 import { readContactEmail } from "@/lib/account-type";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -20,6 +20,7 @@ import { useProfileImageMenu } from './useProfileImageMenu';
 import { useTranslation } from 'react-i18next';
 import { useBadgeCeremony } from '@/hooks/use-badge-ceremony';
 import { openBadgePromotion } from '@/lib/badge-showcase';
+import { WRAP_YEAR, wrapUpInSeason, wrapUpPath } from '@/lib/year-wrap';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/app/UserAvatar';
 import { VerifiedBadge } from '@/components/app/VerifiedBadge';
@@ -564,6 +565,10 @@ export function ProfileHeader({
     </button>
   );
 
+  // Only ever on your own profile: nobody else can open your year.
+  const wrapName = apiProfile?.handle && apiProfile.handle !== '@unknown' ? apiProfile.handle.replace('@', '') : apiProfile?.walletAddress ?? profile.walletAddress;
+  const wrapUp = isViewingOwnProfile && wrapName && wrapUpInSeason() ? wrapUpPath(wrapName) : null;
+
   return (
     <div ref={header} data-profile-header data-media-profile={media ? theme : undefined} data-profile-stage={wideStage ? '' : undefined} data-profile-art={featuredCommunity ? true : undefined} data-keep-dark={featuredCommunity ? true : undefined} className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden relative">
       {/* Cover Photo */}
@@ -645,14 +650,28 @@ export function ProfileHeader({
           </div>
           <div data-profile-actions className="-mr-1 sm:-mr-3 mt-[60px] sm:mt-[68px] self-start flex items-center gap-2">
               {isViewingOwnProfile ? (
-                <Button
-                  variant="glass"
-                  size="sm"
-                  data-profile-edit
-                  className="rounded-xl gap-2"
-                  onClick={() => navigate('/app/settings?highlight=display-name')}
-                >
-                  <Pencil className="w-4 h-4" />{_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit Profile" })}</Button>
+                <>
+                  {wrapUp && (
+                    <Button
+                      variant="glass"
+                      size="sm"
+                      data-profile-wrap-up
+                      className="rounded-xl gap-2 max-[374px]:px-2.5 max-[374px]:gap-1.5"
+                      onClick={() => navigate(wrapUp)}
+                    >
+                      <Trophy className="w-4 h-4" />{t('year.profileButton', { year: WRAP_YEAR, defaultValue: '{{year}} wrap up' })}</Button>
+                  )}
+                  {/* Beside the wrap up, phones keep just the pencil so the row fits. */}
+                  <Button
+                    variant="glass"
+                    size="sm"
+                    data-profile-edit
+                    className="rounded-xl gap-2"
+                    aria-label={_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit Profile" })}
+                    onClick={() => navigate('/app/settings?highlight=display-name')}
+                  >
+                    <Pencil className="w-4 h-4" /><span className={wrapUp ? 'hidden sm:inline' : undefined}>{_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit Profile" })}</span></Button>
+                </>
               ) : isBlocked ? (
                 <Button 
                   size="sm" 
