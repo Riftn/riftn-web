@@ -6,12 +6,15 @@ import { isOpen, newest, type Work } from './live';
 import { bytes, type Reply } from './reply';
 import type { enter } from './scene';
 import type { useSound } from './sound';
-import type { Turn } from './useTogether';
+import { luck } from './luck';
+import type { Cue, Turn } from './useTogether';
 
 const folder = '/sounds/hq/voices/';
 const CHOICE = 'riftn.hqChatter';
 /** Fresh news is only news for a while. */
 const FRESH_MS = 90000;
+/** After someone else's page has led a conversation, this one leaves the talking to it. */
+const LED_MS = 40000;
 const left = new Map<string, number[]>();
 
 /** The next pick out of a shuffled bag, so nothing repeats until everything has had a turn. */
@@ -26,11 +29,12 @@ export function draw(bag: string, size: number, random = Math.random) {
 }
 
 /** Real work the team can point at, by what it is about. */
-export type Facts = Record<About, Pick<Work, 'title' | 'stage'>[]>;
+export type Facts = Record<About, Pick<Work, 'id' | 'title' | 'stage'>[]>;
 
-export function facts(work: Work[], [asked, queued, shipped]: string[][]): Facts {
+type Asked = { id: string; title: string };
+export function facts(work: Work[], [asked, queued, shipped]: Asked[][]): Facts {
   const named = work.filter(({ title }) => title).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  const requests = (titles: string[] = []) => titles.map(title => ({ title, stage: 'review' as const }));
+  const requests = (rows: Asked[] = []) => rows.map(({ id, title }) => ({ id, title, stage: 'review' as const }));
   const latest = newest(named);
   return {
     web: named.filter(({ app }) => app === 'web'), mobile: named.filter(({ app }) => app === 'mobile'),
@@ -46,7 +50,7 @@ export function nextNews(known: Facts, told: Map<string, number>, random = Math.
     const [fact] = known[about].slice(0, 8)
       .filter(item => !far || (far === 'open' ? isOpen(item as Work) : far === 'done' ? !isOpen(item as Work) : item.stage === far))
       .sort((a, b) => (told.get(a.title!) ?? 0) - (told.get(b.title!) ?? 0));
-    if (fact) { told.set(fact.title!, told.size + 1); return { pick, title: fact.title! }; }
+    if (fact) { told.set(fact.title!, told.size + 1); return { pick, id: fact.id, title: fact.title! }; }
   }
 }
 
@@ -59,14 +63,18 @@ type Team = {
   desk: number;
   busy: boolean[];
   known: Facts;
+  /** Other people are in the room. */
+  crowd: boolean;
+  /** Tells everyone in the room what the team is about to say. */
+  lead: (cue: Cue) => void;
 };
 
 /** The five of them talking: hellos, small talk while you walk around, and cheering a launch. */
-export function useTeam({ game, sound, near, desk, busy, known }: Team) {
+export function useTeam({ game, sound, near, desk, busy, known, crowd, lead }: Team) {
   const { say } = sound;
-  const latest = useRef({ near, desk, busy, known }); latest.current = { near, desk, busy, known };
+  const latest = useRef({ near, desk, busy, known, crowd, lead }); latest.current = { near, desk, busy, known, crowd, lead };
   const [chatty, setChatty] = useState(() => { try { return localStorage.getItem(CHOICE) !== 'off'; } catch { return true; } });
-  const fresh = useRef<{ turns: Turn[]; at: number } | null>(null), told = useRef(new Map<string, number>()), talking = useRef(0);
+  const fresh = useRef<{ turns: Turn[]; at: number } | null>(null), told = useRef(new Map<string, number>()), talking = useRef(0), led = useRef(0);
   const met = useRef<number[]>([]), spoke = useRef(0), turn = useRef(0);
 
   const speak = useCallback(async (who: number, from: string | ArrayBuffer | null, text: string, about?: string) => {
@@ -122,16 +130,34 @@ export function useTeam({ game, sound, near, desk, busy, known }: Team) {
       await new Promise(done => setTimeout(done, Date.now() - began < 700 ? 1500 + text.length * 45 : 250));
     }
   }, [speak]);
-  const chat = useCallback(() => {
-    const pick = draw('talk', talks.length);
+  const small = useCallback((pick: number) => {
     return converse(talks[pick].map(([who, text], i) => ({ who, text, from: 'talk-' + pick + '-' + i })));
   }, [converse]);
+  const report = useCallback((pick: number, title?: string) =>
+    converse(news[pick].said.map(([who, text], i) => ({ who, text, from: 'news-' + pick + '-' + i, about: i ? undefined : title }))), [converse]);
+  const chat = useCallback(() => {
+    const pick = draw('talk', talks.length);
+    latest.current.lead({ kind: 'talk', pick });
+    return small(pick);
+  }, [small]);
   /** They catch each other up on something real from the board. */
   const catchUp = useCallback(() => {
     const found = nextNews(latest.current.known, told.current);
     if (!found) return chat();
-    return converse(news[found.pick].said.map(([who, text], i) => ({ who, text, from: 'news-' + found.pick + '-' + i, about: i ? undefined : found.title })));
-  }, [chat, converse]);
+    latest.current.lead({ kind: 'news', pick: found.pick, about: found.id });
+    return report(found.pick, found.title);
+  }, [chat, report]);
+  /** What the whole room is hearing, so it is heard here too. */
+  const follow = useCallback(({ kind, pick, about }: Cue) => {
+    if (!(kind === 'news' ? news : talks)[pick]) return;
+    led.current = Date.now();
+    // Someone in the middle of something here is not interrupted.
+    if (!chatty || document.hidden || latest.current.desk >= 0 || Date.now() - spoke.current < 1500 || gameVoice.getState().live) return;
+    if (kind === 'talk') { void small(pick); return; }
+    const fact = Object.values(latest.current.known).flat().find(({ id }) => id === about);
+    // This page may not have the news yet, and then it can't say what it is about.
+    if (fact?.title) { told.current.set(fact.title, told.current.size + 1); void report(pick, fact.title); }
+  }, [chatty, report, small]);
   /** News made just now, said as soon as they have a moment. */
   const hear = useCallback((turns: Turn[]) => {
     if (Array.isArray(turns) && turns.every(({ who, text }) => desks[who] && typeof text === 'string')) fresh.current = { turns, at: Date.now() };
@@ -162,9 +188,10 @@ export function useTeam({ game, sound, near, desk, busy, known }: Team) {
     let wait = 6000;
     spoke.current = Math.max(spoke.current, Date.now());
     const timer = setInterval(() => {
-      const { near, desk, busy } = latest.current;
+      const { near, desk, busy, crowd } = latest.current;
       // Real people talking to each other come first.
       if (document.hidden || desk >= 0 || Date.now() - spoke.current < wait || gameVoice.getState().live) return;
+      if (!fresh.current && Date.now() - led.current < LED_MS) return;
       wait = 3500 + Math.random() * 5000;
       const news = fresh.current; fresh.current = null;
       if (news && Date.now() - news.at < FRESH_MS) {
@@ -173,7 +200,8 @@ export function useTeam({ game, sound, near, desk, busy, known }: Team) {
       }
       const mood = Math.random();
       if (mood < 0.6) { void catchUp(); return; }
-      if (mood < 0.8) { void chat(); return; }
+      // With company they only say what everyone can hear.
+      if (crowd || mood < 0.8) { void chat(); return; }
       const who = near >= 0 ? near : Math.floor(Math.random() * desks.length);
       void tell(who, busy[who] && Math.random() < 0.6 ? 'work' : 'idle');
     }, 1000);
@@ -181,18 +209,20 @@ export function useTeam({ game, sound, near, desk, busy, known }: Team) {
   }, [catchUp, chat, chatty, converse, tell]);
 
   /** Everyone shouts over the music in turn: what went live first, then the dance. */
-  const cheer = useCallback(async (channels: string[]) => {
+  const cheer = useCallback(async (channels: string[], occasion: string) => {
     let mine = ++turn.current;
-    const order = desks.map((_, i) => i).sort(() => Math.random() - 0.5);
+    // Everyone in the room hears the same shouts in the same order.
+    const next = luck(occasion), order = desks.map((_, i) => ({ i, at: next() })).sort((a, b) => a.at - b.at).map(({ i }) => i);
     // Mira speaks for the site, so phone updates are for the others to call.
     if (channels.length && order[0] === 1 && !channels.includes('site')) order.push(order.shift()!);
     for (const [i, who] of order.entries()) {
       await new Promise(done => setTimeout(done, i ? 350 : channels.length ? 1100 : 700));
       if (mine !== turn.current) return;
-      const line = tell(who, channels.length && !i ? 'live' : 'party'); mine = turn.current;
+      const moment = channels.length && !i ? 'live' : 'party';
+      const line = tell(who, moment, Math.floor(next() * lines[who][moment].length)); mine = turn.current;
       if (!(await line)) return;
     }
   }, [tell]);
 
-  return useMemo(() => ({ tell, cheer, answer, speak, hear, chatty, toggle }), [tell, cheer, answer, speak, hear, chatty, toggle]);
+  return useMemo(() => ({ tell, cheer, answer, speak, hear, follow, chatty, toggle }), [tell, cheer, answer, speak, hear, follow, chatty, toggle]);
 }

@@ -5,6 +5,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { luck } from './luck';
 import { desks, nearby, walkable, route } from './floor';
 import { fitOut } from './atrium';
 import { airBanner } from './banner';
@@ -156,11 +157,13 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   let paused=false, last=-1, previous=0, step=0;
   let focus=-1,remembered=false;
   const before=new T.Vector3(), rotation=new T.Euler();
-  const cheer=()=>{
+  /** Everyone celebrates. The same occasion gives the same dances on every screen. */
+  const cheer=(what:string)=>{
+    others.dance(14);
     const ahead=at(0,0,-2.6).applyEuler(new T.Euler(0,camera.rotation.y,0)).add(camera.position);
     paper.throwAt(ahead.setY(1.9),130,3.4);
     // Everyone leaves the desk for the aisle, each with a dance of their own.
-    const shuffle=Math.floor(Math.random()*dances.length);
+    const shuffle=Math.floor(luck(what+' dances')()*dances.length);
     people.forEach((actor,i)=>{
       actor.move=dances[(shuffle+i)%dances.length];actor.until=clock+11+i*.4;
       if(focus===i||actor.state==='out'||actor.state==='party')return;
@@ -366,12 +369,13 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   return {
     analog,cheer,
     /** Something went live: a banner in the air, and everyone dances. */
-    announce(text:string){banner.say(text);cheer();others.dance(14);},
+    announce(text:string,what:string){banner.say(text);cheer(what);},
     /** One of the team says something. */
     words(who:number,text:string,seconds:number,about?:string){others.words(who,people[who].root.position,text,seconds,about);hello[who]=Math.min(1.5,seconds);},
     /** The other people in here. */
     others,
-    party(id:string,kind:string){const spot=others.emote(id,kind);if(spot && kind==='dance')paper.throwAt(at(spot.x,1.9,spot.z),60,2.4);},
+    /** Someone else waved, or started the dancing. */
+    did(id:string,kind:string){const spot=others.emote(id,kind);if(spot && kind==='dance')paper.throwAt(at(spot.x,1.9,spot.z),60,2.4);},
     /** You waved: the team looks up and waves back. */
     wavedAt(){hello.fill(2.4);},
     where():Spot{

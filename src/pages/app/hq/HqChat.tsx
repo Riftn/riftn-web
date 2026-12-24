@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Hand } from 'lucide-react';
 import { formatCount } from '@/lib/format-count';
 import { gameVoice } from '@/lib/game-voice/game-voice';
-import type { Refusal, useTogether } from './useTogether';
+import type { Refusal, Said, useTogether } from './useTogether';
 
 type Props = { together: ReturnType<typeof useTogether>; signIn: () => void; voice: boolean; hidden: boolean };
 
@@ -54,17 +54,19 @@ export function HqChat({ together: { state, guest, me, people, lines, waves, say
     if (refusal) { setTrouble(refusal); setText(now => now || line); }
   };
   const total = state === 'in' ? people.length + 1 : 0, unread = !open && last > seen;
-  const waved = ({ from, name }: { from: string; name: string }) => from === me ? t('hq.youWaved', 'You waved') : t('hq.waved', { defaultValue: '{{name}} waved', name });
+  const act = ({ from, name, did }: Said) => did === 'dance' ?
+    from === me ? t('hq.youCelebrated', 'You started a celebration') : t('hq.celebrated', { defaultValue: '{{name}} started a celebration', name }) :
+    from === me ? t('hq.youWaved', 'You waved') : t('hq.waved', { defaultValue: '{{name}} waved', name });
   const hand = waves > 0 && <span key={waves} className="hq-hand" aria-hidden="true"><Hand strokeWidth={1.6} /></span>;
   const heard = new Map(call.people.map(person => [person.name, person]));
   const title = t('hq.chat', 'Chat'), hereNow = t('hq.hereNow', 'In HQ now');
-  const status = state === 'moved' ? t('hq.moved', 'You’re in HQ on another screen') : state === 'joining' ? t('hq.reconnecting', 'Reconnecting') : '';
+  const status = state === 'moved' ? t('hq.moved', 'You’re in HQ on another screen') : state === 'joining' && !guest ? t('hq.reconnecting', 'Reconnecting') : '';
 
   if (hidden) return null;
   if (!open) return <>
     {hand}
     {unread && fresh && <ul className="hq-heard" aria-live="polite">{lines.filter(({ id }) => id > seen).slice(-2).map(line =>
-      <li key={line.id}>{line.wave ? <b>{waved(line)}</b> : <><b>{line.name}</b> {line.text}</>}</li>)}</ul>}
+      <li key={line.id}>{line.did ? <b>{act(line)}</b> : <><b>{line.name}</b> {line.text}</>}</li>)}</ul>}
     <button className="hq-chat-open" data-unread={unread || undefined} aria-label={title + ' · ' + hereNow + ' ' + formatCount(total)} onClick={() => setOpen(true)}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z" /></svg>
       {title}{total > 0 && <b>{formatCount(total)}</b>}</button>
@@ -88,7 +90,7 @@ export function HqChat({ together: { state, guest, me, people, lines, waves, say
       })}
     </ul> : <ul className="hq-said" ref={list} aria-live="polite">
       {!lines.length && !status && <li className="hq-hush">{people.length ? t('hq.sayHi', 'Say hi to everyone here') : t('hq.alone', 'Nobody else is here yet')}</li>}
-      {lines.map(line => <li key={line.id} data-mine={line.from === me || undefined}>{line.wave ? <b>{waved(line)}</b> :
+      {lines.map(line => <li key={line.id} data-mine={line.from === me || undefined}>{line.did ? <b>{act(line)}</b> :
         <><b>{line.from === me ? t('hq.you', 'You') : line.name}</b> <span dir="auto">{line.text}</span></>}</li>)}
     </ul>}
     {trouble && problem[trouble] && <p role="alert">{problem[trouble]}</p>}
