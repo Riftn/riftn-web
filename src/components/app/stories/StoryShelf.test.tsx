@@ -7,9 +7,9 @@ import { useStoriesStore } from '@/store/storiesStore';
 import { markActivityViewed } from '@/lib/activity-viewed';
 import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@/lib/activity-shelf-preferences';
 
-vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, jackpot: prefs.jackpot, openJackpot: vi.fn(), loading: false }) }));
+vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, jackpot: prefs.jackpot, openJackpot: vi.fn(), tv: prefs.tv, openTv: vi.fn(), loading: false }) }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [] }));
-const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[], jackpot: null as unknown, ownStory: false, onAir: false }));
+const prefs = vi.hoisted(() => ({ storiesEnabled: true, hiddenBadge: false, extra: 0, rows: [] as unknown[], jackpot: null as unknown, tv: null as unknown, ownStory: false, onAir: false }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
@@ -303,6 +303,29 @@ it('shows the jackpot after what is on air: the prize and the clock, then who wo
     expect(tile()).not.toHaveTextContent('in ');
   } finally {
     prefs.jackpot = null;
+  }
+});
+
+it('puts live TV after everything else and before the replays, with who is watching', () => {
+  const at = new Date(Date.now() - 60_000).toISOString();
+  prefs.rows = [
+    { id: 'r1', kind: 'replay', wallet: 'late', name: 'Rae', at, open: vi.fn() },
+    { id: 'm1', kind: 'mint', wallet: 'minter', name: 'Otto', at: new Date(Date.now() - 36e5).toISOString(), open: vi.fn() },
+  ];
+  prefs.tv = { id: 'ch-1', name: 'Botflix TV', streamUrl: 'https://x/tv.m3u8', watching: 1200 };
+  try {
+    const view = render(<StoryShelf />);
+    const kinds = () => [...view.container.querySelectorAll('[data-activity]')].map(tile => tile.getAttribute('data-activity'));
+    expect(kinds().slice(-3)).toEqual(['mint', 'tv', 'replay']);
+    const tile = () => view.container.querySelector('[data-activity="tv"]');
+    expect(tile()).toHaveTextContent('Botflix TV');
+    expect(tile()).toHaveTextContent('1.2K watching');
+    prefs.tv = { id: 'ch-1', name: 'Botflix TV', streamUrl: 'https://x/tv.m3u8', watching: null };
+    view.rerender(<StoryShelf />);
+    expect(tile()).not.toHaveTextContent('watching');
+  } finally {
+    prefs.rows = [];
+    prefs.tv = null;
   }
 });
 
