@@ -129,6 +129,7 @@ import {
 import { formatCount } from '@/lib/format-count';
 import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { keepAudioRunning } from '@/lib/studio/keep-audio-running';
+import { createShareSoundWatch } from '@/lib/studio/share-sound-watch';
 // The chat is a heavy component (mentions, voice notes, realtime) and most
 // broadcasts never open it, so it stays out of the broadcaster chunk.
 const LivePostChat = lazy(() =>
@@ -2130,6 +2131,43 @@ export function GoLiveBroadcaster({
       document.removeEventListener('visibilitychange', syncPreview);
     };
   }, [phase, program, guestMixer]);
+
+  // Shared sound that dies as the creator changes tab or window is joined to
+  // the mix again, and noted with what the browser said about it.
+  useEffect(() => {
+    if (!desk || (phase !== 'live' && phase !== 'reconnecting')) return;
+    const watch = createShareSoundWatch();
+    const moved = () => watch.moved(Date.now());
+    const check = () => {
+      const audio = systemAudioRef.current;
+      const { volume, muted } = deskStateRef.current;
+      if (!audio || muted.game || volume.game <= 0) return;
+      if (!watch.tick(desk.level('game'), Date.now())) return;
+      const screen = screenStreamRef.current?.getVideoTracks()[0];
+      logger.warn('shared sound stopped after a tab change', {
+        mix: desk.state(),
+        soundMuted: audio.muted,
+        soundState: audio.readyState,
+        displaySurface: displaySurfaceOf(screen),
+        displayMuted: screen?.muted,
+        playedHere: isSharedTabAudioSuppressed(audio),
+        mic: !!micTrackRef.current,
+        visibility: document.visibilityState,
+      });
+      void desk.resume();
+      desk.rejoin('game');
+    };
+    const id = window.setInterval(check, 1000);
+    document.addEventListener('visibilitychange', moved);
+    window.addEventListener('focus', moved);
+    window.addEventListener('blur', moved);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', moved);
+      window.removeEventListener('focus', moved);
+      window.removeEventListener('blur', moved);
+    };
+  }, [desk, phase]);
 
   // Closing the tab must end the stream, not strand it until Livepeer's
   // ingest timeout. pagehide fires on iOS where beforeunload does not.
