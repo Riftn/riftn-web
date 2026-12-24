@@ -161,7 +161,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
 
   return (
     <>
-      <Drawer open={open} onOpenChange={o => { if (!o && !busy) onClose(); }}>
+      <Drawer open={open && !shareOpen} onOpenChange={o => { if (!o && !busy) onClose(); }}>
         <DrawerContent column className="bg-zinc-950 border-white/10">
           <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white break-all">
@@ -296,7 +296,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
                         ? t('badgeShowcase.buyTokens')
                         : t('accounts.buyHandle', { handle: listing.username })}
               </Button>
-              <Button variant="outline" size="icon" onClick={() => setShareOpen(true)} disabled={busy}>
+              <Button variant="outline" size="icon" aria-label={t('postOptions.share')} onClick={() => setShareOpen(true)} disabled={busy}>
                 <Share2 className="w-4 h-4" />
               </Button>
             </div>
@@ -322,6 +322,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
         onOpenChange={setShareOpen}
         url={`${window.location.origin}/app/accounts?handle=${encodeURIComponent(listing.username)}`}
         shareTitle={t('accounts.shareTitle', { handle: listing.username })}
+        onLeave={onClose}
       />
     </>
   );

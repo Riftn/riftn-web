@@ -174,7 +174,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
 
   return (
     <>
-    <Drawer open={open} onOpenChange={v => !v && onClose()}>
+    <Drawer open={open && !shareOpen} onOpenChange={v => !v && onClose()}>
       <DrawerContent column hideClose className="bg-background text-foreground">
         <DrawerHeader className="flex flex-row items-center gap-2">
           <DrawerTitle className="min-w-0 flex-1 truncate text-left text-foreground">{listing.title}</DrawerTitle>
@@ -421,6 +421,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
       onOpenChange={setShareOpen}
       url={dehubLinkFor.listing(listing.store_id, listing.id)}
       shareTitle={listing.title}
+      onLeave={onClose}
     />
     </>
   );

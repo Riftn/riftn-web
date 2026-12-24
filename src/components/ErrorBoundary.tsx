@@ -245,7 +245,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             </div>
             <div className="max-w-sm">
               <p className="text-sm font-medium text-foreground">
-                {this.props.label ? _translateCopy("copy.e00e2b3e9d84", { defaultValue: "{{value1}} hit a snag", value1: this.props.label }) : <TranslationText name="copy.91465aefbd47" fallback={"This section hit a snag"} />}
+                <TranslationText name="copy.91465aefbd47" fallback={"This part didn't load"} />
               </p>
               <p className="mt-1 text-xs text-muted-foreground"><TranslationText name="copy.65824fc476fa" fallback={"The rest of the app is still working. Try again or head back home."} /></p>
             </div>

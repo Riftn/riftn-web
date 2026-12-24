@@ -200,7 +200,7 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
 
   return (
     <>
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer open={open && !moving} onOpenChange={onOpenChange}>
         <DrawerContent glass hideHandle column scrollable className="max-h-[88dvh] px-4 pb-4" data-scheduled-drawer>
           <DrawerHeader className="relative mx-auto w-full max-w-[520px] px-0 pb-3">
             <div className="flex items-center justify-between">

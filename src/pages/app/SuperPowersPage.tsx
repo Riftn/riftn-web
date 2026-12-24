@@ -228,9 +228,6 @@ export default function SuperPowersPage() {
                   <span className={cn(CHROME_TEXT, 'mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight leading-none')}>
                     {t('superpowers.orbit.twelve', { defaultValue: '12 powers' })}
                   </span>
-                  <span className="mt-1.5 text-[10px] sm:text-[12px] font-mono text-zinc-500 leading-snug">
-                    {t('superpowers.orbit.teamUpOpen', { defaultValue: 'Team up is open to everyone' })}
-                  </span>
                 </>
               )
             }
@@ -261,9 +258,7 @@ export default function SuperPowersPage() {
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     <h2 className={cn('text-lg sm:text-xl font-bold', unlocked ? 'text-white' : 'text-zinc-300')}>{power.label}</h2>
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
-                      {isTeamUp ? (
-                        _copy("copy.9a4e2cc5cbdc", { defaultValue: "Open to everyone" })
-                      ) : !power.available ? (
+                      {isTeamUp ? null : !power.available ? (
                         t('superpowers.comingSoon')
                       ) : (
                         <>

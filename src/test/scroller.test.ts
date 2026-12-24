@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { toReelShort } from '@/lib/profile-reel';
 import { isVideoSlide } from '@/lib/short-video';
-import { isBuildingTheme } from '@/lib/building-theme';
+import { isBuildingTheme, isSetupTheme } from '@/lib/building-theme';
 import { expect, it } from 'vitest';
 import { effectiveTheme } from '@/contexts/ThemeContext';
 import { LIGHT_PAIRS, SCROLLER_LIGHT, isLightChoice, usesRoundProfileAvatar } from '@/lib/theme-light';
@@ -128,13 +128,13 @@ it('keeps kids and pinned posts on the standard feed and restricts Following', (
   expect(feed).toContain('useVerticalOptOuts');
 });
 
-it('marks unfinished themes in Settings and excludes them from first-run choices', () => {
+it('badges preview themes and offers every family in first-run setup', () => {
   const options = read('pages/app/SettingsPage.tsx').split('const THEME_OPTIONS = [')[1].split('];')[0];
   const names = [...options.matchAll(/value: '([^']+)'/g)].map(match => match[1]);
   expect(names.slice(-4)).toEqual(['scroller', 'scroller-light', 'immersive', 'immersive-light']);
   expect(names.filter(isBuildingTheme)).toEqual(['colourful', 'scroller', 'scroller-light', 'immersive', 'immersive-light']);
-  expect(names.filter(value => !isBuildingTheme(value))).toContain('system');
-  expect(read('components/app/login/LoginProfileStep.tsx')).toContain('!isBuildingTheme(value)');
+  expect(names.filter(value => !isSetupTheme(value))).toEqual(['colourful']);
+  expect(read('components/app/login/LoginProfileStep.tsx')).toContain('filter(isSetupTheme)');
   expect(read('components/app/settings/ThemePreviewCard.tsx')).toContain('isBuildingTheme(value) &&');
 });
 

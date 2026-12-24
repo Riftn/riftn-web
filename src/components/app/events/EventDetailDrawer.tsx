@@ -241,7 +241,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
   return (
     <>
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      {/* One sheet at a time: this one steps aside and comes back when the other closes. */}
+      <Drawer open={open && !showEditDrawer && !attendeesType && !showShareDrawer} onOpenChange={onOpenChange}>
         <DrawerContent column className={cn(GLASS_STYLES.drawer, 'max-h-[92dvh]')}>
           <DrawerHeader className="sr-only">
             <DrawerTitle>{event.title}</DrawerTitle>
@@ -311,12 +312,14 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
+                    aria-label={t('postOptions.share')}
                     onClick={() => setShowShareDrawer(true)}
                     className="p-2 rounded-xl bg-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.1] transition-colors"
                   >
                     <Share2 className="w-4 h-4" />
                   </button>
                   <button
+                    aria-label={t('common.close')}
                     onClick={() => onOpenChange(false)}
                     className="p-2 rounded-xl bg-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.1] transition-colors"
                   >
@@ -519,15 +522,6 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                 </div>
       )}
 
-      {/* Edit drawer */}
-      {isCreator && showEditDrawer && (
-        <EditEventDrawer
-          event={event}
-          open={showEditDrawer}
-          onOpenChange={setShowEditDrawer}
-        />
-      )}
-    
               {/* Creator info + delete */}
               <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
                 <CreatorInfo event={event} />
@@ -559,6 +553,14 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
           </div>
         </DrawerContent>
       </Drawer>
+
+      {isCreator && showEditDrawer && (
+        <EditEventDrawer
+          event={event}
+          open={showEditDrawer}
+          onOpenChange={setShowEditDrawer}
+        />
+      )}
 
       {tokenPay.on && (
         <TokenEntryDrawer
@@ -607,6 +609,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
         onOpenChange={setShowShareDrawer}
         url={dehubLinkFor.event(event.event_number)}
         shareTitle={event.title}
+        onLeave={() => onOpenChange(false)}
       />
 
       {/* Fullscreen image lightbox */}

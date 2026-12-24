@@ -12,6 +12,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { Skeleton } from "@/components/ui/skeleton";
 import { ChevronDown, Loader2 } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
 
@@ -204,6 +205,11 @@ export default function PacksPage() {
       <PageBody measure className="mx-auto">
       <p className="text-sm text-zinc-400">{t('creatorPacks.subtitle')}</p>
 
+      {isAuthenticated && status.isLoading && (
+        <div data-kit-section className="border border-white/[0.12] bg-white/[0.03] px-4 py-3" aria-hidden="true">
+          <Skeleton className="my-0.5 h-9 w-full rounded sm:h-4" />
+        </div>
+      )}
       {isAuthenticated && status.data && (
         status.data.limits.packs === 0 ? (
           <div data-kit-section className="border border-white/[0.12] bg-white/[0.03]"><PackLocked /></div>
@@ -234,7 +240,7 @@ export default function PacksPage() {
             {limits && limits.packs > 0 && <span className="text-zinc-500 font-normal"> · {mine.length}/{limits.packs}</span>}
           </h2>
           {owned.isLoading ? (
-            <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
+            <div className="grid sm:grid-cols-2 gap-2" aria-hidden="true"><Skeleton className="h-[62px] rounded-xl" /></div>
           ) : (
             <div className="grid sm:grid-cols-2 gap-2">
               {mine.map((p) => <PackCard key={p.id} pack={p} />)}
@@ -277,7 +283,9 @@ export default function PacksPage() {
       <section data-kit-section className="flex flex-col gap-2">
         <h2 className="text-sm font-medium text-white">{t('creatorPacks.popular')}</h2>
         {popular.isLoading ? (
-          <div data-skeleton-group aria-hidden="true" className="h-[74px] animate-pulse rounded-xl bg-white/5" />
+          <div data-skeleton-group aria-hidden="true" className="grid sm:grid-cols-2 gap-2">
+            {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-[74px] rounded-xl" />)}
+          </div>
         ) : popular.data?.length ? (
           <div className="grid sm:grid-cols-2 gap-2">
             {popular.data.map((pack) => (
