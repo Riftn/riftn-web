@@ -5,13 +5,21 @@
  * on screen, so changing channel is a source swap, not a new card. Sound
  * starts off (browsers refuse to autoplay with sound) and stays on across
  * channels once the viewer turns it on.
+ *
+ * TV is always on: a hidden tab or an unfocused window never stops it. Where
+ * the browser stops it anyway, or a call did, coming back jumps to live and
+ * plays by itself; a stream that died meanwhile is opened again.
  */
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState, type RefObject } from 'react';
 // Type-only: the hls.js runtime loads at attach time, and not at all where the
 // browser plays HLS by itself (Safari and every iOS browser).
 import type Hls from 'hls.js';
 import { reportBrokenChannel, type TVChannel } from '@/lib/api/live-tv';
+import { catchUpToLiveEdge, onReturnToTab } from '@/lib/live-background';
+import { isVideoInPictureInPicture } from '@/lib/picture-in-picture';
+import { visualActivity } from '@/lib/visual-activity';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
+import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { trackEvent } from '@/lib/analytics';
 
 export type TvPlayerStatus = 'idle' | 'loading' | 'playing' | 'error';
@@ -19,6 +27,12 @@ export type TvPlayerStatus = 'idle' | 'loading' | 'playing' | 'error';
 const PLAYER_ID = 'tv-swipe';
 /** Mid-watch hiccups ridden out before the error screen is shown. */
 const MAX_AUTO_RECOVERIES = 2;
+/** This long without a hiccup, and the next one gets its own chances. */
+const RECOVERY_RESET_MS = 60_000;
+/** Back on the page with the picture still not moving after this: open the stream again. */
+const STUCK_AFTER_MS = 5000;
+/** Further behind live than this is worth a reload where the player can't tell us the live edge. */
+const MAX_BEHIND_S = 8;
 
 let soundOff = true;
 
@@ -26,6 +40,13 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
   const [status, setStatus] = useState<TvPlayerStatus>('idle');
   const [muted, setMuted] = useState(soundOff);
   const [attempt, setAttempt] = useState(0);
+  // Reopened without the viewer asking, so it never counts as a failed retry.
+  const [reopened, setReopened] = useState(0);
+  const resumeRef = useRef<() => void>(() => {});
+  // The page stays mounted, and its player stopped, behind other Riftn pages.
+  const pageShown = useContext(CachedPageActiveContext);
+  const pageShownRef = useRef(pageShown);
+  pageShownRef.current = pageShown;
   const attemptFor = useRef<string | null>(null);
 
   const id = channel?.id ?? null;
@@ -47,11 +68,13 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
     let played = false;
     let hls: Hls | null = null;
     let recoverTimer: ReturnType<typeof setTimeout> | undefined;
+    let stuckTimer: ReturnType<typeof setTimeout> | undefined;
     const startedAt = performance.now();
+    let firstPicture = { at: 0, time: 0 };
 
     setStatus('loading');
     video.muted = soundOff;
-    videoPlaybackManager.register(PLAYER_ID, () => video.pause(), undefined, undefined, () => video);
+    videoPlaybackManager.register(PLAYER_ID, () => video.pause(), undefined, undefined, () => video, true);
     videoPlaybackManager.play(PLAYER_ID);
     if (!soundOff) videoPlaybackManager.claimAudio(PLAYER_ID);
 
@@ -63,7 +86,9 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
       if (retried) void reportBrokenChannel(id);
     };
     const play = () => {
-      video.play().catch(() => {
+      video.play().catch((error: unknown) => {
+        // Paused or reloaded before it could start: not a refusal of sound.
+        if ((error as DOMException | null)?.name === 'AbortError') return;
         // Sound was on from an earlier channel and this start was not a tap.
         if (disposed || video.muted) return;
         video.muted = true;
@@ -72,11 +97,37 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
         video.play().catch(() => {});
       });
     };
+    const resume = () => {
+      if (disposed || !pageShownRef.current || !visualActivity.isLivePlaybackAllowed()) return;
+      // Only a channel that has shown a picture: the first load has its own errors.
+      if (!played) return;
+      if (failed) { setReopened((n) => n + 1); return; }
+      videoPlaybackManager.play(PLAYER_ID);
+      if (!soundOff) videoPlaybackManager.claimAudio(PLAYER_ID);
+      // Chrome's own HLS player has no seekable range, so go by the clock.
+      const behind = (performance.now() - firstPicture.at) / 1000 - (video.currentTime - firstPicture.time);
+      if (!hls && !video.seekable.length && behind > MAX_BEHIND_S) { setReopened((n) => n + 1); return; }
+      catchUpToLiveEdge(video, hls);
+      if (video.paused) play();
+      const from = video.currentTime;
+      clearTimeout(stuckTimer);
+      stuckTimer = setTimeout(() => {
+        if (disposed || !pageShownRef.current || document.visibilityState === 'hidden' || !visualActivity.isLivePlaybackAllowed()) return;
+        if (Math.abs(video.currentTime - from) < 0.5) setReopened((n) => n + 1);
+      }, STUCK_AFTER_MS);
+    };
+    resumeRef.current = resume;
+    const stopReturn = onReturnToTab(resume);
+    // The window was in view but unfocused, or a call just ended.
+    const stopActivity = visualActivity.subscribe(() => {
+      if (document.visibilityState === 'visible' && video.paused && !isVideoInPictureInPicture(video)) resume();
+    });
     const onPlaying = () => {
       if (failed) return;
       setStatus('playing');
       if (!played) {
         played = true;
+        firstPicture = { at: performance.now(), time: video.currentTime };
         trackEvent('tv_channel_play', { channel_id: id, channel: name, country, ms: Math.round(performance.now() - startedAt) });
       }
     };
@@ -103,9 +154,13 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
         hls = player;
         let networkRecoveries = 0;
         let mediaRecoveries = 0;
+        let recoveredAt = 0;
         player.on(HlsLib.Events.MANIFEST_PARSED, play);
         player.on(HlsLib.Events.ERROR, (_, data) => {
           if (disposed || !data.fatal) return;
+          const now = performance.now();
+          if (now - recoveredAt > RECOVERY_RESET_MS) { networkRecoveries = 0; mediaRecoveries = 0; }
+          recoveredAt = now;
           // A dropped connection or one damaged segment is usually over in a
           // second: once the channel has shown a picture, ride it out.
           if (played && data.type === HlsLib.ErrorTypes.NETWORK_ERROR && networkRecoveries < MAX_AUTO_RECOVERIES) {
@@ -130,6 +185,10 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
     return () => {
       disposed = true;
       clearTimeout(recoverTimer);
+      clearTimeout(stuckTimer);
+      stopReturn();
+      stopActivity();
+      resumeRef.current = () => {};
       video.removeEventListener('playing', onPlaying);
       video.removeEventListener('waiting', onWaiting);
       video.removeEventListener('error', onError);
@@ -139,7 +198,10 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
       video.load();
       videoPlaybackManager.unregister(PLAYER_ID);
     };
-  }, [videoRef, id, url, name, country, enabled, attempt]);
+  }, [videoRef, id, url, name, country, enabled, attempt, reopened]);
+
+  // Back from another Riftn page: live again.
+  useEffect(() => { if (pageShown) resumeRef.current(); }, [pageShown]);
 
   const setSound = useCallback((off: boolean) => {
     soundOff = off;
@@ -158,5 +220,8 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
   const toggleMute = useCallback(() => setSound(!soundOff), [setSound]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-  return { status, muted, toggleMute, setSound, retry };
+  /** A tap on a stopped picture (headphones or a media key paused it). */
+  const resume = useCallback(() => { if (videoRef.current?.paused) resumeRef.current(); }, [videoRef]);
+
+  return { status, muted, toggleMute, setSound, retry, resume };
 }

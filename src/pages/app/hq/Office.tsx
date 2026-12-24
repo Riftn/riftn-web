@@ -15,7 +15,9 @@ import { briefing, type Evidence } from './briefing';
 import { ago, apps, beats, covering, isOpen, landed, newest, step, tint, useCode, useLiveWork, type App, type Work } from './live';
 import { useDeskSpeech } from './useDeskSpeech';
 import { lasted, parts, useOutage, type Part } from './outage';
+import { dayPlan, minutesNow } from './day';
 import { lines as spoken } from './lines';
+import { useTv } from './useTv';
 import { isFeatureStatusEditor } from '@/hooks/use-feature-requests';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
@@ -78,8 +80,11 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   const wished = useTheList().data;
   const client = useQueryClient();
   const language = i18n.resolvedLanguage || i18n.language || 'en';
+  const inspecting=useRef((_:number):void=>undefined), tvTapped=useRef(():void=>undefined);
   function inspect(i:number) {
     if(i<0)return;
+    // Nobody at that desk: whoever it is calls over from the lunch table.
+    if(plan[i].lunch && !alarm){select(-1);void team.off(i,'lunch');return;}
     asked.current++;setAnswer(null);
     setOnly(null);select(i);show(i===0?0:3);
   }
@@ -91,7 +96,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     const surface=host.current!;
     const unavailable=()=>fail(true);
     surface.addEventListener('webglcontextlost',unavailable,true);
-    try { game.current=enter(surface,{proximity:setNear,inspect,turn:i=>turnTo.current(i),wall:setSection,pick:setPicked,cheer:()=>party.current(),key:i=>keyed.current(i),ready:()=>setReady(true)}); } catch { fail(true); }
+    try { game.current=enter(surface,{proximity:setNear,inspect:i=>inspecting.current(i),tv:()=>tvTapped.current(),turn:i=>turnTo.current(i),wall:setSection,pick:setPicked,cheer:()=>party.current(),key:i=>keyed.current(i),ready:()=>setReady(true)}); } catch { fail(true); }
     return ()=>{
       surface.removeEventListener('webglcontextlost',unavailable,true);
       game.current?.dispose();game.current=null;root.close();
@@ -127,11 +132,19 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   const {around}=sound, [facing,setFacing]=useState(-1), front=useRef((): number=>-1);
   useEffect(()=>{
     if(arriving)return;
-    const timer=setInterval(()=>{const room=game.current;if(room){around(room.heard(),room.voices(),front.current());setFacing(room.close());}},120);
+    const timer=setInterval(()=>{const room=game.current;if(room){around(room.heard(),room.voices(),front.current(),room.screen());setFacing(room.close());}},120);
     return ()=>clearInterval(timer);
   },[around,arriving]);
   const [partying,setPartying]=useState(false), partyEnds=useRef(0);
-  const team=useTeam({game,sound,near:section<0 && !arriving?near:-1,desk,close:partying?-1:facing,busy:busyDesks.current,
+  const [plan,setPlan]=useState(()=>dayPlan(minutesNow()));
+  useEffect(()=>{
+    const timer=setInterval(()=>setPlan(old=>{const next=dayPlan(minutesNow());return JSON.stringify(old)===JSON.stringify(next)?old:next;}),5000);
+    return ()=>clearInterval(timer);
+  },[]);
+  const tv=useTv({game,sound,words:{off:kids?'':t('hq.tvOff','Tap to turn it on'),waiting:t('hq.tvWaiting','Tuning in'),gone:t('hq.tvGone','Back in a moment')}});
+  inspecting.current=inspect;
+  tvTapped.current=()=>{if(!kids)tv.toggle();};
+  const team=useTeam({game,sound,plan,tv:kids||arriving?null:tv,near:section<0 && !arriving?near:-1,desk,close:partying?-1:facing,busy:busyDesks.current,
     known:facts(live.data?.items??[],[wished ?? lists[0], ...lists.slice(1)].map(list=>((list??[]) as Row[]).filter(row=>!row.is_private && row.title).slice(0,8).map(({id,title})=>({id,title})))),
     alarm,crowd:together.people.length>0,people:together.people.length,embedded,elsewhere:together.state==='moved',lead:together.cue});
   // Whoever you are with is the one you hear best.

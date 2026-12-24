@@ -5,15 +5,18 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { luck } from './luck';
-import { desks, nearby, tooClose, walkable, route } from './floor';
+import { desks, nearby, table, tooClose, walkable, route } from './floor';
 import { fitOut } from './atrium';
 import { redAlert, type Status } from './alarm';
 import { airBanner } from './banner';
 import { deskScreen, type Screen, type Snippet } from './screens';
-import { at, bake, crisp, RoomPass, ease, surface } from './kit';
+import { at, bake, block, crisp, RoomPass, ease, matte, put, surface } from './kit';
 import { celebration } from './celebrate';
 import { gear, sharedGear } from './gear';
 import { cleaners } from './cleaners';
+import { dayPlan, minutesNow } from './day';
+import { bolt, cigarette, lunchTable, places, wisp } from './lunch';
+import { television, TV, tvReach } from './tv';
 import { BEAT, fixtures, LENGTH } from './lightshow';
 import { breaks, dances, person, type Move } from './people';
 import { hearing, voiceFrom } from './desk-sounds';
@@ -34,6 +37,8 @@ type Report={proximity:(index:number)=>void;inspect:(index:number)=>void;
   turn:(index:number)=>void;
   /** The app the wall shows while you stand at it, or -1, and the piece of work you tapped. */
   wall:(section:number)=>void;pick:(id:string)=>void;
+  /** Somebody tapped the television. */
+  tv:()=>void;
   /** Someone pressed the celebrate key. */
   cheer:()=>void;
   /** Someone's finger went down on a key. */
@@ -123,7 +128,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   lamps.forEach(({light,desk})=>light(desk));
   const {gloss,view}=fitOut(scene,sky,compact);
   const wall=workWall(scene,view.behind,compact);
-  const banner=airBanner(scene), others=visitors(scene);
+  const banner=airBanner(scene), others=visitors(scene), tv=television(scene), thread=wisp(scene);
+  lunchTable(scene);
   const people=desks.map(({x,z},i)=>{
     const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:'#ffffff'},i*1.7);
     const post=at(x-s*.56,0,z-.609);
@@ -131,8 +137,19 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     scene.add(actor.root);
     // Round the back of the desk and into the aisle.
     const free=s*Math.min(1,Math.abs(x)-1.72), way=[at(post.x,0,z-1.32),at(free,0,z-1.32),at(free,0,z-.4)];
-    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home'|'rush',leg:0,until:0,goal:at(),pause:0,routine:[dances[i]],began:0,move:undefined as Move|undefined,moment:undefined as Move|undefined,answer:undefined as {move:Move;left:number}|undefined,rest:6+i*5+Math.random()*9};
+    return {...actor,s,post,way,busy:false,trip:[...way,...places[i].by,places[i].spot],state:'desk' as 'desk'|'out'|'party'|'home'|'rush'|'lunch'|'back',leg:0,until:0,goal:at(),pause:0,routine:[dances[i]],began:0,move:undefined as Move|undefined,moved:0,moment:undefined as Move|undefined,answer:undefined as {move:Move;left:number}|undefined,rest:6+i*5+Math.random()*9};
   });
+  // What they hold: something to eat, the remote, and what Kai smokes.
+  const snacks=people.map(({hand})=>{const one=bolt(1.5);one.position.set(-.012,-.1,.03);one.visible=false;hand.add(one);return one;});
+  const remote=put(people[4].hand,block(.034,.13,.018,.006),matte(0x0c0e13,.4,.2),-.03,-.07,.012,0,0,Math.PI/2);remote.visible=false;
+  const inHand=cigarette(), inMouth=cigarette(), glowing=new T.Vector3();
+  inHand.stick.position.set(-.018,-.125,.012);inHand.stick.rotation.set(.2,-Math.PI/2,0);people[2].hand.add(inHand.stick);
+  inMouth.stick.position.set(.03,.062,.13);inMouth.stick.rotation.set(.12,.2,0);people[2].head.add(inMouth.stick);
+  inHand.stick.visible=inMouth.stick.visible=false;
+  let plan=dayPlan(minutesNow()), planned=0;
+  // Whoever is having lunch when you come in is already at the table.
+  people.forEach((actor,i)=>{if(plan[i].lunch){actor.state='lunch';actor.leg=actor.trip.length;actor.root.position.copy(places[i].spot);}});
+  const eating=(i:number)=>people[i].state==='lunch' && people[i].leg>=people[i].trip.length;
   const displays=desks.map((desk,i)=>deskScreen(scene,desk,compact));
   const tech=new T.Group(), common=sharedGear();scene.add(tech);
   desks.forEach(({z},i)=>gear(tech,people[i].post.x,z,i,displays[i].page,common));
@@ -194,6 +211,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     if(atWall && (e.code==='ArrowLeft'||e.code==='ArrowRight')){wall.nudge(e.code==='ArrowLeft'?-1:1);report.wall(wall.section());return;}
     if(e.code==='KeyE' && !e.repeat && last>=0)inspect(last);
     if(e.code==='KeyC' && !e.repeat)report.cheer();
+    if(e.code==='KeyT' && !e.repeat)report.tv();
     keys.add(e.code);
   },options);
   window.addEventListener('keyup',e=>keys.delete(e.code),options);
@@ -256,6 +274,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       return;
     }
     const hit=ray.intersectObjects(targets,false)[0];
+    const set=ray.intersectObject(tv.screen,false)[0];
+    if(set && !atWall && !(hit && hit.distance<set.distance)){report.tv();return;}
     if(hit && !atWall && (!spot || hit.distance<spot.distanceTo(camera.position))){inspect(hit.object.userData.index);return;}
     if(spot){
       if(!atWall){toWall(wall.app(spot));return;}
@@ -292,6 +312,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   function advance(dt:number){
     const p=camera.position, active=focus>=0?focus:last;
     clock+=dt;
+    if(clock-planned>1){planned=clock;plan=dayPlan(minutesNow());}
     people.forEach((actor,i)=>{
       const {root,s,post,way,act}=actor, here=root.position;
       hello[i]=Math.max(0,hello[i]-dt);leaning[i]=Math.max(0,leaning[i]-dt);
@@ -307,6 +328,21 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
           if(actor.state==='out'){ if(++actor.leg===way.length){actor.state=alarm?'rush':'party';actor.leg--;actor.goal.copy(here);actor.pause=0;} }
           else if(--actor.leg<-1)actor.state='desk';
         }else here.addScaledVector(gap.normalize(),pace);
+      }else if(actor.state==='lunch'||actor.state==='back'){
+        const {trip}=actor, going=actor.state==='lunch', here=root.position;
+        if(going && (alarm||!plan[i].lunch)){actor.state='back';actor.leg=Math.min(actor.leg,trip.length)-1;}
+        else if(going && actor.leg>=trip.length){
+          // At the table: a bite, a chew, and a smoke after it for the one who does.
+          const looks=hello[i]>0||leaning[i]>0;
+          move=party.time<14 && clock<actor.until?actor.routine[0]:actor.answer?actor.answer.move:plan[i].smoke?'smoke':'eat';
+          if(actor.answer && (actor.answer.left-=dt)<=0)actor.answer=undefined;
+          heading=looks||actor.answer?Math.atan2(p.x-here.x,p.z-here.z):Math.atan2(table.x-here.x,table.z-here.z);
+        }else{
+          const goal=actor.leg<0?post:trip[actor.leg], gap=goal.clone().sub(here).setY(0), pace=(alarm?2.9:1.45)*dt;
+          move='walk';heading=Math.atan2(gap.x,gap.z);
+          if(gap.length()<=pace){here.copy(goal);if(going)actor.leg++;else if(--actor.leg<-1)actor.state='desk';}
+          else here.addScaledVector(gap.normalize(),pace);
+        }
       }else if(actor.state==='rush'){
         // Up and down the aisle, each in a lane of their own, with a stop now and then to despair.
         const gap=actor.goal.clone().sub(here).setY(0), pace=2.9*dt;
@@ -328,20 +364,26 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       }else{
         here.lerp(post,ease(5,dt));
         // Between two lines of code: a stretch, a thought, a nod, or a try on the phone.
-        if(!alarm && !watched && !still && (actor.rest-=dt)<=0){
-          actor.moment=actor.moment?undefined:breaks[Math.floor(Math.random()*breaks.length)];
-          actor.rest=actor.moment?3.4:11+Math.random()*22;
+        if(!alarm && (!watched||plan[i].smoke) && !still && (actor.rest-=dt)<=0){
+          actor.moment=actor.moment?undefined:plan[i].smoke?'smoke':breaks[Math.floor(Math.random()*breaks.length)];
+          actor.rest=actor.moment?actor.moment==='smoke'?4.5:3.4:plan[i].smoke?6+Math.random()*5:11+Math.random()*22;
         }else if(alarm||watched)actor.moment=undefined;
         move=actor.moment;
         // Somebody said something to them: that comes before anything else but an emergency, and they turn to you for it.
-        if(actor.answer && !alarm){move=actor.answer.move;heading=focus===i?0:Math.atan2(p.x-here.x,p.z-here.z);if((actor.answer.left-=dt)<=0)actor.answer=undefined;}
+        if(actor.answer && !alarm){move=actor.answer.move;heading=move==='remote'?Math.atan2(TV.x-here.x,TV.z-here.z):move==='beg'?Math.atan2(people[4].root.position.x-here.x,people[4].root.position.z-here.z):focus===i?0:Math.atan2(p.x-here.x,p.z-here.z);if((actor.answer.left-=dt)<=0)actor.answer=undefined;}
+        // Off for something to eat, once nobody needs them.
+        if(plan[i].lunch && !alarm && focus!==i && !actor.answer){actor.state='lunch';actor.leg=0;actor.moment=undefined;}
         // Echo, Kai and Juno can't sit still in an emergency.
         if(alarm && (i===0||i===2||i===3) && focus!==i && clock>actor.until){actor.state='out';actor.leg=0;}
       }
       const turn=heading-root.rotation.y;
       root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*ease(8,dt);
+      if(move!==actor.move)actor.moved=clock;
       actor.move=move;
+      const bite=(clock-actor.moved+i*1.7)%4.6;
+      snacks[i].visible=move==='eat' && bite>.55 && bite<1.75;
     });
+    remote.visible=people[4].move==='remote';
     party.step(dt,canvas.width,canvas.height);
     if(messy && party.time>LENGTH+1.2){messy=false;tidy.begin();}
     tidy.step(dt);
@@ -424,7 +466,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
         camera.rotation.set(T.MathUtils.lerp(glide.pitch,0,go),T.MathUtils.lerp(glide.yaw,0,go),0);
       }
       near+=(Number(atWall)-near)*(still?1:ease(5,dt));lens();
-      const next=nearby(p.x,p.z);
+      // At the lunch table you are with whoever is eating there.
+      const seat=Math.hypot(p.x-table.x,p.z-table.z)<2.5?people.findIndex((_,i)=>eating(i)):-1, next=seat>=0?seat:nearby(p.x,p.z);
       if(last!==next){last=next;proximity(next);if(next>=0)hello[next]=1.5;}
     }
     view.step(time/1000,canvas.height);
@@ -440,6 +483,11 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
         see:hello[i]>0||leaning[i]>0||(watched && Math.sin(clock*.55+i)>.25)?root.worldToLocal(p.clone()):undefined});
       for(let n=Math.min(2,actor.keys(clock,actor.busy||alarm));n>0;n--)report.key(i);
     });
+    // Kai's cigarette is in his hand for a pull and between his lips while he types.
+    const smoking=plan[2].smoke && !alarm && (people[2].state==='desk'||eating(2)), pull=smoking && people[2].move==='smoke';
+    inHand.stick.visible=pull;inMouth.stick.visible=smoking && !pull;
+    if(smoking){const lit=(pull?inHand:inMouth).ember;lit.updateWorldMatrix(true,false);glowing.setFromMatrixPosition(lit.matrixWorld);}
+    thread.step(dt,smoking?glowing:undefined,canvas.height);tv.step(dt);
     wall.step(dt,clock,!atWall && !still && !holding,camera.position.distanceTo(wall.pane.position));
     displays.forEach((display,i)=>display.step(dt,p,people[i].state==='desk',still));
     for(const [who,{text,until,about}] of missed){const left=(until-time)/1000;if(left>.4)others.words(who,people[who].root.position,text,left,about);}
@@ -483,7 +531,10 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       else others.words(who,people[who].root.position,text,seconds,about);
     },
     /** One of the team answers with a gesture. Someone on their way somewhere, or dancing, keeps doing that. */
-    gesture(who:number,move:Move,seconds=2.8){const actor=people[who];if(actor.state==='desk' && !still)actor.answer={move,left:seconds};},
+    gesture(who:number,move:Move,seconds=2.8){const actor=people[who];if((actor.state==='desk' && (!still||move==='remote'))||eating(who))actor.answer={move,left:seconds};},
+    /** The television, and how it sounds from where you are. */
+    tv,
+    screen:()=>tvReach({x:camera.position.x,z:camera.position.z,turn:camera.rotation.y}),
     /** The other people in here. */
     others,
     /** Someone else waved, or started the dancing. */
@@ -527,7 +578,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     write(code:Snippet[][]){displays.forEach((display,i)=>display.load(code[i]??[]));},
     dispose(){
       renderer.setAnimationLoop(null);controls.abort();observer.disconnect();
-      gloss.layer.getRenderTarget().dispose();wall.dispose();displays.forEach(display=>display.dispose());others.dispose();
+      gloss.layer.getRenderTarget().dispose();wall.dispose();tv.dispose();displays.forEach(display=>display.dispose());others.dispose();
       const resources=new Set<{dispose():void}>([sky,env.map]);
       scene.traverse(o=>{
         if(o instanceof T.InstancedMesh||o instanceof T.SpotLight)resources.add(o);
