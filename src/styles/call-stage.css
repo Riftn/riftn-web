@@ -584,5 +584,28 @@ html[data-theme="hacker"] .call-card__go { background: #39ff88; color: #001a0a; 
   }
   .call-stage[data-video="true"] .call-room-chat { height: min(680px, 88vh); }
 }
+
+/* Video rooms on computers: the window is as big as the screen allows and
+   shaped so the stage comes out 16:9 (its bars above and below take 220px,
+   the people beside it 130px). Everyone else sits in a column on the right,
+   so the picture gets the height, and cameras are shown whole. */
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)):has(.th, .group-call-grid) {
+    --room-h: min(1080px, 94vh);
+    --room-w: 94vw;
+  }
+  .call-stage[data-aside="true"]:is([data-video="true"], :has(.th-shot--screen)):has(.th, .group-call-grid) { --room-w: calc(94vw - 392px); }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)):has(.th, .group-call-grid) .call-stage__win {
+    width: min(var(--room-w), (var(--room-h) - 220px) * 16 / 9 + 130px); height: var(--room-h);
+  }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)):has(.th, .group-call-grid) .call-room-chat { height: var(--room-h); }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)) .th { flex-direction: row; gap: 10px; }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)) .th-strip { flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; padding: 0 2px; }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)) .th-tile { width: 96px; height: 96px; }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)) .th-tile:first-child { margin: auto 0 0; }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)) .th-tile:last-child { margin: 0 0 auto; }
+  .call-stage:is([data-video="true"], :has(.th-shot--screen)) .th-tile:only-child { margin: auto 0; }
+  .th-shot__video video { object-fit: contain !important; }
+}
 @keyframes call-room-chat-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .call-room-chat { animation: none; } }
