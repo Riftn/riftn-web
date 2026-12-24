@@ -1,0 +1,38 @@
+/** What the square's server sends (riftn-backend src/square/square.engine.ts packs it). */
+
+export type Look = number[];
+/** x, z, facing in radians, and 0 still, 1 walking, 2 running. */
+export type Pose = [x: number, z: number, face: number, move: number];
+export type Card = [n: number, name: string, look: Look, pose: Pose];
+export type Hall = { host: number; name: string; title: string; since: number; here: number; still: string | null };
+export type Corner = { x: number; z: number; s: number; tint: string };
+export type Step = { n: number; pose: Pose; emote: number };
+
+const ORIGIN = 64;
+export const emotes = ['wave', 'clap', 'heart', 'laugh', 'fire', 'dance'] as const;
+
+const bytes = (packed: string) => {
+  const raw = Uint8Array.from(atob(packed), letter => letter.charCodeAt(0));
+  return new DataView(raw.buffer);
+};
+
+/** People moving nearby: number, place, facing, how they move, and an emote (its place in the list, from one). */
+export function near(packed: string): Step[] {
+  const data = bytes(packed);
+  return Array.from({ length: Math.floor(data.byteLength / 8) }, (_, i) => ({
+    n: data.getUint16(i * 8, true),
+    pose: [
+      data.getUint16(i * 8 + 2, true) / 50 - ORIGIN, data.getUint16(i * 8 + 4, true) / 50 - ORIGIN,
+      data.getUint8(i * 8 + 6) / 255 * Math.PI * 2, data.getUint8(i * 8 + 7) & 3,
+    ],
+    emote: data.getUint8(i * 8 + 7) >> 2,
+  }));
+}
+
+/** Everyone who moved lately, to half a metre. */
+export function far(packed: string): { n: number; x: number; z: number }[] {
+  const data = bytes(packed);
+  return Array.from({ length: Math.floor(data.byteLength / 4) }, (_, i) => ({
+    n: data.getUint16(i * 4, true), x: data.getUint8(i * 4 + 2) / 2 - ORIGIN, z: data.getUint8(i * 4 + 3) / 2 - ORIGIN,
+  }));
+}
