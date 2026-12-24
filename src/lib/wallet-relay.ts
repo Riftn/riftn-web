@@ -29,6 +29,21 @@ export async function prepareWalletRelay(provider: any): Promise<void> {
   }
 }
 
+/**
+ * Phones suspend this tab's socket while the wallet app is in front, so its
+ * answer is missed. Reconnecting on the way back collects what was missed.
+ * Returns the stop.
+ */
+export function keepRelayAwake(provider: unknown, onBack?: () => void): () => void {
+  const back = () => {
+    if (document.visibilityState !== 'visible') return;
+    onBack?.();
+    void prepareWalletRelay(provider).catch(() => {});
+  };
+  document.addEventListener('visibilitychange', back);
+  return () => document.removeEventListener('visibilitychange', back);
+}
+
 export function isWalletRelayPublishError(error: unknown): boolean {
   let current: any = error;
   for (let depth = 0; current && depth < 5; depth++, current = current.cause) {
@@ -39,16 +54,25 @@ export function isWalletRelayPublishError(error: unknown): boolean {
 }
 
 /** A missing wallet response must release the login controls without replaying it. */
-export async function waitForWalletSignature<T>(request: () => Promise<T>): Promise<T> {
+export async function waitForWalletSignature<T>(request: () => Promise<T>, provider?: unknown, limitMs = 120_000): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let sleep = () => {};
   try {
     return await Promise.race([
       request(),
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error(_translateCopy('copy.075067fe8b21', { defaultValue: 'Wallet signature timed out' }))), 120_000);
+        const arm = () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => reject(new Error(_translateCopy('copy.075067fe8b21', { defaultValue: 'Wallet signature timed out' }))), limitMs);
+        };
+        arm();
+        // Time spent in the wallet app does not count: the answer is only
+        // collected once the person is back.
+        sleep = keepRelayAwake(provider, arm);
       }),
     ]);
   } finally {
+    sleep();
     clearTimeout(timer);
   }
 }

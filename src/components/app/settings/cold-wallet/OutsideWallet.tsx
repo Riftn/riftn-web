@@ -17,7 +17,7 @@ import { QrTile } from '@/components/app/two-factor/TwoFactorSheet';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { coldWalletChallenge, type ColdWalletChallenge, type ColdWalletProof, type ColdWalletPurpose } from '@/lib/api/dehub/cold-wallet';
 import {
-  connectByWalletConnect, findBrowserWallets, outsideAddress, signOutside, type BrowserWallet, type OutsideProvider,
+  connectByWalletConnect, findBrowserWallets, outsideAddress, outsideWalletLink, signOutside, type BrowserWallet, type OutsideProvider,
 } from '@/lib/wallet/cold-wallet';
 
 export const quietClass = 'w-full h-11 bg-white/10 hover:bg-white/15 border border-white/10 text-white font-medium rounded-xl';
@@ -133,10 +133,13 @@ export function WalletPicker({ onProvider, onOffline, previewUri }: {
   const back = () => { attempt.current += 1; setStage('pick'); };
 
   if (stage === 'approve') {
+    const link = isMobile ? outsideWalletLink() : null;
     return (
       <div className="flex flex-col items-center gap-3 py-8 text-center" role="status">
         <Loader2 className="size-5 animate-spin text-white/60" />
         <p className="text-sm text-white">{t('coldWallet.approve', 'Open your wallet and approve the request')}</p>
+        {link && <a href={link} className={`${quietClass} grid place-items-center text-sm`}>{t('profileOptions.openWallet', 'Open Wallet')}</a>}
+        <button type="button" onClick={back} className="min-h-11 px-4 text-sm text-white/70">{t('common.back', 'Back')}</button>
       </div>
     );
   }

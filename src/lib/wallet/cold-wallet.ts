@@ -10,6 +10,7 @@ import { Interface, parseUnits } from 'ethers';
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import { getAllTokenBalances, type WalletToken } from '@/lib/wallet/tokens';
 import { walletRpc } from '@/lib/wallet/rpc';
+import { keepRelayAwake, prepareWalletRelay, waitForWalletSignature } from '@/lib/wallet-relay';
 
 export interface OutsideProvider {
   request: (args: { method: string; params?: unknown[] }) => Promise<any>;
@@ -43,7 +44,15 @@ export function findBrowserWallets(waitMs = 250): Promise<BrowserWallet[]> {
 }
 
 const PAIR_LINK_MS = 40_000;
+/** Hardware wallets take a while to read a message out and sign it. */
+const SIGN_MS = 5 * 60_000;
 let session: any = null;
+
+/** The linked wallet app's own link, to bring it forward on a phone. */
+export function outsideWalletLink(): string | null {
+  const redirect = session?.session?.peer?.metadata?.redirect;
+  return redirect?.universal || redirect?.native || null;
+}
 
 /** Phone and hardware wallets. `onLink` gets the pairing link to show as a QR code. */
 export async function connectByWalletConnect(onLink: (uri: string) => void): Promise<OutsideProvider> {
@@ -64,9 +73,21 @@ export async function connectByWalletConnect(onLink: (uri: string) => void): Pro
   const noLink = new Promise<never>((_, reject) => { stuck = setTimeout(() => reject(new Error('no-link')), PAIR_LINK_MS); });
   const linked = new Promise<void>(resolve => mine.on('display_uri', (uri: string) => { clearTimeout(stuck); onLink(uri); resolve(); }));
   const paired = mine.connect();
-  await Promise.race([Promise.race([linked, paired]), noLink]).finally(() => clearTimeout(stuck));
-  await paired;
-  return mine as OutsideProvider;
+  const sleep = keepRelayAwake(mine);
+  try {
+    await Promise.race([Promise.race([linked, paired]), noLink]).finally(() => clearTimeout(stuck));
+    await paired;
+  } finally { sleep(); }
+  return {
+    request: async args => {
+      if (!/^(personal_sign|eth_sendTransaction)$/.test(args.method)) return mine.request(args);
+      await prepareWalletRelay(mine);
+      if (args.method === 'personal_sign') return waitForWalletSignature(() => mine.request(args), mine, SIGN_MS);
+      // A payment never times out here: it may still go through.
+      const awake = keepRelayAwake(mine);
+      return mine.request(args).finally(awake);
+    },
+  };
 }
 
 export async function forgetWalletConnect(): Promise<void> {
