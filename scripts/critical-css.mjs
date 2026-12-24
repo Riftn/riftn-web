@@ -9,7 +9,8 @@
  *
  * A rule is kept when any of its selectors, with pseudo-classes that depend on
  * state (:hover, ::before, …) removed, matches something in the document as a
- * new visitor gets it: data-theme="system", dark tone. Other looks keep the
+ * visitor who picked nothing gets it: Winter Drops, or System where that was
+ * turned off (src/lib/default-theme.ts), dark tone. Other looks keep the
  * blocking stylesheet (see inlineCriticalCssPlugin in vite.config.ts), so this
  * never has to guess at them. At-rules that wrap kept rules stay around them,
  * in order, so @layer and @media behave exactly as in the full sheet.
@@ -21,7 +22,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** What the boot script in index.html sets on <html> for a new visitor. */
-export const DEFAULT_LOOK = { 'data-theme': 'system', 'data-system-tone': 'dark', 'data-shorts-enabled': 'true', 'data-sidebar-collapsed': 'false', 'data-dim-lights': 'false' };
+export const DEFAULT_THEMES = ['winter', 'system'];
+export const DEFAULT_LOOK = { 'data-system-tone': 'dark', 'data-shorts-enabled': 'true', 'data-sidebar-collapsed': 'false', 'data-dim-lights': 'false' };
 
 /**
  * Attributes the boot script sets on <html> by route and load state, not by
@@ -69,6 +71,11 @@ export async function extractCriticalCss(html, css) {
     tags.add(el.localName);
     for (const c of el.classList) classes.add(c);
   }
+  // Matches in any of the default themes; only a selector that names the theme can differ.
+  const inPage = (selector) => (selector.includes('data-theme') ? DEFAULT_THEMES : DEFAULT_THEMES.slice(0, 1)).some((theme) => {
+    doc.documentElement.setAttribute('data-theme', theme);
+    return !!doc.querySelector(selector);
+  });
   const cache = new Map();
   const matches = (selector) => {
     let hit = cache.get(selector);
@@ -92,12 +99,12 @@ export async function extractCriticalCss(html, css) {
         // The parser here mis-answers (not just fails on) functions nested in
         // functions, so those go straight to the loose form.
         const nested = /:[\w-]+\((?:[^()]*\()/.test(bare);
-        try { hit = !!doc.querySelector(nested ? dropFunctions(bare) || '*' : bare); } catch {
+        try { hit = inPage(nested ? dropFunctions(bare) || '*' : bare); } catch {
           // The parser here gives up on nested :is()/:not(). Ask again without
           // those conditions: that can only keep a rule too many, and a rule
           // too many is harmless (the browser still applies the real selector).
           const loose = dropFunctions(bare);
-          try { hit = !loose || !!doc.querySelector(loose); } catch { hit = true; }
+          try { hit = !loose || inPage(loose); } catch { hit = true; }
         }
       }
     } else hit = true; // a bare ::selection, ::backdrop and the like

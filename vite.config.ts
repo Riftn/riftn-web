@@ -677,8 +677,8 @@ function indexClassAttributeSelectorsPlugin() {
  * (PSI's test machine also draws nothing for ~2.4 s on any page with a
  * blocking external stylesheet, ours or anyone's, and paints at once without.)
  *
- * Only for the look the inlined rules were picked for: a new visitor, System
- * theme, dark tone, default settings. Anything else (a saved theme, dimmed
+ * Only for the looks the inlined rules were picked for: a new visitor, Winter
+ * Drops (the default) or System, dark tone, default settings. Anything else (a saved theme, dimmed
  * lights, line separators, an OBS overlay) keeps the blocking stylesheet,
  * written by the same inline script, so nobody ever sees a restyle.
  *
@@ -726,7 +726,7 @@ function inlineCriticalCssPlugin() {
           const loader = [
             `<style data-critical>${critical}</style>`,
             '<script>(function(){var d=document,s=d.documentElement.dataset,h=' + JSON.stringify(href) + ',p;',
-            'if(s.theme==="system"&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s)&&!("obsOverlay" in s)){',
+            'if((s.theme==="winter"||s.theme==="system")&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s)&&!("obsOverlay" in s)){',
             activateStyles,
             phoneStyleLoader(parts.map(part => part.file)),
             // Reserve the first transfer for the inline welcome and its art.
