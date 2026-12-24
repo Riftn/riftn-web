@@ -20,6 +20,7 @@ import { NewGroupChannelSheet, type NewChatKind } from '@/components/app/chat/Ne
 import { ProfileArrangeSheet, type ArrangeRow } from '@/components/app/profile/ProfileArrangeSheet';
 import { ProfileSelectSheet } from '@/components/app/profile/ProfileSelectSheet';
 import { OwnAiKeysSetting } from '@/components/app/settings/OwnAiKeysSetting';
+import { ColdWalletGallery } from '@/components/app/settings/cold-wallet/ColdWalletGallery';
 import { ResetWalletSettings, type ResetWalletReadiness } from '@/components/app/settings/ResetWalletSettings';
 import PersonalKeys from '@/components/PersonalKeys';
 import { ProfilePostBgContext, ProfilePostBgMapContext, PostBgLayer, PostBgPicker, postBgHostProps, usePostBgHold } from '@/components/app/profile/PostBackground';
@@ -3546,6 +3547,7 @@ export default function StateGalleryPage() {
 
         {params.get('predictions') === '1' && <PredictionGallery />}
         {params.get('spotify') === '1' && <SpotifyGallery />}
+        {params.get('coldwallet') && <ColdWalletGallery step={params.get('coldwallet')} />}
         {params.get('resetwallet') && (
           <section data-reset-wallet-gallery className="mb-5 max-w-xl">
             <ResetWalletSettings preview={(['ready', 'no-login', 'signed-in-with-wallet', 'done'] as const).find((s) => s === params.get('resetwallet')) ?? ('ready' as ResetWalletReadiness)} />

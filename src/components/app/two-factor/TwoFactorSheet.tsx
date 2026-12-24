@@ -415,14 +415,16 @@ function SecretKey({ secret }: { secret: string }) {
   );
 }
 
-function QrTile({ value }: { value: string }) {
+export function QrTile({ value }: { value: string }) {
   const svg = useMemo(() => {
     const qr = qrcode(0, 'M');
     qr.addData(value);
     qr.make();
-    return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    // The white edge is part of the picture: light themes repaint a white tile
+    // black, and cameras need that edge to find the code.
+    return qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
   }, [value]);
-  return <div className="size-[184px] shrink-0 rounded-2xl bg-white p-3 [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <div className="size-[184px] shrink-0 overflow-hidden rounded-2xl [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 function formatDate(iso: string) {

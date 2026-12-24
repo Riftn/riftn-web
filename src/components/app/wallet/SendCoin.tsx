@@ -104,7 +104,7 @@ export function SendCoinPicker({ open, onOpenChange, coins, tokensBalance, onPic
 interface Recipient { address: string; name?: string; handle?: string; avatar?: string }
 type Outcome = 'waiting' | 'done' | 'unknown' | 'failed';
 
-export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAddress, solanaAddress }: {
+export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAddress, solanaAddress, sendTo }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   coin: WalletToken | null;
@@ -112,6 +112,8 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
   builtInWallet: boolean;
   evmAddress: string | null | undefined;
   solanaAddress: string | null | undefined;
+  /** Already chosen, such as the member's own cold wallet. */
+  sendTo?: { address: string; name: string };
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -141,9 +143,10 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
   useEffect(() => {
     if (!open) return;
     attempt.current += 1;
-    setTo(''); setPeople([]); setLooking(false); setRecipient(null); setRecipientError('');
+    setTo(''); setPeople([]); setLooking(false); setRecipient(sendTo ?? null); setRecipientError('');
     setAmount(''); setStep('details'); setSending(false); setError(''); setSent(null);
-  }, [open, coin]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, coin, sendTo?.address]);
 
   useEffect(() => {
     if (open && step !== 'details') title.current?.focus();

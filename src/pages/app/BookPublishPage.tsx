@@ -2,7 +2,8 @@
  * /app/books/new (and ?edit=<slug>): publish a book in three steps.
  * 1. Drop a manuscript (EPUB, DOCX, Markdown, text) or paste it. Keep it
  *    whole or find chapters you can rename, reorder or drop. Title, cover,
- *    genres, AI tick and age rating.
+ *    genres, AI tick and age rating. When editing, a new file replaces the
+ *    book's text and readers keep purchases, places and highlights.
  * 2. How readers get it: one book, serial or free; release, free chapters,
  *    early access price and days, whole-book price, who reads free.
  * 3. Fractions: link a post with fractions so holders read free and share
@@ -17,12 +18,12 @@ import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
-import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type BookPerson, type SplitChapter } from '@/lib/api/dehub/books';
+import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type BookPerson, type ImportResult, type SplitChapter } from '@/lib/api/dehub/books';
 import { getAccountByUsername } from '@/lib/api/dehub/users';
 import { FICTION_GENRES, MAX_BOOK_GENRES, NONFICTION_GENRES } from '@/lib/book-genres';
 import { personName } from '@/lib/person-name';
 import { BookChip, BookCover, COVER_PALETTES, genreLabel, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
-import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, manuscriptTextName } from '@/lib/manuscript-text';
+import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, type Manuscript } from '@/lib/manuscript-text';
 import { singleChapterManuscript, splitManuscriptText } from '@/lib/manuscript-split';
 
 const MAX_FREE_READERS = 200;
@@ -62,20 +63,19 @@ const EMPTY: Draft = {
 };
 
 /**
- * EPUB, DOCX and Markdown are read here and sent as plain chapter text, so the
- * importer and the reader only ever see clean paragraphs with "# " chapter
- * lines. A file that can't be read on the device goes up as it is.
+ * EPUB, DOCX and Markdown are read into chapters right here, from the file's
+ * own contents list and headings. Null for plain text and for a file that
+ * can't be read on the device; those go to the importer.
  */
-async function prepareManuscript(file: File): Promise<{ file: File; title: string }> {
+async function readManuscript(file: File): Promise<Manuscript | null> {
   const kind = manuscriptKind(file.name);
-  if (!kind || kind === 'txt') return { file, title: '' };
+  if (!kind || kind === 'txt') return null;
   try {
-    const m = kind === 'md'
+    return kind === 'md'
       ? manuscriptFromMarkdown(await file.text())
       : manuscriptFromBytes(kind, new Uint8Array(await file.arrayBuffer()));
-    return { file: new File([m.text], manuscriptTextName(m.title, file.name), { type: 'text/plain' }), title: m.title };
   } catch {
-    return { file, title: '' };
+    return null;
   }
 }
 
@@ -97,14 +97,18 @@ export default function BookPublishPage() {
   const [addingReader, setAddingReader] = useState(false);
   const [chapters, setChapters] = useState<SplitChapter[]>([]);
   const [fileName, setFileName] = useState('');
-  const [found, setFound] = useState<{ words: number; images: number } | null>(null);
+  const [found, setFound] = useState<{ words: number; skipped: string[] } | null>(null);
   const [paste, setPaste] = useState('');
   const [pasteOpen, setPasteOpen] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [singleChapter, setSingleChapter] = useState(false);
   const [reading, setReading] = useState(false);
-  const [saving, setSaving] = useState<{ done: number; total: number } | null>(null);
+  const [saving, setSaving] = useState(false);
+  /** Draft made by an earlier try that didn't finish. */
+  const made = useRef<string | null>(null);
   const [editing, setEditing] = useState<Book | null>(null);
+  /** Chapters the book being edited has now. */
+  const [chaptersNow, setChaptersNow] = useState(0);
   const [renaming, setRenaming] = useState<number | null>(null);
   const coverRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -117,6 +121,7 @@ export default function BookPublishPage() {
       if (!d.viewer.isAuthor) { navigate(`/app/book/${editSlug}`, { replace: true }); return; }
       const b = d.book;
       setEditing(b);
+      setChaptersNow(d.chapters.length);
       setDraft({
         title: b.title, description: b.description, genres: b.genres, coverStyle: b.coverStyle, coverUrl: b.coverUrl, aiWritten: b.aiWritten, ageRating: b.ageRating,
         mode: b.mode, schedule: b.schedule, freeChapters: b.freeChapters, earlyPrice: b.earlyPrice, freeAfterDays: b.freeAfterDays,
@@ -127,9 +132,10 @@ export default function BookPublishPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editSlug]);
 
-  const takeResult = (r: { title: string; chapters: SplitChapter[]; words: number; images: number }) => {
+  const takeResult = (r: ImportResult) => {
     setChapters(r.chapters);
-    setFound({ words: r.words, images: r.images });
+    setFound({ words: r.words, skipped: r.skipped ?? [] });
+    setRenaming(null);
     setDraft((d) => ({ ...d, title: d.title || (r.title === 'pasted' ? '' : r.title) || '' }));
   };
 
@@ -140,23 +146,28 @@ export default function BookPublishPage() {
     setFileName(file.name);
     setReading(true);
     try {
-      const prepared = await prepareManuscript(file);
+      const m = await readManuscript(file);
+      const name = file.name.replace(/\.[^.]+$/, '');
       if (singleChapter) {
-        // A failed conversion leaves the original file for the automatic importer.
-        if (manuscriptKind(prepared.file.name) !== 'txt') throw new Error('unreadable');
-        const text = await prepared.file.text();
-        const result = singleChapterManuscript(text, prepared.title || file.name.replace(/\.[^.]+$/, ''));
+        const isText = manuscriptKind(file.name) === 'txt';
+        if (!m && !isText) throw new Error('unreadable');
+        const result = singleChapterManuscript(m ? m.text : await file.text(), m?.title || name);
         if (!result.chapters.length) throw new Error('empty');
         takeResult(result);
         return;
       }
-      let r = await booksApi.importFile(prepared.file).catch((err: unknown) => {
-        if (!/\.(txt|md|markdown)$/i.test(prepared.file.name)) throw err;
+      if (m) {
+        takeResult({ title: m.title, chapters: m.chapters, words: m.chapters.reduce((n, c) => n + c.words, 0), images: 0, skipped: m.skipped });
+        return;
+      }
+      const isPlain = /\.(txt|md|markdown)$/i.test(file.name);
+      let r: ImportResult | null = await booksApi.importFile(file).catch((err: unknown) => {
+        if (!isPlain) throw err;
         return null;
       });
-      if (!r?.chapters?.length && /\.(txt|md|markdown)$/i.test(prepared.file.name)) r = localResult(await prepared.file.text(), prepared.title || '') ?? r;
+      if (!r?.chapters?.length && isPlain) r = localResult(await file.text()) ?? r;
       if (!r?.chapters?.length) throw new Error('empty');
-      takeResult(prepared.title ? { ...r, title: prepared.title } : r);
+      takeResult(r);
     } catch (err) {
       setFileName('');
       toast.error(bookErrorText(err) || tx('unreadable'));
@@ -206,6 +217,8 @@ export default function BookPublishPage() {
     }
   };
 
+  const keepCurrent = () => { setChapters([]); setFound(null); setFileName(''); setPaste(''); setRenaming(null); };
+
   const goNext = async () => {
     if (uploadingCover) return;
     if (step === 1 && !editing && !chapters.length) {
@@ -249,28 +262,27 @@ export default function BookPublishPage() {
   const save = async (publish: boolean) => {
     if (!draft.title.trim()) { toast.error(tx('needTitle')); setStep(1); return; }
     if (!editing && !chapters.length) { toast.error(tx('needChapters')); setStep(1); return; }
+    setSaving(true);
     try {
       if (editing) {
+        if (chapters.length) await booksApi.replaceChapters(editing.id, chapters);
         const b = await booksApi.update(editing.id, { ...input(), ...(publish ? { status: 'published' as const } : {}) });
-        toast.success(publish ? tx('publishedToast') : tx('saved'));
+        toast.success(chapters.length ? tx('replacedToast') : publish && editing.status !== 'published' ? tx('publishedToast') : tx('changesSaved'));
         navigate(`/app/book/${b.slug || editing.slug}`, { replace: true });
         return;
       }
-      setSaving({ done: 0, total: chapters.length });
-      const book = await booksApi.create({ ...input(), status: 'draft' });
-      let failed = 0;
-      for (let i = 0; i < chapters.length; i++) {
-        const c = chapters[i];
-        try { await booksApi.addChapter(book.id, { title: c.title, body: c.body, no: i + 1, status: 'published' }); } catch { failed++; }
-        setSaving({ done: i + 1, total: chapters.length });
-      }
-      if (failed) toast.error(tx('someFailed'));
-      if (publish && failed < chapters.length) await booksApi.update(book.id, { status: 'published' });
+      // A retry after a dropped connection carries on with the same book.
+      const book = made.current
+        ? await booksApi.update(made.current, { ...input(), status: 'draft' })
+        : await booksApi.create({ ...input(), status: 'draft' });
+      made.current = book.id;
+      await booksApi.replaceChapters(book.id, chapters);
+      if (publish) await booksApi.update(book.id, { status: 'published' });
       toast.success(publish ? tx('publishedToast') : tx('draftToast'));
       navigate(`/app/book/${book.slug}`, { replace: true });
     } catch (err) {
       toast.error(bookErrorText(err) || tx('errGeneric'));
-    } finally { setSaving(null); }
+    } finally { setSaving(false); }
   };
 
   const seo = <SEOHead title={`${tx('publish')} | Riftn Books`} description={tx('signInBody')} url="https://riftn.com/app/books/new" image="https://riftn.com/og/riftn-share.png" />;
@@ -336,8 +348,9 @@ export default function BookPublishPage() {
 
   const step1 = (
     <>
-      {!editing ? (
+      {!editSlug || editing ? (
         <>
+          {editing ? <h2 className="text-[13px] font-semibold text-zinc-400">{tx('bookText')}</h2> : null}
           {row(tx('singleChapter'), toggle(singleChapter, setSingleChapter, tx('singleChapter')), tx('singleChapterHint'))}
           <button
             type="button"
@@ -349,16 +362,19 @@ export default function BookPublishPage() {
             data-book-drop
           >
             <FileUp className="h-8 w-8 text-white" />
-            <span className="mt-3 text-[15px] font-semibold text-white">{reading ? tx('readingFile') : tx('dropManuscript')}</span>
-            <span className="mt-1 text-[13px] text-zinc-400">{tx('dropHint')}</span>
+            <span className="mt-3 text-[15px] font-semibold text-white">{reading ? tx('readingFile') : tx(editing ? 'replaceFile' : 'dropManuscript')}</span>
+            <span className="mt-1 max-w-[420px] text-[13px] leading-snug text-zinc-400">{tx(editing ? 'replaceHint' : 'dropHint')}</span>
           </button>
           <input ref={fileRef} type="file" hidden accept=".epub,.docx,.md,.markdown,.txt,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/x-markdown,application/octet-stream" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ''; }} />
           {found ? (
             <div className="mt-3 flex items-center gap-3 border-b pb-3" style={HAIRLINE}>
               <BookCover book={coverPreview} width={44} rounded={6} />
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 {fileName ? <p className="truncate text-[15px] font-semibold text-white">{fileName}</p> : null}
                 <p className="flex items-center gap-1 text-[13px] text-zinc-400"><Check className="h-3.5 w-3.5" />{tx(chapters.length === 1 ? 'oneChapterLine' : 'foundLine', { n: chapters.length, words: found.words.toLocaleString() })}</p>
+                {editing ? <p className="mt-0.5 text-[13px] leading-snug text-zinc-400">{tx('replaceLine', { old: chaptersNow })}</p> : null}
+                {found.skipped.length ? <p className="mt-0.5 text-[12px] leading-snug text-zinc-500 [overflow-wrap:anywhere]">{tx('leftOut', { names: found.skipped.join(', ') })}</p> : null}
+                {editing ? <button type="button" data-kit-button="quiet" className="mt-2 !h-9" onClick={keepCurrent}>{tx('keepCurrent')}</button> : null}
               </div>
             </div>
           ) : (
@@ -400,7 +416,7 @@ export default function BookPublishPage() {
         </>
       ) : null}
 
-      <section className={cn(!editing && 'mt-5')}>
+      <section className="mt-5">
         <label className="block text-[13px] text-zinc-400">{tx('bookTitle')}
           <input value={draft.title} onChange={(e) => set('title', e.target.value.slice(0, 140))} placeholder={tx('bookTitlePlaceholder')} className="mt-1 h-11 w-full rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
         </label>
@@ -548,13 +564,16 @@ export default function BookPublishPage() {
         {step === 1 ? step1 : step === 2 ? step2 : step3}
         <div className="mt-6 flex flex-col gap-2">
           {step < 3 ? (
-            <button type="button" data-kit-button="primary" className="!h-[42px] w-full" disabled={reading || uploadingCover} aria-disabled={!nextOk} onClick={() => { void goNext(); }}>{tx('next')}</button>
+            <>
+              <button type="button" data-kit-button="primary" className="!h-[42px] w-full" disabled={reading || uploadingCover || saving} aria-disabled={!nextOk} onClick={() => { void goNext(); }}>{tx('next')}</button>
+              {editing ? <button type="button" data-kit-button="quiet" className="!h-[42px] w-full" disabled={reading || uploadingCover || saving} onClick={() => save(false)}>{saving ? tx('savingBook') : tx('save')}</button> : null}
+            </>
           ) : (
             <>
-              <button type="button" data-kit-button="primary" className="!h-auto min-h-[42px] w-full !py-2 leading-tight" disabled={!!saving} onClick={() => save(true)}>
-                {saving ? tx('publishing', { done: saving.done, total: saving.total }) : editing && editing.status === 'published' ? tx('save') : tx('publishBook')}
+              <button type="button" data-kit-button="primary" className="!h-auto min-h-[42px] w-full !py-2 leading-tight" disabled={saving} onClick={() => save(true)}>
+                {saving ? tx('savingBook') : editing && editing.status === 'published' ? tx('save') : tx('publishBook')}
               </button>
-              {!editing || editing.status !== 'published' ? <button type="button" data-kit-button="quiet" className="!h-[42px] w-full" disabled={!!saving} onClick={() => save(false)}>{tx('saveDraft')}</button> : null}
+              {!editing || editing.status !== 'published' ? <button type="button" data-kit-button="quiet" className="!h-[42px] w-full" disabled={saving} onClick={() => save(false)}>{tx('saveDraft')}</button> : null}
             </>
           )}
         </div>
