@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useMemo, useCallback, useRef, useEffect } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -199,7 +200,7 @@ export function WhoToFollow() {
         {filteredSuggestions.map((user) => (
           <div
             key={user.address}
-            onClick={() => handleUserClick(user)}
+            {...personMenu(user.username, user.address)} onClick={() => handleUserClick(user)}
             className="flex items-center gap-3 py-2 px-4 hover:bg-zinc-800/50 transition-colors cursor-pointer"
           >
             <div className="flex-shrink-0">

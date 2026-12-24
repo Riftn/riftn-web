@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 /**
  * Follow Cover Card
  * =================
@@ -75,6 +76,7 @@ function FollowCoverCardInner({ user, phase, onOpen, onFollow, onDismiss, meta, 
       data-follow-card
       data-followed={followed || undefined}
       data-leaving={phase === 'leaving' || undefined}
+      {...personMenu(user.username, user.address)}
       onClick={() => onOpen(user)}
       className="snap-start"
     >

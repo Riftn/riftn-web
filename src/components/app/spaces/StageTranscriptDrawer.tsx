@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * StageTranscriptDrawer — phase 2
@@ -220,7 +221,7 @@ function SpeakerHeader({
           </AvatarFallback>
         </Avatar>
         <button
-          onClick={() => navigate(profilePath(overrideUser.replace('@', '')))}
+          {...personMenu(overrideUser)} onClick={() => navigate(profilePath(overrideUser.replace('@', '')))}
           className="text-xs font-semibold text-white/90 hover:underline truncate max-w-[200px]"
         >
           @{overrideUser}
@@ -254,7 +255,7 @@ function SpeakerHeader({
     return (
       <div className="flex items-center gap-2 mb-2">
         <button
-          onClick={() => handle && navigate(profilePath(handle.replace('@', '')))}
+          {...personMenu(handle)} onClick={() => handle && navigate(profilePath(handle.replace('@', '')))}
           className="flex items-center gap-2 group min-w-0"
           disabled={!handle}
         >

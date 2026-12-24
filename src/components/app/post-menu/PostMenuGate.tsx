@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { usePostMenuState, useWhySeeingState } from '@/lib/post-menu';
+import { useItemMenuState, watchItemMenus } from '@/lib/item-menu';
 import { BUBBLE_PICKER_EVENT } from '@/lib/chat-bubble-color';
 
 const PostMenuHost = lazy(() => import('./PostMenuHost'));
 const ChatBubbleColorHost = lazy(() => import('@/components/app/chat/ChatBubbleColorHost'));
+const ItemMenuHost = lazy(() => import('./ItemMenuHost'));
 const WhySeeingHost = lazy(() => import('./WhySeeingSheet'));
 
 /**
@@ -13,6 +15,8 @@ const WhySeeingHost = lazy(() => import('./WhySeeingSheet'));
 export function PostMenuGate() {
   const open = usePostMenuState();
   const why = useWhySeeingState();
+  const item = useItemMenuState();
+  const [itemLoaded, setItemLoaded] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [whyLoaded, setWhyLoaded] = useState(false);
   // The colour picker a message menu opens; the host takes over from its first call on.
@@ -22,6 +26,8 @@ export function PostMenuGate() {
     window.addEventListener(BUBBLE_PICKER_EVENT, show);
     return () => window.removeEventListener(BUBBLE_PICKER_EVENT, show);
   }, []);
+  useEffect(watchItemMenus, []);
+  useEffect(() => { if (item) setItemLoaded(true); }, [item]);
   useEffect(() => { if (open) setLoaded(true); }, [open]);
   useEffect(() => { if (why) setWhyLoaded(true); }, [why]);
   return (
@@ -29,6 +35,11 @@ export function PostMenuGate() {
       {(loaded || open) && (
         <Suspense fallback={null}>
           <PostMenuHost />
+        </Suspense>
+      )}
+      {(itemLoaded || item) && (
+        <Suspense fallback={null}>
+          <ItemMenuHost />
         </Suspense>
       )}
       {bubbleFor && (

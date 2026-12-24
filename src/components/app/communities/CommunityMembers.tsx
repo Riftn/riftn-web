@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
  * Community Members tab
@@ -61,7 +62,7 @@ function MemberRow({ member, anonymous, showPresence }: { member: CommunityMembe
 
   return (
     <button
-      onClick={() => { if (handle) navigate(profilePath(handle.replace('@', ''))); }}
+      {...personMenu(handle)} onClick={() => { if (handle) navigate(profilePath(handle.replace('@', ''))); }}
       className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors text-left"
     >
       <div className="w-9 h-9 rounded-lg bg-white/[0.08] flex items-center justify-center overflow-hidden flex-shrink-0">

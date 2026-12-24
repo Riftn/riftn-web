@@ -3007,6 +3007,7 @@ function AssistantPageForAccount() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
+                      data-text-menu="row"
                       className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start gap-2'}`}
                     >
                       {/* AI Avatar for assistant messages - hide for initial welcome message */}
@@ -3288,7 +3289,7 @@ function AssistantPageForAccount() {
                           {message.role === 'user' ? (
                             /* User message with liquid glass bubble */
                             <LiquidGlassBubble tail="right">
-                              <p className="text-sm whitespace-pre-wrap text-white">{message.content}</p>
+                              <p data-text-menu className="text-sm whitespace-pre-wrap text-white">{message.content}</p>
                             </LiquidGlassBubble>
                           ) : (
                             /* Assistant message - no bubble */

@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import { personMenu } from '@/lib/item-menu';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -199,7 +200,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
                 <button
                   key={person.address}
                   type="button"
-                  onClick={() => goToProfile(person)}
+                  {...personMenu(person.username, person.address)} onClick={() => goToProfile(person)}
                   data-chat-reactor-row={compact ? 'compact' : ''}
                   className={cn(
                     'w-full flex items-center text-left transition-colors',

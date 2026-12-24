@@ -4,9 +4,13 @@ import { airy, ease, surface, wrap } from './kit';
 export type Line = { id: string; text: string; note: string; color: string };
 export type Section = { name: string; count: string; lines: Line[]; idle: string };
 
+/** The pages are drawn at this size, then made larger. */
+const pages = { width: 8.4, height: 3.3 }, size = 1.66;
 /** The glass at the back of the room. Four columns of thirteen show at once: fifty pieces of work and room to spare. */
-export const glass = { width: 8.4, height: 3.3, y: 2, z: -8.75 };
-const rows = 13, columnWidth = 2.1, shown = glass.width / columnWidth, wide = 672, tall = 1056;
+export const glass = { width: pages.width * size, height: pages.height * size, y: 3.12, z: -8.75, size };
+/** The glass curves round you: this far forward, for the square of the distance from the glass.y. */
+const bend = 0.042;
+const rows = 13, columnWidth = 2.1, shown = pages.width / columnWidth, wide = 672, tall = 1056;
 const head = 132, rowTall = (tall - head - 18) / rows;
 
 export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean) {
@@ -15,8 +19,10 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
   const eye = new T.PerspectiveCamera();
   eye.layers.set(1);
   behind.forEach(object => object.traverse(o => o.layers.enable(1)));
-  const uniforms = { view: { value: view.texture }, size: { value: new T.Vector2(glass.width, glass.height) }, time: { value: 0 }, slide: { value: 0 }, far: { value: 0 } };
-  const pane = new T.Mesh(new T.PlaneGeometry(glass.width, glass.height), new T.ShaderMaterial({
+  const uniforms = { view: { value: view.texture }, size: { value: new T.Vector2(pages.width, pages.height) }, time: { value: 0 }, slide: { value: 0 }, far: { value: 0 } };
+  const curved = new T.PlaneGeometry(pages.width, pages.height, 48, 1), spots = curved.attributes.position;
+  for (let i = 0; i < spots.count; i++) spots.setZ(i, bend * (spots.getX(i) * size) ** 2 / size);
+  const pane = new T.Mesh(curved, new T.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false,
     vertexShader: 'varying vec2 spot; varying vec4 seen; varying vec3 world; void main() { spot = position.xy; world = (modelMatrix * vec4(position, 1.)).xyz; seen = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = seen; }',
     fragmentShader: `uniform sampler2D view; uniform vec2 size; uniform float time, slide, far; varying vec2 spot; varying vec4 seen; varying vec3 world;
@@ -48,18 +54,18 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
         gl_FragColor = vec4(c, smoothstep(0., -.012, d));
       }`,
   }));
-  pane.position.set(0, glass.y, glass.z); pane.renderOrder = 2;
+  pane.position.set(0, glass.y, glass.z); pane.scale.setScalar(size); pane.frustumCulled = false; pane.renderOrder = 2;
   const wall = new T.Group();
   scene.add(airy(pane), wall);
-  wall.position.set(0, glass.y, glass.z + 0.03);
+  wall.position.set(0, glass.y, glass.z + 0.03); wall.scale.setScalar(size);
 
   // Columns are reused as they slide out of view, so a long list costs no more than a short one.
-  const shape = new T.PlaneGeometry(columnWidth, glass.height);
+  const shape = new T.PlaneGeometry(columnWidth, pages.height, 12, 1);
   const columns = Array.from({ length: shown + 2 }, () => {
     const { ctx, map } = surface(wide, tall);
     const mesh = new T.Mesh(shape, new T.ShaderMaterial({
       uniforms: { map: { value: map }, reach: { value: glass.width / 2 }, far: uniforms.far }, transparent: true, depthWrite: false,
-      vertexShader: 'varying vec2 at; varying float side; void main() { at = uv; vec4 p = modelMatrix * vec4(position, 1.); side = p.x; gl_Position = projectionMatrix * viewMatrix * p; }',
+      vertexShader: 'varying vec2 at; varying float side; void main() { at = uv; vec4 p = modelMatrix * vec4(position, 1.); side = p.x; p.z += ' + bend + ' * p.x * p.x; gl_Position = projectionMatrix * viewMatrix * p; }',
       fragmentShader: 'uniform sampler2D map; uniform float reach, far; varying vec2 at; varying float side; void main() { vec4 c = texture2D(map, at, -.6); gl_FragColor = vec4(c.rgb * 1.05, c.a * (1. - far) * smoothstep(reach - .015, reach - .1, abs(side))); }',
     }));
     mesh.renderOrder = 3; wall.add(airy(mesh));
@@ -71,7 +77,7 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
     const { ctx, map } = surface(wide, tall);
     const mesh = new T.Mesh(shape, new T.ShaderMaterial({
       uniforms: { map: { value: map }, far: uniforms.far }, transparent: true, depthWrite: false,
-      vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      vertexShader: 'varying vec2 at; void main() { at = uv; vec4 p = modelMatrix * vec4(position, 1.); p.z += ' + bend + ' * p.x * p.x; gl_Position = projectionMatrix * viewMatrix * p; }',
       fragmentShader: 'uniform sampler2D map; uniform float far; varying vec2 at; void main() { vec4 c = texture2D(map, at, -.6); gl_FragColor = vec4(c.rgb * 1.1, c.a * far); }',
     }));
     mesh.position.x = (i - (shown - 1) / 2) * columnWidth; mesh.renderOrder = 3; wall.add(airy(mesh));
@@ -95,7 +101,7 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
   }
 
   let sections: Section[] = [], strip: { section: number; page: number; pages: number }[] = [], version = 0, picked = '';
-  /** `spot` is the column in the middle of the glass. */
+  /** `spot` is the column in the glass.y of the glass. */
   let spot = 0, goal = 0, speed = 0, held = false, rest = 0, span = shown, chosen = 0, settle = 0;
   const limits = () => { const room = Math.min(span, strip.length); return [(room - 1) / 2, strip.length - 1 - (room - 1) / 2]; };
   const clamp = (value: number) => T.MathUtils.clamp(value, ...limits() as [number, number]);
@@ -152,17 +158,17 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
     to(section: number) { chosen = section; rest = 0; goal = clamp(start(section) + limits()[0]); },
     nudge(amount: number) { rest = 0; goal = snap(goal + amount); chosen = leading(); },
     grab() { held = true; speed = 0; rest = 0; goal = spot; },
-    drag(metres: number) { const [low, high] = limits(); const over = goal < low || goal > high; goal = spot = goal - metres / columnWidth * (over ? 0.35 : 1); speed = -metres / columnWidth; rest = 0; },
+    drag(moved: number) { const metres = moved / size,  [low, high] = limits(); const over = goal < low || goal > high; goal = spot = goal - metres / columnWidth * (over ? 0.35 : 1); speed = -metres / columnWidth; rest = 0; },
     letGo() { held = false; goal = snap(goal + speed * 9); chosen = leading(); },
     wheel(amount: number) { rest = 0; goal = clamp(goal + amount); speed = 0; chosen = leading(); settle = 0.18; },
     /** The piece of work under a point on the glass. */
     find(point: T.Vector3) {
-      const index = Math.round(spot + point.x / columnWidth), place = strip[index];
+      const index = Math.round(spot + point.x / columnWidth / size), place = strip[index];
       const row = Math.floor(((glass.height / 2 - (point.y - glass.y)) / glass.height * tall - head) / rowTall);
       return place && row >= 0 && row < rows ? sections[place.section].lines[place.page * rows + row]?.id : undefined;
     },
     /** The app whose headline is at a point on the glass, while headlines show. */
-    app(point: T.Vector3) { return uniforms.far.value > 0.5 ? T.MathUtils.clamp(Math.floor((point.x + glass.width / 2) / columnWidth), 0, shown - 1) : undefined; },
+    app(point: T.Vector3) { return uniforms.far.value > 0.5 ? T.MathUtils.clamp(Math.floor((point.x + glass.width / 2) / columnWidth / size), 0, shown - 1) : undefined; },
     pick(id: string) { picked = id; },
     step(dt: number, time: number, idle: boolean, away: number) {
       const far = T.MathUtils.smoothstep(away, 5.2, 7.4);
@@ -179,7 +185,7 @@ export function workWall(scene: T.Scene, behind: T.Object3D[], compact: boolean)
         const index = from + i, column = columns[((index % columns.length) + columns.length) % columns.length];
         column.mesh.position.x = (index - spot) * columnWidth;
         draw(column, index);
-        if (far > 0.99 || Math.abs(column.mesh.position.x) > (glass.width + columnWidth) / 2) column.mesh.visible = false;
+        if (far > 0.99 || Math.abs(column.mesh.position.x) > (pages.width + columnWidth) / 2) column.mesh.visible = false;
       }
     },
     /** Draws what is behind the glass, from where the visitor stands. */

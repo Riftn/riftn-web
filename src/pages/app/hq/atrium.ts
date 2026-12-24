@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { desks } from './floor';
 import { station } from './station';
+import { turned } from './screens';
 import { airy, bake, block, matte, polish as reflect, put, surface } from './kit';
 
 export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
@@ -35,31 +36,31 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
       blending:T.AdditiveBlending,depthWrite:false}));
     airy(sprite);sprite.position.set(x,y,z);sprite.scale.set(w,h,1);scene.add(sprite);
   }
-  const polish=surface(1024,1536);
+  const polish=surface(1280,1536);
   const c=polish.ctx;
-  c.fillStyle='#10132c';c.fillRect(0,0,1024,1536);
+  c.fillStyle='#10132c';c.fillRect(0,0,1280,1536);
   function pool(x:number,z:number,r:number,color:string) {
     const gradient=c.createRadialGradient(x,z,0,x,z,r);
     gradient.addColorStop(0,color);gradient.addColorStop(1,color.slice(0,7)+'00');
     c.fillStyle=gradient;c.fillRect(x-r,z-r,r*2,r*2);
   }
   for(const d of desks) {
-    const x=512+d.x*85,z=768+d.z*85;
+    const x=640+d.x*85,z=768+d.z*85;
     pool(x,z+61,175,'#4c5674');
     pool(x,z,144,'#03060a');
     c.fillStyle='#070d15';c.fillRect(x-114,z-54,228,108);
   }
   for(let i=0;i<18;i++) {
-    c.fillStyle='#060b12aa';c.fillRect(i*1024/12,0,1.3,1536);c.fillRect(0,i*1536/18,1024,1.3);
-    c.fillStyle='#b9def410';c.fillRect(i*1024/12+1,0,1,1536);c.fillRect(0,i*1536/18+1,1024,1);
+    c.fillStyle='#060b12aa';c.fillRect(i*1280/15,0,1.3,1536);c.fillRect(0,i*1536/18,1280,1.3);
+    c.fillStyle='#b9def410';c.fillRect(i*1280/15+1,0,1,1536);c.fillRect(0,i*1536/18+1,1280,1);
   }
   for(let i=0;i<15000;i++){
-    c.fillStyle=i%2?'#ffffff08':'#00000012';c.fillRect(Math.random()*1024,Math.random()*1536,Math.random()*6,1);
+    c.fillStyle=i%2?'#ffffff08':'#00000012';c.fillRect(Math.random()*1280,Math.random()*1536,Math.random()*6,1);
   }
-  const plane=new T.PlaneGeometry(12,18);
+  const plane=new T.PlaneGeometry(15,18);
   const ground=new T.Mesh(plane,new T.MeshStandardMaterial({map:polish.map,metalness:.2,roughness:.62,emissiveMap:polish.map,emissive:0x888888}));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-  const gloss=reflect(12,18,.55,compact);scene.add(gloss.layer);
+  const gloss=reflect(15,18,.55,compact);scene.add(gloss.layer);
   const outside:T.Object3D[]=[];
   for(let i=0;i<4;i++){
     const a=i*Math.PI/2;
@@ -75,7 +76,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   station(scene,{part,glow});
   // Suspended orbital display beyond the observation glass.
   const orbit=new T.Group();
-  orbit.position.set(0,2.48,-12.7);
+  orbit.position.set(0,7.7,-16.5);orbit.scale.setScalar(1.75);
   scene.add(orbit);
   const points=new Float32Array(5400*3);
   for(let i=0;i<5400;i++){
@@ -93,7 +94,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
       new T.MeshBasicMaterial({color:new T.Color(white).multiplyScalar(neon)}));
     arc.rotation.set(.95+i*.09,.3,i*.75);orbit.add(airy(arc));
   }
-  glow(0,2.5,-12,7,7,0xbfd0ff,.3);
+  glow(0,7.7,-15.6,12,12,0xbfd0ff,.3);
   const fittings=new T.Group();scene.add(fittings);
   const top=matte(0x1b2440,.3,.35), brew=matte(0x2a170d,.25);
   const violet=matte(0x7a5cc4,.3), teal=matte(0x2f8f9c,.3), shade=matte(0xc4cad3,.16,1), trim=matte(0xc4cad3,.16,1);
@@ -121,8 +122,10 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     const mx=x+s*.54;
     part(mx,.96,z,.06,.12,.05,chrome);part(mx,.916,z,.46,.022,.26,chrome);
     // A pane of dark glass in a thin metal frame. What it says is drawn in screens.ts.
+    const yaw=s*turned;
     for(const side of [-1,1]){
-      part(mx,1.38+side*.362,z,1.4,.022,.034,chrome);part(mx+side*.689,1.38,z,.022,.74,.034,chrome);
+      part(mx,1.38+side*.362,z,1.4,.022,.034,chrome,false,'box',0,yaw);
+      part(mx+side*.689*Math.cos(yaw),1.38,z-side*.689*Math.sin(yaw),.022,.74,.034,chrome,false,'box',0,yaw);
     }
     part(x-s*.56,.916,z-.23,.56,.02,.22,iron);
     for(let row=0;row<5;row++)for(let j=-7;j<=7;j++)
@@ -172,14 +175,15 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
       }
     }
     const lx=x+s*1.145;
-    part(lx,2.99,z,.015,1.67,.015,iron);
+    // The lamp stands on the desk, so nothing hangs in front of the glass at the back.
+    part(lx+s*.12,1.57,z,.018,1.34,.018,iron,false,'tube');part(lx+s*.06,2.235,z,.14,.018,.018,iron);part(lx+s*.12,.915,z,.13,.02,.13,iron,false,'tube');
     put(fittings,hood,shade,lx,2.16,z);
     part(lx,2.125,z,.342,.018,.342,0xfff4e6,true,'tube');
     glow(lx,2.05,z,.7,.5,accent,.2);
   }
   const blades:Blade[]=[];
   for(const s of [-1,1])for(const z of [-7.95,-.22,5.05]){
-    const x=5.28*s;
+    const x=6.5*s;
     part(x,.36,z,.54,.72,.54,0x312f30,false,'tube');
     part(x,.711,z,.546,.034,.546,0xc79962,false,'tube');
     // Long blades that rise, then bend over the rim.

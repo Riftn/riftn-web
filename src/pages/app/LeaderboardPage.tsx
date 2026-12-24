@@ -702,7 +702,7 @@ export default function LeaderboardPage() {
                   </span>
                 </>;
                 const props = { role: 'row', className: 'flex items-center gap-3 px-3 py-3 text-sm' };
-                return target ? <Link key={entry.streamId || entry.account} to={target} {...props}>{content}</Link>
+                return target ? <Link key={entry.streamId || entry.account} to={target} data-item-menu={target} {...props}>{content}</Link>
                   : <div key={entry.account} {...props}>{content}</div>;
               }
               const hidden = isHidden(entry);
@@ -813,6 +813,7 @@ export default function LeaderboardPage() {
                 <Link
                   key={entry.account}
                   to={profileHref}
+                  data-item-menu={profileHref}
                   role="row"
                   aria-label={`${t('leaderboard.rankN', { rank })} · ${displayName}`}
                   className={rowClass}

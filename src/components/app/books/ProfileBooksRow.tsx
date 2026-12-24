@@ -34,7 +34,7 @@ export default function ProfileBooksRow({ address }: { address: string }) {
       <p className="mb-2 text-[13px] font-semibold text-zinc-400">{tx('profileBooks')}</p>
       <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1">
         {books.map((b) => (
-          <button key={b.id} type="button" onClick={() => navigate(`/app/book/${b.slug}`)} className="flex w-[clamp(168px,55%,224px)] shrink-0 items-center gap-2 break-words text-start">
+          <button key={b.id} type="button" data-item-menu={`/app/book/${b.slug}`} onClick={() => navigate(`/app/book/${b.slug}`)} className="flex w-[clamp(168px,55%,224px)] shrink-0 items-center gap-2 break-words text-start">
             <BookCover book={b} width={44} rounded={5} />
             <span className="min-w-0">
               <span className="line-clamp-2 text-[12px] font-semibold leading-4 text-white">{b.title}</span>

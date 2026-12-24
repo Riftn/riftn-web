@@ -46,6 +46,7 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
       onClick={() =>
         navigate(space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`)
       }
+      data-item-menu={space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`}
       data-no-navigate
       data-stage-card="past"
       style={stageRoomStyle(space.id)}

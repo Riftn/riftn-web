@@ -6,6 +6,9 @@ export type Screen = { title: string; count?: string; busy: boolean; job: string
 /** Lines somebody really wrote, and the file they are in. */
 export type Snippet = { file: string; lines: string[] };
 
+/** How far the big screen turns towards whoever sits at the desk. */
+export const turned = 0.24;
+
 const wide = 896, tall = 460, first = 156, step = 27, rows = 11, columns = 66;
 const ink = { word: '#c6a8ff', plain: '#e3e9f3', quiet: '#7f8ba0', text: '#ffc98f' };
 const words = /^(import|export|from|const|let|return|if|else|for|of|in|function|async|await|type|interface|switch|case|default|new|null|true|false|undefined|void|typeof|class|extends|val|var|fun|when|override|private|suspend|object|data)$/;
@@ -51,7 +54,7 @@ export function typist(pieces: Snippet[]) {
  * The big pane is for visitors. The small one stands in front of the keyboard, turned to the one who types.
  */
 export function deskScreen(scene: T.Scene, { x, z }: { x: number; z: number }, seat: number, compact: boolean) {
-  const scale = compact ? 0.75 : 1, page = surface(wide * scale, tall * scale), sign = surface(448, 230);
+  const scale = compact ? 0.75 : 1, page = surface(wide * scale, tall * scale), sign = surface(768, 394);
   // Dark glass that nothing shows through, so two screens in a line never mix their words.
   const faces = (map: T.Texture, w: number) => {
     const material = new T.MeshBasicMaterial({ map }), shape = new T.PlaneGeometry(w, w * tall / wide), pane = new T.Group();
@@ -65,11 +68,39 @@ export function deskScreen(scene: T.Scene, { x, z }: { x: number; z: number }, s
   const big = faces(page.map, 1.36), far = faces(sign.map, 1.36), small = faces(page.map, 0.62);
   const spot = new T.Vector3(x + Math.sign(x) * 0.54, 1.38, z);
   big.pane.position.copy(spot); far.pane.position.copy(spot);
+  big.pane.rotation.y = far.pane.rotation.y = Math.sign(x) * turned;
   small.pane.position.set(seat, 1.08, z + 0.02); small.pane.rotation.x = 0.24;
   let screen: Screen = { title: '', job: '', busy: false }, typing = typist([]), away = 0, since = 0, stale = true;
 
+  /** From across the room: what they are on, and the same code in letters big enough to see. */
+  function headline(now: ReturnType<typeof typing.page>) {
+    const g = sign.ctx;
+    g.fillStyle = screen.alert ? '#8f0f0a' : '#080d16'; g.fillRect(0, 0, 768, 394);
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = '#fff';
+    if (screen.alert || !now) {
+      g.font = '800 92px Manrope,system-ui'; g.fillText(screen.title, 40, 128, 688);
+      g.font = '700 60px Manrope,system-ui'; g.fillStyle = '#d9dee3'; wrap(g, screen.job, 688, 3).forEach((line, row) => g.fillText(line, 40, 216 + row * 68));
+      sign.map.needsUpdate = true; return;
+    }
+    g.font = '800 46px Manrope,system-ui';
+    const room = screen.count === undefined ? 700 : 672 - g.measureText(screen.count).width;
+    g.fillText(screen.title, 34, 62, room);
+    if (screen.count !== undefined) { g.textAlign = 'right'; g.fillText(screen.count, 734, 62); g.textAlign = 'left'; }
+    g.fillStyle = '#ffffff2e'; g.fillRect(34, 84, 700, 2);
+    g.font = '600 31px ui-monospace,Menlo,Consolas,monospace';
+    const letter = g.measureText('0').width, all = [...now.done.slice(-6), { number: now.number, text: now.now }], indent = Math.min(...all.filter(({ text }) => text.trim()).map(({ text }) => text.search(/\S/)));
+    all.forEach(({ text }, row) => {
+      const y = 128 + row * 41;
+      let at = 34;
+      for (const [part, tone] of shade(text.slice(Number.isFinite(indent) ? indent : 0, (Number.isFinite(indent) ? indent : 0) + 37))) { g.fillStyle = tone; g.fillText(part, at, y); at += part.length * letter; }
+      if (row === all.length - 1) { g.fillStyle = '#fff'; g.fillRect(at + 3, y - 26, 15, 32); }
+    });
+    sign.map.needsUpdate = true;
+  }
+
   function draw() {
     const g = page.ctx, now = typing.page();
+    headline(now);
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.clearRect(0, 0, wide, tall);
     g.fillStyle = screen.alert ? '#1c0507' : '#080d16'; g.fillRect(0, 0, wide, tall);
@@ -98,15 +129,6 @@ export function deskScreen(scene: T.Scene, { x, z }: { x: number; z: number }, s
   return {
     show(next: Screen) {
       screen = next; stale = true;
-      const g = sign.ctx;
-      g.clearRect(0, 0, 448, 230); g.fillStyle = next.alert ? '#8f0f0a' : '#080d16'; g.fillRect(0, 0, 448, 230);
-      g.font = '800 58px Manrope,system-ui'; g.fillStyle = '#fff';
-      const room = next.count === undefined ? 400 : 376 - g.measureText(next.count).width;
-      g.fillText(next.title, 24, 74, room);
-      if (next.count !== undefined) { g.textAlign = 'right'; g.fillText(next.count, 424, 74); g.textAlign = 'left'; }
-      g.font = '700 38px Manrope,system-ui'; g.fillStyle = '#d9dee3';
-      wrap(g, next.job, 400, 3).forEach((line, row) => g.fillText(line, 24, 128 + row * 42));
-      sign.map.needsUpdate = true;
     },
     load(pieces: Snippet[]) { typing = typist(pieces); stale = true; },
     step(dt: number, eye: T.Vector3, seated: boolean, still: boolean) {

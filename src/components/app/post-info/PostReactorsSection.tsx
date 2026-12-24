@@ -80,6 +80,7 @@ export function PostReactorsSection({ tokenId, photoUrl }: { tokenId: string | n
               <Link
                 key={person.address}
                 to={profileHref(person)}
+                data-item-menu={profileHref(person)}
                 data-post-reactor-row=""
                 className="relative z-[1] w-full flex items-center gap-3 p-2.5 rounded-lg bg-white/5 hover:bg-white/10 transition-colors text-left cursor-pointer no-underline"
               >

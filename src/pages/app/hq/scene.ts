@@ -36,7 +36,7 @@ type Report={proximity:(index:number)=>void;inspect:(index:number)=>void;
   /** The room is drawn, city and all, so the way in can open. */
   ready:()=>void};
 /** Where you stand to read the wall. */
-const front={x:0,z:-6.3};
+const front={x:0,z:glass.z+2.45+(glass.size-1)*2.8};
 
 export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) {
   const compact = matchMedia('(pointer:coarse)').matches || innerWidth<780;
@@ -253,7 +253,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   let sharpness=1, turned=0;
   /** Wide enough up close to take in the whole wall, or one column of it on a phone. */
   function lens(){
-    const normal=camera.aspect<1?74:61, gap=front.z-glass.z, tall=camera.aspect<1?5.1:4.5, wide=camera.aspect<1?2.2:glass.width+.2;
+    const normal=camera.aspect<1?74:61, gap=front.z-glass.z, tall=(camera.aspect<1?1.545:1.364)*glass.height, wide=camera.aspect<1?2.2*glass.size:glass.width+.2;
     const close=T.MathUtils.radToDeg(2*Math.atan(Math.max(tall,wide/camera.aspect)/2/gap));
     const fov=T.MathUtils.lerp(normal,close,near);
     if(Math.abs(fov-camera.fov)>.001||turned!==camera.aspect){turned=camera.aspect;camera.fov=fov;camera.updateProjectionMatrix();}
@@ -336,7 +336,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       const {root,s,post,way,act}=actor, here=root.position;
       hello[i]=Math.max(0,hello[i]-dt);
       const watched=i===active && actor.state==='desk';
-      let move:Move|undefined, heading=0;
+      // At work they turn a little towards the big screen.
+      let move:Move|undefined, heading=actor.state==='desk' && !watched?s*.24:0;
       if(actor.state==='out'||actor.state==='home'){
         const goal=actor.state==='out'?way[actor.leg]:actor.leg<0?post:way[actor.leg];
         const gap=goal.clone().sub(here).setY(0), pace=(alarm?2.9:1.55)*dt;

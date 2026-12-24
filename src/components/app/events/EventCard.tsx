@@ -30,7 +30,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
   return (
     <button
       ref={cardRef}
-      onClick={onClick}
+      data-item-menu={event.event_number != null ? `/app/events/${event.event_number}` : undefined} onClick={onClick}
       className={cn(
         'flex w-full flex-col items-stretch text-left rounded-xl border border-white/[0.08] overflow-hidden',
         'bg-white/[0.03] hover:bg-white/[0.06] transition-colors',

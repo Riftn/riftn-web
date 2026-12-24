@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
@@ -203,7 +204,7 @@ export function DesktopPeopleSearch({ compact }: { compact?: boolean }) {
                 role="option"
                 aria-selected={i === active}
                 onMouseEnter={() => setActive(i)}
-                onClick={() => openProfile(p)}
+                {...personMenu(p.username)} onClick={() => openProfile(p)}
                 className={cn(
                   'w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left transition-colors duration-100',
                   i === active ? 'bg-white/[0.08]' : 'bg-transparent',

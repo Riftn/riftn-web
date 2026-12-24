@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useNavigate } from 'react-router-dom';
 import { useMutualFollowers } from '@/hooks/use-mutual-followers';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -55,7 +56,7 @@ export function MutualFollowers({ profileAddress }: MutualFollowersProps) {
               key={item.address}
               title={getDisplayName(item)}
               className="w-5 h-5 ring-1 ring-[color-mix(in_srgb,currentColor_14%,transparent)] cursor-pointer"
-              onClick={() => handleNavigate(item)}
+              {...personMenu(item.username, item.address)} onClick={() => handleNavigate(item)}
             >
               {url && <AvatarImage src={url} alt={getDisplayName(item)} />}
               <AvatarFallback className="bg-zinc-700 text-white text-[8px] font-medium">

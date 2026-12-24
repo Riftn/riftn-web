@@ -3202,6 +3202,7 @@
     "blurMomentsDesc": "Les Stories des autres restent floutées sur l’accueil jusqu’à ce que vous les ouvriez."
   },
   "common": {
+    "selectText": "Sélectionner le texte",
     "play": "Lire",
     "changesConfirmed": "Modifications confirmées",
     "showMore": "Afficher plus",

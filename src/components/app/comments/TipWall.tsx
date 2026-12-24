@@ -10,6 +10,7 @@
  * new comment gets.
  */
 import { memo, useEffect, useRef, useState } from 'react';
+import { personMenu } from '@/lib/item-menu';
 import { ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -92,7 +93,7 @@ function TipList({ rows, openId, onPick }: { rows: Comment[]; openId: string | n
           <li key={id}>
             <button
               type="button"
-              onClick={() => onPick(row)}
+              {...personMenu(row.username)} onClick={() => onPick(row)}
               aria-pressed={openId === id}
               aria-label={`${name}, ${row.tip ? tipAmountLabel(row.tip) : ''}${said ? `: ${said}` : ''}`}
               className={cn('dh-tip-list-row', openId === id && 'is-open')}

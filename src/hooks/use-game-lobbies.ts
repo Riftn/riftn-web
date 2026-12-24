@@ -19,7 +19,7 @@ export type GameLobby = {
 /** What a room is called, its picture and the way in. */
 export function roomPlace({ code, hqFloor }: GameLobby) {
   return hqFloor
-    ? { name: 'Riftn HQ', cover: '/hq/cover-v1.webp', href: `/build?hq=1&floor=${hqFloor}` }
+    ? { name: 'Riftn HQ', cover: '/hq/cover-v2.webp', href: `/build?hq=1&floor=${hqFloor}` }
     : { name: 'Chartopia', cover: '/arcade/chartopia-brand-v1.webp', href: `/arcade/trenchstar?lobby=${code}` };
 }
 

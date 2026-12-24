@@ -142,7 +142,7 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => navigate(`/app/communities/${c.slug}?tab=chat`)}
+                    data-item-menu={`/app/communities/${c.slug}`} onClick={() => navigate(`/app/communities/${c.slug}?tab=chat`)}
                     className={`${GLASS} relative flex h-[104px] flex-col justify-between overflow-hidden p-3 text-left transition-colors hover:bg-white/[0.08]`}
                   >
                     {c.banner_url ? (

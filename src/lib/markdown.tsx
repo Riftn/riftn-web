@@ -130,7 +130,8 @@ export function MarkdownText({ content, className = '' }: MarkdownTextProps) {
     return elements;
   };
 
-  return <div className={className}>{renderContent()}</div>;
+  // Only the assistant answers in markdown: its words open the copy menu (lib/item-menu).
+  return <div data-text-menu className={className}>{renderContent()}</div>;
 }
 
 /**

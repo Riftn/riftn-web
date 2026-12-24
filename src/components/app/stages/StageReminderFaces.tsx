@@ -23,6 +23,7 @@
  */
 
 import Bell from "@/components/ui/cut-icons/alerts";
+import { personMenu } from '@/lib/item-menu';
 
 import { useNavigate } from 'react-router-dom';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -76,7 +77,7 @@ export function StageReminderFaces({
                 tabIndex={0}
                 aria-label={_copy("copy.648c99c43631", { defaultValue: "View {{value1}}'s profile", value1: handle ? `@${handle}` : someone() })}
                 title={handle ? `@${handle}` : undefined}
-                onClick={openProfile}
+                {...personMenu(handle, face.address)} onClick={openProfile}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') openProfile(e);
                 }}

@@ -44,7 +44,7 @@ export function CommunityCard({ community, isMember, role, unreadCount, onClick 
     <button
       data-community-card
       data-keep-dark={theme === 'immersive' && isLight && community.banner_url ? '' : undefined}
-      onClick={onClick}
+      data-item-menu={`/app/communities/${community.slug}`} onClick={onClick}
       className="w-full flex items-center gap-3 p-3 pr-20 rounded-xl bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition-colors text-left relative overflow-hidden"
     >
       {community.banner_url ? (

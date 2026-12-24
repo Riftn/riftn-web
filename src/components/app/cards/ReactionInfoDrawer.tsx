@@ -167,6 +167,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                         <Link
                           key={`${meta.key}-${person.address}`}
                           to={profileHref(person)}
+                          data-item-menu={profileHref(person)}
                           onClick={() => onOpenChange(false)}
                           className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left no-underline"
                         >

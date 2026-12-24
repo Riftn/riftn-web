@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { personMenu } from '@/lib/item-menu';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Crown, Shield } from 'lucide-react';
@@ -33,7 +34,7 @@ function PersonRow({ member }: { member: CommunityMember }) {
     <button
       type="button"
       data-community-person
-      onClick={() => { if (handle) navigate(profilePath(handle.replace('@', ''))); }}
+      {...personMenu(handle)} onClick={() => { if (handle) navigate(profilePath(handle.replace('@', ''))); }}
       className="flex w-full items-center gap-3 rounded-[10px] px-2 py-1.5 text-left [@media(hover:hover)]:hover:bg-white/[0.05]"
     >
       <span className="relative shrink-0">

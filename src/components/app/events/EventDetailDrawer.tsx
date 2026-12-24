@@ -1,4 +1,5 @@
 import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
+import { personMenu } from '@/lib/item-menu';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { TokenEntryDrawer } from '@/components/app/token-entry/TokenEntryDrawer';
 import { useTokenCheckout } from '@/hooks/use-token-checkout';
@@ -67,7 +68,7 @@ function CreatorInfo({ event }: { event: CommunityEvent }) {
 
   return (
     <button
-      onClick={() => navigate(profilePath(handle || event.creator_wallet_address))}
+      {...personMenu(handle, event.creator_wallet_address)} onClick={() => navigate(profilePath(handle || event.creator_wallet_address))}
       className="flex items-center gap-2 group"
     >
       <Avatar className="w-6 h-6">

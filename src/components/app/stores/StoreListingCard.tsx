@@ -33,7 +33,7 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
   const { usd, from } = listingPrice(listing);
 
   return (
-    <button type="button" data-store-card onClick={onClick} className="show-tile text-white">
+    <button type="button" data-store-card data-item-menu={`/app/stores/${listing.store_id}?listing=${listing.id}`} onClick={onClick} className="show-tile text-white">
       <div className="show-art">
         {firstImage && firstImage !== failedImage ? (
           <img src={firstImage} alt={listing.title} loading="lazy" onError={() => setFailedImage(firstImage)} />

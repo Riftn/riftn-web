@@ -29,7 +29,7 @@ export function ChapterCard({ item, onUnlock }: { item: FeedChapter; onUnlock?: 
           </p>
         </div>
       </header>
-      <button type="button" onClick={open} className="mt-3 flex w-full gap-3 px-3 text-left">
+      <button type="button" data-item-menu={`/app/book/${book.slug}/${chapter.no}`} onClick={open} className="mt-3 flex w-full gap-3 px-3 text-left">
         <BookCover book={book} width={58} rounded={6} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[12px] font-medium text-zinc-400">{tx('chapterLabel', { book: book.title, n: chapter.no })}</p>
@@ -41,7 +41,7 @@ export function ChapterCard({ item, onUnlock }: { item: FeedChapter; onUnlock?: 
         </div>
       </button>
       {chapter.firstLines ? (
-        <button type="button" onClick={open} className="relative mt-3 block w-full px-3 text-left">
+        <button type="button" data-item-menu={`/app/book/${book.slug}/${chapter.no}`} onClick={open} className="relative mt-3 block w-full px-3 text-left">
           <p
             className="line-clamp-3 text-[15px] leading-[1.55] text-zinc-200"
             style={{ fontFamily: SERIF, WebkitMaskImage: 'linear-gradient(180deg, #000 45%, transparent)', maskImage: 'linear-gradient(180deg, #000 45%, transparent)' }}

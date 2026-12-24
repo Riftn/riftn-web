@@ -1,4 +1,5 @@
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
+import { usePostMenuContext } from '@/lib/post-menu';
 import { externalPlaylist } from '@/lib/external-playlist';
 import { rewindEndedVideo } from '@/lib/browser-playback-recovery';
 import { hasStreamEnded } from '@/lib/live-status';
@@ -2649,6 +2650,18 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     </span>
   );
 
+  const onPostContextMenu = usePostMenuContext(() => ({
+    id: String(stream.tokenId ?? stream.id),
+    authorId: stream.creatorId,
+    authorName: stream.streamer,
+    authorHandle: stream.creatorUsername,
+    text: displayTitle,
+    title: stream.title,
+    isLivePost: true,
+    onAir: !!stream.isLive && !streamEnded,
+    visibility: stream.visibility,
+  }));
+
   // A contained landscape picture leaves half the spare height below it.
   // Limit the whole conversation, including the composer, to that band.
   const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : stream.replayAspect) : shownRatio;
@@ -2671,6 +2684,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   );
   const card = (
     <div
+      onContextMenu={onPostContextMenu}
       style={keyboardFit}
       data-live-frame={immersive ? '' : undefined}
       data-live-card={immersive ? undefined : ''}

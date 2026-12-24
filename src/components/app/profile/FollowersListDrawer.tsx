@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { personMenu } from '@/lib/item-menu';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -219,7 +220,7 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
     >
       <button
         type="button"
-        onClick={() => (selectMode && onSelectToggle ? onSelectToggle(user) : onUserClick(user))}
+        {...personMenu(selectMode ? undefined : user.username, selectMode ? undefined : user.address)} onClick={() => (selectMode && onSelectToggle ? onSelectToggle(user) : onUserClick(user))}
         className="flex min-w-0 flex-1 items-center gap-3 text-left"
         role={selectMode ? 'checkbox' : undefined}
         aria-checked={selectMode ? !!selected : undefined}
