@@ -23,7 +23,7 @@ export type GiftTierKey =
   | 'magicRing'
   | 'spartans'
   | 'party'
-  | 'gold3'
+  | 'moon'
   | 'iceOut'
   | 'nice'
   | 'smokeOut'
@@ -69,10 +69,10 @@ export const GIFT_TIERS: readonly GiftTier[] = [
   {
     key: 'gold10',
     min: 750_000,
-    name: 'Golden Screen (10s)',
+    name: 'Golden Screen',
     labelKey: 'liveGift.tier.gold10',
     descKey: 'liveGift.tierDesc.gold10',
-    descFallback: 'The screen turns gold and coins rain down for 10 seconds.',
+    descFallback: 'The screen turns gold and coins rain down.',
     emoji: '🪙',
     durationMs: 10000,
     accent: 'text-zinc-100',
@@ -100,14 +100,14 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     accent: 'text-sky-200',
   },
   {
-    key: 'gold3',
+    key: 'moon',
     min: 500_000,
-    name: 'Golden Screen (3s)',
-    labelKey: 'liveGift.tier.gold3',
-    descKey: 'liveGift.tierDesc.gold3',
-    descFallback: 'The screen turns gold and coins rain down for 3 seconds.',
-    emoji: '🪙',
-    durationMs: 3600,
+    name: 'To the Moon',
+    labelKey: 'liveGift.tier.moon',
+    descKey: 'liveGift.tierDesc.moon',
+    descFallback: 'A rocket lifts off, flies through the stars and lands on the moon.',
+    emoji: '🚀',
+    durationMs: 8500,
     accent: 'text-zinc-200',
   },
   {
@@ -230,6 +230,11 @@ export function tierFromAmount(amount: number): GiftTier {
   return GIFT_TIERS.find((t) => amt >= t.min) ?? BASE_GIFT_TIER;
 }
 
+/** Names a gift was sold under before, which older records and apps not yet updated still send. */
+const EARLIER_NAMES: Record<string, string> = {
+  'Golden Screen (10s)': 'Golden Screen',
+};
+
 /**
  * Resolve what a gift record says it bought.
  *
@@ -238,8 +243,7 @@ export function tierFromAmount(amount: number): GiftTier {
  * gift web has ever sent, carry no tier at all.
  */
 export function tierFromGift(gift: { amount?: number | string; selectedTier?: string }): GiftTier {
-  const named = gift.selectedTier
-    ? GIFT_TIERS.find((t) => t.name === gift.selectedTier)
-    : undefined;
+  const name = gift.selectedTier ? (EARLIER_NAMES[gift.selectedTier] ?? gift.selectedTier) : undefined;
+  const named = name ? GIFT_TIERS.find((t) => t.name === name) : undefined;
   return named ?? tierFromAmount(Number(gift.amount) || 0);
 }

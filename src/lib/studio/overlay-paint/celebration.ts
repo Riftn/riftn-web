@@ -119,7 +119,7 @@ const FLOAT_COUNT: Record<GiftTierKey, number> = {
   magicRing: 9,
   spartans: 10,
   party: 12,
-  gold3: 12,
+  moon: 12,
   gold10: 16,
   ultimate: 18,
   champagne: 9,
@@ -291,18 +291,16 @@ function buildEffect(tier: GiftTier): Effect {
       fx.glints.push({ delay: 600, gate: -1 });
       break;
     }
-    case 'gold10':
-    case 'gold3': {
-      const long = tier.key === 'gold10';
+    case 'gold10': {
       fx.washes.push({ dir: 'b', stops: ['rgba(252,211,77,0.55)', 'rgba(250,204,21,0.35)', 'rgba(245,158,11,0.55)'], screen: true });
       fx.siren = true;
-      fx.particles.push(...fallField(long ? 30 : 18, COINS, d, 0.055, 0.13));
-      // The long one earns a searchlight; the 3s one is over before a slow sweep reads.
-      fx.searchlight = long;
+      fx.particles.push(...fallField(30, COINS, d, 0.055, 0.13));
+      fx.searchlight = true;
       fx.glints.push({ delay: 200, gate: -1 });
       break;
     }
     /* The newer gifts have their full show in the gift engine; here they share the party's. */
+    case 'moon':
     case 'nice':
     case 'iceOut':
     case 'smokeOut':
