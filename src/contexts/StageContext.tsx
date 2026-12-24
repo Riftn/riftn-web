@@ -1,4 +1,5 @@
 import { personName } from '@/lib/person-name';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { ListenerTimerProvider } from '@/lib/listener-timer';
 import { stageRoomLabel } from '@/i18n/stage-room-copy';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -633,7 +634,7 @@ export function createStageNow(
 
 export function StageProvider({ children }: { children: ReactNode }) {
   const { t: _copy } = _useCopy();
-  const { walletAddress, user } = useAuth();
+  const { walletAddress, user, openLoginModal } = useAuth();
 
   // Stage state
   const [liveSpaces, setLiveSpaces] = useState<AudioSpace[]>([]);
@@ -927,9 +928,14 @@ export function StageProvider({ children }: { children: ReactNode }) {
   // ─── Modal controls ──────────────────────────────────────────────────────
 
   const openModal = useCallback((view: 'browse' | 'create' | 'live' = 'browse') => {
-    setInitialModalView(view);
-    setIsModalOpen(true);
-  }, []);
+    const open = () => {
+      setInitialModalView(view);
+      setIsModalOpen(true);
+    };
+    // Signed out, the setup form ends at a Go live button that cannot be pressed.
+    if (view === 'create' && !walletAddress) openLoginModal({ then: open });
+    else open();
+  }, [walletAddress, openLoginModal]);
 
   const closeModal = useCallback(() => {
     setIsModalOpen(false);
@@ -1757,7 +1763,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   const createSpace = useCallback(
     async (title: string, description?: string, coverImageUrl?: string | null, options?: { radio?: boolean }): Promise<AudioSpace | null> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return null; }
+      if (!walletAddress) { askSignIn(); return null; }
       if (roomSwitchInFlightRef.current) return null;
       if (!(await vacateCurrentRoom(null))) return null;
       roomSwitchInFlightRef.current = true;
@@ -1816,7 +1822,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   const scheduleSpace = useCallback(
     async (input: ScheduleSpaceInput): Promise<AudioSpace | null> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return null; }
+      if (!walletAddress) { askSignIn(); return null; }
       setIsLoading(true);
       try {
         // The channel name is minted now and kept for the whole life of the
@@ -1865,7 +1871,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
   /** Take a stage that was scheduled earlier live now. Host only. */
   const startScheduledSpace = useCallback(
     async (spaceId: string): Promise<boolean> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return false; }
+      if (!walletAddress) { askSignIn(); return false; }
       setIsLoading(true);
       try {
         const { data: existing, error: readErr } = await supabase
@@ -1983,7 +1989,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
 
   const joinSpace = useCallback(
     async (spaceId: string): Promise<boolean> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return false; }
+      if (!walletAddress) { askSignIn(); return false; }
       // Two taps, or two cards, must not race two joins.
       if (roomSwitchInFlightRef.current) return false;
       roomSwitchInFlightRef.current = true;
@@ -2162,7 +2168,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
           return false;
         }
         if (space.entry_locked) {
-          toast.info(stageRoomLabel(_copy, 'entrySignIn'));
+          askSignIn();
           return false;
         }
         const tokenData = await getAgoraToken(space.channel_name, 'subscriber', true);
@@ -2364,7 +2370,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
    */
   const endStageById = useCallback(
     async (spaceId: string): Promise<boolean> => {
-      if (!walletAddress) { toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" })); return false; }
+      if (!walletAddress) { askSignIn(); return false; }
       try {
         const { data: space, error: readError } = await supabase
           .from('audio_spaces')

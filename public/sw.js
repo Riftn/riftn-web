@@ -58,7 +58,7 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))
+          keys.filter((k) => !k.startsWith(VERSION) && k !== SHARED_IN_CACHE).map((k) => caches.delete(k))
         )
       )
       .then(() => self.clients.claim())
@@ -154,8 +154,40 @@ function isShellResponse(res) {
   );
 }
 
+// ── Share menu ──────────────────────────────────────────────────────────────
+// The installed site is a place to share to (share_target in manifest.json).
+// The phone posts the photos, files and words here; they are kept until the
+// page has read them (src/lib/shared-in.ts), which then asks where they go.
+const SHARED_IN_CACHE = 'riftn-shared-in';
+const SHARED_IN_MAX_FILES = 10;
+async function keepShared(req) {
+  try {
+    const form = await req.formData();
+    const word = (key) => String(form.get(key) || '').slice(0, 5000);
+    await caches.delete(SHARED_IN_CACHE);
+    const cache = await caches.open(SHARED_IN_CACHE);
+    const files = [];
+    for (const file of form.getAll('files').slice(0, SHARED_IN_MAX_FILES)) {
+      if (typeof file === 'string' || !file.size) continue;
+      const key = `/share-in/file-${files.length}`;
+      await cache.put(key, new Response(file));
+      files.push({ key, name: file.name || 'file', type: file.type || '' });
+    }
+    const meta = { at: Date.now(), title: word('title'), text: word('text'), url: word('url'), files };
+    await cache.put('/share-in/meta', new Response(JSON.stringify(meta)));
+  } catch {
+    // Too big for the phone's storage, say: the page finds nothing and says so.
+    await caches.delete(SHARED_IN_CACHE).catch(() => {});
+  }
+  return Response.redirect('/app/messages?sharedIn=1', 303);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.method === 'POST' && new URL(req.url).pathname === '/app/share-in') {
+    event.respondWith(keepShared(req));
+    return;
+  }
   if (req.method !== 'GET') return;
 
   let url;

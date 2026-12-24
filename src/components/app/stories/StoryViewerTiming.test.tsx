@@ -7,7 +7,7 @@ import { addStoryComment, getStoryComments, type ShelfEntry } from '@/lib/api/de
 import { sendStoryReply } from './story-reply';
 
 const { auth } = vi.hoisted(() => ({ auth: { isAuthenticated: false, walletAddress: 'viewer' } }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('@/contexts/AuthContext', async () => ({ useAuth: () => auth, AuthContext: (await import('react')).createContext(null) }));
 vi.mock('./story-reply', () => ({ sendStoryReply: vi.fn() }));
 vi.mock('@/lib/api/dehub/stories', async (load) => ({
   ...await load<typeof import('@/lib/api/dehub/stories')>(),

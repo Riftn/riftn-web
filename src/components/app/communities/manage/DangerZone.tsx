@@ -32,6 +32,7 @@ import { Input } from '@/components/ui/input';
 import { useCommunityAbilities, useDeleteCommunity, useTransferOwnership } from '@/hooks/use-community-admin';
 import { useCommunityMembers, type Community, type CommunityMember } from '@/hooks/use-communities';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 export interface DangerZoneProps {
   community: Community;
@@ -200,9 +201,7 @@ export function DangerZone({ community, membership, onClosePanel }: DangerZonePr
 
         <div className="mt-2 max-h-64 overflow-y-auto space-y-0.5">
           {membersLoading ? (
-            <p className="text-center text-zinc-500 text-sm py-6">
-              {t('communities.manage.loadingMembers', { defaultValue: 'Loading members…' })}
-            </p>
+            <PageRowsLoading rows={4} label={t('communities.manage.loadingMembers', { defaultValue: 'Loading members…' })} className="px-3 py-3" />
           ) : candidates.length === 0 ? (
             <p className="text-center text-zinc-500 text-sm py-6">
               {t('communities.manage.noTransferCandidates', {

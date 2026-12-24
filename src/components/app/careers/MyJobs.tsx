@@ -15,6 +15,7 @@ import { careersError, jobFacts } from '@/lib/careers';
 import { jobPath } from '@/lib/careers-links';
 import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
   const { t } = useTranslation();
@@ -28,7 +29,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
           <DrawerDescription className="text-white/80">{t('careers.applicantsHint', 'Message someone to set up the interview, then call them on Riftn video from that chat.')}</DrawerDescription>
         </DrawerHeader>
         <div className="overflow-y-auto pb-6">
-          {isLoading && <p className="careers-muted px-4 py-6 text-center text-white">{t('common.loading', 'Loading...')}</p>}
+          {isLoading && <PageRowsLoading rows={4} label={t('common.loading', 'Loading...')} className="px-4 py-4" />}
           {isError && <p className="careers-muted px-4 py-6 text-center text-white">{t('careers.errGeneric', 'Something went wrong. Please try again.')}</p>}
           <ul className="careers-list text-white">
             {people.map((person) => (

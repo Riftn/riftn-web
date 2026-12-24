@@ -2011,3 +2011,38 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has([data-ye
 html:not(#_):not(#_):not(#_) [data-sv-cta]:not([data-sv-cta-second]) :is(svg, svg *) { color: #111114 !important; }
 html:not(#_):not(#_):not(#_) [data-sv-activity-blur] { max-width: none; filter: blur(34px) brightness(0.7) saturate(1.2) !important; }
 html:not(#_):not(#_):not(#_) [data-sv-melt] img { max-width: none; filter: blur(40px) brightness(0.42) saturate(1.2) !important; }
+
+/* ── Sharing a page of a year ──────────────────────────────────────
+   The real picture first, then where it goes. A sheet on phones, a box
+   in the middle on wide windows. */
+[data-sv-sheet]:has(> [data-year-share]) { max-height: calc(100% - 24px - env(safe-area-inset-top)); }
+[data-year-share] { display: flex; flex-direction: column; gap: 14px; }
+[data-year-share] header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+[data-year-share] h2 { margin: 0; font-size: 16px; font-weight: 700; color: #fff; }
+[data-ys-close] { width: 44px; height: 44px; margin: -8px -10px -8px 0; display: grid; place-items: center; color: #fff; }
+[data-ys-main], [data-ys-side] { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+[data-ys-picture] { height: min(38dvh, 380px); aspect-ratio: 4 / 5; margin: 0 auto; background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14); display: grid; place-items: center; }
+[data-ys-picture] img { display: block; width: 100%; height: 100%; object-fit: contain; animation: ys-in 200ms ease; }
+[data-ys-picture] p { margin: 0; padding: 0 12px; font-size: 13px; text-align: center; color: #fff; }
+[data-ys-picture][aria-busy='true']::after { content: ''; width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.25); border-top-color: #fff; animation: spin 900ms linear infinite; }
+@keyframes ys-in { from { opacity: 0; } }
+[data-ys-note] { margin: 0; font-size: 13px; line-height: 1.4; color: rgb(255 255 255 / 0.78); text-align: center; text-wrap: balance; }
+[data-ys-row] { display: flex; gap: 10px; }
+[data-ys-row] > * { flex: 1; min-width: 0; }
+[data-ys-key] { height: 44px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; white-space: nowrap; background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); transition: transform 120ms ease; }
+[data-ys-key]:active { transform: scale(0.97); }
+[data-ys-key]:disabled { opacity: 0.45; }
+html:not(#_):not(#_):not(#_) [data-ys-key]:not([data-main]) { color: #fff !important; }
+html:not(#_):not(#_):not(#_) [data-ys-key][data-main] { background: #fff !important; color: #111114 !important; box-shadow: none; }
+[data-ys-link] { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / 0.12); cursor: pointer; }
+[data-ys-link] span:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+[data-ys-link] b { font-size: 14px; font-weight: 600; color: #fff; }
+[data-ys-link] small { font-size: 13px; line-height: 1.35; color: rgb(255 255 255 / 0.78); }
+@media (min-width: 768px) {
+  [data-sv-sheet-backdrop]:has([data-year-share]) { display: grid; place-items: center; background: rgb(0 0 0 / 0.6); }
+  [data-sv-sheet]:has(> [data-year-share]) { position: relative; inset: auto; width: min(680px, calc(100% - 48px)); border-radius: 16px; padding: 20px; }
+  [data-ys-main] { flex-direction: row; align-items: center; gap: 24px; }
+  [data-ys-picture] { margin: 0; height: min(400px, 52dvh); flex: none; }
+  [data-ys-side] { flex: 1; }
+  [data-ys-note] { text-align: start; margin-bottom: 6px; }
+}

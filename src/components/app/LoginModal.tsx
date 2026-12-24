@@ -26,8 +26,10 @@ import { createPortal } from 'react-dom';
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import ChevronRight from "@/components/ui/cut-icons/next";
+import X from "@/components/ui/cut-icons/close";
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 
-import { DeHubPageLoader } from '@/components/app/DeHubLoader';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
 import { LoginEarlyOptions, type EarlySignIn } from '@/components/app/login/LoginOptions';
 import { checkPasskeySupport } from '@/lib/passkey-support';
 // Not lazy: the lanes and headline are plain boxes and text, so the sheet's
@@ -36,11 +38,12 @@ import { checkPasskeySupport } from '@/lib/passkey-support';
 import { LoginShortsStack, warmLoginStack } from '@/components/app/login/LoginShortsStack';
 import { useTwoFactorPrompt } from '@/lib/two-factor-login';
 import { buildAvatarCdnFallbackUrl } from '@/lib/media-url';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, warmDeferredSheets } from '@/components/ui/drawer';
+import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, warmDeferredSheets } from '@/components/ui/drawer';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { useAuth, useLoginSheet } from '@/contexts/AuthContext';
 import { type LoginStep, resumingStep, isInlineLoginStep } from '@/components/app/login/steps';
 import riftnWordmark from '@/assets/riftn-wordmark-flat-white.png';
+import { holdPageStill } from '@/lib/page-stillness';
 import { useKeyboardSafeSheet } from '@/hooks/use-keyboard-open';
 import { beginAuthTrace, readAuthTrace } from '@/lib/auth-trace';
 import { createLogger } from '@/lib/logger';
@@ -77,13 +80,20 @@ const LoginModalBody = preloadable(() =>
 
 // The last step of signing up, and the only one an existing session can land on
 // cold. Its own chunk so it does not drag the wallet body in behind it.
-const LoginProfileStep = React.lazy(() =>
-  import('@/components/app/login/LoginProfileStep').then(m => ({ default: m.LoginProfileStep })),
+const LoginProfileStep = preloadable(() =>
+  import('@/components/app/login/LoginProfileStep').then(m => m.LoginProfileStep),
 );
 
 // Only accounts with two-step sign-in ever see it, so it stays off first paint.
 const TwoFactorLoginStep = React.lazy(() =>
   import('@/components/app/two-factor/TwoFactorLoginStep').then(m => ({ default: m.TwoFactorLoginStep })),
+);
+
+/** The Riftn mark for a step whose code is late. Held back a beat, so a step that is nearly there does not flash it. */
+const StepLoader = () => (
+  <div className="grid min-h-[180px] flex-1 place-items-center" role="status" aria-busy="true">
+    <span className="animate-in fade-in fill-mode-both delay-300 duration-300 motion-reduce:animate-none"><ButtonLoader size={32} /></span>
+  </div>
 );
 
 /**
@@ -183,17 +193,22 @@ function holdLoginSheet(): () => void {
   const root = document.documentElement;
   const token = ++loginSheetHold;
   root.dataset.loginSheet = '';
+  const letPageMove = holdPageStill();
   return () => {
     // Radix lifts its `pointer-events: none` from <body> only after the exit
     // animation. Letting go before that restyles the whole page, so wait.
     let frames = 0;
     const release = () => {
-      if (token !== loginSheetHold) return;
+      if (token !== loginSheetHold) {
+        letPageMove();
+        return;
+      }
       if (document.body.style.pointerEvents === 'none' && ++frames < 180) {
         requestAnimationFrame(release);
         return;
       }
       delete root.dataset.loginSheet;
+      letPageMove();
     };
     requestAnimationFrame(release);
   };
@@ -347,17 +362,19 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   // The wait for the session is not a screen of its own: the sheet keeps the
   // layout it had and dims, and SignInHandoff carries the rest.
   const waitingForSession = step === 'resuming' || step === 'wallet-signing';
+  // Whoever turns out to be new goes straight from the wait to setting up a profile.
+  useEffect(() => { if (open && waitingForSession) void LoginProfileStep.preload().catch(() => {}); }, [open, waitingForSession]);
   const stackLayout = loginIntent !== 'add-profile' && (isInlineLoginStep(step) || step === 'two-factor' || waitingForSession);
 
   // The sign-in options are drawn with the sheet and stay in place while the
   // code behind them loads. Every other step is a wait or a form the user has
-  // already been told about, so it gets the site loader, the mark the resume
+  // already been told about, so it gets the Riftn mark, the one the resume
   // uses.
   const fallback = step === 'main'
     ? <LoginEarlyOptions layout={stackLayout ? 'stack' : 'default'} early={early} />
     : waitingForSession
     ? <div className={stackLayout ? 'h-[250px]' : 'h-[180px]'} aria-hidden />
-    : <DeHubPageLoader size={56} minHeight="180px" />;
+    : <StepLoader />;
   const veil = <div className="signin-handoff-veil" data-on={open && waitingForSession ? '' : undefined} aria-hidden />
   const walletWaiting = open && isConnecting && (step === 'wallet-signing' || step === 'wallets');
 
@@ -386,6 +403,18 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
       <DrawerHeader className="sr-only">
         <DrawerTitle className="sr-only">{titleText}</DrawerTitle>
       </DrawerHeader>
+      {/* Over the clips, so it wears the look of every control on a video: the
+          sheet's own X is in the theme's ink, which is lost on them. */}
+      {!requiresUsername && (
+        <DrawerClose
+          data-media-icon
+          data-drawer-close
+          aria-label={t('common.close', 'Close')}
+          className="absolute right-1.5 top-[calc(0.375rem+env(safe-area-inset-top))] z-10 grid h-11 w-11 place-items-center"
+        >
+          <MediaControlIcon icon={X} size={20} />
+        </DrawerClose>
+      )}
 
       <div className={`login-stack-scroll flex flex-col flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-2.5 ${stackSheet ? '' : 'pb-4'}`}>
         <LoginShortsStack
@@ -431,7 +460,8 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
           {step !== 'main' && step !== 'resuming' && step !== 'profile' && !step.startsWith('wallet-') && (
             <button
               onClick={() => setStep('main')}
-              className="absolute left-0 p-2 rounded-xl hover:bg-white/10 transition-colors text-white/60 hover:text-white"
+              aria-label={t('common.back', 'Back')}
+              className="absolute -left-3 grid h-11 w-11 place-items-center rounded-[10px] [@media(hover:hover)]:hover:bg-white/10 transition-colors text-white/60 hover:text-white"
             >
               <ChevronRight className="w-5 h-5 rotate-180" />
             </button>
@@ -475,7 +505,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
     return createPortal(
       <div data-welcome-flow role="dialog" aria-modal="true" aria-label={titleText} className="fixed inset-0 z-[2147483646] overflow-y-auto overscroll-contain">
         <div className="mx-auto flex min-h-[100dvh] max-w-[1100px] flex-col pt-[env(safe-area-inset-top)]">
-          <Suspense fallback={<div className="grid flex-1 place-items-center"><DeHubPageLoader /></div>}>
+          <Suspense fallback={<StepLoader />}>
             <LoginProfileStep />
           </Suspense>
         </div>
@@ -520,7 +550,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
         className={stackSheet
           ? "bg-black/80 backdrop-blur-2xl backdrop-saturate-[180%] border-0 p-0 gap-0 rounded-none overflow-clip z-[2147483646] flex flex-col mt-0 h-[100dvh] max-h-[100dvh]"
           : stackLayout
-          ? "bg-black/60 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/10 border-b-0 p-0 gap-0 rounded-t-2xl overflow-clip z-[2147483646] flex flex-col h-[90dvh] max-h-[90dvh]"
+          ? "bg-black/60 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/10 border-b-0 p-0 gap-0 rounded-t-2xl overflow-clip z-[2147483646] flex flex-col h-[max(90dvh,min(96dvh,700px))] max-h-[96dvh]"
           : "bg-black/60 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/10 border-b-0 p-0 gap-0 rounded-t-2xl overflow-clip z-[2147483646] flex flex-col max-h-[90dvh]"}
         overlayClassName="z-[2147483645] login-modal-overlay backdrop-blur-xl md:bg-black/40"
       >

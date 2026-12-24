@@ -1,4 +1,5 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { askSignIn } from '@/lib/ask-sign-in';
 /**
  * Add custom emoji, inside the picker.
  *
@@ -78,7 +79,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
   };
 
   const submitSingle = async () => {
-    if (!walletAddress) return toast.error(t('emojiPicker.errors.signIn'));
+    if (!walletAddress) return askSignIn();
     const code = normaliseShortcode(name);
     const problem = await checkShortcode(code);
     if (problem) return toast.error(t(`emojiPicker.errors.${PROBLEM_KEY[problem]}`, { name: `:${code}:` }));
@@ -120,7 +121,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
   };
 
   const submitPack = async () => {
-    if (!walletAddress) return toast.error(t('emojiPicker.errors.signIn'));
+    if (!walletAddress) return askSignIn();
     if (!target.ready) return;
     setBusy(true);
     try {

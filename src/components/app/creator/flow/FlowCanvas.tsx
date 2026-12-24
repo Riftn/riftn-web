@@ -558,7 +558,6 @@ function FlowCanvasInner({ onOpenLogin, signedIn, onSyncNow }: CanvasProps) {
         setPlan(p);
       } catch (e) {
         if (e instanceof FlowRunError && e.code === 'SIGN_IN_REQUIRED') {
-          toast.message(t('creatorFlow.signInToGenerate'));
           onOpenLogin();
         } else if (e instanceof FlowRunError && e.code === 'EMPTY') {
           toast.message(t('creatorFlow.nothingToRun'));

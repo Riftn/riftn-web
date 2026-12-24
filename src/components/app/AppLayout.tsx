@@ -182,6 +182,8 @@ const StoriesHost = React.lazy(() => import('@/components/app/stories/StoriesHos
 // Only after a refresh in the middle of a live.
 const LiveResumeHost = React.lazy(() => import('@/components/app/live/LiveResumeHost'));
 const liveWasLeft = (() => { try { return !!sessionStorage.getItem('riftn.live-resume'); } catch { return false; } })();
+// Something shared from another app into the installed site (lib/shared-in).
+const SharedInHost = React.lazy(() => import('@/components/app/SharedInHost'));
 const TeamSessionPill = React.lazy(() => import('@/components/app/TeamSessionPill'));
 const teamSessionLive = (() => { try { return !!localStorage.getItem('dehub_team_session'); } catch { return false; } })();
 import { useBrainrotEverOpened } from '@/lib/brainrot-feed';
@@ -382,6 +384,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   // follow it — they keep the column every other page has, centred where the
   // terminal's <main> sits: the 80rem shell minus the left sidebar and the
   // rail width for the current breakpoint (RightSidebar: w-72 xl:w-80).
+  const sharedInWaiting = /[?&]sharedIn=/.test(location.search);
   const isWideMainRoute = location.pathname === '/dex' || location.pathname.startsWith('/dex/') || location.pathname === '/nftmarket' || location.pathname === '/app/nftmarket' || location.pathname === '/tv' || location.pathname === '/app/tv';
   // Books supplies its own right rail inside the standard shell.
   const isBooksRoute = /^\/(?:app\/)?(?:books|book\/[^/]+)\/?$/.test(location.pathname);
@@ -891,6 +894,12 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
         </Suspense>
       )}
       
+      {sharedInWaiting && (
+        <Suspense fallback={null}>
+          <SharedInHost />
+        </Suspense>
+      )}
+
       {postModalMounted && (
         <Suspense fallback={null}>
           <PostModal

@@ -1,4 +1,5 @@
 import { formatMessageTime } from '@/i18n/date-locale';
+import { dmShareKey } from '@/lib/shared-in';
 import { ThreadLoading } from './ChatLoading';
 import { openNotesSheet, useNotesSheetAvailable } from './NotesRow';
 import { outsideImage } from '@/lib/outside-image';
@@ -194,6 +195,7 @@ import { isDmCallNotice, localizeDmCallPreview } from '@/lib/dm-call-notice';
 import { CallNoteCard } from './calls/CallNoteCard';
 import { VoiceStripPlayer } from '@/components/app/audio/VoiceStripPlayer';
 import { QUICK_CHAT_REACTIONS } from './reaction-options';
+import { useEveryTick } from '@/lib/chat-every-tick-pref';
 import { ReactionGlyph, RollingCount, useReactionHost } from './ReactionArrival';
 import { profilePath } from '@/lib/profile-path';
 import { isAssistantAddress } from '@/lib/assistant';
@@ -704,7 +706,7 @@ const MessageBubble = memo(function MessageBubble({
   onRetrySend,
   onDiscardSend,
   cozy,
-  readUpToHere,
+  showTicks,
   callPeerAddress,
   showPet,
   allowDoubleTapLike = true,
@@ -745,7 +747,7 @@ const MessageBubble = memo(function MessageBubble({
   /** Set in the cozy layout: where this bubble sits in its sender's run. */
   cozy?: CozyGroupPos;
   /** Your last line they have read, with unread ones under it: shows its ticks inside a run too. */
-  readUpToHere?: boolean;
+  showTicks?: boolean;
   highlightText?: string;
   /** Locally-confirmed payment tx for this message (prop, not ref — memo-safe). */
   txConfirmed?: boolean;
@@ -777,7 +779,7 @@ const MessageBubble = memo(function MessageBubble({
   // Cozy layout: the avatar and the time line belong to the run, so only its
   // last bubble carries them. A failed or sending bubble keeps its line, since
   // that is where Retry and the spinner live.
-  const cozyShowMeta = !cozy || cozy.last || readUpToHere || message.sendState === 'failed' || message.sendState === 'sending';
+  const cozyShowMeta = !cozy || cozy.last || showTicks || message.sendState === 'failed' || message.sendState === 'sending';
   // Answer an opened view-once / on-open photo you got with the camera.
   const cameraFile = !isOwnMessage && onCameraReply ? (file: File) => onCameraReply(message, file) : undefined;
   const pickable = !!onStartPick && !message.isDeleted && message.sendState !== 'sending' && message.sendState !== 'failed';
@@ -2025,6 +2027,7 @@ const MAX_READ_SPOT_PAGES = 10;
 const UNREAD_MARKER_TOP_GAP = 48;
 
 export function DirectMessageChat({ conversation, onBack, fullscreen = false, initialComposerText, dock = false, headerActions, dockBack = false, focusComposer = false, cozy = false, phoneB = false, options }: DirectMessageChatProps) {
+  const [everyTick] = useEveryTick();
   const { t: _copy } = _useCopy();
   const { user, walletAddress, openLoginModal, connectionSource } = useAuth();
   const isChatActive = useContext(CachedPageActiveContext);
@@ -3750,7 +3753,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         chatId={conversation.id}
         isOwnMessage={isOwnMessage}
         cozy={cozyPos}
-        readUpToHere={isOwnMessage && !!message.isRead && !!nextMsg && isOwn(nextMsg) && !nextMsg.isRead}
+        showTicks={isOwnMessage && (everyTick || (!!message.isRead && !!nextMsg && isOwn(nextMsg) && !nextMsg.isRead))}
         highlightText={searchLower}
         txConfirmed={
           !!(message.paymentTxHash &&
@@ -3788,6 +3791,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       </Fragment>
     )});
   }, [
+    everyTick,
     // txConfirmations: re-reads confirmedTxHashes (a ref) after a payment lands.
     retryEncryption, encryptionStatus, messages, searchQuery, walletAddress, user?._id, cozy, unreadAnchor, txConfirmations,
     editingMessageId, canPinHere, handlePinMessage, handleForward, handleReply, handleCameraReply, handleStartEdit,
@@ -4294,6 +4298,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         scheduledCount={scheduled.items.length}
         autoFocus={focusComposer}
         initialText={initialComposerText}
+        sharedInKey={!isGroupChat && conversation.otherUser?.address ? dmShareKey(conversation.otherUser.address) : null}
         draftKey={draftScope}
         thread={smartReplyThread}
         peerName={displayName}

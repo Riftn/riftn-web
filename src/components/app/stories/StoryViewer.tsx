@@ -77,6 +77,7 @@ import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { personName } from '@/lib/person-name';
 import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
 import { useYearSong } from './year/year-song';
+import { YearShareSheet } from './year/YearShareSheet';
 import { cubeFace, turnCube } from './story-cube';
 
 interface Props {
@@ -161,7 +162,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   // What the reader is doing with an activity's own controls at the foot.
   const [focus, setFocus] = useState<ActivityFocus>(null);
   const [replayVideo, setReplayVideo] = useState<HTMLVideoElement | null>(null);
-  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate' | 'tip'>(openComments ? 'comments' : null);
+  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate' | 'tip' | 'year'>(openComments ? 'comments' : null);
   const { language } = useUserLanguage();
   const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: MomentTranslation | null } | null>(null);
   // The same sound switch as feed and post videos: a viewer who turned video
@@ -450,7 +451,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         return;
       }
       if (sheet || openingOriginal || (e.target as HTMLElement | null)?.closest?.('button, a, input')) return;
-      if (e.key === 'Enter' && item?.activity) item.activity.main.run();
+      if (e.key === 'Enter' && item?.activity) { if (item.activity.yearShare) setSheet('year'); else item.activity.main.run(); }
       else if (e.key === 'ArrowRight') goItem(1);
       else if (e.key === 'ArrowLeft') goItem(-1);
       else if (e.key === ' ') { e.preventDefault(); setHeld(h => !h); }
@@ -1098,7 +1099,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           <div data-sv-reply data-row={item.activity.year ? undefined : 'true'} style={sheet ? { visibility: 'hidden' } : undefined}>
             {item.activity.year ? (
               <>
-                <button type="button" data-sv-cta onClick={item.activity.main.run}>
+                <button type="button" data-sv-cta onClick={() => setSheet('year')} aria-haspopup="dialog">
                   {CTA_ICONS[item.activity.main.icon]}
                   {item.activity.main.label}
                 </button>
@@ -1221,6 +1222,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   }}
                 />
               )}
+              {sheet === 'year' && item.activity?.yearShare && <YearShareSheet key={item.id} {...item.activity.yearShare} onClose={dismissSheet} />}
               {sheet === 'share' && shareable && (
                 <div className="flex flex-col">
                   {isAuthenticated && <SheetButton onClick={() => setSheet('share-dm')}><Send className="size-[18px]" />{t('copy.20e392c29da3', { defaultValue: 'Send in a message' })}</SheetButton>}

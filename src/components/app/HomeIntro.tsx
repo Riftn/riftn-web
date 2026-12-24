@@ -46,6 +46,7 @@
  */
 import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { isBackgroundPaused } from '@/lib/background-gate';
 import { warmLoginSheet } from '@/components/app/LoginModal';
 import { HomeIntroPanel, SLIDES, SLIDE_MS } from '@/components/app/home-intro/HomeIntroPanel';
 
@@ -83,7 +84,8 @@ export function HomeIntro({ tab }: { tab?: string } = {}) {
     if (!show) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     // Cached pages remain mounted. Stop advancing an invisible panel so
-    // the feed doesn't reconcile three slides during a scroll or tap.
+    // the feed doesn't reconcile three slides during a scroll or tap. The
+    // same goes for a panel blurred behind the log in sheet.
     let inView = true;
     const observer = typeof IntersectionObserver === 'function'
       ? new IntersectionObserver(entries => {
@@ -92,7 +94,7 @@ export function HomeIntro({ tab }: { tab?: string } = {}) {
       : null;
     if (panel.current) observer?.observe(panel.current);
     const t = window.setInterval(() => {
-      if (!inView || document.hidden || paused.current || descriptionOpen.current) return;
+      if (!inView || document.hidden || isBackgroundPaused() || paused.current || descriptionOpen.current) return;
       startTransition(() => {
         setActive((i) => (i + 1) % SLIDES.length);
         setRunId((r) => r + 1);

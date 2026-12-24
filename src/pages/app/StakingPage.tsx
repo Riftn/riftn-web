@@ -24,7 +24,7 @@ import X from "@/components/ui/cut-icons/close";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { IslandAction, PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageBusy, PageIsland } from '@/components/app/page-kit/PageKit';
 import { Link } from 'react-router-dom';
 import { BadgeProgress } from '@/components/app/BadgeProgress';
 import { useStakingStats, useUnstakeQueue, useStakingTVL, useUserStakingData, useIsStakeRouteActive, getUserDHBBalance, type UnstakeEvent } from '@/hooks/use-staking-data';
@@ -52,6 +52,7 @@ import { Button } from '@/components/ui/button';
 import { confirmStake, recoverStake, readStakeEvidence, refreshConfirmedStake, stakeFromReplacement, type StakeAttempt } from '@/lib/stake-confirmation';
 import { createLogger } from '@/lib/logger';
 import { retiredStakeMessage } from '@/lib/stake-recovery-messages';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 const stakeLog = createLogger('Staking');
 const pendingStakeKey = (wallet: string) => `dehub:pending-stake:${wallet.toLowerCase()}`;
 const recordStakeEvent = (message: string, attempt: StakeAttempt, outcome?: string) => {
@@ -164,7 +165,7 @@ function StatCard({
 export default function StakingPage() {
   const { t } = useTranslation();
   const config = useAppTokensConfig();
-  if (config.isPending) return <PageBody><Loader2 className="mx-auto h-5 w-5 animate-spin" /></PageBody>;
+  if (config.isPending) return <PageBusy />;
   if (config.isError && !config.data) {
     return (
       <PageBody>
@@ -1159,10 +1160,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
             </button>
           </div>
           {depositsLoading ? (
-            <div className="p-8 text-center">
-              <RefreshCw className="w-5 h-5 text-white/30 animate-spin mx-auto mb-2" />
-              <p className="text-xs text-white/30">{_copy("copy.d5f1653b59aa", { defaultValue: "Loading deposits…" })}</p>
-            </div>
+            <PageRowsLoading rows={3} label={_copy("copy.d5f1653b59aa", { defaultValue: "Loading deposits…" })} className="p-4" />
           ) : !depositRecords.length ? (
             <AppState icon="command" title={_copy("copy.4574472bb474", { defaultValue: "No deposits yet" })} description={_copy("copy.cbfc01a6c13a", { defaultValue: "Completed staking deposits will appear here." })} size="drawer" />
           ) : (
@@ -1218,10 +1216,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
             </button>
           </div>
           {withdrawalsLoading ? (
-            <div className="p-8 text-center">
-              <RefreshCw className="w-5 h-5 text-white/30 animate-spin mx-auto mb-2" />
-              <p className="text-xs text-white/30">{_copy("copy.45c8ed5e9de7", { defaultValue: "Loading withdrawals…" })}</p>
-            </div>
+            <PageRowsLoading rows={3} label={_copy("copy.45c8ed5e9de7", { defaultValue: "Loading withdrawals…" })} className="p-4" />
           ) : !withdrawalRecords.length ? (
             <AppState icon="command" title={_copy("copy.1fdecb2c9a54", { defaultValue: "No withdrawals yet" })} description={_copy("copy.50b2bdd7a1e5", { defaultValue: "Completed staking withdrawals will appear here." })} size="drawer" />
           ) : (

@@ -2,7 +2,7 @@ import * as T from 'three';
 import { block, ease, matte, put, surface } from './kit';
 
 /** The big screen over the door you came in by. */
-export const TV = { x: 0, y: 5.66, z: 8.98, width: 8.3, height: 8.3 * 9 / 16 };
+export const TV = { x: 0, y: 5.5, z: 8.98, width: 7.1, height: 7.1 * 9 / 16 };
 export type TvState = 'off' | 'waiting' | 'on' | 'gone';
 
 export function television(scene: T.Scene) {

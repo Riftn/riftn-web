@@ -126,9 +126,9 @@ export default function WorkHistoryPage() {
       {!walletAddress ? (
         <PageEmpty
           icon="lock"
-          title={t('work.connectTitle')}
-          body={t('work.connectBody')}
-          action={<KitButton variant="primary" onClick={() => openLoginModal()}>{t('work.connectCta')}</KitButton>}
+          title={t('work.historySignInTitle')}
+          body={t('work.historySignInBody')}
+          action={<KitButton variant="primary" onClick={() => openLoginModal()}>{t('work.signIn')}</KitButton>}
         />
       ) : (
         <>

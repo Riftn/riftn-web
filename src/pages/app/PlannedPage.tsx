@@ -7,6 +7,7 @@
  */
 
 import { useMemo, useState } from 'react';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, isToday, isTomorrow } from 'date-fns';
@@ -14,7 +15,7 @@ import { FileText, Mic2, Radio } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { SEOHead } from '@/components/SEOHead';
-import { PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { ScheduleSheet, type ScheduleKind } from '@/features/post/components/ScheduleSheet';
 import { useAuth } from '@/contexts/AuthContext';
 import { useScheduledSpaces, useStage } from '@/contexts/StageContext';
@@ -23,6 +24,7 @@ import { deletePost } from '@/lib/api/dehub/content';
 import { getUserScheduledStreams } from '@/lib/api/dehub/livestream';
 import { getMyScheduledPosts, moveScheduledLive, moveScheduledPost } from '@/lib/api/dehub/scheduled';
 import { countdownParts, useMinuteTick } from '@/lib/schedule/countdown';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface PlannedItem {
   key: string;
@@ -197,9 +199,13 @@ export default function PlannedPage() {
 
       <PageBody className="max-w-2xl mx-auto space-y-3">
         {!walletAddress ? (
-          <PageEmpty icon="events" title={t('planned.signIn', { defaultValue: 'Sign in to see what you have planned' })} />
+          <PageEmpty
+            icon="events"
+            title={t('planned.signIn', { defaultValue: 'Sign in to see what you have planned' })}
+            action={<KitButton onClick={() => askSignIn({ path: '/planned' })}>{t('games.signIn', { defaultValue: 'Sign in' })}</KitButton>}
+          />
         ) : loading ? (
-          <PageEmpty icon="events" title={t('planned.loading', { defaultValue: 'Loading…' })} />
+          <PageRowsLoading rows={6} label={t('planned.loading', { defaultValue: 'Loading…' })} />
         ) : !days.length ? (
           <PageEmpty
             icon="events"

@@ -26,6 +26,7 @@ import Wallet from "@/components/ui/cut-icons/wallet";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { toast } from 'sonner';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import {
@@ -162,7 +163,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   }, [targeting.tiers, estimate?.audience, dailyBudget, totalBudget, durationDays, frequencyCap, prices.data]);
 
   const handleUpload = async (file: File, kindOf: 'media' | 'thumb') => {
-    if (!walletAddress) { toast.error(t('ads.connectWalletFirst')); return; }
+    if (!walletAddress) { askSignIn(); return; }
     const isVideo = file.type.startsWith('video/');
     if (kindOf === 'media' && kind === 'image' && isVideo) setKind('video');
     if (kindOf === 'media' && kind === 'video' && !isVideo) setKind('image');
@@ -242,7 +243,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
 
   const submit = async (asDraft: boolean) => {
     if (quoteChanged) return;
-    if (!walletAddress) { toast.error(t('ads.connectWalletFirst')); return; }
+    if (!walletAddress) { askSignIn(); return; }
     // Hold it as a draft while we fund, then flip it to review — a campaign
     // that reaches moderation unfunded gets approved into silence.
     const holdForFunding = !asDraft && unfunded;

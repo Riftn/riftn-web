@@ -117,11 +117,6 @@
   backdrop-filter: blur(20px) saturate(1.4);
   border: 1px solid var(--stage-border, rgb(255 255 255 / 0.12));
 }
-[data-chat-pinned-accent] { background: rgb(56 189 248); }
-[data-chat-pinned-label] { color: rgb(56 189 248); }
-html[data-theme='light'] [data-chat-pinned-accent],
-html[data-theme='light'] [data-chat-pinned-label] { color: rgb(2 132 199); background-color: transparent; }
-html[data-theme='light'] [data-chat-pinned-accent] { background: rgb(2 132 199); }
 html[data-theme='light'] [data-msg-menu-item='danger']:not(#_) { color: #dc2626; opacity: 1; }
 
 /* "Translate to…" language picker: in the computer menu and the phone sheet.

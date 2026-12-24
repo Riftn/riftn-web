@@ -96,7 +96,7 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
 
       if (dbError) throw dbError;
 
-      toast.success(_copy("copy.318bf40b1931", { defaultValue: "Voice cloned successfully!" }));
+      toast.success(_copy("copy.318bf40b1931", { defaultValue: "Voice cloned" }));
       setVoiceName.complete(voiceName, '');
       setAudioFile(null);
       onSuccess();

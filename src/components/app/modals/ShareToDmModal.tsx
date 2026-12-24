@@ -22,12 +22,11 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * card, the same as the app's share sheet.
  */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import dehubLogo from '@/assets/dehub-logo.png';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { openDmDock } from '@/hooks/use-dm-dock';
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown, Globe, Loader2, SquarePen } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 
 import Search from "@/components/ui/cut-icons/search";
@@ -57,14 +56,25 @@ import { chatsFromMemberships, communityKindOf } from '@/lib/community-kinds';
 import { insertCommunityChatMessage } from '@/lib/community-chat-send';
 import { reportCommunityChatMessage } from '@/lib/community-chat-notify';
 import { storageImage, deviceWidth } from '@/lib/media-url';
+import { groupCanTake, postCanTake, type SharedIn } from '@/lib/shared-in';
 
-interface ShareToDmModalProps {
+/** Where something shared from another app should go. */
+export type SharePick =
+  | { to: 'post' }
+  | { to: 'public' }
+  | { to: 'group'; id: string; slug: string }
+  | { to: 'chat'; address: string; username?: string };
+
+type ShareToDmModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Absolute URL of the thing being shared — build it with `dehubLinkFor`. */
-  url: string;
   aboveMoment?: boolean;
-}
+} & (
+  /** Absolute URL of the thing being shared — build it with `dehubLinkFor`. */
+  | { url: string; incoming?: never; onPick?: never }
+  /** Shared from another app: a row only chooses the place, nothing is sent here. */
+  | { url?: never; incoming: SharedIn; onPick: (pick: SharePick) => void }
+);
 
 /**
  * Extract a per-message DM fee (DHB) from a user's dmSettings, if any.
@@ -86,7 +96,7 @@ function conversationFeeOf(conv: DeHubConversation): number {
 
 type RowStatus = 'idle' | 'sending' | 'sent';
 
-export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareToDmModalProps) {
+export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, incoming, onPick }: ShareToDmModalProps) {
   const { t: _copy } = _useCopy();
   const [caption, setCaption] = useSurfaceDraft("components/app/modals/ShareToDmModal.tsx:caption", '', url);
   const [captionOpen, setCaptionOpen] = useState(false);
@@ -157,12 +167,14 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
         .filter(m => communityKindOf(m.communities) !== 'channel' || m.role === 'owner' || m.role === 'admin')
         .map(m => m.community_id),
     );
+    if (incoming && !groupCanTake(incoming)) return [];
     const q = search.trim().toLowerCase();
     return chatsFromMemberships(memberships, id => !!chatPrefs.get(roomChatId(id))?.listedAt)
       .filter(c => canPost.has(c.id) && (!q || c.name.toLowerCase().includes(q)));
-  }, [memberships, chatPrefs, search]);
+  }, [memberships, chatPrefs, search, incoming]);
 
   const sendToGroup = async (group: Community) => {
+    if (onPick) return onPick({ to: 'group', id: group.id, slug: group.slug });
     const key = `group:${group.id}`;
     if (!walletAddress) return;
     setRowStatus(s => ({ ...s, [key]: 'sending' }));
@@ -183,6 +195,10 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
     }
   };
 
+  const pickPerson = (person: DeHubUser | undefined) => {
+    if (person?.address) onPick?.({ to: 'chat', address: person.address, username: person.username?.replace('@', '') });
+  };
+
   /** Route fee-gated recipients into the chat where the payment flow lives. */
   const routeToChat = (address: string, username: string | undefined) => {
     openDmDock({ address, username: username?.replace('@', ''), autoSendBody: buildContent() });
@@ -190,6 +206,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
   };
 
   const sendToConversation = async (conv: DeHubConversation) => {
+    if (onPick) return pickPerson(conv.otherUser);
     const key = `conv:${conv.id}`;
     const fee = conversationFeeOf(conv);
     if (fee > 0) {
@@ -220,6 +237,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
   };
 
   const sendToUser = async (user: DeHubUser, statusKey?: string) => {
+    if (onPick) return pickPerson(user);
     const key = statusKey ?? `user:${user.address || user._id}`;
     setRowStatus(s => ({ ...s, [key]: 'sending' }));
     try {
@@ -258,11 +276,17 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
   const publicChatName = _copy('publicChat.title', { defaultValue: 'Public Chat' });
   const showPublicChat = !search.trim() || publicChatName.toLowerCase().includes(search.trim().toLowerCase());
   const sendToPublicChat = () => {
+    if (onPick) return onPick({ to: 'public' });
     onOpenChange(false);
     navigate('/app/messages?chat=public', { state: { shareText: buildContent() } });
   };
 
-  const hasResults = showPublicChat || groups.length > 0 || filteredConversations.length > 0 || newUserResults.length > 0;
+  const newPostName = _copy('shareIn.newPost', { defaultValue: 'New post' });
+  const showNewPost = !!incoming && postCanTake(incoming)
+    && (!search.trim() || newPostName.toLowerCase().includes(search.trim().toLowerCase()));
+  const chooseLabel = incoming ? _copy("copy.0600175af842", { defaultValue: "Open chat" }) : undefined;
+
+  const hasResults = showNewPost || showPublicChat || groups.length > 0 || filteredConversations.length > 0 || newUserResults.length > 0;
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -275,7 +299,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
         onPointerDown={(e: React.PointerEvent) => e.stopPropagation()}
       >
         <DrawerHeader className="relative">
-          <DrawerTitle className="text-white/90 font-semibold">{_copy("copy.20e392c29da3", { defaultValue: "Send in a message" })}</DrawerTitle>
+          <DrawerTitle className="text-white/90 font-semibold">{incoming ? _copy('shareIn.title', { defaultValue: 'Share to' }) : _copy("copy.20e392c29da3", { defaultValue: "Send in a message" })}</DrawerTitle>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
@@ -288,9 +312,10 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
         <div className="px-4 pb-6 space-y-3 overflow-y-auto overscroll-contain flex-1">
           {/* What's being shared */}
           {sharedLink && <DehubLinkEmbed link={sharedLink} compact />}
+          {incoming && <IncomingPreview share={incoming} />}
 
-          {/* Optional caption */}
-          <div>
+          {/* Optional caption: something shared in gets its words in the chat itself */}
+          {!incoming && <div>
             <button
               type="button"
               aria-expanded={captionOpen}
@@ -311,7 +336,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
                 className="mt-2 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 rounded-xl"
               />
             )}
-          </div>
+          </div>}
 
           {/* Recipient search */}
           <div className="relative">
@@ -333,9 +358,20 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
               </div>
             )}
 
+            {showNewPost && (
+              <RecipientRow
+                icon={<SquarePen className="h-5 w-5" />}
+                name={newPostName}
+                subtitle={_copy('shareIn.newPostHint', { defaultValue: 'Share it with everyone on Riftn' })}
+                fee={0}
+                status="idle"
+                actionLabel={_copy('shareIn.writePost', { defaultValue: 'Write' })}
+                onSend={() => onPick?.({ to: 'post' })}
+              />
+            )}
             {showPublicChat && (
               <RecipientRow
-                avatarUrl={dehubLogo}
+                icon={<Globe className="h-5 w-5" />}
                 name={publicChatName}
                 subtitle={_copy('publicChat.subtitle', { defaultValue: 'Join the community conversation' })}
                 fee={0}
@@ -362,6 +398,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
                       : _copy('dm.shareKindCommunity', { defaultValue: 'Community' })}
                   fee={0}
                   status={rowStatus[key] || 'idle'}
+                  actionLabel={chooseLabel}
                   onSend={() => sendToGroup(group)}
                 />
               );
@@ -389,6 +426,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
                   verified={u?.isVerified || u?.is_verified}
                   fee={fee}
                   status={status}
+                  actionLabel={chooseLabel}
                   onSend={() => sendToConversation(conv)}
                 />
               );
@@ -415,6 +453,7 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
                   verified={user.isVerified || user.is_verified}
                   fee={perMessageFeeOf(user)}
                   status={status}
+                  actionLabel={chooseLabel}
                   onSend={() => sendToUser(user)}
                 />
               );
@@ -435,7 +474,27 @@ export function ShareToDmModal({ open, onOpenChange, url, aboveMoment }: ShareTo
   );
 }
 
+/** What is about to be shared: the pictures, or the first file's name, and the words. */
+function IncomingPreview({ share }: { share: SharedIn }) {
+  const [pictures, setPictures] = useState<string[]>([]);
+  useEffect(() => {
+    const urls = share.files.filter((f) => f.type.startsWith('image/')).slice(0, 4).map((f) => URL.createObjectURL(f));
+    setPictures(urls);
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, [share]);
+  const label = share.text || (pictures.length ? '' : share.files.find((f) => !f.type.startsWith('image/'))?.name);
+  const more = share.files.length - (pictures.length || 1);
+  return (
+    <div className="flex min-h-12 items-center gap-2" data-share-in-preview>
+      {pictures.map((src) => <img key={src} src={src} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />)}
+      {label && <p className="min-w-0 flex-1 whitespace-pre-line break-words text-sm text-zinc-300 line-clamp-2">{label}</p>}
+      {more > 0 && <span className="text-sm text-zinc-400">{`+${more}`}</span>}
+    </div>
+  );
+}
+
 function RecipientRow({
+  icon,
   avatarUrl,
   name,
   username,
@@ -450,6 +509,8 @@ function RecipientRow({
 }: {
   /** Replaces "Send" on the button, for rows that open a chat instead. */
   actionLabel?: string;
+  /** Stands in for the picture on rows that are a place, not a person. */
+  icon?: ReactNode;
   avatarUrl?: string;
   name: string;
   username?: string;
@@ -469,7 +530,7 @@ function RecipientRow({
       <Avatar className="w-10 h-10">
         {avatarUrl && <AvatarImage src={avatarUrl} />}
         <AvatarFallback className="bg-zinc-700 text-white font-medium">
-          {(name.startsWith('0x') ? name.charAt(2) : name.charAt(0)).toUpperCase()}
+          {icon ?? (name.startsWith('0x') ? name.charAt(2) : name.charAt(0)).toUpperCase()}
         </AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">

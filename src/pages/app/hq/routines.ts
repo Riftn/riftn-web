@@ -4,7 +4,7 @@ import { CHEST, HEAD, HIPS, NECK, type Pose, reach, set, sides, SPINE } from './
 
 /** Moves worked out joint by joint, on the beat of the celebration song. */
 export type Made = 'pogo' | 'floss' | 'robot' | 'wave' | 'pump' | 'shuffle' | 'disco' | 'stretch' | 'think' | 'nod' | 'tap' |
-  'hail' | 'bow' | 'clap' | 'shrug' | 'facepalm' | 'laugh' | 'salute' | 'fists' | 'heart' | 'shy' | 'shake' | 'tilt' | 'flex' | 'point' | 'beg' | 'remote' | 'eat' | 'smoke';
+  'bow' | 'clap' | 'shrug' | 'facepalm' | 'laugh' | 'salute' | 'fists' | 'heart' | 'shy' | 'shake' | 'tilt' | 'flex' | 'point' | 'beg' | 'remote' | 'eat' | 'smoke';
 
 const BEATS = 123.75 / 60;
 /** Slow out, slow in, between -1 and 1, once every two beats. */
@@ -111,13 +111,6 @@ export const made: Record<Made, (pose: Pose, time: number, seed: number) => void
     pose.hips.set(right ? -0.05 : 0.05, -0.03, 0.03); body(pose, [0.05, right ? -0.15 : 0.15, 0], [0.12, right ? -0.2 : 0.2, 0], [0.24, right ? -0.35 : 0.35, 0]);
     const phone = at(0.36, 1.07 + scroll, 0.4 + press * 0.025), key = at(0.13, 1, 0.26);
     place(pose, { hands: right ? [key, phone] : [phone, key], fists: 0.9 }); pose.fingers[right * 5 + 1] = 0.08;
-  },
-  /** A big hello with one arm. */
-  hail(pose, time, seed) {
-    const right = Math.round(seed * 10) % 2, sway = Math.sin(time * 8.5) * settle(time);
-    pose.hips.set(0, -0.01, 0); body(pose, [0, 0, 0], [-0.03, 0, right ? 0.05 : -0.05], [-0.05, 0, sway * 0.06]);
-    const up = at(0.34 + sway * 0.1, 1.86, 0.12), low = at(0.3, 0.96, 0.05);
-    place(pose, { hands: right ? [low, up] : [up, low], fists: 0.08 });
   },
   /** Down from the hips, one arm across. */
   bow(pose, time) {

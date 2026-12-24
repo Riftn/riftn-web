@@ -74,10 +74,12 @@ export interface ArcadeGameCredit {
 /** What the host must tell the player before it hands over the viewport. */
 export interface ArcadeGameCapability {
   ok: boolean;
-  /** Short, shouty reason. Rendered as the panel's kicker. */
+  /** Short, shouty reason. Rendered as the panel's kicker; '' for none. */
   reason: string;
   /** A sentence a non-technical player can act on. */
   detail: string;
+  /** It would run, only slowly: the panel offers to start it anyway. */
+  canTry?: boolean;
 }
 
 export interface ArcadeGame {
@@ -281,8 +283,9 @@ function requireHardwareWebgl(what: string, needsWebgl2: boolean): ArcadeGameCap
   if (gpu.software) {
     return {
       ok: false,
-      reason: _translateCopy("copy.54fc1b88ffd3", { defaultValue: "SOFTWARE RENDERING" }),
-      detail: _translateCopy("copy.7e12ec04a5ea", { defaultValue: "The GPU is not being used ({{value1}}). {{value2}} would run at a few frames per second. Enable hardware acceleration in the browser settings, then restart it.", value1: gpu.renderer, value2: what }),
+      reason: '',
+      detail: _translateCopy('arcade.slowBody', { defaultValue: 'This browser is not using your graphics card. Turn on hardware acceleration in its settings and restart it, or try the game anyway.' }),
+      canTry: true,
     };
   }
 

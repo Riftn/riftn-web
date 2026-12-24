@@ -33,6 +33,7 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { AppState } from '@/components/app/AppState';
 import { AdminRightsDialog } from './AdminRightsDialog';
 import { personName } from '@/lib/person-name';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 export interface AdministratorsTabProps {
   community: Community;
@@ -296,11 +297,11 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
         <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
           {owner ? (
             <OwnerRow member={owner} identity={profiles.get(owner.wallet_address.toLowerCase())} />
+          ) : isLoading ? (
+            <PageRowsLoading rows={1} label={t('communities.manage.loading', { defaultValue: 'Loading…' })} className="px-3 py-3" />
           ) : (
             <p className="text-center text-zinc-500 text-sm py-4">
-              {isLoading
-                ? t('communities.manage.loading', { defaultValue: 'Loading…' })
-                : t('communities.manage.noOwner', { defaultValue: 'No owner on record.' })}
+              {t('communities.manage.noOwner', { defaultValue: 'No owner on record.' })}
             </p>
           )}
         </div>
@@ -313,9 +314,7 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
         <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
           {admins.length === 0 ? (
             isLoading ? (
-              <p className="text-center text-zinc-500 text-sm py-4 px-3">
-                {t('communities.manage.loading', { defaultValue: 'Loading…' })}
-              </p>
+              <PageRowsLoading rows={3} label={t('communities.manage.loading', { defaultValue: 'Loading…' })} className="px-3 py-3" />
             ) : (
               <AppState
                 icon="accounts"

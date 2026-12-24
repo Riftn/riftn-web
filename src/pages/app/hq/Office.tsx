@@ -144,6 +144,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   const tv=useTv({game,sound,words:{off:kids?'':t('hq.tvOff','Tap to turn it on'),waiting:t('hq.tvWaiting','Tuning in'),gone:t('hq.tvGone','Back in a moment')}});
   inspecting.current=inspect;
   tvTapped.current=()=>{if(!kids)tv.toggle();};
+  useEffect(()=>{if(!arriving)game.current?.welcome();},[arriving]);
   const team=useTeam({game,sound,plan,tv:kids||arriving?null:tv,near:section<0 && !arriving?near:-1,desk,close:partying?-1:facing,busy:busyDesks.current,
     known:facts(live.data?.items??[],[wished ?? lists[0], ...lists.slice(1)].map(list=>((list??[]) as Row[]).filter(row=>!row.is_private && row.title).slice(0,8).map(({id,title})=>({id,title})))),
     alarm,crowd:together.people.length>0,people:together.people.length,embedded,elsewhere:together.state==='moved',lead:together.cue});

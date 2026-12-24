@@ -52,6 +52,7 @@ import { AutoSaveStatus } from '@/components/app/settings/AutoSaveStatus';
 import { CategoryBadge, categoryBadgeFor } from './ProfileNameBadges';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './badge-order.css';
 
 const ART = 28;
@@ -187,7 +188,7 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
   const body = (
     <>
       <div data-vaul-no-drag className="bo-scroll">
-        {!customs && <p className="bo-note">{t('common.loading', 'Loading...')}</p>}
+        {!customs && <PageRowsLoading rows={5} label={t('common.loading', 'Loading...')} className="py-3" />}
         {customs && empty && <p className="bo-note">{t('badgeOrder.empty', 'No badges by your name yet.')}</p>}
         {customs && !empty && (
           <>

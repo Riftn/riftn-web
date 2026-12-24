@@ -74,7 +74,7 @@ import { advanceAuthTrace, beginAuthTrace, clearAuthTrace, readAuthTrace } from 
 import { clearEngagementCaches } from '@/lib/clear-engagement-caches';
 import { clearPersistedQueryCache } from '@/lib/query-persist';
 import { supabase } from '@/integrations/supabase/client';
-import { oauthSessionCallbackAtLoad, SOCIAL_OAUTH_PENDING_KEY } from '@/lib/oauth-return';
+import { keepPlaceForRedirect, oauthSessionCallbackAtLoad, SOCIAL_OAUTH_PENDING_KEY } from '@/lib/oauth-return';
 import {
   activateWalletKey,
   addressFromProvider,
@@ -151,6 +151,8 @@ function authErrorText(error: unknown, fallback: string): string {
   if (error instanceof AuthCopyError) return message;
   // Already in the reader's language (lib/deleted-account).
   if ((error as { code?: unknown } | null)?.code === ACCOUNT_DELETED_CODE) return message;
+  // A server fault describes the server ("Error sending magic link email").
+  if (Number((error as { status?: unknown } | null)?.status) >= 500) return fallback;
   return readsEnglish() ? message : fallback;
 }
 
@@ -2945,6 +2947,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       sessionStorage.setItem(SOCIAL_OAUTH_PENDING_KEY, '1');
+      keepPlaceForRedirect();
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: supaProvider as any,
@@ -3005,12 +3008,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (wait !== null) return { alreadySent: true, retryInSeconds: wait };
         throw error;
       }
-      toast.success(_copy("copy.a4dffb5c574f", { defaultValue: "Magic link sent — check your email" }));
       return { alreadySent: false, retryInSeconds: EMAIL_CODE_RESEND_SECONDS };
     } catch (error: any) {
       console.error('Email login error:', error);
       authLogger.trace?.('identity-error', { reason: error?.message, code: error?.code });
-      toast.error(authErrorText(error, _translateCopy("copy.75e9dee5b710", { defaultValue: "Failed to send magic link. Please try again." })));
+      toast.error(authErrorText(error, _translateCopy('loginModal.phoneCheckFailed', { defaultValue: 'Could not send a code. Try again or use another sign-in method.' })));
       localStorage.removeItem(SUPA_LOGIN_PENDING_KEY);
       setConnectionSource(previousSource);
       restoreConnectionSource(previousSource);

@@ -22,7 +22,6 @@ import {
 import { PaymentTestModeBanner } from '@/components/PaymentTestModeBanner';
 import { PremiumCheckoutModal } from '@/components/premium/PremiumCheckoutModal';
 import { useAuth } from '@/contexts/AuthContext';
-import { toast } from 'sonner';
 import { usePlanFromLink } from '@/hooks/usePlanFromLink';
 
 const PREMIUM_PRICE_IDS = ['dehub_extra_monthly', 'dehub_family_monthly', 'dehub_xl_monthly'] as const;
@@ -119,8 +118,7 @@ export default function Premium() {
 
   const startCheckout = (priceId: string) => {
     if (!walletAddress) {
-      toast.error(t('premium.connectWalletToSubscribe'));
-      try { openLoginModal?.(); } catch {}
+      openLoginModal?.();
       return;
     }
     setCheckoutPriceId(priceId);

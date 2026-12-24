@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from "@/lib/ask-sign-in";
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
@@ -51,7 +52,9 @@ export function CloudProjectsDialog({ open, onOpenChange }: { open: boolean; onO
       {!!cloud.received?.protectedUndo && <p className="text-xs text-white/60">{t("editor.sharedTimeline.protectedUndo")}</p>}
       {cloud.sharedOwner && <div className="rounded-lg border border-white/15 bg-white/5 p-3 text-xs text-white/75"><p>{_copy("copy.1bd55b98c963", { defaultValue: "Editing a shared project. Save updates its cloud version; Save a copy makes your own project." })}</p><p className="mt-1 break-all">{_copy("copy.60d5bbcba717", { defaultValue: "Owner: " })}{cloud.sharedOwner}</p></div>}
       {cloud.mergeCopy && <div className="space-y-2 rounded-lg border border-white/15 p-3 text-xs text-white/75"><p>{_copy("copy.2bc16abfcfdb", { defaultValue: "Combined cloud version " })}{cloud.mergeCopy.revision}{_copy("copy.523dd62771d5", { defaultValue: " is ready. Your newer local edits were kept on this device." })}</p><Button size="sm" variant="outline" disabled={cloud.busy} onClick={()=>{void cloud.openMergeCopy();}}>{_copy("copy.b3c2885bf0d8", { defaultValue: "Open combined copy" })}</Button></div>}
-      {!cloud.available && <p className="text-sm text-white/60">{_copy("copy.b75175111b88", { defaultValue: "Sign in to use cloud projects." })}</p>}
+      {!cloud.available && (walletAddress
+        ? <p className="text-sm text-white/60">{_copy("copy.b75175111b88", { defaultValue: "Sign in to use cloud projects." })}</p>
+        : <Button variant="outline" onClick={() => askSignIn()}>{_copy("copy.b75175111b88", { defaultValue: "Sign in to use cloud projects." })}</Button>)}
       {cloud.busy && <p role="status" className="text-sm text-white/60">{_copy("copy.793c8566c71e", { defaultValue: "Transferring project…" })}</p>}
       {cloud.error && <p role="alert" className="text-sm text-red-300">{cloud.error}</p>}
       {cloud.saved && <p role="status" className="text-sm text-white/80">{_copy("copy.7114161df497", { defaultValue: "Cloud version saved." })}</p>}

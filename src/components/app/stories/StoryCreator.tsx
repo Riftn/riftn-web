@@ -64,7 +64,7 @@ const STICKER_SHAPES = ['→', '←', '↑', '↓', '↗', '↘', '➜', '○', 
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, page = false }: { onClose: () => void; /** Laid out in place on the create post page instead of over everything. */ page?: boolean; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number }) {
+export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, photo, page = false }: { onClose: () => void; /** Laid out in place on the create post page instead of over everything. */ page?: boolean; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; /** A picture made in the app: the editor starts with it. */ photo?: File }) {
   const { t } = useTranslation();
   const refreshShelf = useRefreshStoryShelf();
   const { data: storyCapabilities } = useQuery({
@@ -73,7 +73,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
     staleTime: 60_000,
     retry: false,
   });
-  const [media, setMedia] = useState<Media | null>(null);
+  const [media, setMedia] = useState<Media | null>(() => (photo ? { kind: 'photo', blob: photo, url: URL.createObjectURL(photo) } : null));
   const remixLabel = remixSource
     ? t('stories.remixing', { name: remixSource.name, defaultValue: "Remixing {{name}}'s story" })
     : undefined;
@@ -114,13 +114,13 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
           remixLabel={remixLabel}
           customLifetime={!!storyCapabilities?.supportsCustomLifetime} customAudience={!!storyCapabilities?.supportsCustomAudience} customPhotoDuration={!!storyCapabilities?.supportsPhotoDuration}
           onBack={() => {
-            if (media.postTokenId != null) { setConfirmDiscard(true); return; }
+            if (media.postTokenId != null || photo) { setConfirmDiscard(true); return; }
             if (media.blob) URL.revokeObjectURL(media.url);
             setMedia(null);
           }}
           onClose={onClose}
           page={page}
-          showClose={!page && media.postTokenId == null}
+          showClose={!page && media.postTokenId == null && !photo}
           onShared={() => refreshShelf()}
         />
       ) : postTokenId != null ? (

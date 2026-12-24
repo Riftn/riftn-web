@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Film, HardDrive, Replace } from "lucide-react";
@@ -176,8 +177,12 @@ export function MediaPanel() {
           )}
         </div>
       ) : (
-        <div className="mx-3 mb-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[10px] text-white/60">
-          <Lock className="h-3 w-3" />{_copy("copy.54489aa54a83", { defaultValue: "Sign in to store media in the cloud across devices." })}</div>
+        <button
+          type="button"
+          onClick={() => askSignIn()}
+          className="mx-3 mb-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-[10px] text-white/60 transition-colors [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white"
+        >
+          <Lock className="h-3 w-3 shrink-0" />{_copy("copy.54489aa54a83", { defaultValue: "Sign in to store media in the cloud across devices." })}</button>
       )}
 
       <div

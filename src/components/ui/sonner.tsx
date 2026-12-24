@@ -24,6 +24,13 @@ type ToasterProps = React.ComponentProps<typeof Sonner>;
 const TOASTER_DURATION_MS = 3000;
 
 /**
+ * Over every sheet, the sign-in one included (2147483646). Sonner's own layer
+ * is under it, so "Could not send a code" was said behind the sheet and the
+ * button just looked dead.
+ */
+const TOASTER_LAYER = 2147483647;
+
+/**
  * A second clock on every toast that hover cannot pause and `Infinity` cannot
  * stop; see lib/toast-lifetime for why sonner's own timer is not enough.
  * Restarts whenever the toast changes state, so a loading toast that becomes a
@@ -92,7 +99,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         theme={theme as ToasterProps["theme"]}
         className={["toaster group", isMobile ? "" : TOASTER_COLUMN_CLASSES].join(" ")}
         position={isMobile ? "top-right" : "top-center"}
-        style={isMobile ? undefined : ({ "--width": TOASTER_DESKTOP_WIDTH } as React.CSSProperties)}
+        style={{ zIndex: TOASTER_LAYER, ...(isMobile ? {} : { "--width": TOASTER_DESKTOP_WIDTH }) } as React.CSSProperties}
         duration={TOASTER_DURATION_MS}
         visibleToasts={3}
         expand

@@ -188,7 +188,6 @@ export function PricingSection({ showHeader = true }: Props) {
 
   const handleSelect = (priceId: string) => {
     if (!walletAddress) {
-      toast.error(t('pricing.signInToSubscribe'));
       openLoginModal?.();
       return;
     }
@@ -202,9 +201,6 @@ export function PricingSection({ showHeader = true }: Props) {
           <h2 className="text-3xl font-black tracking-tight text-white sm:text-5xl">
             {t('pricing.plansForEveryWorkflow')}
           </h2>
-          <p className="mt-3 text-sm text-white/60 sm:text-base">
-            {t('pricing.findTheRightFit')}
-          </p>
 
           <div
             className="mx-auto mt-6 inline-flex max-w-full items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1 backdrop-blur-xl"

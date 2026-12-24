@@ -16,7 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
 import { formatRelativeTime } from '@/i18n/date-locale';
-import { Clock, Headphones } from 'lucide-react';
+import { Headphones } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { BadgedName } from '@/components/app/BadgedName';
 import { StageCoverArt } from '@/components/app/stages/StageCoverArt';
@@ -71,10 +71,7 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
               {formatRelativeTime(endedAt, i18n.language, 'short')}
             </time>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-lg bg-white/10">
-              <Clock className="w-3 h-3 text-zinc-400" />
-              <span className="text-zinc-400 text-[10px] font-medium">{t('stages.ended')}</span>
-            </span>
+            <span className="text-[11px] text-zinc-400">{t('stages.ended')}</span>
           )}
           {!!space.total_listens && (
             <span className="flex items-center gap-1 text-zinc-400 text-[11px]">

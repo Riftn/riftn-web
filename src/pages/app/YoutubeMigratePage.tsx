@@ -62,6 +62,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { payRiftn, toastTokensShort } from '@/lib/riftn-pay';
 import { useAuth } from '@/contexts/AuthContext';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import dehubCoin from '@/assets/dehub-coin.png';
 
@@ -245,6 +246,10 @@ export default function YoutubeMigratePage() {
   }, []);
 
   const handleListChannel = useCallback(async () => {
+    if (!isAuthenticated && !(channelUrl.trim() && ownershipConfirmed)) {
+      askSignIn();
+      return;
+    }
     if (!channelUrl.trim()) {
       toast.error(t('migrate.errNoUrl'));
       return;
@@ -278,7 +283,7 @@ export default function YoutubeMigratePage() {
         setStage('idle');
       }
     });
-  }, [channelUrl, ownershipConfirmed, fetchVideos, requireAuth]);
+  }, [channelUrl, ownershipConfirmed, fetchVideos, requireAuth, isAuthenticated]);
 
   const pollCharge = useCallback((chargeId: string) => {
     pollRef.current = setInterval(async () => {
@@ -595,7 +600,7 @@ export default function YoutubeMigratePage() {
             <Button
               variant="glass"
               onClick={handleListChannel}
-              disabled={stage === 'fetching' || !channelUrl.trim() || !ownershipConfirmed}
+              disabled={stage === 'fetching' || (isAuthenticated && (!channelUrl.trim() || !ownershipConfirmed))}
               className="self-start h-auto min-h-10 max-w-full whitespace-normal"
             >
               {stage === 'fetching' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

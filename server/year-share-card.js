@@ -1,13 +1,18 @@
 import { postCardData, plainPostText, profileCardData, wrapBold, textWidth } from './post-share-card.js';
 import { publicProfileBadges } from './post-share-details.js';
 
-export const YEAR_CARD_VERSION = 'v3';
+export const YEAR_CARD_VERSION = 'v4';
 const DIGITS = 4;
 /** Pictures looked at before four are chosen: enough to skip dark and repeated ones. */
 export const YEAR_CANDIDATES = 20;
 
 export function yearShareImageUrl(handle, year) {
   return `https://riftn.com/_og/year/${YEAR_CARD_VERSION}/${encodeURIComponent(handle)}/${year}.png`;
+}
+
+/** Off until the person switches their link picture on for that year. */
+export function yearIsShared(account, year) {
+  return Array.isArray(account?.sharedYears) && account.sharedYears.includes(Number(year));
 }
 
 /** What a stranger may see of someone's year: name, picture, badge and the pictures of their open posts. */

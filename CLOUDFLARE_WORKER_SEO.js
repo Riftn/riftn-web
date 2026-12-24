@@ -12,7 +12,7 @@ import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
 import { jobCardFacts } from './server/job-share-card.js';
 import { findJob, jobCardUrl, jobPath } from './src/lib/careers-links.ts';
-import { yearShareImageUrl } from './server/year-share-card.js';
+import { yearIsShared, yearShareImageUrl } from './server/year-share-card.js';
 import { publicThreadAllowed, applyPostShareImage, applyProfileShareImage, postShareImageUrl, profileShareImageUrl } from './server/post-share-card.js';
 import { readableSlug, listingPreview, proposalSummary, requestPreview, searchCopy, searchDocument } from './server/search-copy.js';
 import { feedbackPage } from './server/feedback-page.js';
@@ -9123,7 +9123,7 @@ async function handleRequest(request, env, ctx) {
     const { handleProfileShareImage } = await import('./server/post-share-image.js');
     return handleProfileShareImage(request, env, ctx, profileCard[1], fetchAccountInfo);
   }
-  const yearCard = pathname.match(/^\/_og\/year\/v[123]\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
+  const yearCard = pathname.match(/^\/_og\/year\/v[1234]\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
   if (yearCard) {
     const { handleYearShareImage } = await import('./server/year-share-image.js');
     return handleYearShareImage(request, env, ctx, yearCard[1], yearCard[2], fetchAccountInfo, fetchShareBadgePrice);
@@ -9236,26 +9236,27 @@ async function handleRequest(request, env, ctx) {
   const userAgent = request.headers.get('User-Agent') || '';
   const forceApp = url.searchParams.get(APP_ESCAPE_PARAM) === '1';
   const isBot = !forceApp && isCrawlerUa(userAgent);
-  // The page itself only opens for its owner, so a preview says whose year it
-  // is and nothing about what is in it.
+  // The page itself only opens for its owner. A preview names nobody until that
+  // person switches their link picture on, and never says what is in the year.
   const yearPage = pathname.match(YEAR_PAGE);
   if (yearPage && ['GET', 'HEAD'].includes(request.method) && couldBeProfileSegment(yearPage[1].toLowerCase(), SYSTEM_ROUTES)) {
     if (!isBot) return noindexShell(await guardNext());
     const [, handle, year] = yearPage;
-    const title = `@${handle}'s ${year} on Riftn`;
+    const shared = yearIsShared(await fetchAccountInfo(handle), year);
+    const title = shared ? `@${handle}'s ${year} on Riftn` : `Your ${year} on Riftn`;
     const description = `A look back at ${year} on Riftn: hours watched, favourite people, the biggest post and more.`;
     return guard(new Response(entityHtml({
       canonicalUrl: `${APP_URL}/${handle}/${year}wrapup`,
       title,
       description,
-      image: yearShareImageUrl(handle, year),
+      image: shared ? yearShareImageUrl(handle, year) : shareImage('fallback'),
       jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, url: `${APP_URL}/${handle}/${year}wrapup` },
-      breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)}</a>`,
+      breadcrumb: `<a href="${APP_URL}">Riftn</a>${shared ? ` › <a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)}</a>` : ''}`,
       heading: title,
-      bodyHtml: `<p>${description}</p><p><a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)} on Riftn</a></p>`,
+      bodyHtml: `<p>${description}</p>${shared ? `<p><a href="${APP_URL}/${encodeURIComponent(handle)}">@${escHtml(handle)} on Riftn</a></p>` : ''}`,
       noindex: true,
     }), { status: 200, headers: {
-      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, s-maxage=3600', 'Vary': 'User-Agent', 'X-Robots-Tag': 'noindex, follow',
+      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'Vary': 'User-Agent', 'X-Robots-Tag': 'noindex, follow',
     } }));
   }
   // Consolidate only the public landing pages. Preserve TV mode, deep links,
@@ -9297,6 +9298,17 @@ async function handleRequest(request, env, ctx) {
       'X-Robots-Tag': 'noindex',
     },
   }));
+  // The same miss, opened by a person: the app answers it better than a bare
+  // page can (a free username is offered to them there), so they get the app
+  // under the same 404.
+  const missingInApp = async () => {
+    const shell = await noindexShell(await guardNext());
+    if (shell.status !== 200) return shell;
+    const response = new Response(shell.body, { status: 404, headers: shell.headers });
+    response.headers.set('X-Robots-Tag', 'noindex');
+    response.headers.append('Vary', 'User-Agent');
+    return response;
+  };
   // A post the API confirms is gone answers 410, so search engines drop it
   // on the first visit instead of re-checking a 404 for weeks.
   const entityGone = () => guard(new Response(buildFallbackHtml(pathname, request.url), {
@@ -9351,7 +9363,7 @@ async function handleRequest(request, env, ctx) {
           const id = await resolveArticleSlugTokenId(slug, 1200);
           return id === undefined ? undefined : id !== null;
         }, checkHold);
-        if (there === false) return entityNotFound();
+        if (there === false) return missingInApp();
       }
       const segment = pathname.split('/').filter(Boolean);
       if (segment.length === 1 && couldBeProfileSegment(segment[0], SYSTEM_ROUTES)) {
@@ -9364,7 +9376,7 @@ async function handleRequest(request, env, ctx) {
           if (result?.status === 404) return false;
           return result?.ok ? true : undefined;
         }, checkHold);
-        if (there === false) return entityNotFound();
+        if (there === false) return missingInApp();
       }
     }
     // These URLs serve different bodies per UA; without Vary a fronting CDN

@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { ShelfEntry, StoryAuthor, StoryItem } from '@/lib/api/dehub/stories';
 import type { ActivityKind } from './activity';
-import type { YearSlide } from './year/year';
+import type { YearShare, YearSlide } from './year/year';
 
 /**
  * Activity that plays inside the Moments viewer (owner 2026-12-21): a live,
@@ -44,6 +44,8 @@ export interface ActivityPlay {
   live?: { streamId: string; urls: string[]; tokenId?: number };
   /** A page of "Your year". */
   year?: YearSlide;
+  /** What its share sheet sends out. The main button opens that sheet. */
+  yearShare?: YearShare;
   show?: ActivityShow;
   /** Remind me, or Going / Maybe / Can't, at the foot of the page. */
   toggle?: ActivityToggle;

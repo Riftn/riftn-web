@@ -182,7 +182,7 @@ export function useSound() {
     hush(who);
     const { speaker, buffer } = found, { loud, side } = reachOf(who);
     const source = new AudioBufferSourceNode(speaker, { buffer });
-    const volume = new GainNode(speaker, { gain: typeof from === 'string' ? 1 : level(buffer) });
+    const volume = new GainNode(speaker, { gain: typeof from === 'string' && from.startsWith('/') ? 1 : level(buffer) });
     const reach = new GainNode(speaker, { gain: loud }), place = new StereoPannerNode(speaker, { pan: side });
     place.connect(reach).connect(speaker.destination);
     const done = machine(speaker, who, source.connect(volume), place);

@@ -125,9 +125,10 @@ import { useKidsMode } from '@/hooks/use-kids-mode';
 import { CallAccessSetting } from '@/components/app/settings/CallAccessSetting';
 import { RingtoneSetting } from '@/components/app/settings/RingtoneSetting';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing } from 'lucide-react';
+import { Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing, CheckCheck } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
+import { useEveryTick } from '@/lib/chat-every-tick-pref';
 import { useShortsWhole } from '@/lib/shorts-whole-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
@@ -346,6 +347,7 @@ import { ConnectedAppsSetting } from '@/components/app/settings/ConnectedAppsSet
 import { OwnAiKeysSetting } from '@/components/app/settings/OwnAiKeysSetting';
 
 import { formatCount } from '@/lib/format-count';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 /** `initialTab` opens a tab directly (the full-screen chat opens Messages). */
 export default function SettingsPage({ initialTab }: { initialTab?: string } = {}) {
   const { t: _copy } = _useCopy();
@@ -2548,8 +2550,7 @@ function BlockedUsersSection() {
       <h3 className={SETTINGS_HEADING_CLASS}>
         <Ban className="size-4" />{_copy("copy.34e1447eb1e2", { defaultValue: "Blocked Users" })}</h3>
       {isLoading ? (
-        <div className="flex items-center gap-2 text-zinc-500 text-sm py-4">
-          <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.47d2a515ef2f", { defaultValue: "Loading..." })}</div>
+        <PageRowsLoading rows={3} label={_copy("copy.47d2a515ef2f", { defaultValue: "Loading..." })} className="py-3" />
       ) : items.length === 0 ? (
         <p className="text-zinc-500 text-sm py-2">{_copy("copy.3aac05abe9c2", { defaultValue: "You haven't blocked anyone." })}</p>
       ) : (
@@ -4388,6 +4389,21 @@ function SmartRepliesToggle() {
   );
 }
 
+function EveryTickToggle() {
+  const { t } = useTranslation();
+  const [on, setOn] = useEveryTick();
+  return (
+    <SettingsRow
+      as="label"
+      icon={<CheckCheck />}
+      anchor="every-tick"
+      title={t('settings.everyTick', 'Time and ticks on every message')}
+      description={t('settings.everyTickDesc', 'Usually only the last message in a row shows them. Turn on to see them under each one.')}
+      action={<Switch checked={on} onCheckedChange={setOn} />}
+    />
+  );
+}
+
 function MessagesSettings() {
   const { statusesHidden } = useActivityShelfPreferences();
   const { t } = useTranslation();
@@ -4480,6 +4496,7 @@ function MessagesSettings() {
             action={<Switch checked={!statusesHidden} onCheckedChange={show => setActivityBarHidden(!show, 'status')} />}
           />
           <SmartRepliesToggle />
+          <EveryTickToggle />
           <SettingsRow
             icon={<Lock />}
             anchor="e2e-encryption"

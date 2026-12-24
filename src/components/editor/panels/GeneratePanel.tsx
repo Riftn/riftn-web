@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEditorStore } from '@/store/editorStore';
@@ -205,7 +206,8 @@ export function GeneratePanel() {
 
   const run = useCallback(() => {
     if (!canRun) {
-      if (blockingIssue) toast.error(blockingIssue);
+      if (!isAuthenticated && prompt.trim()) askSignIn();
+      else if (blockingIssue) toast.error(blockingIssue);
       return;
     }
     if (kind === 'image') setImagePaywallOpen(true);
@@ -218,7 +220,7 @@ export function GeneratePanel() {
       setPanel('library');
       toast.success(_copy('copy.241a018b66a8', { defaultValue: 'Generating. It lands in the Generations tab.' }));
     } else void runVoice();
-  }, [canRun, blockingIssue, kind, runVoice, prompt, musicSeconds, instrumental, sfxSeconds, sfxLoop, startAudio, setPanel, t, _copy]);
+  }, [canRun, blockingIssue, isAuthenticated, kind, runVoice, prompt, musicSeconds, instrumental, sfxSeconds, sfxLoop, startAudio, setPanel, t, _copy]);
 
   const runMusic = useCallback((txHash: string) => {
     if (!musicDraft) return;

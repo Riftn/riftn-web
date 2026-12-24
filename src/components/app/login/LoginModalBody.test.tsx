@@ -139,28 +139,57 @@ it.each([
   verify.mockClear();
   render(<SheetBody initialStep={step} />);
   const field = screen.getByRole('textbox');
-  fireEvent.change(field, { target: { value: input } });
+  await act(async () => { fireEvent.change(field, { target: { value: input } }); });
   expect((field as HTMLInputElement).value).toBe('012345');
-  await act(async () => {
-    fireEvent.click(field.closest('form')!.querySelector('button[type="submit"]')!);
-  });
+  // The email code goes in by itself. The text code waits for the button while
+  // its passkey offer is unanswered.
+  if (step === 'phone-code') {
+    expect(verify).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(field.closest('form')!.querySelector('button[type="submit"]')!);
+    });
+  }
   expect(verify).toHaveBeenCalledTimes(1);
   expect(verify.mock.calls[0][1]).toBe('012345');
+});
+
+it('checks a text code by itself once the passkey offer is taken', async () => {
+  auth.verifyPhoneOtp.mockClear();
+  render(<SheetBody initialStep="phone-code" />);
+  fireEvent.click(screen.getByRole('checkbox'));
+  await act(async () => { fireEvent.change(screen.getByRole('textbox'), { target: { value: '012345' } }); });
+  expect(auth.verifyPhoneOtp).toHaveBeenCalledTimes(1);
+  expect(auth.verifyPhoneOtp.mock.calls[0].slice(1)).toEqual(['012345', true]);
 });
 
 it.each(['65', '654321'])('submits a pasted email code in place of %s', async (previous) => {
   auth.verifyEmailOtp.mockClear();
   render(<SheetBody initialStep="email-waiting" />);
   const field = screen.getByRole('textbox') as HTMLInputElement;
-  fireEvent.change(field, { target: { value: previous } });
+  await act(async () => { fireEvent.change(field, { target: { value: previous } }); });
+  auth.verifyEmailOtp.mockClear();
   // The browser inserts clipboard text at the caret unless paste is handled.
   const text = '012 345';
-  if (fireEvent.paste(field, { clipboardData: { getData: () => text } })) {
-    fireEvent.change(field, { target: { value: field.value + text } });
-  }
-  expect(auth.verifyEmailOtp).not.toHaveBeenCalled();
-  await act(async () => { fireEvent.submit(field.form!); });
+  await act(async () => {
+    if (fireEvent.paste(field, { clipboardData: { getData: () => text } })) {
+      fireEvent.change(field, { target: { value: field.value + text } });
+    }
+  });
   expect(auth.verifyEmailOtp.mock.calls.map(call => call[1])).toEqual(['012345']);
+});
+
+it('checks a code once while it is being checked, and says so when it was wrong', async () => {
+  let fail: (reason: Error) => void = () => {};
+  auth.verifyEmailOtp.mockReset().mockImplementationOnce(() => new Promise((_, reject) => { fail = reject; }));
+  render(<SheetBody initialStep="email-waiting" />);
+  const field = screen.getByRole('textbox') as HTMLInputElement;
+  await act(async () => { fireEvent.change(field, { target: { value: '012345' } }); });
+  await act(async () => { fireEvent.submit(field.form!); });
+  expect(auth.verifyEmailOtp).toHaveBeenCalledTimes(1);
+  await act(async () => { fail(new Error('Token has expired or is invalid')); });
+  expect(screen.getByText('loginModal.codeExpiredOrReplaced')).toBeInTheDocument();
+  expect(field.value).toBe('012345');
+  auth.verifyEmailOtp.mockReset();
 });
 
 it('keeps the code on a limited email resend and clears it after replacement', async () => {
@@ -177,7 +206,7 @@ it('keeps the code on a limited email resend and clears it after replacement', a
     await act(async () => { fireEvent.submit(address.form!); });
     act(() => { vi.advanceTimersByTime(60000); });
     const field = screen.getByRole('textbox') as HTMLInputElement;
-    fireEvent.change(field, { target: { value: '012345' } });
+    await act(async () => { fireEvent.change(field, { target: { value: '012345' } }); });
     const resend = screen.getByRole('button', { name: 'loginModal.resendEmailCode' });
     await act(async () => { fireEvent.click(resend); });
     expect(field.value).toBe('012345');

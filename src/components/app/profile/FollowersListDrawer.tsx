@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { personMenu } from '@/lib/item-menu';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -647,7 +648,7 @@ export function FollowersListDrawer({
 
   const handleFollowToggle = (user: UserListItem) => {
     if (!isAuthenticated) {
-      toast.error(t('follow.logInFirst'));
+      askSignIn();
       return;
     }
     const name = nameOf(user);

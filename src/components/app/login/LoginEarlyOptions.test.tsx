@@ -34,6 +34,7 @@ vi.mock('@/components/ui/drawer', () => ({
   Drawer: ({ children, open }: { children: ReactNode; open: boolean }) => (open ? <>{children}</> : null),
   DrawerContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   DrawerHeader: ({ children }: { children: ReactNode }) => <header>{children}</header>,
+  DrawerClose: ({ children, ...props }: { children: ReactNode; className?: string }) => <button type="button" {...props}>{children}</button>,
   DrawerTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
   warmDeferredSheets: vi.fn(),
 }));

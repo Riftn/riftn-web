@@ -22,7 +22,7 @@ describe('default theme', () => {
   beforeEach(() => localStorage.clear());
 
   it.each([
-    ['a new visitor', null, null, 'winter', true],
+    ['a new visitor', null, null, 'winter', false],
     ["an old visitor's unpicked System", 'system', null, 'winter', true],
     ['an account that never picked', 'system', { dimLights: true }, 'winter', true],
     ['an account that picked System', 'system', { theme: 'system' }, 'system', false],
@@ -51,7 +51,16 @@ describe('default theme', () => {
     expect(startingTheme()).toBe('system');
   });
 
+  it('tells a new visitor only once they are signed in', () => {
+    startingTheme();
+    expect(winterNoticeDue()).toBe(false);
+    expect(winterNoticeDue(true)).toBe(true);
+    markWinterNoticeSeen();
+    expect(winterNoticeDue(true)).toBe(false);
+  });
+
   it('shows the notice once', () => {
+    localStorage.setItem('dehub.theme', 'system');
     startingTheme();
     expect(winterNoticeDue()).toBe(true);
     markWinterNoticeSeen();

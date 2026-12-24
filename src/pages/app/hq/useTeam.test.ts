@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { desks } from './floor';
 import { lines, news, talks } from './lines';
 import type { Work } from './live';
-import { draw, heardOf, pickNew } from './bag';
+import { draw, heardIt, heardOf, pickFrom, pickNew, wasHeard } from './bag';
 import { facts, nextNews } from './useTeam';
 
 const recorded = (file: string) => existsSync('public/sounds/hq/voices/' + file + '.mp3');
@@ -23,6 +23,13 @@ describe('the HQ team talking', () => {
     expect(heardOf('visits', 1000)).toHaveLength(1000);
     expect(pickNew('visits', 1000)).toBeLessThan(1000);
     expect(heardOf('visits', 1000)).toEqual([]);
+  });
+  it('picks from those who are in, and starts only those again once they have all been heard', () => {
+    [1, 2, 3].forEach(at => heardIt('lunch', at));
+    expect(pickFrom('lunch', [1, 2, 7])).toBe(7);
+    expect([1, 2]).toContain(pickFrom('lunch', [1, 2]));
+    expect(wasHeard('lunch', 3)).toBe(true);
+    expect(wasHeard('lunch', 1)).toBe(false);
   });
 
   it('has a recording for every line', () => {

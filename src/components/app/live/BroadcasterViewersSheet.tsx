@@ -7,6 +7,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/compone
 import { useAuth } from '@/contexts/AuthContext';
 import { getBroadcasterViewers, getStreamAudience, type BroadcasterViewers, type ViewerPeriod } from '@/lib/api/dehub/livestream';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface Props {
   streamId: string;
@@ -68,7 +69,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
       )}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" key={`${period}:${offset}`} data-vaul-no-drag data-drawer-pull>
         {query.isPending || waitingForRoom ? (
-          <p role="status" className="py-4 text-sm text-muted-foreground">{t('common.loading', 'Loading…')}</p>
+          <PageRowsLoading rows={5} label={t('common.loading', 'Loading…')} className="py-3" />
         ) : query.isError && !roomViewers.length ? (
           <div className="space-y-2 py-4">
             <p role="status" className="text-sm text-muted-foreground">{t('liveAudience.viewersFailed', 'Could not load viewers.')}</p>

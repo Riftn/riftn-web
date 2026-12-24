@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 /**
  * People results drawn as the follow-suggestion cards (banner, avatar, name,
  * handle, bio, followers, Follow), so a person found by search looks the same
@@ -59,11 +60,11 @@ export const SearchPeopleCards = memo(function SearchPeopleCards({ users, layout
 
   const follow = useCallback((u: SuggestedAccount) => {
     if (!isAuthenticated) {
-      toast(_copy('copy.peoplesearch.signin', { defaultValue: 'Sign in to follow people' }));
+      askSignIn();
       return;
     }
     void toggleFollowFor(queryClient, u.address, false, { name: u.displayName || u.username });
-  }, [isAuthenticated, queryClient, _copy]);
+  }, [isAuthenticated, queryClient]);
 
   const cards = users
     .filter((u) => u.id && u.id.toLowerCase() !== me)

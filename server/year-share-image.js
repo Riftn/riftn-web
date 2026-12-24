@@ -1,9 +1,10 @@
 import { Resvg } from '@resvg/resvg-wasm';
 import { resvgReady } from './resvg.js';
 import { brandCard, bytesToUri, loadAssets, loadCdnImage, renderPng, shareBadgeAsset } from './post-share-image.js';
-import { YEAR_CARD_VERSION, pickYearPictures, renderYearCardSvg, yearCardData, yearFillSvg, yearPictureReads, yearThumbsSvg, yearWordsSvg } from './year-share-card.js';
+import { YEAR_CARD_VERSION, pickYearPictures, yearIsShared, renderYearCardSvg, yearCardData, yearFillSvg, yearPictureReads, yearThumbsSvg, yearWordsSvg } from './year-share-card.js';
 
-const PAGE = 'public, max-age=300, s-maxage=1800';
+// Short, because switching the picture off has to take it down.
+const PAGE = 'public, max-age=60';
 const FRESH = 30 * 60_000;
 const picture = (url, width, height) => loadCdnImage(url, { limit: 3_000_000, timeout: 5000, resize: { width, height, fit: 'cover', format: 'jpeg', quality: 84 } });
 
@@ -40,7 +41,11 @@ function wordsEnd(svg, fontBuffers) {
   finally { box?.free?.(); renderer.free(); }
 }
 
-/** /_og/year/<version>/<handle>/<year>.png: the link picture for someone's year. */
+/**
+ * /_og/year/<version>/<handle>/<year>.png: the link picture for someone's year.
+ * A year is private, so anyone who has not switched theirs on gets Riftn's own
+ * card, and so does a lookup that fails: guessing an address shows nothing.
+ */
 export async function handleYearShareImage(request, env, ctx, handle, year, fetchAccount, price) {
   const headers = { 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' };
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS' } });
@@ -52,17 +57,22 @@ export async function handleYearShareImage(request, env, ctx, handle, year, fetc
     hit.headers.set('Cache-Control', PAGE);
     return hit;
   };
-  // A link preview gives up after a few seconds, so a card drawn in the last half hour goes out before anything is looked up.
-  const last = await cache?.match(latest).catch(() => null);
+  const [account, last] = await Promise.all([
+    fetchAccount(handle).then((found) => found || fetchAccount(handle)).catch(() => null),
+    cache?.match(latest).catch(() => null),
+  ]);
+  if (!yearIsShared(account, year)) {
+    if (last) ctx.waitUntil(cache.delete(latest).catch(() => {}));
+    try { return await brandCard(request, env, headers, 'private'); }
+    catch { return new Response('Share image temporarily unavailable', { status: 503, headers: { ...headers, 'Retry-After': '30' } }); }
+  }
+  // A link preview gives up after a few seconds, so a card drawn in the last half hour goes out as it is.
   if (last && Date.now() - Number(last.headers.get('X-DeHub-Drawn')) < FRESH) return answer(last);
   try {
-    const account = await fetchAccount(handle) || await fetchAccount(handle);
-    // A lookup that fails must not swap someone's card for the brand's. The stored one lasts six hours at most.
-    if (!account && last) return answer(last);
     // A slow post list must not cost the person their card: their own picture fills the digits.
     let complete = true;
     const [posts, tokenPrice] = await Promise.all([
-      account ? openPosts(account.address).catch(() => { complete = false; return []; }) : [],
+      openPosts(account.address).catch(() => { complete = false; return []; }),
       price?.().catch(() => null),
     ]);
     const data = yearCardData(account, posts, year, tokenPrice?.prices?.DHB);

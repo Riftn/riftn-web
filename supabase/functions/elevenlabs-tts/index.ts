@@ -33,6 +33,7 @@ import { prepareSpeechAudio, speechProviderFormat } from '../_shared/speech-audi
 const MAX_TEXT_CHARS = 5000;
 
 const ALLOWED_MODELS = new Set([
+  'eleven_v4',
   'eleven_v3',
   'eleven_multilingual_v2',
   'eleven_turbo_v2_5',
@@ -49,6 +50,14 @@ function num(value: unknown, min: number, max: number, fallback: number): number
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
+  }
+
+  // An unknown model quietly becomes the default below. Callers that need one
+  // particular model read this list first.
+  if (req.method === 'GET') {
+    return new Response(JSON.stringify({ models: [...ALLOWED_MODELS] }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 
   // Authenticate before spending an ElevenLabs character budget. This endpoint
@@ -128,13 +137,16 @@ Deno.serve(async (req) => {
     const settings: Record<string, unknown> = {
       stability: num(voiceSettings?.stability, 0, 1, 0.5),
       similarity_boost: num(voiceSettings?.similarity, 0, 1, 0.75),
-      style: num(voiceSettings?.style, 0, 1, 0.3),
-      use_speaker_boost: voiceSettings?.speakerBoost !== false,
     };
+    // v4 only takes the two above.
+    if (model !== 'eleven_v4') {
+      settings.style = num(voiceSettings?.style, 0, 1, 0.3);
+      settings.use_speaker_boost = voiceSettings?.speakerBoost !== false;
+    }
     // v3 paces itself from the tags and the punctuation; sending a speed
     // multiplier alongside it is rejected outright, so it is only ever sent to
     // the models that accept one.
-    if (model !== 'eleven_v3' && voiceSettings?.speed !== undefined) {
+    if (model !== 'eleven_v3' && model !== 'eleven_v4' && voiceSettings?.speed !== undefined) {
       settings.speed = num(voiceSettings.speed, 0.7, 1.2, 1.0);
     }
 

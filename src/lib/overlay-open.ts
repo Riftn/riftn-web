@@ -41,6 +41,9 @@ export function useAnyOverlayOpen(): boolean {
   return React.useSyncExternalStore(subscribeOverlay, hasOverlay);
 }
 
+/** The same, for handlers that only need to know at the moment they run. */
+export const isAnyOverlayOpen = hasOverlay;
+
 /** Mount inside an overlay's portal (or open-only JSX) to register it. */
 export function OverlayOpenTracker(): null {
   React.useEffect(() => {

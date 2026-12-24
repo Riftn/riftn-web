@@ -45,6 +45,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import {
   CONVERTER_SOURCES,
@@ -308,6 +309,10 @@ function ConverterSession() {
   );
 
   const handleSubmit = () => {
+    if (!isAuthenticated && !url.trim()) {
+      askSignIn();
+      return;
+    }
     // Checked here as well as on the server so a link from a platform we do
     // not take is answered in the box rather than after a round trip. The
     // server re-detects regardless; this is speed, not enforcement.
@@ -512,7 +517,7 @@ function ConverterSession() {
           <Button
             variant="glass"
             onClick={handleSubmit}
-            disabled={submitting || !url.trim()}
+            disabled={submitting || (isAuthenticated && !url.trim())}
             className="w-full"
           >
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

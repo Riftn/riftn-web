@@ -6,6 +6,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { loginClipLanes } from '@/lib/login-clip-lanes';
+import { createClipBudget, useClipBudget, type ClipBudget } from '@/lib/clip-budget';
 import { LOGIN_CLIP_IDS } from './login-clip-assets';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -22,7 +23,10 @@ type ClipName = typeof LOGIN_CLIP_IDS[number];
  * opening frame were most of the delay between tap and sheet. Until its first
  * frame is ready the tile stays plain; the clip then fades in over it. Once built, a clip stays so drifting back does not refetch.
  *
- * Reduced motion keeps the stills and stops the lanes.
+ * How many play at once is up to the machine (lib/clip-budget): a slow one
+ * keeps the stills, so the form under them stays quick.
+ *
+ * Reduced motion stops the lanes; the clips are the picture and keep playing.
  * The wall is decoration behind the sign-in form, never a player: a clip only
  * shows once it is actually playing, it never takes taps, and when the
  * browser refuses to start it on its own (iPhone Low Power Mode, in-app
@@ -74,12 +78,14 @@ function stillSettled() {
   if (stillsPending === 0) stillsListeners.forEach((fn) => fn());
 }
 
-const Clip = memo(function Clip({ name, blur, postersOnly }: { name: ClipName; blur?: string; postersOnly: boolean }) {
+const Clip = memo(function Clip({ name, blur, postersOnly, budget }: { name: ClipName; blur?: string; postersOnly: boolean; budget: ClipBudget }) {
   const tileRef = useRef<HTMLDivElement>(null);
   const posterRef = useRef<HTMLImageElement>(null);
   const ref = useRef<HTMLVideoElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [allowed, setAllowed] = useState(false);
+  const [built, setBuilt] = useState(false);
   const [ready, setReady] = useState(false);
   const [stillIn, setStillIn] = useState(false);
   const [logoIn, setLogoIn] = useState(false);
@@ -109,7 +115,13 @@ const Clip = memo(function Clip({ name, blur, postersOnly }: { name: ClipName; b
     const t = setTimeout(allIn, 5000);
     return () => { live = false; clearTimeout(t); stillsListeners.delete(allIn); settleStill(); };
   }, [postersOnly]);
-  const mountVideo = !postersOnly && loaded && stillIn && logoIn;
+  const wantsToPlay = !postersOnly && loaded && visible && stillIn && logoIn;
+  useEffect(() => {
+    if (!wantsToPlay) return;
+    const leave = budget.want((yes) => { setAllowed(yes); if (yes) setBuilt(true); });
+    return () => { leave(); setAllowed(false); };
+  }, [wantsToPlay, budget]);
+  const mountVideo = !postersOnly && built;
   useEffect(() => {
     const tile = tileRef.current;
     if (postersOnly || !tile) return;
@@ -136,14 +148,14 @@ const Clip = memo(function Clip({ name, blur, postersOnly }: { name: ClipName; b
     // React does not reflect `muted` as an attribute, and Safari refuses to
     // autoplay a video it cannot see is muted.
     video.muted = true;
-    if (!visible) { video.pause(); return; }
+    if (!allowed) { video.pause(); return; }
     let cancelled = false;
     // Older engines (and jsdom) return nothing from play() rather than a promise.
     video.play()?.catch?.(() => {
       if (!cancelled) setReady(false);
     });
     return () => { cancelled = true; };
-  }, [mountVideo, visible]);
+  }, [mountVideo, allowed]);
   return (
     <div
       ref={tileRef}
@@ -186,10 +198,10 @@ const Clip = memo(function Clip({ name, blur, postersOnly }: { name: ClipName; b
   );
 });
 
-function Lane({ clips, reverse, blurs, postersOnly }: { clips: ClipName[]; reverse?: boolean; blurs: Record<string, string> | null; postersOnly: boolean }) {
+function Lane({ clips, reverse, blurs, postersOnly, budget }: { clips: ClipName[]; reverse?: boolean; blurs: Record<string, string> | null; postersOnly: boolean; budget: ClipBudget }) {
   return (
     <div className={reverse ? 'login-stack__lane login-stack__lane--down' : 'login-stack__lane'}>
-      {[...clips, ...clips].map((name, i) => <Clip key={`${i}-${name}`} name={name} blur={blurs?.[name]} postersOnly={postersOnly} />)}
+      {[...clips, ...clips].map((name, i) => <Clip key={`${i}-${name}`} name={name} blur={blurs?.[name]} postersOnly={postersOnly} budget={budget} />)}
     </div>
   );
 }
@@ -229,8 +241,11 @@ export function LoginShortsStack({ headline, active = true }: { headline?: Login
     sync();
     return () => document.removeEventListener('visibilitychange', sync);
   }, []);
-  const paused = !active || hidden || reduced;
-  const postersOnly = paused || shouldSkipInlineAutoplay();
+  const away = !active || hidden;
+  const postersOnly = away || shouldSkipInlineAutoplay();
+  const [budget] = useState(createClipBudget);
+  const tooMuch = useClipBudget(budget, !postersOnly);
+  const paused = away || reduced || tooMuch;
   const count = DESKTOP_LANES;
   const [lanes] = useState(() => loginClipLanes(LOGIN_CLIP_IDS, Math.random, 12));
   // The blurred frames (about 15 KB) and the wordmark load with the sheet, not with every page.
@@ -249,7 +264,7 @@ export function LoginShortsStack({ headline, active = true }: { headline?: Login
   return (
     <div className="login-stack" data-login-stack data-paused={paused || undefined}>
       <div className="login-stack__lanes" aria-hidden="true">
-        {columns.map((clips, index) => <Lane key={index} clips={clips} reverse={index % 2 === 1} blurs={blurs} postersOnly={postersOnly} />)}
+        {columns.map((clips, index) => <Lane key={index} clips={clips} reverse={index % 2 === 1} blurs={blurs} postersOnly={postersOnly} budget={budget} />)}
       </div>
       <LoginSign headline={headline} />
     </div>

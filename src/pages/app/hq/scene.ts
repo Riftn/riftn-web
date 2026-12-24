@@ -182,7 +182,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   const stop=()=>{ path=[];marker.visible=false;keys.clear();analog.set(0,0);velocity.set(0,0); };
   const controls=new AbortController();
   const options={signal:controls.signal};
-  const hello=desks.map(()=>0), leaning=desks.map(()=>0);
+  // Looking up at you, just turning to you, and waving: that is only for coming in and for a wave.
+  const hello=desks.map(()=>0), leaning=desks.map(()=>0), waving=desks.map(()=>0);
   let alarm=false;
   let clock=0, atWall=false, near=0, holding=false;
   const glide={time:1,from:at(),yaw:0,pitch:0};
@@ -315,7 +316,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     if(clock-planned>1){planned=clock;plan=dayPlan(minutesNow());}
     people.forEach((actor,i)=>{
       const {root,s,post,way,act}=actor, here=root.position;
-      hello[i]=Math.max(0,hello[i]-dt);leaning[i]=Math.max(0,leaning[i]-dt);
+      hello[i]=Math.max(0,hello[i]-dt);leaning[i]=Math.max(0,leaning[i]-dt);waving[i]=Math.max(0,waving[i]-dt);
       const watched=i===active && actor.state==='desk';
       // At work they turn a little towards the big screen.
       let move:Move|undefined, heading=actor.state==='desk' && !watched?s*.24:0;
@@ -478,7 +479,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     people.forEach((actor,i)=>{
       const {root,s,move,act}=actor, watched=i===active && actor.state==='desk';
       const upset=alarm && actor.state==='desk' && Math.sin(clock*.8+i*2.4)>.55 && focus!==i;
-      act({time:clock,dt:Math.min(.5,behind),move,alarm,rest:actor.state==='rush'||upset,typing:actor.busy||alarm,groove:watched?.7:1,wave:hello[i]>0 && !move,turn:s*.5,
+      act({time:clock,dt:Math.min(.5,behind),move,alarm,rest:actor.state==='rush'||upset,typing:actor.busy||alarm,groove:watched?.7:1,wave:waving[i]>0 && !move,turn:s*.5,
         // Back to the keys while you watch, with a look up now and then.
         see:hello[i]>0||leaning[i]>0||(watched && Math.sin(clock*.55+i)>.25)?root.worldToLocal(p.clone()):undefined});
       for(let n=Math.min(2,actor.keys(clock,actor.busy||alarm));n>0;n--)report.key(i);
@@ -522,7 +523,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },
     /** What the sign over the wall says. */
     status(rows:Status){alert.write(rows);},
-    /** One of the team says something, to the room with a wave or `quiet`, just looking at you. */
+    /** One of the team says something, to the room or `quiet`, just to you. */
     words(who:number,text:string,seconds:number,about?:string,quiet=false){
       if(!text){missed.delete(who);others.words(who,people[who].root.position,'',0);return;}
       if(quiet)leaning[who]=seconds;else hello[who]=Math.min(1.5,seconds);
@@ -538,9 +539,18 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     /** The other people in here. */
     others,
     /** Someone else waved, or started the dancing. */
-    did(id:string,kind:string){const spot=others.emote(id,kind);if(spot && kind==='dance')party.pop(at(spot.x,1.9,spot.z),60);},
+    did(id:string,kind:string){
+      const spot=others.emote(id,kind);
+      if(spot && kind==='dance')party.pop(at(spot.x,1.9,spot.z),60);
+      // Whoever is closest to them waves back.
+      if(spot && kind==='wave'){const who=nearby(spot.x,spot.z);if(who>=0)waving[who]=2;}
+    },
+    /** You came in: they look up and wave, those by the door first. */
+    welcome(){desks.forEach((_,i)=>setTimeout(()=>{hello[i]=waving[i]=2.2;},300+i*260));},
+    /** Someone else came in, and Echo sits closest to the door. */
+    joined(){waving[0]=2;},
     /** You waved: the team looks up and waves back. */
-    wavedAt(){hello.fill(2.4);},
+    wavedAt(){hello.fill(2.4);waving.fill(2.4);},
     where():Spot{
       const {x,z}=camera.position;
       return [x,z,camera.rotation.y+Math.PI,Number(velocity.lengthSq()>.02||path.length>0),1];

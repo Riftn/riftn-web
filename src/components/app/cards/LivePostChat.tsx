@@ -1060,33 +1060,36 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
 
       {/* Pinned message banner (Telegram style) */}
       {!hideMessages && pinnedMessage && (
-        <button
-          onClick={() => scrollToMessage(pinnedMessage.id)}
+        <div
           data-keep-dark={overlay ? '' : undefined}
           className={cn(
-            'w-full flex items-center gap-2 mb-2 px-3 py-2 border-l-2 border-blue-400 text-left transition-colors group',
+            'w-full flex items-center gap-2 mb-2 pr-1 transition-colors group',
             overlay
               ? 'rounded-xl bg-black/40 backdrop-blur-md hover:bg-black/50'
               : 'rounded-lg bg-white/[0.06] hover:bg-white/10'
           )}
         >
-          <Pin className="w-3.5 h-3.5 text-blue-400 shrink-0 fill-current" />
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] text-blue-400 font-medium leading-none mb-0.5">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned Message" })}</p>
-            <p className="text-xs text-zinc-300 truncate">
+          <button type="button" onClick={() => scrollToMessage(pinnedMessage.id)} className="flex min-w-0 flex-1 items-center gap-2 py-2 pl-3 text-left">
+          <Pin className="w-3.5 h-3.5 shrink-0 fill-current text-zinc-300" />
+          <span className="block min-w-0 flex-1">
+            <span className="mb-0.5 block text-[11px] font-medium leading-none text-zinc-300">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned message" })}</span>
+            <span className="block truncate text-xs text-white">
               {pinnedMessage.content || (pinnedMessage.message_type === 'voice' ? _copy("copy.68981d194d79", { defaultValue: "🎤 Voice message" }) : _copy("copy.2bc85f36b3e4", { defaultValue: "📎 Media" }))}
-            </p>
-          </div>
+            </span>
+          </span>
+          </button>
           {isHost && (
             <button
-              onClick={(e) => { e.stopPropagation(); handleUnpinMessage(); }}
+              type="button"
+              onClick={() => { void handleUnpinMessage(); }}
               disabled={isPinning}
-              className="shrink-0 text-zinc-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100"
+              aria-label={_copy("copy.ee3c71613054", { defaultValue: "Unpin" })}
+              className="flex h-9 w-9 shrink-0 items-center justify-center text-zinc-400 transition-colors hover:text-white"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
-        </button>
+        </div>
       )}
 
       {/* Messages */}
@@ -1196,7 +1199,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                 data-live-msg={msg.id}
                 onDoubleClick={(e) => dblClickReact(e, msg.reactions, walletAddress, canReply && editingId !== msg.id && !isMine(msg) && !msg.send_state && ((emoji) => addReaction(msg.id, emoji)))}
                 data-chat-row
-                className={`group py-1.5 px-1 rounded-lg transition-colors duration-700 ${isPinned ? 'bg-blue-400/5 border-l-2 border-blue-400/50 pl-2' : ''}${landClass(msg)}`}
+                className={`group py-1.5 px-1 rounded-lg transition-colors duration-700 ${isPinned ? 'bg-white/[0.06]' : ''}${landClass(msg)}`}
               >
                 <LiveMessageBody onReply={!held && !msg.send_state && !msg.id.startsWith('temp-') ? reply : undefined}>
                   <LiveChatAvatar src={avatarUrl} address={msg.sender_address} name={displayName} />

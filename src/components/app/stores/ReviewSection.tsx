@@ -190,8 +190,8 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                       <p className="text-sm text-foreground leading-relaxed">{review.comment}</p>
                     )}
                     {review.seller_response && (
-                      <div className="mt-2 pl-3 border-l-2 border-amber-400/30">
-                        <p className="text-[10px] text-amber-400 font-medium mb-0.5">{t('stores.sellerResponse')}</p>
+                      <div className="mt-2 rounded-lg bg-white/[0.05] px-3 py-2">
+                        <p className="mb-0.5 text-[11px] font-medium text-foreground">{t('stores.sellerResponse')}</p>
                         <p className="text-xs text-zinc-300">{review.seller_response}</p>
                       </div>
                     )}

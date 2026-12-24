@@ -1,4 +1,5 @@
 import { useSharedListing } from '@/hooks/useSharedListing';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -210,7 +211,10 @@ export function BrowseTab() {
       />
 
       {!isAuthenticated && listings.length > 0 && (
-        <p className="text-xs text-zinc-500 text-center">{_copy("copy.240a00448fcd", { defaultValue: "Sign in to buy an account." })}</p>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <p className="text-xs text-zinc-500">{_copy("copy.240a00448fcd", { defaultValue: "Sign in to buy an account." })}</p>
+          <Button variant="secondary" size="sm" onClick={() => askSignIn()}>{_copy('games.signIn', { defaultValue: 'Sign in' })}</Button>
+        </div>
       )}
     </div>
   );

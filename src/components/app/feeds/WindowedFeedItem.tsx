@@ -1,10 +1,11 @@
-import { startTransition, useEffect, useRef, useState, type HTMLAttributes } from 'react';
+import { startTransition, useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { useDislikeVanish } from '@/hooks/use-dislike-vanish';
 import { useRetainedPostPinned } from '@/lib/retained-post-surface';
 
-type Subscription = { intersect: (entry: IntersectionObserverEntry) => void; resize: (entry: ResizeObserverEntry) => void };
+type Subscription = { intersect: (entry: IntersectionObserverEntry) => void; resize: (entry: ResizeObserverEntry) => void; arrive: () => void };
 const subscriptions = new Map<Element, Subscription>();
 let visibility: IntersectionObserver | undefined;
+let onScreen: IntersectionObserver | undefined;
 let sizes: ResizeObserver | undefined;
 
 function observe(element: HTMLElement, subscription: Subscription) {
@@ -16,29 +17,39 @@ function observe(element: HTMLElement, subscription: Subscription) {
     // covers more ground than a swipe, so desktop draws three screens ahead.
     rootMargin: window.innerWidth < 768 ? '1600px 0px 800px 0px' : '1600px 0px 2600px 0px',
   });
+  // Dragging the scrollbar outruns the buffer above: the card is asked for while
+  // still off screen, at low priority, and every further move puts it off again.
+  // Reaching the screen itself draws it now.
+  onScreen ??= new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) subscriptions.get(entry.target)?.arrive();
+  });
   sizes ??= new ResizeObserver(entries => {
     for (const entry of entries) subscriptions.get(entry.target)?.resize(entry);
   });
   subscriptions.set(element, subscription);
   visibility.observe(element);
+  onScreen.observe(element);
   sizes.observe(element);
   return () => {
     visibility?.unobserve(element);
+    onScreen?.unobserve(element);
     sizes?.unobserve(element);
     subscriptions.delete(element);
     if (!subscriptions.size) {
-      visibility?.disconnect(); sizes?.disconnect();
-      visibility = undefined; sizes = undefined;
+      visibility?.disconnect(); onScreen?.disconnect(); sizes?.disconnect();
+      visibility = undefined; onScreen = undefined; sizes = undefined;
     }
   };
 }
 
 /** Keep the scroll runway, but release distant cards' media, effects and DOM. */
-export function WindowedFeedItem({ children, estimatedHeight, eager = false, style, vanishOnDislike, ...props }:
+export function WindowedFeedItem({ children, estimatedHeight, eager = false, style, vanishOnDislike, bones, ...props }:
   HTMLAttributes<HTMLDivElement> & {
     estimatedHeight: number; eager?: boolean;
     /** The post in this slot. The slot folds away when the viewer dislikes it. */
     vanishOnDislike?: string | number | null;
+    /** The card's loading shape, for the moment a fast scroll gets here first. */
+    bones?: ReactNode;
   }) {
   const supported = typeof IntersectionObserver !== 'undefined' && typeof ResizeObserver !== 'undefined';
   const pinned = useRetainedPostPinned(vanishOnDislike);
@@ -55,6 +66,7 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
     if (!supported || vanished || !root.current) return;
     const element = root.current;
     return observe(element, {
+      arrive() { if (!mountedRef.current) setMounted(true); },
       resize(entry) {
         // Observer measurements do not force synchronous layout during a swipe.
         const box = entry.borderBoxSize?.[0];
@@ -86,7 +98,7 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
 
   const keepMounted = mounted || pinned;
   return <div {...props} ref={root} data-feed-mounted={keepMounted ? 'true' : 'false'}
-    style={keepMounted ? style : { ...style, height: height.current ?? estimatedHeight, boxSizing: 'border-box', overflow: 'hidden' }}>
-    {keepMounted ? children : null}
+    style={keepMounted ? style : { ...style, height: height.current ?? estimatedHeight, boxSizing: 'border-box', overflow: 'hidden', ...(bones ? { contentVisibility: 'auto' as const } : null) }}>
+    {keepMounted ? children : bones}
   </div>;
 }

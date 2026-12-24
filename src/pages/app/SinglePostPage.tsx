@@ -91,7 +91,7 @@ import { CommentsWrapper } from '@/components/app/cards/CommentsWrapper';
 import { PostAIChatLazy } from '@/components/app/cards/PostAIChatLazy';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 import { PostUtilityMenuItems } from '@/components/app/cards/PostUtilityMenuItems';
-import { TipModal } from '@/components/app/modals/TipModal';
+import { TipModalLazy as TipModal } from '@/components/app/modals/TipModalLazy';
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
 import { DeletePostModal } from '@/components/app/modals/DeletePostModal';
 import { ModeratorDeleteRow } from '@/components/app/post-menu/ModeratorDeleteRow';

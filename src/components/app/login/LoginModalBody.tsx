@@ -412,16 +412,18 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
     return () => window.clearInterval(id);
   }, [step, emailResendCounting]);
 
-  const handleEmailCodeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const verifyingEmailCode = useRef(false);
+  const submitEmailCode = async (code: string) => {
+    if (verifyingEmailCode.current) return;
     setEmailError('');
-    if (!/^\d{6}$/.test(emailCode.trim())) {
+    if (!/^\d{6}$/.test(code)) {
       setEmailError(t('loginModal.invalidCode', 'Enter the 6-digit code from your email'));
       return;
     }
+    verifyingEmailCode.current = true;
     setActiveProvider('email-code');
     try {
-      await verifyEmailOtp(email.trim(), emailCode.trim());
+      await verifyEmailOtp(email.trim(), code);
     } catch (error: any) {
       console.error('Email OTP verification failed:', error);
       // Supabase says "Token has expired or is invalid" both for a typo and for
@@ -430,8 +432,21 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         ? t('loginModal.codeExpiredOrReplaced', 'That code has expired or a newer one replaced it. Use the code in the newest email.')
         : error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." }));
     } finally {
+      verifyingEmailCode.current = false;
       setActiveProvider(null);
     }
+  };
+
+  const handleEmailCodeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submitEmailCode(emailCode.trim());
+  };
+
+  // The sixth digit signs them in: typed, pasted or filled in by the keyboard.
+  const handleEmailCodeChange = (value: string) => {
+    const code = loginCodeDigits(value);
+    setEmailCode(code);
+    if (code.length === 6 && code !== emailCode) void submitEmailCode(code);
   };
 
   // The text never came: offer the email or Telegram linked to the account,
@@ -495,22 +510,35 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
     }
   };
 
-  const handlePhoneCodeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitPhoneCode = async (code: string) => {
     setPhoneError('');
-    if (!/^\d{6}$/.test(phoneCode.trim())) {
+    if (!/^\d{6}$/.test(code)) {
       setPhoneError(t('loginModal.invalidCode', 'Enter the 6-digit code we texted you'));
       return;
     }
     setActiveProvider('phone');
     try {
-      await verifyPhoneOtp(phone.trim(), phoneCode.trim(), addPhonePasskey);
+      await verifyPhoneOtp(phone.trim(), code, addPhonePasskey);
     } catch (error: any) {
       console.error('Phone OTP verification failed:', error);
       setPhoneError(error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Please try again." }));
     } finally {
       setActiveProvider(null);
     }
+  };
+
+  const handlePhoneCodeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submitPhoneCode(phoneCode.trim());
+  };
+
+  // Same as the email code, unless the passkey offer is still unanswered under
+  // the field: then Continue is the answer to both.
+  const passkeyOffer = passkeyAvailable && !codeByEmail;
+  const handlePhoneCodeChange = (value: string) => {
+    const code = loginCodeDigits(value);
+    setPhoneCode(code);
+    if (code.length === 6 && code !== phoneCode && !activeProvider && (!passkeyOffer || addPhonePasskey)) void submitPhoneCode(code);
   };
 
   // Drop the wallet currently attached without touching the Riftn session —
@@ -950,7 +978,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       <form onSubmit={handleEmailCodeSubmit} className="space-y-3">
         <p className="text-white/60 text-sm text-center">
           {t('loginModal.codeSentTo', 'Enter the 6-digit code sent to')}{' '}
-          <span className="text-white break-all">{email.trim()}</span>
+          <span className="block text-white [overflow-wrap:anywhere]">{email.trim()}</span>
         </p>
         <label htmlFor="login-email-code" className="sr-only">
           {t('loginModal.enterCodeFromEmail', 'Enter the 6-digit code from the email')}
@@ -967,9 +995,9 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
             const pasted = normalizeCodeDigits(event.clipboardData.getData('text/plain'));
             if (pasted.length !== 6) return;
             event.preventDefault();
-            setEmailCode(pasted);
+            handleEmailCodeChange(pasted);
           }}
-          onChange={(e) => setEmailCode(loginCodeDigits(e.target.value))}
+          onChange={(e) => handleEmailCodeChange(e.target.value)}
           disabled={isConnecting}
           className="h-12 text-center tracking-[0.4em] bg-white/10 border-white/10 text-white placeholder:text-white/30 rounded-xl"
         />
@@ -995,27 +1023,29 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         {t('loginModal.codeCanTakeAMinute', 'It can take a minute to arrive. Check Junk or Spam too.')}
       </p>
 
-      <button
-        type="button"
-        onClick={handleEmailResend}
-        disabled={isConnecting || !!activeProvider || emailResendIn > 0}
-        className="w-full text-center text-sm text-white/70 hover:text-white disabled:text-white/30 disabled:hover:text-white/30 transition-colors"
-      >
-        {activeProvider === 'email-resend'
-          ? t('loginModal.sendingLink')
-          : emailResendIn > 0
-            ? t('loginModal.resendCodeIn', 'Send a new code in {{seconds}}s', { seconds: emailResendIn })
-            : t('loginModal.resendEmailCode', 'Send a new code')}
-      </button>
+      <div className="md:flex md:gap-3 md:[&>button]:w-auto md:[&>button]:flex-1">
+        <button
+          type="button"
+          onClick={handleEmailResend}
+          disabled={isConnecting || !!activeProvider || emailResendIn > 0}
+          className="min-h-11 w-full text-center text-sm text-white/80 hover:text-white disabled:text-white/50 disabled:hover:text-white/50 transition-colors"
+        >
+          {activeProvider === 'email-resend'
+            ? t('loginModal.sendingLink')
+            : emailResendIn > 0
+              ? t('loginModal.resendCodeIn', 'Send a new code in {{seconds}}s', { seconds: emailResendIn })
+              : t('loginModal.resendEmailCode', 'Send a new code')}
+        </button>
 
-      <button
-        type="button"
-        disabled={isConnecting || !!activeProvider}
-        onClick={() => { cancelEmailMagicLink(); setEmailCode(''); setEmailError(''); setEmailNotice(''); setStep('email'); }}
-        className="w-full text-center text-xs text-white/40 hover:text-white/70 transition-colors"
-      >
-        {t('loginModal.wrongEmailGoBack', 'Wrong email? Go back')}
-      </button>
+        <button
+          type="button"
+          disabled={isConnecting || !!activeProvider}
+          onClick={() => { cancelEmailMagicLink(); setEmailCode(''); setEmailError(''); setEmailNotice(''); setStep('email'); }}
+          className="min-h-11 w-full text-center text-sm text-white/70 hover:text-white transition-colors"
+        >
+          {t('loginModal.wrongEmailGoBack', 'Wrong email? Go back')}
+        </button>
+      </div>
     </div>
   );
 
@@ -1104,7 +1134,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
             autoComplete="one-time-code"
             placeholder="123456"
             value={phoneCode}
-            onChange={(e) => setPhoneCode(loginCodeDigits(e.target.value))}
+            onChange={(e) => handlePhoneCodeChange(e.target.value)}
             disabled={isConnecting}
             className="h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl text-center text-lg tracking-[0.5em]"
             autoFocus
@@ -1114,7 +1144,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
           )}
         </div>
 
-        {passkeyAvailable && !codeByEmail && (
+        {passkeyOffer && (
           <label className="flex items-center gap-3 text-sm text-white/90">
             <input type="checkbox" className="h-4 w-4 accent-white" checked={addPhonePasskey}
               disabled={isConnecting} onChange={(event) => setAddPhonePasskey(event.target.checked)} />
@@ -1142,7 +1172,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
           type="button"
           onClick={() => handlePhoneSubmit()}
           disabled={isConnecting || !!activeProvider || smsWait > 0}
-          className="w-full text-center text-sm text-white/70 hover:text-white disabled:text-white/30 disabled:hover:text-white/30 transition-colors"
+          className="min-h-11 w-full text-center text-sm text-white/80 hover:text-white disabled:text-white/50 disabled:hover:text-white/50 transition-colors"
         >
           {smsWait > 0
             ? t('loginModal.resendCodeIn', 'Send a new code in {{seconds}}s', { seconds: smsWait })
@@ -1151,7 +1181,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         <button
           type="button"
           onClick={() => { setPhoneCode(''); setCodeByEmail(false); setStep('phone'); }}
-          className="w-full text-center text-xs text-white/40 hover:text-white/70 transition-colors"
+          className="min-h-11 w-full text-center text-sm text-white/70 hover:text-white transition-colors"
         >
           {t('loginModal.resendCodePhone', 'Wrong number or no code? Go back')}
         </button>

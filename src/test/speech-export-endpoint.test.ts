@@ -36,3 +36,12 @@ it('preserves legacy MP3 requests and refuses mislabeled bytes without another p
   expect((await handler(request('wav_24000'))).status).toBe(502);
   expect(upstream).toHaveBeenCalledTimes(2);
 });
+it('says which models it has, and sends v4 only the settings it takes', async () => {
+  const { models } = await (await handler(new Request('https://backend.test/tts'))).json();
+  expect(models).toContain('eleven_v4');
+  expect(upstream).not.toHaveBeenCalled();
+  upstream.mockResolvedValue(new Response(new Uint8Array([255, 251, 144, 0]), { headers: { 'Content-Type': 'audio/mpeg' } }));
+  await handler(new Request('https://backend.test/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Hello', voiceId: 'stock', modelId: 'eleven_v4', voiceSettings: { stability: 0.5, similarity: 0.75, style: 0.4, speed: 1.1 } }) }));
+  expect(JSON.parse(upstream.mock.calls[0][1].body)).toMatchObject({ model_id: 'eleven_v4', voice_settings: { stability: 0.5, similarity_boost: 0.75 } });
+  expect(Object.keys(JSON.parse(upstream.mock.calls[0][1].body).voice_settings)).toHaveLength(2);
+});

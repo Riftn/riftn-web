@@ -29,6 +29,7 @@ import { SUPPORTED_LANGUAGES } from '@/i18n';
 
 const TRANSLATE_TO_KEY = 'riftn.chat.translateTo';
 
+import { useSharedIn } from '@/hooks/use-shared-in';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
@@ -148,6 +149,8 @@ interface ChatInputProps {
    * the user reviews the fee and sends with one tap instead of retyping).
    */
   initialText?: string;
+  /** This chat's key in lib/shared-in: what another app shared to it lands in the box, not sent. */
+  sharedInKey?: string | null;
   /** A link the user explicitly shared to this composer. */
   incomingLink?: string;
   onIncomingLinkApplied?: () => void;
@@ -184,7 +187,7 @@ interface ChatInputProps {
   quickPhotos?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, sharedInKey, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -722,6 +725,13 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
     }
     if (list[0]) attachFile(list[0]);
   };
+
+  useSharedIn(sharedInKey, ({ text, files }) => {
+    if (text) setMessage((prev) => (prev.trim() ? `${prev.trimEnd()}\n${text}` : text));
+    attachFiles(files);
+    const media = files.filter((f) => /^(image|video)\//.test(f.type)).length;
+    if (files.length > Math.max(1, media)) toast.info(t('shareIn.onlyFirst', { defaultValue: 'Only the first file was added. Send the others one at a time.' }));
+  });
 
   const handleAttachPick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);

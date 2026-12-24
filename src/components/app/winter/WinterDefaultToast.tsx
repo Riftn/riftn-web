@@ -23,7 +23,7 @@ export function WinterDefaultToast() {
   const ready = !isLoading && (!isAuthenticated || hydrated);
 
   useEffect(() => {
-    const due = () => (themeChoice === 'winter' ? winterNoticeDue() : festiveInviteDue(themeChoice));
+    const due = () => (themeChoice === 'winter' ? winterNoticeDue(isAuthenticated) : festiveInviteDue(themeChoice));
     if (!ready || !due() || window.self !== window.top) return;
     const timer = window.setInterval(() => {
       if (!due()) { window.clearInterval(timer); return; }
@@ -43,7 +43,7 @@ export function WinterDefaultToast() {
       });
     }, DELAY_MS);
     return () => window.clearInterval(timer);
-  }, [ready, setTheme, t, themeChoice]);
+  }, [isAuthenticated, ready, setTheme, t, themeChoice]);
 
   return null;
 }

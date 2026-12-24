@@ -27,7 +27,7 @@ import { LoginModal } from '@/components/app/LoginModal';
 import { AuthGate } from '@/components/app/AuthGate';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { CreatePlanModal, EditPlanModal } from '@/components/app/subscriptions';
-import { TipModal } from '@/components/app/modals/TipModal';
+import { TipModalLazy as TipModal } from '@/components/app/modals/TipModalLazy';
 import { FollowersListDrawer } from '@/components/app/profile';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';

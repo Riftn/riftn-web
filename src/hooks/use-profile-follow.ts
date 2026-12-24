@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
@@ -112,7 +113,7 @@ export function useProfileFollow({
 
   const handleUnfollow = async () => {
     if (!isAuthenticated) {
-      toast.error(_copy("copy.f6101c84c1c8", { defaultValue: "Please log in first" }));
+      askSignIn();
       return;
     }
 

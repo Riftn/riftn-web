@@ -68,7 +68,7 @@ import ChevronRight from "@/components/ui/cut-icons/next";
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
-import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
+import { FeedCardSkeleton, FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { useFeedIslandPortal } from '@/lib/feed-island-portal';
 import { isHomePath } from '@/lib/home-path';
@@ -2131,6 +2131,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         // masonry re-packs columns and would replay it.
         data-feed-arrive={index >= 3 && colCount <= 1 ? '' : undefined}
         vanishOnDislike={item.type === 'ad' ? undefined : (item.data as any)?.id}
+        bones={item.type === 'ad' ? undefined : <FeedCardSkeleton variant={item.type === 'post' ? 'text' : item.type === 'image' ? 'image' : 'video'} />}
       >
         <BoostedPostContext.Provider value={boosted}>
           {item.type !== 'ad' && <FeedRepostedLine tokenId={item.data.id} isReposted={item.data.isReposted}

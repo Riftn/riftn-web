@@ -1,4 +1,5 @@
 import Bell from '@/components/ui/cut-icons/alerts';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
 import ArrowUpDown from '@/components/ui/cut-icons/sort';
 import { readCommentSort, saveCommentSort } from '@/lib/comment-sort-pref';
@@ -2670,7 +2671,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
    */
   const handleReact = useStableCallback(async (commentId: string, reaction: PostReaction) => {
     if (!isAuthenticated) {
-      toast.error(t('comments.logInToReact'));
+      askSignIn();
       return;
     }
 

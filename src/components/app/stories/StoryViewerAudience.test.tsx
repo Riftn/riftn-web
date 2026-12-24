@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { StoryViewer } from './StoryViewer';
 import { getStory, type ShelfEntry } from '@/lib/api/dehub/stories';
 
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'viewer' }) }));
+vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => ({ isAuthenticated: true, walletAddress: 'viewer' }) }));
 vi.mock('@/hooks/use-story-shelf', () => ({ useRefreshStoryShelf: () => vi.fn() }));
 vi.mock('@/lib/api/dehub/stories', () => ({ getStory: vi.fn() }));
 vi.mock('./story-reply', () => ({ sendStoryReply: vi.fn() }));

@@ -1,26 +1,35 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { builderApi, builderPricingApi, formatMicrosUsd } from '@/lib/builder/api';
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from '@/lib/builder/arcade';
 import { Button } from '@/components/ui/button';
-import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const prefix = 'Build a playable arcade game with touch and keyboard controls. ';
 const busy = new Set(['queued', 'generating', 'publishing', 'updating']);
 
 export default function GameStudioPage() {
   const { walletAddress, openLoginModal } = useAuth();
+  const { t } = useTranslation();
   const wallet = walletAddress?.toLowerCase();
   return <>
     <PageIsland title="Game Studio" icon="arcade" className="mx-auto max-w-4xl">
       <Link to="/arcade" className="text-sm underline underline-offset-4">Back to Arcade</Link>
     </PageIsland>
     <PageBody className="mx-auto max-w-4xl">
-      {wallet ? <Workspace key={wallet} wallet={wallet} /> :
-        <Button onClick={() => openLoginModal()}>Sign in to build games</Button>}
+      {wallet ? <Workspace key={wallet} wallet={wallet} /> : (
+        <PageEmpty
+          icon="arcade"
+          title={t('arcade.studioSignInTitle')}
+          body={t('arcade.studioSignInBody')}
+          action={<KitButton variant="primary" onClick={() => openLoginModal()}>{t('work.signIn')}</KitButton>}
+        />
+      )}
     </PageBody>
   </>;
 }
@@ -87,7 +96,7 @@ function Workspace({ wallet }: { wallet: string }) {
       <h2 className="font-semibold">{all ? 'All projects' : 'My games'}</h2>
       <button className="text-sm underline underline-offset-4" onClick={() => setAll(!all)}>{all ? 'Games only' : 'Find older projects'}</button>
     </div>
-    {projects.isLoading && <p>Loading projects…</p>}
+    {projects.isLoading && <PageRowsLoading rows={4} label={"Loading projects…"} className="py-2" />}
     {projects.isError && <button onClick={() => void projects.refetch()}>Retry projects</button>}
     {projects.data?.filter(p => all || p.listed || /\b(game|arcade|games)\b/i.test(p.name + ' ' + p.prompt)).map(p =>
       <article key={p.id} className="flex flex-wrap items-center gap-2 border-b border-border pb-4">

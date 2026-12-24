@@ -768,14 +768,50 @@ describe("someone's year, /<username>/2026wrapup", () => {
     expect(page.robots).toContain('noindex');
     expect(page.body).toContain('<div id="root">');
   });
-  it('gives a link preview the name and nothing from the year', async () => {
+  it('names nobody in a link preview until they switch their picture on', async () => {
+    for (const sharedYears of [undefined, [], [2025]]) {
+      upstream = (u) => (u.pathname === '/api/account_info/ada' ? Response.json({ result: { address: `0x${'a'.repeat(40)}`, username: 'ada', sharedYears } }) : undefined);
+      const page = await get('/ada/2026wrapup', FACEBOOK);
+      expect(page.status).toBe(200);
+      expect(page.robots).toContain('noindex');
+      expect(page.body).toContain('Your 2026 on Riftn');
+      expect(page.body).not.toContain('/_og/year/');
+      expect(page.body).not.toContain('@ada');
+    }
+  });
+  it('gives a link preview the name and nothing from the year once it is on', async () => {
+    upstream = (u) => (u.pathname === '/api/account_info/ada' ? Response.json({ result: { address: `0x${'a'.repeat(40)}`, username: 'ada', sharedYears: [2026] } }) : undefined);
     const page = await get('/ada/2026wrapup', FACEBOOK);
     expect(page.status).toBe(200);
     expect(page.robots).toContain('noindex');
     expect(page.body).toContain('ada&#39;s 2026 on Riftn'.replace('&#39;', page.body.includes('&#39;') ? '&#39;' : "'"));
-    expect(page.body).toContain('/_og/year/v3/ada/2026.png');
+    expect(page.body).toContain('/_og/year/v4/ada/2026.png');
   });
   it('leaves other years and pages alone', async () => {
     expect((await get('/ada/2025wrapup', CHROME)).status).toBe(301);
+  });
+});
+
+describe('a name nobody has, /<username>', () => {
+  const open = (accept: string, ua: string) => {
+    upstream = (u) => (u.pathname.includes('/account_info/') ? new Response('{}', { status: 404 }) : undefined);
+    return worker.fetch(
+      new Request('https://riftn.com/free_name_1', { headers: { 'User-Agent': ua, Accept: accept } }),
+      makeEnv(),
+      { waitUntil() {} },
+    );
+  };
+  it('opens the app for a person, where the name is offered to them, as a 404', async () => {
+    const res = await open('text/html,*/*', CHROME);
+    expect(res.status).toBe(404);
+    expect(res.headers.get('X-Robots-Tag')).toContain('noindex');
+    const html = await res.text();
+    expect(html).toContain('<div id="root">');
+    expect(html).toContain('<meta name="robots" content="noindex');
+  });
+  it('stays a plain 404 for a crawler', async () => {
+    const res = await open('text/html', GOOGLEBOT);
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain('<div id="root">');
   });
 });
