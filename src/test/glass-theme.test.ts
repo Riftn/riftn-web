@@ -38,7 +38,13 @@ describe('Glass coverage', () => {
   it('puts lists that have no panes of their own on one quiet pane', () => {
     const css = source('src/styles/glass.css');
     expect(css).toContain("html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento]))");
-    expect(css).toContain("html[data-theme='glass'] [data-music-sections]");
+    expect(css).toContain("html[data-theme='glass'] [data-music-sections] [data-listening-desk]");
+    expect(source('src/styles/page-kit.css')).toContain('[data-music-sections] [data-listening-desk] { padding: 12px; }');
+    const kit = source('src/styles/page-kit.css');
+    expect(kit).toContain('.show-page .show-hero { margin-inline: 0; border-radius: 16px; }');
+    // Panes take the theme's own card fill, never a darker one.
+    expect(kit).toContain('calc(max(var(--tint-bento, .46), .5) * 100%)');
+    expect(css).not.toContain('rgb(var(--glass-tint) / .58)');
     expect(css).toContain('background: var(--glass-pane);');
     expect(css).not.toContain('rgb(var(--glass-tint) / .58)');
     expect(source('src/components/app/feeds/MusicFeed.tsx')).toContain('data-music-sections');

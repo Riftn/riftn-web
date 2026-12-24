@@ -199,7 +199,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
     // so the kit's spacing and the immersive themes' edge-to-edge hairlines
     // apply to it exactly as they do on every other tab.
     <>
-      <div className="flex flex-wrap items-end justify-between gap-3 px-1 pt-2" aria-label={t('statsGrowth.ariaLabel')} role="group">
+      <div data-scene-pane className="flex flex-wrap items-end justify-between gap-3 px-1 pt-2" aria-label={t('statsGrowth.ariaLabel')} role="group">
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-white">{t('statsGrowth.boardTitle')}</h2>
           <p className="mt-0.5 text-[13px] text-zinc-400">{t('statsGrowth.boardIntro')}</p>

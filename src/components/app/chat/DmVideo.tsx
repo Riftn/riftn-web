@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { Play, Pause, EyeOff, Hand, Volume2, VolumeX, Timer } from 'lucide-react';
+import { Play, Pause, EyeOff, Hand, Maximize2, Volume2, VolumeX, Timer } from 'lucide-react';
 import { destructLeft, type DmDestruct } from '@/lib/dm-destruct';
 import { cn } from '@/lib/utils';
 import {
@@ -176,6 +176,22 @@ export function DmVideoFrame({
   );
 }
 
+/** Full screen in the browser's own player; it goes back to the plain tile on the way out. */
+function openVideoFullscreen(video: HTMLVideoElement): void {
+  const v = video as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+  if (typeof v.requestFullscreen !== 'function') { v.webkitEnterFullscreen?.(); return; }
+  const onChange = () => {
+    if (document.fullscreenElement === v) return;
+    v.controls = false;
+    document.removeEventListener('fullscreenchange', onChange);
+  };
+  v.controls = true;
+  v.requestFullscreen().then(
+    () => document.addEventListener('fullscreenchange', onChange),
+    () => { v.controls = false; v.webkitEnterFullscreen?.(); },
+  );
+}
+
 /**
  * A sent (or received) DM video: real shape, length chip, tap to play with a
  * thin progress line, and — when the sender hid it — a frosted cover that
@@ -339,6 +355,25 @@ export function DmVideoBubble({
           <span className="absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
             <EyeOff className="h-3 w-3" />
             {_copy('dmVideo.hiddenTag', { defaultValue: 'Hidden' })}
+          </span>
+        )}
+        {/* A turned video would lie on its side in the browser's own player. */}
+        {!covered && src && !viewOnce && !options?.rotate && (
+          <span
+            role="button"
+            tabIndex={-1}
+            onClick={(e) => {
+              e.stopPropagation();
+              const v = videoRef.current;
+              if (!v) return;
+              v.muted = muted;
+              if (v.paused) void v.play().catch(() => undefined);
+              openVideoFullscreen(v);
+            }}
+            className="absolute bottom-0 right-0 flex h-10 w-10 items-center justify-center text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)]"
+            aria-label={_copy('videoPlayer.fullScreen', { defaultValue: 'Full screen' })}
+          >
+            <Maximize2 className="h-4 w-4" />
           </span>
         )}
         {!covered && (playing || time > start + 0.1) && (
