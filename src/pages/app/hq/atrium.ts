@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { desks } from './floor';
+import { cityJoins } from './lightshow';
 import { station } from './station';
 import { turned } from './screens';
 import { airy, bake, block, matte, polish as reflect, put, surface } from './kit';
@@ -61,10 +62,11 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   const ground=new T.Mesh(plane,new T.MeshStandardMaterial({map:polish.map,metalness:.2,roughness:.62,emissiveMap:polish.map,emissive:0x888888}));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   const gloss=reflect(15,18,.55,compact);scene.add(gloss.layer);
-  const outside:T.Object3D[]=[];
+  const outside:ReturnType<typeof sign>[]=[];
   for(let i=0;i<4;i++){
     const a=i*Math.PI/2;
     outside[i]=sign(-Math.sin(a)*22,2,-Math.cos(a)*22,44.1,22,sky,a);
+    cityJoins(outside[i].material);
   }
   // Straight up there is only night sky.
   const above=surface(1024,1024), n=above.ctx, night=n.createRadialGradient(512,512,60,512,512,620);
@@ -127,17 +129,14 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
       part(mx,1.38+side*.362,z,1.4,.022,.034,chrome,false,'box',0,yaw);
       part(mx+side*.689*Math.cos(yaw),1.38,z-side*.689*Math.sin(yaw),.022,.74,.034,chrome,false,'box',0,yaw);
     }
-    part(x-s*.56,.916,z-.23,.56,.02,.22,iron);
-    for(let row=0;row<5;row++)for(let j=-7;j<=7;j++)
-      part(x-s*.56+j*.034,.929,z-.298+row*.034,.029,.009,.029,row===0?0x687680:0x343e45);
     const cup=x+s*1.105, china=s<0?violet:teal;
     put(fittings,mug,china,cup,.904,z+.305);
     put(fittings,handle,china,cup+s*.052,.962,z+.305);
     put(fittings,coffee,brew,cup,.99,z+.305);
-    const edge=x-s*1.064;
+    const edge=x-s*1.165;
     if(d.name==='Juno'){
       // Studio monitor speakers with recessed cones.
-      for(const sx of [edge, x+s*1.24]){
+      for(const sx of [edge-s*.05, x+s*1.24]){
         part(sx,1.116,z-.25,.216,.417,.235,iron);
         for(const y of [1.052,1.235]){
           const size=y>1.2 ? .061 : .156;

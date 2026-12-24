@@ -27,7 +27,38 @@ type Props = {
   returnTo?: string;
 };
 
-export function LiveGiftBuyDrawer({ open, onOpenChange, neededDhb, onFunded, returnTo = 'gift' }: Props) {
+/** Buying tokens as a sheet of its own. */
+export function LiveGiftBuyDrawer({ open, onOpenChange, neededDhb, onFunded, returnTo }: Props) {
+  const { t: _copy } = _useCopy();
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent column glass className="px-4 pb-8 max-h-[90dvh]">
+        <DrawerHeader className="border-b border-white/10 mb-4">
+          <DrawerTitle className="text-white">{_copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" })}</DrawerTitle>
+        </DrawerHeader>
+        <LiveGiftBuyPanel open={open} onClose={() => onOpenChange(false)} neededDhb={neededDhb} onFunded={onFunded} returnTo={returnTo} />
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+type PanelProps = {
+  /** Prices and payment status are only read while it is in view. */
+  open: boolean;
+  /** The way back to what the tokens are for. */
+  onClose: () => void;
+  neededDhb: number;
+  onFunded: () => void;
+  returnTo?: string;
+  /** Shown inside a sheet that already draws its own way back. */
+  inFlow?: boolean;
+};
+
+/**
+ * Buying tokens, without a sheet around it: the tip sheet shows it as one of
+ * its own steps, so a sender who runs short never leaves the tip.
+ */
+export function LiveGiftBuyPanel({ open, onClose, neededDhb, onFunded, returnTo = 'gift', inFlow = false }: PanelProps) {
   const { t: _copy } = _useCopy();
   const { walletAddress } = useAuth();
   const queryClient = useQueryClient();
@@ -119,17 +150,17 @@ export function LiveGiftBuyDrawer({ open, onOpenChange, neededDhb, onFunded, ret
     }
   };
 
+  const backButton = inFlow ? null : (
+    <Button variant="glass" className="w-full" onClick={onClose}>{_copy("copy.7ff60540f666", { defaultValue: "Back to {{value1}}", value1: returnLabel })}</Button>
+  );
+
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="px-4 pb-8 max-h-[90dvh]">
-        <DrawerHeader className="border-b border-white/10 mb-4">
-          <DrawerTitle className="text-white">{_copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" })}</DrawerTitle>
-        </DrawerHeader>
+    <>
         {/* In-app Tokens are what is on sale; the launch list shows only when the server has them off. */}
         {DHB_SALES_PAUSED && tokenSale !== 'off' ? (
           <div data-wallet-page className="overflow-y-auto space-y-4 pb-3">
             {open && <CryptoTokenBuy active={open} onDelivered={delivered} />}
-            <Button variant="glass" className="w-full" onClick={() => onOpenChange(false)}>{_copy("copy.7ff60540f666", { defaultValue: "Back to {{value1}}", value1: returnLabel })}</Button>
+            {backButton}
           </div>
         ) : DHB_SALES_PAUSED ? (
           <div className="overflow-y-auto pb-3"><TokenLaunchNotify compact /></div>
@@ -168,10 +199,9 @@ export function LiveGiftBuyDrawer({ open, onOpenChange, neededDhb, onFunded, ret
             </div>
           )}
           {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-          <Button variant="glass" className="w-full" onClick={() => onOpenChange(false)}>{_copy("copy.7ff60540f666", { defaultValue: "Back to {{value1}}", value1: returnLabel })}</Button>
+          {backButton}
         </div>
         )}
-      </DrawerContent>
-    </Drawer>
+    </>
   );
 }

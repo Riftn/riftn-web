@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { airy, ease, surface } from './kit';
+import type { Fixtures } from './lightshow';
 import { ceiling } from './station';
 import { glass } from './wall';
 
@@ -7,8 +8,7 @@ export type Status = { title: string; good: boolean; note: string }[];
 const red = new T.Color(1, 0.05, 0.04), warm = new T.Color(1, 0.3, 0.26);
 
 /** Red alert: the strips and the room light turn red and breathe, beacons sweep the hall, and a sign says what is down. */
-export function redAlert(scene: T.Scene, compact: boolean) {
-  const strips: { material: T.MeshBasicMaterial; calm: T.Color }[] = [], lights: { light: T.Light; calm: T.Color; power: number }[] = [];
+export function redAlert(scene: T.Scene, { strips, lights }: Fixtures, compact: boolean) {
   const base = new T.MeshStandardMaterial({ color: 0x1a1d26, roughness: 0.35, metalness: 0.7 }), bulb = new T.MeshBasicMaterial({ color: 0x3a0605 });
   const ray = new T.ShaderMaterial({
     transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { power: { value: 0 } },
@@ -35,22 +35,10 @@ export function redAlert(scene: T.Scene, compact: boolean) {
   const board = surface(1280, 420), sign = new T.Mesh(new T.PlaneGeometry(4.9, 4.9 * 420 / 1280), new T.MeshBasicMaterial({ map: board.map, transparent: true, depthWrite: false, toneMapped: false }));
   sign.position.set(0, glass.y + 0.35, glass.z + 0.5); sign.scale.setScalar(1.5); sign.renderOrder = 4; airy(sign); sign.visible = false; root.visible = false;
   scene.add(root, sign);
-  let on = false, shown = 0, power = 0, collected = false;
-
-  /** Everything white that glows, found once, when it is first needed. */
-  function collect() {
-    collected = true;
-    scene.traverse(object => {
-      if (object instanceof T.HemisphereLight || object instanceof T.DirectionalLight || object instanceof T.SpotLight) lights.push({ light: object, calm: object.color.clone(), power: object.intensity });
-      if (!(object instanceof T.Mesh) || !(object.material instanceof T.MeshBasicMaterial)) return;
-      const material = object.material, { r, g, b } = material.color;
-      if (material.map || material.transparent || !material.visible || Math.min(r, g, b) < 0.9 || strips.some(strip => strip.material === material)) return;
-      strips.push({ material, calm: material.color.clone() });
-    });
-  }
+  let on = false, shown = 0, power = 0;
 
   return {
-    set(next: boolean) { on = next; if (on && !collected) collect(); },
+    set(next: boolean) { on = next; },
     write(status: Status) {
       const g = board.ctx;
       g.clearRect(0, 0, 1280, 420);

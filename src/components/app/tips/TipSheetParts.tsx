@@ -1,12 +1,16 @@
 /**
  * The parts of the tip sheet, shared by every place a tip or a live gift is
- * sent from: who it is for and what the sender holds, one big amount, the
- * gifts or quick amounts, a message, one pay button, and the sent state.
+ * sent from: who it is for and what the sender holds, the gifts or amounts to
+ * pick from, a note, one pay button, and the sent state. `TipFlow` puts them
+ * in order, a step at a time.
  *
  * Nothing here reads a wallet or pays; the sheets that use these own that.
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, Globe, Lock } from 'lucide-react';
+import Back from '@/components/ui/cut-icons/back';
+import Close from '@/components/ui/cut-icons/close';
+import { DrawerClose } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { formatCount } from '@/lib/format-count';
@@ -32,16 +36,144 @@ export function TipFace({ name, address, avatarUrl, className }: { name?: string
   );
 }
 
-/** Who the tip is for, and under it what the sender has to give. */
-export function TipSheetHeader({ face, title, line, close }: { face: ReactNode; title: ReactNode; line?: ReactNode; close: ReactNode }) {
+/** Where a corner control of the sheet sits: the same distance from the top as from its side. */
+const CORNER = 'absolute top-2 z-10';
+const CORNER_BUTTON = 'flex h-10 w-10 shrink-0 items-center justify-center text-white/80 transition-transform active:scale-95 disabled:opacity-45';
+
+/** The way back to the step before, in the sheet's top left corner. */
+export function TipBackButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <div data-tip-head className="flex items-center gap-3 pb-2 pt-4">
+    <button type="button" data-tip-back aria-label={label} onClick={onClick} disabled={disabled} className={CORNER_BUTTON}>
+      <Back className="h-5 w-5" />
+    </button>
+  );
+}
+
+/**
+ * Who the tip is for, and under it what the sender has to give: their picture,
+ * then their name, in the middle like everything below them.
+ *
+ * `close` and `back` sit in the sheet's own corners, not the column's, and
+ * stay put while the sheet scrolls.
+ */
+export function TipSheetHeader({ face, title, line, close, back }: { face?: ReactNode; title: ReactNode; line?: ReactNode; close: ReactNode; back?: ReactNode }) {
+  return (
+    <div data-tip-head className={cn('flex flex-col items-center px-10 pb-2 text-center', face ? 'pt-5' : 'pt-[18px]')}>
       {face}
-      <div className="min-w-0 flex-1 text-left">
+      <div className={cn('min-w-0 max-w-full', face && 'mt-2')}>
         {title}
         {line ? <p className="truncate text-xs leading-4 text-white/60">{line}</p> : null}
       </div>
-      {close}
+      {back ? <div className={cn(CORNER, 'left-2')}>{back}</div> : null}
+      <div data-tip-close className={cn(CORNER, 'right-2')}>{close}</div>
+    </div>
+  );
+}
+
+/** The way out, in the sheet's top right corner. */
+export function TipCloseButton({ label }: { label: string }) {
+  return (
+    <DrawerClose data-drawer-close aria-label={label} className={CORNER_BUTTON}>
+      <Close className="h-5 w-5" />
+    </DrawerClose>
+  );
+}
+
+/**
+ * The steps of the sheet, one at a time, in one size.
+ *
+ * The first step sets the height and the ones after it keep it, so the sheet
+ * does not move as the sender goes through it. A step that needs more room
+ * (buying tokens by card) grows the sheet rather than snapping it, and each
+ * step arrives from the side it was reached from.
+ */
+export function TipStages({ stage, first, back, children }: { stage: string; first: string; back: boolean; children: ReactNode }) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number | null>(null);
+  const [base, setBase] = useState<number | null>(null);
+  const stageNow = useRef(stage);
+  stageNow.current = stage;
+
+  useLayoutEffect(() => {
+    const el = inner.current;
+    if (!el) return;
+    const measure = () => {
+      const tall = el.offsetHeight;
+      setHeight(tall || null);
+      if (tall && stageNow.current === first) setBase(tall);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [first]);
+
+  return (
+    <div
+      data-tip-stages
+      style={height == null ? undefined : { height }}
+      /* Out to the sheet's edges, so rows that run off the side are cut there and not at the column. */
+      className="-mx-4 overflow-hidden px-4 transition-[height] duration-200 ease-out motion-reduce:transition-none"
+    >
+      <div ref={inner}>
+        <div
+          key={stage}
+          data-tip-stage={stage}
+          style={stage === first || base == null ? undefined : { minHeight: base }}
+          className={cn('flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none', back ? 'slide-in-from-left-3' : 'slide-in-from-right-3')}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Two rows of options that run off the side: the sheet stays one height
+ * however many there are, and each option gets room to be looked at.
+ * A mouse gets arrows, since it has no way to push a row sideways.
+ */
+function TipSideRows({ children, mark, label }: { children: ReactNode; mark: Record<string, string | boolean>; label: { back: string; on: string } }) {
+  const rows = useRef<HTMLDivElement>(null);
+  const [ends, setEnds] = useState({ start: true, end: true });
+
+  useLayoutEffect(() => {
+    const el = rows.current;
+    if (!el) return;
+    const read = () => setEnds({ start: el.scrollLeft <= 1, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 });
+    read();
+    el.addEventListener('scroll', read, { passive: true });
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
+    watch?.observe(el);
+    return () => { el.removeEventListener('scroll', read); watch?.disconnect(); };
+  }, []);
+
+  const push = (way: 1 | -1) => {
+    const el = rows.current;
+    el?.scrollBy({ left: way * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
+  const ARROW = 'absolute top-1/2 z-[1] hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-white ring-1 ring-inset ring-white/15 transition-opacity [@media(hover:hover)]:flex';
+
+  return (
+    <div className="relative">
+      <div
+        ref={rows}
+        {...mark}
+        data-vaul-no-drag
+        /* On a phone the rows run off the sheet's own edge. A wider sheet has
+           no edge there to run off, so they fade out at the column instead. */
+        className="-mx-4 grid snap-x grid-flow-col grid-rows-2 scroll-px-4 gap-2 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] [touch-action:pan-x] sm:[mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-16px),transparent)] [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </div>
+      {ends.start ? null : (
+        <button type="button" aria-label={label.back} onClick={() => push(-1)} className={cn(ARROW, 'left-0')}><Back className="h-4 w-4" /></button>
+      )}
+      {ends.end ? null : (
+        <button type="button" aria-label={label.on} onClick={() => push(1)} className={cn(ARROW, 'right-0')}><Back className="h-4 w-4 rotate-180" /></button>
+      )}
     </div>
   );
 }
@@ -50,9 +182,11 @@ export function TipSheetHeader({ face, title, line, close }: { face: ReactNode; 
 const withSeparators = (raw: string) => (/^\d{4,}$/.test(raw) ? Number(raw).toLocaleString('en-US') : raw);
 
 /** The amount: one big number in the middle of the sheet, typed in place. */
-export function TipAmountField({ value, onChange, unit, note, warn, label }: {
+export function TipAmountField({ value, onChange, unit, note, warn, label, autoFocus }: {
   value: string;
   onChange: (next: string) => void;
+  /** The step is only this field: the keyboard comes up with it. */
+  autoFocus?: boolean;
   unit: ReactNode;
   /** What this amount does, e.g. the gift it plays. */
   note?: ReactNode;
@@ -66,6 +200,7 @@ export function TipAmountField({ value, onChange, unit, note, warn, label }: {
         inputMode="decimal"
         aria-label={label}
         placeholder="0"
+        autoFocus={autoFocus}
         value={withSeparators(value)}
         onChange={(e) => onChange(e.target.value.replace(/[,\s]/g, ''))}
         className="w-full bg-transparent text-center text-5xl font-semibold leading-[56px] tabular-nums text-white caret-current outline-none placeholder:text-white/25"
@@ -76,19 +211,36 @@ export function TipAmountField({ value, onChange, unit, note, warn, label }: {
   );
 }
 
-/** The gifts of a live, each shown by a still of what it plays. */
-export function TipGiftStrip({ tiers, selected, onPick, nameOf }: {
+/** What was picked, read back in one figure. */
+export function TipAmountShown({ value, unit, note, warn }: { value: ReactNode; unit: ReactNode; note?: ReactNode; warn?: ReactNode }) {
+  return (
+    <div data-tip-amount className="flex flex-col items-center text-center">
+      <p className="text-[40px] font-semibold leading-[44px] tabular-nums text-white">{value}</p>
+      <p className="flex items-center gap-1.5 text-[13px] leading-5 text-white/60">{unit}</p>
+      {warn || note ? <p className={cn('text-xs leading-4', warn ? 'text-red-400' : 'text-white/60')}>{warn || note}</p> : null}
+    </div>
+  );
+}
+
+/** The still of one gift. */
+export function TipGiftPicture({ tierKey, className }: { tierKey: string; className?: string }) {
+  return <img src={giftThumb(tierKey)} alt="" draggable={false} className={cn('aspect-[4/3] rounded-[10px] object-cover ring-1 ring-inset ring-white/10', className)} />;
+}
+
+/** The gifts of a live, each shown by a still of what it plays. Tapping one is the pick. */
+export function TipGiftGrid({ tiers, selected, onPick, nameOf, priceOf, other, label }: {
   tiers: readonly GiftTier[];
   selected: number | null;
   onPick: (tier: GiftTier) => void;
   nameOf: (tier: GiftTier) => string;
+  /** What it costs, when not in tokens. */
+  priceOf?: (tier: GiftTier) => string;
+  /** The last tile: an amount of the sender's own. */
+  other: { label: string; onPick: () => void };
+  label: { back: string; on: string };
 }) {
   return (
-    <div
-      data-tip-gifts
-      data-vaul-no-drag
-      className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] [touch-action:pan-x] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0"
-    >
+    <TipSideRows mark={{ 'data-tip-gifts': true }} label={label}>
       {tiers.map((tier) => {
         const on = selected === tier.min;
         return (
@@ -98,26 +250,67 @@ export function TipGiftStrip({ tiers, selected, onPick, nameOf }: {
             data-gift-tier={tier.key}
             aria-pressed={on}
             onClick={() => onPick(tier)}
-            className="group w-[112px] shrink-0 snap-start text-left transition-transform active:scale-[0.97] sm:w-auto"
+            className="group w-[160px] snap-start sm:w-[150px] text-left transition-transform active:scale-[0.97]"
           >
             <span className={cn(
-              'block overflow-hidden rounded-[10px] ring-1 ring-inset transition-shadow',
+              'block overflow-hidden rounded-xl ring-1 ring-inset transition-shadow',
               on ? 'ring-2 ring-white' : 'ring-white/10',
             )}>
               <img
                 src={giftThumb(tier.key)}
                 alt=""
-                loading="lazy"
                 draggable={false}
-                className={cn('aspect-[4/3] w-full object-cover transition-opacity', on ? 'opacity-100' : 'opacity-80 [@media(hover:hover)]:group-hover:opacity-100')}
+                className="aspect-[4/3] w-full object-cover opacity-90 transition-opacity [@media(hover:hover)]:group-hover:opacity-100"
               />
             </span>
-            <span className={cn('mt-1.5 block truncate text-[11px] font-semibold leading-4', on ? 'text-white' : 'text-white/80')}>{nameOf(tier)}</span>
-            <span className="block text-[11px] leading-4 tabular-nums text-white/60">{formatCount(tier.min)}</span>
+            <span className="mt-1.5 flex items-baseline justify-between gap-2">
+              <span className="min-w-0 truncate text-xs font-semibold leading-4 text-white">{nameOf(tier)}</span>
+              <span className="shrink-0 text-xs leading-4 tabular-nums text-white/60">{priceOf ? priceOf(tier) : formatCount(tier.min)}</span>
+            </span>
           </button>
         );
       })}
-    </div>
+      <button type="button" data-tip-other-amount onClick={other.onPick} className="group w-[160px] snap-start sm:w-[150px] transition-transform active:scale-[0.97]">
+        <span className="flex aspect-[4/3] items-center justify-center rounded-xl px-3 text-center text-[13px] font-semibold leading-[18px] text-white/80 ring-1 ring-inset ring-white/10 transition-colors [@media(hover:hover)]:group-hover:bg-white/[0.06]">
+          {other.label}
+        </span>
+      </button>
+    </TipSideRows>
+  );
+}
+
+/** The amounts of a tip that is not a live gift, as keys to tap. The last key types another one. */
+export function TipAmountGrid({ amounts, selected, onPick, unit, other, label }: {
+  amounts: readonly number[];
+  selected: number | null;
+  onPick: (amount: number) => void;
+  unit: string;
+  other: { label: string; onPick: () => void };
+  label: { back: string; on: string };
+}) {
+  const KEY = 'flex h-[88px] w-[112px] snap-start flex-col items-center justify-center rounded-xl px-2 ring-1 ring-inset transition-[transform,background-color] active:scale-[0.97]';
+  return (
+    <TipSideRows mark={{ 'data-tip-amounts': true }} label={label}>
+      {amounts.map((value) => {
+        const on = selected === value;
+        return (
+          <button
+            key={value}
+            type="button"
+            data-tip-amount-key={value}
+            aria-pressed={on}
+            onClick={() => onPick(value)}
+            className={cn(KEY, on ? 'bg-white/[0.14] ring-white/60' : 'bg-white/[0.06] ring-white/10 [@media(hover:hover)]:hover:bg-white/10')}
+          >
+            <span className="text-[22px] font-semibold leading-7 tabular-nums text-white">{formatCount(value)}</span>
+            <span className="max-w-full truncate text-[11px] leading-4 text-white/60">{unit}</span>
+          </button>
+        );
+      })}
+      <button type="button" data-tip-other-amount onClick={other.onPick} className={cn(KEY, 'bg-transparent ring-white/10 [@media(hover:hover)]:hover:bg-white/[0.06]')}>
+        <span className="max-w-full text-center text-[13px] font-semibold leading-[18px] text-white/80">{other.label}</span>
+      </button>
+    </TipSideRows>
   );
 }
 
@@ -196,48 +389,55 @@ export function TipAmountChips({ amounts, selected, onPick, max }: {
   );
 }
 
-/** The line that goes with the tip, and who gets to read it. */
-export function TipMessageField({ id, value, onChange, placeholder, isPrivate, onTogglePrivate, privateLabel, publicLabel, maxLength, trailing }: {
+/** The note of its own step: room to write on a phone, and who reads it under the words. */
+export function TipNoteField({ id, value, onChange, placeholder, isPrivate, onTogglePrivate, privateLabel, publicLabel, maxLength, trailing }: {
   id: string;
   value: string;
   onChange: (next: string) => void;
   placeholder: string;
-  /** Who may read it. Left out where the line is always public (a live gift's spoken line). */
   isPrivate?: boolean;
   onTogglePrivate?: () => void;
   privateLabel?: string;
   publicLabel?: string;
   maxLength: number;
-  /** Shown only near the limit. */
   trailing?: ReactNode;
 }) {
   return (
-    <div data-tip-message className="flex items-end gap-2 rounded-xl bg-white/[0.06] py-1.5 pl-3 pr-1.5 ring-1 ring-inset ring-white/10">
+    <div data-tip-message className="flex flex-1 flex-col rounded-xl bg-white/[0.06] p-3 ring-1 ring-inset ring-white/10">
       <textarea
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        rows={value.length > 34 || value.includes('\n') ? 2 : 1}
+        rows={3}
         maxLength={maxLength}
-        enterKeyHint="send"
+        enterKeyHint="next"
         aria-label={placeholder}
         placeholder={placeholder}
-        className="block min-w-0 flex-1 resize-none bg-transparent py-1.5 text-[16px] leading-5 text-white outline-none placeholder:text-white/45 sm:text-[15px]"
+        className="block min-h-[66px] w-full flex-1 resize-none bg-transparent text-[16px] leading-[22px] text-white outline-none placeholder:text-white/45"
       />
-      {trailing}
-      {onTogglePrivate ? (
-        <button
-          type="button"
-          onClick={onTogglePrivate}
-          aria-pressed={!!isPrivate}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-white/80 transition-colors [@media(hover:hover)]:hover:bg-white/10"
-        >
-          {isPrivate ? <Lock className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}
-          <span className="max-w-[96px] truncate">{isPrivate ? privateLabel : publicLabel}</span>
-        </button>
+      {onTogglePrivate || trailing ? (
+        <div className="mt-1 flex min-h-8 items-center justify-between gap-2">
+          {onTogglePrivate ? (
+            <button
+              type="button"
+              onClick={onTogglePrivate}
+              aria-pressed={!!isPrivate}
+              className="-ml-1.5 inline-flex h-8 min-w-0 items-center gap-1.5 rounded-lg px-1.5 text-xs font-medium text-white/80 transition-colors [@media(hover:hover)]:hover:bg-white/10"
+            >
+              {isPrivate ? <Lock className="h-3.5 w-3.5 shrink-0" /> : <Globe className="h-3.5 w-3.5 shrink-0" />}
+              <span className="truncate">{isPrivate ? privateLabel : publicLabel}</span>
+            </button>
+          ) : <span />}
+          {trailing}
+        </div>
       ) : null}
     </div>
   );
+}
+
+/** Held in a step of the sheet while what it shows is fetched. */
+export function TipPanelLoading() {
+  return <div className="flex h-40 items-center justify-center"><ButtonLoader size={24} /></div>;
 }
 
 /** The one button that pays. It says what it sends. */
