@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Udostępniaj posty, filmy, linki i cytaty z dowolnego miejsca w Riftn i sprawdzaj powiadomienia."
+  },
+  "riftIt": {
+    "message": "Do Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Udostępnij w Riftn"
+  },
+  "riftThisPage": {
+    "message": "Udostępnij tę stronę"
+  },
+  "openRiftn": {
+    "message": "Otwórz Riftn"
+  },
+  "unread": {
+    "message": "Nieprzeczytane powiadomienia: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Zaloguj się na riftn.com, aby zobaczyć powiadomienia."
+  }
+}
