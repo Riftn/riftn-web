@@ -1,4 +1,4 @@
-import { tokenLabel } from '@/lib/token-label';
+import { tokenLabel, tokensWord } from '@/lib/token-label';
 /**
  * "Pay with" for anything paid in tokens: tips, gifts, pay-per-view, subscriptions.
  *
@@ -94,9 +94,14 @@ interface TipPayWithProps {
   recipientName?: string;
   /** Tokens held in the app, when that is what a token tip is paid from. */
   tokenBalance?: number;
+  /**
+   * Tokens are the way to pay and this is the side door: one quiet line under
+   * the pay button, which opens the coins the sender's own wallet can send.
+   */
+  quiet?: boolean;
 }
 
-export default function TipPayWith({ amountDhb, value, onChange, requireSource = false, direct = false, recipientName, tokenBalance }: TipPayWithProps) {
+export default function TipPayWith({ amountDhb, value, onChange, requireSource = false, direct = false, recipientName, tokenBalance, quiet = false }: TipPayWithProps) {
   const { t, i18n } = useTranslation();
   const { walletAddress } = useAuth();
   const { allTokens, isLoading: tokensLoading } = useAllChainsTokens();
@@ -176,8 +181,23 @@ export default function TipPayWith({ amountDhb, value, onChange, requireSource =
     ? new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(plan.payUsd)
     : null;
 
+  if (quiet && !open && !value) {
+    return (
+      <button
+        type="button"
+        data-tip-other-coin
+        onClick={() => setOpen(true)}
+        aria-expanded={false}
+        className="flex h-10 items-center gap-1 px-3 text-[13px] font-medium text-white/60 transition-colors [@media(hover:hover)]:hover:text-white"
+      >
+        {t('tip.payOther', 'Pay with another coin')}
+        <ChevronDown className="h-4 w-4 -rotate-90" />
+      </button>
+    );
+  }
+
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5">
+    <div data-tip-other-coin={quiet ? 'open' : undefined} className={quiet ? 'mt-1 w-full rounded-xl bg-white/[0.06] ring-1 ring-inset ring-white/10 animate-in fade-in slide-in-from-top-1 duration-200' : 'rounded-xl border border-white/10 bg-white/5'}>
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
@@ -190,7 +210,7 @@ export default function TipPayWith({ amountDhb, value, onChange, requireSource =
             ? <TokenBadge symbol={selectedRow.symbol} logo={selectedRow.logo} chainId={selectedRow.chainId} />
             : <img src={dehubCoin} alt="" className="h-6 w-6" />}
           <span className="truncate text-sm font-medium text-white">
-            {selectedRow ? `${selectedRow.symbol} · ${TIP_CHAIN_NAMES[selectedRow.chainId] ?? ''}` : tokenLabel()}
+            {selectedRow ? `${selectedRow.symbol} · ${TIP_CHAIN_NAMES[selectedRow.chainId] ?? ''}` : quiet ? tokensWord() : tokenLabel()}
           </span>
           <ChevronDown className={`h-4 w-4 shrink-0 text-white/50 transition-transform ${open ? 'rotate-180' : ''}`} />
         </span>
@@ -246,7 +266,7 @@ export default function TipPayWith({ amountDhb, value, onChange, requireSource =
             className={`flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-white/5 ${!value ? 'bg-white/[0.07]' : ''}`}
           >
             <img src={dehubCoin} alt="" className="h-6 w-6" />
-            <span className="flex-1 text-sm text-white">{tokenLabel()}</span>
+            <span className="flex-1 text-sm text-white">{quiet ? tokensWord() : tokenLabel()}</span>
             <span className="text-xs tabular-nums text-white/50">{(tokenBalance ?? dhbHeld).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
           </button>}
           {rows.map(r => (

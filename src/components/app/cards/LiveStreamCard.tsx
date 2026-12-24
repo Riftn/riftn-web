@@ -6,7 +6,7 @@ import { getStreamMomentTokenId } from '@/lib/moment-share';
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
-import { tokenLabel } from '@/lib/token-label';
+import { tokensWord } from '@/lib/token-label';
 /**
  * Live Stream Card Component
  * ==========================
@@ -58,6 +58,7 @@ import Play from "@/components/ui/cut-icons/play";
 import ReelFilter from "@/components/ui/cut-icons/filter";
 import Bookmark from "@/components/ui/cut-icons/save";
 import Gem from "@/components/ui/cut-icons/diamond";
+import X from "@/components/ui/cut-icons/close";
 
 import { useTranslation as useI18n } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -91,10 +92,8 @@ import Scissors from '@/components/ui/cut-icons/trim';
 import { ShopBoardLazy } from '../live/ShopBoardLazy';
 import { PostAIChatLazy } from './PostAIChatLazy';
 import { ReportModal } from '../modals/ReportModal';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { TipAmountField, TipFace, TipGiftStrip, TipMessageField, TipPayButton, TipSheetHeader } from '@/components/app/tips/TipSheetParts';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -157,7 +156,7 @@ import { noteSentGift, sentFromHere } from '@/lib/live/sent-gifts';
 import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveReactionFlow';
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import type { PostReaction } from '@/lib/reactions';
-import { BASE_GIFT_TIER, GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
+import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
 import { PersonName } from '@/components/app/person/PersonName';
 
 const LiveGiftBuyDrawer = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(m => ({ default: m.LiveGiftBuyDrawer })));
@@ -327,6 +326,9 @@ interface LiveStreamCardProps {
 
 /** What a gift of `dhb` costs in a dollar stablecoin, at the DHB sale peg. */
 const giftCostIn = (dhb: number) => Math.round(dhb * DHB_PRELISTING_USD * 1e6) / 1e6;
+/** The live gift ladder, cheapest first. */
+const GIFT_LADDER = [...GIFT_TIERS].reverse();
+const GIFT_FOOT_LINK = 'flex h-10 items-center px-3 text-[13px] font-medium text-white/60 transition-colors [@media(hover:hover)]:hover:text-white';
 
 /** A tip stays for as long as its coins take to fly. */
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
@@ -3471,173 +3473,125 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
       {/* Gift Drawer */}
       <Drawer open={showGiftDrawer && !showBuyDrawer} onOpenChange={setShowGiftDrawer}>
-        <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
-          <DrawerHeader className="border-b border-white/10 mb-4">
-            <DrawerTitle className="text-white flex items-center gap-2">
-              <Gem className="w-5 h-5 text-white" />{_copy("copy.2ba9ebf4b84b", { defaultValue: "Send a Gift" })}</DrawerTitle>
-          </DrawerHeader>
-          <div data-vaul-no-drag data-drawer-pull className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
-            {/* Balance display — gifts move real DHB, so show the real balance */}
-            <div className="flex items-center justify-between bg-white/5 rounded-xl px-3 py-2.5 border border-white/10">
-              <span className="text-xs text-zinc-400">{_copy("copy.dc8089593385", { defaultValue: "Your balance" })}</span>
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-medium text-white tabular-nums">
-                  {!giftPayWith && balanceLoading ? '…' : displayedGiftBalance?.toLocaleString(undefined, { maximumFractionDigits: 6 }) ?? '—'}
-                  {' '}{giftPayWith?.symbol ?? tokenLabel()}{!giftPayWith && ' · Base'}
-                </span>
-              </div>
-            </div>
-
-            {/* The ladder. Tapping a tile fills the amount below rather than
-                sending anything — the gift is still one on-chain DHB tip, and
-                the tier is what that amount buys on screen. Cheapest first:
-                the picker opens on what most viewers will actually send. */}
-            <div className="space-y-2">
-              <label className="text-sm text-zinc-400">
-                {t('liveGift.pickTier', 'Pick a celebration')}
-              </label>
-              <div className="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto overscroll-contain pr-1 [touch-action:pan-y]">
-                {minimumGift < BASE_GIFT_TIER.min && (
-                  <button type="button" onClick={() => setGiftAmount(String(minimumGift))}
-                    aria-pressed={Number(giftAmount) === minimumGift}
-                    className="flex items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-sm text-white aria-pressed:border-white/60">
-                    {dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} DHB", value1: minimumGift }))}
-                  </button>
-                )}
-                {[...GIFT_TIERS].reverse().map((tier) => {
-                  const selected = Number(giftAmount) === tier.min;
-
-
-  return (
-                    <button
-                      key={tier.key}
-                      type="button"
-                      onClick={() => setGiftAmount(String(tier.min))}
-                      aria-pressed={selected}
-                      className={cn(
-                        'flex items-center gap-2 rounded-xl border p-2 text-left transition-colors',
-                        selected
-                          ? 'border-white/60 bg-white/15'
-                          : 'border-white/10 bg-white/5 hover:bg-white/10'
-                      )}
-                    >
-                      <span aria-hidden className="shrink-0 rounded-xl bg-white/10 p-2">
-                          <span className="block w-4 h-4 text-base leading-4 text-center">{tier.emoji}</span>
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[11px] font-semibold text-white">
-                          {t(tier.labelKey, tier.name)}
-                        </span>
-                        <span className="flex items-center gap-1 text-[10px] text-zinc-400">
-                          {tier.min.toLocaleString()}
-                          <img src={dehubCoin} alt={tokenLabel()} className="w-3 h-3" />
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              {selectedGiftTier && (
-                <p className="text-[11px] text-zinc-400">
-                  {t(selectedGiftTier.descKey, selectedGiftTier.descFallback)}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm text-zinc-400 flex items-center gap-1.5">{_copy("copy.49e96d7cdf58", { defaultValue: "Amount" })}<img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
-              </label>
-              <Input
-                type="number"
+        <DrawerContent column glass hideClose scrollable data-tip-sheet className="max-h-[85dvh]">
+          <div className="mx-auto w-full max-w-[520px] px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <TipSheetHeader
+              face={<TipFace name={stream.streamer || stream.creatorUsername} address={stream.creatorId} avatarUrl={stream.avatar} className="h-10 w-10" />}
+              title={
+                <DrawerTitle className="truncate text-left text-[15px] font-semibold leading-5 tracking-normal text-white">
+                  {t('tip.toCreator', 'Tip {{name}}', { name: stream.streamer || stream.creatorUsername })}
+                </DrawerTitle>
+              }
+              /* Gifts move real tokens, so the line shows what the sender really holds. */
+              line={!giftPayWith && balanceLoading
+                ? undefined
+                : displayedGiftBalance != null
+                  ? t('tip.youHave', 'You have {{amount}} {{unit}}', {
+                    amount: displayedGiftBalance.toLocaleString(undefined, { maximumFractionDigits: giftPayWith ? 2 : 0 }),
+                    unit: giftPayWith?.symbol ?? tokensWord(),
+                  })
+                  : undefined}
+              close={
+                <DrawerClose
+                  data-drawer-close
+                  aria-label={t('common.close', 'Close')}
+                  className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-white/80 transition-transform active:scale-95"
+                >
+                  <X className="h-5 w-5" />
+                </DrawerClose>
+              }
+            />
+            <div className="flex flex-col gap-4">
+              <TipAmountField
+                label={_copy("copy.49e96d7cdf58", { defaultValue: "Amount" })}
                 value={giftAmount}
-                onChange={(e) => setGiftAmount(e.target.value)}
-                placeholder={_copy("copy.2d700ab23246", { defaultValue: "Enter amount" })}
-                className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
-                min={minimumGift}
-                step="1"
+                onChange={setGiftAmount}
+                unit={<>
+                  <img src={dehubCoin} alt="" className="h-4 w-4" />
+                  {tokensWord()}
+                </>}
+                note={selectedGiftTier
+                  ? t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(selectedGiftTier.labelKey, selectedGiftTier.name) })
+                  : undefined}
               />
-              <p className="text-[11px] text-zinc-500">
-                {appTokens
-                  ? t('liveGift.appBalance', 'Paid from your Tokens balance: {{amount}}', { amount: appGiftBalance != null ? appGiftBalance.toLocaleString() : '…' })
-                  : _copy("copy.50413ca0f259", { defaultValue: "Sent on-chain to the streamer's wallet and shown in the stream activity." })}
-              </p>
-              {selectedGiftTier && (
-                <p className="text-[11px] text-zinc-300">
-                  {t('liveGift.plays', 'Plays {{tier}} on the stream', {
-                    tier: t(selectedGiftTier.labelKey, selectedGiftTier.name),
-                  })}
-                </p>
-              )}
-            </div>
 
-            {/* Tip-to-speech. Optional: a gift with an empty box is exactly the
-                gift it was before, and nothing is spoken. The cap is the
-                synthesiser's, not a style choice — past it a single tip holds
-                the stream's audio for too long. */}
-            <div className="space-y-2">
-              <label
-                htmlFor={`gift-tts-${stream.id}`}
-                className="text-sm text-zinc-400 flex items-center gap-1.5"
-              >
-                <Volume2 className="w-4 h-4" />
-                {t('liveGift.ttsLabel', 'Say something out loud')}
-              </label>
-              <div className="relative">
-                <Textarea
+              {/* The ladder. Tapping a gift fills the amount rather than sending
+                  anything: the gift is still one tip, and the tier is what that
+                  amount buys on screen. Cheapest first: the picker opens on what
+                  most viewers will actually send. */}
+              <TipGiftStrip
+                tiers={GIFT_LADDER}
+                selected={Number(giftAmount) || null}
+                onPick={(tier) => setGiftAmount(String(tier.min))}
+                nameOf={(tier) => t(tier.labelKey, tier.name)}
+              />
+
+              {/* Tip-to-speech. Optional: a gift with an empty box is exactly the
+                  gift it was before, and nothing is spoken. The cap is the
+                  synthesiser's, not a style choice: past it a single tip holds
+                  the stream's audio for too long. */}
+              <div>
+                <TipMessageField
                   id={`gift-tts-${stream.id}`}
                   value={giftMessage}
-                  onChange={(e) => setGiftMessage(e.target.value.slice(0, MAX_TTS_CHARS))}
-                  placeholder={t('liveGift.ttsPlaceholder', 'Read out to the stream…')}
-                  rows={2}
-                  className="resize-none bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 pr-14"
+                  onChange={(next) => setGiftMessage(next.slice(0, MAX_TTS_CHARS))}
+                  placeholder={t('liveGift.ttsLabel', 'Say something out loud')}
+                  maxLength={MAX_TTS_CHARS}
+                  trailing={giftMessage ? (
+                    <span className="pb-2 pr-1.5 text-xs tabular-nums text-white/45">{giftMessage.length}/{MAX_TTS_CHARS}</span>
+                  ) : null}
                 />
-                <span className="absolute right-3 bottom-2 text-[10px] text-zinc-500 pointer-events-none">
-                  {giftMessage.length}/{MAX_TTS_CHARS}
-                </span>
+                {giftMessage ? (
+                  <p className="mt-1.5 text-[11px] leading-4 text-white/60">
+                    {t('liveGift.ttsHint', 'Read aloud to everyone watching when your gift lands.')}
+                  </p>
+                ) : null}
               </div>
-              <p className="text-[11px] text-zinc-500">
-                {t(
-                  'liveGift.ttsHint',
-                  'Read aloud to everyone watching when your gift lands.',
-                )}
-              </p>
-            </div>
 
-            {showGiftDrawer && walletAddress && !appTokens ? (
-              <Suspense fallback={null}>
-                <TipPayWith
-                  amountDhb={0}
-                  value={giftPayWith}
-                  onChange={setGiftPayWith}
-                  direct
-                  recipientName={stream.streamer || stream.creatorUsername}
+              <div className="flex flex-col gap-1">
+                <TipPayButton
+                  busy={isSendingGift || fundingGift || sendingAppGift}
+                  busyLabel={t('tip.sending', 'Sending...')}
+                  disabled={!giftAmount}
+                  onClick={handleSendGift}
+                  label={Number(giftAmount) > 0
+                    ? giftDirect
+                      ? t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: giftCostIn(Number(giftAmount)).toLocaleString(), unit: giftDirect.symbol })
+                      : t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: Number(giftAmount).toLocaleString(), unit: tokensWord() })
+                    : t('tip.send', 'Send')}
                 />
-              </Suspense>
-            ) : null}
-
-            <div className="space-y-2">
-              <Button
-                onClick={handleSendGift}
-                disabled={isSendingGift || fundingGift || sendingAppGift || !giftAmount}
-                className="w-full bg-white hover:bg-zinc-200 text-black py-5 font-semibold rounded-xl"
-              >
-                {isSendingGift || fundingGift || sendingAppGift ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Gem className="w-4 h-4 mr-2" />}{_copy("copy.1c5ccbd708df", { defaultValue: "Send Gift" })}
-                {giftDirect && Number(giftAmount) > 0 ? <span className="ml-1.5 tabular-nums">· {giftCostIn(Number(giftAmount))} <span>{giftDirect.symbol}</span></span> : null}</Button>
-              {giftSubsReady && stream.creatorId && !isOwnStream && (
-                <Button
-                  variant="glass"
-                  className="w-full py-5 rounded-xl"
-                  onClick={() => {
-                    setShowGiftDrawer(false);
-                    setShowGiftSubs(true);
-                  }}
-                >
-                  <Gift className="w-4 h-4 mr-2" />
-                  {t('liveHype.gift.open')}
-                </Button>
-              )}
-              <Button variant="glass" className="w-full py-5 rounded-xl" onClick={() => setShowBuyDrawer(true)}>{_copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" })}</Button>
-              <Button variant="glass" className="w-full py-5 rounded-xl" onClick={() => setShowGiftDrawer(false)}>{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
+                {/* The other ways in, kept quiet under the one that pays in Tokens. */}
+                <div className="flex flex-wrap items-center justify-center gap-x-2">
+                  {showGiftDrawer && walletAddress ? (
+                    <Suspense fallback={null}>
+                      <TipPayWith
+                        quiet
+                        amountDhb={0}
+                        value={giftPayWith}
+                        onChange={setGiftPayWith}
+                        direct
+                        recipientName={stream.streamer || stream.creatorUsername}
+                        tokenBalance={appGiftBalance ?? undefined}
+                      />
+                    </Suspense>
+                  ) : null}
+                  <button type="button" onClick={() => setShowBuyDrawer(true)} className={GIFT_FOOT_LINK}>
+                    {_copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" })}
+                  </button>
+                  {giftSubsReady && stream.creatorId && !isOwnStream ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowGiftDrawer(false);
+                        setShowGiftSubs(true);
+                      }}
+                      className={GIFT_FOOT_LINK}
+                    >
+                      {t('liveHype.gift.open')}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
             </div>
           </div>
         </DrawerContent>
