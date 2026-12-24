@@ -163,6 +163,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'wallet-unlock', label: 'Wallet unlock prompt', labelKey: 'settings.walletUnlockInterval', keywords: 'password timeout lock wallet' },
   { tab: 'privacy', anchor: 'biometric-unlock', label: 'Biometric unlock', labelKey: 'copy.18e709a14cb1', keywords: 'fingerprint face id passkey' },
   { tab: 'privacy', anchor: 'wallet-recovery', label: 'Back up wallet', labelKey: 'copy.ef9ec257e675', keywords: 'backup recovery 12 words seed phrase mnemonic private key export' },
+  { tab: 'privacy', anchor: 'cold-wallet', label: 'Cold wallet', labelKey: 'coldWallet.title', keywords: 'cold outside external hardware wallet ledger trezor safepal metamask link recover recovery lost account code eth billetera fria' },
   { tab: 'privacy', anchor: 'reset-wallet', label: 'Reset wallet', labelKey: 'resetWallet.title', keywords: 'reset replace change new wallet lost stolen hacked compromised safepal metamask move account' },
   { tab: 'privacy', anchor: 'active-sessions', label: 'Active sessions', labelKey: 'settings.activeSessions', keywords: 'devices logged in sign out revoke' },
   { tab: 'privacy', anchor: 'your-data', label: 'Your Data', labelKey: 'settings.yourData', keywords: 'export download import gdpr' },

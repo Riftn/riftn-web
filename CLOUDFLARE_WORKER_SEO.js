@@ -25,6 +25,7 @@ import { handleDomainHandoff } from './server/domain-handoff.js';
 import { isMediaPath, serveMediaWithRanges } from './server/media-range.js';
 import { profileFieldLinks, verifiedGithubUrl } from './server/profile-fields.js';
 import { apRelayTarget, handleApRelay } from './server/activitypub-relay.js';
+import { readTrafficSources, trafficDay } from './server/traffic-sources.js';
 import { handleMastodonRelay, mastodonRelayTarget } from './server/mastodon-relay.js';
 import { embedRoute, handleEmbedPage, handleOembed, oembedLinkTag } from './server/post-embed.js';
 import { chatEmbedRoute, handleChatEmbed } from './server/chat-embed.js';
@@ -7131,6 +7132,42 @@ async function handleStatsRequest(request, env, isRaw) {
   return response;
 }
 
+/** /api/stats/sources?date= — one day of page views split by who asked for them. */
+async function handleTrafficSources(request, env) {
+  const reply = (status, payload, maxAge) => new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': maxAge ? `public, max-age=${maxAge}, s-maxage=${maxAge}` : 'no-store',
+      'X-Robots-Tag': 'noindex',
+    },
+  });
+  if (request.method !== 'GET') return reply(405, { ok: false, reason: 'method_not_allowed' });
+  const token = env && env.CF_ANALYTICS_TOKEN;
+  if (!token) return reply(501, { ok: false, reason: 'unconfigured' });
+  const url = new URL(request.url);
+  const day = trafficDay(url.searchParams.get('date'));
+  if (!day) return reply(400, { ok: false, reason: 'bad_date' });
+
+  // Keyed on the day alone, so extra parameters cannot force a fresh read.
+  const cache = caches.default;
+  const cacheKey = new Request(`${url.origin}/api/stats/sources?date=${day.date}`, { method: 'GET' });
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+  try {
+    const tags = await Promise.all(STATS_ZONES.map((zone) => statsResolveZoneTag(token, zone, env)));
+    const payload = await readTrafficSources(day, tags, (query, variables) => statsGraphql(token, query, variables));
+    // A day that has been over for a few hours no longer changes.
+    const settled = Date.now() > Date.parse(day.until) + 6 * 3600000;
+    const response = reply(200, payload, settled ? 86400 : 1800);
+    await cache.put(cacheKey, response.clone());
+    return response;
+  } catch (err) {
+    return reply(502, { ok: false, reason: 'upstream_error', message: String((err && err.message) || err) });
+  }
+}
+
 const API_RELAY_PREFIX = '/_api';
 
 /**
@@ -8409,6 +8446,7 @@ async function handleRequest(request, env, ctx) {
   if (pathname === '/api/finance-stats') return handleFinanceRequest(request, env);
   if (isCanonicalHost && pathname === '/api/creator-motion-source') return handleCreatorMotionSource(request, env);
 
+  if (pathname === '/api/stats/sources') return handleTrafficSources(request, env);
   if (pathname === '/api/stats' || pathname === '/api/stats/raw') {
     return handleStatsRequest(request, env, pathname.endsWith('/raw'));
   }

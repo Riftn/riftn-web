@@ -153,6 +153,7 @@ import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useNewMemberSelf } from '@/hooks/use-new-members';
 import { useWalletUnlockInterval, type WalletUnlockIntervalOption } from '@/hooks/use-wallet-unlock-interval';
 import { WalletRecoveryTools } from '@/components/app/settings/WalletRecoveryTools';
+import { ColdWalletSettings } from '@/components/app/settings/cold-wallet/ColdWalletSettings';
 import { ResetWalletSettings } from '@/components/app/settings/ResetWalletSettings';
 import { BiometricUnlockSettings } from '@/components/app/settings/BiometricUnlockSettings';
 import { EmailNotificationsSetting } from '@/components/app/settings/EmailNotificationsSetting';
@@ -2420,6 +2421,9 @@ function PrivacySettings() {
           </div>
           <div data-setting-anchor="wallet-recovery">
             <WalletRecoveryTools />
+          </div>
+          <div data-setting-anchor="cold-wallet">
+            <ColdWalletSettings />
           </div>
           <div data-setting-anchor="reset-wallet">
             <ResetWalletSettings />
