@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { limitLiveWarnings, liveIncidents, liveRetry } from './playback-recovery';
+import { limitLiveWarnings, liveIncidents, liveRetry, retryDelay } from './playback-recovery';
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
@@ -72,4 +72,9 @@ it('limits bursts per warning without masking a different issue', () => {
   expect(allow('bufferStalledError')).toBe(true);
   vi.advanceTimersByTime(30_000);
   expect(allow('fragGap')).toBe(true);
+});
+
+it('asks every two seconds at first and slows down after half a minute', () => {
+  expect([0, 1, 2, 3, 13].map(retryDelay)).toEqual([500, 1000, 2000, 2000, 2000]);
+  expect(retryDelay(14)).toBe(8000);
 });
