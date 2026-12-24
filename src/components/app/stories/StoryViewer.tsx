@@ -1062,7 +1062,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             </small>
             )}
           </button>
-          {(item.type === 'video' && !item.muted) || item.song || item.activity?.live || item.activity?.show?.type === 'replay' ? (
+          {(item.type === 'video' && !item.muted) || item.song || item.activity?.live || item.activity?.show?.type === 'replay' || item.activity?.show?.type === 'tv' ? (
             <button type="button" data-sv-icon onClick={toggleMuted} aria-label={muted ? t('stages.unmute', { defaultValue: 'Unmute' }) : t('stages.mute', { defaultValue: 'Mute' })}>
               {muted ? <VolumeX className="w-[18px] h-[18px]" /> : <Volume2 className="w-[18px] h-[18px]" />}
             </button>

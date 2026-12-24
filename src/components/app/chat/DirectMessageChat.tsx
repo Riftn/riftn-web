@@ -707,6 +707,7 @@ const MessageBubble = memo(function MessageBubble({
   onDiscardSend,
   cozy,
   showTicks,
+  ticksBeside,
   callPeerAddress,
   showPet,
   allowDoubleTapLike = true,
@@ -748,6 +749,8 @@ const MessageBubble = memo(function MessageBubble({
   cozy?: CozyGroupPos;
   /** Your last line they have read, with unread ones under it: shows its ticks inside a run too. */
   showTicks?: boolean;
+  /** Settings > Messages: time and ticks sit beside the words of every line you send. */
+  ticksBeside?: boolean;
   highlightText?: string;
   /** Locally-confirmed payment tx for this message (prop, not ref — memo-safe). */
   txConfirmed?: boolean;
@@ -776,10 +779,6 @@ const MessageBubble = memo(function MessageBubble({
 }) {
   const { t: _copy } = _useCopy();
   useReactionHost(message._id);
-  // Cozy layout: the avatar and the time line belong to the run, so only its
-  // last bubble carries them. A failed or sending bubble keeps its line, since
-  // that is where Retry and the spinner live.
-  const cozyShowMeta = !cozy || cozy.last || showTicks || message.sendState === 'failed' || message.sendState === 'sending';
   // Answer an opened view-once / on-open photo you got with the camera.
   const cameraFile = !isOwnMessage && onCameraReply ? (file: File) => onCameraReply(message, file) : undefined;
   const pickable = !!onStartPick && !message.isDeleted && message.sendState !== 'sending' && message.sendState !== 'failed';
@@ -1088,6 +1087,14 @@ const MessageBubble = memo(function MessageBubble({
       && (ownLine || isTranslated || !inReaderLanguage));
   const canTranslateTo = (message.msgType === 'msg' || (message.msgType === 'media' && !!message.content))
     && /\p{L}/u.test(textContent) && !message.undecryptable && !message.isDeleted;
+  // Beside the words only when the bubble is nothing but words; the rest keeps its line under it.
+  const ticksInline = !!ticksBeside && !!cozy && isOwnMessage && message.msgType === 'msg' && !message.isDeleted && !message.undecryptable
+    && message.sendState !== 'failed' && message.tipAmount == null && !message.paymentStatus && !message.publicQuote && !message.whenOnline
+    && !isPostShare && !momentReply && !isTranslated && !isEditing && !/https?:\/\//i.test(message.content || '') && !isDmCallNotice(message.content);
+  // Cozy layout: the avatar and the time line belong to the run, so only its
+  // last bubble carries them. A failed or sending bubble keeps its line, since
+  // that is where Retry and the spinner live.
+  const cozyShowMeta = !ticksInline && (!cozy || cozy.last || showTicks || message.sendState === 'failed' || message.sendState === 'sending');
   // Translate also translates every message above this one that still needs it.
   // Your own lines never join that, and a Translate on one only does that one.
   const theirs = !isOwnMessage && !sentPair;
@@ -1533,6 +1540,16 @@ const MessageBubble = memo(function MessageBubble({
                   {dmDisplayText?.trim() ? (
                     <p dir="auto" className="text-sm break-words whitespace-pre-wrap text-left">
                       {renderChatTextWithLinks(dmDisplayText)}
+                      {ticksInline && (
+                        <span data-dm-ticks className="float-end ms-3 mt-1.5 inline-flex items-center gap-1 text-[11px] leading-none text-zinc-400 select-none">
+                          <span>{formatMessageTime(new Date(message.createdAt))}</span>
+                          {(message as { isEdited?: boolean }).isEdited && <span data-dm-edited>· {_copy('msgMenu.edited', { defaultValue: 'edited' })}</span>}
+                          {message.encrypted && <Lock className="w-2.5 h-2.5" aria-label={tr('messages.encrypted')} />}
+                          <span className={`inline-flex min-w-[14px] justify-end ${message.isRead ? 'text-white' : ''}`}>
+                            {message.sendState === 'sending' ? <SendStatus state="sending" /> : message.isRead ? '✓✓' : '✓'}
+                          </span>
+                        </span>
+                      )}
                     </p>
                   ) : null}
                   {/* Same 280px as the entity card above, and for the same
@@ -3753,6 +3770,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         chatId={conversation.id}
         isOwnMessage={isOwnMessage}
         cozy={cozyPos}
+        ticksBeside={isOwnMessage && everyTick}
         showTicks={isOwnMessage && (everyTick || (!!message.isRead && !!nextMsg && isOwn(nextMsg) && !nextMsg.isRead))}
         highlightText={searchLower}
         txConfirmed={

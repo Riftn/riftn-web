@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { JACKPOT_PATH, useShelfJackpot, type ShelfJackpot } from "@/lib/jackpot-shelf";
+import { tvPath, useShelfTv, type ShelfTv } from "@/lib/shelf-tv";
 import { rankActivity, RIFTN_ACCOUNT, type Extra } from "./activity";
 import { useNavigate } from "react-router-dom";
 import { useScheduledSpaces } from "@/contexts/StageContext";
@@ -42,7 +43,7 @@ function useQuietMoment() {
   return quiet;
 }
 
-export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extra[]; jackpot: ShelfJackpot | null; openJackpot: () => void; loading: boolean } {
+export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extra[]; jackpot: ShelfJackpot | null; openJackpot: () => void; tv: ShelfTv | null; openTv: () => void; loading: boolean } {
   const kids = useKidsModeLock();
   const visible = useHomePostFilter();
   const active = enabled && !kids;
@@ -63,6 +64,7 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
     queryFn: async () => (await searchNFTs({ creator_id: RIFTN_ACCOUNT, sortMode: "new", unit: 4 })).data,
   });
   const jackpot = useShelfJackpot(active && quiet);
+  const tv = useShelfTv(active && quiet);
   const events = useEvents(null, "upcoming", active && quiet);
   // Up to 200 lives are read here, so only new data (or a new minute, which
   // starts and ends things) goes through them again, not every redraw.
@@ -122,5 +124,5 @@ export function useExtraActivity(viewer: string, enabled: boolean): { rows: Extr
     return rankActivity(found, Date.now());
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new minute starts and ends things
   }, [active, minute, spaces, live.data, market.data, events.data, official.data, visible, navigate, queryClient]);
-  return { rows, jackpot, openJackpot: () => navigate(JACKPOT_PATH), loading: active && (!quiet || live.isLoading || market.isLoading || events.isLoading || official.isLoading) };
+  return { rows, jackpot, openJackpot: () => navigate(JACKPOT_PATH), tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, loading: active && (!quiet || live.isLoading || market.isLoading || events.isLoading || official.isLoading) };
 }

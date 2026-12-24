@@ -116,6 +116,17 @@ export function TVSurf() {
     staleTime: 5 * 60 * 1000,
   });
 
+  // The page stays mounted behind others, so a later link has to be followed too.
+  const visit = useRef(location.key);
+  useEffect(() => {
+    if (visit.current === location.key || !/^\/(app\/)?tv\/?$/.test(location.pathname)) return;
+    visit.current = location.key;
+    const asked = params.get('c');
+    if (!asked) return;
+    setActiveFilter('all');
+    setPendingId(asked);
+  }, [location.key, location.pathname, params]);
+
   useEffect(() => {
     if (!channels.length) return;
     if (pendingId) {
@@ -125,8 +136,7 @@ export function TVSurf() {
     } else {
       setIndex((i) => Math.min(i, channels.length - 1));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [channels]);
+  }, [channels, pendingId]);
 
   const channel = channels[index] ?? null;
   const previous = index > 0 ? channels[index - 1] : null;

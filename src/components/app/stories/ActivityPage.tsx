@@ -16,6 +16,7 @@ import { useStageReminderFaces } from '@/hooks/use-stage-reminders';
 import { GeneratedEventCover } from '@/components/app/events/GeneratedEventCover';
 import { NftArt } from '@/components/app/nft-market/NftCard';
 import { formatCount } from '@/lib/format-count';
+import { useShelfTv } from '@/lib/shelf-tv';
 import { warmLiveRoom } from '@/lib/preload-post-page';
 
 const YearPage = lazy(() => import('./year/YearPage').then(m => ({ default: m.YearPage })));
@@ -157,6 +158,7 @@ function ShowSlide({ show, play, cover, author, face, muted, onReady, onVideo }:
     case 'mint': return <MintSlide postId={show.postId} chain={show.nft && chainName(show.nft.chainId)} play={play} cover={cover} onReady={onReady} />;
     case 'event': return <EventSlide eventId={show.eventId} at={show.at} place={show.place} going={show.going} play={play} cover={cover} onReady={onReady} />;
     case 'jackpot': return <Suspense fallback={null}><JackpotSlide onReady={onReady} /></Suspense>;
+    case 'tv': return <TvSlide url={show.url} play={play} cover={cover} muted={muted} onReady={onReady} />;
     case 'post': return <PostSlide text={show.text} video={show.video} views={show.views} play={play} cover={cover} face={face} muted={muted} onReady={onReady} />;
   }
 }
@@ -218,9 +220,8 @@ function CountdownSlide({ at, spaceId, play, cover, onReady }: { at: string; spa
   );
 }
 
-/** The replay itself plays; its timeline is at the foot of the page. */
-function ReplaySlide({ url, views, play, cover, muted, onReady, onVideo }: { url: string; views?: number | null; play: ActivityPlay; cover: string | null; muted: boolean; onReady: () => void; onVideo?: (video: HTMLVideoElement | null) => void }) {
-  const { t } = useTranslation();
+/** Plays an HLS or plain video address in the page. */
+function useVideoSource(url: string, onReady: () => void) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const id = window.setTimeout(onReady, 4000);
@@ -243,15 +244,40 @@ function ReplaySlide({ url, views, play, cover, muted, onReady, onVideo }: { url
     }
     return () => { hls?.destroy(); };
   }, [url]);
+  return ref;
+}
+
+/** The replay itself plays; its timeline is at the foot of the page. */
+function ReplaySlide({ url, views, play, cover, muted, onReady, onVideo }: { url: string; views?: number | null; play: ActivityPlay; cover: string | null; muted: boolean; onReady: () => void; onVideo?: (video: HTMLVideoElement | null) => void }) {
+  const { t } = useTranslation();
+  const ref = useVideoSource(url, onReady);
   useEffect(() => {
     onVideo?.(ref.current);
     return () => onVideo?.(null);
-  }, [onVideo]);
+  }, [onVideo, ref]);
   return (
     <>
       <video ref={ref} data-sv-media poster={cover ?? undefined} muted={muted} autoPlay playsInline onPlaying={onReady} />
       <CardMelt src={cover} />
       <CardWords kind={play.kind} title={play.title} line={viewsLine(views, t) ?? play.detail} />
+    </>
+  );
+}
+
+/** The channel itself plays, its whole wide picture over its own colours. */
+function TvSlide({ url, play, cover, muted, onReady }: { url: string; play: ActivityPlay; cover: string | null; muted: boolean; onReady: () => void }) {
+  const { t } = useTranslation();
+  const ref = useVideoSource(url, onReady);
+  // The channel shows its own number in the picture, so this one keeps up with it.
+  const tv = useShelfTv(true);
+  const watching = tv?.streamUrl === url && tv.watching;
+  const line = watching ? t('stories.spot.watching', { n: formatCount(watching), defaultValue: '{{n}} watching' }) : play.detail;
+  return (
+    <>
+      {cover && <img data-sv-activity-blur src={cover} alt="" aria-hidden draggable={false} />}
+      <video ref={ref} data-sv-tv poster={cover ?? undefined} muted={muted} autoPlay playsInline onPlaying={onReady} />
+      <CardMelt src={cover} />
+      <CardWords kind={play.kind} title={play.title} line={line} />
     </>
   );
 }

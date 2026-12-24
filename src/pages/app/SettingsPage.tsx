@@ -4398,7 +4398,7 @@ function EveryTickToggle() {
       icon={<CheckCheck />}
       anchor="every-tick"
       title={t('settings.everyTick', 'Time and ticks on every message')}
-      description={t('settings.everyTickDesc', 'Usually only the last message in a row shows them. Turn on to see them under each one.')}
+      description={t('settings.everyTickDesc', 'Usually only the last message in a row shows them. Turn on to see them beside each one.')}
       action={<Switch checked={on} onCheckedChange={setOn} />}
     />
   );
