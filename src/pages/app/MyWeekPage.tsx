@@ -17,7 +17,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { TrendChart } from '@/components/app/charts/TrendChart';
-import { DayRow, EarningsCalendar, StoodOut, TopPosts, chartPins, type HighlightDay } from '@/components/app/earnings/EarningsHighlights';
+import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings, type HighlightDay } from '@/components/app/earnings/EarningsHighlights';
 import { formatCount } from '@/lib/format-count';
 import { changeOf } from '@/lib/chart-compare';
 import { monthRange } from '@/lib/earnings-insights';
@@ -179,6 +179,7 @@ export default function MyWeekPage() {
   const title = t('myWeek.title', { defaultValue: 'Earnings' });
   const totals = data?.totals;
   const days = data ? highlightDays(data, metric) : [];
+  const { marks, usual } = useSwings(days);
   const quiet = !!totals && totals.views + totals.likes + totals.tips === 0;
 
   return (
@@ -256,8 +257,11 @@ export default function MyWeekPage() {
                       previous={data.previous[metric] > 0 ? data.previousDays.map((d) => d[metric]) : null}
                       previousTitles={data.previousDays.map((d) => shortDay(d.date, locale, true))}
                       pins={chartPins(days)}
+                      marks={marks}
+                      usual={usual}
                     />
                   ) : null}
+                  {usual ? <UsualKey /> : null}
                 </PageSection>
                 <StoodOut days={days} hours={metric === 'views' ? data.viewHours : null} hoursOf="watch" format={formatCount} />
                 <Calendar metric={metric} tz={tz} />

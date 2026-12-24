@@ -1,4 +1,5 @@
 import { apiCall, getAuthToken, DEHUB_API_REQUEST_BASE } from './core';
+import type { PostKind } from '@/lib/earnings-insights';
 
 /** Same list and order as the backend (src/earnings/earnings-math.ts). */
 export const EARNING_SOURCES = [
@@ -151,4 +152,49 @@ export async function getEarningPosts(): Promise<{ tokenId: number; net: number 
   } catch {
     return null;
   }
+}
+
+export interface InsightsSwing {
+  kind: 'up' | 'down';
+  metric: 'earned' | 'views';
+  /** The local day it happened; for a dip, its last full day. */
+  date: string;
+  /** Against the usual day: 212 is 212% above, -38 is 38% below. */
+  pct: number;
+  post: EarningsPost | null;
+}
+
+export interface InsightsPerson {
+  address: string;
+  username: string | null;
+  displayName: string | null;
+  avatarImageUrl: string | null;
+  tips: number;
+  fractions: number;
+  unlocks: number;
+  reposts: number;
+  comments: number;
+  likes: number;
+  /** Tokens they brought you in the last 30 days. */
+  earned: number;
+}
+
+export interface EarningsInsights {
+  timeZone: string;
+  days: { works: number; people: number };
+  /** Average earned and viewed per post, per kind of post. */
+  works: Array<{ kind: PostKind; posts: number; earned: number; views: number }>;
+  /** Views per local weekday (Monday first) and 3-hour block. */
+  slots: { grid: number[][]; total: number; best: { day: number; hour: number } | null };
+  alerts: { on: boolean; items: InsightsSwing[]; lastPostAt: string | null };
+  people: InsightsPerson[];
+}
+
+export async function getEarningsInsights(timeZone: string): Promise<EarningsInsights> {
+  const res = await apiCall<{ result: EarningsInsights }>(`/api/earnings/insights?tz=${encodeURIComponent(timeZone)}`, { requiresAuth: true });
+  return res.result;
+}
+
+export async function setEarningsAlerts(on: boolean, timeZone: string): Promise<void> {
+  await apiCall('/api/earnings/alerts', { method: 'PUT', body: { on, tz: timeZone }, requiresAuth: true });
 }

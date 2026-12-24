@@ -116,5 +116,11 @@ describe('notification content', () => {
     expect(localizedNotificationContent({ type: 'new_message', actorUsername: 'Araf', content: 'hello' }, translate('en'))).toBeNull();
     expect(localizedNotificationContent({ type: 'system', content: 'Maintenance' }, translate('en'))).toBeNull();
   });
+  it('says what a spike or dip was, and leaves a broken one to the server', () => {
+    const alert = (metadata: Record<string, unknown>) => localizedNotificationContent({ type: 'system', content: 'x', metadata: { kind: 'earnings_alert', ...metadata } }, translate('en'));
+    expect(alert({ swing: 'up', metric: 'earned', pct: 212, date: '2026-12-22' })).toBe('You earned 3.1x your usual day on Tuesday, Dec 22');
+    expect(alert({ swing: 'down', metric: 'views', pct: -38, date: '2026-12-22' })).toBe('Your views are 38% below your usual over the last 3 days');
+    expect(alert({ swing: 'up', metric: 'earned' })).toBeNull();
+  });
 });
 

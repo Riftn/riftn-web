@@ -50,13 +50,14 @@ import {
 import { getMyAudience } from '@/lib/api/dehub/post-stats';
 import { AudienceWeeks } from '@/components/app/post-stats/AudienceWeeks';
 import { personName, personHandle, shortWallet } from '@/lib/person-name';
-import { DayRow, EarningsCalendar, StoodOut, TopPosts, chartPins } from '@/components/app/earnings/EarningsHighlights';
+import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useSwings } from '@/components/app/earnings/EarningsHighlights';
+import { InsightsTab } from '@/components/app/earnings/InsightsTab';
 import { monthRange } from '@/lib/earnings-insights';
 
 type Preset = 'today' | 'yesterday' | '7' | '30' | '90' | 'month' | 'year' | 'all' | 'custom';
 const PRESETS: Preset[] = ['today', 'yesterday', '7', '30', '90', 'month', 'year', 'all', 'custom'];
-type Tab = 'overview' | 'sources' | 'posts' | 'transactions' | 'audience' | 'compare';
-const TABS: readonly Tab[] = ['overview', 'sources', 'posts', 'transactions', 'audience', 'compare'];
+type Tab = 'overview' | 'insights' | 'sources' | 'posts' | 'transactions' | 'audience' | 'compare';
+const TABS: readonly Tab[] = ['overview', 'insights', 'sources', 'posts', 'transactions', 'audience', 'compare'];
 
 function deviceTimeZone(): string {
   try {
@@ -242,8 +243,9 @@ const bucketPost = (b: EarningsSummary['buckets'][number]) => (b.top?.post && !b
 /** Net earned as a line, with the posts behind the best days standing on it. */
 function HeroChart({ data, previous, locale }: { data: EarningsSummary; previous: EarningsSummary | null; locale: string }) {
   const { t } = useTranslation();
-  if (data.buckets.length < 3 || !data.buckets.some((b) => b.net > 0)) return null;
   const month = data.granularity === 'month';
+  const { marks, usual } = useSwings(month ? [] : data.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) })));
+  if (data.buckets.length < 3 || !data.buckets.some((b) => b.net > 0)) return null;
   const prev = previous && previous.granularity === data.granularity ? previous.buckets.slice(-data.buckets.length) : null;
   return (
     <div className="mt-2">
@@ -256,7 +258,10 @@ function HeroChart({ data, previous, locale }: { data: EarningsSummary; previous
         previous={prev ? prev.map((b) => b.net) : null}
         previousTitles={prev ? prev.map((b) => bucketLabel(b.key, month, locale, true)) : undefined}
         pins={chartPins(data.buckets.map((b) => ({ value: b.net, post: bucketPost(b) })))}
+        marks={marks}
+        usual={usual}
       />
+      {usual ? <UsualKey /> : null}
     </div>
   );
 }
@@ -844,6 +849,7 @@ export default function EarningsPage() {
 
   const tabs = [
     { id: 'overview' as const, label: t('earnings.tabOverview', 'Overview') },
+    { id: 'insights' as const, label: t('earningsInsights.tab', 'Insights') },
     { id: 'sources' as const, label: t('earnings.tabSources', 'Sources') },
     { id: 'posts' as const, label: t('earnings.tabPosts', 'Posts') },
     { id: 'transactions' as const, label: t('earnings.tabTransactions', 'Transactions') },
@@ -880,6 +886,8 @@ export default function EarningsPage() {
                   action={<KitButton onClick={() => void connect()}>{t('myWeek.signInAction', 'Sign in')}</KitButton>}
                 />
               </PageSection>
+            ) : tab === 'insights' ? (
+              <InsightsTab tz={tz} />
             ) : tab === 'audience' ? (
               <>
                 <Audience tz={tz} />

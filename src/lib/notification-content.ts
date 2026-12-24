@@ -1,3 +1,6 @@
+import i18n from 'i18next';
+import { timesText } from '@/lib/earnings-insights';
+
 // Older language packs include a party popper. Remove it from the template
 // before inserting a title or tier, which may contain the same character.
 export function notificationCelebration(
@@ -66,6 +69,23 @@ export function fractionSaleContent(
   return text === item.content ? null : text;
 }
 
+/** A spike or dip in earnings or views, for somebody who asked to be told. Null (the server's English) when a field is missing. */
+function earningsAlertContent(item: NotificationContent, t: (key: string, options?: any) => string): string | null {
+  const { swing, metric, pct, date } = item.metadata ?? {};
+  if (typeof pct !== 'number' || typeof date !== 'string') return null;
+  const earned = metric === 'earned';
+  if (swing === 'down') {
+    const below = { pct: Math.abs(pct) };
+    return earned
+      ? t('earningsInsights.pushDownEarned', { defaultValue: 'Your earnings are {{pct}}% below your usual over the last 3 days', ...below })
+      : t('earningsInsights.pushDownViews', { defaultValue: 'Your views are {{pct}}% below your usual over the last 3 days', ...below });
+  }
+  const up = { times: timesText(pct), day: new Date(`${date}T12:00:00Z`).toLocaleDateString(i18n.language || 'en', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }) };
+  return earned
+    ? t('earningsInsights.pushUpEarned', { defaultValue: 'You earned {{times}} your usual day on {{day}}', ...up })
+    : t('earningsInsights.pushUpViews', { defaultValue: 'Your posts got {{times}} your usual views on {{day}}', ...up });
+}
+
 /** Translate event wording at render time; leave names and custom messages intact. */
 export function localizedNotificationContent(
   item: NotificationContent,
@@ -81,6 +101,8 @@ export function localizedNotificationContent(
     const invites = t('teamAccess.invitesHeading', { defaultValue: 'Invites for you' });
     return sender ? `${title} · ${invites} · @${sender}` : `${title} · ${invites}`;
   }
+
+  if (item.type === 'system' && item.metadata?.kind === 'earnings_alert') return earningsAlertContent(item, t);
 
   // Climbing a rung has no actor — nobody did it to the reader — so it is
   // answered above the guard below, which exists to hand anything without a

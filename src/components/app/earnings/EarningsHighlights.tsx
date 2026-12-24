@@ -13,16 +13,16 @@ import Clock from '@/components/ui/cut-icons/clock';
 import Events from '@/components/ui/cut-icons/events';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
 import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
-import type { ChartPin } from '@/components/app/charts/TrendChart';
+import type { ChartMark, ChartPin } from '@/components/app/charts/TrendChart';
 import {
-  activeDays, bestDay, busiestHour, hasPicture, monthDays, peakIndexes, shiftMonth, weekdayInsight, weekdayOf, type DayValue,
+  activeDays, bestDay, busiestHour, hasPicture, monthDays, peakIndexes, shiftMonth, swingMarks, timesText, weekdayInsight, weekdayOf, type DayValue,
 } from '@/lib/earnings-insights';
 import { cn } from '@/lib/utils';
 
 export interface HighlightPost { tokenId: number; name?: string | null; postType?: string | null }
 export interface HighlightDay extends DayValue { post?: HighlightPost | null }
 
-const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions) => {
+export const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions) => {
   try {
     return new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, { ...opts, timeZone: 'UTC' });
   } catch {
@@ -30,8 +30,8 @@ const dayText = (day: string, locale: string, opts: Intl.DateTimeFormatOptions) 
   }
 };
 /** 2024-01-01 was a Monday. */
-const weekdayName = (w: number, locale: string, weekday: 'narrow' | 'short' | 'long') => dayText(`2024-01-0${w + 1}`, locale, { weekday });
-const hourText = (hour: number, locale: string) => {
+export const weekdayName = (w: number, locale: string, weekday: 'narrow' | 'short' | 'long') => dayText(`2024-01-0${w + 1}`, locale, { weekday });
+export const hourText = (hour: number, locale: string) => {
   try {
     return new Date(Date.UTC(2024, 0, 1, hour)).toLocaleTimeString(locale, { hour: 'numeric', timeZone: 'UTC' }).replace(/\s/g, '\u00a0');
   } catch {
@@ -47,6 +47,33 @@ export function PostPicture({ post, className }: { post: HighlightPost; classNam
 export function chartPins(points: Array<{ value: number; post?: HighlightPost | null }>): ChartPin[] {
   return peakIndexes(points.map((p) => p.value), (i) => !!points[i].post)
     .map((index) => ({ index, node: <PostPicture post={points[index].post!} /> }));
+}
+
+/** Spikes and dips on a per-day graph, each with its reason, and the shaded usual range. */
+export function useSwings(days: HighlightDay[]): { marks: ChartMark[]; usual: readonly [number, number] | null } {
+  const { t } = useTranslation();
+  const { marks, usual } = swingMarks(days.map((d) => d.value));
+  return {
+    usual,
+    marks: marks.map(({ index, up, pct }) => {
+      const post = days[index].post?.name?.trim();
+      const note = up
+        ? t('earningsInsights.spike', { defaultValue: '{{times}} your usual day', times: timesText(pct) })
+        : t('earningsInsights.dip', { defaultValue: '{{pct}}% below your usual day', pct: Math.abs(pct) });
+      return { index, up, note: up && post ? `${note}. ${t('earningsView.bestDayPost', { defaultValue: 'Mostly from "{{post}}"', post })}` : note };
+    }),
+  };
+}
+
+/** The key under a graph with a shaded usual range. */
+export function UsualKey() {
+  const { t } = useTranslation();
+  return (
+    <p className="mt-1.5 flex items-center gap-1.5 text-[12px] text-zinc-400">
+      <span aria-hidden className="h-2.5 w-4 rounded-[2px] bg-white opacity-15" />
+      {t('earningsInsights.usualRange', 'Your usual range')}
+    </p>
+  );
 }
 
 function Bars({ values, hot }: { values: number[]; hot: number[] }) {
