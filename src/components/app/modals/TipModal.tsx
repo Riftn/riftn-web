@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { tokenLabel } from '@/lib/token-label';
+import { tokensWord } from '@/lib/token-label';
 /**
  * Tip Modal Component
  * ===================
@@ -24,25 +24,20 @@ import { tokenLabel } from '@/lib/token-label';
 import { emitPostTipped, commentTipKey } from '@/lib/tip-events';
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useOpenedOnce } from '@/hooks/use-opened-once';
-import { DhbCoin } from '@/components/app/DhbAmount';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import X from "@/components/ui/cut-icons/close";
-import Gem from "@/components/ui/cut-icons/diamond";
 
-import { ButtonLoader } from '@/components/app/DeHubLoader';
 import dehubCoin from '@/assets/dehub-coin.png';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { TipAmountChips, TipAmountField, TipFace, TipGiftStrip, TipMessageField, TipPayButton, TipSent, TipSheetHeader } from '@/components/app/tips/TipSheetParts';
 
 import {
   Drawer,
   DrawerClose,
   DrawerContent,
-  DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer';
-import { getChainById, type ChainId } from '@/components/app/ChainSelector';
+import type { ChainId } from '@/components/app/ChainSelector';
 import { useTipPayment, MIN_TIP_DHB, MAX_TIP_DHB, MIN_DIRECT_TIP, DIRECT_QUICK_AMOUNTS } from '@/hooks/use-tip-payment';
 import { useAppTokens, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from '@/lib/api/dehub/app-tokens';
@@ -60,7 +55,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { BASE_CHAIN_ID, BNB_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import { getAccountInfo, registerTipMessage, bindTipMessage, cancelTipMessage, TIP_MESSAGE_MAX_LENGTH } from '@/lib/api/dehub';
 import { emitTipMessageSent } from '@/lib/tip-events';
-import { Globe, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { noteSentGift, playSentGift, warmSentGiftStage } from '@/lib/live/sent-gifts';
 import { DHB_PRELISTING_USD } from '@/lib/subscription-pricing';
@@ -73,7 +67,9 @@ import usdtLogo from '@/assets/usdt-logo.png';
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
 const CreatorSupportAd = lazy(() => import('@/components/app/tips/CreatorSupportAd'));
 
-const QUICK_AMOUNTS = [500, 1000, 5000, 10000, 25000, 50000, 100000, 1000000];
+/** Dollar-coin amounts: the quick six, then the bigger ones a wide sheet has room for. */
+const DIRECT_LADDER = [...DIRECT_QUICK_AMOUNTS, 250, 500, 1000];
+const QUICK_AMOUNTS = [500, 1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000];
 
 /** Chains a tip may be sent from automatically, in order. Base first, always. */
 const AUTO_TIP_CHAINS: ChainId[] = [BASE_CHAIN_ID as ChainId, BNB_CHAIN_ID as ChainId];
@@ -134,6 +130,10 @@ function TipModalBody({
   const [balances, setBalances] = useState<Record<number, number> | null>(null);
   const lastTipAmount = useRef(0);
   const [recipientPrivate, setRecipientPrivate] = useState(false);
+  const [recipientAvatar, setRecipientAvatar] = useState<string | undefined>(undefined);
+  /** The tip just sent, shown in place of the form. A live gift closes the sheet instead: the gift is the answer. */
+  const [sent, setSent] = useState<{ amount: number; unit: string } | null>(null);
+  const sending = useRef<{ amount: number; unit: string } | null>(null);
   const [privacyChecking, setPrivacyChecking] = useState(false);
   const resolvedTokenId = tokenId || context;
   // A message goes with a tip on a post, not on a comment or a chat.
@@ -146,7 +146,7 @@ function TipModalBody({
   const [payWith, setPayWith] = useState<TipFundingSource | null>(null);
   const [funding, setFunding] = useState(false);
   // Each open starts in DHB, so a saved DHB draft is never read as USDC.
-  useEffect(() => { if (open) setPayWith(null); }, [open]);
+  useEffect(() => { if (open) { setPayWith(null); setSent(null); } }, [open]);
   const sendInFlight = useRef(false);
   const [preparing, setPreparing] = useState(false);
 
@@ -174,7 +174,7 @@ function TipModalBody({
   const parsedAmount = parseAbbreviatedAmount(amount);
   const isValidAmount = !Number.isNaN(parsedAmount) && parsedAmount >= (directToken ? MIN_DIRECT_TIP : MIN_TIP_DHB)
     && (directBalance == null || parsedAmount <= directBalance)
-    && (!appTokens || (appBalance != null && parsedAmount <= appBalance));
+    && (!appTokens || !!directToken || (appBalance != null && parsedAmount <= appBalance));
 
   // Base first, then BNB, then Base again as the place to fail — it is the one
   // chain the tipper can actually top up in-app. A pinned setting wins outright:
@@ -196,7 +196,8 @@ function TipModalBody({
     setAmount.complete(amount, '');
     tipLanded.current = true;
     if (tipMessageId.current) setMessage.complete(message, '');
-    onOpenChange(false);
+    if (liveGift || !sending.current) onOpenChange(false);
+    else setSent(sending.current);
   };
 
   const afterTipConfirmed = (txHash?: string) => {
@@ -279,7 +280,7 @@ function TipModalBody({
           message: messagePrivate ? undefined : message.trim() || undefined,
         });
       }
-      toast.success(t('tip.appSent', 'Tip of {{amount}} tokens sent!', { amount: paid.toLocaleString() }));
+      sending.current = { amount: paid, unit: tokensWord() };
       afterTipSent();
     } catch (err: any) {
       // The server answered (not enough DHB, tips off…): that attempt is over,
@@ -321,7 +322,11 @@ function TipModalBody({
     let cancelled = false;
     setPrivacyChecking(true);
     getAccountInfo(creatorAddress)
-      .then((profile) => { if (!cancelled) setRecipientPrivate(profile?.hideBadgeAndBalance === true); })
+      .then((profile) => {
+        if (cancelled) return;
+        setRecipientPrivate(profile?.hideBadgeAndBalance === true);
+        setRecipientAvatar(profile?.avatarImageUrl || undefined);
+      })
       .catch(() => { if (!cancelled) setRecipientPrivate(false); })
       .finally(() => { if (!cancelled) setPrivacyChecking(false); });
     return () => { cancelled = true; };
@@ -338,7 +343,6 @@ function TipModalBody({
     return num;
   }
 
-  const chainName = getChainById(tipChainId)?.name ?? _copy("copy.9414886b1ebf", { defaultValue: "chain" });
   // What "All" can actually send: the bigger of the two, since either is
   // reachable without the tipper doing anything.
   const dhbBalance = appTokens
@@ -383,13 +387,15 @@ function TipModalBody({
         }
         tipMessageId.current = registered.messageId;
       }
-      if (appTokens) {
-        await sendAppTip(parsedAmount);
-        return;
-      }
+      sending.current = { amount: parsedAmount, unit: directToken ? directToken.symbol : tokensWord() };
+      // USDC and USDT leave the sender's own wallet for the creator's, as they are.
       if (directToken) {
         lastTipAmount.current = 0;
         await tip(parsedAmount, directToken);
+        return;
+      }
+      if (appTokens) {
+        await sendAppTip(parsedAmount);
         return;
       }
       if (payWith) {
@@ -424,9 +430,20 @@ function TipModalBody({
     }
   };
 
+  const recipient = creatorName || t('tip.theCreator', 'the creator');
+  const unitWord = directToken ? directToken.symbol : tokensWord();
+  const heldNow = directToken ? directBalance : dhbBalance;
+  const typed = amount.trim() !== '' && !Number.isNaN(parsedAmount);
+  const short = typed && heldNow != null && parsedAmount > heldNow;
+  const giftTier = liveGift && typed && parsedAmount > 0
+    ? tierFromAmount(directToken ? Math.round(parsedAmount / DHB_PRELISTING_USD) : parsedAmount)
+    : null;
+  const busy = isTipping || funding || preparing;
+  const face = (size: string) => <TipFace name={creatorName} address={creatorAddress} avatarUrl={recipientAvatar} className={size} />;
+
   return (
     <>
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <Drawer open={open} onOpenChange={busy ? undefined : onOpenChange}>
       <DrawerContent
         column
         hideClose
@@ -438,201 +455,129 @@ function TipModalBody({
            the cut and no way to reach them. A mouse wheel ignores
            touch-action, which is why it only ever broke on mobile. */
         scrollable
-        className="max-h-[85dvh] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        data-tip-sheet
+        className="max-h-[85dvh]"
       >
-        <DrawerHeader className="relative px-10 pb-3">
-          <DrawerClose
-            data-drawer-close
-            aria-label={t('common.close', 'Close')}
-            className="absolute right-0 top-3 flex h-9 w-9 items-center justify-center text-current transition-transform hover:scale-105"
-          >
-            <X className="h-5 w-5" />
-          </DrawerClose>
-          <DrawerTitle className="text-white text-lg flex items-center justify-center gap-2">
-            <Gem className="w-5 h-5 text-white" />
-            {t('tip.title', 'Send Tip')}
-          </DrawerTitle>
-          {creatorName && (
-            <p className="text-white/60 text-sm mt-1 text-center">
-              {t('tip.toCreator', 'Tip {{name}}', { name: creatorName })}
-            </p>
-          )}
-        </DrawerHeader>
-        <div className="flex flex-col gap-4">
-          {open && walletAddress && resolvedTokenId && !commentId && !isTipping && !funding && !recipientPrivate && !privacyChecking && creatorAddress?.toLowerCase() !== walletAddress.toLowerCase() ? (
-            <Suspense fallback={null}><CreatorSupportAd key={resolvedTokenId} postId={resolvedTokenId} walletAddress={walletAddress} /></Suspense>
-          ) : null}
-          {recipientPrivate ? (
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
-              {t(
-                'tip.privateBalanceNotice',
-                'This account has private balance mode on, so Riftn cannot send tokens or tips to it.',
-              )}
-            </div>
-          ) : null}
-          {liveGift && !directToken ? (
-            <div>
-              <p className="text-white/60 text-xs mb-2">{t('liveGift.pickTier', 'Pick a celebration')}</p>
-              <div className="grid grid-cols-2 gap-2">
-                {GIFT_LADDER.map((tier) => {
-                  const selected = amount === String(tier.min);
-                  return (
-                    <button
-                      key={tier.key}
-                      type="button"
-                      data-gift-tier={tier.key}
-                      onClick={() => handleQuickAmount(tier.min)}
-                      aria-pressed={selected}
-                      className={`flex items-center gap-2 rounded-xl border p-2 text-left transition-colors ${
-                        selected ? 'border-amber-500/50 bg-amber-500/20' : 'border-white/10 bg-white/5 hover:bg-white/10'
-                      }`}
-                    >
-                      <span aria-hidden className="shrink-0 rounded-xl bg-white/10 p-2">
-                        <span className="block w-4 h-4 text-base leading-4 text-center">{tier.emoji}</span>
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-[11px] font-semibold text-white">{t(tier.labelKey, tier.name)}</span>
-                        <span className="flex items-center gap-1 text-[10px] text-zinc-400">
-                          {tier.min.toLocaleString()}
-                          <img src={dehubCoin} alt={tokenLabel()} className="w-3 h-3" />
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+        <div className="mx-auto w-full max-w-[520px] px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {sent ? (
+            <>
+              <DrawerTitle className="sr-only">{t('tip.toCreator', 'Tip {{name}}', { name: recipient })}</DrawerTitle>
+              <TipSent
+                face={face('h-16 w-16 text-2xl')}
+                title={`${sent.amount.toLocaleString()} ${sent.unit}`}
+                line={t('tip.sentTo', 'Sent to {{name}}', { name: recipient })}
+                again={{ label: t('tip.again', 'Send again'), onClick: () => setSent(null) }}
+                done={{ label: t('common.done', 'Done'), onClick: () => onOpenChange(false) }}
+              />
+            </>
           ) : (
-          <div>
-            <p className="text-white/60 text-xs mb-2">{t('tip.quickAmounts', 'Quick amounts')}</p>
-            <div className="flex flex-wrap gap-2">
-              {(directToken ? DIRECT_QUICK_AMOUNTS : QUICK_AMOUNTS).map((val) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => handleQuickAmount(val)}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    amount === String(val)
-                      ? 'bg-amber-500/30 text-amber-400 border border-amber-500/50'
-                      : 'bg-white/5 text-white hover:bg-white/10 border border-white/10'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1">
-                    {val.toLocaleString()}{' '}
-                    <img src={directToken ? directLogo : dehubCoin} alt={directToken?.symbol ?? tokenLabel()} className="w-4 h-4" style={{ marginTop: '-1px' }} />
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-          )}
-
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-white/60 text-xs">{t('tip.customAmount', 'Or enter amount')}</p>
-              {directToken && directBalance != null ? (
-                <p className="text-white/30 text-xs">
-                  {directBalance.toLocaleString(undefined, { maximumFractionDigits: 2 })} {directToken.symbol}
-                </p>
-              ) : dhbBalance != null && (
-                <p className="text-white/30 text-xs">
-                  {dhbBalance.toLocaleString()} <DhbCoin />{appTokens ? null : _copy("copy.73cd2a424191", { defaultValue: " · via {{value1}}", value1: chainName })}
-                </p>
-              )}
-            </div>
-            <div className="relative flex items-center gap-2">
-              <div className="relative flex-1">
-                <img src={directToken ? directLogo : dehubCoin} alt={directToken?.symbol ?? tokenLabel()} className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" />
-                <Input
-                  type="text"
-                  inputMode="decimal"
-                  placeholder={directToken ? _copy("copy.e6d53f2e5db0", { defaultValue: "e.g. 5" }) : _copy("copy.ecc6cfdd0163", { defaultValue: "e.g. 500, 1.5k, 2m" })}
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  className="pl-11 bg-white/5 border-white/10 text-white placeholder:text-white/40 h-12 rounded-xl"
-                />
+          <>
+          <TipSheetHeader
+            face={face('h-10 w-10')}
+            title={
+              <DrawerTitle className="truncate text-left text-[15px] font-semibold leading-5 tracking-normal text-white">
+                {t('tip.toCreator', 'Tip {{name}}', { name: recipient })}
+              </DrawerTitle>
+            }
+            line={heldNow != null
+              ? t('tip.youHave', 'You have {{amount}} {{unit}}', { amount: (directToken ? heldNow : Math.floor(heldNow)).toLocaleString(undefined, { maximumFractionDigits: 2 }), unit: unitWord })
+              : undefined}
+            close={
+              <DrawerClose
+                data-drawer-close
+                aria-label={t('common.close', 'Close')}
+                className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-white/80 transition-transform active:scale-95"
+              >
+                <X className="h-5 w-5" />
+              </DrawerClose>
+            }
+          />
+          <div className="flex flex-col gap-4">
+            {recipientPrivate ? (
+              <div className="rounded-xl bg-white/[0.06] px-3 py-3 text-sm text-zinc-300 ring-1 ring-inset ring-white/10">
+                {t(
+                  'tip.privateBalanceNotice',
+                  'This account has private balance mode on, so Riftn cannot send tokens or tips to it.',
+                )}
               </div>
-              <button
-                type="button"
-                onClick={handleAll}
-                disabled={directToken ? (directBalance ?? 0) < MIN_DIRECT_TIP : dhbBalance == null || dhbBalance < MIN_TIP_DHB}
-                className="h-12 px-4 rounded-xl bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 text-sm font-medium transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-              >{_copy("copy.a52ace420f21", { defaultValue: "All" })}</button>
-            </div>
-          </div>
+            ) : null}
 
-          {canMessage && !recipientPrivate ? (
-            <div data-tip-message>
-              <div className="flex items-center justify-between mb-2">
-                <label htmlFor="tip-message" className="text-white/60 text-xs">{t('tip.addMessage', 'Add a message (optional)')}</label>
-                {message.length >= TIP_MESSAGE_MAX_LENGTH - 40 ? (
-                  <span className={`text-xs tabular-nums ${messageTooLong ? 'text-red-400' : 'text-white/40'}`}>
-                    {message.length} / {TIP_MESSAGE_MAX_LENGTH}
-                  </span>
-                ) : null}
-              </div>
-              <div className="rounded-xl bg-white/5 border border-white/10 transition-colors">
-                <textarea
+            <TipAmountField
+              label={t('wallet.amount', 'Amount')}
+              value={amount}
+              onChange={setAmount}
+              unit={<>
+                <img src={directToken ? directLogo : dehubCoin} alt="" className="h-4 w-4" />
+                {unitWord}
+              </>}
+              note={giftTier ? t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(giftTier.labelKey, giftTier.name) }) : undefined}
+              warn={short ? t('tip.notEnough', 'You don’t have that much') : undefined}
+            />
+
+            {liveGift && !directToken ? (
+              <TipGiftStrip
+                tiers={GIFT_LADDER}
+                selected={typed ? parsedAmount : null}
+                onPick={(tier) => handleQuickAmount(tier.min)}
+                nameOf={(tier) => t(tier.labelKey, tier.name)}
+              />
+            ) : (
+              <TipAmountChips
+                amounts={directToken ? DIRECT_LADDER : QUICK_AMOUNTS}
+                selected={typed ? parsedAmount : null}
+                onPick={handleQuickAmount}
+                max={(directToken ? (directBalance ?? 0) >= MIN_DIRECT_TIP : dhbBalance != null && dhbBalance >= MIN_TIP_DHB)
+                  ? { label: t('tip.maxChip', 'Max'), onPick: handleAll }
+                  : undefined}
+              />
+            )}
+
+            {canMessage && !recipientPrivate ? (
+              <div>
+                <TipMessageField
                   id="tip-message"
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  rows={2}
+                  onChange={setMessage}
+                  placeholder={t('tip.messageShort', 'Add a message')}
+                  isPrivate={messagePrivate}
+                  onTogglePrivate={() => setMessagePrivate(v => !v)}
+                  privateLabel={t('tip.messagePrivate', 'Only {{name}}', { name: recipient })}
+                  publicLabel={t('tip.messagePublic', 'Public')}
                   maxLength={TIP_MESSAGE_MAX_LENGTH + 20}
-                  enterKeyHint="send"
-                  placeholder={t('tip.messagePlaceholder', 'Say something with your tip')}
-                  className="block w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-[15px] text-white placeholder:text-white/40 outline-none"
+                  trailing={message.length >= TIP_MESSAGE_MAX_LENGTH - 40 ? (
+                    <span className={`pb-2 text-xs tabular-nums ${messageTooLong ? 'text-red-400' : 'text-white/45'}`}>
+                      {message.length}/{TIP_MESSAGE_MAX_LENGTH}
+                    </span>
+                  ) : null}
                 />
-                <div className="flex items-center justify-end px-2 pb-2">
-                  <button
-                    type="button"
-                    onClick={() => setMessagePrivate(v => !v)}
-                    aria-pressed={messagePrivate}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/80 hover:bg-white/15 transition-colors"
-                  >
-                    {messagePrivate ? <Lock className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
-                    {messagePrivate
-                      ? t('tip.messagePrivate', 'Only {{name}}', { name: creatorName || t('tip.theCreator', 'the creator') })
-                      : t('tip.messagePublic', 'Public')}
-                  </button>
-                </div>
               </div>
-              {trimmedMessage && !messagePrivate ? (
-                <p className="text-white/40 text-[11px] mt-1.5">{t('tip.messageWallNote', 'Shows on the tip wall once the tip goes through.')}</p>
-              ) : null}
+            ) : null}
+
+            <div className="flex flex-col gap-1">
+              <TipPayButton
+                busy={busy}
+                busyLabel={t('tip.sending', 'Sending...')}
+                disabled={privacyChecking || recipientPrivate || !isValidAmount || (canMessage && messageTooLong)}
+                onClick={handleSendTip}
+                label={isValidAmount
+                  ? t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: parsedAmount.toLocaleString(), unit: unitWord })
+                  : t('tip.send', 'Send')}
+              />
+              {/* The other ways to support, kept quiet under the one that pays in Tokens. */}
+              <div className="flex flex-wrap items-center justify-center gap-x-2">
+                {open && walletAddress && !recipientPrivate ? (
+                  <Suspense fallback={null}>
+                    <TipPayWith quiet amountDhb={0} value={payWith} onChange={changePayWith} direct recipientName={creatorName} tokenBalance={appBalance ?? undefined} />
+                  </Suspense>
+                ) : null}
+                {open && walletAddress && resolvedTokenId && !commentId && !busy && !recipientPrivate && !privacyChecking && creatorAddress?.toLowerCase() !== walletAddress.toLowerCase() ? (
+                  <Suspense fallback={null}><CreatorSupportAd quiet key={resolvedTokenId} postId={resolvedTokenId} walletAddress={walletAddress} /></Suspense>
+                ) : null}
+              </div>
             </div>
-          ) : null}
-
-          {open && walletAddress && !recipientPrivate && !appTokens ? (
-            <Suspense fallback={null}>
-              <TipPayWith amountDhb={isValidAmount && !directToken ? parsedAmount : 0} value={payWith} onChange={changePayWith} direct recipientName={creatorName} />
-            </Suspense>
-          ) : null}
-
-          <div className="flex gap-3 mt-2">
-            <Button
-              variant="glass"
-              className="flex-1"
-              onClick={isTipping || funding || preparing ? undefined : () => onOpenChange(false)}
-              disabled={isTipping || funding || preparing}
-            >
-              {t('common.close', 'Close')}
-            </Button>
-            <Button
-              variant="glass"
-              className="flex-1"
-              onClick={handleSendTip}
-              disabled={isTipping || funding || preparing || privacyChecking || recipientPrivate || !isValidAmount || (canMessage && messageTooLong)}
-            >
-              {isTipping || funding || preparing ? (
-                <>
-                  <ButtonLoader className="mr-2" />
-                  {t('tip.sending', 'Sending...')}
-                </>
-              ) : (
-                canMessage && trimmedMessage ? t('tip.sendWithMessage', 'Send with message') : t('tip.send', 'Send')
-              )}
-            </Button>
           </div>
+          </>
+          )}
         </div>
       </DrawerContent>
     </Drawer>

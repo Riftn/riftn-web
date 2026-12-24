@@ -8,7 +8,12 @@ import { shouldSendSupportProgress, supportedWatchDelta } from '@/lib/ads/suppor
 
 interface SupportAd { supportSessionId: string; mediaUrl: string; headline: string; advertiser: string; creatorShareUsd: number }
 
-export default function CreatorSupportAd({ postId, walletAddress }: { postId: string; walletAddress: string }) {
+export default function CreatorSupportAd({ postId, walletAddress, quiet = false }: {
+  postId: string;
+  walletAddress: string;
+  /** One quiet line until it is pressed: the tip sheet's free way to support. */
+  quiet?: boolean;
+}) {
   const { t: _copy } = _useCopy();
   const [ad, setAd] = useState<SupportAd | null>(null);
   const [message, setMessage] = useState('');
@@ -60,7 +65,20 @@ export default function CreatorSupportAd({ postId, walletAddress }: { postId: st
     } catch (error) { p.sent = Math.max(0, p.sent - 4); video.pause(); setMessage(error instanceof Error ? error.message : _copy("copy.a67ad8f41fb6", { defaultValue: "Could not record support." })); }
     finally { p.pending = false; }
   };
-  return <div className="space-y-2 rounded-xl border border-white/10 p-3">
+  if (quiet && !ad && !message) {
+    return (
+      <button
+        type="button"
+        data-tip-ad
+        disabled={loading}
+        onClick={start}
+        className="flex h-10 items-center gap-1 px-3 text-[13px] font-medium text-white/60 transition-colors disabled:opacity-60 [@media(hover:hover)]:hover:text-white"
+      >
+        {loading ? _copy("copy.ddb635c51e27", { defaultValue: "Finding a sponsor…" }) : _copy("tip.watchAd", { defaultValue: "Watch an ad instead, free" })}
+      </button>
+    );
+  }
+  return <div className={quiet ? "w-full space-y-2 rounded-xl p-3 ring-1 ring-inset ring-white/10" : "space-y-2 rounded-xl border border-white/10 p-3"}>
     <Button variant="glass" className="w-full" disabled={loading || (!!ad && !credited)} onClick={start}>
       {loading ? _copy("copy.ddb635c51e27", { defaultValue: "Finding a sponsor…" }) : _copy("copy.44a9502a6691", { defaultValue: "Watch an ad to support this creator" })}
     </Button>
