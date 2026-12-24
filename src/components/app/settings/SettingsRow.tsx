@@ -135,6 +135,16 @@ interface SettingsRowProps {
   anchor?: string;
 }
 
+/** The "i" after a title. The hard space keeps it on the line of the title's last word. */
+function TitleInfo({ name, className, children }: { name?: string; className?: string; children: ReactNode }) {
+  return (
+    <span className="whitespace-nowrap">
+      {'\u00a0'}
+      <span className={cn('ms-0.5 inline-flex h-5 whitespace-normal align-bottom', className)}><SettingInfo label={name}>{children}</SettingInfo></span>
+    </span>
+  );
+}
+
 /**
  * Shared alignment contract for settings rows.
  *
@@ -186,7 +196,7 @@ export function SettingsRow({
         <span className="pointer-events-none relative min-w-0">
           <span className="block break-words font-medium leading-5 text-white">
             <span id={titleId}>{title}</span>
-            <span className="pointer-events-auto ms-1.5 inline-flex h-5 align-bottom"><SettingInfo label={name}>{info}</SettingInfo></span>
+            <TitleInfo name={name} className="pointer-events-auto">{info}</TitleInfo>
           </span>
           {description ? <span className="mt-0.5 block break-words text-sm leading-5 text-zinc-500">{description}</span> : null}
         </span>
@@ -205,7 +215,9 @@ export function SettingsRow({
       disabled={interactive ? disabled : undefined}
       className={cn(
         'w-full min-w-0 gap-x-3 text-left',
-        compact ? cn('min-h-9', description ? 'items-start' : 'items-center') : 'items-start',
+        compact && 'min-h-9',
+        // One line centres on its control; more lines start level with the icon.
+        description || wrapAction ? 'items-start' : 'items-center',
         wrapAction
           ? 'relative flex flex-wrap gap-y-2 ps-8'
           : 'grid grid-cols-[1.25rem_minmax(0,1fr)_auto]',
@@ -225,7 +237,7 @@ export function SettingsRow({
       <span className={cn('min-w-0', wrapAction && 'flex-[1_1_12rem]')}>
         <span className="block break-words font-medium leading-5 text-white">
           {htmlFor ? <label htmlFor={htmlFor}>{title}</label> : title}
-          {info ? <span className="ms-1.5 inline-flex h-5 align-bottom"><SettingInfo label={name}>{info}</SettingInfo></span> : null}
+          {info ? <TitleInfo name={name}>{info}</TitleInfo> : null}
         </span>
         {description ? (
           <span className="mt-0.5 block break-words text-sm leading-5 text-zinc-500">

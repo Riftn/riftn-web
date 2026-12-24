@@ -27,7 +27,7 @@ export function NavBarColourSetting() {
       icon={<Palette />}
       anchor="bottom-bar-colour"
       title={title}
-      description={t('settings.navBarColourDesc', 'The bar at the bottom of the screen on phones')}
+      info={t('settings.navBarColourDesc', 'The bar at the bottom of the screen on phones')}
       action={
         <SettingDrawerSelect
           value={value}
@@ -53,7 +53,7 @@ export function NavShrinkSetting() {
       icon={<House />}
       anchor="bottom-bar-shrink"
       title={title}
-      description={t('settings.navShrinkDesc', 'Show only the Home button when you scroll down the Home feed.')}
+      info={t('settings.navShrinkDesc', 'Show only the Home button when you scroll down the Home feed.')}
       action={<Switch aria-label={title} checked={checked} onCheckedChange={setNavShrink} />}
     />
   );
@@ -68,7 +68,7 @@ export function NavCentreSetting() {
       icon={value === 'riftn' ? <img src={riftnMark} alt="" className="size-5 object-contain" /> : value === 'camera' ? <Camera /> : <Plus />}
       anchor="bottom-bar-middle"
       title={title}
-      description={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
+      info={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
       action={
         <SettingDrawerSelect
           value={value}

@@ -383,7 +383,7 @@ const ARRANGE_ROWS: ArrangeRow[] = [
   { tokenId: 6, title: 'Start here: what this channel is about', image: GALLERY_COMIC_PAGES[0], kind: 'video' },
   { tokenId: 5, title: 'Episode 1, the bed grows legs', image: GALLERY_COMIC_PAGES[1], kind: 'video' },
   { tokenId: 4, title: 'Episode 2, over the rooftops', image: GALLERY_COMIC_PAGES[2], kind: 'video' },
-  { tokenId: 3, title: 'Behind the pages', image: GALLERY_COMIC_PAGES[3], kind: 'image' },
+  { tokenId: 3, title: 'Behind the pages', image: GALLERY_COMIC_PAGES[3], kind: 'image', hidden: true },
   { tokenId: 2, title: 'A note to everyone who has been reading along since the first page went up', kind: 'text' },
   { tokenId: 1, title: 'Episode 3, the moon', image: GALLERY_COMIC_PAGES[4], kind: 'video' },
 ];

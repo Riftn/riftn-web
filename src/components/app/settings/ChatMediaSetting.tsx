@@ -22,7 +22,7 @@ export function ChatMediaSetting() {
         anchor="chat-media"
         icon={<Images />}
         title={t('chatMedia.title', 'Chat media')}
-        description={t('chatMedia.settingDesc', 'Photos, GIFs and voice notes from your group and community chats')}
+        info={t('chatMedia.settingDesc', 'Photos, GIFs and voice notes from your group and community chats')}
         action={<ChevronRight className="h-4 w-4 text-zinc-500" />}
         onClick={() => { setMounted(true); setOpen(true); }}
       />

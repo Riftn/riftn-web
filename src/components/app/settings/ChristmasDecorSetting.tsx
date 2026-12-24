@@ -29,7 +29,7 @@ export function ChristmasDecorSetting() {
           {t('settings.christmasDecor', 'Christmas decorations')}
         </>
       }
-      description={t('settings.christmasDecorDesc', 'Festive icons and lights until 6 January')}
+      info={t('settings.christmasDecorDesc', 'Festive icons and lights until 6 January')}
       action={<Switch checked={on} onCheckedChange={setChristmasDecor} />}
     />
   );

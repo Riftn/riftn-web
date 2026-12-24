@@ -85,7 +85,7 @@ export function AccountAllowReactions() {
     <SettingsRow
       icon={<MonitorPlay />}
       title={t('reactions.allow', 'Allow reactions')}
-      description={t('reactions.allowDescription', 'Let other creators react to your videos, recorded or live. You can still change it on each post.')}
+      info={t('reactions.allowDescription', 'Let other creators react to your videos, recorded or live. You can still change it on each post.')}
       action={
         <SettingDrawerSelect
           value={setting?.account ?? 'everyone'}

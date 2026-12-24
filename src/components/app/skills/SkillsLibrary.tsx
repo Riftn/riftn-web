@@ -87,7 +87,7 @@ export function SkillsLibrary() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('skills.searchPlaceholder')}
+          placeholder={t('common.search')}
           className="pl-9 bg-white/5 border-white/10"
         />
       </div>

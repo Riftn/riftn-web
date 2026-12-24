@@ -39,7 +39,7 @@ export function DuetSetting({ address }: { address?: string | null }) {
     <SettingsRow
       icon={<Columns2 />}
       title={t('duet.allowLabel', 'Allow duets')}
-      description={t('duet.allowDescription', 'Who can record a duet next to your videos. You can change it on each post too.')}
+      info={t('duet.allowDescription', 'Who can record a duet next to your videos. You can change it on each post too.')}
       action={<SettingDrawerSelect
         value={value}
         onValueChange={value => void change(value)}

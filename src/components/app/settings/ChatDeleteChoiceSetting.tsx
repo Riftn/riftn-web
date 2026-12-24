@@ -20,7 +20,7 @@ export function ChatDeleteChoiceSetting() {
       icon={<Trash2 />}
       anchor="chat-delete-choice"
       title={title}
-      description={t('settings.chatDeleteChoiceDesc', 'Ask every time, or always delete for you only or for everyone in the chat.')}
+      info={t('settings.chatDeleteChoiceDesc', 'Ask every time, or always delete for you only or for everyone in the chat.')}
       action={
         <SettingDrawerSelect
           value={choice}

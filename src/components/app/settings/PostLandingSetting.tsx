@@ -32,7 +32,7 @@ export function PostLandingSetting() {
       icon={<Send />}
       anchor="post-landing"
       title={title}
-      description={t('settings.postLandingDesc', 'How your new post lands in your feed')}
+      info={t('settings.postLandingDesc', 'How your new post lands in your feed')}
       action={
         <SettingDrawerSelect
           value={style}

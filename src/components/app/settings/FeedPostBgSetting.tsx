@@ -15,7 +15,7 @@ export function FeedPostBgSetting() {
       icon={<Images />}
       anchor="feed-post-backgrounds"
       title={t('feedPostBg.title', 'Post backgrounds in feeds')}
-      description={t('feedPostBg.desc', 'Show the background a creator picked for their text posts on Home and other feeds, not just on their profile.')}
+      info={t('feedPostBg.desc', 'Show the background a creator picked for their text posts on Home and other feeds, not just on their profile.')}
       action={(
         <Switch
           checked={on}

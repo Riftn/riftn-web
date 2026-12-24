@@ -2,6 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PremiumTick } from "@/components/premium/PremiumMark";
 import { Crown, Zap, Shield, Rocket, Heart } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Users from "@/components/ui/cut-icons/communities";
@@ -32,7 +33,7 @@ const PremiumInsights = lazy(() => import('@/components/premium/PremiumInsights'
  */
 const EXTRA_PERKS = [
   { icon: Shield, key: 'adFree' },
-  { icon: Crown, key: 'mark' },
+  { icon: PremiumTick, key: 'mark' },
   { icon: Eye, key: 'visitors' },
   { icon: Heart, key: 'engagers' },
   { icon: Rocket, key: 'boost2w' },

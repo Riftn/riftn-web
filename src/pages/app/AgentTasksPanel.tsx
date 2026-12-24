@@ -1,3 +1,4 @@
+import { SettingInfo } from '@/components/app/settings/SettingInfo';
 import { useState, useContext } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -90,7 +91,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
     <TaskHistory task={task} wallet={wallet} />
   </article>;
   return <section id="agent-task-controls" data-kit-section className="space-y-5 rounded-2xl border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl">
-    <div><h2 className="text-lg font-semibold text-white">{t('agents.tasks.title')}</h2><p className="text-sm leading-relaxed text-white/75">{t('agents.tasks.description')}</p></div>
+    <div className="flex items-center gap-1.5"><h2 className="text-lg font-semibold text-white">{t('agents.tasks.title')}</h2><SettingInfo label={t('agents.tasks.title')}><p>{t('agents.tasks.description')}</p><p>{t('agents.tasks.pacing.independent', { defaultValue: 'Prompted tasks run independently of Sentient mode. Asking for likes does not turn on autonomous posting.' })}</p></SettingInfo></div>
     {active.length ? <>
       {team && active.length > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label={t('agents.tasks.mode')}>
         <Button type="button" size="sm" disabled={create.isPending} aria-pressed={!swarm} variant={!swarm ? 'default' : 'outline'} onClick={() => { setSwarm(false); setRequestId(crypto.randomUUID()); create.reset(); }}>{t('agents.tasks.oneAgent')}</Button>
@@ -162,7 +163,6 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       <div className="flex flex-wrap items-center gap-3"><Button disabled={(windowMode ? !windowReady : !prompt.trim()) || create.isPending || (swarm && swarmIds.length < 2)} onClick={() => create.mutate(windowMode && range ? windowPrompt(windowRange(preset, custom)!, windowActions, replyStyle, { author: filterModes.author ? filters.author : '', category: filterModes.category ? filters.category : '' }) : prompt)}>{create.isPending ? t('agents.tasks.preparing') : swarm ? t('agents.tasks.runSwarm') : t('agents.tasks.run')}</Button><p className="min-w-0 flex-1 text-sm leading-relaxed text-white/75">{t(windowMode ? 'agents.tasks.windowLimits' : 'agents.tasks.promptLimits')}</p></div>
     </> : <p className="text-sm text-white/60">{t('agents.tasks.createFirst')}</p>}
     {create.error && <p role="alert" className="text-sm break-words">{create.error.message}</p>}
-    <p className="text-sm text-white/70">{t('agents.tasks.pacing.independent', { defaultValue: 'Prompted tasks run independently of Sentient mode. Asking for likes does not turn on autonomous posting.' })}</p>
     {control.error && <p role="alert" className="text-sm break-words">{control.error.message}</p>}
     {create.isSuccess && <p role="status" className="text-sm">{t('agents.tasks.queued')}</p>}
     <div className="flex items-center justify-between border-t border-white/15 pt-4"><h3 className="font-semibold">{t('agents.tasks.list')}</h3><Button variant="ghost" size="sm" disabled={tasks.isFetching} onClick={refresh}>{t('agents.tasks.refresh')}</Button></div>

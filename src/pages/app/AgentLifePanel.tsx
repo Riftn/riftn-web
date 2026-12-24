@@ -1,3 +1,4 @@
+import { SettingInfo } from '@/components/app/settings/SettingInfo';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -54,10 +55,10 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
     ? t(data.status === 'asleep' ? 'agents.life.asleep' : 'agents.life.awake', { home: data.home })
     : null;
   return <section className="mb-4 space-y-2 rounded-xl border border-white/10 p-3" aria-labelledby={`life-${agentId}`}>
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-1.5">
         <h3 id={`life-${agentId}`} className="font-medium">{t('agents.life.title')}</h3>
-        <p className="text-xs text-white/60">{t('agents.life.help')}</p>
+        <SettingInfo label={t('agents.life.title')}>{t('agents.life.help')}</SettingInfo>
       </div>
       <Switch checked={alive} disabled={life.isLoading || toggle.isPending} aria-labelledby={`life-${agentId}`}
         onCheckedChange={value => toggle.mutate(value)} />

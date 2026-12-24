@@ -5,12 +5,11 @@ import { socialReachQueryKey } from '@/hooks/use-social-reach';
 import { syncSocialReach } from '@/lib/social-reach';
 import { toast } from 'sonner';
 import { toastTokensShort } from '@/lib/riftn-pay';
-import { Clock, Unlink } from "lucide-react";
+import { Check, Clock, Unlink } from "lucide-react";
 import Coins from "@/components/ui/cut-icons/coins";
 import Link2 from "@/components/ui/cut-icons/link";
 
 import Plus from "@/components/ui/cut-icons/add";
-import Share2 from "@/components/ui/cut-icons/feedshare";
 
 
 import { Button } from '@/components/ui/button';
@@ -287,30 +286,32 @@ export function MultiPostSettings() {
         ) : accounts.length === 0 ? (
           <p className="text-sm text-zinc-500">{t('multiPost.noAccounts')}</p>
         ) : (
-          accounts.map((account) => (
-            <SettingsRow
-              key={account.id}
-              icon={<PlatformIcon platform={account.platform} />}
-              title={PLATFORM_NAMES[account.platform] ?? account.platform}
-              description={
-                account.pending
-                  ? t('multiPost.pendingApproval')
-                  : account.username ? `@${account.username.replace(/^@/, '')}` : undefined
-              }
-              action={
-                <div className="flex gap-2">
-                  {account.pending && account.approvalUrl && (
-                    <Button className={SETTINGS_CONTROL_CLASS} onClick={() => window.open(account.approvalUrl, '_blank', 'noopener')}>
-                      <Clock className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.approve')}
+          <div className="space-y-4">
+            {accounts.map((account) => (
+              <SettingsRow
+                key={account.id}
+                icon={<PlatformIcon platform={account.platform} />}
+                title={PLATFORM_NAMES[account.platform] ?? account.platform}
+                description={
+                  account.pending
+                    ? t('multiPost.pendingApproval')
+                    : account.username ? `@${account.username.replace(/^@/, '')}` : undefined
+                }
+                action={
+                  <div className="flex gap-2">
+                    {account.pending && account.approvalUrl && (
+                      <Button className={SETTINGS_CONTROL_CLASS} onClick={() => window.open(account.approvalUrl, '_blank', 'noopener')}>
+                        <Clock className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.approve')}
+                      </Button>
+                    )}
+                    <Button className={SETTINGS_CONTROL_CLASS} onClick={() => handleDisconnect(account.id)}>
+                      <Unlink className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.disconnect')}
                     </Button>
-                  )}
-                  <Button className={SETTINGS_CONTROL_CLASS} onClick={() => handleDisconnect(account.id)}>
-                    <Unlink className="mr-1.5 h-3.5 w-3.5" />{t('multiPost.disconnect')}
-                  </Button>
-                </div>
-              }
-            />
-          ))
+                  </div>
+                }
+              />
+            ))}
+          </div>
         )}
       </section>
 
@@ -330,11 +331,11 @@ export function MultiPostSettings() {
               disabled={connecting !== null || status.data?.hasPaidAccess === false}
               className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-left text-sm text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
             >
-              <PlatformIcon platform={platform} />
-              <span className="flex-1 truncate">{PLATFORM_NAMES[platform]}</span>
+              <span className="shrink-0"><PlatformIcon platform={platform} /></span>
+              <span className="min-w-0 flex-1 truncate">{PLATFORM_NAMES[platform]}</span>
               {connectedPlatforms.has(platform)
-                ? <Share2 className="h-3.5 w-3.5 text-emerald-400" aria-label={t('multiPost.connectedLabel')} />
-                : <span className="text-xs text-zinc-400">{connecting === platform ? '…' : t('multiPost.connect')}</span>}
+                ? <Check className="h-4 w-4 shrink-0" aria-label={t('multiPost.connectedLabel')} />
+                : <span className="shrink-0 text-xs text-zinc-400">{connecting === platform ? '…' : t('multiPost.connect')}</span>}
             </button>
           ))}
         </div>

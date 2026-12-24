@@ -22,7 +22,7 @@ export function TvAppSetting() {
       icon={<Tv />}
       anchor="tv-app"
       title={t('tvAppPage.settingsTitle', { defaultValue: TV_APP_COPY.settingsTitle })}
-      description={t('tvAppPage.settingsDesc', { defaultValue: TV_APP_COPY.settingsDesc })}
+      info={t('tvAppPage.settingsDesc', { defaultValue: TV_APP_COPY.settingsDesc })}
       action={
         <Button className={SETTINGS_CONTROL_CLASS} onClick={() => navigate(TV_APP_PAGE)}>
           {t('tvAppPage.settingsButton', { defaultValue: TV_APP_COPY.settingsButton })}

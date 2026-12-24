@@ -256,7 +256,7 @@ export function CardHeader({
             disabled={!isClickable}
             className={`inline-flex items-center h-6 -my-0.5 shrink min-w-[24px] max-w-full text-base leading-5 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
           >
-            <span className={`font-semibold text-white truncate min-w-0 leading-5 ${premium ? 'premium-name' : ''}`}>{username}</span>
+            <span className="font-semibold text-white truncate min-w-0 leading-5">{username}</span>
           </button>
           <BadgeIcon cardTarget artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} className="w-[1em] h-[1em]" />
           {premium && <PremiumMark />}
