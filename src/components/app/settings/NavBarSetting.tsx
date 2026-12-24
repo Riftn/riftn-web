@@ -1,0 +1,86 @@
+/**
+ * Settings → Appearance → Layout: the phone bottom bar's colour (your theme,
+ * or gold) and its middle button (+ or a camera). Personal choices, off by
+ * default (lib/nav-bar-style).
+ */
+
+import { useTranslation } from 'react-i18next';
+import Camera from '@/components/ui/cut-icons/camera';
+import Plus from '@/components/ui/cut-icons/add';
+import { Switch } from '@/components/ui/switch';
+import { House, Palette } from 'lucide-react';
+
+import { SettingsRow } from '@/components/app/settings/SettingsRow';
+import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
+import {
+  isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre, setNavShrink, useNavShrink,
+} from '@/lib/nav-bar-style';
+import riftnMark from '@/assets/dehub-mark-tight.png';
+import { useAppTheme } from '@/contexts/ThemeContext';
+
+export function NavBarColourSetting() {
+  const { t } = useTranslation();
+  const value = useNavBarColour();
+  const title = t('settings.navBarColour', 'Bottom bar colour');
+  return (
+    <SettingsRow
+      icon={<Palette />}
+      anchor="bottom-bar-colour"
+      title={title}
+      description={t('settings.navBarColourDesc', 'The bar at the bottom of the screen on phones')}
+      action={
+        <SettingDrawerSelect
+          value={value}
+          onValueChange={(next) => { if (isNavBarColour(next)) setNavBarColour(next); }}
+          title={title}
+          options={[
+            { value: 'theme', label: t('settings.navBarTheme', 'Theme'), description: t('settings.navBarThemeDesc', 'Follows your theme') },
+            { value: 'gold', label: t('settings.navBarGold', 'Gold'), description: t('settings.navBarGoldDesc', 'Gold edge, gold icons and a soft glow') },
+            { value: 'badge', label: t('settings.navBarBadge', 'My badge colour'), description: t('settings.navBarBadgeDesc', 'The colour of your badge tier, like Crab copper or King Cobra green. Gold until you have a badge') },
+          ]}
+        />
+      }
+    />
+  );
+}
+
+export function NavShrinkSetting() {
+  const { t } = useTranslation();
+  const checked = useNavShrink();
+  const title = t('settings.navShrink', 'Shrink bottom bar on scroll');
+  return (
+    <SettingsRow
+      icon={<House />}
+      anchor="bottom-bar-shrink"
+      title={title}
+      description={t('settings.navShrinkDesc', 'Show only the Home button when you scroll down the Home feed.')}
+      action={<Switch aria-label={title} checked={checked} onCheckedChange={setNavShrink} />}
+    />
+  );
+}
+
+export function NavCentreSetting() {
+  const { t } = useTranslation();
+  const value = useNavCentre(useAppTheme().themeChoice === 'colourful');
+  const title = t('settings.navCentre', 'Middle button');
+  return (
+    <SettingsRow
+      icon={value === 'riftn' ? <img src={riftnMark} alt="" className="size-5 object-contain" /> : value === 'camera' ? <Camera /> : <Plus />}
+      anchor="bottom-bar-middle"
+      title={title}
+      description={t('settings.navCentreDesc', 'The Create button in the middle of the bottom bar')}
+      action={
+        <SettingDrawerSelect
+          value={value}
+          onValueChange={(next) => { if (isNavCentre(next)) setNavCentre(next); }}
+          title={title}
+          options={[
+            { value: 'riftn', label: t('nav.groups.riftn'), description: title },
+            { value: 'plus', label: t('settings.navCentrePlus', 'Plus'), description: t('settings.navCentrePlusDesc', 'A + sign') },
+            { value: 'camera', label: t('settings.navCentreCamera', 'Camera'), description: t('settings.navCentreCameraDesc', 'A camera. Tapping it still opens Create') },
+          ]}
+        />
+      }
+    />
+  );
+}
