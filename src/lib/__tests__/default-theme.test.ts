@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { defaultTheme, markWinterNoticeSeen, savePickedTheme, saveTheme, startingTheme, winterNoticeDue } from '@/lib/default-theme';
+import { defaultTheme, festiveInviteDue, markWinterNoticeSeen, savePickedTheme, saveTheme, startingTheme, winterNoticeDue } from '@/lib/default-theme';
 
 const WALLET = '0xabc';
 const account = (prefs: object) => {
@@ -57,5 +57,34 @@ describe('default theme', () => {
     markWinterNoticeSeen();
     expect(winterNoticeDue()).toBe(false);
     expect(startingTheme()).toBe('winter');
+  });
+
+  describe('the festive invite', () => {
+    const CHRISTMAS = new Date(2026, 11, 25);
+
+    it('asks someone on a theme they picked, once', () => {
+      localStorage.setItem('dehub.theme', 'hazy');
+      expect(festiveInviteDue(startingTheme(), CHRISTMAS)).toBe(true);
+      markWinterNoticeSeen();
+      expect(festiveInviteDue(startingTheme(), CHRISTMAS)).toBe(false);
+    });
+
+    it('never asks someone on Winter, picked or default', () => {
+      expect(festiveInviteDue(startingTheme(), CHRISTMAS)).toBe(false);
+      savePickedTheme('winter');
+      expect(festiveInviteDue(startingTheme(), CHRISTMAS)).toBe(false);
+    });
+
+    it('never asks someone who turned Winter off', () => {
+      startingTheme();
+      markWinterNoticeSeen();
+      savePickedTheme('system');
+      expect(festiveInviteDue(startingTheme(), CHRISTMAS)).toBe(false);
+    });
+
+    it('stops after Christmas', () => {
+      localStorage.setItem('dehub.theme', 'hazy');
+      expect(festiveInviteDue(startingTheme(), new Date(2027, 0, 7))).toBe(false);
+    });
   });
 });

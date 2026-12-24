@@ -11,6 +11,8 @@
  * itself chose System. The inline head script in index.html mirrors
  * `startingTheme`; keep them in sync.
  */
+import { isChristmasDecorSeason } from '@/lib/christmas-decor';
+
 export const THEME_KEY = 'dehub.theme';
 export const DEFAULT_THEME_KEY = 'dehub.defaultTheme';
 const NOTICE_KEY = 'dehub.winterNotice';
@@ -70,6 +72,14 @@ export function savePickedTheme(value: string) {
 /** True until the "Winter Drops is on" toast has shown to someone who did not pick it. */
 export function winterNoticeDue(): boolean {
   return !read(THEME_KEY) && read(DEFAULT_THEME_KEY) === 'winter' && read(NOTICE_KEY) === null;
+}
+/**
+ * True until someone who picked another theme has been asked to get festive,
+ * while it is Christmas. One mark covers both toasts, so whoever turned Winter
+ * off is never asked to put it back on.
+ */
+export function festiveInviteDue(theme: string, now?: Date): boolean {
+  return theme !== 'winter' && isChristmasDecorSeason(now) && read(NOTICE_KEY) === null;
 }
 export function markWinterNoticeSeen() {
   write(NOTICE_KEY, '1');
