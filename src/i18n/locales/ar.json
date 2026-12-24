@@ -137,6 +137,7 @@
   "year": {
     "label": "سنتك",
     "pageTitle": "سنتك {{year}}",
+    "profileButton": "ملخص {{year}}",
     "signIn": "سجّل الدخول لرؤية سنتك {{year}}",
     "private": "فقط @{{name}} يمكنه فتح هذا",
     "seeYours": "شاهد سنتك",

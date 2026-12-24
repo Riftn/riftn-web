@@ -137,6 +137,7 @@
   "year": {
     "label": "Your year",
     "pageTitle": "Your {{year}}",
+    "profileButton": "{{year}} wrap up",
     "signIn": "Sign in to see your {{year}}",
     "private": "Only @{{name}} can open this",
     "seeYours": "See yours",

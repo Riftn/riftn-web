@@ -47,6 +47,9 @@ export interface YearActions {
   story: (file: File, page: number) => void;
   save: (slide: YearSlide) => void;
   open: (path: string) => void;
+  /** Set in the phone app, where the web's own share sheet and clipboard are missing. */
+  elsewhere?: (file: File) => Promise<void>;
+  copy?: (text: string) => Promise<void>;
   /** Their own link. Only they can open it. */
   link: string;
   /** Whether that link may show their name and picture. Off until they turn it on. */

@@ -137,6 +137,7 @@
   "year": {
     "label": "Jouw jaar",
     "pageTitle": "Jouw {{year}}",
+    "profileButton": "Jouw {{year}}",
     "signIn": "Log in om jouw {{year}} te zien",
     "private": "Alleen @{{name}} kan dit openen",
     "seeYours": "Bekijk die van jou",

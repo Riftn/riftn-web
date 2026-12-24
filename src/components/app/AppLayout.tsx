@@ -187,6 +187,7 @@ const SharedInHost = React.lazy(() => import('@/components/app/SharedInHost'));
 const TeamSessionPill = React.lazy(() => import('@/components/app/TeamSessionPill'));
 const teamSessionLive = (() => { try { return !!localStorage.getItem('dehub_team_session'); } catch { return false; } })();
 import { useBrainrotEverOpened } from '@/lib/brainrot-feed';
+import { wrapUpInApp } from '@/lib/year-wrap';
 import { InAppShellContext } from './PageBonesLoader';
 
 
@@ -948,13 +949,13 @@ export function AppLayout({ children }: AppLayoutProps) {
                       </KidsModeGate>
                       <FloatingPiPOverlay />
                       <FloatingChartPiPOverlay />
-                      <SignedInSession>
+                      {!wrapUpInApp() && <SignedInSession>
                         <UserFeedbackSurvey />
-                      </SignedInSession>
+                      </SignedInSession>}
                       <NewMemberRegistrar />
-                      <SignedInSession>
+                      {!wrapUpInApp() && <SignedInSession>
                         <ShippedFeatureNotificationModal />
-                      </SignedInSession>
+                      </SignedInSession>}
                       {/* December: a short snowy intro, once per person. */}
                       <ChristmasIntroGate />
                       <XmasSnowGate />

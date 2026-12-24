@@ -32,10 +32,10 @@ export function YearShareSheet({ slide, page, year, actions, onClose }: YearShar
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
-  const elsewhere = !!file && !!navigator.canShare?.({ files: [file] });
+  const elsewhere = !!file && (!!actions.elsewhere || !!navigator.canShare?.({ files: [file] }));
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(actions.link);
+      await (actions.copy ? actions.copy(actions.link) : navigator.clipboard.writeText(actions.link));
       toast.success(t('stories.linkCopied', { defaultValue: 'Link copied' }));
     } catch {
       toast.error(t('year.copyFailed', { defaultValue: "Couldn't copy the link" }));
@@ -73,7 +73,7 @@ export function YearShareSheet({ slide, page, year, actions, onClose }: YearShar
           <div data-ys-row>
             <button type="button" data-ys-key onClick={() => void copy()}><Link2 className="size-[18px]" />{t('year.copyLink', { defaultValue: 'Copy link' })}</button>
             {elsewhere && (
-              <button type="button" data-ys-key onClick={() => void shareYearCard(file, t('year.shareText', { year, defaultValue: 'My {{year}} on Riftn' }))}>
+              <button type="button" data-ys-key onClick={() => void (actions.elsewhere ? actions.elsewhere(file) : shareYearCard(file, t('year.shareText', { year, defaultValue: 'My {{year}} on Riftn' })))}>
                 <ShareIcon className="size-[18px]" />{t('year.shareMore', { defaultValue: 'More' })}
               </button>
             )}

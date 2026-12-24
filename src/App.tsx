@@ -92,6 +92,7 @@ import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
 import { MobileBottomNav, loadAppLayout } from "@/lib/bottom-nav-code";
 import { useIsTabletOrMobile } from "@/hooks/use-viewport-query";
 import { loadLayoutWithSidebar } from "@/lib/sidebar-code";
+import { wrapUpInApp } from "@/lib/year-wrap";
 
 const AppLayout = lazyWithRetry(() =>
   loadAppLayout(
@@ -538,6 +539,8 @@ function TvApkRedirect() {
 const CURRENT_CACHE_VERSION = '2';
 function migrateStaleCacheOnce() {
   if (typeof window === 'undefined') return;
+  // The phone app brings a fresh sign-in of its own; there is nothing stale to clear.
+  if (wrapUpInApp()) return;
   if (localStorage.getItem('dehub_cache_version') === CURRENT_CACHE_VERSION) return;
 
   ['dehub_token', 'dehub_token_timestamp', 'dehub_wallet', 'dehub_user',
@@ -1474,23 +1477,27 @@ const App = () => (
                             <ThemedBackgrounds />
                           </ErrorBoundary>
 
-                          {/* Engagement-gated soft-ask for browser
-                              notifications; renders nothing itself. Reads
-                              auth, so it must stay inside WalletProviders. */}
-                          <NotificationPrompts />
-                          <PostReader />
+                          {!wrapUpInApp() && (
+                            <>
+                              {/* Engagement-gated soft-ask for browser
+                                  notifications; renders nothing itself. Reads
+                                  auth, so it must stay inside WalletProviders. */}
+                              <NotificationPrompts />
+                              <PostReader />
 
-                          {/* Asks accounts with no profile picture to add one,
-                              a few times at most. Same provider requirement. */}
-                          <AvatarPrompt />
-                          <NonFollowerOffer />
-                          <FollowAllOffer />
+                              {/* Asks accounts with no profile picture to add one,
+                                  a few times at most. Same provider requirement. */}
+                              <AvatarPrompt />
+                              <NonFollowerOffer />
+                              <FollowAllOffer />
 
-                          {/* Halloween 2026 only: once per device while Horror is on. */}
-                          <HalloweenGhostPrompt />
+                              {/* Halloween 2026 only: once per device while Horror is on. */}
+                              <HalloweenGhostPrompt />
 
-                          {/* Once per device: Winter Drops is the default now, with a way back. */}
-                          <WinterDefaultToast />
+                              {/* Once per device: Winter Drops is the default now, with a way back. */}
+                              <WinterDefaultToast />
+                            </>
+                          )}
 
                           {/* Swaps the OS's grey `title=` tooltip for our own
                               hover label everywhere. Renders nothing itself. */}
