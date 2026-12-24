@@ -66,7 +66,8 @@ export function useChats(on: boolean) {
     const chats = await files.current.get(file)!.catch(() => { files.current.delete(file); return []; });
     return chats.find(chat => chat.id === id);
   }, []);
-  const next = useCallback(() => nextChat(index.current, heard(), pickNew), []);
+  /** The next one, from the pairs that are both in. */
+  const next = useCallback((free: (pair: string) => boolean) => nextChat(Object.fromEntries(Object.entries(index.current).filter(([pair]) => free(pair))), heard(), pickNew), []);
   /** Whether you have had this one, or it is a part of the story whose turn it is not. */
   const known = useCallback((id: string) => {
     const place = placeOf(id);

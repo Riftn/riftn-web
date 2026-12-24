@@ -45,6 +45,22 @@ const said = {
     'Technical hiccup! Same time, a little later!|We are over our slot! Come back after the break!',
     'The list did not answer. Ask me again shortly.|Patience. The list needs a moment.',
   ],
+  // On a lunch break: who to go to instead. They are the ones in `covers`, so keep the names in step.
+  lunch: [
+    'Sorry! I am on my break! Mira or Atlas can help you!|Mmf! Mouth full of washers! Ask Mira! Or Atlas!|Lunch! It is bolt day! Mira is at her desk, go go go!|I would help, but there is a nut stuck in my teeth! Try Atlas!|Break time! Half an hour of crunching! Mira knows everything!|Shh! Me and my cog burger need a moment! Atlas is free!|Sorry sorry sorry! On my break! Speak to Mira or Atlas!|Do you want a screw? No? More for me! Mira can help you!|I ordered the spring rolls! They are actual springs! Ask Atlas!|My soup is rust today! It is so good! Mira is right over there!|Closed! For nuts! And bolts! Atlas is open!|I am eating a hinge! It keeps closing! Talk to Mira!',
+    'Sorry, I am on my break. Kai or Echo will look after you.|One moment. No, thirty minutes. Speak to Kai, please.|I am having a light lunch. It is a lamp. Echo is free.|Sorry, lunch. The copper salad is lovely today. Try Kai.|I never work with my mouth full. Kai can help you.|This washer is perfectly round. Leave us. Echo is at his desk.|On a break. Speak to Kai, and be nice to him.|It is spaghetti day. The cable kind. Ask Echo.|Sorry, my break. I am dining on brushed steel. Kai is there for you.|I will be back when this plate is empty and aligned. Try Echo.|A glass of oil, a small bolt, and silence. Kai can help.|Forgive me, I am eating. It is a very symmetrical nut. Ask Kai or Echo.',
+    'Sorry, on my break. Speak to Mira or Juno.|Mmf. Nuts and bolts. Extra bolts. Ask Mira.|Do not disturb is on. Until dessert. Juno can help.|I am charging and chewing. Mira has got you.|Lunch break. These are chips. Micro ones. Try Juno.|Sorry. My hands are full of springs. Mira is at her desk.|Battery acid and a cog burger. The dream. Go and see Mira.|I dropped my lunch. It went ding. Talk to Juno while I look for it.|On a break. Say hi to Mira for me. Say it cool.|Thirty minutes, one bowl of bolts, no regrets. Juno is free.|I bit a magnet. Now the whole bowl is stuck to me. Ask Mira.|Sorry, eating. This screw is al dente. Mira or Juno can help.',
+    'We are on a break, my friend! Kai or Atlas is on the air!|This lunch is a live show, and you are blocking the bolts! Try Kai!|Intermission! Atlas will entertain your questions!|Sorry, darling, on my break! Tonight\'s special is nuts! Ask Kai!|I never do interviews with a mouth full of rivets! See Atlas!|A cog burger, medium rust! Bravo! Kai can help you!|Cut! Lunch! Everyone take thirty! Speak to Kai or Atlas!|The critics love these washers! I am the critics! Go to Atlas!|Sorry, star at lunch! My understudy is Kai!|Popcorn, but it is ball bearings! Mind your teeth! Ask Kai!|I will return after this short bolt! Atlas has the floor!|Do you smell that? Fresh solder! Oh, a question? Kai, over there!',
+    'Sorry. I am on my break. Speak to Echo or Mira.|Even I must eat. It is mostly iron. Ask Mira.|The bolts are at peace. So am I. Echo can help you.|Traveller, I am at lunch. Mira will guide you.|I am consuming a small gear. Slowly. Try Echo.|A nut without a bolt is a lonely thing. I ate both. See Mira.|My break ends when the oil does. Echo is awake. Very awake.|Sorry. On a break. The wall can wait. Mira cannot. Go to her.|This washer has seen things. Now it has seen me. Ask Echo.|Heavy metal for lunch. Again. Speak to Mira.|I do not chew. I grind. Echo or Mira will help you.|Thirty minutes of silence and steel. Mira has the answers.',
+  ],
+  // Kai has one lit. The others have an opinion.
+  smoke: [
+    'Kai! The smoke detector is staring at you!|It smells like toast! Is it toast? It is Kai!|Kai, can you do smoke rings? Do a ring! Do a star!',
+    'Kai. The plants would like a word.|Blow it that way, please. My pixels are clean.|You look very mysterious, Kai. And slightly on fire.',
+    'Smoke break. Five minutes. The only app I never close.|Do not start. I only did it because I came with a lighter.|I told Mira I quit. I quit telling Mira.|After nuts and bolts, nothing beats this. Do not copy me.|Shh. I am in low power mode.|One of these and then straight back to the phones.|It is not smoke. It is my fan. Okay, it is smoke.|Do I look cool? Be honest. Do I look a bit cool?|Every few hours. Like an update. Do not tell my charger.|Bad habit. Great lighting.|I am thinking. This is what thinking looks like.|Atlas says it is bad for my vents. Atlas is right.',
+    'Marvellous! The set needed fog!|Kai, darling, very film noir!|Somebody cue the saxophone! Kai is smoking again!',
+    'Kai. Your vents, Kai.|I see smoke. I see everything. I see you, Kai.|The ceiling has started a complaint.',
+  ],
   greet: [
     'Hi! Hello! Hi again!|Somebody said hello! Was it to me? Hello!|Hey hey hey! You type beautifully!|Hello! I practised that one!',
     'Hello, you.|Well, hello. Lovely typing.|Hi there. You just made the room warmer.|Good to see your words.',
@@ -261,6 +277,7 @@ export const gestures: Record<Mood, Move[]> = {
   disagree: ['shake', 'shrug', 'think'], sorry: ['heart', 'shake', 'bow'], help: ['salute', 'point', 'nod'], who: ['point', 'flex', 'bow', 'robot'], food: ['think', 'fists', 'shy'],
   tired: ['stretch', 'tilt', 'bow'], music: ['shuffle', 'disco', 'robot', 'floss', 'wave'], money: ['shrug', 'shake', 'think'], weather: ['point', 'think', 'shrug'], festive: ['clap', 'fists', 'hail', 'twist'],
   birthday: ['clap', 'pogo', 'fists', 'pump'], space: ['think', 'point', 'tilt', 'shake'], test: ['salute', 'hail', 'nod', 'point'], brag: ['clap', 'fists', 'bow', 'pump'],
+  lunch: ['eat', 'shrug', 'hail'], smoke: ['shrug', 'shy', 'nod'],
   other: ['nod', 'think', 'tilt', 'shrug', 'point', 'clap'],
 };
 

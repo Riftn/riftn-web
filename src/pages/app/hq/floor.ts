@@ -6,9 +6,13 @@ export const desks = [
   { name: 'Atlas', role: 'All work', x: -2, z: -5 },
 ] as const;
 
+/** The high table by the door where the team has lunch. */
+export const table = { x: 4, z: 7.1, reach: 0.98 };
+
 export function walkable(x: number, z: number) {
   return Math.abs(x) < 6.25 && Math.abs(z) < 8.6 &&
     !(Math.abs(x)>5.98 && [-7.95,-.22,5.05].some(plant=>Math.abs(z-plant)<.59)) &&
+    Math.hypot(x - table.x, z - table.z) > table.reach &&
     desks.every(d => z > d.z + 1.02 || z < d.z - 1.16 || Math.abs(x - d.x) > 1.68);
 }
 

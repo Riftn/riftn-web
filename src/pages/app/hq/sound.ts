@@ -70,6 +70,8 @@ export function useSound() {
   const ears = useRef<{ voices: Voice[]; front: number }>({ voices: [], front: -1 });
   const files = useRef(new Map<string, Promise<AudioBuffer>>()), kept = useRef(new Map<string, ArrayBuffer>());
   const room = useRef<ReturnType<typeof deskSounds> | null>(null);
+  /** The television, and how it reaches you. */
+  const screen = useRef<{ video: HTMLVideoElement; level?: GainNode; side?: StereoPannerNode; reach: Voice } | null>(null);
   const siren = useRef<{ level: GainNode; stop: () => void } | null>(null);
 
   const hush = useCallback((who?: number) => {
@@ -80,6 +82,26 @@ export function useSound() {
     const { voices, front } = ears.current, { loud, side } = voices[who] ?? { loud: 1, side: 0 };
     return { loud: who === front ? Math.max(0.9, loud) : front >= 0 ? loud * 0.35 : loud, side };
   }, []);
+  /** Gives way to voices, and all the more to a party or a siren. Before there is any sound at all it is silent. */
+  const tune = useCallback(() => {
+    const set = screen.current, speaker = context.current;
+    if (!set) return;
+    if (speaker && allowed.current && !set.level) {
+      try {
+        const level = set.level = new GainNode(speaker, { gain: 0 }), side = set.side = new StereoPannerNode(speaker);
+        speaker.createMediaElementSource(set.video).connect(level).connect(side).connect(speaker.destination);
+        set.video.volume = 1;
+      } catch { set.level = undefined; }
+    }
+    const { loud, side } = set.reach, give = siren.current ? 0.05 : song.current ? 0.08 : talking.current.size ? 0.4 : 1;
+    if (set.level && speaker) { set.level.gain.setTargetAtTime(allowed.current ? loud * give : 0, speaker.currentTime, 0.2); set.side!.pan.setTargetAtTime(side, speaker.currentTime, 0.2); }
+    else set.video.volume = allowed.current ? loud * give : 0;
+  }, []);
+  /** Lets a film be heard from where it is on the wall. Call what comes back when it is over. */
+  const film = useCallback((video: HTMLVideoElement) => {
+    screen.current = { video, reach: { loud: 0.03, side: 0 } }; tune();
+    return () => { screen.current?.level?.disconnect(); if (screen.current?.video === video) screen.current = null; };
+  }, [tune]);
   const quiet = useCallback(() => { siren.current?.stop(); siren.current = null; }, []);
   const stop = useCallback(() => { song.current?.source.stop(); song.current = null; quiet(); hush(); room.current?.stop(); room.current = null; }, [hush, quiet]);
 
@@ -182,7 +204,8 @@ export function useSound() {
   }, [hush, reachOf, ready]);
 
   /** The computers and the voices around you, from where you are, and whose conversation you are in. Call it a few times a second. */
-  const around = useCallback((heard: Heard[], voices: Voice[], front: number) => {
+  const around = useCallback((heard: Heard[], voices: Voice[], front: number, tv?: Voice) => {
+    if (screen.current && tv) { screen.current.reach = tv; tune(); }
     const speaker = context.current;
     ears.current = { voices, front };
     if (speaker) for (const [who, { reach, side }] of talking.current) {
@@ -193,7 +216,7 @@ export function useSound() {
     room.current ??= deskSounds(speaker, speaker.destination);
     // Without a picture there is no one walking past the desks.
     room.current.from(heard, document.hidden ? 0 : siren.current ? 0.3 : song.current ? 0.35 : talking.current.size ? 0.55 : 1);
-  }, [reachOf]);
+  }, [reachOf, tune]);
   const tap = useCallback((who: number) => room.current?.tap(who), []);
 
   const toggle = useCallback(() => {
@@ -201,6 +224,7 @@ export function useSound() {
     allowed.current = next; setOn(next);
     try { localStorage.setItem(CHOICE, next ? 'on' : 'off'); } catch { /* This visit only. */ }
     if (!next) stop();
-  }, [stop]);
-  return useMemo(() => ({ on, toggle, play, say, hush, keep, wail, quiet, around, tap }), [on, toggle, play, say, hush, keep, wail, quiet, around, tap]);
+    tune();
+  }, [stop, tune]);
+  return useMemo(() => ({ on, toggle, play, say, hush, keep, wail, quiet, around, tap, film }), [on, toggle, play, say, hush, keep, wail, quiet, around, tap, film]);
 }

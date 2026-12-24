@@ -4,7 +4,7 @@ import { CHEST, HEAD, HIPS, NECK, type Pose, reach, set, sides, SPINE } from './
 
 /** Moves worked out joint by joint, on the beat of the celebration song. */
 export type Made = 'pogo' | 'floss' | 'robot' | 'wave' | 'pump' | 'shuffle' | 'disco' | 'stretch' | 'think' | 'nod' | 'tap' |
-  'hail' | 'bow' | 'clap' | 'shrug' | 'facepalm' | 'laugh' | 'salute' | 'fists' | 'heart' | 'shy' | 'shake' | 'tilt' | 'flex' | 'point';
+  'hail' | 'bow' | 'clap' | 'shrug' | 'facepalm' | 'laugh' | 'salute' | 'fists' | 'heart' | 'shy' | 'shake' | 'tilt' | 'flex' | 'point' | 'beg' | 'remote' | 'eat' | 'smoke';
 
 const BEATS = 123.75 / 60;
 /** Slow out, slow in, between -1 and 1, once every two beats. */
@@ -194,5 +194,31 @@ export const made: Record<Made, (pose: Pose, time: number, seed: number) => void
     pose.hips.set(right ? -0.02 : 0.02, -0.02, 0); body(pose, [0, 0, 0], [0.04, right ? 0.16 : -0.16, 0], [0, right ? -0.1 : 0.1, 0.05]);
     const out = at(0.12, 1.42, 0.48 + jab), hip = at(0.24, 1, 0.03);
     place(pose, { hands: right ? [hip, out] : [out, hip], lean: at(0.8, -0.6, 0), fists: 1.2 }); pose.fingers[right * 5 + 1] = 0;
+  },
+  /** Knees bent, hands folded under the chin: please, please, please. */
+  beg(pose, time) {
+    const k = settle(time), plead = Math.abs(Math.sin(time * 6)), sway = Math.sin(time * 1.7);
+    pose.hips.set(sway * 0.02, -0.09 * k + plead * 0.025, 0.02); body(pose, [0.06, sway * 0.08, 0], [0.1 * k, 0, sway * 0.05], [-0.16 * k, 0, sway * 0.14]);
+    const fold = (y: number) => at(0.025, y + plead * 0.03, 0.27);
+    place(pose, { hands: [at(0.3, 1, 0.1).lerp(fold(1.42), k), at(0.3, 1, 0.1).lerp(fold(1.4), k)], lean: at(0.8, -0.8, 0), fists: 1 });
+  },
+  /** An arm stretched out at the screen, and a thumb that presses until it works. */
+  remote(pose, time) {
+    const k = settle(time), press = Math.max(0, Math.sin(time * 7)) * 0.02 * k;
+    pose.hips.set(0.02, -0.01, 0); body(pose, [0, 0, 0], [-0.05 * k, -0.16 * k, 0], [-0.16 * k, 0, 0.03]);
+    place(pose, { hands: [at(0.3, 1, 0.1).lerp(at(0.13, 1.6, 0.47 + press), k), at(0.25, 1, -0.02)], lean: at(0.9, -0.5, 0), fists: 0.9 });
+  },
+  /** From the bowl to the mouth, and a good chew. */
+  eat(pose, time, seed) {
+    const t = (time + seed) % 4.6, up = T.MathUtils.smoothstep(t, 0.7, 1.5) * (1 - T.MathUtils.smoothstep(t, 1.9, 2.6)), chew = t > 1.8 ? Math.sin(time * 13) * 0.035 : 0, look = Math.sin(time * 0.5 + seed) * 0.35;
+    pose.hips.set(0.02, -0.02, 0); body(pose, [0.04, 0, 0], [0.14 - up * 0.08, look * 0.2, 0.02], [0.18 - up * 0.16 + chew, look * (1 - up), 0]);
+    place(pose, { hands: [at(0.05, 1.13, 0.4).lerp(at(0.02, 1.52, 0.21), up), at(0.17, 1.08, 0.3)], lean: at(0.8, -0.7, 0), fists: 0.75 });
+  },
+  /** A long pull, then the hand comes down and the shoulders with it. */
+  smoke(pose, time, seed) {
+    const lips = Math.max(1 - T.MathUtils.smoothstep(time, 1.2, 1.9), T.MathUtils.smoothstep(time, 3.8, 4.5)), out = 1 - lips, look = Math.sin(time * 0.6 + seed) * 0.3;
+    pose.hips.set(0.05, -0.02, 0); body(pose, [0, 0, 0.05], [-0.04 * out, look * 0.2, -0.05], [-0.1 * out, look * out, 0]);
+    place(pose, { hands: [at(0.32, 1.24, 0.24).lerp(at(0.045, 1.53, 0.22), lips), at(0.2, 1.0, 0.1)], lean: at(0.8, -0.8, 0), fists: 0.5 });
+    pose.fingers[1] = pose.fingers[2] = 0.12;
   },
 };

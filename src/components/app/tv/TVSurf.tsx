@@ -138,7 +138,7 @@ export function TVSurf() {
   const onScreen = path === '/tv' || path === '/app/tv';
 
   const videoRef = useRef<HTMLVideoElement>(null);
-  const { status, muted, toggleMute, setSound, retry } = useTvPlayer(videoRef, channel, onScreen);
+  const { status, muted, toggleMute, setSound, retry, resume } = useTvPlayer(videoRef, channel, onScreen);
 
   // ── Moving between channels ────────────────────────────────────────────
   const axis = phone ? 'x' : 'y';
@@ -432,7 +432,7 @@ export function TVSurf() {
             onPointerMove={onPointerMove}
             onPointerUp={onPointerEnd}
             onPointerCancel={onPointerEnd}
-            onClick={() => { if (!moved.current && muted) setSound(false); }}
+            onClick={() => { if (moved.current) return; resume(); if (muted) setSound(false); }}
           >
             <div ref={trackRef} className="absolute inset-0 will-change-transform">
               {previous && <div className="absolute inset-y-0 right-full w-full"><ChannelPoster channel={previous} /></div>}
@@ -496,7 +496,7 @@ export function TVSurf() {
             </div>
           )}
           <div className="absolute inset-0 flex items-center justify-center px-14 py-16">
-            <div className="relative aspect-video max-h-full w-full max-w-[calc((100dvh-11rem)*16/9)] overflow-hidden rounded-2xl" onClick={() => { if (muted) setSound(false); }}>
+            <div className="relative aspect-video max-h-full w-full max-w-[calc((100dvh-11rem)*16/9)] overflow-hidden rounded-2xl" onClick={() => { resume(); if (muted) setSound(false); }}>
               {picture}
             </div>
           </div>

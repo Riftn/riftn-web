@@ -168,6 +168,8 @@ export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
   const struck = [0, 0];
   return {
     root,
+    /** For what they hold: the hand that does things, and the mouth. */
+    hand: bones[sides[0].hand], head: bones[HEAD],
     /** How many keys went down since the last picture, by hands that are really on the keys. */
     keys(time: number, typing: boolean) {
       const { flow, counts } = rhythm(time, seed), busy = typing && doing === 'work' && fade > 0.7 && waving < 0.4 && flow > 0.5;

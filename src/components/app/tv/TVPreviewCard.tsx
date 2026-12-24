@@ -29,6 +29,8 @@ import { cn } from '@/lib/utils';
 import type Hls from 'hls.js';
 import type { TVChannel } from '@/lib/api/live-tv';
 import { getCountryFlag } from '@/lib/api/live-tv';
+import { catchUpToLiveEdge, onReturnToTab } from '@/lib/live-background';
+import { visualActivity } from '@/lib/visual-activity';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import {
   claimMediaSession,
@@ -96,7 +98,7 @@ export function TVPreviewCard({ channel }: TVPreviewCardProps) {
         setIsMuted(true);
         setIsPlaying(false);
       }
-    }, undefined, undefined, () => videoRef.current);
+    }, undefined, undefined, () => videoRef.current, true);
     return () => {
       videoPlaybackManager.unregister(cardId);
       const hls = hlsRef.current;
@@ -203,6 +205,26 @@ export function TVPreviewCard({ channel }: TVPreviewCardProps) {
       }
     };
   }, [isPlaying, channel.name, channel.streamUrl, destroyHls]);
+
+  // A channel that was on stays on: back on the tab it is live and playing
+  // again, even where the browser stopped it in the background.
+  const onWhenHidden = useRef(false);
+  const isPlayingRef = useRef(isPlaying);
+  isPlayingRef.current = isPlaying;
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === 'hidden') onWhenHidden.current = isPlayingRef.current; };
+    document.addEventListener('visibilitychange', onHide);
+    const stopReturn = onReturnToTab(() => {
+      const video = videoRef.current;
+      const wasOn = onWhenHidden.current;
+      onWhenHidden.current = false;
+      if (!video || !wasOn || !visualActivity.isLivePlaybackAllowed()) return;
+      if (!isPlayingRef.current) { setIsPlaying(true); return; }
+      catchUpToLiveEdge(video, hlsRef.current);
+      if (video.paused) void video.play().catch(() => {});
+    });
+    return () => { document.removeEventListener('visibilitychange', onHide); stopReturn(); };
+  }, []);
 
   // Fullscreen tracking
   useEffect(() => {
