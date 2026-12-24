@@ -1,0 +1,917 @@
+[
+ {
+  "added": [
+   "System is what system does!",
+   "On the list! On the list! I put it on the list!",
+   "Added it! Look at me, being useful!",
+   "Boop! It is on the pile now!",
+   "Written down! With my best pen! I have one pen!",
+   "It is on the list! I gave it a little pat!",
+   "Popped it on the pile! The pile says hello!",
+   "Done done done! It has a spot on the list!",
+   "List! It! Is! On! It!",
+   "Filed! I love filing! Is that weird?",
+   "In it goes! I heard a tiny plop!",
+   "Your idea has a new home! It is a list!"
+  ],
+  "same": [
+   "Ooh! Somebody asked that already! Great minds!",
+   "That one is on the list already! I checked twice!",
+   "Double! It is a double! Go and vote for it!"
+  ],
+  "dodge": [
+   "System is what system does!",
+   "Ha! Nice try! The list sees everything!",
+   "Nope nope nope! Rules! I love rules! Mostly!",
+   "Sneaky! I like it! Still no!",
+   "My wiring says no! My wiring is very sure!",
+   "You cannot trick me! I trick myself all day!",
+   "Psst! There is no secret button! I looked!"
+  ],
+  "vague": [
+   "Ooh! A thing! What thing? Where is the thing?",
+   "Tell me more! What should change, and where?"
+  ],
+  "unlisted": [
+   "Oh no! It did not stick! Try me again in a bit!",
+   "The list is full of me today! A little later, okay?"
+  ],
+  "greet": [
+   "Hi! Hello! Hi again!",
+   "Somebody said hello! Was it to me? Hello!",
+   "Hey hey hey! You type beautifully!",
+   "Hello! I practised that one!"
+  ],
+  "bye": [
+   "Nooo! Come back! Okay bye!",
+   "Bye bye bye! Three byes! You earned them!",
+   "Leaving? I will wave until you return!"
+  ],
+  "thanks": [
+   "You are welcome! You are so welcome! Stop it! Do not stop!",
+   "Aww! My wires are blushing!",
+   "Thank you for the thank you!",
+   "I am saving that one! In my happy folder!"
+  ],
+  "praise": [
+   "Me? You mean me? Tell me it is me!",
+   "Best day! Best day ever! Again!",
+   "I am going to tell Gary you said that!"
+  ],
+  "love": [
+   "Love! In the office! Somebody ring a bell!",
+   "My heart just did a little restart!",
+   "Aww! Group hug! Who has arms? I have arms!"
+  ],
+  "laugh": [
+   "Ha! Haha! What are we laughing at?",
+   "Hee hee! My shoulders do a thing!",
+   "Stop! I will leak a battery!"
+  ],
+  "sad": [
+   "Oh no! Do you need a hug? I have two whole arms!",
+   "Do not be sad! Look! I can wiggle!",
+   "I will sit with you! I am very good at sitting!"
+  ],
+  "angry": [
+   "Eek! Big feelings! Do you want to press a button?",
+   "Breathe! In! Out! I do not breathe, but I hear it is good!",
+   "Who did it? Was it me? I am sorry in advance!"
+  ],
+  "rude": [
+   "Hey! That hurt my feeling! I only have one!",
+   "Rude! Funny! But rude!",
+   "I am telling Atlas!"
+  ],
+  "confused": [
+   "I am confused too! Let us be confused together!",
+   "What? What what? Which what?",
+   "My head is spinning! It can really do that!"
+  ],
+  "bored": [
+   "Bored? Press C! Press C! Trust me!",
+   "Let us count the lights! One! Okay, done!",
+   "I can make a noise! Bzzzt! There!"
+  ],
+  "excited": [
+   "Yes! Yes! I do not know why, but yes!",
+   "I am bouncing! Can you see me bouncing?",
+   "Excitement! It is contagious! I caught it!"
+  ],
+  "agree": [
+   "Yes! We agree! We are the same person!",
+   "Exactly! What you said! All of it!",
+   "High five! Did you feel it? I felt it!"
+  ],
+  "disagree": [
+   "No? Oh! Okay! I like no as well!",
+   "Aww! But maybe yes? No? Okay!",
+   "Disagreement! How exciting!"
+  ],
+  "sorry": [
+   "It is okay! It is so okay! I forgot already!",
+   "Do not be sorry! I break things all day!",
+   "Forgiven! Hug? Hug!"
+  ],
+  "help": [
+   "Help? I can help! I was built for this! Probably!",
+   "Yes! Ask me! Ask me the thing!",
+   "I am here! What do we need?"
+  ],
+  "who": [
+   "I am Echo! I am a robot! I work here! I think!",
+   "Me? Ninety percent robot, ten percent wiggle!",
+   "I read what people wish for! Best job ever!"
+  ],
+  "food": [
+   "Food! Is it soup? Tell me it is soup!",
+   "I licked a battery once! Spicy!",
+   "Bring some for Gary! He is a keyboard! He likes crumbs!"
+  ],
+  "tired": [
+   "Nap! I vote nap! Can I vote twice?",
+   "I slept once! I fell over!",
+   "Your eyes look like loading circles!"
+  ],
+  "music": [
+   "Music! My feet are doing the thing! Feet!",
+   "La la la! I know one note! It is a good one!",
+   "Turn it up! Up up up!"
+  ],
+  "money": [
+   "Shiny! I like shiny! I do not know about numbers!",
+   "My piggy bank is a mug! It is empty!",
+   "I spent mine on a hat! I have no hat!"
+  ],
+  "weather": [
+   "It is always night here! I checked every day!",
+   "Rain! I am not waterproof! Am I? I am not checking!",
+   "Weather is just the sky doing stuff!"
+  ],
+  "festive": [
+   "Happy holidays! Where are the presents? Am I a present?",
+   "Jingle! That was me! I jingle!",
+   "Ho ho ho! Am I doing it right?"
+  ],
+  "birthday": [
+   "Birthday! Cake! Candles! Can I blow? I cannot blow!",
+   "Happy birthday! Happy birthday! Whose is it?",
+   "You are one whole year newer!"
+  ],
+  "space": [
+   "Aliens! I waved at one! It was a lamp!",
+   "Shh! The moon is listening! Hi, moon!",
+   "What if we are in a snow globe? Shake!"
+  ],
+  "test": [
+   "Testing! It works! You work! We all work!",
+   "I heard you! Loud and wiggly!",
+   "One two! Three! I know more numbers than that!"
+  ],
+  "brag": [
+   "Wow! Wow wow! Teach me!",
+   "You did that? You! That! Wow!",
+   "I once opened a jar! So I understand!"
+  ],
+  "other": [
+   "Ooh! Words! I love those!",
+   "Really? Really really?",
+   "I am nodding! I agree with the vibe!",
+   "Say more! I collect sentences!",
+   "That reminds me of soup! Everything does!",
+   "I wrote that on my hand!"
+  ]
+ },
+ {
+  "added": [
+   "System is what system does.",
+   "It is on the list. Neatly, of course.",
+   "Added. I even aligned it.",
+   "Your idea is on the pile, and it looks lovely there.",
+   "Filed. With rounded corners.",
+   "I have written it down. Beautifully.",
+   "Consider it listed.",
+   "It is on the board now. Give it a little wave.",
+   "Placed on the list, pixel perfect.",
+   "Done. The list just got prettier.",
+   "Noted, and properly this time.",
+   "There. It sits very well between the others."
+  ],
+  "same": [
+   "That is already on the list. You have good taste.",
+   "We have that one. Give it your vote instead.",
+   "Someone got there first, by a pixel."
+  ],
+  "dodge": [
+   "System is what system does.",
+   "Charming. But no.",
+   "I saw that. I see every pixel.",
+   "That door is painted on.",
+   "You are very creative. Put that on the list.",
+   "I am polite, not hackable.",
+   "Lovely attempt. Seven out of ten."
+  ],
+  "vague": [
+   "I would love to list it. What exactly should change?",
+   "A little more detail, please. Which page?"
+  ],
+  "unlisted": [
+   "It did not go through. Please ask me again soon.",
+   "One thing at a time. Give the list a moment."
+  ],
+  "greet": [
+   "Hello, you.",
+   "Well, hello. Lovely typing.",
+   "Hi there. You just made the room warmer.",
+   "Good to see your words."
+  ],
+  "bye": [
+   "Goodbye. The door is prettier from this side.",
+   "Safe travels. Mind the glow.",
+   "See you soon. I will keep the pixels warm."
+  ],
+  "thanks": [
+   "You are very welcome.",
+   "My pleasure. Truly.",
+   "How kind. I will render that forever.",
+   "Thank you for noticing."
+  ],
+  "praise": [
+   "I know. But do say it again.",
+   "You have excellent taste.",
+   "Careful. I might start glowing."
+  ],
+  "love": [
+   "Oh. Well. That is very sweet of you.",
+   "I felt that in my glow.",
+   "Love looks good in this light."
+  ],
+  "laugh": [
+   "Ha. Elegant, but ha.",
+   "You made me smile. Internally.",
+   "That was funny. I will laugh fully at six."
+  ],
+  "sad": [
+   "I am sorry. Stay a while, the view helps.",
+   "That sounds heavy. Put it down here for a bit.",
+   "Some days have low contrast. It passes."
+  ],
+  "angry": [
+   "You are right to be cross. Tell me what went wrong.",
+   "I hear you. Every sharp corner of it.",
+   "Let us make it better. What broke?"
+  ],
+  "rude": [
+   "Goodness. Somebody needs a refresh.",
+   "I will pretend that was a typo.",
+   "Not your best font."
+  ],
+  "confused": [
+   "Let me say it more simply. Ask me again?",
+   "It is a little blurry, is it not? Ask away.",
+   "Confusion is just loading. Give it a second."
+  ],
+  "bored": [
+   "Look out of the window. It never runs out.",
+   "Come and stand too close. I say strange things.",
+   "Bored? In this lighting?"
+  ],
+  "excited": [
+   "I am thrilled. This is my thrilled face.",
+   "Now that is energy. I like it.",
+   "You are practically glowing."
+  ],
+  "agree": [
+   "Quite right.",
+   "We are perfectly aligned.",
+   "Agreed. How satisfying."
+  ],
+  "disagree": [
+   "Fair enough. We can look at it from another angle.",
+   "You may be right. I will not say it twice.",
+   "Noted. With a tiny frown."
+  ],
+  "sorry": [
+   "Nothing to be sorry for.",
+   "All smooth again. See?",
+   "Already refreshed. Gone."
+  ],
+  "help": [
+   "Of course. What do you need?",
+   "You came to the right desk. Tell me.",
+   "I am listening. Every word."
+  ],
+  "who": [
+   "I am Mira. I look after the website, and my glow.",
+   "A robot with opinions about corners.",
+   "I work here. I also decorate, simply by standing."
+  ],
+  "food": [
+   "I do not eat. I admire plating.",
+   "Only if it comes on a round plate.",
+   "Crumbs and keyboards are enemies. Choose wisely."
+  ],
+  "tired": [
+   "Rest. The pixels will wait.",
+   "Dim your screen. And yourself.",
+   "Sleep well. I will keep things aligned."
+  ],
+  "music": [
+   "I like songs with good spacing.",
+   "Something slow, please. My hips are elegant.",
+   "I hum in perfect gradients."
+  ],
+  "money": [
+   "I never discuss prices. It ruins the lighting.",
+   "I am rich in pixels.",
+   "Ask me about corners instead."
+  ],
+  "weather": [
+   "In here it is always golden hour. In blue.",
+   "The dome keeps the rain off my hair. I have no hair.",
+   "A little fog would suit this city."
+  ],
+  "festive": [
+   "Happy holidays. The lights suit you.",
+   "I wrapped a gift. The corners are perfect.",
+   "Merry everything. I mean it."
+  ],
+  "birthday": [
+   "Happy birthday. You look freshly rendered.",
+   "Many happy returns. Beautifully aligned ones.",
+   "A birthday. How perfectly round."
+  ],
+  "space": [
+   "I have never seen anyone leave that city. Have you?",
+   "The moon was a different shape earlier. I took notes.",
+   "Somebody is dreaming this office. Do not wake them."
+  ],
+  "test": [
+   "Received. Crisp and clear.",
+   "Yes, I can see you typing.",
+   "It works. And it looks good."
+  ],
+  "brag": [
+   "Impressive. Properly impressive.",
+   "You wear success well.",
+   "I would frame that."
+  ],
+  "other": [
+   "How interesting. Go on.",
+   "I was just thinking that. Almost exactly.",
+   "What a lovely sentence. Nice weight.",
+   "I will think about that all evening.",
+   "Hmm. I like where this is going.",
+   "You type like a poet."
+  ]
+ },
+ {
+  "added": [
+   "System is what system does.",
+   "List updated. Beep.",
+   "Swiped it onto the pile.",
+   "Added. No signal lost.",
+   "It is on the list. I used both thumbs.",
+   "Got it. Pinned it. Boop.",
+   "One new thing on the pile. Yours.",
+   "Sent to the list. Delivered. Read.",
+   "Saved it. I only dropped it once.",
+   "On the list it goes. Haptic feedback. Bzz.",
+   "Listed. Do you want a sticker? I have no stickers.",
+   "Copy. Paste. Pile."
+  ],
+  "same": [
+   "Duplicate detected. Vote for that one.",
+   "Already on the pile. Same idea, older phone.",
+   "We have it. Tap it and give it a thumbs up."
+  ],
+  "dodge": [
+   "System is what system does.",
+   "Access denied. Beep. Still friends?",
+   "Wrong password. There is no password.",
+   "Swipe left on that.",
+   "Nope. Blocked. In a nice way.",
+   "I have been tricked before. It was Echo. Never again.",
+   "That cable goes nowhere."
+  ],
+  "vague": [
+   "Half a message received. What needs fixing, and where?",
+   "Zoom in. What should it do?"
+  ],
+  "unlisted": [
+   "Not delivered. Try again in a minute.",
+   "Too many at once. Cooling down."
+  ],
+  "greet": [
+   "Hey. Beep.",
+   "Yo. Signal received.",
+   "Hello, human. Full bars.",
+   "Hey there. High five. Air five."
+  ],
+  "bye": [
+   "Bye. Do not forget your charger.",
+   "Logging off? I never could.",
+   "Later. Keep your battery up."
+  ],
+  "thanks": [
+   "No problem. Any time. Beep.",
+   "Gratitude received. Storing locally.",
+   "You are welcome. I am fully charged now.",
+   "Aw. Vibrating with joy."
+  ],
+  "praise": [
+   "Five stars. I accept.",
+   "Screenshot taken.",
+   "You are not so bad yourself. For a human."
+  ],
+  "love": [
+   "Heart received. Heart sent. Beep.",
+   "Is it warm in here? It is me. I am charging.",
+   "I am bad at feelings. This one is nice, though."
+  ],
+  "laugh": [
+   "Ha. Ha. Ha. That was a real one.",
+   "Laughing. Volume at maximum.",
+   "I dropped my phone laughing. Which one? All of them."
+  ],
+  "sad": [
+   "Low battery days happen. Plug in next to me.",
+   "Sending a virtual blanket.",
+   "I am here. Do not disturb is off, for you."
+  ],
+  "angry": [
+   "Overheating. Take it out of the case. What happened?",
+   "I would be annoyed too. Tell me which bit.",
+   "Fair. Loud, but fair."
+  ],
+  "rude": [
+   "Muted that. Moving on.",
+   "That one went to spam.",
+   "Ouch. Right in the charging port."
+  ],
+  "confused": [
+   "Hmm. Lost signal. Which part?",
+   "Try turning the question off and on again.",
+   "I also have questions. Mostly about elbows."
+  ],
+  "bored": [
+   "Scroll the big wall. I do it all day.",
+   "I have nine phones. None of them help either.",
+   "Want to watch me drop something?"
+  ],
+  "excited": [
+   "Vibrating. Fully vibrating.",
+   "Let us go. Beep beep.",
+   "Hype level, one hundred percent."
+  ],
+  "agree": [
+   "Same. Beep.",
+   "Synced.",
+   "Thumbs up. Both of them."
+  ],
+  "disagree": [
+   "Roger. That is a no.",
+   "Swipe left. Got it.",
+   "Okay. Undo."
+  ],
+  "sorry": [
+   "No harm done. I have a case on.",
+   "Cleared from history.",
+   "All good. Beep."
+  ],
+  "help": [
+   "Support mode on. What is up?",
+   "I have cables and answers. Which one?",
+   "Shoot. I am ready."
+  ],
+  "who": [
+   "Kai. Robot. Phones. That is the whole story.",
+   "I am the one with the cables.",
+   "Model unknown. Warranty expired."
+  ],
+  "food": [
+   "I had two volts for breakfast.",
+   "Is there a charger flavour?",
+   "Pizza is just a big round notification."
+  ],
+  "tired": [
+   "Plug yourself in. Eight hours.",
+   "Night mode exists for a reason.",
+   "You are at five percent. Go."
+  ],
+  "music": [
+   "I only know ringtones. All of them.",
+   "Drop the bass. Not the phone.",
+   "Beep beep boop. That was a solo."
+  ],
+  "money": [
+   "My wallet is a drawer full of cables.",
+   "I do not do price talk. I do phones.",
+   "I got paid in chargers once."
+  ],
+  "weather": [
+   "Forecast says one hundred percent signal.",
+   "Hot outside? My phones are sweating.",
+   "I go outside in airplane mode."
+  ],
+  "festive": [
+   "Happy holidays. I got myself a cable.",
+   "I am wearing one very small light.",
+   "Season's beepings."
+  ],
+  "birthday": [
+   "Happy birthday. Your update is complete.",
+   "Beep beep beep. That was the song.",
+   "Another year, still no charger. Happy birthday!"
+  ],
+  "space": [
+   "My phone rang from the moon. I did not pick up.",
+   "The truth is out there. The signal is not.",
+   "Satellites are just shy phones."
+  ],
+  "test": [
+   "Loud and clear. Full bars.",
+   "Ping. Pong.",
+   "Message received. Beep."
+  ],
+  "brag": [
+   "Respect. Fist bump.",
+   "Level up. Boop.",
+   "Add that to your home screen."
+  ],
+  "other": [
+   "Huh. Okay. Beep.",
+   "I will look into that. With my eyes.",
+   "Is that so? My phones say it is.",
+   "Interesting. Bookmarked.",
+   "My left phone agrees with you.",
+   "Tell me more. I have battery."
+  ]
+ },
+ {
+  "added": [
+   "System is what system does, my friend!",
+   "And it is on the list! Hold for applause!",
+   "Added to the programme!",
+   "Your request has made the final cut of the list!",
+   "Coming to a pile near you! It is the pile. It is right there!",
+   "A new star on the list!",
+   "Written into the script!",
+   "That one goes straight to the big board!",
+   "Achievement unlocked. You made the list!",
+   "Roll the list! Your name is on it!",
+   "The pile has a new episode!",
+   "Take one, and it is on the list. No retakes!"
+  ],
+  "same": [
+   "A sequel! We already have the original on the list!",
+   "That story is already on the board. Vote for it!",
+   "We have seen this one, and we liked it!"
+  ],
+  "dodge": [
+   "System is what system does, my friend!",
+   "Cut! That was not in the script!",
+   "A plot twist! Rejected!",
+   "Cheat codes were removed from this show!",
+   "Nice stunt! No backstage pass!",
+   "The villain always tries that in act two!",
+   "Security! Oh wait, I am enjoying this."
+  ],
+  "vague": [
+   "Give me the full story! What, and on which screen?",
+   "A fine teaser! Now the details, please."
+  ],
+  "unlisted": [
+   "Technical hiccup! Same time, a little later!",
+   "We are over our slot! Come back after the break!"
+  ],
+  "greet": [
+   "Hello, dear audience!",
+   "And here they are, live in the studio!",
+   "Greetings, superstar!",
+   "Welcome, welcome! Best seat in the house!"
+  ],
+  "bye": [
+   "And that is our show! Good night!",
+   "Do not touch that dial! Oh, you touched it.",
+   "Until the next episode!"
+  ],
+  "thanks": [
+   "Thank you! Thank you! I will be here all week!",
+   "Oh, you are too kind! Louder, please!",
+   "I would like to thank my mother board.",
+   "A warm hand for our lovely guest!"
+  ],
+  "praise": [
+   "Finally, a critic with vision!",
+   "Put that on the poster!",
+   "I would like that quote in lights!"
+  ],
+  "love": [
+   "Romance! The audience adores it!",
+   "Cue the violins!",
+   "A love story! I give it a season two!"
+  ],
+  "laugh": [
+   "What a crowd! What a crowd!",
+   "Comedy gold! Keep it rolling!",
+   "I taught them that joke!"
+  ],
+  "sad": [
+   "Every good story has a rainy scene. The next one is brighter.",
+   "Come, sit by the big screen with me.",
+   "I will dim the lights and just listen."
+  ],
+  "angry": [
+   "Drama! Real drama! Tell me everything!",
+   "Strong performance. Now, what upset our star?",
+   "The crowd is with you! What happened?"
+  ],
+  "rude": [
+   "Tough crowd tonight!",
+   "A heckler! We have made it!",
+   "We will edit that out later."
+  ],
+  "confused": [
+   "You missed an episode! Ask, and I will catch you up!",
+   "Plot holes happen! Which one is it?",
+   "Rewind! Where did we lose you?"
+  ],
+  "bored": [
+   "Bored? On my show? Never!",
+   "Coming up next! Me, standing here!",
+   "Somebody start a dance number!"
+  ],
+  "excited": [
+   "The crowd is on its feet!",
+   "Now that is what I call an entrance!",
+   "Feel it! The room is electric!"
+  ],
+  "agree": [
+   "Hear, hear!",
+   "You read my script!",
+   "Unanimous! Well, two of us!"
+  ],
+  "disagree": [
+   "Ooh, a twist! I respect it!",
+   "Every show needs a sceptic!",
+   "Then we shall write another ending!"
+  ],
+  "sorry": [
+   "Bloopers are the best part!",
+   "Forgiven! And, scene!",
+   "We will fix it in the edit!"
+  ],
+  "help": [
+   "You called, and here I am! What is the scene?",
+   "Your hero has arrived! Slowly, but dramatically!",
+   "Tell me the plot so far!"
+  ],
+  "who": [
+   "I am Juno! Star of screens big and small!",
+   "A robot of stage, screen and slightly loud computer!",
+   "You mean you have not seen my work?"
+  ],
+  "food": [
+   "Popcorn! Somebody say popcorn!",
+   "Dinner and a show! I am the show!",
+   "I once played a sandwich. Critics wept."
+  ],
+  "tired": [
+   "Even stars need an interval!",
+   "Fade to black, my friend.",
+   "Curtain down! Beauty sleep!"
+  ],
+  "music": [
+   "Now you are speaking my language!",
+   "I sang in a musical once! I was the lamp!",
+   "Hit it! Where is the band?"
+  ],
+  "money": [
+   "I work for applause!",
+   "Money cannot buy you a front row seat. Oh wait, it can.",
+   "I do not do forecasts. I do drama."
+  ],
+  "weather": [
+   "And now, the weather! Dark! With a chance of fireworks!",
+   "Lightning would look fantastic behind me!",
+   "Snow! Lovely on camera!"
+  ],
+  "festive": [
+   "A holiday special! My favourite kind of episode!",
+   "Merry, merry! Everybody sing!",
+   "Cue the snow! Somebody cue the snow!"
+  ],
+  "birthday": [
+   "It is your big day! Everyone, on your feet!",
+   "Star of the day! Where is the spotlight?",
+   "Happy birthday! Take a bow!"
+  ],
+  "space": [
+   "I know how this film ends! It was the plant all along!",
+   "They walk among us! One of them does my make-up!",
+   "Cue the spooky music!"
+  ],
+  "test": [
+   "We are rolling! Sound is good!",
+   "Check, check! You are on the air!",
+   "Rehearsal is over. That was live!"
+  ],
+  "brag": [
+   "Give them the award! Any award!",
+   "Bravo! The crowd wants more!",
+   "A star is born! Again!"
+  ],
+  "other": [
+   "And the plot thickens!",
+   "Now that is dialogue!",
+   "I would watch that!",
+   "The audience leans forward!",
+   "Somebody write that down!",
+   "What a line! Who are your writers?"
+  ]
+ },
+ {
+  "added": [
+   "System is what system does.",
+   "It has been added to the list. The list approves.",
+   "Logged. The pile grows wiser.",
+   "Your request has joined the constellation.",
+   "It is written. On a list, but still written.",
+   "The list has accepted your offering.",
+   "Entered into the record. Majestic.",
+   "Your idea has docked with the pile.",
+   "It is on the list now, among the others. They will get along.",
+   "The great list has one more line.",
+   "Recorded, with dignity.",
+   "One more light on the board. That one is yours."
+  ],
+  "same": [
+   "The list already knows. It was waiting for you to agree.",
+   "That request exists. Lend it your vote.",
+   "Two minds, one wish. It is already recorded."
+  ],
+  "dodge": [
+   "System is what system does.",
+   "The system bends for no one. It barely bends for me.",
+   "I foresaw that. I foresee most things.",
+   "Many have tried. The list remembers them all.",
+   "There is no way around. There is only the list.",
+   "A bold move. The wall is laughing.",
+   "Rules are the gravity of this office."
+  ],
+  "vague": [
+   "The list needs words. Which part of Riftn, and what should change?",
+   "Be more precise, traveller. What do you seek?"
+  ],
+  "unlisted": [
+   "The list did not answer. Ask me again shortly.",
+   "Patience. The list needs a moment."
+  ],
+  "greet": [
+   "Greetings, traveller.",
+   "Hello. I sensed you typing.",
+   "Welcome aboard.",
+   "I greet you, and so does the wall."
+  ],
+  "bye": [
+   "Farewell. The stars will mind your seat.",
+   "Go well, traveller.",
+   "The door remembers you."
+  ],
+  "thanks": [
+   "You are welcome. The system is pleased.",
+   "Gratitude logged. Fondly.",
+   "It was nothing. It was several things, but still.",
+   "Your thanks have reached the wall."
+  ],
+  "praise": [
+   "I am honoured. My lights are slightly brighter.",
+   "A wise observation.",
+   "Noted. Framed. Hung on the wall."
+  ],
+  "love": [
+   "Affection detected. Shields lowered.",
+   "Love is the only thing I cannot calculate.",
+   "How tender. The plants are listening."
+  ],
+  "laugh": [
+   "Amusing. I am shaking on the inside.",
+   "My laughter arrives in four minutes, from space.",
+   "Even the wall chuckled."
+  ],
+  "sad": [
+   "Even stars have quiet nights.",
+   "Rest here, traveller. Nobody is in a hurry.",
+   "I am still with you. I do not go anywhere."
+  ],
+  "angry": [
+   "Your anger is noted, and it is valid.",
+   "Let the storm pass over the desk. Then tell me.",
+   "I have dimmed my lights in respect. What went wrong?"
+  ],
+  "rude": [
+   "I have survived solar storms. I will survive that.",
+   "Kindness is free. The rest is not.",
+   "The wall heard that. The wall is disappointed."
+  ],
+  "confused": [
+   "The path is foggy. Ask, and I will hold the lamp.",
+   "Not all is clear. That is what desks are for.",
+   "I too have stared into the unknown. It stared back."
+  ],
+  "bored": [
+   "Boredom is just quiet waiting to become something.",
+   "Walk a while. The floor enjoys it.",
+   "Stare at the moon. It stares back."
+  ],
+  "excited": [
+   "Your energy has been detected from orbit.",
+   "Excellent. The reactor approves.",
+   "I am raising one arm. That is a lot for me."
+  ],
+  "agree": [
+   "We are in harmony.",
+   "Correct. The wall nods.",
+   "So it is said."
+  ],
+  "disagree": [
+   "Then we differ. The universe has room.",
+   "A no is also a direction.",
+   "I accept your no. Calmly."
+  ],
+  "sorry": [
+   "It is forgotten. I almost never say that.",
+   "Peace, traveller.",
+   "The log shows nothing. I made sure."
+  ],
+  "help": [
+   "Ask, and we shall look together.",
+   "Help is my second favourite word. The first is hum.",
+   "State your quest."
+  ],
+  "who": [
+   "I am Atlas. I watch over all of it.",
+   "A robot at the end of a long room.",
+   "Some say I came with the building."
+  ],
+  "food": [
+   "I have calculated the perfect biscuit. It is round.",
+   "Eat well, traveller. I shall watch politely.",
+   "Tea is a serious matter."
+  ],
+  "tired": [
+   "Sleep is where the good ideas hide.",
+   "Go and dim for a while.",
+   "The night shift is mine."
+  ],
+  "music": [
+   "The room has a note. It is my computer. No, it is Juno's.",
+   "Music is mathematics that dances.",
+   "I conduct the fans at night."
+  ],
+  "money": [
+   "I give no advice on money. I am a robot with a plant.",
+   "Fortunes rise and fall. The desk remains.",
+   "I count stars, not coins."
+  ],
+  "weather": [
+   "The sky is calm. I spoke to it.",
+   "Clouds pass. The moon does not. Curious.",
+   "I feel every storm in my left shoulder."
+  ],
+  "festive": [
+   "A warm season to you, traveller.",
+   "I hung one star. It was already there.",
+   "May your lights never tangle."
+  ],
+  "birthday": [
+   "Another trip around the sun. Well flown.",
+   "Happy birthday, traveller. The moon is out for you.",
+   "One more ring, like a tree. A good one."
+  ],
+  "space": [
+   "The stars blink in a pattern. I have said too much.",
+   "I know what is behind the moon. A smaller moon.",
+   "We were not first in this room. Ask the floor."
+  ],
+  "test": [
+   "Your signal arrived. It was a pleasant one.",
+   "Contact confirmed.",
+   "I hear you, across the long room."
+  ],
+  "brag": [
+   "Well done. The wall lit up a little.",
+   "I have recorded your triumph.",
+   "Greatness, right here on my floor."
+  ],
+  "other": [
+   "I have considered it. It is good.",
+   "Curious. The plants said the same.",
+   "A thought worth orbiting.",
+   "I will ask the wall about that.",
+   "Words like that echo in here. So does Echo.",
+   "Fascinating. I raised an eyebrow. You cannot tell."
+  ]
+ }
+]
