@@ -26,7 +26,7 @@
  *
  * On sign-OUT, preferences registered with `resetOnLogout` (the appearance set:
  * theme, dim lights, theme hues, brand colours) go back to their defaults, so a
- * signed-out visitor always sees the stock system look instead of the last
+ * signed-out visitor always sees the default look instead of the last
  * account's skin. The account's values live on the server and come back on the
  * next sign-in. Everything else (language, playback, layout) is left alone —
  * those aren't identity-revealing and resetting them would just be annoying.
@@ -238,7 +238,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
 
     if (!addr) {
       // Logged out. The appearance prefs go back to their defaults (stock
-      // system theme, no dim, no hue/brand overrides) so the signed-out app
+      // theme, no dim, no hue/brand overrides) so the signed-out app
       // never wears the last account's skin; each reset also rewrites that
       // context's own localStorage key, so the pre-React inline theme script in
       // index.html paints the default on the next load too. The account's saved
