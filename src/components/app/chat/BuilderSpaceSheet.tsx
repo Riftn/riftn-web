@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { useAuth } from '@/contexts/AuthContext';
 import { builderApi, type BuilderProjectSummary } from '@/lib/builder/api';
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from '@/lib/builder/arcade';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const BUSY = new Set(['queued', 'generating', 'publishing', 'updating']);
 
@@ -108,7 +109,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
         {!wallet ? (
           <p className="mt-6 text-sm text-muted-foreground">{t('builderSpace.signIn', 'Sign in to see your builds.')}</p>
         ) : builds.isLoading ? (
-          <p role="status" className="mt-6 text-sm text-muted-foreground">{t('builderSpace.loading', 'Loading your builds…')}</p>
+          <PageRowsLoading rows={4} label={t('builderSpace.loading', 'Loading your builds…')} className="mt-6" />
         ) : builds.isError ? (
           <div className="mt-6 space-y-2">
             <p className="text-sm text-muted-foreground">{t('builderSpace.loadError', "Couldn't load your builds.")}</p>

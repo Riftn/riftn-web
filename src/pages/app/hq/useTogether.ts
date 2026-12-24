@@ -142,7 +142,7 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
         mine = you; sent = ''; mineIds.current.add(you); setMe(you); setState('in');
         show(players.filter(({ id }) => id !== you));
       });
-      socket.on('joined', (visitor: Visitor) => show([...here.filter(({ id }) => id !== visitor.id), visitor]));
+      socket.on('joined', (visitor: Visitor) => { show([...here.filter(({ id }) => id !== visitor.id), visitor]); game.current?.joined(); });
       socket.on('left', ({ id }: { id: string }) => show(here.filter(visitor => visitor.id !== id)));
       socket.on('snap', (rows: Snapshot) => { for (const [id, ...pose] of rows) if (id !== mine) game.current?.others.move(id, pose); });
       socket.on('emote', ({ id, e: did }: { id: string; e: string }) => {

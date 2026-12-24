@@ -252,6 +252,11 @@ function announceWhenSettled() {
     announceTimer = setTimeout(announceWhenSettled, ANNOUNCE_CHECK_MS);
     return;
   }
+  announceNow();
+}
+
+function announceNow() {
+  clearTimeout(announceTimer);
   announceTimer = undefined;
   const languages = [...unannounced];
   unannounced.clear();
@@ -324,7 +329,9 @@ async function loadPack(lang: string, group: string, trigger = 'language-selecti
 const pendingCopy = new Set<Promise<boolean>>();
 export function takePendingCopy(): Promise<unknown> | null {
   if (!pendingCopy.size) return null;
-  return Promise.all([...pendingCopy]);
+  // The page behind the gate has to draw the new words before it is shown, so
+  // they are announced now rather than with the next burst.
+  return Promise.all([...pendingCopy]).then(announceNow);
 }
 const trackCopy = (lang: string, group: string, trigger: string) => {
   const key = `${manifest.version}:${lang}:${group}`;

@@ -77,7 +77,7 @@ export default function StoriesHost() {
       )}
       {creator && (
         <Suspense fallback={null}>
-          <StoryCreator onClose={closeCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} />
+          <StoryCreator onClose={closeCreator} remixSource={creator.remixSource} postTokenId={creator.postTokenId} postImageIndex={creator.postImageIndex} photo={creator.photo} />
         </Suspense>
       )}
     </>

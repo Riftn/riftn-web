@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { globalReactions } from '@/lib/global-chat-reactions';
 import { confirmChatDelivery, liveTextConfirmation, roomMessageMatches } from '@/lib/chat-delivery';
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
@@ -1246,7 +1247,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     // Auth state can briefly flicker during Web3Auth/Wagmi handshakes, which was
     // blocking reactions even for already-signed-in users.
     if (!walletAddress) {
-      toast.error(_copy("copy.e8cb7197e531", { defaultValue: "Sign in to react" }));
+      askSignIn();
       return;
     }
     // Optimistic update
@@ -1285,7 +1286,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   const toggleDownvote = useCallback((messageId: string) => {
     if (!roomId) return;
     if (!walletAddress) {
-      toast.error(_translateCopy('publicChat.downvoteSignIn', { defaultValue: 'Sign in to downvote' }));
+      askSignIn();
       return;
     }
     const line = messagesRef.current.find((m) => m.id === messageId);

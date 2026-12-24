@@ -30,5 +30,15 @@ it('cheers once for each new version, never for one you already had', () => {
   expect(landed(look('a'), seen, false)).toEqual([]);
   expect(landed(look('b', { id: '2', at }), seen, false)).toEqual(['site', 'phones']);
   expect(landed(look('a', { id: '1' }), seen, false)).toEqual([]);
-  expect(landed(look('c', { id: '3', at: '2026-01-01T01:55:00Z' }), new Set(), true)).toEqual(['phones']);
+  // One you just missed is a party once. A refresh is not another one, and neither is the next launch you missed soon after.
+  const just = '2026-01-01T01:55:00Z';
+  expect(landed(look('c', { id: '3', at: just }), new Set(), true)).toEqual(['phones']);
+  expect(landed(look('c', { id: '3', at: just }), new Set(), true)).toEqual([]);
+  expect(landed(look('c', { id: '4', at: just }), new Set(), true)).toEqual([]);
+  expect(landed(look('c', { id: '5', at: just }), new Set(), true, Date.now() + 4 * 3600000)).toEqual(['phones']);
+  // One that goes live while you are there always is.
+  const there = new Set<string>();
+  expect(landed(look('c', { id: '5', at: just }), there, true)).toEqual([]);
+  expect(landed(look('d', { id: '5', at: just }), there, false)).toEqual(['site']);
+  expect(landed(look('d', { id: '5', at: just }), new Set(), true)).toEqual([]);
 });

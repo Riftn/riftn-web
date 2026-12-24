@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -152,7 +153,8 @@ export function ReportModal({
     }
 
     if (!isAuthenticated) {
-      toast.error(_copy("copy.e3ec84bb95b2", { defaultValue: "You must be logged in to submit a report" }));
+      // Nothing they wrote is lost: Submit is pressed again once they are in.
+      askSignIn();
       return;
     }
 
@@ -194,7 +196,7 @@ export function ReportModal({
       if (error.message?.includes('already reported')) {
         toast.error(reportType === 'comment' ? t('comments.reportCommentAlready') : _copy("copy.76fc61b3541c", { defaultValue: "You have already reported this" }));
       } else if (error.message?.includes('Unauthorized')) {
-        toast.error(_copy("copy.c5934c28976f", { defaultValue: "Please log in to submit a report" }));
+        askSignIn();
       } else {
         toast.error(error.message || _copy("copy.4fd65ff8fec4", { defaultValue: "Failed to submit report" }));
       }

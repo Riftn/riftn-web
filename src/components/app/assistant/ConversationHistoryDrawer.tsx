@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Conversation History Drawer
@@ -559,6 +560,7 @@ export function ConversationHistoryDrawer({
                 description={_copy("copy.ee5a1f5511a6", { defaultValue: "Your saved conversations and generated media will appear here." })}
                 kind="restricted"
                 size="drawer"
+                primaryAction={{ label: _copy('games.signIn', { defaultValue: 'Sign in' }), onClick: () => askSignIn() }}
               />
             ) : isLoading ? (
               <div className="flex items-center justify-center py-12">

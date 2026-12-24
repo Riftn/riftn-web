@@ -2,26 +2,30 @@
  * /<username>/2026wrapup: someone's year, in the story viewer.
  *
  * Link only for now, and only its owner can open it: the hours and people in
- * it are nobody else's business. Closing it lands on their profile.
+ * it are nobody else's business. A page leaves only as a picture they looked at
+ * first, in a post or a story they send themselves. Closing it lands on their
+ * profile.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
-import { prepareYearSlide, saveYearCard, shareYearCard } from '@/components/app/stories/year/year-card';
+import { prepareYearSlide, saveYearCard } from '@/components/app/stories/year/year-card';
 import { yearEntry, yearSlides, type YearSlide } from '@/components/app/stories/year/year';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { useAuth } from '@/contexts/AuthContext';
 import { findAffiliateCode } from '@/lib/affiliate';
-import { getYourYear } from '@/lib/api/dehub/your-year';
+import { getYourYear, shareYearLink } from '@/lib/api/dehub/your-year';
 import { buildInviteUrl } from '@/lib/inviteLink';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl } from '@/lib/media-url';
 import { personName } from '@/lib/person-name';
 import { getBadgeName } from '@/lib/staking-badges';
 import { useStoriesStore } from '@/store/storiesStore';
+
+const PostModal = lazy(() => import('@/features/post').then(m => ({ default: m.PostModal })));
 
 const YEAR = 2026;
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -61,36 +65,76 @@ export default function YourYearPage() {
 
   const openViewer = useStoriesStore(s => s.openViewer);
   const closeViewer = useStoriesStore(s => s.closeViewer);
+  const openPhotoMoment = useStoriesStore(s => s.openPhotoMoment);
   const viewer = useStoriesStore(s => s.viewer);
+  const creator = useStoriesStore(s => s.creator);
+  const queryClient = useQueryClient();
   const [opened, setOpened] = useState(false);
+  /** The page they were on when a picture went to the composer or the story maker, to come back to. */
+  const [sending, setSending] = useState<{ page: number; files: FileList | null } | null>(null);
+  const startAt = useRef(0);
   const leaving = useRef(false);
+  const linkShown = useRef(false);
+  useEffect(() => { linkShown.current = year.data?.data.shared === true; }, [year.data]);
 
   useEffect(() => {
-    if (!slides || opened || !me) return;
-    const send = async (slide: YearSlide, keep: boolean) => {
-      const ready = await prepareYearSlide(slide, { t, locale: i18n.language || 'en', year: String(YEAR), name, face, tier: tierLabel });
+    if (!slides || opened || sending || !me) return;
+    const picture = (slide: YearSlide) => prepareYearSlide(slide, { t, locale: i18n.language || 'en', year: String(YEAR), name, face, tier: tierLabel });
+    const save = async (slide: YearSlide) => {
+      const ready = await picture(slide);
       if (!ready) return void toast.error(t('year.shareFailed', { defaultValue: "Couldn't make your picture. Try again." }));
-      if (keep) saveYearCard(ready);
-      const result = keep ? 'saved' : await shareYearCard(ready, t('year.shareText', { year: YEAR, defaultValue: 'My {{year}} on Riftn' }));
-      if (result === 'saved') toast.success(t('year.saved', { defaultValue: 'Your picture is saved' }));
+      saveYearCard(ready);
+      toast.success(t('year.saved', { defaultValue: 'Your picture is saved' }));
+    };
+    const post = (file: File, page: number) => {
+      const held = new DataTransfer();
+      held.items.add(file);
+      setSending({ page, files: held.files });
+      closeViewer();
+    };
+    const story = (file: File, page: number) => {
+      setSending({ page, files: null });
+      openPhotoMoment(file);
     };
     const open = (path: string) => {
       leaving.current = true;
       closeViewer();
       navigate(path);
     };
+    const showLink = async (shown: boolean) => {
+      linkShown.current = await shareYearLink(YEAR, shown);
+      // The year itself has not changed, so only this answer is written back.
+      queryClient.setQueryData<typeof year.data>(['your-year', YEAR, me], had => had && { ...had, data: { ...had.data, shared: linkShown.current } });
+      return linkShown.current;
+    };
     const author = { address: me, username: user?.username ?? null, displayName: user?.displayName ?? null, avatarImageUrl: user?.avatarImageUrl ?? null };
-    openViewer([yearEntry(author, YEAR, slides, { share: slide => void send(slide, false), save: slide => void send(slide, true), open }, t)], 0, { item: 0 });
+    openViewer([yearEntry(author, YEAR, slides, {
+      picture, post, story, save: slide => void save(slide), open, showLink,
+      link: `https://riftn.com/${user?.username || me}/${YEAR}wrapup`, linkShown: () => linkShown.current,
+    }, t)], 0, { item: startAt.current });
     setOpened(true);
-  }, [slides, opened, me, user, openViewer, closeViewer, navigate, t, i18n.language, name, face, tierLabel]);
+  }, [slides, opened, sending, me, user, openViewer, closeViewer, openPhotoMoment, queryClient, navigate, t, i18n.language, name, face, tierLabel]);
 
   useEffect(() => () => closeViewer(), [closeViewer]);
   useEffect(() => {
-    if (opened && !viewer && !leaving.current) navigate(`/${handle}`, { replace: true });
-  }, [opened, viewer, navigate, handle]);
+    if (opened && !viewer && !leaving.current && !sending) navigate(`/${handle}`, { replace: true });
+  }, [opened, viewer, sending, navigate, handle]);
+
+  // Back to the page they shared from, whether it was sent or not.
+  const back = () => {
+    startAt.current = sending?.page ?? 0;
+    setOpened(false);
+    setSending(null);
+  };
+  const storyDone = !!sending && !sending.files && !creator;
+  useEffect(() => {
+    if (storyDone) back();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storyDone]);
 
   const title = t('year.pageTitle', { year: YEAR, defaultValue: 'Your {{year}}' });
   const body = () => {
+    if (sending) return null;
     if (waiting || (own && !year.isError)) {
       return <PageRowsLoading />;
     }
@@ -118,6 +162,11 @@ export default function YourYearPage() {
         <PageIsland back backFallback={`/${handle}`} icon="trophy" title={title} />
         <PageBody><PageSection>{body()}</PageSection></PageBody>
       </div>
+      {sending?.files && (
+        <Suspense fallback={null}>
+          <PostModal isOpen onClose={back} initialFiles={sending.files} initialText={t('year.shareText', { year: YEAR, defaultValue: 'My {{year}} on Riftn' })} />
+        </Suspense>
+      )}
     </div>
   );
 }

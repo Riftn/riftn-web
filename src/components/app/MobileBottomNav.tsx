@@ -371,9 +371,12 @@ export function MobileBottomNav() {
   useEffect(() => {
     if (media && scrollRef.current) scrollRef.current.scrollLeft = 0;
   }, [media, theme, location.pathname]);
-  // First-visit scroll hint: nudge right then back to show more options.
+  // First-visit scroll hint: the icons lean left and back to show there are more.
   // Only once the page has settled (no skeleton or loader on screen, nobody
   // scrolling), so the bar never slides about while the page is still filling in.
+  // Less than one icon's width, and drawn off the main thread: scrolled two
+  // icons along on a slow phone it jumped there in one frame, and read as the
+  // whole bar being swapped for another.
   useEffect(() => {
     if (media) return;
     const HINT_KEY = 'dehub_nav_scroll_hint_seen';
@@ -384,6 +387,7 @@ export function MobileBottomNav() {
     const onScroll = () => { lastScrollAt = performance.now(); };
     window.addEventListener('scroll', onScroll, { passive: true });
     const pageBusy = () =>
+      document.readyState !== 'complete' ||
       !!document.querySelector('[data-skeleton], [data-dehub-loader]') ||
       performance.now() - lastScrollAt < 1200;
 
@@ -393,14 +397,16 @@ export function MobileBottomNav() {
       if (!el || el.scrollWidth <= el.clientWidth) return;
       if (pageBusy() && ++tries < 20) { timer = window.setTimeout(attempt, 700); return; }
 
-      // Smooth scroll right
-      el.scrollTo({ left: 120, behavior: 'smooth' });
-
-      // Then scroll back after a pause
-      timer = window.setTimeout(() => {
-        el.scrollTo({ left: 0, behavior: 'smooth' });
-        try { localStorage.setItem(HINT_KEY, 'true'); } catch { /* private mode */ }
-      }, 600);
+      try { localStorage.setItem(HINT_KEY, 'true'); } catch { /* private mode */ }
+      if (el.scrollLeft > 0) return;
+      const lean = document.documentElement.dir === 'rtl' ? 34 : -34;
+      const easing = 'cubic-bezier(0.45,0,0.1,1)';
+      for (const icon of el.children) {
+        icon.animate?.(
+          [{ transform: 'none', easing }, { transform: `translateX(${lean}px)`, offset: 0.5, easing }, { transform: 'none' }],
+          1100,
+        );
+      }
     };
     timer = window.setTimeout(attempt, 1500);
 

@@ -149,7 +149,7 @@ import { createWheelPager } from '@/lib/wheel-pager';
 import { swallowReleaseClick } from '@/lib/swallow-release-click';
 import { swipeStep } from '@/lib/swipe-step';
 import { commitsDismiss } from '@/lib/video-hold-gestures';
-import { useAnyOverlayOpen, useBackCloses } from '@/lib/overlay-open';
+import { isAnyOverlayOpen, useAnyOverlayOpen, useBackCloses } from '@/lib/overlay-open';
 import { watchShortsEngagement, type ShortsEngagement } from '@/lib/shorts-engaged';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { usePostLinkCopyCount, useLinkCopyFloor, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
@@ -1446,8 +1446,9 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       && (!Number.isFinite(player.duration) || player.currentTime >= player.duration - 0.75);
     if (!playedThrough || Date.now() - slideShownAtRef.current < 1500) return;
     // A finger already moving the slide decides where it goes: paging on
-    // underneath it would turn one swipe into two.
-    if (engagementRef.current?.isEngaged() || dragOffset.get() !== 0) {
+    // underneath it would turn one swipe into two. Nor under an open sheet:
+    // a tip would change hands to whoever posted the next one.
+    if (engagementRef.current?.isEngaged() || dragOffset.get() !== 0 || isAnyOverlayOpen()) {
       if (player) {
         player.currentTime = 0;
         player.play().catch(() => {});

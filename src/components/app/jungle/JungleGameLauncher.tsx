@@ -233,8 +233,11 @@ function buildGameUrl(): string {
 
 interface Capability {
   ok: boolean;
+  /** '' for none. */
   reason: string;
   detail: string;
+  /** It would run, only slowly: the panel offers to start it anyway. */
+  canTry?: boolean;
 }
 
 /**
@@ -267,8 +270,9 @@ function checkCapability(): Capability {
   if (gpu.software) {
     return {
       ok: false,
-      reason: _translateCopy("copy.54fc1b88ffd3", { defaultValue: "SOFTWARE RENDERING" }),
-      detail: _translateCopy("copy.3b14db60e41d", { defaultValue: "The GPU is not being used ({{value1}}). The walk would run at a few frames per second. Enable hardware acceleration in the browser settings, then restart it.", value1: gpu.renderer }),
+      reason: '',
+      detail: _translateCopy('arcade.slowBody', { defaultValue: 'This browser is not using your graphics card. Turn on hardware acceleration in its settings and restart it, or try the game anyway.' }),
+      canTry: true,
     };
   }
 
@@ -290,7 +294,7 @@ function JungleGameOverlay({ onExit }: { onExit: () => void }) {
   const [gameUrl] = useState(buildGameUrl);
   // Probed once on mount. Running it during render would create a throwaway GL
   // context on every re-render.
-  const [cap] = useState(checkCapability);
+  const [cap, setCap] = useState(checkCapability);
 
   const [ready, setReady] = useState(false);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -437,9 +441,20 @@ function JungleGameOverlay({ onExit }: { onExit: () => void }) {
 
       {!cap.ok ? (
         <div data-jungle-game-missing>
-          <p data-jungle-deploy-kicker>{cap.reason}</p>
-          <p data-jungle-deploy-title>{_copy("copy.5f3b6eecab40", { defaultValue: "Cannot walk in" })}</p>
+          {cap.reason ? <p data-jungle-deploy-kicker>{cap.reason}</p> : null}
+          <p data-jungle-deploy-title>
+            {cap.canTry
+              ? _copy('arcade.slowTitle', { defaultValue: '{{game}} may run slowly here', game: _copy("copy.b4c84bb16148", { defaultValue: "Jungle Trail" }) })
+              : _copy("copy.5f3b6eecab40", { defaultValue: "Cannot walk in" })}
+          </p>
           <p>{cap.detail}</p>
+          {cap.canTry ? (
+            <button
+              type="button"
+              onClick={() => setCap({ ...cap, ok: true })}
+              className="mt-3 min-h-11 rounded-[10px] bg-white px-4 text-sm font-semibold text-black"
+            >{_copy('loginModal.tryAnyway', { defaultValue: 'Try anyway' })}</button>
+          ) : null}
         </div>
       ) : (
         <iframe

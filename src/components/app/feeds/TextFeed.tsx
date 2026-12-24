@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import RefreshCw from '@/components/ui/cut-icons/refresh';
 import { PostCard } from '@/components/app/cards/PostCard';
+import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
 import { FeedPostBgSlot } from '@/components/app/feeds/FeedPostBgSlot';
@@ -94,6 +95,7 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
           eager={index < 3}
           estimatedHeight={320}
           vanishOnDislike={post.id}
+          bones={<FeedCardSkeleton variant="text" />}
         >
           {/* Same frame the Home feed gives a text post, and the same move to its own page on tap. */}
           <RetainedPostSurface

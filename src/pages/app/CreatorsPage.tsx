@@ -81,7 +81,7 @@ function CreatorsPageInner() {
 
       if (error) throw error;
 
-      toast.success(t('creators.submitted', 'Application submitted successfully!'));
+      toast.success(t('creators.submitted', 'Application sent.'));
       setFormData({
         x_username: '',
         youtube_username: '',

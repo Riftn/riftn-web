@@ -6,18 +6,14 @@ import { tokenLabel } from '@/lib/token-label';
  *
  * A row rather than a grid tile, for the same reason the username list is —
  * see UsernameCard. What differs is what earns the space: an account's worth
- * is its audience and its history, so followers, uploads and age get the chip
- * row, and the seller's avatar leads because the account IS the seller's
+ * is its audience and its history, so followers, uploads and age get the
+ * second line, and the seller's avatar leads because the account IS the seller's
  * public face.
  */
 
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { CalendarClock } from "lucide-react";
-import Upload from "@/components/ui/cut-icons/upload";
-import Users from "@/components/ui/cut-icons/communities";
-
 import dehubCoin from '@/assets/dehub-coin.png';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
@@ -31,9 +27,9 @@ interface Props {
 }
 
 function handleClass(length: number): string {
-  if (length <= 12) return 'text-xl sm:text-2xl';
-  if (length <= 20) return 'text-lg sm:text-xl';
-  return 'text-base sm:text-lg';
+  if (length <= 12) return 'text-base sm:text-2xl';
+  if (length <= 20) return 'text-base sm:text-xl';
+  return 'text-sm sm:text-lg';
 }
 
 /**
@@ -57,7 +53,12 @@ export function compactCount(n: number): string {
 export const AccountCard = memo(function AccountCard({ listing, onClick, isOwn }: Props) {
   const { t } = useTranslation();
   const avatar = buildAvatarUrl(listing.seller.address, listing.seller.avatarUrl);
-  const since = accountSince(listing.seller.accountCreatedAt, t);
+  const facts = [
+    isOwn && t('accounts.yours'),
+    t('accounts.followersCount', { value: compactCount(listing.seller.followers) }),
+    listing.seller.uploads > 0 && t('accounts.uploadsCount', { value: compactCount(listing.seller.uploads) }),
+    accountSince(listing.seller.accountCreatedAt, t),
+  ].filter(Boolean);
 
   return (
     <button
@@ -68,7 +69,7 @@ export const AccountCard = memo(function AccountCard({ listing, onClick, isOwn }
       {avatar ? (
         <img src={avatar} alt="" className="w-12 h-12 rounded-avatar object-cover shrink-0" loading="lazy" />
       ) : (
-        <span className="w-12 h-12 rounded-full bg-white/10 shrink-0" />
+        <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-avatar bg-white/10 text-lg font-semibold uppercase text-white">{listing.username.slice(0, 1)}</span>
       )}
 
       {/* Middle: the handle and what makes the account worth having. `min-w-0`
@@ -82,12 +83,7 @@ export const AccountCard = memo(function AccountCard({ listing, onClick, isOwn }
           <BadgeIcon badgeBalance={listing.seller.badgeBalance} className="w-[1em] h-[1em] shrink-0" />
         </p>
 
-        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-          <Chip icon={<Users className="w-3 h-3" />} label={t('accounts.followersCount', { value: compactCount(listing.seller.followers) })} />
-          <Chip icon={<Upload className="w-3 h-3" />} label={t('accounts.uploadsCount', { value: compactCount(listing.seller.uploads) })} />
-          {since && <Chip icon={<CalendarClock className="w-3 h-3" />} label={since} />}
-          {isOwn && <Chip label={t('accounts.yours')} />}
-        </div>
+        <p className="mt-1 text-xs text-zinc-300">{facts.join(' · ')}</p>
 
         {listing.description && (
           <p className="text-xs text-zinc-400 mt-1.5 line-clamp-1">{listing.description}</p>
@@ -108,12 +104,3 @@ export const AccountCard = memo(function AccountCard({ listing, onClick, isOwn }
     </button>
   );
 });
-
-function Chip({ icon, label }: { icon?: React.ReactNode; label: string }) {
-  return (
-    <span className="inline-flex items-center gap-1 text-[10px] text-zinc-300 bg-white/10 rounded px-1.5 py-0.5 whitespace-nowrap">
-      {icon}
-      {label}
-    </span>
-  );
-}

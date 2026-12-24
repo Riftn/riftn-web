@@ -105,7 +105,6 @@ function SectionBlock({ title, entries, id }: GlossarySection & { id?: string })
   return (
     <section data-kit-section className="bg-zinc-900 p-4" id={id}>
       <h2 className="text-base font-bold text-white mb-3 flex items-center gap-2">
-        <div className="w-1 h-5 rounded-full bg-gradient-to-b from-white via-zinc-300 to-zinc-500" />
         {title}
       </h2>
       <div className="grid gap-2">

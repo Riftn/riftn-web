@@ -1,4 +1,5 @@
-import { yearEntry } from '@/components/app/stories/year/year';
+import { prepareYearSlide } from '@/components/app/stories/year/year-card';
+import { yearEntry, type YearSlide } from '@/components/app/stories/year/year';
 import { SAMPLE_YEAR, SAMPLE_YEAR_AUTHOR } from '@/components/app/stories/year/year-sample';
 import { SoundPicker, type SoundCandidate } from '@/features/post/components/SoundPicker';
 import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
@@ -3465,7 +3466,14 @@ const YearStoryViewer = lazy(() => import('@/components/app/stories/StoryViewer'
 function YearGallery({ start }: { start: number }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(true);
-  const entry = useMemo(() => yearEntry(SAMPLE_YEAR_AUTHOR, 2026, SAMPLE_YEAR, { share: () => {}, save: () => {}, open: () => {} }, t), [t]);
+  const entry = useMemo(() => {
+    let shown = false;
+    const picture = (slide: YearSlide) => prepareYearSlide(slide, { t, locale: 'en', year: '2026', name: SAMPLE_YEAR_AUTHOR.displayName || '', face: null, tier: tier => tier });
+    return yearEntry(SAMPLE_YEAR_AUTHOR, 2026, SAMPLE_YEAR, {
+      picture, post: () => {}, story: () => {}, save: () => {}, open: () => {},
+      link: 'https://riftn.com', linkShown: () => shown, showLink: async next => (shown = next),
+    }, t);
+  }, [t]);
   if (!open) return null;
   return <AuthContext.Provider value={GALLERY_AUTH}><Suspense fallback={null}><YearStoryViewer entries={[entry]} startAuthor={0} startItem={start} onClose={() => setOpen(false)} /></Suspense></AuthContext.Provider>;
 }

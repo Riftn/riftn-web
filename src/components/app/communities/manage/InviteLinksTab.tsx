@@ -46,6 +46,7 @@ import {
   useRevokeInvite,
   type CommunityInviteLink,
 } from '@/hooks/use-community-admin';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface InviteLinksTabProps {
   community: Community;
@@ -390,9 +391,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
         </h3>
 
         {isLoading ? (
-          <p className="text-center text-zinc-500 text-sm py-6">
-            {t('communities.manage.invites.loading', { defaultValue: 'Loading invite links…' })}
-          </p>
+          <PageRowsLoading rows={3} label={t('communities.manage.invites.loading', { defaultValue: 'Loading invite links…' })} className="px-3 py-3" />
         ) : invites.length === 0 ? (
           <AppState
             icon="messages"

@@ -131,8 +131,13 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
         if (waited >= COPY_HOLD_CAP_MS) release(); else frame = requestAnimationFrame(check);
         return;
       }
-      if (!busy() || waited >= SETTLE_HOLD_CAP_MS) release();
-      else frame = requestAnimationFrame(check);
+      if (busy() && waited < SETTLE_HOLD_CAP_MS) { frame = requestAnimationFrame(check); return; }
+      // Parts drawn while the page was held can have asked for words of their own.
+      const late = waited < COPY_HOLD_CAP_MS ? takePendingCopy() : null;
+      if (!late) { release(); return; }
+      copyDone = false;
+      settle(late);
+      frame = requestAnimationFrame(check);
     };
     // The words that land can render parts that ask for more words, so look
     // again one frame after each batch lands and only move on once nothing is

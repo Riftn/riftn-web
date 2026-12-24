@@ -7,7 +7,7 @@ import type { ShelfEntry } from '@/lib/api/dehub/stories';
 import { setFollowOverride } from '@/hooks/use-follow';
 import { getFollowStatusBatch } from '@/lib/api/dehub';
 
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'viewer' }) }));
+vi.mock('@/contexts/AuthContext', async () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'viewer' }), AuthContext: (await import('react')).createContext(null) }));
 vi.mock('@/hooks/use-story-shelf', () => ({ useRefreshStoryShelf: () => vi.fn() }));
 vi.mock('./story-reply', () => ({ sendStoryReply: vi.fn() }));
 vi.mock('@/lib/api/dehub', async load => ({ ...await load<typeof import('@/lib/api/dehub')>(), getFollowStatusBatch: vi.fn() }));

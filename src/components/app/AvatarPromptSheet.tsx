@@ -95,20 +95,20 @@ export function AvatarPromptSheet({ open, onOpenChange, name, onSave }: AvatarPr
       <div className="flex w-full flex-col gap-2">
         {file ? (
           <>
-            <Button size="lg" className="w-full rounded-full" loading={saving} disabled={saving} onClick={() => void save()}>
+            <Button size="lg" className="w-full rounded-[10px]" loading={saving} disabled={saving} onClick={() => void save()}>
               {t('avatarPrompt.save', 'Use this photo')}
             </Button>
-            <Button variant="ghost" className="w-full rounded-full" disabled={saving} onClick={() => inputRef.current?.click()}>
+            <Button variant="ghost" className="w-full rounded-[10px]" disabled={saving} onClick={() => inputRef.current?.click()}>
               {t('avatarPrompt.another', 'Choose another')}
             </Button>
           </>
         ) : (
           <>
-            <Button size="lg" className="w-full rounded-full" onClick={() => inputRef.current?.click()}>
+            <Button size="lg" className="w-full rounded-[10px]" onClick={() => inputRef.current?.click()}>
               <Camera />
               {t('avatarPrompt.choose', 'Choose a photo')}
             </Button>
-            <Button variant="ghost" className="w-full rounded-full" onClick={() => onOpenChange(false)}>
+            <Button variant="ghost" className="w-full rounded-[10px]" onClick={() => onOpenChange(false)}>
               {t('avatarPrompt.notNow', 'Not now')}
             </Button>
           </>

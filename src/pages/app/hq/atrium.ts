@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { desks } from './floor';
 import { skyline } from './skyline';
+import { belongings } from './belongings';
 import { station } from './station';
 import { turned } from './screens';
 import { airy, bake, block, matte, painted, polish as reflect, put, surface } from './kit';
@@ -173,6 +174,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     mesh.castShadow=mesh.receiveShadow=!(material instanceof T.MeshBasicMaterial);
     mesh.frustumCulled=false;scene.add(mesh);
   }
+  belongings(fittings);
   bake(fittings);
   return {gloss,view};
 }

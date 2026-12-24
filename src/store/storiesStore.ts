@@ -36,7 +36,7 @@ interface StoriesState {
   parked: ParkedViewer | null;
   mounted: boolean;
   viewer: { entries: ShelfEntry[]; author: number; item: number; openComments: boolean; from?: DOMRect | null } | null;
-  creator: { remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number } | null;
+  creator: { remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; photo?: File } | null;
   pending: PendingMoment | null;
   openViewer: (entries: ShelfEntry[], author: number, opts?: { item?: number; openComments?: boolean; from?: DOMRect | null }) => void;
   closeViewer: () => void;
@@ -47,6 +47,8 @@ interface StoriesState {
    * post with several pictures uses the one its card is swiped to.
    */
   openPostMoment: (postTokenId: number, postImageIndex?: number) => void;
+  /** The creator opens on a picture made somewhere else in the app. */
+  openPhotoMoment: (photo: File) => void;
   closeCreator: () => void;
   setPending: (pending: PendingMoment | null | ((p: PendingMoment | null) => PendingMoment | null)) => void;
 }
@@ -65,6 +67,7 @@ export const useStoriesStore = create<StoriesState>((set) => ({
   openCreator: (remixSource) => set((s) => ({ mounted: true, parked: null, creator: { remixSource }, ...(s.parked ? { viewer: null } : {}) })),
   openPostMoment: (postTokenId, postImageIndex = galleryIndex(String(postTokenId))) =>
     set({ mounted: true, parked: null, viewer: null, creator: { postTokenId, postImageIndex } }),
+  openPhotoMoment: (photo) => set({ mounted: true, parked: null, viewer: null, creator: { photo } }),
   closeCreator: () => set({ creator: null }),
   setPending: (pending) => set((s) => ({ pending: typeof pending === 'function' ? pending(s.pending) : pending })),
 }));

@@ -48,7 +48,7 @@ import { LoginModal } from "@/components/app/LoginModal";
 import { AfterSignIn } from "@/components/app/AfterSignIn";
 import { SignInHandoff } from "@/components/app/login/SignInHandoff";
 import { getTwoFactorPrompt, useTwoFactorPrompt } from "@/lib/two-factor-login";
-import React, { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import i18nInstance from "@/i18n";
 import { HelmetProvider } from "react-helmet-async";
@@ -56,7 +56,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { ClientNavigateBridge } from "@/components/app/ClientNavigateBridge";
 import { HomeShellSkeleton, SeededProfileSkeleton } from "@/components/app/PageSkeletons";
 import { RouteBones, useInAppShell } from "@/components/app/PageBonesLoader";
-import { SkeletonAppear, placeholderSince } from "@/components/app/CopyGate";
+import { CopyGate, SkeletonAppear, placeholderSince } from "@/components/app/CopyGate";
 import { isStandalonePath } from "@/lib/standalone-route";
 import { DocsLoadingSkeleton } from "@/components/DocsLoadingSkeleton";
 import { ThemePreviewProvider, ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
@@ -412,6 +412,28 @@ const PageLoader = () => {
       <SkeletonAppear since={since}><RouteBones pathname={pathname} fallback={PlainPageShapes} /></SkeletonAppear>
     </div>
   );
+};
+
+/**
+ * A page that isn't kept alive by PersistentPageCache: its shape shows until the
+ * page's own words have landed, so titles and paragraphs don't pop in one by one
+ * and push everything under them down.
+ */
+const HeldPage = ({ children, loader }: { children: React.ReactNode; loader?: React.ReactNode }) => {
+  const { pathname } = useLocation();
+  const shownAt = useRef(0);
+  const Shape = useCallback(() => <RouteBones pathname={pathname} fallback={PlainPageShapes} />, [pathname]);
+  return (
+    <Suspense fallback={<TimedPageLoader shownAt={shownAt}>{loader ?? <PageLoader />}</TimedPageLoader>}>
+      <CopyGate skeleton={Shape} skeletonShown={shownAt}>{children}</CopyGate>
+    </Suspense>
+  );
+};
+
+const TimedPageLoader = ({ shownAt, children }: { shownAt: React.MutableRefObject<number>; children: React.ReactNode }) => {
+  const [since] = useState(placeholderSince);
+  useLayoutEffect(() => { if (!shownAt.current) shownAt.current = since; }, [shownAt, since]);
+  return <>{children}</>;
 };
 
 // A stalled module request never rejects, so the chunk retry cannot start.
@@ -779,7 +801,7 @@ function AppContent() {
           {loc.pathname !== '/' && <>
           <Route path="/mobile-preview" element={<MobilePreview />} />
         <Route path="/desktop-logo-preview" element={<Suspense fallback={<PageLoader />}><DesktopWordmarkPreview /></Suspense>} />
-          <Route path="/guide" element={<GuidePage />} />
+          <Route path="/guide" element={<HeldPage><GuidePage /></HeldPage>} />
           {/* Hand-built static guide pages — higher route rank than the
               /guides/* splat below, so they always win. */}
           {/* Two older guides folded into the flagship post on the same query;
@@ -851,7 +873,7 @@ function AppContent() {
             }
           />
 
-          <Route path="/delete-account" element={<DeleteAccount />} />
+          <Route path="/delete-account" element={<HeldPage><DeleteAccount /></HeldPage>} />
           <Route path="/auth/confirm" element={<Suspense fallback={<PageLoader />}><AuthConfirm /></Suspense>} />
           {/* Where oauth.telegram.org is allowed to send people back to. Must
               stay on this exact path — it is registered against the bot, and
@@ -870,41 +892,41 @@ function AppContent() {
             without an equivalent. Nothing links here and nothing should.
           */}
 
-          <Route path="/creators" element={<CreatorsPage />} />
+          <Route path="/creators" element={<HeldPage><CreatorsPage /></HeldPage>} />
           <Route path="/skill.md" element={<SkillPage />} />
           <Route path="/editor" element={<Suspense fallback={<PageLoader />}><CreatorEditorHost /></Suspense>} />
           <Route path="/creator/remix" element={<Suspense fallback={<PageLoader />}><VideoRemix /></Suspense>} />
-          <Route path="/creator" element={<Suspense fallback={<PageLoader />}><CreatorEditorHost /></Suspense>} />
-          <Route path="/creator/gallery" element={<Suspense fallback={<PageLoader />}><CreatorGalleryPage /></Suspense>} />
-          <Route path="/creator/gallery/:id" element={<Suspense fallback={<PageLoader />}><CreatorGalleryPage /></Suspense>} />
-          <Route path="/creator/learn" element={<Suspense fallback={<PageLoader />}><CreatorLearningPage /></Suspense>} />
+          <Route path="/creator" element={<HeldPage><CreatorEditorHost /></HeldPage>} />
+          <Route path="/creator/gallery" element={<HeldPage><CreatorGalleryPage /></HeldPage>} />
+          <Route path="/creator/gallery/:id" element={<HeldPage><CreatorGalleryPage /></HeldPage>} />
+          <Route path="/creator/learn" element={<HeldPage><CreatorLearningPage /></HeldPage>} />
           <Route path="/creator/flow" element={<Suspense fallback={<PageLoader />}><CreatorFlowPage /></Suspense>} />
           <Route path="/creator/remake" element={<Suspense fallback={<PageLoader />}><MaboroshiPage remake /></Suspense>} />
           <Route path="/creator/maboroshi" element={<Suspense fallback={<PageLoader />}><MaboroshiPage /></Suspense>} />
           <Route path="/creator/flow/:id" element={<Suspense fallback={<PageLoader />}><CreatorFlowPublicPage /></Suspense>} />
           {/* /r/:code renders in the top-level Routes (outside WalletProviders) — see App below */}
-          <Route path="/feedbuilder" element={<Suspense fallback={<PageLoader />}><PromptLanding /></Suspense>} />
+          <Route path="/feedbuilder" element={<HeldPage><PromptLanding /></HeldPage>} />
           {/* The Feed Builder's old address; the edge 301s it too. */}
           <Route path="/prompt" element={<FeedBuilderRedirect />} />
           <Route path="/app/prompt" element={<FeedBuilderRedirect />} />
           <Route path="/app/feedbuilder" element={<FeedBuilderRedirect />} />
-          <Route path="/premium" element={<Suspense fallback={<PageLoader />}><PremiumPage /></Suspense>} />
-          <Route path="/pricing" element={<Suspense fallback={<PageLoader />}><PricingPage /></Suspense>} />
+          <Route path="/premium" element={<HeldPage><PremiumPage /></HeldPage>} />
+          <Route path="/pricing" element={<HeldPage><PricingPage /></HeldPage>} />
           {/* Where the Android app sends a buyer to pay (?plan=, plus Play's
               ?gpt= token). The app claims /premium and /pricing as verified
               links, exact path only, so checking out on those URLs bounced
               straight back into the app. These paths are not claimed and open
               in the browser. Both pages already canonicalize to the bare URL. */}
-          <Route path="/premium/checkout" element={<Suspense fallback={<PageLoader />}><PremiumPage /></Suspense>} />
-          <Route path="/pricing/checkout" element={<Suspense fallback={<PageLoader />}><PricingPage /></Suspense>} />
-          <Route path="/depin" element={<Suspense fallback={<PageLoader />}><DePinPage /></Suspense>} />
+          <Route path="/premium/checkout" element={<HeldPage><PremiumPage /></HeldPage>} />
+          <Route path="/pricing/checkout" element={<HeldPage><PricingPage /></HeldPage>} />
+          <Route path="/depin" element={<HeldPage><DePinPage /></HeldPage>} />
           {/* Prize draws. dehub.net/prize-draw and raffle.dehub.net both 301
               here (CLOUDFLARE_WORKER_SEO.js), so this route is the landing for
               every legacy raffle URL the old domain still holds in the index. */}
-          <Route path="/raffle" element={<Suspense fallback={<PageLoader />}><RafflePage /></Suspense>} />
-          <Route path="/connect" element={<Suspense fallback={<PageLoader />}><ConnectPage /></Suspense>} />
-          <Route path="/connect/chatgpt" element={<Suspense fallback={<PageLoader />}><ConnectChatGPTPage /></Suspense>} />
-          <Route path="/connect/claude" element={<Suspense fallback={<PageLoader />}><ConnectClaudePage /></Suspense>} />
+          <Route path="/raffle" element={<HeldPage><RafflePage /></HeldPage>} />
+          <Route path="/connect" element={<HeldPage><ConnectPage /></HeldPage>} />
+          <Route path="/connect/chatgpt" element={<HeldPage><ConnectChatGPTPage /></HeldPage>} />
+          <Route path="/connect/claude" element={<HeldPage><ConnectClaudePage /></HeldPage>} />
           <Route path="/mcp" element={<Navigate to="/connect" replace />} />
           <Route path="/developers" element={<Navigate to="/docs/developers" replace />} />
           <Route path="/developer" element={<Navigate to="/docs/developers" replace />} />
@@ -925,13 +947,13 @@ function AppContent() {
               Standalone (no AppLayout): a single non-scrolling screen that owns
               the viewport, reached from outside the app far more often than
               from inside it. */}
-          <Route path="/advertise" element={<Suspense fallback={<PageLoader />}><AdvertisePage /></Suspense>} />
-          <Route path="/download" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
-          <Route path="/square" element={<Suspense fallback={<PageLoader />}><SquarePage /></Suspense>} />
+          <Route path="/advertise" element={<HeldPage><AdvertisePage /></HeldPage>} />
+          <Route path="/download" element={<HeldPage><DownloadPage /></HeldPage>} />
+          <Route path="/square" element={<HeldPage><SquarePage /></HeldPage>} />
           <Route path="/app/square" element={<Navigate to="/square" replace />} />
           <Route path="/app/download" element={<Navigate to="/download" replace />} />
           <Route path="/desktop" element={<Navigate to="/download?for=desktop" replace />} />
-          <Route path="/apk" element={<Suspense fallback={<PageLoader />}><DownloadPage /></Suspense>} />
+          <Route path="/apk" element={<HeldPage><DownloadPage /></HeldPage>} />
           {/* Short link typed into the Downloader app on a TV. The edge 302s it to
               the newest TV APK; this only runs after an in-app navigation. */}
           <Route path="/tvapk" element={<TvApkRedirect />} />
@@ -949,7 +971,7 @@ function AppContent() {
               as /apk — it owns the viewport and is reached from outside the app
               far more often than from inside it. The same document is served to
               moderators at godmode.dehub.io/manual. */}
-          <Route path="/admin-manual" element={<Suspense fallback={<PageLoader />}><AdminManualPage /></Suspense>} />
+          <Route path="/admin-manual" element={<HeldPage><AdminManualPage /></HeldPage>} />
 
           {/* Arcade player. Two segments, so it outranks the /:username
               catch-all inside AppLayout below and never has to be ordered
@@ -969,9 +991,9 @@ function AppContent() {
           <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
           <Route path="/arcade/santa-dash" element={<Suspense fallback={<PageLoader />}><SantaDash /></Suspense>} />
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
-          <Route path="/arcade/spend" element={<Suspense fallback={<PageLoader />}><ArcadeSpendPage /></Suspense>} />
+          <Route path="/arcade/spend" element={<HeldPage><ArcadeSpendPage /></HeldPage>} />
           <Route path="/arcade/chestard" element={<Suspense fallback={<PageLoader />}><ArcadeChestardPage /></Suspense>} />
-          <Route path="/arcade/splurge" element={<Suspense fallback={<PageLoader />}><ArcadeSplurgePage /></Suspense>} />
+          <Route path="/arcade/splurge" element={<HeldPage><ArcadeSplurgePage /></HeldPage>} />
           <Route path="/arcade/:slug" element={<Suspense fallback={<PageLoader />}><ArcadeGamePage /></Suspense>} />
 
           {/* Online chess: the King's Gambit lobby and live board. Standalone
@@ -992,28 +1014,28 @@ function AppContent() {
             <Route path="/" element={null} />
             {loc.pathname !== '/' && <>
             <Route path="/jobs" element={null} />
-            <Route path="/jobs/post" element={<Suspense fallback={<PageLoader />}><PostJobPage /></Suspense>} />
+            <Route path="/jobs/post" element={<HeldPage><PostJobPage /></HeldPage>} />
             <Route path="/careers" element={<Navigate to="/jobs" replace />} />
-            <Route path="/careers/:slug" element={<Suspense fallback={<PageLoader />}><CompanyCareersPage /></Suspense>} />
-            <Route path="/careers/:slug/:job" element={<Suspense fallback={<PageLoader />}><JobPage /></Suspense>} />
+            <Route path="/careers/:slug" element={<HeldPage><CompanyCareersPage /></HeldPage>} />
+            <Route path="/careers/:slug/:job" element={<HeldPage><JobPage /></HeldPage>} />
             <Route path="/stats" element={null} />
             {/* Revenue & costs was parked here before it joined /stats. */}
             <Route path="/stats/money" element={<Navigate to="/stats" replace />} />
             <Route path="/build" element={null} />
             <Route path="/feedback" element={null} />
-            <Route path="/compare" element={<Suspense fallback={<PageLoader />}><ComparePage /></Suspense>} />
-            <Route path="/app/compare" element={<Suspense fallback={<PageLoader />}><ComparePage /></Suspense>} />
+            <Route path="/compare" element={<HeldPage><ComparePage /></HeldPage>} />
+            <Route path="/app/compare" element={<HeldPage><ComparePage /></HeldPage>} />
             <Route path="/governance" element={null} />
             <Route path="/dao" element={null} />
             <Route path="/stake" element={null} />
             <Route path="/communities" element={null} />
-            <Route path="/communities/join/:code" element={<Suspense fallback={<PageLoader />}><CommunityInvitePage /></Suspense>} />
-            <Route path="/communities/:slug" element={<Suspense fallback={<PageLoader />}><CommunityPage /></Suspense>} />
+            <Route path="/communities/join/:code" element={<HeldPage><CommunityInvitePage /></HeldPage>} />
+            <Route path="/communities/:slug" element={<HeldPage><CommunityPage /></HeldPage>} />
 
             {/* Sits inside the layout, not with the marketing pages it used
                 to ship beside — it's a signed-in action, not a landing page,
                 so it gets the sidebar/nav chrome like wallet/profile/etc. */}
-            <Route path="/converter" element={<Suspense fallback={<ConverterLoader />}><YoutubeImportPage /></Suspense>} />
+            <Route path="/converter" element={<HeldPage loader={<ConverterLoader />}><YoutubeImportPage /></HeldPage>} />
 
             {/* Cinema sits INSIDE the layout, unlike the marketing pages it
                 shipped beside. It shares to the feed and it collects reviews,
@@ -1026,13 +1048,13 @@ function AppContent() {
 
             {/* The mini app store and the developer tool. Inside the layout: they
                 are pages you browse, unlike the player at /apps/:slug. */}
-            <Route path="/apps" element={<Suspense fallback={<PageLoader />}><AppsPage /></Suspense>} />
-            <Route path="/apps/dev" element={<Suspense fallback={<PageLoader />}><AppsDevPage /></Suspense>} />
+            <Route path="/apps" element={<HeldPage><AppsPage /></HeldPage>} />
+            <Route path="/apps/dev" element={<HeldPage><AppsDevPage /></HeldPage>} />
             {/* One title. Same page — the open film is URL state so it can be
                 shared, carded and indexed; see the note in CinemaPage. */}
             <Route path="/cinema/:filmType/:filmId" element={<Suspense fallback={<PageLoader />}><CinemaPage /></Suspense>} />
 
-            <Route path="/dex" element={<Suspense fallback={<PageLoader />}><DexPage /></Suspense>} />
+            <Route path="/dex" element={<HeldPage><DexPage /></HeldPage>} />
             <Route path="/dex/:chain/:address" element={<Suspense fallback={<PageLoader />}><DexPoolPage /></Suspense>} />
 
             {/* App routes — cached pages render null, PersistentPageCache manages them */}
@@ -1049,7 +1071,7 @@ function AppContent() {
               <Route path="profile" element={null} />
               {/* The composer as a page, so it has an address to frame — see pages/app/UploadPage. */}
               <Route path="upload" element={<Suspense fallback={null}><UploadPage /></Suspense>} />
-              <Route path="migrate-youtube" element={<Suspense fallback={<PageLoader />}><YoutubeMigratePage /></Suspense>} />
+              <Route path="migrate-youtube" element={<HeldPage><YoutubeMigratePage /></HeldPage>} />
               <Route path="notifications" element={null} />
               <Route path="messages" element={null} />
               <Route path="assistant" element={null} />
@@ -1063,14 +1085,14 @@ function AppContent() {
               <Route path="buy" element={null} />
               <Route path="agents" element={null} />
               <Route path="tv" element={null} />
-              <Route path="tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
-              <Route path="podcasters" element={<Suspense fallback={<PageLoader />}><PodcastersPage /></Suspense>} />
-              <Route path="files" element={<Suspense fallback={<PageLoader />}><MyFilesPage /></Suspense>} />
-              <Route path="books" element={<Suspense fallback={<PageLoader />}><BooksPage /></Suspense>} />
-              <Route path="books/new" element={<Suspense fallback={<PageLoader />}><BookPublishPage /></Suspense>} />
-              <Route path="book/:slug" element={<Suspense fallback={<PageLoader />}><BookPage /></Suspense>} />
+              <Route path="tv-app" element={<HeldPage><TvAppPage /></HeldPage>} />
+              <Route path="podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
+              <Route path="files" element={<HeldPage><MyFilesPage /></HeldPage>} />
+              <Route path="books" element={<HeldPage><BooksPage /></HeldPage>} />
+              <Route path="books/new" element={<HeldPage><BookPublishPage /></HeldPage>} />
+              <Route path="book/:slug" element={<HeldPage><BookPage /></HeldPage>} />
               <Route path="book/:slug/:no" element={<Suspense fallback={<PageLoader />}><BookReaderPage /></Suspense>} />
-              <Route path="moderation" element={<Suspense fallback={<PageLoader />}><ModerationPage /></Suspense>} />
+              <Route path="moderation" element={<HeldPage><ModerationPage /></HeldPage>} />
               {/* Invitations sent before the game moved use /app/jackpot. */}
               <Route path="jackpot" element={<Navigate to="/christmasjackpot" replace />} />
               <Route path="christmasjackpot" element={<Navigate to="/christmasjackpot" replace />} />
@@ -1078,79 +1100,79 @@ function AppContent() {
               <Route path="planned" element={null} />
               <Route path="governance" element={null} />
               <Route path="dao" element={null} />
-              <Route path="governance/:proposalId" element={<Suspense fallback={<PageLoader />}><GovernanceProposalPage /></Suspense>} />
-              <Route path="packs" element={<Suspense fallback={<PageLoader />}><PacksPage /></Suspense>} />
-              <Route path="packs/:slug" element={<Suspense fallback={<PageLoader />}><PackPage /></Suspense>} />
+              <Route path="governance/:proposalId" element={<HeldPage><GovernanceProposalPage /></HeldPage>} />
+              <Route path="packs" element={<HeldPage><PacksPage /></HeldPage>} />
+              <Route path="packs/:slug" element={<HeldPage><PackPage /></HeldPage>} />
               <Route path="stake" element={null} />
-              <Route path="superpowers" element={<Suspense fallback={<PageLoader />}><SuperPowersPage /></Suspense>} />
-              <Route path="playcoins" element={<Suspense fallback={<PageLoader />}><PlayCoinsPage /></Suspense>} />
-              <Route path="week" element={<Suspense fallback={<PageLoader />}><MyWeekPage /></Suspense>} />
-              <Route path="friends" element={<Suspense fallback={<PageLoader />}><FriendsPage /></Suspense>} />
-              <Route path="earnings" element={<Suspense fallback={<PageLoader />}><EarningsPage /></Suspense>} />
-              <Route path="fraction-earnings" element={<Suspense fallback={<PageLoader />}><FractionEarningsPage /></Suspense>} />
+              <Route path="superpowers" element={<HeldPage><SuperPowersPage /></HeldPage>} />
+              <Route path="playcoins" element={<HeldPage><PlayCoinsPage /></HeldPage>} />
+              <Route path="week" element={<HeldPage><MyWeekPage /></HeldPage>} />
+              <Route path="friends" element={<HeldPage><FriendsPage /></HeldPage>} />
+              <Route path="earnings" element={<HeldPage><EarningsPage /></HeldPage>} />
+              <Route path="fraction-earnings" element={<HeldPage><FractionEarningsPage /></HeldPage>} />
               <Route path="bridge" element={null} />
               <Route path="top-100" element={null} />
               <Route path="jobs" element={null} />
               <Route path="glossary" element={null} />
               <Route path="stats" element={null} />
               <Route path="events" element={null} />
-              <Route path="events/:eventNumber" element={<Suspense fallback={<PageLoader />}><EventPage /></Suspense>} />
+              <Route path="events/:eventNumber" element={<HeldPage><EventPage /></HeldPage>} />
               <Route path="communities" element={null} />
               <Route path="fractions" element={null} />
               {/* Menu Activity includes payments alongside NFT and fraction trades. */}
               <Route path="activity" element={<Navigate to="/fractions?tab=activity&scope=all" replace />} />
               <Route path="stores" element={null} />
-              <Route path="stores/:storeId" element={<Suspense fallback={<PageLoader />}><StoreDetailPage /></Suspense>} />
+              <Route path="stores/:storeId" element={<HeldPage><StoreDetailPage /></HeldPage>} />
               <Route path="usernames" element={null} />
               <Route path="nfts" element={<NftsRedirect />} />
               <Route path="accounts" element={null} />
               <Route path="ads" element={null} />
               <Route path="work" element={null} />
-              <Route path="work/post" element={<Suspense fallback={<PageLoader />}><WorkPostPage /></Suspense>} />
-              <Route path="work/disputes" element={<Suspense fallback={<PageLoader />}><WorkDisputesPage /></Suspense>} />
-              <Route path="work/history" element={<Suspense fallback={<PageLoader />}><WorkHistoryPage /></Suspense>} />
+              <Route path="work/post" element={<HeldPage><WorkPostPage /></HeldPage>} />
+              <Route path="work/disputes" element={<HeldPage><WorkDisputesPage /></HeldPage>} />
+              <Route path="work/history" element={<HeldPage><WorkHistoryPage /></HeldPage>} />
               {/* A bounty's own URL is /bounty/<n> (work_jobs.job_number). The
                   /work/<uuid> pair below is the pre-numbers share form and
                   only redirects — see BountyLegacyRedirect. */}
-              <Route path="bounty/:jobKey" element={<Suspense fallback={<PageLoader />}><WorkJobDetailPage /></Suspense>} />
-              <Route path="bounty/:jobKey/edit" element={<Suspense fallback={<PageLoader />}><WorkEditPage /></Suspense>} />
+              <Route path="bounty/:jobKey" element={<HeldPage><WorkJobDetailPage /></HeldPage>} />
+              <Route path="bounty/:jobKey/edit" element={<HeldPage><WorkEditPage /></HeldPage>} />
               <Route path="work/:jobKey" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect /></Suspense>} />
               <Route path="work/:jobKey/edit" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect suffix="/edit" /></Suspense>} />
 
-              <Route path="communities/join/:code" element={<Suspense fallback={<PageLoader />}><CommunityInvitePage /></Suspense>} />
-              <Route path="communities/:slug" element={<Suspense fallback={<PageLoader />}><CommunityPage /></Suspense>} />
+              <Route path="communities/join/:code" element={<HeldPage><CommunityInvitePage /></HeldPage>} />
+              <Route path="communities/:slug" element={<HeldPage><CommunityPage /></HeldPage>} />
               <Route path="post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
               <Route path="video/:tokenId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
               <Route path="newpost/:n" element={<Suspense fallback={<PageLoader />}><NewPostPage /></Suspense>} />
               <Route path="clip/:id" element={<Suspense fallback={<PageLoader />}><ClipPage /></Suspense>} />
               <Route path="moment/:id" element={<Suspense fallback={<PageLoader />}><StoryPermalinkPage /></Suspense>} />
               <Route path="filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
-              <Route path="filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
-              <Route path="debates" element={<Suspense fallback={<PageLoader />}><DebatesPage /></Suspense>} />
+              <Route path="filters" element={<HeldPage><FiltersPage /></HeldPage>} />
+              <Route path="debates" element={<HeldPage><DebatesPage /></HeldPage>} />
               <Route path="nftmarket" element={<Suspense fallback={<PageLoader />}><NftMarketProPage /></Suspense>} />
               <Route path="post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
               <Route path="post/:postId/duets" element={<Suspense fallback={<PageLoader />}><DuetsPage /></Suspense>} />
               <Route path="post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
               {/* Launchpad — hidden, no nav links, reachable by URL only */}
-              <Route path="launchpad" element={<Suspense fallback={<PageLoader />}><LaunchpadPage /></Suspense>}>
-                <Route path="create" element={<Suspense fallback={<PageLoader />}><LaunchpadCreatePage /></Suspense>} />
+              <Route path="launchpad" element={<HeldPage><LaunchpadPage /></HeldPage>}>
+                <Route path="create" element={<HeldPage><LaunchpadCreatePage /></HeldPage>} />
               </Route>
-              <Route path="launchpad/:mintId" element={<Suspense fallback={<PageLoader />}><LaunchpadCoinPage /></Suspense>} />
+              <Route path="launchpad/:mintId" element={<HeldPage><LaunchpadCoinPage /></HeldPage>} />
             </Route>
 
             {/* /work aliases */}
             <Route path="/work" element={null} />
-            <Route path="/work/post" element={<Suspense fallback={<PageLoader />}><WorkPostPage /></Suspense>} />
-            <Route path="/work/disputes" element={<Suspense fallback={<PageLoader />}><WorkDisputesPage /></Suspense>} />
-            <Route path="/work/history" element={<Suspense fallback={<PageLoader />}><WorkHistoryPage /></Suspense>} />
+            <Route path="/work/post" element={<HeldPage><WorkPostPage /></HeldPage>} />
+            <Route path="/work/disputes" element={<HeldPage><WorkDisputesPage /></HeldPage>} />
+            <Route path="/work/history" element={<HeldPage><WorkHistoryPage /></HeldPage>} />
             <Route path="/work/:jobKey" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect /></Suspense>} />
             <Route path="/work/:jobKey/edit" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect suffix="/edit" /></Suspense>} />
 
             {/* Canonical bounty URLs. `bounty` is reserved in
                 src/lib/reserved-usernames.js so no account can claim the
                 handle and shadow this space. */}
-            <Route path="/bounty/:jobKey" element={<Suspense fallback={<PageLoader />}><WorkJobDetailPage /></Suspense>} />
-            <Route path="/bounty/:jobKey/edit" element={<Suspense fallback={<PageLoader />}><WorkEditPage /></Suspense>} />
+            <Route path="/bounty/:jobKey" element={<HeldPage><WorkJobDetailPage /></HeldPage>} />
+            <Route path="/bounty/:jobKey/edit" element={<HeldPage><WorkEditPage /></HeldPage>} />
 
             {/* /affiliate alias (page itself is rendered by PersistentPageCache) */}
             <Route path="/affiliate" element={null} />
@@ -1179,14 +1201,14 @@ function AppContent() {
                 that handle in Feb 2026, and routing the bare path would take
                 their profile away. /app/wallet still works. */}
             <Route path="/stores" element={null} />
-            <Route path="/stores/:storeId" element={<Suspense fallback={<PageLoader />}><StoreDetailPage /></Suspense>} />
+            <Route path="/stores/:storeId" element={<HeldPage><StoreDetailPage /></HeldPage>} />
             <Route path="/fractions" element={null} />
-            <Route path="/books" element={<Suspense fallback={<PageLoader />}><BooksPage /></Suspense>} />
-            <Route path="/books/new" element={<Suspense fallback={<PageLoader />}><BookPublishPage /></Suspense>} />
-            <Route path="/book/:slug" element={<Suspense fallback={<PageLoader />}><BookPage /></Suspense>} />
+            <Route path="/books" element={<HeldPage><BooksPage /></HeldPage>} />
+            <Route path="/books/new" element={<HeldPage><BookPublishPage /></HeldPage>} />
+            <Route path="/book/:slug" element={<HeldPage><BookPage /></HeldPage>} />
             <Route path="/book/:slug/:no" element={<Suspense fallback={<PageLoader />}><BookReaderPage /></Suspense>} />
             <Route path="/planned" element={null} />
-            <Route path="/superpowers" element={<Suspense fallback={<PageLoader />}><SuperPowersPage /></Suspense>} />
+            <Route path="/superpowers" element={<HeldPage><SuperPowersPage /></HeldPage>} />
             <Route path="/ads" element={null} />
             {/* PersistentPageCache had already been given the `/glossary` alias
                 and the router never got the matching route, so the bare URL
@@ -1200,19 +1222,19 @@ function AppContent() {
             <Route path="/command-centre" element={null} />
             <Route path="/profile" element={null} />
             <Route path="/upload" element={<Suspense fallback={null}><UploadPage /></Suspense>} />
-            <Route path="/migrate-youtube" element={<Suspense fallback={<PageLoader />}><YoutubeMigratePage /></Suspense>} />
+            <Route path="/migrate-youtube" element={<HeldPage><YoutubeMigratePage /></HeldPage>} />
 
             {/* Detail pages under a section that already had its bare twin but
                 whose children were still /app-only. A share link to one of
                 these is the whole point of the page having an address. */}
-            <Route path="/events/:eventNumber" element={<Suspense fallback={<PageLoader />}><EventPage /></Suspense>} />
-            <Route path="/governance/:proposalId" element={<Suspense fallback={<PageLoader />}><GovernanceProposalPage /></Suspense>} />
-            <Route path="/packs" element={<Suspense fallback={<PageLoader />}><PacksPage /></Suspense>} />
-            <Route path="/packs/:slug" element={<Suspense fallback={<PageLoader />}><PackPage /></Suspense>} />
+            <Route path="/events/:eventNumber" element={<HeldPage><EventPage /></HeldPage>} />
+            <Route path="/governance/:proposalId" element={<HeldPage><GovernanceProposalPage /></HeldPage>} />
+            <Route path="/packs" element={<HeldPage><PacksPage /></HeldPage>} />
+            <Route path="/packs/:slug" element={<HeldPage><PackPage /></HeldPage>} />
             <Route path="/moment/:id" element={<Suspense fallback={<PageLoader />}><StoryPermalinkPage /></Suspense>} />
             <Route path="/filter/:id" element={<Suspense fallback={<PageLoader />}><FilterPage /></Suspense>} />
-            <Route path="/filters" element={<Suspense fallback={<PageLoader />}><FiltersPage /></Suspense>} />
-            <Route path="/debates" element={<Suspense fallback={<PageLoader />}><DebatesPage /></Suspense>} />
+            <Route path="/filters" element={<HeldPage><FiltersPage /></HeldPage>} />
+            <Route path="/debates" element={<HeldPage><DebatesPage /></HeldPage>} />
             <Route path="/nftmarket" element={<Suspense fallback={<PageLoader />}><NftMarketProPage /></Suspense>} />
             <Route path="/post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
             <Route path="/post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
@@ -1243,10 +1265,10 @@ function AppContent() {
             <Route path="/posts/:postId/b/:commentId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
 
             {/* Launchpad — public URL alias (hidden, no nav links) */}
-            <Route path="/launchpad" element={<Suspense fallback={<PageLoader />}><LaunchpadPage /></Suspense>}>
-              <Route path="create" element={<Suspense fallback={<PageLoader />}><LaunchpadCreatePage /></Suspense>} />
+            <Route path="/launchpad" element={<HeldPage><LaunchpadPage /></HeldPage>}>
+              <Route path="create" element={<HeldPage><LaunchpadCreatePage /></HeldPage>} />
             </Route>
-            <Route path="/launchpad/:mintId" element={<Suspense fallback={<PageLoader />}><LaunchpadCoinPage /></Suspense>} />
+            <Route path="/launchpad/:mintId" element={<HeldPage><LaunchpadCoinPage /></HeldPage>} />
 
             {/* Clean, indexable section URLs (SEO sitelink targets). /explore
                 renders the Explore page; /videos and /shorts open the home feed
@@ -1271,14 +1293,14 @@ function AppContent() {
             {/* Where the TV app sends people to sign it in ("or visit riftn.com/link"). */}
             <Route path="/link" element={<Suspense fallback={<PageLoader />}><LinkTvPage /></Suspense>} />
             {/* The Riftn TV app: what it is and how to put it on a TV. */}
-            <Route path="/tv-app" element={<Suspense fallback={<PageLoader />}><TvAppPage /></Suspense>} />
+            <Route path="/tv-app" element={<HeldPage><TvAppPage /></HeldPage>} />
             {/* The podcast partner kit: what Riftn gives a show and how to start. */}
-            <Route path="/podcasters" element={<Suspense fallback={<PageLoader />}><PodcastersPage /></Suspense>} />
+            <Route path="/podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
             <Route path="/f/:slug" element={<Suspense fallback={<PageLoader />}><FileSharePage /></Suspense>} />
-            <Route path="/moderation" element={<Suspense fallback={<PageLoader />}><ModerationPage /></Suspense>} />
+            <Route path="/moderation" element={<HeldPage><ModerationPage /></HeldPage>} />
             {/* The Christmas Jackpot: one entry, one winner, provably fair draw. */}
-            <Route path="/christmasjackpot" element={<Suspense fallback={<PageLoader />}><JackpotPage /></Suspense>} />
-            <Route path="/music/binary-metal" element={<Suspense fallback={<PageLoader />}><BinaryMetalPage /></Suspense>} />
+            <Route path="/christmasjackpot" element={<HeldPage><JackpotPage /></HeldPage>} />
+            <Route path="/music/binary-metal" element={<HeldPage><BinaryMetalPage /></HeldPage>} />
             <Route path="/bridge" element={null} />
             <Route path="/agents" element={null} />
             <Route path="/assistant" element={null} />

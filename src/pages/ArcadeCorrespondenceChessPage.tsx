@@ -589,8 +589,8 @@ export default function ArcadeCorrespondenceChessPage() {
         ) : wallet ? (
           <Lobby wallet={wallet} />
         ) : (
-          <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <p className="text-sm text-zinc-400">{t('games.signInToPlay', { defaultValue: 'Sign in to play with friends.' })}</p>
+          <div className="flex flex-col items-center gap-3 rounded-2xl bg-zinc-900 px-5 py-12 text-center ring-1 ring-white/[0.06]">
+            <p className="text-sm text-zinc-300">{t('games.signInToPlay', { defaultValue: 'Sign in to play with friends.' })}</p>
             <button type="button" onClick={() => void connect()} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black">
               {t('games.signIn', { defaultValue: 'Sign in' })}
             </button>

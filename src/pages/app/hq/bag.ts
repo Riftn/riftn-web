@@ -25,17 +25,23 @@ export function heardOf(bag: string, size: number) {
   return Array.from({ length: size }, (_, at) => at).filter(at => has(marks, at));
 }
 
-/** One that has not been heard yet, on this visit or any before it. Once they all have, everything is new again. */
-export function pickNew(bag: string, size: number, random = Math.random) {
+/** One of these that has not been heard yet, on this visit or any before it. Once they all have, they are new again. */
+export function pickFrom(bag: string, choices: number[], random = Math.random) {
   const marks = all()[bag];
-  let rest = Array.from({ length: size }, (_, at) => at).filter(at => !has(marks, at));
-  if (!rest.length) {
-    delete kept[bag];
+  let rest = choices.filter(at => !has(marks, at));
+  if (!rest.length && choices.length) {
+    const left = [...(marks ?? '')];
+    for (const at of choices) {
+      const place = Math.floor(at / 5);
+      if (place < left.length) left[place] = ((parseInt(left[place], 32) || 0) & ~(1 << (at % 5))).toString(32);
+    }
+    kept[bag] = left.join('');
     try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* This visit only. */ }
-    rest = Array.from({ length: size }, (_, at) => at);
+    rest = choices;
   }
   return rest[Math.floor(random() * rest.length)] ?? 0;
 }
+export const pickNew = (bag: string, size: number, random = Math.random) => pickFrom(bag, Array.from({ length: size }, (_, at) => at), random);
 
 /** The same, for something that is about to be said. */
 export function draw(bag: string, size: number, random = Math.random) {

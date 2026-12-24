@@ -27,6 +27,7 @@ import { getAuthToken } from '@/lib/api/dehub';
 import { DEHUB_API_BASE } from '@/lib/api/dehub/core';
 import { saveProfileOrder, PROFILE_ORDER_MAX } from '@/lib/api/dehub/profile-order';
 import { separateUserContent } from '@/hooks/use-dehub-profile';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './profile-arrange.css';
 
 export interface ArrangeRow {
@@ -165,7 +166,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
   const body = (
     <>
       <div data-vaul-no-drag className="pa-scroll">
-        {state === 'loading' && <p className="pa-note">{t('common.loading', 'Loading...')}</p>}
+        {state === 'loading' && <PageRowsLoading rows={5} label={t('common.loading', 'Loading...')} className="py-3" />}
         {state === 'failed' && <p className="pa-note">{t('profile.arrange.loadFailed', 'Could not load your posts. Close this and try again.')}</p>}
         {state === 'ready' && rows.length === 0 && <p className="pa-note">{t('profile.arrange.empty', 'Nothing to arrange yet. Post something first.')}</p>}
         {state === 'ready' && rows.length > 0 && (

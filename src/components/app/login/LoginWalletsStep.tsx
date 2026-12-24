@@ -83,7 +83,7 @@ export function LoginWalletsStep({
   const active = queued ?? (isConnecting ? activeProvider : null);
 
   const row = (id: string, icon: ReactNode, name: string, onClick: () => void) => (
-    <Button key={id} disabled={isConnecting} onClick={onClick} className={walletButtonClass}>
+    <Button key={id} variant="secondary" disabled={isConnecting} onClick={onClick} className={walletButtonClass}>
       {active === id ? <Loader2 className="w-5 h-5 animate-spin flex-shrink-0" /> : icon}
       <span className="flex-1 text-left truncate">{name}</span>
       <ChevronRight className="w-4 h-4 text-white/40" />

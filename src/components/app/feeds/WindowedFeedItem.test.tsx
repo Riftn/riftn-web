@@ -4,10 +4,13 @@ import { WindowedFeedItem } from './WindowedFeedItem';
 import { dockRetainedPost, registerRetainedPost, type RetainedPostEntry } from '@/lib/retained-post-surface';
 
 let intersect: IntersectionObserverCallback;
+let arrive: IntersectionObserverCallback;
 let resize: ResizeObserverCallback;
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', class {
-    constructor(callback: IntersectionObserverCallback) { intersect = callback; }
+    constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+      if (options?.rootMargin) intersect = callback; else arrive = callback;
+    }
     observe() {} unobserve() {} disconnect() {}
   });
   vi.stubGlobal('ResizeObserver', class {
@@ -44,6 +47,15 @@ describe('windowed feed cards', () => {
     visibility(slot, true, 731);
     expect(screen.getByText('Updated media')).toBeTruthy();
     expect(slot.style.height).toBe('');
+  });
+
+  it('shows the loading shape until the card is drawn, and draws it on reaching the screen', () => {
+    render(<WindowedFeedItem estimatedHeight={520} bones={<i data-testid="bones" />} data-testid="slot"><span>Card</span></WindowedFeedItem>);
+    const slot = screen.getByTestId('slot');
+    expect(screen.getByTestId('bones')).toBeTruthy();
+    act(() => arrive([{ target: slot, isIntersecting: true } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
+    expect(screen.getByText('Card')).toBeTruthy();
+    expect(screen.queryByTestId('bones')).toBeNull();
   });
 
   it('paints eager cards immediately and retains focused or hidden cached cards', () => {

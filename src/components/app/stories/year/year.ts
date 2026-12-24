@@ -40,10 +40,22 @@ export type YearSlide =
   | { type: 'wishes'; next: number };
 
 export interface YearActions {
-  share: (slide: YearSlide) => void;
+  /** The page as the file that would go out. */
+  picture: (slide: YearSlide) => Promise<File | null>;
+  /** Open the composer, or the story maker, with that file in it. Nothing is sent from here. */
+  post: (file: File, page: number) => void;
+  story: (file: File, page: number) => void;
   save: (slide: YearSlide) => void;
   open: (path: string) => void;
+  /** Their own link. Only they can open it. */
+  link: string;
+  /** Whether that link may show their name and picture. Off until they turn it on. */
+  linkShown: () => boolean;
+  showLink: (shown: boolean) => Promise<boolean>;
 }
+
+/** What the share sheet of one page works with. */
+export interface YearShare { slide: YearSlide; page: number; year: number; actions: YearActions }
 
 /** Someone's year as one entry for the story viewer, a page per slide. */
 export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[], actions: YearActions, t: TFunction): ShelfEntry {
@@ -64,8 +76,9 @@ export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[]
       main: {
         label: slide.type === 'card' ? t('year.shareCard', { defaultValue: 'Share my year' }) : t('year.shareSlide', { defaultValue: 'Share this' }),
         icon: 'share',
-        run: () => actions.share(slide),
+        run: () => {},
       },
+      yearShare: { slide, page: i, year, actions },
       save: { label: t('common.download', { defaultValue: 'Download' }), icon: 'save', run: () => actions.save(slide) },
       second: extra(slide),
     }), ...(slide.type === 'wishes' && { durationMs: 16_000 }) })),

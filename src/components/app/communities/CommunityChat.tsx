@@ -1,4 +1,6 @@
 import { createPortal } from 'react-dom';
+import { useSharedIn } from '@/hooks/use-shared-in';
+import { groupShareKey } from '@/lib/shared-in';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { outsideImage } from '@/lib/outside-image';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -904,7 +906,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const [imageUploading, setImageUploading] = useState(false);
   const mediaScope = JSON.stringify([communityId, walletAddress]);
   type Selection = { scope: string } & (
-    | { type: 'image'; file: File }
+    | { type: 'image'; file: File; rest?: File[] }
     | { type: 'gif'; url: string }
   );
   const [selection, setPendingMedia] = useState<Selection | null>(null);
@@ -993,6 +995,14 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     setPendingMedia({ scope: mediaScope, type: 'gif', url });
   };
 
+  // Shared from another app: photos and words wait here until Send.
+  useSharedIn(isAuthenticated && canSendMedia ? groupShareKey(communityId) : null, ({ text, files }) => {
+    if (text) setNewMessage((prev) => (prev.trim() ? `${prev.trimEnd()}\n${text}` : text).slice(0, CHAT_LIMIT));
+    const photos = files.filter((f) => (PUBLIC_CHAT_IMAGE_TYPES as readonly string[]).includes(f.type.toLowerCase()) && f.size <= PUBLIC_CHAT_IMAGE_MAX_SIZE);
+    if (photos.length) setPendingMedia({ scope: mediaScope, type: 'image', file: photos[0], rest: photos.slice(1) });
+    if (photos.length < files.length) toast.error(t('communities.chat.imageSize', { defaultValue: 'Image must be less than 10MB' }));
+  });
+
   const handleImageFile = (file: File) => {
     if (!isAuthenticated) { openLoginModal(); return; }
     if (!canSendMedia || slowModeRemaining > 0 || sendingRef.current) return;
@@ -1012,21 +1022,34 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     if (!canSendMedia || composerNotice || item.scope !== mediaScope || newMessage.length > CHAT_LIMIT) return;
     sendingRef.current = true;
     setImageUploading(true);
+    let sending: Selection = item;
     try {
       // GIFs have no caption. Leave any typed draft in the composer.
       const caption = item.type === 'image' ? outgoing(newMessage, cleanOnSend) : '';
-      const url = item.type === 'image' ? (await uploadChatImage(item.file)).url : item.url;
-      // Once uploaded, the chat line owns Retry. Keep only failed uploads here.
-      setPendingMedia(current => current === item ? null : current);
-      await sendMessage(caption, item.type, url, replyTo?.id, {
-        username: profileData?.handle || undefined,
-        displayName: profileData?.name || undefined,
-        avatarUrl: profileData?.avatarUrl || undefined,
-        badgeBalance: user?.badgeBalance || undefined,
-      });
-      if (caption) setNewMessage.complete(newMessage, '');
-      setReplyTo.complete(replyTo, null);
-      startSlowModeCountdown();
+      // Several shared photos go one after another; whatever is left after a
+      // failure (or a slow mode wait) stays in the box for the next Send.
+      for (;;) {
+        const first = sending === item;
+        const url = sending.type === 'image' ? (await uploadChatImage(sending.file)).url : sending.url;
+        // Once uploaded, the chat line owns Retry. Keep only failed uploads here.
+        const next: Selection | null = sending.type === 'image' && sending.rest?.length
+          ? { scope: item.scope, type: 'image', file: sending.rest[0], rest: sending.rest.slice(1) } : null;
+        const sent = sending;
+        setPendingMedia(current => current === sent ? next : current);
+        await sendMessage(first ? caption : '', sent.type, url, first ? replyTo?.id : undefined, {
+          username: profileData?.handle || undefined,
+          displayName: profileData?.name || undefined,
+          avatarUrl: profileData?.avatarUrl || undefined,
+          badgeBalance: user?.badgeBalance || undefined,
+        });
+        if (first) {
+          if (caption) setNewMessage.complete(newMessage, '');
+          setReplyTo.complete(replyTo, null);
+          startSlowModeCountdown();
+        }
+        if (!next || slowModeApplies) break;
+        sending = next;
+      }
     } catch (err: any) {
       if (item.type === 'image') {
         toast.error(err?.message || t('communities.chat.imageFailed', { defaultValue: 'Failed to send photo' }));
@@ -1853,6 +1876,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                     alt={pendingMedia.type === 'gif' ? 'GIF' : t('communities.chat.photo', { defaultValue: 'Photo' })}
                     className="h-20 w-24 rounded-lg object-contain"
                   />
+                  {pendingMedia.type === 'image' && !!pendingMedia.rest?.length && (
+                    <span className="text-sm font-semibold text-foreground">{`+${pendingMedia.rest.length}`}</span>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon"

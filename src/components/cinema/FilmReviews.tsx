@@ -1,7 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEffect, useState } from 'react';
-import { Star, Loader2 } from "lucide-react";
+import { Star } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
 import { toast } from 'sonner';
@@ -14,6 +15,7 @@ import {
 } from '@/hooks/use-film-reviews';
 import type { JustWatchTitleDetail, ObjectType } from '@/lib/api/justwatch';
 import { PersonName } from '@/components/app/person/PersonName';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const MAX_BODY = 4000;
 
@@ -152,8 +154,7 @@ export function FilmReviews({
       </div>
 
       {isPending && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-zinc-500">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{_copy("copy.510c765f211f", { defaultValue: "Loading reviews…" })}</div>
+        <PageRowsLoading rows={3} label={_copy("copy.510c765f211f", { defaultValue: "Loading reviews…" })} className="mt-4" />
       )}
 
       {/* Composer */}
@@ -203,7 +204,11 @@ export function FilmReviews({
           )}
         </div>
       ) : (
-        <p className="mt-4 text-sm text-zinc-500">{_copy("copy.7031458a555f", { defaultValue: "Sign in to rate and review." })}</p>
+        <button
+          type="button"
+          onClick={() => askSignIn()}
+          className="mt-4 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black"
+        >{_copy("copy.7031458a555f", { defaultValue: "Sign in to rate and review." })}</button>
       )}
 
       {/* Everyone else */}

@@ -25,6 +25,14 @@ export interface YearNumbers {
   posts: number;
   bestPost: (YearPicture & { picture: boolean; text: string; views: number; likes: number; comments: number; reposts: number }) | null;
   tips: { sent: number; earned: number; people: number; months: number[] };
+  /** Whether a link to it may show their name and picture. Missing means no. */
+  shared?: boolean;
+}
+
+/** Turn the picture on a link to your year on or off. Answers what it is now. */
+export async function shareYearLink(year: number, shared: boolean): Promise<boolean> {
+  const { result } = await apiCall<{ result: { shared: boolean } }>('/api/post-stats/year/share', { method: 'PUT', requiresAuth: true, body: { year, shared } });
+  return result.shared;
 }
 
 export interface YearIdea { title: string; status: string; created_at: string; vote_count: number }

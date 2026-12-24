@@ -39,6 +39,7 @@ describe('the HQ team chats', () => {
     const words = chats.map(({ said }) => new Set(said.flatMap(([, line]) => plain(line).split(' ')).filter(word => word.length > 4)));
     const close: string[] = [];
     // Only chats that have a word in common get compared, so this stays quick with thousands of them.
+    // The shortest ones can share two or three plain words by chance, so it takes more than that.
     const using = new Map<string, number[]>();
     words.forEach((one, i) => {
       const shared = new Map<number, number>();
@@ -47,7 +48,7 @@ describe('the HQ team chats', () => {
         for (const j of earlier) shared.set(j, (shared.get(j) ?? 0) + 1);
         using.set(word, [...earlier, i]);
       }
-      for (const [j, both] of shared) if (both / (one.size + words[j].size - both) > 0.4) close.push(chats[j].id + ' ' + chats[i].id);
+      for (const [j, both] of shared) if (both > 3 && both / (one.size + words[j].size - both) > 0.4) close.push(chats[j].id + ' ' + chats[i].id);
     });
     expect(close).toEqual([]);
   });

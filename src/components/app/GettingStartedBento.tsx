@@ -63,8 +63,6 @@ const ICONS = {
 
 /** Same chrome as the panels either side of it in the rail. */
 const BENTO_CLASS = 'bg-zinc-900 rounded-2xl p-4';
-const TOUR_CTA_CLASS = 'rounded-xl border border-white bg-white bg-none font-semibold text-zinc-950 hover:bg-zinc-100';
-const TOUR_CTA_STYLE = { background: '#fff', color: '#09090b' };
 const TOUR_ICON = '/theme-icons/system/guide.webp';
 
 export function GettingStartedBento() {
@@ -97,8 +95,8 @@ export function GettingStartedBento() {
         <img src={TOUR_ICON} alt="" aria-hidden="true" className="mb-2 h-12 w-12 object-contain" />
         <h2 className="text-base font-bold text-white">{t('onboarding.optIn.title')}</h2>
         <p className="mt-1 text-sm leading-5 text-zinc-400">{t('onboarding.optIn.body')}</p>
-        <div className="mt-3 flex items-center gap-2">
-          <Button size="sm" data-keep-white className={TOUR_CTA_CLASS} style={TOUR_CTA_STYLE} onClick={onboarding.start}>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button size="sm" className="rounded-[10px] font-semibold" onClick={onboarding.start}>
             {t('onboarding.optIn.yes')}
           </Button>
           <Button
@@ -213,9 +211,7 @@ export function GettingStartedBento() {
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <Button
                         size="sm"
-                        data-keep-white
-                        className={cn(TOUR_CTA_CLASS, 'h-7 rounded-lg px-2.5 text-xs')}
-                        style={TOUR_CTA_STYLE}
+                        className="h-7 rounded-lg px-2.5 text-xs font-semibold"
                         onClick={() => go(step)}
                       >
                         {t('onboarding.checklist.go')}

@@ -39,13 +39,14 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import './RiftoffBoot.css';
 import { useBootProgress } from '@/lib/game-boot-progress';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useGameExitRequest } from '@/lib/game-exit-request';
 import { useGameSaves } from '@/lib/game-save-bridge';
 import { useGameHostBridge } from '@/lib/game-host-bridge';
 import { useGameRun } from '@/lib/game-run-report';
 import { formatProgress } from '@/lib/api/arcade-leaderboard';
 import { scheduleBackgroundResume, setBackgroundPaused } from '@/lib/background-gate';
-import { ARCADE_SANDBOX, getArcadeGame, type ArcadeGame } from '@/config/arcade-games';
+import { ARCADE_SANDBOX, getArcadeGame, type ArcadeGame, type ArcadeGameCapability } from '@/config/arcade-games';
 import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
@@ -186,6 +187,7 @@ export default function ArcadeGamePage() {
       const token = getAuthToken();
       if (!token || !wallet) {
         reply({ error: _copy("copy.6e3e8fecb404", { defaultValue: "Sign in to place yourself on the globe." }) });
+        askSignIn({ path: '/arcade/gods-eye' });
         return;
       }
       busy = true;
@@ -290,7 +292,10 @@ export default function ArcadeGamePage() {
       gameVoice.roster(null);
     };
   }, [chartopiaVoice]);
-  const cap = useMemo(() => game?.checkCapability() ?? { ok: true, reason: '', detail: '' }, [game]);
+  const checked = useMemo<ArcadeGameCapability>(() => game?.checkCapability() ?? { ok: true, reason: '', detail: '' }, [game]);
+  // A slow machine is told so, and may still go in.
+  const [tryAnyway, setTryAnyway] = useState(false);
+  const cap = useMemo(() => (checked.canTry && tryAnyway ? { ...checked, ok: true } : checked), [checked, tryAnyway]);
 
   const [ready, setReady] = useState(false);
   const [fault, setFault] = useState('');
@@ -424,9 +429,26 @@ export default function ArcadeGamePage() {
 
       {!cap.ok ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
-          <p className="text-[11px] font-semibold tracking-[0.25em] text-amber-400">{cap.reason}</p>
-          <p className="text-lg font-semibold text-white">{_copy("copy.956273c1f906", { defaultValue: "Cannot play " })}{game.title}</p>
-          <p className="max-w-md text-xs leading-relaxed text-zinc-400">{cap.detail}</p>
+          {cap.reason ? <p className="text-[11px] font-semibold tracking-[0.25em] text-amber-400">{cap.reason}</p> : null}
+          <p className="text-lg font-semibold text-white">
+            {cap.canTry
+              ? _copy('arcade.slowTitle', { defaultValue: '{{game}} may run slowly here', game: game.title })
+              : <>{_copy("copy.956273c1f906", { defaultValue: "Cannot play " })}{game.title}</>}
+          </p>
+          <p className="max-w-md text-sm leading-relaxed text-zinc-400">{cap.detail}</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {cap.canTry ? (
+              <button
+                type="button"
+                onClick={() => setTryAnyway(true)}
+                className="min-h-11 rounded-[10px] bg-white px-4 text-sm font-semibold text-black"
+              >{_copy('loginModal.tryAnyway', { defaultValue: 'Try anyway' })}</button>
+            ) : null}
+            <Link
+              to="/arcade"
+              className="flex min-h-11 items-center rounded-[10px] bg-zinc-800 px-4 text-sm font-semibold text-zinc-200"
+            >{_copy("copy.90327bbe01ea", { defaultValue: "Back to the arcade" })}</Link>
+          </div>
         </div>
       ) : inLobby ? (
         <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="animate-spin" /></div>}>

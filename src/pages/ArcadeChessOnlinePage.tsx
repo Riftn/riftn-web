@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
@@ -693,20 +694,25 @@ export default function ArcadeChessOnlinePage() {
         noindex
       />
       <div className="mx-auto max-w-2xl px-4 pb-24 pt-8">
-        <div className="mb-6 flex min-h-40 items-end justify-between gap-4 rounded-2xl bg-cover bg-center p-5"
+        <div className="mb-6 flex min-h-40 flex-col justify-end gap-2 rounded-2xl sm:flex-row sm:items-end sm:justify-between sm:gap-4 bg-cover bg-center p-5"
           style={{ backgroundImage: "linear-gradient(transparent, #030712 98%), url('/arcade/crownfall.svg')" }}>
           <div>
             <h1 className="flex items-center gap-2 text-xl font-bold text-white">
               <Crown className="h-5 w-5" />{" Crownfall online"}</h1>
             <p className="mt-1 text-xs text-zinc-300">{t('arcade.chessOnlineIntro')}</p>
           </div>
-          <Link to="/arcade/kings-gambit" className="text-xs text-zinc-400 underline-offset-2 hover:text-white hover:underline">{_copy("copy.c1cb588cc55c", { defaultValue: "Play the computer instead" })}</Link>
+          <Link to="/arcade/kings-gambit" className="flex min-h-11 shrink-0 items-center text-xs text-zinc-300 underline-offset-2 hover:text-white hover:underline sm:min-h-0">{_copy("copy.c1cb588cc55c", { defaultValue: "Play the computer instead" })}</Link>
         </div>
 
         {!wallet ? (
           <div className="rounded-2xl bg-zinc-900 px-5 py-8 text-center ring-1 ring-white/[0.06]">
             <p className="text-sm text-zinc-300">{_copy("copy.c3f04ec9417c", { defaultValue: "Sign in to challenge another player." })}</p>
             <p className="mt-1 text-xs text-zinc-300">{_copy("copy.3538df545e54", { defaultValue: "The lobby needs to know whose banner you fly." })}</p>
+            <button
+              type="button"
+              onClick={() => askSignIn({ path: `/arcade/kings-gambit/online${window.location.search}` })}
+              className="mt-4 min-h-11 rounded-[10px] bg-white px-5 text-sm font-semibold text-black"
+            >{t('games.signIn', { defaultValue: 'Sign in' })}</button>
           </div>
         ) : (
           <>

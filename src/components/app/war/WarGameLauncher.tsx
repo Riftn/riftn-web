@@ -256,8 +256,11 @@ function pickQuality(): string {
 
 interface Capability {
   ok: boolean;
+  /** '' for none. */
   reason: string;
   detail: string;
+  /** It would run, only slowly: the panel offers to start it anyway. */
+  canTry?: boolean;
 }
 
 /**
@@ -296,8 +299,9 @@ function checkCapability(): Capability {
   if (gpu.software) {
     return {
       ok: false,
-      reason: _translateCopy("copy.54fc1b88ffd3", { defaultValue: "SOFTWARE RENDERING" }),
-      detail: _translateCopy("copy.64802dfe0ba7", { defaultValue: "The GPU is not being used ({{value1}}). The game would run at a few frames per second. Enable hardware acceleration in the browser settings, then restart it.", value1: gpu.renderer }),
+      reason: '',
+      detail: _translateCopy('arcade.slowBody', { defaultValue: 'This browser is not using your graphics card. Turn on hardware acceleration in its settings and restart it, or try the game anyway.' }),
+      canTry: true,
     };
   }
 
@@ -343,7 +347,7 @@ function WarGameOverlay({ onExit }: { onExit: () => void }) {
   });
   // Probed once on mount. Running it during render would create a throwaway GL
   // context on every re-render.
-  const [cap] = useState(checkCapability);
+  const [cap, setCap] = useState(checkCapability);
 
   // The game generates all of its assets at boot, which measured roughly 25 to
   // 60 seconds depending on the machine, and it renders black throughout with
@@ -445,9 +449,20 @@ function WarGameOverlay({ onExit }: { onExit: () => void }) {
 
       {!cap.ok ? (
         <div data-war-game-missing>
-          <p data-war-deploy-kicker>{cap.reason}</p>
-          <p data-war-deploy-title>{_copy("copy.2e09e3d50ce9", { defaultValue: "CANNOT DEPLOY" })}</p>
+          {cap.reason ? <p data-war-deploy-kicker>{cap.reason}</p> : null}
+          <p data-war-deploy-title>
+            {cap.canTry
+              ? _copy('arcade.slowTitle', { defaultValue: '{{game}} may run slowly here', game: _copy("copy.60b676c3ea06", { defaultValue: "Riftoff" }) })
+              : _copy("copy.2e09e3d50ce9", { defaultValue: "CANNOT DEPLOY" })}
+          </p>
           <p>{cap.detail}</p>
+          {cap.canTry ? (
+            <button
+              type="button"
+              onClick={() => setCap({ ...cap, ok: true })}
+              className="mt-3 min-h-11 rounded-[10px] bg-white px-4 text-sm font-semibold text-black"
+            >{_copy('loginModal.tryAnyway', { defaultValue: 'Try anyway' })}</button>
+          ) : null}
         </div>
       ) : (
       <iframe

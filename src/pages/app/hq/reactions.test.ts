@@ -2,12 +2,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { covers } from './day';
 import { desks } from './floor';
+import { lines, news } from './lines';
 import { gestures, moodOf, moods, reactions, wantsAnswer } from './reactions';
 
 describe('how the team reacts to what you type', () => {
   it('has something for everyone to say and do in every mood, and nobody says the same thing twice', () => {
     expect(reactions).toHaveLength(5);
-    for (const mood of moods) expect(gestures[mood].length, mood).toBeGreaterThan(1);
+    // Whoever is at lunch keeps eating.
+    for (const mood of moods) expect(gestures[mood].length, mood).toBeGreaterThan(mood === 'lunch' ? 0 : 1);
     for (const lines of reactions) {
       for (const mood of moods) expect(lines[mood].length, mood).toBeGreaterThan(1);
       const all = moods.filter(mood => mood !== 'dodge').flatMap(mood => lines[mood]);
@@ -48,6 +50,22 @@ it('has twenty ways for Kai to get his television', () => {
   }
 });
 
-it('hands the server the very same lines, since it reads them out', () => {
-  expect(JSON.parse(readFileSync('public/hq/reactions.json', 'utf8'))).toEqual(reactions);
+it('hands the server the same lines and many more, since it reads them out', () => {
+  const every: Record<string, string[]>[] = JSON.parse(readFileSync('public/hq/reactions.json', 'utf8'));
+  expect(every).toHaveLength(5);
+  every.forEach((all, who) => {
+    // The ones that come with the page are first, in the same order.
+    for (const [mood, own] of Object.entries({ ...lines[who], ...reactions[who] })) expect(all[mood].slice(0, own.length), mood).toEqual(own);
+    const words = Object.entries(all).filter(([mood]) => mood !== 'dodge').flatMap(([, said]) => said);
+    expect(words.filter(line => typeof line !== 'string' || !line || line.length > 90)).toEqual([]);
+    expect(new Set(words).size).toBe(words.length);
+    for (const line of all.added) expect(line).not.toMatch(/token|money|\$/i);
+  });
+  const stories: { id: string; about: string; far?: string; said: [number, string][] }[] = JSON.parse(readFileSync('public/hq/scenes/news.json', 'utf8'));
+  expect(stories.map(({ id }) => id)).toEqual(stories.map((_, i) => 'news-' + String(i).padStart(3, '0')));
+  expect(stories.slice(0, news.length).map(({ id: _, ...rest }) => rest)).toEqual(news);
+  for (const { about, far, said } of stories) {
+    expect(news.some(item => item.about === about && item.far === far)).toBe(true);
+    expect(said.length === 2 && said[0][0] !== said[1][0]).toBe(true);
+  }
 });

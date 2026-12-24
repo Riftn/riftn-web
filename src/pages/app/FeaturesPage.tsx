@@ -1029,7 +1029,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
       onDrop={e => { e.preventDefault(); setDragging(false); addFiles(Array.from(e.dataTransfer.files)); }}>
       <h2 className="text-base sm:text-lg font-semibold text-white mb-1">{t('features.promptHeading', 'What should we build next?')}</h2>
-      <p className="text-xs text-zinc-400 mb-3">{t('features.promptHint', 'Describe it. Drop in a screenshot. Make it happen.')}</p>
+      <p className="text-xs text-zinc-400 mb-3">{t('features.promptHint', 'Describe it or add a screenshot.')}</p>
       <div className={cn('rounded-xl border border-white/15 bg-black/10 p-3 transition-colors', dragging && 'ring-2 ring-current')}>
         <textarea ref={promptRef} value={description} onChange={e => {
           const box = e.currentTarget;
@@ -1260,6 +1260,7 @@ export default function FeaturesPage() {
 
 const loadOffice = () => import('./hq/Office');
 const NightOffice = lazy(loadOffice);
+const TeamBrainDrawer = lazy(() => import('@/components/app/TeamBrainDrawer'));
 
 /** One request inside HQ: the same card as on the board, so everything you can do here you can do there. */
 function OfficeRequest({ id, vote, voting }: { id: string; vote: (id: string, voteType: 1 | -1, currentVote: number | undefined) => void; voting: boolean }) {
@@ -1631,6 +1632,16 @@ function BuildBoard() {
               setComposerFocus(n => n + 1);
               return true;
             }} />
+        </Suspense>
+      )}
+      {/* The owner's settings for the team in HQ: /build?team=1. The server checks who asks. */}
+      {searchParams.has('team') && isFeatureStatusEditor(wallet) && (
+        <Suspense fallback={null}>
+          <TeamBrainDrawer close={() => {
+            const next = new URLSearchParams(searchParams);
+            next.delete('team');
+            setSearchParams(next, { replace: true });
+          }} />
         </Suspense>
       )}
       {/* Sticky nav pill. `data-feed-nav-outer` already rides the scroll on

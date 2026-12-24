@@ -12,7 +12,7 @@ vi.mock('@/hooks/use-keyboard-open', () => ({ useKeyboardSafeSheet: () => ({ sty
 vi.mock('@/components/app/login/LoginModalBody', () => ({ LoginModalBody: () => <button>Sign in with Apple</button> }));
 vi.mock('@/components/app/login/LoginProfileStep', () => ({ LoginProfileStep: () => <input aria-label="Username" /> }));
 vi.mock('@/lib/passkey-support', () => ({ checkPasskeySupport: async () => true, usePasskeySupport: () => true }));
-vi.mock('@/components/app/DeHubLoader', () => ({ DeHubPageLoader: () => <span>Loading</span> }));
+vi.mock('@/components/app/DeHubLoader', () => ({ ButtonLoader: () => <span>Loading</span> }));
 vi.mock('@/components/ui/drawer', () => ({
   Drawer: ({ children, open, onOpenChange, dismissible }: { children: ReactNode; open: boolean; onOpenChange: (open: boolean) => void; dismissible: boolean }) => open ? (
     <section data-testid="sheet" data-dismissible={String(dismissible)}>
@@ -21,6 +21,7 @@ vi.mock('@/components/ui/drawer', () => ({
   ) : null,
   DrawerContent: ({ children, ...props }: { children: ReactNode; className?: string; 'data-login-stack-sheet'?: string }) => <div {...props}>{children}</div>,
   DrawerHeader: ({ children }: { children: ReactNode }) => <header>{children}</header>,
+  DrawerClose: ({ children, ...props }: { children: ReactNode; className?: string }) => <button type="button" {...props}>{children}</button>,
   DrawerTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
   warmDeferredSheets: vi.fn(),
 }));

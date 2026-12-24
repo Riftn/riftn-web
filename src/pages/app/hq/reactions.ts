@@ -271,13 +271,13 @@ export const reactions = Array.from({ length: 5 }, (_, who) =>
 export const gestures: Record<Mood, Move[]> = {
   added: ['salute', 'clap', 'fists', 'nod', 'bow', 'pump'], same: ['think', 'nod', 'point', 'shrug'], dodge: ['shake', 'nod', 'point', 'facepalm', 'laugh', 'shrug'],
   vague: ['think', 'shrug', 'tilt'], unlisted: ['shrug', 'facepalm', 'bow'],
-  greet: ['hail', 'bow', 'salute', 'clap', 'fists'], bye: ['hail', 'bow', 'salute'], thanks: ['heart', 'bow', 'clap', 'fists', 'shy'], praise: ['shy', 'flex', 'bow', 'fists', 'disco'],
+  greet: ['bow', 'salute', 'clap', 'fists'], bye: ['bow', 'salute'], thanks: ['heart', 'bow', 'clap', 'fists', 'shy'], praise: ['shy', 'flex', 'bow', 'fists', 'disco'],
   love: ['heart', 'shy', 'clap', 'twist'], laugh: ['laugh', 'clap', 'facepalm'], sad: ['heart', 'tilt', 'bow'], angry: ['tilt', 'heart', 'bow', 'think'], rude: ['facepalm', 'shake', 'shrug'],
   confused: ['tilt', 'shrug', 'think'], bored: ['stretch', 'shrug', 'shuffle', 'robot'], excited: ['fists', 'pogo', 'pump', 'clap', 'disco'], agree: ['nod', 'clap', 'point', 'salute'],
   disagree: ['shake', 'shrug', 'think'], sorry: ['heart', 'shake', 'bow'], help: ['salute', 'point', 'nod'], who: ['point', 'flex', 'bow', 'robot'], food: ['think', 'fists', 'shy'],
-  tired: ['stretch', 'tilt', 'bow'], music: ['shuffle', 'disco', 'robot', 'floss', 'wave'], money: ['shrug', 'shake', 'think'], weather: ['point', 'think', 'shrug'], festive: ['clap', 'fists', 'hail', 'twist'],
-  birthday: ['clap', 'pogo', 'fists', 'pump'], space: ['think', 'point', 'tilt', 'shake'], test: ['salute', 'hail', 'nod', 'point'], brag: ['clap', 'fists', 'bow', 'pump'],
-  lunch: ['eat', 'shrug', 'hail'], smoke: ['shrug', 'shy', 'nod'],
+  tired: ['stretch', 'tilt', 'bow'], music: ['shuffle', 'disco', 'robot', 'floss', 'wave'], money: ['shrug', 'shake', 'think'], weather: ['point', 'think', 'shrug'], festive: ['clap', 'fists', 'twist'],
+  birthday: ['clap', 'pogo', 'fists', 'pump'], space: ['think', 'point', 'tilt', 'shake'], test: ['salute', 'nod', 'point'], brag: ['clap', 'fists', 'bow', 'pump'],
+  lunch: ['eat'], smoke: ['shrug', 'shy', 'nod'],
   other: ['nod', 'think', 'tilt', 'shrug', 'point', 'clap'],
 };
 

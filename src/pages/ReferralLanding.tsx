@@ -98,13 +98,15 @@ export default function ReferralLanding() {
     let cancelled = false;
     (async () => {
       // @ts-ignore - new table not in generated types
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("affiliate_codes" as never)
         .select("share_name,owner_address,landing_headline,landing_message,landing_cta_label,landing_destination,landing_ctas")
         .eq("code", code)
         .eq("active", true)
-        .maybeSingle() as unknown as { data: { share_name: string | null; owner_address: string; landing_headline: string | null; landing_message: string | null; landing_cta_label: string | null; landing_destination: string | null; landing_ctas: unknown } | null };
+        .maybeSingle() as unknown as { error: unknown; data: { share_name: string | null; owner_address: string; landing_headline: string | null; landing_message: string | null; landing_cta_label: string | null; landing_destination: string | null; landing_ctas: unknown } | null };
       if (cancelled) return;
+      // No such code: there is no picture to wait for.
+      if (!data && !error) setImgRetry(4);
       if (data) {
         const headline = ownLandingHeadline(data.landing_headline);
         setHasCustomHeadline(Boolean(headline));

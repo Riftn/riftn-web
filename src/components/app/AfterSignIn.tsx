@@ -26,6 +26,7 @@ import {
   takeAfterSignIn,
   takeSheetAfterLeave,
 } from '@/lib/after-sign-in';
+import { ASK_SIGN_IN_EVENT, type AskSignInOptions } from '@/lib/ask-sign-in';
 import { SIGN_IN_WALL_EVENT } from '@/lib/sign-in-wall';
 
 /** Long enough for the page under the sheet to re-render as signed in. */
@@ -60,6 +61,28 @@ export function AfterSignIn() {
     window.addEventListener(SIGN_IN_WALL_EVENT, onWall);
     return () => window.removeEventListener(SIGN_IN_WALL_EVENT, onWall);
   }, []);
+
+  // Code with no hold on the auth context (hooks, stages, live chat) asking for
+  // an account: lib/ask-sign-in. While a saved session is still being restored
+  // the ask waits, so nobody with an account is asked to sign in again.
+  const askedRef = useRef<AskSignInOptions | null>(null);
+  useEffect(() => {
+    const onAsk = (event: Event) => {
+      const options = (event as CustomEvent<AskSignInOptions>).detail ?? {};
+      const { isAuthenticated: authed, isLoading: loading, openLoginModal: open } = latest.current;
+      if (authed) return;
+      if (loading) askedRef.current = options;
+      else open(options);
+    };
+    window.addEventListener(ASK_SIGN_IN_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_SIGN_IN_EVENT, onAsk);
+  }, []);
+  useEffect(() => {
+    if (isLoading) return;
+    const asked = askedRef.current;
+    askedRef.current = null;
+    if (asked && !isAuthenticated) latest.current.openLoginModal(asked);
+  }, [isLoading, isAuthenticated]);
 
   // 1. Signed-out taps: remember the button, and keep account-only links in place.
   useEffect(() => {

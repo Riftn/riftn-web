@@ -22,6 +22,7 @@ import { deletePost } from '@/lib/api/dehub';
 import { markPostDeleted } from '@/lib/deleted-posts-store';
 import { deletePosts, selectRange, togglePost } from '@/lib/post-selection';
 import { loadArrangeRows, type ArrangeRow } from './ProfileArrangeSheet';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './profile-arrange.css';
 
 /** Far more than the arrange sheet: clearing out an old channel is the point here. */
@@ -134,7 +135,7 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
         </button>
       </div>
       <div data-vaul-no-drag className="pa-scroll">
-        {state === 'loading' && rows.length === 0 && <p className="pa-note">{t('common.loading', 'Loading...')}</p>}
+        {state === 'loading' && rows.length === 0 && <PageRowsLoading rows={5} label={t('common.loading', 'Loading...')} className="py-3" />}
         {state === 'failed' && <p className="pa-note">{t('profile.arrange.loadFailed', 'Could not load your posts. Close this and try again.')}</p>}
         {state === 'ready' && rows.length === 0 && <p className="pa-note">{t('profile.select.empty', 'You have no posts yet.')}</p>}
         {rows.length > 0 && (

@@ -1,4 +1,5 @@
 import { FractionPostNumber } from './FractionPostNumber';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -43,7 +44,7 @@ export function MakeOfferDrawer({ tokenId, postTitle, chainId, targetSeller, ope
 
   const handleSubmit = async () => {
     if (!walletAddress) {
-      toast.error(t('fractions.signInFirst'));
+      askSignIn();
       return;
     }
     if (targetSeller && walletAddress.toLowerCase() === targetSeller.toLowerCase()) {

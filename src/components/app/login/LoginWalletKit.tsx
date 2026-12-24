@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { WalletButton, RainbowKitProvider, darkTheme } from '@rainbow-me/rainbowkit';
 import '@rainbow-me/rainbowkit/styles.css';
 import { Button } from '@/components/ui/button';
+import { keepWalletConnectUsable } from '@/lib/walletconnect-modal';
 
 export type KitWallet = 'trust' | 'walletconnect';
 
@@ -41,6 +42,8 @@ function RunQueued({ ready, queued, onTaken, onConnect, connect }: LoginWalletKi
 
 export function LoginWalletKit({ queued, onTaken, onConnect }: LoginWalletKitProps) {
   const { t } = useTranslation();
+
+  useEffect(keepWalletConnectUsable, []);
 
   // The curated connectors are not in the boot config (lib/wagmi-wallets):
   // WalletButton throws "Connector not found" for a wallet that is missing,

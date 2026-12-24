@@ -1058,7 +1058,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       // way, so nothing about the broadcast waits on a transaction.
       if (mintingThisStream) {
         if (!mintResponse.v || !mintResponse.r || !mintResponse.s) {
-          throw new Error(t("copy.846b108641a7", { defaultValue: "Invalid signature data from backend" }));
+          throw new Error(t("copy.846b108641a7", { defaultValue: "We couldn't confirm your sign-in. Try again." }));
         }
 
         logger.info('Executing on-chain mint...', { tokenId });
@@ -1163,7 +1163,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
       if (wasDismissed()) return;
       if (!streamKey) {
-        throw new Error(t("copy.a0bc0ef4d39e", { defaultValue: "Stream key not available yet. The backend may still be provisioning your stream. Please try again in a moment." }));
+        throw new Error(t("copy.a0bc0ef4d39e", { defaultValue: "Your stream key isn't ready yet. Try again in a moment." }));
       }
 
       // Step 5: Activate stream in Riftn backend + get ingest URL

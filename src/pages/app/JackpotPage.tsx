@@ -120,6 +120,8 @@ export default function JackpotPage() {
   const enter = useEnterJackpot();
   const clock = useCountdown(data?.drawAt, data?.offset ?? 0);
   const drawn = data?.status === 'drawn' || data?.status === 'paid';
+  // Until the first answer the card keeps the room of an open draw, so nothing below it moves.
+  const waiting = status.isLoading;
   const proof = useJackpotProof(!!data, data?.status);
   const [verify, setVerify] = useState<'idle' | 'busy' | 'ok' | 'bad'>('idle');
 
@@ -259,15 +261,22 @@ export default function JackpotPage() {
             <div className="mt-4 text-center" data-jackpot-pot>
               <span className="block text-[12px] font-semibold uppercase tracking-wide text-white/70">{tx('potLabel')}</span>
               <span className="mt-1 inline-flex items-center gap-2 text-[40px] font-extrabold leading-none tabular-nums" style={{ color: GOLD, textShadow: '0 0 24px rgba(243,201,105,0.35)' }}>
-                <DhbAmount amount={formatTokens(data?.pot ?? '0', lang)} iconClassName="h-8 w-8" />
+                {waiting ? <span className="theme-skeleton h-10 w-40 rounded-lg" /> : <DhbAmount amount={formatTokens(data?.pot ?? '0', lang)} iconClassName="h-8 w-8" />}
               </span>
             </div>
 
             <div className="mt-4 grid grid-cols-3 gap-2">
-              <Stat label={tx('peopleLabel')}>{formatCount(data?.participants ?? 0)}</Stat>
+              <Stat label={tx('peopleLabel')}>{waiting ? '–' : formatCount(data?.participants ?? 0)}</Stat>
               <Stat label={tx('entryLabel')}><DhbAmount amount={entryText} /></Stat>
               <Stat label={tx('chanceLabel')}>{data?.you?.chance ? formatChance(data.you.chance, lang) : '–'}</Stat>
             </div>
+
+            {waiting ? (
+              <div className="mt-4" aria-hidden="true">
+                <div className="theme-skeleton h-[118px] rounded-[10px]" />
+                <div className="theme-skeleton mt-4 h-[42px] rounded-[10px]" />
+              </div>
+            ) : null}
 
             {data?.status === 'open' ? (
               <div className="mt-4">
@@ -345,6 +354,20 @@ export default function JackpotPage() {
         ) : null}
 
         {inviting && open && isAuthenticated ? <JackpotInvite onClose={() => setInviting(false)} /> : null}
+
+        {waiting ? (
+          <PageSection title={tx('nftTitle')} className="mt-3" aria-hidden>
+            <p className="text-[13px] leading-snug opacity-80">{tx('nftBody')}</p>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {[0, 1].map((i) => (
+                <div key={i}>
+                  <div className="theme-skeleton aspect-square w-full rounded-[10px]" />
+                  <div className="theme-skeleton mt-1.5 h-[18px] w-2/3 rounded" />
+                </div>
+              ))}
+            </div>
+          </PageSection>
+        ) : null}
 
         {data?.nfts ? (
           <PageSection title={tx('nftTitle')} className="mt-3" data-jackpot-nfts>

@@ -625,7 +625,7 @@ export default function ArcadeGratitudePage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-start">
             <div className="flex flex-1 flex-col items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-14 text-center ring-1 ring-white/[0.06]">
               <p className="text-sm text-zinc-400">{t('games.signInToPlay', { defaultValue: 'Sign in to play with friends.' })}</p>
-              <button type="button" onClick={() => void connect()} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black">
+              <button type="button" onClick={() => void connect()} className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-white px-5 text-sm font-semibold text-black">
                 {t('games.signIn', { defaultValue: 'Sign in' })}
               </button>
             </div>

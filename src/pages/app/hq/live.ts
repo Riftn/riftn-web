@@ -40,14 +40,30 @@ export const covering = (items: Work[], chosen: readonly App[]) => items.filter(
 export const newest = (items: Work[]) =>
   items.reduce<Work | undefined>((best, work) => !best || Date.parse(work.at) > Date.parse(best.at) ? work : best, undefined);
 
-/** What went live since the last look. On the first look, only something from the last ten minutes counts. */
-export function landed(live: Live, seen: Set<string>, first: boolean): Channel[] {
-  return (['site', 'phones'] as const).filter(channel => {
-    const release = live.releases?.[channel];
-    if (!release || seen.has(channel + release.id)) return false;
-    seen.add(channel + release.id);
-    return first ? !!release.at && Date.parse(live.asOf) - Date.parse(release.at) < 10 * 60000 : [...seen].filter(id => id.startsWith(channel)).length > 1;
+const PARTIES = 'riftn.hqParties';
+/** A launch you missed is only still a party for a little while, and coming back again and again is no party at all. */
+const MISSED = { within: 10 * 60000, apart: 3 * 3600000 };
+const parties = (): { had: string[]; late: number } => {
+  try {
+    const kept = JSON.parse(localStorage.getItem(PARTIES) || 'null');
+    if (Array.isArray(kept?.had)) return { had: kept.had, late: Number(kept.late) || 0 };
+  } catch { /* As if it were the first time. */ }
+  return { had: [], late: 0 };
+};
+
+/** What went live since the last look, each only once for you, also after a refresh. On the first look, only one you just missed counts. */
+export function landed(live: Live, seen: Set<string>, first: boolean, now = Date.now()): Channel[] {
+  const { had, late } = parties();
+  const all = (['site', 'phones'] as const).filter(channel => live.releases?.[channel]), name = (channel: Channel) => channel + live.releases![channel]!.id;
+  const news = all.filter(channel => {
+    if (seen.has(name(channel))) return false;
+    seen.add(name(channel));
+    if (had.includes(name(channel))) return false;
+    const { at } = live.releases![channel]!;
+    return first ? now - late > MISSED.apart && !!at && Date.parse(live.asOf) - Date.parse(at) < MISSED.within : [...seen].filter(id => id.startsWith(channel)).length > 1;
   });
+  try { localStorage.setItem(PARTIES, JSON.stringify({ had: [...new Set([...had, ...all.map(name)])].slice(-20), late: first && news.length ? now : late })); } catch { /* This visit only. */ }
+  return news;
 }
 
 /** Measured against the feed's own clock, so a phone set wrong still reads right. */

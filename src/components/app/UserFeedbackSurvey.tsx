@@ -36,6 +36,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { toast } from 'sonner';
 import { OverlayOpenTracker } from '@/lib/overlay-open';
+import { hasSignedInThisVisit } from '@/lib/sign-in-handoff';
 
 /** Bump to run a new round. Round 1 = the original five questions. */
 const SURVEY_VERSION = 3;
@@ -120,7 +121,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
     if (completed) return;
 
     const isNewAccount = sessionStorage.getItem('dehub_is_new_account');
-    if (isNewAccount === 'true') return;
+    if (isNewAccount === 'true' || hasSignedInThisVisit()) return;
 
     // Check DB to ensure they haven't already submitted (handles cross-device).
     // The wallet header is required now: the read policy on this table was
@@ -146,8 +147,11 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
           localStorage.setItem(dismissedKey, 'true');
           return;
         }
-        // Small delay so login flow completes first
-        setTimeout(() => { if (!cancelled) setShow(true); }, 2000);
+        // After the first paint, and never on top of a sheet or a viewer that
+        // is already up: it waits for the next visit instead.
+        setTimeout(() => {
+          if (!cancelled && !document.querySelector('[role="dialog"], [role="alertdialog"]')) setShow(true);
+        }, 2000);
       } catch {
         // On error, don't show survey
       }
@@ -209,18 +213,20 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
     setShow(false);
   };
 
-  if (!show) return null;
-
   return (
     <AnimatePresence>
-      <OverlayOpenTracker />
-      <motion.div
+      {show && <motion.div
+        key="survey"
+        role="dialog"
+        aria-modal="true"
+        aria-label={_copy("copy.b1bfab35b286", { defaultValue: "Quick Feedback" })}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
         onClick={handleDismiss}
       >
+        <OverlayOpenTracker />
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -331,7 +337,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
             </button>
           </div>
         </motion.div>
-      </motion.div>
+      </motion.div>}
     </AnimatePresence>
   );
 }

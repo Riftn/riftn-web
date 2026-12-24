@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import i18n from '@/i18n';
 import { useAuth } from '@/contexts/AuthContext';
+import { hasSignedInThisVisit } from '@/lib/sign-in-handoff';
 import { hasNoAvatar, isAvatarPromptDue, recordAvatarPromptShown } from '@/lib/avatar-prompt';
 
 const AvatarPromptSheet = lazy(() => import('./AvatarPromptSheet'));
@@ -23,7 +24,7 @@ let askedThisOpen = false;
 /**
  * Renders nothing until a signed-in account with no profile picture has sat on
  * a feed for a few seconds, then offers the "Add a profile photo" sheet. The
- * schedule (once per open, skipped on the sign-up open, three times at most,
+ * schedule (once per open, skipped on the visit they signed in, three times at most,
  * three days apart) lives in lib/avatar-prompt. Mounted at the App root next to
  * <NotificationsPromptToast />.
  */
@@ -41,7 +42,7 @@ export function AvatarPrompt() {
 
   useEffect(() => {
     if (!eligible || askedThisOpen || !address) return;
-    if (!isAvatarPromptDue(address)) return;
+    if (hasSignedInThisVisit() || !isAvatarPromptDue(address)) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       if (cancelled || askedThisOpen || document.hidden) return;

@@ -15,6 +15,7 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -153,7 +154,7 @@ function ThreadEntry({
   const handleReact = async (reaction: PostReaction) => {
     if (isOwn) return;
     if (!isAuthenticated) {
-      toast.error(t('comments.logInToReact'));
+      askSignIn();
       return;
     }
     const previous =

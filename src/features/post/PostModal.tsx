@@ -335,9 +335,14 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     }
   }, [isOpen, initialPoll]);
 
-  // Process initial files when modal opens with pending files
+  // Process initial files when modal opens with pending files. Each list once:
+  // the handler changes with the media it adds, and running again added the
+  // same picture until the limit.
+  const takenFiles = useRef<FileList | null>(null);
   useEffect(() => {
-    if (isOpen && initialFiles && initialFiles.length > 0) {
+    if (!isOpen) takenFiles.current = null;
+    else if (initialFiles && initialFiles.length > 0 && takenFiles.current !== initialFiles) {
+      takenFiles.current = initialFiles;
       actions.handleFileDrop(initialFiles);
       onFilesProcessed?.();
     }

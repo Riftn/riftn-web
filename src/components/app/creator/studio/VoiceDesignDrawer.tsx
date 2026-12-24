@@ -1,4 +1,5 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { askSignIn } from '@/lib/ask-sign-in';
 /**
  * Voice design.
  * =============
@@ -153,7 +154,7 @@ export function VoiceDesignDrawer({
       return;
     }
     if (!walletAddress) {
-      toast.error(t('creator.voiceSignInToSave'));
+      askSignIn();
       return;
     }
     setSaving(true);

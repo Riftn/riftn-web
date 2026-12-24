@@ -1,4 +1,5 @@
 import { useReactionJump } from '@/hooks/use-reaction-jump';
+import { PUBLIC_SHARE_KEY } from '@/lib/shared-in';
 import { outsidePosition } from '@/lib/global-chat-reactions';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -1202,15 +1203,14 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             onClick={() => { void jumpTo(pinnedMessage.id).then((found) => { if (found) focusRow(pinnedMessage.id); }); }}
             className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
           >
-            <span data-chat-pinned-accent className="h-8 w-[3px] shrink-0 rounded-full" />
+            <Pin className="h-4 w-4 shrink-0 opacity-60" />
             <span className="min-w-0 flex-1">
-              <span data-chat-pinned-label className="block text-[11px] font-semibold leading-tight">{_copy('copy.2aa60e3c77ee', { defaultValue: 'Pinned Message' })}</span>
+              <span data-chat-pinned-label className="block text-[11px] font-semibold leading-tight">{_copy('copy.2aa60e3c77ee', { defaultValue: 'Pinned message' })}</span>
               <span className="block truncate text-[13px] leading-snug opacity-80">
                 {pinnedMessage.userName ? <span className="font-semibold">{pinnedMessage.userName}: </span> : null}
                 {pinnedMessage.content || _copy('copy.2bc85f36b3e4', { defaultValue: '📎 Media' })}
               </span>
             </span>
-            <Pin className="h-4 w-4 shrink-0 opacity-60" />
           </button>
           {isModerator && (
             <button
@@ -1391,6 +1391,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           replyTo={replyTo}
           onCancelReply={handleCancelReply}
           draftKey={selectedRoomId ? `room:${selectedRoomId}` : null}
+          sharedInKey={!embedded && isAuthenticated && selectedRoomId && selectedRoomId === rooms[0]?.id ? PUBLIC_SHARE_KEY : null}
           incomingLink={selectedRoomId && selectedRoomId === rooms[0]?.id ? sharedLiveUrl : undefined}
           onIncomingLinkApplied={clearSharedLive}
           phoneB={phoneB}

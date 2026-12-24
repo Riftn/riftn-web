@@ -2,6 +2,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .home-skeleton-block { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
 }
+/* Off-screen feed slots keep their loading shape still. */
+[data-feed-mounted="false"] .home-skeleton-block { animation: none; }
 .home-skeleton-island { display: none; }
 @media (max-width: 1023px) {
   html[data-theme="immersive"] [data-home-skeleton-nav] { display: none; }

@@ -16,6 +16,7 @@ import { isChristmasDecorSeason } from '@/lib/christmas-decor';
 export const THEME_KEY = 'dehub.theme';
 export const DEFAULT_THEME_KEY = 'dehub.defaultTheme';
 const NOTICE_KEY = 'dehub.winterNotice';
+const FIRST_VISIT = 'first-visit';
 
 function read(key: string): string | null {
   try { return window.localStorage.getItem(key); } catch { return null; }
@@ -47,6 +48,10 @@ function accountChoseSystem(): boolean {
 export function startingTheme(): string {
   let saved = read(THEME_KEY);
   if (read(DEFAULT_THEME_KEY) === null) {
+    // Every device that opened Riftn before had a theme saved. No theme means
+    // a first visit, and "a new look" says nothing to someone who never saw
+    // the old one: they hear about it once they are signed in.
+    if (saved === null && read(NOTICE_KEY) === null) write(NOTICE_KEY, FIRST_VISIT);
     if (saved === 'system' && !accountChoseSystem()) {
       saved = null;
       write(THEME_KEY, null);
@@ -70,8 +75,10 @@ export function savePickedTheme(value: string) {
 }
 
 /** True until the toast about the Winter Drops default has shown to someone who did not pick it. */
-export function winterNoticeDue(): boolean {
-  return !read(THEME_KEY) && read(DEFAULT_THEME_KEY) === 'winter' && read(NOTICE_KEY) === null;
+export function winterNoticeDue(signedIn = false): boolean {
+  const notice = read(NOTICE_KEY);
+  return !read(THEME_KEY) && read(DEFAULT_THEME_KEY) === 'winter' &&
+    (notice === null || (signedIn && notice === FIRST_VISIT));
 }
 /**
  * True until someone who picked another theme has been asked to get festive,
@@ -79,7 +86,7 @@ export function winterNoticeDue(): boolean {
  * off is never asked to put it back on.
  */
 export function festiveInviteDue(theme: string, now?: Date): boolean {
-  return theme !== 'winter' && isChristmasDecorSeason(now) && read(NOTICE_KEY) === null;
+  return theme !== 'winter' && isChristmasDecorSeason(now) && [null, FIRST_VISIT].includes(read(NOTICE_KEY));
 }
 export function markWinterNoticeSeen() {
   write(NOTICE_KEY, '1');

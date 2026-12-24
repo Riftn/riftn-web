@@ -12,6 +12,7 @@
  * message itself, so nothing here can show it to someone who has not paid.
  */
 import { useContext, useEffect, useState } from 'react';
+import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Lock, LockOpen, Check, Play, FileText, Download } from 'lucide-react';
@@ -161,7 +162,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
     if (paying || !status?.payTo) return;
     const me = auth?.walletAddress;
     if (!me) {
-      toast.error(t('dmPaidLock.lockedSignIn', 'Sign in to unlock this.'));
+      askSignIn();
       return;
     }
     setPaying(true);
@@ -209,7 +210,7 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
     if (paying || !status?.payTo) return;
     const me = auth?.walletAddress;
     if (!me) {
-      toast.error(t('dmPaidLock.lockedSignIn', 'Sign in to unlock this.'));
+      askSignIn();
       return;
     }
     setPaying(true);

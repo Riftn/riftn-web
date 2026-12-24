@@ -111,7 +111,7 @@ export function InviteCodeClaimCard({ className = '' }: { className?: string }) 
             autoComplete="off"
             spellCheck={false}
             maxLength={200}
-            className="h-11 min-w-0 flex-1 rounded-xl"
+            className="h-11 min-w-0 flex-1 rounded-xl bg-white/[0.06]"
           />
           <Button type="submit" disabled={busy || !code.trim()} className="h-11 shrink-0 rounded-xl px-5">
             {t('inviteClaim.add', { defaultValue: 'Add' })}

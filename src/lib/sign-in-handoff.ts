@@ -12,6 +12,7 @@ export type SignInSheetState = 'closed' | 'waiting' | 'open';
 
 let state: SignInSheetState = 'closed';
 const listeners = new Set<() => void>();
+let signedInThisVisit = false;
 // Per mounted sheet, not one shared value: the sheet can be mounted twice for
 // a moment (a warm copy handing over to the live one), and the copy that is
 // leaving must not be able to mark the one that is staying as closed.
@@ -25,6 +26,7 @@ function recompute(): void {
   }
   if (next === state) return;
   state = next;
+  if (next === 'waiting') signedInThisVisit = true;
   listeners.forEach((l) => l());
 }
 
@@ -43,3 +45,10 @@ function subscribe(listener: () => void): () => void {
 export function useSignInSheetState(): SignInSheetState {
   return useSyncExternalStore(subscribe, () => state, () => 'closed');
 }
+
+/**
+ * Whether the person signed in since this page was loaded. Anything that asks
+ * them for something (a survey, a photo) waits for their next visit: they came
+ * in to do something, and have just answered enough questions.
+ */
+export const hasSignedInThisVisit = (): boolean => signedInThisVisit;
