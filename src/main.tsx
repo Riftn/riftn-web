@@ -65,6 +65,7 @@ import "./styles/pinned-community-stage.css";
 import "./styles/grid-hover.css";
 import "./styles/notifications-feed.css";
 import "./styles/desktop-kit.css";
+import "./styles/clear-frost.css";
 import "./styles/feed-separator.css";
 import "./styles/legacy-open.css";
 import "./styles/solid-page-tops.css";
