@@ -1,0 +1,7 @@
+.hq-arrival { position:fixed;inset:0;z-index:10000;color:#fff; }
+.hq-arrival canvas { display:block;width:100%;height:100%; }
+.hq-arrival[data-open] { pointer-events:none; }
+/* Only for a slow connection. */
+.hq-arrival button { position:absolute;left:50%;bottom:max(env(safe-area-inset-bottom),22px);transform:translateX(-50%);min-height:42px;padding:8px 18px;border-radius:12px;border:1px solid #ffffff3d;background:#0a0f19cc;color:#fff;font-size:14px;white-space:nowrap;cursor:pointer;visibility:hidden;animation:hq-slow 0s 7s forwards; }
+.hq-arrival[data-open] button { display:none; }
+@keyframes hq-slow { to { visibility:visible; } }
