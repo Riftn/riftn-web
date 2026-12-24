@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { usePostMenuContext } from '@/lib/post-menu';
 /**
  * Quoted Post Embed Component
  * ============================
@@ -258,6 +259,15 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
   const quotedMedia = resolveQuotedPostMedia(quotedPost);
   const soundUrl = soundtrack.soundtrackUrl && !quotedMedia.gated ? soundtrack.soundtrackUrl : undefined;
   const sound = useImageSoundtrack(soundUrl, soundAnchor, !!soundUrl, `quote-${quotedPost.tokenId}`);
+  // Right-click on the quote is about the quoted post, not the one around it.
+  const onPostContextMenu = usePostMenuContext(() => ({
+    id: String(quotedPost.tokenId),
+    authorId: quotedPost.minter || quotedPost.minterUser?.address,
+    authorName: quotedPost.minterUser?.displayName || quotedPost.minterDisplayName,
+    authorHandle: quotedPost.minterUser?.username || quotedPost.minterUsername,
+    text: quotedMedia.gated ? null : [quotedPost.name, stripSoundtrackTag(quotedPost.description || '')].filter(Boolean).join('\n\n'),
+    isLivePost: quotedMedia.isLive,
+  }));
   const isQuotedAuthor =
     !!walletAddress && !!quoteTokenId &&
     (quotedPost.minter || quotedPost.minterUser?.address || '').toLowerCase() === walletAddress.toLowerCase();
@@ -335,6 +345,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
   return (
     <div
       onClick={compact ? undefined : handleClick}
+      onContextMenu={compact ? undefined : onPostContextMenu}
       data-glass-embed
       className={`border border-foreground/20 rounded-2xl overflow-hidden cursor-pointer hover:bg-foreground/[0.04] transition-colors ${className || ''}`}
     >

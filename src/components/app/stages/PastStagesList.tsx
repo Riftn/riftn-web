@@ -252,7 +252,7 @@ export function PastStagesList({
             <div
               key={space.id}
               data-page-bento
-              data-recorded-stage
+              data-item-menu={stagePath} data-recorded-stage
               data-stage-card="past"
               style={stageRoomStyle(space.id)}
               // The whole card opens the stage's own page. Anything that does

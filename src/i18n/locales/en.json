@@ -3202,6 +3202,7 @@
     "blurMomentsDesc": "Other people's Stories stay blurred on Home until you open them."
   },
   "common": {
+    "selectText": "Select text",
     "play": "Play",
     "changesConfirmed": "Changes confirmed",
     "showMore": "Show more",

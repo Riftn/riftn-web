@@ -7,8 +7,8 @@ export const desks = [
 ] as const;
 
 export function walkable(x: number, z: number) {
-  return Math.abs(x) < 5.1 && Math.abs(z) < 8.6 &&
-    !(Math.abs(x)>4.78 && [-7.95,-.22,5.05].some(plant=>Math.abs(z-plant)<.59)) &&
+  return Math.abs(x) < 6.25 && Math.abs(z) < 8.6 &&
+    !(Math.abs(x)>5.98 && [-7.95,-.22,5.05].some(plant=>Math.abs(z-plant)<.59)) &&
     desks.every(d => z > d.z + 1.02 || z < d.z - 1.16 || Math.abs(x - d.x) > 1.68);
 }
 

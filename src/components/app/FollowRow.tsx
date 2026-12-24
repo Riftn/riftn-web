@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 /**
  * Follow Row
  * ==========
@@ -45,6 +46,7 @@ function FollowRowInner({ user, phase, onOpen, onFollow, meta, followedLabel }: 
       data-followed={followed || undefined}
       role="button"
       tabIndex={0}
+      {...personMenu(user.username, user.address)}
       onClick={() => onOpen(user)}
       onKeyDown={(e) => { if (e.key === 'Enter') onOpen(user); }}
       className="flex w-full cursor-pointer items-center gap-3 py-2 text-left"

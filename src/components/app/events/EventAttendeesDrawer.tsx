@@ -6,6 +6,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -145,7 +146,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
             return (
               <button
                 key={a.id}
-                onClick={() => { onOpenChange(false); navigate(profilePath(handle || a.wallet_address)); }}
+                {...personMenu(handle, a.wallet_address)} onClick={() => { onOpenChange(false); navigate(profilePath(handle || a.wallet_address)); }}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/[0.05] transition-colors"
               >
                 <Avatar className="w-9 h-9">

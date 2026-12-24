@@ -48,12 +48,36 @@ function mark(g: CanvasRenderingContext2D, x: number, y: number, tall: number, f
   }
   g.shadowBlur = 0;
 }
-/** The outline of one of the station's frames. */
+/** The dome's outline, right-hand half from the floor up, as in station.ts. */
+const dome = [[0.89, 1], [1, 0.67], [1, 0.09], [0.91, -0.4], [0.65, -0.8], [0.26, -1]];
+/** One of the dome's frames. */
 function frame(x: number, y: number, w: number, h: number) {
   const path = new Path2D();
-  [[-0.82, 1], [-1, 0.42], [-0.78, -0.62], [-0.4, -1], [0.4, -1], [0.78, -0.62], [1, 0.42], [0.82, 1]].forEach(([a, b], i) => path[i ? 'lineTo' : 'moveTo'](x + a * w, y + b * h));
+  [...dome.map(([a, b]) => [-a, b]), ...[...dome].reverse()].forEach(([a, b], i) => path[i ? 'lineTo' : 'moveTo'](x + a * w, y + b * h));
   path.closePath();
   return path;
+}
+/** Night over the glass: the same stars every time. */
+function stars({ g, wide, tall, time }: Moment, strength: number, foot = 0.6) {
+  g.fillStyle = '#e1ecff';
+  const before = g.globalAlpha;
+  for (let i = 0; i < 90; i++) {
+    const a = Math.sin(i * 91.7) * 43758.5453, b = Math.sin(i * 47.3) * 24634.6345, x = a - Math.floor(a), y = b - Math.floor(b);
+    g.globalAlpha = before * strength * (0.25 + 0.55 * ((i * 7) % 10) / 10) * (0.8 + 0.2 * Math.sin(time * 1.4 + i)) * (1 - y * 0.75);
+    g.beginPath(); g.arc(x * wide, y * tall * foot, 0.7 + (i % 4) * 0.36, 0, 7); g.fill();
+  }
+  g.globalAlpha = before;
+}
+/** The curved screen at the back of the room. */
+function screen(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, on: number, sharp: number) {
+  const path = new Path2D(), top = h * 0.86, r = h * 0.12;
+  path.moveTo(x - w + r, y - h); path.quadraticCurveTo(x, y - top + h * 0.12, x + w - r, y - h); path.quadraticCurveTo(x + w, y - h, x + w, y - h + r);
+  path.lineTo(x + w, y + h - r); path.quadraticCurveTo(x + w, y + h, x + w - r, y + h); path.quadraticCurveTo(x, y + top - h * 0.12, x - w + r, y + h);
+  path.quadraticCurveTo(x - w, y + h, x - w, y + h - r); path.lineTo(x - w, y - h + r); path.quadraticCurveTo(x - w, y - h, x - w + r, y - h); path.closePath();
+  const glass = g.createLinearGradient(x - w, y - h, x + w, y + h);
+  glass.addColorStop(0, `rgba(38,92,112,${0.18 + 0.5 * on})`); glass.addColorStop(0.55, `rgba(18,28,48,${0.3 + 0.55 * on})`); glass.addColorStop(1, `rgba(74,54,120,${0.18 + 0.5 * on})`);
+  g.fillStyle = glass; g.fill(path);
+  g.lineWidth = Math.max(1, h * 0.014); g.strokeStyle = `rgba(150,226,255,${0.18 + 0.75 * on})`; g.shadowColor = '#7fdcff'; g.shadowBlur = 18 * on * sharp; g.stroke(path); g.shadowBlur = 0;
 }
 function brand({ g, logo }: Moment, x: number, y: number, w: number) {
   if (logo.complete && logo.naturalWidth) g.drawImage(logo, x, y, w, w * 213 / 976);
@@ -62,7 +86,7 @@ function say({ g, wide }: Moment, text: string, y: number, size: number, color =
   g.font = `600 ${size}px ${FONT}`; g.textAlign = 'center'; g.fillStyle = color; g.fillText(text, wide / 2, y, wide * 0.86); g.textAlign = 'left';
 }
 
-/** A. Station doors with the mark for a lock. A ring of light closes round it, and they slide apart. */
+/** A. The doors of the dome, with the mark for a lock. A ring of light closes round it, and they slide apart. */
 function airlock(moment: Moment) {
   const { g, wide, tall, sharp, time, loaded, open, words } = moment;
   const phone = wide < tall, middle = wide / 2, y = tall * 0.47, lock = phone ? Math.min(150, wide * 0.38) : Math.min(190, tall * 0.26);
@@ -100,6 +124,19 @@ function airlock(moment: Moment) {
     if (lit) { g.globalAlpha = lit; mark(g, middle, y, lock * 0.95, '#fff', 22 * sharp, drop); g.globalAlpha = 1; }
     g.restore();
   }
+  // The arch the doors stand in, with the night above it. You walk through it as they open.
+  const step = 1 + heave(open, 0.6, 1.8) * 1.1, w = (phone ? 0.74 : 0.485) * wide * step, h = tall * 0.5 * step, cy = tall * 0.53, arch = 1 - soft(open, 1.1, 1.7);
+  if (arch) {
+    g.globalAlpha = arch;
+    const outside = new Path2D(); outside.rect(0, 0, wide, tall); outside.addPath(frame(middle, cy, w, h));
+    g.save(); g.clip(outside, 'evenodd');
+    const night = g.createLinearGradient(0, 0, 0, tall); night.addColorStop(0, '#04080f'); night.addColorStop(1, '#0a2230'); g.fillStyle = night; g.fillRect(0, 0, wide, tall);
+    stars(moment, 1); g.restore();
+    g.lineJoin = 'round';
+    for (const [thick, color, shrink] of [[phone ? 20 : 30, '#1d2636', 1], [phone ? 9 : 13, '#9aa6ba', 0.985]] as const) { g.lineWidth = thick; g.strokeStyle = color; g.stroke(frame(middle, cy, w * shrink, h * shrink)); }
+    g.lineWidth = 3; g.strokeStyle = LIGHT; g.shadowColor = HALO; g.shadowBlur = 16 * sharp; g.stroke(frame(middle, cy, w * 0.965, h * 0.965)); g.shadowBlur = 0;
+    g.globalAlpha = 1;
+  }
   const spill = soft(open, 0.15, 0.55) * (1 - soft(open, 1, 1.6));
   if (spill) {
     const light = g.createLinearGradient(middle - apart - 90, 0, middle + apart + 90, 0);
@@ -113,19 +150,23 @@ function airlock(moment: Moment) {
   g.globalAlpha = 1;
 }
 
-/** B. The station's frames light up one by one, and then you fly through them. */
+/** B. The dome lights up frame by frame down to the screen at the back, and then you fly through it. */
 function lights(moment: Moment) {
   const { g, wide, tall, sharp, time, loaded, open, words } = moment;
   const phone = wide < tall, x = wide / 2, y = tall * (phone ? 0.47 : 0.5), count = 5, fly = clamp((open - 0.15) / 1.35) ** 2.4, gone = 1 - soft(open, 0.9, 1.45);
   g.globalAlpha = gone; g.fillStyle = '#04060b'; g.fillRect(0, 0, wide, tall);
   const haze = g.createRadialGradient(x, y, 0, x, y, Math.max(wide, tall) / 2);
   haze.addColorStop(0, `rgba(40,86,110,${0.1 + 0.5 * loaded})`); haze.addColorStop(1, 'rgba(4,6,11,0)'); g.fillStyle = haze; g.fillRect(0, 0, wide, tall);
-  const travelled = Math.sin(time * 0.6) * 0.07 + fly * 5.4;
+  stars(moment, 0.35 + 0.65 * loaded);
+  const travelled = Math.sin(time * 0.6) * 0.05 + fly * 2.95, base = phone ? 0.5 * tall : 0.6 * wide, gap = 0.45;
+  // The screen stands behind the last frame and fits inside it, so no frame ever crosses it.
+  const far = 1 + (count - 1) * gap, closer = far / (far + 0.12 - travelled), sw = base / far * 0.8, lit = soft(loaded, 0, 0.5);
+  screen(g, x, y + sw * 0.05 * closer, sw * closer, sw * 0.42 * closer, lit, sharp);
   g.lineJoin = 'round';
   for (let i = count - 1; i >= 0; i--) {
-    const away = i + 1 - travelled;
+    const away = i * gap + 1 - travelled;
     if (away < 0.06) continue;
-    const near = 1.02 / away, w = (phone ? 0.5 * tall : 0.6 * wide) * near, h = tall * 0.6 * near, start = (count - 1 - i) / count * 0.92;
+    const near = 1.02 / away, w = (phone ? 0.5 * tall : 0.6 * wide) * near, h = tall * 0.6 * near, start = 0.08 + (count - 1 - i) / count * 0.84;
     const on = soft(loaded, start, start + 0.08), glow = on * (on < 1 ? 0.75 + 0.25 * Math.sin(time * 14 + i) : 1);
     g.globalAlpha = clamp((away - 0.06) / 0.4) * gone;
     g.lineWidth = 30 * near; g.strokeStyle = `rgb(${mix(9, 38, on)},${mix(13, 47, on)},${mix(21, 64, on)})`; g.stroke(frame(x, y, w, h));
@@ -135,10 +176,10 @@ function lights(moment: Moment) {
       g.stroke(frame(x, y, w * 0.94, h * 0.94)); g.shadowBlur = 0;
     }
   }
-  const width = (phone ? 138 : 236) * (1 + fly * 2);
+  const width = Math.min(phone ? 170 : 270, sw * 1.15) * closer;
   g.globalAlpha = settle(time, 0.1, 0.7) * (1 - soft(open, 0.2, 0.55)) * mix(0.5, 1, loaded);
   brand(moment, x - width / 2, y - width * 0.13, width);
-  say(moment, words.loading, y + (phone ? 138 : 236) * 0.19 + 8, phone ? 13 : 15);
+  say(moment, words.loading, y + width * 0.17 + 12, phone ? 13 : 15);
   g.globalAlpha = 1;
 }
 
@@ -149,10 +190,11 @@ function pass(moment: Moment) {
   const ok = soft(open, 0, 0.2), leave = heave(open, 0.8, 1.55), gone = 1 - soft(open, 0.9, 1.45), green = (from: number, to: number) => mix(from, to, ok);
   g.globalAlpha = gone;
   const wall = g.createRadialGradient(x, tall / 2, 0, x, tall / 2, Math.max(wide, tall) * 0.7);
-  wall.addColorStop(0, '#1c2536'); wall.addColorStop(1, '#05070d'); g.fillStyle = wall; g.fillRect(0, 0, wide, tall);
+  wall.addColorStop(0, '#16303f'); wall.addColorStop(1, '#04080f'); g.fillStyle = wall; g.fillRect(0, 0, wide, tall);
+  stars(moment, 0.9 * gone);
   g.lineJoin = 'round';
   ['#151d2b', '#2c374a', `rgba(${green(246, 120)},${green(248, 255)},${green(255, 190)},${green(0.3, 0.9)})`].forEach((color, i) => {
-    g.lineWidth = [16, 8, 2][i]; g.strokeStyle = color; g.stroke(frame(x, tall * 0.52, wide * (phone ? 0.62 : 0.36) - i * 7, tall * 0.46 - i * 7));
+    g.lineWidth = [16, 8, 2][i]; g.strokeStyle = color; g.stroke(frame(x, tall * 0.53, wide * (phone ? 0.62 : 0.4) - i * 7, tall * 0.47 - i * 7));
   });
   g.globalAlpha = 1;
   g.save(); g.translate(x, -40); g.rotate(Math.sin(time * 3.1) * 0.11 * Math.exp(-time * 0.75)); g.translate(0, 40 - tall * (1 - settle(time, 0, 0.9)) - leave * tall * 1.15);

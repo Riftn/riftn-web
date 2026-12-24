@@ -114,7 +114,7 @@ export default function BooksPage() {
     <section data-books-hero className="mt-4">
       <p className="mb-2 text-[13px] font-semibold text-zinc-400">{current ? tx('continueReading') : tx('startReading')}</p>
       <div className="flex gap-4 lg:gap-5">
-        <button type="button" onClick={() => openBook(heroBook)} className="shrink-0">
+        <button type="button" data-item-menu={`/app/book/${heroBook.slug}`} onClick={() => openBook(heroBook)} className="shrink-0">
           <BookCover book={heroBook} width={phone ? 100 : 132} />
         </button>
         <div className="flex min-w-0 flex-1 flex-col justify-center">
@@ -166,7 +166,7 @@ export default function BooksPage() {
           <button
             key={b.id}
             type="button"
-            onClick={() => (phone ? openBook(b) : setPicked(b))}
+            data-item-menu={`/app/book/${b.slug}`} onClick={() => (phone ? openBook(b) : setPicked(b))}
             onDoubleClick={() => openBook(b)}
             className={cn('w-[84px] shrink-0 text-left lg:w-[92px]', !phone && sidePick?.id === b.id && 'opacity-100')}
           >
@@ -180,7 +180,7 @@ export default function BooksPage() {
   ) : null;
 
   const bookRow = (b: Book, sub: ReactNode, people?: ReactNode) => (
-    <div key={b.id} role="button" tabIndex={0} onClick={() => openBook(b)} onKeyDown={(e) => e.key === 'Enter' && openBook(b)}
+    <div key={b.id} role="button" tabIndex={0} data-item-menu={`/app/book/${b.slug}`} onClick={() => openBook(b)} onKeyDown={(e) => e.key === 'Enter' && openBook(b)}
       className="flex cursor-pointer items-center gap-3 border-b py-3 last:border-b-0 last:pb-0" style={HAIRLINE}>
       <BookCover book={b} width={44} rounded={6} />
       <div className="min-w-0 flex-1">

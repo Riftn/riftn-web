@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 /**
  * Profile Hover Card
  * ==================
@@ -228,7 +229,7 @@ export function ProfileHoverCard({
           <div className="p-4">
             {/* Top row: Avatar + Follow button */}
             <div className="flex items-start justify-between mb-3">
-              <button onClick={handleNavigate} className="cursor-pointer">
+              <button {...personMenu(profile.username, profile.address)} onClick={handleNavigate} className="cursor-pointer">
                 <Avatar className="w-14 h-14">
                   {profile.avatarUrl && (
                     <AvatarImage src={profile.avatarUrl} />
@@ -253,7 +254,7 @@ export function ProfileHoverCard({
             </div>
 
             {/* Name + handle */}
-            <button onClick={handleNavigate} className="cursor-pointer text-left">
+            <button {...personMenu(profile.username, profile.address)} onClick={handleNavigate} className="cursor-pointer text-left">
               <div className="flex items-center gap-1.5">
                 <span className="inline-flex items-baseline gap-1 shrink min-w-0">
                   <span className="font-semibold text-white text-sm truncate max-w-[180px] leading-tight">

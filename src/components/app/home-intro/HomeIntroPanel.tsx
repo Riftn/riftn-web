@@ -310,6 +310,11 @@ export function HomeIntroPanel({
       {/* Card inset frame — ~14px, faint 1px white border. */}
       <div aria-hidden="true" className="dehub-intro-plate pointer-events-none absolute inset-[10px] rounded-[14px] border border-white/[0.10] sm:inset-[14px]" />
 
+      {/* Christmas scene. Shown, with the greeting below, only while the boot
+          script in index.html sets data-welcome-tree on <html>; index.css does
+          the rest, so nothing here depends on the date. */}
+      <div aria-hidden="true" className="dehub-intro-tree pointer-events-none absolute" />
+
       {/* --- HUD chrome ---------------------------------------------------- */}
       <div className="relative z-10 px-5 py-5 sm:px-8 sm:py-7">
         <div className="dehub-intro-top mb-5 flex items-start justify-between gap-3">
@@ -362,6 +367,8 @@ export function HomeIntroPanel({
             </button>
           ))}
         </div>
+
+        <p className="dehub-intro-merry font-semibold">{_copy('year.christmas', { defaultValue: 'Merry Christmas' })}</p>
 
         {/* Slide stage — all three stacked in one grid cell (no CLS on rotate).
             Right padding on desktop reserves the hero's column so the headline
@@ -428,14 +435,14 @@ export function HomeIntroPanel({
             onClick={onJoin}
             onPointerDown={onWarmLogin}
             onMouseEnter={onWarmLogin}
-          ><span className="dehub-intro-join-label">{_copy("copy.3e87484b3183", { defaultValue: "Join Riftn" })}</span></Button>
+          ><span className="dehub-intro-join-label">{_copy("copy.3e87484b3183", { defaultValue: "Join Riftn" })}</span><span aria-hidden="true" className="dehub-intro-snow" /></Button>
           {/* Secondary CTA points at the docs home, not /guide. Relabelled with
               it: a button promising a "tour" that lands on documentation is a
               broken promise, and the honest label is the cheap half of the
               change. Temporary — restoring /guide means restoring both the
               href and the label here and in CLOUDFLARE_WORKER_SEO.js. */}
           <Button asChild variant="outline" size="lg">
-            <Link to="/docs">{_copy("copy.559b1cc46027", { defaultValue: "Read the docs" })}</Link>
+            <Link to="/docs">{_copy("copy.559b1cc46027", { defaultValue: "Read the docs" })}<span aria-hidden="true" className="dehub-intro-snow" /></Link>
           </Button>
         </div>
 

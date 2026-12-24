@@ -3202,6 +3202,7 @@
     "blurMomentsDesc": "Las historias de otras personas permanecen desenfocadas en Inicio hasta que las abras."
   },
   "common": {
+    "selectText": "Seleccionar texto",
     "play": "Reproducir",
     "changesConfirmed": "Cambios confirmados",
     "showMore": "Mostrar más",

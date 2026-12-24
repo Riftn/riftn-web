@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { HomeIntroPanel } from './HomeIntroPanel';
+import { CHRISTMAS_DECOR_END } from '@/lib/christmas-decor';
 
 const noop = () => {};
 const panel = (liveArt?: boolean) => (
@@ -33,5 +35,25 @@ describe('HomeIntroPanel hero art', () => {
     expect(art).toHaveLength(3);
     expect(art.map((el) => el.style.opacity)).toEqual(['1', '0', '0']);
     expect(art[0].style.borderImage).toContain('globe-');
+  });
+});
+
+describe('HomeIntroPanel Christmas scene', () => {
+  it('carries the scene in both copies, so only the attribute on <html> decides whether it shows', () => {
+    for (const live of [false, true]) {
+      const host = document.createElement('div');
+      host.innerHTML = renderToStaticMarkup(panel(live));
+      expect(host.querySelectorAll('.dehub-intro-tree')).toHaveLength(1);
+      expect(host.querySelectorAll('.dehub-intro-merry')).toHaveLength(1);
+      expect(host.querySelectorAll('.dehub-intro-ctas .dehub-intro-snow')).toHaveLength(2);
+    }
+  });
+
+  it('ends with the other Christmas decorations', () => {
+    const boot = readFileSync('index.html', 'utf8');
+    const end = /Date\.now\(\) < new Date\((\d+), (\d+), (\d+)\)\.getTime\(\)\) d\.dataset\.welcomeTree/.exec(boot);
+    expect(end).not.toBeNull();
+    const [y, m, d] = end!.slice(1).map(Number);
+    expect(new Date(y, m, d).getTime()).toBe(CHRISTMAS_DECOR_END.getTime() + 1);
   });
 });

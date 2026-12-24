@@ -62,7 +62,7 @@ export function EventTimeline({ groups, now, onOpenEvent }: {
           detail={item.live ? by : `${clock(item.at)} · ${by}`}
           end={item.live ? <End>{t('events.listen', { defaultValue: 'Listen' })}</End> : undefined}
           after={item.live ? undefined : <Remind stageId={item.stage.id} />}
-          onClick={() => navigate(`/stage/${item.stage.id}`)} />
+          path={`/stage/${item.stage.id}`} onClick={() => navigate(`/stage/${item.stage.id}`)} />
       );
     }
     return <EventRow key={item.key} event={item.event} past={item.past} time={clock(item.at)} onOpen={() => onOpenEvent(item.event)} />;
@@ -103,19 +103,22 @@ function EventRow({ event, past, time, onOpen }: { event: CommunityEvent; past: 
       badge={event.is_private ? <Lock className="h-3.5 w-3.5 shrink-0" aria-label={t('events.private')} /> : null}
       lead={<Picture src={event.cover_image_url} icon={<GeneratedEventCover event={event} variant="art" className="h-full w-full" />} />}
       end={<Next className="h-4 w-4 shrink-0 opacity-60 rtl:rotate-180" />}
+      path={event.event_number != null ? `/app/events/${event.event_number}` : undefined}
       onClick={onOpen} />
   );
 }
 
-function Row({ lead, title, detail, badge, end, after, onClick, innerRef }: {
+function Row({ lead, title, detail, badge, end, after, path, onClick, innerRef }: {
   lead: ReactNode; title: string; detail: string; badge?: ReactNode; end?: ReactNode;
   /** A control of its own, outside the row's button. */
   after?: ReactNode;
+  /** The page the row leads to, for its right-click menu. */
+  path?: string;
   onClick: () => void; innerRef?: React.Ref<HTMLButtonElement>;
 }) {
   return (
     <li className="flex items-center gap-3 border-t border-white/10 py-3 first:border-t-0 first:pt-0 last:pb-0">
-      <button ref={innerRef} type="button" onClick={onClick} className="flex min-w-0 flex-1 items-center gap-3 text-start transition-transform active:scale-[0.98] [@media(hover:hover)]:hover:opacity-80">
+      <button ref={innerRef} type="button" data-item-menu={path} onClick={onClick} className="flex min-w-0 flex-1 items-center gap-3 text-start transition-transform active:scale-[0.98] [@media(hover:hover)]:hover:opacity-80">
         {lead}
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">{badge}<span className="line-clamp-2 break-words text-[14px] font-semibold leading-snug">{title}</span></span>

@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 /**
  * New Members List
  * ================
@@ -145,7 +146,7 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
         {members.map((member) => (
           <div
             key={member.address}
-            onClick={() => openProfile(member)}
+            {...personMenu(member.username, member.address)} onClick={() => openProfile(member)}
             className="flex items-center gap-3 py-2 px-4 hover:bg-zinc-800/50 transition-colors cursor-pointer"
           >
             <div className="flex-shrink-0">

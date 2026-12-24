@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { personMenu } from '@/lib/item-menu';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
 import { useState } from 'react';
@@ -216,7 +217,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
                   className="flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10"
                 >
                   <button
-                    onClick={() => handleNavigateToProfile(request)}
+                    {...personMenu(request.username, request.address)} onClick={() => handleNavigateToProfile(request)}
                     className="flex-shrink-0"
                   >
                     <Avatar className="w-12 h-12">
@@ -229,7 +230,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
 
                   <div className="flex-1 min-w-0">
                     <button
-                      onClick={() => handleNavigateToProfile(request)}
+                      {...personMenu(request.username, request.address)} onClick={() => handleNavigateToProfile(request)}
                       className="text-left"
                     >
                       {/* A request row carries no balance, so the badge is looked up by

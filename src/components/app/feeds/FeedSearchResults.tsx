@@ -10,6 +10,7 @@
  * @module components/app/feeds/FeedSearchResults
  */
 import { spaceMusicArtists } from './spaceMusicArtists';
+import { personMenu } from '@/lib/item-menu';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { FormatGlyph, type FormatKind } from '@/components/app/profile/FormatMark';
 import { AnimatePresence } from 'framer-motion';
@@ -311,7 +312,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
           <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{_copy("copy.7db20897053b", { defaultValue: "People" })}</p>
           <div className="flex gap-3 overflow-x-auto px-1 scrollbar-hide">
             {accounts.map((a) => (
-              <button key={a.id} type="button" onClick={() => navigate(profilePath(a.handle.replace('@', '')))} className="flex w-14 shrink-0 flex-col items-center gap-1">
+              <button key={a.id} type="button" {...personMenu(a.handle)} onClick={() => navigate(profilePath(a.handle.replace('@', '')))} className="flex w-14 shrink-0 flex-col items-center gap-1">
                 <span className="h-12 w-12 overflow-hidden rounded-avatar border border-white/20 bg-white/10">
                   {a.avatar && <img src={a.avatar} alt="" className="h-full w-full object-cover" loading="lazy" />}
                 </span>

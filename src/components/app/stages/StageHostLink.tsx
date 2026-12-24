@@ -13,6 +13,7 @@
  */
 
 import { useNavigate } from 'react-router-dom';
+import { personMenu } from '@/lib/item-menu';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { ProfileHoverCard } from '@/components/app/ProfileHoverCard';
 import { cn } from '@/lib/utils';
@@ -66,7 +67,7 @@ export function StageHostLink({
           role="link"
           tabIndex={0}
           aria-label={label}
-          onClick={openProfile}
+          {...personMenu(handle, space.host_wallet_address)} onClick={openProfile}
           onKeyDown={(e) => {
             if (e.key === 'Enter') openProfile(e);
           }}
@@ -78,7 +79,7 @@ export function StageHostLink({
         <button
           type="button"
           aria-label={label}
-          onClick={openProfile}
+          {...personMenu(handle, space.host_wallet_address)} onClick={openProfile}
           className={cn('text-left', className)}
         >
           {children}

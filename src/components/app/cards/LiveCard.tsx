@@ -1,4 +1,5 @@
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
+import { usePostMenuContext } from '@/lib/post-menu';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -108,11 +109,25 @@ export function LiveCard({ stream }: LiveCardProps) {
     navigate(`/app/post/${stream.id}`, { state: { fromFeed: true, liveRoom: true } });
   }, [navigate, stream.id]);
 
+  const onPostContextMenu = usePostMenuContext(() => ({
+    id: String(stream.tokenId ?? stream.id),
+    authorId: stream.creatorId,
+    authorName: stream.streamer,
+    authorHandle: stream.creatorUsername,
+    text: stream.title,
+    title: stream.title,
+    isLivePost: true,
+    onAir: !!stream.isLive,
+    visibility: stream.visibility,
+    actions: { comments: () => setShowComments(true), report: () => setShowReportModal(true) },
+  }));
+
   return (
     <div 
       ref={cardRef}
       data-live-card-tile
       onClick={handleCardClick}
+      onContextMenu={onPostContextMenu}
       className="h-full rounded-xl border border-white/[0.12] bg-white/[0.03] p-3 cursor-pointer isolate"
     >
       {/* Header with AI and menu buttons */}

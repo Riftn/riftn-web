@@ -19,6 +19,7 @@
  */
 
 import { useMemo } from 'react';
+import { personMenu } from '@/lib/item-menu';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -121,7 +122,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
                 return (
                   <button
                     key={person.address}
-                    onClick={() => goToProfile(person)}
+                    {...personMenu(person.username, person.address)} onClick={() => goToProfile(person)}
                     className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
                   >
                     <Avatar className="w-10 h-10">

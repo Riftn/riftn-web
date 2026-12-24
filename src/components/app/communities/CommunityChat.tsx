@@ -1432,6 +1432,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
+                      data-text-menu="row"
                       className="flex items-start gap-2 px-3"
                     >
                       <img

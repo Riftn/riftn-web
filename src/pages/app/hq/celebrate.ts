@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { airy, at, ease } from './kit';
+import { ceiling } from './station';
 
 /** The song: how long one beat lasts, where the first one falls, and when the last chord lands. */
 const BEAT = 60 / 123.75, FIRST = -0.035, LENGTH = 13.4;
@@ -77,7 +78,7 @@ export function celebration(scene: T.Scene, compact: boolean, still: boolean) {
       fragmentShader: 'uniform vec3 tone; uniform float power; varying float along; varying vec3 face, eye; void main() { float soft = pow(abs(dot(normalize(face), normalize(eye))), 2.2); gl_FragColor = vec4(tone * power * soft * (1. - along) * (1. - along * .5) * smoothstep(1.2, 5., length(eye)), 1.); }',
     });
     const ray = new T.Mesh(cone, material);
-    ray.position.set(i % 2 ? 2.1 : -2.1, 4.1, 5.6 - Math.floor(i / 2) * 5.2); ray.scale.set(1, 6, 1); ray.visible = false; ray.frustumCulled = false;
+    ray.position.set(i % 2 ? 2.6 : -2.6, ceiling(2.6) - 0.3, 5.6 - Math.floor(i / 2) * 5.2); ray.scale.set(1.8, 11, 1.8); ray.visible = false; ray.frustumCulled = false;
     scene.add(airy(ray));
     return { ray, material };
   });

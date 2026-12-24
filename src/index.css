@@ -7705,10 +7705,20 @@ html[data-system-tone="light"] [data-chat-mod-badge] {
   color: #3f3f46;
 }
 
-/* Post tiles open the post menu on a hold (lib/post-menu): no iOS picture callout over it. */
+/* Post tiles and rows open their menu on a hold (lib/post-menu, lib/item-menu): no iOS picture callout over it. */
 [data-post-tile-hold],
-[data-post-tile-hold] img {
+[data-post-tile-hold] img,
+[data-item-menu]:not([data-item-hold="off"]),
+[data-item-menu]:not([data-item-hold="off"]) img {
   -webkit-touch-callout: none;
+}
+/* A hold on the assistant's words opens the copy menu; its Select text turns selecting back on. */
+@media (hover: none) and (pointer: coarse) {
+  [data-text-menu]:not([data-text-menu="row"], [data-text-select]) {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
 }
 
 /* ── Live chat panel <-> full chat page (lib/chat-expand.ts) ─────────────
@@ -8003,3 +8013,73 @@ html[data-theme="immersive"][data-system-tone="light"] :is([data-keep-dark], [da
 html[data-theme="system"][data-system-tone="dark"] { --live-heart-glow: 255 255 255; }
 html[data-theme="hazy"] { --live-heart-glow: 163 145 252; }
 html[data-theme="osaka"] { --live-heart-glow: 255 111 177; }
+
+/* Christmas welcome panel, until 6 January. The boot script in index.html sets
+   data-welcome-tree on <html>, so the prerendered card and the app's copy both
+   have it from their first frame. The card is a night scene in every theme, so
+   its words stay light on the light themes too. The :not(#_) lifts these over
+   the theme sheets that repaint panels and buttons. */
+.dehub-intro-tree, .dehub-intro-merry, .dehub-intro-snow { display: none; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_) {
+  background: linear-gradient(#0a1f4d, #07132c 60%, #050d20) !important;
+  border-color: transparent !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16) !important;
+  backdrop-filter: none;
+}
+html[data-welcome-tree] .dehub-intro:not(#_) :is(.dehub-intro-hero, .dehub-intro-plate:not(.dehub-intro-silk), .dehub-intro-top .dehub-intro-wide, .dehub-intro-sub > * + *) { display: none !important; }
+/* The whole scene fills the card, star to presents, with a soft dark wash under
+   the words. Wide cards: the tree stands on the right, the words on the left. */
+html[data-welcome-tree] .dehub-intro-tree {
+  display: block; inset: 0;
+  background: linear-gradient(90deg, rgb(5 13 32 / 0.8), rgb(5 13 32 / 0.66) 34%, rgb(5 13 32 / 0.3) 58%, transparent 74%), url(/brand-kit/bg/welcome-tree.webp) right bottom / auto 100% no-repeat;
+}
+@container dehubintro (min-width: 600px) {
+  html[data-welcome-tree] :is(.dehub-intro-about, .dehub-intro-tail) { max-width: 58%; }
+  /* In the corner, clear of the presents. */
+  html[data-welcome-tree] .dehub-intro .dehub-intro-foot { position: absolute; right: 16px; bottom: 16px; }
+}
+/* Narrow cards: the tree stands on top and the words follow under the presents,
+   over the snow. Sized from the card's width, never its height: the app's copy
+   must not paint a larger picture than the prerendered one. */
+@container dehubintro (max-width: 599px) {
+  html[data-welcome-tree] .dehub-intro-tree {
+    bottom: auto; height: 187cqw;
+    background: linear-gradient(transparent 40%, rgb(5 13 32 / 0.58) 50%, rgb(5 13 32 / 0.76)), url(/brand-kit/bg/welcome-tree-phone.webp) center top / 100% auto no-repeat;
+    -webkit-mask-image: linear-gradient(#000 88%, transparent);
+    mask-image: linear-gradient(#000 88%, transparent);
+  }
+  html[data-welcome-tree] .dehub-intro:not(#_):not(#_) .dehub-intro-stage { padding-right: 0; }
+  html[data-welcome-tree] .dehub-intro .dehub-intro-pills { margin-top: 71cqw; }
+}
+html[data-welcome-tree] .dehub-intro-merry { display: block; margin-bottom: 8px; font-size: 15px; line-height: 1.3; color: rgb(255 255 255 / 0.86); }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.text-white:not(.dehub-intro-ctas > *), .dehub-intro-about .text-zinc-300, .dehub-intro-links a, .dehub-press *) { color: rgb(255 255 255 / 0.9) !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) [data-dismiss-welcome], html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) [data-dismiss-welcome] svg { color: #fff !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.dehub-intro-desc, .dehub-intro-desc *) { color: rgb(255 255 255 / 0.82) !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-head { color: #f4f4f5 !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-head-sub { color: #d3dbe8 !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-brand img { filter: none !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-about { border-color: rgb(255 255 255 / 0.12) !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-pills > button > span { background: rgb(255 255 255 / 0.25) !important; }
+html[data-welcome-tree] .dehub-intro:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-pills .dehub-intro-pill-fill { background-color: #fff !important; }
+/* The buttons keep each theme's own colours and wear a cap of snow. Join is
+   sharp: no frost behind it and no soft shadow on its label. */
+html[data-welcome-tree] .dehub-intro .dehub-intro-ctas > *:not(#_):not(#_):not(#_):not(#_):not(#_) { position: relative; overflow: visible !important; }
+html[data-welcome-tree] .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_):not(#_):not(#_):not(#_),
+html[data-welcome-tree] .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-join-label { backdrop-filter: none !important; text-shadow: none !important; filter: none !important; }
+html[data-welcome-tree] .dehub-intro-snow {
+  display: block; position: absolute; left: 0; right: 0; top: -11px; height: 24px; z-index: 2; pointer-events: none;
+  background: url(/brand-kit/bg/snow-cap.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 1px 1.5px rgb(4 14 34 / 0.45));
+}
+html[data-welcome-tree] a > .dehub-intro-snow { transform: scaleX(-1); }
+/* Light themes paint these for a white card; on the night scene they use the dark look. */
+html:is([data-theme="light"], [data-system-tone="light"])[data-welcome-tree] .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_):not(#_):not(#_):not(#_) { background: #fff !important; color: #0b0b0c !important; }
+html:is([data-theme="light"], [data-system-tone="light"])[data-welcome-tree] .dehub-intro .dehub-intro-ctas > :not(.dehub-intro-join):not(#_):not(#_):not(#_):not(#_):not(#_) { background: rgb(255 255 255 / 0.1) !important; color: #fff !important; border-color: rgb(255 255 255 / 0.22) !important; }
+@media (min-width: 640px) { html[data-welcome-tree] .dehub-intro:not(#_) .dehub-intro-silk { display: none !important; } }
+@media (max-width: 639px) {
+  html[data-welcome-tree] .dehub-intro:not(#_) .dehub-intro-silk { opacity: 0.12; }
+  html[data-welcome-tree] .dehub-intro:not(#_) .dehub-intro-pills { margin-top: 71cqw; }
+  /* Dark ink on the pale accents, by filter: forced browser dark modes lighten
+     every text colour and left Join white on pale blue. */
+  html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="hacker"])[data-welcome-tree] .dehub-intro .dehub-intro-ctas > .dehub-intro-join:not(#_):not(#_):not(#_):not(#_):not(#_) .dehub-intro-join-label { filter: brightness(0) !important; }
+  html[data-welcome-tree] .dehub-intro-merry { margin-bottom: 6px; font-size: 13px; text-align: center; }
+}

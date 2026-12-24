@@ -64,7 +64,7 @@ function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClic
 
   return (
     <button
-      onClick={onClick}
+      data-item-menu={space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`} onClick={onClick}
       className={cn(wide ? 'w-full' : 'flex-shrink-0 w-[260px] self-start', 'rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] overflow-hidden text-left hover:border-white/20 transition-all group')}
     >
       {/* The host's cover, or the stage's generated poster when there is none. */}
@@ -251,7 +251,7 @@ function UpcomingStagePanel({ space }: { space: AudioSpace }) {
   return (
     <button
       type="button"
-      onClick={() => navigate(space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`)}
+      data-item-menu={space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`} onClick={() => navigate(space.short_id != null ? `/stages/${space.short_id}` : `/stage/${space.id}`)}
       className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] overflow-hidden text-left hover:bg-white/[0.06] transition-colors"
     >
       <StageCoverArt src={space.cover_image_url} title={space.title} stage={space} />

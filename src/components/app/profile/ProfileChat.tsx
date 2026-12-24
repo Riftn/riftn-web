@@ -25,9 +25,9 @@ export default function ProfileChat({ ask, close }: { ask: ProfileAsk; close: ()
           </header>
           <div ref={log} role="log" className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-4 p-4 text-sm">
             {chat.messages.map((turn, index) => turn.role === 'user'
-              ? <p key={index} className="ml-auto w-fit max-w-[90%] rounded-2xl bg-white/10 px-3 py-2 break-words">{turn.content}</p>
-              : <div key={index} className="space-y-2 whitespace-pre-wrap break-words">
-                  {withoutAssistantActionLinks(turn.content)}
+              ? <p key={index} data-text-menu className="ml-auto w-fit max-w-[90%] rounded-2xl bg-white/10 px-3 py-2 break-words">{turn.content}</p>
+              : <div key={index} data-text-menu="row" className="space-y-2 whitespace-pre-wrap break-words">
+                  <span data-text-menu>{withoutAssistantActionLinks(turn.content)}</span>
                   {(turn.cards ?? assistantActionIds(turn.content)).map(id => <AssistantActionCard key={id} actionId={id} />)}
                 </div>)}
             {chat.busy && <Loader2 className="animate-spin" size={18} />}

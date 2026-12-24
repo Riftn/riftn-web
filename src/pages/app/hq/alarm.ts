@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { airy, ease, surface } from './kit';
+import { ceiling } from './station';
+import { glass } from './wall';
 
 export type Status = { title: string; good: boolean; note: string }[];
 const red = new T.Color(1, 0.05, 0.04), warm = new T.Color(1, 0.3, 0.26);
@@ -21,17 +23,17 @@ export function redAlert(scene: T.Scene, compact: boolean) {
   });
   const root = new T.Group(), dome = new T.SphereGeometry(0.11, 16, 10, 0, 7, 0, 1.6).rotateX(Math.PI), foot = new T.CylinderGeometry(0.15, 0.15, 0.07, 20);
   // Opens away from its tip, which sits in the lamp.
-  const cone = new T.ConeGeometry(0.85, 4.6, 20, 1, true).translate(0, -2.3, 0).rotateX(-Math.PI / 2);
+  const cone = new T.ConeGeometry(1.4, 7.6, 20, 1, true).translate(0, -3.8, 0).rotateX(-Math.PI / 2);
   const heads = [-7.2, -2.4, 2.4, 7.2].flatMap(z => (compact ? [z % 4.8 ? 1 : -1] : [-1, 1]).map(s => {
     const lamp = new T.Group(), head = new T.Group();
-    lamp.position.set(s * 3.3, 4.72, z);
+    lamp.position.set(s * 4.4, ceiling(4.4) - 0.22, z);
     lamp.add(new T.Mesh(foot, base), new T.Mesh(dome, bulb), head);
     for (const turn of [0, Math.PI]) { const beam = airy(new T.Mesh(cone, ray)); beam.rotation.set(0.5, turn, 0, 'YXZ'); head.add(beam); }
     root.add(lamp);
     return { head, turn: s * z };
   }));
   const board = surface(1280, 420), sign = new T.Mesh(new T.PlaneGeometry(4.9, 4.9 * 420 / 1280), new T.MeshBasicMaterial({ map: board.map, transparent: true, depthWrite: false, toneMapped: false }));
-  sign.position.set(0, 2.55, -8.4); sign.renderOrder = 4; airy(sign); sign.visible = false; root.visible = false;
+  sign.position.set(0, glass.y + 0.35, glass.z + 0.5); sign.scale.setScalar(1.5); sign.renderOrder = 4; airy(sign); sign.visible = false; root.visible = false;
   scene.add(root, sign);
   let on = false, shown = 0, power = 0, collected = false;
 
@@ -52,7 +54,7 @@ export function redAlert(scene: T.Scene, compact: boolean) {
     write(status: Status) {
       const g = board.ctx;
       g.clearRect(0, 0, 1280, 420);
-      g.beginPath(); g.roundRect(6, 6, 1268, 408, 34); g.fillStyle = '#210506f2'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#ff3b30'; g.stroke();
+      g.beginPath(); g.roundRect(6, 6, 1268, 408, 34); g.fillStyle = '#210506'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#ff3b30'; g.stroke();
       status.forEach(({ title, good, note }, row) => {
         const y = 210 + (row - (status.length - 1) / 2) * 176;
         g.fillStyle = good ? '#5dffa8' : '#ff453a'; g.beginPath(); g.arc(92, y, 26, 0, 7); g.fill();
