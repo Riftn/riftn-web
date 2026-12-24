@@ -833,8 +833,8 @@ serve(async (req) => {
             },
             "premium": {
                 title: "Riftn Extra: Premium Membership",
-                description: "Unlock Riftn Extra: bigger uploads, priority AI credits, exclusive drops and creator perks across Riftn.",
-                body: `<h2>Riftn Extra perks</h2><ul><li>Larger video and image upload limits.</li><li>Priority AI credits and faster queue times in the Creator Studio.</li><li>Extra bookmark folders, saved prompts and profile customisation.</li><li>Exclusive drops, badges and community events.</li><li>Cashback on the XL tier for the first 50 subscribers.</li></ul><p>Riftn Extra is billed monthly via Stripe and unlocks across the entire Riftn network, social, video, music and TV.</p>`,
+                description: "Riftn without ads, a Premium badge, timeline boosts, profile visitors and AI Tokens every month. Paid with Tokens.",
+                body: `<h2>What you get</h2><ul><li>No ads in your feed.</li><li>An animated Premium badge beside your name.</li><li>Timeline boosts every two weeks.</li><li>Profile visitors and the followers who engage most.</li><li>AI Tokens every paid month: 3,300 on Extra, 7,900 on Family, 33,300 on Extra Large.</li></ul><p>Extra is 4,990 Tokens a month, Family 11,990 for you and up to 5 people, Extra Large 50,000 for you and up to 20. 1,000 Tokens is $1. Plans renew from your Token balance and can be cancelled any time.</p>`,
             },
             "governance": {
                 title: "Riftn Governance: Vote with tokens",
