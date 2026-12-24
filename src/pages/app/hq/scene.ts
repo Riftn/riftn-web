@@ -17,6 +17,7 @@ import { gear } from './gear';
 import { cleaners } from './cleaners';
 import { BEAT, fixtures, LENGTH } from './lightshow';
 import { breaks, dances, person, type Move } from './people';
+import { hearing } from './desk-sounds';
 import { visitors, type Spot } from './visitors';
 import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
@@ -36,8 +37,13 @@ type Report={proximity:(index:number)=>void;inspect:(index:number)=>void;
   wall:(section:number)=>void;pick:(id:string)=>void;
   /** Someone pressed the celebrate key. */
   cheer:()=>void;
+  /** Someone's finger went down on a key. */
+  key:(who:number)=>void;
   /** The room is drawn, city and all, so the way in can open. */
   ready:()=>void};
+/** The most the room catches up at once, in seconds: enough for a whole party and the cleaning after it. */
+const LONGEST=45;
+const SPARED='riftn.hqSpared';
 /** Where you stand to read the wall. */
 const front={x:0,z:glass.z+2.45+(glass.size-1)*2.8};
 
@@ -126,7 +132,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     scene.add(actor.root);
     // Round the back of the desk and into the aisle.
     const free=s*Math.min(1,Math.abs(x)-1.72), way=[at(post.x,0,z-1.32),at(free,0,z-1.32),at(free,0,z-.4)];
-    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home'|'rush',leg:0,until:0,goal:at(),pause:0,routine:[dances[i]],began:0,moment:undefined as Move|undefined,rest:6+i*5+Math.random()*9};
+    return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home'|'rush',leg:0,until:0,goal:at(),pause:0,routine:[dances[i]],began:0,move:undefined as Move|undefined,moment:undefined as Move|undefined,rest:6+i*5+Math.random()*9};
   });
   const displays=desks.map((desk,i)=>deskScreen(scene,desk,compact));
   const tech=new T.Group();scene.add(tech);
@@ -165,11 +171,13 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   let clock=0, atWall=false, near=0, holding=false;
   const glide={time:1,from:at(),yaw:0,pitch:0};
   let paused=false, last=-1, previous=0, step=0;
+  /** What was said while nobody was looking, in case it is still being said when you are back. */
+  const missed=new Map<number,{text:string;until:number;about?:string}>();
   let focus=-1,remembered=false;
   const before=new T.Vector3(), rotation=new T.Euler();
   /** Everyone celebrates. The same occasion gives the same dances on every screen. */
   const cheer=(what:string)=>{
-    messy=true;tidy.clear();others.dance(14);party.begin(camera,luck(what+' party'));
+    keepUp();messy=true;tidy.clear();others.dance(14);party.begin(camera,luck(what+' party'));
     // Everyone leaves the desk for the aisle with a routine of three dances. One party in three they all do the same one.
     const roll=luck(what+' dances'), deck=[...dances];
     for(let i=deck.length;--i;){const j=Math.floor(roll()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
@@ -272,79 +280,18 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const fov=T.MathUtils.lerp(normal,close,near);
     if(Math.abs(fov-camera.fov)>.001||turned!==camera.aspect){turned=camera.aspect;camera.fov=fov;camera.updateProjectionMatrix();}
   }
-  const resize=()=>{
-    const {clientWidth:w,clientHeight:h}=host;
-    if(!w||!h)return;
-    // Never below the screen's own pixels up to a 1440p window; beyond that the picture is capped.
-    const ratio=Math.min(devicePixelRatio,2,Math.sqrt((compact?1500000:3700000)/(w*h)))*sharpness;
-    edges.uniforms.texel.value.set(1/(w*ratio),1/(h*ratio));
-    renderer.setPixelRatio(ratio);renderer.setSize(w,h);composer.setPixelRatio(ratio);composer.setSize(w,h);
-    camera.aspect=w/h;lens();
-  };
-  const observer=new ResizeObserver(resize);
-  observer.observe(host);
-  const moving=new T.Vector2();
-  let frameCount=0, measuredAt=0, odd=false, slow=0, settled=false, was=0;
-  function frame(time:number) {
-    if(document.hidden){previous=time;measuredAt=0;slow=0;return;}
-    if(time-previous<(compact?29:11))return;
-    if(!measuredAt){measuredAt=time;frameCount=0;}
-    frameCount++;
-    if(time-measuredAt>3000){
-      const fps=1000*frameCount/(time-measuredAt);
-      // The costliest extras go first when a device can't keep up.
-      // Sharpness goes last and never far, and comes back if giving it up made no difference.
-      if(was){
-        if(fps<was*1.12){sharpness=Math.min(1,sharpness/.86);settled=true;resize();}
-        was=0;slow=0;
-      }else slow=fps<(compact?22:34)?slow+1:0;
-      if(slow>1 && !settled){
-        slow=0;
-        if(contact?.enabled)contact.enabled=false;
-        else if(gloss.layer.visible)gloss.layer.visible=false;
-        else if(sharpness>.75){was=fps;sharpness*=.86;resize();}
-      }
-      measuredAt=time;frameCount=0;
-    }
-    const dt=Math.min(.095,(time-previous)/1000);previous=time;
-    const held=(code:string)=>Number(keys.has(code));
-    const p=camera.position;
-    if(!paused && !atWall)camera.rotation.y+=(held('ArrowLeft')-held('ArrowRight'))*dt*1.85;
-    if(!paused){
-      const f=Math.max(held('KeyW'),held('ArrowUp'))-Math.max(held('KeyS'),held('ArrowDown'))-analog.y;
-      const s=held('KeyD')-held('KeyA')+analog.x, a=camera.rotation.y;
-      moving.set(s*Math.cos(a)-f*Math.sin(a),-f*Math.cos(a)-s*Math.sin(a)).clampLength(0,1);
-      if(moving.lengthSq()>.02){leaveWall();path=[];marker.visible=false;}
-      if(!path.length)velocity.lerp(moving,still?1:1-Math.exp(-20*dt));
-      const speed=dt*(keys.has('ShiftLeft')?4.8:2.9);
-      const goal=path[0];
-      if(goal){
-        velocity.set(goal.x-p.x,goal.z-p.z);
-        if(velocity.length()<=speed){
-          p.x=goal.x;p.z=goal.z;velocity.set(0,0);path.shift();
-          marker.visible=path.length>0;
-        }else velocity.normalize();
-      }
-      const x=p.x+velocity.x*speed,z=p.z+velocity.y*speed;
-      if(walkable(x,p.z))p.x=x;
-      if(walkable(p.x,z))p.z=z;
-      step+=velocity.length()*speed*4;
-      p.y+=((atWall?glass.y+(camera.aspect<1?.2:0):1.56)-p.y)*(still?1:ease(4,dt));
-      if(!atWall)p.y+=(still?0:Math.sin(step)*.018*velocity.length())*.2;
-      if(atWall){
-        glide.time=Math.min(1,glide.time+dt/.9);
-        const go=glide.time*glide.time*(3-2*glide.time);
-        p.x=T.MathUtils.lerp(glide.from.x,front.x,go);p.z=T.MathUtils.lerp(glide.from.z,front.z,go);
-        camera.rotation.set(T.MathUtils.lerp(glide.pitch,0,go),T.MathUtils.lerp(glide.yaw,0,go),0);
-      }
-      near+=(Number(atWall)-near)*(still?1:ease(5,dt));lens();
-      const next=nearby(p.x,p.z);
-      if(last!==next){last=next;proximity(next);if(next>=0)hello[next]=1.5;}
-    }
-    orbit.rotation.y=time*.00018;
-    const active=focus>=0?focus:last;
-    const current=desks[active];
-    if(current && compact)lamps[0].light(current);
+  /** The team and the party move on by this many seconds, in small steps: after a slow picture, or all at once when you come back from another tab, so they never fall behind the music. */
+  function live(behind:number){
+    const parts=Math.max(1,Math.ceil(behind/.08));
+    for(let n=0;n<parts;n++)advance(behind/parts);
+  }
+  /** Something starts while you are on another tab: first bring the room up to now. */
+  function keepUp(){
+    if(!document.hidden||!previous)return;
+    const now=performance.now();live(Math.min(LONGEST,Math.max(0,now-previous)/1000));previous=now;
+  }
+  function advance(dt:number){
+    const p=camera.position, active=focus>=0?focus:last;
     clock+=dt;
     people.forEach((actor,i)=>{
       const {root,s,post,way,act}=actor, here=root.position;
@@ -392,16 +339,111 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       }
       const turn=heading-root.rotation.y;
       root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*ease(8,dt);
+      actor.move=move;
+    });
+    party.step(dt,canvas.width,canvas.height);
+    if(messy && party.time>LENGTH+1.2){messy=false;tidy.begin();}
+    tidy.step(dt);
+  }
+  const resize=()=>{
+    const {clientWidth:w,clientHeight:h}=host;
+    if(!w||!h)return;
+    // Never below the screen's own pixels up to a 1440p window; beyond that the picture is capped.
+    const ratio=Math.min(devicePixelRatio,2,Math.sqrt((compact?1500000:3700000)/(w*h)))*sharpness;
+    edges.uniforms.texel.value.set(1/(w*ratio),1/(h*ratio));
+    renderer.setPixelRatio(ratio);renderer.setSize(w,h);composer.setPixelRatio(ratio);composer.setSize(w,h);
+    camera.aspect=w/h;lens();
+  };
+  const observer=new ResizeObserver(resize);
+  observer.observe(host);
+  const moving=new T.Vector2();
+  let frameCount=0, measuredAt=0, odd=false, slow=0, settled=false, was=0, spared=0;
+  /** Gives up one of the costliest extras. False when there is none left. */
+  const spare=()=>{
+    if(contact?.enabled)contact.enabled=false;
+    else if(gloss.layer.visible)gloss.layer.visible=false;
+    else return false;
+    spared++;
+    try{localStorage.setItem(SPARED,String(spared));}catch{/* Found out again next time. */}
+    return true;
+  };
+  // A device that could not keep up last time starts one step from where it ended, so it isn't slow at first.
+  try{for(let n=Number(localStorage.getItem(SPARED))||0;n>1;n--)spare();}catch{/* Starts with everything. */}
+  function frame(time:number) {
+    // Out of sight nothing is drawn, but the room goes on: see `live`.
+    if(document.hidden){measuredAt=0;slow=0;return;}
+    if(!previous)previous=time-16;
+    if(time-previous<(compact?29:11))return;
+    // Not while the way in is still in front of the room.
+    if(!measuredAt||drawn<4){measuredAt=time;frameCount=0;}
+    frameCount++;
+    if(time-measuredAt>1800){
+      const fps=1000*frameCount/(time-measuredAt);
+      // The costliest extras go first when a device can't keep up.
+      // Sharpness goes last and never far, and comes back if giving it up made no difference.
+      if(was){
+        if(fps<was*1.12){sharpness=Math.min(1,sharpness/.86);settled=true;resize();}
+        was=0;slow=0;
+      }else slow=fps<(compact?22:34)?slow+1:0;
+      if(slow>1 && !settled){
+        slow=0;
+        if(!spare() && sharpness>.75){was=fps;sharpness*=.86;resize();}
+      }
+      measuredAt=time;frameCount=0;
+    }
+    const behind=Math.min(LONGEST,Math.max(0,time-previous)/1000), dt=Math.min(.095,behind);previous=time;
+    const held=(code:string)=>Number(keys.has(code));
+    const p=camera.position;
+    if(!paused && !atWall)camera.rotation.y+=(held('ArrowLeft')-held('ArrowRight'))*dt*1.85;
+    if(!paused){
+      const f=Math.max(held('KeyW'),held('ArrowUp'))-Math.max(held('KeyS'),held('ArrowDown'))-analog.y;
+      const s=held('KeyD')-held('KeyA')+analog.x, a=camera.rotation.y;
+      moving.set(s*Math.cos(a)-f*Math.sin(a),-f*Math.cos(a)-s*Math.sin(a)).clampLength(0,1);
+      if(moving.lengthSq()>.02){leaveWall();path=[];marker.visible=false;}
+      if(!path.length)velocity.lerp(moving,still?1:1-Math.exp(-20*dt));
+      const speed=dt*(keys.has('ShiftLeft')?4.8:2.9);
+      const goal=path[0];
+      if(goal){
+        velocity.set(goal.x-p.x,goal.z-p.z);
+        if(velocity.length()<=speed){
+          p.x=goal.x;p.z=goal.z;velocity.set(0,0);path.shift();
+          marker.visible=path.length>0;
+        }else velocity.normalize();
+      }
+      const x=p.x+velocity.x*speed,z=p.z+velocity.y*speed;
+      if(walkable(x,p.z))p.x=x;
+      if(walkable(p.x,z))p.z=z;
+      step+=velocity.length()*speed*4;
+      p.y+=((atWall?glass.y+(camera.aspect<1?.2:0):1.56)-p.y)*(still?1:ease(4,dt));
+      if(!atWall)p.y+=(still?0:Math.sin(step)*.018*velocity.length())*.2;
+      if(atWall){
+        glide.time=Math.min(1,glide.time+dt/.9);
+        const go=glide.time*glide.time*(3-2*glide.time);
+        p.x=T.MathUtils.lerp(glide.from.x,front.x,go);p.z=T.MathUtils.lerp(glide.from.z,front.z,go);
+        camera.rotation.set(T.MathUtils.lerp(glide.pitch,0,go),T.MathUtils.lerp(glide.yaw,0,go),0);
+      }
+      near+=(Number(atWall)-near)*(still?1:ease(5,dt));lens();
+      const next=nearby(p.x,p.z);
+      if(last!==next){last=next;proximity(next);if(next>=0)hello[next]=1.5;}
+    }
+    orbit.rotation.y=time*.00018;
+    const active=focus>=0?focus:last;
+    const current=desks[active];
+    if(current && compact)lamps[0].light(current);
+    live(behind);
+    people.forEach((actor,i)=>{
+      const {root,s,move,act}=actor, watched=i===active && actor.state==='desk';
       const upset=alarm && actor.state==='desk' && Math.sin(clock*.8+i*2.4)>.55 && focus!==i;
-      act({time:clock,dt,move,alarm,rest:actor.state==='rush'||upset,typing:actor.busy||alarm,groove:watched?.7:1,wave:hello[i]>0 && !move,turn:s*.5,
+      act({time:clock,dt:Math.min(.5,behind),move,alarm,rest:actor.state==='rush'||upset,typing:actor.busy||alarm,groove:watched?.7:1,wave:hello[i]>0 && !move,turn:s*.5,
         // Back to the keys while you watch, with a look up now and then.
         see:hello[i]>0||(watched && Math.sin(clock*.55+i)>.25)?root.worldToLocal(p.clone()):undefined});
+      for(let n=Math.min(2,actor.keys(clock,actor.busy||alarm));n>0;n--)report.key(i);
     });
     wall.step(dt,clock,!atWall && !still && !holding,camera.position.distanceTo(wall.pane.position));
     displays.forEach((display,i)=>display.step(dt,p,people[i].state==='desk',still));
-    others.step(dt,camera);party.step(dt,canvas.width,canvas.height);
-    if(messy && party.time>LENGTH+1.2){messy=false;tidy.begin();}
-    tidy.step(dt);banner.step(dt,clock,camera,near);alert.step(dt,clock,near,still);
+    for(const [who,{text,until,about}] of missed){const left=(until-time)/1000;if(left>.4)others.words(who,people[who].root.position,text,left,about);}
+    missed.clear();
+    others.step(behind,camera);banner.step(behind,clock,camera,near);alert.step(dt,clock,near,still);
     // One lamp redraws its shadows in each picture: the nearest every other time, the rest in turn. All of them at once cost more than the room itself.
     odd=!odd;
     if(drawn>3){
@@ -409,6 +451,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       for(const {shadow} of [first,...rest])shadow.autoUpdate=false;
       if(odd)first.shadow.needsUpdate=true;else if(rest.length)rest[turn=(turn+1)%rest.length].shadow.needsUpdate=true;
     }
+    // Everything a party, an alarm or the first words need is made ready behind the way in, or the picture would stop for it later.
+    if(citySeen && !drawn){renderer.compile(others.signs,camera);renderer.setRenderTarget(composer.renderTarget1);renderer.compile(scene,camera);renderer.setRenderTarget(null);}
     wall.render(renderer,camera);
     gloss.next();composer.render(dt);
     renderer.autoClear=false;renderer.render(others.signs,camera);renderer.autoClear=true;
@@ -423,6 +467,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     /** Red alert, or all clear. */
     alarm(on:boolean){
       if(on===alarm)return;
+      keepUp();
       alarm=on;alert.set(on);
       people.forEach((actor,i)=>{actor.until=on?clock+.6+i*.9:0;});
     },
@@ -432,7 +477,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     words(who:number,text:string,seconds:number,about?:string){
       hello[who]=Math.min(1.5,seconds);
       // Nothing is drawn on another tab, so bubbles would pile up until you are back.
-      if(!document.hidden)others.words(who,people[who].root.position,text,seconds,about);
+      if(document.hidden)missed.set(who,{text,until:performance.now()+seconds*1000,about});
+      else others.words(who,people[who].root.position,text,seconds,about);
     },
     /** The other people in here. */
     others,
@@ -444,6 +490,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       const {x,z}=camera.position;
       return [x,z,camera.rotation.y+Math.PI,Number(velocity.lengthSq()>.02||path.length>0),1];
     },
+    /** How every desk sounds from where you are. */
+    heard:()=>desks.map(desk=>hearing({x:camera.position.x,z:camera.position.z,turn:camera.rotation.y},desk)),
     wall:toWall,leaveWall,
     slide(amount:number){wall.nudge(amount);report.wall(wall.section());},
     pause(value:boolean,index=-1){
