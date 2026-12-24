@@ -8,6 +8,7 @@ const shared = `#version 300 es
 precision highp float;
 uniform vec2 size; uniform float time, loaded, opened, arted, skied; uniform sampler2D art, sky; out vec4 result;
 const float TAU = 6.2831853;
+float sq(float x) { return x * x; }
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
 float cloud(vec2 p) { return noise(p) * .55 + noise(p * 2.1 + 7.) * .3 + noise(p * 4.3 + 3.) * .15; }
@@ -81,13 +82,13 @@ void main() {
   vec3 c = metal * (studio(bounce) * 1.05 + .055 + .16 * diffuse) + metal * pow(halfway, 46.) * .8 + metal * pow(halfway, 9.) * .1;
   c *= shade;
   // Light runs round the door as things load, with a bright head, and leaks into the seams.
-  float along = fract(.25 - way / TAU), lit = opened > 0. ? 1. : smoothstep(loaded + .004, loaded - .012, along), gap = abs(R - .866), head = exp(-pow(min(abs(along - loaded), 1. - abs(along - loaded)) * 26., 2.)) * step(.001, loaded) * (opened > 0. ? 0. : 1.);
+  float along = fract(.25 - way / TAU), lit = opened > 0. ? 1. : smoothstep(loaded + .004, loaded - .012, along), gap = abs(R - .866), head = exp(-sq(min(abs(along - loaded), 1. - abs(along - loaded)) * 26.)) * step(.001, loaded) * (opened > 0. ? 0. : 1.);
   float pulse = .82 + .18 * sin(along * TAU * 3. - time * 5.), surge = 1. + 2.4 * exp(-opened * 3.) * step(.0001, opened);
   vec3 glow = mix(vec3(.80, .92, 1.15), vec3(1.05, 1.1, 1.2), head);
   c = mix(c, vec3(.004, .006, .012), step2(.849, .883, R, .003) * .96);
-  c += glow * (lit * pulse * surge + head * 2.) * (3.4 * smoothstep(.0125, .0075, gap) + .16 / (1. + pow(gap * 24., 2.)) + .30 * metal / (1. + pow(gap * 7., 2.)) * (.4 + 2. * max(0., -dot(n.xy, out2) * sign(R - .866))));
+  c += glow * (lit * pulse * surge + head * 2.) * (3.4 * smoothstep(.0125, .0075, gap) + .16 / (1. + sq(gap * 24.)) + .30 * metal / (1. + sq(gap * 7.)) * (.4 + 2. * max(0., -dot(n.xy, out2) * sign(R - .866))));
   float f = fract(blades(s, R, turn)), seam = min(f, 1. - f) * TAU / 9. * R, wake = smoothstep(.55 - .34 * loaded, .56, R) * loaded + opened;
-  c += blade * glow * (smoothstep(.006, .001, seam) * .9 + .035 / (1. + pow(seam * 60., 2.))) * min(wake, 1.6) * (.65 + .35 * sin(R * 30. + time * 4.));
+  c += blade * glow * (smoothstep(.006, .001, seam) * .9 + .035 / (1. + sq(seam * 60.))) * min(wake, 1.6) * (.65 + .35 * sin(R * 30. + time * 4.));
   c += face * vec3(.75, .88, 1.1) * (.10 + .9 * soft(.0, .3, opened)) + hub * (1. - face) * vec3(.35, .55, .8) * emblem(s, 1.) * (.12 + .7 * soft(0., .3, opened));
   c += vec3(.09, .14, .2) * .3 * cloud(q * 1.3 + vec2(time * .07, -time * .04)) * smoothstep(.3, 1.6, length(q));
   c *= 1. - .5 * smoothstep(.95, 2.3, length(q / vec2(phone ? 1. : 1.25, phone ? 1.5 : 1.)));
@@ -126,7 +127,7 @@ vec3 hall(vec2 p, float focus, float extra) {
   for (int i = 0; i < 2; i++) {
     float grow = i == 0 ? 1.0 : 1.36, d = rib(p * (wide < 1. ? 1.6 : 1.) + vec2(sin(time * .17) * .012 * float(i + 1), 0.), grow), w = i == 0 ? .052 : .085, soften = i == 0 ? .007 : .03;
     c = mix(c, vec3(.012, .017, .028) + vec3(.05, .07, .1) * smoothstep(w, 0., d) + vec3(.10, .14, .2) * smoothstep(w * .5, w, d) * .5, smoothstep(w + soften, w - soften, d));
-    float line = abs(d - w * .82); c += tone() * (smoothstep(.006 + soften * .5, .0, line) * .85 + .02 / (1. + pow(line * 18., 2.))) * (.55 + .45 * focus) * (i == 0 ? 1. : .5);
+    float line = abs(d - w * .82); c += tone() * (smoothstep(.006 + soften * .5, .0, line) * .85 + .02 / (1. + sq(line * 18.))) * (.55 + .45 * focus) * (i == 0 ? 1. : .5);
   }
   return c;
 }
@@ -142,7 +143,7 @@ void main() {
     c = hall(m, focus, .012 + depth * .05) * mix(.5, .13, smoothstep(0., .75, depth)) + vec3(.004, .007, .013);
     float lane = abs(abs(p.x) / (.34 + depth * 1.05) - 1.); c += tone() * smoothstep(.012, .002, lane) * .55 * smoothstep(.0, .1, depth);
   }
-  c += tone() * .10 / (1. + pow((p.y - floorAt) * 60., 2.)) + vec3(.03, .05, .075) * exp(-abs(p.y - floorAt) * 5.) * (.5 + cloud(vec2(p.x * 1.6 - time * .09, p.y * 3.)));
+  c += tone() * .10 / (1. + sq((p.y - floorAt) * 60.)) + vec3(.03, .05, .075) * exp(-abs(p.y - floorAt) * 5.) * (.5 + cloud(vec2(p.x * 1.6 - time * .09, p.y * 3.)));
 
   // The pass hangs on a strap, swings in, settles, and turns a little so the foil plays in the light.
   float cardH = phone ? .80 : .585; vec2 card = vec2(cardH * .7, cardH), mid = vec2(0., phone ? .14 : .135);
@@ -158,7 +159,7 @@ void main() {
   float R = length((q - mid) / (phone ? 1.02 : 1.)), T = atan(q.y - mid.y, q.x - mid.x), show = soft(.3, 1.2, time) * (1. - leave);
   float around = fract(.25 - T / TAU), rA = cardH * 1.36, rB = cardH * 1.47;
   float ticks = smoothstep(.42, .3, abs(fract((T + time * .07) * 60. / TAU) - .5)) * smoothstep(.014, .010, abs(R - rB)), arc = smoothstep(.0055, .002, abs(R - rA));
-  if (!phone) c += tone() * show * (ticks * .3 + arc * (.12 + 1.1 * step(around, loaded)) + step(around, loaded) * .02 / (1. + pow((R - rA) * 40., 2.)));
+  if (!phone) c += tone() * show * (ticks * .3 + arc * (.12 + 1.1 * step(around, loaded)) + step(around, loaded) * .02 / (1. + sq((R - rA) * 40.)));
   // Shadow and glow of the pass on what is behind it.
   c *= 1. - .55 * smoothstep(.34, -.05, box(at + vec2(-.03, .07), card, .1)) * (1. - leave);
   // The scanner's sheet of light reaches past the pass on both sides, thick with drifting haze.
@@ -175,13 +176,13 @@ void main() {
     vec2 k = uv / card * .5 + .5; vec4 face = texture(art, vec2((162. + k.x * 700.) / 2048., (12. + (1. - k.y) * 1000.) / 1024.)); vec3 ink = pow(face.rgb, vec3(2.2)) * arted;
     // Foil: fine engraved waves whose colour changes with the tilt.
     float wave = sin((uv.y + .06 * sin(uv.x * 14.)) * 240.) * .5 + .5, hue = uv.x * 1.5 + uv.y * .9 + yaw * 2.6 + time * .05, dark = 1. - smoothstep(.02, .3, dot(ink, vec3(.33)));
-    vec3 foil = .5 + .5 * cos(TAU * (hue + vec3(0., .33, .67))); float band = exp(-pow((uv.x * .8 + uv.y * .55 - yaw * 2.1) * 3.6, 2.));
+    vec3 foil = .5 + .5 * cos(TAU * (hue + vec3(0., .33, .67))); float band = exp(-sq((uv.x * .8 + uv.y * .55 - yaw * 2.1) * 3.6));
     ink += foil * dark * (.022 + .09 * wave * band) + vec3(.8, .92, 1.1) * band * .055;
     float lineAt = abs(k.y - .078), inBar = step(.1, k.x) * step(k.x, .9), full = step((k.x - .1) / .8, loaded);
-    ink += inBar * (smoothstep(.0065, .005, lineAt) * mix(vec3(.03, .035, .05), tone() * 1.9, full) + full * tone() * .06 / (1. + pow(lineAt * 70., 2.)));
+    ink += inBar * (smoothstep(.0065, .005, lineAt) * mix(vec3(.03, .035, .05), tone() * 1.9, full) + full * tone() * .06 / (1. + sq(lineAt * 70.)));
     float beam = uv.y - scan, trail = beam > 0. ? exp(-beam * 9.) : 0.;
     ink += tone() * scanning * (1.9 * exp(-abs(beam) * 230.) + .22 * exp(-abs(beam) * 26.) + .10 * trail * (.6 + .4 * step(.5, fract(uv.x * 34.)) * step(.5, fract(uv.y * 34.))));
-    ink += vec3(.1, .9, .42) * .34 * ok * (1. - soft(.18, .75, opened)) * exp(-pow((length(uv) - opened * 2.) * 3., 2.));
+    ink += vec3(.1, .9, .42) * .34 * ok * (1. - soft(.18, .75, opened)) * exp(-sq((length(uv) - opened * 2.) * 3.));
     ink += vec3(.6, .72, .95) * .5 * smoothstep(.009, .002, abs(d + .004)) * (.35 + .65 * band + .3 * smoothstep(-.5, .8, uv.y));
     c = mix(c, ink, smoothstep(px, -px, d));
   }

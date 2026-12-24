@@ -73,7 +73,10 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     };
     composer.addPass(contact);
   }
-  composer.addPass(new UnrealBloomPass(new T.Vector2(4,4),.38,.7,1));
+  const bloom=new UnrealBloomPass(new T.Vector2(4,4),.38,.7,1);
+  // One bad pixel must never spread over the whole picture.
+  bloom.materialHighPassFilter.fragmentShader=bloom.materialHighPassFilter.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );','vec4 texel = texture2D( tDiffuse, vUv ); if (!(dot(texel, texel) < 1e7)) texel = vec4(0., 0., 0., 1.);');
+  composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const edges=new ShaderPass(crisp);composer.addPass(edges);
   let citySeen=false, drawn=0;

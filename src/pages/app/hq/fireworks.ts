@@ -68,7 +68,7 @@ export function fireworks(scene: T.Scene, compact: boolean) {
           head = climb(middle.xyz, age); tail = climb(middle.xyz, age - .3); ink = vec3(1., .72, .36);
           power = step(-1., age) * step(age, 0.) * 1.6; heat = 1.; wide = .0024;
         } else {
-          head = tail = middle.xyz; ink = mix(vec3(1.), look.rgb, .55); blob = 1.; wide = .2; power = step(0., age) * exp(-age * 5.) * .5;
+          head = tail = middle.xyz; ink = mix(vec3(1.), look.rgb, .55); blob = 1.; wide = .2; power = step(0., age) * exp(-max(age, 0.) * 5.) * .5;
         }
         at = uv * 2. - 1.;
         vec4 a = projectionMatrix * viewMatrix * vec4(head, 1.), b = projectionMatrix * viewMatrix * vec4(tail, 1.);
@@ -81,7 +81,7 @@ export function fireworks(scene: T.Scene, compact: boolean) {
       }`,
     fragmentShader: `varying vec3 ink; varying vec2 at; varying float power, blob, heat;
       void main() {
-        float side = 1. - abs(at.x), k = at.y * .5 + .5;
+        float side = max(0., 1. - abs(at.x)), k = clamp(at.y * .5 + .5, 0., 1.);
         float body = side * side * (.12 + 1.5 * pow(k, 2.4)) * smoothstep(1., .9, abs(at.y));
         float round = pow(max(0., 1. - length(at)), 2.6);
         vec3 tone = mix(ink, vec3(1.), blob > .5 ? round * .5 : heat * .75 + .35 * k * k * side);
