@@ -19,7 +19,7 @@ export function redAlert(scene: T.Scene, { strips, lights }: Fixtures, compact: 
       aside = 1. - smoothstep(.55, .92, abs(dot(normalize(lamp), normalize(way))));
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
     }`,
-    fragmentShader: 'uniform float power; varying vec2 at; varying float aside; void main() { gl_FragColor = vec4(vec3(1., .07, .04), pow(at.y, 2.2) * .3 * power * aside); }',
+    fragmentShader: 'uniform float power; varying vec2 at; varying float aside; void main() { gl_FragColor = vec4(vec3(1., .07, .04), pow(max(0., at.y), 2.2) * .3 * power * aside); }',
   });
   const root = new T.Group(), dome = new T.SphereGeometry(0.11, 16, 10, 0, 7, 0, 1.6).rotateX(Math.PI), foot = new T.CylinderGeometry(0.15, 0.15, 0.07, 20);
   // Opens away from its tip, which sits in the lamp.
