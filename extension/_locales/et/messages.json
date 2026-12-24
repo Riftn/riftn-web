@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Jaga postitusi, videoid, linke ja tsitaate kõikjalt Riftni ning vaata oma teavitusi."
+  },
+  "riftIt": {
+    "message": "Riftni"
+  },
+  "shareToRiftn": {
+    "message": "Jaga Riftnis"
+  },
+  "riftThisPage": {
+    "message": "Jaga seda lehte"
+  },
+  "openRiftn": {
+    "message": "Ava Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ lugemata teavitust",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Teavituste nägemiseks logi sisse aadressil riftn.com."
+  }
+}
