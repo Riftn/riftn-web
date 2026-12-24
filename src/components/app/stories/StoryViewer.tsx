@@ -61,10 +61,10 @@ import Languages from '@/components/ui/cut-icons/language';
 import { setFollowOverride, toggleFollowFor, useFollow } from '@/hooks/use-follow';
 import { useFollowStatuses } from '@/hooks/use-follow-status';
 import '@/styles/live-audience.css';
-import { MomentComment, MomentHeart, MomentShare } from './moment-icons';
+import { MomentComment, MomentHeart } from './moment-icons';
 import { pullOf, turnsOver, yearTurn } from './year/year-turn';
 import { ActivityPage, PeekPicture } from './ActivityPage';
-import { CardMelt, CardTag, CardWords, FootBar } from './CardWords';
+import { CardMelt, CardTag, CardWords } from './CardWords';
 import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
 import Gem from '@/components/ui/cut-icons/diamond';
 import { ActivityControls, HeartKey, type ActivityFocus } from './ActivityControls';
@@ -820,6 +820,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const size = videoSize?.id === item.id ? videoSize : item;
   const fit = item.type === 'video' && (!size.width || !size.height)
     ? 'contain' : fitFor(size.width, size.height, frameSize);
+  /** Free height above (and below) a picture shown whole. */
+  const edge = fit === 'contain' && frameSize ? Math.max(0, (frameSize.h - frameSize.w / (size.width && size.height ? size.width / size.height : 9 / 16)) / 2) : 0;
   const seek = (fraction: number) => {
     let seconds: number;
     if (item.type === 'video') {
@@ -839,6 +841,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   };
   const linkedKind = item.postKind ?? linkedPost.data?.kind ?? (item.type === 'video' ? 'video' : 'photo');
   const boxedPhoto = linkedPostId != null && item.type === 'photo' && linkedKind !== 'text' && !item.postFill;
+  /** Every photo and video Story carries the words of a card, whether it was shared from a post or not. */
+  const words = !item.activity && !(linkedPostId != null && linkedKind === 'text');
+  const boxed = words && linkedPostId != null && !item.postFill;
   const photoRatio = item.width && item.height ? item.width / item.height : 9 / 16;
   const mentionTargets = item.mentions.length > 0 && (
     <div data-sv-mention-frame style={{ '--linked-photo-ratio': photoRatio } as React.CSSProperties}>
@@ -858,6 +863,24 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         />
       ))}
     </div>
+  );
+  /** Where the Story came from: the filter it wears, the Story it was made from. */
+  const credits = (item.filter || item.remixSourceId) && (
+    <>
+      {item.filter && (
+        <button type="button" data-sv-original data-st-dark-glass onClick={() => openFilter(item.filter!.id)}
+          aria-label={t('madeFilters.openCredit', { name: item.filter.name, defaultValue: 'Filter: {{name}}. Open it to try it' })}>
+          <Wand2 className="w-4 h-4" />
+          <span className="truncate">{item.filter.name}</span>
+        </button>
+      )}
+      {item.remixSourceId && (
+        <button type="button" data-sv-original data-st-dark-glass onClick={openOriginal} disabled={openingOriginal}>
+          <Repeat2 className="w-4 h-4" />
+          {t('stories.watchOriginal', { defaultValue: 'Watch original story' })}
+        </button>
+      )}
+    </>
   );
   const media = item.type === 'video' ? (
     <video
@@ -920,7 +943,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         data-sv-page
         style={drag ? { transform: `${window.innerWidth >= 768 && !item.activity?.year ? 'translate(-50%, -50%) ' : ''}translate(${drag.x * 0.4}px, ${drag.y}px) scale(${1 - Math.min(0.15, drag.y / 1600)})`, transition: 'none' } : undefined}
       >
-        <div data-sv-media-frame ref={frameRef} data-fit={fit}>
+        <div data-sv-media-frame ref={frameRef} data-fit={fit} style={{ '--sv-edge': `${edge}px` } as React.CSSProperties}>
+          {/* Whatever the picture leaves free is its own blur, never a black bar. */}
+          {words && (boxed || fit === 'contain') && item.posterUrl && <img data-sv-around src={item.posterUrl} alt="" draggable={false} />}
           {linkedPostId != null ? (
             <>
               {linkedKind === 'text' && media}
@@ -940,15 +965,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 {linkedKind !== 'text' && media}
                 {boxedPhoto && mentionTargets}
               </SharedMomentCard>
-              {item.postFill === true && linkedKind !== 'text' && !item.caption && (
-                <>
-                  <CardMelt src={item.posterUrl} />
-                  <CardWords kind="moment" title={linkedPost.data?.title || linkedPost.data?.description}
-                    faces={[linkedPost.data?.avatarUrl]}
-                    line={[linkedPost.data?.authorName || item.postAuthorName, linkedPost.data?.views
-                      ? t('stories.spot.views', { count: linkedPost.data.views, n: formatCount(linkedPost.data.views), defaultValue: '{{n}} views' }) : null].filter(Boolean).join(', ')} />
-                </>
-              )}
             </>
           ) : item.activity ? (
             <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted || (own && !!item.activity.live)} onReady={setLoaded} onVideo={setReplayVideo} />
@@ -972,6 +988,23 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           )}
 
           {!boxedPhoto && mentionTargets}
+          {words && (
+            <>
+              {!boxed && <CardMelt src={item.posterUrl} soft={linkedPostId == null} />}
+              <CardWords kind="moment"
+                title={item.caption
+                  ? <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />
+                  : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description || (linkedPost.isPending ? undefined : linkedPost.data?.authorName || item.postAuthorName) : nameOf(a)}
+                size={!item.caption || item.caption.length <= 40 ? undefined : item.caption.length <= 90 ? 'medium' : 'long'}
+                faces={[linkedPostId != null ? linkedPost.data?.avatarUrl : face]}
+                line={linkedPostId != null
+                  ? [linkedPost.data?.authorName || item.postAuthorName, linkedPost.data?.views
+                    ? t('stories.spot.views', { count: linkedPost.data.views, n: formatCount(linkedPost.data.views), defaultValue: '{{n}} views' }) : null].filter(Boolean).join(', ')
+                  : item.caption ? nameOf(a) : a.username ? `@${a.username}` : null}>
+                {credits}
+              </CardWords>
+            </>
+          )}
         </div>
 
         <div data-sv-timing dir="ltr">
@@ -1069,21 +1102,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           )}
         </div>
 
-        {(item.caption || item.remixSourceId || item.filter) && (
+        {!item.activity && !words && (item.caption || credits) && (
           <div data-sv-caption>
-            {item.filter && (
-              <button type="button" data-sv-original data-st-dark-glass onClick={() => openFilter(item.filter!.id)}
-                aria-label={t('madeFilters.openCredit', { name: item.filter.name, defaultValue: 'Filter: {{name}}. Open it to try it' })}>
-                <Wand2 className="w-4 h-4" />
-                <span className="truncate">{item.filter.name}</span>
-              </button>
-            )}
-            {item.remixSourceId && (
-              <button type="button" data-sv-original data-st-dark-glass onClick={openOriginal} disabled={openingOriginal}>
-                <Repeat2 className="w-4 h-4" />
-                {t('stories.watchOriginal', { defaultValue: 'Watch original story' })}
-              </button>
-            )}
+            {credits}
             {item.caption && <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />}
           </div>
         )}
@@ -1123,8 +1144,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             )}
           </div>
         ) : (
-        <div data-sv-reply data-row={linkedPostId != null ? 'true' : undefined} style={sheet ? { visibility: 'hidden' } : undefined}>
-          <FootBar on={linkedPostId != null}>
+        <div data-sv-reply data-row="true" style={sheet ? { visibility: 'hidden' } : undefined}>
+          <div data-sv-bar>
             {own ? (
               <button type="button" data-sv-field data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
                 <Eye className="w-[18px] h-[18px]" />
@@ -1133,7 +1154,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               </button>
             ) : !isAuthenticated ? (
               <button type="button" data-sv-field onClick={() => openLoginModal()}>
-                {linkedPostId != null ? t('messages.reply', { defaultValue: 'Reply' }) : t('stories.signInToReply', { defaultValue: 'Sign in to reply' })}
+                {t('messages.reply', { defaultValue: 'Reply' })}
               </button>
             ) : item.allowReplies ? (
               <input
@@ -1147,7 +1168,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 onFocus={() => setTyping(true)}
                 onBlur={() => setTyping(false)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void submitReply(); }}
-                placeholder={linkedPostId != null ? t('messages.reply', { defaultValue: 'Reply' }) : t('stories.privateReply', { defaultValue: 'Send a private reply…' })}
+                placeholder={t('messages.reply', { defaultValue: 'Reply' })}
                 aria-label={t('stories.sendPrivateReply', { defaultValue: 'Send a private reply' })}
               />
             ) : (
@@ -1168,7 +1189,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               <MomentComment className="w-[22px] h-[22px]" />
               {(item.commentCount ?? 0) > 0 && <span data-sv-count>{formatCount(item.commentCount ?? 0)}</span>}
             </button>
-          </FootBar>
+          </div>
           {!own && isAuthenticated && item.allowReplies && (typing || reply || sending) ? (
             <Button type="button" size="icon" data-sv-key data-sv-send onPointerDown={e => e.preventDefault()}
               onClick={submitReply} disabled={!reply.trim()} loading={sending}
@@ -1177,11 +1198,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             </Button>
           ) : linkedPostId != null ? (
             <button type="button" data-sv-open onClick={() => void openLinkedPost()}>{t('stories.do.open', { defaultValue: 'Open' })}</button>
-          ) : shareable ? (
-            <button type="button" data-sv-key onClick={() => setSheet('share')} aria-label={t('stories.share', { defaultValue: 'Share' })}>
-              <MomentShare className="w-[22px] h-[22px]" />
-            </button>
-          ) : null}
+          ) : own && shareable ? (
+            <button type="button" data-sv-open onClick={() => setSheet('share')}>{t('stories.share', { defaultValue: 'Share' })}</button>
+          ) : (
+            <button type="button" data-sv-open onClick={openAuthor}>{t('nav.profile', { defaultValue: 'Profile' })}</button>
+          )}
         </div>
         )}
 
@@ -1248,7 +1269,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   {!own && <SheetButton onClick={() => hideCurrent([`story:${item.id}`])}><EyeOff className="w-[18px] h-[18px]" />{hideLabel('moment', t)}</SheetButton>}
                   {shareable && (
                     <>
-                      {linkedPostId != null && <SheetButton onClick={() => setSheet('share')}><ShareIcon className="w-[18px] h-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
+                      {!(own && linkedPostId == null) && <SheetButton onClick={() => setSheet('share')}><ShareIcon className="w-[18px] h-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
                       <SheetButton onClick={remix}><Repeat2 className="w-[18px] h-[18px]" />{t('stories.remix', { defaultValue: 'Remix' })}</SheetButton>
                       <SheetButton onClick={() => void copyLink()}><Link2 className="w-[18px] h-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
                     </>
