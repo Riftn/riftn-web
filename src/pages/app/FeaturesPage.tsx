@@ -1266,7 +1266,7 @@ function BuildBoard() {
   const [office, setOffice] = useState(false);
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
-  const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
+  const { isAuthenticated, isLoading: isSigningIn, openLoginModal, walletAddress } = useAuth();
   const wallet = isAuthenticated ? walletAddress?.toLowerCase() : undefined;
   const [mineOnly, setMineOnly] = useState(false);
   // Saved: the requests this reader bookmarked, whatever tab or page they sit on.
@@ -1286,6 +1286,17 @@ function BuildBoard() {
     next.delete('hq'); next.delete('floor');
     if (searchParams.has('hq')) setSearchParams(next, { replace: true });
   };
+  const wantsOffice = office || searchParams.has('hq');
+  // HQ is for people with an account: sign in first, then land on the floor you came for. The app does its own asking.
+  const lockedOut = wantsOffice && !embedded && !isSigningIn && !isAuthenticated;
+  useEffect(() => {
+    if (!lockedOut) return;
+    const floor = searchParams.get('floor');
+    leaveOffice();
+    openLoginModal({ path: '/build?hq=1' + (floor ? '&floor=' + encodeURIComponent(floor) : '') });
+    // Asked once each time someone tries the door.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lockedOut]);
   const { pathname, hash, state, key: locationKey } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -1589,7 +1600,7 @@ function BuildBoard() {
     <div data-requests-page className="min-h-screen">
       <SEOHead title={_copy("copy.5d2d9bc248a3", { defaultValue: "Build Riftn by talking to it | Riftn" })} description={_copy("copy.2c94a53da07c", { defaultValue: "Build Riftn by talking to it. Post ideas and bug reports as prompts, vote on what others asked for, and follow them from Queued to Shipped." })} url="https://riftn.com/build" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Build Riftn', url: 'https://riftn.com/build', description: _copy("copy.d2c76d7df46f", { defaultValue: "Build Riftn by talking to it. Post ideas and bug reports as prompts and vote on what gets built next." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
       <h1 className="sr-only">{_copy("copy.64ce9ca9f7d1", { defaultValue: "Build: shape Riftn by talking to it" })}</h1>
-      {(office || searchParams.has('hq')) && (
+      {wantsOffice && (embedded || isAuthenticated) && (
         <Suspense fallback={<div className="fixed inset-0 z-[10000] flex flex-col items-center justify-center gap-6 bg-[#07141e] text-white">
           <strong className="text-xl tracking-widest">Riftn HQ</strong>
           <div className="h-7 w-7 rounded-full border-2 border-white/25 border-t-white motion-safe:animate-spin" role="status" aria-label={t('hq.loading','Loading…')} />

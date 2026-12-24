@@ -14,7 +14,8 @@ import { useDeskSpeech } from './useDeskSpeech';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { HqChat } from './HqChat';
-import { useTogether, type Turn } from './useTogether';
+import { useTogether, type Cue, type Turn } from './useTogether';
+import { occasion } from './luck';
 import { useSound } from './sound';
 import { facts, useTeam } from './useTeam';
 import { askTeam } from './reply';
@@ -32,6 +33,9 @@ type Props = {
   open: (id: string) => void;
   embedded: boolean;
 };
+/** The song, and a breath after it. The server keeps the same gap for the whole room. */
+const PARTY_MS = 21000;
+
 export default function Office({lists,errors,close,draft,open,embedded}: Props) {
   const { t, i18n } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
@@ -86,15 +90,35 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
   useEffect(()=>game.current?.pause(desk>=0||failed,desk),[desk,failed]);
   const {walletAddress,isAuthenticated,openLoginModal}=useAuth(), kids=useKidsModeLock();
   const alone=failed||kids;
-  const said=useRef<(turns:Turn[])=>void>(()=>undefined);
-  const together=useTogether({game,on:!alone,embedded,account:isAuthenticated?walletAddress??'':'',onTalk:turns=>said.current(turns)});
+  const heard=useRef({onTalk:(_:Turn[]):void=>undefined,onParty:(_:string):void=>undefined,onCue:(_:Cue):void=>undefined});
+  const together=useTogether({game,on:!alone,embedded,account:isAuthenticated?walletAddress??'':'',
+    onTalk:turns=>heard.current.onTalk(turns),onParty:who=>heard.current.onParty(who),onCue:cue=>heard.current.onCue(cue)});
   const sound=useSound(), busyDesks=useRef<boolean[]>([]);
   const team=useTeam({game,sound,near:section<0?near:-1,desk,busy:busyDesks.current,
-    known:facts(live.data?.items??[],lists.map(list=>(list??[]).filter(row=>!row.is_private && row.title).slice(0,8).map(row=>row.title)))});
-  said.current=team.hear;
-  const cheering=(channels:string[])=>{void sound.play('/sounds/hq/high-voltage.mp3');void team.cheer(channels);};
-  const celebrate=()=>{game.current?.cheer();together.emote('dance');cheering([]);};
-  const party=useRef(celebrate);party.current=celebrate;
+    known:facts(live.data?.items??[],lists.map(list=>(list??[]).filter(row=>!row.is_private && row.title).slice(0,8).map(({id,title})=>({id,title})))),
+    crowd:together.people.length>0,lead:together.cue});
+  const [partying,setPartying]=useState(false), partyEnds=useRef(0);
+  const cheering=(channels:string[],what:string)=>{
+    partyEnds.current=Date.now()+PARTY_MS;setPartying(true);
+    void sound.play('/sounds/hq/high-voltage.mp3');
+    // An answer you are listening to at a desk is not shouted over.
+    if(desk<0)void team.cheer(channels,what);
+  };
+  // One celebration at a time, and it is everyone's: the same dances, song and shouts on every screen.
+  const celebrate=(who=together.me)=>{
+    if(Date.now()<partyEnds.current)return false;
+    const what=occasion(who);
+    game.current?.cheer(what);cheering([],what);
+    return true;
+  };
+  heard.current={onTalk:team.hear,onParty:celebrate,onCue:team.follow};
+  useEffect(()=>{
+    if(!partying)return;
+    const timer=setTimeout(setPartying,PARTY_MS,false);
+    return ()=>clearTimeout(timer);
+  },[partying]);
+  const start=()=>{if(celebrate())together.emote('dance');};
+  const party=useRef(start);party.current=start;
   const launch=useRef(cheering);launch.current=cheering;
   const names=[t('hq.requests','Requests'),t('hq.queue','Queued'),t('hq.done','Shipped'),t('hq.live','Live now'),t('hq.summary','Overview')];
   const waiting=t('hq.loading','Loading…'), unavailable=t('hq.unavailable','Unavailable');
@@ -131,8 +155,9 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
     if(!live.data)return;
     const first=!seen.current, channels=landed(live.data,seen.current ??= new Set(),first), news=channels.map(channel=>
       channel==='site'?t('hq.siteLive','New site version live'):t('hq.phonesLive','New app update live on all phones'));
-    for(const line of news)game.current?.announce(line);
-    if(news.length){setNews(news.join('. '));launch.current(channels);}
+    const what=channels.map(channel=>live.data.releases?.[channel]?.id).join();
+    for(const line of news)game.current?.announce(line,what);
+    if(news.length){setNews(news.join('. '));launch.current(channels,what);}
   },[live.data,t]);
   const progress=t('hq.inProgress','In progress'), today=t('hq.today','Done in 24 hours');
   const code=work.length?work.map(item=>appNames[item.app]+' · '+steps[step(item)]+' · '+label(item)):[idle];
@@ -312,7 +337,7 @@ export default function Office({lists,errors,close,draft,open,embedded}: Props) 
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
             <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
           </svg>{t('hq.talk','Talk to')} {desks[near].name} <kbd>E</kbd></button>}
-          <button className="hq-cheer" onClick={celebrate}>{t('hq.celebrate','Celebrate')} <kbd>C</kbd></button></div>
+          <button className="hq-cheer" disabled={partying} onClick={start}>{t('hq.celebrate','Celebrate')} <kbd>C</kbd></button></div>
       </footer>}
     </>}
     {!alone && <HqChat together={together} hidden={desk>=0 || section>=0} voice={!embedded} signIn={()=>{

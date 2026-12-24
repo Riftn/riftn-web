@@ -27,7 +27,7 @@ describe('the HQ team talking', () => {
 
   it('only shares news that is true of something on the board', () => {
     const at = '2026-12-23T22:00:00Z', work = (id: string, over: Partial<Work>): Work => ({ id, app: 'web', title: id, stage: 'review', startedAt: at, at, ...over });
-    const known = facts([work('open', {}), work('live', { stage: 'released' }), work('phones', { app: 'mobile', stage: 'merged' }), work('secret', { title: null })], [['wish'], [], []]);
+    const known = facts([work('open', {}), work('live', { stage: 'released' }), work('phones', { app: 'mobile', stage: 'merged' }), work('secret', { title: null })], [[{ id: 'r1', title: 'wish' }], [], []]);
     const told = new Map<string, number>(), heard = Array.from({ length: 80 }, () => nextNews(known, told)!);
     expect(new Set(heard.map(({ title }) => title))).toEqual(new Set(['open', 'live', 'phones', 'wish']));
     for (const { pick, title } of heard) {
