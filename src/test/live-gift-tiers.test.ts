@@ -15,10 +15,10 @@ import { GIFT_TIERS, tierFromAmount, tierFromGift } from '@/lib/live/gift-tiers'
 /** key -> [min, wire name], as the mobile app has it. */
 const MOBILE_LADDER: Array<[string, number, string]> = [
   ['ultimate', 1_000_000, 'Ultimate Celebration'],
-  ['gold10', 750_000, 'Golden Screen (10s)'],
+  ['gold10', 750_000, 'Golden Screen'],
   ['nice', 690_000, 'Nice'],
   ['iceOut', 600_000, 'Ice Out'],
-  ['gold3', 500_000, 'Golden Screen (3s)'],
+  ['moon', 500_000, 'To the Moon'],
   ['smokeOut', 420_000, 'Smoke Out'],
   ['party', 300_000, 'Party Celebration'],
   ['supercar', 250_000, 'Supercar'],
@@ -45,7 +45,7 @@ describe('live gift tiers', () => {
     expect(tierFromAmount(250_000).key).toBe('supercar');
     expect(tierFromAmount(419_999).key).toBe('party');
     expect(tierFromAmount(499_999).key).toBe('smokeOut');
-    expect(tierFromAmount(500_000).key).toBe('gold3');
+    expect(tierFromAmount(500_000).key).toBe('moon');
     expect(tierFromAmount(600_000).key).toBe('iceOut');
     expect(tierFromAmount(690_000).key).toBe('nice');
     expect(tierFromAmount(750_000).key).toBe('gold10');
@@ -60,9 +60,15 @@ describe('live gift tiers', () => {
   });
 
   it('trusts the tier the sender paid for over the amount', () => {
-    // Web sends arbitrary amounts. 600,000 DHB bought as a Golden Screen must
-    // play as one instead of rounding down to Party.
-    expect(tierFromGift({ amount: 600_000, selectedTier: 'Golden Screen (3s)' }).key).toBe('gold3');
+    // Web sends arbitrary amounts. 900,000 bought as a Golden Screen must
+    // play as one instead of following the amount.
+    expect(tierFromGift({ amount: 900_000, selectedTier: 'Golden Screen' }).key).toBe('gold10');
+  });
+
+  it('still knows a gift by the name it was sold under before', () => {
+    expect(tierFromGift({ amount: 900_000, selectedTier: 'Golden Screen (10s)' }).key).toBe('gold10');
+    // The gift this name belonged to is gone: its amount decides.
+    expect(tierFromGift({ amount: 500_000, selectedTier: 'Golden Screen (3s)' }).key).toBe('moon');
   });
 
   it('falls back to the amount when the record carries no tier', () => {

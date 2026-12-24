@@ -44,6 +44,9 @@ car:svg(220,70,`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop o
 pizza:svg(80,80,`<path d="M8 16Q40 0 72 16L40 77Z" fill="#f8c64e"/><path d="M8 16Q40 0 72 16" fill="none" stroke="#c98a3a" stroke-width="9" stroke-linecap="round"/><circle cx="30" cy="27" r="7" fill="#c0392b"/><circle cx="50" cy="31" r="7" fill="#c0392b"/><circle cx="40" cy="49" r="6.500" fill="#c0392b"/><circle cx="28" cy="25" r="2" fill="rgba(255,255,255,.4)"/><circle cx="48" cy="29" r="2" fill="rgba(255,255,255,.4)"/><path d="M38 36l4 3M44 58l-3 3M26 38l3-2" stroke="#2e8b3d" stroke-width="2.400" stroke-linecap="round"/>`),
 donut:svg(80,80,`<circle cx="40" cy="40" r="24" fill="none" stroke="#e2a868" stroke-width="27"/><circle cx="40" cy="39" r="24" fill="none" stroke="#ff6fae" stroke-width="20"/><path d="M22 26a24 24 0 0 1 22-10" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><path d="M30 20l4 3M52 21l-2 4M62 36l-4 1M58 54l-3-3M40 63l1-4M22 52l4-1M19 36l4 2M46 17l1 3" stroke-width="2.600" stroke-linecap="round" stroke="#fff"/><path d="M36 18l1 4M60 44l-4-1M50 60l-1-4M26 58l3-3M18 44l4 0" stroke-width="2.600" stroke-linecap="round" stroke="#5ce1ff"/>`),
 cookie:svg(80,80,`<defs><radialGradient id="g" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#e6b06e"/><stop offset="1" stop-color="#a86a2c"/></radialGradient></defs><circle cx="40" cy="40" r="35" fill="url(#g)"/><circle cx="27" cy="28" r="5.500" fill="#3f2110"/><circle cx="50" cy="24" r="4.500" fill="#3f2110"/><circle cx="55" cy="46" r="6" fill="#3f2110"/><circle cx="34" cy="52" r="5" fill="#3f2110"/><circle cx="22" cy="44" r="3.500" fill="#3f2110"/><circle cx="46" cy="60" r="3.500" fill="#3f2110"/><circle cx="40" cy="38" r="3" fill="#3f2110"/>`),
+rocket:svg(60,120,`<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3cde4"/><stop offset=".42" stop-color="#ffffff"/><stop offset="1" stop-color="#8f9bbb"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a4d"/><stop offset=".45" stop-color="#ff8f70"/><stop offset="1" stop-color="#b3192c"/></linearGradient></defs><path d="M13 74L1 110L16 100Z" fill="url(#r)"/><path d="M47 74L59 110L44 100Z" fill="url(#r)"/><path d="M30 2C44 18 48 44 48 70L46 100H14L12 70C12 44 16 18 30 2Z" fill="url(#b)"/><path d="M30 2C37 10 41.5 20 44.3 32H15.7C18.5 20 23 10 30 2Z" fill="url(#r)"/><circle cx="30" cy="52" r="10" fill="#27304d"/><circle cx="30" cy="52" r="7.2" fill="#58c8ff"/><path d="M25 50.5A6 6 0 0 1 31 46" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.8" stroke-linecap="round"/><path d="M27 72H33L34.5 104H25.5Z" fill="url(#r)"/><path d="M14 86H46" stroke="rgba(40,50,80,.35)" stroke-width="1.2"/><path d="M18 100H42L39 113H21Z" fill="#353c5a"/>`),
+moon:svg(200,200,`<defs><radialGradient id="m" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d9deea"/><stop offset="1" stop-color="#7b8399"/></radialGradient><radialGradient id="c" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8a92a8"/><stop offset="1" stop-color="#b9c0d0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#m)"/><g fill="url(#c)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"><circle cx="66" cy="70" r="20"/><circle cx="132" cy="56" r="11"/><circle cx="140" cy="122" r="24"/><circle cx="84" cy="138" r="13"/><circle cx="42" cy="118" r="8"/><circle cx="108" cy="92" r="6"/><circle cx="162" cy="84" r="6"/><circle cx="112" cy="168" r="9"/></g>`),
+earth:svg(100,100,`<defs><radialGradient id="e" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#9fdcff"/><stop offset=".5" stop-color="#3d8dff"/><stop offset="1" stop-color="#143c9e"/></radialGradient><clipPath id="k"><circle cx="50" cy="50" r="48"/></clipPath></defs><circle cx="50" cy="50" r="48" fill="url(#e)"/><g clip-path="url(#k)"><path d="M18 30C28 18 44 20 46 30C48 40 38 42 36 52C34 62 22 58 16 50C12 44 12 36 18 30Z" fill="#4fd08a"/><path d="M58 52C68 46 84 50 86 60C88 72 76 84 66 82C58 80 52 62 58 52Z" fill="#4fd08a"/><path d="M60 14C68 12 78 18 76 24C74 30 62 28 58 22C56 18 57 15 60 14Z" fill="#4fd08a"/><path d="M4 62C24 56 40 70 58 66" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="5" stroke-linecap="round"/><path d="M40 40C56 34 72 42 92 36" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="4" stroke-linecap="round"/><circle cx="78" cy="74" r="62" fill="none" stroke="rgba(4,10,40,.38)" stroke-width="40"/></g>`),
 lips:svg(100,62,`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6aa2"/><stop offset=".55" stop-color="#f0206c"/><stop offset="1" stop-color="#a80f4a"/></linearGradient></defs><path d="M4 30C20 8 36 4 50 16C64 4 80 8 96 30C80 26 64 28 50 30C36 28 20 26 4 30Z" fill="url(#g)"/><path d="M4 30C20 34 36 34 50 32C64 34 80 34 96 30C84 52 66 59 50 59C34 59 16 52 4 30Z" fill="url(#g)"/><path d="M10 30C30 33 40 33 50 31C60 33 70 33 90 30" fill="none" stroke="#7a0a36" stroke-width="1.600"/><ellipse cx="38" cy="45" rx="14" ry="4.500" fill="rgba(255,255,255,.38)" transform="rotate(-6 38 45)"/><path d="M28 16Q34 11 42 14" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.400" stroke-linecap="round"/>`),
 coin:new URL('./coin.png',import.meta.url).href};
 const IM={},COPY={};let loading=null;
@@ -90,7 +93,7 @@ function bokeh(t,col,o,full){x.save();x.globalCompositeOperation='lighter';const
 function floorLight(cx,y,rx,col,o){if(o<=0)return;x.save();x.globalCompositeOperation='lighter';x.translate(cx,y);x.scale(1,.22);const g=x.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(${col},${.75*o})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(0,0,rx,0,7);x.fill();x.restore()}
 function refl(k,cx,fy,w,o,sx=1){if(!IM[k]||o<=0)return;const i=art(k,w);const h=w*i.height/i.width;x.save();x.globalAlpha=cl(o*.22);x.translate(cx,fy+h*.36);x.scale(sx,-.72);x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
 function vign(o){if(BOXED)return;const g=x.createRadialGradient(W/2,H*.45,180,W/2,H*.45,560);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${.5*o})`);x.fillStyle=g;x.fillRect(0,0,W,H)}
-const FX={heart:['255,90,130',[.5,1.6]],chocolate:['255,190,110',[1.1]],bouquet:['255,170,205',[1.2]],crown:['255,215,110',[.7,3.35]],magicRing:['190,150,255',[1.5]],spartans:['255,140,80',[1.89,2.74,3.59]],party:['170,150,255',[.7,.95,2.3,2.55,3.6]],gold3:['255,215,110',[.5]],champagne:['255,225,150',[1.35,3.3]],supercar:['255,110,80',[1.15,3]],smokeOut:['120,255,160',[]],nice:['255,90,170',[1.2]],iceOut:['150,215,255',[1.25,6.7]],gold10:['255,215,110',[.5]],ultimate:['255,215,110',[1.02]]};
+const FX={heart:['255,90,130',[.5,1.6]],chocolate:['255,190,110',[1.1]],bouquet:['255,170,205',[1.2]],crown:['255,215,110',[.7,3.35]],magicRing:['190,150,255',[1.5]],spartans:['255,140,80',[1.89,2.74,3.59]],party:['170,150,255',[.7,.95,2.3,2.55,3.6]],moon:['150,190,255',[1.5,4.4,5.9]],champagne:['255,225,150',[1.35,3.3]],supercar:['255,110,80',[1.15,3]],smokeOut:['120,255,160',[]],nice:['255,90,170',[1.2]],iceOut:['150,215,255',[1.25,6.7]],gold10:['255,215,110',[.5]],ultimate:['255,215,110',[1.02]]};
 // ---- the ten gifts
 const G={
 heart:{D:3.8,amt:1000,name:'Love Heart',tint:'90,0,30',f(t,o){const cx=W-128,cy=H-176;scrim(o,'60,0,22');dust(t,26,'#ff8fa8',o*.8);
@@ -172,7 +175,7 @@ party:{D:5.8,amt:300000,name:'Party Celebration',full:1,f(t,o){x.save();x.fillSt
  for(const[px,dir,t0,s]of[[10,1,.7,1],[W-10,-1,.95,2],[10,1,2.3,3],[W-10,-1,2.55,4],[W/2,0,3.6,5]]){if(dir)confetti(t,t0,px,H-60,dir,64,s,58,1.15);else for(const side of[-1,1])confetti(t,t0,px,H-20,side,70,s+(side<0?9:19),40,1.3);glow(px,dir?H-70:H-30,200,'rgba(255,240,200,.9)',(1-u(t,t0,t0+.3))*(t>=t0))}
  for(let i=0;i<10;i++)glint(rnd(i,1)*W,80+rnd(i,2)*500,8+rnd(i,3)*10,o*Math.max(0,Math.sin(t*3+i*2.1))**4,t+i)}},
 smokeOut:{D:8,amt:420000,name:'Smoke Out',full:1,f(t,o){smokeOut(t,o)}},
-gold3:{D:4.4,amt:500000,name:'Golden Screen',full:1,f(t,o){pile(t,o,34,.6,3.4,4.4,0)}},
+moon:{D:8.5,amt:500000,name:'To the Moon',full:1,f(t,o){toMoon(t,o)}},
 iceOut:{D:8,amt:600000,name:'Ice Out',full:1,f(t,o){iceOut(t,o)}},
 nice:{D:8,amt:690000,name:'Nice',full:1,f(t,o){nice(t,o)}},
 gold10:{D:7.5,amt:750000,name:'Golden Screen',full:1,f(t,o){pile(t,o,96,.6,6.2,7.5,1)}},
@@ -277,6 +280,51 @@ function nice(t,o){const cx=W/2,cy=H*.36,a=o*(1-u(t,7.1,7.7)),big=W>600?1.4:1;
  const on=t<.35?0:t<1.2?(rnd(Math.floor(t*22),107)>.4?1:.15):.92+.08*Math.sin(t*9);neon('NICE',cx,cy,96*big,'#ff3d9a',a*on);if(NAME)neon(NAME,cx,cy+66*big,22*big,'#5ce1ff',a*on*u(t,1.3,1.7));
  for(let i=0;i<10;i++)glint(rnd(i,112)*W,rnd(i,113)*H*.8,7+rnd(i,114)*10,a*Math.max(0,Math.sin(t*3.1+i*1.7))**4*u(t,1.2,1.8),t+i,'#ffd6ea')}
 
+/* To the Moon: a rocket lights its engines, shakes the screen and lifts off,
+   flies through the stars to the moon, lands on it and plants a flag. */
+function toMoon(t,o){const cx=W/2,big=W>600?1.2:1,a=o*(1-u(t,7.9,8.5)),L=1.5,A=4.4,S=5.9;
+ const s1=a*(1-u(t,A-.05,A+.12)),s2=a*u(t,A,A+.25),sky=u(t,0,.6);
+ x.fillStyle=`rgba(4,6,22,${.74*a*sky})`;x.fillRect(0,0,W,H);
+ /* Stars. In flight they run down the screen as streaks; on the moon they stand still. */
+ const r1=u(t,L,L+.9),v=t<A?r1:0,dist=t<A?(.45*r1*r1+Math.max(0,t-L-.9))*H*.85:0;
+ x.fillStyle='#fff';for(let i=0;i<64;i++){const z=.3+rnd(i,201)*.7,sx=rnd(i,202)*W,sy=(rnd(i,203)*H+dist*z)%H,sz=.7+z*1.1,len=v*z*30;if(t>=A&&sy>H-210*big)continue;
+  x.globalAlpha=cl(a*sky*(.35+z*.6)*(v>0?1-v*.35:.6+.4*Math.sin(t*2.4+i)));x.fillRect(sx-sz/2,sy-len,sz,len+sz)}x.globalAlpha=1;
+ if(s1>0){const rise=io(u(t,L,L+1.3)),far=inn(u(t,3.2,A)),k=lerp(1,.3,far),rw=92*big*k,rh=rw*2;
+  const my=H*.17,ms=26*big*Math.pow(9,u(t,2.5,A)),mo=s1*u(t,2.5,3);glow(cx,my,ms*1.5,'rgba(170,200,255,.5)',mo);im('moon',cx,my,ms,mo);
+  const rum=shudder(t-.5,2.4)*3.2+Math.sin(t*61)*1.4*u(t,.5,L)*(1-u(t,L+.4,L+1.6));
+  const ry=lerp(lerp(H-118*big,H*.54,rise),my+ms*.45+rh*.3,far)+Math.sin(t*2.3)*5*rise*(1-far),rx=cx+rum+Math.sin(t*1.7)*4*rise*(1-far),base=ry+rh*.44;
+  /* Launch smoke: it rolls out to both sides and drops away as the rocket climbs. */
+  const puff=light('moonsmoke',[[0,'rgba(240,243,252,.95)'],[.55,'rgba(204,210,228,.5)'],[1,'rgba(204,210,228,0)']]);
+  if(t<L+1.4)for(let i=0;i<16;i++){const t0=.35+i*.08,q=u(t,t0,t0+1.7);if(q<=0||q>=1)continue;const e=out(q),side=i%2?1:-1,pr=(22+rnd(i,204)*36)*big*(.4+e*.9),px=cx+side*(12+rnd(i,205)*160*big)*e,py=H-14*big-rnd(i,206)*50*big*e+rise*H*.9;
+   x.globalAlpha=cl(Math.sin(q*Math.PI)*.8*s1);x.drawImage(puff,px-pr,py-pr,pr*2,pr*2)}x.globalAlpha=1;
+  /* The trail the rocket leaves behind it in flight. */
+  if(rise>0)for(let i=0;i<9;i++){const f=(t*1.5+rnd(i,207))%1,pr=(10+f*30)*big*k;x.globalAlpha=cl((1-f)*.34*s1*rise);x.drawImage(puff,rx+(rnd(i,208)-.5)*18*k-pr,base+30*k+f*H*.42-pr,pr*2,pr*2)}x.globalAlpha=1;
+  const fire=u(t,.5,1.1),fl=(38+96*u(t,.9,1.7)+Math.sin(t*41)*12)*big*k;glow(rx,base+10*k,84*big*k,'rgba(255,170,70,.6)',s1*fire);
+  x.save();x.translate(rx,base);x.scale(1,-1);flame(0,0,36*big*k,fl,t*31,s1*fire);flame(0,0,18*big*k,fl*.62,t*37+1,s1*fire);x.restore();
+  imr('rocket',rx,ry,rw,s1,Math.sin(t*2.1)*.03*rise*(1-far))}
+ if(s2>0){const gy=H-200*big,Rg=Math.max(W*1.1,700),rw=78*big,rh=rw*2,rx=cx-W*.12,fx=rx+94*big;
+  const surf=dx=>gy+Rg-Math.sqrt(Rg*Rg-dx*dx),land=out(u(t,A+.15,S)),down=t>=S,ry=lerp(-rh*.6,surf(rx-cx)-rh*.44+5,land);
+  glow(W*.8,H*.2,64*big,'rgba(90,160,255,.4)',s2);im('earth',W*.8,H*.2,58*big,s2,-18);
+  glow(cx,gy+20,W*.62,'rgba(160,190,255,.22)',s2);
+  /* The ground: the top of the moon, with a few craters. */
+  x.save();x.globalAlpha=cl(s2);const g=x.createLinearGradient(0,gy,0,gy+230*big);g.addColorStop(0,'#eef1f8');g.addColorStop(.3,'#bcc3d4');g.addColorStop(1,'#5f6880');x.fillStyle=g;x.beginPath();x.arc(cx,gy+Rg,Rg,0,7);x.fill();
+  for(let i=0;i<7;i++){const dx=(rnd(i,211)-.5)*W*.96,dy=26*big+rnd(i,212)*150*big,cw=(16+rnd(i,213)*34)*big,ch=cw*.3,cy2=surf(dx)+dy;x.fillStyle='rgba(84,92,116,.42)';x.beginPath();x.ellipse(cx+dx,cy2,cw,ch,0,0,7);x.fill();
+   x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1.4;x.beginPath();x.ellipse(cx+dx,cy2,cw,ch,0,.15,2.99);x.stroke()}x.restore();
+  /* The flag goes up beside the rocket once it has landed. */
+  const pole=out(u(t,S+.3,S+.7))*104*big,open=out(u(t,S+.55,S+1.05)),fb=surf(fx-cx)+4;
+  if(pole>0){x.save();x.globalAlpha=cl(s2);x.strokeStyle='#e4e9f4';x.lineWidth=3*big;x.lineCap='round';x.beginPath();x.moveTo(fx,fb);x.lineTo(fx,fb-pole);x.stroke();
+   if(open>0){const fw=66*big*open,fh=40*big,top=fb-pole+3*big,wave=p=>Math.sin(t*5-p*5)*4*big*p;x.fillStyle='#ff4d5e';x.beginPath();x.moveTo(fx,top);for(let p=0;p<=1.001;p+=.125)x.lineTo(fx+fw*p,top+wave(p));for(let p=1;p>=-.001;p-=.125)x.lineTo(fx+fw*p,top+fh+wave(p));x.fill();
+    x.fillStyle='#fff';x.globalAlpha=cl(s2*open);x.beginPath();for(let j=0;j<10;j++){const an=-Math.PI/2+j*Math.PI/5,rr=(j%2?4.6:11)*big;x.lineTo(fx+fw*.5+Math.cos(an)*rr,top+fh*.5+wave(.5)+Math.sin(an)*rr)}x.fill()}x.restore()}
+  /* The rocket comes down on its flame and throws up dust as it touches. */
+  const burn=1-u(t,S-.05,S+.2),base=ry+rh*.44;if(burn>0){glow(rx,base+8,70*big,'rgba(255,170,70,.55)',s2*burn);x.save();x.translate(rx,base);x.scale(1,-1);flame(0,0,30*big,(30+90*(1-land)+Math.sin(t*41)*8)*big,t*31,s2*burn);x.restore()}
+  imr('rocket',rx+shudder(t-S,.5)*3,ry,rw,s2,down?0:Math.sin(t*6)*.05*(1-land));
+  if(down){const dust=light('moondust',[[0,'rgba(236,239,248,.9)'],[.6,'rgba(200,206,222,.4)'],[1,'rgba(200,206,222,0)']]),q=u(t,S,S+1.5),e=out(q);if(q<1)for(let i=0;i<12;i++){const side=i%2?1:-1,pr=(12+rnd(i,214)*24)*big*(.5+e),px=rx+side*(16+rnd(i,215)*130*big)*e,py=base-rnd(i,216)*34*big*e;
+    x.globalAlpha=cl((1-q)*.8*s2);x.drawImage(dust,px-pr,py-pr,pr*2,pr*2)}x.globalAlpha=1}
+  const ty=Math.max(64*big,gy-330*big),on=u(t,S+.5,S+.95);neon('TO THE MOON',cx,ty,52*big,'#6fbcff',s2*on);if(NAME)neon(NAME,cx,ty+56*big,30*big,'#ffd36a',s2*u(t,S+.8,S+1.2));
+  for(let i=0;i<8;i++)glint(rnd(i,217)*W,rnd(i,218)*(gy-40),6+rnd(i,219)*9,s2*Math.max(0,Math.sin(t*3.1+i*1.7))**4*on,t+i,'#dcecff')}
+ /* The flash as the rocket reaches the moon. */
+ const fz=t<A?u(t,A-.16,A):1-u(t,A,A+.5);if(fz>0&&t>A-.16){x.fillStyle=`rgba(232,242,255,${.85*fz*a})`;x.fillRect(0,0,W,H)}}
+
 /* Ice Out: the screen frosts over from its edges, a diamond bursts, and the
    pieces are thrown at the glass. Each one cracks it and drops away; at the
    end the whole sheet of ice breaks and falls. */
@@ -329,6 +377,8 @@ function iceOut(t,o){const cx=W/2,cy=H*.4,TS=6.7,gone=1-u(t,TS,TS+.3),grow=out(u
 /** Seconds each gift plays for. */
 export const GIFT_SECONDS=Object.fromEntries(Object.entries(G).map(([k,g])=>[k,g.D]));
 export const GIFT_KEYS=Object.keys(G);
+/* A gift that was replaced: an app or a page that has not updated yet still asks for it by its old name. */
+const OLD_KEYS={gold3:'moon'};
 
 /**
  * Draws gift `key`, `t` seconds in, onto `ctx` for a canvas `w` x `h` CSS px.
@@ -363,7 +413,7 @@ function feather(w,h){x.save();x.globalAlpha=1;x.globalCompositeOperation='desti
 const FADE_OUT=.4;
 function fadeOut(p,w,h){if(p>=1)return;x.save();x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.fillStyle=`rgba(0,0,0,${cl(p)})`;x.fillRect(0,0,w,h);x.restore()}
 
-export function drawGift(ctx,key,t,w,h,opts={}){const g=G[key];if(!g)return;x=ctx;BOXED=!!opts.boxed;try{if(g.full)drawFull(g,key,t,w,h,opts);else if(BOXED||w>h)drawStage(g,key,t,w,h,opts);else drawHalf(g,key,t,w,h,opts);fadeOut((g.D-.02-t)/FADE_OUT,w,h);if(BOXED)feather(w,h)}finally{BOXED=false}}
+export function drawGift(ctx,key,t,w,h,opts={}){key=OLD_KEYS[key]||key;const g=G[key];if(!g)return;x=ctx;BOXED=!!opts.boxed;try{if(g.full)drawFull(g,key,t,w,h,opts);else if(BOXED||w>h)drawStage(g,key,t,w,h,opts);else drawHalf(g,key,t,w,h,opts);fadeOut((g.D-.02-t)/FADE_OUT,w,h);if(BOXED)feather(w,h)}finally{BOXED=false}}
 
 /** Clear floor under a small gift, in design units: a chat box or button row fits there. */
 const FLOOR=62;
@@ -395,7 +445,7 @@ function drawFull(g,key,t,w,h,opts){const s=Math.min(w/390,h/620);W=w/s;H=h/s;B=
  x.restore()}
 
 /** For anyone who asked for less motion: the moment of each gift that is held as a still picture. */
-const STILL={heart:1.4,chocolate:2,bouquet:2.1,crown:1.6,magicRing:2.4,spartans:2.8,party:1.9,gold3:1.4,champagne:2.1,supercar:2,smokeOut:3.6,nice:3.2,iceOut:3.6,gold10:1.4,ultimate:1.9};
+const STILL={heart:1.4,chocolate:2,bouquet:2.1,crown:1.6,magicRing:2.4,spartans:2.8,party:1.9,moon:7.2,champagne:2.1,supercar:2,smokeOut:3.6,nice:3.2,iceOut:3.6,gold10:1.4,ultimate:1.9};
 /** The most one frame moves a gift on, and the gap between frames that means the page was put away. */
 const STEP_MS=100,AWAY_MS=4000;
 /** The most pixels a gift is drawn with, a phone screen at full sharpness. A big window is drawn a little softer instead of slower. */
@@ -415,7 +465,7 @@ export const GIFT_STILL_SECONDS=2.8;
  * paid gift reads as broken. `opts.calm` is there for a caller that wants one
  * still picture that fades in and out instead.
  */
-export function playGift(canvas,key,opts={}){let raf=0,stopped=false,finish;const done=new Promise(r=>{finish=r});const g=G[key];
+export function playGift(canvas,key,opts={}){let raf=0,stopped=false,finish;const done=new Promise(r=>{finish=r});key=OLD_KEYS[key]||key;const g=G[key];
  if(!g||!canvas.getContext){finish();return{done,stop(){},seconds:0}}
  const calm=opts.calm===true;
  const seconds=calm?GIFT_STILL_SECONDS:g.D;

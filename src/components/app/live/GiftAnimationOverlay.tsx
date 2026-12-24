@@ -704,23 +704,20 @@ const PartyScreen = memo(({ durationMs }: { durationMs: number }) => {
 });
 PartyScreen.displayName = 'PartyScreen';
 
-/** 500,000 / 750,000 — the stage turns gold and it rains money. */
-const GoldenScreen = memo(({ durationMs, long }: { durationMs: number; long?: boolean }) => (
+/** 750,000 — the stage turns gold and it rains money. */
+const GoldenScreen = memo(({ durationMs }: { durationMs: number }) => (
   <>
     <Wash
       durationMs={durationMs}
       className="bg-gradient-to-b from-amber-300/55 via-yellow-400/35 to-amber-500/55 mix-blend-screen"
       siren
     />
-    <FallField count={long ? 30 : 18} glyphs={COINS} durationMs={durationMs} sizeFrom={0.055} sizeTo={0.13} />
-    {long && (
-      // The long one earns a searchlight raking the stage; the 3s version is
-      // over before a slow sweep would read as anything at all.
-      <span
-        className="absolute bg-gradient-to-b from-transparent via-white/45 to-transparent"
-        style={{ top: '-25%', height: '150%', width: w(0.2), animation: `dhg-searchlight ${durationMs}ms linear both` }}
-      />
-    )}
+    <FallField count={30} glyphs={COINS} durationMs={durationMs} sizeFrom={0.055} sizeTo={0.13} />
+    {/* A searchlight rakes the stage. */}
+    <span
+      className="absolute bg-gradient-to-b from-transparent via-white/45 to-transparent"
+      style={{ top: '-25%', height: '150%', width: w(0.2), animation: `dhg-searchlight ${durationMs}ms linear both` }}
+    />
     <Glint durationMs={durationMs} delay={200} />
   </>
 ));
@@ -774,9 +771,8 @@ function TierEffect({ tier }: { tier: GiftTier }) {
     case 'ultimate':
       return <Ultimate durationMs={d} />;
     case 'gold10':
-      return <GoldenScreen durationMs={d} long />;
-    case 'gold3':
       return <GoldenScreen durationMs={d} />;
+    case 'moon':
     case 'nice':
     case 'iceOut':
     case 'smokeOut':
@@ -809,7 +805,7 @@ const FLOAT_COUNT: Record<string, number> = {
   magicRing: 9,
   spartans: 10,
   party: 12,
-  gold3: 12,
+  moon: 12,
   gold10: 16,
   ultimate: 18,
   champagne: 9,
