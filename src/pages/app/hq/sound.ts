@@ -75,10 +75,10 @@ export function useSound() {
   const hush = useCallback((who?: number) => {
     for (const [each, { source }] of [...talking.current]) if (who === undefined || each === who) { talking.current.delete(each); source.stop(); }
   }, []);
-  /** Everyone further off is quieter, and the one you are talking with is always easy to hear. */
+  /** Everyone further off is quieter. While you are with someone they are easy to hear, and the rest is in the background. */
   const reachOf = useCallback((who: number) => {
     const { voices, front } = ears.current, { loud, side } = voices[who] ?? { loud: 1, side: 0 };
-    return { loud: who === front ? Math.max(0.9, loud) : talking.current.has(front) ? loud * 0.5 : loud, side };
+    return { loud: who === front ? Math.max(0.9, loud) : front >= 0 ? loud * 0.35 : loud, side };
   }, []);
   const quiet = useCallback(() => { siren.current?.stop(); siren.current = null; }, []);
   const stop = useCallback(() => { song.current?.source.stop(); song.current = null; quiet(); hush(); room.current?.stop(); room.current = null; }, [hush, quiet]);

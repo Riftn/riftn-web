@@ -1,36 +1,45 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { heardIt, heardOf, pickNew, wasHeard } from './bag';
 import { posted } from './the-list';
 
 /** A ready-made conversation between members of the team. Who speaks is on every line, since a third one can butt in. */
 export type Chat = { id: string; mood: string; said: [number, string][] };
 
-const FILE = 25, STORY = '1-2', HEARD = 'riftn.hqStory';
+const FILE = 25, STORY = '1-2', PARTS = 100, HEARD = 'riftn.hqStory';
 const heard = () => { try { return Number(localStorage.getItem(HEARD)) || 0; } catch { return 0; } };
+
+/** Mira and Kai's first hundred are one story, told in order. What they have after that stands on its own. */
+const from = (pair: string) => (pair === STORY ? PARTS : 0);
+const partOf = (pair: string, at: number) => pair === STORY && at < PARTS;
 
 /** The file a chat is in, or nothing when it is not a chat's name. */
 export function placeOf(id: string) {
-  const found = /^([0-4]-[0-4])-(\d{1,3})$/.exec(id);
+  const found = /^([0-4]-[0-4])-(\d{3})$/.exec(id);
   return found ? { pair: found[1], at: Number(found[2]) } : undefined;
 }
 
-/** Which chat comes next: Mira and Kai's story goes on where you left it, the others come out of a shuffled bag. */
+/** Which chat comes next: Mira and Kai's story goes on where you left it, the others are ones you have not heard. */
 export function nextChat(index: Record<string, number>, story: number, draw: (bag: string, size: number) => number, random = Math.random) {
   const pairs = Object.keys(index).filter(pair => index[pair] > 0);
   if (!pairs.length) return;
-  const pair = index[STORY] > 0 && random() < 0.3 ? STORY : pairs[draw('pairs', pairs.length)] ?? pairs[0];
-  const at = pair === STORY ? story % index[STORY] : draw('chat ' + pair, index[pair]);
+  const parts = Math.min(PARTS, index[STORY] || 0), alone = (pair: string) => index[pair] - (pair === STORY ? parts : 0);
+  const others = pairs.filter(pair => alone(pair) > 0);
+  if (parts && (!others.length || random() < 0.3)) return STORY + '-' + String(story % parts).padStart(3, '0');
+  const pair = others[Math.floor(random() * others.length)], at = draw('chat ' + pair, alone(pair)) + from(pair);
   return pair + '-' + String(at).padStart(3, '0');
 }
 
+/** As many as the server looks at. */
+const KNOWN = 1500;
 const recordings = new Map<string, Promise<{ id: string; said: string[] } | null>>();
 /**
  * Where to hear a written line or a whole chat. The first time anyone wants it, it is read out on the spot and kept.
- * When that can't be done today you get another that is ready, so go by the `id` that comes back, or nothing.
+ * When that can't be done today you get another that is ready and not one of `known`, so go by the `id` that comes back, or nothing.
  */
-export function voiced(id: string, embedded: boolean) {
+export function voiced(id: string, embedded: boolean, known: string[] = []) {
   const kept = recordings.get(id);
   if (kept) return kept;
-  const coming = posted('voices', { id }, embedded).then(answer =>
+  const coming = posted('voices', { id, heard: known.slice(-KNOWN) }, embedded).then(answer =>
     typeof answer?.id === 'string' && Array.isArray(answer.said) ? { id: answer.id, said: answer.said as string[] } : null);
   recordings.set(id, coming);
   // Only the thing itself is worth remembering. Anything else may be different in a while.
@@ -57,13 +66,26 @@ export function useChats(on: boolean) {
     const chats = await files.current.get(file)!.catch(() => { files.current.delete(file); return []; });
     return chats.find(chat => chat.id === id);
   }, []);
-  const next = useCallback((draw: (bag: string, size: number) => number) => nextChat(index.current, heard(), draw), []);
+  const next = useCallback(() => nextChat(index.current, heard(), pickNew), []);
+  /** Whether you have had this one, or it is a part of the story whose turn it is not. */
+  const known = useCallback((id: string) => {
+    const place = placeOf(id);
+    if (!place) return true;
+    return partOf(place.pair, place.at) ? place.at !== heard() % Math.min(PARTS, index.current[STORY] || 1) : wasHeard('chat ' + place.pair, place.at - from(place.pair));
+  }, []);
+  /** Every one you have had, so the server does not offer it again. */
+  const past = useCallback(() => Object.entries(index.current).flatMap(([pair, size]) =>
+    heardOf('chat ' + pair, size - from(pair)).map(at => pair + '-' + String(at + from(pair)).padStart(3, '0'))), []);
+  const begun = useCallback((id: string) => {
+    const place = placeOf(id);
+    if (place && !partOf(place.pair, place.at)) heardIt('chat ' + place.pair, place.at - from(place.pair));
+  }, []);
   /** Remembers how far the story got, once a part of it has been told to the end. */
   const told = useCallback((id: string) => {
     const place = placeOf(id);
-    if (place?.pair !== STORY || place.at !== heard() % index.current[STORY]) return;
-    // After the last part it starts again, or goes on if new parts have come in.
+    if (!place || !partOf(place.pair, place.at) || place.at !== heard() % Math.min(PARTS, index.current[STORY] || 1)) return;
+    // After the last part it starts again.
     try { localStorage.setItem(HEARD, String(heard() + 1)); } catch { /* From the start next time. */ }
   }, []);
-  return { find, next, told };
+  return { find, next, known, past, begun, told };
 }
