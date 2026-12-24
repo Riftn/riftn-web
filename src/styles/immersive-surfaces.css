@@ -1,0 +1,160 @@
+html[data-theme='immersive'] {
+  --immersive-nav: #0f0f0f;
+  --immersive-hairline: rgb(255 255 255 / 0.08);
+}
+
+html[data-theme='immersive'] [data-feed-nav-outer] {
+  background-color: transparent !important;
+}
+html[data-theme='immersive'] [data-feed-nav-outer]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--feed-nav-gap, 0.25rem);
+  background: #000;
+  z-index: -1;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  html[data-theme='immersive'] [data-feed-nav-outer]::before {
+    height: var(--feed-nav-gap, 0.5rem);
+  }
+}
+html[data-theme='immersive'] [data-feed-nav-outer]:has([data-feed-nav]) {
+  background-color: #000 !important;
+}
+html[data-theme='immersive'] [data-feed-nav] {
+  --feed-nav-fill: var(--immersive-nav);
+  background: var(--feed-nav-fill) !important;
+}
+html[data-theme='immersive'] [data-feed-nav] > [data-nav-glass-backdrop]::before,
+html[data-theme='immersive'] [data-feed-nav] > [data-nav-glass-backdrop]::after {
+  content: none !important;
+}
+html[data-theme='immersive'] [data-mobile-header][data-scrolled='true'],
+html[data-theme='immersive'] [data-bottom-nav] > nav,
+html[data-theme='immersive'] [data-sonner-toaster] [data-sonner-toast] {
+  background: var(--immersive-nav) !important;
+  backdrop-filter: none !important;
+}
+
+/* Page bentos: no box, no radius, no glow. */
+html[data-theme='immersive']
+  :is([data-page-bento], [data-kit-section]):not([data-feed-nav-outer] > *):not([data-classic-feed-layout] *):not([data-keep-bento]):not([role='dialog']):not([role='dialog'] *):not([data-vaul-drawer] *):not(#_):not(#_) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='immersive']
+  :is([data-page-bento], [data-kit-section]):not([data-feed-nav-outer] > *):not([data-classic-feed-layout] *):not([data-keep-bento]):not([role='dialog'] *):not([data-vaul-drawer] *):not(#_):not(#_)::before,
+html[data-theme='immersive']
+  :is([data-page-bento], [data-kit-section]):not([data-feed-nav-outer] > *):not([data-classic-feed-layout] *):not([data-keep-bento]):not([role='dialog'] *):not([data-vaul-drawer] *):not(#_):not(#_)::after {
+  display: none !important;
+}
+
+/* Match the specificity of the two-attribute light panel rules. */
+html[data-theme='immersive'][data-theme] [data-side-panel]:not([data-search-bento]):not([data-keep-bento]):not(#_):not(#_) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme='immersive'][data-theme] [data-side-panel] :is([data-side-panel-tabs], [data-side-panel-tabs] *, [data-view-all], [data-view-all] > *):not(#_) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html[data-theme='immersive'][data-theme] [data-search-bento] ~ * [data-side-panel]:not(#_):not(#_) {
+  border-top: 1px solid var(--immersive-hairline) !important;
+}
+
+/* The menu column's bottom fade blends into black, not the old panel grey. */
+html[data-theme='immersive'][data-theme] [data-sidebar-fade] {
+  background: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.6) 40%, transparent 100%) !important;
+}
+
+/* Page kit: sections run edge to edge between hairlines at every width. */
+html[data-theme='immersive'] [data-kit-body] {
+  padding-left: 0;
+  padding-right: 0;
+}
+html[data-theme='immersive'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > * + * {
+  margin-top: 0;
+}
+html[data-theme='immersive'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > :not([data-kit-section]):not([data-kit-flat-skip]) {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+html[data-theme='immersive'] [data-kit-section][data-kit-section]:not(#_):not(#_):not(#_) {
+  border-bottom: 1px solid var(--immersive-hairline) !important;
+  padding: 1.125rem 1rem !important;
+}
+html[data-theme='immersive'] [data-kit-section] [data-page-bento]:not(#_):not(#_) {
+  border-bottom: 0 !important;
+}
+
+/* Desktop posts lose their card and split with a hairline, like the phone
+   feed (phones already run the cinematic layout in index.css). */
+@media (min-width: 640px) {
+  html[data-theme='immersive'] [data-feed-item]:not(#_):not(#_) {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid var(--immersive-hairline) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme='immersive'] [data-feed-item]:last-child:not(#_):not(#_) {
+    border-bottom: 0 !important;
+  }
+}
+
+/* Target the material owners, never the artwork or a media overlay inside them. */
+@layer immersive-frame {
+  html[data-theme='immersive'] {
+    --im-panel-fill: #202020;
+    --im-selection: #f1f1f1;
+    --im-selection-ink: #101010;
+
+    :is([data-glass-menu], [data-creator-logo-menu], [data-vaul-drawer], [data-sonner-toast],
+        :is([role='dialog'], [role='alertdialog'], [data-radix-popper-content-wrapper] > *)[class*='bg-']):not(.bg-transparent):not([data-keep-dark], [data-on-media], [data-keep-dark] *, [data-on-media] *, [style*='url(']) {
+      background-color: var(--im-panel-fill) !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      &:focus-visible { outline: 2px solid currentColor !important; }
+    }
+
+    :is([data-immersive-page], [data-theme-page-surface], [data-glass-page],
+        [role='dialog'], [role='alertdialog'], [data-vaul-drawer])
+      :is([data-theme-button], [data-theme-control-surface], [data-im-tabs] > button,
+          [data-page-tabs] [role='tab'], [data-im-section]):not([data-keep-dark], [data-on-media], [data-keep-dark] *, [data-on-media] *, [style*='url(']) {
+      background-image: none !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      &:focus-visible { outline: 2px solid currentColor !important; }
+    }
+
+    :is([data-immersive-page], [data-theme-page-surface], [data-glass-page], [role='dialog'], [data-vaul-drawer])
+      [data-page-tabs] [role='tab'][data-state='active']:not([data-keep-dark] *, [data-on-media] *) {
+      background-color: var(--im-selection) !important;
+      color: var(--im-selection-ink) !important;
+    }
+
+    [data-plan-options] [class*='backdrop-blur'],
+    [data-creator-page] button[class*='backdrop-blur'] {
+      background: var(--im-panel-fill) !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+    [data-creator-page], [data-creator-logo-menu] { --im-panel-fill: #202020; }
+    [data-creator-page] button[aria-pressed='true'][class*='backdrop-blur'] {
+      background: #f1f1f1 !important;
+      color: #101010 !important;
+    }
+  }
+}
