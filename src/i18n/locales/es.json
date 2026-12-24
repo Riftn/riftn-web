@@ -3154,6 +3154,8 @@
     "hideWatchedDesc": "Mantener los videos que ya has reproducido fuera de tus feeds. Los videos vistos se mantienen marcados de todas formas. Desactivado por defecto.",
     "shortsPhotos": "Fotos con música en Shorts",
     "shortsPhotosDesc": "Mezcla en Shorts las publicaciones de fotos con canción. Desactívalo para ver solo vídeos.",
+    "shortsWhole": "Mostrar el vídeo entero en Shorts",
+    "shortsWholeDesc": "En el móvil, los vídeos verticales llenan la pantalla y los lados pueden quedar cortados. Actívalo para ver la imagen completa con un borde suave alrededor.",
     "channelSpeed": "Velocidad de reproducción por canal",
     "channelSpeedNone": "Cambia la velocidad mientras ves a alguien y se mantiene así para sus videos.",
     "channelSpeedCount": "{{count}} canales juegan a su propio ritmo.",

@@ -124,9 +124,10 @@ import { useKidsMode } from '@/hooks/use-kids-mode';
 import { CallAccessSetting } from '@/components/app/settings/CallAccessSetting';
 import { RingtoneSetting } from '@/components/app/settings/RingtoneSetting';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Phone, BellRing } from 'lucide-react';
+import { Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
+import { useShortsWhole } from '@/lib/shorts-whole-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
 import { JungleMoodToggle } from '@/components/app/jungle/JungleMoodToggle';
@@ -3349,6 +3350,7 @@ function ContentSettings() {
           />
           <HideWatchedToggle />
           <ShortsPhotosToggle />
+          <ShortsWholeToggle />
           <SkipSegmentsToggle />
           <VideoGlitchToggle />
           <ChannelSpeedRow />
@@ -3721,6 +3723,22 @@ function ShortsPhotosToggle() {
       anchor="shorts-photos"
       title={t('settings.shortsPhotos', 'Photos with music in Shorts')}
       description={t('settings.shortsPhotosDesc', 'Mix photo posts that have a song into Shorts. Turn off to see only videos.')}
+      defaultChecked={on}
+      onCheckedChange={setOn}
+    />
+  );
+}
+
+/** Upright Shorts fill the phone by default; on shows the whole picture. */
+function ShortsWholeToggle() {
+  const { t } = useTranslation();
+  const [on, setOn] = useShortsWhole();
+  return (
+    <SettingToggle
+      icon={Maximize}
+      anchor="shorts-whole"
+      title={t('settings.shortsWhole', 'Show the whole video in Shorts')}
+      description={t('settings.shortsWholeDesc', 'On phones, tall videos fill the screen and the sides can get cut off. Turn on to see the full picture with a soft edge around it.')}
       defaultChecked={on}
       onCheckedChange={setOn}
     />
