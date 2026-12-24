@@ -1,0 +1,15 @@
+/* The Premium name: the text's own colour, fading along its length. */
+.premium-name {
+  background: linear-gradient(100deg, currentColor 30%, color-mix(in srgb, currentColor 62%, transparent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.premium-crown { animation: premium-crown 7s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes premium-crown {
+  0%, 82%, 100% { transform: none; }
+  86% { transform: rotate(-12deg) scale(1.12); }
+  91% { transform: rotate(10deg) scale(1.12); }
+  95% { transform: rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) { .premium-crown { animation: none; } }
