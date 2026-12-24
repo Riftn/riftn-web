@@ -1632,6 +1632,36 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 [data-sv-going-faces] i { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; margin-left: -6px; box-shadow: 0 0 0 2px #000; background: rgb(255 255 255 / 0.2); }
 [data-sv-going-faces] i:first-child { margin-left: 0; }
 [data-sv-going-faces] img { width: 100%; height: 100%; object-fit: cover; }
+/* The Christmas Jackpot: the painted tree, players hanging on it, the prize and the clock. */
+[data-sv-media-frame]:has([data-sv-jackpot]) [data-sv-shade] { display: none; }
+[data-sv-jackpot] { position: absolute; inset: 0; overflow: hidden; background: #0a2673; color: #fff; }
+[data-jp-scene] { position: absolute; top: 56px; left: 50%; height: 80%; aspect-ratio: 1122 / 1402; transform: translateX(-50%); }
+[data-jp-scene] > img { width: 100%; height: 100%; max-width: none; object-fit: cover; mask-image: linear-gradient(transparent, #000 9%); }
+[data-jp-star] { position: absolute; left: 50%; top: 8%; width: 34%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(rgb(255 240 170 / 0.75), rgb(255 200 90 / 0.18) 40%, transparent 68%); animation: jp-glow 3.2s ease-in-out infinite; }
+[data-jp-bauble] { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; transform-origin: 50% -30%; animation: jp-swing 4.8s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.5)); }
+@keyframes jp-glow { 50% { opacity: 0.55; } }
+@keyframes jp-swing { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+[data-jp-shade] { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 20 46 / 0) 38%, rgb(20 6 14 / 0.72) 58%, #14060b 76%); }
+[data-jp-words] { position: absolute; left: 12px; right: 12px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; container-type: inline-size; }
+[data-jp-words] small { font-size: 13px; font-weight: 600; color: rgb(255 255 255 / 0.8); }
+[data-jp-words] [data-jp-label] { font-size: 14px; color: #f6dc9a; }
+[data-jp-name] { max-width: 100%; margin-top: 2px; font-size: 24px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-jp-words] > [data-jp-label]:not(:first-child) { margin-top: 12px; }
+[data-jp-prize] { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 2px 0 12px; font-size: min(68px, calc(130cqw / var(--len))); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+[data-jp-prize] > span { background: linear-gradient(180deg, #fff8dc 8%, #f8d57e 48%, #d9962f 92%); background-clip: text; -webkit-background-clip: text; }
+[data-jp-prize] img { width: 0.62em; height: 0.62em; }
+[data-jp-clock] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; max-width: 340px; margin-top: 8px; }
+[data-jp-clock] > span { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px; border-radius: 10px; background: rgb(255 255 255 / 0.09); box-shadow: inset 0 0 0 1px rgb(246 220 154 / 0.28); }
+[data-jp-clock] b { font-size: 32px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+[data-jp-clock] small { font-size: 12px; }
+[data-jp-words] > p { font-size: 16px; font-weight: 600; }
+[data-jp-drawing] { padding: 14px 0; animation: jp-glow 1.6s ease-in-out infinite; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-jackpot] [data-jp-prize] > span { color: transparent !important; -webkit-text-fill-color: transparent !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-jackpot] :is(b, p) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-jackpot] small { color: rgb(255 255 255 / 0.8) !important; -webkit-text-fill-color: rgb(255 255 255 / 0.8) !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-jackpot] [data-jp-label] { color: #f6dc9a !important; -webkit-text-fill-color: #f6dc9a !important; }
+@media (prefers-reduced-motion: reduce) { [data-jp-star], [data-jp-bauble], [data-jp-drawing] { animation: none; } }
+@media (max-height: 620px) { [data-jp-prize] { font-size: min(52px, calc(120cqw / var(--len))); margin-bottom: 6px; } [data-jp-clock] > span { padding: 7px 4px; } }
 /* Post */
 [data-sv-post] { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 72px 16px 120px; }
 [data-sv-post-card] { width: 100%; max-height: 100%; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); color: #fff; }

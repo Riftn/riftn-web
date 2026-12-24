@@ -22,6 +22,7 @@ export type ActivityShow =
   | { type: 'replay'; url: string; durationSec?: number }
   | { type: 'mint'; postId: string; price?: string | null; image?: string | null; nft?: { chainId: number; contract: string; tokenId: string } }
   | { type: 'event'; eventId: string; place?: string | null; going?: number }
+  | { type: 'jackpot' }
   | { type: 'post'; text?: string | null; video?: string | null };
 
 /** An answer given in place at the foot of the page: it reads its own state. */
@@ -45,6 +46,8 @@ export interface ActivityPlay {
   show?: ActivityShow;
   /** Remind me, or Going / Maybe / Can't, at the foot of the page. */
   toggle?: ActivityToggle;
+  /** Riftn's own page: its picture, and nobody to follow, mute or block. */
+  house?: { face: string };
   main: ActivityAction;
   second?: ActivityAction;
   /** Keeps the page's picture as a file. */
@@ -56,7 +59,7 @@ export interface ActivityPlay {
 }
 
 export const ACTIVITY_ID = 'activity:';
-const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay']);
+const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay', 'jackpot']);
 
 export function activityItem(author: StoryAuthor, key: string, at: string | null | undefined, cover: string | null | undefined, play: ActivityPlay): StoryItem {
   return {
@@ -101,6 +104,7 @@ export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow)
     case 'mint': return t('stories.play.hideMint', { defaultValue: 'Hide mint' });
     case 'event': return t('stories.play.hideEvent', { defaultValue: 'Hide event' });
     case 'year': return t('year.hide', { defaultValue: 'Hide your year' });
+    case 'jackpot': return t('notes.hide', { defaultValue: 'Hide' });
     case 'post': return t('stories.play.hidePost', { defaultValue: 'Hide post' });
   }
 }
