@@ -50,6 +50,22 @@ earth:svg(100,100,`<defs><radialGradient id="e" cx=".36" cy=".32" r=".8"><stop o
 lips:svg(100,62,`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6aa2"/><stop offset=".55" stop-color="#f0206c"/><stop offset="1" stop-color="#a80f4a"/></linearGradient></defs><path d="M4 30C20 8 36 4 50 16C64 4 80 8 96 30C80 26 64 28 50 30C36 28 20 26 4 30Z" fill="url(#g)"/><path d="M4 30C20 34 36 34 50 32C64 34 80 34 96 30C84 52 66 59 50 59C34 59 16 52 4 30Z" fill="url(#g)"/><path d="M10 30C30 33 40 33 50 31C60 33 70 33 90 30" fill="none" stroke="#7a0a36" stroke-width="1.600"/><ellipse cx="38" cy="45" rx="14" ry="4.500" fill="rgba(255,255,255,.38)" transform="rotate(-6 38 45)"/><path d="M28 16Q34 11 42 14" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.400" stroke-linecap="round"/>`),
 coin:new URL('./coin.png',import.meta.url).href};
 const IM={},COPY={};let loading=null;
+/**
+ * The 3D cut-outs: the same pieces as each gift's picture in the tip sheet, one
+ * small file per piece, laid out in the frame of the drawing it replaces. They
+ * are fetched after the drawings above, a gift at a time, so nothing waits for
+ * them: a gift that lands before its cut-outs have arrived plays with the
+ * drawings, as it always did. A gift's pieces go in together and only between
+ * gifts, so no piece changes look in the middle of a show.
+ */
+const CUT=[['heart'],['box','lid','tr1','tr2','tr3'],['f1','f2','f3','f4','f5','bouquet'],['crown','cushion'],['bottle','cork','flute'],['ring'],['shield','helmet'],['car'],['popper','balloonA','balloonB','balloonC'],['pizza','donut','cookie'],['rocket','moon'],['diamond'],['lips'],['bars'],['trophy']];
+const CUT_V=1;let drew=0,cuts=false;
+const now=()=>typeof performance==='undefined'?0:performance.now();
+function fetchCuts(){if(cuts||typeof Image==='undefined'||typeof navigator!=='undefined'&&navigator.connection?.saveData)return;cuts=true;let n=0;
+ const next=()=>{const set=CUT[n++];if(!set)return;
+  Promise.all(set.map(k=>new Promise(r=>{const i=new Image();i.onload=()=>r([k,i]);i.onerror=()=>r(null);i.src=new URL(`./art/${k}.webp?v=${CUT_V}`,import.meta.url).href}))).then(got=>{
+   const put=()=>{if(now()-drew<500)return setTimeout(put,400);if(got.every(Boolean))for(const[k,i]of got){IM[k]=i;COPY[k]=[];copy(k,0)}next()};put()})};
+ next()}
 /** Widths a drawing is painted at ahead of use, in screen pixels. */
 const COPY_W=[224,448,896];
 /**
@@ -71,7 +87,7 @@ const knock=q=>q<0?0:q<.1?io(q/.1):1-out(u(q,.1,.6));
 /** A hit's shudder, `q` seconds after it: starts and ends at rest, slow enough for every frame to follow. */
 const shudder=(q,d)=>q<=0||q>=d?0:Math.sin(q*34)*(1-q/d)**2;
 /** Decodes the art once. Resolves when every picture is ready to draw. */
-export function loadGiftArt(){return loading||(loading=Promise.all(Object.entries(ART).map(([k,s])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;copy(k,0);r()};i.onerror=()=>r();i.src=s}))))}
+export function loadGiftArt(){return loading||(loading=Promise.all(Object.entries(ART).map(([k,s])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;copy(k,0);r()};i.onerror=()=>r();i.src=s}))).then(fetchCuts))}
 // ---- drawing kit
 function im(k,cx,cy,w,o=1,rot=0,sx=1,sy=1){if(o<=0||!IM[k])return;const i=art(k,w*Math.max(1,Math.abs(sx),Math.abs(sy))),h=w*IM[k].height/IM[k].width;x.save();x.globalAlpha*=cl(o);x.translate(cx,cy);if(rot)x.rotate(rot*Math.PI/180);x.scale(sx,sy);x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
 function glow(cx,cy,r,col,o=1){if(o<=0||r<=0)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);x.drawImage(light(col,[[0,col],[1,'rgba(0,0,0,0)']]),cx-r,cy-r,r*2,r*2);x.restore()}
@@ -101,7 +117,7 @@ heart:{D:3.8,amt:1000,name:'Love Heart',tint:'90,0,30',f(t,o){const cx=W-128,cy=
  const drop=bounce(u(t,0,.55)),gone=u(t,1.55,1.85),s=beat*(1+gone*.9),a=1-gone,y=lerp(B-140,cy,drop);
  glow(cx,cy,170,'rgba(255,45,85,.55)',o*(.45+.5*(b1+b2))*a+ (gone>0&&gone<1?.9*(1-gone):0));
  for(const[t0]of[[.6],[1.05],[1.6]]){const p=u(t,t0,t0+.9);if(p>0&&p<1)ell(cx,cy+8,40+out(p)*200,(40+out(p)*200)*.42,'#ff7a98',(1-p)*.8,3)}
- floorLight(cx,cy+64,190,'255,70,110',o*a*drop);rays(cx,cy,230,t*.3,'rgba(255,80,120,.28)',o*a*u(t,.5,.9),12);if(a>0){refl('heart',cx,cy+62,104*s,a*drop);x.save();x.globalAlpha=.35*a*drop;x.fillStyle='#000';x.beginPath();x.ellipse(cx,cy+62,46*beat,8,0,0,7);x.fill();x.restore();im('heart',cx,y,104,a,0,s*(t<.55?1:1),s)}
+ floorLight(cx,cy+64,190,'255,70,110',o*a*drop);rays(cx,cy,230,t*.3,'rgba(255,80,120,.28)',o*a*u(t,.5,.9),12);if(a>0){refl('heart',cx,cy+62,104*s,a*drop);x.save();x.globalAlpha=.35*a*drop;x.fillStyle='#000';x.beginPath();x.ellipse(cx,cy+62,46*beat,8,0,0,7);x.fill();x.restore();const ro=o*a*u(t,.45,.8);orbit(cx,y+6,96*s,26*s,t,ro,0);im('heart',cx,y,104,a,0,s*(t<.55?1:1),s);orbit(cx,y+6,96*s,26*s,t,ro,1)}
  for(let i=0;i<26;i++){const p=u(t,1.55+rnd(i,1)*.25,2.9+rnd(i,2)*.8);if(p<=0||p>=1)continue;const a2=rnd(i,3)*Math.PI*2,d=out(u(p,0,.3))*(40+rnd(i,4)*95),px=cx+Math.cos(a2)*d*1.5+Math.sin(p*6+i)*10,py=cy+Math.sin(a2)*d*.7-p*p*150;const sz=14+rnd(i,5)*24;for(let k=2;k>=0;k--){const pk=Math.max(0,p-k*.035);const dk=out(u(pk,0,.3))*(40+rnd(i,4)*95);im('heart',cx+Math.cos(a2)*dk*1.5+Math.sin(pk*6+i)*10,cy+Math.sin(a2)*dk*.7-pk*pk*150,sz*(1-k*.15),(p>.65?(1-p)/.35:1)*(k?.22:1)*(py<B-60?.5:1),(rnd(i,6)-.5)*40)}}
  for(let i=0;i<7;i++)glint(cx+(rnd(i,7)-.5)*240,cy+(rnd(i,8)-.5)*130,9+rnd(i,9)*9,o*Math.max(0,Math.sin((t-1.5-i*.13)*3.2))*(t>1.5),t+i)}},
 chocolate:{D:4.2,amt:10000,name:'Box of Chocolate',f(t,o){const cx=W-128,by=H-128;scrim(o,'40,18,6');dust(t,22,'#ffd58a',o*.7);
@@ -118,8 +134,9 @@ bouquet:{D:4.6,amt:25000,name:'Bouquet of Flowers',f(t,o){scrim(o,'8,40,24');dus
  const F=['f1','f2','f3','f4','f5'],N=13;const fl=[];for(let i=0;i<N;i++){const fx=18+i*(W-36)/(N-1)+(rnd(i,1)-.5)*14,hh=70+rnd(i,2)*120+(i%2)*26,t0=.15+Math.abs(i-(N-1)/2)*.07+rnd(i,3)*.12;fl.push({fx,hh,t0,i})}
  fl.sort((a,b)=>b.hh-a.hh);for(const {fx,hh,t0,i} of fl){const g=out(u(t,t0,t0+.9)),sw=Math.sin(t*1.6+i)*5*g,topx=fx+sw,topy=H-74-hh*g;if(g<=0)continue;x.save();x.globalAlpha=o;x.strokeStyle='#2f9a4c';x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(fx,H-66);x.quadraticCurveTo(fx-12+rnd(i,4)*24,H-70-hh*g*.5,topx,topy);x.stroke();x.strokeStyle='rgba(180,255,190,.35)';x.lineWidth=1;x.stroke();x.restore();
   im('leaf',lerp(fx,topx,.45)+9,H-70-hh*g*.45,15*g,o,55+sw);im('leaf',lerp(fx,topx,.25)-9,H-70-hh*g*.25,13*g,o,-60+sw);
-  const b=back(u(t,t0+.55,t0+1.15),2.4);im(F[i%5],topx,topy,(36+rnd(i,5)*26)*b,o,t*14+i*40+sw*2);if(b>0&&b<1.02)glow(topx,topy,40,'rgba(255,220,235,.8)',o*(1-u(t,t0+.55,t0+1.3)))}
+  const b=back(u(t,t0+.55,t0+1.15),2.4);im(F[i%5],topx,topy,(40+rnd(i,5)*26)*b,o,(rnd(i,12)-.5)*34+sw*2.4);if(b>0&&b<1.02)glow(topx,topy,40,'rgba(255,220,235,.8)',o*(1-u(t,t0+.55,t0+1.3)))}
  for(let i=0;i<22;i++){const p=((t*.33+rnd(i,6))%1),st=u(t,1.1,1.6);const px=rnd(i,7)*W+Math.sin(p*7+i)*26,py=H-60-p*(H-B+70);im('petal',px,py,10+rnd(i,8)*8,o*st*(p>.75?(1-p)/.25:Math.min(1,p*6))*.95,p*500+i*30,1,Math.cos(p*9+i))}
+ const bq=back(u(t,1.7,2.35),1.5);if(bq>0&&IM.bouquet){const by=lerp(H+90,H-138,bq)+Math.sin(t*2.1)*3;im('bouquet',W/2,by,150,o)}
  for(let i=0;i<8;i++)glint(20+rnd(i,9)*(W-40),H-80-rnd(i,10)*150,6+rnd(i,11)*8,o*Math.max(0,Math.sin((t-1.2-i*.21)*3))*(t>1.2),t+i,'#fff0f6')}},
 crown:{D:4.8,amt:50000,name:'Crown',f(t,o){const cx=W-128,cy0=H-150;scrim(o,'40,26,0');dust(t,24,'#ffe08a',o*.8);
  const up=back(u(t,.1,.7),1.3),cy=lerp(H+80,cy0,up),lift=io(u(t,1.9,2.5)),fly=io(u(t,2.5,3.35));
@@ -173,6 +190,8 @@ party:{D:5.8,amt:300000,name:'Party Celebration',full:1,f(t,o){x.save();x.fillSt
  x.save();x.globalCompositeOperation='lighter';const cols=['255,70,160','70,200,255','255,210,70','150,110,255'];for(let i=0;i<4;i++){const a=Math.sin(t*1.2+i*1.7)*.5+(i-1.5)*.32;x.globalAlpha=o*.3*u(t,.5,1.1);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(${cols[i]},.9)`);g.addColorStop(1,`rgba(${cols[i]},0)`);x.fillStyle=g;x.beginPath();x.moveTo(W/2,150);x.lineTo(W/2+Math.sin(a)*H-70,H);x.lineTo(W/2+Math.sin(a)*H+70,H);x.fill()}x.restore();
  const dy=lerp(-70,150,back(u(t,.15,.9),1.1))-inn(u(t,5,5.7))*260;disco(t,W/2,dy,44,o);
  for(const[px,dir,t0,s]of[[10,1,.7,1],[W-10,-1,.95,2],[10,1,2.3,3],[W-10,-1,2.55,4],[W/2,0,3.6,5]]){if(dir)confetti(t,t0,px,H-60,dir,64,s,58,1.15);else for(const side of[-1,1])confetti(t,t0,px,H-20,side,70,s+(side<0?9:19),40,1.3);glow(px,dir?H-70:H-30,200,'rgba(255,240,200,.9)',(1-u(t,t0,t0+.3))*(t>=t0))}
+ const BL=['balloonA','balloonB','balloonC'];for(let i=0;i<7;i++){const p=u(t,.9+i*.42,4.4+i*.42);if(p<=0||p>=1||!IM[BL[i%3]])continue;const bx=W*(.1+rnd(i,20)*.8)+Math.sin(t*1.3+i*2)*16,by=lerp(H+70,-90,p),bw=46+rnd(i,21)*20;x.save();x.globalAlpha=o*.55;x.strokeStyle='#fff';x.lineWidth=1;x.beginPath();x.moveTo(bx,by+bw*.62);x.quadraticCurveTo(bx+Math.sin(t*2+i)*9,by+bw*1.2,bx-Math.sin(t*1.6+i)*6,by+bw*1.9);x.stroke();x.restore();im(BL[i%3],bx,by,bw,o,Math.sin(t*1.3+i*2)*5)}
+ for(const[side,t0]of[[1,.7],[-1,.95]]){const inP=back(u(t,t0-.5,t0-.1),1.4)*(1-inn(u(t,5,5.6)));if(inP<=0)continue;const kick=Math.sin(u(t,t0,t0+.3)*Math.PI)*10;im('popper',(side>0?46:W-46)-side*kick,H-64+kick+(1-inP)*150,96,o,0,side,1)}
  for(let i=0;i<10;i++)glint(rnd(i,1)*W,80+rnd(i,2)*500,8+rnd(i,3)*10,o*Math.max(0,Math.sin(t*3+i*2.1))**4,t+i)}},
 smokeOut:{D:8,amt:420000,name:'Smoke Out',full:1,f(t,o){smokeOut(t,o)}},
 moon:{D:8.5,amt:500000,name:'To the Moon',full:1,f(t,o){toMoon(t,o)}},
@@ -200,9 +219,13 @@ function pile(t,o,N,t0,t1,D,heavy){x.fillStyle=`rgba(255,186,30,${(.2+.05*Math.s
  if(heavy){x.save();x.globalAlpha=o;x.lineWidth=5;const g=x.createLinearGradient((t*220)%780-390,0,(t*220)%780,H);g.addColorStop(0,'#b87400');g.addColorStop(.5,'#fff3b0');g.addColorStop(1,'#b87400');x.strokeStyle=g;x.strokeRect(2.5,2.5,W-5,H-5);x.restore();x.save();x.globalCompositeOperation='lighter';x.globalAlpha=o*(.35+.15*Math.sin(t*4));x.lineWidth=18;x.strokeStyle='rgba(255,200,60,.35)';x.strokeRect(0,0,W,H);x.restore()}
  const cx=W/2,cy=H*.39,ms=back(u(t,.25,.85),1.4)*(1-inn(u(t,heavy?3:2,heavy?3.5:2.45)));if(ms>0){rays(cx,cy,260,t*.6,'rgba(255,225,130,.55)',o*ms,14);glow(cx,cy,190,'rgba(255,210,90,.8)',o*ms);const sp=Math.cos(t*5.5);coin(cx,cy,150*ms,o,sp);glint(cx-40*sp,cy-44,22,o*Math.max(0,sp)**4,t)}
  const cols=Math.max(11,Math.round(W/35)),cw=W/cols;N=Math.round(N*cols/11);const hts=new Array(cols).fill(0),items=[];for(let i=0;i<N;i++){const col=Math.floor(rnd(i,1)*cols),land=t0+(i/N)*(t1-t0-.9)+rnd(i,2)*.3,fall=.75+rnd(i,3)*.25;const lvl=hts[col]++;items.push({i,col,land,fall,px:col*cw+cw/2+(rnd(i,4)-.5)*14,py:H-90-lvl*(heavy?13:13)-rnd(i,5)*6})}
- const leave=inn(u(t,D-.7,D-.05));for(const c of items){const p=(t-(c.land-c.fall))/c.fall;if(p<0)continue;const sz=34+rnd(c.i,6)*8;if(p<1){const yy=lerp(-40,c.py,p*p);for(let k=2;k>0;k--)coin(c.px,lerp(-40,c.py,Math.max(0,p-k*.04)**2),sz,o*.2,Math.cos(p*16+c.i));coin(c.px,yy,sz,o,Math.cos(p*16+c.i),p*120)}else{const q=t-c.land,bh=Math.abs(Math.sin(Math.min(q,.5)*Math.PI/.25))*10*Math.exp(-q*7);x.save();x.translate(c.px,c.py-bh+leave*(H-c.py+60));x.scale(1,.58);x.rotate((rnd(c.i,7)-.5)*.5);x.globalAlpha=o;x.fillStyle='#8f5a06';x.beginPath();x.arc(0,5,sz/2,0,7);x.fill();x.drawImage(art('coin',sz),-sz/2,-sz/2,sz,sz);x.restore();if(q<.25)glow(c.px,c.py,26,'rgba(255,240,180,.9)',(1-q/.25)*.8)}}
+ const leave=inn(u(t,D-.7,D-.05));if(heavy&&IM.bars){const bp=back(u(t,3.35,4.15),1.25);if(bp>0){const bw=Math.min(250,W*.64),by=lerp(H+60,H-212,bp)+leave*(H*.5);glow(W/2,by,140,'rgba(255,214,100,.7)',o*u(t,3.6,4.2)*(1-leave));im('bars',W/2,by,bw,o);for(let i=0;i<3;i++)glint(W/2+(rnd(i,30)-.5)*bw*.8,by+(rnd(i,31)-.6)*bw*.4,9+rnd(i,32)*10,o*Math.max(0,Math.sin(t*4+i*1.9))**3*u(t,4,4.4)*(1-leave),t+i,'#fff6c8')}}
+ for(const c of items){const p=(t-(c.land-c.fall))/c.fall;if(p<0)continue;const sz=34+rnd(c.i,6)*8;if(p<1){const yy=lerp(-40,c.py,p*p);for(let k=2;k>0;k--)coin(c.px,lerp(-40,c.py,Math.max(0,p-k*.04)**2),sz,o*.2,Math.cos(p*16+c.i));coin(c.px,yy,sz,o,Math.cos(p*16+c.i),p*120)}else{const q=t-c.land,bh=Math.abs(Math.sin(Math.min(q,.5)*Math.PI/.25))*10*Math.exp(-q*7);x.save();x.translate(c.px,c.py-bh+leave*(H-c.py+60));x.scale(1,.58);x.rotate((rnd(c.i,7)-.5)*.5);x.globalAlpha=o;x.fillStyle='#8f5a06';x.beginPath();x.arc(0,5,sz/2,0,7);x.fill();x.drawImage(art('coin',sz),-sz/2,-sz/2,sz,sz);x.restore();if(q<.25)glow(c.px,c.py,26,'rgba(255,240,180,.9)',(1-q/.25)*.8)}}
  for(let i=0;i<12;i++)glint(rnd(i,8)*W,H-20-rnd(i,9)*(heavy?170:90),7+rnd(i,10)*9,o*Math.max(0,Math.sin(t*3.2+i*1.3))**4*u(t,t0+.8,t0+1.6)*(1-leave),t+i,'#fff6c8')}
 
+/** The gold ring round the Love Heart with its two small hearts: the far half, then (after the heart) the near half. */
+function orbit(cx,cy,rx,ry,t,o,near){if(o<=0)return;x.save();x.globalAlpha=cl(o);x.translate(cx,cy);x.rotate(-.16);x.strokeStyle='#ffd24a';x.lineWidth=2;x.beginPath();x.ellipse(0,0,rx,ry,0,near?0:Math.PI,near?Math.PI:Math.PI*2);x.stroke();x.strokeStyle='rgba(255,246,200,.7)';x.lineWidth=.7;x.stroke();
+ for(let i=0;i<2;i++){const a=t*2.3+i*Math.PI,sn=Math.sin(a);if(sn>=0!==!!near)continue;im('heart',Math.cos(a)*rx,sn*ry,15+4*sn,1,Math.cos(a)*14)}x.restore()}
 /* The name band the bigger gifts carry. */
 function ribbon(cx,cy,rb,o,c0,c1,tail,ink,label){if(rb<=0||o<=0)return;x.save();x.translate(cx,cy);x.scale(rb,1);x.globalAlpha=cl(o);const g=x.createLinearGradient(0,-16,0,16);g.addColorStop(0,c0);g.addColorStop(1,c1);x.fillStyle=tail;
  x.beginPath();x.moveTo(-150,-10);x.lineTo(-128,6);x.lineTo(-150,22);x.lineTo(-108,22);x.lineTo(-108,-10);x.fill();x.beginPath();x.moveTo(150,-10);x.lineTo(128,6);x.lineTo(150,22);x.lineTo(108,22);x.lineTo(108,-10);x.fill();
@@ -413,7 +436,7 @@ function feather(w,h){x.save();x.globalAlpha=1;x.globalCompositeOperation='desti
 const FADE_OUT=.4;
 function fadeOut(p,w,h){if(p>=1)return;x.save();x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.fillStyle=`rgba(0,0,0,${cl(p)})`;x.fillRect(0,0,w,h);x.restore()}
 
-export function drawGift(ctx,key,t,w,h,opts={}){key=OLD_KEYS[key]||key;const g=G[key];if(!g)return;x=ctx;BOXED=!!opts.boxed;try{if(g.full)drawFull(g,key,t,w,h,opts);else if(BOXED||w>h)drawStage(g,key,t,w,h,opts);else drawHalf(g,key,t,w,h,opts);fadeOut((g.D-.02-t)/FADE_OUT,w,h);if(BOXED)feather(w,h)}finally{BOXED=false}}
+export function drawGift(ctx,key,t,w,h,opts={}){key=OLD_KEYS[key]||key;const g=G[key];if(!g)return;x=ctx;drew=now();BOXED=!!opts.boxed;try{if(g.full)drawFull(g,key,t,w,h,opts);else if(BOXED||w>h)drawStage(g,key,t,w,h,opts);else drawHalf(g,key,t,w,h,opts);fadeOut((g.D-.02-t)/FADE_OUT,w,h);if(BOXED)feather(w,h)}finally{BOXED=false}}
 
 /** Clear floor under a small gift, in design units: a chat box or button row fits there. */
 const FLOOR=62;

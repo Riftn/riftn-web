@@ -3800,7 +3800,7 @@
     "privateDesc": "Vain sinä voit nähdä tämän julkaisun",
     "notMinted": "Ei mintattu",
     "mintToGenerate": "Mintaa tämä julkaisu, niin tämä osio luodaan",
-    "mintDetailsLater": "Tapahtuma-, omistus- ja murto-osatiedot ilmestyvät, kun julkaisu on lohkoketjussa.",
+    "mintDetailsLater": "Tapahtuma-, omistus- ja murto-osatiedot ilmestyvät, kun julkaisu on mintattu.",
     "mintPost": "Lyö julkaisu",
     "categories": "Luokat",
     "tipsOnPost": "Vinkkejä tähän julkaisuun",

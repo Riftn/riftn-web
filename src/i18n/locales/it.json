@@ -3835,7 +3835,7 @@
     "privateDesc": "Solo tu puoi vedere questo post",
     "notMinted": "Non coniato",
     "mintToGenerate": "Fai il mint di questo post per generare questa sezione",
-    "mintDetailsLater": "I dettagli della transazione, della proprietà e delle frazioni appariranno una volta che il post sarà sulla blockchain.",
+    "mintDetailsLater": "I dettagli della transazione, della proprietà e delle frazioni appariranno dopo il mint.",
     "mintPost": "Minta il post",
     "categories": "Categorie",
     "tipsOnPost": "Mance su questo post",

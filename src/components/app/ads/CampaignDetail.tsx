@@ -40,6 +40,8 @@ import { AdTrend } from '@/components/app/ads/AdTrend';
 import { perDay, sinceDay } from '@/lib/ads/manager';
 import { AbTestCard } from '@/components/app/ads/AbTestCard';
 import { rememberPendingAd } from '@/lib/ads/pending-ad';
+import { FieldError } from '@/components/app/ads/FieldError';
+import { adLink, mediaFits } from '@/lib/ads/ad-media';
 import { TargetingEditor } from '@/components/app/ads/TargetingEditor';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import {
@@ -459,12 +461,19 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
   const [kind, setKind] = useState<CreativeKind>('image');
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [tried, setTried] = useState(false);
   const [headline, setHeadline] = useSurfaceDraft("components/app/ads/CampaignsTab.tsx:headline", '');
   const [body, setBody] = useSurfaceDraft("components/app/ads/CampaignsTab.tsx:body", '');
   const [ctaLabel, setCtaLabel] = useSurfaceDraft("components/app/ads/CampaignsTab.tsx:ctaLabel", 'Learn more');
   const [ctaUrl, setCtaUrl] = useSurfaceDraft("components/app/ads/CampaignsTab.tsx:ctaUrl", '');
 
-  const valid = headline.trim() && (kind === 'text' || mediaUrl);
+  const link = adLink(ctaUrl);
+  const missing = {
+    media: kind === 'text' || mediaUrl ? '' : kind === 'video' ? t('ads.needVideo', 'Add a video to go on.') : t('ads.needPicture', 'Add a picture to go on.'),
+    headline: headline.trim() ? '' : t('ads.needHeadline', 'Type a headline to go on.'),
+    link: link === false ? t('ads.badLink', "This link doesn't work. Try one like https://example.com.") : '',
+  };
 
   return (
     <div className="rounded-xl border border-foreground/15 bg-foreground/[0.03] p-3.5 space-y-3">
@@ -473,7 +482,7 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
           <button
             key={k}
             type="button"
-            onClick={() => setKind(k)}
+            onClick={() => { setKind(k); setUploadError(''); if (!mediaFits(mediaUrl, k)) setMediaUrl(null); }}
             className={cn(
               'flex-1 flex items-center justify-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs capitalize transition-colors',
               kind === k ? 'border-foreground/40 bg-foreground/10 text-foreground' : 'border-foreground/10 text-muted-foreground hover:bg-foreground/5',
@@ -493,17 +502,18 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
           )}
           <input
             type="file"
-            accept={kind === 'video' ? 'video/mp4,video/webm,video/quicktime' : 'image/jpeg,image/png,image/webp,image/gif'}
+            accept={kind === 'video' ? 'video/mp4,video/webm,video/quicktime' : 'image/*'}
             className="hidden"
             onChange={async (e) => {
               const f = e.target.files?.[0];
               e.target.value = '';
               if (!f || !walletAddress) return;
               setUploading(true);
+              setUploadError('');
               try {
-                setMediaUrl(await uploadAdMedia(walletAddress, f, f.type));
+                setMediaUrl(await uploadAdMedia(walletAddress, f));
               } catch (err) {
-                toast.error(err instanceof Error ? err.message : t('ads.uploadFailed'));
+                setUploadError(err instanceof Error ? err.message : t('ads.uploadFailed'));
               } finally {
                 setUploading(false);
               }
@@ -511,19 +521,23 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
           />
         </label>
       )}
-      <Input placeholder={t('ads.headline')} value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={90} />
+      <FieldError text={uploadError || (tried && missing.media)} />
+      <Input placeholder={t('ads.headline')} value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={90} aria-invalid={tried && !!missing.headline} />
+      <FieldError text={tried && missing.headline} />
       <Textarea placeholder={t('ads.bodyOptional')} value={body} onChange={(e) => setBody(e.target.value)} maxLength={280} rows={2} />
       <div className="grid grid-cols-2 gap-2">
         <Input placeholder={t('ads.ctaLabel')} value={ctaLabel} onChange={(e) => setCtaLabel(e.target.value)} maxLength={24} />
-        <Input placeholder={t('ads.ctaLinkPlaceholder')} value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} />
+        <Input placeholder={t('ads.ctaLinkPlaceholder')} value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} aria-invalid={tried && !!missing.link} />
       </div>
+      <FieldError text={tried && missing.link} />
       <div className="flex justify-end gap-2">
         <Button size="sm" variant="ghost" className="text-muted-foreground" onClick={onDone}>{t('ads.cancel')}</Button>
         <Button
           size="sm"
           variant="glass"
-          disabled={!valid || createCreative.isPending || uploading}
-          onClick={() =>
+          disabled={createCreative.isPending || uploading}
+          onClick={() => {
+            if (missing.media || missing.headline || missing.link) { setTried(true); return; }
             createCreative.mutate({
               campaign_id: campaignId,
               kind,
@@ -531,11 +545,11 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
               headline: headline.trim(),
               body: body.trim() || null,
               cta_label: ctaLabel.trim() || 'Learn more',
-              cta_url: ctaUrl.trim() || null,
+              cta_url: link || null,
             }, {
               onSuccess: () => { toast.success(t('ads.creativeAdded')); onDone(); },
-            })
-          }
+            });
+          }}
         >
           {createCreative.isPending && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}{_copy("copy.cf363753c3a6", { defaultValue: " Add creative" })}</Button>
       </div>

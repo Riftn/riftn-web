@@ -45,11 +45,25 @@ const matte = (color: number, rough: number, metal = 0) => {
   return finishes.get(key)!;
 };
 
+/** What the desks have in common, made once for a room. */
+export type Shared = { open: (which: number) => T.Material; light: T.Material };
+export function sharedGear(): Shared {
+  const screens = new Map<number, T.Material>();
+  return {
+    open(which) {
+      if (!screens.has(which)) screens.set(which, new T.MeshBasicMaterial({ map: app(which) }));
+      return screens.get(which)!;
+    },
+    light: new T.MeshBasicMaterial({ color: new T.Color(0xf6f8ff).multiplyScalar(1.12) }),
+  };
+}
+
 /**
  * A Riftn laptop, open towards whoever types, with the mark lit on the lid. On either side a phone stands on a stand,
  * plugged into the laptop: one with three round lenses in a square, one with a row of single lenses.
  */
-export function gear(root: T.Group, seat: number, z: number, which: number, page: T.Texture) {
+export function gear(root: T.Group, seat: number, z: number, which: number, page: T.Texture, shared: Shared) {
+  const { open, light: badgeLight } = shared;
   const kit = kits[which], shell = matte(kit.body, 0.34, 0.82), keys = matte(kit.keys, 0.6, 0.1), black = matte(0x050608, 0.22, 0.3), metal = matte(0xb9bfca, 0.24, 0.9), lens = matte(0x0a0f1c, 0.06, 0.6);
   const top = 0.9035, hinge = z - 0.035;
   put(root, block(0.62, 0.017, 0.41, 0.008), shell, seat, top + 0.0085, hinge - 0.205);
@@ -66,7 +80,7 @@ export function gear(root: T.Group, seat: number, z: number, which: number, page
   const view = new T.Mesh(new T.PlaneGeometry(0.586, 0.586 * screenSize), new T.MeshBasicMaterial({ map: page })); view.position.set(0, 0.181, -0.0056); view.rotation.y = Math.PI; lid.add(view);
   put(lid, new T.CylinderGeometry(0.0022, 0.0022, 0.001, 10), lens, 0, 0.341, -0.0056, Math.PI / 2);
   const badge = new T.ShapeGeometry(mark(), 10); badge.scale(1.15, 1.15, 1);
-  const logo = new T.Mesh(badge, new T.MeshBasicMaterial({ color: new T.Color(0xf6f8ff).multiplyScalar(1.12) })); logo.position.set(0, 0.176, 0.0082); lid.add(logo);
+  const logo = new T.Mesh(badge, badgeLight); logo.position.set(0, 0.176, 0.0082); lid.add(logo);
 
   for (const side of [-1, 1]) {
     // From the seat, so the first phone sits on the same hand at every desk.
@@ -78,7 +92,7 @@ export function gear(root: T.Group, seat: number, z: number, which: number, page
     put(phone, slab, body);
     const face = new T.ShapeGeometry(outline, 8), uv = face.attributes.uv, spot = face.attributes.position;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, spot.getX(i) / w + 0.5, spot.getY(i) / h + 0.5);
-    const glass = new T.Mesh(face, new T.MeshBasicMaterial({ map: app((which * 2 + (samsung ? 1 : 0)) % 6) })); glass.rotation.y = Math.PI; glass.position.z = -0.0052; glass.scale.set(0.95, 0.97, 1); phone.add(glass);
+    const glass = new T.Mesh(face, open((which * 2 + (samsung ? 1 : 0)) % 6)); glass.rotation.y = Math.PI; glass.position.z = -0.0052; glass.scale.set(0.95, 0.97, 1); phone.add(glass);
     const back = new T.Mesh(new T.ShapeGeometry(outline, 8), black); back.rotation.y = Math.PI; back.position.z = -0.005; phone.add(back);
     if (samsung) {
       put(phone, new T.CylinderGeometry(0.0022, 0.0022, 0.001, 12), black, 0, h / 2 - 0.012, -0.0058, Math.PI / 2);

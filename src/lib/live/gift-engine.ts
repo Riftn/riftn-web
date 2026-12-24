@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 
 /** Bump when public/gift-show/engine.js changes, so nobody plays a stale copy. */
-export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=11';
+export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=12';
 
 export interface GiftDrawOptions {
   name?: string;

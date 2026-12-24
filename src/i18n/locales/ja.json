@@ -3824,7 +3824,7 @@
     "privateDesc": "あなただけが見られます",
     "notMinted": "鋳造されていません",
     "mintToGenerate": "この投稿をミントするとこのセクションが生成されます",
-    "mintDetailsLater": "投稿がオンチェーンになると、トランザクション、所有権、端数の詳細が表示されます。",
+    "mintDetailsLater": "ミントされると、トランザクション、所有権、端数の詳細が表示されます。",
     "mintPost": "投稿をミント",
     "categories": "カテゴリ",
     "tipsOnPost": "この投稿への投げ銭",

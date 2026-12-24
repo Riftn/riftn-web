@@ -3828,7 +3828,7 @@
     "privateDesc": "只有你能看到這個貼文",
     "notMinted": "未鑄造",
     "mintToGenerate": "鑄造該貼文以生成此板塊",
-    "mintDetailsLater": "交易、所有權和份額詳情將在貼文上線後顯示。",
+    "mintDetailsLater": "交易、所有權和份額詳情將在鑄造後顯示。",
     "mintPost": "鑄造貼文",
     "categories": "類別",
     "tipsOnPost": "此貼文的打賞",

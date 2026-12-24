@@ -38,6 +38,8 @@ import {
   uploadAdMedia,
 } from '@/hooks/use-ads';
 import { AdTopUpPanel } from '@/components/app/ads/AdTopUpPanel';
+import { FieldError } from '@/components/app/ads/FieldError';
+import { adLink, mediaFits } from '@/lib/ads/ad-media';
 import { TargetingEditor } from '@/components/app/ads/TargetingEditor';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import {
@@ -92,6 +94,9 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   const [frequencyCap, setFrequencyCap] = useState(4);
 
   const [submitting, setSubmitting] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  /** Next was pressed with something missing, so say what. */
+  const [tried, setTried] = useState(false);
 
   /**
    * A campaign submitted on an empty balance is approved and then never
@@ -162,6 +167,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
     if (kindOf === 'media' && kind === 'image' && isVideo) setKind('video');
     if (kindOf === 'media' && kind === 'video' && !isVideo) setKind('image');
     setUploading(kindOf);
+    setUploadError('');
     try {
       if (kindOf === 'media') {
         setMediaDuration(null);
@@ -180,24 +186,37 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
           } finally { video.removeAttribute('src'); video.load(); URL.revokeObjectURL(objectUrl); }
         }
       }
-      const url = await uploadAdMedia(walletAddress, file, file.type);
+      const url = await uploadAdMedia(walletAddress, file);
       if (kindOf === 'media') setMediaUrl(url);
       else setThumbnailUrl(url);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t('ads.uploadFailed'));
+      setUploadError(e instanceof Error ? e.message : t('ads.uploadFailed'));
     } finally {
       setUploading(null);
     }
   };
 
+  const link = adLink(ctaUrl);
+  const missing = {
+    name: name.trim() ? '' : t('ads.needName', 'Type a campaign name to go on.'),
+    media: kind === 'text' || mediaUrl ? '' : kind === 'video' ? t('ads.needVideo', 'Add a video to go on.') : t('ads.needPicture', 'Add a picture to go on.'),
+    headline: headline.trim() ? '' : t('ads.needHeadline', 'Type a headline to go on.'),
+    link: link === false ? t('ads.badLink', "This link doesn't work. Try one like https://example.com.") : '',
+  };
+  const next = () => {
+    const first = step === 0 && (['name', 'media', 'headline', 'link'] as const).find((field) => missing[field]);
+    if (first) {
+      setTried(true);
+      const field = document.getElementById(`wiz-${first === 'link' ? 'cta-url' : first}`);
+      field?.scrollIntoView({ block: 'center' });
+      field?.focus({ preventScroll: true });
+      return;
+    }
+    setStep((s) => s + 1);
+  };
+
   const stepValid = (): boolean => {
     if (step === 1 && targeting.creatorSupport && (kind !== 'video' || (mediaDuration ?? 0) < 30)) return false;
-    if (step === 0) {
-      if (!name.trim()) return false;
-      if (!headline.trim()) return false;
-      if (kind !== 'text' && !mediaUrl) return false;
-      return true;
-    }
     if (step === 2) {
       return dailyBudget >= 1 && totalBudget >= dailyBudget;
     }
@@ -207,7 +226,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   const reset = () => {
     setStep(0); setName.complete(name, ''); setObjective('awareness'); setKind('image');
     setMediaUrl(null); setThumbnailUrl(null); setHeadline.complete(headline, ''); setBodyText.complete(bodyText, '');
-    setMediaDuration(null);
+    setMediaDuration(null); setUploadError(''); setTried(false);
     setCtaLabel('Learn more'); setCtaUrl.complete(ctaUrl, ''); setTargeting({});
     setDailyBudget(250); setTotalBudget(2500); setDurationDays(14); setStartDay(''); setFrequencyCap(4);
     setFundingCampaignId(null);
@@ -243,7 +262,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
         end_at: endAt,
         targeting,
         frequency_cap: frequencyCap,
-        cta_url: ctaUrl.trim() || null,
+        cta_url: link || null,
       });
       await createCreative.mutateAsync({
         campaign_id: campaign.id,
@@ -254,7 +273,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
         headline: headline.trim(),
         body: bodyText.trim() || null,
         cta_label: ctaLabel.trim() || 'Learn more',
-        cta_url: ctaUrl.trim() || null,
+        cta_url: link || null,
       });
 
       if (holdForFunding) {
@@ -287,7 +306,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!submitting && !funding) onOpenChange(o); }}>
-      <DialogContent className="max-w-3xl max-h-[88vh] overflow-y-auto bg-black/70 backdrop-blur-[24px] border border-white/10">
+      <DialogContent className="max-w-3xl sm:max-w-3xl max-h-[88vh] overflow-y-auto bg-black/70 backdrop-blur-[24px] border border-white/10">
         <DialogHeader>
           <DialogTitle className="text-white flex items-center gap-2">
             {fundingCampaignId ? <Wallet className="w-5 h-5" /> : <Rocket className="w-5 h-5" />}
@@ -335,10 +354,11 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
         {/* STEP 1 — creative */}
         {step === 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 py-2">
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               <div>
                 <Label htmlFor="wiz-name" className="text-white">{t('ads.campaignName')}</Label>
-                <Input id="wiz-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('ads.campaignNamePlaceholder')} className="mt-1" />
+                <Input id="wiz-name" value={name} onChange={(e) => setName(e.target.value)} className="mt-1" aria-invalid={tried && !!missing.name} />
+                <FieldError text={tried && missing.name} />
               </div>
               <div>
                 <Label className="text-white">{t('ads.objective')}</Label>
@@ -353,14 +373,14 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
               </div>
               <div>
                 <Label className="text-white">{t('ads.format')}</Label>
-                <div className="flex gap-2 mt-1">
+                <div className="flex flex-wrap gap-2 mt-1">
                   {([['image', ImageIcon, _copy("copy.1aa4cb0bcca7", { defaultValue: "Image" })], ['video', Film, _copy("copy.d534be829e32", { defaultValue: "Video" })], ['text', Type, _copy("copy.71988c4d8e08", { defaultValue: "Text" })]] as const).map(([k, Icon, label]) => (
                     <button
                       key={k}
                       type="button"
-                      onClick={() => setKind(k)}
+                      onClick={() => { setKind(k); setUploadError(''); if (!mediaFits(mediaUrl, k)) { setMediaUrl(null); setMediaDuration(null); } }}
                       className={cn(
-                        'flex-1 flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm transition-colors',
+                        'flex-auto flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm transition-colors',
                         kind === k ? 'border-white/50 bg-white/10 text-white' : 'border-white/10 text-zinc-400 hover:bg-white/5',
                       )}
                     >
@@ -387,12 +407,14 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
                       </>
                     )}
                     <input
+                      id="wiz-media"
                       type="file"
-                      accept={kind === 'video' ? 'video/mp4,video/webm,video/quicktime' : 'image/jpeg,image/png,image/webp,image/gif'}
-                      className="hidden"
+                      accept={kind === 'video' ? 'video/mp4,video/webm,video/quicktime' : 'image/*'}
+                      className="sr-only"
                       onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUpload(f, 'media'); e.target.value = ''; }}
                     />
                   </label>
+                  <FieldError text={uploadError || (tried && missing.media)} />
                 </div>
               )}
 
@@ -417,7 +439,8 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
 
               <div>
                 <Label htmlFor="wiz-headline" className="text-white">{t('ads.headline')}</Label>
-                <Input id="wiz-headline" value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={90} placeholder={t('ads.headlinePlaceholder')} className="mt-1" />
+                <Input id="wiz-headline" value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={90} placeholder={t('ads.headlinePlaceholder')} className="mt-1" aria-invalid={tried && !!missing.headline} />
+                <FieldError text={tried && missing.headline} />
               </div>
               <div>
                 <Label htmlFor="wiz-body" className="text-white">{t('ads.bodyOptional')}</Label>
@@ -430,13 +453,14 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
                 </div>
                 <div>
                   <Label htmlFor="wiz-cta-url" className="text-white">{t('ads.ctaLink')}</Label>
-                  <Input id="wiz-cta-url" value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder="https://…" className="mt-1" />
+                  <Input id="wiz-cta-url" value={ctaUrl} onChange={(e) => setCtaUrl(e.target.value)} placeholder="https://…" className="mt-1" aria-invalid={tried && !!missing.link} />
                 </div>
               </div>
+              <FieldError text={tried && missing.link} />
             </div>
 
             {/* Live preview */}
-            <div>
+            <div className="min-w-0">
               <p className="text-xs uppercase tracking-wider text-zinc-500 mb-2">{t('ads.feedPreview')}</p>
               <div className="rounded-2xl border border-white/10 bg-zinc-950/60 p-4 pointer-events-none">
                 <SponsoredAdCard ad={previewAd} />
@@ -556,7 +580,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
             <Button
               variant="glass"
               disabled={!stepValid() || uploading !== null}
-              onClick={() => setStep((s) => s + 1)}
+              onClick={next}
             >{_copy("copy.cd447acb4270", { defaultValue: "Next " })}<ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           ) : (

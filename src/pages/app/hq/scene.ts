@@ -3,7 +3,6 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { luck } from './luck';
 import { desks, nearby, tooClose, walkable, route } from './floor';
@@ -11,9 +10,9 @@ import { fitOut } from './atrium';
 import { redAlert, type Status } from './alarm';
 import { airBanner } from './banner';
 import { deskScreen, type Screen, type Snippet } from './screens';
-import { at, bake, crisp, ease, surface } from './kit';
+import { at, bake, crisp, RoomPass, ease, surface } from './kit';
 import { celebration } from './celebrate';
-import { gear } from './gear';
+import { gear, sharedGear } from './gear';
 import { cleaners } from './cleaners';
 import { BEAT, fixtures, LENGTH } from './lightshow';
 import { breaks, dances, person, type Move } from './people';
@@ -63,9 +62,9 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   camera.position.set((Math.random()-.5)*1.6,1.56,7.3+Math.random());
   camera.rotation.set(-.064,0,0);
   scene.background=new T.Color(0x05101a);
-  const composer=new EffectComposer(renderer,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:compact?2:4}));
+  const composer=new EffectComposer(renderer,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType}));
   const contact=compact?null:new GTAOPass(scene,camera,4,4);
-  composer.addPass(new RenderPass(scene,camera));
+  const room=new RoomPass(scene,camera,compact?2:4);composer.addPass(room);
   if(contact){
     contact.updateGtaoMaterial({radius:.5,distanceExponent:1.4,thickness:1.2,scale:1.2,samples:12});
     // Glass and glow sit out of the contact shading, or they would leave dark outlines.
@@ -135,8 +134,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     return {...actor,s,post,way,busy:false,state:'desk' as 'desk'|'out'|'party'|'home'|'rush',leg:0,until:0,goal:at(),pause:0,routine:[dances[i]],began:0,move:undefined as Move|undefined,moment:undefined as Move|undefined,rest:6+i*5+Math.random()*9};
   });
   const displays=desks.map((desk,i)=>deskScreen(scene,desk,compact));
-  const tech=new T.Group();scene.add(tech);
-  desks.forEach(({z},i)=>gear(tech,people[i].post.x,z,i,displays[i].page));
+  const tech=new T.Group(), common=sharedGear();scene.add(tech);
+  desks.forEach(({z},i)=>gear(tech,people[i].post.x,z,i,displays[i].page,common));
   bake(tech);
   const lit=fixtures(scene), party=celebration(scene,lit,compact,still), alert=redAlert(scene,lit,compact);
   const tidy=cleaners(scene,desks,party);
@@ -452,7 +451,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       if(odd)first.shadow.needsUpdate=true;else if(rest.length)rest[turn=(turn+1)%rest.length].shadow.needsUpdate=true;
     }
     // Everything a party, an alarm or the first words need is made ready behind the way in, or the picture would stop for it later.
-    if(citySeen && !drawn){renderer.compile(others.signs,camera);renderer.setRenderTarget(composer.renderTarget1);renderer.compile(scene,camera);renderer.setRenderTarget(null);}
+    if(citySeen && !drawn){renderer.compile(others.signs,camera);renderer.setRenderTarget(room.smooth);renderer.compile(scene,camera);renderer.setRenderTarget(null);}
     wall.render(renderer,camera);
     gloss.next();composer.render(dt);
     renderer.autoClear=false;renderer.render(others.signs,camera);renderer.autoClear=true;

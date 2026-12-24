@@ -3806,7 +3806,7 @@
     "privateDesc": "Csak te láthatod ezt a bejegyzést",
     "notMinted": "Nem lett verve",
     "mintToGenerate": "Mintold ezt a bejegyzést, hogy létrejöjjön ez a szakasz",
-    "mintDetailsLater": "A tranzakció, tulajdonjog és törtrészletek akkor jelennek meg, ha a bejegyzés a blokkláncon van.",
+    "mintDetailsLater": "A tranzakció, a tulajdonjog és a törtrészek adatai a mintolás után jelennek meg.",
     "mintPost": "Bejegyzés mintelése",
     "categories": "Kategóriák",
     "tipsOnPost": "Borravalók ehhez a bejegyzéshez",

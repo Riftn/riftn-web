@@ -3846,7 +3846,7 @@
     "privateDesc": "Apenas você pode ver este post",
     "notMinted": "Não cunhado",
     "mintToGenerate": "Faça o mint desta publicação para gerar esta secção",
-    "mintDetailsLater": "Os detalhes da transação, propriedade e fração aparecem quando o post está na cadeia.",
+    "mintDetailsLater": "Os detalhes da transação, propriedade e fração aparecem depois do mint.",
     "mintPost": "Mintar publicação",
     "categories": "Categorias",
     "tipsOnPost": "Gorjetas nesta publicação",

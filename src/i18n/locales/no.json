@@ -3800,7 +3800,7 @@
     "privateDesc": "Bare du kan se dette innlegget",
     "notMinted": "Ikke preget",
     "mintToGenerate": "Mint dette innlegget for å generere denne delen",
-    "mintDetailsLater": "Transaksjons-, eierskaps- og brøkdetaljer vises når innlegget er på blokkjeden.",
+    "mintDetailsLater": "Transaksjons-, eierskaps- og brøkdetaljer vises når innlegget er mintet.",
     "mintPost": "Mint innlegg",
     "categories": "Kategorier",
     "tipsOnPost": "Tips på dette innlegget",

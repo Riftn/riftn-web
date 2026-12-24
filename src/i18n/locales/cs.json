@@ -3824,7 +3824,7 @@
     "privateDesc": "Pouze vy můžete tento příspěvek vidět",
     "notMinted": "Neraženo",
     "mintToGenerate": "Zmintujte tento příspěvek, aby se tato sekce vygenerovala",
-    "mintDetailsLater": "Podrobnosti o transakci, vlastnictví a zlomcích se objeví, jakmile bude příspěvek na blockchainu.",
+    "mintDetailsLater": "Podrobnosti o transakci, vlastnictví a zlomcích se objeví po zmintování.",
     "mintPost": "Razit příspěvek",
     "categories": "Kategorie",
     "tipsOnPost": "Tipy k tomuto příspěvku",

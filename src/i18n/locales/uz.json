@@ -3819,7 +3819,7 @@
     "privateDesc": "Faqat siz ko'ra olasiz",
     "notMinted": "Minta qilinmagan",
     "mintToGenerate": "Bu bo'limni yaratish uchun ushbu postni mint qiling",
-    "mintDetailsLater": "Tranzaksiya, egalik va ulush tafsilotlari post blokcheynda paydo bo'lgach ko'rinadi.",
+    "mintDetailsLater": "Tranzaksiya, egalik va ulush tafsilotlari mint qilingandan keyin ko'rinadi.",
     "mintPost": "Postni mint qilish",
     "categories": "Kategoriyalar",
     "tipsOnPost": "Ushbu postga maslahatlar",

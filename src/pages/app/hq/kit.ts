@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
+import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const at = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -71,22 +72,44 @@ export function put(parent: T.Object3D, shape: T.BufferGeometry, material: T.Mat
   return mesh;
 }
 
-/** Joins the plain meshes under `root` that share a material, so a furnished room draws in a handful of calls. */
+/** One finish for everything solid: each piece brings its own colour, and how rough and how metal it is, so a whole room is one draw. */
+let paint: T.MeshStandardMaterial | undefined;
+export const painted = () => {
+  if (paint) return paint;
+  paint = new T.MeshStandardMaterial({ vertexColors: true });
+  paint.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 finish; varying vec2 made;').replace('#include <begin_vertex>', '#include <begin_vertex>\nmade = finish;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 made;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = made.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = made.y;');
+  };
+  return paint;
+};
+/** Whether a material is nothing but a colour and a finish. */
+const isPlain = (material: T.Material): material is T.MeshStandardMaterial => material.type === 'MeshStandardMaterial' && material instanceof T.MeshStandardMaterial
+  && !material.transparent && material.side === T.FrontSide && !material.map && !material.emissiveMap && !material.vertexColors && material.emissive.getHex() === 0;
+
+/** Joins the plain meshes under `root` that share a material, and everything solid whatever its colour, so a furnished room draws in a handful of calls. */
 export function bake(root: T.Object3D, deep = true) {
   root.updateMatrixWorld(true);
   const home = root.matrixWorld.clone().invert(), batches = new Map<string, { mesh: T.Mesh; shapes: T.BufferGeometry[]; old: T.Mesh[] }>();
   const collect = (object: T.Object3D) => {
     if (!(object instanceof T.Mesh) || object instanceof T.InstancedMesh || object.userData.airy || Array.isArray(object.material)) return;
-    const key = object.material.uuid + object.castShadow;
+    const solid = isPlain(object.material), key = (solid ? 'solid' : object.material.uuid) + object.castShadow;
     if (!batches.has(key)) batches.set(key, { mesh: object, shapes: [], old: [] });
     const flat = object.geometry.index ? object.geometry.toNonIndexed() : object.geometry.clone();
     flat.applyMatrix4(home.clone().multiply(object.matrixWorld));
+    if (solid) {
+      const { color, roughness, metalness } = object.material as T.MeshStandardMaterial, many = flat.attributes.position.count, tint = new Float32Array(many * 3), finish = new Float32Array(many * 2);
+      for (let i = 0; i < many; i++) { color.toArray(tint, i * 3); finish[i * 2] = roughness; finish[i * 2 + 1] = metalness; }
+      for (const name of Object.keys(flat.attributes)) if (name !== 'position' && name !== 'normal') flat.deleteAttribute(name);
+      flat.setAttribute('color', new T.BufferAttribute(tint, 3)); flat.setAttribute('finish', new T.BufferAttribute(finish, 2));
+    }
     batches.get(key)!.shapes.push(flat); batches.get(key)!.old.push(object);
   };
   if (deep) root.traverse(collect); else root.children.forEach(collect);
-  for (const { mesh, shapes, old } of batches.values()) {
+  for (const [key, { mesh, shapes, old }] of batches) {
     if (old.length < 2) { shapes[0].dispose(); continue; }
-    const joined = new T.Mesh(mergeGeometries(shapes), mesh.material);
+    const joined = new T.Mesh(mergeGeometries(shapes), key.startsWith('solid') ? painted() : mesh.material);
     joined.castShadow = mesh.castShadow; joined.receiveShadow = mesh.receiveShadow;
     old.forEach(part => { part.removeFromParent(); part.geometry.dispose(); });
     shapes.forEach(shape => shape.dispose());
@@ -125,4 +148,23 @@ export function polish(width: number, depth: number, strength: number, compact: 
   // One reflection per picture, however many passes look at the floor.
   layer.onBeforeRender = (...args) => { if (!drawn) { drawn = true; draw.apply(layer, args); } };
   return { layer, next: () => { drawn = false; } };
+}
+
+/** Draws the room with smooth edges once, then hands on a plain picture. Without this every effect after it smooths the edges again. */
+export class RoomPass extends Pass {
+  readonly smooth: T.WebGLRenderTarget;
+  private copy = new FullScreenQuad(new T.ShaderMaterial({ uniforms: { map: { value: null } }, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform sampler2D map; varying vec2 at; void main() { gl_FragColor = texture2D(map, at); }' }));
+  constructor(private scene: T.Scene, private camera: T.Camera, samples: number) {
+    super();
+    this.needsSwap = false;
+    this.smooth = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples });
+  }
+  setSize(width: number, height: number) { this.smooth.setSize(width, height); }
+  render(renderer: T.WebGLRenderer, _next: T.WebGLRenderTarget, picture: T.WebGLRenderTarget) {
+    renderer.setRenderTarget(this.smooth); renderer.clear(); renderer.render(this.scene, this.camera);
+    (this.copy.material as T.ShaderMaterial).uniforms.map.value = this.smooth.texture;
+    renderer.setRenderTarget(picture); this.copy.render(renderer);
+  }
+  dispose() { this.smooth.dispose(); (this.copy.material as T.Material).dispose(); this.copy.dispose(); }
 }
