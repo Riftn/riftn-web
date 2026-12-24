@@ -1,0 +1,17 @@
+@import './skeleton.css';
+
+.post-quiet-loader {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  max-width: 640px;
+  margin: 12px auto;
+  padding: 0 16px;
+}
+.post-quiet-loader::before, .post-quiet-loader::after {
+  content: '';
+  background: var(--skeleton-fill);
+  border-radius: 6px;
+}
+.post-quiet-loader::before { height: 36px; }
+.post-quiet-loader::after { width: 42%; height: 12px; align-self: center; }
