@@ -50,10 +50,9 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   font-weight: 600;
 }
 
-/* The intro: the Riftn mark pops in and spins fast (2.75 turns), slowing and
-   stopping edge-on, which is the line. Two fainter copies trail it while it
-   is fast. */
-.signin-rift__stage { perspective: 600px; }
+/* The intro: the Riftn mark comes up, its arms are pulled into the middle
+   stroke, and the stroke stretches into the line. rift-shader.ts lights the
+   line at the same moment (its times are on the same clock). */
 .signin-rift__logo {
   left: -55px;
   top: -55px;
@@ -62,13 +61,33 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   overflow: visible;
   opacity: 0;
   filter: drop-shadow(0 0 10px var(--rift-a));
-  animation: signin-rift-spin 1100ms cubic-bezier(0.12, 0.7, 0.3, 1) forwards;
+  animation: signin-rift-mark 860ms linear forwards;
 }
-.signin-rift__logo[data-trail] { animation-name: signin-rift-spin-trail; filter: none; }
-.signin-rift__logo[data-trail="1"] { animation-delay: 35ms; }
-.signin-rift__logo[data-trail="2"] { animation-delay: 70ms; }
+.signin-rift__logo path { transform-box: view-box; transform-origin: 965px 700px; }
+.signin-rift__logo path[data-part="left"],
+.signin-rift__logo path[data-part="right"] { animation: signin-rift-arm 380ms cubic-bezier(0.7, 0, 0.9, 0.5) 300ms both; }
+.signin-rift__logo path[data-part="middle"] {
+  transform-origin: 965px 538px;
+  animation: signin-rift-middle 360ms cubic-bezier(0.6, 0, 0.2, 1) 400ms both;
+}
 
-/* The rift: a thin line with the mark's middle-stroke ends. */
+/* The rift itself, a canvas (rift-canvas.ts). */
+.signin-rift__field { left: 0; top: 0; }
+.signin-rift__field canvas {
+  position: absolute;
+  left: -210px;
+  top: -270px;
+  width: 420px;
+  height: 540px;
+  max-width: none;
+  display: block;
+}
+.signin-rift[data-phase="flying"] .signin-rift__field { opacity: 0; transition: opacity 160ms ease-out; }
+
+/* Where the canvas can't run: a thin line with the mark's middle-stroke ends
+   and a soft halo behind it. */
+.signin-rift__field[data-live] ~ .signin-rift__slit,
+.signin-rift__field[data-live] ~ .signin-rift__glow { display: none; }
 .signin-rift__slit {
   left: -3px;
   top: -56px;
@@ -79,12 +98,9 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px var(--rift-a)) drop-shadow(0 0 30px color-mix(in srgb, var(--rift-a) 60%, transparent));
   transform-origin: 50% 50%;
   animation:
-    signin-rift-land 160ms ease-out 940ms forwards,
-    signin-rift-breathe 1.6s ease-in-out 1100ms infinite,
-    signin-rift-flicker 2.3s steps(1, end) 1100ms infinite;
+    signin-rift-land 160ms ease-out 720ms forwards,
+    signin-rift-breathe 1.6s ease-in-out 880ms infinite;
 }
-
-/* A soft halo behind it. */
 .signin-rift__glow {
   left: -44px;
   top: -92px;
@@ -94,24 +110,8 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--rift-a) 65%, transparent), color-mix(in srgb, var(--rift-b) 18%, transparent) 55%, transparent 70%);
   filter: blur(20px);
   opacity: 0;
-  animation: signin-rift-halo 1.6s ease-in-out 950ms infinite;
+  animation: signin-rift-halo 1.6s ease-in-out 760ms infinite;
 }
-
-/* Specks drifting into the slit. */
-.signin-rift__specks { left: 0; top: 0; }
-.signin-rift__specks i {
-  position: absolute;
-  left: -1.5px;
-  top: -1.5px;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 6px var(--rift-a);
-  opacity: 0;
-  animation: signin-rift-speck var(--s) cubic-bezier(0.55, 0, 0.85, 0.4) var(--d) infinite;
-}
-.signin-rift__specks i:nth-child(even) { background: var(--rift-b); }
 
 /* The frame the rift opens into: the profile picture's shape (96px with a
    12px corner), scaled up. Hidden behind the slit until it opens. */
@@ -153,7 +153,7 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--rift-a) 45%, #16181d), #16181d 75%);
 }
 
-/* Open: the stroke tears wide into the picture, the specks are thrown out. */
+/* Open: the tear widens into the picture, which comes through it. */
 .signin-rift[data-opened] .signin-rift__frame {
   opacity: 1;
   clip-path: inset(0 0 round 15px);
@@ -171,9 +171,15 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
 .signin-rift[data-opened] .signin-rift__glow {
   animation: signin-rift-halo-out 600ms ease-out forwards;
 }
-.signin-rift[data-opened] .signin-rift__specks i {
-  animation: signin-rift-burst 700ms ease-out forwards;
+/* It comes through overexposed and settles. */
+.signin-rift:not([data-concept])[data-opened] .signin-rift__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: signin-rift-flash 420ms cubic-bezier(0.3, 0, 0.4, 1) both;
 }
+.signin-rift:not([data-concept])[data-opened] .signin-rift__initial { animation: signin-rift-through 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
 .signin-rift__name {
   left: 0;
@@ -231,17 +237,28 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
 }
 .signin-handoff-veil[data-on] { pointer-events: auto; }
 
-@keyframes signin-rift-spin {
-  0% { opacity: 0; transform: rotateY(0deg) scale(0.85); }
-  22% { opacity: 1; }
-  88% { opacity: 1; }
-  100% { opacity: 0; transform: rotateY(990deg) scale(1.02); }
+@keyframes signin-rift-mark {
+  0% { opacity: 0; transform: scale(0.84); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  26% { opacity: 1; transform: none; }
+  84% { opacity: 1; }
+  100% { opacity: 0; transform: none; }
 }
-@keyframes signin-rift-spin-trail {
-  0% { opacity: 0; transform: rotateY(0deg) scale(0.85); }
-  20% { opacity: 0.22; }
-  60% { opacity: 0; }
-  100% { opacity: 0; transform: rotateY(990deg) scale(1.02); }
+@keyframes signin-rift-arm {
+  0% { transform: none; opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: scale(0.03, 0.7); opacity: 0; }
+}
+@keyframes signin-rift-middle {
+  from { transform: none; }
+  to { transform: translateY(290px) scale(0.4, 2.05); }
+}
+@keyframes signin-rift-flash {
+  0%, 18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes signin-rift-through {
+  from { transform: scale(1.35); }
+  to { transform: none; }
 }
 @keyframes signin-rift-land {
   from { opacity: 0; transform: scaleY(0.9); }
@@ -251,20 +268,9 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
   0%, 100% { transform: scaleY(0.88); }
   50% { transform: scaleY(1.06); }
 }
-@keyframes signin-rift-flicker {
-  0%, 31%, 36%, 72%, 75%, 100% { opacity: 1; }
-  33% { opacity: 0.72; }
-  73% { opacity: 0.84; }
-}
 @keyframes signin-rift-halo {
   0%, 100% { opacity: 0.6; transform: scale(0.94); }
   50% { opacity: 0.95; transform: scale(1.04); }
-}
-@keyframes signin-rift-speck {
-  0% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1); }
-  25% { opacity: 0.9; }
-  90% { opacity: 0.7; }
-  100% { opacity: 0; transform: translate(0, 0) scale(0.3); }
 }
 @keyframes signin-rift-tear {
   0% { opacity: 1; transform: scale(1, 1); }
@@ -274,13 +280,12 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
 @keyframes signin-rift-halo-out {
   to { opacity: 0; transform: scale(2.2, 1); }
 }
-@keyframes signin-rift-burst {
-  from { opacity: 0.9; transform: translate(calc(var(--x) * 0.3), calc(var(--y) * 0.3)); }
-  to { opacity: 0; transform: translate(calc(var(--x) * 1.6), calc(var(--y) * 1.6)); }
-}
 @media (prefers-reduced-motion: no-preference) {
   .signin-rift__frame img[data-ready] {
     animation: signin-photo-in 160ms ease-out both;
+  }
+  .signin-rift:not([data-concept])[data-opened] .signin-rift__frame img[data-ready] {
+    animation: signin-photo-in 160ms ease-out both, signin-rift-through 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   .signin-rift[data-phase="flying"] .signin-rift__name {
     animation: signin-photo-in 140ms ease-in reverse both;
@@ -297,12 +302,10 @@ html[data-theme="glass"] .signin-rift { --rift-a: #6ad8ff; --rift-b: #e2f7ff; }
 
 @media (prefers-reduced-motion: reduce) {
   .signin-rift__slit,
-  .signin-rift__glow,
-  .signin-rift__specks i { animation: none !important; opacity: 1; }
+  .signin-rift__glow { animation: none !important; opacity: 1; }
   .signin-rift__name { animation: none !important; }
   .signin-rift[data-opened] .signin-rift__frame { transition: opacity 120ms ease; }
   .signin-rift__logo { display: none; }
-  .signin-rift__specks { display: none; }
   .signin-rift[data-opened] .signin-rift__slit,
   .signin-rift[data-opened] .signin-rift__glow { opacity: 0; }
 }

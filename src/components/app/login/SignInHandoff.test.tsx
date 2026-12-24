@@ -14,7 +14,7 @@ vi.mock('@/components/app/BadgeIcon', () => ({ BadgeIcon: () => null }));
 vi.mock('@/lib/media-url', () => ({ buildAvatarUrl: (_address: string, url: string) => url }));
 vi.mock('@/lib/arrival-look', () => ({
   useArrivalLook: () => 'rift',
-  ARRIVAL_INTRO_MS: { rift: 1100 },
+  ARRIVAL_INTRO_MS: { rift: 900 },
 }));
 
 const sheet = Symbol('login-sheet');

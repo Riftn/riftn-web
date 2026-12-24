@@ -41,6 +41,11 @@ describe('Glass coverage', () => {
     expect(css).toContain("html[data-theme='glass'] [data-music-sections]");
     expect(source('src/components/app/feeds/MusicFeed.tsx')).toContain('data-music-sections');
   });
+  it('frosts the phone bottom bar so page text does not read through it', () => {
+    const css = source('src/styles/glass.css');
+    expect(css).toContain("html[data-theme='glass'] [data-bottom-nav] > nav:not(#_):not(#_):not(#_)");
+    expect(css).toContain('backdrop-filter: blur(14px) saturate(1.35) !important;');
+  });
   it('keeps the SuperPowers intro button at full button height', () => {
     expect(source('src/pages/app/SuperPowersPage.tsx')).toContain("cn(POWER_ACTION, 'w-fit flex-none self-start')");
   });

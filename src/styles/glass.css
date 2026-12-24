@@ -401,3 +401,10 @@ html[data-theme='glass'] [data-music-sections] {
   html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { margin-inline: 8px; width: auto; padding-inline: 8px; }
   html[data-theme='glass'] [data-music-sections] { margin-inline: 4px; }
 }
+
+/* Phone bottom bar: page text read straight through the clear glass behind the
+   icons. Frosted: more blur and a little more tint, same shape and edge. */
+html[data-theme='glass'] [data-bottom-nav] > nav:not(#_):not(#_):not(#_) {
+  background-color: rgb(4 24 28 / .62) !important;
+  backdrop-filter: blur(14px) saturate(1.35) !important;
+}
