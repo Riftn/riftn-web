@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Live viewer, phone web: the "Who's here" sheet and the Follow pill.
+   ==========================================================================
+   Colours come from the post-stage tokens (--stage-*, post-stage.css), so
+   each theme's live surfaces match its post page. Canvas themes draw each
+   list in the sheet as a glass bento; System is full immersive, no boxes,
+   lists full width between hairlines.
+   ========================================================================== */
+
+[data-live-audience-ink] { color: var(--stage-ink, #f4f4f5); }
+[data-live-audience-muted] { color: var(--stage-muted, #9a9aa2); }
+[data-live-audience-accent] { color: var(--stage-accent, #fff); }
+
+[data-live-audience-section] {
+  margin: 0 12px 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--stage-glass, rgb(255 255 255 / 0.08));
+  border: 1px solid var(--stage-border, rgb(255 255 255 / 0.12));
+}
+[data-live-audience-label] {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--stage-muted, #9a9aa2);
+}
+
+html[data-theme='system'] [data-live-audience-section] {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--stage-border, rgb(255 255 255 / 0.12));
+}
+html[data-theme='system'] [data-live-audience-section] [data-live-audience-row] + [data-live-audience-row] {
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+/* Keep Follow distinct from the white transport controls. */
+[data-live-follow] {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #e51950;
+  border: 1.5px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  transition: transform 150ms ease;
+}
+/* Heavy enough to read over a bright picture. */
+[data-live-follow] svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2.4; }
+/* A finger-sized target around a 22px badge. */
+[data-live-follow]::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+[data-live-follow]:active { transform: scale(0.9); }
+
+[data-live-overlay] .live-message-body {
+  font-size: max(15px, 0.9375rem);
+  line-height: 1.4;
+  color: #fff;
+}
+/* No boxes behind the lines over the picture (owner 12-19): the text
+   shadow carries them, TikTok style. */
+[data-live-overlay] [data-chat-row] {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 0;
+}
+[data-live-overlay] [data-live-chat-box] { font-size: 16px; }
+[data-live-composer] { container-type: inline-size; }
+/* Leave room for the prompt beside the balance on compact phones. */
+@container (max-width: 230px) {
+  [data-live-composer] [data-live-points] > span,
+  [data-live-composer]:has([data-live-points]) [data-live-emoji] { display: none; }
+  [data-live-composer]:has([data-live-emoji]):not(:has([data-live-points], .live-send-key)) [data-live-chat-box],
+  [data-live-composer]:has([data-live-points]) [data-live-chat-box] { padding-right: 2.75rem; }
+}
+/* The live row's keys: 44 round, dark fill and a hairline, the same in every
+   theme (theme glass painted a sheen gradient over them on some themes). */
+html[data-theme] [data-live-overlay] .live-row-actions button:is([data-room-tip], .backdrop-blur-md):not(#_):not(#_) {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+  /* !important: the shared theme-control paint (theme-controls.css) is
+     itself !important, and these keys come from ActionBar so they can't
+     carry data-on-media. */
+  background: rgb(15 15 18 / 0.7) !important;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: none;
+}
+
+/* Flowing chat over the picture: TikTok-size faces and names. */
+[data-live-overlay] [data-live-chat-avatar] { width: 28px; height: 28px; }
+[data-live-overlay] .chat-text-zone [data-chat-row] .text-\[13px\] { font-size: calc(0.9375rem * var(--cts)); }
