@@ -1,0 +1,119 @@
+/* Christmas decorations, First snow (XmasDecor.tsx, XmasSnow.tsx).
+   Snow rests on the top edge of the bars, posts, stories and side panels, and
+   a warm strand hangs under the bars you tap. Paint only: no layout, no taps.
+   Snow strips are [corner][160px repeating middle][corner] at 3x, one per
+   corner radius, drawn as a border image so any width fits. */
+html {
+  --xs-12: url("../../../assets/christmas/snow-12-dark.svg");
+  --xs-16: url("../../../assets/christmas/snow-16-dark.svg");
+  --xs-26: url("../../../assets/christmas/snow-26-dark.svg");
+}
+html:is([data-system-tone='light'], [data-theme='light']) {
+  --xs-12: url("../../../assets/christmas/snow-12-light.svg");
+  --xs-16: url("../../../assets/christmas/snow-16-light.svg");
+  --xs-26: url("../../../assets/christmas/snow-26-light.svg");
+}
+
+.xmas-decor { pointer-events: none; }
+
+/* The bar's decorations sit on its outside edge, clear of the icons. */
+.xmas-pill-decor { position: absolute; inset: 0; z-index: 45; border-radius: inherit; }
+
+.xmas-cap {
+  position: absolute;
+  inset: 0;
+  border: 0 solid transparent;
+  border-image: var(--xs-12) 76 72 0 72 / 25.33px 24px 0 24px / 9.6px 0 0 0 stretch;
+  border-image-repeat: round stretch;
+}
+.xmas-cap[data-size='16'] {
+  border-image: var(--xs-16) 97 90 0 90 / 32.33px 30px 0 30px / 12.5px 0 0 0 stretch;
+  border-image-repeat: round stretch;
+}
+/* On a profile picture: the same snow, half size. */
+.xmas-cap[data-size='face'] {
+  z-index: 11;
+  border-image: var(--xs-12) 76 72 0 72 / 15.2px 14px 0 14px / 5.8px 0 0 0 stretch;
+  border-image-repeat: round stretch;
+}
+
+/* Every third bulb per layer, so the three layers can glow in turn. */
+.xmas-strand {
+  position: absolute;
+  inset: 0 12px -23.5px;
+  mask-image: linear-gradient(90deg, transparent, #000 10px calc(100% - 10px), transparent);
+}
+/* The wire, one line so it never shows a join. */
+.xmas-strand::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 23px;
+  height: 1px;
+  background: #3a4733;
+}
+html:is([data-system-tone='light'], [data-theme='light']) .xmas-strand::before { opacity: .45; }
+.xmas-strand i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2240%22 viewBox=%220 0 60 40%22%3E%3Crect x=%228.4%22 y=%2216%22 width=%223.2%22 height=%223%22 rx=%22.8%22 fill=%22%232b3726%22/%3E%3Cpath d=%22M8.2 18.8C6.6 21.6 8.3 25 10 26.4C11.7 25 13.4 21.6 11.8 18.8Z%22 fill=%22%23d98a35%22/%3E%3Crect x=%2228.4%22 y=%2216%22 width=%223.2%22 height=%223%22 rx=%22.8%22 fill=%22%232b3726%22/%3E%3Cpath d=%22M28.2 18.8C26.6 21.6 28.3 25 30 26.4C31.7 25 33.4 21.6 31.8 18.8Z%22 fill=%22%23d98a35%22/%3E%3Crect x=%2248.4%22 y=%2216%22 width=%223.2%22 height=%223%22 rx=%22.8%22 fill=%22%232b3726%22/%3E%3Cpath d=%22M48.2 18.8C46.6 21.6 48.3 25 50 26.4C51.7 25 53.4 21.6 51.8 18.8Z%22 fill=%22%23d98a35%22/%3E%3C/svg%3E") 0 0 / 60px 40px round no-repeat;
+}
+.xmas-strand i + i { animation: xmas-glow 4.8s ease-in-out infinite; }
+.xmas-strand i:nth-child(2) { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2240%22 viewBox=%220 0 60 40%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22%3E%3Cstop stop-color=%22%23ffb054%22 stop-opacity=%22.8%22/%3E%3Cstop offset=%22.4%22 stop-color=%22%23ffa542%22 stop-opacity=%22.28%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff9c38%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2210%22 cy=%2222%22 r=%2217%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%2270%22 cy=%2222%22 r=%2217%22 fill=%22url(%23g)%22/%3E%3Crect x=%228.4%22 y=%2216%22 width=%223.2%22 height=%223%22 rx=%22.8%22 fill=%22%232b3726%22/%3E%3Cpath d=%22M8.2 18.8C6.6 21.6 8.3 25 10 26.4C11.7 25 13.4 21.6 11.8 18.8Z%22 fill=%22%23ffdc98%22/%3E%3Cellipse cx=%2210%22 cy=%2221.6%22 rx=%221.3%22 ry=%222%22 fill=%22%23fffaea%22/%3E%3C/svg%3E"); }
+.xmas-strand i:nth-child(3) { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2240%22 viewBox=%220 0 60 40%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22%3E%3Cstop stop-color=%22%23ffb054%22 stop-opacity=%22.8%22/%3E%3Cstop offset=%22.4%22 stop-color=%22%23ffa542%22 stop-opacity=%22.28%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff9c38%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2230%22 cy=%2222%22 r=%2217%22 fill=%22url(%23g)%22/%3E%3Crect x=%2228.4%22 y=%2216%22 width=%223.2%22 height=%223%22 rx=%22.8%22 fill=%22%232b3726%22/%3E%3Cpath d=%22M28.2 18.8C26.6 21.6 28.3 25 30 26.4C31.7 25 33.4 21.6 31.8 18.8Z%22 fill=%22%23ffdc98%22/%3E%3Cellipse cx=%2230%22 cy=%2221.6%22 rx=%221.3%22 ry=%222%22 fill=%22%23fffaea%22/%3E%3C/svg%3E"); animation-delay: -1.6s; }
+.xmas-strand i:nth-child(4) { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2260%22 height=%2240%22 viewBox=%220 0 60 40%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22%3E%3Cstop stop-color=%22%23ffb054%22 stop-opacity=%22.8%22/%3E%3Cstop offset=%22.4%22 stop-color=%22%23ffa542%22 stop-opacity=%22.28%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff9c38%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%22-10%22 cy=%2222%22 r=%2217%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%2250%22 cy=%2222%22 r=%2217%22 fill=%22url(%23g)%22/%3E%3Crect x=%2248.4%22 y=%2216%22 width=%223.2%22 height=%223%22 rx=%22.8%22 fill=%22%232b3726%22/%3E%3Cpath d=%22M48.2 18.8C46.6 21.6 48.3 25 50 26.4C51.7 25 53.4 21.6 51.8 18.8Z%22 fill=%22%23ffdc98%22/%3E%3Cellipse cx=%2250%22 cy=%2221.6%22 rx=%221.3%22 ry=%222%22 fill=%22%23fffaea%22/%3E%3C/svg%3E"); animation-delay: -3.2s; }
+@keyframes xmas-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+@media (prefers-reduced-motion: reduce) { .xmas-strand i + i { animation: none; } }
+/* Black and white themes keep to one colour. */
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='scroller'], [data-theme='war']) .xmas-strand { filter: grayscale(1) brightness(1.25); }
+html[data-theme='hacker'] .xmas-strand { filter: sepia(1) hue-rotate(72deg) saturate(3); }
+
+/* Snow on the page itself. html[data-xmas] is set by XmasSnow while the
+   decorations show. Themes with their own drawn frames (Jungle, War, Osaka)
+   and the plain ones (Minimal, Light) keep it to the bars. The long :not()
+   runs match the weight of the theme sheets that reset these borders. */
+html[data-xmas]:is([data-theme='system'], [data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) {
+  &:not([data-feed-sep='line']) [data-feed-root] [data-feed-item] { position: relative; }
+  &:not([data-feed-sep='line']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-feed-root] [data-feed-item]::before {
+    content: '' !important;
+    display: block !important;
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    pointer-events: none;
+    background: none;
+    border: 0 solid transparent;
+    border-image: var(--xs-16) 97 90 0 90 / 32.33px 30px 0 30px / 12.5px 0 0 0 stretch;
+    border-image-repeat: round stretch;
+  }
+  /* Border image on the panel itself: its own overflow cannot clip it. */
+  &:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-desktop-left-rail], [data-desktop-right-rail]) [data-side-panel] {
+    border-style: solid !important;
+    border-image: var(--xs-16) 97 90 0 90 / 32.33px 30px 0 30px / 12.5px 0 0 0 stretch !important;
+    border-image-repeat: round stretch !important;
+  }
+  &:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-desktop-right-rail] [data-search-bento] {
+    border-image: var(--xs-12) 76 72 0 72 / 25.33px 24px 0 24px / 9.6px 0 0 0 stretch !important;
+    border-image-repeat: round stretch !important;
+  }
+  /* The shelf scrolls sideways, so it needs room above the tiles for the snow. */
+  [data-story-shelf] { padding-top: 8px; margin-top: -6px; }
+  [data-story-shelf] > [data-story-tile]:not([data-kind='create']) { position: relative; }
+  [data-story-shelf] > [data-story-tile]:not([data-kind='create'])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    border: 0 solid transparent;
+    border-image: var(--xs-26) 117 78 0 78 / 39px 26px 0 26px / 9px 0 0 0 stretch;
+    border-image-repeat: round stretch;
+  }
+}
+
+/* Falling flakes: the phone header and the empty sides of a computer page. */
+.xmas-flakes { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.xmas-side { position: fixed; top: 0; bottom: 0; z-index: 0; pointer-events: none; }
