@@ -13,6 +13,7 @@
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useDeHubUserContent, separateUserContent } from '@/hooks/use-dehub-profile';
 import type { UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { PostCard } from '@/components/app/cards/PostCard';
@@ -103,19 +104,7 @@ export function ProfileFormatFeed({ origin, currentPostId, fallback }: {
   const source = useRef<ProfileFeedSource>({ current: origin });
   source.current.current = origin;
 
-  const sentinel = useRef<HTMLDivElement>(null);
-  const pagingState = useRef({ hasNextPage, isFetchingNextPage, fetchNextPage });
-  pagingState.current = { hasNextPage, isFetchingNextPage, fetchNextPage };
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el || index < 0 || !hasNextPage || isFetchingNextPage) return;
-    const observer = new IntersectionObserver((entries) => {
-      const s = pagingState.current;
-      if (entries[0].isIntersecting && s.hasNextPage && !s.isFetchingNextPage) s.fetchNextPage();
-    }, { rootMargin: '800px' });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [index, hasNextPage, isFetchingNextPage]);
+  const sentinel = useNextPageAhead({ hasNextPage: index >= 0 && hasNextPage, isFetchingNextPage, fetchNextPage, near: 800 });
 
   if (isError || (!!data && index < 0 && !stillSearching && !isFetchingNextPage)) return <>{fallback ?? null}</>;
 

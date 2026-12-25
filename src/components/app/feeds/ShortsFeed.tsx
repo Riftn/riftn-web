@@ -1,3 +1,4 @@
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -357,7 +358,6 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
   // Phones mix tall and wide videos in brick rows.
   const isPhone = useIsMobile();
   const [viewerSelection, setViewerSelection] = useState<{ id: string; live: ShortVideo[] } | null>(null);
-  const loaderRef = useRef<HTMLDivElement>(null);
 
   // Filter chips arm a loader on click so a sort switch never leaves the old
   // results sitting there looking frozen (the feed query keeps previous data).
@@ -625,22 +625,7 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
     selectUploadDate(DATE_FILTER_OPTIONS[0]);
   };
 
-  // Infinite scroll observer
-  useEffect(() => {
-    if (!loaderRef.current || !hasNextPage) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !isFetchingNextPage) {
-          fetchNextPage();
-        }
-      },
-      { threshold: 0.1, rootMargin: '100px' }
-    );
-
-    observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const loaderRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 100 });
 
   const isLoading = isApiLoading || isRefreshing;
 

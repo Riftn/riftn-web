@@ -7,6 +7,7 @@
  */
 
 import { isReelVideo } from '@/lib/profile-reel';
+import { grownPage } from '@/lib/grown-page';
 import { noteSignInWall } from '@/lib/sign-in-wall';
 import { useQuery, useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { mergeLiveCounts } from '@/lib/live-counts';
@@ -411,6 +412,7 @@ function userContentKey(a: Omit<UserContentPageArgs, 'limit'> & { viewerAddress?
 /** One page of a creator's content, shared by the profile query and the hover prefetch. */
 async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, sortMode, trimmedSearch, filters, includeOwnScheduled }: UserContentPageArgs, pageParam: number) {
   if (!userId) throw new Error('User ID (wallet address) is required');
+  const asked = grownPage(pageParam, limit);
 
   // Public feeds must hide future posts, but the creator still needs a
   // durable place to confirm what they just scheduled. The authenticated
@@ -421,8 +423,8 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
     countActiveProfileFilters(filters) === 0;
   if (includeOwnScheduled && isDefaultView) {
     const url = new URL('/api/myPosts', DEHUB_API_BASE);
-    url.searchParams.set('page', String(pageParam));
-    url.searchParams.set('limit', String(limit));
+    url.searchParams.set('page', String(asked.page));
+    url.searchParams.set('limit', String(asked.limit));
     const token = getAuthToken();
     const response = await fetch(url.toString(), {
       headers: {
@@ -445,8 +447,8 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
 
   // Use /api/feed with minter parameter - the same API that powers the home feed
   const url = new URL('/api/feed', DEHUB_API_BASE);
-  url.searchParams.set('page', String(pageParam));
-  url.searchParams.set('limit', String(limit));
+  url.searchParams.set('page', String(asked.page));
+  url.searchParams.set('limit', String(asked.limit));
   url.searchParams.set('minter', userId);
   const { sortBy, sortOrder } = PROFILE_SORT_PARAMS[sortMode] ?? PROFILE_SORT_PARAMS.newest;
   url.searchParams.set('sortBy', sortBy);

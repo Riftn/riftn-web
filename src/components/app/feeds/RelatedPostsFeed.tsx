@@ -6,10 +6,10 @@
  */
 
 import { CardFrost } from '@/components/app/feeds/CardFrost';
-import { useRef, useEffect, useCallback } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { searchNFTs } from '@/lib/api/dehub';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { mapToTextPost, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ProfileFormatFeed } from './ProfileFormatFeed';
@@ -30,8 +30,6 @@ export function RelatedPostsFeed(props: RelatedPostsFeedProps) {
 }
 
 function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
 
 
   const {
@@ -73,31 +71,12 @@ function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
     page.data.map((nft: any, index: number) => mapToTextPost(nft as UnifiedFeedItem, pageIndex * ITEMS_PER_PAGE + index))
   ) || [];
 
-  const handleLoadMore = useCallback(() => {
-    if (isFetchingRef.current || !hasNextPage || isFetchingNextPage || postsLoading) return;
-    isFetchingRef.current = true;
-    fetchNextPage().finally(() => {
-      isFetchingRef.current = false;
-    });
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, postsLoading]);
-
-  useEffect(() => {
-    if (postsLoading || posts.length === 0) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          handleLoadMore();
-        }
-      },
-      { rootMargin: '200px', threshold: 0.01 }
-    );
-
-    if (loadMoreRef.current) {
-      observer.observe(loadMoreRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [handleLoadMore, postsLoading, posts.length]);
+  const loadMoreRef = useNextPageAhead({
+    hasNextPage: !postsLoading && posts.length > 0 && hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    near: 200,
+  });
 
   const isLoading = postsLoading;
 

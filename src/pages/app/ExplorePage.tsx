@@ -1,3 +1,4 @@
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useVideoRefresh } from '@/hooks/use-video-refresh';
 import { universalSearch } from '@/lib/api/dehub/feed';
 import { byAuthor, parseAuthorSearch } from '@/lib/author-search';
@@ -268,22 +269,12 @@ export default function ExplorePage() {
   const categoryCardsDrawn = useStagedCount(categoryFeedItems.length, FIRST_RESULT_CARDS, exploreCategoryId ?? '');
 
   // Infinite scroll for category browse
-  const categoryLoaderRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!(exploreCategoryId || scrollerWall) || searchQuery.trim()) return;
-    const el = categoryLoaderRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && categoryBrowseFeed.hasNextPage && !categoryBrowseFeed.isFetchingNextPage) {
-          categoryBrowseFeed.fetchNextPage();
-        }
-      },
-      { threshold: 0.1, rootMargin: scrollerWall ? '900px' : '200px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [exploreCategoryId, scrollerWall, searchQuery, categoryBrowseFeed.data, categoryBrowseFeed.hasNextPage, categoryBrowseFeed.isFetchingNextPage, categoryBrowseFeed.fetchNextPage]);
+  const categoryLoaderRef = useNextPageAhead({
+    hasNextPage: !!(exploreCategoryId || scrollerWall) && !searchQuery.trim() && categoryBrowseFeed.hasNextPage,
+    isFetchingNextPage: categoryBrowseFeed.isFetchingNextPage,
+    fetchNextPage: categoryBrowseFeed.fetchNextPage,
+    near: scrollerWall ? 900 : 200,
+  });
 
   // Search history hook
   const { recentSearches, addToHistory, removeFromHistory, clearHistory } = useSearchHistory();
@@ -729,36 +720,12 @@ export default function ExplorePage() {
   // A new search heading must never show rows from the previous query.
   const showLoading = isDebouncingSearch || isSearchLoading || isSearchPlaceholder || isUserLoading;
 
-  // Infinite scroll ref
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
-
-  // Infinite scroll observer
-  useEffect(() => {
-    if (!isSearching || showLoading || authorSearch || activeTab === 'people' || video.pending || video.notice) return;
-    
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const first = entries[0];
-        if (first.isIntersecting && hasNextPage && !isFetchingRef.current) {
-          isFetchingRef.current = true;
-          fetchNextPage().finally(() => {
-            isFetchingRef.current = false;
-          });
-        }
-      },
-      { threshold: 0.1, rootMargin: '100px' }
-    );
-
-    const currentRef = loadMoreRef.current;
-    if (currentRef) {
-      observer.observe(currentRef);
-    }
-
-    return () => {
-      if (currentRef) observer.unobserve(currentRef);
-    };
-  }, [isSearching, showLoading, authorSearch, activeTab, hasNextPage, fetchNextPage, video.pending, video.notice]);
+  const loadMoreRef = useNextPageAhead({
+    hasNextPage: isSearching && !showLoading && !authorSearch && activeTab !== 'people' && !video.pending && !video.notice && hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    near: 100,
+  });
 
   // Map NFTs to feed items
   const mappedFeedItems = useMemo(() => {

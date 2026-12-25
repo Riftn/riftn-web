@@ -8,8 +8,9 @@
  * @module components/app/feeds/TextFeed
  */
 
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import RefreshCw from '@/components/ui/cut-icons/refresh';
@@ -42,7 +43,6 @@ interface TextFeedProps {
 
 export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
   const { t } = useTranslation();
-  const loaderRef = useRef<HTMLDivElement>(null);
   const publicPost = useHomePostFilter();
   const feed = useUnifiedFeed({
     postType: 'feed-simple',
@@ -64,15 +64,7 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
     if (refreshKey > 0) refetch();
   }, [refreshKey, refetch]);
 
-  useEffect(() => {
-    const node = loaderRef.current;
-    if (!node || !hasNextPage) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && !isFetchingNextPage) fetchNextPage();
-    }, { rootMargin: '600px' });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const loaderRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 600 });
 
   if (feed.isLoading) return <FeedBodySkeleton />;
   if (!posts.length) {

@@ -3,6 +3,7 @@ import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import React, { useState, useRef, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
@@ -137,28 +138,8 @@ function LoadMoreSentinel({ hasNextPage, isFetchingNextPage, fetchNextPage }: {
   isFetchingNextPage: boolean;
   fetchNextPage: () => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const stateRef = useRef({ hasNextPage, isFetchingNextPage, fetchNextPage });
-  stateRef.current = { hasNextPage, isFetchingNextPage, fetchNextPage };
-
-  // The div must ALWAYS be mounted and the observer re-armed whenever
-  // hasNextPage/isFetchingNextPage change: observe() fires an initial
-  // callback, which covers the "sentinel already in viewport" case (short
-  // first page, or a fetch completing while the sentinel is visible).
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el || !hasNextPage || isFetchingNextPage) return;
-    const observer = new IntersectionObserver((entries) => {
-      const s = stateRef.current;
-      if (entries[0].isIntersecting && s.hasNextPage && !s.isFetchingNextPage) {
-        s.fetchNextPage();
-      }
-    // About half a screen ahead, and only below: a big margin made the first
-      // page's sentinel count as in view at once and pull page 2 on load.
-    }, { rootMargin: '0px 0px 400px 0px' });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage]);
+  // Half a screen ahead until the first scroll: more would read page 2 on open.
+  const ref = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 400 });
 
   return (
     // Keep the bottom edge fixed through a fetch, including an empty last page.

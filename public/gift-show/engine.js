@@ -9,8 +9,8 @@
  *
  * Sizes are written for a 390 wide phone and scaled to the canvas.
  */
-import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt} from './small.js?v=2';
-export {flySmall,flyInto,giftPicture} from './small.js?v=2';
+import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt} from './small.js?v=3';
+export {flySmall,flyInto,giftPicture} from './small.js?v=3';
 let W=390,H=844,B=563,x=null,NAME='',TARGET={x:34,y:40},PADX=0,BOXED=false;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),u=(t,a,b)=>cl((t-a)/(b-a));
 const out=p=>1-Math.pow(1-cl(p),3),inn=p=>cl(p)**3,io=p=>{p=cl(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2};
@@ -61,7 +61,7 @@ const IM={},COPY={};let loading=null;
  * gifts, so no piece changes look in the middle of a show.
  */
 const CUT=[['heart'],['box','lid','tr1','tr2','tr3'],['f1','f2','f3','f4','f5','bouquet'],['crown','cushion'],['bottle','cork','flute'],['ring'],['shield','helmet'],['car'],['popper','balloonA','balloonB','balloonC'],['pizza','donut','cookie'],['rocket','moon'],['diamond'],['lips'],['bars'],['trophy']];
-const CUT_V=2;let drew=0,cuts=false;
+const CUT_V=3;let drew=0,cuts=false;
 const now=()=>typeof performance==='undefined'?0:performance.now();
 function fetchCuts(){if(cuts||typeof Image==='undefined'||typeof navigator!=='undefined'&&navigator.connection?.saveData)return;cuts=true;let n=0;
  const next=()=>{const set=CUT[n++];if(!set)return;

@@ -1,3 +1,4 @@
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
@@ -495,8 +496,6 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
   const [hideWatched] = useHideWatched();
   const { watchedIds } = useWatchedVideoIds(hideWatched);
   const { ref: fadeRef, style: fadeStyle } = useScrollFadeMask<HTMLDivElement>();
-  const loaderRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
 
   // Filter chips arm a loader on click so a sort switch never leaves the old
   // results sitting there looking frozen (the feed query keeps previous data).
@@ -757,27 +756,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
   // Check if any client-side filters are active
   const hasActiveFilters = selectedDuration.label !== 'Any' || selectedUploadDate.value !== 'all' || contentFilters.ppv || contentFilters.w2e || contentFilters.locked;
 
-  // Infinite scroll observer - uses ref-based guard to prevent race conditions
-  useEffect(() => {
-    if (!loaderRef.current || !hasNextPage) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // Use ref for synchronous check - prevents multiple fetches from stale closures
-        if (entries[0].isIntersecting && hasNextPage && !isFetchingRef.current) {
-          isFetchingRef.current = true;
-          fetchNextPage().finally(() => {
-            isFetchingRef.current = false;
-          });
-        }
-      },
-      { threshold: 0.1, rootMargin: '100px' }
-    );
-
-    observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-    // viewMode: Grid draws its own loader row, so watch the one now on screen.
-  }, [hasNextPage, fetchNextPage, viewMode]);
+  const loaderRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 100 });
 
   // Reset client-side filters to defaults
   const clearFilters = () => {

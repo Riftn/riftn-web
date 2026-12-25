@@ -1458,7 +1458,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             // Flowing (TikTok style): lines rise over the foot of the video
             // and fade out at the very top. No boxes behind the lines.
             ? 'min-h-0 flex-1 max-h-[55vh] mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_15%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_15%)]'
-            : watchPanel ? 'min-h-0 flex-1' : 'h-64 mb-3'
+            : watchPanel ? 'min-h-0 flex-1'
+              // Under a card in a feed: at either end of the chat a swipe moves the feed again.
+              : 'h-64 mb-3 [@media(hover:none)]:overscroll-auto'
         )}
       >
         {!tailOnly && !isLoading && !(emptyRoom && isOffline) && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}

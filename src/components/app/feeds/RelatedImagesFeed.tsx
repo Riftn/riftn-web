@@ -8,10 +8,10 @@
  */
 
 import { CardFrost } from '@/components/app/feeds/CardFrost';
-import { useRef, useEffect, useCallback } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { searchNFTs } from '@/lib/api/dehub';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { mapNFTToImagePost } from '@/hooks/use-dehub-feed';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { ProfileFormatFeed } from './ProfileFormatFeed';
@@ -34,8 +34,6 @@ export function RelatedImagesFeed(props: RelatedImagesFeedProps) {
 }
 
 function LatestImagesFeed({ currentPostId }: RelatedImagesFeedProps) {
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
 
 
   // Fetch latest images with pagination
@@ -80,32 +78,12 @@ function LatestImagesFeed({ currentPostId }: RelatedImagesFeedProps) {
     page.data.map((nft: any, index: number) => mapNFTToImagePost(nft, index))
   ) || [];
 
-  // Infinite scroll observer
-  const handleLoadMore = useCallback(() => {
-    if (isFetchingRef.current || !hasNextPage || isFetchingNextPage || imagesLoading) return;
-    isFetchingRef.current = true;
-    fetchNextPage().finally(() => {
-      isFetchingRef.current = false;
-    });
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, imagesLoading]);
-
-  useEffect(() => {
-    if (imagesLoading || images.length === 0) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          handleLoadMore();
-        }
-      },
-      { rootMargin: '200px', threshold: 0.01 }
-    );
-
-    if (loadMoreRef.current) {
-      observer.observe(loadMoreRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [handleLoadMore, imagesLoading, images.length]);
+  const loadMoreRef = useNextPageAhead({
+    hasNextPage: !imagesLoading && images.length > 0 && hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    near: 200,
+  });
 
   const isLoading = imagesLoading;
 
