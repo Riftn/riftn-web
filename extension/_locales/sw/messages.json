@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Shiriki machapisho, video, viungo na nukuu kutoka popote kwenye Riftn, na uone arifa zako."
+  },
+  "riftIt": {
+    "message": "Kwa Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Shiriki kwenye Riftn"
+  },
+  "riftThisPage": {
+    "message": "Shiriki ukurasa huu"
+  },
+  "openRiftn": {
+    "message": "Fungua Riftn"
+  },
+  "unread": {
+    "message": "Arifa $COUNT$ hazijasomwa",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Ingia kwenye riftn.com ili kuona arifa zako."
+  }
+}
