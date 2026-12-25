@@ -2378,7 +2378,7 @@ const COMPARE_TABLES = [
     platforms: ['dehub', 'youtube', 'tiktok', 'instagram', 'facebook', 'x', 'twitch', 'kick', 'rumble'],
     features: [
       'video', 'shorts', 'live', 'live-chat', 'articles', 'polls', 'edit-posts', 'chronological-feed', 'dm',
-      'calls', 'encrypted-text', 'communities', 'tips', 'subs', 'gated-posts', 'ppv', 'ad-revenue', 'cashout',
+      'calls', 'encrypted-text', 'communities', 'tips', 'subs', 'gated-posts', 'ppv', 'ad-revenue',
       'scheduled', 'timeline', 'generate-image', 'translate', 'account-export', 'community-notes',
     ],
   },
@@ -2397,8 +2397,8 @@ function compareBody() {
   const names = { dehub: 'Riftn', ...Object.fromEntries(PLATFORMS.map(platform => [platform.id, platform.name])) };
   const sources = new Map();
   const tables = COMPARE_TABLES.map(({ heading, platforms, features }) => {
-    const rows = features.map(id => {
-      const feature = FEATURES.find(entry => entry.id === id);
+    // A feature that leaves the shared list takes its row with it.
+    const rows = features.map(id => FEATURES.find(entry => entry.id === id)).filter(Boolean).map(feature => {
       return [feature.name, ...platforms.map(platform => {
         const entry = entryFor(feature, platform);
         const source = SOURCES[entry.source];
