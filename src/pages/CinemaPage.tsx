@@ -85,6 +85,10 @@ export default function CinemaPage() {
     providers.error instanceof JustWatchNotConfiguredError ||
     offers.error instanceof JustWatchNotConfiguredError;
 
+  // Whether the catalogue is open yet comes back with the providers. The whole
+  // search form stood here for a blink before "Soon you can look up...".
+  const waiting = providers.isPending && !notConfigured;
+
   const results = search.data?.results ?? [];
   const current = localeLabel(locale);
   const openTitle = offers.data?.title ?? null;
@@ -149,7 +153,12 @@ export default function CinemaPage() {
         <PageSection as="div">
           <h1 className="text-lg font-semibold text-white">{_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}</h1>
 
-          {notConfigured ? (
+          {waiting ? (
+            <div data-page-loading aria-hidden="true" className="mt-1 space-y-3 py-1.5">
+              <div className="theme-skeleton h-3 w-11/12 rounded" />
+              <div className="theme-skeleton h-3 w-2/3 rounded" />
+            </div>
+          ) : notConfigured ? (
             <p className="mt-1 text-sm leading-6 text-zinc-400">{_copy("copy.cinemaOpeningSoon", { defaultValue: "Soon you can look up any film or series here and see where to watch it and what it costs." })}</p>
           ) : (
             <>

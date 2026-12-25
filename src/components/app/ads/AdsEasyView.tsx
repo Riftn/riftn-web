@@ -36,7 +36,7 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
     <KitButton onClick={() => onPromote()}><Megaphone className="size-4" aria-hidden />{t('ads.newAd', 'New ad')}</KitButton>
   );
 
-  if (data.isLoading) return <div className="show-hero animate-pulse"><span className="sr-only">{t('ads.loading')}</span></div>;
+  if (data.isLoading) return <div className="show-hero" data-waiting><span className="sr-only">{t('ads.loading')}</span></div>;
   if (data.failed) return <AdsFailed retry={data.retry} />;
   if (!ads.length) return <AdsWelcome action={promote} />;
   return (

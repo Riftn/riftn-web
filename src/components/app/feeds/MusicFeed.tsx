@@ -49,6 +49,7 @@ import { openStageModal } from '@/contexts/StageContext';
 
 import { RadioStage } from '@/components/app/music/RadioStage';
 import { RadioFavoritesRow } from '@/components/app/radio/RadioFavorites';
+import { getCustomLogo } from '@/components/app/radio/radio-logos';
 import { useRadioPlayer } from '@/hooks/use-radio-player';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { searchNFTs, getBlockList, type DeHubNFT } from '@/lib/api/dehub';
@@ -239,7 +240,7 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
     id: station.stationuuid,
     title: station.name,
     subtitle: [getPrimaryTags(station.tags).join(', '), station.countrycode].filter(Boolean).join(' · '),
-    thumb: station.favicon || undefined,
+    thumb: getCustomLogo(station.name) || station.favicon || undefined,
   });
   return (
     <ChartDesk

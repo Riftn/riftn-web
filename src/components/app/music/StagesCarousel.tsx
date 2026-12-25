@@ -312,6 +312,7 @@ export function StagesChart(_props: StagesCarouselProps) {
     title: space.title,
     subtitle: subtitle(space),
     thumb: space.cover_image_url || undefined,
+    face: buildAvatarUrl(space.host_wallet_address || '', space.host_avatar) || buildAvatarCdnFallbackUrl(space.host_wallet_address || '') || undefined,
   });
 
   return (

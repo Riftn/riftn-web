@@ -4,7 +4,7 @@
  *
  * Every card asks for itself; asks made within one tick go out as one read.
  */
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRequestTips, type RequestTips } from '@/lib/api/dehub/app-tokens';
 import { useAppTokensEnabled } from '@/hooks/use-app-tokens';
@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 const PER_READ = 50;
 type Answer = (RequestTips & { needed: number }) | null;
+const OPEN_GUESS: NonNullable<Answer> = { open: true, total: 0, mine: false, needed: 0 };
 type Waiter = { resolve: (value: Answer) => void; reject: (reason: unknown) => void };
 
 const waiting = new Map<string, Waiter[]>();
@@ -40,12 +41,17 @@ function readTips(id: string): Promise<Answer> {
   });
 }
 
-export function useRequestTips(requestId: string) {
+/** Whether a poster takes tips, as last heard: the server opens it per person. */
+const openFor = new Map<string, boolean>();
+/** The longest a card holds its buttons back for that answer. */
+const HOLD_MS = 1200;
+
+export function useRequestTips(requestId: string, author?: string) {
   const { walletAddress } = useAuth();
   const viewer = walletAddress?.toLowerCase() ?? null;
   const enabled = useAppTokensEnabled();
   const queryClient = useQueryClient();
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['request-tips', requestId, viewer],
     queryFn: () => readTips(requestId),
     enabled,
@@ -60,5 +66,18 @@ export function useRequestTips(requestId: string) {
     void queryClient.invalidateQueries({ queryKey, refetchType: 'none' });
   }, [queryClient, requestId, viewer]);
 
-  return { tips: enabled ? data ?? null : null, addTip };
+  // The tip button comes first in the row, so finding out late moved every
+  // other button under the finger. Until the poster is known the row waits.
+  const poster = author?.toLowerCase();
+  useEffect(() => { if (poster && data) openFor.set(poster, data.open); }, [poster, data]);
+  const unknown = enabled && isLoading && !(poster && openFor.has(poster));
+  const [held, setHeld] = useState(true);
+  useEffect(() => {
+    if (!unknown) return;
+    const timer = setTimeout(() => setHeld(false), HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [unknown]);
+  const guess = isLoading && poster && openFor.get(poster) ? OPEN_GUESS : null;
+
+  return { tips: enabled ? data ?? guess : null, waiting: unknown && held, addTip };
 }

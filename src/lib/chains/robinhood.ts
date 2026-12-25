@@ -1,4 +1,6 @@
-import { defineChain } from 'viem';
+// Types only: taking `defineChain` from viem put all of it (200+ files) in the
+// code every page starts with. The object below is all that it returns.
+import type { Chain } from 'viem';
 
 /**
  * Robinhood Chain — an Arbitrum Orbit L2 settling to Ethereum, with ETH as the
@@ -16,7 +18,7 @@ export const ROBINHOOD_EXPLORER_URL = 'https://robinhoodchain.blockscout.com';
 /** Public sequencer RPC. Swapped for the Alchemy endpoint when a key is set. */
 export const ROBINHOOD_PUBLIC_RPC = 'https://rpc.mainnet.chain.robinhood.com';
 
-export const robinhood = defineChain({
+export const robinhood = {
   id: ROBINHOOD_CHAIN_ID,
   name: 'Robinhood Chain',
   nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
@@ -32,7 +34,7 @@ export const robinhood = defineChain({
     // round-trip.
     multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' },
   },
-});
+} as const satisfies Chain;
 
 /**
  * Token addresses on Robinhood Chain.

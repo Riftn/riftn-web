@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties, type MutableRefObject, type ReactNode } from 'react';
 import { takePendingCopy } from '@/i18n';
+import { glassParts, revealGlass } from '@/lib/glass-reveal';
 
 /** Longest a fresh page waits behind its skeleton for its text. */
 export const COPY_HOLD_CAP_MS = 1500;
@@ -86,6 +87,8 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
   /** When the placeholder started counting towards showing. */
   const since = useRef(0);
   const content = useRef<HTMLDivElement | null>(null);
+  /** The page's frosted panels, found right before it is shown; they fade in on their own. */
+  const glass = useRef<ReturnType<typeof glassParts>>(null);
   // Read during render: by the layout effect the boot skeleton is already gone.
   const [coldSince] = useState(placeholderSince);
 
@@ -102,10 +105,14 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
     // Only a loader on this page can block its reveal. Queries started by
     // the sidebar or another cached route have independent lifecycles.
     const busy = () => loaderInView(content.current);
+    const reveal = () => {
+      glass.current = content.current && glassParts(content.current);
+      setPhase('reveal');
+    };
     if (!copy && !busy()) {
       // Ready at once. After a skeleton that was seen, dissolve rather than cut.
       if (!mountedAt || !seen()) return;
-      setPhase('reveal');
+      reveal();
       const done = window.setTimeout(() => setPhase('idle'), REVEAL_MS);
       return () => window.clearTimeout(done);
     }
@@ -121,7 +128,7 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
       if (!seen() || loaderInView(content.current)) { finish(); return; }
-      setPhase('reveal');
+      reveal();
       timer = window.setTimeout(finish, REVEAL_MS);
     };
     const check = () => {
@@ -154,11 +161,15 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
     return () => { alive = false; window.clearTimeout(timer); cancelAnimationFrame(frame); };
   }, [skeletonShown, coldSince]);
 
+  useLayoutEffect(() => {
+    if (phase === 'reveal' && glass.current) revealGlass(glass.current, REVEAL_MS);
+  }, [phase]);
+
   const hold = phase === 'hold';
   const covered = phase !== 'idle';
   return (
     <div data-copy-gate={covered ? phase : undefined} style={covered ? { position: 'relative' } : undefined}>
-      <div ref={content} data-skeleton-reveal={phase === 'reveal' ? 'in' : undefined}
+      <div ref={content} data-skeleton-reveal={phase === 'reveal' ? (glass.current ? 'glass' : 'in') : undefined}
         style={hold ? { visibility: 'hidden' } : undefined} aria-hidden={hold || undefined}>
         {children}
       </div>

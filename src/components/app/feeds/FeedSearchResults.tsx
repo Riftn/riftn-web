@@ -27,6 +27,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useFeedFilterValues } from '@/hooks/use-persisted-feed-filter';
 import { useUnifiedFeed, mapToImagePost, mapToVideoItem, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { useDeHubSearch, mapAccountToCreator } from '@/hooks/use-dehub-search';
+import { layPages } from '@/lib/search-results';
 import { feedSearchParams, type FeedSearchTab } from '@/lib/feed-search';
 import { FEED_TABS, TEXT_FEED_TAB } from '@/constants/app.constants';
 import { mapToShortVideo } from '@/lib/short-video';
@@ -96,8 +97,14 @@ const MOSAIC: Array<'big' | 'tall' | ''> = ['big', '', '', 'tall', '', '', '', '
 const MOSAIC_GRID = 'grid grid-flow-row-dense grid-cols-3 gap-1 auto-rows-[calc((100cqw-8px)/3)] sm:grid-cols-4 sm:auto-rows-[calc((100cqw-12px)/4)]';
 const mosaicSpan = (shape: string) => (shape === 'big' ? 'col-span-2 row-span-2' : shape === 'tall' ? 'row-span-2' : '');
 
-/** Each tile fades up a beat after the one before; a new page starts its own wave. */
-const tileDelay = (i: number) => ({ '--sr-d': `${Math.min(i % PAGE_SIZE, 14) * 50}ms` }) as React.CSSProperties;
+/**
+ * The first tiles fade up a beat after one another. The ones further down are
+ * just there: a flick would find them half faded in, which looks empty.
+ */
+const tileIn = (i: number) => i < PAGE_SIZE && {
+  'data-sr-tile': true,
+  style: { '--sr-d': `${Math.min(i, 14) * 50}ms` } as React.CSSProperties,
+};
 
 /** A picture that stays blurred and faint until it has loaded, then sharpens in. */
 function RevealImg({ src, className }: { src: string; className?: string }) {
@@ -139,7 +146,7 @@ function useLensLoading(loading: boolean) {
 
 function ShimmerGrid({ tab }: { tab: FeedSearchTab }) {
   const tile = 'rounded-lg';
-  const shim = (i: number) => ({ 'data-sr-shim': true, 'data-sr-tile': true, style: tileDelay(i) });
+  const shim = (i: number) => ({ 'data-sr-shim': true, ...tileIn(i) });
   if (tab === 'shorts') {
     return (
       <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
@@ -151,7 +158,7 @@ function ShimmerGrid({ tab }: { tab: FeedSearchTab }) {
     return (
       <div className="grid grid-cols-2 gap-x-2 gap-y-3 sm:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} data-sr-tile style={tileDelay(i)}><div data-sr-shim className={cn(tile, 'aspect-[16/10]')} /><div data-sr-shim className={cn(tile, 'mt-1.5 h-2.5 w-4/5')} /></div>
+          <div key={i} {...tileIn(i)}><div data-sr-shim className={cn(tile, 'aspect-[16/10]')} /><div data-sr-shim className={cn(tile, 'mt-1.5 h-2.5 w-4/5')} /></div>
         ))}
       </div>
     );
@@ -207,7 +214,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
   const covered = useMatureCover();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
-  const feed = useUnifiedFeed({ ...params, limit: PAGE_SIZE, enabled: q.length > 0 });
+  const feed = useUnifiedFeed({ ...params, limit: PAGE_SIZE, mostPerPage: PAGE_SIZE * 4, enabled: q.length > 0 });
   const people = useDeHubSearch({
     query: q,
     type: 'accounts',
@@ -219,10 +226,11 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
 
   // Shorts leaves pay-per-view out of its feed, so its search does too.
   const items = useMemo(() => {
-    if (tab === 'music') {
-      return feed.data?.pages.flatMap(page => spaceMusicArtists(page.items || [], params)) ?? [];
-    }
-    const all = feed.data?.pages.flatMap((p) => p.items || []) ?? [];
+    const all = layPages(
+      feed.data?.pages.map((page) => page.items) ?? [],
+      (item) => [String(item.tokenId)],
+      (page) => tab === 'music' ? spaceMusicArtists(page, params) : page,
+    );
     return tab === 'shorts' ? all.filter((item) => !item.streamInfo?.isPayPerView) : all;
   }, [feed.data, tab, params]);
   const shorts = useMemo(() => (tab === 'shorts' ? items.map((item, i) => mapToShortVideo(item, i)) : []), [items, tab]);
@@ -230,9 +238,11 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
     () => (people.data?.pages.flatMap((p) => p.accounts) ?? []).map(mapAccountToCreator).slice(0, 10),
     [people.data],
   );
+  // The first page of tiles is barely two phone screens: its end is this near
+  // from the start, so the second one is on its way before the first flick.
   const moreRef = useNextPageAhead({
     hasNextPage: items.length > 0 && feed.hasNextPage, isFetchingNextPage: feed.isFetchingNextPage,
-    fetchNextPage: feed.fetchNextPage, near: 600,
+    fetchNextPage: feed.fetchNextPage, near: 1600,
   });
 
   const open = (item: UnifiedFeedItem) => navigate(`/app/post/${item.tokenId}`, { state: { fromFeed: true, ...(item.postType === 'live' && { liveRoom: true }) } });
@@ -330,7 +340,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
       {layout === 'shorts' ? (
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
           {shorts.map((short, i) => (
-            <button key={short.id} ref={impressionRef(short.id)} type="button" data-media-tile data-media-scrim data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => (items[i] ? videoMenuTarget(mapToVideoItem(items[i], i)) : null))} onClick={() => setViewerIndex(i)} className="relative aspect-[9/16] min-w-0 overflow-hidden rounded-lg bg-white/[0.06] text-left">
+            <button key={short.id} ref={impressionRef(short.id)} type="button" data-media-tile data-media-scrim {...tileIn(i)} {...postTileMenuProps(() => (items[i] ? videoMenuTarget(mapToVideoItem(items[i], i)) : null))} onClick={() => setViewerIndex(i)} className="relative aspect-[9/16] min-w-0 overflow-hidden rounded-lg bg-white/[0.06] text-left">
               {covered(short.contentRating) ? <MatureTileCover preview={short.thumbnail} /> : short.thumbnail && <RevealImg src={short.thumbnail} />}
               <span className="absolute inset-0 bg-gradient-to-b from-transparent from-55% to-black/75" />
               <span className="absolute bottom-1.5 left-1.5 right-1.5 block truncate text-[10px] font-semibold text-white">@{short.creatorUsername || short.username}</span>
@@ -342,7 +352,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
           {items.map((item, i) => {
             const v = mapToVideoItem(item, i);
             return (
-              <button key={item.tokenId} ref={impressionRef(item.tokenId)} type="button" data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => videoMenuTarget(v))} onClick={() => open(item)} className="min-w-0 text-left">
+              <button key={item.tokenId} ref={impressionRef(item.tokenId)} type="button" {...tileIn(i)} {...postTileMenuProps(() => videoMenuTarget(v))} onClick={() => open(item)} className="min-w-0 text-left">
                 <span className="relative block aspect-[16/10] overflow-hidden rounded-lg bg-white/[0.06]">
                   {covered(item.contentRating) ? <MatureTileCover preview={v.thumbnail} /> : v.thumbnail && <RevealImg src={v.thumbnail} />}
                   {v.duration && <span data-keep-dark className="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[10px] font-semibold text-white">{v.duration}</span>}
@@ -359,7 +369,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
             const p = mapToImagePost(item, i);
             const cover = audioCover(item, i);
             return (
-              <button key={item.tokenId} type="button" data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => imagePostMenuTarget(p))} onClick={() => open(item)} className="min-w-0 overflow-hidden rounded-xl border border-white/[0.12] bg-white/[0.03] text-left">
+              <button key={item.tokenId} type="button" {...tileIn(i)} {...postTileMenuProps(() => imagePostMenuTarget(p))} onClick={() => open(item)} className="min-w-0 overflow-hidden rounded-xl border border-white/[0.12] bg-white/[0.03] text-left">
                 <span className="relative block aspect-square" style={{ background: cover.tint }}>
                   {covered(item.contentRating) ? <MatureTileCover preview={cover.src} /> : cover.src && <RevealImg src={cover.src} />}
                   <span className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-black/70" />
@@ -385,8 +395,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
               <button
                 key={item.tokenId}
                 type="button"
-                data-sr-tile
-                style={tileDelay(i)}
+                {...tileIn(i)}
                 {...postTileMenuProps(() => imagePostMenuTarget(p))}
                 onClick={() => open(item)}
                 className={cn('relative min-h-0 overflow-hidden rounded-lg bg-white/[0.06] text-left', mosaicSpan(shape))}

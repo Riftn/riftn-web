@@ -32,7 +32,18 @@ export interface ChartDeskRow {
   subtitle?: string;
   /** Artwork beside the title; rows without one show only the number. */
   thumb?: string;
+  /** Whose it is, for a row without artwork or with a link that no longer opens. */
+  face?: string;
   trailing?: ReactNode;
+}
+
+/** The first of a row's pictures that opens. An empty square stood there for a broken link. */
+function RowArt({ row }: { row: ChartDeskRow }) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const src = [row.thumb, row.face].find(url => url && !failed.includes(url));
+  return src
+    ? <img src={src} alt="" loading="lazy" onError={() => setFailed(list => [...list, src])} />
+    : <Play className="h-4 w-4" />;
 }
 
 export function ChartDesk<S extends string>({
@@ -216,7 +227,7 @@ export function ChartDesk<S extends string>({
           <div data-listening-desk-tracks><div data-listening-desk-scroll ref={scrollRef}>
             {matchingRows.map(row => <button type="button" key={row.id} data-selected={(!compact || opened) && row.id === selected.id} onClick={() => pick(row.id)} aria-pressed={compact ? undefined : row.id === selected.id} aria-expanded={compact ? opened && row.id === selected.id : undefined}>
               <span data-track-number>{rows.includes(row) ? String(rows.indexOf(row) + 1).padStart(2, '0') : '–'}</span>
-              {thumbs !== 'none' && <span data-chart-thumb={thumbs}>{row.thumb ? <img src={row.thumb} alt="" loading="lazy" /> : <Play className="h-4 w-4" />}</span>}
+              {thumbs !== 'none' && <span data-chart-thumb={thumbs}><RowArt row={row} /></span>}
               <span data-track-info><strong>{row.title}</strong>{row.subtitle && <small>{row.subtitle}</small>}</span>
               {row.trailing != null && <span data-track-duration>{row.trailing}</span>}
               <Play className="h-4 w-4 shrink-0" />

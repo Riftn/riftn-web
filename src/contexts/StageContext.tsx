@@ -345,6 +345,10 @@ const SPACE_LIST_COLUMNS =
 // updates whenever the provider refreshes, without making subscribers consume
 // the full (churny) stage context value.
 
+/** The list already on screen when a refresh brought nothing new, so nothing is drawn again for it. */
+const sameSpaces = (shown: AudioSpace[], fetched: AudioSpace[]) =>
+  (JSON.stringify(shown) === JSON.stringify(fetched) ? shown : fetched);
+
 let liveSpacesStore: AudioSpace[] = [];
 const liveSpacesSubscribers = new Set<() => void>();
 
@@ -1342,8 +1346,8 @@ export function StageProvider({ children }: { children: ReactNode }) {
         .order('started_at', { ascending: false });
       if (error) throw error;
       const spaces = (data as AudioSpace[]) || [];
-      setLiveSpaces(spaces);
-      publishLiveSpaces(spaces);
+      setLiveSpaces(prev => sameSpaces(prev, spaces));
+      publishLiveSpaces(sameSpaces(liveSpacesStore, spaces));
     } catch (err) {
       console.error('Error fetching stages:', err);
     }
@@ -1368,8 +1372,8 @@ export function StageProvider({ children }: { children: ReactNode }) {
         .order('scheduled_at', { ascending: true });
       if (error) throw error;
       const spaces = (data as AudioSpace[]) || [];
-      setScheduledSpaces(spaces);
-      publishScheduledSpaces(spaces);
+      setScheduledSpaces(prev => sameSpaces(prev, spaces));
+      publishScheduledSpaces(sameSpaces(scheduledSpacesStore, spaces));
     } catch (err) {
       console.error('Error fetching scheduled stages:', err);
     }

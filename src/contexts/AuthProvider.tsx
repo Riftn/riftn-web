@@ -467,6 +467,17 @@ async function signWithProvider(
   return { ...challenge, signature };
 }
 
+/** True when this browser holds nothing a sign-in could come back from. */
+function nobodySignedInHere(): boolean {
+  try {
+    if (oauthSessionCallbackAtLoad || sessionStorage.getItem(SOCIAL_OAUTH_PENDING_KEY) || isSocialLoginResumeExpected()) return false;
+    if (getAuthToken() || localStorage.getItem('dehub_user') || localStorage.getItem('dehub_wallet')) return false;
+    return readConnectionSource() !== 'web3auth' && !localStorage.getItem('dehub_supabase_uid') && !readLastSession()?.uid;
+  } catch {
+    return false;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { t: _copy } = _useCopy();
   const queryClient = useQueryClient();
@@ -482,7 +493,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [walletAddress, setWalletAddress] = useState<string | null>(
     () => localStorage.getItem('dehub_wallet')
   );
-  const [isLoading, setIsLoading] = useState(true);
+  // A visitor with no sign-in stored here is signed out from the first render.
+  // Finding that out later redrew the whole page once for every one of them.
+  const [isLoading, setIsLoading] = useState(() => !nobodySignedInHere());
   const [isConnecting, setIsConnecting] = useState(false);
   const [returningFromSocialOAuth] = useState(() => {
     try { return sessionStorage.getItem(SOCIAL_OAUTH_PENDING_KEY) === '1'; }

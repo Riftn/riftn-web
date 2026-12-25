@@ -46,6 +46,8 @@ const PostFollowButton = lazy(() => import('./PostFollowButton').then(m => ({ de
 interface CardHeaderProps {
   /** Display name or username */
   username: string;
+  /** The name is still on its way: its line waits empty instead of showing the handle first. */
+  nameLoading?: boolean;
   /** @handle for the user (optional, shown greyed next to username) */
   handle?: string;
   /** Seed for generating avatar image or actual avatar URL */
@@ -100,6 +102,7 @@ const CONTENT_BADGES: Record<ContentType, { label: string; className: string }> 
 
 export function CardHeader({ 
   username, 
+  nameLoading = false,
   handle,
   avatarSeed, 
   verified = false, 
@@ -258,9 +261,9 @@ export function CardHeader({
             disabled={!isClickable}
             className={`inline-flex items-center h-6 -my-0.5 shrink min-w-[24px] max-w-full text-base leading-5 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
           >
-            <span className="font-semibold text-white truncate min-w-0 leading-5">{username}</span>
+            <span className="font-semibold text-white truncate min-w-0 leading-5">{nameLoading ? '\u00a0' : username}</span>
           </button>
-          <NameBadge cardTarget address={creatorId} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} />
+          {!nameLoading && <NameBadge cardTarget address={creatorId} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} />}
           {verified && <span className="shrink-0" style={BADGE_TAP_LINE}><VerifiedBadge /></span>}
           <NewMemberChip address={creatorId} className="shrink-0 ml-0.5" />
           <CoAuthorNames users={coAuthors} />

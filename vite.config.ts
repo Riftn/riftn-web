@@ -17,6 +17,7 @@ import { compactBootHead } from "./src/build/boot-html";
 import { firstPostsPlugin } from "./src/build/first-posts-plugin";
 import { ENTRY_RECOVERY } from "./src/build/entry-recovery";
 import { builtInWordsPlugin } from "./src/build/built-in-words-plugin";
+import { sharedTranslationPlugin } from "./src/build/shared-translation-plugin";
 import { releaseNote } from "./src/lib/release-note";
 
 /**
@@ -950,6 +951,7 @@ export default defineConfig(({ mode, command }) => ({
     { name: 'compact-boot-head', apply: 'build', transformIndexHtml: { order: 'pre', handler: compactBootHead } },
     firstPostsPlugin(__dirname),
     builtInWordsPlugin(__dirname),
+    sharedTranslationPlugin(),
     react(),
     blogManifestPlugin(),
     buildVersionPlugin(),

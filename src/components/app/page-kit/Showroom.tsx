@@ -139,13 +139,22 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
 export function ShowEmpty({ object, title, body, action, small }: { object: CoverHero; title: ReactNode; body?: ReactNode; action?: ReactNode; small?: boolean }) {
   const { themeChoice } = useAppTheme();
   const scene = themeScene(themeChoice);
+  // The backdrop, the object and the words come in as one, not one by one.
+  const [left, setLeft] = useState(2);
+  const ready = left <= 0;
+  const arrived = () => setLeft((n) => n - 1);
+  useEffect(() => {
+    if (ready) return;
+    const id = window.setTimeout(() => setLeft(0), PICTURE_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [ready]);
   return (
-    <section className="show-hero show-empty" data-small={small || undefined} data-on-media data-keep-dark>
+    <section className="show-hero show-empty" data-waiting={!ready || undefined} data-small={small || undefined} data-on-media data-keep-dark>
       <div className="show-slide" data-on>
         <div className="show-cover" style={{ background: scene.tint }}>
-          <img src={`/brand-kit/bg/bg-${scene.art}.jpg`} alt="" style={{ opacity: scene.tint ? 0.4 : 1 }} />
+          <img src={`/brand-kit/bg/bg-${scene.art}.jpg`} alt="" style={{ opacity: scene.tint ? 0.4 : 1 }} onLoad={arrived} onError={arrived} />
         </div>
-        <img className="show-object" src={`/brand-kit/icons/${object}-480.webp`} alt="" />
+        <img className="show-object" src={`/brand-kit/icons/${object}-480.webp`} alt="" onLoad={arrived} onError={arrived} />
         <div className="show-words">
           <h2>{title}</h2>
           {body && <p>{body}</p>}
