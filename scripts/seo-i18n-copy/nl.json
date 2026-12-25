@@ -50,7 +50,7 @@
   },
   "/premium": {
     "h1": "Riftn Extra",
-    "body": "<ul>\n<li>Geen advertenties in je feed.</li>\n<li>Een bewegende Premium-badge naast je naam.</li>\n<li>Boosts om de twee weken.</li>\n<li>Profielbezoekers en de volgers die het meest reageren.</li>\n<li>AI-Tokens elke betaalde maand: 3.300 met Extra, 7.900 met Family, 33.300 met Extra Large.</li>\n</ul>\n<p>Extra kost 4.990 Tokens per maand, Family 11.990 voor jou en maximaal 5 mensen, Extra Large 50.000 voor jou en maximaal 20. Plannen verlengen uit je Token-saldo en zijn altijd opzegbaar.</p>"
+    "body": "<ul>\n<li>Geen advertenties in je feed.</li>\n<li>Een blauw vinkje naast je naam.</li>\n<li>Boosts om de twee weken.</li>\n<li>Profielbezoekers en de volgers die het meest reageren.</li>\n<li>AI-Tokens elke betaalde maand: 3.300 met Extra, 7.900 met Family, 33.300 met Extra Large.</li>\n</ul>\n<p>Extra kost 4.990 Tokens per maand, Family 11.990 voor jou en maximaal 5 mensen, Extra Large 50.000 voor jou en maximaal 20. Plannen verlengen uit je Token-saldo en zijn altijd opzegbaar.</p>"
   },
   "/feedbuilder": {
     "h1": "Riftn Feed Builder",
