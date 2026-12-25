@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /** Bulbs on a wire from lamp to lamp, all the way round the edge. */
 export function strings(lamps: [number, number][], rise: (x: number, z: number) => number, time: { value: number }) {
@@ -29,16 +30,18 @@ export function flags(time: { value: number }, z: number) {
   const cloth = new T.ShaderMaterial({
     uniforms: { time, map: { value: map } }, side: T.DoubleSide,
     vertexShader: `uniform float time; varying vec2 u; varying vec3 n; void main() {
-      u = uv; vec3 p = position; float k = uv.x, a = k * 7. - time * 3.1 + p.y * .7 + modelMatrix[3].x, b = k * 12.6 - time * 4.7;
+      mat4 at = modelMatrix * instanceMatrix; u = uv; vec3 p = position; float k = uv.x, a = k * 7. - time * 3.1 + p.y * .7 + at[3].x, b = k * 12.6 - time * 4.7;
       p.z += k * (.26 * sin(a) + .07 * sin(b)); p.y -= k * k * .34; p.x -= k * k * .12; float lean = k * (.26 * 7. * cos(a) + .07 * 12.6 * cos(b)) / 2.7;
-      n = normalize(mat3(modelMatrix) * vec3(-lean, .12, 1.)); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
+      n = normalize(mat3(at) * vec3(-lean, .12, 1.)); gl_Position = projectionMatrix * viewMatrix * at * vec4(p, 1.); }`,
     fragmentShader: `uniform sampler2D map; varying vec2 u; varying vec3 n; void main() {
       vec3 m = normalize(n); if (!gl_FrontFacing) m = -m; vec2 at = gl_FrontFacing ? u : vec2(1. - u.x, u.y);
       vec3 light = vec3(.3, .27, .34) + vec3(1., .6, .3) * (.75 * max(dot(m, normalize(vec3(.5, -.3, .8))), 0.) + .25) + vec3(.9, .42, .3) * .5 * max(dot(m, normalize(vec3(-.4, .3, -.9))), 0.);
       gl_FragColor = vec4(texture2D(map, at).rgb * light * 1.5, 1.); }`,
   });
-  const metal = new T.MeshBasicMaterial({ color: new T.Color(0.13, 0.115, 0.11) }), gold = new T.MeshBasicMaterial({ color: new T.Color(0.75, 0.5, 0.2) }), both = new T.Group();
-  const sheet = new T.PlaneGeometry(2.7, 1.7, 28, 6).translate(1.35, 0, 0), pole = new T.CylinderGeometry(0.045, 0.075, 9, 10).translate(0, 4.5, 0), knob = new T.SphereGeometry(0.13, 14, 10).translate(0, 9.08, 0);
-  for (const side of [-1, 1]) { const one = new T.Group(), flag = new T.Mesh(sheet, cloth); flag.position.set(0.05, 8, 0); flag.rotation.y = -0.22; one.add(flag, new T.Mesh(pole, metal), new T.Mesh(knob, gold)); one.position.set(side * 14.9, 0.1, z); both.add(one); }
+  const both = new T.Group(), sides = [-14.9, 14.9], sheet = new T.InstancedMesh(new T.PlaneGeometry(2.7, 1.7, 28, 6).translate(1.35, 0, 0), cloth, 2);
+  sides.forEach((x, i) => sheet.setMatrixAt(i, new T.Matrix4().makeRotationY(-0.22).setPosition(x + 0.05, 8.1, z)));
+  const painted = (shape: T.BufferGeometry, ...color: [number, number, number]) => shape.setAttribute('color', new T.Float32BufferAttribute(Array.from({ length: shape.attributes.position.count }, () => color).flat(), 3));
+  const poles = mergeGeometries(sides.flatMap(x => [painted(new T.CylinderGeometry(0.045, 0.075, 9, 10).translate(x, 4.6, z), 0.13, 0.115, 0.11), painted(new T.SphereGeometry(0.13, 14, 10).translate(x, 9.18, z), 0.75, 0.5, 0.2)]));
+  both.add(sheet, new T.Mesh(poles, new T.MeshBasicMaterial({ vertexColors: true })));
   return both;
 }

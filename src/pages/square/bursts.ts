@@ -18,8 +18,8 @@ export function bursts(scene: T.Scene, time: { value: number }, high: { value: n
         float t = (time - start.w) / 2.6, seed = kind.y; vKind = kind.x; vShow = 0.; gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 1.;
         if (t > 0. && t < 1.) {
           float out_ = 1. - (1. - t) * (1. - t); vec3 at = vec3(start.x, start.y + out_ * (1. + seed * 1.3), start.z); at.xz += (vec2(sin(seed * 40.), cos(seed * 57.)) * .5 + vec2(sin(t * 7. + seed * 20.), cos(t * 6. + seed * 30.)) * .12) * out_;
-          vec4 q = viewMatrix * vec4(at, 1.); gl_Position = projectionMatrix * q; vShow = smoothstep(0., .08, t) * smoothstep(1., .6, t);
-          gl_PointSize = min(high * projectionMatrix[1][1] * .5 * (.25 + seed * .1) * smoothstep(0., .14, t) * (1. + .3 * sin(min(t * 9., 3.1416))) / -q.z, 120.) * step(.6, -q.z);
+          vec4 q = viewMatrix * vec4(at, 1.); gl_Position = projectionMatrix * q; vShow = smoothstep(0., .08, t) * smoothstep(1., .6, t) * smoothstep(1.2, 3., -q.z);
+          gl_PointSize = min(high * projectionMatrix[1][1] * .5 * (.25 + seed * .1) * smoothstep(0., .14, t) * (1. + .3 * sin(min(t * 9., 3.1416))) / max(-q.z, 2.6), 120.) * step(1.2, -q.z);
         }
       }`,
     fragmentShader: `uniform sampler2D map; varying float vKind, vShow;

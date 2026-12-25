@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { crowd, loadCrowd } from './crowd';
 import { heading, nearest, settle } from './ground';
+import { looks, pace } from './pace';
+import { evening } from './sound';
 import { loadWorld, world, type Quality } from './world';
 import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
@@ -27,7 +29,7 @@ export function loadSquare(told = tell) {
 export async function walkIn(host: HTMLElement, { corners, words, report, load = loadSquare() }: { corners: Corner[]; words: Words; report: Report; load?: ReturnType<typeof loadSquare> }) {
   const [stuff, crowdData] = await load; files = null; // the pictures can only be handed over once
   const finger = touch(), cores = navigator.hardwareConcurrency ?? 4, fine = !finger && innerWidth > 900 && cores > 4;
-  // An older phone starts where pace() below would have taken it after a few slow seconds.
+  // An older phone starts where pace() would have taken it after a few slow seconds.
   const weak = !fine && (cores <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
   // The picture is smoothed where it is drawn, so the canvas itself needs no help.
   const renderer = new T.WebGLRenderer({ antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
@@ -41,11 +43,13 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6), me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
+  const sound = evening(); let company = 0, counted = 0;
+  place.hear((at, crackles, after) => sound?.shell(at.x, at.y, at.z, crackles, after));
 
   const size = () => {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
-    ratio = Math.min(ratio, Math.sqrt(most / (w * h))); renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    renderer.setPixelRatio(Math.min(ratio, Math.sqrt(most / (w * h)))); renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.fov = w < h ? 70 : 58; camera.updateProjectionMatrix();
   };
   const watch = new ResizeObserver(size); watch.observe(host); size();
@@ -135,35 +139,30 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (someone && !someone.hidden && Math.hypot(someone.x - camera.position.x, someone.z - camera.position.z) < 45) place.burst(someone.x, someone.z, emote);
   };
 
-  let before = 0, clock = 0, slow = 16, frames = 0, was = Infinity, settled = false;
+  let before = 0, clock = 0;
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true);
     people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people);
     place.tick(clock, dt, camera, canvas.height);
     renderer.info.reset(); place.draw(camera, clock); names();
+    if (sound) {
+      if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
+      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, pace: stage < 0 ? people.people.get(me)?.speed ?? 0 : 0 }, dt, Date.now());
+    }
     const { index, away } = nearest(spot.x, spot.z, corners);
     report.near(index, away);
     if (index !== close) close = index;
   };
-  /** Gives up sharpness, then reflections, then glow, before it gives up smoothness. */
-  const pace = (ms: number) => {
-    // The first moments are spent handing over pictures and say nothing about the rest.
-    if (clock < 1.5) return;
-    slow = slow * 0.96 + ms * 0.04;
-    if (settled || ++frames < (slow > 45 ? 30 : 90) || slow < (finger || ratio < 1 ? 27 : 20.5)) return;
-    // A phone saving its battery shows thirty pictures a second whatever they cost. Giving up more would buy nothing.
-    if (finger && slow > was * 0.94 && slow < 36) { settled = true; return; }
-    was = slow; frames = 0; slow = 16;
-    if (ratio > 1.3) { ratio = Math.max(1.25, ratio * 0.8); size(); } else if (ratio >= 1 && !finger) { ratio = ratio > 1 ? 1 : 0.85; size(); } else if (quality.mirror) { quality.mirror = 0; place.dull(); } else if (quality.bloom) { quality.bloom = 0; place.plain(); } else if (ratio > 0.7) { ratio *= 0.85; size(); }
-  };
+  const { clientWidth: across, clientHeight: down } = host, keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), 0, way => { ratio = way.ratio; size(); place.shine(way.mirror, way.glow); }, finger);
   let stuck = 0;
   const loop = (now: number) => {
     const ms = Math.min(100, now - (before || now)); before = now;
     if (document.hidden) return;
     frame(ms / 1000);
     // One long wait is a hiccup. Several in a row is a device that cannot keep up.
-    stuck = ms < 100 ? 0 : stuck + 1; if (!stuck || stuck > 3) pace(ms);
+    // The first moments are spent handing over pictures and say nothing about the rest.
+    stuck = ms < 100 ? 0 : stuck + 1; if (clock > 2 && (!stuck || stuck > 3)) keep(ms);
   };
   await place.ready(camera);
   renderer.setAnimationLoop(loop);
@@ -213,6 +212,9 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       stage = corner; showing = wanted = turned = 0;
     },
     /** Turns a host round to face their own giant, or back to the crowd. */
+    /** The sound of the evening, off or on, and in the background while someone speaks. */
+    quiet: (yes: boolean) => sound?.quiet(yes),
+    voice: (yes: boolean) => sound?.voice(yes),
     face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },
     pause: (next: boolean) => { paused = next; if (next) keys.clear(); },
     /** One picture at a time, for tests that step the clock themselves. */
@@ -220,7 +222,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     get dead() { return dead; },
     dispose() {
       dead = true; stop.abort(); watch.disconnect(); renderer.setAnimationLoop(null);
-      place.dispose(); people.dispose();
+      sound?.dispose(); place.dispose(); people.dispose();
       scene.traverse(object => {
         const { geometry, material } = object as T.Mesh;
         geometry?.dispose?.();

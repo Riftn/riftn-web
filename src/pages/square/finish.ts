@@ -7,6 +7,8 @@ import * as T from 'three';
  */
 const flat = 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 
+const GLOW = 0.17;
+
 export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples: number; bloom: number }) {
   // Only the colours are read afterwards. Copying the depths out as well took a laptop longer than drawing the whole square.
   const picture = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples, stencilBuffer: true, depthBuffer: true, resolveDepthBuffer: false, resolveStencilBuffer: false });
@@ -26,7 +28,7 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
     uniform sampler2D from; uniform vec2 px; uniform float share;
     void main() { vec3 c = texture2D(from, u).rgb * 4.; for (int i = 0; i < 4; i++) { float a = float(i) * 1.5708; vec2 o = vec2(cos(a), sin(a)); c += texture2D(from, u + o * px).rgb * 2. + texture2D(from, u + (o + o.yx * vec2(-1., 1.)) * px).rgb; } gl_FragColor = vec4(c / 16. * share, 1.); }`,
   { blending: T.AdditiveBlending, transparent: true });
-  const develop = pass({ from: { value: picture.texture }, haze: { value: steps[0]?.texture ?? null }, power: { value: bloom ? 0.17 : 0 }, time: { value: 0 }, exposure: { value: 1.8 }, wide: { value: 1 } }, `
+  const develop = pass({ from: { value: picture.texture }, haze: { value: steps[0]?.texture ?? null }, power: { value: bloom ? GLOW : 0 }, time: { value: 0 }, exposure: { value: 1.8 }, wide: { value: 1 } }, `
     uniform sampler2D from, haze; uniform float power, time, exposure, wide;
     float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     vec3 film(vec3 x) {
@@ -83,8 +85,7 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
       renderer.setRenderTarget(picture); const read = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
       return Promise.race([read, new Promise(done => setTimeout(done, 9000))]);
     },
-    /** Stops the glow on a device that cannot keep up. */
-    dull() { develop.uniforms.power.value = 0; },
+    shine(yes: boolean) { develop.uniforms.power.value = yes && bloom ? GLOW : 0; },
     dispose() { picture.dispose(); shown.dispose(); steps.forEach(step => step.dispose()); sheet.geometry.dispose(); for (const material of [shrink, spread, develop, smooth]) material.dispose(); },
   };
 }

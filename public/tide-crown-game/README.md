@@ -10,6 +10,17 @@ Changes from the original:
 - the match and saved maps go through the Arcade when the frame has no storage
 - the manual shows the poster and opens on `#manual`, which the Arcade card links to
 
+Look and flow, redone on 25 December 2026 (the rules code is byte for byte the same; only the drawing and the screens changed):
+
+- new map art: shaded terrain, sandy coasts, shallows, territory borders, drawn unit and resource icons in place of text symbols
+- a start screen with one tap Play now, rival count as buttons, the map key and the chronicle
+- resource chips, a round bar and a scoreboard along the top
+- the side panel as cards with picture buttons; on phones it is a sheet under the map
+- Next unit beside End turn, which lights up once every unit has moved
+- moves slide, hits show their damage, and notes on the map say what rivals did on their turn
+- a results screen with each kingdom's score breakdown
+- drag the map with a mouse, Ctrl + wheel to zoom
+
 The rules, the maps and the computer rivals are untouched.
 
 The web Arcade and the app load this same page. See LICENSE-TideCrown for who owns it.

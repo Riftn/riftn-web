@@ -45,6 +45,9 @@ export type Lights = ReturnType<typeof lights>;
 
 /** Fireworks light everything at once, from over the town hall. They change flash, and every shader adds it. */
 export const FROM = 'vec3(0., .62, -.78)';
+/** What stands right in front of the camera is let through dot by dot, so a lamp post or a stranger never blocks the view. */
+export const thin = `
+  bool thin(vec3 at, float gone, float whole) { return fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.0671106, .0058372)))) > smoothstep(gone, whole, distance(cameraPosition, at)); }`;
 /** Far things fade into the evening the same way everywhere, and a thin mist lies over the ground, lit by the lamps in it. */
 export const HAZE = new T.Color(0.05, 0.058, 0.105);
 export const haze = `
