@@ -1,0 +1,84 @@
+// Packs what people.py wrote into the files the square loads. See README.md.
+//     node tools/square-people/pack.mjs <folder people.py wrote to> [public/square]
+import fs from 'node:fs';
+import path from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { MeshoptEncoder as pen, MeshoptSimplifier as knife } from 'meshoptimizer';
+import sharp from 'sharp';
+
+const [from, out = 'public/square'] = process.argv.slice(2);
+await pen.ready; await knife.ready; knife.useExperimentalFeatures = true;
+const LEVELS = [5200, 1700, 560, 190], HAIR = [1, .6, .3, 0], TALL = 2;
+const { joints, rows, spans, people } = JSON.parse(fs.readFileSync(path.join(from, 'moves.json'), 'utf8'));
+const bytes = array => new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
+const blocks = []; let length = 0;
+const add = data => { const at = length; blocks.push(data); length += data.length; return [at, data.length]; };
+
+// Every joint's whole story in one run, so that neighbours in the file are neighbours in time. The last three bits are noise.
+const poses = new Float32Array(new Uint8Array(fs.readFileSync(path.join(from, 'moves.f32'))).buffer), told = new Int16Array(rows * joints * 8);
+for (let j = 0; j < joints; j++) for (let r = 0; r < rows; r++) for (let k = 0; k < 8; k++) told[(j * rows + r) * 8 + k] = Math.round(Math.max(-1, Math.min(1, poses[(r * joints + j) * 8 + k] / (k < 4 ? 1 : TALL))) * 4095) * 8;
+const moves = add(pen.encodeVertexBuffer(bytes(told), rows * joints, 16));
+
+const bodies = [], count = [];
+for (const [name, sex] of people) {
+  const { position, normal, joint, weight, uv, kind, open, index } = JSON.parse(fs.readFileSync(path.join(from, `${name}.json`), 'utf8'));
+  const n = position.length / 3, spots = new Float32Array(position), traits = new Float32Array(n * 6);
+  for (let i = 0; i < n; i++) traits.set([normal[i * 3], normal[i * 3 + 1], normal[i * 3 + 2], uv[i * 2], uv[i * 2 + 1], kind[i]], i * 6);
+  const solid = [], hair = [];
+  for (let i = 0; i < index.length; i += 3) (kind[index[i]] === 2 ? hair : solid).push(...index.slice(i, i + 3));
+  const cut = (faces, to) => faces.length <= to * 3 ? faces : knife.simplifyWithAttributes(faces, spots, 3, traits, 6, [.35, .35, .35, 1.2, 1.2, 2], null, Math.round(to) * 3, 1)[0];
+  let skin = new Uint32Array(solid), strands = new Uint32Array(hair);
+  const levels = LEVELS.map((most, l) => {
+    const locks = hair.length / 3 * HAIR[l]; strands = cut(strands, locks);
+    skin = cut(skin, Math.max(most * .5, most - strands.length / 3));
+    return [skin, HAIR[l] ? strands : new Uint32Array()];
+  });
+  // One set of points for all levels, in the order they are first met: the coarser levels only skip some of them.
+  const order = new Uint32Array(n).fill(0xffffffff), parts = []; let used = 0;
+  for (const pair of [...levels].reverse()) {
+    const part = Uint32Array.from([...pair[0], ...pair[1]]), old = part.slice(), [moved] = pen.reorderMesh(part, true, false), back = new Uint32Array(n);
+    old.forEach(i => { back[moved[i]] = i; });
+    parts.unshift(part.map(i => { const at = back[i]; if (order[at] === 0xffffffff) order[at] = used++; return order[at]; }));
+  }
+  const page = Buffer.alloc(used * 24), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
+  for (let i = 0; i < n; i++) {
+    const to = order[i]; if (!(to < used)) continue;
+    const o = to * 24; for (let k = 0; k < 3; k++) page.writeInt16LE(clamp(position[i * 3 + k] / TALL * 32767, -32767, 32767), o + k * 2);
+    page.writeInt16LE(kind[i] * 10000 + clamp(open[i] * 9999, 0, 9999), o + 6);
+    for (let k = 0; k < 3; k++) page.writeInt8(clamp(normal[i * 3 + k] * 127, -127, 127), o + 8 + k);
+    for (let k = 0; k < 4; k++) page.writeUInt8(joint[i * 4 + k], o + 12 + k);
+    const w = [0, 1, 2, 3].map(k => clamp(weight[i * 4 + k] * 255, 0, 255)); w[0] += 255 - w[0] - w[1] - w[2] - w[3];
+    for (let k = 0; k < 4; k++) page.writeUInt8(w[k], o + 16 + k);
+    // Clothes fill the top two thirds of the picture, the head and loose hair share the rest.
+    let [u, v] = [uv[i * 2], uv[i * 2 + 1]]; const edge = .003;
+    [u, v] = [Math.min(1 - edge, Math.max(edge, u)), Math.min(1 - edge, Math.max(edge, v))];
+    if (kind[i] === 0) v *= 2 / 3; else { v = 2 / 3 + v / 3; u = kind[i] === 1 ? u * .625 : .625 + u * .375; }
+    page.writeUInt16LE(clamp(u * 65535, 0, 65535), o + 20); page.writeUInt16LE(clamp(v * 65535, 0, 65535), o + 22);
+  }
+  const points = add(pen.encodeVertexBuffer(page, used, 24));
+  bodies.push({ sex, points: [...points, used], levels: parts.map(part => [...add(pen.encodeIndexBuffer(bytes(part), part.length, 4)), part.length]) });
+  count.push([used, ...levels.map(([a, b]) => (a.length + b.length) / 3)]);
+  const code = `${sex ? 'm' : 'f'}${String(people.filter((p, i) => p[1] === sex && i <= people.findIndex(q => q[0] === name)).length).padStart(2, '0')}`;
+  fs.mkdirSync(path.join(out, 'people'), { recursive: true });
+  // Alpha never falls below a half, or browsers would throw away the colour under it.
+  const { data, info } = await sharp(path.join(from, `${name}.png`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  // Skin is told from cloth by its colour, which misses dark hands and is fooled by pink and sand. Hands always lie in the same two places.
+  for (let y = 0; y < info.width; y++) for (let x = 0; x < info.width; x++) {
+    const i = (y * info.width + x) * 4, side = Math.min(x, info.width - x) / info.width, down = y / info.width, hand = sex ? side < .255 && down > .84 : side < .2 && down < .29;
+    if (hand && sex && data[i] + data[i + 1] + data[i + 2] > 60) data[i + 3] = 255;
+    else if (!hand && ['f04', 'f05', 'm03', 'm08'].includes(code)) data[i + 3] = 0;
+  }
+  for (let i = 3; i < data.length; i += 4) data[i] = 128 + (data[i] >> 1);
+  // One jacket came with a sports label on the chest.
+  if (name === 'Male_Adult_17') for (let y = Math.round(info.height * .328); y < info.height * .347; y++) for (let x = Math.round(info.width * .515); x < info.width * .565; x++) {
+    const i = (y * info.width + x) * 4; if (Math.min(data[i], data[i + 1], data[i + 2]) > 34) data.set([23, 23, 25], i);
+  }
+  for (const [folder, wide, quality] of [['', 768, 80], ['s', 448, 76]]) {
+    fs.mkdirSync(path.join(out, 'people', folder), { recursive: true });
+    await sharp(data, { raw: info }).resize(wide, wide * 1.5, { kernel: 'lanczos3' }).webp({ quality, alphaQuality: 60, effort: 5, exact: true }).toFile(path.join(out, 'people', folder, `${code}.webp`));
+  }
+}
+const head = Buffer.from(JSON.stringify({ joints, rows, tall: TALL, spans, moves, bodies })), lead = Buffer.alloc(4); lead.writeUInt32LE(head.length);
+const pad = Buffer.alloc((4 - (head.length + 4) % 4) % 4), file = gzipSync(Buffer.concat([lead, head, pad, ...blocks]), { level: 9 });
+fs.writeFileSync(path.join(out, 'people.bin.gz'), file);
+console.log(`moves ${moves[1]}, all ${length}, zipped ${file.length}`); console.table(count);
