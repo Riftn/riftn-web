@@ -495,7 +495,7 @@ export async function ensureFreshToken(): Promise<string> {
   if (outcome.ok) return outcome.tokens.accessToken;
 
   if (outcome.reason === 'transient' || outcome.reason === 'malformed') {
-    throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session — please check your connection and try again." }));
+    throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session. Please check your connection and try again." }));
   }
   throw new AuthenticationError('Session expired. Please sign in again.');
 }
@@ -631,7 +631,7 @@ export async function apiCall<T>(
       // expired session — that wording pushes the user to sign out and back
       // in when simply retrying would have worked.
       if (outcome.reason === 'transient' || outcome.reason === 'malformed') {
-        throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session — please check your connection and try again." }));
+        throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session. Please check your connection and try again." }));
       }
       throw new AuthenticationError('Session expired. Please sign in again.');
     }
@@ -754,8 +754,8 @@ function sendAuthedXhr<T>(
       });
     };
 
-    xhr.onerror = () => reject(new Error(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed — please check your connection and try again" })));
-    xhr.ontimeout = () => reject(new Error(_translateCopy("copy.fdd793503950", { defaultValue: "Upload timed out — your file may be too large or your connection too slow" })));
+    xhr.onerror = () => reject(new Error(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed. Please check your connection and try again" })));
+    xhr.ontimeout = () => reject(new Error(_translateCopy("copy.fdd793503950", { defaultValue: "Upload timed out. Your file may be too large or your connection too slow" })));
 
     xhr.timeout = opts.timeoutMs;
     xhr.open(opts.method, url);
@@ -821,7 +821,7 @@ export async function authedUpload<T>(
     const outcome = await refreshTokenSharedDetailed();
     if (!outcome.ok) {
       if (outcome.reason === "transient" || outcome.reason === "malformed") {
-        throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session — please check your connection and try again." }));
+        throw new Error(_translateCopy("copy.ee689043636f", { defaultValue: "Could not verify your session. Please check your connection and try again." }));
       }
       throw new AuthenticationError("Session expired. Please sign in again.");
     }

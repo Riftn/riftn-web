@@ -570,7 +570,7 @@ export default function StagesPage() {
         <div data-page-bento data-kit-section className="bg-zinc-900 p-8 text-center">
           <BrandIcon src={stagesMicIcon} alt="" className="w-14 h-14 mx-auto mb-4 opacity-60 object-contain" />
           <h2 className="text-white font-semibold">{t('stages.nothingScheduled')}</h2>
-          <p className="text-zinc-500 text-sm mt-1 max-w-[320px] mx-auto">{_copy("copy.69c2b5bc0840", { defaultValue: "Announce a stage ahead of time and it shows up here — with a card people can share before you go live." })}</p>
+          <p className="text-zinc-500 text-sm mt-1 max-w-[320px] mx-auto">{_copy("copy.69c2b5bc0840", { defaultValue: "Announce a stage ahead of time and it shows up here, with a card people can share before you go live." })}</p>
           <KitButton onClick={() => openModal('create')} className="mt-4 inline-flex items-center gap-2">
             <CalendarDays className="w-4 h-4" />
             {t('stages.scheduleAStage')}
@@ -601,7 +601,7 @@ export default function StagesPage() {
 
   const recentRecordings = recentPastStages.length > 0 && (
     <div>
-      <div className="flex items-center justify-between px-1 mb-2">
+      <div data-on-scene className="flex items-center justify-between px-1 mb-2">
         <h3 className={cn('text-white font-semibold text-sm', colourful && 'flex items-center gap-2')}>
           {colourful && <History size={17} className="shrink-0 text-violet-400" aria-hidden="true" />}
           {t('stages.pastStages')}

@@ -1,3 +1,5 @@
+import { downloadMedia } from '@/lib/download-media';
+import { saveWithCare } from '@/lib/file-safety';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -218,6 +220,11 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
                         target="_blank"
                         rel="noopener noreferrer"
                         download={f.name}
+                        onClick={isCreator ? undefined : (e) => {
+                          e.preventDefault();
+                          const url = f.url!;
+                          saveWithCare({ name: f.name, url, reportTarget: url, save: () => { void downloadMedia(url, f.name).catch(() => window.open(url, '_blank', 'noopener,noreferrer')); } });
+                        }}
                         className="p-2 text-white/70 hover:text-white"
                         aria-label={t('collect.download', { defaultValue: 'Download' })}
                       >

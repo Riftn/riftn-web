@@ -110,7 +110,7 @@ export function useCorrectionActions(transcriptId: string | null) {
       submitTranscriptCorrection({ transcriptId: transcriptId!, ...input }),
     onSuccess: () => {
       invalidate();
-      toast.success(_copy("copy.b3d0998cd00a", { defaultValue: "Thanks — one more viewer agreeing puts it live" }));
+      toast.success(_copy("copy.b3d0998cd00a", { defaultValue: "Thanks. One more viewer agreeing puts it live" }));
     },
     onError: (error: Error) => toast.error(error.message || _copy("copy.cd45d03a85c3", { defaultValue: "Could not save that correction" })),
   });

@@ -34,11 +34,11 @@ const applyPostOverrides = (post: BlogPost): BlogPost => {
   const newPost = { ...withPostAuthor(post) };
 
   if (post.slug === '1-million-dollar-raise-completed') {
-    newPost.bannerImage = '/media/1-million-dollar-raise-completed-banner-r3.jpg';
+    newPost.bannerImage = '/media/1-million-dollar-raise-completed-card.jpg';
     newPost.bannerImageAlt = 'The funding round for the project now known as fan.site';
     newPost.featured = true;
   } else if (post.slug === 'get-ready-players-final-snapshot-for-last-chad-standing-airdrop---a-dehub-milestone-from-q2-2025') {
-    newPost.bannerImage = '/media/get-ready-players-final-snapshot-for-last-chad-standing-airdrop-banner-r3.jpg';
+    newPost.bannerImage = '/media/get-ready-players-final-snapshot-for-last-chad-standing-airdrop-card.jpg';
     newPost.bannerImageAlt = 'Final snapshot for the Last Chad Standing airdrop';
     newPost.publishedAt = '2025-04-01T10:00:00.000Z';
     newPost.readingTime = 5;
@@ -94,17 +94,17 @@ To ensure you qualify, hold or stake your assets before the deadline and until y
 
 Stay tuned, and get ready to play. The arena awaits.`;
   } else if (post.slug === 'main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention---a-dehub-milestone-from-q1-2025') {
-    newPost.bannerImage = '/media/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention-banner-r3.jpg';
+    newPost.bannerImage = '/media/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention-card.jpg';
     newPost.bannerImageAlt = 'Last Chad Standing trailer debut';
   } else if (post.slug === 'fresh-experience-revamped-app-feed-with-audio-replies--live-talk-spaces---a-dehub-milestone-from-q2-2025') {
     newPost.bannerImage = '/media/app-feed-riftn.png';
     newPost.bannerImageAlt = 'Riftn Revamped App Feed';
     newPost.publishedAt = '2025-05-03T10:00:00.000Z';
   } else if (post.slug === 'transparency-hub-dhbscancom-launches-for-contract-activity-tracking---a-dehub-milestone-from-q2-2025') {
-    newPost.bannerImage = '/media/transparency-hub-dhbscancom-launches-for-contract-activity-t-banner-r2.jpg';
+    newPost.bannerImage = '/media/transparency-hub-dhbscancom-launches-for-contract-activity-t-card.jpg';
     newPost.bannerImageAlt = 'DHBScan.com banner';
   } else if (post.slug === 'community-champions-ugc-ambassadorship-program-launched---a-dehub-milestone-from-q2-2025') {
-    newPost.bannerImage = '/media/community-champions-ugc-ambassadorship-program-launched-banner-r3.jpg';
+    newPost.bannerImage = '/media/community-champions-ugc-ambassadorship-program-launched-card.jpg';
     newPost.bannerImageAlt = 'Riftn community ambassador program';
     newPost.publishedAt = '2025-05-10T10:00:00.000Z';
     newPost.readingTime = 5;
@@ -370,7 +370,7 @@ As we rapidly enter the middle age of our development stages, we will no longer 
   } else if (post.slug === 'the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp---a-dehub-milestone-from-q1-2023') {
     newPost.title = "The Vision Unfolds: Test Beta Launch of the Riftn d'App";
     newPost.publishedAt = '2023-01-16T10:00:00.000Z';
-    newPost.bannerImage = '/media/the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp-banner-r3.jpg';
+    newPost.bannerImage = '/media/the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp-card.jpg';
     newPost.bannerImageAlt = 'Early preview of the integrated Riftn app';
     newPost.content = `To start, we've listed all the functions available to test in this stage of the private beta. The rest will be available in the coming days to weeks prior to public launch but as you can see, we're through the bulk of the developments and all but complete! Thank you for taking the time to test the d'app and we look forward to receiving all feedback publicly and privately to tech@dehub.net.
 
@@ -699,7 +699,7 @@ With our streaming d'app release, we do have a number of new ways users can earn
 During our sale, new community growth tool release and documentary trailer, we came under a strong bot attack on all channels, so take no notice of fluctuating social numbers. It's clear what we're building is designed to be used by the millions and is scalable endlessly, with everything custom-made from the ground up.
 
 As we rapidly enter the middle age of our development stages, we will no longer be able to say we are a new project in our first years. We're growing, maturing and building years of bonds above all else. Now we are at the end of this incredibly enlightening year and celebrations edge closer, it's a notorious time of year for extreme contrasts of happiness and sadness, relative to one's situation. Now more than ever some may need a community, support or just someone to talk to. We invite you all to reach out to someone you haven't heard from for a while and know that our DMs are open to anyone needing any of the above.`,
-    bannerImage: '/media/dehub-development-update-dapp-dec-2022-banner-r2.jpg',
+    bannerImage: '/media/dehub-development-update-dapp-dec-2022-card.jpg',
     bannerImageAlt: 'Riftn and Binance logos with lightning',
     author: {
       name: 'Riftn Team',
@@ -726,7 +726,7 @@ As we rapidly enter the middle age of our development stages, we will no longer 
 We could explain why fewer steps might help existing holders. We could not promise when a particular asset would appear, which accounts would see it or whether a swap would have enough liquidity. Our earlier headline wrongly implied a confirmed centralised listing.
 
 [Coinbase on DEX trading](https://help.coinbase.com/en/coinbase/trading-and-funding/trade-on-dex/dex-intro)`,
-    bannerImage: '/media/dhb-tradable-on-coinbase-soon-banner-r3.jpg',
+    bannerImage: '/media/dhb-tradable-on-coinbase-soon-card.jpg',
     bannerImageAlt: 'Preview of Base token access on Coinbase',
     author: {
       name: 'Riftn Team',
@@ -792,7 +792,7 @@ That is a considerably weaker claim than "fraud-proof", and it is the accurate o
 POVR is the mechanism behind the [90% ad revenue share on tokenised uploads](/guides/creator-economy-reimagined-tokenized-uploads--90-ad-revenue-share---a-dehub-milestone-from-q1-2023). A revenue share is only meaningful if the revenue is real, and the revenue is only real if advertisers believe the audience is. Patents pending on the mechanism, as noted above.
 
 For more information on our ad revenue sharing, refer to this thread and our whitepaper below. Also, be sure to follow us for all the latest news on app features and updates.`,
-    bannerImage: '/media/feature-spotlight-ad-tech-banner-r2.jpg',
+    bannerImage: '/media/feature-spotlight-ad-tech-card.jpg',
     bannerImageAlt: 'Riftn ad tech ecosystem stakeholders',
     author: {
       name: 'Riftn Team',
@@ -834,7 +834,7 @@ The journey is just beginning. Our MVP is a launchpad for a host of revolutionar
 We invite you to download the app, explore the features, and share your feedback. You are the pioneers of this new era, and your insights are crucial as we continue to build and innovate.
 
 Thank you for being part of our community. The future is bright, and it is being built on Riftn.`,
-    bannerImage: '/media/mvp-app-released-listed-on-google-play-store-banner-r3.jpg',
+    bannerImage: '/media/mvp-app-released-listed-on-google-play-store-card.jpg',
     bannerImageAlt: 'First app release on Google Play',
     author: {
       name: 'Riftn Team',

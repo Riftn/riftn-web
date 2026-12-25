@@ -107,7 +107,7 @@ export function EmailNotificationsSetting({ variant = 'row' }: EmailNotification
     <p className="mt-2 text-xs text-zinc-400">
       {t(
         'settings.emailNotificationsNoAddress',
-        'Add an email address to your account first — that is where these would go.',
+        'Add an email address to your account first. That is where these would go.',
       )}{' '}
       <Link
         to="/app/settings?highlight=sign-in"

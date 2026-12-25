@@ -115,7 +115,7 @@ export function PublicChatAlertsSetting() {
           <p className="mt-2 text-xs text-zinc-500">
             {t(
               'settings.publicChatAlertsRateHint',
-              'Nothing is lost when the room is busier than this — the messages are held and arrive together on the next alert.',
+              'Nothing is lost when the room is busier than this. The messages are held and arrive together on the next alert.',
             )}
           </p>
         </div>

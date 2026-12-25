@@ -80,7 +80,7 @@ Start with one low monthly price that your most loyal fans would pay without thi
 Only if you own the relationship. On a platform that holds your audience, a ban takes the members with it. On Riftn, your followers and your handle, @you@riftn.com, travel with you across the open web.
 
 Riftn is a social media protocol where creators keep the audience and the income. [Start your membership on Riftn](https://riftn.com).`,
-  bannerImage: '/media/sell-paid-memberships-banner-r2.jpg',
+  bannerImage: '/media/sell-paid-memberships-card.jpg',
   bannerImageAlt: 'How to sell paid memberships to your Instagram and TikTok followers in 2026',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T23:00:00.000Z',

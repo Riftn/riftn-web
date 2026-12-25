@@ -26,7 +26,7 @@ export const tokenisedUploadsPost: BlogPostType = {
     
     <p class="mt-8 font-semibold text-royal-blue">We believe Tokenised Uploads are the future of the creator economy. It's a system built on transparency, ownership, and shared success. Start exploring this new feature today and be a part of the revolution!</p>
   `,
-  bannerImage: '/media/tokenised-uploads-are-here-banner-r2.jpg',
+  bannerImage: '/media/tokenised-uploads-are-here-card.jpg',
   bannerImageAlt: 'A glowing Riftn token representing tokenized uploads.',
   author: {
     name: 'Riftn Team',

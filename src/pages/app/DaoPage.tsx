@@ -332,11 +332,11 @@ export default function DaoPage() {
           '@type': 'WebPage',
           name: 'Riftn DAO Treasury',
           url: 'https://riftn.com/dao',
-          description: _copy("copy.9bab7b8fd081", { defaultValue: "The Riftn DAO treasury — live balance, contributors and their decision-making share." }),
+          description: _copy("copy.9bab7b8fd081", { defaultValue: "The Riftn DAO treasury: live balance, contributors and their decision-making share." }),
           isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' },
         }}
       />
-      <h1 className="sr-only">{_copy("copy.730f5eed0d6e", { defaultValue: "Riftn DAO Treasury — Decentralised, User Owned Social Media" })}</h1>
+      <h1 className="sr-only">{_copy("copy.730f5eed0d6e", { defaultValue: "Riftn DAO Treasury: Decentralised, User Owned Social Media" })}</h1>
 
       <PageIsland
         icon="dao"

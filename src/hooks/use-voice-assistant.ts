@@ -491,7 +491,7 @@ export function useVoiceAssistant(options: UseVoiceAssistantOptions): UseVoiceAs
       sessionTxRef.current = await payForVoiceSession();
       setExchangesLeft(VOICE_SESSION_EXCHANGES);
       toast.success(
-        _copy("copy.1a19c3a9fe4b", { defaultValue: "Voice mode activated — {{value1}} exchanges paid for.", value1: VOICE_SESSION_EXCHANGES }),
+        _copy("copy.1a19c3a9fe4b", { defaultValue: "Voice mode activated, {{value1}} exchanges paid for.", value1: VOICE_SESSION_EXCHANGES }),
         { id: 'voice-session' },
       );
     } catch (err) {

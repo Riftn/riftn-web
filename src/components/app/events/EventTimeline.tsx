@@ -76,7 +76,7 @@ export function EventTimeline({ groups, now, onOpenEvent }: {
           <div key={`${group.day}-${i}`} className="relative ps-7 pb-4 last:pb-0">
             <span aria-hidden="true" className={`absolute start-2 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-current ${on ? 'bg-current' : ''}`} />
             {i < groups.length - 1 ? <span aria-hidden="true" className="absolute bottom-0 start-3 top-5 w-px bg-current opacity-20" /> : null}
-            <h2 className="mb-2 text-[14px] font-semibold">
+            <h2 data-on-scene className="mb-2 text-[14px] font-semibold">
               {on ? t('events.now', { defaultValue: 'Now' }) : dayName(group.day as number, now, words, i18n.language)}
             </h2>
             <PageSection><ul>{group.items.map(row)}</ul></PageSection>

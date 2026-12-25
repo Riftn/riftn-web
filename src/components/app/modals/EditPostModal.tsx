@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { CharCount } from '@/components/ui/CharCount';
 import { StitchPolicyPostSelect } from '@/components/app/settings/StitchPolicySetting';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -206,7 +207,7 @@ export function EditPostModal({
     setReplaceProgress(0);
     try {
       await replaceVideoFile(tokenId, file, { onProgress: setReplaceProgress });
-      toast.success(_copy("copy.1971808ff075", { defaultValue: "New file uploaded — it will swap in once it finishes processing" }));
+      toast.success(_copy("copy.1971808ff075", { defaultValue: "New file uploaded. It will swap in once it finishes processing" }));
     } catch (error) {
       const message = error instanceof Error ? error.message : _copy("copy.209f88a9f342", { defaultValue: "Could not replace that file" });
       toast.error(message);
@@ -372,7 +373,7 @@ export function EditPostModal({
           maxLength={140}
           placeholder={_copy("copy.c45dcb7f09b3", { defaultValue: "Post title" })}
         />
-        <p className="text-xs text-zinc-500 text-right">{name.length}/140</p>
+        <p className="text-xs text-zinc-500 text-right"><CharCount length={name.length} max={140} /></p>
       </div>
 
     </>
@@ -514,7 +515,7 @@ export function EditPostModal({
         {postTextRuns(description).some(run => run.styles.length > 0) && (
           <div className="whitespace-pre-wrap break-words text-sm text-white">{renderTextWithLinks(description)}</div>
         )}
-        <p className="text-xs text-zinc-500 text-right">{description.length.toLocaleString('en-US')}/{descriptionMax.toLocaleString('en-US')}</p>
+        <p className={`text-xs text-zinc-500 text-right ${description.length < descriptionMax * 0.8 ? 'invisible' : ''}`}>{description.length.toLocaleString('en-US')}/{descriptionMax.toLocaleString('en-US')}</p>
       </div>
 
     </>
@@ -628,7 +629,7 @@ export function EditPostModal({
             </span>
             <span className="block text-zinc-500 text-xs mt-0.5">
               {commentsDisabled
-                ? _copy("copy.64225504d713", { defaultValue: "Replies already posted stay visible — turning this back on restores them." })
+                ? _copy("copy.64225504d713", { defaultValue: "Replies already posted stay visible. Turning this back on restores them." })
                 : _copy("copy.e436cb4715b8", { defaultValue: "Anyone who can see this post can reply to it." })}
             </span>
           </span>

@@ -1,3 +1,4 @@
+import { openOutside } from '@/lib/outside-links';
 import { isSameWording } from '@/lib/same-wording';
 import { hasUnexpectedHan } from '../../../supabase/functions/_shared/translation-target-script';
 import { stripTranslatorNote } from '../../../supabase/functions/_shared/translator-note';
@@ -243,7 +244,7 @@ function renderPostLink(source: string, index: number): ReactNode | null {
           return;
         }
         reportPostEvent(e.currentTarget.closest('[data-stats-token]')?.getAttribute('data-stats-token'), 'link');
-        window.open(parsed.href, '_blank', 'noopener,noreferrer');
+        openOutside(parsed.href);
       }}
       onPointerDown={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
@@ -261,7 +262,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
     ? {
         className:
           'inline-flex items-center hover:scale-110 transition-transform cursor-pointer relative z-10 border-2 border-red-500/80 rounded-md px-1 bg-red-500/10',
-        title: (url: string) => _translateCopy("copy.82e397cc758f", { defaultValue: "{{value1}} — flagged by the community as a possible scam, pending review", value1: url }),
+        title: (url: string) => _translateCopy("copy.82e397cc758f", { defaultValue: "{{value1}}, flagged by the community as a possible scam, pending review", value1: url }),
       }
     : null;
   const parts: ReactNode[] = [];
@@ -424,7 +425,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
               e.preventDefault();
               e.stopPropagation();
               if (dehub) clientNavigate(dehub.path);
-              else window.open(target, '_blank', 'noopener,noreferrer');
+              else openOutside(target);
             }}
             onPointerDown={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
@@ -486,7 +487,7 @@ function renderTextRunWithLinks(text: string, opts?: { flagged?: boolean }): Rea
             e.preventDefault();
             e.stopPropagation();
             reportPostEvent(e.currentTarget.closest('[data-stats-token]')?.getAttribute('data-stats-token'), 'link');
-            window.open(href, '_blank', 'noopener,noreferrer');
+            openOutside(href);
           }}
           onPointerDown={(e) => e.stopPropagation()}
           onMouseDown={(e) => e.stopPropagation()}
@@ -593,7 +594,7 @@ export function renderChatTextWithLinks(text: string): ReactNode[] {
           if (ownPath) {
             clientNavigate(ownPath);
           } else {
-            window.open(href, '_blank', 'noopener,noreferrer');
+            openOutside(href);
           }
         }}
         // A bubble sits inside a long-press/context-menu surface and the thread

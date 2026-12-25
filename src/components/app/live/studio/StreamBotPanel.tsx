@@ -6,6 +6,7 @@
  * rules) show as tap buttons above the chat box. Off until switched on.
  */
 import { useEffect, useId, useState, type ReactNode } from 'react';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -154,7 +155,7 @@ export function StreamBotPanel() {
                 className="text-sm"
               />
               <p className="mt-1.5 text-xs text-zinc-500">
-                {t('liveStudio.bot.aboutHint')} · {settings.about.length}/{STREAM_BOT_ABOUT_MAX}
+                {t('liveStudio.bot.aboutHint')} <CharCount length={settings.about.length} max={STREAM_BOT_ABOUT_MAX} />
               </p>
             </div>
             <Segments

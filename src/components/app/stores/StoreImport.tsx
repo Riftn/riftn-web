@@ -22,7 +22,7 @@ export function StoreImport({ store, listings }: {
       const products = readProducts(csv);
       const existing = new Set(listings.map(row => row.title.trim().toLowerCase()));
       const duplicate = products.find(product => existing.has(product.title.toLowerCase()));
-      if (duplicate) throw new Error('Already listed in this store — ' + duplicate.title);
+      if (duplicate) throw new Error('Already listed in this store: ' + duplicate.title);
       setPreview(products);
       setMessage('');
     } catch (error) {

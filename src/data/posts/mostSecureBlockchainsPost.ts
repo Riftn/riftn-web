@@ -137,7 +137,7 @@ It is the smallest number of validators or mining pools that could together stop
 Its record has improved. Solana's last outage was on 6 February 2024, and it passed 1,000 days without one in November 2026.
 
 This guide is not investment advice. Halt dates come from public incident reports and post-mortems, and we may have missed short or unreported incidents. Chainspect figures change daily.`,
-  bannerImage: '/media/most-secure-blockchains-2026-banner-r2.jpg',
+  bannerImage: '/media/most-secure-blockchains-2026-card.jpg',
   bannerImageAlt: 'The most secure blockchains in 2026, ranked by uptime, attacks and validator count',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-09T00:00:00.000Z',

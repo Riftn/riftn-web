@@ -141,7 +141,7 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
             <p className="text-[12px] text-zinc-400 mt-1">{_copy("copy.78c705bd9058", { defaultValue: "Prepended to every prompt that references this character." })}</p>
           </div>
           <div>
-            <label className="text-[13px] text-zinc-300 mb-2 block">{_copy("copy.8d840c4d4dc7", { defaultValue: "Reference images (" })}{refs.length}/{MAX_REFS}{_copy("copy.37e140ad64ef", { defaultValue: ") — first one is the video starting frame" })}</label>
+            <label className="text-[13px] text-zinc-300 mb-2 block">{_copy("copy.8d840c4d4dc7", { defaultValue: "Reference images (" })}{refs.length}/{MAX_REFS}{_copy("copy.37e140ad64ef", { defaultValue: "): first one is the video starting frame" })}</label>
             <div className="flex flex-wrap gap-2 mb-2">
               {refs.map((url) => (
                 <div key={url} className="relative w-24 h-24 rounded-xl overflow-hidden border border-white/10 group">

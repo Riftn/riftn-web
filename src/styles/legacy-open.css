@@ -33,8 +33,10 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   }
   & [data-kit-island] [data-kit-title] { font-size: 30px; line-height: 38px; letter-spacing: -0.02em; }
   /* The arrow and the buttons stay level with the title when a line sits under it. */
-  & [data-kit-island] > .min-h-9:has([data-kit-subtitle]) { align-items: flex-start; }
-  & [data-kit-island] > .min-h-9:has([data-kit-subtitle]) > :not(.flex-1) { margin-top: 1px; }
+  & [data-kit-island] > [data-kit-two-lines] { align-items: flex-start; }
+  /* A mark on the row, not :has() with a star after it: that made the browser
+     restyle the whole page each time anything was added to it. */
+  & [data-kit-island] > [data-kit-two-lines] > :not(.flex-1) { margin-top: 1px; }
   & [data-kit-subtitle] { font-size: 13px; line-height: 18px; color: var(--lo-mute) !important; }
 
   /* ── Bare icons ──────────────────────────────────────────────────────── */
@@ -423,7 +425,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
       color: #fff;
     }
     & [data-kit-pill] > .h-9 > :not(h1) h1[data-kit-title] { font-size: 24px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; }
-    & [data-kit-pill] > .h-9 > div:has(> button > h1[data-kit-title]) > button { padding-inline-start: 0; gap: 6px; }
+    & [data-kit-pill] > .h-9 > div > button:has(> h1[data-kit-title]) { padding-inline-start: 0; gap: 6px; }
     & [data-kit-pill-actions] { margin-inline-end: -10px; }
     & [data-kit-pill-tabs-slot] { flex: 1 0 100%; order: 3; }
     & [data-kit-pill-tabs] { gap: 22px; }
@@ -434,7 +436,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
       border-radius: 0 !important;
       background: transparent !important;
     }
-    & [data-kit-pill-tabs] > [role='tab']:has(> .sr-only) > span:first-child:not(.sr-only) { display: none; }
+    & [data-kit-pill-tabs] > [role='tab'] > span:first-child:not(.sr-only):has(~ .sr-only) { display: none; }
     & [data-kit-pill-tabs] > [role='tab'] > .sr-only {
       position: static;
       width: auto;

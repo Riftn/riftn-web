@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { CharCount } from '@/components/ui/CharCount';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { dblClickReact } from '@/lib/dblclick-reply';
@@ -227,7 +228,7 @@ export function RealtimeChatPanel({
 }: RealtimeChatPanelProps) {
   const { t: _copy } = _useCopy();
   const title = titleProp ?? _copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" });
-  const emptyHint = emptyHintProp ?? _copy("copy.815cd42549ac", { defaultValue: "No messages yet — say something." });
+  const emptyHint = emptyHintProp ?? _copy("copy.815cd42549ac", { defaultValue: "No messages yet. Say something." });
   const placeholder = placeholderProp ?? _copy("copy.8cbff9ea966c", { defaultValue: "Type here..." });
   const signInLabel = signInLabelProp ?? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" });
   const [newMessage, setNewMessage] = useDraft(draftKey);
@@ -589,7 +590,7 @@ export function RealtimeChatPanel({
         <div className="pt-2">
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
             <div className="relative">
-              <span className="absolute top-1 right-0 text-[10px] text-zinc-600 z-10">{newMessage.length}/{maxLength}</span>
+              <CharCount length={newMessage.length} max={maxLength} className="absolute top-1 right-0 text-[10px] text-zinc-400 z-10" />
               <ChatLinkTextarea
                 ref={textareaRef}
                 placeholder={placeholder}

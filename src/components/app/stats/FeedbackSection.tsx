@@ -1,6 +1,7 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /** Feedback submissions and the paginated, consent-approved public wall. */
 
+import { CharCount } from '@/components/ui/CharCount';
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -120,7 +121,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
       setSubmitted(true);
       setBody.complete(body, '');
       setTimeUsing.complete(timeUsing, '');
-      toast.success(t('stats.feedback.toastSent', 'Thanks — your feedback is with us'));
+      toast.success(t('stats.feedback.toastSent', 'Thanks. Your feedback is with us'));
     } catch (err) {
       console.error('[Feedback] Submit error:', err);
       toast.error(t('stats.feedback.toastFailed', 'Could not send that, try again'));
@@ -141,7 +142,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
         <p className="text-xs text-zinc-400 leading-relaxed mb-3">
           {t(
             'stats.feedback.intro',
-            'Been using Riftn for a while? Tell us what it has been like. Good, bad or specific — all of it is read. If you are happy for us to quote you, tick the box and we may use it in posts, videos or on the site.',
+            'Been using Riftn for a while? Tell us what it has been like. Good, bad or specific, all of it is read. If you are happy for us to quote you, tick the box and we may use it in posts, videos or on the site.',
           )}
         </p>
 
@@ -151,7 +152,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
             <div className="text-xs text-zinc-400 leading-relaxed">
               {t(
                 'stats.feedback.thanks',
-                'Got it — thank you. Anything you cleared for promotional use is reviewed by a person before it appears anywhere.',
+                'Got it, thank you. Anything you cleared for promotional use is reviewed by a person before it appears anywhere.',
               )}{' '}
               <button
                 type="button"
@@ -234,7 +235,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
               <span className="text-[11px] text-zinc-500">
                 {!isAuthenticated
                   ? t('stats.feedback.signedOut', 'Sign in to leave feedback')
-                  : `${trimmed.length}/${bodyLimit}`}
+                  : <CharCount length={trimmed.length} max={bodyLimit} />}
               </span>
             </div>
           </>

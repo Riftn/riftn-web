@@ -8,6 +8,7 @@
  * the tab stays open.
  */
 import { apiCall } from './core';
+import type { FileCheck } from './safety';
 
 export type DriveKind = 'image' | 'video' | 'audio' | 'pdf' | 'text' | 'archive' | 'program' | 'other';
 
@@ -26,6 +27,8 @@ export interface DriveFile {
   createdAt: string;
   updatedAt: string;
   shared?: boolean;
+  /** Only on a share link: what the virus check said. */
+  safety?: FileCheck | null;
 }
 
 export interface DriveFolder {
@@ -147,7 +150,7 @@ export const driveApi = {
   shareDownload: async (slug: string, fileId?: string, password?: string) =>
     unwrap<{ url: string; name: string; size: number }>(await apiCall(`/api/drive/s/${encodeURIComponent(slug)}/download`, { method: 'POST', body: { fileId, password } })),
   report: async (slug: string, reason: string, info?: string) =>
-    unwrap<{ ok: boolean }>(await apiCall(`/api/drive/s/${encodeURIComponent(slug)}/report`, { method: 'POST', body: { reason, info } })),
+    unwrap<{ ok: boolean; hidden?: boolean }>(await apiCall(`/api/drive/s/${encodeURIComponent(slug)}/report`, { method: 'POST', body: { reason, info } })),
 };
 
 /** Opens a share link, signed in or not. */

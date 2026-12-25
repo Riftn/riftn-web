@@ -466,7 +466,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
               <div className="rounded-2xl border border-white/10 bg-zinc-950/60 p-4 pointer-events-none">
                 <SponsoredAdCard ad={previewAd} />
               </div>
-              <p className="text-[11px] text-zinc-500 mt-2">{_copy("copy.be629e36e175", { defaultValue: "Exactly how your ad renders between posts — labeled AD, billed per POVR impression." })}</p>
+              <p className="text-[11px] text-zinc-500 mt-2">{_copy("copy.be629e36e175", { defaultValue: "Exactly how your ad renders between posts, labeled AD, billed per POVR impression." })}</p>
             </div>
           </div>
         )}
@@ -538,7 +538,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
               </div>
             </div>
             {projections.audienceLimited && (
-              <p className="text-xs text-yellow-500">{_copy("copy.73153533a07d", { defaultValue: "Your budget exceeds what this audience can deliver at the chosen frequency cap — delivery will be audience-limited. Widen targeting or lower the daily budget." })}</p>
+              <p className="text-xs text-yellow-500">{_copy("copy.73153533a07d", { defaultValue: "Your budget exceeds what this audience can deliver at the chosen frequency cap. Delivery will be audience-limited. Widen targeting or lower the daily budget." })}</p>
             )}
           </div>
         )}
@@ -556,7 +556,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
                 <p className="text-zinc-400">{t('ads.reviewTiers')}<span className="text-white">{(targeting.tiers ?? []).length ? (targeting.tiers ?? []).join(', ') : _copy("copy.a52ace420f21", { defaultValue: "All" })}</span></p>
                 <p className="text-zinc-400">{_copy("copy.9a7d4f0d2827", { defaultValue: "Ads balance:" })}{' '}
                   <span className={unfunded ? 'text-yellow-500' : 'text-white'}>{formatUsd(balanceUsd)}</span>
-                  {unfunded && <span className="text-yellow-500">{_copy("copy.e051887907fb", { defaultValue: " — you'll top up next" })}</span>}
+                  {unfunded && <span className="text-yellow-500">{_copy("copy.e051887907fb", { defaultValue: ", you'll top up next" })}</span>}
                 </p>
                 <p className="text-[11px] text-zinc-500 pt-2">{_copy("copy.fafb0feed28a", { defaultValue: "Ads go live after moderation approves both campaign and creative, and only while your ads balance stays funded. You pay per verified viewable impression at the viewer's tier CPM." })}</p>
               </div>

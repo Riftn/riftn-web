@@ -77,7 +77,7 @@ Not yet. The new $RIFT token is not trading. Join the [launch list](https://rift
 Its co-founders run it, and the token is designed so that users share in protocol revenue. See the [team page](/docs/team) for names.
 
 Riftn is a social media protocol you can check line by line. [Look around for yourself](https://riftn.com).`,
-  bannerImage: '/media/is-riftn-legit-banner-r2.jpg',
+  bannerImage: '/media/is-riftn-legit-card.jpg',
   bannerImageAlt: 'Is Riftn legit? The company, audit, token and track record since 2021',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T20:00:00.000Z',

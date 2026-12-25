@@ -10,9 +10,9 @@
  * from the URL, so nobody can make riftn.com draw words of their choosing.
  */
 import { buildEventCover } from '../src/lib/event-cover.ts';
-import { M, ctaPill, monolithFrame, statRow, textLines, wrapBold, wrapPostText } from './post-share-card.js';
+import { M, ctaPill, monolithFrame, statRow, textLines, textWidth, wrapBold, wrapPostText } from './post-share-card.js';
 
-export const ENTITY_CARD_VERSION = 'v1';
+export const ENTITY_CARD_VERSION = 'v2';
 export const ENTITY_KINDS = ['event', 'community', 'clip', 'dex', 'costream'];
 const ORIGIN = 'https://riftn.com';
 
@@ -109,23 +109,23 @@ export function entityQuery(kind, id) {
 /** The card itself. `images` holds data URIs: logo, backdrop and art (any may be missing). */
 export function renderEntityCardSvg(props, images = {}) {
   const size = props.title.length > 40 ? 60 : props.title.length > 20 ? 76 : 96;
-  const lines = wrapBold(props.title, size, 700, 3);
+  const lines = wrapBold(props.title, size, 620, 3);
   const step = Math.ceil(size * 1.02);
-  const sub = props.sub ? wrapPostText(props.sub, 26, 720, 2) : [];
-  const subTop = M.bottom - (sub.length ? (sub.length - 1) * 34 : 0);
-  const titleBottom = sub.length ? subTop - 46 : M.bottom;
+  const sub = props.sub ? wrapPostText(props.sub, 30, 620, 2) : [];
+  const subTop = M.bottom - (sub.length ? (sub.length - 1) * 38 : 0);
+  const titleBottom = sub.length ? subTop - 54 : M.bottom;
   const titleY = titleBottom - (lines.length - 1) * step;
   const back = `${images.backdrop ? `<image xlink:href="${images.backdrop}" width="1200" height="630" preserveAspectRatio="xMidYMid slice" opacity=".6"/>` : ''}
-  ${images.art ? `<image data-art="" xlink:href="${images.art}" x="700" y="70" width="460" height="460" preserveAspectRatio="xMidYMid meet"/>` : ''}`;
+  ${images.art ? `<image data-art="" xlink:href="${images.art}" x="700" y="44" width="450" height="450" preserveAspectRatio="xMidYMid meet"/>` : ''}`;
   const stats = props.stats.filter(([value]) => count(value) > 0);
-  const path = wrapPostText(props.path, 18, 330, 1)[0] || '';
-  const row = statRow(stats, M.x + Math.ceil(path.length * 10.5) + 36, M.footY);
-  const label = stats.length && props.statLabel ? `<text x="${row.end + 10}" y="${M.footY + 7}" font-family="Consolas" font-size="18" fill="#a1a3ad">${escape(props.statLabel)}</text>` : '';
-  return `${monolithFrame({ backdrop: back, logo: images.logo, tag: props.tag, live: !!props.live })}
+  const path = wrapBold(props.path, 22, 500, 1)[0] || '';
+  const row = statRow(stats, M.x + Math.ceil(textWidth(path, 22) * 1.07) + 36, M.footY);
+  const label = stats.length && props.statLabel ? `<text x="${row.end + 10}" y="${M.footY + 4}" font-size="22" fill="#d2d3da">${escape(props.statLabel)}</text>` : '';
+  return `${monolithFrame({ backdrop: back, scrim: false, logo: images.logo, tag: props.live ? 'LIVE' : '', live: !!props.live })}
   <g font-family="Manrope" font-weight="500" data-entity="">
     ${textLines(lines, M.x, titleY, size, step, '#f6f6f8', 700, ' letter-spacing="-2"')}
-    ${sub.length ? textLines(sub, M.x, subTop, 26, 34, '#c9cad1') : ''}
-    <text x="${M.x}" y="${M.footY + 7}" font-family="Consolas" font-size="18" fill="#c9cad1">${escape(path)}</text>
+    ${sub.length ? textLines(sub, M.x, subTop, 30, 38, '#d2d3da') : ''}
+    <text x="${M.x}" y="${M.footY + 4}" font-size="22" font-weight="700" fill="#ffffff">${escape(path)}</text>
     ${row.svg}${label}
     ${ctaPill(props.cta, M.footY)}
   </g>

@@ -105,7 +105,7 @@ export function useSegmentActions(tokenId: string | number | undefined) {
       submitVideoSegment({ tokenId: tokenId!, ...input }),
     onSuccess: () => {
       invalidate();
-      toast.success(_copy("copy.f5d57264900f", { defaultValue: "Thanks — that section is marked for everyone" }));
+      toast.success(_copy("copy.f5d57264900f", { defaultValue: "Thanks. That section is marked for everyone" }));
     },
     onError: (error: Error) => toast.error(error.message || _copy("copy.f073907137af", { defaultValue: "Could not save that section" })),
   });

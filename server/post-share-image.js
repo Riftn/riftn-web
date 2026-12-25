@@ -1,11 +1,11 @@
 import { Resvg } from '@resvg/resvg-wasm';
 import { resvgReady } from './resvg.js';
-import { POST_CARD_TTL, POST_CARD_VERSION, PROFILE_CARD_VERSION, postCardData, profileCardData, renderPostCardSvg, renderProfileCardSvg } from './post-share-card.js';
+import { POST_CARD_TTL, POST_CARD_VERSION, PROFILE_CARD_VERSION, needsArabicFont, postCardData, profileCardData, renderPostCardSvg, renderProfileCardSvg } from './post-share-card.js';
 import { loadPostShareDetails, streamerShareSvg } from './post-share-details.js';
 
 const SHARE_IMAGE = 'https://riftn.com/og/riftn-share.png';
 let assets;
-const RENDER_REVISION = 11;
+const RENDER_REVISION = 12;
 export const bytesToUri = (bytes, type) => {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
@@ -19,6 +19,18 @@ export async function loadAssets(env) {
     return new Uint8Array(await response.arrayBuffer());
   })).catch((error) => { assets = undefined; throw error; });
   return assets;
+}
+
+let arabicFonts;
+/** The Arabic letters, read only for a card that needs them. */
+async function loadArabicFonts(env, ...texts) {
+  if (!needsArabicFont(...texts)) return [];
+  if (!arabicFonts) arabicFonts = Promise.all(['500', '700'].map(async (weight) => {
+    const response = await env.ASSETS.fetch(new Request(`https://riftn.com/brand-kit/font/noto-arabic-${weight}.ttf`));
+    if (!response.ok || response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Share card font unavailable');
+    return new Uint8Array(await response.arrayBuffer());
+  })).catch((error) => { arabicFonts = undefined; throw error; });
+  return arabicFonts;
 }
 
 export async function loadCdnImage(url, { folder, limit, timeout, resize }) {
@@ -54,10 +66,14 @@ async function readImage(href, { limit, timeout, cf }) {
   } catch { return ''; }
 }
 
-const loadAvatar = (url) => loadCdnImage(url, { folder: '/avatars/', limit: 1_000_000, timeout: 3000 });
+const loadAvatar = (url) => loadCdnImage(url, {
+  folder: '/avatars/', limit: 1_000_000, timeout: 3000,
+  resize: { width: 640, height: 640, fit: 'cover', format: 'jpeg', quality: 84 },
+});
 const loadPostMedia = (media) => loadCdnImage(media?.url, {
   limit: 4_000_000, timeout: 5000,
-  resize: { width: 1484, height: 920, fit: 'cover', format: 'jpeg', quality: 82 },
+  // Whole picture, never cropped here: the card decides what an upright one shows.
+  resize: { width: 1260, height: 1260, fit: 'scale-down', format: 'jpeg', quality: 84 },
 });
 
 /** The generic brand card, for any post that cannot or may not show its own. */
@@ -114,9 +130,10 @@ export async function handlePostShareImage(request, env, ctx, tokenId, fetchReco
       hit.headers.set('Cache-Control', publicCache);
       return hit;
     }
-    const [, [font, mark, bold, mono, postBackdrop], avatar, media, badges] = await Promise.all([
+    const [, [font, mark, bold, mono, postBackdrop], avatar, media, badges, arabic] = await Promise.all([
       resvgReady(), loadAssets(env), loadAvatar(data.avatar), loadPostMedia(data.media),
       Promise.all(data.badges.map(badge => shareBadgeAsset(env, badge))),
+      loadArabicFonts(env, data.title, data.body, data.author, data.poll?.question, ...(data.poll?.options || []).map((option) => option.text)),
     ]);
     // A picture that will not load leaves the post's words, or the brand card
     // when it has none; neither is cached, so the next fetch tries again.
@@ -124,7 +141,7 @@ export async function handlePostShareImage(request, env, ctx, tokenId, fetchReco
     if (mediaMissing && !data.title && !data.body) return brandCard(request, env, headers, 'media');
     const cacheable = data.detailsComplete && !mediaMissing;
     const svg = renderPostCardSvg(data, { logo: bytesToUri(mark, 'image/png'), avatar, badges, media, backdrop: bytesToUri(postBackdrop, 'image/jpeg') });
-    const png = renderPng(svg, [font, bold, mono]);
+    const png = renderPng(svg, [font, bold, mono, ...arabic]);
     const response = new Response(png, { headers: {
       ...headers, 'Content-Type': 'image/png', 'Cache-Control': cacheable ? publicCache : 'no-store',
       'ETag': `"${POST_CARD_VERSION}-${fingerprint}"`, 'X-DeHub-Share-Card': POST_CARD_VERSION,
@@ -170,8 +187,8 @@ export async function handleProfileShareImage(request, env, ctx, handle, fetchAc
       hit.headers.set('Cache-Control', publicCache);
       return hit;
     }
-    const [, [font, mark, bold, mono, , profileBackdrop], avatar] = await Promise.all([resvgReady(), loadAssets(env), loadAvatar(data.avatar)]);
-    const png = renderPng(renderProfileCardSvg(data, { logo: bytesToUri(mark, 'image/png'), avatar, backdrop: bytesToUri(profileBackdrop, 'image/jpeg') }), [font, bold, mono]);
+    const [, [font, mark, bold, mono, , profileBackdrop], avatar, arabic] = await Promise.all([resvgReady(), loadAssets(env), loadAvatar(data.avatar), loadArabicFonts(env, data.name)]);
+    const png = renderPng(renderProfileCardSvg(data, { logo: bytesToUri(mark, 'image/png'), avatar, backdrop: bytesToUri(profileBackdrop, 'image/jpeg') }), [font, bold, mono, ...arabic]);
     const cacheable = !data.avatar || !!avatar;
     const response = new Response(png, { headers: {
       ...headers, 'Content-Type': 'image/png', 'Cache-Control': cacheable ? publicCache : 'no-store',

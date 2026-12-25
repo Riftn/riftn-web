@@ -15,7 +15,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "The 100 most active crypto projects of 2026, ranked by real GitHub commits and developers over 90 days. ElizaOS, DefiLlama, MetaMask, Ledger, Solana, Ethereum and more.",
     "excerpt": "We counted every commit and every active developer across more than 370 public GitHub repos behind 270 crypto projects over 90 days, then ranked the 100 most active. An AI agent framework leads, wallets are the busiest corner, and about 1 in 6 commits now credit AI.",
     "content": "",
-    "bannerImage": "/media/top-100-crypto-projects-2026-banner-r2.jpg",
+    "bannerImage": "/media/top-100-crypto-projects-2026-card.jpg",
     "bannerImageAlt": "Top 100 crypto projects 2026 ranked by GitHub activity, by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -47,7 +47,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Linux, Chromium and Nixpkgs are the most active open source projects of 2026, and AI projects take 12 of the top 50. The full ranking, on real GitHub commits and contributors over 90 days.",
     "excerpt": "We measured the GitHub history of 205 of the biggest open source projects and ranked the 50 most active on commits and contributors over the last 90 days. Linux, Chromium and Nixpkgs lead, and AI projects take 12 of the 50 spots.",
     "content": "",
-    "bannerImage": "/media/top-50-most-active-open-source-projects-2026-banner-manrope.jpg",
+    "bannerImage": "/media/top-50-most-active-open-source-projects-2026-card.jpg",
     "bannerImageAlt": "Top 50 most active open source projects 2026, ranked by GitHub activity, by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -78,7 +78,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "The 50 most active blockchain projects of 2026, ranked by real GitHub commits and developers over 90 days. Solana, Ethereum, Bitcoin, Zcash, Cardano, Base and more.",
     "excerpt": "We counted every commit and every active developer across 123 public GitHub repos behind 86 blockchains over 90 days, then ranked the 50 most active. Solana leads, Ethereum has the biggest team, and some big names have gone quiet.",
     "content": "",
-    "bannerImage": "/media/top-50-blockchain-projects-2026-banner-manrope.jpg",
+    "bannerImage": "/media/top-50-blockchain-projects-2026-card.jpg",
     "bannerImageAlt": "Top 50 blockchain projects 2026 ranked by GitHub activity, by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -108,7 +108,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "The 50 most active decentralized and crypto social apps of 2026, scored on real user numbers, features, public GitHub activity and future potential. Bluesky, Farcaster, Lens, Nostr, Mastodon, Zora and more.",
     "excerpt": "We ranked the 50 most active decentralized and crypto social apps of 2026, from Bluesky and Mastodon to Farcaster, Lens, Zora and Nostr, on users, features, public GitHub activity and future potential. Every number is sourced.",
     "content": "",
-    "bannerImage": "/media/top-50-decentralized-social-apps-2026-banner-manrope.jpg",
+    "bannerImage": "/media/top-50-decentralized-social-apps-2026-card.jpg",
     "bannerImageAlt": "Top 50 decentralized social apps 2026, the DeSoc Index by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -137,7 +137,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "title": "How Does Higgsfield Genjutsu Work? And How Maboroshi Does the Same Job for Less (2026)",
     "excerpt": "Genjutsu looks like magic, but it is a chain of eight well-known steps. Here is every step in detail, with real frames from each one, plus how to change any scene with Remake and Kling O3, what it all costs, and where the finished clip goes next.",
     "content": "",
-    "bannerImage": "/media/maboroshi-how-genjutsu-works-banner-manrope.jpg",
+    "bannerImage": "/media/maboroshi-how-genjutsu-works-card.jpg",
     "bannerImageAlt": "How Higgsfield Genjutsu works, and how Riftn Maboroshi does the same job for less",
     "author": {
       "name": "Mal Jan"
@@ -168,7 +168,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "title": "Higgsfield Genjutsu Alternative: Maboroshi Prices Compared, and How We Rebuilt It (2026)",
     "excerpt": "Swap anyone in a real video, keep the original audio, and pay per clip with no subscription. Here is what Genjutsu-style editing costs on Higgsfield and on Riftn Maboroshi, plus the full pipeline behind it.",
     "content": "",
-    "bannerImage": "/media/maboroshi-genjutsu-alternative-banner-manrope.jpg",
+    "bannerImage": "/media/maboroshi-genjutsu-alternative-card.jpg",
     "bannerImageAlt": "Maboroshi, the Higgsfield Genjutsu alternative on Riftn: swap anyone in a real video, with no subscription",
     "author": {
       "name": "Mal Jan"
@@ -197,7 +197,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "title": "Ready to Debate Your Side? Bring It to Riftn.",
     "excerpt": "Israel and Palestine. Abortion. Gun rights. Immigration. Religion. AI. Free speech. Climate. Pick the issue people actually disagree about, then make your case with tools built for argument instead of outrage.",
     "content": "",
-    "bannerImage": "/media/debate-your-side-banner-manrope.jpg",
+    "bannerImage": "/media/debate-your-side-card.jpg",
     "bannerImageAlt": "Ready to debate your side? Bring it to Riftn.",
     "author": {
       "name": "Mal Jan"
@@ -222,7 +222,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "title": "How monetization works on social media apps",
     "excerpt": "Follower minimums, activity tests, invitation walls and payout floors for Instagram, TikTok, YouTube, Facebook, X, Snap and Twitch, with the 2026 and 2027 rule changes that reset the numbers.",
     "content": "",
-    "bannerImage": "/media/social-media-monetization-2026-banner-r2.jpg",
+    "bannerImage": "/media/social-media-monetization-2026-card.jpg",
     "bannerImageAlt": "Who pays and when: creator monetization rules across seven social platforms in 2026",
     "author": {
       "name": "Mal Jan"
@@ -254,7 +254,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "New laws protect a child creator’s earnings. Nothing protects the asset. A guide for young creators, parents and managers on building where the work is owned.",
     "excerpt": "Illinois and California now force a share of a child creator’s earnings into trust. Nobody has legislated the harder problem: the account itself was never theirs.",
     "content": "",
-    "bannerImage": "/media/young-creators-ground-you-own-banner-manrope.jpg",
+    "bannerImage": "/media/young-creators-ground-you-own-card.jpg",
     "bannerImageAlt": "A young creator publishing on ground they own rather than rent",
     "author": {
       "name": "Mal Jan"
@@ -282,7 +282,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Revenue sharing and NIL pay you while you are eligible. The audience you build is the only asset that outlives your last game. A guide for college athletes.",
     "excerpt": "Your NIL deal has an expiry date written into it: eligibility. The audience you build during those years does not. Here is the difference, and what to do about it now.",
     "content": "",
-    "bannerImage": "/media/nil-ends-your-audience-does-not-banner-manrope.jpg",
+    "bannerImage": "/media/nil-ends-your-audience-does-not-card.jpg",
     "bannerImageAlt": "A college athlete building an audience that outlasts NIL eligibility",
     "author": {
       "name": "Mal Jan"
@@ -310,7 +310,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Creator economy courses teach students to succeed inside platforms whose terms they will never control. A case for teaching ownership structure, not platform tactics.",
     "excerpt": "A syllabus is a claim about what will still be true when the student graduates. Most creator economy courses quietly teach one company’s business model as though it were physics.",
     "content": "",
-    "bannerImage": "/media/teaching-the-creator-economy-banner-manrope.jpg",
+    "bannerImage": "/media/teaching-the-creator-economy-card.jpg",
     "bannerImageAlt": "A creator economy syllabus examined for what survives a platform change",
     "author": {
       "name": "Mal Jan"
@@ -338,7 +338,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Leagues spent forty years perfecting the sale of distribution rights. The one asset they never acquired is the fan relationship, and the athlete now holds it.",
     "excerpt": "Media rights are a lease on attention. The athlete now holds the freehold. A piece for league and team executives on the asset nobody put on the balance sheet.",
     "content": "",
-    "bannerImage": "/media/athlete-is-becoming-a-media-platform-banner-manrope.jpg",
+    "bannerImage": "/media/athlete-is-becoming-a-media-platform-card.jpg",
     "bannerImageAlt": "An athlete as a media property, with the fan relationship owned rather than licensed",
     "author": {
       "name": "Mal Jan"
@@ -366,7 +366,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "An Instagram alternative creators actually own. Why Instagram still has no reliable native payout, what reach throttling costs you, and how a 90% revenue-share Web3 platform compares.",
     "excerpt": "Instagram is the only major platform where enormous reach still comes with essentially no native way to get paid for it. That is not an oversight, it is the model.",
     "content": "",
-    "bannerImage": "/media/creators-guide-leaving-instagram-banner-manrope.jpg",
+    "bannerImage": "/media/creators-guide-leaving-instagram-card.jpg",
     "bannerImageAlt": "A creator moving from Instagram to a Web3 platform they own on Riftn",
     "author": {
       "name": "Mal Jan"
@@ -394,7 +394,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "A YouTube alternative creators actually own. What the 55% AdSense split, demonetisation and Content ID really cost you, and how a 90% revenue-share Web3 platform compares.",
     "excerpt": "YouTube pays better than most platforms and still keeps 45% of your ad revenue, the right to demonetise you, and the deed to your channel. Here is the alternative.",
     "content": "",
-    "bannerImage": "/media/creators-guide-leaving-youtube-banner-manrope.jpg",
+    "bannerImage": "/media/creators-guide-leaving-youtube-card.jpg",
     "bannerImageAlt": "A creator moving from YouTube to a Web3 platform they own on Riftn",
     "author": {
       "name": "Mal Jan"
@@ -422,7 +422,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "A TikTok alternative creators actually own. How Creator Rewards really pays, why your audience is not yours, and how a 90% revenue-share Web3 platform compares in 2026.",
     "excerpt": "Wherever you post from, the TikTok trade is the same: enormous reach you do not control, on top of an audience you cannot take with you. Here is what to do about it.",
     "content": "",
-    "bannerImage": "/media/creators-guide-leaving-tiktok-banner-manrope.jpg",
+    "bannerImage": "/media/creators-guide-leaving-tiktok-card.jpg",
     "bannerImageAlt": "A creator moving from TikTok to a Web3 platform they own on Riftn",
     "author": {
       "name": "Mal Jan"
@@ -447,7 +447,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "title": "Riftn Creator vs Higgsfield: Same Models, Credits That Never Expire (2026)",
     "excerpt": "Veo 3.1, Seedance, Kling and Nano Banana in one studio, priced per job in DHB, with credit that never expires and a free allowance that accrues instead of vanishing at midnight. Here is the honest head-to-head.",
     "content": "",
-    "bannerImage": "/media/ai-creator-studio-banner-r2.jpg",
+    "bannerImage": "/media/ai-creator-studio-card.jpg",
     "bannerImageAlt": "Riftn Creator, AI credits that never expire, with Veo, Seedance and Kling live",
     "author": {
       "name": "Mal Jan"
@@ -477,7 +477,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Check the official Riftn $RIFT launch status, how to use it in the app, and how it relates to the legacy DHB token.",
     "excerpt": "A guide to Riftn’s in-app $RIFT, its pending on-chain launch, and the legacy DHB token.",
     "content": "",
-    "bannerImage": "/media/how-to-buy-dhb-token-uk-banner-r3.jpg",
+    "bannerImage": "/media/how-to-buy-dhb-token-uk-card.jpg",
     "bannerImageAlt": "Riftn token guide to in-app $RIFT and its pending on-chain launch",
     "author": {
       "name": "Mal Jan"
@@ -505,7 +505,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Riftn is the open source, user-owned and censorship-resistant social platform for Web3 creators and communities. Who we are, how it works, the in-app $RIFT currency, and how creators earn.",
     "excerpt": "Riftn is the open source, user-owned and censorship-resistant social platform for Web3 creators and communities. Here is who we are, what that actually means, how it works, and why it exists.",
     "content": "",
-    "bannerImage": "/media/what-is-dehub-banner-manrope.jpg",
+    "bannerImage": "/media/what-is-dehub-card.jpg",
     "bannerImageAlt": "Riftn | the open source, user-owned social platform for creators and communities",
     "author": {
       "name": "Mal Jan"
@@ -531,7 +531,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "What is watch to earn? A plain-English guide to how watch-to-earn works, why it exists, honest earnings caveats, and how Riftn rewards eligible viewing inside the app.",
     "excerpt": "Watch-to-earn pays viewers a share of the value their attention creates. Here is what watch to earn actually means, how it works, and how Riftn does it honestly.",
     "content": "",
-    "bannerImage": "/media/what-is-watch-to-earn-banner-r2.jpg",
+    "bannerImage": "/media/what-is-watch-to-earn-card.jpg",
     "bannerImageAlt": "Riftn watch-to-earn explained: how viewers earn crypto rewards for watching video on a decentralised social network",
     "author": {
       "name": "Mal Jan"
@@ -559,7 +559,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Compare in-app credits, transferable tokens and withdrawal conditions before spending time on a viewing campaign.",
     "excerpt": "Compare in-app credits, transferable tokens and withdrawal conditions before spending time on a viewing campaign.",
     "content": "",
-    "bannerImage": "/media/best-watch-to-earn-platforms-2026-banner-manrope.jpg",
+    "bannerImage": "/media/best-watch-to-earn-platforms-2026-card.jpg",
     "bannerImageAlt": "Illustration ranking the best watch-to-earn platforms of 2026 with Riftn, Theta, XCAD and others",
     "author": {
       "name": "Mal Jan"
@@ -587,7 +587,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Is watch to earn legit or a scam? An honest 2026 breakdown of realistic earnings, the red flags to avoid, and a checklist to vet any platform before you sign up.",
     "excerpt": "Some watch-to-earn is legitimate and some is not. Here is the honest 2026 picture: what you can realistically earn, the red flags to spot, and how to vet any platform.",
     "content": "",
-    "bannerImage": "/media/is-watch-to-earn-legit-banner-manrope.jpg",
+    "bannerImage": "/media/is-watch-to-earn-legit-card.jpg",
     "bannerImageAlt": "A viewer weighing up whether watch-to-earn crypto rewards are legitimate on the Riftn decentralised social network",
     "author": {
       "name": "Mal Jan"
@@ -614,7 +614,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Looking for a Cheelee alternative? Compare Cheelee and its competitors Riftn, Theta.tv and XCAD Network on cost, payouts and features to pick the best watch-to-earn app in 2026.",
     "excerpt": "A head-to-head comparison of Riftn, Cheelee, Theta.tv and XCAD Network on entry cost, payout transparency and features to help you choose the best watch-to-earn app in 2026.",
     "content": "",
-    "bannerImage": "/media/dehub-vs-cheelee-theta-xcad-watch-to-earn-banner-r2.jpg",
+    "bannerImage": "/media/dehub-vs-cheelee-theta-xcad-watch-to-earn-card.jpg",
     "bannerImageAlt": "Riftn compared with Cheelee, Theta.tv and XCAD Network as watch-to-earn alternatives in 2026",
     "author": {
       "name": "Mal Jan"
@@ -642,7 +642,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Tokenised subscriptions are on-chain memberships you own, resell on a secondary market, and that pay the creator a royalty on every resale. Here is how they work.",
     "excerpt": "Tokenised subscriptions turn a creator membership into an on-chain asset you own outright, can resell, and that pays the creator a royalty each time it changes hands.",
     "content": "",
-    "bannerImage": "/media/tokenized-subscriptions-explained-banner-manrope.jpg",
+    "bannerImage": "/media/tokenized-subscriptions-explained-card.jpg",
     "bannerImageAlt": "Tokenised subscriptions on Riftn: an on-chain creator membership held in a wallet, resellable with creator royalties",
     "author": {
       "name": "Mal Jan"
@@ -670,7 +670,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Looking for a TikTok alternative UK creators actually own? See how a 90% revenue-share, crypto-paying Web3 platform beats TikTok Creator Rewards in 2026.",
     "excerpt": "A practical guide for British creators leaving TikTok in 2026: why you do not own your audience, what the numbers really are, and where to go instead.",
     "content": "",
-    "bannerImage": "/media/uk-creators-guide-leaving-tiktok-banner-manrope.jpg",
+    "bannerImage": "/media/uk-creators-guide-leaving-tiktok-card.jpg",
     "bannerImageAlt": "A UK creator moving from TikTok to a Web3 platform they own on Riftn",
     "author": {
       "name": "Mal Jan"
@@ -698,7 +698,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "The honest 2026 guide to play to earn games without investment: which free P2E titles actually pay, which hide NFT gates, and how to start earning with no deposit.",
     "excerpt": "An honest 2026 rundown of play to earn games without investment: which titles are genuinely free to start, which hide an NFT gate, and how to begin with no deposit.",
     "content": "",
-    "bannerImage": "/media/free-play-to-earn-games-no-investment-2026-banner-manrope.jpg",
+    "bannerImage": "/media/free-play-to-earn-games-no-investment-2026-card.jpg",
     "bannerImageAlt": "Riftn free play-to-earn arcade featuring the Last Chad Standing MMA battle royale on Base",
     "author": {
       "name": "Mal Jan"
@@ -726,7 +726,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Last Chad Standing, a Riftn MMA battle royale with licensed fighters. Learn how rounds work and which prize terms to check.",
     "excerpt": "Last Chad Standing, a Riftn MMA battle royale with licensed fighters. Learn how rounds work and which prize terms to check.",
     "content": "",
-    "bannerImage": "/media/last-chad-standing-mma-battle-royale-play-to-earn-banner-manrope.jpg",
+    "bannerImage": "/media/last-chad-standing-mma-battle-royale-play-to-earn-card.jpg",
     "bannerImageAlt": "Last Chad Standing, the Riftn MMA battle-royale play-to-earn game with licensed fighters",
     "author": {
       "name": "Mal Jan"
@@ -754,7 +754,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Watch to earn vs play to earn vs move-to-earn, explained. What x-to-earn means in 2026, the honest pros, cons and which models actually last.",
     "excerpt": "A plain-English guide to the x-to-earn category: how watch-to-earn, play-to-earn and move-to-earn differ, which models are sustainable, and why real utility wins.",
     "content": "",
-    "bannerImage": "/media/watch-to-earn-vs-play-to-earn-vs-move-to-earn-banner-manrope.jpg",
+    "bannerImage": "/media/watch-to-earn-vs-play-to-earn-vs-move-to-earn-card.jpg",
     "bannerImageAlt": "Illustration comparing watch-to-earn, play-to-earn and move-to-earn as branches of x-to-earn",
     "author": {
       "name": "Mal Jan"
@@ -782,7 +782,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "What is decentralised social media, how does it work, and why it matters for UK creators in 2026. A plain-English guide to user-owned, Web3 social media.",
     "excerpt": "A plain-English British guide to decentralised social media in 2026: what it is, how it works, the federated versus Web3 models, the honest trade-offs, and where Riftn fits.",
     "content": "",
-    "bannerImage": "/media/decentralised-social-media-explained-uk-banner-manrope.jpg",
+    "bannerImage": "/media/decentralised-social-media-explained-uk-card.jpg",
     "bannerImageAlt": "Illustration of a decentralised social media network with user-owned nodes connected across an open protocol",
     "author": {
       "name": "Mal Jan"
@@ -810,7 +810,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "The best decentralized social media platforms of 2026 compared: Bluesky, Mastodon, Farcaster, Lens and Riftn. Which network actually pays creators, and who decides what gets taken down?",
     "excerpt": "An honest comparison of the best decentralised social media platforms in 2026, Bluesky, Mastodon, Farcaster, Lens and Riftn, judged on two things most guides skip: how a creator actually gets paid, and who decides what comes down.",
     "content": "",
-    "bannerImage": "/media/best-decentralised-social-media-platforms-2026-banner-manrope.jpg",
+    "bannerImage": "/media/best-decentralised-social-media-platforms-2026-card.jpg",
     "bannerImageAlt": "Comparison of the best decentralised social media platforms in 2026 including Riftn, Bluesky, Farcaster, Lens and Mastodon",
     "author": {
       "name": "Mal Jan"
@@ -841,7 +841,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "A web3 live streaming platform lets creators own their channel, take on-chain tips and avoid sudden demonetisation. How the decentralised Twitch alternative works.",
     "excerpt": "A web3 live streaming platform gives creators ownership, on-chain tips and no surprise demonetisation. Here is how the decentralised Twitch alternative actually works.",
     "content": "",
-    "bannerImage": "/media/web3-live-streaming-decentralised-twitch-alternative-banner-manrope.jpg",
+    "bannerImage": "/media/web3-live-streaming-decentralised-twitch-alternative-card.jpg",
     "bannerImageAlt": "Riftn web3 live streaming platform: a decentralised Twitch alternative with on-chain tips",
     "author": {
       "name": "Mal Jan"
@@ -869,7 +869,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "seoDescription": "Play to earn UK 2026: is it legal, which games actually pay British players, and how HMRC taxes crypto gaming rewards. A practical, hedged guide from Riftn.",
     "excerpt": "Is play-to-earn legal in the UK, which games genuinely pay British players in 2026, and how does HMRC tax the rewards? A practical guide, not tax advice.",
     "content": "",
-    "bannerImage": "/media/play-to-earn-uk-2026-earnings-hmrc-tax-banner-r2.jpg",
+    "bannerImage": "/media/play-to-earn-uk-2026-earnings-hmrc-tax-card.jpg",
     "bannerImageAlt": "Play-to-earn gaming in the UK with Riftn, showing crypto rewards and HMRC tax considerations",
     "author": {
       "name": "Mal Jan"
@@ -895,7 +895,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "title": "We're Finally Here: A Major Riftn Update",
     "excerpt": "After 5 years of development, we're proud to be in a position to finally challenge the behemoths of legacy media. What was always holding us back is now a superpower.",
     "content": "",
-    "bannerImage": "/media/were-finally-here-a-major-dehub-update-banner-r2.jpg",
+    "bannerImage": "/media/were-finally-here-a-major-dehub-update-card.jpg",
     "bannerImageAlt": "Riftn Town Hall Overview February 2026 - A Major Riftn Update",
     "author": {
       "name": "Mal Jan"
@@ -922,7 +922,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "google-play-store-listing-confirmed",
     "excerpt": "DApp has been approved and is now live on the Google Play Store, conducting main testing.",
     "content": "",
-    "bannerImage": "/media/google-playstore-banner-riftn.png",
+    "bannerImage": "/media/google-playstore-card.jpg",
     "bannerImageAlt": "Riftn Google Play Store listing announcement banner",
     "author": {
       "name": "Mal Jan"
@@ -947,7 +947,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "privacy-first-open-source-e2ee-dehub",
     "excerpt": "Military-grade End-to-End Encryption ensures your conversations remain completely private. Learn how Riftn protects your messages with battle-tested cryptography.",
     "content": "",
-    "bannerImage": "/media/privacy-first-open-source-e2ee-dehub-banner-r2.jpg",
+    "bannerImage": "/media/privacy-first-open-source-e2ee-dehub-card.jpg",
     "bannerImageAlt": "Riftn End-to-End Encryption Banner - Privacy First Technology",
     "author": {
       "name": "Mal Jan"
@@ -972,7 +972,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "dhb-tradable-on-coinbase-soon",
     "excerpt": "In June 2025 we expected easier access to swaps. We had no confirmed DHB listing date.",
     "content": "",
-    "bannerImage": "/media/dhb-tradable-on-coinbase-soon-banner-r3.jpg",
+    "bannerImage": "/media/dhb-tradable-on-coinbase-soon-card.jpg",
     "bannerImageAlt": "Preview of Base token access on Coinbase",
     "author": {
       "name": "Mal Jan"
@@ -995,7 +995,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "community-champions-ugc-ambassadorship-program-launched",
     "excerpt": "A Q2 2025 milestone from Riftn's roadmap: Launched UGC ambassadorship program with 50 vacancies.",
     "content": "",
-    "bannerImage": "/media/community-champions-ugc-ambassadorship-program-launched-banner-r3.jpg",
+    "bannerImage": "/media/community-champions-ugc-ambassadorship-program-launched-card.jpg",
     "bannerImageAlt": "Riftn community ambassador program",
     "author": {
       "name": "Mal Jan"
@@ -1045,7 +1045,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "transparency-hub-dhbscancom-launches-for-contract-activity-tracking",
     "excerpt": "dhbscan.com, every DHB contract in one place, so verifying us does not require knowing which addresses to look at.",
     "content": "",
-    "bannerImage": "/media/transparency-hub-dhbscancom-launches-for-contract-activity-t-banner-r2.jpg",
+    "bannerImage": "/media/transparency-hub-dhbscancom-launches-for-contract-activity-t-card.jpg",
     "bannerImageAlt": "DHBScan.com banner",
     "author": {
       "name": "Mal Jan"
@@ -1070,7 +1070,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "get-ready-players-final-snapshot-for-last-chad-standing-airdrop",
     "excerpt": "A Q2 2025 milestone from Riftn's roadmap: Final snapshot for Last Chad Standing game airdrop, for both holders and stakers.",
     "content": "",
-    "bannerImage": "/media/get-ready-players-final-snapshot-for-last-chad-standing-airdrop-banner-r3.jpg",
+    "bannerImage": "/media/get-ready-players-final-snapshot-for-last-chad-standing-airdrop-card.jpg",
     "bannerImageAlt": "Final snapshot for the Last Chad Standing airdrop",
     "author": {
       "name": "Mal Jan"
@@ -1095,7 +1095,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "reliability-perfected-9999-uptime-for-dehub-streaming",
     "excerpt": "99.99% across all streaming services. The fourth nine costs more than the first three combined, and here is why we paid for it.",
     "content": "",
-    "bannerImage": "/media/milestone-uptime-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-uptime-card.jpg",
     "bannerImageAlt": "Riftn Q1 2025 update: Reliability Perfected: 99.99% Uptime for Riftn Streaming",
     "author": {
       "name": "Mal Jan"
@@ -1120,7 +1120,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "scaling-new-heights-livepeer-integration-for-50k-concurrent-viewers",
     "excerpt": "Livepeer integration taking us to 50,000+ concurrent viewers, with headroom beyond that on higher tiers, and a delivery layer that is not one company.",
     "content": "",
-    "bannerImage": "/media/milestone-livepeer-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-livepeer-card.jpg",
     "bannerImageAlt": "Riftn Q1 2025 update: Scaling New Heights: Livepeer Integration for 50k+ Concurrent Viewers",
     "author": {
       "name": "Mal Jan"
@@ -1170,7 +1170,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "connect-and-converse-advanced-messaging-system-with-paidfree-dms",
     "excerpt": "Paid or free DMs and unlockable chat content, a creator-side answer to an inbox that is 95% noise.",
     "content": "",
-    "bannerImage": "/media/milestone-messaging-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-messaging-card.jpg",
     "bannerImageAlt": "Riftn Q1 2025 update: Connect and Converse: Advanced Messaging System with Paid/Free DMs",
     "author": {
       "name": "Mal Jan"
@@ -1195,7 +1195,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "strategic-shift-discontinuing-ethereum-mainnet-support-for-dhb",
     "excerpt": "We ended Ethereum mainnet support a year after adding it, and concentrated on Base. Fees, not ideology.",
     "content": "",
-    "bannerImage": "/media/milestone-ethereum-exit-banner-r2.jpg",
+    "bannerImage": "/media/milestone-ethereum-exit-card.jpg",
     "bannerImageAlt": "Riftn Q1 2025 update: Strategic Shift: Discontinuing Ethereum Mainnet Support for DHB",
     "author": {
       "name": "Mal Jan"
@@ -1220,7 +1220,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention",
     "excerpt": "The full trailer landed, and the people who noticed were MMA promoters rather than crypto media. That was the entire objective.",
     "content": "",
-    "bannerImage": "/media/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention-banner-r3.jpg",
+    "bannerImage": "/media/main-event-ready-last-chad-standing-full-trailer-gains-mma-promoter-attention-card.jpg",
     "bannerImageAlt": "Last Chad Standing trailer debut",
     "author": {
       "name": "Mal Jan"
@@ -1245,7 +1245,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "speed-of-light-custom-cdn-achieves-sub-200ms-global-latency",
     "excerpt": "Sub-200ms globally, from our own CDN. The word doing the work in that sentence is \"globally\".",
     "content": "",
-    "bannerImage": "/media/milestone-cdn-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-cdn-card.jpg",
     "bannerImageAlt": "Riftn Q1 2025 update: Speed of Light: Custom CDN Achieves Sub-200ms Global Latency",
     "author": {
       "name": "Mal Jan"
@@ -1270,7 +1270,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "the-future-of-infrastructure-depin-phase-1-goes-live",
     "excerpt": "Phase 1 of decentralised physical infrastructure. The point where \"decentralised streaming\" stops being a description of the token and starts being one of the delivery.",
     "content": "",
-    "bannerImage": "/media/milestone-depin-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-depin-card.jpg",
     "bannerImageAlt": "Riftn Q4 2024 update: The Future of Infrastructure: DePIN Phase 1 Goes Live",
     "author": {
       "name": "Mal Jan"
@@ -1295,7 +1295,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "leading-the-way-dehub-agency-becomes-uk-1-with-1000-streamers---a-dehub-milestone-from-q4-2024",
     "excerpt": "1,000 exclusively signed live streamers and the UK's number one position. Covered at length elsewhere, this is what it meant for the platform.",
     "content": "",
-    "bannerImage": "/media/milestone-agency-uk-banner-riftn.jpg",
+    "bannerImage": "/media/milestone-agency-uk-card.jpg",
     "bannerImageAlt": "Riftn Q4 2024 update: Leading the Way: Riftn Agency Becomes UK #1 with 1,000 Streamers",
     "author": {
       "name": "Mal Jan"
@@ -1320,7 +1320,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "1-year-review-a-quick-look-back",
     "excerpt": "A year ago, we took a bold step and decided to delist from gate.io. This is a look back at that decision and our commitment to decentralization.",
     "content": "",
-    "bannerImage": "/media/1-year-review-a-quick-look-back-banner-r2.jpg",
+    "bannerImage": "/media/1-year-review-a-quick-look-back-card.jpg",
     "bannerImageAlt": "A Look Back In Time",
     "author": {
       "name": "Mal Jan"
@@ -1346,7 +1346,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "the-hype-is-real-last-chad-standing-teaser-hits-1m-views",
     "excerpt": "A million views on the teaser for the first MMA-inspired battle royale. The audience it reached was mostly not a crypto audience.",
     "content": "",
-    "bannerImage": "/media/milestone-teaser-1m-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-teaser-1m-card.jpg",
     "bannerImageAlt": "Riftn Q4 2024 update: The Hype is Real: Last Chad Standing Teaser Hits 1M+ Views",
     "author": {
       "name": "Mal Jan"
@@ -1371,7 +1371,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "revolutionizing-access-on-chain-tradable-subscriptions-launch",
     "excerpt": "A Q4 2024 milestone from Riftn's roadmap: Released onchain tradable subscriptions.",
     "content": "",
-    "bannerImage": "/media/milestone-subscriptions-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-subscriptions-card.jpg",
     "bannerImageAlt": "Riftn Q4 2024 update: Revolutionizing Access: On-Chain Tradable Subscriptions Launch",
     "author": {
       "name": "Mal Jan"
@@ -1396,7 +1396,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "town-hall-ama-october-2024",
     "excerpt": "A summary of our recent Town Hall & AMA session, covering roadmap updates, platform enhancements, and answers to your top questions.",
     "content": "",
-    "bannerImage": "/media/town-hall-ama-october-2024-banner-r2.jpg",
+    "bannerImage": "/media/town-hall-ama-october-2024-card.jpg",
     "bannerImageAlt": "Riftn Town Hall & AMA banner",
     "author": {
       "name": "Mal Jan"
@@ -1422,7 +1422,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "developments-overview",
     "excerpt": "A summary of major upcoming enhancements, including a platform overhaul, BASE tax removal, new LP initiatives, and a major push in community and marketing efforts.",
     "content": "",
-    "bannerImage": "/media/developments-overview-banner-r2.jpg",
+    "bannerImage": "/media/developments-overview-card.jpg",
     "bannerImageAlt": "Riftn Developments Overview",
     "author": {
       "name": "Mal Jan"
@@ -1447,7 +1447,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "faster-and-sleeker-ui-overhaul-and-200-backend-speed-boost",
     "excerpt": "A full interface overhaul and a backend three times faster. Shipped together, because either one alone would have been worse than nothing.",
     "content": "",
-    "bannerImage": "/media/milestone-ui-overhaul-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-ui-overhaul-card.jpg",
     "bannerImageAlt": "Riftn Q3 2024 update: Faster and Sleeker: UI Overhaul and 200% Backend Speed Boost",
     "author": {
       "name": "Mal Jan"
@@ -1472,7 +1472,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "leveling-up-major-app-upgrade-earns-95-positive-feedback",
     "excerpt": "95% positive feedback on a major app upgrade, and the 5% is the part that shaped the following year.",
     "content": "",
-    "bannerImage": "/media/milestone-positive-feedback-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-positive-feedback-card.jpg",
     "bannerImageAlt": "Riftn Q3 2024 update: Leveling Up: Major App Upgrade Earns 95% Positive Feedback",
     "author": {
       "name": "Mal Jan"
@@ -1497,7 +1497,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "worldwide-creators-partnerships-spanning-15-countries",
     "excerpt": "Creator partnerships across 15 countries. The interesting part was how differently each market treats a platform that pays in tokens.",
     "content": "",
-    "bannerImage": "/media/milestone-15-countries-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-15-countries-card.jpg",
     "bannerImageAlt": "Riftn Q2 2024 update: Worldwide Creators: Partnerships Spanning 15 Countries",
     "author": {
       "name": "Mal Jan"
@@ -1522,7 +1522,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "entrepreneurial-spirit-co-founders-launch-tiktok-agency",
     "excerpt": "Mike Hales and Indi Cammish opened a TikTok agency with TikTok executives directly, after a year topping the UK stream charts at around £1k a day.",
     "content": "",
-    "bannerImage": "/media/milestone-tiktok-agency-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-tiktok-agency-card.jpg",
     "bannerImageAlt": "Riftn Q2 2024 update: Entrepreneurial Spirit: Co-Founders Launch TikTok Agency",
     "author": {
       "name": "Mal Jan"
@@ -1547,7 +1547,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "global-footprint-dehub-expands-middle-east-presence-via-dubai-event---a-dehub-milestone-from-q2-2024",
     "excerpt": "A Dubai event and the Middle East expansion behind it. Written up in more detail separately, this is what it was for.",
     "content": "",
-    "bannerImage": "/media/milestone-dubai-banner-riftn.jpg",
+    "bannerImage": "/media/milestone-dubai-card.jpg",
     "bannerImageAlt": "Riftn Q2 2024 update: Global Footprint: Riftn Expands Middle East Presence via Dubai Event",
     "author": {
       "name": "Mal Jan"
@@ -1572,7 +1572,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "layer-2-expansion-sdhb-lists-on-base",
     "excerpt": "sDHB on Base. The chain where the transaction costs less than the thing you are buying, which is the entire requirement.",
     "content": "",
-    "bannerImage": "/media/milestone-base-listing-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-base-listing-card.jpg",
     "bannerImageAlt": "Riftn Q2 2024 update: Layer 2 Expansion: SDHB Lists on Base",
     "author": {
       "name": "Mal Jan"
@@ -1597,7 +1597,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "1-million-dollar-raise-completed",
     "excerpt": "Riftn's adult fork, Blocjerk (now fan.site) has completed a $1,000,000 raise backed by several notable VCs, influencers, and launchpads.",
     "content": "",
-    "bannerImage": "/media/1-million-dollar-raise-completed-banner-r3.jpg",
+    "bannerImage": "/media/1-million-dollar-raise-completed-card.jpg",
     "bannerImageAlt": "The funding round for the project now known as fan.site",
     "author": {
       "name": "Mal Jan"
@@ -1622,7 +1622,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "q1-overview-a-birds-eye-view",
     "excerpt": "A bird’s eye view of plans for the rest of this quarter.",
     "content": "",
-    "bannerImage": "/media/q1-overview-a-birds-eye-view-banner-r2.jpg",
+    "bannerImage": "/media/q1-overview-a-birds-eye-view-card.jpg",
     "bannerImageAlt": "Q1 Overview: A Bird's Eye View",
     "author": {
       "name": "Mal Jan"
@@ -1647,7 +1647,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "fueling-growth-1m-raised-for-fansite-bj-fork---a-dehub-milestone-from-q1-2024",
     "excerpt": "$1,000,000 raised for the fork, from VCs, launchpads and public sales. A fork of our app, funded independently, with our stakers airdropped.",
     "content": "",
-    "bannerImage": "/media/milestone-fansite-raise-banner-riftn.jpg",
+    "bannerImage": "/media/milestone-fansite-raise-card.jpg",
     "bannerImageAlt": "Riftn Q1 2024 update: Fueling Growth: $1M Raised for Fan.site (BJ Fork)",
     "author": {
       "name": "Mal Jan"
@@ -1672,7 +1672,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "expanding-reach-dhb-lists-on-ethereum-mainnet",
     "excerpt": "DHB listed on Ethereum mainnet. A year later we discontinued it, this post is where the reasoning for both starts.",
     "content": "",
-    "bannerImage": "/media/milestone-eth-listing-banner-r2.jpg",
+    "bannerImage": "/media/milestone-eth-listing-card.jpg",
     "bannerImageAlt": "Riftn Q1 2024 update: Expanding Reach: DHB Lists on Ethereum Mainnet",
     "author": {
       "name": "Mal Jan"
@@ -1697,7 +1697,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "expanding-horizons-partner-airdrop-for-fansite-bj-fork",
     "excerpt": "A Q3 2023 milestone from Riftn's roadmap: Announced partner airdrop for BJ (now fan.site), the adult fork of Riftn.",
     "content": "",
-    "bannerImage": "/media/milestone-partner-airdrop-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-partner-airdrop-card.jpg",
     "bannerImageAlt": "Riftn Q3 2023 update: Expanding Horizons: Partner Airdrop for Fan.site (BJ Fork)",
     "author": {
       "name": "Mal Jan"
@@ -1722,7 +1722,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "full-disclosure-dehubs-comprehensive-transparency-reports",
     "excerpt": "A quick overview of exciting updates coming before the end of 2023, including Streaming, Arcade, Shop, and more.",
     "content": "",
-    "bannerImage": "/media/full-disclosure-dehubs-comprehensive-transparency-reports-banner-r3.jpg",
+    "bannerImage": "/media/full-disclosure-dehubs-comprehensive-transparency-reports-card.jpg",
     "bannerImageAlt": "Riftn plans for the end of 2023",
     "author": {
       "name": "Mal Jan"
@@ -1747,7 +1747,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "smarter-liquidity-automated-liquidity-provision-on-dexs",
     "excerpt": "Liquidity management moved out of the contract and into a rules-based process, the opposite of where it lived when it broke everything.",
     "content": "",
-    "bannerImage": "/media/milestone-auto-liquidity-banner-r2.jpg",
+    "bannerImage": "/media/milestone-auto-liquidity-card.jpg",
     "bannerImageAlt": "Riftn Q4 2023 update: Smarter Liquidity: Automated Liquidity Provision on DEXs",
     "author": {
       "name": "Mal Jan"
@@ -1772,7 +1772,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "open-and-clear-dex-policy-implementation-and-transparency-commitment",
     "excerpt": "A published, specific DEX policy, written so that the next person handling treasury cannot quietly do something different.",
     "content": "",
-    "bannerImage": "/media/milestone-dex-policy-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-dex-policy-card.jpg",
     "bannerImageAlt": "Riftn Q4 2023 update: Open and Clear: DEX Policy Implementation and Transparency Commitment",
     "author": {
       "name": "Mal Jan"
@@ -1797,7 +1797,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "prioritizing-principles-voluntary-delisting-from-gateio-for-decentralization",
     "excerpt": "We asked to be delisted. Projects do not usually do that, and the reasoning was practical as well as ideological.",
     "content": "",
-    "bannerImage": "/media/milestone-gate-delisting-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-gate-delisting-card.jpg",
     "bannerImageAlt": "Riftn Q4 2023 update: Prioritizing Principles: Voluntary Delisting from Gate.io for Decentralization",
     "author": {
       "name": "Mal Jan"
@@ -1822,7 +1822,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "feature-spotlight-ad-tech",
     "excerpt": "Taking digital advertising to new horizons.",
     "content": "",
-    "bannerImage": "/media/feature-spotlight-ad-tech-banner-r2.jpg",
+    "bannerImage": "/media/feature-spotlight-ad-tech-card.jpg",
     "bannerImageAlt": "Riftn ad tech ecosystem stakeholders",
     "author": {
       "name": "Mal Jan"
@@ -1844,7 +1844,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "paving-the-way-framework-for-community-driven-forks",
     "excerpt": "After one fork went well, we wrote down how it should go, so the next group is not negotiating from scratch.",
     "content": "",
-    "bannerImage": "/media/milestone-fork-framework-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-fork-framework-card.jpg",
     "bannerImageAlt": "Riftn Q3 2023 update: Paving the Way: Framework for Community-Driven Forks",
     "author": {
       "name": "Mal Jan"
@@ -1869,7 +1869,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "decentralization-in-practice-the-fansite-fork-story",
     "excerpt": "Large holders forked our app to target the adult market. We did not stop them, and could not have. Here is why we think that is correct.",
     "content": "",
-    "bannerImage": "/media/milestone-fork-story-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-fork-story-card.jpg",
     "bannerImageAlt": "Riftn Q3 2023 update: Decentralization in Practice: The Fan.site Fork Story",
     "author": {
       "name": "Mal Jan"
@@ -1894,7 +1894,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "supporting-growth-knowledge-transfer-to-fansite-team",
     "excerpt": "We handed engineering knowledge to the team that forked us. The alternative was a worse product carrying our code and our holders.",
     "content": "",
-    "bannerImage": "/media/milestone-knowledge-transfer-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-knowledge-transfer-card.jpg",
     "bannerImageAlt": "Riftn Q3 2023 update: Supporting Growth: Knowledge Transfer to Fan.site Team",
     "author": {
       "name": "Mal Jan"
@@ -1919,7 +1919,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "protecting-innovation-patent-applications-for-streaming-watch2earn-tech",
     "excerpt": "Patent applications on the streaming and watch-to-earn mechanics, filed by a team that also open-sources, which needs explaining.",
     "content": "",
-    "bannerImage": "/media/milestone-patents-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-patents-card.jpg",
     "bannerImageAlt": "Riftn Q2 2023 update: Protecting Innovation: Patent Applications for Streaming & Watch2Earn Tech",
     "author": {
       "name": "Mal Jan"
@@ -1944,7 +1944,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "in-the-spotlight-dehub-featured-in-techcrunch-and-venturebeat---a-dehub-milestone-from-q2-2023",
     "excerpt": "Coverage in major tech publications. Useful, and a much weaker signal than the industry treats it as.",
     "content": "",
-    "bannerImage": "/media/milestone-press-banner-riftn.jpg",
+    "bannerImage": "/media/milestone-press-card.jpg",
     "bannerImageAlt": "Riftn Q2 2023 update: In the Spotlight: Riftn Featured in TechCrunch and VentureBeat",
     "author": {
       "name": "Mal Jan"
@@ -1969,7 +1969,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "innovation-recognized-dehub-wins-corporate-livewire-award---a-dehub-milestone-from-q2-2023",
     "excerpt": "Most Innovative Company at Corporate Livewire, from a field of 900+ in a vote-based process backed by Sony, Samsung and others.",
     "content": "",
-    "bannerImage": "/media/milestone-award-banner-riftn.jpg",
+    "bannerImage": "/media/milestone-award-card.jpg",
     "bannerImageAlt": "Riftn Q2 2023 update: Innovation Recognized: Riftn Wins Corporate Livewire Award",
     "author": {
       "name": "Mal Jan"
@@ -1994,7 +1994,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp",
     "excerpt": "A Q1 2023 milestone from Riftn's roadmap: Alpha launch of complete d'app integrating all ecosystem components.",
     "content": "",
-    "bannerImage": "/media/the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp-banner-r3.jpg",
+    "bannerImage": "/media/the-vision-unfolds-alpha-launch-of-dehubs-integrated-dapp-card.jpg",
     "bannerImageAlt": "Early preview of the integrated Riftn app",
     "author": {
       "name": "Mal Jan"
@@ -2019,7 +2019,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "back-in-action-dehub-v2-trading-resumes-on-gateio",
     "excerpt": "Trading resumed on Gate.io after the v2 relaunch. Ten months later we left voluntarily, both decisions are in this archive.",
     "content": "",
-    "bannerImage": "/media/milestone-gate-resume-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-gate-resume-card.jpg",
     "bannerImageAlt": "Riftn Q1 2023 update: Back in Action: DeHub V2 Trading Resumes on Gate.io",
     "author": {
       "name": "Mal Jan"
@@ -2044,7 +2044,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "insights-for-creators-advanced-analytics-dashboard-development-begins",
     "excerpt": "Work started on creator analytics in Q1 2023. On a platform paying out 90% on-chain, the numbers have to reconcile with the chain exactly.",
     "content": "",
-    "bannerImage": "/media/milestone-analytics-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-analytics-card.jpg",
     "bannerImageAlt": "Riftn Q1 2023 update: Insights for Creators: Advanced Analytics Dashboard Development Begins",
     "author": {
       "name": "Mal Jan"
@@ -2069,7 +2069,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "creator-economy-reimagined-tokenized-uploads-90-ad-revenue-share",
     "excerpt": "Creators keep 90% of ad revenue, settled on-chain. The number is the easy part, making it structural rather than promotional is not.",
     "content": "",
-    "bannerImage": "/media/milestone-tokenized-uploads-banner-r2.jpg",
+    "bannerImage": "/media/milestone-tokenized-uploads-card.jpg",
     "bannerImageAlt": "Riftn Q1 2023 update: Creator Economy Reimagined: Tokenized Uploads & 90% Ad Revenue Share",
     "author": {
       "name": "Mal Jan"
@@ -2094,7 +2094,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "dehub-development-update-dapp-dec-2022",
     "excerpt": "Streaming d'app upgrade scheduled for private beta this Friday the 16th, further major developments pipelined for imminent release, and $DHB token listing date proposed for early January.",
     "content": "",
-    "bannerImage": "/media/dehub-development-update-dapp-dec-2022-banner-r2.jpg",
+    "bannerImage": "/media/dehub-development-update-dapp-dec-2022-card.jpg",
     "bannerImageAlt": "Riftn and Binance logos with lightning",
     "author": {
       "name": "Mal Jan"
@@ -2116,7 +2116,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "stability-first-adopting-standard-erc20-tokenomics",
     "excerpt": "No tax triggers, no reflections, nothing in the transfer path. The boring choice, made immediately after the interesting one broke.",
     "content": "",
-    "bannerImage": "/media/milestone-erc20-banner-r2.jpg",
+    "bannerImage": "/media/milestone-erc20-card.jpg",
     "bannerImageAlt": "Riftn Q4 2022 update: Stability First: Adopting Standard ERC20 Tokenomics",
     "author": {
       "name": "Mal Jan"
@@ -2141,7 +2141,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "moving-forward-successful-migration-of-25000-holders-to-v2",
     "excerpt": "Moving 25,000+ holders onto a new contract, after a failure that was ours, at the point where we had the least credibility to ask anything of them.",
     "content": "",
-    "bannerImage": "/media/milestone-v2-migration-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-v2-migration-card.jpg",
     "bannerImageAlt": "Riftn Q4 2022 update: Moving Forward: Successful Migration of 25,000+ Holders to V2",
     "author": {
       "name": "Mal Jan"
@@ -2166,7 +2166,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "the-unforeseen-navigating-a-contract-malfunction-and-v2-relaunch",
     "excerpt": "The contract's tax triggers malfunctioned and froze both the token and our liquidity pool. There was no fix short of relaunching.",
     "content": "",
-    "bannerImage": "/media/milestone-contract-malfunction-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-contract-malfunction-card.jpg",
     "bannerImageAlt": "Riftn Q4 2022 update: The Unforeseen: Navigating a Contract Malfunction and V2 Relaunch",
     "author": {
       "name": "Mal Jan"
@@ -2191,7 +2191,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "trust-and-transparency-on-chain-verified-raffle-mechanics",
     "excerpt": "The verification layer built for a $1,000,000 raffle, including the part that proved the draw could not be run.",
     "content": "",
-    "bannerImage": "/media/milestone-raffle-mechanics-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-raffle-mechanics-card.jpg",
     "bannerImageAlt": "Riftn Q3 2022 update: Trust and Transparency: On-Chain Verified Raffle Mechanics",
     "author": {
       "name": "Mal Jan"
@@ -2216,7 +2216,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "strategic-alliances-partnering-with-real-estate-and-legal-experts",
     "excerpt": "The advisers behind the property venture. They did not save it, but they are the reason it ended cleanly rather than badly.",
     "content": "",
-    "bannerImage": "/media/milestone-alliances-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-alliances-card.jpg",
     "bannerImageAlt": "Riftn Q3 2022 update: Strategic Alliances: Partnering with Real Estate and Legal Experts",
     "author": {
       "name": "Mal Jan"
@@ -2241,7 +2241,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "ambitious-ventures-the-palawan-real-estate-tokenization-attempt",
     "excerpt": "Power of attorney over islands and a sea-front strip worth $15m+, and a plan to tokenise the sales. The Philippine SEC ended it.",
     "content": "",
-    "bannerImage": "/media/milestone-palawan-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-palawan-card.jpg",
     "bannerImageAlt": "Riftn Q3 2022 update: Ambitious Ventures: The Palawan Real Estate Tokenization Attempt",
     "author": {
       "name": "Mal Jan"
@@ -2266,7 +2266,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "dream-big-the-1m-home-crypto-raffle-by-dehub",
     "excerpt": "A $1,000,000 house, 15,000+ participants, and a raffle that did not hit its minimum. Everyone was refunded and the NFT kept its place in the app.",
     "content": "",
-    "bannerImage": "/media/milestone-home-raffle-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-home-raffle-card.jpg",
     "bannerImageAlt": "Riftn Q3 2022 update: Dream Big: The $1M Home Crypto Raffle by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -2291,7 +2291,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "empowering-creators-dehub-nft-marketplace-with-royalties",
     "excerpt": "A marketplace where royalties are enforced by the contract rather than requested by the marketplace. In 2022 that distinction was about to matter enormously.",
     "content": "",
-    "bannerImage": "/media/milestone-nft-marketplace-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-nft-marketplace-card.jpg",
     "bannerImageAlt": "Riftn Q2 2022 update: Empowering Creators: Riftn NFT Marketplace with Royalties",
     "author": {
       "name": "Mal Jan"
@@ -2316,7 +2316,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "efficient-streaming-advanced-video-compression-reduces-costs",
     "excerpt": "A 60% cut in bandwidth costs. Unglamorous, invisible to users, and the reason the streaming product was viable at all.",
     "content": "",
-    "bannerImage": "/media/milestone-compression-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-compression-card.jpg",
     "bannerImageAlt": "Riftn Q2 2022 update: Efficient Streaming: Advanced Video Compression Reduces Costs",
     "author": {
       "name": "Mal Jan"
@@ -2341,7 +2341,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "building-bridges-philippine-sec-registration-secured",
     "excerpt": "SEC registration in the Philippines for real estate, construction and brokerage. It was necessary, it was slow, and it was not sufficient.",
     "content": "",
-    "bannerImage": "/media/milestone-sec-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-sec-card.jpg",
     "bannerImageAlt": "Riftn Q2 2022 update: Building Bridges: Philippine SEC Registration Secured",
     "author": {
       "name": "Mal Jan"
@@ -2366,7 +2366,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "the-chads-arrive-genesis-mint-of-the-chads-nft-collection",
     "excerpt": "The genesis mint of the Chads. What the collection was for, and what we would not do again.",
     "content": "",
-    "bannerImage": "/media/milestone-chads-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-chads-card.jpg",
     "bannerImageAlt": "Riftn Q2 2022 update: The Chads Arrive: Genesis Mint of the Chads NFT Collection",
     "author": {
       "name": "Mal Jan"
@@ -2391,7 +2391,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "lights-camera-blockchain-dehubs-first-tokenized-documentary",
     "excerpt": "A documentary by Luke Barnatt featuring Jorge Masvidal and Brad Pickett, and the first time we tokenised something that already had an audience.",
     "content": "",
-    "bannerImage": "/media/milestone-documentary-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-documentary-card.jpg",
     "bannerImageAlt": "Riftn Q2 2022 update: Lights, Camera, Blockchain: Riftn's First Tokenized Documentary",
     "author": {
       "name": "Mal Jan"
@@ -2416,7 +2416,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "crystal-clear-dehub-stream-app-with-4k-support-high-uptime",
     "excerpt": "4K streaming at 99.9% uptime. The uptime figure was the difficult one, and it is the one creators actually judged us on.",
     "content": "",
-    "bannerImage": "/media/milestone-4k-streams-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-4k-streams-card.jpg",
     "bannerImageAlt": "Riftn Q2 2022 update: Crystal Clear: Riftn Stream App with 4K Support & High Uptime",
     "author": {
       "name": "Mal Jan"
@@ -2441,7 +2441,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "powering-play-dehubs-custom-mobile-game-engine",
     "excerpt": "Building our own engine is normally the wrong answer. Here is the specific reason it was not, and what it cost us.",
     "content": "",
-    "bannerImage": "/media/milestone-game-engine-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-game-engine-card.jpg",
     "bannerImageAlt": "Riftn Q1 2022 update: Powering Play: Riftn's Custom Mobile Game Engine",
     "author": {
       "name": "Mal Jan"
@@ -2466,7 +2466,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "challenge-accepted-social-features-and-friend-challenges-arrive",
     "excerpt": "Friend challenges, built deliberately as a light layer over solo play rather than a competitive mode, because that is what the data said people wanted.",
     "content": "",
-    "bannerImage": "/media/milestone-challenges-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-challenges-card.jpg",
     "bannerImageAlt": "Riftn Q1 2022 update: Challenge Accepted: Social Features and Friend Challenges Arrive",
     "author": {
       "name": "Mal Jan"
@@ -2491,7 +2491,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "on-chain-glory-blockchain-leaderboards-and-rewards-in-dehub-arcade",
     "excerpt": "Once a score decides a reward, the score is a financial record. It has to be checkable by the person who came second.",
     "content": "",
-    "bannerImage": "/media/milestone-leaderboards-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-leaderboards-card.jpg",
     "bannerImageAlt": "Riftn Q1 2022 update: On-Chain Glory: Blockchain Leaderboards and Rewards in Riftn Arcade",
     "author": {
       "name": "Mal Jan"
@@ -2516,7 +2516,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "high-score-dehub-gaming-hits-5000-monthly-active-users",
     "excerpt": "5,000 monthly active gamers in the arcade's first quarter. The number that mattered was how many came back on quiet days.",
     "content": "",
-    "bannerImage": "/media/milestone-5000-players-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-5000-players-card.jpg",
     "bannerImageAlt": "Riftn Q1 2022 update: High Score: Riftn Gaming Hits 5,000+ Monthly Active Users",
     "author": {
       "name": "Mal Jan"
@@ -2541,7 +2541,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "level-up-dehub-arcade-launches-with-5-games-predictions",
     "excerpt": "Five games, Super Robin Hood and Tomb Runner among them, plus predictions, shipped as one arcade rather than five separate apps.",
     "content": "",
-    "bannerImage": "/media/milestone-arcade-launch-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-arcade-launch-card.jpg",
     "bannerImageAlt": "Riftn Q1 2022 update: Level Up: Riftn Arcade Launches with 5 Games & Predictions",
     "author": {
       "name": "Mal Jan"
@@ -2566,7 +2566,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "strength-in-numbers-dehub-community-exceeds-8000-active-members",
     "excerpt": "Past 8,000 active members, in the same quarter the chart was manipulated by our own listing agent. That is when a community is actually tested.",
     "content": "",
-    "bannerImage": "/media/milestone-8000-members-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-8000-members-card.jpg",
     "bannerImageAlt": "Riftn Q4 2021 update: Strength in Numbers: Riftn Community Exceeds 8,000 Active Members",
     "author": {
       "name": "Mal Jan"
@@ -2591,7 +2591,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "fair-play-provably-fair-randomization-in-dehub-games",
     "excerpt": "The test is not whether we picked the winner. It is whether we could have. Provable fairness is what makes that question answerable.",
     "content": "",
-    "bannerImage": "/media/milestone-provably-fair-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-provably-fair-card.jpg",
     "bannerImageAlt": "Riftn Q4 2021 update: Fair Play: Provably Fair Randomization in Riftn Games",
     "author": {
       "name": "Mal Jan"
@@ -2616,7 +2616,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "trials-and-tribulations-the-gateio-listing-agent-incident",
     "excerpt": "Our listing agent took the fundraise and dumped our chart instead of airdropping Gate users. Gate investigated, apologised, and said the records were lost.",
     "content": "",
-    "bannerImage": "/media/milestone-gate-incident-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-gate-incident-card.jpg",
     "bannerImageAlt": "Riftn Q4 2021 update: Trials and Tribulations: The Gate.io Listing Agent Incident",
     "author": {
       "name": "Mal Jan"
@@ -2641,7 +2641,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "to-the-moon-gateio-listing-and-10m-lp-milestone",
     "excerpt": "A near-1000x run, close to $10m in the pool, and a Gate.io listing. This is the high point, and it is inseparable from what happened during it.",
     "content": "",
-    "bannerImage": "/media/milestone-gate-listing-banner-r2.jpg",
+    "bannerImage": "/media/milestone-gate-listing-card.jpg",
     "bannerImageAlt": "Riftn Q4 2021 update: To the Moon: Gate.io Listing and $10M LP Milestone",
     "author": {
       "name": "Mal Jan"
@@ -2666,7 +2666,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "game-on-dehub-launches-prediction-and-raffle-games",
     "excerpt": "Predictions and raffles were the first things on Riftn where the outcome had to be provable, not promised.",
     "content": "",
-    "bannerImage": "/media/milestone-prediction-games-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-prediction-games-card.jpg",
     "bannerImageAlt": "Riftn Q4 2021 update: Game On: Riftn Launches Prediction and Raffle Games",
     "author": {
       "name": "Mal Jan"
@@ -2691,7 +2691,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "global-reach-dehub-team-grows-to-15-strong",
     "excerpt": "Fifteen people across three time zones. The distribution was the point, and it came with costs worth naming.",
     "content": "",
-    "bannerImage": "/media/milestone-team-15-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-team-15-card.jpg",
     "bannerImageAlt": "Riftn Q3 2021 update: Global Reach: Riftn Team Grows to 15 Strong",
     "author": {
       "name": "Mal Jan"
@@ -2716,7 +2716,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "fortifying-our-walls-v1-security-hardened-with-certik-audit",
     "excerpt": "A full Certik audit after a v1 vulnerability. Worth being precise about what an audit does and does not buy you.",
     "content": "",
-    "bannerImage": "/media/milestone-certik-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-certik-card.jpg",
     "bannerImageAlt": "Riftn Q3 2021 update: Fortifying Our Walls: V1 Security Hardened with Certik Audit",
     "author": {
       "name": "Mal Jan"
@@ -2741,7 +2741,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "rewarding-loyalty-automatic-airdrop-for-all-holders",
     "excerpt": "Every v1 holder was made whole 1:1, automatically, with no claim page and no deadline. This is what the security fix looked like from the holder side.",
     "content": "",
-    "bannerImage": "/media/milestone-auto-airdrop-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-auto-airdrop-card.jpg",
     "bannerImageAlt": "Riftn Q3 2021 update: Rewarding Loyalty: Automatic Airdrop for All Holders",
     "author": {
       "name": "Mal Jan"
@@ -2766,7 +2766,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "building-for-all-app-rebuild-with-react-native",
     "excerpt": "The beta proved people wanted it. Rebuilding the whole app in React Native was the admission that the beta could not carry them.",
     "content": "",
-    "bannerImage": "/media/milestone-react-native-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-react-native-card.jpg",
     "bannerImageAlt": "Riftn Q3 2021 update: Building for All: App Rebuild with React Native",
     "author": {
       "name": "Mal Jan"
@@ -2791,7 +2791,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "a-new-era-the-rebranding-to-dehub",
     "excerpt": "A rename is usually cosmetic. This one was an argument about what we were building, settled in public.",
     "content": "",
-    "bannerImage": "/media/a-new-era-the-rebranding-to-dehub-banner-r3.jpg",
+    "bannerImage": "/media/a-new-era-the-rebranding-to-dehub-card.jpg",
     "bannerImageAlt": "Riftn Q3 2021 update: A New Era: The Rebranding to DeHub",
     "author": {
       "name": "Mal Jan"
@@ -2816,7 +2816,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "navigating-challenges-addressing-a-v1-smart-contract-security-issue",
     "excerpt": "A Q2 2021 milestone from Riftn's roadmap: Smart contract security issue discovered.",
     "content": "",
-    "bannerImage": "/media/milestone-v1-security-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-v1-security-card.jpg",
     "bannerImageAlt": "Riftn Q2 2021 update: Navigating Challenges: Addressing a V1 Smart Contract Security Issue",
     "author": {
       "name": "Mal Jan"
@@ -2841,7 +2841,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "diving-in-first-dehub-liquidity-pools-on-pancake-swap",
     "excerpt": "The community had already voted on the chain, the price, the supply and the market cap. PancakeSwap is where those decisions became real.",
     "content": "",
-    "bannerImage": "/media/milestone-pancake-pools-banner-r2.jpg",
+    "bannerImage": "/media/milestone-pancake-pools-card.jpg",
     "bannerImageAlt": "Riftn Q2 2021 update: Diving In: First Riftn Liquidity Pools on Pancake Swap",
     "author": {
       "name": "Mal Jan"
@@ -2866,7 +2866,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "power-to-the-people-community-governed-listings",
     "excerpt": "A Q2 2021 milestone from Riftn's roadmap: Community governed listing chain, price / market cap.",
     "content": "",
-    "bannerImage": "/media/milestone-governed-listings-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-governed-listings-card.jpg",
     "bannerImageAlt": "Riftn Q2 2021 update: Power to the People: Community Governed Listings",
     "author": {
       "name": "Mal Jan"
@@ -2891,7 +2891,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "early-traction-dehubs-beta-app-hits-2000-daus",
     "excerpt": "500 testers, 2,000 people opening the app every day, and no token yet. The order we did that in explains most of what came after.",
     "content": "",
-    "bannerImage": "/media/milestone-2000-daus-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-2000-daus-card.jpg",
     "bannerImageAlt": "Riftn Q1 2021 update: Early Traction: Riftn's Beta App Hits 2,000 DAUs",
     "author": {
       "name": "Mal Jan"
@@ -2916,7 +2916,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "listening-to-our-users-50-interviews-shape-dehub",
     "excerpt": "We sat down with more than 50 users one at a time. Several features we were certain about did not survive the conversations.",
     "content": "",
-    "bannerImage": "/media/milestone-interviews-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-interviews-card.jpg",
     "bannerImageAlt": "Riftn Q1 2021 update: Listening to Our Users: 50+ Interviews Shape Riftn",
     "author": {
       "name": "Mal Jan"
@@ -2941,7 +2941,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "mvp-app-released-listed-on-google-play-store",
     "excerpt": "The Riftn MVP app is now live on the Google Play Store, featuring OTT streaming, protocol-uploaded content, and a YouTube aggregator. Discover what's next on our roadmap.",
     "content": "",
-    "bannerImage": "/media/mvp-app-released-listed-on-google-play-store-banner-r3.jpg",
+    "bannerImage": "/media/mvp-app-released-listed-on-google-play-store-card.jpg",
     "bannerImageAlt": "First app release on Google Play",
     "author": {
       "name": "Mal Jan"
@@ -2963,7 +2963,7 @@ export const blogPostsMetadata: BlogPost[] = [
     "slug": "building-the-dream-dehubs-core-team-assembled",
     "excerpt": "A Q1 2021 milestone from Riftn's roadmap: Assembled core development team.",
     "content": "",
-    "bannerImage": "/media/milestone-core-team-banner-manrope.jpg",
+    "bannerImage": "/media/milestone-core-team-card.jpg",
     "bannerImageAlt": "Riftn Q1 2021 update: Building the Dream: Riftn's Core Team Assembled",
     "author": {
       "name": "Mal Jan"
@@ -3064,7 +3064,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Hive Blog vs 3Speak for creator rewards",
     "excerpt": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
     "seoDescription": "Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.",
-    "bannerImage": "/media/social-media-monetization-2026-banner-riftn.jpg",
+    "bannerImage": "/media/social-media-monetization-2026-2-card.jpg",
     "bannerImageAlt": "Who pays and when, with falling coins",
     "author": {
       "name": "Mal Jan"
@@ -3086,7 +3086,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Social networks with chronological feeds in 2026",
     "excerpt": "Compare Following on Riftn and Bluesky with Home on Mastodon. Test the order of posts, replies and reshares before announcing a live show.",
     "seoDescription": "Compare Following on Riftn and Bluesky with Home on Mastodon. Test the order of posts, replies and reshares before announcing a live show.",
-    "bannerImage": "/media/fig-desoc-networks-riftn.jpg",
+    "bannerImage": "/media/fig-desoc-networks-card.jpg",
     "bannerImageAlt": "The big networks, with a megaphone",
     "author": {
       "name": "Mal Jan"
@@ -3108,7 +3108,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Moving from YouTube or Instagram without losing your audience",
     "excerpt": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
     "seoDescription": "Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.",
-    "bannerImage": "/media/creator-guides/moving-from-youtube-or-instagram-without-losing-your-audience-cover.jpg",
+    "bannerImage": "/media/moving-from-youtube-or-instagram-without-losing-your-audience-card.jpg",
     "bannerImageAlt": "Moving from YouTube or Instagram without losing your audience",
     "author": {
       "name": "Mal Jan"
@@ -3130,7 +3130,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Discord and Telegram for a private community",
     "excerpt": "Compare Discord roles, Telegram channels and Riftn communities for a workshop, from private questions to public replays and member-led changes.",
     "seoDescription": "Compare Discord roles, Telegram channels and Riftn communities for a workshop, from private questions to public replays and member-led changes.",
-    "bannerImage": "/media/creator-guides/riftn-vs-discord-and-telegram-for-a-private-community-cover.jpg",
+    "bannerImage": "/media/riftn-vs-discord-and-telegram-for-a-private-community-card.jpg",
     "bannerImageAlt": "Riftn vs Discord and Telegram for a private community",
     "author": {
       "name": "Mal Jan"
@@ -3153,7 +3153,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to multistream with viewer rewards and keep subscribers",
     "excerpt": "Send one broadcast to several channels with Riftn Live Studio. Show subscribers which player qualifies for a reward and how to keep their existing access.",
     "seoDescription": "Send one broadcast to several channels with Riftn Live Studio. Show subscribers which player qualifies for a reward and how to keep their existing access.",
-    "bannerImage": "/media/creator-guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers-cover.jpg",
+    "bannerImage": "/media/how-to-multistream-with-viewer-rewards-and-keep-subscribers-card.jpg",
     "bannerImageAlt": "How to multistream with viewer rewards and keep subscribers",
     "author": {
       "name": "Mal Jan"
@@ -3175,7 +3175,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Will a lower platform fee make up for losing paying fans?",
     "excerpt": "Calculate how many paying fans need to follow you to Riftn at the standard and Megalodon fee tiers, including the cost of running two channels.",
     "seoDescription": "Calculate how many paying fans need to follow you to Riftn at the standard and Megalodon fee tiers, including the cost of running two channels.",
-    "bannerImage": "/media/creator-guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans-cover.jpg",
+    "bannerImage": "/media/will-a-lower-platform-fee-make-up-for-losing-paying-fans-card.jpg",
     "bannerImageAlt": "Will a lower platform fee make up for losing paying fans?",
     "author": {
       "name": "Mal Jan"
@@ -3197,7 +3197,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Can you earn on Riftn with a free account and no staking?",
     "excerpt": "See what a free Riftn account can do before you buy anything, from a first live tip to a viewer bounty and the daily allowance for saved media.",
     "seoDescription": "See what a free Riftn account can do before you buy anything, from a first live tip to a viewer bounty and the daily allowance for saved media.",
-    "bannerImage": "/media/creator-guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking-cover.jpg",
+    "bannerImage": "/media/can-you-earn-on-riftn-with-a-free-account-and-no-staking-card.jpg",
     "bannerImageAlt": "Can you earn on Riftn with a free account and no staking?",
     "author": {
       "name": "Mal Jan"
@@ -3219,7 +3219,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Open-source social networks for community-led moderation",
     "excerpt": "Compare Riftn, Mastodon, Bluesky and Owncast by who sets policy, who handles a report and how a member can change the tools their group uses.",
     "seoDescription": "Compare Riftn, Mastodon, Bluesky and Owncast by who sets policy, who handles a report and how a member can change the tools their group uses.",
-    "bannerImage": "/media/creator-guides/open-source-social-networks-for-community-led-moderation-cover.jpg",
+    "bannerImage": "/media/open-source-social-networks-for-community-led-moderation-card.jpg",
     "bannerImageAlt": "Open-source social networks for community-led moderation",
     "author": {
       "name": "Mal Jan"
@@ -3241,7 +3241,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Livestream tools for on-chain payments and viewer rewards",
     "excerpt": "Check which livestream tools can document a viewing reward, a Lightning tip or a payment for an approved clip before you agree to sponsor terms.",
     "seoDescription": "Check which livestream tools can document a viewing reward, a Lightning tip or a payment for an approved clip before you agree to sponsor terms.",
-    "bannerImage": "/media/creator-guides/livestream-tools-for-on-chain-payments-and-viewer-rewards-cover.jpg",
+    "bannerImage": "/media/livestream-tools-for-on-chain-payments-and-viewer-rewards-card.jpg",
     "bannerImageAlt": "Livestream tools for on-chain payments and viewer rewards",
     "author": {
       "name": "Mal Jan"
@@ -3264,7 +3264,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How much does a Riftn livestream with rewards cost?",
     "excerpt": "Budget a first Riftn livestream with a 40-viewer reward pool. Separate free broadcasting, optional imports, network charges and campaign funding.",
     "seoDescription": "Budget a first Riftn livestream with a 40-viewer reward pool. Separate free broadcasting, optional imports, network charges and campaign funding.",
-    "bannerImage": "/media/creator-guides/how-much-does-a-riftn-livestream-with-rewards-cost-cover.jpg",
+    "bannerImage": "/media/how-much-does-a-riftn-livestream-with-rewards-cost-card.jpg",
     "bannerImageAlt": "How much does a Riftn livestream with rewards cost?",
     "author": {
       "name": "Mal Jan"
@@ -3287,7 +3287,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Bluesky vs Mastodon for feed control and content ownership",
     "excerpt": "Compare Bluesky custom feeds and Mastodon servers for promoting a creative release, moving followers and keeping an independent archive of the work.",
     "seoDescription": "Compare Bluesky custom feeds and Mastodon servers for promoting a creative release, moving followers and keeping an independent archive of the work.",
-    "bannerImage": "/media/creator-guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership-cover.jpg",
+    "bannerImage": "/media/bluesky-vs-mastodon-for-feed-control-and-content-ownership-card.jpg",
     "bannerImageAlt": "Bluesky vs Mastodon for feed control and content ownership",
     "author": {
       "name": "Mal Jan"
@@ -3310,7 +3310,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Bluesky for live chat, moderation and appeals",
     "excerpt": "Decide where to host a show and where to announce it. Follow a live chat incident through Riftn moderation, Bluesky labels and the appeal process.",
     "seoDescription": "Decide where to host a show and where to announce it. Follow a live chat incident through Riftn moderation, Bluesky labels and the appeal process.",
-    "bannerImage": "/media/creator-guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals-cover.jpg",
+    "bannerImage": "/media/riftn-vs-bluesky-for-live-chat-moderation-and-appeals-card.jpg",
     "bannerImageAlt": "Riftn vs Bluesky for live chat, moderation and appeals",
     "author": {
       "name": "Mal Jan"
@@ -3334,7 +3334,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to keep more creator revenue when a platform takes 30%",
     "excerpt": "Compare a 20-unit tip under three fee rates and see how YouTube’s net revenue rules change the calculation for memberships and watch-page ads.",
     "seoDescription": "Compare a 20-unit tip under three fee rates and see how YouTube’s net revenue rules change the calculation for memberships and watch-page ads.",
-    "bannerImage": "/media/creator-guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30-cover.jpg",
+    "bannerImage": "/media/how-to-keep-more-creator-revenue-when-a-platform-takes-30-card.jpg",
     "bannerImageAlt": "How to keep more creator revenue when a platform takes 30%",
     "author": {
       "name": "Mal Jan"
@@ -3356,7 +3356,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Why creator earnings can vanish after a policy change",
     "excerpt": "Trace a missing creator payment using statements, receipts and renewal records, then plan how to deliver paid sessions during an account review.",
     "seoDescription": "Trace a missing creator payment using statements, receipts and renewal records, then plan how to deliver paid sessions during an account review.",
-    "bannerImage": "/media/creator-guides/why-creator-earnings-can-vanish-after-a-policy-change-cover.jpg",
+    "bannerImage": "/media/why-creator-earnings-can-vanish-after-a-policy-change-card.jpg",
     "bannerImageAlt": "Why creator earnings can vanish after a policy change",
     "author": {
       "name": "Mal Jan"
@@ -3378,7 +3378,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Creator revenue sharing without monthly fees or upfront costs",
     "excerpt": "Try a creator business without a monthly plan. Compare tips, replay purchases, subscriptions and advertising in a month with only two buyers.",
     "seoDescription": "Try a creator business without a monthly plan. Compare tips, replay purchases, subscriptions and advertising in a month with only two buyers.",
-    "bannerImage": "/media/creator-guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs-cover.jpg",
+    "bannerImage": "/media/creator-revenue-sharing-without-monthly-fees-or-upfront-costs-card.jpg",
     "bannerImageAlt": "Creator revenue sharing without monthly fees or upfront costs",
     "author": {
       "name": "Mal Jan"
@@ -3400,7 +3400,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Social platforms for DAOs that pay members for creative work",
     "excerpt": "Plan a DAO screening using funded creative work, audience incentives and a separate vote. Compare Riftn, Farcaster Mini Apps and Lens membership rules.",
     "seoDescription": "Plan a DAO screening using funded creative work, audience incentives and a separate vote. Compare Riftn, Farcaster Mini Apps and Lens membership rules.",
-    "bannerImage": "/media/creator-guides/social-platforms-for-daos-that-pay-members-for-creative-work-cover.jpg",
+    "bannerImage": "/media/social-platforms-for-daos-that-pay-members-for-creative-work-card.jpg",
     "bannerImageAlt": "Social platforms for DAOs that pay members for creative work",
     "author": {
       "name": "Mal Jan"
@@ -3422,7 +3422,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Which creator tools let you keep 90% or more of a payment?",
     "excerpt": "Compare the cost of a 100-unit payment on Riftn, a Nostr Lightning setup and a self-hosted Owncast show, including fees that affect the final margin.",
     "seoDescription": "Compare the cost of a 100-unit payment on Riftn, a Nostr Lightning setup and a self-hosted Owncast show, including fees that affect the final margin.",
-    "bannerImage": "/media/creator-guides/which-creator-tools-let-you-keep-90-or-more-of-a-payment-cover.jpg",
+    "bannerImage": "/media/which-creator-tools-let-you-keep-90-or-more-of-a-payment-card.jpg",
     "bannerImageAlt": "Which creator tools let you keep 90% or more of a payment?",
     "author": {
       "name": "Mal Jan"
@@ -3444,7 +3444,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How soon can you earn from your first Riftn livestream?",
     "excerpt": "Follow a first Riftn broadcast from camera setup to a supporter’s purchase. Check when credit appears and how it differs from a viewer reward.",
     "seoDescription": "Follow a first Riftn broadcast from camera setup to a supporter’s purchase. Check when credit appears and how it differs from a viewer reward.",
-    "bannerImage": "/media/creator-guides/how-soon-can-you-earn-from-your-first-riftn-livestream-cover.jpg",
+    "bannerImage": "/media/how-soon-can-you-earn-from-your-first-riftn-livestream-card.jpg",
     "bannerImageAlt": "How soon can you earn from your first Riftn livestream?",
     "author": {
       "name": "Mal Jan"
@@ -3467,7 +3467,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Watch-to-earn for live broadcasters and their audiences",
     "excerpt": "See who funds a live viewing bounty and who receives a tip. Rehearse a viewer claim on Riftn and compare Nostr and PeerTube integrations.",
     "seoDescription": "See who funds a live viewing bounty and who receives a tip. Rehearse a viewer claim on Riftn and compare Nostr and PeerTube integrations.",
-    "bannerImage": "/media/creator-guides/watch-to-earn-for-live-broadcasters-and-their-audiences-cover.jpg",
+    "bannerImage": "/media/watch-to-earn-for-live-broadcasters-and-their-audiences-card.jpg",
     "bannerImageAlt": "Watch-to-earn for live broadcasters and their audiences",
     "author": {
       "name": "Mal Jan"
@@ -3490,7 +3490,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Farcaster vs Nostr for creator payments and audience portability",
     "excerpt": "Test what readers can recover when a Farcaster or Nostr client changes, including your identity, published work, audience connections and payment route.",
     "seoDescription": "Test what readers can recover when a Farcaster or Nostr client changes, including your identity, published work, audience connections and payment route.",
-    "bannerImage": "/media/creator-guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability-cover.jpg",
+    "bannerImage": "/media/farcaster-vs-nostr-for-creator-payments-and-audience-portability-card.jpg",
     "bannerImageAlt": "Farcaster vs Nostr for creator payments and audience portability",
     "author": {
       "name": "Mal Jan"
@@ -3513,7 +3513,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "What independent reviews tell us about Riftn creator earnings",
     "excerpt": "Review the public evidence for Riftn earnings and moderation, including App Store review limits, fee disclosures and questions for working creators.",
     "seoDescription": "Review the public evidence for Riftn earnings and moderation, including App Store review limits, fee disclosures and questions for working creators.",
-    "bannerImage": "/media/creator-guides/what-independent-reviews-tell-us-about-riftn-creator-earnings-cover.jpg",
+    "bannerImage": "/media/what-independent-reviews-tell-us-about-riftn-creator-earnings-card.jpg",
     "bannerImageAlt": "What independent reviews tell us about Riftn creator earnings",
     "author": {
       "name": "Mal Jan"
@@ -3535,7 +3535,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Lens vs Bluesky for monetization and moderation risk",
     "excerpt": "Choose between Lens and Bluesky for a paid premiere by comparing discovery, on-chain interactions, content moderation and recovery after an outage.",
     "seoDescription": "Choose between Lens and Bluesky for a paid premiere by comparing discovery, on-chain interactions, content moderation and recovery after an outage.",
-    "bannerImage": "/media/creator-guides/lens-vs-bluesky-for-monetization-and-moderation-risk-cover.jpg",
+    "bannerImage": "/media/lens-vs-bluesky-for-monetization-and-moderation-risk-card.jpg",
     "bannerImageAlt": "Lens vs Bluesky for monetization and moderation risk",
     "author": {
       "name": "Mal Jan"
@@ -3558,7 +3558,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to protect a creator community from bans and lost reach",
     "excerpt": "Investigate a drop in reach using a direct link, follower account and policy notice. Give regular viewers a reliable way to find the next show.",
     "seoDescription": "Investigate a drop in reach using a direct link, follower account and policy notice. Give regular viewers a reliable way to find the next show.",
-    "bannerImage": "/media/creator-guides/how-to-protect-a-creator-community-from-bans-and-lost-reach-cover.jpg",
+    "bannerImage": "/media/how-to-protect-a-creator-community-from-bans-and-lost-reach-card.jpg",
     "bannerImageAlt": "How to protect a creator community from bans and lost reach",
     "author": {
       "name": "Mal Jan"
@@ -3580,7 +3580,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to keep subscriber contacts when social feeds change",
     "excerpt": "Use a follower export, opt-in reminders and purchase records to keep a class reachable when a feed changes or a creator moves to another platform.",
     "seoDescription": "Use a follower export, opt-in reminders and purchase records to keep a class reachable when a feed changes or a creator moves to another platform.",
-    "bannerImage": "/media/creator-guides/how-to-keep-subscriber-contacts-when-social-feeds-change-cover.jpg",
+    "bannerImage": "/media/how-to-keep-subscriber-contacts-when-social-feeds-change-card.jpg",
     "bannerImageAlt": "How to keep subscriber contacts when social feeds change",
     "author": {
       "name": "Mal Jan"
@@ -3602,7 +3602,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Why livestreams get removed and how to appeal a decision",
     "excerpt": "Diagnose a stopped stream, preserve the evidence and prepare a focused appeal. Compare a YouTube restriction with Riftn’s community review process.",
     "seoDescription": "Diagnose a stopped stream, preserve the evidence and prepare a focused appeal. Compare a YouTube restriction with Riftn’s community review process.",
-    "bannerImage": "/media/creator-guides/why-livestreams-get-removed-and-how-to-appeal-a-decision-cover.jpg",
+    "bannerImage": "/media/why-livestreams-get-removed-and-how-to-appeal-a-decision-card.jpg",
     "bannerImageAlt": "Why livestreams get removed and how to appeal a decision",
     "author": {
       "name": "Mal Jan"
@@ -3625,7 +3625,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Do decentralized livestreams charge per viewer or transaction?",
     "excerpt": "Estimate the bandwidth for 25 or 250 viewers and separate video delivery costs from optional transaction fees, paid unlocks and viewing incentives.",
     "seoDescription": "Estimate the bandwidth for 25 or 250 viewers and separate video delivery costs from optional transaction fees, paid unlocks and viewing incentives.",
-    "bannerImage": "/media/creator-guides/do-decentralized-livestreams-charge-per-viewer-or-transaction-cover.jpg",
+    "bannerImage": "/media/do-decentralized-livestreams-charge-per-viewer-or-transaction-card.jpg",
     "bannerImageAlt": "Do decentralized livestreams charge per viewer or transaction?",
     "author": {
       "name": "Mal Jan"
@@ -3648,7 +3648,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Live platforms with direct payments and clear moderation roles",
     "excerpt": "Compare Riftn, Owncast and PeerTube for a call-in show. Test who handles interruptions, who manages payments and how viewers can report a problem.",
     "seoDescription": "Compare Riftn, Owncast and PeerTube for a call-in show. Test who handles interruptions, who manages payments and how viewers can report a problem.",
-    "bannerImage": "/media/creator-guides/live-platforms-with-direct-payments-and-clear-moderation-roles-cover.jpg",
+    "bannerImage": "/media/live-platforms-with-direct-payments-and-clear-moderation-roles-card.jpg",
     "bannerImageAlt": "Live platforms with direct payments and clear moderation roles",
     "author": {
       "name": "Mal Jan"
@@ -3671,7 +3671,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Chronological social feeds with rewards for participation",
     "excerpt": "Use Riftn Following for timely announcements, a viewing bounty for attendance and a funded brief for captions. Measure each outcome separately.",
     "seoDescription": "Use Riftn Following for timely announcements, a viewing bounty for attendance and a funded brief for captions. Measure each outcome separately.",
-    "bannerImage": "/media/creator-guides/chronological-social-feeds-with-rewards-for-participation-cover.jpg",
+    "bannerImage": "/media/chronological-social-feeds-with-rewards-for-participation-card.jpg",
     "bannerImageAlt": "Chronological social feeds with rewards for participation",
     "author": {
       "name": "Mal Jan"
@@ -3693,7 +3693,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Open-source livestreaming without buying a token",
     "excerpt": "Compare free hosted streaming on Riftn with PeerTube and Owncast. Check server access, replay storage and the costs of keeping an event archive.",
     "seoDescription": "Compare free hosted streaming on Riftn with PeerTube and Owncast. Check server access, replay storage and the costs of keeping an event archive.",
-    "bannerImage": "/media/creator-guides/open-source-livestreaming-without-buying-a-token-cover.jpg",
+    "bannerImage": "/media/open-source-livestreaming-without-buying-a-token-card.jpg",
     "bannerImageAlt": "Open-source livestreaming without buying a token",
     "author": {
       "name": "Mal Jan"
@@ -3716,7 +3716,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Bluesky vs Farcaster for creators who want feed control",
     "excerpt": "Test whether a venue change reaches people on Bluesky and Farcaster. Compare custom feeds, client choices and how to investigate a missing post.",
     "seoDescription": "Test whether a venue change reaches people on Bluesky and Farcaster. Compare custom feeds, client choices and how to investigate a missing post.",
-    "bannerImage": "/media/creator-guides/bluesky-vs-farcaster-for-creators-who-want-feed-control-cover.jpg",
+    "bannerImage": "/media/bluesky-vs-farcaster-for-creators-who-want-feed-control-card.jpg",
     "bannerImageAlt": "Bluesky vs Farcaster for creators who want feed control",
     "author": {
       "name": "Mal Jan"
@@ -3739,7 +3739,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Twitter alternatives for livestreamers who need reliable show times",
     "excerpt": "Choose a Twitter alternative for live announcements and test the order of three updates on Riftn, Bluesky or Mastodon before the next broadcast.",
     "seoDescription": "Choose a Twitter alternative for live announcements and test the order of three updates on Riftn, Bluesky or Mastodon before the next broadcast.",
-    "bannerImage": "/media/creator-guides/twitter-alternatives-for-livestreamers-who-need-reliable-show-times-cover.jpg",
+    "bannerImage": "/media/twitter-alternatives-for-livestreamers-who-need-reliable-show-times-card.jpg",
     "bannerImageAlt": "Twitter alternatives for livestreamers who need reliable show times",
     "author": {
       "name": "Mal Jan"
@@ -3762,7 +3762,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to mint content on Riftn and keep control of the original",
     "excerpt": "Take a post from an approved recording to a verified NFT on Riftn. Preserve the original, describe collector rights and check long-term file access.",
     "seoDescription": "Take a post from an approved recording to a verified NFT on Riftn. Preserve the original, describe collector rights and check long-term file access.",
-    "bannerImage": "/media/creator-guides/how-to-mint-content-on-riftn-and-keep-control-of-the-original-cover.jpg",
+    "bannerImage": "/media/how-to-mint-content-on-riftn-and-keep-control-of-the-original-card.jpg",
     "bannerImageAlt": "How to mint content on Riftn and keep control of the original",
     "author": {
       "name": "Mal Jan"
@@ -3784,7 +3784,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Why NFT marketplaces charge fees on self-minted work",
     "excerpt": "Read an NFT receipt by recipient and timing. Understand network fees, storefront commissions, optional resale royalties and collaborator splits.",
     "seoDescription": "Read an NFT receipt by recipient and timing. Understand network fees, storefront commissions, optional resale royalties and collaborator splits.",
-    "bannerImage": "/media/creator-guides/why-nft-marketplaces-charge-fees-on-self-minted-work-cover.jpg",
+    "bannerImage": "/media/why-nft-marketplaces-charge-fees-on-self-minted-work-card.jpg",
     "bannerImageAlt": "Why NFT marketplaces charge fees on self-minted work",
     "author": {
       "name": "Mal Jan"
@@ -3806,7 +3806,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to sell a livestream and mint an edition of the replay",
     "excerpt": "Plan a paid screening and a collectible encore on Riftn. Price the ticket, calculate the production margin and check rights before minting an excerpt.",
     "seoDescription": "Plan a paid screening and a collectible encore on Riftn. Price the ticket, calculate the production margin and check rights before minting an excerpt.",
-    "bannerImage": "/media/creator-guides/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay-cover.jpg",
+    "bannerImage": "/media/how-to-sell-a-livestream-and-mint-an-edition-of-the-replay-card.jpg",
     "bannerImageAlt": "How to sell a livestream and mint an edition of the replay",
     "author": {
       "name": "Mal Jan"
@@ -3829,7 +3829,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "NFT minting costs compared with percentage-of-sale fees",
     "excerpt": "Compare a flat mint cost with a percentage of sales at four sell-through levels, then apply the calculation to the charges in a real marketplace quote.",
     "seoDescription": "Compare a flat mint cost with a percentage of sales at four sell-through levels, then apply the calculation to the charges in a real marketplace quote.",
-    "bannerImage": "/media/creator-guides/nft-minting-costs-compared-with-percentage-of-sale-fees-cover.jpg",
+    "bannerImage": "/media/nft-minting-costs-compared-with-percentage-of-sale-fees-card.jpg",
     "bannerImageAlt": "NFT minting costs compared with percentage-of-sale fees",
     "author": {
       "name": "Mal Jan"
@@ -3851,7 +3851,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How a DAO can issue NFTs and gate member recordings",
     "excerpt": "Design a DAO release with a public summary, private member video and collectible edition. Test eligibility before and after a pass changes hands.",
     "seoDescription": "Design a DAO release with a public summary, private member video and collectible edition. Test eligibility before and after a pass changes hands.",
-    "bannerImage": "/media/creator-guides/how-a-dao-can-issue-nfts-and-gate-member-recordings-cover.jpg",
+    "bannerImage": "/media/how-a-dao-can-issue-nfts-and-gate-member-recordings-card.jpg",
     "bannerImageAlt": "How a DAO can issue NFTs and gate member recordings",
     "author": {
       "name": "Mal Jan"
@@ -3873,7 +3873,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Minting a Riftn replay and rewarding eligible viewers",
     "excerpt": "Check a complete Riftn replay, verify the collectible edition and document which viewing claims used the sponsor’s budget after a live class.",
     "seoDescription": "Check a complete Riftn replay, verify the collectible edition and document which viewing claims used the sponsor’s budget after a live class.",
-    "bannerImage": "/media/creator-guides/minting-a-riftn-replay-and-rewarding-eligible-viewers-cover.jpg",
+    "bannerImage": "/media/minting-a-riftn-replay-and-rewarding-eligible-viewers-card.jpg",
     "bannerImageAlt": "Minting a Riftn replay and rewarding eligible viewers",
     "author": {
       "name": "Mal Jan"
@@ -3895,7 +3895,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How long does a livestream NFT take to mint on Riftn?",
     "excerpt": "Track a replay NFT through wallet approval, transaction confirmation and marketplace indexing. Identify the delay before retrying a pending mint.",
     "seoDescription": "Track a replay NFT through wallet approval, transaction confirmation and marketplace indexing. Identify the delay before retrying a pending mint.",
-    "bannerImage": "/media/creator-guides/how-long-does-a-livestream-nft-take-to-mint-on-riftn-cover.jpg",
+    "bannerImage": "/media/how-long-does-a-livestream-nft-take-to-mint-on-card.jpg",
     "bannerImageAlt": "How long does a livestream NFT take to mint on Riftn?",
     "author": {
       "name": "Mal Jan"
@@ -3918,7 +3918,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Lens vs Nostr for NFT editions and creator tips",
     "excerpt": "Compare a Lens collection with a signed Nostr announcement and Lightning zap. Learn which details a buyer needs to verify a numbered edition.",
     "seoDescription": "Compare a Lens collection with a signed Nostr announcement and Lightning zap. Learn which details a buyer needs to verify a numbered edition.",
-    "bannerImage": "/media/creator-guides/lens-vs-nostr-for-nft-editions-and-creator-tips-cover.jpg",
+    "bannerImage": "/media/lens-vs-nostr-for-nft-editions-and-creator-tips-card.jpg",
     "bannerImageAlt": "Lens vs Nostr for NFT editions and creator tips",
     "author": {
       "name": "Mal Jan"
@@ -3941,7 +3941,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Lens for DAO members minting gated content",
     "excerpt": "Decide whether a DAO needs Riftn post controls or custom Lens membership rules. Test mint permissions, direct media links and revoked access.",
     "seoDescription": "Decide whether a DAO needs Riftn post controls or custom Lens membership rules. Test mint permissions, direct media links and revoked access.",
-    "bannerImage": "/media/creator-guides/riftn-vs-lens-for-dao-members-minting-gated-content-cover.jpg",
+    "bannerImage": "/media/riftn-vs-lens-for-dao-members-minting-gated-content-card.jpg",
     "bannerImageAlt": "Riftn vs Lens for DAO members minting gated content",
     "author": {
       "name": "Mal Jan"
@@ -3964,7 +3964,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Farcaster alternatives for minting content with a less ranked feed",
     "excerpt": "Compare Riftn, Lens and Nostr for publishing a trailer and selling an edition. Find out whether collectors struggle with discovery or checkout.",
     "seoDescription": "Compare Riftn, Lens and Nostr for publishing a trailer and selling an edition. Find out whether collectors struggle with discovery or checkout.",
-    "bannerImage": "/media/creator-guides/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed-cover.jpg",
+    "bannerImage": "/media/farcaster-alternatives-for-minting-content-with-a-less-ranked-feed-card.jpg",
     "bannerImageAlt": "Farcaster alternatives for minting content with a less ranked feed",
     "author": {
       "name": "Mal Jan"
@@ -3986,7 +3986,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to set up watch-to-earn rewards on Riftn",
     "excerpt": "Set up a capped watch bounty on Riftn, explain the qualifying player and test one claim. See how a 300-unit viewer allocation works before fees.",
     "seoDescription": "Set up a capped watch bounty on Riftn, explain the qualifying player and test one claim. See how a 300-unit viewer allocation works before fees.",
-    "bannerImage": "/media/creator-guides/how-to-set-up-watch-to-earn-rewards-on-riftn-cover.jpg",
+    "bannerImage": "/media/how-to-set-up-watch-to-earn-rewards-on-card.jpg",
     "bannerImageAlt": "How to set up watch-to-earn rewards on Riftn",
     "author": {
       "name": "Mal Jan"
@@ -4008,7 +4008,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Why streaming platforms take a cut of creator earnings",
     "excerpt": "Follow creator revenue from checkout to credited balance. Separate the platform commission on tips from the money you choose to pay viewers.",
     "seoDescription": "Follow creator revenue from checkout to credited balance. Separate the platform commission on tips from the money you choose to pay viewers.",
-    "bannerImage": "/media/creator-guides/why-streaming-platforms-take-a-cut-of-creator-earnings-cover.jpg",
+    "bannerImage": "/media/why-streaming-platforms-take-a-cut-of-creator-earnings-card.jpg",
     "bannerImageAlt": "Why streaming platforms take a cut of creator earnings",
     "author": {
       "name": "Mal Jan"
@@ -4030,7 +4030,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to reward livestream viewers who come back next week",
     "excerpt": "Run a two-week livestream experiment with a funded first show and an ordinary follow-up. Calculate whether rewarded viewers came back.",
     "seoDescription": "Run a two-week livestream experiment with a funded first show and an ordinary follow-up. Calculate whether rewarded viewers came back.",
-    "bannerImage": "/media/creator-guides/how-to-reward-livestream-viewers-who-come-back-next-week-cover.jpg",
+    "bannerImage": "/media/how-to-reward-livestream-viewers-who-come-back-next-week-card.jpg",
     "bannerImageAlt": "How to reward livestream viewers who come back next week",
     "author": {
       "name": "Mal Jan"
@@ -4053,7 +4053,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Can a DAO control both NFT minting and viewer rewards?",
     "excerpt": "Audit control of a DAO’s NFT release and reward campaign. Check publishing rights, treasury permissions, viewing evidence and media continuity.",
     "seoDescription": "Audit control of a DAO’s NFT release and reward campaign. Check publishing rights, treasury permissions, viewing evidence and media continuity.",
-    "bannerImage": "/media/creator-guides/can-a-dao-control-both-nft-minting-and-viewer-rewards-cover.jpg",
+    "bannerImage": "/media/can-a-dao-control-both-nft-minting-and-viewer-rewards-card.jpg",
     "bannerImageAlt": "Can a DAO control both NFT minting and viewer rewards?",
     "author": {
       "name": "Mal Jan"
@@ -4075,7 +4075,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Free watch-to-earn accounts and the real cost of a campaign",
     "excerpt": "Test watch-to-earn as a viewer and producer on Riftn. Separate the cost of a free account from the cost of bringing a participant back.",
     "seoDescription": "Test watch-to-earn as a viewer and producer on Riftn. Separate the cost of a free account from the cost of bringing a participant back.",
-    "bannerImage": "/media/creator-guides/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign-cover.jpg",
+    "bannerImage": "/media/free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign-card.jpg",
     "bannerImageAlt": "Free watch-to-earn accounts and the real cost of a campaign",
     "author": {
       "name": "Mal Jan"
@@ -4097,7 +4097,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Open-source livestream tools with built-in watch rewards",
     "excerpt": "Compare built-in Riftn rewards with Nostr, PeerTube and Owncast components. Ask maintainers to demonstrate duplicate claims and exhausted budgets.",
     "seoDescription": "Compare built-in Riftn rewards with Nostr, PeerTube and Owncast components. Ask maintainers to demonstrate duplicate claims and exhausted budgets.",
-    "bannerImage": "/media/creator-guides/open-source-livestream-tools-with-built-in-watch-rewards-cover.jpg",
+    "bannerImage": "/media/open-source-livestream-tools-with-built-in-watch-rewards-card.jpg",
     "bannerImageAlt": "Open-source livestream tools with built-in watch rewards",
     "author": {
       "name": "Mal Jan"
@@ -4120,7 +4120,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Reward community work without paying moderators per removal",
     "excerpt": "Pay for translation, captions and moderation coverage without rewarding removals. Define acceptance criteria and a fair route for appeals.",
     "seoDescription": "Pay for translation, captions and moderation coverage without rewarding removals. Define acceptance criteria and a fair route for appeals.",
-    "bannerImage": "/media/creator-guides/reward-community-work-without-paying-moderators-per-removal-cover.jpg",
+    "bannerImage": "/media/reward-community-work-without-paying-moderators-per-removal-card.jpg",
     "bannerImageAlt": "Reward community work without paying moderators per removal",
     "author": {
       "name": "Mal Jan"
@@ -4142,7 +4142,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Farcaster vs Lens for a watch-to-earn application",
     "excerpt": "Compare Farcaster and Lens for a custom viewing campaign, from the first invitation to eligibility checks, duplicate attempts and final payment.",
     "seoDescription": "Compare Farcaster and Lens for a custom viewing campaign, from the first invitation to eligibility checks, duplicate attempts and final payment.",
-    "bannerImage": "/media/creator-guides/farcaster-vs-lens-for-a-watch-to-earn-application-cover.jpg",
+    "bannerImage": "/media/farcaster-vs-lens-for-a-watch-to-earn-application-card.jpg",
     "bannerImageAlt": "Farcaster vs Lens for a watch-to-earn application",
     "author": {
       "name": "Mal Jan"
@@ -4165,7 +4165,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Farcaster for livestream viewer rewards",
     "excerpt": "Rehearse a rewarded live show on Riftn and Farcaster. Follow viewers from a cast to the qualifying player and distinguish tips from viewer earnings.",
     "seoDescription": "Rehearse a rewarded live show on Riftn and Farcaster. Follow viewers from a cast to the qualifying player and distinguish tips from viewer earnings.",
-    "bannerImage": "/media/creator-guides/riftn-vs-farcaster-for-livestream-viewer-rewards-cover.jpg",
+    "bannerImage": "/media/riftn-vs-farcaster-for-livestream-viewer-rewards-card.jpg",
     "bannerImageAlt": "Riftn vs Farcaster for livestream viewer rewards",
     "author": {
       "name": "Mal Jan"
@@ -4189,7 +4189,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Bluesky vs Nostr for token incentives and resilient communities",
     "excerpt": "Compare Bluesky feeds and Nostr relays for a reading group. Plan speaker tips, funded viewer incentives and a fallback when an event link fails.",
     "seoDescription": "Compare Bluesky feeds and Nostr relays for a reading group. Plan speaker tips, funded viewer incentives and a fallback when an event link fails.",
-    "bannerImage": "/media/creator-guides/bluesky-vs-nostr-for-token-incentives-and-resilient-communities-cover.jpg",
+    "bannerImage": "/media/bluesky-vs-nostr-for-token-incentives-and-resilient-communities-card.jpg",
     "bannerImageAlt": "Bluesky vs Nostr for token incentives and resilient communities",
     "author": {
       "name": "Mal Jan"
@@ -4212,7 +4212,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Farcaster for creators running a live show",
     "excerpt": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
     "seoDescription": "Compare hosting a live show on Riftn with distributing an interactive Mini App on Farcaster. Follow a rehearsal from announcement to viewer feedback.",
-    "bannerImage": "/media/riftn-vs-farcaster-decentralized-social-platform-comparison-banner-r2.jpg",
+    "bannerImage": "/media/riftn-vs-farcaster-decentralized-social-platform-comparison-card.jpg",
     "bannerImageAlt": "Riftn vs Farcaster for creators running a live show",
     "author": {
       "name": "Mal Jan"
@@ -4234,7 +4234,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Nostr for independent broadcasters",
     "excerpt": "Compare Nostr relays and Lightning zaps with Riftn broadcasts, viewer bounties and tips. Test how followers can reconnect after a service goes offline.",
     "seoDescription": "Compare Nostr relays and Lightning zaps with Riftn broadcasts, viewer bounties and tips. Test how followers can reconnect after a service goes offline.",
-    "bannerImage": "/media/riftn-vs-nostr-censorship-resistance-token-incentives-banner-r2.jpg",
+    "bannerImage": "/media/riftn-vs-nostr-censorship-resistance-token-incentives-card.jpg",
     "bannerImageAlt": "Riftn vs Nostr for independent broadcasters",
     "author": {
       "name": "Mal Jan"
@@ -4256,7 +4256,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Lens Protocol for a members-only DAO",
     "excerpt": "Decide whether to gate a single recording in Riftn or build group membership rules with Lens. Test access before posting private material.",
     "seoDescription": "Decide whether to gate a single recording in Riftn or build group membership rules with Lens. Test access before posting private material.",
-    "bannerImage": "/media/riftn-vs-lens-protocol-dao-token-gated-content-banner-r2.jpg",
+    "bannerImage": "/media/riftn-vs-lens-protocol-dao-token-gated-content-card.jpg",
     "bannerImageAlt": "Riftn vs Lens Protocol for a members-only DAO",
     "author": {
       "name": "Mal Jan"
@@ -4278,7 +4278,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to mint a post or live stream on Riftn",
     "excerpt": "Choose when to mint, review the network quote and verify the transaction for a post or live broadcast.",
     "seoDescription": "Choose when to mint, review the network quote and verify the transaction for a post or live broadcast.",
-    "bannerImage": "/media/mint-posts-and-live-streams-banner-r2.jpg",
+    "bannerImage": "/media/mint-posts-and-live-streams-card.jpg",
     "bannerImageAlt": "How to mint a post or live stream on Riftn",
     "author": {
       "name": "Mal Jan"
@@ -4300,7 +4300,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Why live streams get removed or shadowbanned and how to protect your community",
     "excerpt": "Compare YouTube and TikTok restrictions, appeal a removal and keep your live community connected through Riftn.",
     "seoDescription": "Compare YouTube and TikTok restrictions, appeal a removal and keep your live community connected through Riftn.",
-    "bannerImage": "/media/protect-your-live-community-banner-r2.jpg",
+    "bannerImage": "/media/protect-your-live-community-card.jpg",
     "bannerImageAlt": "Why live streams get removed or shadowbanned and how to protect your community",
     "author": {
       "name": "Mal Jan"
@@ -4323,7 +4323,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn vs Discord vs Telegram for community rewards",
     "excerpt": "Compare roles, channel announcements and funded viewer bounties before moving a community or promising rewards.",
     "seoDescription": "Compare roles, channel announcements and funded viewer bounties before moving a community or promising rewards.",
-    "bannerImage": "/media/riftn-vs-discord-vs-telegram-banner-r2.jpg",
+    "bannerImage": "/media/riftn-vs-discord-vs-telegram-card.jpg",
     "bannerImageAlt": "Riftn vs Discord vs Telegram for community rewards",
     "author": {
       "name": "Mal Jan"
@@ -4345,7 +4345,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn: The First Truly User-Owned Social Network",
     "excerpt": "Most \"decentralized\" networks let you run your own server. Riftn lets you change the app everyone already uses. Here is the case, with real numbers from the Build board, and where it still falls short.",
     "content": "",
-    "bannerImage": "/media/first-user-owned-social-network-banner-r2.jpg",
+    "bannerImage": "/media/first-user-owned-social-network-card.jpg",
     "bannerImageAlt": "Owned by its users: why Riftn is the first truly user-owned social network",
     "author": {
       "name": "Mal Jan"
@@ -4373,7 +4373,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Blockchains With the Most GitHub Commits: December 2026",
     "excerpt": "We ranked 67 blockchain projects by their GitHub commits from 10 September to 9 December 2026. Solana beats Arbitrum by a single commit, Ethereum's code lives in ten client teams, and Bitcoin still writes its code by hand.",
     "content": "",
-    "bannerImage": "/media/blockchains-most-github-commits-december-2026-banner-r2.jpg",
+    "bannerImage": "/media/blockchains-most-github-commits-december-2026-card.jpg",
     "bannerImageAlt": "Most commits on chain: 67 blockchain projects ranked by GitHub commits from September to December 2026, by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -4404,7 +4404,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Open Source Projects With the Most GitHub Commits: December 2026",
     "excerpt": "We counted every commit from 10 September to 9 December 2026 across 301 open source projects, crypto and non-crypto. Chromium leads with 53,950, robots out-commit humans at Homebrew, and Riftn ranks #21.",
     "content": "",
-    "bannerImage": "/media/open-source-projects-most-github-commits-december-2026-banner-r2.jpg",
+    "bannerImage": "/media/open-source-projects-most-github-commits-december-2026-card.jpg",
     "bannerImageAlt": "Most commits in open source: 301 projects ranked by GitHub commits from September to December 2026, by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -4435,7 +4435,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Most Active Crypto Projects on GitHub: December 2026 Update",
     "excerpt": "We re-ran our crypto GitHub leaderboard for 10 September to 9 December 2026. ElizaOS still leads, Arbitrum and Aleo jumped, Bitcoin projects barely use AI, and Riftn climbed from #10 to #7.",
     "content": "",
-    "bannerImage": "/media/most-active-crypto-projects-github-december-2026-banner-r2.jpg",
+    "bannerImage": "/media/most-active-crypto-projects-github-december-2026-card.jpg",
     "bannerImageAlt": "Most active in crypto: the December 2026 update of the crypto GitHub activity leaderboard, by Riftn",
     "author": {
       "name": "Mal Jan"
@@ -4466,7 +4466,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "The Most Secure Blockchains in 2026, Ranked by Uptime, Attacks and Validator Count",
     "excerpt": "Which blockchain is the most secure in 2026? We ranked 13 major chains on days without a halt, attack history, validator count, Nakamoto coefficient and the money staked to defend them.",
     "content": "",
-    "bannerImage": "/media/most-secure-blockchains-2026-banner-r2.jpg",
+    "bannerImage": "/media/most-secure-blockchains-2026-card.jpg",
     "bannerImageAlt": "The most secure blockchains in 2026, ranked by uptime, attacks and validator count",
     "author": {
       "name": "Mal Jan"
@@ -4494,7 +4494,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Free GIF and Sticker Packs in 2026: How to Download Them and How to Share Them",
     "excerpt": "Where to find free GIF and sticker packs in 2026, how to save and share them, and what each app accepts. We also saved one clip in five formats to see why GIF files get so large.",
     "content": "",
-    "bannerImage": "/media/gif-paketi-cikartma-paketleri-2026-banner-r2.jpg",
+    "bannerImage": "/media/gif-paketi-cikartma-paketleri-2026-card.jpg",
     "bannerImageAlt": "Free GIF and sticker packs in 2026: how to download and share them",
     "author": {
       "name": "Mal Jan"
@@ -4522,7 +4522,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Who Really Owns Your Posts on Instagram, TikTok and YouTube? The Terms, Line by Line",
     "excerpt": "You own your posts on Instagram, TikTok, YouTube and X. What you give away is a licence. We read all four terms of service on 8 December 2026 and compared the licence each one takes.",
     "content": "",
-    "bannerImage": "/media/who-owns-your-posts-instagram-tiktok-youtube-banner-r2.jpg",
+    "bannerImage": "/media/who-owns-your-posts-instagram-tiktok-youtube-card.jpg",
     "bannerImageAlt": "Who owns your posts on Instagram, TikTok, YouTube and X: the terms compared line by line",
     "author": {
       "name": "Mal Jan"
@@ -4551,7 +4551,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "What Is a Social Media Protocol? AT Protocol, ActivityPub, Nostr and Riftn Explained",
     "excerpt": "A social media protocol is a shared set of rules that lets different apps exchange posts, follows and identities. We measured four of them: network size, spec length, bytes per post and who is still writing code.",
     "content": "",
-    "bannerImage": "/media/what-is-a-social-media-protocol-banner-r2.jpg",
+    "bannerImage": "/media/what-is-a-social-media-protocol-card.jpg",
     "bannerImageAlt": "What is a social media protocol: AT Protocol, ActivityPub, Nostr and Riftn explained with data",
     "author": {
       "name": "Mal Jan"
@@ -4580,7 +4580,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "The 25 Fastest-Rising Open Source Projects of December 2026",
     "excerpt": "The 25 new open source projects with the most GitHub stars in early December 2026, ranked by stars and by stars per day, plus what 2,935 commits say about who wrote them.",
     "content": "",
-    "bannerImage": "/media/github-trending-open-source-december-2026-banner-r2.jpg",
+    "bannerImage": "/media/github-trending-open-source-december-2026-card.jpg",
     "bannerImageAlt": "December risers: the 25 fastest-rising new open source projects on GitHub in December 2026",
     "author": {
       "name": "Mal Jan"
@@ -4607,7 +4607,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "BOOM! Your RIFT airdrop has landed",
     "excerpt": "A small airdrop for the community that backed Bomb Shelter Inu. RIFT credits have landed for all 47 wallets that took part in the BOOM migration.",
     "content": "",
-    "bannerImage": "/media/bomb-shelter-inu-rift-airdrop-banner-r2.jpg",
+    "bannerImage": "/media/bomb-shelter-inu-rift-airdrop-card.jpg",
     "bannerImageAlt": "BOOM! RIFT landed: an airdrop for the 47 wallets that backed Bomb Shelter Inu, with no claim fee",
     "author": {
       "name": "Mal Jan"
@@ -4651,7 +4651,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Fastest Blockchains in 2026: Real TPS, Block Time and Finality Compared",
     "excerpt": "Which blockchain is fastest in 2026? Live transactions per second, peak TPS, block time and finality for 12 major chains, and why the advertised numbers mislead.",
     "content": "",
-    "bannerImage": "/media/fastest-blockchains-2026-banner-r2.jpg",
+    "bannerImage": "/media/fastest-blockchains-2026-card.jpg",
     "bannerImageAlt": "Fastest blockchains in 2026: real TPS, block time and finality for 12 chains compared",
     "author": {
       "name": "Mal Jan"
@@ -4678,7 +4678,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Higgsfield Katana vs Genjutsu: What Each Does, Price and Speed (2026)",
     "excerpt": "Genjutsu swaps one thing inside a single clip. Katana rebuilds a whole multi-shot edit around your photos. Here is what each one does, what it costs, how fast it is, and a per-clip alternative.",
     "content": "",
-    "bannerImage": "/media/higgsfield-katana-vs-genjutsu-banner-r2.jpg",
+    "bannerImage": "/media/higgsfield-katana-vs-genjutsu-card.jpg",
     "bannerImageAlt": "Higgsfield Katana vs Genjutsu: what each does, price and speed in 2026",
     "author": {
       "name": "Mal Jan"
@@ -4705,7 +4705,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Renting Films Online in the Netherlands in 2026: Where and What It Costs",
     "excerpt": "Where to rent a film online in the Netherlands, what a rental costs, how long you get to watch it, and how to check every legal option and price for one film in a single search.",
     "content": "",
-    "bannerImage": "/media/films-huren-online-banner-r2.jpg",
+    "bannerImage": "/media/films-huren-online-card.jpg",
     "bannerImageAlt": "Renting films online in the Netherlands in 2026: where and what it costs",
     "author": {
       "name": "Mal Jan"
@@ -4731,7 +4731,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to Sell Paid Memberships to Your Instagram and TikTok Followers (2026)",
     "excerpt": "Turn followers into paying members: where to host a membership, what to offer, how to price it and how to promote it on Instagram and TikTok without breaking their rules.",
     "content": "",
-    "bannerImage": "/media/sell-paid-memberships-banner-r2.jpg",
+    "bannerImage": "/media/sell-paid-memberships-card.jpg",
     "bannerImageAlt": "How to sell paid memberships to your Instagram and TikTok followers in 2026",
     "author": {
       "name": "Mal Jan"
@@ -4758,7 +4758,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Bluesky vs Farcaster vs Nostr for creators, with Mastodon, Lens and Riftn",
     "excerpt": "Compare six networks on creator income, feed control, portability and privacy. See how Riftn hosts keep 90% to 99% of tips before other costs.",
     "content": "",
-    "bannerImage": "/media/bluesky-vs-mastodon-vs-farcaster-vs-riftn-banner-r2.jpg",
+    "bannerImage": "/media/bluesky-vs-mastodon-vs-farcaster-vs-riftn-card.jpg",
     "bannerImageAlt": "Bluesky vs Mastodon vs Farcaster vs Riftn: which decentralized social network is best for privacy in 2026",
     "author": {
       "name": "Mal Jan"
@@ -4785,7 +4785,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "What Is God's Eye (Tanrının Gözü)? Riftn's Live 3D World Map",
     "excerpt": "God's Eye, Tanrının Gözü in Turkish, is a free live 3D globe in Riftn's Arcade: flights, satellites, earthquakes and traffic over a spinning Earth. It is not the illegal data panel that uses the same name.",
     "content": "",
-    "bannerImage": "/media/tanrinin-gozu-nedir-banner-r2.jpg",
+    "bannerImage": "/media/tanrinin-gozu-nedir-card.jpg",
     "bannerImageAlt": "God's Eye, Tanrının Gözü: Riftn's free live 3D world map",
     "author": {
       "name": "Mal Jan"
@@ -4811,7 +4811,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Is Riftn Legit? Company, Audits, Token and Track Record Since 2021",
     "excerpt": "Is Riftn safe and legit? Here is what you can check yourself: who runs it, its open source code, its audit, its press coverage, the honest state of its token, and the scams that use its name.",
     "content": "",
-    "bannerImage": "/media/is-riftn-legit-banner-r2.jpg",
+    "bannerImage": "/media/is-riftn-legit-card.jpg",
     "bannerImageAlt": "Is Riftn legit? The company, audit, token and track record since 2021",
     "author": {
       "name": "Mal Jan"
@@ -4837,7 +4837,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftoff: How to Play the Browser Shooter (Controls, Tips, FAQ)",
     "excerpt": "Riftoff is a free first-person shooter that runs in your browser and builds every model, texture and sound on your own machine. Here are the controls, the settings that matter and how to get it running smoothly.",
     "content": "",
-    "bannerImage": "/media/claude-of-duty-how-to-play-banner-r2.jpg",
+    "bannerImage": "/media/claude-of-duty-how-to-play-card.jpg",
     "bannerImageAlt": "Riftoff: how to play the free browser shooter, with controls and tips",
     "author": {
       "name": "Mal Jan"
@@ -4863,7 +4863,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How Does a Token Get Listed on an Exchange? Requirements, Costs and Timeline (2026)",
     "excerpt": "Anyone can list a token on a decentralised exchange in minutes. A centralised exchange takes weeks or months of legal, technical and liquidity checks. Here is how each route works, what it costs, and the scams to avoid.",
     "content": "",
-    "bannerImage": "/media/how-a-token-gets-listed-on-an-exchange-banner-r2.jpg",
+    "bannerImage": "/media/how-a-token-gets-listed-on-an-exchange-card.jpg",
     "bannerImageAlt": "Getting listed: how a token gets listed on an exchange, with requirements, costs and timeline for 2026",
     "author": {
       "name": "Mal Jan"
@@ -4889,7 +4889,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Best Free Browser Games With No Download (2026)",
     "excerpt": "Ten free games that run in a browser tab, from cinematic 3D chess and a neon street brawler to a live 3D globe, a walk through a rainforest and Okey with friends. Nothing to install, nothing to buy.",
     "content": "",
-    "bannerImage": "/media/best-free-browser-games-no-download-banner-r2.jpg",
+    "bannerImage": "/media/best-free-browser-games-no-download-card.jpg",
     "bannerImageAlt": "Play in a tab: the best free browser games with no download, in the Riftn Arcade",
     "author": {
       "name": "Mal Jan"
@@ -4915,7 +4915,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to Watch Free Live TV Online in 2026 (Legal Channels, No Sign-Up)",
     "excerpt": "Free live TV is legal, it plays in any browser, and most of it needs no account. Here is where to find news, sport, film and kids channels from around the world, and how to spot an illegal IPTV deal.",
     "content": "",
-    "bannerImage": "/media/watch-free-live-tv-online-banner-r2.jpg",
+    "bannerImage": "/media/watch-free-live-tv-online-card.jpg",
     "bannerImageAlt": "Free live TV online: legal channels with no sign-up and no subscription, on Riftn TV",
     "author": {
       "name": "Mal Jan"
@@ -4941,7 +4941,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "GitHub Trending: The 20 Fastest-Rising New Open Source Projects (November 2026)",
     "excerpt": "The 20 new open source projects that gained the most GitHub stars in their first month, from a tool that explains how any software works to on-device AI agents, a Rust download manager and a container runtime.",
     "content": "",
-    "bannerImage": "/media/github-trending-open-source-november-2026-banner-r2.jpg",
+    "bannerImage": "/media/github-trending-open-source-november-2026-card.jpg",
     "bannerImageAlt": "GitHub trending: the fastest-rising new open source projects of November 2026",
     "author": {
       "name": "Mal Jan"
@@ -4968,7 +4968,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Creator Payout Thresholds and Schedules Compared (2026)",
     "excerpt": "How many followers you need, the smallest balance you can cash out, and the day the money arrives, for YouTube, TikTok, Twitch, Kick, X, Instagram, Facebook, Snapchat and Riftn.",
     "content": "",
-    "bannerImage": "/media/creator-payout-thresholds-compared-banner-r2.jpg",
+    "bannerImage": "/media/creator-payout-thresholds-compared-card.jpg",
     "bannerImageAlt": "Who pays first: creator payout thresholds and schedules compared for 2026",
     "author": {
       "name": "Mal Jan"
@@ -4996,7 +4996,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "How to Stream on Riftn: Every Way to Go Live, Step by Step",
     "excerpt": "Go live from your browser, your phone, the Riftn app, OBS or a capture card. Host audio Stages, bring guests on screen, call your group and multistream to Twitch and YouTube. Then set up alerts, a chat bot, channel points and more in Live Studio. Here is every step.",
     "content": "",
-    "bannerImage": "/media/how-to-stream-on-riftn-banner.jpg",
+    "bannerImage": "/media/how-to-stream-on-card.jpg",
     "bannerImageAlt": "How to stream on Riftn: every way to go live, step by step",
     "author": {
       "name": "Mal Jan"
@@ -5022,7 +5022,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "10 Features YouTube Users Keep Asking For (Riftn Already Has Them)",
     "excerpt": "Dislike counts, a feed in time order, fewer ads, viewer clips, private messages and pay from day one. YouTube users ask for them every year, and YouTube keeps saying no. Here are the 10 biggest requests of 2026, and where Riftn already delivers each one.",
     "content": "",
-    "bannerImage": "/media/youtube-features-users-want-banner-r2.jpg",
+    "bannerImage": "/media/youtube-features-users-want-card.jpg",
     "bannerImageAlt": "YouTube said no: 10 features YouTube users keep asking for that Riftn already built",
     "author": {
       "name": "Mal Jan"
@@ -5048,7 +5048,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Top 10 Alternative Social Media Apps in 2026 (and Why Riftn Leads)",
     "excerpt": "Tired of feeds built to sell your attention? Here are the 10 best alternatives to X, Instagram, TikTok and Reddit in 2026, from Bluesky and Mastodon to Nostr and Farcaster. Riftn takes the top spot because its users own it, run it and build it.",
     "content": "",
-    "bannerImage": "/media/top-10-alternative-social-media-apps-banner-r2.jpg",
+    "bannerImage": "/media/top-10-alternative-social-media-apps-card.jpg",
     "bannerImageAlt": "Top 10 alternative social media apps in 2026, ranked, with Riftn at number one",
     "author": {
       "name": "Mal Jan"
@@ -5076,7 +5076,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "The Decentralization Spectrum: How Decentralized Can Social Media Really Get?",
     "excerpt": "Putting data on a blockchain does not make a social network decentralized. We ranked 30 crypto and decentralized social platforms by who really controls them: rules, moderation, ownership, revenue and code. Here is the spectrum, and why Riftn sits at the top.",
     "content": "",
-    "bannerImage": "/media/decentralization-spectrum-banner-r2.jpg",
+    "bannerImage": "/media/decentralization-spectrum-card.jpg",
     "bannerImageAlt": "The decentralization spectrum: how decentralized can social media really get?",
     "author": {
       "name": "Mal Jan"
@@ -5102,7 +5102,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Is Riftn the Same as DeHub? What Changed and What Did Not",
     "excerpt": "Yes. Riftn is the new name of DeHub. Here is what changed with the rename, what stayed exactly the same, and what to do if you still have a DeHub account or DHB.",
     "content": "",
-    "bannerImage": "/media/is-riftn-the-same-as-dehub-banner-r2.jpg",
+    "bannerImage": "/media/is-riftn-the-same-as-dehub-card.jpg",
     "bannerImageAlt": "DeHub to Riftn, the same platform under a new name",
     "author": {
       "name": "Mal Jan"
@@ -5127,7 +5127,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "You Will Own Everything and Be Happy",
     "excerpt": "The internet already runs on \"you'll own nothing and be happy\". We put the opposite on our front door. Here is what our tagline means and why it is ours.",
     "content": "",
-    "bannerImage": "/media/you-will-own-everything-banner-manrope.jpg",
+    "bannerImage": "/media/you-will-own-everything-card.jpg",
     "bannerImageAlt": "You will own everything, and be happy, the Riftn tagline",
     "author": {
       "name": "Mal Jan"
@@ -5153,7 +5153,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Dear Binance: Our Open Appeal to Recover 876 BNB",
     "excerpt": "Thousands of retail holders have 876 BNB, worth over $600,000, stuck in a bugged contract. It meets every criterion of the Binance Pioneer Burn Program. This is our public appeal.",
     "content": "",
-    "bannerImage": "/media/open-appeal-binance-876-bnb-banner-manrope.jpg",
+    "bannerImage": "/media/open-appeal-binance-876-bnb-card.jpg",
     "bannerImageAlt": "Dear Binance, an open appeal from Riftn to recover 876 BNB through the Pioneer Burn",
     "author": {
       "name": "Mal Jan"
@@ -5179,7 +5179,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "DeHub’s next chapter: Riftn, BNB recovery and the road to relaunch",
     "excerpt": "Our proposed move to Riftn, the push for a proper assessment of our stuck BNB, and the plan to get Riftn relaunched and trading.",
     "content": "",
-    "bannerImage": "/media/dehub-next-chapter-riftn-bnb-recovery-relaunch-banner-r3.jpg",
+    "bannerImage": "/media/dehub-next-chapter-riftn-bnb-recovery-relaunch-card.jpg",
     "bannerImageAlt": "Riftn relaunch and BNB recovery plans",
     "author": {
       "name": "Mal Jan"
@@ -5204,7 +5204,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn Token and Exchange Listings Update",
     "excerpt": "An update on the new token, AI credits, planned buybacks for stakers, and the expected timing of official exchange listings.",
     "content": "",
-    "bannerImage": "/media/dehub-token-exchange-listings-update-2026-banner-r2.jpg",
+    "bannerImage": "/media/dehub-token-exchange-listings-update-2026-card.jpg",
     "bannerImageAlt": "Riftn listing soon announcement banner",
     "author": {
       "name": "Mal Jan"
@@ -5229,7 +5229,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Q4 Development Overview",
     "excerpt": "Everything we shipped since October across dehubweb, dehub-mobile, dehub-stream-backend and stream-admin-hub, the video editor, Creator and Maboroshi, AI agents, feeds, live, profiles, System Light, wallets and the stats page, with the pull request next to each entry.",
     "content": "",
-    "bannerImage": "/media/q4-development-overview-banner-manrope.jpg",
+    "bannerImage": "/media/q4-development-overview-card.jpg",
     "bannerImageAlt": "Q4 Development Overview - Riftn rocket banner",
     "author": {
       "name": "Mal Jan"
@@ -5254,7 +5254,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Q3 Development Overview",
     "excerpt": "Every distinct thing we shipped since July across dehubweb, dehub-mobile and dehub-stream-backend, stages, AI, ten themes, the arcade, wallets, economy, mobile parity and the plumbing underneath, with the commit next to each entry.",
     "content": "",
-    "bannerImage": "/media/q3-development-overview-banner-manrope.jpg",
+    "bannerImage": "/media/q3-development-overview-card.jpg",
     "bannerImageAlt": "Q3 Development Overview - Riftn rocket banner",
     "author": {
       "name": "Mal Jan"
@@ -5280,7 +5280,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Development Update: The Riftn Era Starts - Final Updates and Bug Fixes Shipping in Coming Days",
     "excerpt": "As we prepare to cut the rope and begin app promotions after years of building, there has never been a more exciting time to be here. Final updates and bug fixes are shipping in the coming days.",
     "content": "",
-    "bannerImage": "/media/development-update-dehub-era-starts-final-updates-bug-fixes-banner-r2.jpg",
+    "bannerImage": "/media/development-update-dehub-era-starts-final-updates-bug-fixes-card.jpg",
     "bannerImageAlt": "Riftn Development Update January 2026 - The Riftn Era Starts",
     "author": {
       "name": "Mal Jan"
@@ -5306,7 +5306,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Town Hall Overview: $200,000 Private Sale Complete, Partner TGE March, New Pools, Added LP and More!",
     "excerpt": "The Riftn team provides a detailed update following the recent Town Hall, covering the completed $200,000 private sale, confirmed TGE timeline, public sale mechanics, and an accelerated growth strategy for 2026.",
     "content": "",
-    "bannerImage": "/media/town-hall-200k-private-sale-partner-tge-march-2026-banner-r2.jpg",
+    "bannerImage": "/media/town-hall-200k-private-sale-partner-tge-march-2026-card.jpg",
     "bannerImageAlt": "Riftn Town Hall January 2026 - $200K Private Sale Complete and TGE Announcement",
     "author": {
       "name": "Mal Jan"
@@ -5333,7 +5333,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Yearly Wrap Up and 2026 Roadmap",
     "excerpt": "Riftn in 2025, from Google Play to the 2026 roadmap and the distinction between DEX access and an exchange listing.",
     "content": "",
-    "bannerImage": "/media/yearly-wrap-up-2025-and-2026-roadmap-banner-r2.jpg",
+    "bannerImage": "/media/yearly-wrap-up-2025-and-2026-roadmap-card.jpg",
     "bannerImageAlt": "Riftn 2025 Yearly Wrap Up and 2026 Roadmap - fireworks celebration",
     "author": {
       "name": "Mal Jan"
@@ -5362,7 +5362,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn in the Press: Featured Across Global Publications",
     "excerpt": "It's been a landmark run for Riftn in the media. From US Weekly to Yahoo Finance, Entrepreneur and Investing.com, some of the world's biggest publications have put a spotlight on our mission to democratise media. Here are the articles.",
     "content": "",
-    "bannerImage": "/media/dehub-featured-in-press-banner-manrope.jpg",
+    "bannerImage": "/media/dehub-featured-in-press-card.jpg",
     "bannerImageAlt": "Riftn featured in the press, US Weekly, Yahoo Finance, Entrepreneur and Investing.com",
     "author": {
       "name": "Mal Jan"
@@ -5387,7 +5387,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "The Countdown Begins!",
     "excerpt": "Riftn's app launch across stores is imminent. The countdown is live on riftn.com and the moment we've been building towards for 4 years is finally here.",
     "content": "",
-    "bannerImage": "/media/countdown-begins-dehub-app-store-launch-banner-r2.jpg",
+    "bannerImage": "/media/countdown-begins-dehub-app-store-launch-card.jpg",
     "bannerImageAlt": "Countdown clock for Riftn app store launch",
     "author": {
       "name": "Mal Jan"
@@ -5412,7 +5412,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn's Special Week: BNB Recognition, First Class Partnership, App Store Launch, and a Pipeline of Game-Changing Features",
     "excerpt": "What a week! Riftn finally earned serious recognition from the BNB Chain team, launched an official partnership with First Class Agency onboarding 1,200+ streamers, submitted to app stores, and unveiled a special pipeline of game-changing features.",
     "content": "",
-    "bannerImage": "/media/dehub-massive-week-bnb-recognition-first-class-partnership-app-store-launch-banner-r3.jpg",
+    "bannerImage": "/media/dehub-massive-week-bnb-recognition-first-class-partnership-app-store-launch-card.jpg",
     "bannerImageAlt": "Riftn partnerships and app launch highlights",
     "author": {
       "name": "Mal Jan"
@@ -5439,7 +5439,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Leading the Way: Riftn Founder's Official TikTok Partner Agency Becomes UK #1 with 1,000 Streamers",
     "excerpt": "From a bold idea to a national force in livestreaming, Team First Class Agency has officially hit a milestone worth celebrating. Co-founded by Mike Hales and Indi Jay Cammish, the TikTok official partner agency has now grown to over 1,000 active live streamers.",
     "content": "",
-    "bannerImage": "/media/leading-the-way-dehub-founders-official-tiktok-partner-agency-becomes-uk-1-with-1000-streamers-banner-r3.jpg",
+    "bannerImage": "/media/leading-the-way-dehub-founders-official-tiktok-partner-agency-becomes-uk-1-with-1000-streamers-card.jpg",
     "bannerImageAlt": "First Class live streaming agency on TikTok",
     "author": {
       "name": "Mal Jan"
@@ -5465,7 +5465,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Off-Ramp Service Revealed: Riftn Card Coming Soon!",
     "excerpt": "With our on-ramp service now live, we're introducing something revolutionary: the Riftn Card. Rather than traditional bank transfers, spend crypto directly anywhere cards are accepted.",
     "content": "",
-    "bannerImage": "/media/off-ramp-service-revealed-dehub-card-coming-soon-banner-r2.jpg",
+    "bannerImage": "/media/off-ramp-service-revealed-dehub-card-coming-soon-card.jpg",
     "bannerImageAlt": "Riftn Cards in premium gold finish showcasing modern crypto payment solution",
     "author": {
       "name": "Mal Jan"
@@ -5503,7 +5503,7 @@ export const newPostsMetadata: BlogPost[] = [
       "Interface",
       "User Experience"
     ],
-    "bannerImage": "/media/fresh-experience-revamped-app-feed-with-audio-replies-live-t-banner-r2.jpg",
+    "bannerImage": "/media/fresh-experience-revamped-app-feed-with-audio-replies-live-t-card.jpg",
     "bannerImageAlt": "Riftn's new revamped app interface showing dark theme, navigation sidebar, content feed, and trending sections",
     "featured": false,
     "seoTitle": "Fresh Experience: Revamped App Feed with Audio Replies & Live Talk Spaces - Riftn",
@@ -5515,7 +5515,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Interactive Streaming: On-Chain Live Streams with Animated Tip",
     "excerpt": "The digital content landscape is evolving rapidly, and live streaming has become the cornerstone of real-time audience engagement. At Riftn, we're introducing Interactive On-Chain Live Streaming - a groundbreaking feature that combines the immediacy of live content with blockchain technology.",
     "content": "",
-    "bannerImage": "/media/interactive-streaming-on-chain-live-streams-with-animated-ti-banner-r2.jpg",
+    "bannerImage": "/media/interactive-streaming-on-chain-live-streams-with-animated-ti-card.jpg",
     "bannerImageAlt": "Interactive live streaming with animated tips - Riftn's revolutionary approach to on-chain content creation",
     "author": {
       "name": "Mal Jan"
@@ -5540,7 +5540,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "2022 Wrap Up",
     "excerpt": "Diving back through the year just passed as well as into the one ahead. Thanks to each and every one of the team, community and contributors we have been ploughing through our roadmap and setting ourself up for the biggest year yet.",
     "content": "",
-    "bannerImage": "/media/2022-wrap-up-banner-r2.jpg",
+    "bannerImage": "/media/2022-wrap-up-card.jpg",
     "bannerImageAlt": "2022 Wrap Up - Riftn year in review with fireworks celebration",
     "author": {
       "name": "Mal Jan"
@@ -5565,7 +5565,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Tokenised uploads are here!",
     "excerpt": "Discover how we've integrated a unique fan token experience into our app. Every upload can now be minted as a fractionalised NFT, sharing ad revenue with its owners!",
     "content": "",
-    "bannerImage": "/media/tokenised-uploads-are-here-banner-r2.jpg",
+    "bannerImage": "/media/tokenised-uploads-are-here-card.jpg",
     "bannerImageAlt": "A glowing Riftn token representing tokenized uploads.",
     "author": {
       "name": "Mal Jan"
@@ -5590,7 +5590,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Award Winning Innovation! Riftn recognised for pioneering efforts",
     "excerpt": "After 27k votes over the last 12 months, Riftn is officially Corporate LiveWire’s 2023 Innovation and Excellence Winner in the \"Gaming\" category.",
     "content": "",
-    "bannerImage": "/media/award-winning-innovation-dehub-recognised-banner-r2.jpg",
+    "bannerImage": "/media/award-winning-innovation-dehub-recognised-card.jpg",
     "bannerImageAlt": "Corporate LiveWire Innovation & Excellence Awards 2023 Winner badge.",
     "author": {
       "name": "Mal Jan"
@@ -5614,7 +5614,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Global Footprint: Riftn Expands Middle East Presence via Dubai Event",
     "excerpt": "Hard work and innovation deserve to be recognized. We were incredibly honored in Q2 2024 when Riftn achieved a significant external milestone, expanding our global footprint into the Middle East.",
     "content": "",
-    "bannerImage": "/media/global-footprint-dehub-expands-middle-east-presence-via-duba-banner-r2.jpg",
+    "bannerImage": "/media/global-footprint-dehub-expands-middle-east-presence-via-duba-card.jpg",
     "bannerImageAlt": "Riftn DeTour Dubai event banner",
     "author": {
       "name": "Mal Jan"
@@ -5639,7 +5639,7 @@ export const newPostsMetadata: BlogPost[] = [
     "slug": "base-pool-going-live-soon",
     "excerpt": "Get ready Riftners! We are thrilled to announce that we will be deploying on Uniswap on the Base network imminently. Find out how to bridge your tokens for free!",
     "content": "",
-    "bannerImage": "/media/base-pool-going-live-soon-banner-r2.jpg",
+    "bannerImage": "/media/base-pool-going-live-soon-card.jpg",
     "bannerImageAlt": "Riftn launching on Base network announcement banner",
     "author": {
       "name": "Mal Jan"
@@ -5663,7 +5663,7 @@ export const newPostsMetadata: BlogPost[] = [
     "slug": "dehub-takeover",
     "excerpt": "We've been focused on building, but now it's time to turbocharge the Riftn Army. Find out about our new community growth initiatives and how we plan to take over.",
     "content": "",
-    "bannerImage": "/media/dehub-takeover-banner-r2.jpg",
+    "bannerImage": "/media/dehub-takeover-card.jpg",
     "bannerImageAlt": "Riftn Takeover announcement banner",
     "author": {
       "name": "Mal Jan"
@@ -5687,7 +5687,7 @@ export const newPostsMetadata: BlogPost[] = [
     "slug": "new-multi-year-sponsorship-crusaders",
     "excerpt": "We're delighted to reveal a multi-year sponsorship agreement with the only Rugby League club in Wales, The North Wales Crusaders.",
     "content": "",
-    "bannerImage": "/media/new-multi-year-sponsorship-crusaders-banner-r2.jpg",
+    "bannerImage": "/media/new-multi-year-sponsorship-crusaders-card.jpg",
     "bannerImageAlt": "Riftn announces new multi-year sponsorship with North Wales Crusaders rugby team",
     "author": {
       "name": "Mal Jan"
@@ -5711,7 +5711,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Public Beta D'app Report",
     "excerpt": "An overview of the beta launch for our main d'app. Our biggest and final core d'app launch now sets us up to focus on scaling users and growth.",
     "content": "",
-    "bannerImage": "/media/public-beta-dapp-report-banner-r2.jpg",
+    "bannerImage": "/media/public-beta-dapp-report-card.jpg",
     "bannerImageAlt": "Riftn Beta Overview banner",
     "author": {
       "name": "Mal Jan"
@@ -5736,7 +5736,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Riftn's Flag Ship Game Launch & Partner Airdrop",
     "excerpt": "We're thrilled to officially confirm the airdrop allocation for our flagship game, Last Chad Standing (LCS), and our most anticipated partner launch yet.",
     "content": "",
-    "bannerImage": "/media/dehub-flagship-game-launch-partner-airdrop-banner-r3.jpg",
+    "bannerImage": "/media/dehub-flagship-game-launch-partner-airdrop-card.jpg",
     "bannerImageAlt": "Last Chad Standing partner airdrop announcement",
     "author": {
       "name": "Mal Jan"
@@ -5761,7 +5761,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "DHB and Coinbase DEX trading on Base",
     "excerpt": "We incorrectly described DEX access as an official Coinbase listing. Here is how to distinguish the two.",
     "content": "",
-    "bannerImage": "/media/dhb-now-trading-on-coinbase-banner-r3.jpg",
+    "bannerImage": "/media/dhb-now-trading-on-coinbase-card.jpg",
     "bannerImageAlt": "Coinbase DEX access on Base",
     "author": {
       "name": "Mal Jan"
@@ -5787,7 +5787,7 @@ export const newPostsMetadata: BlogPost[] = [
     "title": "Old BNB Pool Update",
     "excerpt": "The road to recovering 876 BNB stuck in our old pool from 2022, & what happens if we do.",
     "content": "",
-    "bannerImage": "/media/bnb-pool-update-recovery-876-bnb-stuck-2022-pool-banner-r3.jpg",
+    "bannerImage": "/media/bnb-pool-update-recovery-876-bnb-stuck-2022-pool-card.jpg",
     "bannerImageAlt": "Recovery efforts for the old BNB pool",
     "author": {
       "name": "Mal Jan"

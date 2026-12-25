@@ -91,7 +91,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
           <DrawerTitle className="text-white text-lg">{_copy("copy.30f4d96b8d72", { defaultValue: "Skippable sections" })}</DrawerTitle>
         </DrawerHeader>
 
-        <p className="text-xs text-zinc-500 mb-3">{_copy("copy.b5f85f952b0b", { defaultValue: "Mark a sponsor read or intro and everyone with skipping on jumps past it. Let the video run — tap Start when it begins and End when it stops." })}</p>
+        <p className="text-xs text-zinc-500 mb-3">{_copy("copy.b5f85f952b0b", { defaultValue: "Mark a sponsor read or intro and everyone with skipping on jumps past it. Let the video run. Tap Start when it begins and End when it stops." })}</p>
 
         {/* Mark */}
         <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 space-y-3">

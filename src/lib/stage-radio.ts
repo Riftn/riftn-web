@@ -192,7 +192,7 @@ export async function playStageRadioStream(
     // It is the failure mode a set walking to its next clip on its own can
     // actually hit, so it has to be reported rather than swallowed.
     if ((err as { name?: string } | null)?.name === 'NotAllowedError') {
-      emit('error', _translateCopy('copy.0f047e3971bf', { defaultValue: 'The browser blocked playback — press play again' }));
+      emit('error', _translateCopy('copy.0f047e3971bf', { defaultValue: 'The browser blocked playback. Press play again' }));
     }
   }
 }

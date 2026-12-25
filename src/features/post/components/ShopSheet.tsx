@@ -150,7 +150,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
         <div className="px-4 pb-4 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain">
           <div className="flex items-start gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
             <Info className="w-4 h-4 text-white/50 shrink-0 mt-0.5" />
-            <span className="text-xs text-white/50">{_copy("copy.013e62028196", { defaultValue: "Put your own listings or affiliate links on this post — viewers open them from the Shop button." })}{' '}
+            <span className="text-xs text-white/50">{_copy("copy.013e62028196", { defaultValue: "Put your own listings or affiliate links on this post. Viewers open them from the Shop button." })}{' '}
               {tier
                 ? _copy("copy.cccae7763640", { defaultValue: "Your {{value1}} badge gives you {{value2}} in total.", value1: tier, value2: allowance })
                 : _copy("copy.53a9b7c51beb", { defaultValue: "You get {{value1}} in total. Every badge tier adds one more.", value1: allowance })}
@@ -211,7 +211,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
 
           <div className="space-y-2">
             <p className="text-sm text-white/70">{_copy("copy.9024c197d849", { defaultValue: "Links" })}</p>
-            <p className="text-xs text-white/40 -mt-1">{_copy("copy.bd6ce1009501", { defaultValue: "Affiliate links are welcome — Amazon Associates, referral links, anywhere you sell." })}</p>
+            <p className="text-xs text-white/40 -mt-1">{_copy("copy.bd6ce1009501", { defaultValue: "Affiliate links are welcome: Amazon Associates, referral links, anywhere you sell." })}</p>
 
             {rows.map((row, index) => {
               const invalid = row.url.trim().length > 0 && !looksLikeUrl(row.url);
@@ -235,7 +235,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
                     type="text"
                     value={row.label}
                     onChange={e => update(index, { label: e.target.value.slice(0, 40) })}
-                    placeholder={_copy("copy.fd8b72bbcbf1", { defaultValue: "What it is — e.g. My mic" })}
+                    placeholder={_copy("copy.fd8b72bbcbf1", { defaultValue: "What it is, e.g. My mic" })}
                     className={inputClass}
                   />
                   <input

@@ -71,7 +71,7 @@ export function TextPanel() {
                 insert(p);
               }
             }}
-            title={_copy("copy.b0332617bf46", { defaultValue: "Drag onto the canvas or timeline, or press Enter to add — {{value1}}", value1: p.label })}
+            title={_copy("copy.ad1def06a4b9", { defaultValue: "Drag onto the canvas or timeline, or press Enter to add: {{value1}}", value1: p.label })}
             className="group flex cursor-grab flex-col items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-4 text-white/85 transition hover:border-white/25 hover:bg-white/[0.09] hover:text-white active:cursor-grabbing"
           >
             <span className="leading-none" style={{ fontWeight: p.fontWeight, fontSize: p.previewSize }}>{_copy("copy.81acaafba961", { defaultValue: "Aa" })}</span>

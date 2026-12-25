@@ -67,8 +67,8 @@ export function AppealDrawer({
       const result = await appealModerationDecision({ notificationId, reason: trimmed });
       toast.success(
         result.duplicateOf
-          ? _copy("copy.451d92e1a053", { defaultValue: "You have already appealed this — reference {{value1}}", value1: result.duplicateOf })
-          : _copy("copy.a81f575af757", { defaultValue: "Appeal filed — reference {{value1}}", value1: result.ref }),
+          ? _copy("copy.451d92e1a053", { defaultValue: "You have already appealed this. Reference {{value1}}", value1: result.duplicateOf })
+          : _copy("copy.a81f575af757", { defaultValue: "Appeal filed. Reference {{value1}}", value1: result.ref }),
       );
       onFiled?.(result.ref);
       onOpenChange(false);
@@ -117,7 +117,7 @@ export function AppealDrawer({
               {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}{_copy("copy.13f597e9b138", { defaultValue: "Send appeal" })}</Button>
           </div>
 
-          <p className="text-[11px] text-zinc-500">{_copy("copy.2d129229aa3c", { defaultValue: "You get a reference number, and the answer comes back here. One appeal per decision — sending again shows you the first one." })}</p>
+          <p className="text-[11px] text-zinc-500">{_copy("copy.2d129229aa3c", { defaultValue: "You get a reference number, and the answer comes back here. One appeal per decision. Sending again shows you the first one." })}</p>
         </div>
       </DrawerContent>
     </Drawer>

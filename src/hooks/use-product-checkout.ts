@@ -200,7 +200,7 @@ export function useProductCheckout(tokenId: string | null) {
       }
       logger.error('confirm timed out', { hash: result.hash });
       throw new Error(
-        _copy("copy.c683f074accd", { defaultValue: "{{value1}}. Your payment went through — send this transaction to the seller: {{value2}}", value1: lastError, value2: result.hash }),
+        _copy("copy.c683f074accd", { defaultValue: "{{value1}}. Your payment went through. Send this transaction to the seller: {{value2}}", value1: lastError, value2: result.hash }),
       );
     },
     onSuccess: (data) => {

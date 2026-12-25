@@ -1,4 +1,5 @@
 import { useEffect,useRef,useState } from 'react';
+import { CharCount } from '@/components/ui/CharCount';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Dialog,DialogContent,DialogHeader,DialogTitle } from '@/components/ui/dialog';
@@ -40,7 +41,7 @@ export function InviteFollowers({open,onOpenChange,communityId,slug,wallet}:{ope
     <p className="text-xs break-all text-zinc-400">{dehubLinkFor.community(slug)}</p>
     <div className="relative">
       <Textarea value={note} disabled={busy} rows={2} maxLength={INVITE_NOTE_MAX} aria-label={t('communities.followerInvites.note')} placeholder={t('communities.followerInvites.note')} onChange={event=>setNote(event.target.value.slice(0,INVITE_NOTE_MAX))} className="min-h-[64px] resize-none rounded-xl border-white/10 bg-white/5 pb-5 text-sm text-white placeholder:text-zinc-500"/>
-      {!!note&&<span className="pointer-events-none absolute bottom-1.5 right-2.5 text-[10px] text-zinc-500 tabular-nums">{note.length}/{INVITE_NOTE_MAX}</span>}
+      <CharCount length={note.length} max={INVITE_NOTE_MAX} className="pointer-events-none absolute bottom-1.5 right-2.5 text-[10px] text-zinc-500" />
     </div>
     <div className="flex gap-2"><Button variant="outline" disabled={busy||followers.isFetching} onClick={()=>setSelected(rows.map(row=>row.address!.toLowerCase()))}>{t('communities.followerInvites.selectAll')}</Button><Button variant="ghost" disabled={busy} onClick={()=>setSelected([])}>{t('communities.followerInvites.clear')}</Button></div>
     <div className="max-h-72 overflow-y-auto space-y-1">

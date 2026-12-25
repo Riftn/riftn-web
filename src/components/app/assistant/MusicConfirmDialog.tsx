@@ -178,7 +178,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
 
           {/* Lyrics */}
           <div>
-            <label className="text-xs font-medium text-white/60 mb-1.5 block">{_copy("copy.e9f96afd5448", { defaultValue: "Lyrics " })}{!sourceLyrics && <span className="text-white/25">{_copy("copy.37c4c0a62315", { defaultValue: "(optional — AI writes if blank)" })}</span>}
+            <label className="text-xs font-medium text-white/60 mb-1.5 block">{_copy("copy.e9f96afd5448", { defaultValue: "Lyrics " })}{!sourceLyrics && <span className="text-white/25">{_copy("copy.37c4c0a62315", { defaultValue: "(optional: AI writes if blank)" })}</span>}
             </label>
             <div className="relative">
               <textarea

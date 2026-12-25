@@ -170,7 +170,7 @@ That is the standard we hold ourselves to as well. Riftn's web and mobile apps a
 - **Words and follows on chain, media off chain** gives you a permanent, censorship-resistant record without turning the network into a home for the worst files on the internet.
 
 Want to see the top of the spectrum from the inside? Open [riftn.com](https://riftn.com), mint a post, file a request on [the features page](https://riftn.com/features), and read your words back from the chain yourself. New here? Start with [What is Riftn?](/guides/what-is-dehub)`,
-  bannerImage: '/media/decentralization-spectrum-banner-r2.jpg',
+  bannerImage: '/media/decentralization-spectrum-card.jpg',
   bannerImageAlt: 'The decentralization spectrum: how decentralized can social media really get?',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-13T22:00:00.000Z',

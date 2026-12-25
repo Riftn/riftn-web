@@ -11,6 +11,8 @@
  * The real file only ever comes from GET /dm/locked/:id, never from the
  * message itself, so nothing here can show it to someone who has not paid.
  */
+import { downloadMedia } from '@/lib/download-media';
+import { saveWithCare } from '@/lib/file-safety';
 import { useContext, useEffect, useState } from 'react';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation } from 'react-i18next';
@@ -252,7 +254,11 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
           target="_blank"
           rel="noopener noreferrer"
           download={href ? name : undefined}
-          onClick={href ? undefined : (e) => e.preventDefault()}
+          onClick={(e) => {
+            if (href && mine) return;
+            e.preventDefault();
+            if (href) saveWithCare({ name, url: href, reportTarget: href, save: () => { void downloadMedia(href, name).catch(() => window.open(href, '_blank', 'noopener,noreferrer')); } });
+          }}
           className={cn('flex items-center gap-2.5 rounded-lg bg-black/20 px-3 py-2.5', href && 'hover:bg-black/30')}
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/10">

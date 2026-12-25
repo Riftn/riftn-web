@@ -226,7 +226,7 @@ const OG_CARD_ROUTES = new Set([
 /** Bump when the cards in public/og are re-rendered: X, Facebook, LinkedIn and
  *  Telegram cache a share image by its URL, so new art under the old URL keeps
  *  showing the old picture until their cache expires. */
-const OG_CARD_REV = '5';
+const OG_CARD_REV = '7';
 
 /** A route's own share card, or the shared one when it has none. */
 function shareImage(key) {
@@ -767,8 +767,10 @@ async function blogCardResponse(request, env, post) {
   return new Response(null, { status: 302, headers: { Location: transformUrl, 'Cache-Control': 'public, max-age=300' } });
 }
 
+/** Bump when the guide banners are redrawn, so apps fetch the new picture. */
+const BLOG_CARD_REV = '2';
 function buildBlogShareImage(post) {
-  return APP_URL + '/_og/blog-card/' + encodeURIComponent(post.slug) + '.jpg';
+  return APP_URL + '/_og/blog-card/' + encodeURIComponent(post.slug) + '.jpg?v=' + BLOG_CARD_REV;
 }
 
 /**
@@ -8043,7 +8045,7 @@ async function handleRequest(request, env, ctx) {
   const maintenance = await edgeMaintenanceResponse(request, env);
   if (maintenance) return maintenance;
   const cardUrl = new URL(request.url);
-  if (cardUrl.origin === APP_URL && cardUrl.pathname === X_CARD_PATH && ['GET', 'HEAD'].includes(request.method)) {
+  if (cardUrl.origin === APP_URL && /^\/_og\/x-card\/v[12]\.jpg$/.test(cardUrl.pathname) && ['GET', 'HEAD'].includes(request.method)) {
     return xCardAsset(cardUrl, env);
   }
   if (isAccountMcpRoute(new URL(request.url).pathname)) return handleAccountMcp(canonicalOriginRequest(request), env);
@@ -9126,7 +9128,7 @@ async function handleRequest(request, env, ctx) {
     const { handleInviteImage } = await import('./server/invite-share-image.js');
     return handleInviteImage(request, env, ctx, guestPass[1].toUpperCase(), guestPass[2].toLowerCase(), supabaseRows, fetchAccountInfo, fetchShareBadgePrice);
   }
-  const textPostCard = pathname.match(/^\/_og\/post\/v(?:1|2|3|4|5|6|7|8)\/([1-9]\d{0,14})\.png$/);
+  const textPostCard = pathname.match(/^\/_og\/post\/v(?:1|2|3|4|5|6|7|8|9)\/([1-9]\d{0,14})\.png$/);
   if (textPostCard) {
     const { handlePostShareImage } = await import('./server/post-share-image.js');
     return handlePostShareImage(request, env, ctx, textPostCard[1], fetchPostRecord, {
@@ -9143,7 +9145,7 @@ async function handleRequest(request, env, ctx) {
       rows: supabaseRows, price: fetchShareBadgePrice,
     });
   }
-  const profileCard = pathname.match(/^\/_og\/profile\/v(?:1|2|3|4)\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\.png$/);
+  const profileCard = pathname.match(/^\/_og\/profile\/v(?:1|2|3|4|5)\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\.png$/);
   if (profileCard) {
     const { handleProfileShareImage } = await import('./server/post-share-image.js');
     return handleProfileShareImage(request, env, ctx, profileCard[1], fetchAccountInfo);
@@ -9153,14 +9155,14 @@ async function handleRequest(request, env, ctx) {
     const { handleYearShareImage } = await import('./server/year-share-image.js');
     return handleYearShareImage(request, env, ctx, yearCard[1], yearCard[2], fetchYearOwner, fetchAccountInfo, fetchShareBadgePrice);
   }
-  const stageCard = pathname.match(/^\/_og\/stage\/v[1-7]\/([0-9a-fA-F-]{16,64})\.png$/);
+  const stageCard = pathname.match(/^\/_og\/stage\/v[1-8]\/([0-9a-fA-F-]{16,64})\.png$/);
   if (stageCard) {
     const { handleStageShareImage } = await import('./server/stage-share-image.js');
     return handleStageShareImage(request, env, ctx, stageCard[1], supabaseLookup);
   }
   // Monolith cards for events, communities, clips, DEX tokens and co-stream
   // invites that have no picture of their own (server/entity-share-card.js).
-  const entityCard = pathname.match(/^\/_og\/(event|community|clip|dex|costream)\/v1\/([A-Za-z0-9_~%-]{1,120})\.png$/);
+  const entityCard = pathname.match(/^\/_og\/(event|community|clip|dex|costream)\/v[12]\/([A-Za-z0-9_~%-]{1,120})\.png$/);
   if (entityCard) {
     const { handleEntityShareImage } = await import('./server/entity-share-image.js');
     let id = entityCard[2];
@@ -10602,7 +10604,7 @@ async function handleRequest(request, env, ctx) {
 
 // Keep X's image URL on Riftn. Only the existing, fixed card transforms
 // may be fetched, never an arbitrary URL supplied by a reader.
-const X_CARD_PATH = '/_og/x-card/v1.jpg';
+const X_CARD_PATH = '/_og/x-card/v2.jpg';
 function trustedCardTransform(value) {
   if (!value?.startsWith(IMAGE_TRANSFORM_BASE) || value.length > 2048) return false;
   const rest = value.slice(IMAGE_TRANSFORM_BASE.length);
@@ -10613,21 +10615,42 @@ function trustedCardTransform(value) {
   return source.startsWith(CDN_ORIGIN + '/') || source.startsWith(TRANSFORM_SOURCE_ORIGIN + '/_og/storage/');
 }
 
+/** A picture X can show, or null. `manual`: Workers has no redirect: 'error', and asking for it threw on every call. */
+async function xCardPicture(href, cf) {
+  try {
+    const response = await fetch(href, { redirect: 'manual', signal: AbortSignal.timeout(4500), ...(cf ? { cf } : {}) });
+    if (response.status !== 200 || Number(response.headers.get('content-length')) >= 5000000) {
+      await response.body?.cancel();
+      return null;
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const type = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255 ? 'image/jpeg'
+      : bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 ? 'image/png'
+        : bytes[0] === 82 && bytes[1] === 73 && bytes[8] === 87 && bytes[9] === 69 ? 'image/webp' : '';
+    return type && bytes.length < 5000000 ? { bytes, type } : null;
+  } catch { return null; }
+}
+
 async function xCardAsset(url, env) {
   const source = url.searchParams.get('image');
   if (!trustedCardTransform(source)) return new Response(null, { status: 404 });
-  try {
-    const image = await fetch(source, { redirect: 'error', signal: AbortSignal.timeout(4500) });
-    if (image.status === 200 && /^image\/jpeg\b/i.test(image.headers.get('content-type') || '') &&
-        Number(image.headers.get('content-length')) < 5000000) {
-      const bytes = new Uint8Array(await image.arrayBuffer());
-      if (bytes.length < 5000000 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) {
-        return new Response(bytes, { headers: {
-          'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff',
-        } });
-      }
+  // The worker cannot load its own zone's /cdn-cgi/image/ URL, so the resize is
+  // asked for on the fetch of the picture itself; the file as uploaded is next.
+  const rest = source.slice(IMAGE_TRANSFORM_BASE.length);
+  // Stored pictures are read where they live: /_og/storage/ is this worker again.
+  const picture = rest.slice(rest.indexOf('/') + 1)
+    .replace(TRANSFORM_SOURCE_ORIGIN + OG_SOURCE_PREFIX + 'storage/', SUPABASE_STORAGE_PUBLIC + '/');
+  const image = rest.startsWith('fit=pad')
+    ? { fit: 'pad', width: 1200, height: 630, background: '#000000', format: 'jpeg', quality: 80 }
+    : { fit: 'cover', width: 1200, height: 630, format: 'jpeg', quality: 80 };
+  for (const cf of [{ image }, null]) {
+    const card = await xCardPicture(picture, cf);
+    if (card) {
+      return new Response(card.bytes, { headers: {
+        'Content-Type': card.type, 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff',
+      } });
     }
-  } catch { /* A timed-out thumbnail should still have a card. */ }
+  }
   const fallback = await env.ASSETS.fetch(new Request(shareImage('fallback')));
   return new Response(fallback.body, { status: fallback.status, headers: {
     'Content-Type': fallback.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'no-store',

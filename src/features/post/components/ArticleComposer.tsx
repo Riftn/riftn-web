@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -299,7 +300,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
             </Section>
           )}
           <label className="cp-field cp-area">
-            <i><span>{t('createPage.article.summary', { defaultValue: 'Summary' })}</span><span>{summary.length} / {ARTICLE_SUMMARY_MAX}</span></i>
+            <i><span>{t('createPage.article.summary', { defaultValue: 'Summary' })}</span><CharCount length={summary.length} max={ARTICLE_SUMMARY_MAX} /></i>
             <textarea
               id="article-summary"
               rows={3}
@@ -360,7 +361,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
               placeholder={t('articles.summaryPlaceholder', 'A sentence or two about your article')}
               className="article-input rounded-[calc(var(--art-radius)*0.75)] border border-[color:var(--art-line)] p-3 text-[15px] leading-relaxed focus:border-[color:var(--art-accent)]"
             />
-            <p className="article-meta mt-1 text-right text-[11px] tabular-nums">{summary.length}/{ARTICLE_SUMMARY_MAX}</p>
+            <p className="article-meta mt-1 text-right text-[11px] tabular-nums"><CharCount length={summary.length} max={ARTICLE_SUMMARY_MAX} /></p>
           </section>
         </div>
         <div className="space-y-2 border-t border-[color:var(--art-line)] px-4 py-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">

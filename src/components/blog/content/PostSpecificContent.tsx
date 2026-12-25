@@ -11,7 +11,7 @@ export const PostSpecificContent: React.FC = () => {
           <div className="mt-8 p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-sky-blue/20">
             <h3 className="text-xl font-bold text-royal-blue mb-4 font-exo">{_copy("copy.6fa13ff61869", { defaultValue: "Revolutionary Messaging Architecture" })}</h3>
             
-            <p className="text-royal-blue/80 mb-4 leading-relaxed font-exo">{_copy("copy.feab98be249d", { defaultValue: "Riftn's advanced messaging system represents a paradigm shift in social media communication, introducing " })}<strong>{_copy("copy.cf08185f7e3a", { defaultValue: "tokenized interactions" })}</strong>{_copy("copy.8f65a56c5050", { defaultValue: " that create real economic value for content creators while maintaining the seamless user experience that modern platforms demand. Our three-tier messaging architecture—free DMs, paid DMs, and premium group chats—transforms every conversation into a potential revenue stream." })}</p>
+            <p className="text-royal-blue/80 mb-4 leading-relaxed font-exo">{_copy("copy.feab98be249d", { defaultValue: "Riftn's advanced messaging system represents a paradigm shift in social media communication, introducing " })}<strong>{_copy("copy.cf08185f7e3a", { defaultValue: "tokenized interactions" })}</strong>{_copy("copy.8f65a56c5050", { defaultValue: " that create real economic value for content creators while maintaining the seamless user experience that modern platforms demand. Our three-tier messaging architecture (free DMs, paid DMs, and premium group chats) transforms every conversation into a potential revenue stream." })}</p>
 
             <p className="text-royal-blue/80 mb-4 leading-relaxed font-exo">{_copy("copy.36efe06b5bd3", { defaultValue: "Unlike traditional social platforms where messaging is purely transactional, Riftn's system recognizes that a creator's time and attention have inherent value. By implementing smart pricing mechanisms and blockchain-powered microtransactions, we've created the first messaging system where quality conversations are financially rewarded, spam is economically disincentivized, and creators maintain complete control over their accessibility." })}</p>
 
@@ -174,7 +174,7 @@ export const PostSpecificContent: React.FC = () => {
             <p className="text-royal-blue/80 mb-4 leading-relaxed font-exo">{_copy("copy.32ba83b61325", { defaultValue: "The system includes sophisticated anti-spam measures, automated content moderation, and AI-powered conversation insights that help creators optimize their messaging strategies without compromising user privacy or security." })}</p>
 
             <div className="pt-4 border-t border-royal-blue/30">
-              <p className="text-royal-blue/80 font-exo text-sm italic">{_copy("copy.e0a51ac5dd2a", { defaultValue: "Riftn's messaging system isn't just communication—it's the foundation of a new creator economy where every interaction has the potential to generate value, build community, and strengthen the bonds between creators and their most dedicated supporters." })}</p>
+              <p className="text-royal-blue/80 font-exo text-sm italic">{_copy("copy.e0a51ac5dd2a", { defaultValue: "Riftn's messaging system isn't just communication. It's the foundation of a new creator economy where every interaction has the potential to generate value, build community, and strengthen the bonds between creators and their most dedicated supporters." })}</p>
             </div>
           </div>
         </>

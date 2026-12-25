@@ -10,7 +10,7 @@
 import { buildStageCover } from '../src/lib/stage-cover.ts';
 import { wrapPostText, wrapBold, textLines, ctaPill, monolithFrame, M } from './post-share-card.js';
 
-export const STAGE_CARD_VERSION = 'v7';
+export const STAGE_CARD_VERSION = 'v8';
 const ORIGIN = 'https://riftn.com';
 
 export function stageShareImageUrl(id) {
@@ -63,12 +63,12 @@ export function renderStageCardSvg(stage, images = {}) {
   const n = (v) => Number(v.toFixed(1));
   const title = m.title || 'Riftn stage';
   const size = title.length > 48 ? 60 : title.length > 22 ? 72 : 92;
-  const lines = wrapBold(title, size, 700, 3);
+  const lines = wrapBold(title, size, 660, 3);
   const step = Math.ceil(size * 1.02);
   const when = m.status === 'upcoming' && m.when ? `${m.when} UTC` : m.status === 'replay' && m.detail ? m.detail.replace('length = ', '') : '';
   const sub = [m.host && `Hosted by ${m.host}`, when].filter(Boolean).join(' · ');
   const subY = M.bottom;
-  const titleBottom = sub ? subY - 46 : M.bottom;
+  const titleBottom = sub ? subY - 54 : M.bottom;
   const titleY = titleBottom - (lines.length - 1) * step;
   const micH = 560;
   const micW = micH / MIC_RATIO;
@@ -77,15 +77,15 @@ export function renderStageCardSvg(stage, images = {}) {
   const micCx = micX + micW / 2;
   const micCy = micY + micH / 2;
   const micTransform = `rotate(${m.tilt} ${n(micCx)} ${n(micCy)})${m.flip ? ` translate(${n(2 * micCx)} 0) scale(-1 1)` : ''}`;
-  const tag = m.status === 'live' ? 'LIVE' : m.status === 'replay' ? 'STAGE · REPLAY' : 'STAGE · UPCOMING';
+  const tag = m.status === 'live' ? 'LIVE' : '';
   const cta = m.status === 'live' ? 'Join the stage' : m.status === 'replay' ? 'Listen back' : 'Get a reminder';
   const back = `${images.background ? `<image xlink:href="${images.background}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" opacity=".8"/>` : ''}
   ${images.mic ? `<image xlink:href="${images.mic}" x="${n(micX)}" y="${n(micY)}" width="${n(micW)}" height="${n(micH)}" transform="${micTransform}"/>` : ''}`;
-  return `${monolithFrame({ backdrop: back, logo: images.wordmark, tag, live: m.status === 'live' })}
+  return `${monolithFrame({ backdrop: back, scrim: false, logo: images.wordmark, tag, live: m.status === 'live' })}
   <g font-family="Manrope" font-weight="500" data-stage="${escape(m.status)}">
-    ${textLines(lines, M.x, titleY, size, step, '#f6f6f8', 700, ' letter-spacing="-2"')}
-    ${sub ? `<text x="${M.x}" y="${subY}" font-size="26" fill="#c9cad1">${escape(wrapPostText(sub, 26, 720, 1)[0] || '')}</text>` : ''}
-    <text x="${M.x}" y="${M.footY + 7}" font-family="Consolas" font-size="18" fill="#c9cad1">riftn.com/stages</text>
+    ${textLines(lines, M.x, titleY, size, step, '#ffffff', 700, ' letter-spacing="-2"')}
+    ${sub ? `<text x="${M.x}" y="${subY}" font-size="30" fill="#d2d3da">${escape(wrapPostText(sub, 30, 840, 1)[0] || '')}</text>` : ''}
+    <text x="${M.x}" y="${M.footY + 7}" font-size="22" font-weight="700" fill="#ffffff">riftn.com/stages</text>
     ${ctaPill(cta, M.footY)}
   </g>
 </svg>`;

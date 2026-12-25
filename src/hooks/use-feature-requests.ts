@@ -737,7 +737,7 @@ export function useSubmitFeatureRequest() {
         const retry = await insert(row);
         if (retry.error) throw retry.error;
         if (imageUrls.length > 1) {
-          toast.warning(_copy("copy.70db7d7e716b", { defaultValue: "Only the first attachment was saved — attachments are still rolling out" }));
+          toast.warning(_copy("copy.70db7d7e716b", { defaultValue: "Only the first attachment was saved. Attachments are still rolling out" }));
         }
         attachDeviceInfo(retry.data?.id, walletAddress, user?.username);
         return retry.data;

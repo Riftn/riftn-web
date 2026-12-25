@@ -125,7 +125,7 @@ function PublicControls({
           folder.isPublic ? 'text-white bg-white/10 hover:bg-white/15' : 'text-zinc-400 hover:text-white hover:bg-white/10',
         )}
         aria-label={t('bookmarks.playlist.makePublic')}
-        title={`${t('bookmarks.playlist.makePublic')} — ${t('bookmarks.playlist.makePublicHint')}`}
+        title={`${t('bookmarks.playlist.makePublic')}. ${t('bookmarks.playlist.makePublicHint')}`}
       >
         <Globe className="w-4 h-4" />
         {!compact && folder.isPublic && (

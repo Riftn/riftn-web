@@ -388,7 +388,7 @@ export function ReactionPicker({
     const withTally =
       tally === null
         ? t(`reactionInfo.labels.${reaction.key}`, { defaultValue: reaction.label })
-        : `${reaction.label} — ${tally} ${tally === 1 ? 'reaction' : 'reactions'}`;
+        : `${reaction.label}: ${tally} ${tally === 1 ? 'reaction' : 'reactions'}`;
     return (
       <button
         key={reaction.key}

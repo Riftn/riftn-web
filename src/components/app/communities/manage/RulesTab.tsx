@@ -1,4 +1,5 @@
 import { useDraftState } from '@/hooks/use-draft-state';
+import { CharCount } from '@/components/ui/CharCount';
 /**
  * Rules tab
  * =========
@@ -151,7 +152,7 @@ export function RulesTab({ community, membership }: RulesTabProps) {
                   className="h-9 flex-1 min-w-0 rounded-xl border-white/10 bg-white/[0.04] text-white text-sm placeholder:text-zinc-600"
                 />
                 <span className="text-zinc-600 text-[11px] w-12 text-right shrink-0 tabular-nums">
-                  {rule.length}/{MAX_RULE_LENGTH}
+                  <CharCount length={rule.length} max={MAX_RULE_LENGTH} />
                 </span>
                 <div className="flex items-center gap-1 shrink-0">
                   <Button

@@ -319,7 +319,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
             <button
               type="button"
               aria-expanded={captionOpen}
-              aria-label={!captionOpen && caption.trim() ? `${captionLabel} — ${caption.trim()}` : captionLabel}
+              aria-label={!captionOpen && caption.trim() ? `${captionLabel}: ${caption.trim()}` : captionLabel}
               onClick={() => setCaptionOpen(open => !open)}
               className="flex w-full items-center gap-2 min-h-6 text-sm text-zinc-400 hover:text-white"
             >

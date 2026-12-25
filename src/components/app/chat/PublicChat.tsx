@@ -1,3 +1,4 @@
+import { linkWords } from '@/lib/link-words';
 import { useReactionJump } from '@/hooks/use-reaction-jump';
 import { PUBLIC_SHARE_KEY } from '@/lib/shared-in';
 import { outsidePosition } from '@/lib/global-chat-reactions';
@@ -1007,7 +1008,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           onClose={closeSearch}
         />
       ) : (
-      <div data-chat-header className="flex items-center justify-between gap-2 p-4 border-b border-white/[0.07]">
+      <div data-chat-header data-wide-tools={phoneB ? undefined : ''} className="flex items-center justify-between gap-2 p-4 border-b border-white/[0.07]">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {!embedded && (
           <Button
@@ -1208,7 +1209,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
               <span data-chat-pinned-label className="block text-[11px] font-semibold leading-tight">{_copy('copy.2aa60e3c77ee', { defaultValue: 'Pinned message' })}</span>
               <span className="block truncate text-[13px] leading-snug opacity-80">
                 {pinnedMessage.userName ? <span className="font-semibold">{pinnedMessage.userName}: </span> : null}
-                {pinnedMessage.content || _copy('copy.2bc85f36b3e4', { defaultValue: '📎 Media' })}
+                {linkWords(pinnedMessage.content || '') || _copy('copy.2bc85f36b3e4', { defaultValue: '📎 Media' })}
               </span>
             </span>
           </button>

@@ -65,7 +65,7 @@ Yes. A rental is a one-off payment. You do not need a subscription.
 Yes, through official services like the ones above. Sites that offer new cinema releases for free are almost always illegal.
 
 Riftn is a social media protocol, with free tools such as Cinema and [free live TV](/guides/how-to-watch-free-live-tv-online-2026) built in. [Find your film on Riftn Cinema](/cinema).`,
-  bannerImage: '/media/films-huren-online-banner-r2.jpg',
+  bannerImage: '/media/films-huren-online-card.jpg',
   bannerImageAlt: 'Renting films online in the Netherlands in 2026: where and what it costs',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T23:30:00.000Z',

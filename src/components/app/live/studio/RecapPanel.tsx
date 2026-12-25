@@ -161,7 +161,7 @@ export function RecapPanel({ address, streamId }: Props) {
                         <p className="mb-1 text-sm text-white">{p.question}</p>
                         <p className="text-xs text-zinc-400">
                           {p.options.map((o) => `${o.text} ${formatCount(o.votes)}`).join(' · ')}
-                          {top > 0 && ` — ${t('liveRecap.pollWinner', { option: p.options.find((o) => o.votes === top)?.text })}`}
+                          {top > 0 && `: ${t('liveRecap.pollWinner', { option: p.options.find((o) => o.votes === top)?.text })}`}
                         </p>
                       </li>
                     );

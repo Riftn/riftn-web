@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import qrcode from 'qrcode-generator';
 import wordmark from '@/assets/riftn-wordmark-white.png';
 import { formatCount } from '@/lib/format-count';
+import { cdnImageSource, directMediaUrl } from '@/lib/media-url';
 import { badgeImage } from '@/lib/staking-badges';
 import type { YearSlide, YearStat } from './year';
 import { WORLDS } from './year-scenes';
@@ -38,20 +39,65 @@ export function yearStatLabel(kind: YearStat['kind'], t: TFunction): string {
   }
 }
 
-/** A picture that can be drawn and saved, or null: a card without it is better than no card. */
-async function load(src: string | null | undefined): Promise<ImageBitmap | null> {
-  if (!src) return null;
-  try {
-    const res = await fetch(src, { signal: AbortSignal.timeout(8000) });
-    return res.ok ? await createImageBitmap(await res.blob()) : null;
-  } catch {
-    return null;
-  }
+const TRY_MS = 6000;
+
+/** Everywhere a picture can be read from: the small copy, the file it was made from, and that file straight from storage. */
+export function pictureSources(src: string): string[] {
+  const all = [...new Set([src, cdnImageSource(src), directMediaUrl(src)])];
+  return all.length > 1 ? all : [src, src];
 }
+
+/** Loads what one shared picture is made of. `missed` turns true when something that may well exist didn't arrive. */
+function loader() {
+  const get = async (src: string | null | undefined): Promise<ImageBitmap | null> => {
+    if (!src) return null;
+    let unanswered = false;
+    for (const [i, url] of pictureSources(src).entries()) {
+      const stop = new AbortController();
+      const timer = window.setTimeout(() => stop.abort(), TRY_MS);
+      try {
+        // Past the first try the browser's own copy is not trusted either.
+        const res = await fetch(url, { signal: stop.signal, cache: i ? 'reload' : 'default' });
+        if (res.ok) return await createImageBitmap(await res.blob());
+        // Storage says 403 for a file that was never there: that one is simply not set.
+        if (res.status !== 403 && res.status !== 404) unanswered = true;
+      } catch {
+        unanswered = true;
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+    if (unanswered) load.missed = true;
+    return null;
+  };
+  const load = Object.assign(get, { missed: false });
+  return load;
+}
+
+/** Pictures that went without a photo they should have had: good enough to look at, not to keep. */
+const unfinished = new WeakSet<File>();
 
 function cover(ctx: CanvasRenderingContext2D, img: ImageBitmap, x: number, y: number, w: number, h: number) {
   const k = Math.max(w / img.width, h / img.height);
   ctx.drawImage(img, (img.width - w / k) / 2, (img.height - h / k) / 2, w / k, h / k, x, y, w, h);
+}
+
+/** Someone's photo in a rounded square, or their first letter where there is none. */
+function tile(ctx: CanvasRenderingContext2D, img: ImageBitmap | null, name: string, x: number, y: number, size: number, round = size * 0.2) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, size, size, round);
+  ctx.clip();
+  ctx.fillStyle = '#1c1c20';
+  ctx.fillRect(x, y, size, size);
+  if (img) cover(ctx, img, x, y, size, size);
+  else {
+    ctx.fillStyle = '#fff';
+    ctx.font = `700 ${Math.round(size * 0.46)}px ${DIGITS}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(([...name.replace(/^@/, '')][0] ?? '').toUpperCase(), x + size / 2, y + size * 0.53);
+  }
+  ctx.restore();
 }
 
 function fit(ctx: CanvasRenderingContext2D, text: string, width: number): string {
@@ -126,19 +172,13 @@ async function press(type: YearSlide['type'], { marks, faces, foot, quiet, up, t
 export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, who: { name: string; face: string | null; badge?: string | null; year: number }, t: TFunction): Promise<File> {
   const ctx = sheet();
   const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px ${MONO}`; };
+  const load = loader();
   const [face, mark, badge] = await Promise.all([load(who.face), load(wordmark), load(card.tier ? who.badge ?? badgeImage(card.tier) : null), fonts()]);
   const colour = WORLDS.card.tones[1];
   if (mark) ctx.drawImage(mark, PAD, PAD, (mark.width / mark.height) * 60, 60);
 
   const row = 830;
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(PAD, row - 56, 112, 112, 22);
-  ctx.clip();
-  ctx.fillStyle = '#1c1c20';
-  ctx.fillRect(PAD, row - 56, 112, 112);
-  if (face) cover(ctx, face, PAD, row - 56, 112, 112);
-  ctx.restore();
+  tile(ctx, face, who.name, PAD, row - 56, 112);
   ctx.fillStyle = '#fff';
   font(800, 54);
   const name = fit(ctx, who.name, W - PAD * 2 - 112 - 32 - (badge ? 96 : 0));
@@ -176,10 +216,12 @@ export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, w
   font(700, 32);
   ctx.fillText(fit(ctx, inviteText(card.invite), W - beside - PAD), beside, 1232);
 
-  return press('card', {
+  const file = await press('card', {
     marks: [c => markWord(c, String(who.year), W / 2, 470, `800 440px ${DIGITS}`, 'center', '-0.06em')],
     faces: false, quiet: 740, up: 0.08,
   }, ctx, `riftn-${who.year}.png`);
+  if (load.missed) unfinished.add(file);
+  return file;
 }
 
 /** Words over up to `most` lines, the last one cut short. */
@@ -236,6 +278,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
         : slide.type === 'badge' ? badgeImage(slide.steps[slide.steps.length - 1].tier)
           : slide.type === 'games' ? slide.games[0]?.cover ?? null : null;
   const named = slide.type === 'stayed' ? { name: slide.host, badge: slide.badge } : frame;
+  const load = loader();
   const [[face, mark, hero, own, inTitle], faces, badges] = await Promise.all([
     Promise.all([load(frame.face), load(wordmark), load(lead), load(frame.badge), load(slide.type === 'fan' ? slide.badge : named.badge)]),
     Promise.all(rows.map(p => load(p.avatar))),
@@ -250,21 +293,11 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     if (box[2] >= W) back.foot = box[1] + box[3];
     back.marks.push(c => markPicture(c, img, box, tilt, 10));
   };
-  const tile = (img: ImageBitmap | null, x: number, y: number, size: number, round = size * 0.2) => {
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(x, y, size, size, round);
-    ctx.clip();
-    ctx.fillStyle = '#1c1c20';
-    ctx.fillRect(x, y, size, size);
-    if (img) cover(ctx, img, x, y, size, size);
-    ctx.restore();
-  };
   const right = (text: string, y: number) => { ctx.textAlign = 'right'; ctx.fillText(text, W - PAD, y); ctx.textAlign = 'left'; };
 
   // From the bottom up, so the words sit where they do on the page.
   const foot = H - PAD - 32;
-  tile(face, PAD, foot - 36, 72);
+  tile(ctx, face, frame.name, PAD, foot - 36, 72);
   ctx.fillStyle = '#fff';
   font(700, 34);
   const signed = fit(ctx, frame.name, 480);
@@ -298,7 +331,12 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     const set = () => { ctx.font = `800 ${size}px ${count || size >= least ? DIGITS : MONO}`; };
     set();
     while (size > 80 && ctx.measureText(text).width + besideWords(size, badge) > W - PAD * 2) { size -= 10; set(); }
-    y -= size * 0.36;
+    // Arabic letters and long tails reach well past a capital's height, so the word makes room for its own.
+    ctx.textBaseline = 'alphabetic';
+    const half = ctx.measureText('0').actualBoundingBoxAscent / 2;
+    const reach = ctx.measureText(text);
+    ctx.textBaseline = 'middle';
+    y -= Math.max(size * 0.36, half + reach.actualBoundingBoxDescent - 36);
     if (size >= least) {
       const at = y;
       back.marks.push(c => markWord(c, text, PAD - size * 0.03, at, `800 ${size}px ${DIGITS}`));
@@ -309,7 +347,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       drawBadge(ctx, badge, PAD + ctx.measureText(said).width, y, size);
     }
     ctx.restore();
-    y -= size * 0.36 + 40;
+    y -= Math.max(size * 0.36 + 40, reach.actualBoundingBoxAscent - half + 10);
   };
   const say = (big = words.big as number | string | null | undefined) => {
     if (words.detail) {
@@ -347,7 +385,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     }
     rest.forEach((p, i) => {
       const mid = y + 96 * i + 60;
-      if (!plain) tile(faces[i + from], PAD, mid - 38, 76);
+      if (!plain) tile(ctx, faces[i + from], p.name, PAD, mid - 38, 76);
       ctx.fillStyle = 'rgba(255,255,255,0.18)';
       if (i) ctx.fillRect(PAD, mid - 48, W - PAD * 2, 2);
       ctx.fillStyle = '#fff';
@@ -489,7 +527,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
         const tall = each - 84;
         const wide = Math.max(tall, (W - PAD * 2) * p.share);
         back.marks.push(c => markBox(c, [PAD, at, wide - tall, tall], i === 0));
-        tile(faces[i], PAD + wide - tall, at, tall, 0);
+        tile(ctx, faces[i], p.name, PAD + wide - tall, at, tall, 0);
         ctx.fillStyle = 'rgba(0,0,0,0.72)';
         ctx.fillRect(PAD, at + tall + 8, W - PAD * 2, 56);
         ctx.fillStyle = '#fff';
@@ -539,7 +577,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     ctx.roundRect((W - size) / 2 - 7, top - 7, size + 14, size + 14, size * 0.2 + 7);
     ctx.fillStyle = colour;
     ctx.fill();
-    tile(hero, (W - size) / 2, top, size);
+    tile(ctx, hero, named.name, (W - size) / 2, top, size);
   }
 
   if (mark) ctx.drawImage(mark, PAD, PAD, (mark.width / mark.height) * 60, 60);
@@ -547,19 +585,24 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
   font(700, 44);
   right(frame.year, PAD + 30);
 
-  return press(slide.type, back, ctx, `riftn-${frame.year}-${slide.type}.png`);
+  const file = await press(slide.type, back, ctx, `riftn-${frame.year}-${slide.type}.png`);
+  if (load.missed) unfinished.add(file);
+  return file;
 }
 
 const drawn = new WeakMap<YearSlide, Promise<File | null>>();
 
-/** A page's picture, drawn once and kept for as long as the page is. */
+/** A page's picture, drawn once and kept for as long as the page is. One missing a photo is drawn again the next time it is asked for. */
 export function prepareYearSlide(slide: YearSlide, frame: YearFrame): Promise<File | null> {
   const had = drawn.get(slide);
   if (had) return had;
   const work = (slide.type === 'card'
     ? drawYearCard(slide, { name: frame.name, face: frame.face, badge: frame.badge, year: Number(frame.year) }, frame.t)
     : drawYearSlide(slide, frame)
-  ).catch(() => {
+  ).then(file => {
+    if (unfinished.has(file)) drawn.delete(slide);
+    return file;
+  }).catch(() => {
     drawn.delete(slide);
     return null;
   });

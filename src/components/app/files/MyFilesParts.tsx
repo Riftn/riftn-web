@@ -36,28 +36,33 @@ export function errorText(tx: ReturnType<typeof useFilesCopy>, err: unknown): st
   switch (driveErrorCode(err)) {
     case 'storage_full': return tx('errFull');
     case 'file_not_found': case 'folder_not_found': return tx('errNotFound');
-    case 'program_file_no_link': return tx('programNoLink');
+    case 'program_file_no_link': return tx('programNoShare');
+    case 'unsafe_file': return tx('errUnsafe');
     case 'password_needs_badge': return tx('errPasswordBadge');
     case 'no_people': return tx('errNoPeople');
     default: return tx('errGeneric');
   }
 }
 
+const FRONT = 'z-[2147482400]';
+
 /** Bottom drawer on phones, centred dialog on computers. */
-export function FilesSheet({ open, onOpenChange, title, subtitle, drawer = false, children }: {
+export function FilesSheet({ open, onOpenChange, title, subtitle, drawer = false, front = false, children }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: ReactNode;
   subtitle?: ReactNode;
   /** Always a drawer: opened from the composer, itself a drawer, a dialog would sit behind it. */
   drawer?: boolean;
+  /** Asked from anywhere, so it has to sit over viewers and other sheets. */
+  front?: boolean;
   children: ReactNode;
 }) {
   const phone = useIsTabletOrMobile();
   if (phone || drawer) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent column glass data-files-sheet>
+        <DrawerContent column glass data-files-sheet overlayClassName={front ? FRONT : undefined} className={front ? FRONT : undefined}>
           <DrawerHeader className="px-4 pb-2 text-left">
             <DrawerTitle className="truncate text-[17px] font-semibold text-white">{title}</DrawerTitle>
             {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
@@ -69,7 +74,7 @@ export function FilesSheet({ open, onOpenChange, title, subtitle, drawer = false
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-files-sheet className="max-w-[440px]">
+      <DialogContent data-files-sheet overlayClassName={front ? FRONT : undefined} className={cn('max-w-[440px]', front && FRONT)}>
         <DialogHeader>
           <DialogTitle className="truncate text-[17px] font-semibold text-white">{title}</DialogTitle>
           {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
@@ -199,7 +204,7 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
   const modes: { id: ModeChoice; icon: ReactNode; label: string; hint: string; disabled?: boolean }[] = [
     { id: 'none', icon: <Lock className="h-[18px] w-[18px]" />, label: tx('modeOnlyMe'), hint: tx('modeOnlyMeHint') },
     { id: 'link', icon: <Link2 className="h-[18px] w-[18px]" />, label: tx('modeLink'), hint: tx('modeLinkHint'), disabled: program },
-    { id: 'people', icon: <Users className="h-[18px] w-[18px]" />, label: tx('modePeople'), hint: tx('modePeopleHint') },
+    { id: 'people', icon: <Users className="h-[18px] w-[18px]" />, label: tx('modePeople'), hint: tx('modePeopleHint'), disabled: program },
     { id: 'public', icon: <Globe className="h-[18px] w-[18px]" />, label: tx('modePublic'), hint: tx('modePublicHint'), disabled: program },
   ];
 
@@ -273,7 +278,7 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
           </button>
         ))}
       </div>
-      {program ? <p className="mt-2 text-[12.5px] leading-snug text-zinc-400">{tx('programNoLink')}</p> : null}
+      {program ? <p className="mt-2 text-[12.5px] leading-snug text-zinc-400">{tx('programNoShare')}</p> : null}
       {current?.paused && current.pausedReason === 'report' ? <p className="mt-2 text-[12.5px] leading-snug text-amber-300">{tx('linkPausedReport')}</p> : null}
 
       {mode === 'people' ? (

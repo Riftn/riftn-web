@@ -1399,7 +1399,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
           <div ref={scrollRef} onScroll={handleScroll} onWheel={takeScrollControl} onTouchMove={takeScrollControl} className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 space-y-2 ${showSearchList ? 'invisible' : ''}`} {...hold}>
             {historyError && (
               <button onClick={() => void refreshHistory()} className="mx-3 px-3 py-2 text-sm" role="alert">
-                {t('common.failedToLoad')} — {t('common.retry')}
+                {t('common.failedToLoad')}. {t('common.retry')}
               </button>
             )}
             {isLoading ? (
@@ -2009,7 +2009,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   className={`h-8 text-zinc-400 hover:text-white hover:bg-zinc-700 ${slowModeRemaining > 0 ? 'w-auto min-w-8 px-1.5' : 'w-8'}`}
                   title={slowModeRemaining > 0
                     ? t('communities.chat.slowModeWait', {
-                        defaultValue: 'Slow mode — wait {{time}}',
+                        defaultValue: 'Slow mode: wait {{time}}',
                         time: formatCountdown(slowModeRemaining),
                       })
                     : t('communities.chat.send', { defaultValue: 'Send' })}

@@ -1,4 +1,5 @@
 import { followSelection } from '@/lib/immersive-rail';
+import { CharCount } from '@/components/ui/CharCount';
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -327,7 +328,7 @@ export function ChatTabEditor({ initial, candidates, onSave, onDelete, onClose }
           placeholder={t('chatTabs.namePlaceholder', 'Tab name')}
           className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold text-white outline-none placeholder:text-zinc-500"
         />
-        <span className="text-[12px] tabular-nums text-zinc-500">{[...name].length}/{MAX_TAB_NAME}</span>
+        <CharCount length={[...name].length} max={MAX_TAB_NAME} className="text-[12px] text-zinc-500" />
       </div>
       {emojiOpen && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">

@@ -1,4 +1,5 @@
 import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { CharCount } from '@/components/ui/CharCount';
 import { followSelection } from '@/lib/immersive-rail';
 import { PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -1125,7 +1126,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
         {isPrivate && <p data-private-hint className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it. Make it public on Build whenever you want.')}</p>}
       </div>
       <div className="flex justify-between gap-3 mt-2 text-[11px] text-zinc-500">
-        <span>{description.length}/{FEATURE_PROMPT_MAX_LENGTH}</span><span className="hidden sm:inline">{t('features.promptShortcut', 'Ctrl / ⌘ + Enter to post')}</span>
+        <CharCount length={description.length} max={FEATURE_PROMPT_MAX_LENGTH} /><span className="hidden sm:inline">{t('features.promptShortcut', 'Ctrl / ⌘ + Enter to post')}</span>
       </div>
       {error && <p role="alert" className="text-sm text-red-400 mt-2">{error}</p>}
       <p data-device-info-note className="mt-1 text-[11px] text-zinc-500">{t('features.deviceInfoNote', 'Device info is attached to help us fix bugs.')}</p>

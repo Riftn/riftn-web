@@ -384,7 +384,7 @@ export function useAwardApplicant() {
       qc.invalidateQueries({ queryKey: ['work-job'] });
       // Not "funds escrowed": with no contract deployed this awards the work and
       // nothing else. The money moves when the submission is approved and paid.
-      toast.success(_copy("copy.3f0abb77152a", { defaultValue: "Awarded — they can start work" }));
+      toast.success(_copy("copy.3f0abb77152a", { defaultValue: "Awarded. They can start work" }));
     },
     onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.b979cda45ed2", { defaultValue: "Failed to award" }))),
   });
@@ -471,7 +471,7 @@ export function useApproveSubmission() {
       qc.invalidateQueries({ queryKey: ['work-subs', v.job_id] });
       qc.invalidateQueries({ queryKey: ['work-job'] });
       qc.invalidateQueries({ queryKey: ['work-my-submissions'] });
-      toast.success(result.paid ? _translateCopy("copy.7a755d6e296a", { defaultValue: "Approved and paid" }) : result.pending ? _translateCopy("copy.918dd78b3f8b", { defaultValue: "Payment submitted — confirmation pending" }) : _translateCopy("copy.94ee5aa18bc4", { defaultValue: "Approved — not paid yet" }));
+      toast.success(result.paid ? _translateCopy("copy.7a755d6e296a", { defaultValue: "Approved and paid" }) : result.pending ? _translateCopy("copy.918dd78b3f8b", { defaultValue: "Payment submitted, confirmation pending" }) : _translateCopy("copy.94ee5aa18bc4", { defaultValue: "Approved, not paid yet" }));
     },
     onSettled: (_result, _error, variables) => {
       qc.invalidateQueries({ queryKey: ['work-subs', variables.job_id] });
@@ -515,7 +515,7 @@ export function usePaySubmission() {
       qc.invalidateQueries({ queryKey: ['work-subs', v.job_id] });
       qc.invalidateQueries({ queryKey: ['work-job'] });
       qc.invalidateQueries({ queryKey: ['work-my-submissions'] });
-      toast.success(_copy("copy.d3381af6ba42", { defaultValue: "Payment checked — refresh the submission for its confirmed status" }));
+      toast.success(_copy("copy.d3381af6ba42", { defaultValue: "Payment checked. Refresh the submission for its confirmed status" }));
     },
     onSettled: (_result, _error, variables) => {
       qc.invalidateQueries({ queryKey: ['work-subs', variables.job_id] });
@@ -613,7 +613,7 @@ export function useOpenDispute() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['work-job'] });
       qc.invalidateQueries({ queryKey: ['work-disputes-admin'] });
-      toast.success(_copy("copy.ef16819dcd3e", { defaultValue: "Dispute opened — admin will review" }));
+      toast.success(_copy("copy.ef16819dcd3e", { defaultValue: "Dispute opened. Admin will review" }));
     },
     onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.f3749b3c1a06", { defaultValue: "Failed to open dispute" }))),
   });

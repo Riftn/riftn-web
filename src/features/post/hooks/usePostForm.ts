@@ -744,7 +744,7 @@ export function usePostForm(
         return;
       }
       if (file.size > mediaUploadLimit) {
-        toast.error(_copy("copy.8be9a68e0703", { defaultValue: "Video is too large — your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
+        toast.error(_copy("copy.8be9a68e0703", { defaultValue: "Video is too large. Your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
         return;
       }
       const preview = URL.createObjectURL(file);
@@ -762,7 +762,7 @@ export function usePostForm(
     if (file.size > mediaUploadLimit) {
       // Without this an oversized video uploaded for up to 8 minutes and died
       // at the XHR timeout with a generic failure.
-      toast.error(_copy("copy.8be9a68e0703", { defaultValue: "Video is too large — your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
+      toast.error(_copy("copy.8be9a68e0703", { defaultValue: "Video is too large. Your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
       return;
     }
 
@@ -920,7 +920,7 @@ export function usePostForm(
   const processAudioFile = useCallback((file: File) => {
     if (refusedForFile()) return;
     if (file.size > mediaUploadLimit) {
-      toast.error(_copy("copy.7de82e4f914f", { defaultValue: "Audio is too large — your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
+      toast.error(_copy("copy.7de82e4f914f", { defaultValue: "Audio is too large. Your {{value1}} tier allows {{value2}}", value1: mediaUploadTier, value2: mediaUploadLimitLabel }));
       return;
     }
     const url = URL.createObjectURL(file);
@@ -946,7 +946,7 @@ export function usePostForm(
         // /user_mint reads every file on one as an image, so the old
         // "Audio added to images" parked a blob that vanished at post time.
         URL.revokeObjectURL(url);
-        toast.info(_copy("copy.43fd30914e36", { defaultValue: "Audio can't ride an image post — use the sound picker to attach an existing audio post as its soundtrack." }));
+        toast.info(_copy("copy.43fd30914e36", { defaultValue: "Audio can't ride an image post. Use the sound picker to attach an existing audio post as its soundtrack." }));
       } else {
         // Add the cover with the track so a later custom choice always wins.
         const cover = await mp3Thumbnail(file);
@@ -1089,7 +1089,7 @@ export function usePostForm(
       return;
     }
     if (file.size > MEDIA_LIMITS.MAX_FILE_SIZE) {
-      toast.error(_copy("copy.4482222e374c", { defaultValue: "{{value1}} is too large — images are capped at {{value2}}MB", value1: file.name, value2: Math.round(MEDIA_LIMITS.MAX_FILE_SIZE / (1024 * 1024)) }));
+      toast.error(_copy("copy.4482222e374c", { defaultValue: "{{value1}} is too large. Images are capped at {{value2}}MB", value1: file.name, value2: Math.round(MEDIA_LIMITS.MAX_FILE_SIZE / (1024 * 1024)) }));
       return;
     }
     setMedia(prev => prev.map((m, i) => {
@@ -1700,7 +1700,7 @@ export function usePostForm(
             coverImageUrl = supabase.storage.from('community-media').getPublicUrl(path).data.publicUrl;
           } catch (err) {
             console.error('[Stage] Cover upload failed:', err);
-            toast.error(_copy("copy.712735778ca2", { defaultValue: "Cover image failed to upload — going live without it" }));
+            toast.error(_copy("copy.712735778ca2", { defaultValue: "Cover image failed to upload. Going live without it" }));
           }
         }
 
@@ -2058,7 +2058,7 @@ export function usePostForm(
               // A bounty post must mint — downgrading here would publish a
               // post advertising a bounty with no tokens locked behind it.
               toast.error(
-                _copy("copy.a9b0f4f416f0", { defaultValue: "Insufficient {{value1}} for the mint fee — top up to publish this bounty post.", value1: feeForMint.symbol }),
+                _copy("copy.a9b0f4f416f0", { defaultValue: "Insufficient {{value1}} for the mint fee. Top up to publish this bounty post.", value1: feeForMint.symbol }),
                 { id: 'mint-progress' },
               );
               setIsPosting(false);
@@ -2424,7 +2424,7 @@ export function usePostForm(
               toast.error(
                 failed === shopListingIds.length
                   ? _copy("copy.d163cccd48f0", { defaultValue: "Your post is up, but its shop items could not be attached. Add them from Edit post." })
-                  : _copy("copy.17027391d32d", { defaultValue: "Your post is up. {{count}} shop items could not be attached — add them from Edit post.", count: failed }),
+                  : _copy("copy.17027391d32d", { defaultValue: "Your post is up. {{count}} shop items could not be attached. Add them from Edit post.", count: failed }),
               );
             }
           });
@@ -2758,7 +2758,7 @@ export function usePostForm(
               // The DHB has left the wallet. Never offer a retry here — the
               // transfer is the part that cannot be repeated safely, and the
               // hash is stashed and re-sent on its own.
-              toast.info(_copy("copy.9b032dc30cbb", { defaultValue: "Payment sent — still confirming" }), {
+              toast.info(_copy("copy.9b032dc30cbb", { defaultValue: "Payment sent, still confirming" }), {
                 id: 'post-quota-pay',
                 description: t('postComposer.paymentConfirmingDescription'),
                 duration: 10000,
@@ -2786,7 +2786,7 @@ export function usePostForm(
       // dialog because the composer closes on success — and because nothing
       // here needs acknowledging.
       if (shortfall) {
-        toast.info(_copy("copy.c94920b1b46e", { defaultValue: "Posted — but not minted" }), {
+        toast.info(_copy("copy.c94920b1b46e", { defaultValue: "Posted, but not minted" }), {
           description: _copy("copy.183a6f2db673", { defaultValue: "Minting costs {{value1}} {{value2}} and your balance is short. Top up and you can mint it from the post's menu any time.", value1: formatFeeAmount(shortfall.amount), value2: shortfall.symbol }),
           action: shortfall.isNative
             ? { label: _copy("copy.79f52e0ce619", { defaultValue: "Top up" }), onClick: () => navigate('/app/wallet') }
@@ -3077,7 +3077,7 @@ export function usePostForm(
         const gasName = chainId === 56 ? 'BNB' : 'ETH';
         const chainName = chainId === 56 ? 'BNB' : chainId === 1 ? 'Ethereum' : 'Base';
         toast.error(_copy("copy.ee980688bc72", { defaultValue: "Not enough {{value1}} for gas on {{value2}}", value1: gasName, value2: chainName }), {
-          description: _copy("copy.dc326b074aa2", { defaultValue: "Your draft is still here — top up and press Post again." }),
+          description: _copy("copy.dc326b074aa2", { defaultValue: "Your draft is still here. Top up and press Post again." }),
           action: { label: _copy("copy.e09a7a558dd5", { defaultValue: "Get {{value1}}", value1: gasName }), onClick: () => navigate('/app/buy') },
           duration: 12000,
         });
@@ -3086,7 +3086,7 @@ export function usePostForm(
         // prompt is for, that nothing was lost, and — the part that was missing
         // — give them a way to open it if it did not appear on its own.
         toast.info(_copy("copy.3765b36cd611", { defaultValue: "Unlock your wallet to finish posting" }), {
-          description: _copy("copy.69c3741c70c7", { defaultValue: "Your draft is still here — tap Post again once unlocked." }),
+          description: _copy("copy.69c3741c70c7", { defaultValue: "Your draft is still here. Tap Post again once unlocked." }),
           action: { label: _copy("copy.4ac709aa58bc", { defaultValue: "Unlock" }), onClick: requestWalletUnlock },
           duration: 8000,
         });
@@ -3110,12 +3110,12 @@ export function usePostForm(
         // The session died while the user was composing. Recover it in place:
         // showing "Post failed: …" here is what forced people to sign out and
         // back in just to publish, and it discards the draft in the process.
-        const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired — restoring…" }));
+        const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired. Restoring…" }));
         const recovered = await refreshSession(true);
         toast.dismiss(toastId);
 
         if (recovered) {
-          toast.error(_copy("copy.256aa3af7b5b", { defaultValue: "Session restored — tap Post to try again." }), {
+          toast.error(_copy("copy.256aa3af7b5b", { defaultValue: "Session restored. Tap Post to try again." }), {
             description: _copy("copy.5f04aef31bf0", { defaultValue: "Your draft is still here." }),
             duration: 8000,
           });

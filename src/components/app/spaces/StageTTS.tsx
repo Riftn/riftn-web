@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { CharCount } from '@/components/ui/CharCount';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -367,7 +368,7 @@ export function StageTTS() {
               onKeyDown={(e) => e.key === 'Enter' && handleGenerate()}
               disabled={isGenerating}
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/30 pointer-events-none">{text.length}/500</span>
+            <CharCount length={text.length} max={500} className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/60 pointer-events-none" />
           </div>
           {/* Mic / Speech-to-text */}
           <Button

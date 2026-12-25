@@ -107,7 +107,7 @@ export async function saveWallet(
       kdf_iterations: recoveryPayload.iterations,
     });
     if (recErr) {
-      throw new Error(_translateCopy("copy.336516f42a0f", { defaultValue: "Couldn't set up wallet recovery — nothing was saved. Please try again." }));
+      throw new Error(_translateCopy("copy.336516f42a0f", { defaultValue: "Couldn't set up wallet recovery. Nothing was saved. Please try again." }));
     }
   }
 

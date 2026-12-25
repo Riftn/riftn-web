@@ -408,7 +408,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           </div>
 
           {buy.isPending && !quote?.payWithTokens && (
-            <p className="text-[11px] text-center text-muted-foreground">{_copy("copy.30e0ca60e549", { defaultValue: "Don't close this — the order is written once the transfer is confirmed on Base." })}</p>
+            <p className="text-[11px] text-center text-muted-foreground">{_copy("copy.30e0ca60e549", { defaultValue: "Don't close this. The order is written once the transfer is confirmed on Base." })}</p>
           )}
         </div>
       </DrawerContent>

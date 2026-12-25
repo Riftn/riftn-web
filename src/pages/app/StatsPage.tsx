@@ -304,7 +304,7 @@ function ProvenancePanel({ stats }: { stats: SiteStats }) {
             <p>
               {t(
                 'stats.proof.edge',
-                'Every request to dehub.io passes through Cloudflare before it reaches our servers. These counts are Cloudflare’s own aggregation of that traffic — the same figures our dashboard shows. They are not collected by a script in your browser, so nothing on this page can inflate them, and blocking trackers does not change them.',
+                'Every request to dehub.io passes through Cloudflare before it reaches our servers. These counts are Cloudflare’s own aggregation of that traffic, the same figures our dashboard shows. They are not collected by a script in your browser, so nothing on this page can inflate them, and blocking trackers does not change them.',
               )}
             </p>
             <p>
@@ -376,7 +376,7 @@ function ProvenancePanel({ stats }: { stats: SiteStats }) {
           <p className="text-xs text-zinc-500 leading-relaxed border-t border-zinc-800 pt-3">
             {t(
               'stats.proof.limits',
-              'What this shows, and what it does not: you can see that the figures come from Cloudflare’s aggregation rather than from our application code, and that the query published here is the one that runs. It is not trustless — we hold the API token, and Cloudflare offers no public read of a zone’s analytics. Anyone with their own Cloudflare zone can run the identical query against it and confirm the shape.',
+              'What this shows, and what it does not: you can see that the figures come from Cloudflare’s aggregation rather than from our application code, and that the query published here is the one that runs. It is not trustless. We hold the API token, and Cloudflare offers no public read of a zone’s analytics. Anyone with their own Cloudflare zone can run the identical query against it and confirm the shape.',
             )}
           </p>
         </div>
@@ -823,10 +823,10 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
       <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
         <ul className="space-y-2 text-xs text-zinc-400 leading-relaxed">
           <li>
-            <span className="text-zinc-300">{membersLabel}</span> — {t('stats.definitions.members', 'Every account on Riftn, counted once.')}
+            <span className="text-zinc-300">{membersLabel}</span>: {t('stats.definitions.members', 'Every account on Riftn, counted once.')}
           </li>
           <li>
-            <span className="text-zinc-300">{activeLabel}</span> — {provenance.activeDefinition}
+            <span className="text-zinc-300">{activeLabel}</span>: {provenance.activeDefinition}
           </li>
         </ul>
       </div>
@@ -849,6 +849,9 @@ function readSection() {
   const key = new URLSearchParams(window.location.search).get('section');
   return sections.find(([id]) => id === key)?.[0] ?? 'overview';
 }
+
+/** Translations open with a dash from when the term had none after it. */
+const plainDefinition = (text: string) => text.replace(/^\s*[—–:-]\s*/, '').replace(/^./, (first) => first.toUpperCase());
 
 export default function StatsPage() {
   const immersive = useImmersivePage();
@@ -1324,82 +1327,82 @@ export default function StatsPage() {
               </div>
               <ul className="space-y-2 text-xs text-zinc-400 leading-relaxed">
                 <li>
-                  <span className="text-zinc-300">{t('stats.definitions.visitorsTerm', 'Visitors')}</span>{' '}
-                  {t(
+                  <span className="text-zinc-300">{t('stats.definitions.visitorsTerm', 'Visitors')}</span>:{' '}
+                  {plainDefinition(t(
                     'stats.definitions.visitors',
-                    '— unique IP addresses Cloudflare saw that day. Close to people, but not identical: an office on one connection counts once, and a phone moving between wifi and mobile data counts twice.',
-                  )}
+                    'unique IP addresses Cloudflare saw that day. Close to people, but not identical: an office on one connection counts once, and a phone moving between wifi and mobile data counts twice.',
+                  ))}
                 </li>
                 <li>
-                  <span className="text-zinc-300">{t('stats.definitions.pageViewsTerm', 'Page views')}</span>{' '}
-                  {t(
+                  <span className="text-zinc-300">{t('stats.definitions.pageViewsTerm', 'Page views')}</span>:{' '}
+                  {plainDefinition(t(
                     'stats.definitions.pageViews',
-                    '— requests Cloudflare classifies as page loads, rather than images, scripts or API calls.',
-                  )}
+                    'requests Cloudflare classifies as page loads, rather than images, scripts or API calls.',
+                  ))}
                 </li>
                 <li>
-                  <span className="text-zinc-300">{t('stats.definitions.botsTerm', 'Bots are included')}</span>{' '}
-                  {t(
+                  <span className="text-zinc-300">{t('stats.definitions.botsTerm', 'Bots are included')}</span>:{' '}
+                  {plainDefinition(t(
                     'stats.definitions.bots',
-                    '— these are raw edge counts, so crawlers, uptime monitors and scripted clients are in them. You can see them yourself in the browser breakdown above, where entries like “Curl” and “Unknown” are automated traffic rather than people. Bots are getting harder to distinguish from human visitors and will soon be indistinguishable in these stats, so there’s little point in trying to filter them out.',
-                  )}
+                    'these are raw edge counts, so crawlers, uptime monitors and scripted clients are in them. You can see them yourself in the browser breakdown above, where entries like “Curl” and “Unknown” are automated traffic rather than people. Bots are getting harder to distinguish from human visitors and will soon be indistinguishable in these stats, so there’s little point in trying to filter them out.',
+                  ))}
                 </li>
                 <li>
-                  <span className="text-zinc-300">{t('stats.definitions.totalTerm', 'Range totals')}</span>{' '}
-                  {t(
+                  <span className="text-zinc-300">{t('stats.definitions.totalTerm', 'Range totals')}</span>:{' '}
+                  {plainDefinition(t(
                     'stats.definitions.total',
-                    '— page views and requests add up across the range. Visitor counts deliberately are not summed into a headline "total visitors", because someone here on Monday and Tuesday would be counted twice.',
-                  )}
+                    'page views and requests add up across the range. Visitor counts deliberately are not summed into a headline "total visitors", because someone here on Monday and Tuesday would be counted twice.',
+                  ))}
                 </li>
                 <li>
-                  <span className="text-zinc-300">{t('stats.definitions.peakTerm', 'Busiest hour / day')}</span>{' '}
-                  {t(
+                  <span className="text-zinc-300">{t('stats.definitions.peakTerm', 'Busiest hour / day')}</span>:{' '}
+                  {plainDefinition(t(
                     'stats.definitions.peak',
-                    '— the highest unique count in any single bucket of the range, for the same reason: it is a figure Cloudflare actually measures, rather than one built by adding counts that overlap.',
-                  )}
+                    'the highest unique count in any single bucket of the range, for the same reason: it is a figure Cloudflare actually measures, rather than one built by adding counts that overlap.',
+                  ))}
                 </li>
                 <li>
-                  <span className="text-zinc-300">{t('stats.definitions.resolutionTerm', 'Hourly stops at 3 days')}</span>{' '}
-                  {t(
+                  <span className="text-zinc-300">{t('stats.definitions.resolutionTerm', 'Hourly stops at 3 days')}</span>:{' '}
+                  {plainDefinition(t(
                     'stats.definitions.resolution',
-                    '— that is Cloudflare\u2019s limit on this plan, not a choice: it refuses any hourly query wider than three days. The 24-hour and 3-day views are hourly; 7 days and longer are daily, and there is no way to draw an hourly all-time chart.',
-                  )}
+                    'that is Cloudflare\u2019s limit on this plan, not a choice: it refuses any hourly query wider than three days. The 24-hour and 3-day views are hourly; 7 days and longer are daily, and there is no way to draw an hourly all-time chart.',
+                  ))}
                 </li>
                 <li>
-                  <span className="text-zinc-300">{t('stats.definitions.breakdownTerm', 'Countries and browsers')}</span>{' '}
-                  {t(
+                  <span className="text-zinc-300">{t('stats.definitions.breakdownTerm', 'Countries and browsers')}</span>:{' '}
+                  {plainDefinition(t(
                     'stats.definitions.breakdown',
-                    '— these follow the range you pick, but only back {{max}} days, which is as far as the per-day breakdown is kept. On longer ranges the chart covers more time than the country list does.',
+                    'these follow the range you pick, but only back {{max}} days, which is as far as the per-day breakdown is kept. On longer ranges the chart covers more time than the country list does.',
                     { max: stats.window.breakdownMaxDays },
-                  )}
+                  ))}
                 </li>
                 {stats.gapFill && (
                   <li>
-                    <span className="text-zinc-300">{t('stats.definitions.gapTerm', 'Days since the move')}</span>{' '}
-                    {t(
+                    <span className="text-zinc-300">{t('stats.definitions.gapTerm', 'Days since the move')}</span>:{' '}
+                    {plainDefinition(t(
                       'stats.definitions.gap',
-                      '— riftn.com’s own counts are not readable yet, so from {{date}} each day shows the median of the {{days}} days before the move ({{visitors}} visitors, {{pageViews}} page views), or the measured count where that is higher. These days are marked as estimated and switch to real numbers on their own once riftn.com can be read.',
+                      'riftn.com’s own counts are not readable yet, so from {{date}} each day shows the median of the {{days}} days before the move ({{visitors}} visitors, {{pageViews}} page views), or the measured count where that is higher. These days are marked as estimated and switch to real numbers on their own once riftn.com can be read.',
                       {
                         date: stats.gapFill.since,
                         days: stats.gapFill.baselineDays,
                         visitors: formatCount(stats.gapFill.visitors),
                         pageViews: formatCount(stats.gapFill.pageViews),
                       },
-                    )}
+                    ))}
                   </li>
                 )}
                 {stats.zones && stats.zones.length > 1 && (
                   <li>
-                    <span className="text-zinc-300">{t('stats.definitions.addressesTerm', 'Both addresses')}</span>{' '}
-                    {t(
+                    <span className="text-zinc-300">{t('stats.definitions.addressesTerm', 'Both addresses')}</span>:{' '}
+                    {plainDefinition(t(
                       'stats.definitions.addresses',
-                      '— the site moved from {{legacyHost}} to {{canonicalHost}} on 3 November 2026. Cloudflare counts each address separately, so every day here is {{zones}} added together. Someone who arrives on {{legacyHost}} and is passed on to {{canonicalHost}} can be counted on both that day.',
+                      'the site moved from {{legacyHost}} to {{canonicalHost}} on 3 November 2026. Cloudflare counts each address separately, so every day here is {{zones}} added together. Someone who arrives on {{legacyHost}} and is passed on to {{canonicalHost}} can be counted on both that day.',
                       {
                         legacyHost: 'dehub.io',
                         canonicalHost: 'riftn.com',
                         zones: stats.zones.filter((z) => z.ok).map((z) => z.name).join(' + '),
                       },
-                    )}
+                    ))}
                     {stats.zones.some((z) => !z.ok) && (
                       <> {t('stats.definitions.addressMissing', 'Not readable right now: {{zones}}.', {
                         zones: stats.zones.filter((z) => !z.ok).map((z) => z.name).join(', '),
@@ -1409,26 +1412,26 @@ export default function StatsPage() {
                 )}
                 {stats.estimate && (
                   <li>
-                    <span className="text-zinc-300">{t('stats.definitions.estimatedTerm', 'Estimated days')}</span>{' '}
-                    {t(
+                    <span className="text-zinc-300">{t('stats.definitions.estimatedTerm', 'Estimated days')}</span>:{' '}
+                    {plainDefinition(t(
                       'stats.definitions.estimated',
-                      '— since {{date}}, dehub.io has been served through a relay server so that networks which cannot reach Cloudflare directly still load the site. Cloudflare then sees most visitors as the relay’s one address, and its unique count collapses. For those days the chart shows measured page views multiplied by the typical visitors-per-page-view ratio of the {{days}} days before ({{ratio}}%). Page views and requests are still measured directly, and Cloudflare’s untouched count is in the raw response linked above.',
+                      'since {{date}}, dehub.io has been served through a relay server so that networks which cannot reach Cloudflare directly still load the site. Cloudflare then sees most visitors as the relay’s one address, and its unique count collapses. For those days the chart shows measured page views multiplied by the typical visitors-per-page-view ratio of the {{days}} days before ({{ratio}}%). Page views and requests are still measured directly, and Cloudflare’s untouched count is in the raw response linked above.',
                       {
                         date: stats.estimate.since,
                         days: stats.estimate.baselineDays,
                         ratio: (stats.estimate.ratio * 100).toFixed(1),
                       },
-                    )}
+                    ))}
                   </li>
                 )}
                 {stats.window.firstDay && (
                   <li>
-                    <span className="text-zinc-300">{t('stats.definitions.startTerm', 'History')}</span>{' '}
-                    {t(
+                    <span className="text-zinc-300">{t('stats.definitions.startTerm', 'History')}</span>:{' '}
+                    {plainDefinition(t(
                       'stats.definitions.start',
-                      '— "all time" means every day Cloudflare still retains, which today is {{days}} days starting {{date}}, the day dehub.io moved onto Cloudflare. There is no earlier edge data to show, and older days drop off as Cloudflare ages them out.',
+                      '"all time" means every day Cloudflare still retains, which today is {{days}} days starting {{date}}, the day dehub.io moved onto Cloudflare. There is no earlier edge data to show, and older days drop off as Cloudflare ages them out.',
                       { date: stats.window.firstDay, days: stats.window.dailyDays },
-                    )}
+                    ))}
                   </li>
                 )}
               </ul>

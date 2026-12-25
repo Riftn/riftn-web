@@ -509,7 +509,6 @@ export default function LeaderboardPage() {
       <PageIsland
         icon={<BrandIcon src={trophyIcon} alt="" className="h-8 w-8 object-contain" />}
         title={t('leaderboard.title')}
-        subtitle={t('leaderboard.subtitle')}
         tabs={phone ? undefined : (
           <ScrollableTabs>
             <PageTabs<CategoryType>

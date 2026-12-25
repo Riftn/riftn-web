@@ -367,7 +367,7 @@ export function Model3dPaywallModal({
                   <div>
                     <span className="text-sm text-zinc-400">{_copy("copy.2f343666aaa8", { defaultValue: "Format" })}</span>
                     {exportFormat !== 'glb' && (
-                      <p className="text-[10px] text-amber-400/80 mt-0.5">{_copy("copy.5d20f0147a48", { defaultValue: "Only GLB previews in the browser — others download only" })}</p>
+                      <p className="text-[10px] text-amber-400/80 mt-0.5">{_copy("copy.5d20f0147a48", { defaultValue: "Only GLB previews in the browser, others download only" })}</p>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5 justify-end">

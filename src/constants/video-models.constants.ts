@@ -116,7 +116,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
   'seedance-2.5': {
     id: 'seedance-2.5',
     name: 'Seedance 2.5',
-    get description() { return _translateCopy("copy.b8c339f21031", { defaultValue: "ByteDance flagship — 30s takes, best prompt adherence" }); },
+    get description() { return _translateCopy("copy.b8c339f21031", { defaultValue: "ByteDance flagship, 30s takes, best prompt adherence" }); },
     supports: ['text-to-video', 'image-to-video'],
     duration: '4-30s',
     tier: 'premium',
@@ -139,7 +139,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     aspectRatios: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'],
     get tips() {
       return [
-        _translateCopy("copy.1202a152d5a7", { defaultValue: "🌊 The strongest all-rounder here — start on this one" }),
+        _translateCopy("copy.1202a152d5a7", { defaultValue: "🌊 The strongest all-rounder here. Start on this one" }),
         _translateCopy("copy.e9dc7adbfd92", { defaultValue: "⏱️ Up to 30 seconds in a single pass, twice Seedance 2.0" }),
         _translateCopy("copy.32cba4a53adb", { defaultValue: "🖼️ Attach an image to animate it, or set a start and end frame" }),
         _translateCopy("copy.bb59f9125f09", { defaultValue: "👤 Reference images hold a character or product across the clip" }),
@@ -189,7 +189,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get tips() {
       return [
         _translateCopy("copy.84c963d0d0aa", { defaultValue: "✨ Excels at dreamy, artistic aesthetics" }),
-        _translateCopy("copy.b16813224510", { defaultValue: "📝 Text-to-video only — describe your scene vividly" }),
+        _translateCopy("copy.b16813224510", { defaultValue: "📝 Text-to-video only. Describe your scene vividly" }),
         _translateCopy("copy.6018fc0a180e", { defaultValue: "🎨 Great for abstract, surreal, or nature scenes" }),
         _translateCopy("copy.f2f36b3c349f", { defaultValue: "📐 Try different aspect ratios for variety" }),
       ];
@@ -213,7 +213,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     aspectRatios: ['16:9', '9:16', '1:1'],
     get tips() {
       return [
-        _translateCopy("copy.730dfbcdb279", { defaultValue: "🖼️ Requires an image — attach one to animate it" }),
+        _translateCopy("copy.730dfbcdb279", { defaultValue: "🖼️ Requires an image. Attach one to animate it" }),
         _translateCopy("copy.2431127c6c54", { defaultValue: "🚀 Best-in-class image animation quality" }),
         _translateCopy("copy.f96b156f47b2", { defaultValue: "📸 Works great with photos, illustrations, AI art" }),
         _translateCopy("copy.f24b37b0fb8e", { defaultValue: "💡 Describe the motion you want in your prompt" }),
@@ -318,7 +318,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
         _translateCopy("copy.5458c46e4c3d", { defaultValue: "🎬 Set start + end frames for controlled transitions" }),
         _translateCopy("copy.af5821c6714e", { defaultValue: "🎨 Upload a video to restyle it with a new prompt" }),
         _translateCopy("copy.265a1587a724", { defaultValue: "🔁 Lock a seed to iterate without randomness" }),
-        _translateCopy("copy.f991c9ed6f9f", { defaultValue: "📺 720p is the ceiling — 480p for speed" }),
+        _translateCopy("copy.f991c9ed6f9f", { defaultValue: "📺 720p is the ceiling, 480p for speed" }),
       ];
     },
   },
@@ -413,7 +413,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     aspectRatios: ['16:9', '9:16'],
     get tips() {
       return [
-        _translateCopy("copy.6ea7b41550d1", { defaultValue: "⚡ Where to start on Veo — iterate here, finish on 3.1" }),
+        _translateCopy("copy.6ea7b41550d1", { defaultValue: "⚡ Where to start on Veo: iterate here, finish on 3.1" }),
         _translateCopy("copy.2a0b2a2c6dc1", { defaultValue: "🖼️ Attach an image to animate it" }),
         _translateCopy("copy.be567a4c5484", { defaultValue: "🔊 Native audio included" }),
       ];
@@ -491,7 +491,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
       return [
         _translateCopy("copy.c58d818026c4", { defaultValue: "🌪️ Smoothest motion of the cheap tiers" }),
         _translateCopy("copy.2a0b2a2c6dc1", { defaultValue: "🖼️ Attach an image to animate it" }),
-        _translateCopy("copy.c3a2370d7310", { defaultValue: "🔇 No audio on this one — use Kling 3.0 or Seedance if you need it" }),
+        _translateCopy("copy.c3a2370d7310", { defaultValue: "🔇 No audio on this one. Use Kling 3.0 or Seedance if you need it" }),
         _translateCopy("copy.25892e077570", { defaultValue: "🎯 Negative prompts are honoured" }),
       ];
     },
@@ -510,7 +510,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get tips() {
       return [
         _translateCopy("copy.9b4a676d824a", { defaultValue: "🌀 Best-in-class body mechanics and sense of weight" }),
-        _translateCopy("copy.e07101e47c58", { defaultValue: "😀 Strong facial performance — good for characters" }),
+        _translateCopy("copy.e07101e47c58", { defaultValue: "😀 Strong facial performance, good for characters" }),
         _translateCopy("copy.2a0b2a2c6dc1", { defaultValue: "🖼️ Attach an image to animate it" }),
       ];
     },
@@ -529,7 +529,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get tips() {
       return [
         _translateCopy("copy.70c8bb68d882", { defaultValue: "💨 Same physics, faster turnaround" }),
-        _translateCopy("copy.5139cfcbeae0", { defaultValue: "🖼️ Requires an image — attach one to animate" }),
+        _translateCopy("copy.5139cfcbeae0", { defaultValue: "🖼️ Requires an image. Attach one to animate" }),
       ];
     },
   },
@@ -554,7 +554,7 @@ export const VIDEO_MODELS: Record<string, VideoModel> = {
     get tips() {
       return [
         _translateCopy("copy.445309f6cea6", { defaultValue: "🎭 Holds a character’s identity across the whole clip" }),
-        _translateCopy("copy.5139cfcbeae0", { defaultValue: "🖼️ Requires an image — attach one to animate" }),
+        _translateCopy("copy.5139cfcbeae0", { defaultValue: "🖼️ Requires an image. Attach one to animate" }),
         _translateCopy("copy.1c5dd60a911b", { defaultValue: "🔊 Audio is generated in sync" }),
         _translateCopy("copy.4016dc0dc4f9", { defaultValue: "📺 720p or 1080p only on this one" }),
       ];

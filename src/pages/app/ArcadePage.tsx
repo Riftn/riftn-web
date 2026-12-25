@@ -146,7 +146,7 @@ function GameCard({ game }: { game: ArcadeGame }) {
       className="group flex flex-1 flex-col overflow-hidden rounded-2xl bg-zinc-900 ring-1 ring-white/[0.06] transition-colors hover:ring-white/[0.14]"
     >
       <Link to={`/arcade/${game.slug}`} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
-        <div data-arcade-art data-media-scrim={!game.brand || undefined} className="relative aspect-video overflow-hidden bg-black">
+        <div data-arcade-art data-keep-dark={game.brand ? "" : undefined} data-media-scrim={!game.brand || undefined} className="relative aspect-video overflow-hidden bg-black">
           {!game.brand && game.artVideo && !reduceMotion ? (
             <video
               src={game.artVideo}
@@ -173,8 +173,8 @@ function GameCard({ game }: { game: ArcadeGame }) {
             />
           )}
           {/* Keeps the title legible over whatever the capture happens to be. */}
-          {!game.brand && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />}
-          <div className={game.brand ? 'sr-only' : 'pointer-events-none absolute inset-x-0 bottom-0 p-4'}>
+          {!game.brand && !game.artTitled && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />}
+          <div className={game.brand || game.artTitled ? 'sr-only' : 'pointer-events-none absolute inset-x-0 bottom-0 p-4'}>
             <h3 className="text-lg font-semibold leading-tight text-white">{game.title}</h3>
           </div>
         </div>
@@ -310,7 +310,7 @@ function CreatorShelves({ wallet }: { wallet: string | null }) {
 
         return (
           <section key={group.id} aria-labelledby={headingId} className="min-w-0">
-            <header className="mb-2 flex min-w-0 items-center justify-between gap-3">
+            <header data-on-scene className="mb-2 flex min-w-0 items-center justify-between gap-3">
               <h2 id={headingId} className="min-w-0 text-sm font-semibold text-white">
                 {group.username ? (
                   <Link to={profilePath(group.username)} className="flex items-center gap-2 hover:underline">{identity}</Link>
@@ -379,7 +379,7 @@ function BuilderShelf() {
   if (!builds.length) return null;
   return (
     <section data-arcade-builder-shelf aria-labelledby="arcade-made-with-builder" className="min-w-0">
-      <header className="mb-2 flex min-w-0 items-center justify-between gap-3">
+      <header data-on-scene className="mb-2 flex min-w-0 items-center justify-between gap-3">
         <h2 id="arcade-made-with-builder" className="text-sm font-semibold text-white">
           {t('builderSpace.shelfTitle', 'Made with Builder')}
         </h2>

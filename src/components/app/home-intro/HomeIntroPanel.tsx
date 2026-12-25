@@ -510,7 +510,7 @@ export function HomeIntroPanel({
                           href={p.url}
                           target="_blank"
                           rel="noopener noreferrer nofollow"
-                          title={`${p.outlet} — ${p.reach}`}
+                          title={`${p.outlet}: ${p.reach}`}
                           tabIndex={copy === 1 ? -1 : undefined}
                           className="font-exo text-sm font-semibold uppercase tracking-[0.06em] text-white/50 transition-colors hover:text-white/85"
                         >

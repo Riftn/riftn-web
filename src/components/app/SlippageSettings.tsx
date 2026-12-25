@@ -90,7 +90,7 @@ export function SlippageSettings({ slippageBps, onSlippageChange }: SlippageSett
             </p>
           )}
           {slippageBps < 50 && (
-            <p className="text-[10px] text-amber-400/80">{_copy("copy.d4cf65e66b62", { defaultValue: "⚠ Low slippage — transaction may fail" })}</p>
+            <p className="text-[10px] text-amber-400/80">{_copy("copy.d4cf65e66b62", { defaultValue: "⚠ Low slippage. Transaction may fail" })}</p>
           )}
         </div>
       )}

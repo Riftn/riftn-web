@@ -651,7 +651,7 @@ export default function ArcadeChessOnlinePage() {
         <iframe
           ref={frameRef}
           src={FRAME_URL}
-          title={"Crownfall — online match"}
+          title={"Crownfall: online match"}
           className="h-full w-full border-0"
           allow="fullscreen; autoplay"
           sandbox={ARCADE_SANDBOX}

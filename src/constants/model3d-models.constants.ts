@@ -118,7 +118,7 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     typicalDuration: '1-3 min',
     get tips() {
       return [
-        _translateCopy("copy.17f0305abae4", { defaultValue: "🗿 The safe default — clean topology and reliable texturing" }),
+        _translateCopy("copy.17f0305abae4", { defaultValue: "🗿 The safe default: clean topology and reliable texturing" }),
         _translateCopy("copy.4e4a6fee7170", { defaultValue: "🖼️ Attach an image for a much closer match than text alone" }),
         _translateCopy("copy.3952ec2eadc0", { defaultValue: "📐 Quad topology if you plan to edit the mesh in Blender" }),
         _translateCopy("copy.a2295359cbd3", { defaultValue: "🎨 HD textures cost more but hold up close to camera" }),
@@ -141,7 +141,7 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     get tips() {
       return [
         _translateCopy("copy.29eb0bd604b2", { defaultValue: "🌏 Strongest geometry for the price" }),
-        _translateCopy("copy.2c5d0b0bb14a", { defaultValue: "🖼️ Needs an image — it has no text-to-3D path" }),
+        _translateCopy("copy.2c5d0b0bb14a", { defaultValue: "🖼️ Needs an image. It has no text-to-3D path" }),
         _translateCopy("copy.1ad2517b885e", { defaultValue: "⚪ Untextured is a third of the price; texture only when you need it" }),
         _translateCopy("copy.8e0359a174a2", { defaultValue: "🔍 Higher octree resolution sharpens detail and costs render time" }),
       ];
@@ -162,7 +162,7 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     get tips() {
       return [
         _translateCopy("copy.9f83d1d03403", { defaultValue: "⚡ Fastest way to see whether an idea reads in 3D" }),
-        _translateCopy("copy.180bf6efef31", { defaultValue: "🖼️ Image only — describe nothing, attach something" }),
+        _translateCopy("copy.180bf6efef31", { defaultValue: "🖼️ Image only. Describe nothing, attach something" }),
         _translateCopy("copy.ff4dc503a91d", { defaultValue: "🔁 Pin a seed to compare settings on the same mesh" }),
         _translateCopy("copy.322eae865bed", { defaultValue: "💡 Cheap enough to run three times and pick the best" }),
       ];
@@ -203,7 +203,7 @@ export type TextureQuality = (typeof TEXTURE_QUALITIES)[number];
 /** Poly budgets, phrased by what they are for rather than by a raw number. */
 export const FACE_LIMIT_PRESETS: { value: number; label: string; detail: string }[] = [
   { value: 10_000, get label() { return _translateCopy("copy.99a4c3f7f9da", { defaultValue: "Game-ready" }); }, get detail() { return _translateCopy("copy.427c17ea8cbe", { defaultValue: "Light enough for realtime" }); } },
-  { value: 30_000, get label() { return _translateCopy("copy.5386ea5db81c", { defaultValue: "Balanced" }); }, get detail() { return _translateCopy("copy.72773b8a1d40", { defaultValue: "Default — detail without bulk" }); } },
+  { value: 30_000, get label() { return _translateCopy("copy.5386ea5db81c", { defaultValue: "Balanced" }); }, get detail() { return _translateCopy("copy.72773b8a1d40", { defaultValue: "Default: detail without bulk" }); } },
   { value: 100_000, get label() { return _translateCopy("copy.b6a3909630c4", { defaultValue: "High detail" }); }, get detail() { return _translateCopy("copy.2130687fef99", { defaultValue: "Close-up renders" }); } },
   { value: 300_000, get label() { return _translateCopy("copy.66c9ab177708", { defaultValue: "Maximum" }); }, get detail() { return _translateCopy("copy.bbdb618fd82c", { defaultValue: "Largest file, slowest to load" }); } },
 ];

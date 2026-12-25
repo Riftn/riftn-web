@@ -644,7 +644,7 @@ export default function ArcadeSillyCoinPage() {
         </div>
 
         {isLoading && wallet ? (
-          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+          <div className="flex min-h-screen justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
         ) : (
           <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} />
         )}

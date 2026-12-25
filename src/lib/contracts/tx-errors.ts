@@ -133,7 +133,7 @@ export function parseTxError(error: unknown, context: string = 'transaction'): s
     return 'Connect the wallet linked to this account to continue.';
   }
   if (isWalletLockedError(error) || lowerError.includes('wallet is locked')) {
-    return 'Your wallet is locked — unlock it to continue.';
+    return 'Your wallet is locked. Unlock it to continue.';
   }
   const unavailableChain = lowerError.match(/no_signer_on_chain:(\d+)/);
   if (unavailableChain) {

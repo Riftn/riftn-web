@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CharCount } from '@/components/ui/CharCount';
 import { Flag, MessageCircle, Check } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { choices, reasons } from '@/lib/ads/feedback';
@@ -43,7 +44,7 @@ export function AdResponse({ serve, advertiser, pause }: {
             className="block w-full resize-none rounded-xl border border-foreground/20 bg-transparent p-3 text-base"
             onChange={event => f.setNote(event.target.value)} />
           <span className="flex justify-between gap-2 text-xs text-muted-foreground">
-            Leave out personal details <span>{f.note.length}/240</span>
+            Leave out personal details <CharCount length={f.note.length} max={240} />
           </span>
         </label>
         {f.error && <p role="alert" className="text-sm">{f.error}</p>}

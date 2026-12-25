@@ -1,4 +1,6 @@
 import { AgentModerationPanel } from './AgentModerationPanel';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { SettingInfo } from '@/components/app/settings/SettingInfo';
 import { useState, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -69,6 +71,7 @@ export function AgentWorkspacePanel({ wallet }: { wallet: string }) {
     retry: false,
     staleTime: 60_000,
   });
+  if (capability.isPending) return <PageRowsLoading className="min-h-screen" />;
   return workspaceAvailable(capability.data) ? <AgentWorkspaceContent wallet={wallet} /> : null;
 }
 
@@ -97,10 +100,10 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
   const reverse = useMutation({ mutationFn: ({ id, agent }: { id: string; agent: string }) => agentTaskRequest(wallet, { operation: 'workspace_reverse', agent_id: agent, receipt_id: id }), onSettled: refresh });
   const changePrompt = (text: string) => { setPrompt(text); setTemplateId(null); setRequestId(crypto.randomUUID()); preview.reset(); run.reset(); template.reset(); };
   const receipts = overview.data?.receipts.filter(receipt => (filter === 'all' || receipt.status === filter) && (!selected || receipt.agent_id === selected)) ?? [];
+  if (overview.isPending) return <PageRowsLoading className="min-h-screen" />;
   return <section data-kit-section className="space-y-5 rounded-2xl border border-white/20 bg-black/35 p-5 text-white">
-    <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">{t('agents.workspace.title', 'Agent workspace')}</h2><Button size="sm" variant="ghost" disabled={overview.isFetching} onClick={refresh}>{t('common.refresh', 'Refresh')}</Button></div>
+    <div className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-semibold">{t('agents.workspace.title', 'Agent workspace')} <SettingInfo label={t('agents.workspace.title', 'Agent workspace')}>{t('agents.workspace.sample', 'Activity and alerts cover the latest 100 actions and 200 tasks. Counts are not lifetime totals or billing usage.')}</SettingInfo></h2><Button size="sm" variant="ghost" disabled={overview.isFetching} onClick={refresh}>{t('common.refresh', 'Refresh')}</Button></div>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Object.entries(counts).map(([key, count]) => <div key={key} className="rounded-xl border border-white/10 bg-white/5 p-4"><p className="text-2xl font-semibold leading-none">{formatCount(count)}</p><p className="mt-2 text-sm leading-snug text-white/70">{t(`agents.workspace.count.${key}`, { defaultValue: key === 'pending' ? 'Drafts to review' : key === 'succeeded' ? 'Recent successes' : key === 'scheduled' ? 'Scheduled tasks' : 'Active agents' })}</p></div>)}</div>
-    <p className="text-xs text-white/60">{t('agents.workspace.sample', 'Activity and alerts cover the latest 100 actions and 200 tasks. Counts are not lifetime totals or billing usage.')}</p>
     {overview.data?.alerts.length ? <details open className="group space-y-2 rounded-xl border border-amber-400/30 bg-amber-400/5 p-4"><Summary>{t('agents.workspace.alerts', 'Needs attention')} ({overview.data.alerts.length})</Summary>{overview.data.alerts.map(alert => <p key={alert.id} role="alert" className="py-1 text-sm">{alert.message}</p>)}</details> : null}
     <label className={labelClass}>{t('agents.workspace.agent', 'Agent')}<FieldSelect disabled={!overview.data?.agents.length} value={agentId ?? ''} onChange={event => { setSelected(event.target.value); preview.reset(); run.reset(); report.reset(); setRequestId(crypto.randomUUID()); }}>{overview.data?.agents.map(agent => <option key={agent.id} value={agent.id}>@{agent.name}</option>)}{!overview.data?.agents.length && <option value="">{t('agents.tasks.createFirst')}</option>}</FieldSelect></label>
     {agentId && <Settings key={agentId} wallet={wallet} agentId={agentId} />}

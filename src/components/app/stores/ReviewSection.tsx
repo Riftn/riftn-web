@@ -1,4 +1,5 @@
 import { formatCount } from '@/lib/format-count';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -136,7 +137,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                   maxLength={500}
                 />
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-muted-foreground">{comment.length}/500</span>
+                  <CharCount length={comment.length} max={500} className="text-[10px] text-muted-foreground" />
                   <div className="flex gap-2">
                     <LiquidGlassBubble2
                       label={t('stores.cancel')}

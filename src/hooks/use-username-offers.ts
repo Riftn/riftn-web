@@ -95,7 +95,7 @@ export function useAcceptUsernameOffer() {
       invalidateMarket(qc);
       // Said as a next step rather than as a completion: the owner still holds
       // the handle, and will until the buyer actually pays for it.
-      toast.success(_translateCopy("copy.6d5c9edde482", { defaultValue: "Offer accepted — @{{value1}} is held for them until they pay", value1: offer.username }));
+      toast.success(_translateCopy("copy.6d5c9edde482", { defaultValue: "Offer accepted. @{{value1}} is held for them until they pay", value1: offer.username }));
     },
     onError: (err: Error) => toast.error(err.message),
   });

@@ -108,7 +108,7 @@ async function mintOnChainV3(
   chainConfig: ReturnType<typeof getChainConfig>,
 ): Promise<{ hash: string; confirmed: Promise<string> }> {
   if (!params.signature || !params.deadline) {
-    throw new Error(_translateCopy("copy.7839189a0942", { defaultValue: "Mint authorisation is missing its signature — retry the upload." }));
+    throw new Error(_translateCopy("copy.7839189a0942", { defaultValue: "Mint authorisation is missing its signature. Retry the upload." }));
   }
 
   const tokenId = BigInt(params.tokenId);

@@ -1,9 +1,9 @@
 {
   "getting-started": {
     "title": "Getting Started",
-    "intro": "There are five ways into Riftn and none of them need you to already own a wallet: Google, Apple, a code sent to your email, a code sent by SMS, or an existing wallet you connect. Everything except the wallet route creates a non-custodial wallet for you in the background — you hold the keys, and Riftn sponsors the gas so you can post, tip and collect without ever buying a native token.",
+    "intro": "There are five ways into Riftn and none of them need you to already own a wallet: Google, Apple, a code sent to your email, a code sent by SMS, or an existing wallet you connect. Everything except the wallet route creates a non-custodial wallet for you in the background. You hold the keys, and Riftn sponsors the gas so you can post, tip and collect without ever buying a native token.",
     "steps": {
-      "1": "Visit riftn.com — the home feed is the front page, so you can look around before signing in.",
+      "1": "Visit riftn.com. The home feed is the front page, so you can look around before signing in.",
       "2": "Click 'Sign In'. You'll see Google and Apple, fields for an email address or a phone number, and 'Connect Wallet' for an existing one.",
       "3": "With Google or Apple, complete the provider's flow. With email or SMS, enter the code that arrives.",
       "4": "A wallet is created and secured for you on first sign-in. Connecting your own wallet instead means one signature to prove the address.",
@@ -11,7 +11,7 @@
       "6": "You're in. Explore the feed, set up your profile, and start posting."
     },
     "tips": {
-      "1": "Social, email and SMS sign-ins never pay gas — Riftn sponsors it. Connected wallets pay their own ETH or BNB.",
+      "1": "Social, email and SMS sign-ins never pay gas. Riftn sponsors it. Connected wallets pay their own ETH or BNB.",
       "2": "Coming back to a legacy Riftn account? Sign in with the email or phone number it used and the migration finds it for you.",
       "3": "You can keep several accounts on one device and switch between them in Settings → Profile."
     }
@@ -20,7 +20,7 @@
     "title": "Home Feed",
     "intro": "The home feed is where you see posts from people you follow and trending content. It supports multiple content-type tabs and sorting options.",
     "steps": {
-      "1": "Navigate to /app — this is your home feed.",
+      "1": "Navigate to /app. This is your home feed.",
       "2": "Use the top tabs to filter by content type: Home (all), Videos, Images, Shorts, Music, or Live streams.",
       "3": "Swipe left/right on the tabs to see more options on mobile.",
       "4": "Use the filter/sort button (top-right of the feed) to change sorting: Hot, New, or Top.",
@@ -147,7 +147,7 @@
       "2": "View all notifications in a chronological list.",
       "3": "Click on a notification to navigate to the related content.",
       "4": "Notifications include: new followers, post votes, comments, tips, and mentions.",
-      "5": "Unread notifications are highlighted — they mark as read when viewed."
+      "5": "Unread notifications are highlighted. They mark as read when viewed."
     },
     "tips": {
       "1": "The notification badge shows the count of unread notifications.",
@@ -183,7 +183,7 @@
     },
     "tips": {
       "1": "Staking increases your vote weight in governance proposals.",
-      "2": "Social-login users don't need gas to stake — it's gasless.",
+      "2": "Social-login users don't need gas to stake. It's gasless.",
       "3": "You can stake on multiple chains simultaneously."
     }
   },
@@ -224,7 +224,7 @@
       "1": "Navigate to 'Governance' from the sidebar.",
       "2": "Browse active proposals submitted by the community.",
       "3": "Click on a proposal to read its full description and discussion.",
-      "4": "Vote on proposals using the thumbs up/down buttons — your vote weight depends on how many Riftn tokens you have staked.",
+      "4": "Vote on proposals using the thumbs up/down buttons. Your vote weight depends on how many Riftn tokens you have staked.",
       "5": "Leave comments on proposals to discuss with the community.",
       "6": "Submit your own proposal by clicking the 'Create Proposal' button."
     },
@@ -244,7 +244,7 @@
       "4": "Remove a bookmark by clicking the bookmark icon again."
     },
     "tips": {
-      "1": "Bookmarks are private — only you can see your saved posts.",
+      "1": "Bookmarks are private. Only you can see your saved posts.",
       "2": "There's no limit to how many posts you can bookmark."
     }
   },
@@ -259,7 +259,7 @@
       "5": "Manage notification preferences."
     },
     "tips": {
-      "1": "Riftn supports multiple languages — the entire interface translates.",
+      "1": "Riftn supports multiple languages. The entire interface translates.",
       "2": "Privacy settings apply immediately."
     }
   },
@@ -289,7 +289,7 @@
       "1": "Hold the thumbs-up on any post to open the reaction tray: like, love, respect, hot, lol, sad, cry, dislike and poo.",
       "2": "The seven positive ones count towards the post's like total; dislike and poo count against it.",
       "3": "Your reaction is weighted by your staking badge, so a badge holder's reaction moves the count further than one vote.",
-      "4": "Tap the X in a post's header to mute its author — they drop out of your feed straight away.",
+      "4": "Tap the X in a post's header to mute its author. They drop out of your feed straight away.",
       "5": "Creators mark their own posts as mature while composing them; those posts stay off the public home feed.",
       "6": "To see mature posts everywhere, turn on 'Show mature content' in Settings."
     },
@@ -305,7 +305,7 @@
     "steps": {
       "1": "Open 'Stages' in the sidebar to see what is live now and what is scheduled.",
       "2": "Tap a live stage to join as a listener, or set a reminder on a scheduled one and get told when it starts.",
-      "3": "Start your own from the same page — you can go live straight from the browser, with no OBS or stream key.",
+      "3": "Start your own from the same page. You can go live straight from the browser, with no OBS or stream key.",
       "4": "As host, bring speakers on stage, mute or remove them, share your screen, and drive the soundboard.",
       "5": "Listeners send live reactions and talk in the room chat without coming on stage.",
       "6": "Every stage records, and the recording plays back afterwards from the card it appears on."
@@ -334,7 +334,7 @@
   },
   "arcade": {
     "title": "Arcade",
-    "intro": "Five games run inside Riftn in a browser tab — nothing to install, nothing to buy.",
+    "intro": "Five games run inside Riftn in a browser tab, nothing to install, nothing to buy.",
     "steps": {
       "1": "Open 'Arcade' in the sidebar.",
       "2": "Pick a game: King's Gambit (3D chess with an online Elo ladder), Riftoff (a shooter that generates its own art as it loads), Jungle Trail (a procedural rainforest walk), Street Slayer (a beat 'em up made for Riftn) or Chartopia (a walkable trading floor).",
@@ -342,7 +342,7 @@
       "4": "Chartopia also runs in a VR headset through WebXR."
     },
     "tips": {
-      "1": "Two of them hide inside the appearance themes — set the app to War for Riftoff, or Jungle for Jungle Trail.",
+      "1": "Two of them hide inside the appearance themes. Set the app to War for Riftoff, or Jungle for Jungle Trail.",
       "2": "Every game has its own share card, so a link to one unfurls properly wherever you post it."
     }
   },
@@ -351,7 +351,7 @@
     "intro": "Two ways to turn the platform into income: post or claim a bounty, or open a storefront and sell to your audience.",
     "steps": {
       "1": "Open 'Bounties' to browse open work, filtered by category or currency.",
-      "2": "Claim one, do the work, and submit it to collect the reward — anyone can be a hunter, no application needed.",
+      "2": "Claim one, do the work, and submit it to collect the reward. Anyone can be a hunter, no application needed.",
       "3": "Post your own bounty with a brief and a reward in Riftn tokens or USDC. It goes into escrow the moment you post it.",
       "4": "Open 'Stores' to set up a storefront with its own page, branding and listings.",
       "5": "Products are priced and settled in Riftn tokens through the built-in wallet, with no external checkout."
@@ -359,12 +359,12 @@
     "tips": {
       "1": "Bounties are organised into Social Media, Clipping and Contracts.",
       "2": "A dispute flow settles disagreements over delivery, so escrow always resolves fairly.",
-      "3": "Creators use bounties to grow a community — shares, clips and reactions are all valid tasks."
+      "3": "Creators use bounties to grow a community. Shares, clips and reactions are all valid tasks."
     }
   },
   "creator-studio": {
     "title": "Creator Studio & Editor",
-    "intro": "Creator Studio generates images, video, music, voice and 3D models from a prompt, and hands them to an editor — including a full multi-track video editor that runs in the browser.",
+    "intro": "Creator Studio generates images, video, music, voice and 3D models from a prompt, and hands them to an editor, including a full multi-track video editor that runs in the browser.",
     "steps": {
       "1": "Open Creator Studio and describe what you want made.",
       "2": "The server quotes the cost before the job runs, so you see what it costs before you spend it.",
@@ -374,7 +374,7 @@
     },
     "tips": {
       "1": "A free stock asset library sits alongside the Studio for anything you would rather not generate.",
-      "2": "Generation is paid for in Riftn tokens from your wallet — you sign one transfer per job, and the price is quoted before you pay.",
+      "2": "Generation is paid for in Riftn tokens from your wallet. You sign one transfer per job, and the price is quoted before you pay.",
       "3": "Heavier users can take an Ultra, Team or Scale plan, which sends a monthly token allowance straight to their wallet."
     }
   },
@@ -416,7 +416,7 @@
   },
   "music-tv": {
     "title": "Music & TV",
-    "intro": "Enjoy media content directly within Riftn — stream music and watch live TV channels.",
+    "intro": "Enjoy media content directly within Riftn. Stream music and watch live TV channels.",
     "steps": {
       "1": "Navigate to 'Music' from the sidebar to browse and play music posts.",
       "2": "Navigate to 'TV' to access live TV channels.",
@@ -432,10 +432,10 @@
   },
   "post-info": {
     "title": "Post Info & Fractions",
-    "intro": "A minted post is an NFT split into 1,000 fractions. The Post Info page shows on-chain data, engagement stats, ownership breakdown, and lets you trade fractions of any post — on an unminted post it offers to mint instead.",
+    "intro": "A minted post is an NFT split into 1,000 fractions. The Post Info page shows on-chain data, engagement stats, ownership breakdown, and lets you trade fractions of any post. On an unminted post it offers to mint instead.",
     "steps": {
       "1": "Tap the 'ⓘ' icon on any post to open its Post Info page.",
-      "2": "At the top you'll see the Token ID (unique on-chain identifier) and the transaction hash — click the hash to view it on the block explorer.",
+      "2": "At the top you'll see the Token ID (unique on-chain identifier) and the transaction hash. Click the hash to view it on the block explorer.",
       "3": "Below that, engagement stats show total likes, dislikes, views, comments, and tips received.",
       "4": "The Holders section shows a progress bar of how many of the 1,000 fractions the creator still owns, plus a list of all fraction holders with their balances and percentages.",
       "5": "If the post is pay-per-view (PPV), you'll see the price, currency, and how many users have purchased access.",
@@ -453,16 +453,16 @@
     "steps": {
       "1": "Open the Post Info page for the post you're interested in (tap the 'ⓘ' icon).",
       "2": "Switch to the 'Marketplace' tab to see available listings and offers.",
-      "3": "Browse listed fractions — each listing shows the seller, quantity, price per fraction, and total cost in Riftn tokens.",
+      "3": "Browse listed fractions. Each listing shows the seller, quantity, price per fraction, and total cost in Riftn tokens.",
       "4": "Click 'Make Offer' to submit a buy offer at a price you choose.",
       "5": "Enter the number of fractions you want and the price per fraction in Riftn tokens.",
-      "6": "Confirm your offer — the fraction holder can then accept or reject it.",
+      "6": "Confirm your offer. The fraction holder can then accept or reject it.",
       "7": "Once accepted, the fractions transfer to your wallet and the tokens are sent to the seller."
     },
     "tips": {
       "1": "Check the holders list to see the current ownership distribution before buying.",
       "2": "Owning fractions of a post means you hold a share of that on-chain NFT.",
-      "3": "Fraction prices are set by sellers — shop around for the best deals."
+      "3": "Fraction prices are set by sellers. Shop around for the best deals."
     }
   },
   "selling-fractions": {
@@ -475,7 +475,7 @@
       "4": "Enter the number of fractions you want to sell.",
       "5": "Set your asking price per fraction in Riftn tokens.",
       "6": "Review the total listing value and confirm.",
-      "7": "Your fractions are now listed — other users can purchase them or make counter-offers."
+      "7": "Your fractions are now listed. Other users can purchase them or make counter-offers."
     },
     "tips": {
       "1": "You can list any amount up to your total fraction balance.",
@@ -506,7 +506,7 @@
   },
   "minting-posts": {
     "title": "Minting Posts (Creating NFTs)",
-    "intro": "Minting is optional. A post publishes off-chain the moment you send it — no wallet, no signature, no gas — and you can mint it as an NFT whenever you want, either as you compose it or later from the post itself.",
+    "intro": "Minting is optional. A post publishes off-chain the moment you send it: no wallet, no signature, no gas, and you can mint it as an NFT whenever you want, either as you compose it or later from the post itself.",
     "steps": {
       "1": "Click the 'Post' button in the sidebar (desktop) or the + button (mobile).",
       "2": "Write your text, attach media (images, videos, audio), and add categories.",
@@ -516,7 +516,7 @@
       "6": "Once minted, the post gets a Token ID and a transaction hash you can verify on-chain, and you hold all 1,000 fractions of it."
     },
     "tips": {
-      "1": "Social, email and SMS sign-ins pay zero gas — Riftn sponsors minting fees.",
+      "1": "Social, email and SMS sign-ins pay zero gas. Riftn sponsors minting fees.",
       "2": "External-wallet users need ETH on Base or BNB on BNB Chain for gas.",
       "3": "Minting is what makes a post tradeable and royalty-bearing. An unminted post still earns tips and views.",
       "4": "The on-chain record is permanent once minted, even if the post is later deleted from the feed."

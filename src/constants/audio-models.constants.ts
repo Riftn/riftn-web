@@ -115,7 +115,7 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '2-10s',
     get tips() {
       return [
-        _translateCopy("copy.4f3b20014534", { defaultValue: "🎭 v3 reads performance tags inline — [whispers], [laughs], [sighs]" }),
+        _translateCopy("copy.4f3b20014534", { defaultValue: "🎭 v3 reads performance tags inline: [whispers], [laughs], [sighs]" }),
         _translateCopy("copy.f7672c62832a", { defaultValue: "🎚️ Lower stability is more expressive; higher is more consistent take to take" }),
         _translateCopy("copy.e2735cfecc17", { defaultValue: "🌍 Leave the language on Auto unless a name is being read in the wrong accent" }),
       ];
@@ -136,7 +136,7 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '5-20s',
     get tips() {
       return [
-        _translateCopy("copy.7159f8c461db", { defaultValue: "📝 One line per speaker, \"Name: line\" — the name picks the voice" }),
+        _translateCopy("copy.7159f8c461db", { defaultValue: "📝 One line per speaker, \"Name: line\". The name picks the voice" }),
         _translateCopy("copy.bb9a824c15a1", { defaultValue: "🎭 Performance tags work here too, and carry across the exchange" }),
         _translateCopy("copy.b6b08db7d866", { defaultValue: "🗣️ Assign a voice to each speaker below; unassigned names use the default" }),
       ];
@@ -183,7 +183,7 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '30-90s',
     get tips() {
       return [
-        _translateCopy("copy.7a0d10ee48de", { defaultValue: "🎼 Name the instruments, tempo and mood — genre alone gives generic results" }),
+        _translateCopy("copy.7a0d10ee48de", { defaultValue: "🎼 Name the instruments, tempo and mood. Genre alone gives generic results" }),
         _translateCopy("copy.e96e4eaa7f2d", { defaultValue: "🎤 Instrumental is on by default; turn it off to get sung vocals" }),
         _translateCopy("copy.1b40bb576828", { defaultValue: "⏳ Longer tracks cost proportionally more and take proportionally longer" }),
       ];
@@ -204,7 +204,7 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '10-20s',
     get tips() {
       return [
-        _translateCopy("copy.befbb5506209", { defaultValue: "🎨 Age, accent, pace, texture and mood — all five gets you much closer" }),
+        _translateCopy("copy.befbb5506209", { defaultValue: "🎨 Age, accent, pace, texture and mood. All five gets you much closer" }),
         _translateCopy("copy.4099490ccba4", { defaultValue: "🔀 Three takes come back each run; save the one you want to your library" }),
         _translateCopy("copy.9321c1b7fd4e", { defaultValue: "💾 A saved voice then shows up everywhere the voice picker does" }),
       ];
@@ -227,7 +227,7 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '10-40s',
     get tips() {
       return [
-        _translateCopy("copy.428489c2a481", { defaultValue: "🎭 Your delivery, timing and emotion are kept — only the voice changes" }),
+        _translateCopy("copy.428489c2a481", { defaultValue: "🎭 Your delivery, timing and emotion are kept, only the voice changes" }),
         _translateCopy("copy.ddd8502b52b6", { defaultValue: "🎧 A clean, close recording gives a dramatically better result" }),
         _translateCopy("copy.200196977414", { defaultValue: "🔇 Background noise removal is on by default" }),
       ];
@@ -251,7 +251,7 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     get tips() {
       return [
         _translateCopy("copy.2c8ab5653dc3", { defaultValue: "🗣️ The original speaker’s voice is preserved in the new language" }),
-        _translateCopy("copy.db8b78a8135b", { defaultValue: "👥 Set the speaker count when you know it — guessing costs accuracy" }),
+        _translateCopy("copy.db8b78a8135b", { defaultValue: "👥 Set the speaker count when you know it. Guessing costs accuracy" }),
         _translateCopy("copy.d5aba0f13e0d", { defaultValue: "⏳ This one genuinely takes minutes. It keeps running if you leave the page" }),
       ];
     },
@@ -345,7 +345,7 @@ export const TTS_MODELS: Record<TtsModelKey, TtsModel> = {
   eleven_v3: {
     id: 'eleven_v3',
     name: 'Eleven v3',
-    get description() { return _translateCopy("copy.4a7e6c152011", { defaultValue: "Most expressive — reads performance tags" }); },
+    get description() { return _translateCopy("copy.4a7e6c152011", { defaultValue: "Most expressive, reads performance tags" }); },
     supportsTags: true,
     // v3 derives pace from the tags and the text rather than a speed dial, and
     // sending one is rejected outright.
@@ -355,7 +355,7 @@ export const TTS_MODELS: Record<TtsModelKey, TtsModel> = {
   eleven_multilingual_v2: {
     id: 'eleven_multilingual_v2',
     name: 'Multilingual v2',
-    get description() { return _translateCopy("copy.a247f63db3cc", { defaultValue: "Most lifelike and stable — the safe default" }); },
+    get description() { return _translateCopy("copy.a247f63db3cc", { defaultValue: "Most lifelike and stable, the safe default" }); },
     supportsTags: false,
     supportsSpeed: true,
     languages: 29,
@@ -413,7 +413,7 @@ export const DEFAULT_VOICE_SETTINGS: VoiceSettings = {
  * and it costs nothing extra to offer.
  */
 export const AUDIO_OUTPUT_FORMATS = [
-  { value: 'mp3_44100_128', get label() { return _translateCopy("copy.811aa4592c1c", { defaultValue: "MP3 128 kbps" }); }, get detail() { return _translateCopy("copy.f4694ff0f7cb", { defaultValue: "Default — smallest" }); } },
+  { value: 'mp3_44100_128', get label() { return _translateCopy("copy.811aa4592c1c", { defaultValue: "MP3 128 kbps" }); }, get detail() { return _translateCopy("copy.f4694ff0f7cb", { defaultValue: "Default: smallest" }); } },
   { value: 'mp3_44100_192', get label() { return _translateCopy("copy.4812442f11c9", { defaultValue: "MP3 192 kbps" }); }, get detail() { return _translateCopy("copy.44bf48722344", { defaultValue: "Higher quality" }); } },
   { value: 'pcm_44100', get label() { return _translateCopy("copy.0d199b18375b", { defaultValue: "WAV / PCM" }); }, get detail() { return _translateCopy("copy.8aa30b32cb98", { defaultValue: "Uncompressed, for editing" }); } },
 ] as const;

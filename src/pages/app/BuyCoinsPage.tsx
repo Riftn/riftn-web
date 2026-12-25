@@ -702,7 +702,7 @@ function BuyCoinsCheckout() {
                     setPurchaseStatus('idle');
                     refreshWalletBalances();
                   }}
-                >{_copy("copy.d4cceadc6ec2", { defaultValue: "Dismiss — check wallet manually" })}</Button>
+                >{_copy("copy.d4cceadc6ec2", { defaultValue: "Dismiss. Check wallet manually" })}</Button>
               </div>
             )}
             {purchaseStatus === 'success' && (
@@ -836,7 +836,7 @@ function BuyCoinsCheckout() {
                     <div className="min-w-0 flex-1">
                       <div className="text-sm text-zinc-300">
                         {tx.status === 'completed' ? '✅' : tx.status === 'failed' ? '❌' : tx.status === 'expired' ? '⌛' : '⏳'}{' '}
-                        ${tx.amount} — {tx.approxTokensToReceive ? <>~{Number(tx.approxTokensToReceive).toLocaleString()} <DhbCoin label={t('buyCoins.tokensUnit')} /></> : tokenLabel(tx.tokenSymbol)}
+                        ${tx.amount} · {tx.approxTokensToReceive ? <>~{Number(tx.approxTokensToReceive).toLocaleString()} <DhbCoin label={t('buyCoins.tokensUnit')} /></> : tokenLabel(tx.tokenSymbol)}
                         {tx.status === 'failed' && (tx as any).failureReason && (
                           <span className="text-xs text-red-400/70 ml-1 capitalize whitespace-nowrap">({(tx as any).failureReason})</span>
                         )}

@@ -205,7 +205,7 @@ export default function PromptLanding() {
           onClick={() => navigate('/app')}
           className="mt-6 text-xs text-white/40 hover:text-white/70 transition-colors"
         >
-          {t('prompt.skip', 'Skip — just take me to the feed')}
+          {t('prompt.skip', 'Skip, just take me to the feed')}
         </button>
       </div>
     </div>

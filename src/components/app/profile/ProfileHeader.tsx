@@ -631,7 +631,7 @@ export function ProfileHeader({
                     <img
                       src={avatarFailed ? cdnFallbackUrl : profile.avatarUrl}
                       alt={profile.name}
-                      className="block w-full h-full rounded-[calc(var(--profile-avatar-radius)-2px)] object-cover"
+                      className="profile-avatar-face block w-full h-full rounded-[calc(var(--profile-avatar-radius)-2px)] object-cover"
                       onError={() => avatarFailed ? setAvatarCdnFailed(true) : setAvatarFailed(true)}
                     />
                   ) : (
@@ -639,7 +639,7 @@ export function ProfileHeader({
                       name={profile.name}
                       handle={profile.handle}
                       size="lg"
-                      className="w-full h-full rounded-[calc(var(--profile-avatar-radius)-2px)]"
+                      className="profile-avatar-face w-full h-full rounded-[calc(var(--profile-avatar-radius)-2px)]"
                     />
                   )}
                   {savingImage === 'avatar' && <span className="contents [&>span]:rounded-[calc(var(--profile-avatar-radius)-2px)]">{savingSpinner}</span>}

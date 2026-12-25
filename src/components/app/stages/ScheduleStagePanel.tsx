@@ -178,8 +178,8 @@ export function ScheduleStagePanel({
             // Pre-filled, not published: the composer still asks for the mint.
             openPostModal(
               at
-                ? `${_copy("copy.fd21220300ea", { defaultValue: "🎙️ {{value1}} — live on Stages {{value2}}, {{value3}}", value1: scheduled.title, value2: format(at, 'EEE d MMM'), value3: stageUtcClock(at) })}\n\n${link}`
-                : `${_copy("copy.775b9e99d10c", { defaultValue: "🎙️ {{value1}} — live on Stages", value1: scheduled.title })}\n\n${link}`,
+                ? `${_copy("copy.fd21220300ea", { defaultValue: "🎙️ {{value1}}: live on Stages {{value2}}, {{value3}}", value1: scheduled.title, value2: format(at, 'EEE d MMM'), value3: stageUtcClock(at) })}\n\n${link}`
+                : `${_copy("copy.775b9e99d10c", { defaultValue: "🎙️ {{value1}}: live on Stages", value1: scheduled.title })}\n\n${link}`,
             );
             onDone();
           }}

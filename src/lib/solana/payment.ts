@@ -110,7 +110,7 @@ export async function sendSolanaPayment(
     const lower = msg.toLowerCase();
     // 0x1 is the SPL transfer program's insufficient-funds custom error.
     if (lower.includes('insufficient') || lower.includes('0x1')) {
-      throw new Error(_translateCopy('copy.4272dfaea8ac', { defaultValue: 'Insufficient balance — check the token amount and your SOL for fees.' }));
+      throw new Error(_translateCopy('copy.4272dfaea8ac', { defaultValue: 'Insufficient balance. Check the token amount and your SOL for fees.' }));
     }
     if (lower.includes('blockhash') || lower.includes('expired') || lower.includes('timeout')) {
       throw new Error(_translateCopy('copy.3e9abebf2d88', { defaultValue: 'Solana transaction expired. Please try again.' }));

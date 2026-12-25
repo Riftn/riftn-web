@@ -257,7 +257,7 @@ Yes. Start a Stage for a live audio room with speakers, listeners, music, a reco
 ### How do I get paid while I stream?
 
 Viewers send tips and gifts during your stream, and they land in your wallet on chain. Fans can also subscribe or gift subscriptions.`,
-  bannerImage: '/media/how-to-stream-on-riftn-banner.jpg',
+  bannerImage: '/media/how-to-stream-on-card.jpg',
   bannerImageAlt: 'How to stream on Riftn: every way to go live, step by step',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-22T18:00:00.000Z',

@@ -56,133 +56,133 @@ import { debateOnDehubPost } from './posts/debateOnDehubPost';
  */
 const MILESTONE_BANNERS: Record<string, string> = {
   'reliability-perfected-9999-uptime-for-dehub-streaming---a-dehub-milestone-from-q1-2025':
-    '/media/milestone-uptime-banner-manrope.jpg',
+    '/media/milestone-uptime-card.jpg',
   'scaling-new-heights-livepeer-integration-for-50k-concurrent-viewers---a-dehub-milestone-from-q1-2025':
-    '/media/milestone-livepeer-banner-manrope.jpg',
+    '/media/milestone-livepeer-card.jpg',
   'connect-and-converse-advanced-messaging-system-with-paidfree-dms---a-dehub-milestone-from-q1-2025':
-    '/media/milestone-messaging-banner-manrope.jpg',
+    '/media/milestone-messaging-card.jpg',
   'strategic-shift-discontinuing-ethereum-mainnet-support-for-dhb---a-dehub-milestone-from-q1-2025':
-    '/media/milestone-ethereum-exit-banner-r2.jpg',
+    '/media/milestone-ethereum-exit-card.jpg',
   'speed-of-light-custom-cdn-achieves-sub-200ms-global-latency---a-dehub-milestone-from-q1-2025':
-    '/media/milestone-cdn-banner-manrope.jpg',
+    '/media/milestone-cdn-card.jpg',
   'the-future-of-infrastructure-depin-phase-1-goes-live---a-dehub-milestone-from-q4-2024':
-    '/media/milestone-depin-banner-manrope.jpg',
+    '/media/milestone-depin-card.jpg',
   'leading-the-way-dehub-agency-becomes-uk-1-with-1000-streamers---a-dehub-milestone-from-q4-2024':
-    '/media/milestone-agency-uk-banner-riftn.jpg',
+    '/media/milestone-agency-uk-card.jpg',
   'the-hype-is-real-last-chad-standing-teaser-hits-1m-views---a-dehub-milestone-from-q4-2024':
-    '/media/milestone-teaser-1m-banner-manrope.jpg',
+    '/media/milestone-teaser-1m-card.jpg',
   'revolutionizing-access-on-chain-tradable-subscriptions-launch---a-dehub-milestone-from-q4-2024':
-    '/media/milestone-subscriptions-banner-manrope.jpg',
+    '/media/milestone-subscriptions-card.jpg',
   'faster-and-sleeker-ui-overhaul-and-200-backend-speed-boost---a-dehub-milestone-from-q3-2024':
-    '/media/milestone-ui-overhaul-banner-manrope.jpg',
+    '/media/milestone-ui-overhaul-card.jpg',
   'leveling-up-major-app-upgrade-earns-95-positive-feedback---a-dehub-milestone-from-q3-2024':
-    '/media/milestone-positive-feedback-banner-manrope.jpg',
+    '/media/milestone-positive-feedback-card.jpg',
   'worldwide-creators-partnerships-spanning-15-countries---a-dehub-milestone-from-q2-2024':
-    '/media/milestone-15-countries-banner-manrope.jpg',
+    '/media/milestone-15-countries-card.jpg',
   'global-footprint-dehub-expands-middle-east-presence-via-dubai-event---a-dehub-milestone-from-q2-2024':
-    '/media/milestone-dubai-banner-riftn.jpg',
+    '/media/milestone-dubai-card.jpg',
   'layer-2-expansion-sdhb-lists-on-base---a-dehub-milestone-from-q2-2024':
-    '/media/milestone-base-listing-banner-manrope.jpg',
+    '/media/milestone-base-listing-card.jpg',
   'entrepreneurial-spirit-co-founders-launch-tiktok-agency---a-dehub-milestone-from-q2-2024':
-    '/media/milestone-tiktok-agency-banner-manrope.jpg',
+    '/media/milestone-tiktok-agency-card.jpg',
   'fueling-growth-1m-raised-for-fansite-bj-fork---a-dehub-milestone-from-q1-2024':
-    '/media/milestone-fansite-raise-banner-riftn.jpg',
+    '/media/milestone-fansite-raise-card.jpg',
   'expanding-reach-dhb-lists-on-ethereum-mainnet---a-dehub-milestone-from-q1-2024':
-    '/media/milestone-eth-listing-banner-r2.jpg',
+    '/media/milestone-eth-listing-card.jpg',
   'expanding-horizons-partner-airdrop-for-fansite-bj-fork---a-dehub-milestone-from-q3-2023':
-    '/media/milestone-partner-airdrop-banner-manrope.jpg',
+    '/media/milestone-partner-airdrop-card.jpg',
   'smarter-liquidity-automated-liquidity-provision-on-dexs---a-dehub-milestone-from-q4-2023':
-    '/media/milestone-auto-liquidity-banner-r2.jpg',
+    '/media/milestone-auto-liquidity-card.jpg',
   'open-and-clear-dex-policy-implementation-and-transparency-commitment---a-dehub-milestone-from-q4-2023':
-    '/media/milestone-dex-policy-banner-manrope.jpg',
+    '/media/milestone-dex-policy-card.jpg',
   'prioritizing-principles-voluntary-delisting-from-gateio-for-decentralization---a-dehub-milestone-from-q4-2023':
-    '/media/milestone-gate-delisting-banner-manrope.jpg',
+    '/media/milestone-gate-delisting-card.jpg',
   'paving-the-way-framework-for-community-driven-forks---a-dehub-milestone-from-q3-2023':
-    '/media/milestone-fork-framework-banner-manrope.jpg',
+    '/media/milestone-fork-framework-card.jpg',
   'decentralization-in-practice-the-fansite-fork-story---a-dehub-milestone-from-q3-2023':
-    '/media/milestone-fork-story-banner-manrope.jpg',
+    '/media/milestone-fork-story-card.jpg',
   'supporting-growth-knowledge-transfer-to-fansite-team---a-dehub-milestone-from-q3-2023':
-    '/media/milestone-knowledge-transfer-banner-manrope.jpg',
+    '/media/milestone-knowledge-transfer-card.jpg',
   'protecting-innovation-patent-applications-for-streaming--watch2earn-tech---a-dehub-milestone-from-q2-2023':
-    '/media/milestone-patents-banner-manrope.jpg',
+    '/media/milestone-patents-card.jpg',
   'in-the-spotlight-dehub-featured-in-techcrunch-and-venturebeat---a-dehub-milestone-from-q2-2023':
-    '/media/milestone-press-banner-riftn.jpg',
+    '/media/milestone-press-card.jpg',
   'innovation-recognized-dehub-wins-corporate-livewire-award---a-dehub-milestone-from-q2-2023':
-    '/media/milestone-award-banner-riftn.jpg',
+    '/media/milestone-award-card.jpg',
   'back-in-action-dehub-v2-trading-resumes-on-gateio---a-dehub-milestone-from-q1-2023':
-    '/media/milestone-gate-resume-banner-manrope.jpg',
+    '/media/milestone-gate-resume-card.jpg',
   'insights-for-creators-advanced-analytics-dashboard-development-begins---a-dehub-milestone-from-q1-2023':
-    '/media/milestone-analytics-banner-manrope.jpg',
+    '/media/milestone-analytics-card.jpg',
   'creator-economy-reimagined-tokenized-uploads--90-ad-revenue-share---a-dehub-milestone-from-q1-2023':
-    '/media/milestone-tokenized-uploads-banner-r2.jpg',
+    '/media/milestone-tokenized-uploads-card.jpg',
   'stability-first-adopting-standard-erc20-tokenomics---a-dehub-milestone-from-q4-2022':
-    '/media/milestone-erc20-banner-r2.jpg',
+    '/media/milestone-erc20-card.jpg',
   'moving-forward-successful-migration-of-25000-holders-to-v2---a-dehub-milestone-from-q4-2022':
-    '/media/milestone-v2-migration-banner-manrope.jpg',
+    '/media/milestone-v2-migration-card.jpg',
   'the-unforeseen-navigating-a-contract-malfunction-and-v2-relaunch---a-dehub-milestone-from-q4-2022':
-    '/media/milestone-contract-malfunction-banner-manrope.jpg',
+    '/media/milestone-contract-malfunction-card.jpg',
   'trust-and-transparency-on-chain-verified-raffle-mechanics---a-dehub-milestone-from-q3-2022':
-    '/media/milestone-raffle-mechanics-banner-manrope.jpg',
+    '/media/milestone-raffle-mechanics-card.jpg',
   'strategic-alliances-partnering-with-real-estate-and-legal-experts---a-dehub-milestone-from-q3-2022':
-    '/media/milestone-alliances-banner-manrope.jpg',
+    '/media/milestone-alliances-card.jpg',
   'ambitious-ventures-the-palawan-real-estate-tokenization-attempt---a-dehub-milestone-from-q3-2022':
-    '/media/milestone-palawan-banner-manrope.jpg',
+    '/media/milestone-palawan-card.jpg',
   'dream-big-the-1m-home-crypto-raffle-by-dehub---a-dehub-milestone-from-q3-2022':
-    '/media/milestone-home-raffle-banner-manrope.jpg',
+    '/media/milestone-home-raffle-card.jpg',
   'empowering-creators-dehub-nft-marketplace-with-royalties---a-dehub-milestone-from-q2-2022':
-    '/media/milestone-nft-marketplace-banner-manrope.jpg',
+    '/media/milestone-nft-marketplace-card.jpg',
   'efficient-streaming-advanced-video-compression-reduces-costs---a-dehub-milestone-from-q2-2022':
-    '/media/milestone-compression-banner-manrope.jpg',
+    '/media/milestone-compression-card.jpg',
   'building-bridges-philippine-sec-registration-secured---a-dehub-milestone-from-q2-2022':
-    '/media/milestone-sec-banner-manrope.jpg',
+    '/media/milestone-sec-card.jpg',
   'the-chads-arrive-genesis-mint-of-the-chads-nft-collection---a-dehub-milestone-from-q2-2022':
-    '/media/milestone-chads-banner-manrope.jpg',
+    '/media/milestone-chads-card.jpg',
   'lights-camera-blockchain-dehubs-first-tokenized-documentary---a-dehub-milestone-from-q2-2022':
-    '/media/milestone-documentary-banner-manrope.jpg',
+    '/media/milestone-documentary-card.jpg',
   'crystal-clear-dehub-stream-app-with-4k-support--high-uptime---a-dehub-milestone-from-q2-2022':
-    '/media/milestone-4k-streams-banner-manrope.jpg',
+    '/media/milestone-4k-streams-card.jpg',
   'powering-play-dehubs-custom-mobile-game-engine---a-dehub-milestone-from-q1-2022':
-    '/media/milestone-game-engine-banner-manrope.jpg',
+    '/media/milestone-game-engine-card.jpg',
   'challenge-accepted-social-features-and-friend-challenges-arrive---a-dehub-milestone-from-q1-2022':
-    '/media/milestone-challenges-banner-manrope.jpg',
+    '/media/milestone-challenges-card.jpg',
   'on-chain-glory-blockchain-leaderboards-and-rewards-in-dehub-arcade---a-dehub-milestone-from-q1-2022':
-    '/media/milestone-leaderboards-banner-manrope.jpg',
+    '/media/milestone-leaderboards-card.jpg',
   'high-score-dehub-gaming-hits-5000-monthly-active-users---a-dehub-milestone-from-q1-2022':
-    '/media/milestone-5000-players-banner-manrope.jpg',
+    '/media/milestone-5000-players-card.jpg',
   'level-up-dehub-arcade-launches-with-5-games--predictions---a-dehub-milestone-from-q1-2022':
-    '/media/milestone-arcade-launch-banner-manrope.jpg',
+    '/media/milestone-arcade-launch-card.jpg',
   'strength-in-numbers-dehub-community-exceeds-8000-active-members---a-dehub-milestone-from-q4-2021':
-    '/media/milestone-8000-members-banner-manrope.jpg',
+    '/media/milestone-8000-members-card.jpg',
   'fair-play-provably-fair-randomization-in-dehub-games---a-dehub-milestone-from-q4-2021':
-    '/media/milestone-provably-fair-banner-manrope.jpg',
+    '/media/milestone-provably-fair-card.jpg',
   'trials-and-tribulations-the-gateio-listing-agent-incident---a-dehub-milestone-from-q4-2021':
-    '/media/milestone-gate-incident-banner-manrope.jpg',
+    '/media/milestone-gate-incident-card.jpg',
   'to-the-moon-gateio-listing-and-10m-lp-milestone---a-dehub-milestone-from-q4-2021':
-    '/media/milestone-gate-listing-banner-r2.jpg',
+    '/media/milestone-gate-listing-card.jpg',
   'game-on-dehub-launches-prediction-and-raffle-games---a-dehub-milestone-from-q4-2021':
-    '/media/milestone-prediction-games-banner-manrope.jpg',
+    '/media/milestone-prediction-games-card.jpg',
   'global-reach-dehub-team-grows-to-15-strong---a-dehub-milestone-from-q3-2021':
-    '/media/milestone-team-15-banner-manrope.jpg',
+    '/media/milestone-team-15-card.jpg',
   'fortifying-our-walls-v1-security-hardened-with-certik-audit---a-dehub-milestone-from-q3-2021':
-    '/media/milestone-certik-banner-manrope.jpg',
+    '/media/milestone-certik-card.jpg',
   'rewarding-loyalty-automatic-airdrop-for-all-holders---a-dehub-milestone-from-q3-2021':
-    '/media/milestone-auto-airdrop-banner-manrope.jpg',
+    '/media/milestone-auto-airdrop-card.jpg',
   'building-for-all-app-rebuild-with-react-native---a-dehub-milestone-from-q3-2021':
-    '/media/milestone-react-native-banner-manrope.jpg',
+    '/media/milestone-react-native-card.jpg',
   'a-new-era-the-rebranding-to-dehub---a-dehub-milestone-from-q3-2021':
-    '/media/a-new-era-the-rebranding-to-dehub-banner-r3.jpg',
+    '/media/a-new-era-the-rebranding-to-dehub-card.jpg',
   'navigating-challenges-addressing-a-v1-smart-contract-security-issue---a-dehub-milestone-from-q2-2021':
-    '/media/milestone-v1-security-banner-manrope.jpg',
+    '/media/milestone-v1-security-card.jpg',
   'diving-in-first-dehub-liquidity-pools-on-pancake-swap---a-dehub-milestone-from-q2-2021':
-    '/media/milestone-pancake-pools-banner-r2.jpg',
+    '/media/milestone-pancake-pools-card.jpg',
   'power-to-the-people-community-governed-listings---a-dehub-milestone-from-q2-2021':
-    '/media/milestone-governed-listings-banner-manrope.jpg',
+    '/media/milestone-governed-listings-card.jpg',
   'early-traction-dehubs-beta-app-hits-2000-daus---a-dehub-milestone-from-q1-2021':
-    '/media/milestone-2000-daus-banner-manrope.jpg',
+    '/media/milestone-2000-daus-card.jpg',
   'listening-to-our-users-50-interviews-shape-dehub---a-dehub-milestone-from-q1-2021':
-    '/media/milestone-interviews-banner-manrope.jpg',
+    '/media/milestone-interviews-card.jpg',
   'building-the-dream-dehubs-core-team-assembled---a-dehub-milestone-from-q1-2021':
-    '/media/milestone-core-team-banner-manrope.jpg',
+    '/media/milestone-core-team-card.jpg',
 };
 
 const MILESTONE_BANNER_FALLBACK = '/og/blog.jpg';
@@ -435,7 +435,7 @@ export const blogPosts: BlogPost[] = [
 
 ### Wrap Up
 After an explosive start to the year, I trust you all share our excitement for how 2024 is shaping up so far as all unfolds. Partner airdrops for club members were always part of our utility and for reasons now becoming more evident. We're building an entire ecosystem here and all launches drive revenue back to Riftn, which has a 100% profit buy back system laid out in the whitepaper. Soon, we envision everyone will have a social token of some kind and we're already building the framework for this in how our uploads work today on riftn.com. Even the way we built the watch2earn / bounty upload system allows users to launch IVOs, initial video offerings. With the PPV feature for pre-sale functions and the bounty feature for the airdrop function. Although $BJ did isolate a sector of our holder base due to the nature of the project, the next one won't.`,
-    bannerImage: '/media/q1-overview-a-birds-eye-view-banner-r2.jpg',
+    bannerImage: '/media/q1-overview-a-birds-eye-view-card.jpg',
     bannerImageAlt: "Q1 Overview: A Bird's Eye View",
     author: { name: 'Riftn Team' },
     publishedAt: new Date('2024-02-06').toISOString(),
@@ -509,7 +509,7 @@ We are confident that, with our combined efforts, Riftn will gain visibility fro
 - Implementing AI-driven tools for thumbnail and description generation
 - Integrating AI video generators to allow seamless video uploads
 - Expanding partnerships across the entertainment and hospitality sectors`,
-    bannerImage: '/media/developments-overview-banner-r2.jpg',
+    bannerImage: '/media/developments-overview-card.jpg',
     bannerImageAlt: 'Riftn Developments Overview',
     author: { name: 'Riftn Team' },
     publishedAt: new Date('2024-09-26').toISOString(),
@@ -564,7 +564,7 @@ We're only interested in listing on top-tier CEXs like Binance, Coinbase, and ot
 
 ### 11. Are there any expected delays after the countdown?
 No delays are expected. The major overhaul is ready and will be rolled out at the end of the countdown. Any features not immediately live at launch will be released according to the updated roadmap, which will be shared alongside the upgrade.`,
-    bannerImage: '/media/town-hall-ama-october-2024-banner-r2.jpg',
+    bannerImage: '/media/town-hall-ama-october-2024-card.jpg',
     bannerImageAlt: 'Riftn Town Hall & AMA banner',
     author: { name: 'Riftn Team' },
     publishedAt: new Date('2024-10-11').toISOString(),
@@ -637,7 +637,7 @@ We are together, forever.`,
     // The image applyPostOverrides already substitutes for this slug. It was a
     // stock photo, so the one path that reads this post without the overrides
     // disagreed with every path that applies them.
-    bannerImage: '/media/1-million-dollar-raise-completed-banner-r3.jpg',
+    bannerImage: '/media/1-million-dollar-raise-completed-card.jpg',
     bannerImageAlt: 'The funding round for the project now known as fan.site',
     author: { name: 'Riftn Team' },
     publishedAt: new Date('2024-03-08').toISOString(),
@@ -689,7 +689,7 @@ Leaving a large re-minted supply idle on an exchange we no longer list with is a
 The alternative was carrying an unknown quantity of tokens with an unknown release schedule into a fresh pool, which is precisely the condition that got the previous one drained.
 
 Thank you for trusting and supporting us through these unprecedented actions, all to ensure the success of Riftn and protection of investors.`,
-    bannerImage: '/media/1-year-review-a-quick-look-back-banner-r2.jpg',
+    bannerImage: '/media/1-year-review-a-quick-look-back-card.jpg',
     bannerImageAlt: 'A Look Back In Time',
     author: { name: 'Riftn' },
     publishedAt: new Date('2024-11-12').toISOString(),
@@ -808,7 +808,7 @@ const transparencyPost = blogPosts.find(p => p.slug === transparencyPostSlug);
 if (transparencyPost) {
   transparencyPost.title = "What's in store for the end of the year?";
   transparencyPost.excerpt = "A quick overview of exciting updates coming before the end of 2023, including Streaming, Arcade, Shop, and more.";
-  transparencyPost.bannerImage = '/media/full-disclosure-dehubs-comprehensive-transparency-reports-banner-r3.jpg';
+  transparencyPost.bannerImage = '/media/full-disclosure-dehubs-comprehensive-transparency-reports-card.jpg';
   transparencyPost.bannerImageAlt = "Riftn plans for the end of 2023";
   transparencyPost.content = `### What's in store for the end of the year?
 

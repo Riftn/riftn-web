@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -80,7 +81,7 @@ export function AltTextDialog({ open, onOpenChange, kind, previewSrc, initial, o
           className="w-full resize-none rounded-xl border border-white/15 bg-white/5 p-3 text-sm text-white outline-none"
         />
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-white/50 tabular-nums">{draft.length} / {ALT_TEXT_MAX}</span>
+          <CharCount length={draft.length} max={ALT_TEXT_MAX} className="text-xs text-white/60" />
           <div className="flex gap-2">
             <button type="button" onClick={() => onOpenChange(false)} className="rounded-xl px-4 py-2 text-sm text-white/80 hover:bg-white/10">
               {t('common.cancel')}

@@ -96,7 +96,7 @@ export default function CinemaPage() {
   // hub's copy while the fetch is in flight so the tab never reads "undefined".
   const seo = openTitle
     ? {
-        title: _copy("copy.87a58776c5e4", { defaultValue: "{{value1}}{{value2}} — Where to Watch | Riftn", value1: openTitle.title, value2: openTitle.year ? ` (${openTitle.year})` : '' }),
+        title: _copy("copy.87a58776c5e4", { defaultValue: "{{value1}}{{value2}}: Where to Watch | Riftn", value1: openTitle.title, value2: openTitle.year ? ` (${openTitle.year})` : '' }),
         description:
           openTitle.shortDescription ??
           _copy("copy.9f731f9393a8", { defaultValue: "Where to stream, rent or buy {{value1}} in {{value2}} and 140+ other countries.", value1: openTitle.title, value2: current.country }),
@@ -164,7 +164,7 @@ export default function CinemaPage() {
               <span className="text-xs font-medium uppercase tracking-[0.18em]">{_copy("copy.89ec0bb81771", { defaultValue: "Cinema" })}</span>
             </div>
             <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">{_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}</h1>
-            <p className="mt-4 text-base leading-7 text-zinc-400 sm:text-lg">{_copy("copy.c3f40d5ba2d1", { defaultValue: "Search any film or series and see every legal way to watch it in your country — what it streams on, what it costs to rent, and what it costs to own." })}</p>
+            <p className="mt-4 text-base leading-7 text-zinc-400 sm:text-lg">{_copy("copy.c3f40d5ba2d1", { defaultValue: "Search any film or series and see every legal way to watch it in your country: where it streams, and what it costs to rent or buy." })}</p>
           </header>}
 
           {notConfigured ? (
@@ -340,7 +340,7 @@ export default function CinemaPage() {
           open={shareOpen}
           onOpenChange={setShareOpen}
           url={shareUrl}
-          shareTitle={openTitle ? _copy("copy.1d4bb4e535d7", { defaultValue: "{{value1}} — where to watch", value1: openTitle.title }) : _copy("copy.842e10fb4af2", { defaultValue: "Where to watch" })}
+          shareTitle={openTitle ? _copy("copy.1d4bb4e535d7", { defaultValue: "{{value1}}: where to watch", value1: openTitle.title }) : _copy("copy.842e10fb4af2", { defaultValue: "Where to watch" })}
         />
       )}
     </>

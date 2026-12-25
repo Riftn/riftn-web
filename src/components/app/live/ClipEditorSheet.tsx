@@ -339,7 +339,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
         <video
           src={clip.videoUrl}
           poster={clip.posterUrl ?? undefined}
-          className="mx-auto aspect-[9/16] max-h-[55vh] rounded-lg bg-black"
+          className="mx-auto aspect-[9/16] max-h-[55vh] rounded-lg bg-black object-cover"
           playsInline
           autoPlay
           loop

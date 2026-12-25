@@ -1914,7 +1914,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
                     <p className="text-[11px] text-white/40">
                       {audioFile.seconds == null
                         ? t('creator.lengthUnreadable')
-                        : `${audioQuantityLabel}${activeAudioTask.paid ? _copy("copy.680d5e9f5113", { defaultValue: " — billed on this" }) : ''}`}
+                        : `${audioQuantityLabel}${activeAudioTask.paid ? _copy("copy.680d5e9f5113", { defaultValue: ", billed on this" }) : ''}`}
                     </p>
                   </div>
                   <button

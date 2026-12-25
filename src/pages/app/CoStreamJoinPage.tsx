@@ -144,7 +144,7 @@ export default function CoStreamJoinPage() {
             </div>
           ) : seat?.status === 'accepted' ? (
             <button type="button" className={BTN} onClick={() => setRoomOpen(true)}>
-              {t('costream.goOnScreen', { defaultValue: "You're in — go on screen" })}
+              {t('costream.goOnScreen', { defaultValue: "You're in. Go on screen" })}
             </button>
           ) : seat?.status === 'requested' ? (
             <div className="space-y-2">

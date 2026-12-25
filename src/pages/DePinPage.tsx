@@ -303,7 +303,7 @@ const faqSchema = [
   {
     question: 'Is the node software available now?',
     answer:
-      'A lightweight, browser-based tier is available today: sign in and opt in on this page, and your open tab becomes a node while it stays open. A heavier, always-on desktop node is a stated future direction — it does not exist yet.',
+      'A lightweight, browser-based tier is available today: sign in and opt in on this page, and your open tab becomes a node while it stays open. A heavier, always-on desktop node is a stated future direction. It does not exist yet.',
   },
   {
     question: 'Do I need to install anything for the browser node?',

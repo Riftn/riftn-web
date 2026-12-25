@@ -768,7 +768,7 @@ export function PostActionBar({
               disabled={!onOpenSoundPicker}
               className="min-w-0 flex-1 truncate text-left text-xs text-white/80"
             >
-              ♪ {attachedSound.title} — {attachedSound.creator}
+              ♪ {attachedSound.title} · {attachedSound.creator}
               {soundWindow(attachedSound.url) && (
                 <span className="text-white/45"> · {clock(soundWindow(attachedSound.url)!.start)}{soundWindow(attachedSound.url)!.end != null ? `–${clock(soundWindow(attachedSound.url)!.end!)}` : ''}</span>
               )}
