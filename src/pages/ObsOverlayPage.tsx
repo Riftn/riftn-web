@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import '@/styles/live-overlay.css';
 import { SEOHead } from '@/components/SEOHead';
 import { getOverlayByToken, OverlayNotFoundError, type TokenOverlay } from '@/lib/api/dehub/live-overlay';
-import { drawOrder, placeWidget, rectFor } from '@/lib/live-overlay/layout';
+import { drawOrder, placeWidget, rectFor, spillsOverPicture } from '@/lib/live-overlay/layout';
 import { isAlertKind, isKnownKind, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
 import { createOverlayEventBus, OverlayEventContext } from '@/components/app/live/overlay/overlay-events';
 import { OverlayWidgetView } from '@/components/app/live/overlay/overlay-widgets';
@@ -194,7 +194,8 @@ export default function ObsOverlayPage() {
           <div data-live-overlay data-overlay-layer data-obs-page style={{ position: 'fixed' }} aria-hidden>
             {widgets.map((widget) => {
               // One widget per source: it takes the whole source and OBS places it.
-              const box = onlyWidget ? picture : placeWidget(rectFor(widget, portrait), picture);
+              const rect = rectFor(widget, portrait);
+              const box = onlyWidget ? picture : placeWidget(rect, picture);
               const style = {
                 left: box.left,
                 top: box.top,
@@ -204,13 +205,15 @@ export default function ObsOverlayPage() {
                 '--ow-w': `${box.width}px`,
               } as CSSProperties;
               return (
-                <div key={widget.id} data-overlay-widget={widget.kind} style={style}>
+                <div key={widget.id} data-overlay-widget={widget.kind} data-ow-spill={(!onlyWidget && spillsOverPicture(widget)) || undefined} style={style}>
                   <OverlayWidgetView
                     kind={widget.kind as OverlayKind}
                     settings={widget.settings || {}}
                     streamId={streamId ?? ''}
                     stats={data!.stats}
                     initialViewers={0}
+                    // A source made for one widget is placed by the creator in their own scene: it keeps to itself.
+                    rect={onlyWidget ? undefined : rect}
                   />
                 </div>
               );

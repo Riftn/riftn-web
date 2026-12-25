@@ -24,7 +24,7 @@ import { tierFromGift } from '@/lib/live/gift-tiers';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { setting, type OverlayKind } from '@/lib/live-overlay/registry';
 import { WHEEL_SPIN_MS } from '@/lib/live-overlay/rules';
-import type { OverlayStats } from '@/lib/live-overlay/types';
+import type { OverlayRect, OverlayStats } from '@/lib/live-overlay/types';
 import type { LiveRoomEvent, StreamJoinUser } from '@/lib/api/dehub/stream-presence';
 import { useOverlayEvent } from './overlay-events';
 import { useAlertQueue } from './use-alert-queue';
@@ -40,6 +40,8 @@ export interface WidgetProps {
   streamId: string;
   stats: OverlayStats;
   initialViewers: number;
+  /** Where the box sits in the creator's picture, as fractions of it. Given where the whole picture is theirs to draw on. */
+  rect?: OverlayRect;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -75,7 +77,18 @@ interface TipItem {
  */
 const CONFIRM_WAIT_MS = 120_000;
 
-function TipAlert({ settings }: WidgetProps) {
+/** The whole picture, seen from a box that sits at `rect` inside it. */
+function pictureFrom(rect: OverlayRect): CSSProperties {
+  const w = Math.max(rect.w, 0.01);
+  const h = Math.max(rect.h, 0.01);
+  return { position: 'absolute', left: `${(-rect.x / w) * 100}%`, top: `${(-rect.y / h) * 100}%`, width: `${100 / w}%`, height: `${100 / h}%` };
+}
+
+/** The banner over a gift is sized for a player about this wide (a phone when upright); on a bigger picture it grows with it. */
+const BANNER_PICTURE_WIDTH = 960;
+const BANNER_UPRIGHT_WIDTH = 420;
+
+function TipAlert({ settings, rect }: WidgetProps) {
   const style = setting(settings, 'style', 'celebration');
   const minAmount = setting(settings, 'minAmount', 0);
   const showMessage = setting(settings, 'showMessage', true);
@@ -110,9 +123,35 @@ function TipAlert({ settings }: WidgetProps) {
     }
   });
 
+  // A gift plays over the whole picture, as it does on a viewer's own player: a box in a
+  // corner made a paid gift a thumbnail. Only the small flying ones stay in the creator's box.
+  const stage = useRef<HTMLDivElement>(null);
+  const [grow, setGrow] = useState(1);
+  const whole = style !== 'banner' && drawn && !!rect;
+  useEffect(() => {
+    const el = stage.current;
+    if (!whole || !el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => setGrow(Math.max(1, el.clientWidth / (el.clientHeight > el.clientWidth ? BANNER_UPRIGHT_WIDTH : BANNER_PICTURE_WIDTH)));
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [whole]);
+  const small = useMemo(() => celebrations.filter((item) => item.tier.small), [celebrations]);
+  const big = useMemo(() => celebrations.filter((item) => !item.tier.small), [celebrations]);
+
   if (style !== 'banner') {
     // The emoji version only while the gift art has not arrived.
-    return drawn ? <GiftShow items={celebrations} boxed /> : <GiftAnimationOverlay items={celebrations} className="inset-0 h-full w-full" />;
+    if (!drawn) return <GiftAnimationOverlay items={celebrations} className="inset-0 h-full w-full" />;
+    if (!rect) return <GiftShow items={celebrations} boxed />;
+    return (
+      <>
+        <GiftShow items={small} boxed />
+        <div ref={stage} data-ow-gift-stage style={pictureFrom(rect)}>
+          <GiftShow items={big} named bannerScale={grow} />
+        </div>
+      </>
+    );
   }
   return banner.current ? <TipBanner key={banner.current.id} item={banner.current.item} leaving={banner.current.leaving} /> : null;
 }

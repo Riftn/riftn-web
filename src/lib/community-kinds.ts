@@ -44,10 +44,10 @@ export function chatsFromMemberships<T extends { communities?: (Community & Kind
   rows: T[] | undefined,
   /** Community-kind chats join the list only when the person chose Show in Chats. */
   isListed: (communityId: string) => boolean = () => false,
-): (Community & KindColumns)[] {
+): (Community & KindColumns & { joined_at?: string | null })[] {
   return (rows ?? [])
-    .map(row => row.communities)
-    .filter((c): c is Community & KindColumns => !!c && !isPublicChatCommunity(c.id) && (communityKindOf(c) !== 'community' || isListed(c.id)))
+    .map(row => row.communities && { ...row.communities, joined_at: row.joined_at })
+    .filter((c): c is Community & KindColumns & { joined_at: string | null | undefined } => !!c && !isPublicChatCommunity(c.id) && (communityKindOf(c) !== 'community' || isListed(c.id)))
     .sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));
 }
 

@@ -90,7 +90,7 @@ function bannerTop(canvas: HTMLElement): number {
 /** The drawing file, with one more try if it did not arrive: a dropped connection must not cost a gift. */
 const fetchEngine = () => loadGiftEngine().then(mod => mod ?? new Promise<void>(r => setTimeout(r, 1200)).then(loadGiftEngine));
 
-export function GiftShow({ items, lift = 0, boxed = false, named = false, className }: {
+export function GiftShow({ items, lift = 0, boxed = false, named = false, bannerScale = 1, className }: {
   items: GiftCelebration[];
   /** px covered at the foot of the player, which the small gifts clear. */
   lift?: number;
@@ -98,6 +98,8 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, classN
   boxed?: boolean;
   /** Always say who sent it in the banner: for a picture too small for the tip card (a live's card in the feed). */
   named?: boolean;
+  /** How much bigger the banner is drawn: for a picture far larger than a player (a creator's whole broadcast frame). */
+  bannerScale?: number;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -203,7 +205,7 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, classN
         data-live-gift-banner
         data-on-media
         className="pointer-events-none absolute left-1/2 top-4 z-30 flex h-12 max-w-[calc(100%-1.5rem)] items-center gap-2.5 rounded-xl border border-white/15 bg-black/45 pl-2.5 pr-3.5 text-[15px] text-white opacity-0 backdrop-blur-md"
-        style={{ transform: 'translate(-50%, -8px)', willChange: 'transform, opacity' }}
+        style={{ transform: 'translate(-50%, -8px)', willChange: 'transform, opacity', zoom: bannerScale > 1 ? bannerScale : undefined }}
       >
         {shown && (
           <>

@@ -150,6 +150,11 @@ const videoOf = (html: string) => {
   const ld = ldOf(html);
   return ld.video || (ld['@graph'] || []).find((n: { '@type': string }) => n['@type'] === 'VideoObject');
 };
+/** The post itself, which sits beside its video when it has one. */
+const postOf = (html: string) => {
+  const ld = ldOf(html);
+  return (ld['@graph'] || [ld]).find((n: { '@type': string }) => n['@type'] !== 'VideoObject');
+};
 const titleOf = (html: string) => html.match(/<title>([^<]*)<\/title>/)![1];
 const robotsOf = (html: string) => (html.match(/<meta name="robots" content="([^"]*)">/) || [])[1] || '';
 
@@ -379,7 +384,7 @@ describe('video post', () => {
     expect(videoOf(html)).toMatchObject({
       contentUrl: CDN + '/videos/6126.mp4', mainEntityOfPage: URL_, '@id': URL_ + '#video',
     });
-    expect(ldOf(html).mainEntity).toEqual({ '@id': URL_ + '#video' });
+    expect(postOf(html).mainEntity).toEqual({ '@id': URL_ + '#video' });
   });
 
   it('uses the displayed dimensions of portrait videos in the player and metadata', async () => {
@@ -414,7 +419,7 @@ describe('video post', () => {
     const html = await serve();
     expect(html).toContain('<a href="https://riftn.com/c0chraniz3r">Jesse Cochran (@c0chraniz3r)</a>');
     // …and the structured data points at the same profile.
-    expect(ldOf(html).author.url).toBe('https://riftn.com/c0chraniz3r');
+    expect(postOf(html).author.url).toBe('https://riftn.com/c0chraniz3r');
   });
 
   it('keeps the upload date the fn had when the record is unreachable, and links no author', async () => {

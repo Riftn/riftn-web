@@ -3980,7 +3980,9 @@ function profilePageLd(value, handle, verified = []) {
  * platform, in place of the fn's Article. Article fields carry over; the
  * author gains the profile URL Google recommends; the post's own text, like
  * and comment counts come off the record the post branch already fetched. A
- * video's VideoObject is nested as `video` exactly as the fn wrote it.
+ * video leads the graph as its own VideoObject and the post points at it:
+ * nested inside the post it read as an attachment, and Google leaves out a
+ * video that is not what its page is about ("Video isn't on a watch page").
  */
 function socialPostingLd(value, record, comments = [], bylineHandle = '') {
   const nodes = Array.isArray(value['@graph']) ? value['@graph'] : [value];
@@ -4023,8 +4025,10 @@ function socialPostingLd(value, record, comments = [], bylineHandle = '') {
   if (comments.length) posting.comment = comments;
   if (videoNode) {
     const { '@context': _videoContext, ...video } = videoNode;
-    posting.video = video;
-    if (video['@id']) posting.mainEntity = { '@id': video['@id'] };
+    if (!video['@id']) return { ...posting, video };
+    const ref = { '@id': video['@id'] };
+    const { '@context': context, ...post } = posting;
+    return { '@context': context, '@graph': [video, { ...post, video: ref, mainEntity: ref }] };
   }
   return posting;
 }
@@ -9000,6 +9004,12 @@ async function handleRequest(request, env, ctx) {
   // otherwise mint a fresh cache key, and with it a fresh build, per request.
   const sitemapRequest = new Request(`${url.origin}${pathname}`);
 
+  // Names other sites use for a sitemap, asked for by crawlers that never read
+  // robots.txt. They answered 404.
+  if (/^\/(?:sitemap_index\.xml|sitemaps\.xml|sitemap-index\.xml|sitemap\.txt|sitemap\.xml\.gz)$/.test(pathname)) {
+    return redirect301(`${APP_URL}/sitemap.xml`);
+  }
+
   // The index, built here with a real date on every child (see
   // buildSitemapIndex). Falls through to the sitemap-index function below
   // only when there is no cached copy and the build failed.
@@ -10305,6 +10315,23 @@ async function handleRequest(request, env, ctx) {
       proxiedSegments.length === 1 && couldBeProfileSegment(firstSegmentOf(cleanPath), SYSTEM_ROUTES)
         ? ((html.match(/<link rel="canonical" href="https:\/\/(?:riftn\.com|dehub\.io)\/([^"/?#]+)">/) || [])[1] || proxiedSegments[0])
         : '';
+    // An old handle and a wallet address answer with the person's page, whose
+    // address is /<handle>. Send crawlers there instead of serving a copy:
+    // Search Console listed the copies as alternate pages.
+    if (proxiedHandle && proxiedSegments.length === 1) {
+      let asked = proxiedSegments[0];
+      try { asked = decodeURIComponent(asked); } catch { /* keep raw */ }
+      if (asked.replace(/^@/, '').toLowerCase() !== proxiedHandle.toLowerCase() && couldBeProfileSegment(proxiedHandle.toLowerCase(), SYSTEM_ROUTES)) {
+        return new Response(null, {
+          status: 301,
+          headers: {
+            Location: `${APP_URL}/${proxiedHandle}`,
+            'Cache-Control': 'public, s-maxage=3600',
+            'Vary': 'User-Agent',
+          },
+        });
+      }
+    }
     let postShareRecord = null;
     let profileShareAccount = null;
     let aiReserved = false;

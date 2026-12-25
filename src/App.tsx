@@ -637,13 +637,15 @@ startQueryPersist(queryClient);
 // hook itself, where cached block and mute lists can be applied.
 if (typeof window !== "undefined") {
   const bootPath = window.location.pathname;
-  if ((bootPath === "/" || bootPath === "/app" || bootPath === "/app/") && !getFeedViewer()) {
-    prefetchUnifiedFeed(queryClient, {
-      limit: HOME_FEED_PAGE_SIZE,
-      sortBy: "createdAt",
-      sortOrder: "desc",
-      status: "all",
-    }).catch(() => {});
+  if (bootPath === "/" || bootPath === "/app" || bootPath === "/app/") {
+    if (!getFeedViewer()) {
+      prefetchUnifiedFeed(queryClient, {
+        limit: HOME_FEED_PAGE_SIZE,
+        sortBy: "createdAt",
+        sortOrder: "desc",
+        status: "all",
+      }).catch(() => {});
+    }
     import("@/lib/boost-warmup").then(({ warmBoost }) => warmBoost(queryClient)).catch(() => {});
   }
 }

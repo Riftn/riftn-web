@@ -505,6 +505,29 @@ describe('URL-space redirects', () => {
   });
 });
 
+describe('one address per person and per sitemap', () => {
+  const named = (handle: string) => (u: URL) => u.pathname.endsWith('/ssr-seo') ? new Response(
+    `<!DOCTYPE html><html><head><title>Join @${handle} on Riftn today!</title><link rel="canonical" href="https://riftn.com/${handle}"></head><body><p>hi</p></body></html>`,
+    { headers: { 'Content-Type': 'text/html' } },
+  ) : undefined;
+
+  it.each(['/oldname', '/0x9751f4b3b2a2c0a1f0e0d0c0b0a0908070605040', '/@oldname?ref=x'])('301s %s to the current handle', async (path) => {
+    upstream = named('newname');
+    expect(await get(path)).toMatchObject({ status: 301, location: 'https://riftn.com/newname' });
+  });
+
+  it('serves the current handle, in any letter case, without a redirect', async () => {
+    upstream = named('newname');
+    for (const path of ['/newname', '/NewName', '/@newname']) expect((await get(path)).status, path).toBe(200);
+  });
+
+  it('sends the sitemap names crawlers guess to the real one', async () => {
+    for (const path of ['/sitemap_index.xml', '/sitemaps.xml', '/sitemap-index.xml', '/sitemap.txt', '/sitemap.xml.gz']) {
+      expect(await get(path), path).toMatchObject({ status: 301, location: 'https://riftn.com/sitemap.xml' });
+    }
+  });
+});
+
 describe('noindexed SPA shell', () => {
   it('says noindex in the meta as well as the header', async () => {
     for (const path of ['/app/messages', '/dex/base/not-a-token', '/explore?app=1']) {

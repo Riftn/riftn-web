@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OVERLAY_KINDS, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { OverlayWidget, PublicOverlay } from '@/lib/live-overlay/types';
 import { samplePoll } from '@/lib/live-overlay/polls';
+import { tierFromAmount } from '@/lib/live/gift-tiers';
+import { celebrationLife } from './overlay-paint/celebration';
 import { ALERT_LEAVE_MS } from './overlay-paint/motion';
 import { englishTranslate } from './overlay-paint/strings';
 import { createOverlayPainter, visibleWidgets, widgetBox } from './overlay-painter';
@@ -294,6 +296,25 @@ describe('createOverlayPainter', () => {
     const landed = fakeContext();
     painter.paint(landed.ctx, 1280, 720, now + 5600);
     expect(landed.texts).toContain('Bo spun: B');
+  });
+
+  it('plays gifts over the whole picture one at a time, each for its full time', () => {
+    const painter = make();
+    painter.setOverlay(overlayOf([widget('tip_alert', { landscape: { x: 0.75, y: 0.5, w: 0.25, h: 0.5 } })]));
+    painter.publish({ type: 'tip', amount: 1000, user: { displayName: 'Ann' } });
+    painter.publish({ type: 'tip', amount: 25000, user: { displayName: 'Bo' } });
+    const names = (at: number) => {
+      const frame = fakeContext();
+      painter.paint(frame.ctx, 1280, 720, at);
+      return { heart: frame.texts.some((t) => t.includes('Love Heart')), bouquet: frame.texts.some((t) => t.includes('Bouquet of Flowers')), clips: frame.clips };
+    };
+    // The alert's own box is still the only widget clip: the gift is drawn outside it.
+    expect(names(now + 10).clips[0]).toEqual([960, 360, 320, 360]);
+    expect(names(now + 1000)).toMatchObject({ heart: true, bouquet: false });
+    // The second waits its turn, then starts from its own beginning.
+    const turn = now + celebrationLife(tierFromAmount(1000));
+    expect(names(turn + 1000)).toMatchObject({ heart: false, bouquet: true });
+    expect(names(turn + celebrationLife(tierFromAmount(25000)) + 10)).toMatchObject({ heart: false, bouquet: false });
   });
 
   it('stops drawing once disposed', () => {

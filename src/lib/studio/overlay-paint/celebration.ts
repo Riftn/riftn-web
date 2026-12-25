@@ -439,8 +439,9 @@ function wash(elapsed: number, delay: number, dur: number, easing: Easing): numb
 }
 
 /**
- * Paint one celebration over the stage (the tip alert widget's box). `unit` is
- * the caption's pixel scale.
+ * Paint one celebration over the stage: the tip alert widget's box for a small
+ * flying gift, the whole picture (`whole`) for every other. `unit` is the
+ * caption's pixel scale.
  */
 export function paintCelebration(
   ctx: Ctx,
@@ -454,12 +455,15 @@ export function paintCelebration(
   sprites: EmojiSprites,
   images: ImageStore,
   text: TextKit,
+  whole = false,
 ): void {
   const elapsed = now - c.start;
   // The same art the players show. The emoji below stand in until it has loaded.
-  if (paintGiftArt(ctx, c.tier, c.name, x, y, w, h, elapsed)) {
+  if (paintGiftArt(ctx, c.tier, c.name, x, y, w, h, elapsed, whole)) {
     ctx.globalAlpha = 1;
-    paintCaption(ctx, c, x, y, w, h, elapsed, unit, images, text);
+    // Over the whole picture the caption is a card at the top, in the middle, like the players' banner.
+    const cw = whole ? Math.min(w - 16 * unit, 380 * unit) : w;
+    paintCaption(ctx, c, x + (w - cw) / 2, y, cw, whole ? Math.min(h, 104 * unit) : h, elapsed, unit, images, text);
     return;
   }
   const fx = effectFor(c.tier);
