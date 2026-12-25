@@ -57,6 +57,8 @@ import { toast } from 'sonner';
 import { visualActivity } from '@/lib/visual-activity';
 import { callScreenUid } from '@/lib/calls/screen-share';
 
+/** A wallet of its own for each person, and so a uid of its own. */
+const person = (i: number) => `0x${(2 * (i + 10)).toString(16).padStart(8, '0')}${'0'.repeat(32)}`;
 const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 
 beforeEach(() => {
@@ -187,7 +189,7 @@ describe('group calls', () => {
 
   it('refuses a full room before any call screen opens', async () => {
     mocks.presence = Object.fromEntries(Array.from({ length: GROUP_CALL_MAX_PEOPLE }, (_, i) =>
-      [`k${i}`, [{ uid: i + 10, wallet: `0x${String(i).padStart(40, '0')}`, type: 'audio' }]]));
+      [`k${i}`, [{ uid: groupCallUid(person(i)), wallet: person(i), type: 'audio' }]]));
     const { result } = renderHook(useCall);
     await act(async () => {
       void result.current.startGroupCall({ id: GROUP, name: 'Friends' }, [ME, '0xb'], 'audio');
@@ -201,7 +203,7 @@ describe('group calls', () => {
 
   it('joins with the camera off when every camera slot is taken, and will not turn it on', async () => {
     mocks.presence = Object.fromEntries(Array.from({ length: GROUP_CALL_MAX_CAMERAS }, (_, i) =>
-      [`k${i}`, [{ uid: i + 10, wallet: `0x${String(i).padStart(40, '0')}`, type: 'video', cam: true }]]));
+      [`k${i}`, [{ uid: groupCallUid(person(i)), wallet: person(i), type: 'video', cam: true }]]));
     const { result } = renderHook(useCall);
     await act(async () => {
       void result.current.joinGroupCall({ id: GROUP, name: 'Friends' }, 'video');

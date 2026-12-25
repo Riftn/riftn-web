@@ -24,7 +24,7 @@ export function lights(lamps: Lamp[], corners: Corner[]) {
   return {
     lamps, places, tints, reaches, flash: { value: new T.Color(0, 0, 0) },
     at(x: number, z: number, out: Lit) {
-      out.warm.setRGB(0, 0, 0); out.holo.setRGB(0, 0, 0); out.from.set(0, 0.001, 0); out.beside.set(0, 0.001, 0);
+      out.warm.r = out.warm.g = out.warm.b = out.holo.r = out.holo.g = out.holo.b = 0; out.from.set(0, 0.001, 0); out.beside.set(0, 0.001, 0);
       let most = 0, all = 0.1;
       const reach = (dx: number, dy: number, dz: number, size: number, power: number, color: T.Color, holo: boolean) => {
         const away = Math.sqrt(dx * dx + dy * dy + dz * dz), amount = power / (1 + (away / size) ** 2 * 3) * Math.max(0, 1 - away / (size * 4));

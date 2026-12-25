@@ -39,6 +39,7 @@ Files, and why each is here:
 | `examples/jsm/objects/Reflector.js` | the live mirror floor (one extra scene render per frame) |
 | `examples/jsm/lights/RectAreaLightUniformsLib.js` | soft panel lights on the wall |
 | `examples/jsm/lights/RectAreaLightTexturesLib.js` | LTC tables, required by the above |
+| `examples/jsm/loaders/DRACOLoader.js` | `/creator-mesh-preview.html`, which draws 3D posts with this same copy |
 
 Since r16x the build ships in **two halves**: `three.module.js` opens with
 `import { … } from './three.core.js'`. Vendoring only the file the importmap

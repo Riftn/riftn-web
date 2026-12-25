@@ -2,7 +2,8 @@
  * New Member Registrar
  * ====================
  * Renders nothing. Puts the signed-in account on the new-members roster once
- * per session, and shows the one-time "you are visible as new" notice.
+ * per session and after a new name or picture, and shows the one-time "you are
+ * visible as new" notice.
  *
  * A component rather than a call inside AppLayout so its auth subscription
  * cannot re-render the whole app shell, and a component rather than a hook

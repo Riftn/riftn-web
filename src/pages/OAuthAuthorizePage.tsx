@@ -17,7 +17,8 @@ import {
  * /oauth/authorize — where a Mastodon app (Ivory, Ice Cubes, Tusky, Elk…)
  * sends someone signing in to "dehub.io". Shows the app and what it asks for;
  * Allow mints a one-time code (dehub-stream-backend src/mastodon) and sends
- * the person back to the app with it, Cancel sends them back without.
+ * the person back to the app with it, Cancel sends them back without. An app
+ * picks its own name, so the page also says where that code goes.
  * Not indexed: every URL here is one app's one sign-in attempt.
  */
 
@@ -33,6 +34,17 @@ const SCOPE_KEYS: Record<string, string> = {
 function scopeLines(scopes: string[]): string[] {
   const tops = [...new Set(scopes.map((scope) => scope.split(':')[0]))];
   return ['read', 'write', 'follow', 'push', 'profile'].filter((top) => tops.includes(top)).map((top) => SCOPE_KEYS[top]);
+}
+
+/** Where Allow sends the person: a site by its address, an app by its own kind of link. */
+function sendsTo(request: AuthorizeRequest): string {
+  if (request.outOfBand) return '';
+  try {
+    const back = new URL(request.redirectUri);
+    return /^https?:$/.test(back.protocol) ? back.host : `${back.protocol}//`;
+  } catch {
+    return '';
+  }
 }
 
 export default function OAuthAuthorizePage() {
@@ -106,6 +118,7 @@ export default function OAuthAuthorizePage() {
   };
 
   const name = user?.displayName || user?.username || walletAddress || '';
+  const place = request ? sendsTo(request) : '';
 
   return (
     <div data-glass-page data-theme-page-surface className="relative z-[1] flex min-h-screen items-center justify-center bg-black p-4 text-white">
@@ -143,6 +156,7 @@ export default function OAuthAuthorizePage() {
                 <li key={key}>{t(key)}</li>
               ))}
             </ul>
+            {place ? <p className="break-all text-sm text-white/70">{t('mastodonApps.authSendsTo', { place })}</p> : null}
             {!isAuthenticated ? (
               <Button className="w-full" onClick={() => openLoginModal()}>
                 {t('mastodonApps.authSignIn')}

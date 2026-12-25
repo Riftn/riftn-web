@@ -47,8 +47,9 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const pen = renderer.getContext(), told = pen.getExtension('WEBGL_debug_renderer_info'), strong = fine && /nvidia|geforce|radeon (rx|pro)|apple m\d/i.test(String(pen.getParameter(told ? told.UNMASKED_RENDERER_WEBGL : pen.RENDERER)));
   const quality: Quality = { fine, mirror: strong ? 0.5 : fine ? 0.42 : weak ? 0.22 : 0.34, rest: !strong, samples: strong ? 4 : 2, bloom: fine ? 6 : 5 }, most = strong ? 5.5e6 : 2.3e6;
   let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6);
+  let across = 1, down = 1;
   const size = () => {
-    const { clientWidth: w, clientHeight: h } = host;
+    const { clientWidth: w, clientHeight: h } = host; across = w; down = h;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(ratio, Math.sqrt(most / (w * h)))); renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.fov = w < h ? 70 : 62; camera.updateProjectionMatrix();
@@ -193,13 +194,13 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const gaze = new T.Vector3(0, 2.5, 0), head = new T.Vector3();
   /** Names float over the people closest to you, except guests, who have none worth reading. */
   const names = () => {
-    const { clientWidth: w, clientHeight: h } = host, tags: (Tag & { away: number })[] = [];
+    const tags: (Tag & { away: number })[] = [];
     for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now }] of people.people) {
       const x = x_ + asideX, z = z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
       if (hidden || away > 16 || away < 1.6 || n === me || !report.named(n)) continue;
       head.set(x, now === 'sit' || now === 'lean' ? 1.78 : 2.16, z).project(camera);
-      if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * w, y: (1 - head.y) / 2 * h, size: T.MathUtils.clamp(8 / away, 0.62, 1), away });
+      if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, 0.62, 1), away });
     }
     // The nearest name wins where two would sit on top of each other.
     const shown: Tag[] = [];
@@ -229,7 +230,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     report.near(index, away);
     if (index !== close) close = index;
   };
-  const { clientWidth: across, clientHeight: down } = host, keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), 0, way => { ratio = way.ratio; size(); place.shine(way.mirror, way.glow); }, finger);
+  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), 0, way => { ratio = way.ratio; size(); place.shine(way.mirror, way.glow); }, finger);
   let stuck = 0;
   const loop = (now: number) => {
     const ms = Math.min(100, now - (before || now)); before = now;

@@ -1666,6 +1666,7 @@
     "authTitle": "Riftn ile giriş yap",
     "authWants": "{{app}} Riftn hesabını kullanmak istiyor",
     "authSignedInAs": "{{name}} olarak giriş yapıldı",
+    "authSendsTo": "Sonra {{place}} adresine yönlendirilirsin",
     "authSignIn": "Devam etmek için giriş yap",
     "allow": "İzin ver",
     "cancel": "İptal",

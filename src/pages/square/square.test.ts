@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { looks, pace, type Way } from './pace';
+import { overheads } from './tags';
 import { speaking } from './voice';
 import { far, near } from './wire';
 
@@ -93,6 +94,20 @@ describe('holding a phone up', () => {
     // The forearm ends where the hand begins.
     expect(at(19, -0.5244, 1.063, 0.0306).distanceTo(wrist)).toBeLessThan(0.002);
     expect(at(9, 0.5, 1, 0).toArray()).toEqual([0.5, 1, 0]);
+  });
+});
+
+describe('names over people', () => {
+  it('follow them about, say what was just said, and leave with them', () => {
+    const over = document.createElement('div'), words = new Map([[1, 'Hello there']]), label = overheads(n => ['', 'Ava', 'Noor'][n], n => words.get(n) ?? '');
+    const ava = { n: 1, x: 10, y: 20, size: 1 }, noor = { n: 2, x: 60, y: 20, size: 0.8 };
+    label(over, [ava, noor]);
+    expect([...over.children].map(({ textContent }) => textContent)).toEqual(['Hello thereAva', 'Noor']);
+    const first = over.firstElementChild as HTMLElement; words.clear();
+    label(over, [{ ...ava, x: 14 }]);
+    expect(over.children).toHaveLength(1); expect(over.firstElementChild).toBe(first);
+    expect(first.textContent).toBe('Ava'); expect(first.style.transform).toContain('translate(14.0px, 20.0px)');
+    label(over, []); expect(over.children).toHaveLength(0);
   });
 });
 

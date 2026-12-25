@@ -17,7 +17,8 @@ import { HostPanel } from './HostPanel';
 import { randomLook, wear } from './look';
 import { SquareChat } from './SquareChat';
 import { stillUrl, useSquare, type Refusal } from './useSquare';
-import type { Tag, Walk } from './walk';
+import { overheads } from './tags';
+import type { Walk } from './walk';
 import { reactions, type Corner } from './wire';
 import './square.css';
 
@@ -34,20 +35,19 @@ export default function SquarePage() {
   const [inside, setInside] = useState(embedded);
   const [near, setNear] = useState({ corner: -1, close: false, reach: false });
   const [hosting, setHosting] = useState(-1);
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [bubbles, setBubbles] = useState<Record<number, string>>({});
   const [copied, setCopied] = useState(false);
   const [lost, setLost] = useState(false);
   const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem('riftn.square.quiet') === '1'; } catch { return false; } });
   // How much of the square has been fetched, from nought to one. Two means it is up.
   const [arrived, setArrived] = useState(0);
-  const place = useRef<HTMLDivElement>(null), ear = useRef<HTMLVideoElement>(null), hush = useRef(quiet), away = useRef(Infinity);
+  const place = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), said = useRef(new Map<number, { text: string; until: number }>()), ear = useRef<HTMLVideoElement>(null), hush = useRef(quiet), away = useRef(Infinity);
 
   hush.current = quiet;
 
   const words = { free: t('square.free', 'Free corner'), host: t('square.stepUp', 'Step up and host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
   const build = useCallback(async (corners: Corner[]): Promise<Walk> => {
     const { walkIn, loadSquare } = await import('./walk');
+    const label = overheads(n => names.current.get(n) ?? '', n => { const line = said.current.get(n); return line && line.until > performance.now() ? line.text : ''; });
     const made = await walkIn(place.current!, {
       corners, words, load: loadSquare(setArrived),
       report: {
@@ -56,7 +56,7 @@ export default function SquarePage() {
           const next = { corner, close: distance < 8, reach: distance < REACH };
           setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach ? old : next);
         },
-        tags: setTags, failed: () => setLost(true), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
+        tags: tags => label(over.current, tags), failed: () => setLost(true), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
       },
     });
     setArrived(2);
@@ -101,9 +101,7 @@ export default function SquarePage() {
   useEffect(() => {
     if (!last) return;
     walk.current?.talk(last.n, last.text.length);
-    setBubbles(old => ({ ...old, [last.n]: last.text }));
-    const timer = setTimeout(() => setBubbles(old => { const { [last.n]: said, ...rest } = old; return said === last.text ? rest : old; }), BUBBLE_MS);
-    return () => clearTimeout(timer);
+    said.current.set(last.n, { text: last.text, until: performance.now() + BUBBLE_MS });
   }, [last, walk]);
 
   const refused = (why: Refusal) => ({
@@ -147,8 +145,7 @@ export default function SquarePage() {
         {!!now.data?.halls.length && !kids && <ul>{now.data.halls.slice(0, 4).map(one => <li key={one.name + one.title}><b>{one.title}</b><span>{one.name} · {words.here(one.here)}</span></li>)}</ul>}
       </div>
     </main> : <>
-      <div className="square-tags" aria-hidden="true">{state === 'in' && tags.map(({ n, x, y, size }) => <span key={n} style={{ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%) scale(${size.toFixed(2)})` }}>
-        {bubbles[n] && <em dir="auto">{bubbles[n]}</em>}<b>{names.current.get(n)}</b></span>)}</div>
+      <div ref={over} className="square-tags" aria-hidden="true" hidden={state !== 'in'} />
       <header className="square-top">
         <button className="square-icon" aria-label={t('square.leave', 'Leave the square')} onClick={leave}><Back /></button>
         <p role="status">{broken ? t('square.no3d', 'This device can’t show the square') : state === 'moved' ? t('square.moved', 'You’re in the square on another screen')

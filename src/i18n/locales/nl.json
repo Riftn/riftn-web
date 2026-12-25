@@ -1666,6 +1666,7 @@
     "authTitle": "Inloggen met Riftn",
     "authWants": "{{app}} wil je Riftn-account gebruiken",
     "authSignedInAs": "Ingelogd als {{name}}",
+    "authSendsTo": "Je wordt daarna naar {{place}} gestuurd",
     "authSignIn": "Log in om verder te gaan",
     "allow": "Toestaan",
     "cancel": "Annuleren",

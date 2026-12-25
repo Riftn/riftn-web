@@ -279,7 +279,8 @@ export function useNewMemberSelf() {
 }
 
 /**
- * Put the signed-in account on the roster, once per session.
+ * Put the signed-in account on the roster, once per session, and again when
+ * their name or picture changes: chats and comments show the roster's copy.
  *
  * Mounted high in the app rather than called from AuthProvider: this is a
  * cosmetic side effect, and a failure in it must never be able to interrupt a
@@ -292,10 +293,13 @@ export function useNewMemberSelf() {
  * not the client's business which accounts get looked up.
  */
 export function useRegisterNewMember() {
-  const { isAuthenticated, walletAddress } = useAuth();
+  const { isAuthenticated, walletAddress, user } = useAuth();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const picture = user?.avatarImageUrl ?? '';
+  // A picture that is still uploading is only a preview in this tab.
+  const face = /^(?:blob|data):/.test(picture) ? null : [user?.username, user?.displayName, picture].join('|');
   // Read through a ref: `t` changes identity when a translation pack lands,
   // which happens right as sign-in settles for non-English readers. With it in
   // the deps every pack load cancelled the call in flight and fired a new one
@@ -304,9 +308,10 @@ export function useRegisterNewMember() {
   live.current = { queryClient, navigate, t };
 
   useEffect(() => {
-    if (!isAuthenticated || !walletAddress) return;
+    if (!isAuthenticated || !walletAddress || face === null) return;
     const { queryClient, navigate, t } = live.current;
-    if (sessionStorage.getItem(REGISTERED_KEY) === walletAddress.toLowerCase()) return;
+    const registration = `${walletAddress.toLowerCase()}|${face}`;
+    if (sessionStorage.getItem(REGISTERED_KEY) === registration) return;
 
     const token = getAuthToken();
     if (!token) return;
@@ -325,7 +330,7 @@ export function useRegisterNewMember() {
         if (cancelled) return;
         if (error) throw error;
 
-        sessionStorage.setItem(REGISTERED_KEY, walletAddress.toLowerCase());
+        sessionStorage.setItem(REGISTERED_KEY, registration);
 
         const result = data as { isListed?: boolean; isNew?: boolean; added?: number };
         // Anything the call added is somebody the roster did not have a moment
@@ -372,5 +377,5 @@ export function useRegisterNewMember() {
       cancelled = true;
       if (noticeTimer) clearTimeout(noticeTimer);
     };
-  }, [isAuthenticated, walletAddress]);
+  }, [isAuthenticated, walletAddress, face]);
 }

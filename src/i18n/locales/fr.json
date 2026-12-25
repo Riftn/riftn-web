@@ -1666,6 +1666,7 @@
     "authTitle": "Se connecter avec Riftn",
     "authWants": "{{app}} veut utiliser votre compte Riftn",
     "authSignedInAs": "Connecté en tant que {{name}}",
+    "authSendsTo": "Vous serez renvoyé vers {{place}}",
     "authSignIn": "Connectez-vous pour continuer",
     "allow": "Autoriser",
     "cancel": "Annuler",

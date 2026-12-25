@@ -1666,6 +1666,7 @@
     "authTitle": "Sign in with Riftn",
     "authWants": "{{app}} wants to use your Riftn account",
     "authSignedInAs": "Signed in as {{name}}",
+    "authSendsTo": "You'll be sent to {{place}}",
     "authSignIn": "Sign in to continue",
     "allow": "Allow",
     "cancel": "Cancel",

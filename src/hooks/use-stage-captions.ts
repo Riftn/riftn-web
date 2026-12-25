@@ -41,6 +41,7 @@ import {
   useDubToken,
   type StageDubAudio,
 } from '@/lib/stage-dub';
+import { readCaption, readCaptionReader, readCaptionTranslation } from '@/lib/stage-room-messages';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
@@ -181,19 +182,16 @@ export function useStageCaptionPublisher(options: CaptionPublisherOptions): Capt
         type: 'presence',
         filter: { event: 'sync' },
         handler: (_payload, chan) => {
-          const state = chan.presenceState<{ lang?: string }>();
+          const state = chan.presenceState<{ lang?: unknown; dub?: unknown }>();
           const languages = new Set<string>();
-          for (const entries of Object.values(state)) {
-            for (const entry of entries) {
-              if (entry.lang && entry.lang !== CAPTION_SOURCE_LANGUAGE) languages.add(entry.lang);
-            }
-          }
           // Separately: which of those languages has a live paid block behind it.
           const tokens: Record<string, string> = {};
           for (const entries of Object.values(state)) {
             for (const entry of entries) {
-              const paid = (entry as { lang?: string; dub?: string }).dub;
-              if (entry.lang && paid) tokens[entry.lang] = paid;
+              const reader = readCaptionReader(entry);
+              if (!reader) continue;
+              languages.add(reader.lang);
+              if (reader.dub) tokens[reader.lang] = reader.dub;
             }
           }
           dubTokensRef.current = tokens;
@@ -694,10 +692,10 @@ function toLine(message: StageCaptionMessage, wallet: string): StageCaptionLine 
  * Subscribe to a stage's captions, in the language this viewer chose.
  *
  * Broadcast payloads carry no verified sender, so every line off the wire is
- * checked against the stage's current host/speaker roster before it is shown.
- * That stops a listener writing words into a speaker's mouth. It does not stop
- * a *speaker* sending text they did not say — but a speaker can already say
- * anything out loud, so the roster is the meaningful boundary.
+ * checked against the stage's current host/speaker roster before it is shown,
+ * and is shown under the name on that seat. That leaves out anybody without a
+ * seat. It does not stop a *speaker* sending text they did not say, but a
+ * speaker can already say anything out loud.
  *
  * Captions this client produced arrive on the local bus instead and skip the
  * check: they never touched the network, and a client that is publishing is by
@@ -721,7 +719,8 @@ export function useStageCaptionFeed(
   const [lines, setLines] = useState<StageCaptionLine[]>([]);
   const language = useCaptionLanguage();
   const dubTokenForPresence = useDubToken();
-  const allowedRef = useRef<Set<string>>(new Set());
+  /** Who may be captioned, with the name on their seat when the room has seats. */
+  const allowedRef = useRef<Map<string, string>>(new Map());
   const lastRosterFetchRef = useRef(0);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const languageRef = useRef(language);
@@ -732,24 +731,25 @@ export function useStageCaptionFeed(
     if (!spaceId) return;
     lastRosterFetchRef.current = Date.now();
     if (speakersKey !== null) {
-      allowedRef.current = new Set(speakersKey ? speakersKey.split(',') : []);
+      allowedRef.current = new Map(speakersKey ? speakersKey.split(',').map((person) => [person, '']) : []);
       return;
     }
     const [{ data: seats }, { data: stage }] = await Promise.all([
       supabase
         .from('space_participants')
-        .select('wallet_address, role')
+        .select('wallet_address, role, username')
         .eq('space_id', spaceId)
         .is('left_at', null),
       supabase.from('audio_spaces').select('host_wallet_address').eq('id', spaceId).maybeSingle(),
     ]);
-    const next = new Set<string>();
+    const next = new Map<string, string>();
     for (const seat of seats ?? []) {
       if (seat.role === 'host' || seat.role === 'speaker') {
-        next.add(String(seat.wallet_address || '').toLowerCase());
+        next.set(String(seat.wallet_address || '').toLowerCase(), seat.username || '');
       }
     }
-    if (stage?.host_wallet_address) next.add(String(stage.host_wallet_address).toLowerCase());
+    const host = String(stage?.host_wallet_address || '').toLowerCase();
+    if (host && !next.has(host)) next.set(host, '');
     allowedRef.current = next;
   }, [spaceId, speakersKey]);
 
@@ -770,11 +770,11 @@ export function useStageCaptionFeed(
           type: 'broadcast',
           filter: { event: CAPTION_EVENT },
           handler: ({ payload }) => {
-            const message = payload as StageCaptionMessage | undefined;
-            if (!message?.id || typeof message.text !== 'string') return;
+            const message = readCaption(payload);
+            if (!message) return;
 
-            const wallet = String(message.wallet || '').toLowerCase();
-            if (!allowedRef.current.has(wallet)) {
+            const seatName = allowedRef.current.get(message.wallet);
+            if (seatName === undefined) {
               // Probably somebody promoted since the last roster read rather
               // than an impostor. Re-read (at most every 10s) and let their next
               // interim through — that costs the speaker under a second of
@@ -784,15 +784,17 @@ export function useStageCaptionFeed(
               return;
             }
 
-            setLines((prev) => foldCaption(prev, toLine(message, wallet)));
+            // An AI line is named after the voice or the sound, not the person who played it.
+            const name = message.kind === 'speech' && seatName ? seatName : message.name;
+            setLines((prev) => foldCaption(prev, toLine({ ...message, name }, message.wallet)));
           },
         },
         {
           type: 'broadcast',
           filter: { event: CAPTION_TRANSLATION_EVENT },
           handler: ({ payload }) => {
-            const translation = payload as StageCaptionTranslation | undefined;
-            if (!translation?.id || !translation.translations) return;
+            const translation = readCaptionTranslation(payload);
+            if (!translation) return;
             // No roster check needed: a translation can only attach to a line
             // that already passed one, and it cannot create a line of its own.
             setLines((prev) => foldTranslation(prev, translation));

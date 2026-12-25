@@ -15,6 +15,8 @@ const SafetyReportSheet = lazy(() => import('./SafetyReportSheet'));
 /** Written by Riftn, not by members. */
 const OUR_WORDS = /^\/(?:blog|docs|guide|compare|careers|download|apk)(?:\/|$)/;
 const QUICK_CHECK_MS = 1_500;
+/** Code dressed up as a link. Nothing on Riftn uses one, so a tap on it does nothing. */
+const CODE_LINK = /^(?:javascript|vbscript):$/;
 
 export default function SafetyGate() {
   const [link, setLink] = useState<URL | null>(null);
@@ -39,7 +41,9 @@ export default function SafetyGate() {
     const onTap = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button > 1 || !(e.target instanceof Element)) return;
       const a = e.target.closest('a[href]');
-      if (!(a instanceof HTMLAnchorElement) || a.closest('[data-safe-link]') || a.isContentEditable) return;
+      if (!(a instanceof HTMLAnchorElement)) return;
+      if (CODE_LINK.test(a.protocol)) { e.preventDefault(); e.stopPropagation(); return; }
+      if (a.closest('[data-safe-link]') || a.isContentEditable) return;
       // A button drawn on top of a link card is its own thing.
       const button = e.target.closest('button, [role="button"]');
       if (button && a.contains(button)) return;

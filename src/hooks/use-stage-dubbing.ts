@@ -32,8 +32,8 @@ import {
   setDubLanguage,
   setDubToken,
   useDubLanguage,
-  type StageDubAudio,
 } from '@/lib/stage-dub';
+import { readDubClip } from '@/lib/stage-room-messages';
 import { stageCaptionChannel } from '@/lib/stage-captions';
 import { leaseChannel } from '@/lib/realtime-channel-lease';
 import type { RealtimeChannel } from '@supabase/supabase-js';
@@ -410,8 +410,8 @@ export function useStageDubbing(
         type: 'broadcast',
         filter: { event: DUB_AUDIO_EVENT },
         handler: ({ payload }) => {
-          const clip = payload as StageDubAudio | undefined;
-          if (!clip?.audio || clip.lang !== languageRef.current) return;
+          const clip = readDubClip(payload);
+          if (!clip || clip.lang !== languageRef.current) return;
           playerRef.current?.enqueue(clip.id, clip.audio);
         },
       }],
