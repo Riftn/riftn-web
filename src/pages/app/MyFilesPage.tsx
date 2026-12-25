@@ -524,9 +524,9 @@ export default function MyFilesPage() {
   const sheets = (
     <>
       <FilesSheet open={addOpen} onOpenChange={setAddOpen} title={tx('addTitle')} subtitle={tx('addBody')}>
-        <SheetRow icon={<Upload className="h-[18px] w-[18px]" />} label={tx('uploadFiles')} hint={tx('uploadFilesHint')} onClick={() => fileInput.current?.click()} />
-        <SheetRow icon={<FolderUp className="h-[18px] w-[18px]" />} label={tx('uploadFolder')} hint={tx('uploadFolderHint')} onClick={() => folderInput.current?.click()} />
-        <SheetRow icon={<FolderPlus className="h-[18px] w-[18px]" />} label={tx('newFolder')} hint={tx('newFolderHint')} onClick={() => { setAddOpen(false); setFolderOpen(true); }} />
+        <SheetRow icon={<Upload className="h-[18px] w-[18px]" />} label={tx('uploadFiles')} onClick={() => fileInput.current?.click()} />
+        <SheetRow icon={<FolderUp className="h-[18px] w-[18px]" />} label={tx('uploadFolder')} onClick={() => folderInput.current?.click()} />
+        <SheetRow icon={<FolderPlus className="h-[18px] w-[18px]" />} label={tx('newFolder')} onClick={() => { setAddOpen(false); setFolderOpen(true); }} />
       </FilesSheet>
 
       <FilesSheet open={folderOpen} onOpenChange={setFolderOpen} title={tx('newFolder')}>
@@ -707,7 +707,8 @@ export default function MyFilesPage() {
           {emptyState || (
             <>
               <div className="flex items-center justify-between gap-3">
-                {breadcrumb || <h1 className="text-[22px] font-bold text-white">{filters.find((f) => f.id === filter)?.label === tx('filterAll') ? tx('title') : filters.find((f) => f.id === filter)?.label}</h1>}
+                {/* "All" is the page itself, already named in the bar above. */}
+                {breadcrumb || <h2 className="text-[17px] font-semibold text-white">{filter === 'all' ? null : filters.find((f) => f.id === filter)?.label}</h2>}
                 {narrowMain ? null : <div className="flex shrink-0 rounded-[10px] p-1" style={CHIP}>
                   {(['list', 'grid'] as const).map((l) => (
                     <button key={l} type="button" onClick={() => setLayout(l)} data-selected={layout === l ? 'true' : undefined} className={cn('h-8 rounded-lg px-3 text-[13px] font-semibold', layout === l ? 'bg-white text-black' : 'text-zinc-400')} data-keep-white={layout === l ? '' : undefined}>{l === 'list' ? tx('list') : tx('grid')}</button>
@@ -840,14 +841,11 @@ function BarButton({ icon, label, onClick, danger }: { icon: ReactNode; label: s
   );
 }
 
-function SheetRow({ icon, label, hint, onClick }: { icon: ReactNode; label: string; hint?: string; onClick: () => void }) {
+function SheetRow({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="flex w-full items-center gap-3 border-b py-3 text-left last:border-b-0" style={HAIRLINE}>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-white" style={{ background: 'var(--kit-chip-bg)' }}>{icon}</span>
-      <span className="min-w-0">
-        <span className="block text-[15px] font-semibold text-white">{label}</span>
-        {hint ? <span className="block text-[13px] text-zinc-400">{hint}</span> : null}
-      </span>
+      <span className="flex w-6 shrink-0 justify-center text-white">{icon}</span>
+      <span className="min-w-0 truncate text-[15px] font-semibold text-white">{label}</span>
     </button>
   );
 }

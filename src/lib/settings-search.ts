@@ -80,13 +80,13 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'jungle-mood', label: 'Time of day', labelKey: 'jungleMood.title', keywords: 'jungle day evening night dusk dark light mode sun moon' },
   { tab: 'appearance', anchor: 'language', label: 'Language', labelKey: 'settings.language', keywords: 'translate locale english' },
   { tab: 'appearance', anchor: 'auto-translate', label: 'Auto-translate', labelKey: 'autoTranslate.title', keywords: 'translate auto-translate automatic off on original language translation' },
-  { tab: 'appearance', anchor: 'read-languages', label: 'Languages I read', labelKey: 'readLanguages.title', keywords: 'translate auto-translate skip don\'t translate original languages read speak fluent' },
+  { tab: 'appearance', anchor: 'read-languages', label: 'Don\'t translate these languages', labelKey: 'readLanguages.title', keywords: 'languages i read translate auto-translate skip don\'t translate original languages read speak fluent' },
   { tab: 'appearance', anchor: 'feed-post-backgrounds', label: 'Post backgrounds in feeds', labelKey: 'feedPostBg.title', keywords: 'post background backdrop text posts home feed profile colour wallpaper' },
   { tab: 'appearance', anchor: 'feed-layout', label: 'Feed Layout', labelKey: 'settings.feedLayout', keywords: 'compact comfortable sidebar density' },
   { tab: 'appearance', anchor: 'menu-layout', label: 'Menu layout', labelKey: 'settings.menuLayout', keywords: 'menu tabs sections folders groups categories buttons icons grid organise' },
   { tab: 'appearance', anchor: 'tap-vibration', label: 'Vibration on taps', labelKey: 'settings.tapVibration', keywords: 'vibration vibrate haptic haptics buzz feedback bottom bar menu tap touch' },
   { tab: 'appearance', anchor: 'default-feed', label: 'Default feed', labelKey: 'settings.defaultFeed', keywords: 'home shorts videos images music audio live open start tab' },
-  { tab: 'appearance', anchor: 'feed-toggles', label: 'Reset feed toggles', labelKey: 'settings.feedToggles', keywords: 'filters sort default remember clear' },
+  { tab: 'appearance', anchor: 'feed-toggles', label: 'Reset feed filters', labelKey: 'settings.feedToggles', keywords: 'filters sort default remember clear' },
   { tab: 'appearance', anchor: 'chat-own-bubble', label: 'Bubbles for my messages in Public Chat', labelKey: 'settings.chatOwnBubble', keywords: 'chat bubble own messages mine general public global colour highlight box card' },
   { tab: 'appearance', anchor: 'bottom-bar-colour', label: 'Bottom bar colour', labelKey: 'settings.navBarColour', keywords: 'bottom bar nav navigation menu tab bar gold golden colour color glow yellow' },
   { tab: 'appearance', anchor: 'bottom-bar-shrink', label: 'Shrink bottom bar on scroll', labelKey: 'settings.navShrink', keywords: 'navigation fold collapse small compact home button scrolling' },
@@ -95,7 +95,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'feed-separator', label: 'Bento cards', labelKey: 'settings.feedSeparatorBento', keywords: 'bento cards line divider separator borders spacing posts feed chat messages inbox plain list' },
   { tab: 'appearance', anchor: 'post-landing', label: 'After you post', labelKey: 'settings.postLanding', keywords: 'animation post ghost morph pill drop motion' },
   { tab: 'appearance', anchor: 'chat-text-size', label: 'Chat text size', labelKey: 'settings.chatTextSize', keywords: 'font size bigger larger text zoom accessibility vision read chat messages small' },
-  { tab: 'appearance', anchor: 'arrival-look', label: 'After you sign in', labelKey: 'settings.arrivalLook.title', keywords: 'after sign in login welcome animation rift trace tune in tv static deck cards glass drop arrival loading profile photo' },
+  { tab: 'appearance', anchor: 'arrival-look', label: 'Loading screen', labelKey: 'settings.arrivalLook.title', keywords: 'after you sign in login welcome animation rift trace tune in tv static deck cards glass drop arrival loading profile photo' },
   { tab: 'appearance', anchor: 'chat-delete-choice', label: 'When you delete a message', labelKey: 'settings.chatDeleteChoice', keywords: 'delete message chat dm remove for me everyone both remember choice ask' },
   { tab: 'appearance', anchor: 'chat-reaction-style', label: 'Reactions in chat', labelKey: 'settings.chatReactionStyle', keywords: 'reaction emoji animation motion fly pop burst off chat dm live moving animate' },
   { tab: 'appearance', anchor: 'default-profile-tab', label: 'Default profile tab', labelKey: 'settings.defaultProfileTab', keywords: 'landing tab visitors' },
@@ -107,8 +107,8 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'show-animations', label: 'Show Animations', labelKey: 'settings.showAnimations', keywords: 'motion reduce effects' },
   { tab: 'appearance', anchor: 'christmas-intro', label: 'Christmas intro', labelKey: 'settings.christmasIntro', keywords: 'xmas holiday festive december snow countdown', shown: isDecember },
   { tab: 'appearance', anchor: 'christmas-decor', label: 'Christmas decorations', labelKey: 'settings.christmasDecor', keywords: 'xmas holiday festive december snow lights decor', shown: isChristmasDecorSeason },
-  { tab: 'appearance', anchor: 'shorts', label: 'Shorts', labelKey: 'settings.shortsEnabled', keywords: 'shorts tab hide short videos' },
-  { tab: 'appearance', anchor: 'left-handed', label: 'Left-handed mode', labelKey: 'settings.leftHanded', keywords: 'left hand lefty reactions like thumb mirror' },
+  { tab: 'appearance', anchor: 'shorts', label: 'Show Shorts', labelKey: 'settings.shortsEnabled', keywords: 'shorts tab hide short videos' },
+  { tab: 'appearance', anchor: 'left-handed', label: 'Like button on the left', labelKey: 'settings.leftHanded', keywords: 'left-handed mode left hand lefty reactions like thumb mirror' },
 
   // Notifications
   { tab: 'notifications', anchor: 'email-notifications', label: 'Email Notifications', labelKey: 'settings.emailNotifications', keywords: 'email inbox' },
@@ -170,7 +170,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'active-sessions', label: 'Active sessions', labelKey: 'settings.activeSessions', keywords: 'devices logged in sign out revoke' },
   { tab: 'privacy', anchor: 'your-data', label: 'Your Data', labelKey: 'settings.yourData', keywords: 'export download import gdpr' },
   { tab: 'privacy', anchor: 'hidden-accounts', label: 'Muted, blocked and not interested', labelKey: 'hiddenAccounts.title', keywords: 'block unblock blocked mute unmute muted silence hide not interested fewer accounts' },
-  { tab: 'privacy', anchor: 'allow-reactions', label: 'Allow reactions', labelKey: 'reactions.allow', keywords: 'react reaction remix live video creator duet stitch' },
+  { tab: 'privacy', anchor: 'allow-reactions', label: 'Allow reaction videos', labelKey: 'reactions.allow', keywords: 'react reaction remix live video creator duet stitch' },
   { tab: 'privacy', anchor: 'muted-words', label: 'Muted words', labelKey: 'keywordFilters.title', keywords: 'filter keyword word phrase hide spoiler mute' },
   { tab: 'privacy', anchor: 'geo-blocking', label: 'Geo-blocking', labelKey: 'settings.geoBlocking', keywords: 'country region restrict' },
 
@@ -192,8 +192,8 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'team', anchor: 'team', label: 'Team', labelKey: 'teamAccess.title', keywords: 'team members helpers manager assistant staff admin editor contributor roles permissions share account delegate access invite agency social media manager' },
   { tab: 'messages', anchor: 'allow-dms', label: 'Allow direct messages', labelKey: 'settings.allowDirectMessages', keywords: 'dm who can message inbox' },
   { tab: 'messages', anchor: 'who-can-call', label: 'Who can call me', labelKey: 'settings.whoCanCall', keywords: 'call list allow block ring voice video people choose' },
-  { tab: 'messages', anchor: 'ringtone', label: 'Ringtone', labelKey: 'ringtone.title', keywords: 'call sound ring tone music upload song' },
-  { tab: 'messages', anchor: 'message-fee', label: 'Message fee', labelKey: 'settings.messageFee', keywords: 'paid dm price dhb' },
+  { tab: 'messages', anchor: 'ringtone', label: 'Call ringtone', labelKey: 'ringtone.title', keywords: 'call sound ring tone music upload song' },
+  { tab: 'messages', anchor: 'message-fee', label: 'Minimum tip to message me', labelKey: 'settings.messageFee', keywords: 'message fee paid dm price dhb' },
   { tab: 'messages', anchor: 'free-dm-access', label: 'Free DM Access List', labelKey: 'settings.freeAccessList', keywords: 'free list bypass fee add remove username' },
   { tab: 'messages', anchor: 'do-not-disturb', label: 'Do not disturb', labelKey: 'settings.doNotDisturb', keywords: 'dnd mute silence' },
   { tab: 'messages', anchor: 'messages-status-bar', label: 'Show status bar', labelKey: 'notes.showStatusBar', keywords: 'restore hidden statuses' },
@@ -203,11 +203,9 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   // Assets
   { tab: 'assets', anchor: 'wallet-address', label: 'Wallet Address', labelKey: 'copy.f94ea474351a', keywords: 'address copy 0x' },
   { tab: 'assets', anchor: 'dhb-balance', label: 'Token Balance', labelKey: 'settings.tokenBalance', keywords: 'dhb tokens coins balance' },
-  { tab: 'assets', anchor: 'wallet', label: 'Wallet', labelKey: 'copy.d1c9a01d57e9', keywords: 'wallet send receive' },
-  { tab: 'assets', anchor: 'gas-fees', label: 'Gas Fees', labelKey: 'copy.70f5f804b634', keywords: 'gas sponsored transaction fees' },
+  { tab: 'assets', anchor: 'wallet', label: 'Wallet', labelKey: 'copy.d1c9a01d57e9', keywords: 'wallet send receive gas fees' },
   { tab: 'assets', anchor: 'tip-network', label: 'Tip network', labelKey: 'copy.39ea78d27b31', keywords: 'tipping chain base bnb network' },
   { tab: 'assets', anchor: 'fractions', label: 'Fractions', labelKey: 'settings.fractionsOwn', keywords: 'shares owned' },
-  { tab: 'assets', anchor: 'owned-usernames', label: 'Owned Usernames', labelKey: 'settings.usernamesOwn', keywords: 'handles marketplace' },
   { tab: 'assets', anchor: 'offers-made', label: 'Offers Made', labelKey: 'settings.offersMade', keywords: 'bids offers' },
   { tab: 'multipost', anchor: 'multipost', label: 'Multi-posting', labelKey: 'multiPost.title', keywords: 'cross post crosspost share x twitter youtube facebook instagram tiktok linkedin threads pinterest reddit schedule credits' },
 
@@ -249,7 +247,8 @@ export function searchSettings(query: string, t: TFunction, limit = 8): Settings
     // every row with "message" in it.
     if (!terms.every((term) => haystack.includes(term))) return;
 
-    let score = 4; // keyword-only hit
+    // Keyword-only hit: the whole phrase beats the same words scattered about.
+    let score = new RegExp(`\\b${escapeRegExp(trimmed)}\\b`).test((entry.keywords ?? '').toLowerCase()) ? 3.5 : 4;
     for (const label of labels) {
       if (label === trimmed) score = Math.min(score, 0);
       else if (label.startsWith(trimmed)) score = Math.min(score, 1);

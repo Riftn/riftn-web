@@ -23,7 +23,7 @@ const PERIOD_TABS = [
   { id: 'daily', get label() { return _translateCopy("copy.b36c2611dcdf", { defaultValue: "Daily" }); } },
   { id: 'weekly', get label() { return _translateCopy("copy.2975132481a7", { defaultValue: "Weekly" }); } },
   { id: 'monthly', get label() { return _translateCopy("copy.9b11f6b707d2", { defaultValue: "Monthly" }); } },
-  { id: 'all-time', get label() { return _translateCopy("copy.476adfac4cd9", { defaultValue: "All Time" }); } },
+  { id: 'all-time', get label() { return _translateCopy("copy.476adfac4cd9", { defaultValue: "All time" }); } },
 ];
 
 export function LeaderboardScreen() {

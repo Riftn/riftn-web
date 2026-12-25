@@ -81,7 +81,7 @@ export function VerifyUnlockButton({
         const erc1155 = new Interface(['function balanceOf(address account, uint256 id) view returns (uint256)']);
         const held = await readContract<bigint>(tokenAddress, erc1155, 'balanceOf', [walletAddress, BigInt(nftId)], chainId as ChainId);
         if (BigInt(held) >= BigInt(Math.max(1, Math.ceil(requiredAmount)))) {
-          toast.success(_copy("copy.3aefdd5f5915", { defaultValue: "Content unlocked! 🎉" }));
+          toast.success(_copy("copy.3aefdd5f5915", { defaultValue: "Content unlocked!" }));
           onUnlocked();
         } else {
           setMessage(_copy("copy.d936cc7bbca7", { defaultValue: "You don't hold this NFT yet. Get it, or enough of its fractions, to unlock this." }));
@@ -126,7 +126,7 @@ export function VerifyUnlockButton({
       }
 
       if (balance >= requiredAmount) {
-        toast.success(_copy("copy.3aefdd5f5915", { defaultValue: "Content unlocked! 🎉" }));
+        toast.success(_copy("copy.3aefdd5f5915", { defaultValue: "Content unlocked!" }));
         onUnlocked();
         return;
       }
@@ -178,7 +178,7 @@ export function VerifyUnlockButton({
       >
         <span className="flex items-center justify-center gap-2 text-white text-sm font-medium">
           {isChecking ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-          {isChecking ? _copy("copy.48201f5584e2", { defaultValue: "Checking your balance…" }) : _copy("copy.ff701a069af2", { defaultValue: "Verify & Unlock" })}
+          {isChecking ? _copy("copy.48201f5584e2", { defaultValue: "Checking your balance…" }) : _copy("copy.ff701a069af2", { defaultValue: "Verify & unlock" })}
         </span>
       </LiquidGlassBubble>
       {message && (

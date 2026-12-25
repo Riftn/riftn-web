@@ -333,7 +333,7 @@ export default function StageDeepLinkPage() {
               <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
                 <CalendarDays className="w-3 h-3 text-zinc-300" />
                 <span className="text-zinc-300 text-[11px] font-medium">
-                  {isOverdue ? _copy("copy.c1c8f6c1d828", { defaultValue: "STARTING SOON" }) : _copy("copy.2f7e24392d9c", { defaultValue: "UPCOMING STAGE" })}
+                  {isOverdue ? _copy("copy.c1c8f6c1d828", { defaultValue: "Starting soon" }) : _copy("copy.2f7e24392d9c", { defaultValue: "Upcoming stage" })}
                 </span>
               </div>
               <AllStagesLink />
@@ -451,7 +451,7 @@ export default function StageDeepLinkPage() {
           onOpenChange={setShareOpen}
           url={dehubLinkFor.stage(stage)}
           shareTitle={stage.title}
-          repost={{ detail: t('stages.postAsIs'), onRepost: handleRepostStage }}
+          repost={{ onRepost: handleRepostStage }}
         />
       </div>
     );
@@ -591,7 +591,7 @@ export default function StageDeepLinkPage() {
                       onSeek={(pos) => seekStageRecording(stage, pos)}
                     />
                     {isLoaded && playback.timeLeft && (
-                      <span className="text-[10px] text-zinc-500 font-mono shrink-0 w-10 text-right">
+                      <span className="text-[10px] text-zinc-500 tabular-nums shrink-0 w-10 text-right">
                         {playback.timeLeft}
                       </span>
                     )}
@@ -681,7 +681,7 @@ export default function StageDeepLinkPage() {
           onOpenChange={setShareOpen}
           url={dehubLinkFor.stage(stage)}
           shareTitle={stage.title}
-          repost={{ detail: t('stages.postAsIs'), onRepost: handleRepostStage }}
+          repost={{ onRepost: handleRepostStage }}
         />
       </div>
     );
@@ -842,7 +842,7 @@ export default function StageDeepLinkPage() {
           onOpenChange={setShareOpen}
           url={dehubLinkFor.stage(stage)}
           shareTitle={stage.title}
-          repost={{ detail: t('stages.postAsIs'), onRepost: handleRepostStage }}
+          repost={{ onRepost: handleRepostStage }}
         />
       </div>
     );

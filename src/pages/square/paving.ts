@@ -24,7 +24,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
   shape: { points: number[]; index: number[] }; fallen: T.Texture; field: number[]; mirror: number; fine: boolean;
 }) {
   const [west, east, far, near] = field, many = light.places.length;
-  const target = mirror ? new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, samples: 0 }) : null;
+  const target = mirror ? new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, samples: fine ? 4 : 2 }) : null;
   const uniforms = {
     ...shared, fallen: { value: fallen }, field: { value: new T.Vector4(west, far, east - west, near - far) }, ways: { value: ways(light, field) },
     seen: { value: target?.texture ?? null }, onto: { value: new T.Matrix4() }, mirrored: { value: mirror ? 1 : 0 },
@@ -82,7 +82,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
           }
           float graze = .025 + .975 * pow(1. - max(dot(vec3(0., 1., 0.), v), 0.), 5.); graze = mix(graze * .42, graze, wet) * mix(.6, 1., open);
           if (mirrored > .5) {
-            vec2 at = vSeen.xy / vSeen.w + vec2(n.x, n.z * 2.2) * mix(.075, .03, pool) / (1. + away * .06); float soft = mix(4.4, .3, pool) - log2(1. + away * .05);
+            vec2 at = vSeen.xy / vSeen.w + vec2(n.x, n.z * 2.2) * mix(.075, .03, pool) / (1. + away * .06); float soft = mix(4.4, .5, pool) - log2(1. + away * .05);
             vec3 back = textureLod(seen, at, max(soft, 0.)).rgb * .6 + textureLod(seen, at + vec2(0., .012), max(soft + 1.2, 0.)).rgb * .4; sum = mix(sum, min(back, vec3(6.)), clamp(graze * 1.25 + wet * .04 + pool * .085, 0., .85));
           } else sum = mix(sum, vec3(.09, .075, .13) + light * .12, clamp(graze, 0., .6));
           sum += glint;
@@ -95,7 +95,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
   const geometry = new T.BufferGeometry(); geometry.setAttribute('position', new T.Float32BufferAttribute(shape.points, 3)); geometry.setIndex(shape.index);
   const mesh = new T.Mesh(geometry, material); mesh.frustumCulled = false;
   const twin = new T.PerspectiveCamera(), under = new T.Matrix4().makeScale(1, -1, 1), size = new T.Vector2();
-  twin.matrixAutoUpdate = false; twin.layers.set(MIRROR); void fine;
+  twin.matrixAutoUpdate = false; twin.layers.set(MIRROR);
   return {
     mesh,
     /** Draws the square upside down, the way a puddle sees it. */

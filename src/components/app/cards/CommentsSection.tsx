@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import Bell from '@/components/ui/cut-icons/alerts';
 import Camera from '@/components/ui/cut-icons/camera';
 import { askSignIn } from '@/lib/ask-sign-in';
@@ -30,7 +31,7 @@ import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { useNavigate } from 'react-router-dom';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
-import { formatTimeAgo, formatCount } from '@/lib/feed-utils';
+import { formatCount } from '@/lib/feed-utils';
 import { useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { Skeleton } from "@/components/ui/skeleton";
 import { Square, Loader2, RotateCcw, Anchor, Baby, Pin, PinOff, Handshake, SpellCheck, Palette, Gauge, ChevronLeft, EyeOff } from "lucide-react";
@@ -3549,9 +3550,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         {activeTab === 'quotes' && (
           <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingQuotes ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} round className="py-3" />
             ) : quotesData?.result && quotesData.result.length > 0 ? (
               <div className="space-y-2">
                 {quotesData.result.map((post: any) => {
@@ -3603,7 +3602,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 })}
               </div>
             ) : (
-              <AppState icon="posts" title={t('comments.emptyQuotesTitle')} description={t('comments.emptyQuotesBody')} size={emptySize} />
+              <AppState icon="posts" title={t('comments.emptyQuotesTitle')} size={emptySize} />
             )}
           </div>
         )}
@@ -3612,9 +3611,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         {activeTab === 'reposts' && (
           <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingReposters ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} round className="py-3" />
             ) : repostersData?.items && repostersData.items.length > 0 ? (
               <div className="space-y-2">
                 {repostersData.items.map((user) => {
@@ -3684,7 +3681,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 })}
               </div>
             ) : (
-              <AppState icon="subscriptions" title={t('comments.emptyRepostsTitle')} description={t('comments.emptyRepostsBody')} size={emptySize} />
+              <AppState icon="subscriptions" title={t('comments.emptyRepostsTitle')} size={emptySize} />
             )}
           </div>
         )}
@@ -3693,9 +3690,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         {activeTab === 'search' && (
           <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} round className="py-3" />
             ) : (
               <AnimatePresence mode="popLayout">
                 {filteredGroupedComments.length > 0 ? (
@@ -3704,7 +3699,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   <AppState
                     icon={searchQuery ? 'search' : 'posts'}
                     title={searchQuery ? t('comments.searchEmptyTitle') : t('comments.emptySearchTabTitle')}
-                    description={searchQuery ? t('comments.searchEmptyBody') : t('comments.emptySearchTabBody')}
+                    description={searchQuery ? t('comments.searchEmptyBody') : undefined}
                     kind={searchQuery ? 'search-empty' : 'empty'}
                     size={emptySize}
                   />
@@ -3902,7 +3897,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
               {replyTag}
               <div data-comment-recording className="flex items-center gap-2 h-11 min-w-0 rounded-lg">
                 <div data-live-pulse className="shrink-0 w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                <span className="shrink-0 text-[11px] font-mono tabular-nums text-red-400">{formatVoiceClock(recordingTime)}<span className="text-zinc-400">{` / ${formatVoiceClock(maxVoiceDuration)}`}</span></span>
+                <span className="shrink-0 text-[11px] tabular-nums text-red-400">{formatVoiceClock(recordingTime)}<span className="text-zinc-400">{` / ${formatVoiceClock(maxVoiceDuration)}`}</span></span>
                 <LiveMicBars stream={recordingStream} className="flex-1" />
                 <button
                   type="button"
@@ -4110,7 +4105,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                               onClick={() => { void aiRewrite('style', style.id); }}
                               className="flex items-center gap-3 px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors disabled:opacity-50 disabled:hover:bg-transparent"
                             >
-                              <span className="text-lg">{style.emoji}</span>
                               {t(`aiStyles.${style.id}`)}
                             </button>
                           ))

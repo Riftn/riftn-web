@@ -456,6 +456,7 @@ export function StageRadioPanel() {
           <div className="flex items-center justify-between gap-2">
             <p className="text-[10px] text-white/40 leading-tight">{_copy("copy.f59156e4c105", { defaultValue: "The room hears this whether your mic is open or muted." })}</p>
             <button
+              aria-pressed={radioMonitor}
               type="button"
               onClick={() => setRadioMonitor(!radioMonitor)}
               className={cn(

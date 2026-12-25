@@ -25,7 +25,6 @@ export function DebateIdeas({ onPick }: { onPick: (topic: { title: string; sideA
         </button>
       }
     >
-      <p className="mb-1 text-[13px] leading-snug opacity-80">{t('debates.ideasHint', { defaultValue: 'Tap one to fill in the form.' })}</p>
       <ul>
         {topicsForPage(page).map(topic => {
           const title = t(`debates.ideas.${topic.id}.title`, { defaultValue: topic.title });

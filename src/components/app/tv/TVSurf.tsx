@@ -379,7 +379,7 @@ export function TVSurf() {
       <h2 className="truncate text-[15px] font-bold leading-tight text-white">{channel.name}</h2>
       <p className={cn('mt-0.5 flex items-center gap-1.5 truncate text-xs', phone ? 'text-zinc-400' : 'text-white/80')}>
         <LiveDot />
-        <span className="font-semibold uppercase tracking-wide">{t('tv.live')}</span>
+        <span className="font-semibold">{t('tv.live')}</span>
         <span aria-hidden>{getCountryFlag(channel.country)}</span>
         <span className="truncate">{channel.country}</span>
       </p>

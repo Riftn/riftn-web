@@ -218,7 +218,7 @@ function WhaleLocked({ whale }: { whale: WhaleChat }) {
         <p className="text-sm text-zinc-400 tabular-nums">
           {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count, formattedCount: formatCount(count) })}
         </p>
-        <p data-holder-gate className="inline-flex items-center rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">
+        <p data-holder-gate className="inline-flex items-center rounded-lg border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">
           {t('communities.holderGate.chip', { defaultValue: 'Holders only · {{amount}}+', amount: '10M' })}
         </p>
       </div>

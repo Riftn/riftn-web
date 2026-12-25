@@ -872,7 +872,7 @@ export function PostContentArea({
         onClose={() => setShowSchedule(false)}
         scheduledDate={scheduledDate}
         onSchedule={onSchedule}
-        title={liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.765608de66a0", { defaultValue: "Schedule Post" })}
+        title={liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.765608de66a0", { defaultValue: "Schedule post" })}
         minimumMinutes={liveMode === 'video' ? 30 : 0}
         kind={liveMode === 'townhall' ? 'stage' : liveMode === 'video' ? 'live' : 'post'}
         dripCount={dripCount}
@@ -1034,7 +1034,7 @@ export function PostContentArea({
               {scheduledDate
                 ? _copy("liveTiming.laterHint", { defaultValue: "Followers can set a reminder. You start it yourself when it's time." })
                 : liveMode === 'townhall'
-                  ? _copy("liveTiming.nowHintStage", { defaultValue: "Your stage opens as soon as you tap Start." })
+                  ? ''
                   : liveDevices && !liveDevices.camera
                     ? liveDevices.mic
                       ? _copy("goLive.nowHintMic", { defaultValue: "Only your mic comes on when you tap Go Live." })

@@ -116,7 +116,6 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
     <span data-keep-dark className="absolute start-1.5 top-1.5 rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold text-white">{Math.ceil(clip.seconds)}s</span>
     <span className="absolute inset-x-2 bottom-2 text-start">
       <span className="block truncate text-[12px] font-bold text-white">{clip.name}</span>
-      <span className="block truncate text-[11px] font-semibold text-white/75">{t('creator.tapToUseLook', { defaultValue: 'Tap to use this look' })}</span>
     </span>
   </button>;
   if (variant === 'grid') return <section data-motion-library="grid" className="mx-auto w-full max-w-[1072px] px-3 pb-2 pt-8 text-white sm:px-4">

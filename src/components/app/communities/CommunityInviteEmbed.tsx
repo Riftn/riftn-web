@@ -92,7 +92,7 @@ export function CommunityInviteEmbed({ code, fallback = null }: CommunityInviteE
       </div>
 
       <div className="flex-1 min-w-0 relative">
-        <p className="text-[10px] uppercase tracking-wide text-zinc-500 font-medium">
+        <p className="text-xs text-zinc-500 font-medium">
           {isValid ? _copy("copy.587a94f0de38", { defaultValue: "Community invite" }) : invalidCopy}
         </p>
         <p className={`text-sm font-semibold truncate ${isValid ? 'text-white' : 'text-zinc-400'}`}>
@@ -118,7 +118,7 @@ export function CommunityInviteEmbed({ code, fallback = null }: CommunityInviteE
         )}
       </div>
       {isValid && (
-        <span className="relative flex-shrink-0 rounded-full bg-white/[0.12] px-3 py-1.5 text-xs font-semibold text-white">
+        <span className="relative flex-shrink-0 rounded-lg bg-white/[0.12] px-3 py-1.5 text-xs font-semibold text-white">
           {_copy("communities.join")}
         </span>
       )}

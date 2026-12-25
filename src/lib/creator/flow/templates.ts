@@ -48,28 +48,28 @@ export function makeUgcTemplate(): FlowTemplate {
       type: 'promptNode',
       position: { x: base + X_OFFSET * 2, y: -430 },
       style: { width: 260, height: 390 },
-      data: { label: `TEXT #${i + 5}`, status: 'idle', prompt: VID_PROMPTS[i] },
+      data: { label: `Text ${i + 5}`, status: 'idle', prompt: VID_PROMPTS[i] },
     });
     nodes.push({
       id: vgId,
       type: 'videoGenNode',
       position: { x: base + X_OFFSET * 2, y: 0 },
       style: { width: 340, height: 260 },
-      data: { label: `VIDEO GEN #${i + 1}`, status: 'idle', model: 'seedance-2.0', aspectRatio: '9:16', duration: 5, resolution: '1080p' },
+      data: { label: `Video generator ${i + 1}`, status: 'idle', model: 'seedance-2.0', aspectRatio: '9:16', duration: 5, resolution: '1080p' },
     });
     nodes.push({
       id: igId,
       type: 'imageGenNode',
       position: { x: base, y: 620 },
       style: { width: 300, height: 300 },
-      data: { label: `IMAGE GEN #${i + 1}`, status: 'idle', model: 'nano-banana-pro', aspectRatio: '9:16' },
+      data: { label: `Image generator ${i + 1}`, status: 'idle', model: 'nano-banana-pro', aspectRatio: '9:16' },
     });
     nodes.push({
       id: ptImgId,
       type: 'promptNode',
       position: { x: base, y: 1200 },
       style: { width: 260, height: 390 },
-      data: { label: `TEXT #${i + 1}`, status: 'idle', prompt: IMG_PROMPTS[i] },
+      data: { label: `Text ${i + 1}`, status: 'idle', prompt: IMG_PROMPTS[i] },
     });
 
     edges.push({ id: `tpl-e-pt${i + 1}-ig${i + 1}`, source: ptImgId, target: igId, targetHandle: 'prompt', animated: false, style: edgeStyle('prompt') });

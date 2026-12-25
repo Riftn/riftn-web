@@ -685,7 +685,7 @@ export default function BookReaderPage() {
         {snippet ? (
           <>
             <p className="text-[16px] leading-relaxed text-white" style={{ fontFamily: SERIF }}>{snippet.out ?? tx('translating')}</p>
-            <p className="mt-3 border-l-2 pl-3 text-[13px] italic text-zinc-400" style={{ borderColor: 'var(--tint-accent, #a78bfa)' }}>{snippet.text}</p>
+            <p className="mt-3 text-[13px] italic text-zinc-400">{snippet.text}</p>
             <p className="mt-2 text-[12px] text-zinc-500">{tx('autoTranslated', { lang: langName })}</p>
           </>
         ) : null}
@@ -770,7 +770,9 @@ function NoteSheet({ target, onClose, onSaveNew, onUpdate, onRecolor, onDelete }
   const text = target?.h?.text || target?.pick?.text || '';
   return (
     <BooksSheet open={!!target} onOpenChange={(o) => { if (!o) onClose(); }} title={tx('note')}>
-      <p className="border-l-2 pl-3 text-[14px] italic leading-relaxed text-zinc-300" style={{ borderColor: SWATCH[target?.h?.color || 'yellow'], fontFamily: SERIF }}>{text.slice(0, 400)}</p>
+      <p className="text-[14px] italic leading-relaxed text-white" style={{ fontFamily: SERIF }}>
+        <span className="box-decoration-clone rounded-[3px] px-0.5" style={{ background: `${SWATCH[target?.h?.color || 'yellow']}4d` }}>{text.slice(0, 400)}</span>
+      </p>
       {target?.h ? (
         <div className="mt-3 flex gap-2">
           {(Object.keys(SWATCH) as HighlightColor[]).map((c) => (

@@ -16,10 +16,11 @@
  * reads every balance on-chain.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, Award, Loader2, Tag } from 'lucide-react';
+import { ArrowLeftRight, Award, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useCardBinder } from '@/hooks/use-card-binder';
@@ -127,9 +128,7 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="w-6 h-6 text-white/30 animate-spin" />
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
 

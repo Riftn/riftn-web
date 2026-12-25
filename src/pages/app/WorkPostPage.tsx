@@ -202,6 +202,7 @@ export default function WorkPostPage() {
               <div className="flex gap-2">
                 {(['DHB', 'USDC'] as WorkCurrency[]).map((c) => (
                   <button
+                    aria-pressed={currency === c}
                     key={c}
                     onClick={() => setCurrency(c)}
                     className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-medium ${currency === c ? 'bg-white text-black' : 'bg-white/5 text-white/70 hover:bg-white/10'}`}

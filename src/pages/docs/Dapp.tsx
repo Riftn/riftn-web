@@ -1010,7 +1010,7 @@ const Dapp = () => {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-2">
-                  {['DHB', 'USDC', 'USDT', 'ETH', 'BNB'].map(token => <span key={token} className="px-3 py-1 bg-muted text-foreground rounded-full text-sm font-medium font-exo">
+                  {['DHB', 'USDC', 'USDT', 'ETH', 'BNB'].map(token => <span key={token} className="px-3 py-1 bg-muted text-foreground rounded-lg text-sm font-medium font-exo">
                       {token}
                     </span>)}
                 </div>

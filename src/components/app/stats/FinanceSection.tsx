@@ -315,7 +315,7 @@ function FigureCard({ title, hint, figures }: { title: string; hint: string; fig
           const body: ReactNode = (
             <>
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[11px] uppercase tracking-wide text-zinc-500">{figure.label}</span>
+                <span className="text-xs text-zinc-500">{figure.label}</span>
                 <span className="text-xl font-bold text-white tabular-nums">{figure.value}</span>
               </div>
               <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{figure.line}</p>
@@ -382,7 +382,7 @@ function SourceList({
           if (!rows.length) return null;
           return (
             <div key={group} className="mt-1">
-              <div className="text-[10px] uppercase tracking-wide text-zinc-500 pt-1">{groupLabels[group] ?? group}</div>
+              <div className="text-xs text-zinc-500 pt-1">{groupLabels[group] ?? group}</div>
               <div className="text-white">
                 {rows.map((s) => {
                   const row = (

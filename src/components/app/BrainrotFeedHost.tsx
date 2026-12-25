@@ -184,7 +184,7 @@ function MixedBrainrotFeed({ session }: { session: BrainrotSession | null }) {
       ) : session ? (
         <BrainrotPlaceholder
           key="brainrot-loading"
-          label={emptyForGood ? t('feed.emptyTitle', 'No Content Yet') : undefined}
+          label={emptyForGood ? t('feed.emptyTitle', 'No content yet') : undefined}
           closeLabel={t('common.close', 'Close')}
         />
       ) : null}

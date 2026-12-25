@@ -11,12 +11,12 @@
  * sheet on a phone.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useMemo, useState } from 'react';
 import { personMenu } from '@/lib/item-menu';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getChatReactors, getAccountSummaries, type ChatReactor } from '@/lib/api/dehub';
@@ -183,9 +183,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
 
       <div className={cn('flex-1 min-h-0 overflow-y-auto overscroll-contain', compact ? 'px-1 pb-1' : 'px-4 pb-6')}>
         {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 animate-spin opacity-50" />
-          </div>
+          <PageRowsLoading rows={3} round className="py-3" />
         ) : !canView ? (
           <AppState icon="lock" title={t('reactionInfo.privateTitle')} kind="restricted" size="drawer" />
         ) : rows.length === 0 ? (

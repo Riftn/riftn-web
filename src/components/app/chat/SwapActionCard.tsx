@@ -144,7 +144,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
       {/* Header */}
       <div className="flex items-center gap-2 text-sm font-medium text-white/80">
         <ArrowRightLeft className="w-4 h-4" />
-        <span>{_copy("copy.c772e8fc6314", { defaultValue: "Token Swap" })}</span>
+        <span>{_copy("copy.c772e8fc6314", { defaultValue: "Token swap" })}</span>
       </div>
 
       {/* Swap details */}
@@ -214,7 +214,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
             onClick={handleGetQuote}
             className="w-full rounded-full text-sm"
             size="sm"
-          >{_copy("copy.85249a6f8dd5", { defaultValue: "Get Quote" })}</Button>
+          >{_copy("copy.85249a6f8dd5", { defaultValue: "Get quote" })}</Button>
         )}
 
         {status === 'quoting' && (
@@ -234,7 +234,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
               onClick={handleConfirmSwap}
               className="flex-1 rounded-full text-sm"
               size="sm"
-            >{_copy("copy.220277ae54c6", { defaultValue: "Confirm Swap" })}</Button>
+            >{_copy("copy.220277ae54c6", { defaultValue: "Confirm swap" })}</Button>
           </>
         )}
 
@@ -249,7 +249,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
             variant="outline"
             className="w-full rounded-full text-sm border-white/20"
             size="sm"
-          >{_copy("copy.df0fe9e00d35", { defaultValue: "Try Again" })}</Button>
+          >{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>
         )}
       </div>
     </div>

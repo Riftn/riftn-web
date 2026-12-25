@@ -64,7 +64,7 @@ function StockNote({ product }: { product: StreamProduct }) {
   if (stock === null || stock === undefined) return null;
   if (stock > LOW_STOCK_THRESHOLD) return null;
   return (
-    <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-400">
+    <span className="text-xs font-semibold text-amber-400">
       {stock === 1 ? t('live.lastOne') : t('live.stockLeft', { count: stock })}
     </span>
   );
@@ -168,7 +168,7 @@ const RailCard = memo(function RailCard({
       <div className="relative">
         <ProductThumb product={product} className="w-full aspect-square" />
         {product.is_pinned && (
-          <span className="absolute top-1.5 left-1.5 text-[9px] font-bold uppercase tracking-wide bg-white text-black px-1.5 py-0.5 rounded">
+          <span className="absolute top-1.5 left-1.5 text-[11px] font-bold bg-white text-black px-1.5 py-0.5 rounded">
             {t('live.onAir')}
           </span>
         )}

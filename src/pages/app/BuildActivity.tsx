@@ -4,24 +4,25 @@ import { useActivity, contributionGrid, breakdown, type Activity } from './useAc
 function Portrait({ person }: { person: Activity }) {
   return person.avatar
     ? <img className="h-8 w-8 rounded-full object-cover" loading="lazy" src={person.avatar} alt="" />
-    : <span className="grid h-8 w-8 place-items-center rounded-full bg-zinc-700 text-xs uppercase">{person.name.slice(0, 2)}</span>;
+    : <span className="grid h-8 w-8 place-items-center rounded-full bg-zinc-700 text-xs">{person.name.slice(0, 2)}</span>;
 }
 
 export function BuildActivity({ preview = false }: { preview?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const a = useActivity();
   const p = a.selected;
   const grid = p ? contributionGrid(p, a.year) : null;
   /** "12 commits" on the code tab, "12 actions" on the builders tab. */
   const units = (count: number) => t(a.code ? 'buildActivity.commits' : 'buildActivity.actions', { count });
+  const day = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
   if (a.error) return <button type="button" onClick={a.retry}>{t('buildActivity.retry')}</button>;
   if (!a.history) return <p role="status">{t('buildActivity.loading')}</p>;
   return (
-    <section className="my-4 rounded-xl border border-white/10 p-4 text-sm text-white">
+    <section data-page-bento className="mb-3 rounded-2xl bg-zinc-900 p-3 text-sm text-white sm:p-4">
       <div className="mb-3 flex flex-wrap gap-4 border-b border-white/10">
         {[t('buildActivity.builders'), t('buildActivity.contributors')].map((label, i) => (
           <button type="button" key={label} aria-pressed={a.code === Boolean(i)}
-            className="border-b-2 border-transparent pb-2 aria-pressed:border-[#f78166]"
+            className="border-b-2 border-transparent pb-2 aria-pressed:border-current"
             onClick={() => a.changeTab(Boolean(i))}>{label} {i ? a.authors.length : a.builders.length}</button>
         ))}
       </div>
@@ -38,14 +39,13 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
         </div>
         <div key={a.year} className="my-3 overflow-x-auto" ref={el => { if (el && !a.date) el.scrollLeft = el.scrollWidth; }}>
           <div className="grid w-max grid-flow-col grid-rows-7 gap-[3px]" style={{ gridTemplateRows: 'repeat(7,11px)' }}>
-            {grid.cells.map(c => <button type="button" key={c.date} disabled={c.hidden} title={c.date + ' · ' + c.count}
-              aria-label={c.date + ' · ' + units(c.count)} onClick={() => a.setDate(c.date)}
+            {grid.cells.map(c => <button type="button" key={c.date} disabled={c.hidden} title={day(c.date) + ' · ' + c.count}
+              aria-label={day(c.date) + ' · ' + units(c.count)} onClick={() => a.setDate(c.date)}
               style={{ backgroundColor: c.color, visibility: c.hidden ? 'hidden' : 'visible', width: 11, borderRadius: 2 }} />)}
           </div>
         </div>
-        <p className="text-xs text-zinc-400">{a.date ? a.date + ' · ' + units(p.days[a.date] ?? 0) : t('buildActivity.pickDay')}</p>
+        <p className="text-xs text-zinc-400">{a.date ? day(a.date) + ' · ' + units(p.days[a.date] ?? 0) : t('buildActivity.pickDay')}</p>
       </> : <>
-        <p className="mb-3 text-xs text-zinc-400">{t('buildActivity.mostActive', { date: a.history.asOf, total: a.history.commits.toLocaleString() })}</p>
         {preview ? <div className="flex flex-wrap gap-1.5">
           {a.rows.map(row => <button key={row.id} type="button" title={row.name + ' · ' + units(row.total)}
             aria-label={row.name + ' · ' + units(row.total)} onClick={() => a.open(row)}><Portrait person={row} /></button>)}

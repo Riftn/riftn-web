@@ -135,7 +135,7 @@ function ListingRow({
             {dhb !== null ? dhb.toLocaleString() : `$${priceUsd.toLocaleString()}`}
           </span>
           {stock !== null && stock !== undefined && stock <= LOW_STOCK_THRESHOLD && (
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-400">
+            <span className="text-xs font-semibold text-amber-400">
               {stock === 1 ? t('live.lastOne') : t('live.stockLeft', { count: stock })}
             </span>
           )}

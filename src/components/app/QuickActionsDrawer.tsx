@@ -62,7 +62,7 @@ export default function QuickActionsDrawer({ context, initialReport, onClose }: 
     <DrawerContent data-quick-actions-ui column className="px-4 pb-6 text-white">
       <DrawerHeader className="px-0 pr-10 text-left">
         <DrawerTitle>{view === 'report' ? t('quickActions.question') : view === 'profiles' ? t('sidebar.switchAccount') : t('quickActions.title')}</DrawerTitle>
-        <DrawerDescription>{view === 'report' ? t('quickActions.publicNotice') : t('quickActions.hint')}</DrawerDescription>
+        <DrawerDescription className={view === 'report' ? undefined : 'sr-only'}>{view === 'report' ? t('quickActions.publicNotice') : t('quickActions.hint')}</DrawerDescription>
       </DrawerHeader>
       <button aria-label={t('common.close')} className="absolute right-4 top-4 p-2" disabled={busy || submit.isPending} onClick={close}><X className="h-5 w-5" /></button>
       {view === 'menu' && <div>

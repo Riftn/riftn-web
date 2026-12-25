@@ -146,7 +146,7 @@ export function WalletPicker({ onProvider, onOffline, previewUri }: {
       <div className="flex flex-col items-center gap-3 py-8 text-center" role="status">
         <Loader2 className="size-5 animate-spin text-white/60" />
         <p className="text-sm text-white">{t('coldWallet.approve', 'Open your wallet and approve the request')}</p>
-        {link && <a href={link} className={`${quietClass} grid place-items-center text-sm`}>{t('profileOptions.openWallet', 'Open Wallet')}</a>}
+        {link && <a href={link} className={`${quietClass} grid place-items-center text-sm`}>{t('profileOptions.openWallet', 'Open wallet')}</a>}
         <button type="button" onClick={back} className="min-h-11 px-4 text-sm text-white/70">{t('common.back', 'Back')}</button>
       </div>
     );

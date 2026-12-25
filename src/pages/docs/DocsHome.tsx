@@ -1,11 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Book, Code, Zap, Shield, Database, Rocket, Star, CheckCircle } from "lucide-react";
-import Users from "@/components/ui/cut-icons/communities";
+import { ArrowRight, Book, Code, Rocket, Smartphone, Zap } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
-import { toast } from 'sonner';
 import { usePerformance } from '@/hooks/usePerformance';
 import { getLatestPost } from '@/utils/blogUtils';
 import { BlogBanner } from '@/components/blog/BlogBanner';
@@ -50,12 +47,6 @@ const DocsHome = () => {
       bannerImageAlt = t('home.bannerAltCoinbase');
     }
   }
-  const handleComingSoonClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    toast.message(t('common.comingSoon'), {
-      description: t('common.comingSoonDesc'),
-    });
-  };
 
   // Manual last updated date - update this when you publish changes
   const lastPublishedDate = new Date('2026-09-29T12:00:00Z'); // September 29, 2026
@@ -70,166 +61,65 @@ const DocsHome = () => {
     }
   };
 
-  // Quick Links
   // The old token's explorer pages and contract addresses are gone: the new
   // token is not trading yet, so the docs point at its coming-soon page.
-  const quickLinks = [{
-    title: _copy('tokenLaunch.title', { defaultValue: 'Token launching soon' }),
-    icon: Zap,
-    path: '/docs/token/where-to-buy',
-    color: 'from-middle-blue to-sky-blue',
-    external: false
-  }, {
-    title: _copy("copy.2b9910127168", { defaultValue: "Riftn App" }),
-    icon: ExternalLink,
-    path: 'https://riftn.com',
-    color: 'from-middle-blue to-royal-blue',
-    external: true
-  }];
-
-  // Features
-  const features = [{
-    icon: Zap,
-    title: t('home.featureFast'),
-    description: t('home.featureFastDesc'),
-  }, {
-    icon: Shield,
-    title: t('home.featureSecure'),
-    description: t('home.featureSecureDesc'),
-  }, {
-    icon: Code,
-    title: t('home.featureDevSupport'),
-    description: t('home.featureDevSupportDesc'),
-  }, {
-    icon: Users,
-    title: t('home.featureCommunity'),
-    description: t('home.featureCommunityDesc'),
-  }];
-  return <>
-      <div className="space-y-12">
-        {/* Hero Section */}
-        <div className="text-center space-y-6">
-          <h1 className="text-5xl font-bold text-foreground leading-tight font-exo">
-            {t('home.welcomeTo')}
-            <span className="block bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">{t('home.ourDocs')}</span>
-          </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed font-exo">
-            {t('home.heroDescription')}
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link to="/docs/overview" className="inline-flex items-center justify-center min-w-[180px] px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 transition-all duration-200 font-exo">
-              {t('common.getStarted')}
-            </Link>
-            <a href="https://play.google.com/store/apps/details?id=io.dehub.mobile&hl" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center min-w-[180px] px-6 py-3 border border-border text-foreground font-semibold rounded-lg hover:bg-muted transition-all duration-200 font-exo">
-              {t('common.downloadApp')}
-              <ExternalLink className="w-4 h-4 ml-2" />
-            </a>
-          </div>
-        </div>
-
-        {/* Quick Links */}
-        <div className="flex justify-center">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-sm sm:max-w-2xl">
-            {quickLinks.map(link => link.external ? <a key={link.path} href={link.path} target="_blank" rel="noopener noreferrer" className="group block p-6 bg-card rounded-xl border border-border hover:border-primary/40 transition-all duration-200 hover:shadow-lg text-center">
-                  <div className={`w-12 h-12 bg-muted rounded-lg flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-200`}>
-                    <link.icon className="w-6 h-6 text-foreground" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2 font-exo">{link.title}</h3>
-                  <div className="flex items-center justify-center mt-3 text-sm text-muted-foreground group-hover:text-foreground font-exo">
-                    {_copy("copy.5e2fa934ec16", { defaultValue: "Visit site" })}<ArrowRight className="w-3 h-3 ml-1 group-hover:translate-x-1 transition-transform duration-200" />
-                  </div>
-                </a> : <Link key={link.path} to={link.path} className="group block p-6 bg-card rounded-xl border border-border hover:border-primary/40 transition-all duration-200 hover:shadow-lg text-center">
-                  <div className={`w-12 h-12 bg-muted rounded-lg flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-200`}>
-                    <link.icon className="w-6 h-6 text-foreground" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2 font-exo">{link.title}</h3>
-                  <div className="flex items-center justify-center mt-3 text-sm text-muted-foreground group-hover:text-foreground font-exo">
-                    {t('common.learnMore')}
-                    <ArrowRight className="w-3 h-3 ml-1 group-hover:translate-x-1 transition-transform duration-200" />
-                  </div>
-                </Link>)}
-          </div>
-        </div>
-
-        {/* Latest Blog Post Promotion */}
-        {latestPost && <div className="bg-card rounded-2xl border border-border p-8">
-            <div className="flex flex-col gap-6">
-              <div className="text-center">
-                <span className="inline-block bg-primary text-primary-foreground px-3 py-1 rounded-full text-sm font-semibold">{t('home.latestFromBlog')}</span>
-              </div>
-              <Link to={latestPath} className="w-full block">
-                {bannerImage && (
-                  <BlogBanner
-                    src={bannerImage}
-                    width={1100}
-                    widths={[480, 736, 1100, 1440]}
-                    sizes="(min-width: 1024px) 900px, 100vw"
-                    alt={latestPage.data?.h1 || bannerImageAlt || ''}
-                    className="rounded-xl hover:opacity-95 transition-opacity cursor-pointer"
-                  />
-                )}
-              </Link>
-              <div className="text-center">
-                <div className="mb-4">
-                  <h2 className="text-2xl lg:text-3xl font-bold text-foreground mb-3 font-exo">
-                    {latestPage.data?.h1 || latestPost.title}
-                  </h2>
-                  <p className="text-muted-foreground mb-6 font-exo">
-                    {latestPage.data?.description || latestPost.excerpt}
-                  </p>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Link to={latestPath} className="flex justify-center sm:inline-flex sm:items-center px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 transition-all duration-200 font-exo text-center">
-                    {t('common.readArticle')}
-                  </Link>
-                  <Link to="/docs/blog" className="flex justify-center sm:inline-flex sm:items-center px-6 py-3 border border-border text-foreground font-semibold rounded-lg hover:bg-muted transition-all duration-200 font-exo text-center">
-                    {t('common.visitOurBlog')}
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>}
-
-        {/* Features */}
-        <div className="bg-card rounded-2xl border border-border p-8">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-foreground mb-4 font-exo">{t('home.whyBuildOnDeHub')}</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto font-exo">{t('home.whyBuildDescription')}</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {features.map(feature => <div key={feature.title} className="text-center">
-                <div className="w-16 h-16 bg-muted rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <feature.icon className="w-8 h-8 text-foreground" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2 font-exo">{feature.title}</h3>
-                <p className="text-muted-foreground text-sm font-exo">{feature.description}</p>
-              </div>)}
-          </div>
-        </div>
-
-        {/* Getting Started */}
-        <div className="rounded-2xl p-8 text-center border border-border bg-muted">
-          <h2 className="text-3xl font-bold mb-4 font-exo text-foreground">{t('home.readyToGetStarted')}</h2>
-          <p className="mb-6 max-w-2xl mx-auto font-exo text-muted-foreground">
-            {t('home.readyDescription')}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link to="/docs/quickstart" className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 transition-all duration-200 font-exo">
-              {t('common.startBuilding')}
-              <ArrowRight className="w-4 h-4 ml-2 text-primary-foreground" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Last Updated */}
-        <div className="text-center pt-4 border-t border-border">
-          <p className="text-sm text-muted-foreground font-exo">
-            {t('common.lastUpdated')}: {formatPublished(lastPublishedDate)}
-          </p>
-        </div>
+  const links = [
+    { title: t('common.getStarted'), to: '/docs/overview', icon: Book },
+    { title: t('common.startBuilding'), to: '/docs/quickstart', icon: Code },
+    { title: _copy('tokenLaunch.title', { defaultValue: 'Token launching soon' }), to: '/docs/token/where-to-buy', icon: Zap },
+    { title: _copy("copy.2b9910127168", { defaultValue: "Riftn app" }), href: 'https://riftn.com', icon: Rocket },
+    { title: t('common.downloadApp'), href: 'https://play.google.com/store/apps/details?id=io.dehub.mobile&hl', icon: Smartphone },
+  ];
+  const row = 'flex min-h-14 items-center gap-3 py-2 text-foreground hover:opacity-80';
+  return (
+    <div className="space-y-10">
+      <div>
+        <h1 className="mb-4 text-4xl font-bold leading-tight text-foreground font-exo">{t('home.ourDocs')}</h1>
+        <ul className="divide-y divide-border">
+          {links.map(link => {
+            const inner = <>
+              <link.icon className="h-5 w-5 shrink-0" />
+              <span className="min-w-0 flex-1 font-medium font-exo">{link.title}</span>
+              {link.href ? <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+            </>;
+            return (
+              <li key={link.title}>
+                {link.href
+                  ? <a href={link.href} target="_blank" rel="noopener noreferrer" className={row}>{inner}</a>
+                  : <Link to={link.to!} className={row}>{inner}</Link>}
+              </li>
+            );
+          })}
+        </ul>
       </div>
-    </>;
+
+      {latestPost && (
+        <section>
+          <h2 className="mb-3 text-lg font-semibold text-foreground font-exo">{t('home.latestFromBlog')}</h2>
+          <Link to={latestPath} className="block space-y-3">
+            {bannerImage && (
+              <BlogBanner
+                src={bannerImage}
+                width={1100}
+                widths={[480, 736, 1100, 1440]}
+                sizes="(min-width: 1024px) 900px, 100vw"
+                alt={latestPage.data?.h1 || bannerImageAlt || ''}
+                className="rounded-xl"
+              />
+            )}
+            <span className="block text-xl font-bold text-foreground font-exo">{latestPage.data?.h1 || latestPost.title}</span>
+          </Link>
+          <Link to="/docs/blog" className={row}>
+            <span className="min-w-0 flex-1 font-medium font-exo">{t('common.visitOurBlog')}</span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </Link>
+        </section>
+      )}
+
+      <p className="border-t border-border pt-4 text-sm text-muted-foreground font-exo">
+        {t('common.lastUpdated')}: {formatPublished(lastPublishedDate)}
+      </p>
+    </div>
+  );
 };
 export default DocsHome;

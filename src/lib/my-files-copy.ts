@@ -97,7 +97,7 @@ export const MY_FILES_COPY = {
   retry: 'Retry',
   keepGoing: 'You can leave this page. Uploads keep going while this tab is open.',
   lockedTitle: 'Locked before it leaves your device',
-  lockedBody: 'Each file is saved on Riftn and copied, encrypted, to community storage nodes. People running nodes can\'t open your files.',
+  lockedBody: 'Backup copies are encrypted, so the people storing them can\'t open your files.',
   savedToast: '{{name}} saved',
   fullTitle: 'Your space is full',
   fullBody: 'Nothing is deleted and your links keep working. Only new uploads stop.',

@@ -120,7 +120,7 @@ function InviteRow({ link, communityId }: { link: CommunityInviteLink; community
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-white font-medium text-sm truncate">{label}</span>
           {!isActive && (
-            <span className="flex-shrink-0 text-[10px] uppercase tracking-wide text-zinc-500 border border-white/[0.08] rounded-md px-1.5 py-0.5">
+            <span className="flex-shrink-0 text-[11px] text-zinc-500 border border-white/[0.08] rounded-md px-1.5 py-0.5">
               {stateLabel}
             </span>
           )}
@@ -354,15 +354,10 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
           </div>
         </div>
 
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="text-white text-sm block">
               {t('communities.manage.invites.approvalLabel', { defaultValue: 'Require admin approval' })}
-            </span>
-            <span className="text-zinc-500 text-xs">
-              {t('communities.manage.invites.approvalHint', {
-                defaultValue: 'People who use this link have to be approved before they can join.',
-              })}
             </span>
           </div>
           <Switch

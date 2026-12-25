@@ -30,12 +30,12 @@ export function CallAccessSetting() {
     queryFn: getCallList,
     enabled: isAuthenticated && !!walletAddress && whoCanCall === 'chosen',
   });
-  const options: { value: WhoCanCall; label: string; help: string }[] = [
-    { value: 'everyone', label: t('settings.everyone', 'Everyone'), help: t('settings.callsEveryoneHelp', 'Anyone can call you') },
-    { value: 'following', label: t('settings.callsFollowing', 'People I follow'), help: t('settings.callsFollowingHelp', 'Only people you follow can call you') },
+  const options: { value: WhoCanCall; label: string; help?: string }[] = [
+    { value: 'everyone', label: t('settings.everyone', 'Everyone') },
+    { value: 'following', label: t('settings.callsFollowing', 'People I follow') },
     { value: 'chosen', label: t('callList.chosen', 'Only people I choose'),
-      help: list.data?.length ? t('callList.total', { defaultValue: '{{total}} chosen', total: list.data.length }) : t('callList.chosenHelp', 'Only the people on your list can call you') },
-    { value: 'nobody', label: t('settings.callsNobody', 'Nobody'), help: t('settings.callsNobodyHelp', 'Nobody can call you') },
+      help: list.data?.length ? t('callList.total', { defaultValue: '{{total}} chosen', total: list.data.length }) : undefined },
+    { value: 'nobody', label: t('settings.callsNobody', 'Nobody') },
   ];
   const title = t('settings.whoCanCall', 'Who can call me');
 
@@ -58,7 +58,7 @@ export function CallAccessSetting() {
                 className="flex min-h-14 w-full items-center gap-3 py-2.5 text-start">
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium leading-5 text-white">{option.label}</span>
-                  <span className="mt-0.5 block text-sm leading-5 text-zinc-400">{option.help}</span>
+                  {option.help && <span className="mt-0.5 block text-sm leading-5 text-zinc-400">{option.help}</span>}
                 </span>
                 <ChoiceDot on={whoCanCall === option.value} />
               </button>

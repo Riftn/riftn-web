@@ -272,7 +272,7 @@ function requireHardwareWebgl(what: string, needsWebgl2: boolean): ArcadeGameCap
     return {
       ok: false,
       reason: _translateCopy("copy.c87d62b143c8", { defaultValue: "NO WEBGL" }),
-      detail: _translateCopy("copy.ec00487a8201", { defaultValue: "This browser is not giving any page a WebGL context. Hardware acceleration is most likely switched off in the browser settings." }),
+      detail: _translateCopy("copy.ec00487a8201", { defaultValue: "This browser can't show 3D. Turn on hardware acceleration in its settings." }),
     };
   }
   if (needsWebgl2 && !gpu.webgl2) {
@@ -286,7 +286,7 @@ function requireHardwareWebgl(what: string, needsWebgl2: boolean): ArcadeGameCap
     return {
       ok: false,
       reason: '',
-      detail: _translateCopy('arcade.slowBody', { defaultValue: 'This browser is not using your graphics card. Turn on hardware acceleration in its settings and restart it, or try the game anyway.' }),
+      detail: _translateCopy('arcade.slowBody', { defaultValue: 'This browser isn\'t using your graphics card. Turn on hardware acceleration in its settings, or play anyway.' }),
       canTry: true,
     };
   }

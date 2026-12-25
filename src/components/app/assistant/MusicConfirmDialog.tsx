@@ -116,24 +116,24 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
     }
   }, [title, style, voiceGender, lyrics, userPrompt, setLyrics, _copy]);
 
-  const genderOptions: { value: 'male' | 'female' | 'auto'; label: string; emoji: string }[] = [
-    { value: 'auto', label: _copy("copy.0286249762f7", { defaultValue: "Auto" }), emoji: '🎤' },
-    { value: 'male', label: _copy("copy.03f8c1273e3d", { defaultValue: "Male" }), emoji: '🧑' },
-    { value: 'female', label: _copy("copy.e8cca808ae5a", { defaultValue: "Female" }), emoji: '👩' },
+  const genderOptions: { value: 'male' | 'female' | 'auto'; label: string }[] = [
+    { value: 'auto', label: _copy("copy.0286249762f7", { defaultValue: "Auto" }) },
+    { value: 'male', label: _copy("copy.03f8c1273e3d", { defaultValue: "Male" }) },
+    { value: 'female', label: _copy("copy.e8cca808ae5a", { defaultValue: "Female" }) },
   ];
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="border-t border-white/10">
         <DrawerHeader className="border-b border-white/10 pb-3">
-          <DrawerTitle className="text-white flex items-center gap-2 text-base">{_copy("copy.c9f2f9f8a5ab", { defaultValue: "🎵 Create a Song" })}</DrawerTitle>
-          <p className="text-white/40 text-xs mt-1">{_copy("copy.3f41cd7ad606", { defaultValue: "Review and customize before generating" })}</p>
+          <DrawerTitle className="text-white flex items-center gap-2 text-base">{_copy("copy.c9f2f9f8a5ab", { defaultValue: "Create a song" })}</DrawerTitle>
+          
         </DrawerHeader>
 
         <div className="p-4 space-y-4 max-h-[65vh] overflow-y-auto">
           {/* Song Title */}
           <div>
-            <label className="text-xs font-medium text-white/60 mb-1.5 block">{_copy("copy.5184bc4beb07", { defaultValue: "Song Title" })}</label>
+            <label className="text-xs font-medium text-white/60 mb-1.5 block">{_copy("copy.5184bc4beb07", { defaultValue: "Song title" })}</label>
             <input
               type="text"
               value={title}
@@ -145,7 +145,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
 
           {/* Song Style */}
           <div>
-            <label className="text-xs font-medium text-white/60 mb-1.5 block">{_copy("copy.ae9f83d725f5", { defaultValue: "Style / Genre" })}</label>
+            <label className="text-xs font-medium text-white/60 mb-1.5 block">{_copy("copy.ae9f83d725f5", { defaultValue: "Style" })}</label>
             <input
               type="text"
               value={style}
@@ -161,6 +161,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
             <div className="flex gap-2">
               {genderOptions.map(opt => (
                 <button
+                  aria-pressed={voiceGender === opt.value}
                   key={opt.value}
                   onClick={() => setVoiceGender(opt.value)}
                   className={cn(
@@ -170,7 +171,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
                       : 'border-white/5 bg-white/[0.02] text-white/40 hover:text-white/60 hover:bg-white/5'
                   )}
                 >
-                  {opt.emoji} {opt.label}
+                  {opt.label}
                 </button>
               ))}
             </div>
@@ -204,7 +205,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
                   <span className="flex items-center gap-1.5">
                     <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white/80 rounded-full animate-spin" />{_copy("copy.8343b1273ba1", { defaultValue: "Writing..." })}</span>
                 ) : (
-                  _copy("copy.98b4adfad956", { defaultValue: "✨ Enhance Lyrics" })
+                  _copy("copy.98b4adfad956", { defaultValue: "Enhance lyrics" })
                 )}
               </button>}
             </div>
@@ -219,7 +220,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
             className="flex-1 py-2.5 rounded-xl border border-white/10 text-sm font-medium text-white/60 hover:bg-white/5 transition-colors"
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</button>
           <LiquidGlassBubble2
-            label={_copy("copy.bac1555a01a0", { defaultValue: "Continue to Payment" })}
+            label={_copy("copy.bac1555a01a0", { defaultValue: "Continue to payment" })}
             onClick={handleConfirm}
             width="auto"
             height="40px"

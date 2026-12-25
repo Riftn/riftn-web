@@ -139,7 +139,7 @@ export default function MaboroshiPage({ remake = false }: { remake?: boolean }) 
       </details>
       {deliveryStatus && <p role="status" className="px-4 py-3 text-sm">{deliveryStatus} <Link to="/creator" className="underline">{t('creator.referenceLibrary')}</Link>{savedAsset && <> · <Link to="/editor" state={{ remakeAssetId: savedAsset.id, wallet: savedAsset.wallet }} className="underline">{t('creator.editInTimeline')}</Link></>}</p>}
       <div className="relative flex flex-1">
-      {!connected && <p role="status" className="pointer-events-none absolute top-0 inset-x-0 px-4 py-3 text-sm text-white/60">{t('common.loading', 'Loading…')}{_copy("copy.8f3a26244094", { defaultValue: " Maboroshi" })}</p>}
+      {!connected && <p role="status" className="pointer-events-none absolute inset-0 grid place-items-center text-sm text-white/60">{t('common.loading', 'Loading…')}</p>}
       <iframe key={`${walletAddress || 'guest'}:${attempt}:${remake}`} ref={frame} src={studioUrl} title={studioName}
         className="w-full flex-1 border-0" style={{ minHeight: 'calc(100dvh - 65px)' }}
         allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads" referrerPolicy="no-referrer" />

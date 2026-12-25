@@ -50,7 +50,6 @@ import Ban from "@/components/ui/cut-icons/blocked";
 
 import Send from "@/components/ui/cut-icons/send";
 import X from "@/components/ui/cut-icons/close";
-import MessageSquare from "@/components/ui/cut-icons/messages";
 import Search from "@/components/ui/cut-icons/search";
 
 import { NoteRecordButton } from '../chat/NoteRecordButton';
@@ -227,6 +226,7 @@ function ChatReactions({
           : false;
         return (
           <button
+            aria-pressed={mine}
             key={emoji}
             onClick={() => mine ? onRemoveReaction(messageId, emoji) : onReact(messageId, emoji)}
             className={`group/reaction inline-flex items-center gap-0.5 text-[10px] px-1 py-0.5 rounded-md border transition-colors ${
@@ -1196,7 +1196,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     if (isAuthenticated && isMember) list.push({ key: 'reply', prime: phone, icon: menuIcons.reply, label: t('communities.reply'), onSelect: () => setReplyTo(msg), hint: 'R' });
     if (msg.content?.trim() && msg.message_type !== 'gif') list.push({
       key: 'copy', icon: menuIcons.copy,
-      label: phone ? _copy('chatHold.copy', { defaultValue: 'Copy' }) : _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), hint: 'C',
+      label: phone ? _copy('chatHold.copy', { defaultValue: 'Copy' }) : _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), hint: 'C',
       onSelect: () => { void navigator.clipboard?.writeText(msg.content).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
     });
     const saveGif = saveGifAction(msg.message_type === 'gif' ? msg.image_url || msg.content : gifLink(msg.image_url ?? ''));
@@ -1460,13 +1460,13 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                     >
                       <img
                         src={assistantAvatar}
-                        alt={_copy("copy.d544dcff425e", { defaultValue: "AI Admin" })}
+                        alt={_copy("copy.d544dcff425e", { defaultValue: "AI admin" })}
                         className="w-7 h-7 rounded-avatar shrink-0 mt-0.5"
                       />
                       <div className="min-w-0 flex-1">
                         <span className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
-                          <span className="text-xs font-semibold text-white">{_copy("copy.d544dcff425e", { defaultValue: "AI Admin" })}</span>
-                          <span className="inline-flex items-center gap-0.5 text-[9px] uppercase tracking-wide text-white/70 px-1.5 py-[1px] rounded-md bg-white/10 border border-white/15">
+                          <span className="text-xs font-semibold text-white">{_copy("copy.d544dcff425e", { defaultValue: "AI admin" })}</span>
+                          <span className="inline-flex items-center gap-0.5 text-[11px] text-white/70 px-1.5 py-[1px] rounded-md bg-white/10 border border-white/15">
                             <Sparkles className="w-2.5 h-2.5" />{_copy("copy.4603c6da1d5a", { defaultValue: " bot" })}</span>
                           <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
@@ -1768,7 +1768,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 animate={{ opacity: 1, y: 0 }}
                 className="flex items-start gap-2 px-3"
               >
-                <img src={assistantAvatar} alt={_copy("copy.d544dcff425e", { defaultValue: "AI Admin" })} className="w-7 h-7 rounded-avatar shrink-0 mt-0.5" />
+                <img src={assistantAvatar} alt={_copy("copy.d544dcff425e", { defaultValue: "AI admin" })} className="w-7 h-7 rounded-avatar shrink-0 mt-0.5" />
                 <div className="mt-1 rounded-2xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-3 py-2 inline-flex items-center gap-1.5 text-white/80 text-xs">
                   <Sparkles className="w-3 h-3 animate-pulse" />
                   <span className="inline-flex gap-0.5">
@@ -1955,8 +1955,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                     requestAnimationFrame(() => textareaRef.current?.focus());
                   }}
                   className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700"
-                  title={_copy("copy.aeec090ec6e7", { defaultValue: "Ask AI Admin (/admin)" })}
-                  aria-label={_copy("copy.5a5c6c721e7a", { defaultValue: "Ask AI Admin" })}
+                  title={_copy("copy.aeec090ec6e7", { defaultValue: "Ask AI admin (/admin)" })}
+                  aria-label={_copy("copy.5a5c6c721e7a", { defaultValue: "Ask AI admin" })}
                 >
                   <Sparkles className="w-5 h-5" />
                 </Button>

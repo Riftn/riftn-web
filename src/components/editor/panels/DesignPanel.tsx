@@ -132,14 +132,12 @@ export function DesignPanel() {
           <TemplateTile key={tpl.id} template={tpl} aspect={videoAspect} busy={applyingId === tpl.id} disabled={!!applyingId} onPick={() => pickTemplate(tpl)} />
         ))}
       </div>
-      <p className="mt-2 px-0.5 text-[10px] leading-relaxed text-white/40">{t('editor.videoTemplates.hint')}</p>
       <PanelHeading className="mt-5">{t('editor.templates.heading')}</PanelHeading>
       <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-4">
         {TEMPLATES.filter(tpl => tpl.kind !== 'video').map(tpl => (
           <TemplateTile key={tpl.id} template={tpl} busy={applyingId === tpl.id} disabled={!!applyingId} onPick={() => pickTemplate(tpl)} />
         ))}
       </div>
-      <p className="mt-2 px-0.5 text-[10px] leading-relaxed text-white/40">{t('editor.templates.hint')}</p>
 
       <BrandSection />
       <FilmProjectPanel />
@@ -206,6 +204,7 @@ export function DesignPanel() {
           <div className="flex gap-1">
             {[24, 30, 60].map((fps) => (
               <button
+                aria-pressed={settings.fps === fps}
                 key={fps}
                 type="button"
                 onClick={() => updateSettings({ fps })}
@@ -312,7 +311,7 @@ export function PanelHeading({
   return (
     <h3
       className={cn(
-        'mb-2 px-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40',
+        'mb-2 px-0.5 text-xs font-semibold text-white/55',
         className,
       )}
     >

@@ -5,7 +5,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * Lists every node type with a search box, and places the chosen one next to the
  * node nearest the middle of the view (or in the middle, on an empty canvas).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useReactFlow } from '@xyflow/react';
 import Search from "@/components/ui/cut-icons/search";
 
@@ -123,7 +123,10 @@ export default function AddNodeMenu({ anchorRect, onClose }: Props) {
     <div
       ref={menuRef}
       className="cflow-fade-up fixed z-[300] w-[280px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/95 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-xl"
-      style={{ left: anchorRect.right + 12, top: Math.max(12, Math.min(anchorRect.top - 40, window.innerHeight - 420)) }}
+      style={window.innerWidth < 768
+        // Phones have the toolbar along the bottom, so the menu opens above it.
+        ? { left: 12, bottom: window.innerHeight - anchorRect.top + 8 }
+        : { left: anchorRect.right + 12, top: Math.max(12, Math.min(anchorRect.top - 40, window.innerHeight - 420)) }}
       role="menu"
     >
       <div className="flex items-center gap-2 border-b border-white/10 px-3 py-2.5">
@@ -145,7 +148,7 @@ export default function AddNodeMenu({ anchorRect, onClose }: Props) {
           if (items.length === 0) return null;
           return (
             <div key={cat} className="mb-1">
-              <p className="px-2 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/30">{t(cat === 'generators' ? 'creatorFlow.generators' : 'creatorFlow.resources')}</p>
+              <p className="px-2 pb-1 pt-1.5 text-xs font-semibold text-white/55">{t(cat === 'generators' ? 'creatorFlow.generators' : 'creatorFlow.resources')}</p>
               {items.map((n) => (
                 <button
                   key={n.type}
@@ -162,7 +165,7 @@ export default function AddNodeMenu({ anchorRect, onClose }: Props) {
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white">{n.icon}</span>
                   <span className="min-w-0">
                     <span className="block text-[13px] font-medium text-white">{t(n.labelKey)}</span>
-                    <span className="block truncate text-[11px] text-white/45">{t(n.descriptionKey)}</span>
+                    {n.category === 'generators' && <span className="block truncate text-[11px] text-white/55">{t(n.descriptionKey)}</span>}
                   </span>
                 </button>
               ))}
@@ -171,7 +174,6 @@ export default function AddNodeMenu({ anchorRect, onClose }: Props) {
         })}
         {visible.length === 0 && <p className="px-3 py-6 text-center text-[12px] text-white/40">{t('creatorFlow.noNodesMatch')}</p>}
       </div>
-      <p className="border-t border-white/10 px-3 py-2 text-[10px] text-white/30">{t('creatorFlow.dragNodeHint')}</p>
     </div>
   );
 }

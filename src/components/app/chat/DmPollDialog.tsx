@@ -67,7 +67,7 @@ export function DmPollDialog({ open, onOpenChange, conversationId, onSent }: DmP
       <DrawerContent scrollable column glass className="px-4 pb-6">
         <DrawerHeader className="px-0 pb-1">
           <div className="flex items-center justify-between gap-3">
-          <DrawerTitle className="text-white text-lg text-left">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}</DrawerTitle>
+          <DrawerTitle className="text-white text-lg text-left">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           <Button
             type="button"
             size="sm"

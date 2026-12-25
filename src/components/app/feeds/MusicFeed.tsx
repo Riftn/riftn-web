@@ -110,7 +110,6 @@ function EmptyState({ type }: { type: string }) {
           : type === 'podcasts'
             ? _copy("copy.729584c56940", { defaultValue: "No podcasts yet" })
             : _copy("copy.7ccec0972ee2", { defaultValue: "No music content yet" })}
-      description={_copy("copy.b5d53e302645", { defaultValue: "Music content will appear here once creators start uploading." })}
       size="section"
     />
   );
@@ -160,8 +159,8 @@ function AudioChart({ items, total, isLoading, sort, onSort }: { items: VideoIte
     <ChartDesk
       compact
       minimise
-      searchLabel={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })}
-      header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio Uploads" })} count={Math.max(total ?? 0, items.length)} />}
+      searchLabel={_copy("copy.302b4ce5c73d", { defaultValue: "Audio uploads" })}
+      header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio uploads" })} count={Math.max(total ?? 0, items.length)} />}
       sorts={[
         { value: 'trending', label: _copy('music.mostPlayed', { defaultValue: 'Most played' }) },
         { value: 'popular', label: _copy('music.mostLiked', { defaultValue: 'Most liked' }) },
@@ -191,8 +190,8 @@ function MusicVideoChart({ items, isLoading, sort, onSort }: { items: VideoItem[
   return (
     <ChartDesk
       compact
-      searchLabel={_copy("copy.ab4d6796dbbe", { defaultValue: "Music Videos" })}
-      header={<SectionHeader icon={Play} title={_copy("copy.ab4d6796dbbe", { defaultValue: "Music Videos" })} />}
+      searchLabel={_copy("copy.ab4d6796dbbe", { defaultValue: "Music videos" })}
+      header={<SectionHeader icon={Play} title={_copy("copy.ab4d6796dbbe", { defaultValue: "Music videos" })} />}
       sorts={MUSIC_VIDEO_CHART_SORTS}
       sort={sort}
       onSort={onSort}
@@ -241,8 +240,8 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
   });
   return (
     <ChartDesk
-      searchLabel={_copy("copy.42ee912bff23", { defaultValue: "Radio Stations" })}
-      header={<SectionHeader icon={Radio} title={_copy("copy.42ee912bff23", { defaultValue: "Radio Stations" })} />}
+      searchLabel={_copy("copy.42ee912bff23", { defaultValue: "Radio stations" })}
+      header={<SectionHeader icon={Radio} title={_copy("copy.42ee912bff23", { defaultValue: "Radio stations" })} />}
       sorts={[
         { value: 'picks', label: _copy('music.radioPicks', { defaultValue: 'Our picks' }) },
         { value: 'played', label: _copy('music.mostPlayed', { defaultValue: 'Most played' }) },

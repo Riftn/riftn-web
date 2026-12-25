@@ -1305,7 +1305,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       onSelect: () => { if (menuMsg.id === pinnedMessageId) void handleUnpinMessage(); else void handlePinMessage(menuMsg); },
     });
     if (textLine && menuMsg.content?.trim()) menuActions.push({
-      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), hint: 'C',
+      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), hint: 'C',
       onSelect: () => { void navigator.clipboard?.writeText(menuMsg.content).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
     });
     if (canLinkMessage(menuMsg.id)) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), hint: 'L', onSelect: () => copyChatMessageLink({ kind: 'stream', tokenId }, menuMsg.id) });
@@ -1313,7 +1313,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       : menuMsg.message_type === 'gif' && (menuMsg.image_url || menuMsg.content) ? copyableMediaUrl(outsideImage(menuMsg.image_url || menuMsg.content)) : null;
     const saveGif = saveGifAction(menuMsg.message_type === 'gif' ? copyableMediaUrl(menuMsg.image_url || menuMsg.content) : null);
     if (saveGif) menuActions.push(saveGif);
-    if (menuMedia) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: () => copyMediaWithToast(menuMedia, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
+    if (menuMedia) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy media' }), onSelect: () => copyMediaWithToast(menuMedia, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
     if (menuTranslate) menuActions.push(menuTranslate.isTranslated
       ? { key: 'original', icon: menuIcons.translate, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: () => menuTranslate.toggle() }
       : { key: 'translate', icon: menuIcons.translate, label: _copy('chatHold.translate', { defaultValue: 'Translate' }), hint: 'T', onSelect: () => menuTranslate.toggle() });
@@ -1368,7 +1368,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         watchPanel ? 'mb-2 shrink-0 flex-wrap gap-2 border-b border-white/[0.08] pb-2.5 pt-1' : 'mb-3')}>
         <div className="flex min-w-0 items-center gap-2">
           <MessageSquare className="w-4 h-4 shrink-0 text-zinc-400" aria-hidden="true" />
-          <h3 data-stream-chat-title className="min-w-0 truncate text-[17px] font-bold leading-6 text-white">{t('live.streamChat', { defaultValue: 'Stream Chat' })}</h3>
+          <h3 data-stream-chat-title className="min-w-0 truncate text-[17px] font-bold leading-6 text-white">{t('live.streamChat', { defaultValue: 'Stream chat' })}</h3>
           {isOffline && !watchPanel && (
             <span className="text-xs text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-800">{_copy("copy.a1794783aab7", { defaultValue: "Offline" })}</span>
           )}

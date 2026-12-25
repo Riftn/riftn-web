@@ -1,5 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -166,7 +165,7 @@ const BrandAssets = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Palette className="w-5 h-5" />{_copy("copy.c67ade5cbfe4", { defaultValue: "Monochrome Palette" })}</CardTitle>
+            <Palette className="w-5 h-5" />{_copy("copy.c67ade5cbfe4", { defaultValue: "Monochrome palette" })}</CardTitle>
           <CardDescription>{_copy("copy.5a28721d3125", { defaultValue: "Riftn is strictly black, white and grey. No decorative colour." })}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -249,7 +248,7 @@ const BrandAssets = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ImageIcon className="w-5 h-5" />{_copy("copy.37c3f0f37b36", { defaultValue: "Social Media Templates" })}</CardTitle>
+            <ImageIcon className="w-5 h-5" />{_copy("copy.37c3f0f37b36", { defaultValue: "Social media templates" })}</CardTitle>
           <CardDescription>{_copy("copy.19249dfea533", { defaultValue: "Editable Figma templates for social posts, banners and campaigns." })}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -260,7 +259,7 @@ const BrandAssets = () => {
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>{_copy("copy.283551a268cc", { defaultValue: "Edit & Copy in Figma" })}</DialogTitle>
+                <DialogTitle>{_copy("copy.283551a268cc", { defaultValue: "Edit & copy in Figma" })}</DialogTitle>
                 <DialogDescription>{_copy("copy.121680131671", { defaultValue: "Using Figma's free account tier, you can duplicate this file and edit as you please!" })}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
@@ -284,7 +283,7 @@ const BrandAssets = () => {
           </Dialog>
           <div className="w-full rounded-lg overflow-hidden border border-border bg-black">
             <iframe
-              title={_copy("copy.b86577a30956", { defaultValue: "Riftn Social Media Templates" })}
+              title={_copy("copy.b86577a30956", { defaultValue: "Riftn social media templates" })}
               src="https://embed.figma.com/design/BjnSoqSIFYXL73yz4svKLh/Dehub-SM-Template-2.0--Copy-?node-id=0-1&embed-host=share"
               className="w-full h-[600px] block"
               allowFullScreen

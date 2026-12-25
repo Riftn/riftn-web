@@ -127,7 +127,7 @@ function DeletePostModalBody({
       <DrawerContent column glass className="max-h-[80dvh]">
         <DrawerHeader className="text-left">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <Trash2 className="w-5 h-5 text-red-500" />{_copy("copy.e139251e4f5b", { defaultValue: "Delete Post" })}</DrawerTitle>
+            <Trash2 className="w-5 h-5 text-red-500" />{_copy("copy.e139251e4f5b", { defaultValue: "Delete post" })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">{moderator
             ? _copy('modDelete.postBody', { defaultValue: "This removes someone else's post for everyone, and they are told about it. You can bring it back from the admin panel." })
             : _copy("copy.b3661ad568df", { defaultValue: "This action cannot be undone. Your post will be permanently removed." })}</DrawerDescription>
@@ -172,7 +172,7 @@ function DeletePostModalBody({
               ) : both ? (
                 _copy('fractions.delBoth', { defaultValue: 'Delete both' })
               ) : (
-                _copy("copy.e139251e4f5b", { defaultValue: "Delete Post" })
+                _copy("copy.e139251e4f5b", { defaultValue: "Delete post" })
               )}
             </Button>
           </div>

@@ -168,7 +168,7 @@ export function SeedPhraseBackup({ phrase, variant, onFinished, busy = false, in
             style={{ background: 'rgba(0, 0, 0, 0.45)' }}
           >
             <span
-              className="flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-lg"
+              className="flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold shadow-lg"
               style={{ background: 'rgba(12, 12, 16, 0.88)', borderColor: 'rgba(255, 255, 255, 0.18)', borderRadius: 9999, color: '#fff' }}
             >
               <Eye className="w-4 h-4" stroke="#fff" style={{ color: '#fff' }} /> {t('walletBackup.revealWords', 'Tap to reveal')}

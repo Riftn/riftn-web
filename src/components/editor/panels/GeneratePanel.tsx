@@ -54,8 +54,8 @@ import { useGenerationStore } from '@/store/generationStore';
 import { useEditorUiStore } from '@/store/editorUiStore';
 import { useCloseOnSurfaceSwitch, useSurfaceEpoch } from '@/hooks/use-surface-switch';
 import { SelectChip, CounterChip, ToggleChip, type ChipOption } from '@/components/app/creator/studio/StudioChip';
+import { CharCount } from '@/components/ui/CharCount';
 import { soundEffectRequest, SFX_MAX_PROMPT_CHARS } from '@/lib/editor/soundEffectDraft';
-import { PanelHeading } from './DesignPanel';
 import { StudioVoicePicker } from '@/components/app/creator/studio/StudioVoicePicker';
 import { Model3dPaywallModal, type Model3dGenerationOptions } from '@/components/app/model3d/Model3dPaywallModal';
 import { MODEL3D_MODELS, MODEL3D_MODEL_OPTIONS, getModel3dCostUsd, type Model3dModelKey } from '@/constants/model3d-models.constants';
@@ -308,14 +308,13 @@ export function GeneratePanel() {
           value: m.id,
           label: m.name,
           detail: m.description,
-          meta: `$${getVideoCostUsd(m, m.defaultDuration ?? 5).toFixed(2)}`,
+          meta: m.provider === 'venice' ? undefined : `$${getVideoCostUsd(m, m.defaultDuration ?? 5).toFixed(2)}`,
           disabled: !m.supports.includes('text-to-video'),
-          disabledReason: 'Needs a starting image',
+          disabledReason: t('editor.needsStartingImage', { defaultValue: 'Needs a starting image' }),
         }));
 
   return (
     <div className="flex h-full flex-col overflow-y-auto p-3">
-      <PanelHeading>{_copy("copy.49e49bb4401e", { defaultValue: "Generate" })}</PanelHeading>
 
       {/* Toggle buttons, not ARIA tabs: no tabpanel, no arrow-key navigation. */}
       <div
@@ -378,9 +377,7 @@ export function GeneratePanel() {
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <StudioVoicePicker key={voiceListKey} value={voiceId} onChange={setVoiceId} onDesignVoice={() => setCloneOpen(true)}
             actionLabel={t('editor.voiceClone.pickerLabel')} actionDetail={t('editor.voiceClone.pickerDetail')} />
-          <p className="ml-auto px-0.5 text-right text-[11px] tabular-nums text-white/40">
-            {prompt.length} / {MAX_VOICE_CHARS}
-          </p>
+          <CharCount length={prompt.length} max={MAX_VOICE_CHARS} className="ml-auto px-0.5 text-right text-[11px] text-white/40" />
         </div>
       ) : kind === 'model3d' ? (
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -393,7 +390,7 @@ export function GeneratePanel() {
           <SelectChip label={t('creator.length')} value={String(sfxSeconds)} display={sfxSeconds ? `${sfxSeconds}s` : t('creator.auto')}
             options={[0, 0.5, 1, 2, 5, 10, 22, 30].map(value => ({ value: String(value), label: value ? `${value}s` : t('creator.auto') }))} onChange={value => setSfxSeconds(Number(value))} />
           <ToggleChip label={t('creator.loop')} active={sfxLoop} onClick={() => setSfxLoop(value => !value)} />
-          <p className="w-full text-right text-[11px] tabular-nums text-white/40">{prompt.trim().length} / {SFX_MAX_PROMPT_CHARS}</p>
+          <CharCount length={prompt.trim().length} max={SFX_MAX_PROMPT_CHARS} className="w-full text-right text-[11px] text-white/40" />
         </div>
       ) : kind === 'music' ? (
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -449,10 +446,10 @@ export function GeneratePanel() {
 
       <p className="mt-3 px-0.5 text-[11px] leading-relaxed text-white/40">
         {kind === 'voice'
-          ? _copy("copy.b57c54362f70", { defaultValue: "Voiceovers use your storage quota and land straight in Media." })
+          ? _copy("copy.194fc48cbec3", { defaultValue: "Voiceovers count towards your storage." })
           : kind === 'model3d'
             ? t('editor.generate3d.note')
-          : _copy("copy.eb9f691bb8c2", { defaultValue: "Renders keep running while you edit. Finished results appear in the Generations tab, ready to drop on the timeline." })}
+          : _copy("copy.537935a48467", { defaultValue: "You can keep editing while it renders." })}
       </p>
 
       {activeImageModel && (

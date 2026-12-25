@@ -27,12 +27,11 @@ import { useDraftState } from '@/hooks/use-draft-state';
  * autosaves, or a creator returns to a post carrying a link they abandoned.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ImageIcon, Loader2 } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Check from "@/components/ui/cut-icons/check";
-import Info from "@/components/ui/cut-icons/information";
 import Store from "@/components/ui/cut-icons/store";
 
 import Plus from "@/components/ui/cut-icons/add";
@@ -148,14 +147,11 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
         </DrawerHeader>
 
         <div className="px-4 pb-4 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain">
-          <div className="flex items-start gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-            <Info className="w-4 h-4 text-white/50 shrink-0 mt-0.5" />
-            <span className="text-xs text-white/50">{_copy("copy.013e62028196", { defaultValue: "Put your own listings or affiliate links on this post. Viewers open them from the Shop button." })}{' '}
-              {tier
-                ? _copy("copy.cccae7763640", { defaultValue: "Your {{value1}} badge gives you {{value2}} in total.", value1: tier, value2: allowance })
-                : _copy("copy.53a9b7c51beb", { defaultValue: "You get {{value1}} in total. Every badge tier adds one more.", value1: allowance })}
-            </span>
-          </div>
+          <p className="text-xs text-white/50">
+            {tier
+              ? _copy("copy.cccae7763640", { defaultValue: "Your {{value1}} badge gives you {{value2}} in total.", value1: tier, value2: allowance })
+              : _copy("copy.53a9b7c51beb", { defaultValue: "You get {{value1}} in total. Every badge tier adds one more.", value1: allowance })}
+          </p>
 
           {/* Own listings first: they check out in-app and the money is the
               creator's, which is worth more to both sides than a referral. */}
@@ -167,13 +163,14 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
                 <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
               </div>
             ) : sellable.length === 0 ? (
-              <p className="text-xs text-white/40 py-2">{_copy("copy.f9dc9e29b0d7", { defaultValue: "Nothing on sale in your shop yet. Anything you list there can go on a post." })}</p>
+              <p className="text-xs text-white/40 py-2">{_copy("copy.f9dc9e29b0d7", { defaultValue: "Nothing in your shop yet" })}</p>
             ) : (
               sellable.map((listing: any) => {
                 const picked = listingIds.includes(listing.id);
                 const full = !picked && remaining <= 0;
                 return (
                   <button
+                    aria-pressed={picked}
                     key={listing.id}
                     type="button"
                     disabled={full}
@@ -211,7 +208,6 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
 
           <div className="space-y-2">
             <p className="text-sm text-white/70">{_copy("copy.9024c197d849", { defaultValue: "Links" })}</p>
-            <p className="text-xs text-white/40 -mt-1">{_copy("copy.bd6ce1009501", { defaultValue: "Affiliate links are welcome: Amazon Associates, referral links, anywhere you sell." })}</p>
 
             {rows.map((row, index) => {
               const invalid = row.url.trim().length > 0 && !looksLikeUrl(row.url);

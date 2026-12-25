@@ -16,7 +16,7 @@ import {
 import { PlatformIcon, useMultipostSetup } from '@/components/app/settings/MultiPostSettings';
 
 const CARD = 'rounded-2xl border border-white/10 bg-white/[0.06] p-4';
-const LABEL = 'mb-2 text-xs font-medium uppercase tracking-wide text-white/50';
+const LABEL = 'mb-2 text-xs font-medium text-white/50';
 
 interface MultiPostSheetViewProps {
   open: boolean;
@@ -113,7 +113,7 @@ export function MultiPostSheetView({
                       {account.pending ? (
                         account.approvalUrl && (
                           <button type="button" onClick={() => window.open(account.approvalUrl, '_blank', 'noopener')}
-                            className="flex items-center gap-1 rounded-full border border-white/20 px-3 py-1 text-xs hover:bg-white/10">
+                            className="flex items-center gap-1 rounded-lg border border-white/20 px-3 py-1 text-xs hover:bg-white/10">
                             <Clock className="h-3.5 w-3.5" />{t('multiPost.approve')}
                           </button>
                         )
@@ -172,7 +172,7 @@ export function MultiPostSheetView({
                 aria-valuetext={t('multiPost.topUpCredits', { count: credits })}
               />
               <div className="mt-1 flex justify-between text-[11px] text-white/40">
-                {BUNDLE_STOPS.map((s) => <span key={s}>{s >= 1000 ? `${s / 1000}k` : s}</span>)}
+                {BUNDLE_STOPS.map((s) => <span key={s}>{s >= 1000 ? `${s / 1000}K` : s}</span>)}
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <div>

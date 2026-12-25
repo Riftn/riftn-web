@@ -142,7 +142,7 @@ export function EditPostImages({ tokenId, disabled, onBusyChange }: {
   return <section className="space-y-2">
     <h3 className="text-sm font-medium text-zinc-300">{_copy("copy.be7e2f201293", { defaultValue: "Images" })}</h3>
     {comic ? <ComicBorderPicker value={border} onChange={(next) => { void saveBorder(next); }} cover={previews[0]} disabled={busy || disabled} /> : null}
-    <p className="text-xs text-zinc-400">{_copy("copy.0f0d5afa82cf", { defaultValue: "Adding or replacing images saves immediately. Your post keeps its link, views and comments." })}</p>
+    <p className="text-xs text-zinc-400">{_copy("copy.0f0d5afa82cf", { defaultValue: "Saves right away. Your link, views and comments stay." })}</p>
     {imageLimit === null ? <button type="button" disabled={busy || disabled} className="text-xs text-zinc-400" onClick={() => setAttempt(value => value + 1)}>{_copy("copy.f6a4983ea9c5", { defaultValue: "Image allowance unavailable. Retry" })}</button> :
       <p className="text-xs text-zinc-400">{_copy("copy.1034a88fc92e", { defaultValue: "{{value1}} / {{value2}} images · Based on your badge tier", value1: images.length, value2: imageLimit })}</p>}
     <input ref={addInput} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,image/avif" className="hidden" onChange={event => {

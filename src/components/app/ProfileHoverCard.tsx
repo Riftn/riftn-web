@@ -249,7 +249,7 @@ export function ProfileHoverCard({
                   <UserPlus className="w-3.5 h-3.5" />{_copy("copy.641d1ef657bd", { defaultValue: "Follow" })}</button>
               )}
               {!profile.isOwnProfile && effectiveFollowing && (
-                <span className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-white/80 bg-white/5 border border-white/10">{_copy("copy.ec7a1a6ce401", { defaultValue: "Following ✓" })}</span>
+                <span className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-white/80 bg-white/5 border border-white/10">{_copy("copy.ec7a1a6ce401", { defaultValue: "Following" })}</span>
               )}
             </div>
 

@@ -1,5 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { useTranslation } from 'react-i18next';
 import { badgeImage } from '@/lib/staking-badges';
@@ -41,7 +40,7 @@ const BadgeFlowchart = () => {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle className="text-center">{_copy("copy.d7d78eb92b79", { defaultValue: "Badge of Honour System" })}</CardTitle>
+        <CardTitle className="text-center">{_copy("copy.d7d78eb92b79", { defaultValue: "Badge of honour system" })}</CardTitle>
         <p className="text-center text-sm text-muted-foreground">
           {t('badgeLadder.intro')}
         </p>
@@ -59,8 +58,8 @@ const BadgeFlowchart = () => {
                 <span className="font-medium truncate">{badge.badge}</span>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-sm font-mono text-foreground">{badge.usd}</span>
-                <span className="block text-xs font-mono text-muted-foreground">
+                <span className="text-sm tabular-nums text-foreground">{badge.usd}</span>
+                <span className="block text-xs tabular-nums text-muted-foreground">
                   <DhbAmount amount={badge.threshold} iconClassName="w-3 h-3" />{_copy("copy.b1452e410b70", { defaultValue: " · ×{{value1}} weight", value1: index + 2 })}</span>
               </div>
             </div>
@@ -68,11 +67,11 @@ const BadgeFlowchart = () => {
           <div className="flex items-center justify-between gap-3 p-3 rounded-lg docs-glass">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-8 h-8 rounded-full bg-muted border border-border shrink-0"></div>
-              <span className="font-medium text-muted-foreground truncate">{_copy("copy.6883cefe9094", { defaultValue: "No Badge" })}</span>
+              <span className="font-medium text-muted-foreground truncate">{_copy("copy.6883cefe9094", { defaultValue: "No badge" })}</span>
             </div>
             <div className="text-right shrink-0">
-              <span className="text-sm font-mono text-muted-foreground">{_copy("copy.b93ceb710a1d", { defaultValue: "under $10" })}</span>
-              <span className="block text-xs font-mono text-muted-foreground">
+              <span className="text-sm tabular-nums text-muted-foreground">{_copy("copy.b93ceb710a1d", { defaultValue: "under $10" })}</span>
+              <span className="block text-xs tabular-nums text-muted-foreground">
                 <DhbAmount amount="< 10,000" iconClassName="w-3 h-3" />{_copy("copy.40df4f441d1b", { defaultValue: " · ×1 weight" })}</span>
             </div>
           </div>

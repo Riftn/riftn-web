@@ -226,7 +226,7 @@ export function GatedMedia({ gate, preview, className, children }: GatedMediaPro
       ) : (
         panel(
           <Lock className="h-7 w-7 text-white" />,
-          _copy("copy.490f4babbf34", { defaultValue: "Holdings Required" }),
+          _copy("copy.490f4babbf34", { defaultValue: "Holdings required" }),
           <>{_copy("copy.b8d42680be12", { defaultValue: "Must be holding" })}<DhbAmount amount={formatCompact(Number(gate.lockedPrice))} currency={gate.lockedCurrency} iconClassName="h-3.5 w-3.5" />
           </>,
           () => setShowLockedDrawer(true),

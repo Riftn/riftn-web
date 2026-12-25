@@ -26,8 +26,6 @@ import { getCustomLogo } from '@/components/app/radio/RadioStationCard';
 import { RadioFavoriteButton } from '@/components/app/radio/RadioFavorites';
 import { getCountryFlag, getPrimaryTags, type RadioStation } from '@/lib/api/radio-browser';
 
-const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
-
 export function RadioStage({ station, onNext }: { station: RadioStation; onNext?: () => void }) {
   const { t: _copy } = _useCopy();
   const { currentStation, isPlaying, isLoading, play, togglePlayPause } = useRadioPlayer();
@@ -37,14 +35,7 @@ export function RadioStage({ station, onNext }: { station: RadioStation; onNext?
   const onAir = isCurrent && isPlaying;
   const logo = logoFailed ? null : getCustomLogo(station.name) || station.favicon || null;
   const tags = getPrimaryTags(station.tags, 3);
-  const quality = [station.bitrate > 0 ? `${station.bitrate} kbps` : '', station.codec].filter(Boolean).join(' · ');
-
-  const facts = [
-    { label: _copy('music.country', { defaultValue: 'Country' }), value: station.country ? `${getCountryFlag(station.countrycode)} ${station.country}` : '' },
-    { label: _copy('music.quality', { defaultValue: 'Quality' }), value: quality },
-    { label: _copy('music.votes', { defaultValue: 'Votes' }), value: station.votes ? compact.format(station.votes) : '' },
-    { label: _copy('music.plays', { defaultValue: 'Plays' }), value: station.clickcount ? compact.format(station.clickcount) : '' },
-  ].filter(fact => fact.value);
+  const facts = [station.country ? `${getCountryFlag(station.countrycode)} ${station.country}` : '', ...tags].filter(Boolean).join(' · ');
 
   const listen = () => (isCurrent ? togglePlayPause() : play(station));
 
@@ -77,14 +68,9 @@ export function RadioStage({ station, onNext }: { station: RadioStation; onNext?
               {onAir ? _copy('music.onAir', { defaultValue: 'On air' }) : _copy('music.liveRadio', { defaultValue: 'Live radio' })}
             </span>
             <h3>{station.name}</h3>
-            {tags.length > 0 && <div data-radio-stage-tags>{tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
+            {facts && <p data-radio-stage-facts>{facts}</p>}
           </div>
         </div>
-        {facts.length > 0 && (
-          <dl data-radio-stage-facts>
-            {facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
-          </dl>
-        )}
         <div data-radio-stage-actions>
           <button type="button" data-radio-stage-listen onClick={listen}>
             {isCurrent && isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : onAir ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}

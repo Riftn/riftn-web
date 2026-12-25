@@ -64,7 +64,7 @@ function DepinStatsStrip() {
         ['statVerified', stats ? formatBytes(stats.totalVerifiedBytes) : null],
       ].map(([labelKey, value]) => (
         <div key={labelKey} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-500">{t(`depin.${labelKey}`)}</p>
+          <p className="text-xs font-semibold text-zinc-500">{t(`depin.${labelKey}`)}</p>
           <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-white">
             {isLoading ? <Loader2 className="h-5 w-5 animate-spin text-zinc-500" /> : value ?? '—'}
           </p>
@@ -161,7 +161,7 @@ function BecomeANodePanel() {
         <div>
           <div className="flex items-center justify-between gap-4">
             <h3 className="text-xl font-semibold text-white">{t('depin.yourNode')}</h3>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   node.status === 'online' ? 'bg-emerald-400' : 'bg-amber-400'
@@ -173,19 +173,19 @@ function BecomeANodePanel() {
 
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-zinc-500">
+              <dt className="text-xs font-semibold text-zinc-500">
                 {t('depin.storedThisSession')}
               </dt>
               <dd className="mt-1 text-lg font-semibold text-white">{formatBytes(node.storedBytes)}</dd>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-zinc-500">{t('depin.verifiedBytes')}</dt>
+              <dt className="text-xs font-semibold text-zinc-500">{t('depin.verifiedBytes')}</dt>
               <dd className="mt-1 text-lg font-semibold text-white">
                 {ledger(me ? formatBytes(me.verifiedBytes) : null)}
               </dd>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-zinc-500">
+              <dt className="text-xs font-semibold text-zinc-500">
                 {t('depin.totalStoredLedger')}
               </dt>
               <dd className="mt-1 text-lg font-semibold text-white">
@@ -200,7 +200,7 @@ function BecomeANodePanel() {
               ] as const
             ).map(([key, value]) => (
               <div key={key} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-zinc-500">{t(`depin.${key}`)}</dt>
+                <dt className="text-xs font-semibold text-zinc-500">{t(`depin.${key}`)}</dt>
                 <dd className="mt-1 text-lg font-semibold text-white">{ledger(value)}</dd>
               </div>
             ))}
@@ -402,7 +402,7 @@ export default function DePinPage() {
                 transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
                 className="relative z-10 max-w-2xl"
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                <p className="text-xs font-semibold text-zinc-400">
                   {t('depin.heroEyebrow')}
                 </p>
                 <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.96] tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">

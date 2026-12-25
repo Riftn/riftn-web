@@ -95,11 +95,11 @@ export function DebateForm({ draft, change, me, onSignIn, onCreated, submitLabel
       <div className="flex flex-col gap-2 pt-1">
         <p className="text-[13px] font-semibold">{t('debates.options', { defaultValue: 'Options' })}</p>
         <label className="flex items-center justify-between gap-3 text-[14px]">
-          <span>{t('debates.optModerator', { defaultValue: 'Moderator' })}<span className="block text-[12px] opacity-70">{t('debates.optModeratorHint', { defaultValue: 'Someone runs the debate and keeps time' })}</span></span>
+          <span>{t('debates.optModerator', { defaultValue: 'Moderator' })}</span>
           <Switch checked={moderator} onCheckedChange={on => change({ moderator: on })} />
         </label>
         <label className="flex items-center justify-between gap-3 text-[14px]">
-          <span>{t('debates.optVotes', { defaultValue: 'Audience votes' })}<span className="block text-[12px] opacity-70">{t('debates.optVotesHint', { defaultValue: 'Listeners vote on who won' })}</span></span>
+          <span>{t('debates.optVotes', { defaultValue: 'Audience votes' })}</span>
           <Switch checked={votes} onCheckedChange={on => change({ votes: on })} />
         </label>
         <div className="flex flex-col gap-1.5">

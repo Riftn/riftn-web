@@ -294,7 +294,7 @@ export function SoundboardPanel({
                 : 'text-white/50 hover:text-white hover:bg-white/10'
             )}
           >
-            {showCustom ? _copy("copy.1f43948106d1", { defaultValue: "Built-in" }) : _copy("copy.fb57e7863d72", { defaultValue: "My Sounds" })}
+            {showCustom ? _copy("copy.1f43948106d1", { defaultValue: "Built-in" }) : _copy("copy.fb57e7863d72", { defaultValue: "My sounds" })}
           </Button>
           )}
           {onToggleCollapsed ? (
@@ -348,6 +348,7 @@ export function SoundboardPanel({
             return (
               <div key={effect.id} className="relative">
                 <button
+                  aria-pressed={isPlaying}
                   type="button"
                   onClick={() => playBuiltIn(effect)}
                   className={cn(
@@ -404,7 +405,7 @@ export function SoundboardPanel({
               <Upload className="w-4 h-4" />
             )}
             <span className="text-xs">
-              {isUploading ? _copy("copy.72cb29c90ccd", { defaultValue: "Uploading..." }) : _copy("copy.1cae8c565861", { defaultValue: "Upload Sound ({{value1}}/{{value2}})", value1: customSounds.length, value2: MAX_CUSTOM_SOUNDS })}
+              {isUploading ? _copy("copy.72cb29c90ccd", { defaultValue: "Uploading..." }) : _copy("copy.1cae8c565861", { defaultValue: "Upload sound ({{value1}}/{{value2}})", value1: customSounds.length, value2: MAX_CUSTOM_SOUNDS })}
             </span>
           </button>
 
@@ -423,6 +424,7 @@ export function SoundboardPanel({
                 return (
                   <div key={sound.path} className="relative group">
                     <button
+                      aria-pressed={isPlaying}
                       type="button"
                       onClick={() => playCustomSound(sound)}
                       className={cn(

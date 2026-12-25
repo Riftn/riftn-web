@@ -45,7 +45,7 @@ export function ProfileFollowButton({ profile, apiProfile, isViewingOwnProfile, 
                       ) : (
                         <UserPlus className="w-4 h-4" />
                       )}
-                      {isTargetPrivate ? _copy("copy.59f03d642b41", { defaultValue: "Request" }) : apiProfile?.followsYou ? _copy("copy.fd3fdb5a65ea", { defaultValue: "Follow Back" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
+                      {isTargetPrivate ? _copy("copy.59f03d642b41", { defaultValue: "Request" }) : apiProfile?.followsYou ? _copy("copy.fd3fdb5a65ea", { defaultValue: "Follow back" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
                     </Button>
                   )}
                   {isFollowing && (

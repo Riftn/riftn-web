@@ -270,9 +270,10 @@ export function StageTTS() {
         {/* Custom voices section */}
         {customVoices.length > 0 && !search && (
           <div className="space-y-1">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider">{t('stages.yourVoices')}</p>
+            <p className="text-xs text-white/55">{t('stages.yourVoices')}</p>
             {customVoices.map((cv) => (
               <button
+                aria-pressed={selectedVoice === cv.elevenlabs_voice_id}
                 key={cv.elevenlabs_voice_id}
                 onClick={() => setSelectedVoice(cv.elevenlabs_voice_id)}
                 className={cn(

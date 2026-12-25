@@ -204,7 +204,7 @@ export default function VideoGenNode({ id, data, selected }: NodeProps<FlowNode>
         {(capturing || data.capturedFrameUrl) && (
           <div className="absolute right-2 top-2 flex items-center gap-1">
             {capturing ? (
-              <span className="flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[10px] text-white backdrop-blur"><Loader2 size={11} className="animate-spin" /> {t('creatorFlow.capturing')}</span>
+              <span className="flex items-center gap-1 rounded-lg bg-black/70 px-2 py-0.5 text-[10px] text-white backdrop-blur"><Loader2 size={11} className="animate-spin" /> {t('creatorFlow.capturing')}</span>
             ) : (
               <img src={data.capturedFrameUrl as string} alt="" className="h-9 w-14 rounded-md border border-white/30 object-cover shadow" title={t('creatorFlow.capturedFrame')} />
             )}
@@ -247,7 +247,7 @@ export default function VideoGenNode({ id, data, selected }: NodeProps<FlowNode>
               disabled={busy || isRunning}
               title={t('creatorFlow.generate')}
               className={cn(
-                'flex h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold backdrop-blur-xl transition',
+                'flex h-7 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold backdrop-blur-xl transition',
                 busy || isRunning ? 'border-white/10 bg-white/5 text-white/40' : 'border-white/20 bg-white text-black hover:bg-zinc-200',
               )}
             >

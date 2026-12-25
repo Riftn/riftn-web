@@ -130,7 +130,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
 
   return (
     <div data-poll-card data-poll-variant={variant} className={shorts ? 'space-y-2.5' : 'rounded-xl bg-white/5 border border-white/10 p-4 space-y-3 mt-2'} data-no-navigate onClick={e => e.stopPropagation()}>
-      {shorts && <p className="text-xs font-bold uppercase tracking-[0.14em] opacity-60">{_copy('shorts.pollKicker', { defaultValue: 'Poll' })}</p>}
+      {shorts && <p className="text-xs font-bold opacity-60">{_copy('shorts.pollKicker', { defaultValue: 'Poll' })}</p>}
       <div className={cn('flex items-start justify-between gap-2', shorts && 'pb-1.5')}>
         <p className={shorts ? 'text-[26px] font-extrabold leading-[1.18] tracking-[-0.02em] [text-wrap:balance]' : 'text-white font-medium text-sm leading-snug'}>
           {translatedPoll?.question ?? poll.question}
@@ -143,7 +143,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
             onClick={() => closePollMutation.mutate(tokenId)}
             disabled={closePollMutation.isPending}
             className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors shrink-0 disabled:opacity-50"
-          >{_copy("copy.4ec3bcbd2739", { defaultValue: "Close Poll" })}</button>
+          >{_copy("copy.4ec3bcbd2739", { defaultValue: "Close poll" })}</button>
         )}
       </div>
 

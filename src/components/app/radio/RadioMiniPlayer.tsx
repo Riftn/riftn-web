@@ -302,8 +302,8 @@ export function RadioMiniPlayer() {
               {/* Station Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-zinc-400 uppercase tracking-wider">
-                    {isLoading ? _copy("copy.5f04ae9ed6a8", { defaultValue: "Connecting..." }) : _copy("copy.8b2ae991573c", { defaultValue: "Now Playing" })}
+                  <span className="text-xs text-zinc-400">
+                    {isLoading ? _copy("copy.5f04ae9ed6a8", { defaultValue: "Connecting..." }) : _copy("copy.8b2ae991573c", { defaultValue: "Now playing" })}
                   </span>
                   <span className="text-sm">{countryFlag}</span>
                 </div>

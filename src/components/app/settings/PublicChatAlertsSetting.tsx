@@ -65,17 +65,10 @@ export function PublicChatAlertsSetting() {
 
   const title = t('settings.publicChatAlerts', 'Public chat');
 
-  const description = !enabled
-    ? t(
-        'settings.publicChatAlertsDesc',
-        'Get told when the public chat is talking while you’re in another tab',
-      )
-    : !browserNotificationsOn
-      ? t(
-          'settings.publicChatAlertsNeedsBrowser',
-          'Turn on browser notifications above for these to arrive',
-        )
-      : t('settings.publicChatAlertsOnDesc', 'Busy stretches arrive as one combined alert');
+  // Only when something is in the way: the switch says the rest.
+  const description = enabled && !browserNotificationsOn
+    ? t('settings.publicChatAlertsNeedsBrowser', 'Turn on browser notifications above for these to arrive')
+    : undefined;
 
   const options = RATE_STEPS.map((n) => ({
     value: String(n),
@@ -112,12 +105,6 @@ export function PublicChatAlertsSetting() {
               options={options}
             />
           </div>
-          <p className="mt-2 text-xs text-zinc-500">
-            {t(
-              'settings.publicChatAlertsRateHint',
-              'Nothing is lost when the room is busier than this. The messages are held and arrive together on the next alert.',
-            )}
-          </p>
         </div>
       )}
     </div>

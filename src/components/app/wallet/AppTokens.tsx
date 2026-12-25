@@ -162,7 +162,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
               </Button>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-zinc-500 mb-1">{t('appTokens.history')}</p>
+              <p className="text-xs text-zinc-500 mb-1">{t('appTokens.history')}</p>
               {data?.entries?.length ? (
                 <div className="divide-y divide-white/5">
                   {data.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}

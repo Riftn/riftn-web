@@ -91,10 +91,10 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
           <DrawerTitle className="text-white text-lg">{_copy("copy.30f4d96b8d72", { defaultValue: "Skippable sections" })}</DrawerTitle>
         </DrawerHeader>
 
-        <p className="text-xs text-zinc-500 mb-3">{_copy("copy.b5f85f952b0b", { defaultValue: "Mark a sponsor read or intro and everyone with skipping on jumps past it. Let the video run. Tap Start when it begins and End when it stops." })}</p>
+        <p className="text-xs text-zinc-500 mb-3">{_copy("copy.b5f85f952b0b", { defaultValue: "Tap Start when the sponsor bit begins and End when it stops." })}</p>
 
         {/* Mark */}
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3 space-y-3">
+        <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 space-y-3">
           <div className="flex items-center gap-2">
             <Button
               size="sm"
@@ -118,6 +118,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
           <div className="flex flex-wrap gap-1.5">
             {SEGMENT_CATEGORIES.map((value) => (
               <button
+                aria-pressed={category === value}
                 key={value}
                 onClick={() => setCategory(value)}
                 className={cn(

@@ -148,7 +148,7 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     nft.mintername ||
     nft.creator?.display_name ||
     nft.creator?.username ||
-    _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" });
+    _translateCopy("copy.056823642989", { defaultValue: "Unknown creator" });
 
   // Build canonical avatar URL using minter address
   const minterAddress = nft.minter || nft.creator?.id || '';
@@ -403,7 +403,7 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     nft.mintername ||
     nft.creator?.display_name ||
     nft.creator?.username ||
-    _translateCopy("copy.dc03dee626ea", { defaultValue: "Unknown Streamer" });
+    _translateCopy("copy.dc03dee626ea", { defaultValue: "Unknown streamer" });
 
   // Build canonical avatar URL using minter address
   const minterAddress = nft.minter || nft.creator?.id || '';
@@ -427,7 +427,7 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     type: 'live',
     streamer,
     avatar,
-    title: nft.name || nft.title || _translateCopy("copy.7975f2a611d0", { defaultValue: "Live Stream" }),
+    title: nft.name || nft.title || _translateCopy("copy.7975f2a611d0", { defaultValue: "Live stream" }),
     game: category || 'Just Chatting',
     viewers: formatViews(viewCount).replace(' views', ''),
     thumbnail,
@@ -691,7 +691,7 @@ export function mapApiLiveStreamToLocal(stream: ApiLiveStream, index: number): L
 
   const streamerName = rawAccount?.displayName ||
     rawAccount?.username ||
-    _translateCopy("copy.dc03dee626ea", { defaultValue: "Unknown Streamer" });
+    _translateCopy("copy.dc03dee626ea", { defaultValue: "Unknown streamer" });
 
   const avatar = rawAccount
     ? buildAvatarUrl(rawAccount.address, rawAccount.avatarImageUrl || rawAccount.avatarUrl)

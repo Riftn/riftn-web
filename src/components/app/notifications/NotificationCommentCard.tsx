@@ -158,7 +158,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
             type="button"
             onClick={(e) => { e.stopPropagation(); onEngaged?.(); if (!replyOpen && !draft) setDraft(replyMention(replyTo)); setReplyOpen((v) => !v); }}
             data-active={replyOpen ? '' : undefined}
-            className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('messages.reply', { defaultValue: 'Reply' })}
           >
             <MessageSquare className="h-[17px] w-[17px] shrink-0" />
@@ -169,7 +169,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
             onClick={toggleLike}
             data-active={liked ? '' : undefined}
             aria-pressed={liked}
-            className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('reactionInfo.labels.like', { defaultValue: 'Like' })}
           >
             <PostLikeIcon liked={liked} className={cn('h-[17px] w-[17px] shrink-0', liked && 'fill-current')} />
@@ -178,7 +178,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onEngaged?.(); setTipOpen(true); }}
-            className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('comments.tip', { defaultValue: 'Tip' })}
           >
             <TipGemIcon tipped={false} className="h-[17px] w-[17px]" plainClassName="" />
@@ -190,7 +190,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
               onEngaged?.();
               navigate(`/app/post/${tokenId}?comments=1&comment=${commentId}`);
             }}
-            className="ml-auto flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="ml-auto flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('agents.life.viewPost', { defaultValue: 'View post' })}
             title={t('agents.life.viewPost', { defaultValue: 'View post' })}
           >

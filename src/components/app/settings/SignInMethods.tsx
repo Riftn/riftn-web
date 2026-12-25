@@ -112,7 +112,6 @@ export function SignInMethods() {
           icon={<Phone className="size-5" />}
           title={t('settings.signInWays.phone')}
           description={methods?.phone ?? (methods ? null : t('settings.signInWays.emailFirst'))}
-          info={<p>{t('settings.signInWays.phoneDesc')}</p>}
           action={methods?.phone ? active : methods && !phoneOpen ? (
             <SettingsButton onClick={() => setPhoneOpen(true)}>{t('settings.signInWays.add')}</SettingsButton>
           ) : null}
@@ -166,7 +165,6 @@ export function SignInMethods() {
         description={methods?.telegram?.name
           ? `@${methods.telegram.name}`
           : methods ? null : t('settings.signInWays.emailFirst')}
-        info={<p>{t('settings.signInWays.telegramDesc')}</p>}
         action={!methods ? null : methods.telegram && !methods.telegram.removable ? active : (
           <SettingsButton disabled={busy !== null} onClick={methods.telegram ? removeTelegram : addTelegram}>
             {busy === 'telegram' ? spinner : t(methods.telegram ? 'settings.emailSignInRemove' : 'settings.signInWays.link')}

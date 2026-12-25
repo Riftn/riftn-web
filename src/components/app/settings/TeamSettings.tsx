@@ -597,7 +597,7 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
       ) : (
         <>
           <p className="text-sm text-zinc-400">
-            {t('teamAccess.intro', 'Let people help run your account without sharing your login or wallet. Pick what each person can do. You can change it or remove them any time.')}
+            {t('teamAccess.intro', 'Let people help run your account without sharing your login.')}
           </p>
 
           {invites.length > 0 && (

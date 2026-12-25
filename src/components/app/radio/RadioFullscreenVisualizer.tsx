@@ -312,7 +312,7 @@ export function RadioFullscreenVisualizer({
                   </div>
                   
                   <div>
-                    <p className="text-xs sm:text-sm text-zinc-400 uppercase tracking-wider mb-0.5">{_copy("copy.8b2ae991573c", { defaultValue: "Now Playing" })}</p>
+                    <p className="text-xs sm:text-sm text-zinc-400 mb-0.5">{_copy("copy.8b2ae991573c", { defaultValue: "Now playing" })}</p>
                     <h2 className="text-lg sm:text-2xl font-bold text-white">
                       {currentStation.name}
                     </h2>
@@ -358,6 +358,7 @@ export function RadioFullscreenVisualizer({
               <div className="flex items-center justify-center gap-3">
                 {/* Lava mode toggle */}
                 <button
+                  aria-pressed={lavaMode}
                   onClick={() => setLavaMode(!lavaMode)}
                   className={cn(
                     "w-9 h-9 rounded-xl flex items-center justify-center border transition-colors",

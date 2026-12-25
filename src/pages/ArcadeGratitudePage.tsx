@@ -261,7 +261,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   const canAccept = game.status === 'pending' && !!wallet && wallet !== game.createdBy?.address && (!game.invitee || game.invitee.address === wallet);
   const canCancel = game.status === 'pending' && wallet === game.createdBy?.address;
   const playing = game.status === 'active' && !!game.you;
-  const button = 'flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold disabled:opacity-50';
+  const button = 'flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:opacity-50';
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
@@ -274,8 +274,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
           </div>
           {game.status === 'active' ? (
             <span
-              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${game.yourTurn ? 'text-white' : ''}`}
-              style={game.yourTurn ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : { background: 'rgba(255,255,255,0.08)', color: 'rgb(212 212 216)' }}
+              className={game.yourTurn ? 'shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white' : 'shrink-0 text-xs text-zinc-400'}
+              style={game.yourTurn ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : undefined}
             >
               {game.yourTurn
                 ? t('games.gratitude.chipYourTurn', { defaultValue: 'Your turn · {{time}}', time: clock })
@@ -306,7 +306,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
                   className="rounded-2xl px-3.5 py-2.5 ring-1 ring-white/[0.08]"
                   style={{ background: mine ? 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 22%, transparent)' : 'rgba(255,255,255,0.06)' }}
                 >
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">#{line.n} · {mine ? t('games.gratitude.you', { defaultValue: 'You' }) : labels.who(game, author, wallet)}</p>
+                  <p className="text-[11px] font-medium text-zinc-400">#{line.n} · {mine ? t('games.gratitude.you', { defaultValue: 'You' }) : labels.who(game, author, wallet)}</p>
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-snug text-white">{line.text}</p>
                 </div>
               </div>
@@ -439,8 +439,8 @@ function GameRow({ game, wallet }: { game: GratitudeGame; wallet: string }) {
         </p>
       </div>
       <span
-        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${hot ? 'text-white' : ''}`}
-        style={hot ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : { background: 'rgba(255,255,255,0.08)', color: 'rgb(212 212 216)' }}
+        className={hot ? 'shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white' : 'shrink-0 text-xs text-zinc-400'}
+        style={hot ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : undefined}
       >
         {note}
       </span>
@@ -493,15 +493,15 @@ function Lobby({ wallet }: { wallet: string }) {
     [t('games.gratitude.finished', { defaultValue: 'Finished' }), games.filter((g) => !['active', 'pending'].includes(g.status)).slice(0, 15)],
   ];
   const chip = (active: boolean) => (active
-    ? 'rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black'
-    : 'rounded-full bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-700');
+    ? 'rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black'
+    : 'rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-700');
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-6">
         <section className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
           <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white"><Mail className="h-4 w-4" />{t('games.gratitude.newGame', { defaultValue: 'New game' })}</h2>
-          <div role="tablist" className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-zinc-800 p-1" data-gratitude-mode>
+          <div role="tablist" className="mb-3 grid grid-cols-2 gap-1 rounded-[10px] bg-zinc-800 p-1" data-gratitude-mode>
             {(['friend', 'computer'] as const).map((m) => (
               <button
                 key={m}
@@ -509,7 +509,7 @@ function Lobby({ wallet }: { wallet: string }) {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => setMode(m)}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ${mode === m ? 'bg-white text-black' : 'text-zinc-300 hover:text-white'}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors duration-200 ${mode === m ? 'bg-white text-black' : 'text-zinc-300 hover:text-white'}`}
               >
                 {m === 'friend' ? t('games.gratitude.withFriend', { defaultValue: 'A friend' }) : t('games.gratitude.withComputer', { defaultValue: 'The computer' })}
               </button>
@@ -520,7 +520,7 @@ function Lobby({ wallet }: { wallet: string }) {
               <input
                 value={opponent}
                 onChange={(e) => setOpponent(e.target.value)}
-                placeholder={t('games.gratitude.opponentPlaceholder', { defaultValue: '@username of a friend (empty = open to anyone)' })}
+                placeholder={t('games.gratitude.opponentPlaceholder', { defaultValue: '@username, or empty for anyone' })}
                 className="w-full rounded-xl bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -551,7 +551,7 @@ function Lobby({ wallet }: { wallet: string }) {
               </div>
             </>
           )}
-          <button type="button" disabled={busy} onClick={() => void create()} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => void create()} className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Heart className="h-4 w-4" />}
             {mode === 'computer'
               ? t('games.gratitude.playComputer', { defaultValue: 'Play the computer' })
@@ -562,7 +562,7 @@ function Lobby({ wallet }: { wallet: string }) {
         {isLoading ? <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div> : null}
         {sections.map(([title, list]) => (list.length ? (
           <section key={title} className="flex flex-col gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">{title}</h2>
+            <h2 className="text-sm font-medium text-zinc-400">{title}</h2>
             {list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}
           </section>
         ) : null))}

@@ -4,7 +4,8 @@ Auto-dub worker.
 One job in, one dubbed audio track out. The job carries everything the worker
 needs — the video URL, the translated lines with their timings, the original
 lines for picking a voice sample, a signed upload URL and a callback — so the
-worker holds no database key and no state.
+worker holds no database key. Lines already read are kept on disk until the dub
+is delivered, so one cut off by a restart carries on instead of starting over.
 
 Pipeline, per job:
   1. pull the video, extract mono 24 kHz audio
@@ -21,8 +22,10 @@ runs one job locally for a listen.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -57,6 +60,8 @@ UPLOAD_REFRESH_S = 45 * 60
 MERGE_GAP_S = 0.5
 MERGE_MAX_S = 9.0
 MERGE_MAX_CHARS = 240
+# Lines of a dub nobody came back for are cleared after this.
+KEEP_LINES_S = 7 * 24 * 60 * 60
 
 LANGUAGES = {"ar", "da", "de", "el", "en", "es", "fi", "fr", "he", "hi", "it", "ja", "ko", "ms", "nl", "no", "pl", "pt", "ru", "sv", "sw", "tr", "zh"}
 
@@ -189,6 +194,67 @@ def merge_lines(segments: list[dict]) -> list[dict]:
     return out
 
 
+# ───────────────────────────── finished lines ────────────────────────────
+
+
+# Where the running job keeps its lines, or None to keep nothing.
+_lines_dir: str | None = None
+_samples: dict[str, str] = {}
+
+
+def open_lines(dub_id: Any) -> str | None:
+    """The folder for this dub's finished lines. A retry has a new job id but the
+    same dub id. No cache folder, or one that can't be written, means no reuse."""
+    root = os.environ.get("XDG_CACHE_HOME")
+    if not root or not dub_id:
+        return None
+    base = os.path.join(root, "dub-lines")
+    folder = os.path.join(base, hashlib.sha256(str(dub_id).encode()).hexdigest()[:32])
+    try:
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        os.utime(folder)
+        for name in os.listdir(base):
+            old = os.path.join(base, name)
+            if time.time() - os.path.getmtime(old) > KEEP_LINES_S:
+                shutil.rmtree(old, ignore_errors=True)
+    except OSError as e:
+        print(f"finished lines not kept: {type(e).__name__}")
+        return None
+    return folder
+
+
+def line_path(text: str, ref: str | None, lang: str) -> str:
+    """Named after everything that changes how the line sounds, so an edited
+    translation or another voice sample is read again."""
+    if ref and ref not in _samples:
+        with open(ref, "rb") as f:
+            _samples[ref] = hashlib.sha256(f.read()).hexdigest()
+    key = json.dumps([MODEL, lang, _samples[ref] if ref else None, text])
+    return os.path.join(_lines_dir or "", hashlib.sha256(key.encode()).hexdigest() + ".npy")
+
+
+def read_line(text: str, ref: str | None, lang: str) -> np.ndarray:
+    """The line from an earlier attempt at this dub, or read now and kept."""
+    if not _lines_dir:
+        return synth(text, ref, lang)
+    path = line_path(text, ref, lang)
+    try:
+        return np.load(path, allow_pickle=False)
+    except FileNotFoundError:
+        pass
+    except (OSError, ValueError, EOFError):
+        print("a kept line was unreadable, reading it again")
+    wav = synth(text, ref, lang)
+    try:
+        # Renamed into place, so a stop halfway never leaves half a line.
+        with open(path + ".part", "wb") as f:
+            np.save(f, wav, allow_pickle=False)
+        os.replace(path + ".part", path)
+    except OSError as e:
+        print(f"line not kept: {type(e).__name__}")
+    return wav
+
+
 # ───────────────────────────── synthesis ─────────────────────────────────
 
 
@@ -251,7 +317,7 @@ def speak(text: str, ref: str | None, lang: str) -> np.ndarray:
     pause = np.zeros(int(0.12 * SR), dtype=np.float32)
     out: list[np.ndarray] = []
     for part in split_text(text):
-        wav = synth(part, ref, lang)
+        wav = read_line(part, ref, lang)
         if len(wav):
             out += [wav, pause]
     return np.concatenate(out[:-1]) if out else np.zeros(0, dtype=np.float32)
@@ -353,6 +419,7 @@ def upload_url(job: dict, started: float) -> str:
 
 
 def process(job: dict) -> dict:
+    global _lines_dir
     t0 = time.time()
     lang = str(job["lang"]).lower()
     if lang not in LANGUAGES:
@@ -363,6 +430,12 @@ def process(job: dict) -> dict:
         raise RuntimeError("no lines to dub")
 
     _voices.clear()
+    _samples.clear()
+    _lines_dir = open_lines(job.get("dubId"))
+    if _lines_dir:
+        kept = sum(name.endswith(".npy") for name in os.listdir(_lines_dir))
+        if kept:
+            print(f"carrying on with {kept} lines already read")
     with tempfile.TemporaryDirectory() as tmp:
         video = os.path.join(tmp, "in.mp4")
         with requests.get(job["videoUrl"], stream=True, timeout=120) as r:
@@ -417,6 +490,9 @@ def process(job: dict) -> dict:
             raise RuntimeError(f"upload failed ({up.status_code})")
 
     _voices.clear()
+    # Delivered: a later redo should read every line afresh.
+    if _lines_dir:
+        shutil.rmtree(_lines_dir, ignore_errors=True)
     # The signed URL is .../upload/sign/<bucket>/<path>?token=…; the row wants <path>.
     path = job["path"]
     result = {

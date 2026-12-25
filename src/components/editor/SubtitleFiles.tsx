@@ -51,7 +51,7 @@ export function SubtitleFiles() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <section className="space-y-2 border-b border-white/10 p-3">
-    <h3 className="text-[11px] font-semibold uppercase tracking-wide text-white/50">{_copy("copy.00c90f4b707a", { defaultValue: "SRT / VTT" })}</h3>
+    <h3 className="text-xs font-semibold text-white/50">{_copy("copy.00c90f4b707a", { defaultValue: "SRT / VTT" })}</h3>
     <input ref={input} type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" className="hidden" onChange={event => {
       const file = event.target.files?.[0]; event.target.value = "";
       if (file) void importFile(file);

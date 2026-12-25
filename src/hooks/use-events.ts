@@ -159,7 +159,7 @@ export function useToggleRsvp() {
       return { key, previous, event, guestsKey, guest, me };
     },
     onError: (_error, { eventId }, context) => {
-      toast.error(_translateCopy('events.rsvpFailed', { defaultValue: 'Could not update RSVP' }));
+      toast.error(_translateCopy('events.rsvpFailed', { defaultValue: 'Could not save your answer' }));
       if (!context) return;
       queryClient.setQueryData(context.key, context.previous);
       queryClient.setQueryData<EventRsvp[]>(context.guestsKey, rows => {

@@ -385,6 +385,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">
               <button
+                aria-pressed={tool === 'draw'}
                 type="button"
                 onClick={() => { setPendingText(null); setTool('draw'); }}
                 aria-label={_copy("copy.61517c08b3bf", { defaultValue: "Draw" })}
@@ -398,6 +399,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
                 <Pencil className="w-4 h-4" />
               </button>
               <button
+                aria-pressed={tool === 'text'}
                 type="button"
                 onClick={() => setTool('text')}
                 aria-label={_copy("copy.1b4d10038c32", { defaultValue: "Add text" })}
@@ -415,6 +417,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
             <div className="flex items-center gap-1.5">
               {sizeDots.map((dot, i) => (
                 <button
+                  aria-pressed={sizeStep === i}
                   key={i}
                   type="button"
                   onClick={() => setSizeStep(i)}

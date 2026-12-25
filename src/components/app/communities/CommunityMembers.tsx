@@ -137,16 +137,14 @@ export function CommunityMembers({ members, community, membership, onManage, sho
             <div className="text-white text-sm font-medium">
               {t('communities.manageMembers', { defaultValue: 'Manage members' })}
             </div>
-            <div className="text-zinc-500 text-xs">
-              {pendingMembers.length > 0
-                ? t('communities.pendingRequestsShort', {
-                    defaultValue: '{{count}} request(s) waiting for approval',
-                    count: pendingMembers.length,
-                  })
-                : t('communities.manageMembersHint', {
-                    defaultValue: 'Roles, restrictions, invite links and recent actions',
-                  })}
-            </div>
+            {pendingMembers.length > 0 && (
+              <div className="text-zinc-500 text-xs">
+                {t('communities.pendingRequestsShort', {
+                  defaultValue: '{{count}} request(s) waiting for approval',
+                  count: pendingMembers.length,
+                })}
+              </div>
+            )}
           </div>
           <Button
             size="sm"

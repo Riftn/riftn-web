@@ -27,8 +27,8 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
   return (
     <section data-creator-marketing className="scroll-mt-28">
       <h2 data-cr-heading>{t('creator.marketing.title')}</h2>
-      <p className="mt-1 text-[13px] text-white/70">{t('creator.marketing.intro')}</p>
-      <p className="mt-1 text-[13px] text-white/70">{t('creator.marketing.saved')}</p>
+      
+      
       <MarketingProductImport onUse={(product, sourceUrl) => { setSaved(normalizeMarketingBrief({ ...brief, product: product.name, description: product.description, brand: product.brand || brief.brand, sourceUrl })); setPreview(false); }} />
       {brief.sourceUrl && <p className="mt-3 break-all text-[13px] text-white/70">{t('creator.marketing.import.source')}: {brief.sourceUrl}</p>}
       <div className="mt-5 grid gap-4 sm:grid-cols-2">{(['product', 'description'] as const).map(input)}</div>
@@ -43,7 +43,7 @@ export function MarketingWorkspace({ onPrepare }: { onPrepare: (draft: Generatio
       {!ready && <p className="mt-3 text-[13px] text-white/70">{t('creator.marketing.required')}</p>}
       {preview && ready && <div className="mt-5" aria-live="polite">
         <h3 className="font-semibold">{t('creator.marketing.variants')}</h3>
-        <p className="mt-1 text-[13px] text-white/70">{t('creator.marketing.reviewHint')}</p>
+        
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {MARKETING_FORMATS.map((format) => <article key={format.id} className="min-w-0 rounded-2xl border border-white/15 p-4">
             <h4 className="font-semibold">{t(`creator.marketing.formats.${format.id}`)}</h4>

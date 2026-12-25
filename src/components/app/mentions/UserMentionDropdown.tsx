@@ -203,7 +203,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
   return (
               <div>
               {showHeading && (
-                <p data-mention-group={kind} className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/35">
+                <p data-mention-group={kind} className="px-3 pt-3 pb-1 text-xs font-semibold text-white/55">
                   {heading}
                 </p>
               )}

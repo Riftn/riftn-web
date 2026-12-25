@@ -202,7 +202,7 @@ export default function BooksPage() {
               : tx('friendsOne', { name: f.readers[0]?.displayName || f.readers[0]?.username || '', n: f.chapterNo }),
             <PeopleStack people={f.readers} size={16} />,
           ))
-        : home.classics.map((b) => bookRow(b, `${tx('freeClassic')} · ${tx('chaptersCount', { n: b.chapterCount })}`))}
+        : home.classics.map((b) => bookRow(b, [bookByline(b), tx('chaptersCount', { n: b.chapterCount })].filter(Boolean).join(' · ')))}
     </section>
   ) : null;
 

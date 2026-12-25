@@ -66,8 +66,7 @@ export function LibraryPanel() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto p-3">
-      <PanelHeading>{_copy("copy.dc98456bbe64", { defaultValue: "Generations" })}{running.length > 0 ? _copy("copy.d05a65eb0e67", { defaultValue: " ({{value1}} running)", value1: running.length }) : ''}
-      </PanelHeading>
+      {running.length > 0 && <PanelHeading>{_copy('creator.generationsRunning', { count: running.length })}</PanelHeading>}
 
       <div className="mb-3 grid grid-cols-2 gap-2" role="tablist">
         <button type="button" role="tab" aria-selected={source === 'recent'} onClick={() => setSource('recent')} className={cn('min-h-11 rounded-lg border px-2 text-xs', source === 'recent' ? 'border-white bg-white text-black' : 'border-white/20 text-white/80')}>{_copy('bookmarks.recent')}</button>
@@ -82,7 +81,6 @@ export function LibraryPanel() {
         <AppState
           icon="wand"
           title={_copy("copy.76f613ec06cb", { defaultValue: "Nothing generated yet" })}
-          description={_copy("copy.f61f1f091c1a", { defaultValue: "Anything you make here or in the Creator studio collects in this tab." })}
           size="compact"
           primaryAction={{ label: _copy("copy.4c02b2095c3a", { defaultValue: "Generate something" }), onClick: () => setPanel('generate') }}
         />
@@ -103,9 +101,6 @@ export function LibraryPanel() {
         </ul>
       )}
 
-      {visible.length > 0 && (
-        <p className="mt-3 px-0.5 text-[11px] leading-relaxed text-white/40">{_copy("copy.ec8a1263ecc5", { defaultValue: "Adding a generation imports it into Media and drops it on the timeline at the playhead." })}</p>
-      )}
     </div>
   );
 }
@@ -140,7 +135,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
               );
             if (ok) onCancel();
           }}
-          className="rounded-full border border-white/15 px-2 py-0.5 text-[9px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
+          className="rounded-lg border border-white/15 px-2 py-0.5 text-[9px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
         >{_copy("copy.d4af24be4049", { defaultValue: "Stop waiting" })}</button>
       </div>
     );
@@ -159,7 +154,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
           <button
             type="button"
             onClick={onRetry}
-            className="mt-0.5 rounded-full border border-white/20 px-2 py-0.5 text-[9px] font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
+            className="mt-0.5 rounded-lg border border-white/20 px-2 py-0.5 text-[9px] font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
           >{_copy("copy.bf8a9eab9e7e", { defaultValue: "Reconnect" })}</button>
         )}
       </div>
@@ -215,7 +210,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
             'opacity-100 sm:opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
           )}
         >
-          <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1 backdrop-blur">{_copy("copy.0916231e7bfb", { defaultValue: "View on Creator" })}</span>
+          <span className="rounded-lg border border-white/25 bg-white/15 px-2.5 py-1 backdrop-blur">{_copy("copy.0916231e7bfb", { defaultValue: "View on Creator" })}</span>
         </a>
       ) : (
         <button
@@ -227,7 +222,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
             sending ? 'opacity-100' : 'opacity-100 sm:opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
           )}
         >
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 backdrop-blur">
+          <span className="inline-flex items-center gap-1 rounded-lg border border-white/25 bg-white/15 px-2.5 py-1 backdrop-blur">
             {sending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
             {sending ? _copy('common.cancel') : _copy("copy.8cb184024922", { defaultValue: "Add to timeline" })}
           </span>

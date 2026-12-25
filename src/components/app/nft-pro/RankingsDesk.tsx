@@ -105,7 +105,7 @@ export function RankingsDesk({
               {showRiftn ? (
                 <tr data-riftn-row onClick={() => onOpen(RIFTN)} className="cursor-pointer">
                   <td className="nft-pro-muted2 tabular-nums">·</td>
-                  <td className="text-left"><CollectionCell name={t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' })} image={riftn.image} verified sub={t('nftPro.riftnSub', { defaultValue: '{{minted}} minted · {{listed}} for sale', minted: formatCount(riftn.minted), listed: formatCount(riftn.listed) })} riftn /></td>
+                  <td className="text-left"><CollectionCell name={t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' })} image={riftn.image} verified sub={t('nftPro.riftnSub', { defaultValue: '{{minted}} minted · {{listed}} for sale', minted: formatCount(riftn.minted), listed: formatCount(riftn.listed) })} riftn /></td>
                   <td className="tabular-nums">{priceText(riftn.floor)} <span className="nft-pro-muted2">{riftn.unit}</span></td>
                   <td className="nft-pro-muted2">—</td>
                   <td className="nft-pro-muted2">—</td>
@@ -144,7 +144,7 @@ export function RankingsDesk({
         {/* Phones: one line per collection, floor and change on the right. */}
         <div className="md:hidden">
           {showRiftn ? (
-            <PhoneRow onClick={() => onOpen(RIFTN)} rank="·" name={t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' })} image={riftn.image} verified riftn
+            <PhoneRow onClick={() => onOpen(RIFTN)} rank="·" name={t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' })} image={riftn.image} verified riftn
               sub={t('nftPro.riftnSub', { defaultValue: '{{minted}} minted · {{listed}} for sale', minted: formatCount(riftn.minted), listed: formatCount(riftn.listed) })}
               price={`${priceText(riftn.floor)} ${riftn.unit}`} change={null} />
           ) : null}

@@ -35,7 +35,6 @@ import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { toast } from 'sonner';
 import { ASSISTANT_AVATAR as assistantAvatar } from '@/lib/assistant';
 
-import { formatCount } from '@/lib/format-count';
 interface Message {
   id: string;
   role: 'user' | 'assistant';
@@ -171,11 +170,10 @@ export function PostAIChat({ isOpen, onClose, postContext }: PostAIChatProps) {
   // Generate initial context message
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      const contextDescription = getContextDescription(postContext);
       setMessages([{
         id: 'initial',
         role: 'assistant',
-        content: t('aiChat.welcomePost', { type: postContext.type, context: contextDescription })
+        content: t('aiChat.askPost')
       }]);
     }
   }, [isOpen, postContext]);
@@ -193,25 +191,6 @@ export function PostAIChat({ isOpen, onClose, postContext }: PostAIChatProps) {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [isOpen]);
-
-  const getContextDescription = (ctx: PostContext): string => {
-    switch (ctx.type) {
-      case 'image': {
-        const multiInfo = ctx.imageUrls && ctx.imageUrls.length > 1
-          ? ` This post has ${ctx.imageUrls.length} images, and the user is currently viewing image ${(ctx.activeImageIndex ?? 0) + 1} of ${ctx.imageUrls.length}.`
-          : '';
-        return `It's an image post by @${ctx.author || 'unknown'}${ctx.caption ? `. Caption: "${ctx.caption}"` : ''}${multiInfo}`;
-      }
-      case 'video':
-        return `It's a video titled "${ctx.title || 'a video'}" by ${ctx.author || 'unknown'}`;
-      case 'live':
-        return `It's a live stream by ${ctx.author || 'unknown'}${ctx.title ? ` titled "${ctx.title}"` : ''}${ctx.game ? ` playing ${ctx.game}` : ''}${ctx.viewers ? ` with ${formatCount(ctx.viewers)} viewers` : ''}`;
-      case 'post':
-        return `It's a text post by @${ctx.author || 'unknown'}${ctx.caption ? `: "${ctx.caption}"` : ''}`;
-      default:
-        return '';
-    }
-  };
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;

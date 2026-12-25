@@ -44,7 +44,7 @@ export function QuizEditor({ quiz, onChange, onRemove }: QuizEditorProps) {
   return (
     <div data-quiz-editor className="mb-1 mt-3 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
       <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
-        <span className="text-xs font-semibold uppercase tracking-wider text-white/70">{t('quiz.title', 'Quiz')}</span>
+        <span className="text-xs font-semibold text-white/70">{t('quiz.title', 'Quiz')}</span>
         <button type="button" onClick={onRemove} aria-label={t('quiz.remove', 'Remove quiz')} className="rounded-lg p-1 transition-colors hover:bg-white/10">
           <X className="h-3.5 w-3.5 text-white/50" />
         </button>

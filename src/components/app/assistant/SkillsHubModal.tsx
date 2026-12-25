@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -16,7 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
-import { Wand2, Loader2 } from "lucide-react";
+import { Wand2 } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 import Plus from "@/components/ui/cut-icons/add";
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -130,11 +131,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
             <Wand2 className="w-4 h-4 text-white/80" />
             {t(tab === 'create' ? 'skills.createASkill' : 'skills.skillsLibrary')}
           </DialogTitle>
-          <p className="text-xs text-white/50 mt-1">
-            {tab === 'create'
-              ? t('skills.createHint')
-              : t('skills.libraryHint')}
-          </p>
+          <p className="text-xs text-white/50 mt-1">{t('skills.libraryHint')}</p>
         </DialogHeader>
 
         {tab !== 'create' && (
@@ -174,9 +171,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
 
             <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-3">
               {isLoading ? (
-                <div className="flex items-center justify-center py-12 text-white/50 text-sm">
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" /> {t('skills.loadingSkills')}
-                </div>
+                <PageRowsLoading rows={5} className="py-3" />
               ) : filtered.length === 0 ? (
                 <div className="text-center py-12 text-white/50 text-sm">
                   {t('skills.noneYet')} <button className="underline hover:text-white" onClick={() => setTab('create')}>{t('skills.createTheFirst')}</button>

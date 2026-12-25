@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { FractionPostNumber } from './FractionPostNumber';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -14,7 +15,7 @@ import { tokenLabel } from '@/lib/token-label';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, ImageIcon, HandCoins } from "lucide-react";
+import { ImageIcon, HandCoins } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
 import X from "@/components/ui/cut-icons/close";
@@ -163,9 +164,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
         </div>
 
         {isLoading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-6 h-6 text-white/30 animate-spin" />
-          </div>
+          <PageRowsLoading rows={5} className="py-3" />
         ) : positionsFailed && allPositions.length === 0 ? (
           <div className="rounded-xl border border-white/10 bg-white/5">
             <AppState

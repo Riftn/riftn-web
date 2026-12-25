@@ -1,5 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -36,7 +35,7 @@ const Advertising = () => {
           <Link
             to="/app/ads"
             className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl text-sm font-medium bg-foreground/10 hover:bg-foreground/15 text-foreground border border-foreground/10 transition-colors shrink-0"
-          >{_copy("copy.f6c44bbdae3a", { defaultValue: "Open Ads Manager →" })}</Link>
+          >{_copy("copy.f6c44bbdae3a", { defaultValue: "Open Ads Manager" })}</Link>
         </CardContent>
       </Card>
 

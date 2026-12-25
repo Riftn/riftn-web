@@ -104,12 +104,9 @@ export function ArrivalLookSetting() {
   const initial = (user?.displayName || user?.display_name || user?.username || 'R').trim().charAt(0).toUpperCase();
   return (
     <div data-setting-anchor="arrival-look" ref={ref} className={onScreen ? undefined : 'look-previews-paused'}>
-      <h3 className="font-medium text-zinc-400 text-sm mb-1">{t('settings.arrivalLook.title', 'After you sign in')}</h3>
-      <p className="text-zinc-500 text-xs mb-4">
-        {t('settings.arrivalLook.desc', 'What plays while your account loads, before your picture lands on the page. On this device.')}
-      </p>
+      <h3 className="font-medium text-zinc-400 text-sm mb-3">{t('settings.arrivalLook.title', 'Loading screen')}</h3>
       <LookCarousel
-        label={t('settings.arrivalLook.title', 'After you sign in')}
+        label={t('settings.arrivalLook.title', 'Loading screen')}
         activeIndex={Math.max(0, ARRIVAL_LOOKS.indexOf(current))}
         desktopCols="sm:grid-cols-5"
       >

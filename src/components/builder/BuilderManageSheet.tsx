@@ -185,7 +185,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
             </>
           ) : (
             <>
-              <p className="text-xs text-muted-foreground">{t('builder.manage.publishHint')}</p>
+              
               <Button
                 size="sm"
                 disabled={busy !== null || project.version < 1}

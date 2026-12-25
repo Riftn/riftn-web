@@ -20,10 +20,8 @@
 }
 [data-live-audience-label] {
   margin-bottom: 4px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
   color: var(--stage-muted, #9a9aa2);
 }
 

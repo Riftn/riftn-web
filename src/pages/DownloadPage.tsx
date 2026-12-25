@@ -429,7 +429,7 @@ export default function DownloadPage() {
           </a>
         )}
 
-        <p className="mt-[clamp(0.75rem,2.2vh,1.25rem)] font-mono text-[11px] tracking-wider text-white/55 sm:text-xs">
+        <p className="mt-[clamp(0.75rem,2.2vh,1.25rem)] text-[11px] text-white/55 sm:text-xs">
           {installedHere && desktopApp ? `v${desktopApp.version}` : view.meta}
         </p>
         {!installedHere && view.hint ? (

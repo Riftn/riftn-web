@@ -36,7 +36,7 @@ export const POVR_TIERS: PovrTierInfo[] = [
 ];
 
 /** Users below the 10k DHB badge floor. */
-export const NO_BADGE_TIER = { name: 'none', get label() { return _translateCopy("copy.6883cefe9094", { defaultValue: "No Badge" }); } };
+export const NO_BADGE_TIER = { name: 'none', get label() { return _translateCopy("copy.6883cefe9094", { defaultValue: "No badge" }); } };
 
 export function tierLabel(name: string): string {
   return name === 'none' ? NO_BADGE_TIER.label : canonicalTierName(name);

@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -229,9 +230,7 @@ export default function PayWithCoinSheet({
         ) : (<>
         <div className="mt-3 flex max-h-[46vh] flex-col gap-1.5 overflow-y-auto [scrollbar-width:none]">
           {(!preview && coinsQuery.isLoading) || (balancesQuery.isLoading && !coins.length) ? (
-            <div className="flex items-center justify-center py-8 text-zinc-400">
-              <Loader2 className="h-5 w-5 animate-spin" />
-            </div>
+            <PageRowsLoading rows={3} round className="py-3" />
           ) : coins.length === 0 ? null : (
             coins.map((coin) => {
               const key = coinKey(coin);
@@ -240,6 +239,7 @@ export default function PayWithCoinSheet({
               const isPicked = key === picked;
               return (
                 <button
+                  aria-pressed={isPicked}
                   key={key}
                   type="button"
                   disabled={busy || (!ok && !balancesQuery.isLoading)}
@@ -256,7 +256,7 @@ export default function PayWithCoinSheet({
                       {coin.symbol}
                       <span className="text-[12px] font-semibold text-zinc-400">{COIN_CHAIN_NAMES[coin.chainId]}</span>
                       {best && coinKey(best) === key && (
-                        <span className="rounded-md bg-emerald-400 px-1.5 py-px text-[10px] font-extrabold uppercase tracking-wide text-emerald-950">
+                        <span className="rounded-md bg-emerald-400 px-1.5 py-px text-[11px] font-extrabold text-emerald-950">
                           {t('coinPay.best', { defaultValue: 'Best' })}
                         </span>
                       )}

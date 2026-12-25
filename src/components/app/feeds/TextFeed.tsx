@@ -79,7 +79,7 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
       <AppState
         icon={feed.isError ? 'notifications' : 'search'}
         title={feed.isError ? t('textFeed.errorTitle', 'Posts could not load') : t('textFeed.emptyTitle', 'No text posts yet')}
-        description={feed.isError ? t('textFeed.errorBody', 'Try loading the text feed again.') : t('textFeed.emptyBody', 'Text posts will appear here.')}
+        description={feed.isError ? t('textFeed.errorBody', 'Try loading the text feed again.') : undefined}
         kind={feed.isError ? 'error' : 'empty'}
         size="page"
         primaryAction={feed.isError ? { label: t('common.tryAgain', 'Try again'), onClick: () => refetch(), icon: <RefreshCw /> } : undefined}

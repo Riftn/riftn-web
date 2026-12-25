@@ -288,8 +288,8 @@ function checkCapability(): Capability {
       ok: false,
       reason: _translateCopy("copy.752f425c6767", { defaultValue: "WEBGL2 UNAVAILABLE" }),
       detail: gpu.webgl
-        ? _translateCopy("copy.95d655080861", { defaultValue: "This browser reports WebGL 1 only. The game requires WebGL 2. Updating the browser or the graphics driver usually resolves it." })
-        : _translateCopy("copy.2aabc130ed35", { defaultValue: "No WebGL context at all. Hardware acceleration is most likely disabled in the browser settings." }),
+        ? _translateCopy("copy.95d655080861", { defaultValue: "Update your browser to play this game." })
+        : _translateCopy("copy.2aabc130ed35", { defaultValue: "This browser can't show 3D. Turn on hardware acceleration in its settings." }),
     };
   }
 
@@ -300,7 +300,7 @@ function checkCapability(): Capability {
     return {
       ok: false,
       reason: '',
-      detail: _translateCopy('arcade.slowBody', { defaultValue: 'This browser is not using your graphics card. Turn on hardware acceleration in its settings and restart it, or try the game anyway.' }),
+      detail: _translateCopy('arcade.slowBody', { defaultValue: 'This browser isn\'t using your graphics card. Turn on hardware acceleration in its settings, or play anyway.' }),
       canTry: true,
     };
   }

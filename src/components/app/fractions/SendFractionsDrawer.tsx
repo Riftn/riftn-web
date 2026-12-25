@@ -170,7 +170,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
           </DrawerDescription>
         </DrawerHeader>
 
-        <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-2.5">
+        <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-lg overflow-hidden bg-white/5 shrink-0">
             <FractionThumb tokenId={tokenId} imageUrl={post?.imageUrl ?? null} title={post?.title ?? null} postType={post?.type ?? null} width={96} />
           </div>
@@ -192,7 +192,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
         )}
 
         <div className="flex flex-col gap-2 pt-4">
-          <span className="text-zinc-500 text-xs font-medium uppercase tracking-wide px-1">{t('fractions.giftTo', 'To')}</span>
+          <span className="text-zinc-500 text-xs font-medium px-1">{t('fractions.giftTo', 'To')}</span>
           {to ? (
             <div className="rounded-xl border border-white/10 bg-white/5">
               <PersonRow

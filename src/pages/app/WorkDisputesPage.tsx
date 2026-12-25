@@ -108,7 +108,7 @@ export default function WorkDisputesPage() {
                 as 42 hex characters the arbiter has to eyeball. */}
             {v.workerAddr?.length === 42 && (
               <div className="flex items-center gap-2 mt-3 mb-1">
-                <span className="text-[11px] uppercase tracking-wide text-white/40">{t('work.paying')}</span>
+                <span className="text-xs text-white/55">{t('work.paying')}</span>
                 <WorkUser address={v.workerAddr.toLowerCase()} showAddress />
               </div>
             )}
@@ -165,7 +165,7 @@ const inputCls = 'w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-[11px] uppercase tracking-wide text-white/40">{label}</span>
+      <span className="text-xs text-white/55">{label}</span>
       <div className="mt-1">{children}</div>
     </label>
   );

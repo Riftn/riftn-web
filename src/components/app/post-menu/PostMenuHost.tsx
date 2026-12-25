@@ -248,7 +248,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     void copyMedia(media.url, media.kind).then(
       (result) => toast.success(result === 'image'
         ? (media.kind === 'gif' ? t('chatHold.gifCopied', 'GIF copied') : t('chatHold.imageCopied', 'Image copied'))
-        : media.kind === 'video' ? t('postOptions.videoLinkCopied', 'Video link copied') : t('chatHold.mediaLinkCopied', 'Link copied')),
+        : media.kind === 'video' ? t('postOptions.videoLinkCopied', 'Link copied') : t('chatHold.mediaLinkCopied', 'Link copied')),
       () => toast.error(t('chatHold.copyFailed', "Couldn't copy")),
     );
   }, [target.media, t]);
@@ -279,7 +279,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     });
     add(canQuotePost(tokenId, target.visibility, target.quotePolicy, isOwn) && { key: 'quote', label: t('postStage.quote', 'Quote'), icon: <Quote />, hint: 'Q', onSelect: quote });
     add(!isOwn && !!target.authorId && !target.noTip && {
-      key: 'tip', label: t('postOptions.sendTip', 'Send Tip'), icon: <Diamond />, hint: 'T',
+      key: 'tip', label: t('postOptions.sendTip', 'Send tip'), icon: <Diamond />, hint: 'T',
       onSelect: () => { if (needLogin()) return; if (target.actions?.tip) target.actions.tip(); else { setTipUsed(true); setSheet('tip'); } },
     });
     add({
@@ -304,7 +304,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     });
     add({
       key: 'copy-link', label: t('postOptions.copyLink', 'Copy link'), icon: <Link2 />, hint: 'L', divided: !media,
-      onSelect: () => { void copy(link(), t('postOptions.postUrlCopied', 'Post link copied')).then((ok) => { if (ok) trackLinkCopy(target.id, walletAddress, linkCopyCount); }); },
+      onSelect: () => { void copy(link(), t('postOptions.postUrlCopied', 'Link copied')).then((ok) => { if (ok) trackLinkCopy(target.id, walletAddress, linkCopyCount); }); },
     });
     add(!!target.screenshot && tokenId > 0 && {
       key: 'screenshot', label: t('postShot.post', 'Screenshot post'), icon: <Camera />, onSelect: () => openPostShot({ tokenId }),
@@ -320,8 +320,8 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
       onSelect: () => { navigator.share({ url: link() }).catch(() => {}); },
     });
     add(!!target.actions?.askAI && { key: 'ai', label: t('postOptions.aiOverview', 'AI overview'), icon: <AssistantNavIcon />, onSelect: () => target.actions!.askAI!() });
-    add(!!target.actions?.seeEngagements && { key: 'engagements', label: t('copy.f5ab429b0727', 'See Engagements'), icon: <Stats />, onSelect: () => target.actions!.seeEngagements!() });
-    add({ key: 'info', label: t('postInfo.title', 'Post Info'), icon: <Info />, hint: 'I', onSelect: () => openPostInfo(navigate, target.id) });
+    add(!!target.actions?.seeEngagements && { key: 'engagements', label: t('copy.f5ab429b0727', 'See engagements'), icon: <Stats />, onSelect: () => target.actions!.seeEngagements!() });
+    add({ key: 'info', label: t('postInfo.title', 'Post info'), icon: <Info />, hint: 'I', onSelect: () => openPostInfo(navigate, target.id) });
 
     // SuperPowers: a gift on somebody else's post, a boost on your own.
     if (canGiftBoost && tokenId > 0) {
@@ -356,7 +356,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
         onSelect: () => { if (needLogin()) return; markNotInterested(open?.point ?? null); },
       });
       add({
-        key: 'mute', label: t('postOptions.muteCreator', 'Mute creator'), icon: <VolumeX />,
+        key: 'mute', label: t('postOptions.muteCreator', 'Mute account'), icon: <VolumeX />,
         onSelect: () => { if (needLogin()) return; muteAuthor(target.authorId!, authorName); },
       });
       add({

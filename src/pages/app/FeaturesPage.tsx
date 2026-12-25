@@ -11,7 +11,7 @@ import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import i18n from '@/i18n';
 import { formatRelativeTime } from '@/i18n/date-locale';
-import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Feature Requests Page
  * =====================
@@ -77,32 +77,7 @@ import { dehubLinkFor } from '@/lib/dehub-links';
 import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
 import { useProfileAvatar } from '@/hooks/use-profile-avatar-cache';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { supabase } from '@/integrations/supabase/client';
-import {
-  useFeatureRequests,
-  useFeatureRequest,
-  useShippedFeatures,
-  useInProgressFeatures,
-  useOptionFeatures,
-  useNotFeasibleFeatures,
-  useUserVotes,
-  useFeatureCounts,
-  useSubmitFeatureRequest,
-  useVoteFeatureRequest,
-  useEditFeatureRequest,
-  useDeleteFeatureRequest,
-  useSetFeatureStatus,
-  useSetFeaturePrivate,
-  usePrivateFeatureRequests,
-  useFeatureDeviceInfoIds,
-  isFeatureStatusEditor,
-  CATEGORY_LABELS,
-  type FeatureCategory,
-  type FeatureSort,
-  type FeatureStatus,
-  type FeatureRequest,
-  useFeatureRequestsByIds,
-} from '@/hooks/use-feature-requests';
+import { useFeatureRequests, useFeatureRequest, useShippedFeatures, useInProgressFeatures, useOptionFeatures, useNotFeasibleFeatures, useUserVotes, useFeatureCounts, useSubmitFeatureRequest, useVoteFeatureRequest, useEditFeatureRequest, useDeleteFeatureRequest, useSetFeatureStatus, useSetFeaturePrivate, usePrivateFeatureRequests, useFeatureDeviceInfoIds, isFeatureStatusEditor, CATEGORY_LABELS, type FeatureCategory, type FeatureSort, type FeatureRequest, useFeatureRequestsByIds } from '@/hooks/use-feature-requests';
 import { savedRequestsForSection, toggleSavedRequest, useSavedRequests } from '@/lib/build-saved';
 import Bookmark from "@/components/ui/cut-icons/save";
 import {
@@ -557,7 +532,7 @@ function FeatureCard({
                         disabled={statusMutation.isPending}
                         className="flex items-center gap-2 w-full px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <QueuedIcon className="w-3.5 h-3.5" />{_copy("copy.63eb38b938b8", { defaultValue: "Mark Queued" })}</button>
+                        <QueuedIcon className="w-3.5 h-3.5" />{_copy("copy.63eb38b938b8", { defaultValue: "Mark queued" })}</button>
                     )}
                     {!isShipped && (
                       <button
@@ -566,7 +541,7 @@ function FeatureCard({
                         disabled={statusMutation.isPending}
                         className="flex items-center gap-2 w-full px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
                       >
-                        <ShippedIcon className="w-3.5 h-3.5" />{_copy("copy.2fffca525795", { defaultValue: "Mark Shipped" })}</button>
+                        <ShippedIcon className="w-3.5 h-3.5" />{_copy("copy.2fffca525795", { defaultValue: "Mark shipped" })}</button>
                     )}
                     <button
                       type="button"
@@ -574,7 +549,7 @@ function FeatureCard({
                       disabled={statusMutation.isPending}
                       className="flex items-center gap-2 w-full px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/10 hover:text-white transition-colors"
                     >
-                      <NotFeasibleIcon className="w-3.5 h-3.5" />{isNotFeasible ? _copy("copy.0d24977e6943", { defaultValue: "Edit reason" }) : _copy("copy.465fe84f18fc", { defaultValue: "Mark Not feasible" })}</button>
+                      <NotFeasibleIcon className="w-3.5 h-3.5" />{isNotFeasible ? _copy("copy.0d24977e6943", { defaultValue: "Edit reason" }) : _copy("copy.465fe84f18fc", { defaultValue: "Mark not feasible" })}</button>
                     {(isQueued || isShipped || isNotFeasible) && (
                       <button
                         type="button"
@@ -666,7 +641,7 @@ function FeatureCard({
           />
           <div className="flex gap-2">
             <Button size="sm" variant="glass" onClick={saveNotFeasible} disabled={statusMutation.isPending}>
-              {statusMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : _copy("copy.465fe84f18fc", { defaultValue: "Mark Not feasible" })}
+              {statusMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : _copy("copy.465fe84f18fc", { defaultValue: "Mark not feasible" })}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setReasonDraft(null)}>{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
           </div>
@@ -1030,7 +1005,6 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
       onDrop={e => { e.preventDefault(); setDragging(false); addFiles(Array.from(e.dataTransfer.files)); }}>
       <h2 className="text-base sm:text-lg font-semibold text-white mb-1">{t('features.promptHeading', 'What should we build next?')}</h2>
-      <p className="text-xs text-zinc-400 mb-3">{t('features.promptHint', 'Describe it or add a screenshot.')}</p>
       <div className={cn('rounded-xl border border-white/15 bg-black/10 p-3 transition-colors', dragging && 'ring-2 ring-current')}>
         <textarea ref={promptRef} value={description} onChange={e => {
           const box = e.currentTarget;
@@ -1126,7 +1100,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
         {isPrivate && <p data-private-hint className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it. Make it public on Build whenever you want.')}</p>}
       </div>
       <div className="flex justify-between gap-3 mt-2 text-[11px] text-zinc-500">
-        <CharCount length={description.length} max={FEATURE_PROMPT_MAX_LENGTH} /><span className="hidden sm:inline">{t('features.promptShortcut', 'Ctrl / ⌘ + Enter to post')}</span>
+        <CharCount length={description.length} max={FEATURE_PROMPT_MAX_LENGTH} /><span data-keys-hint className="hidden sm:inline">{t('features.promptShortcut', 'Ctrl / ⌘ + Enter to post')}</span>
       </div>
       {error && <p role="alert" className="text-sm text-red-400 mt-2">{error}</p>}
       <p data-device-info-note className="mt-1 text-[11px] text-zinc-500">{t('features.deviceInfoNote', 'Device info is attached to help us fix bugs.')}</p>

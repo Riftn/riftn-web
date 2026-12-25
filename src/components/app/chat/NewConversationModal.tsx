@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -221,7 +222,7 @@ function FeePaymentStep({
 
   const handlePay = async (amount: number) => {
     if (Number.isNaN(amount) || amount < fee) {
-      toast.error(dhbText(_copy("copy.9fd0c1b98d0a", { defaultValue: "Minimum tip is {{value1}} DHB", value1: fee.toLocaleString() })));
+      toast.error(dhbText(_copy("copy.9fd0c1b98d0a", { defaultValue: "Minimum tip is {{value1}} tokens", value1: fee.toLocaleString() })));
       return;
     }
     if (!messageText.trim()) {
@@ -234,7 +235,7 @@ function FeePaymentStep({
       try {
         toast.loading(_copy("copy.aa3489b23c1c", { defaultValue: "Sending tip to unlock DMs..." }), { id: 'dm-fee-gate' });
         const receipt = await inApp.pay({ ref: startRef(user.address), to: user.address!, amount });
-        toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} tokens. Opening chat! 🎉", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
+        toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} tokens. Opening chat!", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
         try {
           localStorage.setItem(DM_FEE_WARNING_SEEN_KEY, '1');
         } catch {
@@ -274,7 +275,7 @@ function FeePaymentStep({
       });
       const txHash = tipResult.hash;
 
-      toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} tokens. Opening chat! 🎉", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
+      toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} tokens. Opening chat!", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
       // Paying to unlock DMs already makes the per-message cost explicit —
       // don't make them click through the same warning again in the thread.
       try {
@@ -321,7 +322,7 @@ function FeePaymentStep({
           <BrandIcon src={padlockImg} alt={_copy("copy.db44b8db4f05", { defaultValue: "Lock" })} className="w-8 h-8 object-contain" />
         </div>
         <div>
-          <h3 className="text-white font-semibold text-sm">{_copy("copy.467f1b07dbab", { defaultValue: "Tip to Message" })}</h3>
+          <h3 className="text-white font-semibold text-sm">{_copy("copy.467f1b07dbab", { defaultValue: "Tip to message" })}</h3>
           <p className="text-zinc-400 text-xs leading-relaxed">
             <Trans
               i18nKey="copy.253ffa81cd88"
@@ -386,14 +387,14 @@ function FeePaymentStep({
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.f40a853e58a1", { defaultValue: "Processing..." })}</>
         ) : (
           <>
-            <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4 mr-2" />{_copy("copy.052503ac5a38", { defaultValue: "Pay {{value1}} & Start Chat", value1: fee.toLocaleString() })}</>
+            <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4 mr-2" />{_copy("copy.052503ac5a38", { defaultValue: "Pay {{value1}} & start chat", value1: fee.toLocaleString() })}</>
         )}
       </Button>
 
       {/* Divider */}
       <div className="flex items-center gap-3">
         <div className="flex-1 h-px bg-white/10" />
-        <span className="text-[10px] text-zinc-500 uppercase tracking-wider">{_copy("copy.20064a284635", { defaultValue: "or tip more to rank higher" })}</span>
+        <span className="text-xs text-zinc-500">{_copy("copy.20064a284635", { defaultValue: "or tip more to rank higher" })}</span>
         <div className="flex-1 h-px bg-white/10" />
       </div>
 
@@ -430,7 +431,7 @@ function FeePaymentStep({
         <p className="text-[10px] text-zinc-400 text-center">
           <Trans
             i18nKey="copy.0f8f49bd32e6"
-            defaults="🔥 Tipping {{value1}} <coin></coin> will rank you higher in {{value2}}'s inbox"
+            defaults="Tipping {{value1}} <coin></coin> will rank you higher in {{value2}}'s inbox"
             values={{ value1: tipAmount.toLocaleString(), value2: displayName }}
             components={{ coin: <DhbCoin /> }}
           />
@@ -547,7 +548,7 @@ export function NewConversationModal({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-white">{title || _copy("copy.8e51a80a4d7d", { defaultValue: "New Message" })}</DialogTitle>
+          <DialogTitle className="text-white">{title || _copy("copy.8e51a80a4d7d", { defaultValue: "New message" })}</DialogTitle>
         </DialogHeader>
 
         {feeUser ? (
@@ -586,9 +587,7 @@ export function NewConversationModal({
                   <p>{_copy("copy.66708e5f5479", { defaultValue: "Enter at least 2 characters to search" })}</p>
                 </div>
               ) : isSearching ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />
-                </div>
+                <PageRowsLoading rows={3} round className="py-3" />
               ) : !showSaved && searchResults?.items?.length === 0 ? (
                 <AppState icon="search" title={_copy("copy.bf1e104fb3c8", { defaultValue: "No users found" })} description={_copy("copy.36b89662c2f6", { defaultValue: "Try a different search term." })} kind="search-empty" size="compact" />
               ) : (

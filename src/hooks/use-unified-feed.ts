@@ -356,7 +356,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     title: displayPostTitle(item.name, stripSoundtrackTag(item.description)),
     description: stripSoundtrackTag(item.description),
     ...(isAudioPost ? {} : videoSoundtrack(item.description)),
-    channel: item.minterUser?.displayName || item.minterDisplayName || item.minterUsername || item.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" }),
+    channel: item.minterUser?.displayName || item.minterDisplayName || item.minterUsername || item.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown creator" }),
     channelAvatar,
     verified: false,
     views: formatViews(resolveViewCount(item)),

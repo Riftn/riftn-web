@@ -59,7 +59,7 @@ export function LockPriceControl({ value, onChange, kind }: LockPriceControlProp
         {...(on ? { 'data-keep-white': '', 'data-on-media': '' } : {})}
         style={on ? { background: '#ffffff', color: '#09090b', boxShadow: '0 0 0 1px rgba(0,0,0,0.12)' } : undefined}
         className={cn(
-          'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+          'inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
           on ? 'border-transparent' : 'border-white/15 bg-white/5 text-current hover:bg-white/10',
         )}
       >
@@ -76,11 +76,12 @@ export function LockPriceControl({ value, onChange, kind }: LockPriceControlProp
         <>
           {LOCK_QUICK_PRICES.map(p => (
             <button
+              aria-pressed={value === p && !custom}
               key={p}
               type="button"
               onClick={() => { setCustom(''); onChange(p); }}
               className={cn(
-                'rounded-full px-2.5 py-1 text-xs transition-colors',
+                'rounded-lg px-2.5 py-1 text-xs transition-colors',
                 value === p && !custom ? 'bg-white/20 font-semibold ring-1 ring-current' : 'bg-white/5 hover:bg-white/10',
               )}
             >

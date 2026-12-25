@@ -9,10 +9,11 @@
  * Search, sort and chains are picked above, in FractionsMarket.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
-import { Tag, Loader2 } from "lucide-react";
+import { Tag } from "lucide-react";
 
 import { useMarketListings, useSellerStatsBatch, type MarketSort, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useAuth } from '@/contexts/AuthContext';
@@ -55,9 +56,7 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
       )}
 
       {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="w-6 h-6 text-white/30 animate-spin" />
-        </div>
+        <PageRowsLoading rows={5} className="py-3" />
       ) : listings.length === 0 ? (
         <div className="text-center py-16">
           <Tag className="w-10 h-10 text-white/15 mx-auto mb-3" />

@@ -1,6 +1,6 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * User Feedback Survey
  * ====================
@@ -219,7 +219,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
         key="survey"
         role="dialog"
         aria-modal="true"
-        aria-label={_copy("copy.b1bfab35b286", { defaultValue: "Quick Feedback" })}
+        aria-label={_copy("copy.b1bfab35b286", { defaultValue: "Quick feedback" })}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -238,7 +238,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
           {/* Header */}
           <div className="flex items-center justify-between px-5 pt-5 pb-2">
             <div>
-              <h2 className="text-white font-bold text-lg">{_copy("copy.b1bfab35b286", { defaultValue: "Quick Feedback" })}</h2>
+              <h2 className="text-white font-bold text-lg">{_copy("copy.b1bfab35b286", { defaultValue: "Quick feedback" })}</h2>
               <p className="text-zinc-500 text-xs mt-0.5">{_copy("copy.ed9f6630d4b5", { defaultValue: "Question {{value1}} of {{value2}}", value1: step + 1, value2: QUESTIONS.length })}
               </p>
             </div>
@@ -290,6 +290,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
                       const isSelected = answers[currentQuestion.key] === option.value;
                       return (
                         <button
+                          aria-pressed={isSelected}
                           key={option.value}
                           onClick={() => handleAnswer(option.value)}
                           className={cn(

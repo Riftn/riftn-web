@@ -20,12 +20,10 @@ import {
   DrawerTitle,
   DrawerDescription,
 } from '@/components/ui/drawer';
+import { JobCostRows } from '@/components/app/credits/JobCostRows';
 import { Button } from '@/components/ui/button';
-import { clientNavigate } from '@/lib/client-navigate';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Loader2, Box, AlertCircle, ChevronDown, Hash } from "lucide-react";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
-import Sparkles from "@/components/ui/cut-icons/assistant";
+import { Loader2, ChevronDown } from "lucide-react";
 
 import {
   MODEL3D_MODELS,
@@ -38,7 +36,6 @@ import {
   type TextureQuality,
 } from '@/constants/model3d-models.constants';
 import { supabase } from '@/integrations/supabase/client';
-import dhbCoinImage from '@/assets/dehub-coin.png';
 import { useAuth } from '@/contexts/AuthContext';
 import { useJobQuote } from '@/hooks/use-ai-quote';
 import { payForJob, useSpendableDhb } from '@/lib/ai-payment';
@@ -212,8 +209,8 @@ export function Model3dPaywallModal({
       <DrawerContent column glass hideHandle={false} className="max-h-[85dvh]">
         <DrawerHeader className="text-left pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <Box className="w-5 h-5 text-cyan-400" />{_copy("copy.7163983bca7f", { defaultValue: "Generate 3D Model" })}</DrawerTitle>
-          <DrawerDescription className="text-zinc-400">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DrawerDescription>
+            {_copy("copy.7163983bca7f", { defaultValue: "Generate 3D model" })}</DrawerTitle>
+          <DrawerDescription className="sr-only">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DrawerDescription>
         </DrawerHeader>
 
         <ScrollArea className="flex-1 overflow-y-auto px-4">
@@ -227,7 +224,6 @@ export function Model3dPaywallModal({
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">{model.emoji}</span>
                     <div>
                       <p className="font-medium text-white text-sm">{model.name}</p>
                       <p className="text-xs text-zinc-500">{model.description}</p>
@@ -265,7 +261,6 @@ export function Model3dPaywallModal({
                         } ${selectedModelKey === option.id ? 'bg-zinc-700/50' : ''}`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="text-lg">{option.emoji}</span>
                           <div>
                             <p className="font-medium text-white text-xs">{option.name}</p>
                             <p className="text-[10px] text-zinc-500">
@@ -288,7 +283,7 @@ export function Model3dPaywallModal({
 
             {/* Texture quality */}
             {model.supportsTexture && (
-              <div className="bg-zinc-800/50 rounded-xl p-3">
+              <div className="py-1">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-sm text-zinc-400">{_copy("copy.e28411a3404d", { defaultValue: "Texture" })}</span>
@@ -308,7 +303,7 @@ export function Model3dPaywallModal({
                         onClick={() => setTextureQuality(q)}
                         className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
                           textureQuality === q
-                            ? 'bg-cyan-500/30 text-cyan-300 border border-cyan-500/40'
+                            ? 'bg-white/20 text-white border border-white/40'
                             : 'bg-zinc-700/50 text-zinc-400 border border-zinc-600/30 hover:bg-zinc-700'
                         }`}
                       >
@@ -322,7 +317,7 @@ export function Model3dPaywallModal({
 
             {/* Polygon budget */}
             {model.supportsFaceLimit && (
-              <div className="bg-zinc-800/50 rounded-xl p-3 space-y-2">
+              <div className="space-y-2 py-1">
                 <span className="text-sm text-zinc-400">{_copy("copy.fb5f27d5457c", { defaultValue: "Detail" })}</span>
                 <div className="grid grid-cols-2 gap-1.5">
                   {FACE_LIMIT_PRESETS.map((preset) => (
@@ -332,7 +327,7 @@ export function Model3dPaywallModal({
                       onClick={() => setFaceLimit(preset.value)}
                       className={`rounded-lg px-2.5 py-1.5 text-left transition-colors ${
                         faceLimit === preset.value
-                          ? 'bg-cyan-500/25 border border-cyan-500/40'
+                          ? 'bg-white/20 border border-white/40'
                           : 'bg-zinc-700/40 border border-zinc-600/30 hover:bg-zinc-700'
                       }`}
                     >
@@ -346,7 +341,7 @@ export function Model3dPaywallModal({
 
             {/* Quad topology */}
             {model.supportsQuad && (
-              <label className="flex items-center justify-between bg-zinc-800/50 rounded-xl p-3 cursor-pointer">
+              <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
                 <div>
                   <p className="text-sm text-zinc-300 font-medium">{_copy("copy.ce8af5da9897", { defaultValue: "Quad topology" })}</p>
                   <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.866238e68fdd", { defaultValue: "Cleaner edge loops for editing in Blender or Maya" })}</p>
@@ -355,14 +350,14 @@ export function Model3dPaywallModal({
                   type="checkbox"
                   checked={quad}
                   onChange={(e) => setQuad(e.target.checked)}
-                  className="h-4 w-4 accent-cyan-500"
+                  className="h-4 w-4 accent-white"
                 />
               </label>
             )}
 
             {/* Export format */}
             {model.exportFormats && model.exportFormats.length > 0 && (
-              <div className="bg-zinc-800/50 rounded-xl p-3">
+              <div className="py-1">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-sm text-zinc-400">{_copy("copy.2f343666aaa8", { defaultValue: "Format" })}</span>
@@ -378,7 +373,7 @@ export function Model3dPaywallModal({
                         onClick={() => setExportFormat(format as typeof exportFormat)}
                         className={`px-2 py-1 text-xs font-medium rounded-lg uppercase transition-colors ${
                           exportFormat === format
-                            ? 'bg-cyan-500/30 text-cyan-300 border border-cyan-500/40'
+                            ? 'bg-white/20 text-white border border-white/40'
                             : 'bg-zinc-700/50 text-zinc-400 border border-zinc-600/30 hover:bg-zinc-700'
                         }`}
                       >
@@ -392,119 +387,43 @@ export function Model3dPaywallModal({
 
             {/* Seed */}
             {model.supportsSeed && (
-              <div className="bg-zinc-800/50 rounded-xl p-3">
+              <div className="py-1">
                 <div className="flex items-center gap-3">
                   <div className="flex-1">
-                    <p className="text-sm text-zinc-300 font-medium flex items-center gap-1.5">
-                      <Hash className="w-3.5 h-3.5 text-yellow-400" />{_copy("copy.0802bcab258d", { defaultValue: "Seed " })}<span className="text-zinc-600 text-xs font-normal">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span>
+                    <p className="text-sm text-zinc-300 font-medium">
+                      {_copy("copy.0802bcab258d", { defaultValue: "Seed " })}<span className="text-zinc-600 text-xs font-normal">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span>
                     </p>
-                    <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.a4b4492eeb15", { defaultValue: "Same seed + prompt = same mesh" })}</p>
+                    <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.a4b4492eeb15", { defaultValue: "Same seed and prompt, same model" })}</p>
                   </div>
                   <input
                     type="number"
                     value={seed}
                     onChange={(e) => setSeed(e.target.value)}
                     placeholder={_copy("copy.67bc484430fe", { defaultValue: "Random" })}
-                    className="w-24 bg-zinc-900/60 border border-zinc-700/50 rounded-lg px-2 py-1.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    className="w-24 bg-zinc-900/60 border border-zinc-700/50 rounded-lg px-2 py-1.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                 </div>
               </div>
             )}
 
-            {/* Tips */}
             {model.tips && model.tips.length > 0 && (
-              <div className="bg-gradient-to-br from-cyan-900/20 to-blue-900/20 rounded-xl p-3 border border-cyan-500/10">
-                <div className="flex items-center gap-1.5 mb-1.5">
-                  <Lightbulb className="w-3.5 h-3.5 text-yellow-400" />
-                  <span className="text-xs font-medium text-zinc-300">{_copy("copy.5336c950af39", { defaultValue: "Tips for " })}{model.name}</span>
-                </div>
-                <div className="space-y-0.5">
-                  {model.tips.map((tip, idx) => (
-                    <p key={idx} className="text-[11px] text-zinc-400 leading-relaxed">
-                      {tip}
-                    </p>
-                  ))}
-                </div>
+              <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {model.tips.map((tip) => (
+                  <span key={tip} className="shrink-0 whitespace-nowrap rounded-lg border border-white/10 px-3 py-1.5 text-[11px] leading-snug text-zinc-300">{tip}</span>
+                ))}
               </div>
             )}
 
-            {/* Cost */}
-            <div className="bg-zinc-800/50 rounded-xl p-3 space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-zinc-400">{_copy("copy.bcab58168622", { defaultValue: "Model Cost" })}</span>
-                <span className="text-zinc-300">${costUsd.toFixed(2)}</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-zinc-400">{_copy("copy.6c38ed7e5036", { defaultValue: "Typical wait" })}</span>
-                <span className="text-zinc-300">{model.typicalDuration}</span>
-              </div>
-              <div className="border-t border-zinc-700 pt-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-zinc-300 font-medium text-sm">{_copy("copy.c9b3c38247f7", { defaultValue: "Total" })}</span>
-                  <span className="text-white font-semibold">${costUsd.toFixed(2)}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* DHB cost */}
-            <div className="bg-gradient-to-r from-cyan-900/30 to-blue-900/30 rounded-xl p-3 border border-cyan-500/20">
-              {loading || isQuoting ? (
-                <div className="flex items-center justify-center py-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
-                  <span className="ml-2 text-zinc-400 text-sm">{_copy("copy.3730788afedc", { defaultValue: "Fetching live price..." })}</span>
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <img src={dhbCoinImage} alt="" className="w-5 h-5" />
-                      <span className="text-white font-medium text-sm">{t('tokenPaywall.payWithTokens')}</span>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-lg font-bold text-white">{formatDhb(costDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} /></p>
-                      <p className="text-[10px] text-zinc-500">{t('tokenPaywall.pricePerToken', { price: dhbPrice?.toFixed(6) })}</p>
-                    </div>
-                  </div>
-                  {(error || quoteError) && (
-                    <div className="flex items-center gap-2 mt-1.5 text-yellow-500 text-xs">
-                      <AlertCircle className="w-3 h-3" />
-                      <span>{quoteError || error}</span>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-
-            {/* Wallet balance */}
-            <div className="flex items-center justify-between text-sm bg-zinc-800/30 rounded-lg p-2.5">
-              <span className="text-zinc-400">{t('tokenPaywall.yourTokens')}</span>
-              <div className="flex items-center gap-2">
-                <img src={dhbCoinImage} alt="" className="w-4 h-4" />
-                {isWalletLoading ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-zinc-400" />
-                ) : (
-                  <span className={needsTokens ? 'text-red-400' : 'text-white font-bold'}>
-                    {formatDhb(walletDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} />
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {needsTokens && !loading && (
-              <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-2.5 flex flex-col items-center gap-1.5">
-                <p className="text-red-400 text-xs text-center">
-                  {t('tokenPaywall.notEnoughNeedMore', { amount: formatDhb(costDhb - walletDhb) })}
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="bg-emerald-600/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-600/30 text-xs h-7"
-                  onClick={() => setCoinPayOpen(true)}
-                >
-                  {t('coinPay.open', { defaultValue: 'Pay with another coin' })}
-                </Button>
-              </div>
-            )}
+            <JobCostRows
+              cost={formatDhb(costDhb)}
+              usd={costUsd.toFixed(2)}
+              detail={model.typicalDuration}
+              held={formatDhb(walletDhb)}
+              missing={needsTokens ? formatDhb(costDhb - walletDhb) : null}
+              pricing={loading || isQuoting}
+              reading={isWalletLoading}
+              error={quoteError || error}
+            />
           </div>
         </ScrollArea>
 
@@ -527,9 +446,10 @@ export function Model3dPaywallModal({
             ) : isGenerating ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.49286f33b674", { defaultValue: "Generating..." })}</>
+            ) : needsTokens ? (
+              t('coinPay.open', { defaultValue: 'Pay with another coin' })
             ) : (
-              <>
-                <Sparkles className="w-4 h-4 mr-2" />{_copy("copy.49e49bb4401e", { defaultValue: "Generate" })}</>
+              _copy("copy.49e49bb4401e", { defaultValue: "Generate" })
             )}
           </Button>
         </div>

@@ -48,7 +48,7 @@ export function GettingStartedSetting() {
               done: onboarding.settled,
               total: onboarding.total,
             })
-          : t('onboarding.checklist.subtitle')
+          : undefined
       }
       action={
         <Button className={SETTINGS_CONTROL_CLASS} onClick={handle}>

@@ -25,7 +25,6 @@ import Link2 from "@/components/ui/cut-icons/link";
 import Flag from "@/components/ui/cut-icons/report";
 import Help from "@/components/ui/cut-icons/help";
 import Ban from "@/components/ui/cut-icons/blocked";
-import Eye from "@/components/ui/cut-icons/visibility";
 import EyeOff from "@/components/ui/cut-icons/hidden";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import UserPlus from "@/components/ui/cut-icons/add-account";
@@ -35,7 +34,6 @@ import Coins from "@/components/ui/cut-icons/coins";
 import Gift from "@/components/ui/cut-icons/gifts";
 import Lock from "@/components/ui/cut-icons/privacy";
 
-import MessageSquare from "@/components/ui/cut-icons/messages";
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
@@ -85,7 +83,7 @@ import { useFeedViewTracking } from '@/hooks/use-view-tracking';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePostLinkCopyCount, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
-import { updateTokenVisibility, repostPost, isFollowing as checkIsFollowing, reportPostEvent, type TokenVisibility } from '@/lib/api/dehub';
+import { updateTokenVisibility, repostPost, isFollowing as checkIsFollowing, type TokenVisibility } from '@/lib/api/dehub';
 import { useFollow } from '@/hooks/use-follow';
 import { cacheTextPostForNavigation } from '@/lib/post-cache';
 import { warmPostPage } from '@/lib/preload-post-page';
@@ -616,7 +614,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 }}
                 className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
               >
-                <Repeat2 className="w-5 h-5" />{_copy("copy.3c6161e34023", { defaultValue: " See Engagements" })}</button>
+                <Repeat2 className="w-5 h-5" />{_copy("copy.3c6161e34023", { defaultValue: " See engagements" })}</button>
               {!isOwnPost && effectiveFollowingAuthor === false && (
                 <button
                   onClick={handleFollowFromMenu}
@@ -667,7 +665,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                     onClick={() => { setShowOptionsDrawer(false); setTimeout(() => setShowPollCreator(true), 300); }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
-                    <BarChart2 className="w-5 h-5" />{_copy("copy.b8e082c979d9", { defaultValue: " Create Poll" })}</button>
+                    <BarChart2 className="w-5 h-5" />{_copy("copy.b8e082c979d9", { defaultValue: " Create poll" })}</button>
                   <button
                     onClick={() => { setShowOptionsDrawer(false); setTimeout(() => setShowEditModal(true), 300); }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
@@ -717,7 +715,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
                     {visibility === 'public' ? <EyeOff className="w-5 h-5" /> : <Globe className="w-5 h-5" />}
-                    {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make Private" }) : _copy("copy.24139936d627", { defaultValue: "Make Public" })}
+                    {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make private" }) : _copy("copy.24139936d627", { defaultValue: "Make public" })}
                   </button>
                 </>
               )}
@@ -1001,7 +999,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       <Drawer open={showPollCreator} onOpenChange={setShowPollCreator}>
         <DrawerContent column glass className="px-4 pb-8" data-no-navigate onClick={(e: React.MouseEvent) => e.stopPropagation()}>
           <DrawerHeader className="pb-2">
-            <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}</DrawerTitle>
+            <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3 mt-1">
             <input
@@ -1081,7 +1079,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
               }}
               className="w-full py-3 rounded-xl bg-white text-black font-semibold text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
             >
-              {createPollMutation.isPending ? _copy("copy.c79ed9492e3c", { defaultValue: "Creating…" }) : _copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}
+              {createPollMutation.isPending ? _copy("copy.c79ed9492e3c", { defaultValue: "Creating…" }) : _copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}
             </button>
           </div>
         </DrawerContent>

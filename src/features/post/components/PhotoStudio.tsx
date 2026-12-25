@@ -121,7 +121,7 @@ function Chip({ label, on, onClick, dot }: { label: string; on: boolean; onClick
       onClick={onClick}
       aria-pressed={on}
       className={cn(
-        'shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors',
+        'shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors',
         on ? 'border-white bg-white font-semibold text-black' : 'border-white/15 text-white/60 hover:text-white',
       )}
     >
@@ -776,7 +776,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
               onChange={(e) => { const v = e.target.value; setAlts((a) => a.map((x, i) => (i === index ? v : x))); }}
               maxLength={1000}
               rows={3}
-              placeholder={_copy('altText.placeholder', { defaultValue: 'Describe this photo' })}
+              placeholder={_copy('altText.placeholder', { defaultValue: 'What does it show? Include any text in it.' })}
               className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none"
             />
             <p className="text-[11px] text-white/45">{_copy('altText.hint', { defaultValue: 'Say what is in it for people who cannot see it.' })}</p>
@@ -849,10 +849,10 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
 
             {tool === 'sticker' ? (
               <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 scrollbar-hide">
-                <button type="button" onClick={() => newPending({ x: 0.3, y: 0.5 }, '@', true)} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white">
+                <button type="button" onClick={() => newPending({ x: 0.3, y: 0.5 }, '@', true)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white">
                   <AtSign className="h-3.5 w-3.5" />{_copy('copy.studio.mention', { defaultValue: 'Mention' })}
                 </button>
-                <button type="button" onClick={() => newPending({ x: 0.3, y: 0.5 }, '$', true)} className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white">
+                <button type="button" onClick={() => newPending({ x: 0.3, y: 0.5 }, '$', true)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white">
                   <DollarSign className="h-3.5 w-3.5" />{_copy('copy.studio.ticker', { defaultValue: 'Ticker' })}
                 </button>
                 {EMOJI.map((em) => (
@@ -880,7 +880,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
                     type="button"
                     aria-pressed={font === f.id}
                     onClick={() => { setFont(f.id); styleSelected({ font: f.id }); }}
-                    className={cn('shrink-0 rounded-full border px-3 py-1.5 text-xs', font === f.id ? 'border-white bg-white text-black' : 'border-white/15 text-white/70')}
+                    className={cn('shrink-0 rounded-lg border px-3 py-1.5 text-xs', font === f.id ? 'border-white bg-white text-black' : 'border-white/15 text-white/70')}
                     style={f.css}
                   >
                     {_copy(`copy.studio.font.${f.id}`, { defaultValue: f.label })}
@@ -890,7 +890,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
                   type="button"
                   aria-pressed={textBg}
                   onClick={() => { setTextBg(!textBg); styleSelected({ bg: !textBg }); }}
-                  className={cn('shrink-0 rounded-full border px-3 py-1.5 text-xs', textBg ? 'border-white bg-white text-black' : 'border-white/15 text-white/70')}
+                  className={cn('shrink-0 rounded-lg border px-3 py-1.5 text-xs', textBg ? 'border-white bg-white text-black' : 'border-white/15 text-white/70')}
                 >
                   {_copy('copy.studio.textBg', { defaultValue: 'Background' })}
                 </button>

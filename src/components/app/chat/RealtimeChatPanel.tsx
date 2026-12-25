@@ -176,6 +176,7 @@ function ChatReactions({
           : false;
         return (
           <button
+            aria-pressed={mine}
             key={emoji}
             data-chat-reaction-chip
             onClick={() => mine ? onRemoveReaction(messageId, emoji) : onReact(messageId, emoji)}
@@ -355,7 +356,7 @@ export function RealtimeChatPanel({
     if (isAuthenticated) menuActions.push({ key: 'reply', icon: menuIcons.reply, label: _copy('copy.c253f451bdd5', { defaultValue: 'Reply' }), onSelect: () => setReplyTo(menuMsg), hint: 'R' });
     if (menuMine && isAuthenticated) menuActions.push({ key: 'edit', icon: menuIcons.edit, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => { setEditingId(menuMsg.id); setEditInitial(menuMsg.content); }, hint: 'E' });
     if (menuMsg.content?.trim()) menuActions.push({
-      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), hint: 'C',
+      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), hint: 'C',
       onSelect: () => { void navigator.clipboard?.writeText(menuMsg.content).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
     });
     if ((menuMine || canModerate) && isAuthenticated) menuActions.push({

@@ -79,7 +79,7 @@ export function DmUndecryptableRun({ count, onDecrypt, busy = false }: {
       disabled={busy || !onDecrypt}
       aria-busy={busy}
       onClick={onDecrypt}
-      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-sm font-medium hover:bg-white/10 disabled:opacity-60"
+      className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-white/15 bg-white/5 px-4 text-sm font-medium hover:bg-white/10 disabled:opacity-60"
     >
       <Lock aria-hidden="true" className="h-4 w-4" />
       {count > 1 ? t('messages.decryptMessages') : t('messages.decryptMessage')}

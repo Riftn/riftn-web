@@ -109,18 +109,14 @@ export function SettingDrawerSelect({
             <h3 className="text-white text-lg font-semibold">{title}</h3>
           </div>
         )}
-        <div className="p-4 pt-2 space-y-2 max-h-[60vh] overflow-y-auto scrollbar-hide">
+        <div className="px-4 pb-4 pt-1 divide-y divide-white/10 max-h-[60vh] overflow-y-auto scrollbar-hide">
           {filteredOptions.map((option) => (
             <button
               key={option.value}
               onClick={() => handleSelect(option.value)}
               type="button"
               aria-pressed={value === option.value}
-              className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-colors text-left ${
-                value === option.value
-                  ? 'bg-white/10 border border-white/20'
-                  : 'bg-white/5 border border-white/10 hover:bg-white/10'
-              }`}
+              className="flex min-h-12 w-full items-center justify-between gap-3 py-2.5 text-start"
             >
               <div className="flex-1 min-w-0">
                 <p className="text-white font-medium">{option.label}</p>

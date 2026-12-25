@@ -48,7 +48,6 @@ import {
   useGovernanceProposals,
   useCompletedProposals,
   useGovernanceUserVotes,
-  useTotalGovernanceCount,
   useSubmitGovernanceProposal,
   useVoteGovernanceProposal,
   useSelfVoteWeight,
@@ -728,7 +727,6 @@ export default function GovernancePage() {
     setDrawerOpen(true);
   };
 
-  const { data: totalCount } = useTotalGovernanceCount();
   const passedProposals = useMemo(() => (completedProposals ?? []).filter(p => verdictOf(p) === 'passed'), [completedProposals]);
   const rejectedProposals = useMemo(() => (completedProposals ?? []).filter(p => verdictOf(p) === 'rejected'), [completedProposals]);
   const passedCount = passedProposals.length;
@@ -760,12 +758,11 @@ export default function GovernancePage() {
 
   return (
     <div className="min-h-screen">
-      <SEOHead title={_copy("copy.d337c11fa526", { defaultValue: "Governance: Vote on Community Proposals" })} description={_copy("copy.16f2ec30029c", { defaultValue: "Participate in decentralized governance on Riftn. Submit proposals, vote with your staking badge weight, and shape the platform's future." })} url="https://riftn.com/app/governance" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Riftn Governance', url: 'https://riftn.com/app/governance', description: _copy("copy.af3d83f09598", { defaultValue: "Decentralized governance, submit and vote on proposals to shape Riftn." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
+      <SEOHead title={_copy("copy.d337c11fa526", { defaultValue: "Governance: Vote on Community Proposals" })} description={_copy("copy.16f2ec30029c", { defaultValue: "Participate in decentralized governance on Riftn. Submit proposals, vote with your staking badge weight, and shape the platform's future." })} url="https://riftn.com/app/governance" jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Riftn Governance', url: 'https://riftn.com/app/governance', description: _copy("copy.af3d83f09598", { defaultValue: "Decentralized governance: submit and vote on proposals to shape Riftn." }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }} />
       <h1 className="sr-only">{_copy("copy.e31ead08f6e6", { defaultValue: "Riftn Governance — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       <PageIsland
         icon={<BrandIcon src={governanceShieldIcon} alt={_copy("copy.86f8a694159b", { defaultValue: "Governance" })} className="h-8 w-8 object-contain brightness-75" />}
         title={t('governance.title')}
-        subtitle={totalCount === undefined ? t('common.loading', { defaultValue: 'Loading...' }) : t('governance.proposalCount', { count: totalCount })}
         actions={
           <IslandAction label={t('governance.propose')} onClick={handleSubmitClick}>
             <Plus className="h-[18px] w-[18px]" />

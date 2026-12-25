@@ -376,7 +376,7 @@ function ArticleSlide({ short }: { short: ShortVideo }) {
   return (
     <div data-reel-article className="absolute inset-0 flex flex-col bg-zinc-950 px-4 [justify-content:safe_center] pb-[170px] pt-[84px] text-white">
       {post.cover && <img src={post.cover} alt="" className="mb-5 aspect-[16/9] min-h-0 w-full rounded-2xl object-cover" />}
-      <span className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-white/55">{t('profile.articleShort', 'Article')}</span>
+      <span className="mb-2 text-xs font-semibold text-white/55">{t('profile.articleShort', 'Article')}</span>
       <h2 className="line-clamp-3 shrink-0 text-[24px] font-bold leading-tight">{readable(post.title || '')}</h2>
       <p className="mt-3 line-clamp-4 shrink-0 text-[15px] leading-relaxed text-white/75">{readable(post.text || '')}</p>
       <button

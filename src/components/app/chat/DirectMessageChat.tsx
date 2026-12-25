@@ -484,7 +484,7 @@ function EncryptedMediaBody({
   if (media.kind === 'audio') {
     if (status === 'error') {
       return (
-        <button type="button" onClick={retry} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-700/50 hover:bg-zinc-600/50 text-sm text-zinc-300">
+        <button type="button" onClick={retry} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-700/50 hover:bg-zinc-600/50 text-sm text-zinc-300">
           <AlertCircle className="w-4 h-4" />
           <span>{_copy("copy.ca1844969742", { defaultValue: "Unavailable" })}</span>
           <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
@@ -668,7 +668,7 @@ export function CozyDayPill({ iso }: { iso: string }) {
   const { t: _copy } = _useCopy();
   return (
     <div data-chat-day-pill className="sticky top-2 z-10 flex justify-center py-2 pointer-events-none">
-      <span className="rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur-md">
+      <span className="rounded-lg bg-black/55 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur-md">
         {cozyDayLabel(iso, _copy)}
       </span>
     </div>
@@ -1141,7 +1141,7 @@ const MessageBubble = memo(function MessageBubble({
       reply: tr('messages.reply'),
       edit: tr('messages.edit'),
       pin: isPinned ? _copy('copy.ee3c71613054', { defaultValue: 'Unpin' }) : tr('messages.pin'),
-      copy: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }),
+      copy: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }),
       forward: tr('messages.forward'),
       download: _copy('copy.d6eafe823591', { defaultValue: 'Download' }),
       translate: sentPair
@@ -1178,7 +1178,7 @@ const MessageBubble = memo(function MessageBubble({
       holdActions.push(saveGif);
     }
     if (copyMediaTarget) {
-      menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: copyMediaNow });
+      menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy media' }), onSelect: copyMediaNow });
       holdActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('chatHold.copyMedia', { defaultValue: 'Copy media' }), onSelect: copyMediaNow });
     }
     if (canTranslate) {
@@ -1425,7 +1425,7 @@ const MessageBubble = memo(function MessageBubble({
         {/* Tip message — system-style bubble. Monochrome, as on mobile: the amber
             was the last colour left in a thread whose palette is black and white. */}
         {message.msgType === 'tip' && (
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/[0.16] text-zinc-200 text-sm">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/[0.16] text-zinc-200 text-sm">
             <TipGemIcon tipped burstKey={isFreshTip(message.createdAt) ? 1 : 0} className="w-4 h-4" />
             <span>{_copy("copy.b74733d38668", { defaultValue: "Tip: " })}<DhbAmount amount={message.tipAmount} currency={message.tipSymbol} />
             </span>
@@ -3506,7 +3506,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           bumpTxConfirmations();
         }
 
-        toast.success(dhbText(_copy("copy.ab9b7678406a", { defaultValue: "Paid {{value1}} DHB", value1: activeFee.toLocaleString() })), { id: 'dm-fee-send', duration: 2000 });
+        toast.success(dhbText(_copy("copy.ab9b7678406a", { defaultValue: "Paid {{value1}} tokens", value1: activeFee.toLocaleString() })), { id: 'dm-fee-send', duration: 2000 });
 
         // Update balance after payment
         if (inApp.enabled) {
@@ -3860,7 +3860,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             className="text-zinc-300 focus:text-white focus:bg-zinc-700 cursor-pointer"
             onClick={() => setShowGroupSettings(true)}
           >
-            <Settings className="w-4 h-4 mr-2" />{_copy("copy.8e4622c03c80", { defaultValue: "Group Settings" })}</DropdownMenuItem>
+            <Settings className="w-4 h-4 mr-2" />{_copy("copy.8e4622c03c80", { defaultValue: "Group settings" })}</DropdownMenuItem>
         )}
         {options ? (
           <>
@@ -3881,7 +3881,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
                 disabled={isFreeAccessProcessing}
               >
                 <Gift className="w-4 h-4 mr-2" />
-                {isFreeAccessGranted ? _copy("copy.f9c2e63a6dd5", { defaultValue: "Revoke Free Access" }) : _copy("copy.52f749af5cc6", { defaultValue: "Grant Free Access" })}
+                {isFreeAccessGranted ? _copy("copy.f9c2e63a6dd5", { defaultValue: "Revoke free access" }) : _copy("copy.52f749af5cc6", { defaultValue: "Grant free access" })}
               </DropdownMenuItem>
             )}
           </>
@@ -3907,9 +3907,9 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           disabled={isBlockProcessing}
         >
           {isBlocked ? (
-            <><ShieldCheck className="w-4 h-4 mr-2" />{_copy("copy.fba7f50dd3a0", { defaultValue: "Unblock User" })}</>
+            <><ShieldCheck className="w-4 h-4 mr-2" />{_copy("copy.fba7f50dd3a0", { defaultValue: "Unblock user" })}</>
           ) : (
-            <><ShieldBan className="w-4 h-4 mr-2" />{_copy("copy.e761ae1549da", { defaultValue: "Block User" })}</>
+            <><ShieldBan className="w-4 h-4 mr-2" />{_copy("copy.e761ae1549da", { defaultValue: "Block user" })}</>
           )}
         </DropdownMenuItem>
         {myMessageFee > 0 && (
@@ -3919,7 +3919,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             disabled={isFreeAccessProcessing}
           >
             <Gift className="w-4 h-4 mr-2" />
-            {isFreeAccessGranted ? _copy("copy.f9c2e63a6dd5", { defaultValue: "Revoke Free Access" }) : _copy("copy.52f749af5cc6", { defaultValue: "Grant Free Access" })}
+            {isFreeAccessGranted ? _copy("copy.f9c2e63a6dd5", { defaultValue: "Revoke free access" }) : _copy("copy.52f749af5cc6", { defaultValue: "Grant free access" })}
           </DropdownMenuItem>
         )}
         {canToggleEncryption && (
@@ -3948,7 +3948,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           className="text-zinc-300 focus:text-white focus:bg-zinc-700 cursor-pointer"
           onClick={() => setShowDeleteDialog(true)}
         >
-          <Trash2 className="w-4 h-4 mr-2" />{_copy("copy.9ccd1fb969eb", { defaultValue: "Delete Conversation" })}</DropdownMenuItem>
+          <Trash2 className="w-4 h-4 mr-2" />{_copy("copy.9ccd1fb969eb", { defaultValue: "Delete conversation" })}</DropdownMenuItem>
           </>
         )}
       </DropdownMenuContent>
@@ -4142,7 +4142,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         >
           <Pin className="w-3.5 h-3.5 text-white/80 flex-shrink-0 fill-current" />
           <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-zinc-300 text-[10px] font-semibold uppercase tracking-wide leading-none mb-0.5">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned Message" })}</span>
+            <span className="text-zinc-300 text-xs font-semibold leading-none mb-0.5">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned message" })}</span>
             <span className="text-zinc-400 text-xs truncate">{localizeDmCallPreview(pinnedMessage, tr) || pinnedMessage.content || (pinnedMessage.encMedia ? encryptedMediaLabel(pinnedMessage.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "📎 Media" }))}</span>
           </div>
           <X
@@ -4203,7 +4203,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           <AlertCircle className="w-12 h-12 text-zinc-500 mb-3" />
           <p className="text-zinc-300 mb-2">{_copy("copy.eeaaa7b4d5d7", { defaultValue: "Failed to load messages" })}</p>
           <Button variant="glass" size="sm" onClick={() => refetchMessages()}>
-            <RefreshCw className="w-3 h-3 mr-2" />{_copy("copy.df0fe9e00d35", { defaultValue: "Try Again" })}</Button>
+            <RefreshCw className="w-3 h-3 mr-2" />{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>
         </div>
       ) : (
         <div className="relative isolate flex-1 min-h-0 flex flex-col">

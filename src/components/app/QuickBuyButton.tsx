@@ -5,7 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { useState } from 'react';
-import { ShoppingCart, CreditCard, ArrowRightLeft } from "lucide-react";
+import { ShoppingCart, ArrowRightLeft } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
 import { useNavigate } from 'react-router-dom';
@@ -45,10 +45,20 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
   const crossChainSymbols = ['ETH', 'USDC', 'USDT', 'BTC', 'BNB'];
   const hasCrossChain = crossChainSymbols.includes(symbol.toUpperCase());
 
+  // Nothing to choose from, nothing to press.
+  if (!isDHB && !hasSwapSupport && !hasCrossChain) return null;
+
+  const buy = () => {
+    if (isDHB) navigate('/app/buy');
+    else if (hasSwapSupport && hasCrossChain) setOpen(true);
+    else if (hasSwapSupport) setSwapTokenOpen(true);
+    else setCrossChainOpen(true);
+  };
+
   return (
     <>
       <button
-        onClick={(e) => { e.stopPropagation(); if (isDHB) navigate('/app/buy'); else setOpen(true); }}
+        onClick={(e) => { e.stopPropagation(); buy(); }}
         className="text-zinc-400 hover:text-white transition-colors p-1.5"
         title={_copy("copy.9b5f8d89fc43", { defaultValue: "Buy {{value1}}", value1: symbol })}
       >
@@ -75,24 +85,11 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
                   >
                     <ArrowRightLeft className="w-5 h-5 text-white/70" />
                     <div className="text-left">
-                      <span className="text-sm font-medium text-white">{_copy("copy.023f2e9719bd", { defaultValue: "Instant Swap" })}</span>
+                      <span className="text-sm font-medium text-white">{_copy("copy.023f2e9719bd", { defaultValue: "Instant swap" })}</span>
                       <p className="text-xs text-white/40">{_copy("copy.5ec47858822e", { defaultValue: "Swap ETH or any Base token via Uniswap" })}</p>
                     </div>
                   </button>
                 )}
-
-                {/* Buy with Card (coming soon for non-DHB) */}
-                <button
-                  disabled
-                  className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] border border-white/10 opacity-50 cursor-not-allowed"
-                >
-                  <CreditCard className="w-5 h-5 text-white/70" />
-                  <div className="text-left flex-1">
-                    <span className="text-sm font-medium text-white">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with Card" })}</span>
-                    <p className="text-xs text-white/40">{_copy("copy.20cc4ce111fa", { defaultValue: "Purchase using Visa, Mastercard, Apple Pay" })}</p>
-                  </div>
-                  <span className="text-[10px] text-white/30 font-medium bg-white/[0.06] px-2 py-0.5 rounded">{_copy("copy.4f7d64017689", { defaultValue: "Coming soon" })}</span>
-                </button>
 
                 {/* Cross-chain deposit */}
                 {hasCrossChain && (
@@ -105,7 +102,7 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
                   >
                     <Wallet className="w-5 h-5 text-white/70" />
                     <div className="text-left">
-                      <span className="text-sm font-medium text-white">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with Crypto" })}</span>
+                      <span className="text-sm font-medium text-white">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with crypto" })}</span>
                       <p className="text-xs text-white/40">{_copy("copy.4be8f5f56303", { defaultValue: "BTC, SOL, ETH, USDC & more from any chain" })}</p>
                     </div>
                   </button>

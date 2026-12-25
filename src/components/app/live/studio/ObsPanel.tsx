@@ -105,9 +105,7 @@ export function ObsPanel({ token, renderIn, obsConnected, selectedWidgetId, onRe
               <span className="block text-sm font-medium text-white">
                 {option === 'app' ? t('liveStudio.obs.inApp') : t('liveStudio.obs.inVideo')}
               </span>
-              <span className="mt-0.5 block text-xs text-zinc-400">
-                {option === 'app' ? t('liveStudio.obs.inAppHint') : t('liveStudio.obs.inVideoHint')}
-              </span>
+              
             </button>
           ))}
         </div>

@@ -115,9 +115,9 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '2-10s',
     get tips() {
       return [
-        _translateCopy("copy.4f3b20014534", { defaultValue: "🎭 v3 reads performance tags inline: [whispers], [laughs], [sighs]" }),
-        _translateCopy("copy.f7672c62832a", { defaultValue: "🎚️ Lower stability is more expressive; higher is more consistent take to take" }),
-        _translateCopy("copy.e2735cfecc17", { defaultValue: "🌍 Leave the language on Auto unless a name is being read in the wrong accent" }),
+        _translateCopy("copy.4f3b20014534", { defaultValue: "v3 reads performance tags inline: [whispers], [laughs], [sighs]" }),
+        _translateCopy("copy.f7672c62832a", { defaultValue: "Lower stability is more expressive; higher is more consistent take to take" }),
+        _translateCopy("copy.e2735cfecc17", { defaultValue: "Leave the language on Auto unless a name is being read in the wrong accent" }),
       ];
     },
   },
@@ -136,9 +136,9 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '5-20s',
     get tips() {
       return [
-        _translateCopy("copy.7159f8c461db", { defaultValue: "📝 One line per speaker, \"Name: line\". The name picks the voice" }),
-        _translateCopy("copy.bb9a824c15a1", { defaultValue: "🎭 Performance tags work here too, and carry across the exchange" }),
-        _translateCopy("copy.b6b08db7d866", { defaultValue: "🗣️ Assign a voice to each speaker below; unassigned names use the default" }),
+        _translateCopy("copy.7159f8c461db", { defaultValue: "One line per speaker, \"Name: line\". The name picks the voice" }),
+        _translateCopy("copy.bb9a824c15a1", { defaultValue: "Performance tags work here too, and carry across the exchange" }),
+        _translateCopy("copy.b6b08db7d866", { defaultValue: "Assign a voice to each speaker below; unassigned names use the default" }),
       ];
     },
   },
@@ -157,9 +157,9 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '5-15s',
     get tips() {
       return [
-        _translateCopy("copy.4d7613aaa6fb", { defaultValue: "🔁 Turn on Loop for a seamless ambience bed" }),
-        _translateCopy("copy.a8cc7c33d850", { defaultValue: "🎯 Prompt influence high follows your words literally; low is more creative" }),
-        _translateCopy("copy.919d03775c6c", { defaultValue: "⏱️ Leave duration on Auto and the model picks a natural length" }),
+        _translateCopy("copy.4d7613aaa6fb", { defaultValue: "Turn on Loop for a seamless ambience bed" }),
+        _translateCopy("copy.a8cc7c33d850", { defaultValue: "Prompt influence high follows your words literally; low is more creative" }),
+        _translateCopy("copy.919d03775c6c", { defaultValue: "Leave duration on Auto and the model picks a natural length" }),
       ];
     },
   },
@@ -183,9 +183,9 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '30-90s',
     get tips() {
       return [
-        _translateCopy("copy.7a0d10ee48de", { defaultValue: "🎼 Name the instruments, tempo and mood. Genre alone gives generic results" }),
-        _translateCopy("copy.e96e4eaa7f2d", { defaultValue: "🎤 Instrumental is on by default; turn it off to get sung vocals" }),
-        _translateCopy("copy.1b40bb576828", { defaultValue: "⏳ Longer tracks cost proportionally more and take proportionally longer" }),
+        _translateCopy("copy.7a0d10ee48de", { defaultValue: "Name the instruments, tempo and mood. Genre alone gives generic results" }),
+        _translateCopy("copy.e96e4eaa7f2d", { defaultValue: "Instrumental is on by default; turn it off to get sung vocals" }),
+        _translateCopy("copy.1b40bb576828", { defaultValue: "Longer tracks cost proportionally more and take proportionally longer" }),
       ];
     },
   },
@@ -204,9 +204,9 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '10-20s',
     get tips() {
       return [
-        _translateCopy("copy.befbb5506209", { defaultValue: "🎨 Age, accent, pace, texture and mood. All five gets you much closer" }),
-        _translateCopy("copy.4099490ccba4", { defaultValue: "🔀 Three takes come back each run; save the one you want to your library" }),
-        _translateCopy("copy.9321c1b7fd4e", { defaultValue: "💾 A saved voice then shows up everywhere the voice picker does" }),
+        _translateCopy("copy.befbb5506209", { defaultValue: "Age, accent, pace, texture and mood. All five gets you much closer" }),
+        _translateCopy("copy.4099490ccba4", { defaultValue: "Three takes come back each run; save the one you want to your library" }),
+        _translateCopy("copy.9321c1b7fd4e", { defaultValue: "A saved voice then shows up everywhere the voice picker does" }),
       ];
     },
   },
@@ -227,9 +227,9 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '10-40s',
     get tips() {
       return [
-        _translateCopy("copy.428489c2a481", { defaultValue: "🎭 Your delivery, timing and emotion are kept, only the voice changes" }),
-        _translateCopy("copy.ddd8502b52b6", { defaultValue: "🎧 A clean, close recording gives a dramatically better result" }),
-        _translateCopy("copy.200196977414", { defaultValue: "🔇 Background noise removal is on by default" }),
+        _translateCopy("copy.428489c2a481", { defaultValue: "Your delivery, timing and emotion are kept, only the voice changes" }),
+        _translateCopy("copy.ddd8502b52b6", { defaultValue: "A clean, close recording gives a dramatically better result" }),
+        _translateCopy("copy.200196977414", { defaultValue: "Background noise removal is on by default" }),
       ];
     },
   },
@@ -250,9 +250,9 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '1-5 min',
     get tips() {
       return [
-        _translateCopy("copy.2c8ab5653dc3", { defaultValue: "🗣️ The original speaker’s voice is preserved in the new language" }),
-        _translateCopy("copy.db8b78a8135b", { defaultValue: "👥 Set the speaker count when you know it. Guessing costs accuracy" }),
-        _translateCopy("copy.d5aba0f13e0d", { defaultValue: "⏳ This one genuinely takes minutes. It keeps running if you leave the page" }),
+        _translateCopy("copy.2c8ab5653dc3", { defaultValue: "The original speaker’s voice is preserved in the new language" }),
+        _translateCopy("copy.db8b78a8135b", { defaultValue: "Set the speaker count when you know it. Guessing costs accuracy" }),
+        _translateCopy("copy.d5aba0f13e0d", { defaultValue: "This one genuinely takes minutes. It keeps running if you leave the page" }),
       ];
     },
   },
@@ -272,9 +272,9 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '10-60s',
     get tips() {
       return [
-        _translateCopy("copy.b9006a0bffc3", { defaultValue: "👥 Speaker labels separate who said what across the whole recording" }),
-        _translateCopy("copy.0bdcd36bf1d9", { defaultValue: "🔊 Audio events like [laughter] are tagged inline when they occur" }),
-        _translateCopy("copy.66d1deb3238d", { defaultValue: "📋 The transcript is copyable straight from the result card" }),
+        _translateCopy("copy.b9006a0bffc3", { defaultValue: "Speaker labels separate who said what across the whole recording" }),
+        _translateCopy("copy.0bdcd36bf1d9", { defaultValue: "Audio events like [laughter] are tagged inline when they occur" }),
+        _translateCopy("copy.66d1deb3238d", { defaultValue: "The transcript is copyable straight from the result card" }),
       ];
     },
   },
@@ -294,9 +294,9 @@ export const AUDIO_TASKS: Record<AudioTask, AudioTaskSpec> = {
     typicalDuration: '10-30s',
     get tips() {
       return [
-        _translateCopy("copy.3c26ee4f00ee", { defaultValue: "🎙️ Pulls the voice clean out of traffic, wind, hiss or room tone" }),
-        _translateCopy("copy.d1590a7543b5", { defaultValue: "🎬 Good first step before dubbing or the voice changer" }),
-        _translateCopy("copy.0859a70dbad1", { defaultValue: "🔇 Anything that is not speech is removed, music included" }),
+        _translateCopy("copy.3c26ee4f00ee", { defaultValue: "Pulls the voice clean out of traffic, wind, hiss or room tone" }),
+        _translateCopy("copy.d1590a7543b5", { defaultValue: "Good first step before dubbing or the voice changer" }),
+        _translateCopy("copy.0859a70dbad1", { defaultValue: "Anything that is not speech is removed, music included" }),
       ];
     },
   },

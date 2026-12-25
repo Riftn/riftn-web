@@ -66,7 +66,7 @@ function errorMessage(error: unknown, fallback: string) {
 
 function PrivateBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-zinc-300">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-1.5 py-0.5 text-[11px] text-zinc-300">
       <Lock className="w-2.5 h-2.5" aria-hidden="true" />
       {label}
     </span>
@@ -195,7 +195,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
         </DrawerHeader>
 
         {!isAuthenticated ? (
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 flex flex-col gap-3">
+          <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 flex flex-col gap-3">
             <p className="text-sm text-zinc-300">{t('superpowers.teamUp.signInPrompt')}</p>
             <Button onClick={() => openLoginModal()} className="self-start">{t('superpowers.teamUp.signIn')}</Button>
           </div>
@@ -290,7 +290,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
 
             {isOwner && team.isPrivate && (
               <section className="flex flex-col gap-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                <h3 className="text-xs font-semibold text-zinc-500">
                   {t('superpowers.teamUp.joinRequests')}
                   {team.pendingCount > 0 && (
                     <span className="ml-2 normal-case tracking-normal text-zinc-400">
@@ -356,7 +356,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
             )}
 
             <section className="flex flex-col gap-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              <h3 className="text-xs font-semibold text-zinc-500">
                 {t('superpowers.teamUp.members')}
               </h3>
               {team.members.map(member => {
@@ -438,7 +438,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
             {team ? (
               <Button variant="outline" onClick={() => setBrowsing(false)}>{team.name}</Button>
             ) : (
-              <section className="rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-col gap-3">
+              <section className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 flex flex-col gap-3">
                 <div>
                   <h3 className="text-sm font-semibold text-white">{t('superpowers.teamUp.make')}</h3>
                   <p className="text-[12px] text-zinc-500 mt-1">{t('superpowers.teamUp.makeHint')}</p>
@@ -461,7 +461,6 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                     aria-label={t('superpowers.teamUp.descriptionPlaceholder')}
                     className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 resize-none"
                   />
-                  <p className="text-[11px] text-zinc-500 mt-1">{t('superpowers.teamUp.descriptionHint')}</p>
                 </div>
                 <PrivacyToggle checked={isPrivate} onCheckedChange={setIsPrivate} disabled={busy} />
                 <Button

@@ -205,8 +205,8 @@ export function PetPanel() {
               </div>
             )}
             <p className="text-xs text-zinc-500">{t('streamPet.studio.rules')}</p>
-            <p className="text-xs text-zinc-500">{t('streamPet.studio.requests')}</p>
-            <p className="text-xs text-zinc-500">{t('streamPet.studio.chat', { defaultValue: 'Chatting feeds it too: each message you send in Public Chat or a group is a snack (one a minute, up to 10 a day). Anyone can tap it by your name in chat to give it a treat once a day, and you can buy it snacks with StreamWich coins in the Arcade.' })}</p>
+            
+            <p className="text-xs text-zinc-500">{t('streamPet.studio.chat', { defaultValue: 'Chatting feeds it too. Other people can tap it in chat to give it a treat.' })}</p>
           </div>
 
           {!!data?.feeders.length && (

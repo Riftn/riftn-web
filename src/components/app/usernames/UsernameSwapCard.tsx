@@ -47,7 +47,7 @@ export function UsernameSwapCard() {
         <ArrowLeftRight className="w-4 h-4 text-white" />
         <p className="font-semibold text-white">{t('usernames.swap.title', 'Swap with your other account')}</p>
       </div>
-      <p className="text-xs text-zinc-400">{t('usernames.swap.body', 'Own two accounts? Swap their usernames in one step. Start here, then switch to the other account and accept. Neither name is ever free for someone else to take.')}</p>
+      <p className="text-xs text-zinc-400">{t('usernames.swap.body', 'Own two accounts? Start here, then switch to the other one and accept. Nobody can take either name.')}</p>
 
       {incoming.map((s) => (
         <div key={s.id} className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">

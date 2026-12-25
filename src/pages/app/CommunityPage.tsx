@@ -401,9 +401,6 @@ export default function CommunityPage() {
                     <label className="mt-5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5">
                       <span className="text-sm font-medium text-white">
                         {t('communities.muteChat')}
-                        <span className="mt-0.5 block text-xs font-normal text-zinc-400">
-                          {t(chatMuted ? 'communities.unmuteChatHint' : 'communities.muteChatHint')}
-                        </span>
                       </span>
                       <Switch
                         checked={chatMuted}

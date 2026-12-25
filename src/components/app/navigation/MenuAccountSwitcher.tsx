@@ -180,7 +180,7 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
         collisionPadding={12}
         className="w-[min(288px,calc(100vw-32px))] rounded-2xl p-1.5"
       >
-        <p className="px-2.5 pb-1 pt-1.5 text-[11px] uppercase tracking-wide text-zinc-500">
+        <p className="px-2.5 pb-1 pt-1.5 text-xs text-zinc-500">
           {t('sidebar.switchAccount', 'Switch account')}
         </p>
         {rows.map((profile) => {

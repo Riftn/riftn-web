@@ -87,12 +87,7 @@ export default function StreamPage() {
       <main className="mx-auto flex max-w-3xl flex-col px-5 pb-20 pt-20 sm:pt-24">
         <img src={riftnWordmark} alt="Riftn" className="h-7 w-auto self-start object-contain opacity-90" />
 
-        <div className="mt-8 inline-flex items-center gap-2 self-start rounded-full border border-white/15 bg-white/5 px-3 py-1.5">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
-          <span className="font-mono text-[10px] tracking-[0.18em] text-white/70 sm:text-[11px]">{t("streamPage.eyebrow")}</span>
-        </div>
-
-        <h1 className="mt-5 text-4xl font-black italic leading-[0.95] tracking-tight sm:text-6xl">
+        <h1 className="mt-8 text-4xl font-black italic leading-[0.95] tracking-tight sm:text-6xl">
           {t("streamPage.heading")}
         </h1>
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">{t("streamPage.intro")}</p>

@@ -121,7 +121,7 @@ export function StageLinkEmbed({ stageId, stageShortId, fallback = null }: Stage
             <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
               <Calendar className="w-3 h-3 text-zinc-300" />
               <span className="text-zinc-300 text-[11px] font-medium">
-                {isOverdue ? _copy("copy.c1c8f6c1d828", { defaultValue: "STARTING SOON" }) : _copy("copy.2f7e24392d9c", { defaultValue: "UPCOMING STAGE" })}
+                {isOverdue ? _copy("copy.c1c8f6c1d828", { defaultValue: "Starting soon" }) : _copy("copy.2f7e24392d9c", { defaultValue: "Upcoming stage" })}
               </span>
             </span>
           )}

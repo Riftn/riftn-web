@@ -1,5 +1,4 @@
 
-import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { TrendingUp, AlertCircle } from "lucide-react";
 import Eye from "@/components/ui/cut-icons/visibility";
@@ -35,19 +34,19 @@ const CampaignEstimates = ({ calculations }: CampaignEstimatesProps) => {
         <div className="space-y-3">
           <div className="flex justify-between items-center">
             <span className="text-sm">{t('adTools.dailyBudgetRow')}</span>
-            <Badge variant="outline" className="font-mono">
+            <Badge variant="outline" className="tabular-nums">
               ${calculations.dailyBudget.toFixed(2)}
             </Badge>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-sm">{t('adTools.totalBudgetRow')}</span>
-            <Badge variant="outline" className="font-mono">
+            <Badge variant="outline" className="tabular-nums">
               ${calculations.totalBudget.toFixed(2)}
             </Badge>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-sm">{t('adTools.avgCpmRow')}</span>
-            <Badge variant="outline" className="font-mono">
+            <Badge variant="outline" className="tabular-nums">
               ${calculations.avgCpm.toFixed(2)}
             </Badge>
           </div>
@@ -77,7 +76,7 @@ const CampaignEstimates = ({ calculations }: CampaignEstimatesProps) => {
           </div>
           <div className="flex justify-between items-center">
             <span className="text-sm">{t('adTools.ctrRow')}</span>
-            <Badge variant="secondary" className="font-mono">
+            <Badge variant="secondary" className="tabular-nums">
               {ctr}%
             </Badge>
           </div>

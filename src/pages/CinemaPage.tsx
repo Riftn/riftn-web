@@ -159,16 +159,11 @@ export default function CinemaPage() {
           {immersivePhone ? <p className="text-sm text-zinc-400">
             {_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}
           </p> : <header className="max-w-3xl">
-            <div className="flex items-center gap-2 text-zinc-500">
-              <Clapperboard className="h-4 w-4" aria-hidden="true" />
-              <span className="text-xs font-medium uppercase tracking-[0.18em]">{_copy("copy.89ec0bb81771", { defaultValue: "Cinema" })}</span>
-            </div>
-            <h1 className="mt-4 text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">{_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}</h1>
-            <p className="mt-4 text-base leading-7 text-zinc-400 sm:text-lg">{_copy("copy.c3f40d5ba2d1", { defaultValue: "Search any film or series and see every legal way to watch it in your country: where it streams, and what it costs to rent or buy." })}</p>
+            <h1 className="text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">{_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}</h1>
           </header>}
 
           {notConfigured ? (
-            <div className="mt-10 max-w-2xl rounded-2xl border border-white/10 p-8">
+            <div className="mt-8 max-w-2xl">
               <h2 className="text-lg font-semibold text-white">{_copy("copy.5bbcc826384b", { defaultValue: "Opening soon" })}</h2>
               <p className="mt-3 text-sm leading-6 text-zinc-400">{_copy("copy.cinemaOpeningSoon", { defaultValue: "Soon you can look up any film or series here and see where to watch it and what it costs." })}</p>
             </div>

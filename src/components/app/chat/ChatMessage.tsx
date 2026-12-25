@@ -521,12 +521,12 @@ export const ChatMessage = memo(function ChatMessage({
   if (canEdit) menuActions.push({ key: 'edit', icon: menuIcons.edit, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => requestAnimationFrame(() => startEditing()), hint: 'E' });
   if (showActions && onTogglePin) menuActions.push({ key: 'pin', icon: isPinned ? menuIcons.unpin : menuIcons.pin, label: isPinned ? _copy('copy.ee3c71613054', { defaultValue: 'Unpin' }) : _copy('chatHold.pin', { defaultValue: 'Pin' }), onSelect: () => onTogglePin(message), hint: 'P' });
   if (onMoveToDebate) menuActions.push({ key: 'move-to-debate', icon: menuIcons.debate, label: _copy('publicChat.moveToDebate', { defaultValue: 'Move to debate' }), onSelect: () => onMoveToDebate(message) });
-  if (message.content?.trim()) menuActions.push({ key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), onSelect: copyText, hint: 'C' });
+  if (message.content?.trim()) menuActions.push({ key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), onSelect: copyText, hint: 'C' });
   if (onCopyLink) menuActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message), hint: 'L' });
   if (onForward) menuActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message), hint: 'F' });
   if (onSelect) menuActions.push({ key: 'select', icon: menuIcons.select, label: _copy('msgSelect.select', { defaultValue: 'Select' }), onSelect: () => onSelect(message), hint: 'S' });
   if (saveGif) menuActions.push(saveGif);
-  if (copyMediaNow) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: copyMediaNow });
+  if (copyMediaNow) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy media' }), onSelect: copyMediaNow });
   if (canTranslate) menuActions.push(
     isTranslated
       ? { key: 'original', icon: menuIcons.translate, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: handleShowOriginal }
@@ -694,7 +694,7 @@ export const ChatMessage = memo(function ChatMessage({
             )}
           </span>
           {assistant && (
-            <span className="text-[10px] uppercase tracking-wide px-1.5 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
+            <span className="text-[11px] px-1.5 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
               {_copy('copy.11fb682be0a0', { defaultValue: 'AI' })}
             </span>
           )}

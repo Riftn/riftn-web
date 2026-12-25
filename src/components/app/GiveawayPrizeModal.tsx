@@ -98,8 +98,8 @@ export function GiveawayPrizeModal() {
             </span>
           </div>
 
-          <p className="text-amber-400 text-xs font-semibold tracking-widest uppercase mb-1">{_copy("copy.a085fa5e0539", { defaultValue: "World Cup Giveaway" })}</p>
-          <h2 className="text-white text-2xl font-bold mb-3">{_copy("copy.65858b52b7f3", { defaultValue: "Congratulations! 🏆" })}</h2>
+          <p className="text-amber-400 text-sm font-semibold mb-1">{_copy("copy.a085fa5e0539", { defaultValue: "World Cup Giveaway" })}</p>
+          <h2 className="text-white text-2xl font-bold mb-3">{_copy("copy.65858b52b7f3", { defaultValue: "Congratulations!" })}</h2>
 
           <div className="my-4 flex items-center justify-center gap-1.5">
             <span className="text-5xl font-extrabold text-white">$200</span>

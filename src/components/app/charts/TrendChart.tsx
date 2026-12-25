@@ -54,9 +54,12 @@ export function ChartChange({ now, before, format = formatCount, className }: {
   if (c.pct == null) return now > 0 ? <span className={muted}>{t('earnings.newThisPeriod')}</span> : null;
   if (Math.abs(c.pct) < 0.05) return <span className={muted}>{t('earnings.same')}</span>;
   const up = c.abs > 0;
+  const abs = `${up ? '+' : '−'}${format(Math.abs(c.abs))}`;
+  const pct = pctText(c.pct);
   return (
     <span className={cn('text-[12px] font-semibold tabular-nums', up ? 'text-emerald-400' : 'text-red-400', className)}>
-      {up ? '▲' : '▼'} {t('charts.change', { abs: `${up ? '+' : '−'}${format(Math.abs(c.abs))}`, pct: pctText(c.pct) })}
+      <span className="sr-only">{t('charts.change', { abs, pct })}</span>
+      <span aria-hidden>{up ? '▲' : '▼'} {abs} ({pct}%)</span>
     </span>
   );
 }

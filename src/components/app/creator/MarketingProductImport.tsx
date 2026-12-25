@@ -19,7 +19,7 @@ export function MarketingProductImport({ onUse }: { onUse: (product: ImportedPro
     {importer.issue && <p role="alert" className="mt-3 text-sm">{t(`creator.marketing.import.errors.${importer.issue}`)}</p>}
     {importer.result && <div className="mt-4" aria-live="polite">
       <p className="break-all text-[13px] text-white/70">{t('creator.marketing.import.source')}: {importer.result.finalUrl}</p>
-      <p className="mt-1 text-[13px] text-white/70">{t('creator.marketing.import.review')}</p>
+      
       {importer.result.products.map((product, index) => <article key={index} className="mt-3 rounded-xl border border-white/15 p-3">
         <h3 className="break-words font-semibold">{product.name}</h3>
         <p className="mt-1 break-words text-sm opacity-75">{product.description}</p>

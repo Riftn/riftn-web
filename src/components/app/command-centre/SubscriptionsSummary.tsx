@@ -1,7 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { TrendingUp, Loader2, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMySubscriptions, useCreatorPlans } from '@/hooks/use-subscriptions';
 import { isLiveSubscription, monthlySpend } from '@/lib/api/dehub';
@@ -36,9 +35,6 @@ export function SubscriptionsSummary() {
     <div data-page-bento className={cardClass}>
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-white font-semibold">{t('commandCentre.subscriptionsSummary')}</h3>
-        <Button variant="glass" size="sm" className="text-xs h-8 rounded-xl">
-          {t('commandCentre.viewDetails')}
-        </Button>
       </div>
 
       {isLoading ? (

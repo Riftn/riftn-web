@@ -94,7 +94,7 @@ export function RecordingPanel() {
     } catch { if (task.isCurrent()) toast.error(t("common.somethingWentWrong")); release(owner); }
   };
   return <div className="space-y-2 border-b border-white/10 px-3 pb-3">
-    <p className="text-[10px] font-semibold uppercase tracking-wide text-white/50">{t("prompt.record")}</p>
+    <p className="text-xs font-semibold text-white/50">{t("prompt.record")}</p>
     {kind && kind !== "audio" && <video ref={preview} autoPlay muted playsInline className="w-full rounded-md" />}
     {kind ? <div className="flex items-center gap-2">
       <span className="text-xs tabular-nums text-white/80">{Math.floor(seconds / 60)}:{String(Math.floor(seconds) % 60).padStart(2, "0")}</span>

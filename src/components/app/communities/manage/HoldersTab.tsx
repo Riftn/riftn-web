@@ -142,6 +142,7 @@ export function HoldersTab({ community }: HoldersTabProps) {
               <span className="text-zinc-400 text-xs">{t('communities.holderGate.which', { defaultValue: 'Token' })}</span>
               <div className="mt-1 flex flex-wrap gap-2">
                 <button
+                  aria-pressed={useDehub}
                   type="button"
                   onClick={() => setUseDehub(true)}
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs ${useDehub ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.04] text-zinc-300'}`}
@@ -150,6 +151,7 @@ export function HoldersTab({ community }: HoldersTabProps) {
                   {t('communities.holderGate.dehubTokens', { defaultValue: 'Riftn tokens' })}
                 </button>
                 <button
+                  aria-pressed={!useDehub}
                   type="button"
                   onClick={() => setUseDehub(false)}
                   className={`rounded-xl border px-3 py-1.5 text-xs ${!useDehub ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.04] text-zinc-300'}`}

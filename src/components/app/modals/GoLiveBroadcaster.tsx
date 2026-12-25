@@ -2910,7 +2910,7 @@ export function GoLiveBroadcaster({
               </button>
             )}
 
-            <span className={cn(GLASS_PILL, 'font-mono text-[11px] text-white')}>
+            <span className={cn(GLASS_PILL, 'tabular-nums text-[11px] text-white')}>
               {formatElapsed(elapsed)}
             </span>
             {streamId && fullBleed && isPrivateLive && <PrivateLiveRequestsButton streamId={streamId} className="h-8" />}
@@ -3200,8 +3200,8 @@ export function GoLiveBroadcaster({
           <SignalLow className="mt-px h-3.5 w-3.5 shrink-0" />
           <span>
             {health?.limitation === 'cpu'
-              ? _copy("copy.4315d2b20d81", { defaultValue: "This device cannot encode the video fast enough. Viewers are seeing a frozen picture. Closing other apps will help." })
-              : _copy("copy.e39f372d587a", { defaultValue: "Your upload has dropped. Viewers are seeing a frozen picture even though your preview looks fine. Moving closer to the router or switching networks will help." })}
+              ? _copy("copy.4315d2b20d81", { defaultValue: "This device can't keep up, so viewers see a frozen picture. Close other apps." })
+              : _copy("copy.e39f372d587a", { defaultValue: "Your connection dropped, so viewers see a frozen picture. Move closer to the router or switch network." })}
             {health ? ` (${health.fps} fps · ${health.videoKbps} kbps)` : ''}
           </span>
         </div>
@@ -3284,7 +3284,7 @@ export function GoLiveBroadcaster({
           )}
         >
           <VoiceEffectSelector activeEffect={effect} onSelect={(id) => void changeEffect(id)} />
-          <p className="mt-2 text-[11px] text-zinc-500">{_copy("copy.73d1216aba0a", { defaultValue: "Viewers hear the effect; your own captions and transcripts still read the unprocessed microphone." })}</p>
+          <p className="mt-2 text-[11px] text-zinc-500">{_copy("copy.73d1216aba0a", { defaultValue: "Viewers hear this. Your captions still use your real voice." })}</p>
         </div>
       )}
 
@@ -3302,7 +3302,7 @@ export function GoLiveBroadcaster({
             backgroundBlur={backgroundBlur}
             onToggleBackgroundBlur={() => void toggleBackgroundBlur()}
           />
-          <p className="mt-2 text-[11px] text-zinc-500">{t('videoLooks.hint')}</p>
+          
           {backgroundRemovalSupported() && (
             <BackgroundPicker
               mode={bgMode}
@@ -3423,7 +3423,7 @@ export function GoLiveBroadcaster({
         ) : (
           <Radio className="h-4 w-4" />
         )}
-        {fullBleed ? null : isEnding ? _copy("copy.3677a36e467e", { defaultValue: "Ending…" }) : _copy("copy.ee288ef2bd85", { defaultValue: "End Stream" })}
+        {fullBleed ? null : isEnding ? _copy("copy.3677a36e467e", { defaultValue: "Ending…" }) : _copy("copy.ee288ef2bd85", { defaultValue: "End stream" })}
       </button>
 
       {streamId && <BroadcasterViewersSheet streamId={streamId} open={viewersOpen} onOpenChange={setViewersOpen} live />}

@@ -132,7 +132,7 @@ export function LoginOptionRow({ step, active, busy, passkey, onPick, onWalletIn
           : option('phone', <Phone className="w-5 h-5" />, t('loginStack.phone', 'Phone'), t('loginModal.continuePhone', 'Continue with phone'))}
         {passkey && (step === 'passkey'
           ? email()
-          : option('passkey', <Fingerprint className="w-5 h-5" />, t('loginStack.fingerprint', 'Bio'), t('loginModal.continuePasskey', 'Continue with Bio')))}
+          : option('passkey', <Fingerprint className="w-5 h-5" />, t('loginStack.fingerprint', 'Bio'), t('loginModal.continuePasskey', 'Continue with bio')))}
         {option('telegram', <TelegramIcon />, 'Telegram', t('loginModal.continueTelegram', 'Continue with Telegram'))}
         {/* One way in for every wallet: connect one, or import a key from the
             list it opens. */}
@@ -164,7 +164,7 @@ export function LoginOptionList({ active, busy, passkey, onPick, onWalletIntent 
     <>
       <div className="space-y-3">
         {option('email', <Mail className="w-5 h-5" aria-hidden="true" />, t('loginModal.continueEmail'))}
-        {passkey && option('passkey', <Fingerprint className="w-5 h-5" />, t('loginModal.continuePasskey', 'Continue with Bio'))}
+        {passkey && option('passkey', <Fingerprint className="w-5 h-5" />, t('loginModal.continuePasskey', 'Continue with bio'))}
         {option('google', <GoogleIcon />, t('loginModal.continueGoogle'))}
         {option('phone', <Phone className="w-5 h-5" />, t('loginModal.continuePhone', 'Continue with phone'))}
         {option('apple', <AppleIcon />, t('loginModal.continueApple', 'Continue with Apple'))}

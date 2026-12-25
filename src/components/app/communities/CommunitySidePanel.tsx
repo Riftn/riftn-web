@@ -93,7 +93,7 @@ export function CommunitySidePanel({ community, members, card, onOpenEvents, onO
             <div className="text-xs font-bold tracking-wide text-zinc-400">{t('communities.club.nextEvent', { defaultValue: 'Next event' })}</div>
             <button type="button" data-community-next-event onClick={onOpenEvents} className="mt-3 flex w-full items-center gap-3 text-left">
               <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-[10px] border border-white/[0.1] bg-white/[0.05]">
-                <span className="text-[10px] font-bold uppercase leading-none text-red-400">{month}</span>
+                <span className="text-xs font-bold leading-none text-red-400">{month}</span>
                 <span className="mt-0.5 text-lg font-extrabold leading-none text-white tabular-nums">{day}</span>
               </span>
               <span className="min-w-0 flex-1">

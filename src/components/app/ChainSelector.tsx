@@ -144,11 +144,12 @@ export function ChainSelector({
       </Tooltip>
       <DrawerContent column glass className="border-t border-white/10" hideHandle>
         <DrawerHeader className="border-b border-white/10">
-          <DrawerTitle className="text-white">{_copy("copy.684d9ca53616", { defaultValue: "Choose Decentralized Database" })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.684d9ca53616", { defaultValue: "Choose decentralized database" })}</DrawerTitle>
         </DrawerHeader>
         <div className="p-4 space-y-2">
           {chains.map((chain) => (
             <button
+              aria-pressed={chain.id === selectedChainId}
               key={chain.id}
               type="button"
               onClick={() => handleSelect(chain.id)}

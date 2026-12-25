@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { CharCount } from '@/components/ui/CharCount';
 import { usePostMenuContext } from '@/lib/post-menu';
@@ -2314,7 +2315,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     }
     const amount = Number(giftAmount);
     if (!Number.isFinite(amount) || amount < minimumGift) {
-      toast.error(dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} DHB", value1: minimumGift })));
+      toast.error(dhbText(_copy("copy.645b3cac6cc1", { defaultValue: "Minimum gift is {{value1}} tokens", value1: minimumGift })));
       return;
     }
     if (appTokens) {
@@ -2932,7 +2933,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                   : undefined
               }
             >
-              {stream.replayTruncated ? _copy("copy.7874ebc95c83", { defaultValue: "PARTIAL REPLAY" }) : _copy("copy.92d23f5381ea", { defaultValue: "REPLAY" })}
+              {stream.replayTruncated ? _copy("copy.7874ebc95c83", { defaultValue: "Partial replay" }) : _copy("copy.92d23f5381ea", { defaultValue: "Replay" })}
             </span>
           </div>
         ) : streamEnded ? (
@@ -3505,7 +3506,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           same slot while they are on screen. The player stays mounted. */}
       {watchRoom ? (
         !chatBeside && (
-          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} streamAspect={streamEnded ? stream.replayAspect : liveShape} label={t('live.streamChat', 'Stream Chat')}>
+          <WatchDiscussion open={roomOpen} streamKey={roomMediaKey} streamAspect={streamEnded ? stream.replayAspect : liveShape} label={t('live.streamChat', 'Stream chat')}>
             <LiveWatchPanelContext.Provider value={true}>
               {chatSlot}
             </LiveWatchPanelContext.Provider>
@@ -3690,13 +3691,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         <DrawerContent column glass className="px-4 pb-8 max-h-[70dvh]">
           <DrawerHeader className="border-b border-white/10 mb-4">
             <DrawerTitle className="text-white flex items-center gap-2">
-              <Activity className="w-5 h-5" />{_copy("copy.5c69a7dca8ac", { defaultValue: "Stream Activity" })}</DrawerTitle>
+              <Activity className="w-5 h-5" />{_copy("copy.5c69a7dca8ac", { defaultValue: "Stream activity" })}</DrawerTitle>
           </DrawerHeader>
           <div className="overflow-y-auto space-y-1">
             {activitiesLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-              </div>
+              <PageRowsLoading rows={3} round className="py-3" />
             ) : activities.length === 0 ? (
               <AppState icon="live" title={_copy("copy.0a12b92ce789", { defaultValue: "No activity yet" })} size="compact" />
             ) : (

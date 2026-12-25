@@ -4,7 +4,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  */
 
 import { CREATOR_FAL_IMAGE_MODELS } from '../../supabase/functions/_shared/creator-fal-catalog';
-import { VENICE_IMAGE_MODELS, isVeniceImage } from '../../supabase/functions/_shared/venice-catalog';
+import { VENICE_IMAGE_MODELS } from '../../supabase/functions/_shared/venice-catalog';
 
 export interface ImageModel {
   id: string;
@@ -46,7 +46,7 @@ export const getImageCostUsd = (model: ImageModel): number => {
 
 export const IMAGE_MODELS: Record<string, ImageModel> = {
   ...Object.fromEntries(Object.entries(VENICE_IMAGE_MODELS).map(([id, model]) => [id, {
-    id, name: model.name, description: 'Live Venice quote',
+    id, name: model.name, description: '',
     emoji: '◈', tier: 'fast' as const, baseCostUsd: model.baseCostUsd, supportsEdit: false,
   }])),
   ...CREATOR_FAL_IMAGE_MODELS,

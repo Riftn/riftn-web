@@ -234,7 +234,7 @@ export function MotionSection({ clip }: { clip: Clip }) {
 
       {animatedProps.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wide text-white/40">{t("editor.motion.lanes")}</p>
+          <p className="text-xs text-white/55">{t("editor.motion.lanes")}</p>
           <div className="space-y-1 rounded-lg border border-white/10 bg-white/[0.02] p-1.5">
             {animatedProps.map((p) => (
               <KeyLane
@@ -254,7 +254,7 @@ export function MotionSection({ clip }: { clip: Clip }) {
       {animated && times.length > 1 && (
         <div className="space-y-2">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-[10px] uppercase tracking-wide text-white/40">{t("editor.motion.curve")}</p>
+            <p className="text-xs text-white/55">{t("editor.motion.curve")}</p>
             {curveAt !== null && curveTo !== null && (
               <p className="text-[10px] tabular-nums text-sky-200/80">{t("editor.motion.segment", { from: fmt(curveAt), to: fmt(curveTo) })}</p>
             )}

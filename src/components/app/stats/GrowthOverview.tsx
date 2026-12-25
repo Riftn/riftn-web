@@ -202,7 +202,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
       <div data-scene-pane className="flex flex-wrap items-end justify-between gap-3 px-1 pt-2" aria-label={t('statsGrowth.ariaLabel')} role="group">
         <div className="min-w-0">
           <h2 className="text-base font-semibold text-white">{t('statsGrowth.boardTitle')}</h2>
-          <p className="mt-0.5 text-[13px] text-zinc-400">{t('statsGrowth.boardIntro')}</p>
+          
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" data-kit-button="quiet" onClick={share}>{t('statsGrowth.share')}</button>
@@ -224,7 +224,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
       {/* Every rung already reached, newest first, dated from the daily history. */}
       <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
         <h3 className="text-sm font-semibold text-white">{t('statsGrowth.finishedTitle')}</h3>
-        <p className="mt-0.5 text-[11px] text-zinc-500">{t('statsGrowth.finishedNote')}</p>
+        
         {finished.length === 0 ? (
           <p className="pt-3 text-sm text-zinc-500">{t('statsGrowth.finishedEmpty')}</p>
         ) : (
@@ -248,7 +248,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
         )}
       </div>
 
-      <p className="px-1 text-[11px] leading-relaxed text-zinc-500">{t('statsGrowth.moreMissions')}</p>
+      
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 text-sm text-zinc-300">
         <a className="underline" href="/app/explore#new-members">{t('statsGrowth.meetNew')}</a>
         <a className="underline" href="/app/explore">{t('statsGrowth.discover')}</a>

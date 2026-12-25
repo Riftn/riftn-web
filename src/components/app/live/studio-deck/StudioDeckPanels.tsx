@@ -60,7 +60,7 @@ function Section({ title, children, action }: { title: string; children: ReactNo
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-white/60">{title}</p>
+        <p className="text-xs font-semibold text-white/60">{title}</p>
         {action}
       </div>
       {children}
@@ -485,7 +485,6 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
           })}
         </ul>
       )}
-      <p className="text-[11px] text-white/40">{t('studioDeck.sources.hint')}</p>
     </div>
   );
 }
@@ -693,7 +692,7 @@ export function BackgroundPicker({
 
   return (
     <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-white/60">{t('studioDeck.background.title')}</p>
+      <p className="text-xs font-semibold text-white/60">{t('studioDeck.background.title')}</p>
       <div className="flex flex-wrap gap-1.5">
         {(['none', 'blur', 'color'] as const).map((m) => (
           <button key={m} type="button" className={chip(mode === m)} onClick={() => onChange(m, m === 'color' ? { color } : undefined)}>

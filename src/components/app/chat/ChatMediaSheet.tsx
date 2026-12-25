@@ -109,6 +109,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
           <>
             <div data-no-swipe className="flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
               <button
+                aria-pressed={picked === null}
                 type="button"
                 data-chat-media-chip
                 data-selected={picked === null ? '' : undefined}
@@ -119,6 +120,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
               </button>
               {chats.map((c) => (
                 <button
+                  aria-pressed={picked === c.id}
                   key={c.id}
                   type="button"
                   data-chat-media-chip

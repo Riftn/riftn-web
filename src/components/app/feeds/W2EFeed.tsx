@@ -14,7 +14,7 @@ export function W2EFeed() {
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <ThemedIcon icon="bounties" alt="" className="w-16 h-16 object-contain mb-4" />
         <h3 className="text-xl font-semibold text-white mb-2">{_copy("copy.0abbc4ecb2b0", { defaultValue: "Bounty" })}</h3>
-        <p className="text-zinc-400 max-w-md">{_copy("copy.c0449d4a08d3", { defaultValue: "Earn rewards by watching content and engaging with creators." })}</p>
+        <p className="text-zinc-400 max-w-md">{_copy("copy.c0449d4a08d3", { defaultValue: "Watch and join in to earn rewards." })}</p>
       </div>
       
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -35,7 +35,7 @@ export function W2EFeed() {
               </div>
             </div>
             <div className="p-3">
-              <h4 className="text-white font-medium truncate">{_copy("copy.1cf705c930fa", { defaultValue: "Earn by Watching #" })}{i}</h4>
+              <h4 className="text-white font-medium truncate">{_copy("copy.1cf705c930fa", { defaultValue: "Earn by watching #" })}{i}</h4>
               <p className="text-zinc-400 text-sm">{_copy("copy.8db30c32d66b", { defaultValue: "Watch to earn rewards" })}</p>
             </div>
           </div>

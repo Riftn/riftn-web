@@ -122,6 +122,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
               <div className="flex gap-2">
                 {config.networks.map((item) => (
                   <button
+                    aria-pressed={network === item.id}
                     key={item.id}
                     type="button"
                     onClick={() => setNetwork(item.id)}
@@ -152,7 +153,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
 
           <div className="space-y-2 pt-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs uppercase tracking-wide text-white/40">{_copy("copy.c3871a7f650d", { defaultValue: "Cash-out history" })}</span>
+              <span className="text-xs text-white/55">{_copy("copy.c3871a7f650d", { defaultValue: "Cash-out history" })}</span>
               <button type="button" onClick={() => void loadOrders()} aria-label={_copy("copy.0e9161011702", { defaultValue: "Refresh" })} className="text-white/40 hover:text-white/70">
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingOrders ? 'animate-spin' : ''}`} />
               </button>

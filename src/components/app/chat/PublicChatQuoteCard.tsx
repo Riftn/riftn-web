@@ -42,7 +42,7 @@ export function PublicChatQuoteCard({ quote, text }: { quote: PublicChatQuote; t
         className="inline-flex h-7 w-fit items-center gap-1.5 rounded-lg bg-white/[0.06] px-2 text-[12px] font-medium text-zinc-300 transition-colors [@media(hover:hover)]:hover:bg-white/[0.10] [@media(hover:hover)]:hover:text-white"
       >
         <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-        {t('publicQuote.from', 'From Public Chat')}
+        {t('publicQuote.from', 'From public chat')}
       </button>
     </div>
   );

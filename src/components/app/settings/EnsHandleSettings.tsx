@@ -202,10 +202,6 @@ function EnsHandleSettingsInner() {
       <SettingsRow
         icon={<Globe />}
         title={t('settings.ensHandle', 'ENS name')}
-        info={<p>{t(
-          'settings.ensHandleDesc',
-          'Prove you hold a .eth name to also be reachable at riftn.com/yourname.eth. Your username does not change.',
-        )}</p>}
         description={link ? t('settings.ensLinkedDesc', 'You are also at riftn.com/{{name}}', { name: link.name }) : null}
         action={
           link ? (

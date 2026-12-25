@@ -51,24 +51,20 @@ export function SettingsButton({ className, style, field = false, ...props }: Bu
 const InGroup = createContext(false);
 
 /** One block of settings: a small heading, then its rows on a single rhythm. */
-export function SettingsGroup({ title, info, anchor, children }: {
+export function SettingsGroup({ title, anchor, children }: {
   title: string;
-  info?: ReactNode;
   anchor?: string;
   children: ReactNode;
 }) {
   return (
     <section data-setting-anchor={anchor} data-settings-group="" className="border-t border-zinc-800 pt-5">
-      <h3 className={SETTINGS_HEADING_CLASS}>
-        {title}
-        {info ? <SettingInfo label={title}>{info}</SettingInfo> : null}
-      </h3>
+      <h3 className={SETTINGS_HEADING_CLASS}>{title}</h3>
       <InGroup.Provider value><div className="space-y-2">{children}</div></InGroup.Provider>
     </section>
   );
 }
 
-/** A form field's name with its "i", and room at the end for a live status. */
+/** A form field's name, with room at the end for a live status. */
 export function SettingsFieldLabel({ htmlFor, info, status, children }: {
   htmlFor?: string;
   info?: ReactNode;
@@ -110,9 +106,13 @@ export function SettingsFold({ children, defaultOpen = false, ...row }: Omit<Set
 interface SettingsRowProps {
   icon: ReactNode;
   title: ReactNode;
-  /** What is true right now (an address, a count, a state). Explanations go in `info`. */
+  /** What is true right now (an address, a count, a state), never what the title already says. */
   description?: ReactNode;
-  /** The explanation, behind an "i" beside the title. */
+  /**
+   * An "i" beside the title. Rare on purpose: only where someone could lose
+   * money, privacy or their account, or could not guess from the name. If a
+   * name needs explaining, fix the name.
+   */
   info?: ReactNode;
   /** The control this row names: the title becomes its label. */
   htmlFor?: string;

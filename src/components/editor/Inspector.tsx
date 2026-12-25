@@ -131,7 +131,7 @@ export function Inspector() {
             ))}
           </div>
         ) : (
-          <h2 className="py-0.5 text-xs font-semibold uppercase tracking-wide text-white/70">{t("editor.inspector.title")}</h2>
+          <h2 className="py-0.5 text-xs font-semibold text-white/70">{t("editor.inspector.title")}</h2>
         )}
       </header>
 
@@ -143,7 +143,7 @@ export function Inspector() {
       <>
 
       <section className="space-y-2 border-b border-white/10 p-3">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-white/50">{_copy("copy.3824a9f4dafe", { defaultValue: "Canvas" })}</h3>
+        <h3 className="text-xs font-semibold text-white/50">{_copy("copy.3824a9f4dafe", { defaultValue: "Canvas" })}</h3>
         <div className="grid grid-cols-4 gap-1">
           {ASPECTS.map((a) => (
             <Button
@@ -187,7 +187,7 @@ export function Inspector() {
       </section>
 
       <section className="space-y-2 p-3">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-white/50">{t("editor.inspector.selection")}</h3>
+        <h3 className="text-xs font-semibold text-white/50">{t("editor.inspector.selection")}</h3>
         {multi && <MultiSelectSection />}
         {!selected && !multi && (
           <p className="text-xs text-white/40">{t("editor.inspector.selectHint")}</p>
@@ -197,7 +197,7 @@ export function Inspector() {
 
         {visualMedia && (
           <div className="space-y-3">
-            <p className="text-[10px] uppercase tracking-wide text-white/40">{_copy("copy.ba4e64037fff", { defaultValue: "Vibes" })}</p>
+            <p className="text-xs text-white/55">{_copy("copy.ba4e64037fff", { defaultValue: "Vibes" })}</p>
             <div className="grid grid-cols-4 gap-1">
               {FILTER_PRESETS.map((p) => {
                 const active = activeFilter?.id === p.id;
@@ -224,7 +224,7 @@ export function Inspector() {
 
             {activeFilter && activeFilter.id !== "none" && <EffectSlider label={t("editor.filters.strength", { defaultValue: "Filter strength: {{value}}%", value: Math.round(activeFilter.strength * 100) })} value={activeFilter.strength} min={0.01} max={1} step={0.01} onChange={strength => { if (!visualMedia.locked) updateMediaClip(visualMedia.id, { effects: scaledFilterEffects(activeFilter.id, strength) }); }} />}
             <SavedPhotoLooks key={visualMedia.id} value={visualMedia.effects ?? {}} disabled={!!visualMedia.locked} onApply={effects => { if (!visualMedia.locked) updateMediaClip(visualMedia.id, { effects }); }} />
-            <p className="pt-1 text-[10px] uppercase tracking-wide text-white/40">{t("editor.photoTone.duotone", { defaultValue: "Duotone" })}</p>
+            <p className="pt-1 text-xs text-white/55">{t("editor.photoTone.duotone", { defaultValue: "Duotone" })}</p>
             <div className="grid grid-cols-3 gap-1">
               <button type="button" disabled={visualMedia.locked} onClick={() => updateMediaClip(visualMedia.id, { effects: { ...visualMedia.effects, duotone: null } })} className="min-h-9 rounded-lg border border-white/15 text-xs text-white/70 disabled:opacity-35">{t("editor.photoTone.original", { defaultValue: "Original colours" })}</button>
               {DUOTONE_PRESETS.map(preset => <button type="button" key={preset.id} disabled={visualMedia.locked} onClick={() => updateMediaClip(visualMedia.id, { effects: { ...visualMedia.effects, duotone: { dark: preset.dark, light: preset.light, amount: 1 } } })} className="min-h-9 rounded-lg border border-white/15 px-2 text-xs disabled:opacity-35"><span aria-hidden className="mr-1 inline-flex overflow-hidden rounded"><span className="h-3 w-2" style={{ background: preset.dark }} /><span className="h-3 w-2" style={{ background: preset.light }} /></span>{t(`editor.photoTone.preset.${preset.id}`, { defaultValue: preset.label })}</button>)}
@@ -233,7 +233,7 @@ export function Inspector() {
               <div className="grid grid-cols-2 gap-2">{(["dark", "light"] as const).map(key => <label key={key} className="text-xs text-white/60">{t(`editor.photoTone.${key}`, { defaultValue: key === "dark" ? "Shadows colour" : "Highlights colour" })}<input type="color" value={visualMedia.effects!.duotone![key]} disabled={visualMedia.locked} onChange={event => updateMediaClip(visualMedia.id, { effects: { ...visualMedia.effects, duotone: { ...visualMedia.effects!.duotone!, [key]: event.target.value } } })} className="mt-1 h-8 w-full bg-transparent" /></label>)}</div>
               <EffectSlider label={t("editor.photoTone.strength", { defaultValue: "Duotone strength" })} value={visualMedia.effects.duotone.amount} min={0} max={1} step={0.01} onChange={amount => { if (!visualMedia.locked) updateMediaClip(visualMedia.id, { effects: { ...visualMedia.effects, duotone: { ...visualMedia.effects!.duotone!, amount } } }); }} />
             </>}
-            <p className="pt-1 text-[10px] uppercase tracking-wide text-white/40">{_copy("copy.358511c8c098", { defaultValue: "Effects" })}</p>
+            <p className="pt-1 text-xs text-white/55">{_copy("copy.358511c8c098", { defaultValue: "Effects" })}</p>
             <EffectSlider label={_copy("copy.ec811d30a89c", { defaultValue: "Brightness" })} value={visualMedia.effects?.brightness ?? 1} min={0} max={2} step={0.01}
               onChange={(v) => updateMediaClip(visualMedia.id, { effects: { ...visualMedia.effects, brightness: v } })} />
             <EffectSlider label={_copy("copy.08795ba031bc", { defaultValue: "Contrast" })} value={visualMedia.effects?.contrast ?? 1} min={0} max={2} step={0.01}
@@ -289,7 +289,7 @@ export function Inspector() {
 
         {mediaClip && (mediaClip.kind === "video" || mediaClip.kind === "audio") && (
           <div className="space-y-3 pt-2">
-            <p className="text-[10px] uppercase tracking-wide text-white/40">{_copy("copy.c372fee9b456", { defaultValue: "Speed" })}</p>
+            <p className="text-xs text-white/55">{_copy("copy.c372fee9b456", { defaultValue: "Speed" })}</p>
             <EffectSlider label={`${(mediaClip.speed ?? 1).toFixed(2)}×`}
               value={mediaClip.speed ?? 1} min={0.25} max={4} step={0.05}
               onChange={(v) => setClipSpeed(mediaClip.id, Math.max(0.25, Math.min(4, v)))} />
@@ -338,7 +338,7 @@ export function Inspector() {
 
         {hasAudio && (
           <div className="space-y-3 pt-2">
-            <p className="text-[10px] uppercase tracking-wide text-white/40">{_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })}</p>
+            <p className="text-xs text-white/55">{_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })}</p>
             <EffectSlider label={_copy("copy.fffcac029bff", { defaultValue: "Volume {{value1}}%", value1: Math.round(((hasAudio.audio?.volume ?? 1) * 100)) })}
               value={hasAudio.audio?.volume ?? 1} min={0} max={2} step={0.01}
               onChange={(v) => updateMediaClip(hasAudio.id, { audio: { ...hasAudio.audio, volume: v } })} />
@@ -506,9 +506,6 @@ export function Inspector() {
               )}
             </div>
 
-            <p className="pt-1 text-[10px] text-white/40">
-              {t("editor.inspector.textHint")}
-            </p>
           </div>
         )}
       </section>
@@ -521,7 +518,7 @@ export function Inspector() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <Label className="text-[10px] uppercase tracking-wide text-white/40">{label}</Label>
+      <Label className="text-xs text-white/55">{label}</Label>
       {children}
     </div>
   );
@@ -532,7 +529,7 @@ function EffectSlider({
 }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   return (
     <div className="space-y-1">
-      <Label className="text-[10px] uppercase tracking-wide text-white/40">{label}</Label>
+      <Label className="text-xs text-white/55">{label}</Label>
       <Slider value={[value]} min={min} max={max} step={step}
         onValueChange={(v) => onChange(v[0])} />
     </div>
@@ -551,7 +548,7 @@ function AnimationSection({ clip }: { clip: Clip }) {
   const outA = clip.animateOut;
   return (
     <div className="space-y-3 pt-2">
-      <p className="text-[10px] uppercase tracking-wide text-white/40">{_copy("copy.3be9d16e3178", { defaultValue: "Animation in" })}</p>
+      <p className="text-xs text-white/55">{_copy("copy.3be9d16e3178", { defaultValue: "Animation in" })}</p>
       <div className="grid grid-cols-3 gap-1">
         <button
           onClick={() => updateClipAnimation({ animateIn: undefined })}
@@ -578,7 +575,7 @@ function AnimationSection({ clip }: { clip: Clip }) {
       </div>
       {inA && (
         <div className="space-y-1">
-          <Label className="text-[10px] uppercase tracking-wide text-white/40">{_copy("copy.a525c184e757", { defaultValue: "Duration " })}{inA.duration.toFixed(2)}s
+          <Label className="text-xs text-white/55">{_copy("copy.a525c184e757", { defaultValue: "Duration " })}{inA.duration.toFixed(2)}s
           </Label>
           <Slider
             value={[inA.duration]}
@@ -590,7 +587,7 @@ function AnimationSection({ clip }: { clip: Clip }) {
         </div>
       )}
 
-      <p className="pt-1 text-[10px] uppercase tracking-wide text-white/40">{_copy("copy.104b6614f58d", { defaultValue: "Animation out" })}</p>
+      <p className="pt-1 text-xs text-white/55">{_copy("copy.104b6614f58d", { defaultValue: "Animation out" })}</p>
       <div className="grid grid-cols-3 gap-1">
         <button
           onClick={() => updateClipAnimation({ animateOut: undefined })}
@@ -617,7 +614,7 @@ function AnimationSection({ clip }: { clip: Clip }) {
       </div>
       {outA && (
         <div className="space-y-1">
-          <Label className="text-[10px] uppercase tracking-wide text-white/40">{_copy("copy.a525c184e757", { defaultValue: "Duration " })}{outA.duration.toFixed(2)}s
+          <Label className="text-xs text-white/55">{_copy("copy.a525c184e757", { defaultValue: "Duration " })}{outA.duration.toFixed(2)}s
           </Label>
           <Slider
             value={[outA.duration]}

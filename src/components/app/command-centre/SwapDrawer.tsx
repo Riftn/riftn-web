@@ -132,7 +132,7 @@ export function SwapDrawer({ open, onOpenChange }: SwapDrawerProps) {
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass hideHandle={false}>
         <div className="p-5 pb-8 space-y-4">
-          <h3 className="text-white font-semibold text-base">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with Crypto" })}</h3>
+          <h3 className="text-white font-semibold text-base">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with crypto" })}</h3>
           <p className="text-xs text-white/40">{t('commandCentre.swapEthForTokensVia')}</p>
           <div className="flex justify-end mt-1">
             <SlippageSettings slippageBps={slippageBps} onSlippageChange={setSlippageBps} />
@@ -142,8 +142,8 @@ export function SwapDrawer({ open, onOpenChange }: SwapDrawerProps) {
             <>
               {/* ETH Balance */}
               <div className="flex items-center justify-between text-xs">
-                <span className="text-white/50">{_copy("copy.e77a718fc076", { defaultValue: "Your ETH Balance (Base)" })}</span>
-                <span className="text-white/70 font-mono">{ethBalanceFormatted} ETH</span>
+                <span className="text-white/50">{_copy("copy.e77a718fc076", { defaultValue: "Your ETH balance (Base)" })}</span>
+                <span className="text-white/70 tabular-nums">{ethBalanceFormatted} ETH</span>
               </div>
 
               {/* DHB Amount Input */}
@@ -156,25 +156,25 @@ export function SwapDrawer({ open, onOpenChange }: SwapDrawerProps) {
                   placeholder={_copy("copy.d4f0af4eced7", { defaultValue: "e.g. {{value1}}", value1: 100 })}
                   value={dhbAmount}
                   onChange={(e) => setDhbAmount(e.target.value)}
-                  className="bg-white/[0.06] border-white/10 text-white backdrop-blur-sm text-lg font-mono"
+                  className="bg-white/[0.06] border-white/10 text-white backdrop-blur-sm text-lg tabular-nums"
                 />
               </div>
 
               {/* Quote */}
               <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-white/50">{_copy("copy.9fe72bd10b6c", { defaultValue: "Estimated Cost" })}</span>
+                  <span className="text-white/50">{_copy("copy.9fe72bd10b6c", { defaultValue: "Estimated cost" })}</span>
                   {quoteLoading ? (
                     <Loader2 className="w-3.5 h-3.5 text-white/40 animate-spin" />
                   ) : quoteEthFormatted ? (
-                    <span className="text-white font-mono">{quoteEthFormatted} ETH</span>
+                    <span className="text-white tabular-nums">{quoteEthFormatted} ETH</span>
                   ) : (
                     <span className="text-white/30">—</span>
                   )}
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-white/50">{_copy("copy.fb075b42bc89", { defaultValue: "Max (incl. slippage)" })}</span>
-                  <span className="text-white/50 font-mono">
+                  <span className="text-white/50 tabular-nums">
                     {maxEthWithSlippage ? parseFloat(formatUnits(maxEthWithSlippage, 18)).toFixed(6) + ' ETH' : '—'}
                   </span>
                 </div>
@@ -250,9 +250,9 @@ export function SwapDrawer({ open, onOpenChange }: SwapDrawerProps) {
               <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6 text-red-400" />
               </div>
-              <p className="text-sm text-white font-medium">{_copy("copy.260173dad335", { defaultValue: "Swap Failed" })}</p>
+              <p className="text-sm text-white font-medium">{_copy("copy.260173dad335", { defaultValue: "Swap failed" })}</p>
               <p className="text-xs text-white/40 text-center max-w-[260px]">{errorMsg}</p>
-              <Button variant="glass" className="w-full rounded-xl mt-2" onClick={() => setStep('input')}>{_copy("copy.df0fe9e00d35", { defaultValue: "Try Again" })}</Button>
+              <Button variant="glass" className="w-full rounded-xl mt-2" onClick={() => setStep('input')}>{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>
             </div>
           )}
         </div>

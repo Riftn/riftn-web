@@ -962,7 +962,7 @@ export function ActionBar({
   const handleCopyLink = () => {
     const url = getShareUrl();
     navigator.clipboard.writeText(url);
-    toast.success(_copy("copy.e91de547a0b8", { defaultValue: "Post URL copied to clipboard" }));
+    toast.success(_copy("copy.e91de547a0b8", { defaultValue: "Link copied" }));
     // A copy is a share: it counts once per actor per post, next to reposts.
     trackLinkCopy(postId, walletAddress, linkCopyCount);
     setSheetOpen(false);

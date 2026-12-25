@@ -8,7 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, FileText, Loader2, AlertCircle } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, AlertCircle } from "lucide-react";
 import Languages from "@/components/ui/cut-icons/language";
 
 import X from "@/components/ui/cut-icons/close";
@@ -58,7 +58,7 @@ export function ImageTranslationSheet({
         <DrawerHeader className="border-b border-white/10 pb-3">
           <div className="flex items-center justify-between">
             <DrawerTitle className="text-white font-semibold flex items-center gap-2">
-              <Languages className="w-5 h-5 text-white" />{_copy("copy.374c72f1af45", { defaultValue: "Image Translation" })}</DrawerTitle>
+              <Languages className="w-5 h-5 text-white" />{_copy("copy.374c72f1af45", { defaultValue: "Image translation" })}</DrawerTitle>
             <button
               onClick={onClose}
               className="w-8 h-8 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
@@ -119,7 +119,7 @@ export function ImageTranslationSheet({
                   }}
                   className="flex items-center gap-2 text-zinc-500 hover:text-zinc-400 transition-colors"
                 >
-                  <span className="text-xs font-medium uppercase tracking-wide">{_copy("copy.ba0d098ebfc0", { defaultValue: "Original Text" })}</span>
+                  <span className="text-xs font-medium">{_copy("copy.ba0d098ebfc0", { defaultValue: "Original text" })}</span>
                   {showOriginal ? (
                     <ChevronUp className="w-4 h-4" />
                   ) : (

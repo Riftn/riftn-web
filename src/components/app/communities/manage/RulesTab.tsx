@@ -121,16 +121,13 @@ export function RulesTab({ community, membership }: RulesTabProps) {
           </span>
         </div>
         <p className="text-zinc-500 text-xs mt-1">
-          {t('communities.manage.rulesHint', {
-            defaultValue: 'Shown on the About tab. Empty rules are dropped when you save.',
-          })}
+          {t('communities.manage.rulesHint', { defaultValue: 'Shown on the About tab.' })}
         </p>
 
         {rules.length === 0 ? (
           <AppState
             icon="glossary"
             title={t('communities.manage.rulesEmpty', { defaultValue: 'No rules yet.' })}
-            description={t('communities.manage.rulesEmptyHint', { defaultValue: 'Add the first rule for this community.' })}
             size="section"
           />
         ) : (

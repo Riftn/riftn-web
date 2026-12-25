@@ -70,7 +70,7 @@ export default function ConnectPage() {
 
         {/* MCP URL card */}
         <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-5 md:p-6 mb-3">
-          <div className="text-xs uppercase tracking-wider text-white/40 mb-2">{g('urlLabel')}</div>
+          <div className="text-xs text-white/55 mb-2">{g('urlLabel')}</div>
           <div className="flex items-center gap-3">
             <code className="flex-1 text-sm md:text-base font-mono text-white break-all">{MCP_URL}</code>
             <CopyButton text={MCP_URL} {...copyProps} />

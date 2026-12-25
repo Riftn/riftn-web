@@ -55,7 +55,7 @@ export function LoginSavedProfiles({ disabled, onSwitch }: LoginSavedProfilesPro
 
   return (
     <div className="space-y-2">
-      <p className="text-white/40 text-[11px] uppercase tracking-wide px-1">
+      <p className="text-white/55 text-xs px-1">
         {t('loginModal.continueAs', 'Continue as')}
       </p>
       {restorable.map(profile => (

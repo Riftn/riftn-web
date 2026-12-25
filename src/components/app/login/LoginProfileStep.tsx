@@ -622,7 +622,7 @@ export function LoginProfileStep() {
                 data-keep-white={on ? '' : undefined}
                 onClick={() => toggleInterest(topic.id)}
                 className={cn(
-                  'flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[14px] font-medium capitalize transition-colors',
+                  'flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-[14px] font-medium capitalize transition-colors',
                   on ? 'border-white bg-white text-black' : 'border-white/15 bg-white/[0.06] text-white hover:bg-white/[0.1]',
                 )}
               >
@@ -667,7 +667,7 @@ export function LoginProfileStep() {
                   data-welcome-cta={on ? undefined : ''}
                   data-keep-white={on ? undefined : ''}
                   className={cn(
-                    'shrink-0 rounded-full px-4 py-1.5 text-[13px] font-semibold',
+                    'shrink-0 rounded-lg px-4 py-1.5 text-[13px] font-semibold',
                     on && 'border border-white/20 text-white/80',
                   )}
                 >
@@ -734,7 +734,7 @@ export function LoginProfileStep() {
   if (step === 'done') {
     return (
       <div data-welcome-step="done" data-welcome-body data-dir="fwd" className="flex flex-1 flex-col items-center justify-center px-5 py-10">
-        <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-emerald-400">{_copy('welcome.done.eyebrow', { defaultValue: 'Profile live' })}</p>
+        <p className="mb-3 text-[12px] font-semibold text-emerald-400">{_copy('welcome.done.eyebrow', { defaultValue: 'Profile live' })}</p>
         <div className="w-full max-w-[400px]"><WelcomeCard {...card} preview={false} /></div>
         <h1 className="mt-6 text-center text-[28px] font-bold text-white">{title}</h1>
         <p className="mt-1 text-center text-[14px] text-white/55">{subtitle}</p>
@@ -804,7 +804,7 @@ export function WelcomeCard({
           {avatar
             ? <img key={avatar} data-welcome-pop src={avatar} alt="" className="h-20 w-20 rounded-avatar object-cover ring-4 ring-black/60" />
             : <div className="grid h-20 w-20 place-items-center rounded-full bg-zinc-800 text-[28px] font-bold text-white/70 ring-4 ring-black/60">{initial}</div>}
-          {preview && <span className="mb-1 rounded-full border border-white/15 px-3 py-1 text-[11px] text-white/60">{_copy('welcome.preview', { defaultValue: 'Preview' })}</span>}
+          {preview && <span className="mb-1 rounded-lg border border-white/15 px-3 py-1 text-[11px] text-white/60">{_copy('welcome.preview', { defaultValue: 'Preview' })}</span>}
         </div>
         <p className="min-h-[30px] truncate text-[22px] font-bold text-white">
           {name || <span className="text-white/30">{_copy('welcome.card.name', { defaultValue: 'Your name' })}</span>}
@@ -816,9 +816,9 @@ export function WelcomeCard({
         </p>
         <div className="mt-3 flex min-h-[26px] flex-wrap gap-1.5">
           {interests.length
-            ? interests.slice(0, 6).map((id) => <span key={id} data-welcome-pop className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium capitalize text-white/80">{_copy(`welcome.topic.${id}`, { defaultValue: id })}</span>)
-            : <span className="rounded-full border border-dashed border-white/20 px-2.5 py-1 text-[11px] text-white/35">{_copy('welcome.card.interests', { defaultValue: 'Your interests' })}</span>}
-          {interests.length > 6 && <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/60">+{interests.length - 6}</span>}
+            ? interests.slice(0, 6).map((id) => <span key={id} data-welcome-pop className="rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-medium capitalize text-white/80">{_copy(`welcome.topic.${id}`, { defaultValue: id })}</span>)
+            : <span className="rounded-lg border border-dashed border-white/20 px-2.5 py-1 text-[11px] text-white/35">{_copy('welcome.card.interests', { defaultValue: 'Your interests' })}</span>}
+          {interests.length > 6 && <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[11px] text-white/60">+{interests.length - 6}</span>}
         </div>
         <div className="mt-3 flex gap-4 text-[13px] text-white/55">
           <span><b key={following} data-welcome-pop className="inline-block text-white">{formatCount(following)}</b> {_copy('welcome.card.following', { defaultValue: 'following' })}</span>
@@ -911,7 +911,7 @@ function LanguageField({
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm text-white">{lang.nativeName}</span>
-                  <span className="block truncate text-xs text-white/40">{lang.name}</span>
+                  {lang.name !== lang.nativeName && <span className="block truncate text-xs text-white/55">{lang.name}</span>}
                 </span>
                 {lang.code === value ? (
                   <Check className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
@@ -920,9 +920,7 @@ function LanguageField({
             ))}
           </div>
         </div>
-      ) : (
-        <p className="text-xs text-white/40">{t('settings.languageDesc')}</p>
-      )}
+      ) : null}
     </div>
   );
 }

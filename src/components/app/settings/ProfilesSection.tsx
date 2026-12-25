@@ -20,7 +20,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSelfBadge } from '@/hooks/use-self-badge-balance';
 import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { ButtonLoader } from '@/components/app/DeHubLoader';
-import { SettingInfo } from './SettingInfo';
 import { SavedProfileName } from '@/components/app/profile/SavedProfileName';
 import { RemoveSavedProfileDialog } from '@/components/app/profile/RemoveSavedProfileDialog';
 import {
@@ -80,20 +79,8 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
 
   return (
     <div>
-      <h3 className="mb-4 flex items-center gap-1.5 text-sm font-medium text-zinc-400">
+      <h3 className="mb-4 flex items-center text-sm font-medium text-zinc-400">
         {t('settings.profiles', 'Profiles')}
-        {/* The allowance is stated whether or not it has been reached: finding
-            out only at the moment you are refused is what makes a limit feel
-            arbitrary. */}
-        <SettingInfo label={t('settings.profiles', 'Profiles')}>
-          <p>{t('settings.profilesDesc', 'Accounts saved on this device')}</p>
-          {allowance.nextTierName && (
-            <p>{t('settings.profilesNextTier', '{{tier}} tier keeps {{count}}', {
-              tier: allowance.nextTierName,
-              count: allowance.nextTierProfiles,
-            })}</p>
-          )}
-        </SettingInfo>
         <span className="ms-auto font-normal text-zinc-500">
           {t('settings.profilesUsed', '{{used}} of {{max}} used', {
             used: profiles.length,
@@ -112,6 +99,7 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
             // a button inside a button is invalid, and React strips it.
             <div key={profile.id} className="relative">
               <button
+                aria-pressed={isActive}
                 onClick={() => handleSwitch(profile.id)}
                 disabled={isActive || !!switchingId}
                 className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${

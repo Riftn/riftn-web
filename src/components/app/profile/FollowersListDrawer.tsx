@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
-import UserPlus from '@/components/ui/cut-icons/add-account';
 import Search from '@/components/ui/cut-icons/search';
 import X from '@/components/ui/cut-icons/close';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
@@ -21,7 +20,6 @@ import MuteIcon from '@/components/ui/cut-icons/mute';
 import UnfollowIcon from '@/components/ui/cut-icons/unfollow';
 import BlockedIcon from '@/components/ui/cut-icons/blocked';
 import ReportIcon from '@/components/ui/cut-icons/report';
-import EditIcon from '@/components/ui/cut-icons/edit';
 import DeleteIcon from '@/components/ui/cut-icons/delete';
 import MinusIcon from '@/components/ui/cut-icons/minus';
 import Users from '@/components/ui/cut-icons/communities';
@@ -1465,8 +1463,8 @@ export function FollowersListDrawer({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={immersiveNetwork && !inListView ? t('common.search', 'Search') : inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search name, @username or bio')}
-                aria-label={inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search name, @username or bio')}
+                placeholder={immersiveNetwork && !inListView ? t('common.search', 'Search') : inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search people')}
+                aria-label={inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search people')}
                 className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.05] pl-9 pr-8 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
@@ -1495,21 +1493,20 @@ export function FollowersListDrawer({
           </div>
         )}
 
-        {(showFilters || (showSearch && resultCount !== null)) && (
+        {showFilters && (
           <div className="flex min-h-[36px] items-center gap-2 px-4 pb-2">
-            {showFilters && (
-              <PageTabs<NetworkFilter>
-                size="sm"
-                className="min-w-0 flex-1"
-                tabs={[
-                  { id: 'all', label: t('network.filterAll', 'All') },
-                  { id: 'notBack', label: filterLabel },
-                ]}
-                value={filter}
-                onChange={setFilter}
-              />
-            )}
-            {showSearch && resultCount !== null && !isLoading && (
+            <PageTabs<NetworkFilter>
+              size="sm"
+              className="min-w-0 flex-1"
+              tabs={[
+                { id: 'all', label: t('network.filterAll', 'All') },
+                { id: 'notBack', label: filterLabel },
+              ]}
+              value={filter}
+              onChange={setFilter}
+            />
+            {/* The picked tab already carries the full count. */}
+            {(debouncedSearch || filter !== 'all') && resultCount !== null && !isLoading && (
               <span data-network-result-count aria-live="polite" className="ml-auto shrink-0 text-[12px] tabular-nums text-zinc-400">
                 {t('network.peopleCount', { count: resultCount, n: formatCount(resultCount), defaultValue: '{{n}} people' })}
               </span>
@@ -1622,7 +1619,7 @@ export function FollowersListDrawer({
         <DrawerHeader className="px-4 pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <Users className="h-5 w-5" />
-            {isOwn ? (listType === 'friends' ? t('network.friends', 'Friends') : t('network.title', 'My Network')) : t('network.titleOther', 'Network')}
+            {isOwn ? (listType === 'friends' ? t('network.friends', 'Friends') : t('network.title', 'My network')) : t('network.titleOther', 'Network')}
           </DrawerTitle>
         </DrawerHeader>
         {content}

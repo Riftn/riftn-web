@@ -97,7 +97,7 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media, file,
                 role="tab"
                 aria-selected={width === w}
                 onClick={() => setWidth(w)}
-                className={cn('rounded-full px-3 py-1 text-white/70', width === w && 'bg-white text-black')}
+                className={cn('rounded-lg px-3 py-1 text-white/70', width === w && 'bg-white text-black')}
               >
                 {w === 'phone'
                   ? t('upload.preview.phone', { defaultValue: 'Phone' })

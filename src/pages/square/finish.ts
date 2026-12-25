@@ -63,6 +63,11 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
       }
       develop.uniforms.time.value = time; draw(develop, null);
     },
+    /** Lets the graphics card read every recipe while the loading picture is still up, or the first second would stand still. */
+    ready(scene: T.Scene, camera: T.Camera) {
+      renderer.setRenderTarget(picture); const read = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
+      return Promise.race([read, new Promise(done => setTimeout(done, 9000))]);
+    },
     /** Stops the glow on a device that cannot keep up. */
     dull() { develop.uniforms.power.value = 0; },
     dispose() { picture.dispose(); steps.forEach(step => step.dispose()); sheet.geometry.dispose(); for (const material of [shrink, spread, develop]) material.dispose(); },

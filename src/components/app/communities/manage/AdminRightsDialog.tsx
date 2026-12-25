@@ -158,25 +158,25 @@ function AdminRightsForm({ community, membership, target, onOpenChange }: AdminR
         </div>
       </DialogHeader>
 
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+      <div className="divide-y divide-white/10 border-y border-white/10">
         {ADMIN_RIGHTS.map((right) => {
           const blocked = !mayGrant(right.key);
           return (
             <label
               key={right.key}
-              className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer"
+              className="flex min-h-12 cursor-pointer items-center gap-3 py-2.5"
             >
               <span className="flex-1 min-w-0">
                 <span className="text-white font-medium text-sm block">
                   {t(`communities.manage.rights.${right.key}`, { defaultValue: right.label })}
                 </span>
-                <span className="text-zinc-500 text-xs block mt-0.5">
-                  {blocked
-                    ? t('communities.manage.rightNotHeld', {
-                        defaultValue: 'You do not have this right yourself',
-                      })
-                    : t(`communities.manage.rightHints.${right.key}`, { defaultValue: right.hint })}
-                </span>
+                {(blocked || 'hint' in right) && (
+                  <span className="text-zinc-500 text-xs block mt-0.5">
+                    {blocked
+                      ? t('communities.manage.rightNotHeld', { defaultValue: 'You do not have this right yourself' })
+                      : 'hint' in right && right.hint}
+                  </span>
+                )}
               </span>
               <Switch
                 checked={effective(right.key)}
@@ -190,7 +190,7 @@ function AdminRightsForm({ community, membership, target, onOpenChange }: AdminR
         })}
       </div>
 
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 space-y-2">
+      <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 space-y-2">
         <label htmlFor="admin-custom-title" className="text-white font-medium text-sm block">
           {t('communities.manage.customTitle', { defaultValue: 'Custom title' })}
         </label>
@@ -203,11 +203,6 @@ function AdminRightsForm({ community, membership, target, onOpenChange }: AdminR
           placeholder={t('communities.manage.adminBadge', { defaultValue: 'Admin' })}
           className="h-9 rounded-xl bg-white/[0.04] border-white/10 text-white placeholder:text-zinc-600 text-sm"
         />
-        <p className="text-zinc-500 text-xs">
-          {t('communities.manage.customTitleHint', {
-            defaultValue: 'Shown instead of the default Admin badge.',
-          })}
-        </p>
       </div>
 
       {canManage && (

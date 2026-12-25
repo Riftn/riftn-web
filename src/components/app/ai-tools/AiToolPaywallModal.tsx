@@ -3,18 +3,16 @@ import { useState, useEffect, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { JobCostRows } from '@/components/app/credits/JobCostRows';
 import { Button } from '@/components/ui/button';
-import { clientNavigate } from '@/lib/client-navigate';
-import { Loader2, AlertCircle, ChevronDown } from 'lucide-react';
+import { Loader2, ChevronDown } from 'lucide-react';
 import { AiToolModel, AiToolCategory, getToolCostUsd, getToolCostDhb, getToolsByCategory, CATEGORY_LABELS } from '@/constants/ai-tools.constants';
 import { supabase } from '@/integrations/supabase/client';
-import dhbCoinImage from '@/assets/dehub-coin.png';
 import { useAuth } from '@/contexts/AuthContext';
 import { useJobQuote } from '@/hooks/use-ai-quote';
 import { payForJob, useSpendableDhb } from '@/lib/ai-payment';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { dhbText } from '@/lib/dhb-toast';
 
 // Opens when Create is pressed without enough DHB: pay the same amount in another coin.
 const PayWithCoinSheet = lazy(() => import('@/components/app/credits/PayWithCoinSheet'));
@@ -125,14 +123,6 @@ export function AiToolPaywallModal({
     }
   };
 
-  const gradientColors: Record<string, string> = {
-    purple: 'from-purple-900/30 to-pink-900/30 border-purple-500/20',
-    cyan: 'from-cyan-900/30 to-blue-900/30 border-cyan-500/20',
-    green: 'from-green-900/30 to-emerald-900/30 border-green-500/20',
-    amber: 'from-amber-900/30 to-orange-900/30 border-amber-500/20',
-    blue: 'from-blue-900/30 to-indigo-900/30 border-blue-500/20',
-  };
-
   return (
     // Locked shut while a transfer is in flight: it cannot be recalled once
     // signed, and a modal that unmounts mid-payment takes the hash with it.
@@ -141,10 +131,9 @@ export function AiToolPaywallModal({
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
-            <span className="text-xl">{categoryInfo.emoji}</span>
             {categoryInfo.label}
           </DialogTitle>
-          <DialogDescription className="text-zinc-400">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DialogDescription>
+          <DialogDescription className="sr-only">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
@@ -158,7 +147,6 @@ export function AiToolPaywallModal({
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{model.emoji}</span>
                     <div>
                       <p className="font-medium text-white">{model.name}</p>
                       <p className="text-sm text-zinc-500">{model.description}</p>
@@ -186,7 +174,6 @@ export function AiToolPaywallModal({
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-xl">{option.emoji}</span>
                           <div>
                             <p className="font-medium text-white text-sm">{option.name}</p>
                             <p className="text-xs text-zinc-500">{option.description}</p>
@@ -208,7 +195,6 @@ export function AiToolPaywallModal({
           {categoryModels.length === 1 && (
             <div className="bg-zinc-800/50 rounded-xl p-4">
               <div className="flex items-center gap-3">
-                <span className="text-2xl">{model.emoji}</span>
                 <div>
                   <p className="font-medium text-white">{model.name}</p>
                   <p className="text-sm text-zinc-500">{model.description}</p>
@@ -217,83 +203,15 @@ export function AiToolPaywallModal({
             </div>
           )}
 
-          {/* Cost Breakdown */}
-          <div className="bg-zinc-800/50 rounded-xl p-4 space-y-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-zinc-400">{categoryInfo.label}{_copy("copy.233fd94f9c91", { defaultValue: " Cost" })}</span>
-              <span className="text-zinc-300">${costUsd.toFixed(2)}</span>
-            </div>
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-zinc-400">{_copy("copy.6689b99d8132", { defaultValue: "Staker Discount" })}</span>
-              <span className="text-white font-bold">0%</span>
-            </div>
-            <div className="border-t border-zinc-700 pt-3">
-              <div className="flex items-center justify-between">
-                <span className="text-zinc-300 font-medium">{_copy("copy.c9b3c38247f7", { defaultValue: "Total" })}</span>
-                <span className="text-white font-semibold">${costUsd.toFixed(2)}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* DHB Cost */}
-          <div className={`bg-gradient-to-r ${gradientColors[categoryInfo.color] || gradientColors.purple} rounded-xl p-4 border`}>
-            {loading || isQuoting ? (
-              <div className="flex items-center justify-center py-2">
-                <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-                <span className="ml-2 text-zinc-400">{_copy("copy.3730788afedc", { defaultValue: "Fetching live price..." })}</span>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <img src={dhbCoinImage} alt="" className="w-6 h-6" />
-                    <span className="text-white font-medium">{t('tokenPaywall.payWithTokens')}</span>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xl font-bold text-white">{formatDhb(costDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} /></p>
-                    <p className="text-xs text-zinc-500">{t('tokenPaywall.pricePerToken', { price: dhbPrice?.toFixed(6) })}</p>
-                  </div>
-                </div>
-                {(error || quoteError) && (
-                  <div className="flex items-center gap-2 mt-2 text-yellow-500 text-xs">
-                    <AlertCircle className="w-3 h-3" />
-                    <span>{quoteError || error}</span>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* Wallet balance */}
-          <div className="flex items-center justify-between text-sm bg-zinc-800/30 rounded-lg p-3">
-            <span className="text-zinc-400">{t('tokenPaywall.yourTokens')}</span>
-            <div className="flex items-center gap-2">
-              <img src={dhbCoinImage} alt="" className="w-4 h-4" />
-              {isWalletLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
-              ) : (
-                <span className={needsTokens ? 'text-red-400' : 'text-white font-bold'}>
-                  {formatDhb(walletDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} />
-                </span>
-              )}
-            </div>
-          </div>
-
-          {needsTokens && !loading && (
-            <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-3 flex flex-col items-center gap-2">
-              <p className="text-red-400 text-sm text-center">
-                {t('tokenPaywall.notEnoughNeedMore', { amount: formatDhb(costDhb - walletDhb) })}
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="bg-emerald-600/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-600/30 text-xs"
-                onClick={() => setCoinPayOpen(true)}
-              >
-                {t('coinPay.open', { defaultValue: 'Pay with another coin' })}
-              </Button>
-            </div>
-          )}
+          <JobCostRows
+            cost={formatDhb(costDhb)}
+            usd={costUsd.toFixed(costUsd < 0.1 ? 3 : 2)}
+            held={formatDhb(walletDhb)}
+            missing={needsTokens ? formatDhb(costDhb - walletDhb) : null}
+            pricing={loading || isQuoting}
+            reading={isWalletLoading}
+            error={quoteError || error}
+          />
         </div>
 
         {/* Actions */}
@@ -316,8 +234,10 @@ export function AiToolPaywallModal({
             ) : isProcessing ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.f40a853e58a1", { defaultValue: "Processing..." })}</>
+            ) : needsTokens ? (
+              t('coinPay.open', { defaultValue: 'Pay with another coin' })
             ) : (
-              _copy("copy.f47bd0deae98", { defaultValue: "Confirm & Pay" })
+              _copy("copy.f47bd0deae98", { defaultValue: "Confirm & pay" })
             )}
           </Button>
         </div>

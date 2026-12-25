@@ -34,7 +34,7 @@ export function QuickControls({ overlay, queryKey }: { overlay: CreatorOverlay; 
 
   return (
     <PageSection title={t('liveStudio.controls.title')}>
-      <p className="mb-3 text-xs text-zinc-500">{t('liveStudio.controls.intro')}</p>
+      
       <ul className="space-y-3">
         {SWITCHES.map((key) => (
           <li key={key} className="flex items-center justify-between gap-4">

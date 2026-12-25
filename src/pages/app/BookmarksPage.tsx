@@ -28,7 +28,7 @@ import bookmark3dIcon from '@/assets/icons/bookmark-3d-icon.webp';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { IslandAction, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { SWIPE_BACK_EDGE } from '@/lib/swipe-back';
 
 type LibraryTab = 'all' | 'folders' | 'liked' | 'history';
@@ -363,15 +363,7 @@ export default function BookmarksPage() {
           <div className="text-center">
             <ThemedIcon icon="bookmarks" alt="" className="w-16 h-16 object-contain mx-auto mb-6 opacity-80" />
             <h2 className="text-xl font-bold text-white mb-3">{t('bookmarks.failedToLoad')}</h2>
-            <p className="text-zinc-500 max-w-sm mb-4">
-              {t('bookmarks.errorMessage')}
-            </p>
-            <button
-              onClick={() => refetch()}
-              className="px-4 py-2 bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[0_8px_32px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)] hover:from-white/30 hover:via-white/15 hover:to-white/10 rounded-lg font-medium transition-colors"
-            >
-              {t('bookmarks.tryAgain')}
-            </button>
+            <KitButton variant="quiet" onClick={() => refetch()}>{t('bookmarks.tryAgain')}</KitButton>
           </div>
         </div>
       ) : bookmarks.length === 0 ? (

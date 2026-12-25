@@ -13,7 +13,7 @@ import {
   type SpendAction, type SpendCreate, type SpendGame, type SpendLevel, type SpendMode,
 } from '@/lib/spend';
 
-const button = 'min-h-11 rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
+const button = 'min-h-11 rounded-[10px] px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 const primary = button + ' bg-foreground text-background hover:opacity-90';
 const quiet = button + ' bg-muted text-foreground hover:bg-accent';
 const field = 'min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground';
@@ -261,7 +261,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
           </p>
         )}
         {remaining !== null && active && (
-          <span className="rounded-full bg-muted px-3 py-2 text-sm font-semibold tabular-nums" aria-label={t('games.spend.timeLeft')}>
+          <span className="rounded-lg bg-muted px-3 py-2 text-sm font-semibold tabular-nums" aria-label={t('games.spend.timeLeft')}>
             {spendTime(remaining)}
           </span>
         )}
@@ -274,7 +274,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
       <Board game={game} />
       <ul className="flex flex-wrap gap-2">
         {game.seats.map(seat => (
-          <li key={seat.player.address} className="flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-xs">
+          <li key={seat.player.address} className="flex items-center gap-2 rounded-lg bg-muted px-3 py-1.5 text-xs">
             <span className="grid size-5 place-items-center rounded-full font-bold text-white" style={{ backgroundColor: SPEND_PAWNS[seat.index] }}>{seat.index + 1}</span>
             {spendName(seat.player)}{seat.index === game.you && ' (' + t('games.spend.you') + ')'}
             {seat.out && <span className="text-muted-foreground">{t(seat.outReason === 'timeout' ? 'games.spend.timedOut' : 'games.spend.out')}</span>}

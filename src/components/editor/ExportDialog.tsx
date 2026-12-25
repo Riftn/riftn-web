@@ -354,7 +354,7 @@ export function ExportDialog({ open, onOpenChange }: Props) {
         <DialogHeader>
           <DialogTitle>{t("editor.export.title")}</DialogTitle>
           <DialogDescription className="text-white/60">
-            {format === "notes" ? t("editor.export.notesTextHint", { defaultValue: "Downloads section headings, original page numbers, page names, and presenter notes as a text file." }) : gif ? t("editor.export.gifHint") : still ? t("editor.export.stillDescription") : t("editor.export.videoDescription")}
+            {format === "notes" ? t("editor.export.notesTextHint", { defaultValue: "Page names and presenter notes as a text file." }) : gif ? t("editor.export.gifHint") : still ? t("editor.export.stillDescription") : t("editor.export.videoDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -403,7 +403,7 @@ export function ExportDialog({ open, onOpenChange }: Props) {
                     const s = parseFloat(k);
                     return (
                       <SelectItem key={k} value={k}>
-                        {Math.round(s * 100)}% — {gif ? gifPlan(settings.width, settings.height, s, BRAND_OUTRO_DURATION, settings.fps).width : Math.round(settings.width * s)}×{gif ? gifPlan(settings.width, settings.height, s, BRAND_OUTRO_DURATION, settings.fps).height : Math.round(settings.height * s)}
+                        {gif ? gifPlan(settings.width, settings.height, s, BRAND_OUTRO_DURATION, settings.fps).width : Math.round(settings.width * s)}×{gif ? gifPlan(settings.width, settings.height, s, BRAND_OUTRO_DURATION, settings.fps).height : Math.round(settings.height * s)}{s !== 1 && ` (${Math.round(s * 100)}%)`}
                       </SelectItem>
                     );
                   })}
@@ -413,12 +413,10 @@ export function ExportDialog({ open, onOpenChange }: Props) {
             {(format === "pdf" || format === "pptx") && <DocumentImageQualityControls value={documentQuality} onChange={setDocumentQuality} />}
             {format === "pdf" && <label className="flex min-h-9 items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={cropMarks} onChange={event => setCropMarks(event.target.checked)} />{t("editor.export.cropMarks", { defaultValue: "Crop marks and print margins" })}</label>}
             {format === "pdf" && multiPage && <label className="flex min-h-9 items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={bookmarks} onChange={event => setBookmarks(event.target.checked)} />{t("editor.export.pageBookmarks", { defaultValue: "Page-name bookmarks" })}</label>}
-            {format === "pdf" && cropMarks && <p className="text-xs text-white/45">{t("editor.export.cropMarkHint", { defaultValue: "Adds cutting marks outside the artwork. The saved print resolution sets the finished page size." })}</p>}
-            {(format === "png" || format === "jpg") && <div className="space-y-2"><label className="text-xs text-white/65">{t("editor.export.filenamePattern", { defaultValue: "Page filename pattern" })}<Input value={filenamePattern} maxLength={160} onChange={event => setFilenamePattern(event.target.value)} placeholder="{title}-{page:2}-{name}" className="mt-2 h-9 border-white/10 bg-white/5 text-white" /></label><div className="flex flex-wrap gap-2">{[["", "Default"], ["{title}-{page:2}", "Title and number"], ["{page:2}-{name}", "Page names"]].map(([pattern, label]) => <button type="button" key={label} onClick={() => setFilenamePattern(pattern)} className="min-h-8 rounded-lg border border-white/20 px-3 text-xs text-white/65">{t(`editor.export.filenamePreset.${label}`, { defaultValue: label })}</button>)}</div><p className="text-[10px] text-white/45">{t("editor.export.filenameHint", { defaultValue: "Leave blank for default names. Use {title}, {name}, {section}, {page}, or {page:3}. Add a prefix as plain text. Duplicate names receive a page-number suffix." })}</p>{filenameError && <p role="alert" className="text-xs text-red-300">{editorErrorText(filenameError, "")}</p>}</div>}
+            {multiPage && pageScope !== "current" && (format === "png" || format === "jpg") && <div className="space-y-2"><label className="text-xs text-white/65">{t("editor.export.filenamePattern", { defaultValue: "Page filename pattern" })}<Input value={filenamePattern} maxLength={160} onChange={event => setFilenamePattern(event.target.value)} placeholder="{title}-{page:2}-{name}" className="mt-2 h-9 border-white/10 bg-white/5 text-white" /></label><div className="flex flex-wrap gap-2">{[["", "Default"], ["{title}-{page:2}", "Title and number"], ["{page:2}-{name}", "Page names"]].map(([pattern, label]) => <button type="button" key={label} onClick={() => setFilenamePattern(pattern)} className="min-h-8 rounded-lg border border-white/20 px-3 text-xs text-white/65">{t(`editor.export.filenamePreset.${label}`, { defaultValue: label })}</button>)}</div><p className="text-[10px] text-white/45">{t("editor.export.filenameHint", { defaultValue: "Use {title}, {name}, {section}, {page} or {page:3}." })}</p>{filenameError && <p role="alert" className="text-xs text-red-300">{editorErrorText(filenameError, "")}</p>}</div>}
             {format === "jpg" && <JpegQualityControl value={jpegQuality} onChange={setJpegQuality} />}
             {format === "png" && <label className="flex min-h-9 items-center gap-2 text-xs text-white/75"><input type="checkbox" checked={transparent} onChange={e => setTransparent(e.target.checked)} />{t("editor.export.transparent", { defaultValue: "Transparent background" })}</label>}
-            {format === "notes" && <p className="text-xs text-white/55">{t("editor.export.notesTextHint", { defaultValue: "Downloads section headings, original page numbers, page names, and presenter notes as a text file." })}</p>}
-            {format === "pptx" && <p className="text-xs text-white/55">{t("editor.export.pptxHint", { defaultValue: "Each page becomes one slide image, with presenter notes and links. Edit individual text and elements in the original design." })}</p>}
+            {format === "pptx" && <p className="text-xs text-white/55">{t("editor.export.pptxHint", { defaultValue: "Each page becomes one slide image." })}</p>}
             {still && multiPage && (
               <Row label={t("editor.pages.label")}>
                 <Select value={pageScope} onValueChange={v => setPageScope(v as typeof pageScope)}>
@@ -433,7 +431,7 @@ export function ExportDialog({ open, onOpenChange }: Props) {
               </Row>
             )}
             {still && pageScope === "section" && <SectionExportPicker sections={sections} value={effectiveSection} onChange={setSectionName} />}
-            {still && multiPage && pageScope === "custom" && <p className="text-[10px] text-white/45">{t("editor.export.pageOrderHint", { defaultValue: "Pages follow the order entered. Use 3,1-2 to start with page 3, or 5-1 to reverse a range. Repeated page numbers appear once." })}</p>}
+            {still && multiPage && pageScope === "custom" && <p className="text-[10px] text-white/45">{t("editor.export.pageOrderHint", { defaultValue: "3,1-2 starts with page 3. 5-1 goes backwards." })}</p>}
             {still && pageOrderError && <p role="alert" className="text-xs text-red-300">{pageOrderError}</p>}
             {still && multiPage && pageScope === "custom" && <Row label={t("editor.pages.pageNumbers", { defaultValue: "Page numbers" })}><Input value={pageSelection} onChange={e => setPageSelection(e.target.value)} placeholder="1,3-5" aria-label={t("editor.pages.pageNumbers", { defaultValue: "Page numbers" })} className="h-9 border-white/10 bg-white/5 text-white" /></Row>}
             {!still && !gif && !nle && (

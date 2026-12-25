@@ -100,7 +100,6 @@ export function useDmSettings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dm-user-status', walletAddress] });
-      toast.success(_copy("copy.0f88edcda292", { defaultValue: "DM settings updated" }));
     },
     onError: (error) => {
       console.error('[useDmSettings] Failed to update DM settings:', error);
@@ -141,7 +140,6 @@ export function useDmSettings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dm-user-status', walletAddress] });
-      toast.success(_copy("copy.0f88edcda292", { defaultValue: "DM settings updated" }));
     },
     onError: (error) => {
       console.error('[useDmSettings] Failed to update call settings:', error);
@@ -169,7 +167,6 @@ export function useDmSettings() {
         toast.error(_copy('copy.6191770d00b1', 'Failed to update DM settings'));
         return;
       }
-      toast.success(_copy("copy.0f88edcda292", { defaultValue: "DM settings updated" }));
     },
   };
 }

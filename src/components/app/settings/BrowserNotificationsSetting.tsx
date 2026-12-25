@@ -85,12 +85,7 @@ function useUnblockHint(): string {
   );
 }
 
-interface BrowserNotificationsSettingProps {
-  /** 'row' matches Settings → Notifications; 'card' matches the gear sheet. */
-  variant?: 'row' | 'card';
-}
-
-export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotificationsSettingProps) {
+export function BrowserNotificationsSetting() {
   const { t } = useTranslation();
   const permission = useNotificationPermission();
   const stored = useStoredEnabled();
@@ -317,7 +312,7 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
                 )
               : t(
                   'settings.browserNotificationsBlockedNote',
-                  'Only your browser can undo this. Riftn can’t ask again once it’s blocked.',
+                  'Riftn can\'t ask again. Only your browser can undo this.',
                 )}
           </p>
         </div>
@@ -333,7 +328,7 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
           <p className="mt-1 text-xs text-zinc-400">
             {t(
               'settings.browserNotificationsTabOnlyHint',
-              'Notifications can only reach you while Riftn is open in a tab: your browser refused to register for background push. That is usually the operating system blocking notifications for the browser itself, so find your browser in your system notification settings and switch it off and back on.',
+              'Find your browser in your device\'s notification settings and turn it off and on again.',
             )}
           </p>
         </div>
@@ -349,7 +344,7 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
           <p className="mt-1 text-xs text-zinc-400">
             {t(
               'settings.browserNotificationsBlockedOsHint',
-              'The subscription itself is fine - your operating system is refusing to display anything from this browser. Turn notifications on for your browser in your system notification settings, then switch this off and on again.',
+              'Turn on notifications for your browser in your device settings, then switch this off and on again.',
             )}
           </p>
         </div>
@@ -365,7 +360,7 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
           <p className="mt-1 text-xs text-zinc-400">
             {t(
               'settings.browserNotificationsDisplayFailedHint',
-              'Your system is allowing notifications and the subscription is live. The browser itself failed to show one, and it will keep failing until that clears. Nothing in Riftn or your system settings will change it.',
+              'Restart your browser and try again.',
             )}
           </p>
           {/* Verbatim, and deliberately not translated: it is the browser's
@@ -397,26 +392,6 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
       )}
     </>
   );
-
-  if (variant === 'card') {
-    return (
-      <div>
-        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white/10 p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
-              <Icon className="h-5 w-5 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="font-medium text-white">{title}</p>
-              <p className="text-sm text-white/50">{description}</p>
-            </div>
-          </div>
-          {control}
-        </label>
-        {footer}
-      </div>
-    );
-  }
 
   return (
     <div>

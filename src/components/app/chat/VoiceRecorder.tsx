@@ -160,7 +160,7 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
       <div data-voice-recording className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.06] pl-2.5 pr-0.5 h-9">
         <div className="flex items-center gap-2 shrink-0">
           <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          <span className="text-xs text-red-400 font-mono tabular-nums">
+          <span className="text-xs text-red-400 tabular-nums">
             {formatDuration(recordingDuration)}
           </span>
         </div>

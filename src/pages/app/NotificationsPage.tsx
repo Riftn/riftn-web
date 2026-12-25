@@ -13,6 +13,7 @@ import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
 import { fractionSaleContent, likedPostCount, likedPostTokenIds, notificationCelebration, notificationDisplayText, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { toast } from 'sonner';
@@ -32,7 +33,7 @@ import { NotificationRequestCard } from '@/components/app/notifications/Notifica
 import { notificationHasRequestCard } from '@/lib/notification-request';
 import { useFollow } from '@/hooks/use-follow';
 import { useFollowStatus } from '@/hooks/use-follow-status';
-import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
+import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Handshake, Filter as FilterIcon } from "lucide-react";
 import MessageSquareText from "@/components/ui/cut-icons/messages";
 import Users from "@/components/ui/cut-icons/communities";
 import Check from "@/components/ui/cut-icons/check";
@@ -49,6 +50,7 @@ import Blocks from "@/components/ui/cut-icons/apps";
 import Settings from "@/components/ui/cut-icons/settings";
 import ThumbsUp from "@/components/ui/cut-icons/like";
 import Gem from "@/components/ui/cut-icons/diamond";
+import Coins from "@/components/ui/cut-icons/coins";
 import Bell from "@/components/ui/cut-icons/alerts";
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import XIcon from "@/components/ui/cut-icons/close";
@@ -2751,193 +2753,61 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     </button>
   );
   const creatorTips = useCreatorTipPrefs(pageWalletAddress);
+  // The same rows as Settings > Notifications.
   const settingsBody = (
-    <>
-      {/* Actions Section */}
-      <div className="space-y-3 mb-6">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">{t('notifications.actions')}</p>
-        {isAuthenticated && pageWalletAddress && (
-          <button
-            type="button"
-            onClick={() => {
-              setSettingsOpen(false);
-              setCatchUpOpen(true);
-            }}
-            className="w-full flex items-center gap-3 p-4 rounded-xl bg-white/10 hover:bg-white/15 transition-colors"
-          >
-            <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" aria-hidden="true" />
-            </span>
-            <span className="text-white font-medium">
-              {t('notifications.catchUp.title', { defaultValue: 'Catch me up' })}
-            </span>
-          </button>
-        )}
-        <button
-          onClick={handleMarkAllAsRead}
-          disabled={markingAll || totalUnread === 0}
-          className="w-full flex items-center gap-3 p-4 rounded-xl bg-white/10 hover:bg-white/15 transition-colors disabled:opacity-50"
-        >
-          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-            <Check className="w-5 h-5 text-white" />
-          </div>
-          <div className="flex-1 text-left">
-            <p className="text-white font-medium">{t('notifications.markAllAsRead')}</p>
-            <p className="text-white/50 text-sm">{t('notifications.clearAllIndicators')}</p>
-          </div>
-        </button>
-                
-        {pageWalletAddress && (
-          <ClearNotificationsControl
-            key={pageWalletAddress}
-            wallet={pageWalletAddress}
-            rows={allNotifications}
-            disabled={markingAll || (!hasMoreUnfiltered && allNotifications.length === 0 && countableNotifications.length === 0 && totalUnread === 0)}
-          />
-        )}
-      </div>
-              
-      {/* This Browser Section */}
-      <div className="space-y-3 mb-6">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">
-          {t('notifications.thisBrowser', 'This browser')}
-        </p>
-        {/*
-          The rows below are account-level and follow you between
-          devices; this one is the browser's own permission, and it
-          is the only way back for anyone who blocked the native
-          prompt by accident or never saw it.
-        */}
-        <BrowserNotificationsSetting variant="card" />
+    <div className="space-y-4">
+      {pageWalletAddress && (
+        <SettingsRow
+          as="button"
+          icon={<Sparkles />}
+          title={t('notifications.catchUp.title', { defaultValue: 'Catch me up' })}
+          onClick={() => {
+            setSettingsOpen(false);
+            setCatchUpOpen(true);
+          }}
+        />
+      )}
+      <SettingsRow
+        as="button"
+        icon={<Check />}
+        title={t('notifications.markAllAsRead')}
+        onClick={handleMarkAllAsRead}
+        disabled={markingAll || totalUnread === 0}
+      />
+      {pageWalletAddress && (
+        <ClearNotificationsControl
+          key={pageWalletAddress}
+          wallet={pageWalletAddress}
+          rows={allNotifications}
+          disabled={markingAll || (!hasMoreUnfiltered && allNotifications.length === 0 && countableNotifications.length === 0 && totalUnread === 0)}
+        />
+      )}
+
+      <div className="space-y-4 border-t border-white/10 pt-4">
+        {/* The browser's own permission: the only way back for anyone who blocked the prompt. */}
+        <BrowserNotificationsSetting />
+        <EmailNotificationsSetting />
+        <SmsNotificationsSetting />
       </div>
 
-      {/* Account-level, and the only channel that reaches someone
-          who is not in the app at all. */}
-      <div className="space-y-3 mb-6">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">
-          {t('notifications.byEmail', 'By email')}
-        </p>
-        <EmailNotificationsSetting variant="card" />
+      <div className="space-y-4 border-t border-white/10 pt-4">
+        {([
+          { icon: <Heart />, title: t('notifications.likes'), toggle: prefToggle('likes') },
+          { icon: <MessageSquareText />, title: t('notifications.comments'), toggle: prefToggle('comments') },
+          { icon: <Users />, title: t('notifications.follows'), toggle: prefToggle('newFollowers') },
+          { icon: <Coins />, title: t('notifications.tips'), toggle: prefToggle('tips') },
+          { icon: <Handshake />, title: t('notifications.subscriptions'), toggle: prefToggle('subscriptions') },
+          { icon: <Radio />, title: t('notifications.livestreams'), toggle: prefToggle('livestreamStart') },
+          {
+            icon: <Lightbulb />,
+            title: t('creatorTip.setting', { defaultValue: 'Creator tips' }),
+            toggle: { checked: creatorTips.prefs.pace !== 'off', onCheckedChange: (on: boolean) => creatorTips.setPace(on ? 'week' : 'off') },
+          },
+        ]).map(({ icon, title, toggle }) => (
+          <SettingsRow key={title} as="label" icon={icon} title={title} className="cursor-pointer" action={<Switch {...toggle} />} />
+        ))}
       </div>
-
-      {/* The same reach, paid for per message. */}
-      <div className="space-y-3 mb-6">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">
-          {t('notifications.byText', 'By text')}
-        </p>
-        <SmsNotificationsSetting variant="card" />
-      </div>
-
-      {/* Notification Types Section */}
-      <div className="space-y-3">
-        <p className="text-xs text-white/50 uppercase tracking-wider font-medium">{t('notifications.notificationTypes')}</p>
-                
-        <div className="space-y-2">
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-                <Lightbulb className="w-5 h-5 text-white" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('creatorTip.setting', { defaultValue: 'Creator tips' })}</p>
-                <p className="text-white/50 text-sm">{t('creatorTip.settingDesc', { defaultValue: 'One short tip a week from your own numbers' })}</p>
-              </div>
-            </div>
-            <Switch checked={creatorTips.prefs.pace !== 'off'} onCheckedChange={(on) => creatorTips.setPace(on ? 'week' : 'off')} />
-          </label>
-
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="trophy" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.likes')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.likesDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('likes')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="posts" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.comments')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.commentsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('comments')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="accounts" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.follows')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.followsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('newFollowers')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="superpowers" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.tips')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.tipsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('tips')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="subscriptions" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.subscriptions')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.subscriptionsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('subscriptions')}
-            />
-          </label>
-                  
-          <label className="flex items-center justify-between p-4 rounded-xl bg-white/10 cursor-pointer">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center overflow-visible">
-                <ThemedIcon icon="live" alt="" className="w-8 h-8 object-contain" />
-              </div>
-              <div>
-                <p className="text-white font-medium">{t('notifications.livestreams')}</p>
-                <p className="text-white/50 text-sm">{t('notifications.livestreamsDesc')}</p>
-              </div>
-            </div>
-            <Switch 
-              {...prefToggle('livestreamStart')}
-            />
-          </label>
-        </div>
-      </div>
-    </>
+    </div>
   );
   // Desktop keeps its side-less bottom Sheet. On a phone it is a glass drawer
   // like the notifications sheet it opens from: a handle, swipe down to close,
@@ -3220,7 +3090,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                     containIntrinsicSize: 'auto 80px',
                   }}>
                     {showLabel && (
-                      <div data-feed-group-label className={`px-[18px] pb-1 ${index === 0 ? 'pt-1.5' : 'pt-4'} text-xs font-semibold uppercase tracking-[0.06em] text-zinc-500`}>
+                      <div data-feed-group-label className={`px-[18px] pb-1 ${index === 0 ? 'pt-1.5' : 'pt-4'} text-xs font-semibold text-zinc-500`}>
                         {feedGroupLabel(group)}
                       </div>
                     )}

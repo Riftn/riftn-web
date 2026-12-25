@@ -86,7 +86,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
         }}
       >
         <DrawerHeader className="pb-2">
-          <DrawerTitle className="text-white text-lg">{_copy("copy.2d8f9954cb33", { defaultValue: "Select Language" })}</DrawerTitle>
+          <DrawerTitle className="text-white text-lg">{_copy("copy.2d8f9954cb33", { defaultValue: "Select language" })}</DrawerTitle>
           <div className="relative mt-3">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
             <input

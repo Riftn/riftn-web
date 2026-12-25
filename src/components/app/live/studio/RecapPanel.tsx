@@ -134,7 +134,7 @@ export function RecapPanel({ address, streamId }: Props) {
 
             {r.topTippers.length > 0 && (
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('liveRecap.topSupporters')}</h3>
+                <h3 className="mb-2 text-xs font-semibold text-zinc-400">{t('liveRecap.topSupporters')}</h3>
                 <ol className="space-y-1.5">
                   {r.topTippers.map((p, i) => (
                     <li key={p.address} className="flex items-center gap-3 text-sm">
@@ -152,7 +152,7 @@ export function RecapPanel({ address, streamId }: Props) {
 
             {r.polls.length > 0 && (
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">{t('liveRecap.polls')}</h3>
+                <h3 className="mb-2 text-xs font-semibold text-zinc-400">{t('liveRecap.polls')}</h3>
                 <ul className="space-y-3">
                   {r.polls.map((p, i) => {
                     const top = Math.max(0, ...p.options.map((o) => o.votes));

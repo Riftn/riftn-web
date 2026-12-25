@@ -21,7 +21,7 @@ export function AdResponse({ serve, advertiser, pause }: {
       disabled={f.done.report} onClick={() => open('report')}>
       <Flag size={14} />{f.done.report ? 'Reported' : 'Report ad'}
     </button>
-    <button type="button" className="inline-flex items-center gap-2 rounded-full border border-foreground/20 bg-foreground/5 px-4 py-3 font-semibold text-foreground"
+    <button type="button" className="inline-flex items-center gap-2 rounded-[10px] border border-foreground/20 bg-foreground/5 px-4 py-3 font-semibold text-foreground"
       disabled={f.done.feedback} onClick={() => open('feedback')}>
       {f.done.feedback ? <><Check size={16}/> Feedback sent</> : <><MessageCircle size={16}/> Give feedback</>}
     </button>

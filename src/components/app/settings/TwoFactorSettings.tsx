@@ -41,7 +41,7 @@ export function TwoFactorSettings() {
           <span className="inline-flex items-center gap-2">
             {t('twoFactor.rowTitle', 'Two-step sign-in')}
             {status.enabled && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[11px] font-semibold leading-none text-emerald-500">
+              <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[11px] font-semibold leading-none text-emerald-500">
                 {t('twoFactor.statusOn', 'On')}
               </span>
             )}

@@ -627,11 +627,7 @@ export function EditPostModal({
             <span className="block text-white text-sm font-medium">
               {commentsDisabled ? _copy("copy.8a1b3113df1a", { defaultValue: "Comments are off" }) : _copy("copy.ad3aa40a2679", { defaultValue: "Allow comments" })}
             </span>
-            <span className="block text-zinc-500 text-xs mt-0.5">
-              {commentsDisabled
-                ? _copy("copy.64225504d713", { defaultValue: "Replies already posted stay visible. Turning this back on restores them." })
-                : _copy("copy.e436cb4715b8", { defaultValue: "Anyone who can see this post can reply to it." })}
-            </span>
+            
           </span>
           <span
             className={cn(
@@ -711,7 +707,7 @@ export function EditPostModal({
                 ? _copy("copy.89fb9227db8c", { defaultValue: "{{value1}} on the Shop board", value1: shopLinks.length + pickedListingIds.length })
                 : _copy("copy.9b6b30cafe48", { defaultValue: "Add to the Shop board" })}
             </span>
-            <span className="block text-zinc-500 text-xs mt-0.5">{_copy("copy.66e6143db45a", { defaultValue: "Your shop listings and affiliate links, opened from the Shop button. You can add {{value1}}.", value1: shopAllowance.allowance })}
+            <span className="block text-zinc-500 text-xs mt-0.5">{_copy("copy.66e6143db45a", { defaultValue: "You can add {{value1}}.", value1: shopAllowance.allowance })}
             </span>
           </span>
           <ShoppingBag className="w-4 h-4 text-zinc-400 shrink-0" />
@@ -797,7 +793,7 @@ export function EditPostModal({
               <span className="block text-white text-sm font-medium">
                 {isReplacing ? _copy("copy.895236fb16b8", { defaultValue: "Uploading… {{value1}}%", value1: replaceProgress }) : _copy("copy.d2a55fac5489", { defaultValue: "Replace video file" })}
               </span>
-              <span className="block text-zinc-500 text-xs mt-0.5">{_copy("copy.60a265f0d4de", { defaultValue: "Keeps this post's link, views and comments. The old file plays until the new one finishes processing." })}</span>
+              <span className="block text-zinc-500 text-xs mt-0.5">{_copy("copy.60a265f0d4de", { defaultValue: "Keeps the link, views and comments." })}</span>
             </span>
             {isReplacing ? (
               <Loader2 className="w-5 h-5 shrink-0 text-zinc-400 animate-spin" />
@@ -892,7 +888,7 @@ export function EditPostModal({
         onSave={handleSubmit}
         saving={isSubmitting}
         busy={isReplacing}
-        title={_copy("copy.cc54b50c5162", { defaultValue: "Edit Post" })}
+        title={_copy("copy.cc54b50c5162", { defaultValue: "Edit post" })}
         saveLabel={t('common.save', { defaultValue: 'Save' })}
         cancelLabel={_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}
         closeLabel={t('common.close', { defaultValue: 'Close' })}
@@ -903,7 +899,7 @@ export function EditPostModal({
       <DrawerContent column glass className="max-h-[90dvh]">
         <DrawerHeader className="text-left">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <Pencil className="w-5 h-5" />{_copy("copy.cc54b50c5162", { defaultValue: "Edit Post" })}</DrawerTitle>
+            <Pencil className="w-5 h-5" />{_copy("copy.cc54b50c5162", { defaultValue: "Edit post" })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">{_copy("copy.39d69f92a679", { defaultValue: "Update your post details" })}</DrawerDescription>
         </DrawerHeader>
 
@@ -935,7 +931,7 @@ export function EditPostModal({
                 <>
                   <Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.dc85af8f2b1d", { defaultValue: "Saving..." })}</>
               ) : (
-                _copy("copy.35322b5bb5a2", { defaultValue: "Save Changes" })
+                _copy("copy.35322b5bb5a2", { defaultValue: "Save changes" })
               )}
             </Button>
           </div>

@@ -69,9 +69,8 @@ export function BadgeMuseumSetting({ previewAddress }: { /** State gallery: draw
     <div data-setting-anchor="badge-museum" data-badge-museum-setting className="space-y-2">
       <SettingsRow
         icon={<ThemedIcon icon="dao" aria-hidden />}
-        title={t('badgeMuseum.title', 'Badge Museum')}
+        title={t('badgeMuseum.showSetting', 'Show Badge Museum on my profile')}
         htmlFor="settings-badge-museum"
-        info={<><p>{t('badgeMuseum.showSetting', 'Show Badge Museum on my profile')}</p><p>{t('badgeMuseum.showSettingHint', 'Off: only you can see it here.')}</p></>}
         action={
           <Switch
             id="settings-badge-museum"
@@ -93,11 +92,11 @@ export function BadgeMuseumSetting({ previewAddress }: { /** State gallery: draw
           icon={<Eye />}
           title={t('badgeMuseum.viewMine', 'View my Badge Museum')}
           description={data
-            ? t('badgeMuseum.summary', {
+            ? data.total > 0 ? t('badgeMuseum.summary', {
                 defaultValue: '{{earned}} of {{total}} badges earned',
                 earned: formatCount(data.earned),
                 total: formatCount(data.total),
-              })
+              }) : undefined
             : t('badgeMuseum.loading', 'Loading badges…')}
           onClick={() => setOpen(true)}
           action={
@@ -199,7 +198,6 @@ function EarlySupporterSwitch({ address, museumShown }: { address: string; museu
       icon={<BadgeCheck />}
       title={t('badgeMuseum.earlySupporterSetting', 'Show my Early supporter badge')}
       htmlFor="settings-early-supporter"
-      info={<p>{t('badgeMuseum.earlySupporterSettingHint', 'Beside your name, even when the Badge Museum is off.')}</p>}
       action={
         <Switch
           id="settings-early-supporter"

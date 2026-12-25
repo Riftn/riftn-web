@@ -1,5 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Newspaper } from "lucide-react";
@@ -71,7 +70,7 @@ const FeaturedIn = () => {
   return (
     <div className="space-y-8">
       <div className="space-y-4">
-        <h1 className="text-4xl font-bold text-foreground">{_copy("copy.dbc2def4603a", { defaultValue: "Featured In" })}</h1>
+        <h1 className="text-4xl font-bold text-foreground">{_copy("copy.dbc2def4603a", { defaultValue: "Featured in" })}</h1>
         <p className="text-xl text-muted-foreground leading-relaxed">{_copy("copy.ee1c1eecf1b6", { defaultValue: "Riftn has been covered by some of the world's biggest and most trusted publications. Here are the articles putting a spotlight on our mission to democratise media." })}</p>
       </div>
 

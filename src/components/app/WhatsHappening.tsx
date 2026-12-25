@@ -28,7 +28,7 @@ import Users from "@/components/ui/cut-icons/communities";
 import Search from "@/components/ui/cut-icons/search";
 import Mic from "@/components/ui/cut-icons/mic";
 
-import { motion, LayoutGroup, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { TickerLogo } from './TickerLogo';
 import { isDhbSymbol } from '@/lib/market/dhb-symbols';
@@ -37,7 +37,6 @@ import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { getTopTickers, type TickerPeriod } from '@/lib/ticker-search-tracker';
 import { TrendingTopicsList } from './TrendingTopicsList';
 import { BadgedName } from '@/components/app/BadgedName';
-import { formatTimeAgo } from '@/lib/feed-utils';
 import { useStage, useLiveSpaces } from '@/contexts/StageContext';
 import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { useDiscoveryTab, type DiscoveryTab, type DiscoverySurface } from '@/hooks/use-discovery-tab';
@@ -397,14 +396,14 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
                 <button
                   onClick={() => openStagesModal('create')}
                   className="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-white transition-colors"
-                  title={_copy("copy.213834e9da05", { defaultValue: "Create Stage" })}
+                  title={_copy("copy.213834e9da05", { defaultValue: "Create stage" })}
                 >
                   <Mic className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setShowGoLive(true)}
                   className="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-white transition-colors"
-                  title={_copy("copy.7975f2a611d0", { defaultValue: "Live Stream" })}
+                  title={_copy("copy.7975f2a611d0", { defaultValue: "Live stream" })}
                 >
                   <Video className="w-4 h-4" />
                 </button>
@@ -460,7 +459,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
                       className="flex items-center justify-between w-full px-3 py-2 rounded-xl hover:bg-zinc-800/60 transition-colors group text-left"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="text-xs text-zinc-500 font-mono w-4 shrink-0">{i + 1}</span>
+                        <span className="text-xs text-zinc-500 tabular-nums w-4 shrink-0">{i + 1}</span>
                         <div className="flex items-center gap-1.5 min-w-0">
                           <TickerLogo symbol={ticker.symbol} size={16} />
                           <span className="text-sm text-zinc-200 font-medium truncate group-hover:text-white transition-colors">

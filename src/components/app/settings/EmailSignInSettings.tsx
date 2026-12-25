@@ -122,9 +122,6 @@ export function EmailSignInSettings() {
       <SettingsRow
         icon={<ThemedIcon icon="email" alt="" className="size-5 object-contain" />}
         title={t('settings.emailSignIn', 'Sign-in email')}
-        info={<p>{status?.source === 'phone'
-          ? t('settings.phoneEmailDesc', 'Add an email to sign in with either your phone or your email.')
-          : t('settings.emailSignInDesc', 'Attach an email address to sign in without your wallet.')}</p>}
         description={
           linked
             ? status?.email

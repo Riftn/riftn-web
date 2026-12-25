@@ -1,4 +1,5 @@
-import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Stream Shop Manager
  * ===================
@@ -19,7 +20,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ShoppingBag, ImageIcon, Loader2, PackageOpen } from "lucide-react";
+import { ShoppingBag, ImageIcon, PackageOpen } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Radio from "@/components/ui/cut-icons/live";
 import Store from "@/components/ui/cut-icons/store";
@@ -79,9 +80,7 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-2 max-h-[70vh] overflow-y-auto">
           {isLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-            </div>
+            <PageRowsLoading rows={3} className="py-3" />
           ) : !listings.length ? (
             <div className="text-center py-8 space-y-3">
               <Store className="w-8 h-8 mx-auto text-zinc-600" />
@@ -246,11 +245,12 @@ export function StreamShopManager({ tokenId }: Props) {
                     in the schema is what actually guarantees that, so pressing
                     this on a second product moves the pin rather than stacking. */}
                 <button
+                  aria-pressed={product.is_pinned}
                   onClick={() => (product.is_pinned ? unpin.mutate() : pin.mutate(product.listing_id))}
                   disabled={soldOut || pin.isPending || unpin.isPending}
                   title={t(product.is_pinned ? 'live.takeOffAir' : 'live.putOnAir')}
                   className={cn(
-                    'shrink-0 flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wide transition-colors disabled:opacity-40',
+                    'shrink-0 flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-colors disabled:opacity-40',
                     product.is_pinned
                       ? 'bg-white text-black'
                       : 'bg-white/10 text-zinc-300 hover:bg-white/20',

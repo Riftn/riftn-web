@@ -37,8 +37,8 @@ export function StatsBar() {
     { label: _copy("copy.a145ab342a4a", { defaultValue: "Followers" }), value: fmt(followers) },
     { label: _copy("copy.344b4271ca01", { defaultValue: "Following" }), value: fmt(following) },
     { label: _copy("copy.cca0662f9ddd", { defaultValue: "Likes" }), value: fmt(likes) },
-    { label: _copy("copy.48ad64d3aace", { defaultValue: "Tips Made" }), value: fmt(tipsMade) },
-    { label: _copy("copy.457d1b1a71ba", { defaultValue: "Tips Earned" }), value: fmt(tipsEarned) },
+    { label: _copy("copy.48ad64d3aace", { defaultValue: "Tips made" }), value: fmt(tipsMade) },
+    { label: _copy("copy.457d1b1a71ba", { defaultValue: "Tips earned" }), value: fmt(tipsEarned) },
   ];
 
   return (

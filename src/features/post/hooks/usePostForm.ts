@@ -2738,7 +2738,7 @@ export function usePostForm(
           try {
             const { payDhb } = await import('@/lib/dhb-payment');
             const { settleWithRetry } = await import('@/lib/post-quota-settle');
-            toast.loading(dhbText(_copy("copy.468f8a27a4c1", { defaultValue: "Paying {{value1}} DHB", value1: owed.toLocaleString() })), {
+            toast.loading(dhbText(_copy("copy.468f8a27a4c1", { defaultValue: "Paying {{value1}} tokens", value1: owed.toLocaleString() })), {
               id: 'post-quota-pay',
               duration: Infinity,
             });
@@ -2750,7 +2750,7 @@ export function usePostForm(
             });
             const settled = await settleWithRetry(payment.txHash, payment.chainId);
             if (settled) {
-              toast.success(dhbText(_copy("copy.056be4d72f24", { defaultValue: "Paid {{value1}} DHB for this post", value1: owed.toLocaleString() })), {
+              toast.success(dhbText(_copy("copy.056be4d72f24", { defaultValue: "Paid {{value1}} tokens for this post", value1: owed.toLocaleString() })), {
                 id: 'post-quota-pay',
                 duration: 6000,
               });

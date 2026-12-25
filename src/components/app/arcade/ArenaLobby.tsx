@@ -104,7 +104,7 @@ export function ArenaLobby({
       />
       <div className="relative mx-auto flex min-h-full w-full max-w-[920px] flex-col gap-3 px-3 pb-6 pt-[max(18vh,96px)]">
         <div className="px-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-amber-400">
+          <p className="text-[13px] font-semibold text-amber-400">
             {coop
               ? t('arena.coopKicker', { defaultValue: 'Co-op · 2 players' })
               : t('arena.kicker', { defaultValue: 'Free for all · up to 8 players' })}
@@ -124,7 +124,7 @@ export function ArenaLobby({
             {hosting && room ? (
               <>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500">
+                  <p className="text-[13px] font-medium text-zinc-400">
                     {t('arena.yourRoom', { defaultValue: 'Your private room' })}
                   </p>
                   <p className="mt-1 font-mono text-2xl font-bold tracking-[0.2em] text-white">{room.code}</p>
@@ -177,7 +177,7 @@ export function ArenaLobby({
               </>
             ) : friend ? (
               <>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500">
+                <p className="text-[13px] font-medium text-zinc-400">
                   {t('arena.friendTitle', { defaultValue: 'Play with a friend' })}
                 </p>
                 <button type="button" className={PRIMARY} disabled={busy} onClick={() => onChoose({ mode: 'private' })}>
@@ -241,7 +241,7 @@ export function ArenaLobby({
 
           {coop ? (
             <div className="rounded-2xl bg-zinc-950 p-3 ring-1 ring-white/10">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500">
+              <p className="text-[13px] font-medium text-zinc-400">
                 {t('arena.coopHowTitle', { defaultValue: 'How co-op works' })}
               </p>
               <ul className="mt-2 space-y-1.5">
@@ -256,7 +256,7 @@ export function ArenaLobby({
             </div>
           ) : (
           <div className="rounded-2xl bg-zinc-950 p-3 ring-1 ring-white/10">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500">
+            <p className="text-[13px] font-medium text-zinc-400">
               {t('arena.topPlayers', { defaultValue: 'Top players' })}
             </p>
             {!board ? (

@@ -112,7 +112,7 @@ function TranscriptLine({
           navigator.clipboard.writeText(formatTimestamp(segment.start));
           toast.success(_copy("copy.6549699fee2e", { defaultValue: "Copied {{value1}}", value1: formatTimestamp(segment.start) }));
         }}
-        className="shrink-0 text-white/50 font-mono text-xs pt-0.5 hover:text-white"
+        className="shrink-0 text-white/50 tabular-nums text-xs pt-0.5 hover:text-white"
       >
         {formatTimestamp(segment.start)}
       </button>
@@ -406,7 +406,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
                         onClick={() => onSeek?.(c.start)}
                         className="w-full flex gap-3 items-baseline text-left hover:bg-white/5 rounded px-1 py-0.5"
                       >
-                        <span className="shrink-0 text-white/50 font-mono text-[11px]">
+                        <span className="shrink-0 text-white/50 tabular-nums text-[11px]">
                           {formatTimestamp(c.start)}
                         </span>
                         <span className="text-xs text-white/85">{c.title}</span>

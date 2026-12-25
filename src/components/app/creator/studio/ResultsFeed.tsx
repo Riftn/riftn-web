@@ -232,7 +232,7 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
               window.confirm(t('creator.stopWaitingConfirm'));
             if (ok) cancel(job.id);
           }}
-          className="relative mt-0.5 rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
+          className="relative mt-0.5 rounded-lg border border-white/15 px-2 py-0.5 text-[10px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
         >
           {t('creator.stopWaiting')}
         </button>
@@ -321,7 +321,7 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
         ) : (
           <span className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-white/[0.07] to-transparent">
             <Box className="h-6 w-6 text-white/40" />
-            <span className="text-[9px] font-medium uppercase tracking-[0.14em] text-white/35">
+            <span className="text-xs font-medium text-white/55">
               {t('creator.viewIn3d')}
             </span>
           </span>
@@ -536,7 +536,7 @@ function ResultViewer({
                   {job.segments.map((seg, i) => (
                     <div key={i}>
                       {seg.speaker && (
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-white/40">
+                        <p className="text-xs font-semibold text-white/55">
                           {seg.speaker.replace(/^speaker_?/i, `${t('creator.speaker')} `)}
                         </p>
                       )}
@@ -593,7 +593,7 @@ function ResultViewer({
         <aside className="flex w-full shrink-0 flex-col border-t border-white/10 lg:w-80 lg:border-l lg:border-t-0">
           <div className="flex items-start justify-between gap-2 px-4 pt-4">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
+              <p className="text-xs font-semibold text-white/55">
                 {job.modelName}
                 {job.cloudSaved && <span className="ml-2 text-xs text-white/60">{_copy("copy.922cb35a34dc", { defaultValue: "Saved to your account" })}</span>}
                 {job.saveError && <button type="button" className="ml-2 text-xs underline" onClick={() => void save(job.id)}>{job.saveError}</button>}

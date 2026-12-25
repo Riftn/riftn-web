@@ -331,7 +331,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
               <>
                 {recents.length > 0 && (
                   <>
-                    <p className="px-2 pt-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">{t('messages.newDrawer.recent', { defaultValue: 'Recent' })}</p>
+                    <p className="px-2 pt-3 pb-2 text-xs font-bold text-zinc-500">{t('messages.newDrawer.recent', { defaultValue: 'Recent' })}</p>
                     <div className="flex gap-3 overflow-x-auto px-2 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-new-message-recents>
                       {recents.map((u) => (
                         <button
@@ -350,7 +350,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
                 )}
                 {suggested.length > 0 && (
                   <>
-                    <p className="px-2 pt-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                    <p className="px-2 pt-4 pb-1 text-xs font-bold text-zinc-500">
                       {recents.length > 0
                         ? t('messages.newDrawer.suggested', { defaultValue: 'Suggested' })
                         : t('messages.newDrawer.youFollow', { defaultValue: 'People you follow' })}

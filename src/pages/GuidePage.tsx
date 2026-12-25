@@ -2,10 +2,9 @@ import englishSections from '@/data/guide-english-sections.json';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
-import { PenSquare, Bot, ArrowLeftRight, Tv, ShoppingCart, LogIn } from "lucide-react";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import { PenSquare, Bot, ArrowLeftRight, ShoppingCart, LogIn } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Landmark from "@/components/ui/cut-icons/dao";
 import Trophy from "@/components/ui/cut-icons/leaderboard";
@@ -15,7 +14,6 @@ import Music from "@/components/ui/cut-icons/music";
 import BookOpen from "@/components/ui/cut-icons/docs";
 
 import ArrowLeft from "@/components/ui/cut-icons/back";
-import ChevronRight from "@/components/ui/cut-icons/next";
 import Menu from "@/components/ui/cut-icons/menu";
 import X from "@/components/ui/cut-icons/close";
 import Home from "@/components/ui/cut-icons/home";
@@ -248,17 +246,11 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
         </div>
 
         {section.tips && section.tips.length > 0 && (
-          <div className="bg-yellow-500/5 border border-yellow-500/10 rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-2">
-              <Lightbulb className="w-4 h-4 text-yellow-400" />
-              <span className="text-sm font-semibold text-yellow-400">{t("guide.proTips")}</span>
-            </div>
-            <ul className="space-y-1.5">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-white">{t("guide.proTips")}</p>
+            <ul className="list-disc space-y-1.5 pl-5">
               {section.tips.map((tip, i) => (
-                <li key={i} className="text-sm text-white/60 flex gap-2">
-                  <ChevronRight className="w-3.5 h-3.5 mt-0.5 shrink-0 text-yellow-400/50" />
-                  <span><HighlightText text={tip} tokens={tokens} /></span>
-                </li>
+                <li key={i} className="text-sm text-white/70"><HighlightText text={tip} tokens={tokens} /></li>
               ))}
             </ul>
           </div>

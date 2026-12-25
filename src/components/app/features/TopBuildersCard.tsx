@@ -8,7 +8,6 @@
  * phones (and as the last row on desktop) with the gap to the next place.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Info } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -93,13 +92,11 @@ function PointsInfo() {
         <button
           type="button"
           data-top-builders-info
-          aria-label={t('features.topBuilders.infoLabel', 'How points work')}
           onPointerEnter={hoverOpen}
           onPointerLeave={hoverClose}
-          className="flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] text-zinc-400 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 data-[state=open]:text-white"
+          className="ml-auto rounded-lg px-1.5 py-1 text-xs text-zinc-400 transition-colors hover:text-white focus-visible:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 data-[state=open]:text-white"
         >
-          {t('features.topBuilders.points', 'Points')}
-          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('features.topBuilders.infoLabel', 'How points work')}
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -219,7 +216,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
           <span>{t('features.topBuilders.you', 'You')}</span>
           <span className="tabular-nums">{t('features.topBuilders.pts', '{{n}} pts', { n: pin.points })}</span>
         </div>
-        <div className="truncate text-[11.5px] text-zinc-400">{pinText}</div>
+        <div className="text-[11.5px] text-zinc-400">{pinText}</div>
         {pin.target && (
           <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/10">
             <i className="block h-full" style={{ width: `${Math.min(100, (pin.points / (pin.target.points + 1)) * 100)}%`, background: SHIPPED_COLOR }} />
@@ -237,7 +234,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
             <ThemedIcon icon="trophy" alt="" className="h-5 w-5 object-contain" />
             {t('features.topBuilders.title', 'Top builders')}
           </h2>
-          <div className="flex rounded-full bg-white/[0.07] p-0.5" role="group">
+          <div className="flex rounded-[10px] bg-white/[0.07] p-0.5" role="group">
             {(['month', 'all'] as const).map((p) => (
               <button
                 key={p}
@@ -245,7 +242,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
                 aria-pressed={period === p}
                 onClick={() => { setPeriod(p); setOpenKey(null); setVisible(base); }}
                 className={cn(
-                  'relative rounded-full px-2.5 py-1 text-xs transition-colors',
+                  'relative rounded-lg px-2.5 py-1 text-xs transition-colors',
                   period === p ? 'bg-white text-black' : 'text-zinc-400 hover:text-white',
                 )}
               >
@@ -255,14 +252,6 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
               </button>
             ))}
           </div>
-        </div>
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-3 text-[11px] text-zinc-400">
-            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm" style={{ background: SHIPPED_COLOR }} />{t('features.topBuilders.shipped', 'Shipped')}</span>
-            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm" style={{ background: VOTES_COLOR }} />{t('features.topBuilders.votes', 'Votes')}</span>
-            <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm" style={{ background: COMMENTS_COLOR }} />{t('features.topBuilders.comments', 'Comments')}</span>
-          </div>
-          <PointsInfo />
         </div>
         <div className="mt-1.5 flex flex-col">
           {isLoading
@@ -278,18 +267,18 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
                 onToggle={() => setOpenKey((k) => (k === b.wallet ? null : b.wallet))}
               />
             ))}
-          {!isLoading && builders.length === 0 && (
+          {!isLoading && builders.length === 0 && !pin && (
             <p className="py-3 text-center text-[12.5px] text-zinc-400">{t('features.topBuilders.join', 'Post a prompt that ships to join the board')}</p>
           )}
-          {pin && !isLoading && <div className={cn('mt-1 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10', compact ? 'block' : 'hidden md:block')}>{pinBody}</div>}
-          {!isLoading && builders.length > base && (
-            <div className="mt-1.5 flex items-center justify-center gap-2">
+          {pin && !isLoading && builders.length > 0 && <div className={cn('mt-1 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10', compact ? 'block' : 'hidden md:block')}>{pinBody}</div>}
+          {!isLoading && builders.length > 0 && (
+            <div className="mt-1.5 flex items-center gap-2">
               {limit < builders.length && (
                 <button
                   type="button"
                   data-top-builders-more
                   onClick={() => setVisible(limit === base ? base + PAGE : limit + PAGE)}
-                  className="rounded-full bg-white/[0.07] px-3 py-1 text-xs text-zinc-300 transition-colors hover:text-white"
+                  className="rounded-lg bg-white/[0.07] px-3 py-1 text-xs text-zinc-300 transition-colors hover:text-white"
                 >
                   {limit === base
                     ? t('features.topBuilders.showEveryone', { count: builders.length })
@@ -301,11 +290,12 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
                   type="button"
                   data-top-builders-less
                   onClick={() => { setVisible(base); setOpenKey(null); }}
-                  className="rounded-full bg-white/[0.07] px-3 py-1 text-xs text-zinc-300 transition-colors hover:text-white"
+                  className="rounded-lg bg-white/[0.07] px-3 py-1 text-xs text-zinc-300 transition-colors hover:text-white"
                 >
                   {t('features.topBuilders.showLess', 'Show less')}
                 </button>
               )}
+              <PointsInfo />
             </div>
           )}
         </div>

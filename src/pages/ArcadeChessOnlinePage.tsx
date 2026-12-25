@@ -664,7 +664,7 @@ export default function ArcadeChessOnlinePage() {
                 type="button"
                 disabled={busy}
                 onClick={() => void cancelChallenge(match)}
-                className="rounded-full bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-700 disabled:opacity-50"
+                className="rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-700 disabled:opacity-50"
               >{_copy("copy.164546a9c548", { defaultValue: "Withdraw" })}</button>
             </div>
           </div>
@@ -674,7 +674,7 @@ export default function ArcadeChessOnlinePage() {
             <button
               type="button"
               onClick={() => setMatch(null)}
-              className="pointer-events-auto rounded-full bg-white px-5 py-2 text-xs font-semibold text-black transition-opacity hover:opacity-90"
+              className="pointer-events-auto rounded-lg bg-white px-5 py-2 text-xs font-semibold text-black transition-opacity hover:opacity-90"
             >{_copy("copy.5a398d82529e", { defaultValue: "Back to the lobby" })}</button>
           </div>
         ) : null}
@@ -690,7 +690,7 @@ export default function ArcadeChessOnlinePage() {
         noindex
       />
       <div className="mx-auto max-w-2xl px-4 pb-24 pt-8">
-        <div className="mb-6 flex min-h-40 flex-col justify-end gap-2 rounded-2xl sm:flex-row sm:items-end sm:justify-between sm:gap-4 bg-cover bg-center p-5"
+        <div data-keep-dark className="mb-6 flex min-h-40 flex-col justify-end gap-2 rounded-2xl sm:flex-row sm:items-end sm:justify-between sm:gap-4 bg-cover bg-center p-5"
           style={{ backgroundImage: "linear-gradient(transparent, #030712 98%), url('/arcade/crownfall.svg')" }}>
           <div>
             <h1 className="flex items-center gap-2 text-xl font-bold text-white">
@@ -726,7 +726,7 @@ export default function ArcadeChessOnlinePage() {
                       ) })
                     : _copy("copy.1700ca3eae6a", { defaultValue: "Your challenge is still open" })}
                 </span>
-                <span className="text-xs font-semibold text-amber-400">{_copy("copy.963e89830f1e", { defaultValue: "Return to the board →" })}</span>
+                <span className="text-xs font-semibold text-amber-400">{_copy("copy.963e89830f1e", { defaultValue: "Return to the board" })}</span>
               </button>
             ) : null}
 
@@ -735,6 +735,7 @@ export default function ArcadeChessOnlinePage() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {CLOCK_CHOICES.map((choice) => (
                   <button
+                    aria-pressed={clockMs === choice.ms}
                     key={choice.ms}
                     type="button"
                     onClick={() => setClockMs(choice.ms)}
@@ -745,8 +746,8 @@ export default function ArcadeChessOnlinePage() {
                     {choice.label}
                   </button>
                 ))}
-                <span className="mx-1 h-5 w-px bg-white/10" aria-hidden="true" />
                 <button
+                  aria-pressed={variant === 'kings-gambit'}
                   type="button"
                   onClick={() => setVariant(variant === 'kings-gambit' ? 'standard' : 'kings-gambit')}
                   className={`rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${

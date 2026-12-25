@@ -127,7 +127,7 @@ export function SelectChip<T extends string>({
         )}
       >
         <div className="sticky top-0 z-10 shrink-0 border-b border-white/[0.06] bg-zinc-950/95 px-4 pb-1.5 pt-2.5 backdrop-blur-xl">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/40">
+          <p className="text-xs font-semibold text-white/55">
             {label}
           </p>
           {searchable && (

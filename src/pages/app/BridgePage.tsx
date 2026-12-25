@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import i18n from '@/i18n';
 import { formatRelativeTime } from '@/i18n/date-locale';
@@ -14,7 +15,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { formatUnits } from 'viem';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { ArrowDownUp, Loader2, ArrowRight } from "lucide-react";
+import { ArrowDownUp, ArrowRight } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -64,7 +65,7 @@ function StatCard({ label, value, subtitle, delay = 0, loading = false }: { labe
     >
       <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-10 bg-white" />
       <div className="flex-1 min-w-0">
-        <p className="text-[10px] sm:text-xs lg:text-[10px] text-white/50 uppercase tracking-wider mb-1 truncate">{label}</p>
+        <p className="text-xs text-white/50 mb-1 truncate">{label}</p>
         {loading ? (
           <div className="h-6 w-24 rounded-md theme-skeleton animate-pulse" />
         ) : (
@@ -237,8 +238,8 @@ function ChainBridgePage() {
       <PageBody>
       {/* Balance Stats */}
       <div className="grid grid-cols-2 gap-3">
-        <StatCard label={_copy("copy.b590dcbb640e", { defaultValue: "Base Balance" })} value={formatNumber(parseFloat(baseDHB?.formattedBalance ?? '0'), 2)} subtitle={t('bridge.tokensOnBase')} delay={0} loading={balancesLoading} />
-        <StatCard label={_copy("copy.4ecdd7f9bb60", { defaultValue: "BNB Chain Balance" })} value={formatNumber(parseFloat(bnbDHB?.formattedBalance ?? '0'), 2)} subtitle={t('bridge.tokensOnBnb')} delay={0.05} loading={balancesLoading} />
+        <StatCard label={_copy("copy.b590dcbb640e", { defaultValue: "Base balance" })} value={formatNumber(parseFloat(baseDHB?.formattedBalance ?? '0'), 2)} subtitle={t('bridge.tokensOnBase')} delay={0} loading={balancesLoading} />
+        <StatCard label={_copy("copy.4ecdd7f9bb60", { defaultValue: "BNB Chain balance" })} value={formatNumber(parseFloat(bnbDHB?.formattedBalance ?? '0'), 2)} subtitle={t('bridge.tokensOnBnb')} delay={0.05} loading={balancesLoading} />
       </div>
 
       {/* Bridge Card */}
@@ -252,7 +253,7 @@ function ChainBridgePage() {
         {/* Direction display */}
         <div className="flex items-center justify-center gap-3 mb-6">
           <div className="flex-1 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">{_copy("copy.218197693424", { defaultValue: "From" })}</p>
+            <p className="text-xs text-white/55 mb-1">{_copy("copy.218197693424", { defaultValue: "From" })}</p>
             <p className="text-sm font-semibold text-white">{sourceChainLabel}</p>
           </div>
 
@@ -264,7 +265,7 @@ function ChainBridgePage() {
           </button>
 
           <div className="flex-1 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center">
-            <p className="text-[10px] text-white/40 uppercase tracking-wider mb-1">{_copy("copy.f4b06ef6d3c8", { defaultValue: "To" })}</p>
+            <p className="text-xs text-white/55 mb-1">{_copy("copy.f4b06ef6d3c8", { defaultValue: "To" })}</p>
             <p className="text-sm font-semibold text-white">{destChainLabel}</p>
           </div>
         </div>
@@ -291,7 +292,7 @@ function ChainBridgePage() {
               <button
                 type="button"
                 onClick={() => setAmount(sourceBalanceRaw)}
-                className="absolute right-0 top-1/2 -translate-y-1/2 px-1 text-white/50 text-[10px] font-bold uppercase hover:text-white transition-colors"
+                className="absolute right-0 top-1/2 -translate-y-1/2 px-1 text-white/50 text-xs font-bold hover:text-white transition-colors"
               >{_copy("copy.2d9c014a222d", { defaultValue: "MAX" })}</button>
             </div>
           </LiquidGlassBubble>
@@ -312,7 +313,7 @@ function ChainBridgePage() {
             type="button"
             onClick={() => {
               navigator.clipboard.writeText(BRIDGE_ADDRESS);
-              toast.success(_copy("copy.ab90c7fe1380", { defaultValue: "Bridge address copied!" }));
+              toast.success(_copy("copy.ab90c7fe1380", { defaultValue: "Address copied" }));
             }}
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-colors font-mono text-[10px]"
           >
@@ -330,7 +331,7 @@ function ChainBridgePage() {
         data-kit-section
         className="border border-white/10 bg-white/[0.03] backdrop-blur-xl p-5"
       >
-        <h3 className="text-sm font-semibold text-white/70 uppercase tracking-wider mb-3">{_copy("copy.9c870aa6e5e9", { defaultValue: "How it works" })}</h3>
+        <h3 className="text-sm font-semibold text-white/70 mb-3">{_copy("copy.9c870aa6e5e9", { defaultValue: "How it works" })}</h3>
         <div className="space-y-3">
           {[
             { step: '1', text: _copy("copy.2f4461648541", { defaultValue: "Select the chain you want to bridge from and enter the amount." }) },
@@ -429,7 +430,7 @@ function BridgeQueue() {
       className="border border-white/10 bg-white/[0.03] backdrop-blur-xl p-5"
     >
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-white/70 uppercase tracking-wider">{_copy("copy.d982f029f5c8", { defaultValue: "Bridges" })}</h3>
+        <h3 className="text-sm font-semibold text-white/70">{_copy("copy.d982f029f5c8", { defaultValue: "Bridges" })}</h3>
         <span className="text-[10px] text-white/30">{transfers?.length ?? 0}{_copy("copy.e87d8c4595c9", { defaultValue: " transfers" })}</span>
       </div>
 
@@ -447,9 +448,7 @@ function BridgeQueue() {
 
       {/* List */}
       {isLoading ? (
-        <div className="flex items-center justify-center py-10">
-          <Loader2 className="w-5 h-5 text-white/30 animate-spin" />
-        </div>
+        <PageRowsLoading rows={5} className="py-3" />
       ) : error ? (
         <AppState icon="command" title={_copy("copy.9b5ec87d097c", { defaultValue: "Transfers could not load" })} description={_copy("copy.c0be0772cfc9", { defaultValue: "Try loading your bridge history again." })} kind="error" size="compact" />
       ) : paginated.length === 0 ? (

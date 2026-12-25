@@ -17,7 +17,7 @@ const fmtClock = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
-const fmtScore = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : `${Math.round(n)}`);
+const fmtScore = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}K` : `${Math.round(n)}`);
 
 export function CoStreamBattleBar({ state, streamId, className }: { state: CoStreamState | null; streamId?: string; className?: string }) {
   const { t } = useTranslation();
@@ -45,7 +45,7 @@ export function CoStreamBattleBar({ state, streamId, className }: { state: CoStr
     <div className={cn('pointer-events-none w-[min(92vw,26rem)] select-none text-white', className)}>
       <div className="mb-1 flex items-center justify-between text-[11px] font-semibold [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.9))]">
         <span className="min-w-0 truncate">{participantLabel(left.username, left.wallet)}</span>
-        <span className="mx-2 shrink-0 rounded-md bg-black/50 px-1.5 py-0.5 font-mono tabular-nums">
+        <span className="mx-2 shrink-0 rounded-md bg-black/50 px-1.5 py-0.5 tabular-nums">
           {phase === 'running' ? fmtClock(remaining) : t('costream.battleOver', { defaultValue: 'Final' })}
         </span>
         <span className="min-w-0 truncate text-right">{participantLabel(right.username, right.wallet)}</span>

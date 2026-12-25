@@ -96,7 +96,7 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
         <div className="relative flex flex-wrap items-center justify-center gap-3">
           <div className="shrink-0 w-20 min-h-20 p-2 rounded-xl border border-white/15 bg-white/[0.05] flex flex-col items-center justify-center gap-1 text-center">
             {equipped ? <button type="button" aria-label={t(`live.progress.card.${equipped.id}.name`)} onPointerEnter={warmShowcase} onFocus={warmShowcase} onClick={(e) => { if (address) openStreamerShowcase(equipped.id, address, true, e.currentTarget); }} className="w-16 h-16 rounded-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60 [&>div>svg]:w-full [&>div>svg]:h-full"><div aria-hidden="true" className="w-full h-full" dangerouslySetInnerHTML={{ __html: streamerBadgeSvg(equipped.id, theme, true, instance) }} /></button> : <>
-            <span className="w-full break-words text-[9px] uppercase tracking-wider text-white/40 leading-snug">{t('live.progress.title')}</span>
+            <span className="w-full break-words text-xs text-white/55 leading-snug">{t('live.progress.title')}</span>
             <span className="text-xl font-bold text-white leading-tight">{data.level}</span>
             </>}
           </div>
@@ -107,7 +107,7 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
               <Radio className="w-3.5 h-3.5 text-white/60" />
               <span className="break-words">{t('live.progress.level', { level: data.level })}</span>
             </div>
-            <div className="mt-1 text-[11px] text-white/50 font-mono leading-relaxed">
+            <div className="mt-1 text-[11px] text-white/50 tabular-nums leading-relaxed">
               {t('live.progress.xp', { xp: formatCount(data.xp) })}
               <span className="text-white/30"> · </span>
               {t('live.progress.hours', { hours: formatHours(data.qualifyingMinutes) })}
@@ -121,7 +121,7 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
           >
             <Layers className="w-3.5 h-3.5" />
             <span>{t('live.progress.viewCards')}</span>
-            <span className="font-mono text-white/50">{formatCount(earnedCount)}/{STREAMER_BADGE_IDS.length}</span>
+            <span className="tabular-nums text-white/50">{formatCount(earnedCount)}/{STREAMER_BADGE_IDS.length}</span>
           </button>
           <button
             type="button"
@@ -159,7 +159,7 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
         </div>
 
         <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-          <span className="font-mono text-white/40">{percent}%</span>
+          <span className="tabular-nums text-white/40">{percent}%</span>
           <span className="text-white/60 text-right leading-relaxed">
             {t('live.progress.toNext', { minutes: minutesToNext, level: data.level + 1 })}
           </span>
@@ -240,7 +240,7 @@ function StreamerRecentList({ progress, locale }: { progress: StreamerProgress; 
   const { t } = useTranslation();
   return (
     <div className="mt-2">
-      <div className="text-[10px] uppercase tracking-wider text-white/40 mb-1.5">{t('live.progress.recentTitle')}</div>
+      <div className="text-xs text-white/55 mb-1.5">{t('live.progress.recentTitle')}</div>
       {progress.recent.length === 0 ? (
         <p className="text-xs text-white/50">{t('live.progress.noStreams')}</p>
       ) : (
@@ -249,7 +249,7 @@ function StreamerRecentList({ progress, locale }: { progress: StreamerProgress; 
             <li key={s.streamId} className="flex items-center gap-3 px-3 py-2 text-xs">
               <div className="min-w-0 flex-1">
                 <div className={cn('truncate', s.qualified ? 'text-white' : 'text-white/50')}>{s.title || '—'}</div>
-                <div className="text-[10px] text-white/40 font-mono">
+                <div className="text-[10px] text-white/40 tabular-nums">
                   {t('live.progress.minutes', { count: s.minutes })}
                   <span className="text-white/25"> · </span>
                   {t('live.progress.viewers', { count: s.peakViewers })}
@@ -258,7 +258,7 @@ function StreamerRecentList({ progress, locale }: { progress: StreamerProgress; 
                 </div>
               </div>
               {s.qualified ? (
-                <span className="font-mono text-white/80">{t('live.progress.xp', { xp: `+${s.minutes}` })}</span>
+                <span className="tabular-nums text-white/80">{t('live.progress.xp', { xp: `+${s.minutes}` })}</span>
               ) : (
                 <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-white/50">
                   {t('live.progress.notCounted')}

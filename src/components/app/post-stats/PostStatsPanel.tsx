@@ -411,7 +411,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 text-[10px] uppercase tracking-wider text-white/40">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] gap-3 text-xs text-white/55">
                   <span /><span>{t('postStats.playsLower', 'plays')}</span><span>{t('postStats.avg', 'avg')}</span><span>{t('postStats.finishedLower', 'finished')}</span>
                 </div>
                 <WatchRow label={t('postStats.members', 'Members')} s={watching.signedIn} />
@@ -467,7 +467,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
               const r = asReaction(k);
               const meta = r ? reactionMeta(r) : null;
               return (
-                <span key={k} title={meta?.label ?? k} className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white tabular-nums inline-flex items-center gap-1.5">
+                <span key={k} title={meta?.label ?? k} className="text-xs px-2.5 py-1 rounded-lg bg-white/10 text-white tabular-nums inline-flex items-center gap-1.5">
                   {meta ? <span aria-label={meta.label} className="text-sm leading-none">{meta.emoji}</span> : k}
                   {fmt(n)}
                 </span>

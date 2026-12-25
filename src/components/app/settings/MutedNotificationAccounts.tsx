@@ -53,7 +53,7 @@ export function MutedNotificationAccounts() {
         {t('notifications.mutedAccounts', 'Muted accounts')}
       </h3>
       <p className="mb-3 text-sm text-zinc-500">
-        {t('notifications.mutedAccountsHint', 'No notifications from these accounts. Their posts still show. Mute someone from the ⋯ on any notification.')}
+        {t('notifications.mutedAccountsHint', 'Their posts still show. Mute someone from the ⋯ on any notification.')}
       </p>
       {!isLoading && items.length === 0 && (
         <p className="text-sm text-zinc-500">{t('notifications.mutedAccountsEmpty', 'Nobody muted.')}</p>
@@ -75,7 +75,7 @@ export function MutedNotificationAccounts() {
               <button
                 type="button"
                 onClick={() => unmute.mutate(a.address)}
-                className="shrink-0 rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-white/10"
+                className="shrink-0 rounded-lg border border-white/15 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-white/10"
               >
                 {t('notifications.unmute', 'Unmute')}
               </button>

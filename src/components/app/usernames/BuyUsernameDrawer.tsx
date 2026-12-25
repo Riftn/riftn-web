@@ -132,7 +132,7 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
             )}
 
             {/* Price */}
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
               <p className="text-xs text-zinc-500 mb-1">{t('usernames.askingPrice')}</p>
               <p className="text-2xl font-bold text-white flex items-center gap-2">
                 ${(quote?.priceUsd ?? listing.priceUsd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -149,7 +149,7 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
                 you keep wearing the one you have until you switch. Only an
                 account with no handle at all is moved onto it. */}
             {quote && quote.currentUsername ? (
-              <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+              <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                 <p className="text-xs text-zinc-500 mb-2">{t('usernames.addedToYourUsernames')}</p>
                 <p className="text-sm text-white font-semibold break-all">@{quote.username}</p>
                 <p className="text-[11px] text-zinc-400 mt-2">
@@ -157,7 +157,7 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
                 </p>
               </div>
             ) : quote && (
-              <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+              <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                 <p className="text-xs text-zinc-500 mb-2">{t('usernames.yourHandleChanges')}</p>
                 <div className="flex items-center gap-2 text-sm min-w-0">
                   <span className="text-zinc-400 break-all">@—</span>
@@ -170,8 +170,6 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
 
             {tokenPay.on && quote && !isOwn && (
               <TokenPayRows
-                label={t('subscriptions.youPayNow')}
-                cost={quote.priceDhb}
                 balance={tokenPay.balance}
                 note={tokenPay.short ? t('appTokens.errorInsufficient') : t('tokenHold.username')}
               />

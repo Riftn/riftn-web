@@ -34,7 +34,6 @@ import X from "@/components/ui/cut-icons/close";
 
 import { badgeImage } from '@/lib/staking-badges';
 import { Switch } from '@/components/ui/switch';
-import { SettingInfo } from './SettingInfo';
 import { SettingsButton, SettingsFold } from './SettingsRow';
 import {
   useBadgeDelegations,
@@ -165,10 +164,7 @@ export function BadgeDelegationSection() {
           below it, and because somebody arriving here from a notification about
           a badge they did not ask for is looking for exactly this. */}
       <div className="flex min-h-9 items-center justify-between gap-3">
-        <span className="flex min-w-0 items-center gap-1.5 text-sm text-white">
-          <label htmlFor="settings-accept-badges" className="min-w-0">{t('settings.badgeDelegationAccept')}</label>
-          <SettingInfo label={t('settings.badgeDelegationAccept')}><p>{t('settings.badgeDelegationAcceptHint')}</p></SettingInfo>
-        </span>
+        <label htmlFor="settings-accept-badges" className="min-w-0 text-sm text-white">{t('settings.badgeDelegationAccept')}</label>
         <Switch
           id="settings-accept-badges"
           checked={data.acceptsDelegations}

@@ -106,7 +106,7 @@ export function RingtoneSetting() {
                 <Back className="size-5" />
               </button>
             )}
-            {making ? t('ringtone.make', 'Make a ringtone') : t('ringtone.title', 'Ringtone')}
+            {making ? t('ringtone.make', 'Make a ringtone') : t('ringtone.title', 'Call ringtone')}
           </DrawerTitle>
         </DrawerHeader>
         {making ? (
@@ -114,7 +114,7 @@ export function RingtoneSetting() {
         ) : (
           <>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 scrollbar-hide">
-              <div role="radiogroup" aria-label={t('ringtone.title', 'Ringtone')} className="divide-y divide-white/10">
+              <div role="radiogroup" aria-label={t('ringtone.title', 'Call ringtone')} className="divide-y divide-white/10">
                 {saved.own && row('own', saved.own.title, saved.pick === 'own',
                   () => void preview.play('own', ctx => savedRing(ctx, { ...saved, pick: 'own' })),
                   () => save({ ...saved, pick: 'own' }))}
@@ -124,7 +124,7 @@ export function RingtoneSetting() {
               </div>
             </div>
             <div className="px-4 pb-6 pt-3">
-              <p className="mb-3 text-sm leading-5 text-zinc-400">{t('ringtone.openOnly', 'Rings while Riftn is open. When it is closed, your device uses its own sound for calls.')}</p>
+              <p className="mb-3 text-sm leading-5 text-zinc-400">{t('ringtone.openOnly', 'Rings while Riftn is open.')}</p>
               <Button type="button" variant="secondary" className="h-[42px] w-full" onClick={() => { stop(); setMaking(true); }}>{t('ringtone.upload', 'Upload my own sound')}</Button>
             </div>
           </>

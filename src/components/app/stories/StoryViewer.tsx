@@ -20,7 +20,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { NameBadgeStill } from '@/components/app/NameBadgeStill';
 import { toast } from 'sonner';
-import { ArrowRight, ChevronLeft, ChevronRight, Eye, EyeOff, Gamepad2, Heart, Link2, Loader2, Mic, Play, Repeat2, Star, Volume2, VolumeX, Wand2 } from 'lucide-react';
+import { ArrowRight, Ban, ChevronLeft, ChevronRight, Eye, EyeOff, Flag, Gamepad2, Heart, Link2, Loader2, Mic, Play, Repeat2, Star, Trash2, UserMinus, UserRound, Volume2, VolumeX, Wand2 } from 'lucide-react';
 import Close from '@/components/ui/cut-icons/close';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import Plus from '@/components/ui/cut-icons/add';
@@ -52,7 +52,7 @@ import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
 import { ageDays, ageLabel, localAge, nameOf, startIndex } from './story-utils';
 import { sendStoryReply } from './story-reply';
 import { muteUser } from '@/lib/api/dehub/mutes';
-import { unfollowUser, voteOnPost } from '@/lib/api/dehub/social';
+import { unfollowUser } from '@/lib/api/dehub/social';
 import { StoryComments } from './StoryComments';
 import { MomentCaption } from './MomentCaption';
 import { translateMoment, type MomentTranslation } from './moment-translate';
@@ -1083,11 +1083,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
 
         {/* Status on one line, text on the picture like the live pills. */}
         <div data-sv-status>
-          {!item.activity && (
-            <span data-sv-pill>
-              <span data-sv-tag>{t('stories.momentTag', { defaultValue: 'STORY' })}</span>
-            </span>
-          )}
           {own && !item.activity && (
             <button type="button" data-sv-pill data-sv-viewers-trigger onClick={() => setSheet('viewers')} aria-label={t('stories.whoWatched', { defaultValue: 'Who watched' })}>
               <Eye className="w-3.5 h-3.5" />
@@ -1251,7 +1246,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   <SheetButton onClick={() => void copyLink()}><Link2 className="size-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
                   {typeof navigator.share === 'function' && <SheetButton onClick={() => void shareLink()}><ShareIcon className="size-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
                   <SheetButton onClick={remix}><Repeat2 className="size-[18px]" />{t('stories.addToMoment', { defaultValue: 'Add to your Story' })}</SheetButton>
-                  <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
               )}
               {sheet === 'more' && item.activity && (
@@ -1259,10 +1253,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   {item.activity.share && <SheetButton onClick={() => void shareLink(new URL(item.activity!.share!, window.location.origin).href)}><ShareIcon className="w-[18px] h-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
                   <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t, item.activity.show)}</SheetButton>
                   <SheetButton onClick={() => { setActivityBarHidden(true); close(); }}><EyeOff className="w-[18px] h-[18px]" />{t('stories.activity.hideBar', { defaultValue: 'Hide activity bar' })}</SheetButton>
-                  {!own && !entry.own && !house && <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
-                  {!own && !entry.own && !house && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
-                  {!own && !entry.own && !house && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}>{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
-                  <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
+                  {!own && !entry.own && !house && <SheetButton onClick={() => openProfile(a.address)}><UserRound className="size-[18px]" />{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
+                  {!own && !entry.own && !house && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}><VolumeX className="size-[18px]" />{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
+                  {!own && !entry.own && !house && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}><Ban className="size-[18px]" />{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
                 </div>
               )}
               {sheet === 'more' && !item.activity && (
@@ -1278,25 +1271,24 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   <SheetButton onClick={() => void translateItem()}><Languages className="size-[18px]" />{t('stories.translate', { defaultValue: 'Translate' })}</SheetButton>
                   {own ? (
                     <>
-                      <SheetButton onClick={() => setSheet('viewers')}>{t('stories.whoWatched', { defaultValue: 'Who watched' })}</SheetButton>
-                      <SheetButton danger onClick={() => setSheet('delete')}>{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
+                      <SheetButton onClick={() => setSheet('viewers')}><Eye className="size-[18px]" />{t('stories.whoWatched', { defaultValue: 'Who watched' })}</SheetButton>
+                      <SheetButton danger onClick={() => setSheet('delete')}><Trash2 className="size-[18px]" />{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
                     </>
                   ) : (
                     <>
-                      <SheetButton onClick={() => openProfile(a.address)}>{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>
+                      <SheetButton onClick={() => openProfile(a.address)}><UserRound className="size-[18px]" />{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>
                       {isAuthenticated && following && (
-                        <SheetButton onClick={() => unfollowAuthor(a.address)}>{t('stories.unfollow', { defaultValue: 'Unfollow' })}</SheetButton>
+                        <SheetButton onClick={() => unfollowAuthor(a.address)}><UserMinus className="size-[18px]" />{t('stories.unfollow', { defaultValue: 'Unfollow' })}</SheetButton>
                       )}
                       {isAuthenticated && (
-                        <SheetButton onClick={() => muteAuthor(a.address)}>{t('stories.mute', { defaultValue: 'Mute' })}</SheetButton>
+                        <SheetButton onClick={() => muteAuthor(a.address)}><VolumeX className="size-[18px]" />{t('stories.mute', { defaultValue: 'Mute' })}</SheetButton>
                       )}
-                      <SheetButton danger onClick={() => setSheet('report')}>{t('stories.report', { defaultValue: 'Report' })}</SheetButton>
+                      <SheetButton danger onClick={() => setSheet('report')}><Flag className="size-[18px]" />{t('stories.report', { defaultValue: 'Report' })}</SheetButton>
                       {isAuthenticated && isContentModerator(walletAddress) && (
-                        <SheetButton danger onClick={() => setSheet('delete')}>{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
+                        <SheetButton danger onClick={() => setSheet('delete')}><Trash2 className="size-[18px]" />{t('stories.deleteMoment', { defaultValue: 'Delete story' })}</SheetButton>
                       )}
                     </>
                   )}
-                  <SheetButton onClick={dismissSheet}>{t('common.cancel', { defaultValue: 'Cancel' })}</SheetButton>
                 </div>
               )}
               {sheet === 'report' && (

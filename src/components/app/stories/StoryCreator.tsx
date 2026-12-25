@@ -1053,7 +1053,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
               <button key={g} type="button" className="h-11 rounded-xl text-[26px] leading-none hover:bg-white/10" onClick={() => addSticker(g)} aria-label={g}>{g}</button>
             ))}
           </div>
-          <span className="block text-white/60 text-xs mb-1">{t('stories.shapes', { defaultValue: 'Arrows and shapes. Tap one after adding it to change its colour, size or angle.' })}</span>
+          
           <div className="grid grid-cols-7 gap-1">
             {STICKER_SHAPES.map(g => (
               <button key={g} type="button" className="h-11 rounded-xl text-[24px] leading-none font-bold text-white hover:bg-white/10" onClick={() => addSticker(g)} aria-label={g}>{g}</button>

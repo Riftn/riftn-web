@@ -208,7 +208,7 @@ function ConverterSession() {
         // The exact sentence a rate limit gets. It is doing two jobs: saying
         // nothing is lost, and heading off the re-paste that used to double
         // the queue.
-        if (key === 'rate-limited') toast.message(t('converter.toastRateLimited', { source }));
+        if (key === 'rate-limited') toast.message(t('converter.toastSourceBusy', { source }));
         else if (key === 'completed') {
           toast.success(
             job.result?.duplicate
@@ -372,7 +372,7 @@ function ConverterSession() {
             actions={<Link to="/app/migrate-youtube">{t('converter.migrateAll')}</Link>}
             subtitle={t('converter.subtitle')}
             tabs={<PageTabs value={activeTab} onChange={setActiveTab} tabs={[
-              { id: 'link', label: t('converter.title') }, { id: 'podcast', label: t('converter.podcast.tab') },
+              { id: 'link', label: t('converter.kindVideo') }, { id: 'podcast', label: t('converter.podcast.tab') },
             ]} />} />
           <FeedbackLink source="converter" />
         </> : <>
@@ -405,7 +405,7 @@ function ConverterSession() {
               activeTab === 'link' ? 'bg-white text-black' : 'bg-white/5 text-zinc-300 hover:bg-white/10',
             )}
           >
-            {t('converter.title')}
+            {t('converter.kindVideo')}
           </button>
           <button
             type="button"
@@ -515,7 +515,6 @@ function ConverterSession() {
           </p>
 
           <Button
-            variant="glass"
             onClick={handleSubmit}
             disabled={submitting || (isAuthenticated && !url.trim())}
             className="w-full"

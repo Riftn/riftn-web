@@ -113,7 +113,7 @@ export default function LaunchpadCoinPage() {
           )}
 
           <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-white/10 text-white/80 text-xs font-semibold uppercase tracking-wide">{t('launchpad.recentTrades')}</div>
+            <div className="px-4 py-2.5 border-b border-white/10 text-white/80 text-xs font-semibold">{t('launchpad.recentTrades')}</div>
             <div className="max-h-80 overflow-y-auto divide-y divide-white/5">
               {trades.length === 0 && <div className="p-4 text-white/40 text-sm">{t('launchpad.noTrades')}</div>}
               {/* Named `trade`, not `t` — the row now translates its own side

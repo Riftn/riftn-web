@@ -31,7 +31,7 @@ export function ReadLanguagesSetting() {
   const options = useMemo(
     () => SUPPORTED_LANGUAGES
       .filter((l) => baseLanguage(l.code) !== baseLanguage(language) && !chosen.some((c) => baseLanguage(c) === baseLanguage(l.code)))
-      .map((l) => ({ value: l.code, label: l.nativeName, description: l.name })),
+      .map((l) => ({ value: l.code, label: l.nativeName, description: l.name === l.nativeName ? undefined : l.name })),
     [language, chosen],
   );
 
@@ -45,8 +45,7 @@ export function ReadLanguagesSetting() {
     <div data-setting-anchor="read-languages" data-read-languages className="space-y-3">
       <SettingsRow
         icon={<Languages />}
-        title={t('readLanguages.title', 'Languages I read')}
-        info={t('readLanguages.desc', 'Posts, comments and chats in these stay as written. Up to 5.')}
+        title={t('readLanguages.title', 'Don\'t translate these languages')}
         action={full ? undefined : (
           <SettingDrawerSelect
             value=""

@@ -501,8 +501,7 @@ export default function ArcadePage() {
         }
       >
         <p className="text-xs leading-relaxed text-zinc-400">
-          {t('arcade.intro')}
-          <Link className="ml-2 font-semibold text-foreground underline underline-offset-4" to="/builder/games">Game Studio</Link>
+          <Link className="font-semibold text-foreground underline underline-offset-4" to="/builder/games">Game Studio</Link>
         </p>
       </PageIsland>
 
@@ -523,8 +522,8 @@ export default function ArcadePage() {
                   data-active={board === game.slug ? 'true' : 'false'}
                   className={
                     board === game.slug
-                      ? 'rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black'
-                      : 'rounded-full bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:bg-zinc-700'
+                      ? 'rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black'
+                      : 'rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:bg-zinc-700'
                   }
                 >
                   {game.title}

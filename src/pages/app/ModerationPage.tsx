@@ -12,7 +12,6 @@ import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, KitButton, PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import Share from '@/components/ui/cut-icons/share';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
@@ -193,13 +192,8 @@ export default function ModerationPage() {
       />
       <PageBody measure className="mx-auto">
         <PageSection>
-          <div className="flex items-start gap-3">
-            <ThemedIcon icon="moderation" alt="" className="h-14 w-14 shrink-0 object-contain" />
-            <div className="min-w-0">
-              <h1 className="text-[22px] font-bold leading-tight text-white">{tx('heading')}</h1>
-              <p className="mt-1.5 text-[14px] leading-snug opacity-80">{tx('intro')}</p>
-            </div>
-          </div>
+          <h1 className="sr-only">{tx('heading')}</h1>
+          <p className="text-[14px] leading-snug opacity-80">{tx('intro')}</p>
           <Counts counts={overview.data?.counts} onPick={setTab} />
         </PageSection>
 

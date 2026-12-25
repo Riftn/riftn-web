@@ -73,7 +73,7 @@ function BattleControls({ co }: { co: UseCoStreamHost }) {
   const running = battlePhase(co.state?.room) === 'running';
   return (
     <div className="space-y-1.5">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+      <p className="text-xs font-medium text-zinc-500">
         {t('costream.battle', { defaultValue: 'Gift battle' })}
       </p>
       {running ? (
@@ -232,7 +232,7 @@ export function CoStreamHostPanel({ co, className }: { co: UseCoStreamHost; clas
 
       {co.requests.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+          <p className="text-xs font-medium text-zinc-500">
             {t('costream.requests', { defaultValue: 'Asking to join' })}
           </p>
           {co.requests.map((seat) => (
@@ -258,7 +258,7 @@ export function CoStreamHostPanel({ co, className }: { co: UseCoStreamHost; clas
 
       {co.invited.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+          <p className="text-xs font-medium text-zinc-500">
             {t('costream.waiting', { defaultValue: 'Invited' })}
           </p>
           {co.invited.map((seat) => (
@@ -292,7 +292,7 @@ function OnScreenList({ co, canManage }: { co: UseCoStreamHost; canManage: boole
   }
   return (
     <div className="space-y-1.5">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+      <p className="text-xs font-medium text-zinc-500">
         {t('costream.onScreen', { defaultValue: 'On screen' })}
       </p>
       {co.onScreen.map((p) => (

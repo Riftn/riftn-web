@@ -7,7 +7,6 @@ import { MobileBottomBar } from '../MobileBottomBar';
 import Sparkles from "@/components/ui/cut-icons/assistant";
 
 import Send from "@/components/ui/cut-icons/send";
-import Plus from "@/components/ui/cut-icons/add";
 
 
 const mockMessages = (t: TFunction) => [
@@ -23,7 +22,7 @@ export function AssistantScreen() {
   return (
     <div className="min-h-full bg-black flex flex-col">
       <MobileStatusBar />
-      <MobileTopBar title={_copy("copy.0ad1b06f64f2", { defaultValue: "AI Assistant" })} showAvatar={false} showNotification={false} />
+      <MobileTopBar title={_copy("copy.0ad1b06f64f2", { defaultValue: "AI assistant" })} showAvatar={false} showNotification={false} />
 
       {/* Messages */}
       <div className="flex-1 px-4 py-3 space-y-4 overflow-y-auto">

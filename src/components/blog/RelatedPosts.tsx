@@ -64,7 +64,7 @@ export const RelatedPosts: React.FC<RelatedPostsProps> = ({ currentPost, allPost
 
   return (
     <section className="mt-12 pt-8 border-t border-sky-blue/20">
-      <h3 className="text-2xl font-bold text-royal-blue mb-6 font-exo">{_copy("copy.bddb629fc59a", { defaultValue: "Related Posts" })}</h3>
+      <h3 className="text-2xl font-bold text-royal-blue mb-6 font-exo">{_copy("copy.bddb629fc59a", { defaultValue: "Related posts" })}</h3>
       <div className="grid gap-6 md:grid-cols-3">
         {relatedPosts.map((post) => <RelatedPostCard key={post.id} post={post} />)}
       </div>

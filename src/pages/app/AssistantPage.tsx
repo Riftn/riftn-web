@@ -25,14 +25,13 @@ import { PILL_ACTION_CLASS, PILL_LEAD_ICON, PILL_ROW, PILL_TEXT, usePhonePill } 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation as useI18n } from 'react-i18next';
-import { Loader2, ChevronDown, ImageIcon, XCircle, Zap, AudioLines, LifeBuoy, ArrowDown } from "lucide-react";
+import { Loader2, ImageIcon, XCircle, Zap, AudioLines, LifeBuoy, ArrowDown, Smile } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Copy from "@/components/ui/cut-icons/copy";
 import Paperclip from "@/components/ui/cut-icons/attach";
 import Video from "@/components/ui/cut-icons/video";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
-import LayoutDashboard from "@/components/ui/cut-icons/command";
 import Check from "@/components/ui/cut-icons/check";
 import Lock from "@/components/ui/cut-icons/privacy";
 import History from "@/components/ui/cut-icons/history";
@@ -45,7 +44,6 @@ import Settings from "@/components/ui/cut-icons/settings";
 import Download from "@/components/ui/cut-icons/download";
 
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { useVoiceChat } from '@/hooks/use-voice-chat';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -85,12 +83,12 @@ import { assistantActionIds, withoutAssistantActionLinks } from '@/lib/assistant
 import { isRequestBoardCommand } from '@/lib/feature-prompt';
 
 import { AI_ASSISTANT_STYLE_OPTIONS } from '@/constants/ai-styles.constants';
-import { VIDEO_MODELS, VIDEO_MODEL_OPTIONS, type VideoModelKey, type VideoModel } from '@/constants/video-models.constants';
+import { VIDEO_MODELS, VIDEO_MODEL_OPTIONS, type VideoModelKey } from '@/constants/video-models.constants';
 import { IMAGE_MODELS, IMAGE_MODEL_OPTIONS, type ImageModelKey } from '@/constants/image-models.constants';
-import { VOICE_PREFERENCES, VOICE_PREFERENCE_OPTIONS, type VoicePreferenceKey } from '@/constants/voice-models.constants';
+import { VOICE_PREFERENCE_OPTIONS, type VoicePreferenceKey } from '@/constants/voice-models.constants';
 import { ElevenLabsVoicePicker } from '@/components/app/shared/ElevenLabsVoicePicker';
 import { VoiceTrainingDrawer } from '@/components/app/shared/VoiceTrainingDrawer';
-import { CHAT_MODEL_OPTIONS, type ChatModelKey } from '@/constants/chat-models.constants';
+import { CHAT_MODEL_OPTIONS } from '@/constants/chat-models.constants';
 import { PostModal } from '@/features/post';
 import { useQueryClient } from '@tanstack/react-query';
 import type { DeHubNFT } from '@/lib/api/dehub';
@@ -99,7 +97,7 @@ import { getBadgeName } from '@/lib/staking-badges';
 import { VideoPaywallModal, type VideoGenerationOptions } from '@/components/app/video/VideoPaywallModal';
 import { ImagePaywallModal } from '@/components/app/image/ImagePaywallModal';
 import { AiToolPaywallModal } from '@/components/app/ai-tools/AiToolPaywallModal';
-import { AI_TOOL_MODELS, type AiToolCategory, type AiToolModel } from '@/constants/ai-tools.constants';
+import { AI_TOOL_MODELS, type AiToolCategory } from '@/constants/ai-tools.constants';
 import { OverviewTab } from '@/components/app/command-centre';
 import { AuthPrompt } from '@/components/app/AuthPrompt';
 import { useUserSkills, incrementSkillUsage, type UserSkill } from '@/hooks/use-user-skills';
@@ -109,7 +107,7 @@ import { SkillsBrowserModal } from '@/components/app/skills/SkillsBrowserModal';
 import { useUserCharacters, incrementCharacterUsage } from '@/hooks/use-user-characters';
 import { parseCharacterMentions, buildCharacterPersonaBlock } from '@/lib/characters/parseCharacterMentions';
 import { AuthGate } from '@/components/app/AuthGate';
-import { UserMentionDropdown, type MentionUser } from '@/components/app/mentions';
+import { UserMentionDropdown } from '@/components/app/mentions';
 import { ConversationHistoryDrawer } from '@/components/app/assistant/ConversationHistoryDrawer';
 import { GeneratedAudioPlayer } from '@/components/app/assistant/GeneratedAudioPlayer';
 import { MusicConfirmDialog, type MusicParams } from '@/components/app/assistant/MusicConfirmDialog';
@@ -123,7 +121,6 @@ import { useVoiceAssistant } from '@/hooks/use-voice-assistant';
 import { AiToolProcessingSkeleton } from '@/components/app/assistant/AiToolProcessingSkeleton';
 import { useAssistantUserContext } from '@/hooks/use-assistant-user-context';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { speechText } from '@/lib/speech-text';
 
 import { formatCount } from '@/lib/format-count';
@@ -729,7 +726,7 @@ function AssistantPageForAccount() {
     setIsAiToolProcessing(false);
     setMessages(prev => prev.map(m =>
       m.id === messageId
-        ? { ...m, isToolProcessing: false, content: _translateCopy("copy.b3bec679ec25", { defaultValue: "❌ Gave up waiting on this one. Nothing was charged twice. Try again." }) }
+        ? { ...m, isToolProcessing: false, content: _translateCopy("copy.b3bec679ec25", { defaultValue: "This took too long and stopped. You were not charged twice. Try again." }) }
         : m,
     ));
   }, [clearPendingTool]);
@@ -738,7 +735,7 @@ function AssistantPageForAccount() {
     clearPendingVideo();
     setMessages(prev => prev.map(m =>
       m.id === messageId
-        ? { ...m, isVideoGenerating: false, content: _translateCopy("copy.67872752c00c", { defaultValue: "❌ Gave up waiting on this video. Nothing was charged twice. Try again." }) }
+        ? { ...m, isVideoGenerating: false, content: _translateCopy("copy.67872752c00c", { defaultValue: "This video took too long and stopped. You were not charged twice. Try again." }) }
         : m,
     ));
   }, [clearPendingVideo]);
@@ -1054,7 +1051,7 @@ function AssistantPageForAccount() {
           setIsLoading(false);
           // Restart listening even on error
           if (voiceAssistant.isVoiceMode) {
-            voiceAssistant.speakResponse(_translateCopy("copy.6248fa921adb", { defaultValue: "Sorry, I encountered an error. Please try again." }));
+            voiceAssistant.speakResponse(_translateCopy("copy.6248fa921adb", { defaultValue: "That didn't work. Try again." }));
           }
         },
       });
@@ -1149,7 +1146,7 @@ function AssistantPageForAccount() {
       const restoredMessage: Message = {
         id: pending.messageId,
         role: 'assistant',
-        content: pending.content || _translateCopy("copy.ca1c93c8986f", { defaultValue: "⏳ Resuming processing..." }),
+        content: pending.content || _translateCopy("copy.ca1c93c8986f", { defaultValue: "Resuming processing..." }),
         isToolProcessing: true,
         toolRequestId: pending.requestId,
         toolAppId: pending.appId,
@@ -1185,7 +1182,7 @@ function AssistantPageForAccount() {
         const restoredMsg: Message = {
           id: pending.messageId,
           role: 'assistant',
-          content: pending.content || _translateCopy("copy.e30bd852819d", { defaultValue: "🎬 Resuming video generation..." }),
+          content: pending.content || _translateCopy("copy.e30bd852819d", { defaultValue: "Resuming video generation..." }),
           isVideoGenerating: true,
           videoPredictionId: pending.predictionId,
         };
@@ -1374,7 +1371,7 @@ function AssistantPageForAccount() {
       const assistantMessage: Message = {
         id: messageId,
         role: 'assistant',
-        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "🎬 Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
+        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
         isVideoGenerating: true,
         videoPredictionId: data.predictionId
       };
@@ -1394,7 +1391,7 @@ function AssistantPageForAccount() {
         messageId,
         provider: data.provider,
         falAppId: data.falAppId,
-        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "🎬 Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
+        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
       });
 
       finishDraft();
@@ -1585,14 +1582,14 @@ function AssistantPageForAccount() {
         queueMessage(completedMessage);
 
         setIsAiToolProcessing(false);
-        toast.success(_translateCopy("copy.647b71499b5f", { defaultValue: "{{value1}} completed!", value1: toolModel?.name || _translateCopy("copy.e515e4369dcc", { defaultValue: "AI Tool" }) }));
+        toast.success(_translateCopy("copy.647b71499b5f", { defaultValue: "{{value1}} completed!", value1: toolModel?.name || _translateCopy("copy.e515e4369dcc", { defaultValue: "AI tool" }) }));
       } else if (data.status === 'failed') {
         clearInterval(pollingRef.current[requestId]);
         delete pollingRef.current[requestId];
         clearPendingTool();
 
         setMessages(prev => prev.map(m =>
-          m.id === messageId ? { ...m, isToolProcessing: false, content: _translateCopy("copy.eb8a221f3e69", { defaultValue: "❌ Processing failed: {{value1}}", value1: data.error || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }) }) } : m
+          m.id === messageId ? { ...m, isToolProcessing: false, content: _translateCopy("copy.eb8a221f3e69", { defaultValue: "Processing failed: {{value1}}", value1: data.error || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }) }) } : m
         ));
         setIsAiToolProcessing(false);
       }
@@ -1660,7 +1657,7 @@ function AssistantPageForAccount() {
         const assistantMessage: Message = {
           id: messageId,
           role: 'assistant',
-          content: `${toolModel.emoji} ${_translateCopy("copy.e5010bd7c215", { defaultValue: "Processing with **{{value1}}**...", value1: label })}\n\n_${desc}_`,
+          content: `${_translateCopy("copy.e5010bd7c215", { defaultValue: "Processing with **{{value1}}**...", value1: label })}\n\n_${desc}_`,
           isToolProcessing: true,
           toolRequestId: data.requestId,
           toolAppId: data.appId,
@@ -2178,7 +2175,6 @@ function AssistantPageForAccount() {
               selectedStyle === style.id ? 'bg-white/10' : ''
             }`}
           >
-            <span className="text-lg">{style.emoji}</span>
             {t(`aiStyles.${style.id}`)}
           </button>
         ))}
@@ -2402,8 +2398,8 @@ function AssistantPageForAccount() {
             onClick={toggleVoiceMode}
             disabled={isLoading && !voiceAssistant.isVoiceMode}
             className={cn(composerIconBtn, voiceAssistant.isVoiceMode && 'text-white bg-white/10')}
-            aria-label={voiceAssistant.isVoiceMode ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop Voice Chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice Chat (AI)" })}
-            title={voiceAssistant.isVoiceMode ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop Voice Chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice Chat (AI)" })}
+            aria-label={voiceAssistant.isVoiceMode ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop voice chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice chat (AI)" })}
+            title={voiceAssistant.isVoiceMode ? _copy("copy.dd2108f1cda8", { defaultValue: "Stop voice chat" }) : _copy("copy.70438fbf1234", { defaultValue: "Voice chat (AI)" })}
           >
             <AudioLines className="w-[18px] h-[18px]" />
           </button>}
@@ -2601,7 +2597,7 @@ function AssistantPageForAccount() {
                 {_copy("copy.db18382a249e", { defaultValue: "New chat" })}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setTimeout(() => setStyleSheetOpen(true), 0)} className="gap-2.5">
-                <span className="w-4 text-center leading-none">{currentStyle.emoji}</span>
+                <Smile className="w-4 h-4" />
                 {t('assistant.aiPersonality')}
                 <span className="ml-auto text-xs opacity-60">{currentStyle.label}</span>
               </DropdownMenuItem>
@@ -2666,7 +2662,6 @@ function AssistantPageForAccount() {
                       selectedChatModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2690,7 +2685,6 @@ function AssistantPageForAccount() {
                       selectedImageModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2706,7 +2700,7 @@ function AssistantPageForAccount() {
                   {t('assistant.videoModel')}
                 </div>
                 {/* Premium tier */}
-                <div className="px-4 py-1 text-xs text-white/40 uppercase tracking-wider">{t('assistant.premium')}</div>
+                <div className="px-4 py-1 text-xs text-white/55">{t('assistant.premium')}</div>
                 {VIDEO_MODEL_OPTIONS.filter(m => m.tier === 'premium').map((model) => (
                   <button
                     key={model.id}
@@ -2716,7 +2710,6 @@ function AssistantPageForAccount() {
                       selectedVideoModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2724,7 +2717,7 @@ function AssistantPageForAccount() {
                   </button>
                 ))}
                 {/* Standard tier */}
-                <div className="px-4 py-1 text-xs text-white/40 uppercase tracking-wider mt-2">{t('assistant.standard')}</div>
+                <div className="px-4 py-1 text-xs text-white/55 mt-2">{t('assistant.standard')}</div>
                 {VIDEO_MODEL_OPTIONS.filter(m => m.tier === 'standard').map((model) => (
                   <button
                     key={model.id}
@@ -2734,7 +2727,6 @@ function AssistantPageForAccount() {
                       selectedVideoModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2742,7 +2734,7 @@ function AssistantPageForAccount() {
                   </button>
                 ))}
                 {/* Fast tier */}
-                <div className="px-4 py-1 text-xs text-white/40 uppercase tracking-wider mt-2">{t('assistant.fast')}</div>
+                <div className="px-4 py-1 text-xs text-white/55 mt-2">{t('assistant.fast')}</div>
                 {VIDEO_MODEL_OPTIONS.filter(m => m.tier === 'fast').map((model) => (
                   <button
                     key={model.id}
@@ -2752,7 +2744,6 @@ function AssistantPageForAccount() {
                       selectedVideoModel === model.id ? 'bg-white/10' : ''
                     }`}
                   >
-                    <span className="text-lg">{model.emoji}</span>
                     <div className="flex flex-col items-start">
                       <span className="font-medium">{model.name}</span>
                       <span className="text-xs text-white/50">{model.description}</span>
@@ -2781,7 +2772,7 @@ function AssistantPageForAccount() {
                 >
                   <span className="text-lg">🤖</span>
                   <div className="flex flex-col items-start">
-                    <span className="font-medium">{_copy("copy.d8081c667c73", { defaultValue: "System Default" })}</span>
+                    <span className="font-medium">{_copy("copy.d8081c667c73", { defaultValue: "System default" })}</span>
                     <span className="text-xs text-white/50">{_copy("copy.15dddfe5fd36", { defaultValue: "Browser built-in voice" })}</span>
                   </div>
                 </button>
@@ -2820,7 +2811,6 @@ function AssistantPageForAccount() {
                 <div className="px-4 py-3 flex items-center justify-between">
                   <div className="flex flex-col">
                     <span className="text-sm text-white">{t('assistant.alwaysSpeakReplies')}</span>
-                    <span className="text-xs text-white/50">{t('assistant.alwaysSpeakRepliesDesc')}</span>
                   </div>
                   <button
                     type="button"
@@ -2867,7 +2857,7 @@ function AssistantPageForAccount() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-white">{_copy("copy.ac70778414c8", { defaultValue: "Voice Cloning Access" })}</h3>
+              <h3 className="text-lg font-semibold text-white">{_copy("copy.ac70778414c8", { defaultValue: "Voice cloning access" })}</h3>
               <p className="text-sm text-white/60">{_copy("copy.e3d5d00285f0", { defaultValue: "Voice cloning is free for " })}<span className="font-bold text-white">{_copy("copy.1479c63f37eb", { defaultValue: "Blue Whale" })}</span>{_copy("copy.e3ee915a8e8c", { defaultValue: " and " })}<span className="font-bold text-white">{_copy("copy.9580bdc9c3aa", { defaultValue: "Megalodon" })}</span>{_copy("copy.88fa2998e06a", { defaultValue: " badge holders." })}</p>
               <p className="text-sm text-white/60">{_copy("copy.ac20a028137d", { defaultValue: "You can still clone voices by providing your own ElevenLabs API key. Get one free at" })}{' '}
                 <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer" className="text-white/80 underline hover:text-white">{_copy("copy.e2d214894af7", { defaultValue: "elevenlabs.io" })}</a>
@@ -2875,7 +2865,7 @@ function AssistantPageForAccount() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs text-white/50">{_copy("copy.d4275d91cc0b", { defaultValue: "ElevenLabs API Key" })}</label>
+              <label className="text-xs text-white/50">{_copy("copy.d4275d91cc0b", { defaultValue: "ElevenLabs API key" })}</label>
               <Input
                 value={apiKeyInput}
                 onChange={(e) => setApiKeyInput(e.target.value)}
@@ -2949,7 +2939,7 @@ function AssistantPageForAccount() {
                       <button
                         type="button"
                         onClick={voiceAssistant.stopSpeaking}
-                        className="h-9 px-4 rounded-full border border-white/12 bg-white/[0.06] text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+                        className="h-9 px-4 rounded-lg border border-white/12 bg-white/[0.06] text-sm font-semibold text-white hover:bg-white/10 transition-colors"
                       >
                         {_copy("copy.28d03596d24e", { defaultValue: "Skip" })}
                       </button>
@@ -2957,9 +2947,9 @@ function AssistantPageForAccount() {
                     <button
                       type="button"
                       onClick={voiceAssistant.stopVoiceMode}
-                      className="h-9 px-4 rounded-full bg-white text-black text-sm font-semibold"
+                      className="h-9 px-4 rounded-lg bg-white text-black text-sm font-semibold"
                     >
-                      {_copy("copy.dd2108f1cda8", { defaultValue: "Stop Voice Chat" })}
+                      {_copy("copy.dd2108f1cda8", { defaultValue: "Stop voice chat" })}
                     </button>
                   </div>
                   {voiceAssistant.exchangesLeft !== undefined && (
@@ -3032,7 +3022,7 @@ function AssistantPageForAccount() {
                           )}
                           <GeneratedAudioPlayer audioUrl={message.audioUrl} />
                           {message.lyricsPostId && (
-                            <button type="button" disabled={preparingSong} className="self-start rounded-full bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50"
+                            <button type="button" disabled={preparingSong} className="self-start rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50"
                               onClick={() => void prepareSongPost(message.audioUrl!, message.lyricsPostId!)}>
                               {_copy('lyricSongs.post', { defaultValue: 'Post song with lyrics credit' })}
                             </button>
@@ -3249,6 +3239,7 @@ function AssistantPageForAccount() {
                           {message.simulationStatus === 'pending' && (
                             <div className="flex items-center gap-2">
                               <button
+                                aria-pressed={!!transferPin}
                                 onClick={() => setShowPinModal(true)}
                                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all
                                   ${transferPin 
@@ -3260,6 +3251,7 @@ function AssistantPageForAccount() {
                                 {transferPin ? t('assistant.pinSet') : t('assistant.setPin')}
                               </button>
                               <button
+                                aria-pressed={autoApproveMode}
                                 onClick={() => {
                                   setAutoApproveMode(!autoApproveMode);
                                   toast.success(autoApproveMode ? t('assistant.autoModeDisabled') : t('assistant.autoModeEnabled'));
@@ -3368,7 +3360,7 @@ function AssistantPageForAccount() {
                   exit={{ opacity: 0, y: 6 }}
                   transition={{ duration: 0.15 }}
                   onClick={() => scrollToBottom(true)}
-                  className="pointer-events-auto flex items-center gap-1.5 h-9 px-4 rounded-full bg-zinc-800/95 border border-white/15 text-sm font-semibold text-zinc-100 shadow-lg"
+                  className="pointer-events-auto flex items-center gap-1.5 h-9 px-4 rounded-lg bg-zinc-800/95 border border-white/15 text-sm font-semibold text-zinc-100 shadow-lg"
                   aria-label={_copy("copy.867524581f01", { defaultValue: "Jump to latest" })}
                 >
                   <ArrowDown className="w-4 h-4" />

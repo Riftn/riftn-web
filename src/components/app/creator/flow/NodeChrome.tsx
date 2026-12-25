@@ -148,7 +148,7 @@ export function StatusDot({ status }: { status?: NodeStatus }) {
   if (!status || status === 'idle') return null;
   const label = t(`creatorFlow.status_${status}`);
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white/80 backdrop-blur">
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white/80 backdrop-blur">
       {status === 'running' || status === 'pending' ? (
         <Loader2 className="h-3 w-3 animate-spin" />
       ) : (
@@ -256,6 +256,7 @@ export function HandleTip({ top, text }: { top: string; text: string }) {
 export function Pill({ children, active, onClick, title }: { children: ReactNode; active?: boolean; onClick?: () => void; title?: string }) {
   return (
     <button
+      aria-pressed={active}
       type="button"
       title={title}
       onClick={(e) => {
@@ -264,7 +265,7 @@ export function Pill({ children, active, onClick, title }: { children: ReactNode
       }}
       onMouseDown={(e) => e.stopPropagation()}
       className={cn(
-        'flex h-6 items-center gap-1 rounded-full border px-2 text-[10.5px] font-medium backdrop-blur-xl transition',
+        'flex h-6 items-center gap-1 rounded-lg border px-2 text-[10.5px] font-medium backdrop-blur-xl transition',
         active ? 'border-white/40 bg-white/20 text-white' : 'border-white/15 bg-white/10 text-white/80 hover:border-white/30 hover:bg-white/15',
       )}
     >

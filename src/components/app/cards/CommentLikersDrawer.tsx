@@ -18,12 +18,12 @@
  * below 768px.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useMemo } from 'react';
 import { personMenu } from '@/lib/item-menu';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from "lucide-react";
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -101,13 +101,11 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
 
         <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-6">
           {isLoading ? (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-            </div>
+            <PageRowsLoading rows={5} round className="py-3" />
           ) : !canView ? (
             <AppState icon="lock" title={t('comments.likersPrivateTitle')} description={t('comments.likersPrivateBody')} kind="restricted" size="drawer" />
           ) : rows.length === 0 && anonymousCount === 0 ? (
-            <AppState icon="pinned" title={t('comments.likersEmptyTitle')} description={t('comments.likersEmptyBody')} size="drawer" />
+            <AppState icon="pinned" title={t('comments.likersEmptyTitle')} size="drawer" />
           ) : (
             <div className="space-y-2">
               {anonymousCount > 0 ? (

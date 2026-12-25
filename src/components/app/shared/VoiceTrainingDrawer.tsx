@@ -115,7 +115,7 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column className="bg-black/90 border-white/10 text-white max-h-[85dvh]">
         <DrawerHeader className="flex items-center justify-between">
-          <DrawerTitle className="text-white">{_copy("copy.e509c6ee6d41", { defaultValue: "Train Custom Voice" })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.e509c6ee6d41", { defaultValue: "Train custom voice" })}</DrawerTitle>
           <button onClick={() => onOpenChange(false)} className="p-1 rounded-lg hover:bg-white/10">
             <X className="w-5 h-5 text-white/60" />
           </button>
@@ -132,7 +132,7 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
 
           {/* Voice Name */}
           <div className="space-y-1">
-            <label className="text-xs text-white/60">{_copy("copy.24ac09dba321", { defaultValue: "Voice Name" })}</label>
+            <label className="text-xs text-white/60">{_copy("copy.24ac09dba321", { defaultValue: "Voice name" })}</label>
             <Input
               value={voiceName}
               onChange={(e) => setVoiceName(e.target.value)}
@@ -144,7 +144,7 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
 
           {/* Audio Sample */}
           <div className="space-y-2">
-            <label className="text-xs text-white/60">{_copy("copy.e9be5452b143", { defaultValue: "Audio Sample" })}</label>
+            <label className="text-xs text-white/60">{_copy("copy.e9be5452b143", { defaultValue: "Audio sample" })}</label>
             <div className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10">
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
@@ -181,10 +181,10 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
                   <p className="text-[10px] text-amber-400">{_copy("copy.3ef7b9fb19bc", { defaultValue: "Keep going. Need at least " })}{30 - recordingTime}{_copy("copy.ebda9f3a43c5", { defaultValue: "s more" })}</p>
                 )}
                 {recordingTime >= 30 && recordingTime < 60 && (
-                  <p className="text-[10px] text-emerald-400">{_copy("copy.ffdfcf530d34", { defaultValue: "✓ Minimum reached. More is better!" })}</p>
+                  <p className="text-[10px] text-emerald-400">{_copy("copy.ffdfcf530d34", { defaultValue: "Minimum reached. More is better!" })}</p>
                 )}
                 {recordingTime >= 60 && (
-                  <p className="text-[10px] text-emerald-400">{_copy("copy.69df78e15d5c", { defaultValue: "✓ Great length for high quality cloning" })}</p>
+                  <p className="text-[10px] text-emerald-400">{_copy("copy.69df78e15d5c", { defaultValue: "Great length for high quality cloning" })}</p>
                 )}
                 <Button onClick={stopRecording} variant="outline" size="sm" className="bg-white/10 border-white/20 text-white" disabled={recordingTime < 10}>
                   <Square className="w-3 h-3 mr-1" />{_copy("copy.af6785b036a1", { defaultValue: " Stop" })}</Button>
@@ -221,7 +221,7 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
             {isSubmitting ? (
               <><Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.d2648f6eb933", { defaultValue: " Cloning Voice..." })}</>
             ) : (
-              _copy("copy.e589cec290be", { defaultValue: "Clone Voice" })
+              _copy("copy.e589cec290be", { defaultValue: "Clone voice" })
             )}
           </Button>
         </div>

@@ -59,7 +59,7 @@ export function PostAllowReactions({ tokenId, open }: { tokenId: string | number
   const id = `allow-reactions-${tokenId}`;
   return (
     <div className="flex items-center justify-between gap-3">
-      <Label htmlFor={id} className="text-sm font-medium text-zinc-300">{t('reactions.allow', 'Allow reactions')}</Label>
+      <Label htmlFor={id} className="text-sm font-medium text-zinc-300">{t('reactions.allow', 'Allow reaction videos')}</Label>
       <select
         id={id}
         disabled={!setting}
@@ -84,14 +84,13 @@ export function AccountAllowReactions() {
   return (
     <SettingsRow
       icon={<MonitorPlay />}
-      title={t('reactions.allow', 'Allow reactions')}
-      info={t('reactions.allowDescription', 'Let other creators react to your videos, recorded or live. You can still change it on each post.')}
+      title={t('reactions.allow', 'Allow reaction videos')}
       action={
         <SettingDrawerSelect
           value={setting?.account ?? 'everyone'}
           onValueChange={(v) => void save(v as RemixPolicy)}
           disabled={!setting}
-          title={t('reactions.allow', 'Allow reactions')}
+          title={t('reactions.allow', 'Allow reaction videos')}
           options={POLICIES.map((p) => ({ value: p, label: labels[p] }))}
         />
       }

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { PageBody, PageIsland, PageSection, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { CATEGORIES, FEATURES, PLATFORMS, COMPETITOR_REVIEWED_ON, UPDATES_REVIEWED_ON, SOURCES, COMPARISON_FALLBACK_NOTES, STATUS_LABELS, entryFor, featureTotals, filterFeatures, markFor, type ComparisonFeature, type Mark, type PlatformId } from '@/data/platform-comparison';
+import { CATEGORIES, FEATURES, PLATFORMS, COMPETITOR_REVIEWED_ON, UPDATES_REVIEWED_ON, SOURCES, COMPARISON_FALLBACK_NOTES, STATUS_LABELS, entryFor, featureTotals, filterFeatures, isReviewNote, markFor, type ComparisonFeature, type Mark, type PlatformId } from '@/data/platform-comparison';
 import { comparisonSorts, sortFeatures, supportCount, type ComparisonSort } from '@/data/platform-comparison-sort';
 import { BRAND_MARKS } from '@/data/platform-comparison-marks';
 import { cn } from '@/lib/utils';
@@ -45,6 +45,7 @@ function MarkGlyph({ mark }: { mark: Mark }) {
 
 /** Tints the Riftn column in the text colour, so it reads on dark and light themes alike. */
 const DEHUB_TINT = { backgroundImage: 'linear-gradient(color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 9%, transparent))' };
+const HALF_FILL = { backgroundImage: 'linear-gradient(90deg, transparent 50%, currentColor 50%)' };
 const MARK_TONE: Record<Mark, string> = {
   yes: 'text-emerald-500',
   partial: 'text-amber-500',
@@ -77,7 +78,7 @@ const FeatureRow = memo(function FeatureRow({ feature, name, labels, onOpen, sub
           <td key={col.id} title={`${col.name}: ${labels[mark]}`} aria-label={labels[mark]}
             className={cn('h-9 border-b border-white/10 p-0 text-center text-base group-hover:bg-white/[0.04]', MARK_TONE[mark])}
             style={col.id === 'dehub' ? DEHUB_TINT : undefined}>
-            {mark === 'yes' ? '\u2713' : mark === 'partial' ? '\u25d0' : mark === 'no' ? '\u00d7' : '\u2022'}
+            {mark === 'yes' ? '\u2713' : mark === 'partial' ? <span aria-hidden="true" className="inline-block h-3 w-3 rounded-full border-[1.5px] border-current align-middle" style={HALF_FILL} /> : mark === 'no' ? '\u00d7' : '\u2022'}
           </td>
         );
       })}
@@ -167,6 +168,7 @@ export default function ComparePage() {
     no: copy('markNo', 'Not offered'),
     unknown: copy('markUnknown', 'Not found in their docs'),
   }), [copy]);
+  const unknown = open ? COLUMNS.filter(col => markFor(entryFor(open, col.id)) === 'unknown').map(col => col.name) : [];
   const setSort = (value: string) => {
     resetMatrix();
     const next = new URLSearchParams(params);
@@ -268,7 +270,7 @@ export default function ComparePage() {
               <option value="" disabled>{copy('jumpCategory', 'Jump to category')}</option>
               {groups.map(group => <option key={group.category} value={group.category}>{categoryName(group.category)} ({group.rows.length})</option>)}
             </select>}
-            <span aria-live="polite" className="ml-auto shrink-0 tabular-nums text-zinc-400">{filtered.length} {copy('features', 'features')}</span>
+            <span aria-live="polite" className="sr-only">{filtered.length} {copy('features', 'features')}</span>
           </div>
           <div ref={matrix} data-compare-matrix data-kit-flat-skip className="relative max-h-[calc(100dvh-9.5rem)] overflow-auto overscroll-x-contain rounded-xl border border-white/10 bg-zinc-950 lg:max-h-[calc(100dvh-7rem)]">
             <table className="relative w-max min-w-full border-separate border-spacing-0 text-sm">
@@ -311,10 +313,10 @@ export default function ComparePage() {
                   <tbody key={group.category} data-category={group.category}>
                     <tr>
                       <th scope="rowgroup" className="sticky left-0 z-10 border-b border-r border-white/10 bg-zinc-900 p-0 text-left">
-                        <button type="button" aria-expanded={!collapsed.has(group.category)} onClick={() => toggleGroup(group.category)} className="flex w-full items-center gap-1.5 px-3 pb-1.5 pt-3 text-left text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-400 hover:text-white">
+                        <button type="button" aria-expanded={!collapsed.has(group.category)} onClick={() => toggleGroup(group.category)} className="flex w-full items-center gap-1.5 px-3 pb-1.5 pt-3 text-left text-xs font-semibold text-zinc-400 hover:text-white">
                           <svg viewBox="0 0 16 16" className={cn('h-3 w-3 shrink-0 transition-transform', collapsed.has(group.category) && '-rotate-90')} aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                           <span className="min-w-0 flex-1">{categoryName(group.category)}</span>
-                          <span className="font-normal normal-case tracking-normal text-zinc-500">{group.rows.length}</span>
+                          <span className="font-normal text-zinc-500">{group.rows.length}</span>
                         </button>
                       </th>
                       {COLUMNS.map(col => (
@@ -353,10 +355,10 @@ export default function ComparePage() {
             <>
               <DialogHeader>
                 <DialogTitle className="text-white">{featureName(open)}</DialogTitle>
-                <DialogDescription>{categoryName(open.category)}</DialogDescription>
+                <DialogDescription className="sr-only">{categoryName(open.category)}</DialogDescription>
               </DialogHeader>
               <ul className="space-y-3">
-                {COLUMNS.map(col => {
+                {COLUMNS.filter(col => markFor(entryFor(open, col.id)) !== 'unknown').map(col => {
                   const entry = entryFor(open, col.id);
                   const mark = markFor(entry);
                   const source = entry.source ? SOURCES[entry.source] : undefined;
@@ -364,15 +366,16 @@ export default function ComparePage() {
                     <li key={col.id} className="flex gap-3">
                       <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/[0.08] text-white"><BrandMark id={col.id} className="h-3.5 w-3.5" /></span>
                       <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-1.5 text-sm font-medium text-white">{col.name}<span className={cn('grid h-4 w-4 place-items-center', MARK_TONE[mark])}><MarkGlyph mark={mark} /></span><span className="text-xs font-normal text-zinc-400">{copy(`status.${entry.status}`, STATUS_LABELS[entry.status])}</span></p>
-                        {mark !== 'unknown' && <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">{entry.note === COMPARISON_FALLBACK_NOTES.unavailable ? copy('unavailableOnRiftn', COMPARISON_FALLBACK_NOTES.unavailable) : entry.note}</p>}
+                        <p className="flex items-center gap-1.5 text-sm font-medium text-white">{col.name}<span className={cn('grid h-4 w-4 place-items-center', MARK_TONE[mark])}><MarkGlyph mark={mark} /></span>{mark !== 'yes' && <span className="text-xs font-normal text-zinc-400">{copy(`status.${entry.status}`, STATUS_LABELS[entry.status])}</span>}</p>
+                        {!isReviewNote(entry.note) && <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">{entry.note === COMPARISON_FALLBACK_NOTES.unavailable ? copy('unavailableOnRiftn', COMPARISON_FALLBACK_NOTES.unavailable) : entry.note}</p>}
                         {col.id === 'dehub' && open.iosRestricted && <p className="mt-0.5 text-xs text-zinc-400">{copy('ios', 'Purchase and reward actions are unavailable in the iOS app.')}</p>}
-                        {source && mark !== 'unknown' && <a className="mt-0.5 inline-block text-xs text-zinc-300 underline underline-offset-4 hover:text-white" href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>}
+                        {source && <a className="mt-0.5 inline-block text-xs text-zinc-300 underline underline-offset-4 hover:text-white" href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a>}
                       </div>
                     </li>
                   );
                 })}
               </ul>
+              {unknown.length > 0 && <p className="text-xs leading-relaxed text-zinc-400">{markLabel.unknown}: {unknown.join(', ')}</p>}
             </>
           )}
         </DialogContent>

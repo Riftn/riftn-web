@@ -129,10 +129,10 @@ export const getToolsByCategory = (category: AiToolCategory): AiToolModel[] =>
   AI_TOOL_OPTIONS.filter(t => t.category === category);
 
 export const CATEGORY_LABELS: Record<AiToolCategory, { label: string; emoji: string; color: string }> = {
-  'music': { get label() { return _translateCopy("copy.36d88ed6cc91", { defaultValue: "Music Generation" }); }, emoji: '🎵', color: 'purple' },
+  'music': { get label() { return _translateCopy("copy.36d88ed6cc91", { defaultValue: "Music generation" }); }, emoji: '🎵', color: 'purple' },
   
   'tts': { get label() { return _translateCopy("copy.06a2701c2a41", { defaultValue: "Text-to-Speech" }); }, emoji: '🗣️', color: 'cyan' },
-  'background-removal': { get label() { return _translateCopy("copy.f9d28d822e34", { defaultValue: "Background Removal" }); }, emoji: '✂️', color: 'green' },
-  'upscale': { get label() { return _translateCopy("copy.dfd86b92431f", { defaultValue: "Image Upscaling" }); }, emoji: '🔍', color: 'amber' },
+  'background-removal': { get label() { return _translateCopy("copy.f9d28d822e34", { defaultValue: "Background removal" }); }, emoji: '✂️', color: 'green' },
+  'upscale': { get label() { return _translateCopy("copy.dfd86b92431f", { defaultValue: "Image upscaling" }); }, emoji: '🔍', color: 'amber' },
   'speech-to-text': { get label() { return _translateCopy("copy.abfe6d40e5fc", { defaultValue: "Speech-to-Text" }); }, emoji: '📝', color: 'blue' },
 };

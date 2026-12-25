@@ -69,7 +69,7 @@ export const SLIDES = [
 ] as const;
 
 const entityCopy = () =>
-  _translateCopy("copy.a64c2e2ad08c", { defaultValue: "Riftn is an open-source, user owned entertainment platform offering full feature social media, gaming experiences, streaming services, content creation tools and a plethora of peer-to-peer utilities. Monetize without permission and from your first view, never fearing the algorithm again." });
+  _translateCopy("copy.a64c2e2ad08c", { defaultValue: "Riftn is an open-source, user-owned entertainment platform for social media, games, streaming and creator tools. Earn from your first view, with no permission needed and no algorithm to fear." });
 
 /* Docs lead, guides follow. The two /docs entries at the front are the pages
    that answer "what is this" outright — the guides are all downstream of that

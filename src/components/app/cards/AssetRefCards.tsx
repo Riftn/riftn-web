@@ -329,7 +329,7 @@ function OwnTokenComingSoonCard() {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-white font-bold text-sm">$RIFT</span>
           <span className="text-white/50 text-xs">Riftn</span>
-          <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-white/10 text-white/70">
+          <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-white/10 text-white/70">
             {t('tokenLaunch.eyebrow', 'Coming soon')}
           </span>
         </div>

@@ -168,7 +168,7 @@ export default function SuperPowersPage() {
           <p className="text-sm text-zinc-400 max-w-prose">
             {t('superpowers.currentIntro', {
               defaultValue:
-                'Badge holders get fresh boosts every fortnight. Team up is open to everyone: combine wallet power with up to seven others and every member gets the badge your total unlocks.',
+                'Badge holders get new boosts every two weeks. Anyone can Team up to share a higher badge.',
             })}
           </p>
         </header>
@@ -205,7 +205,7 @@ export default function SuperPowersPage() {
                       defaultValue: status.boostsLeft === 1 ? '{{count}} boost' : '{{count}} boosts',
                     })}
                   </span>
-                  <span className="mt-1.5 text-[10px] sm:text-[12px] font-mono text-zinc-500 leading-snug">
+                  <span className="mt-1.5 text-[10px] sm:text-[12px] tabular-nums text-zinc-500 leading-snug">
                     {refillsOn
                       ? t('superpowers.orbit.leftRefills', {
                           date: refillsOn,
@@ -249,7 +249,7 @@ export default function SuperPowersPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     <h2 className={cn('text-lg sm:text-xl font-bold', unlocked ? 'text-white' : 'text-zinc-300')}>{power.label}</h2>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+                    <span className="inline-flex items-center gap-1.5 tabular-nums text-xs text-zinc-500">
                       {isTeamUp ? null : !power.available ? (
                         t('superpowers.comingSoon')
                       ) : (
@@ -265,7 +265,7 @@ export default function SuperPowersPage() {
                   </div>
                   <p className="mt-1 text-[13px] sm:text-sm text-zinc-400 leading-snug">{power.summary}</p>
                   {!isTeamUp && usable && allowance !== undefined && (
-                    <p className="mt-1.5 font-mono text-[11px] text-zinc-500 tabular-nums">
+                    <p className="mt-1.5 text-[11px] text-zinc-500 tabular-nums">
                       {_copy("copy.ff1e56a487ea", { defaultValue: "Remaining uses: {{value1}}", value1: allowance, value2: allowance === 1 ? _copy("copy.a3b142af6e97", { defaultValue: "use" }) : _copy("copy.f480ffb2979d", { defaultValue: "uses" }) })}
                     </p>
                   )}
@@ -335,10 +335,10 @@ export default function SuperPowersPage() {
         {/* ── The ladder ─────────────────────────────────────────────── */}
         <section data-kit-section={clean ? undefined : true} className={cn('flex flex-col gap-3', clean ? 'px-1 py-2' : 'bg-zinc-950 p-4 sm:p-6')}>
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-sm font-semibold text-white/70 uppercase tracking-wider">
+            <h2 className="text-sm font-semibold text-white/70">
               {t('superpowers.ladderHeading')}
             </h2>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+            <span className="tabular-nums text-xs text-zinc-500">
               {t('superpowers.orbit.perCycle', { defaultValue: 'Boost time per cycle' })}
             </span>
           </div>
@@ -367,10 +367,10 @@ export default function SuperPowersPage() {
                       <img src={badge} alt="" aria-hidden="true" className={cn('h-8 w-8 object-contain', above && 'grayscale brightness-50')} />
                     )}
                     <span className="w-full text-pretty text-[10px] font-semibold">{label}</span>
-                    <span className="font-mono text-[11px] tabular-nums">
+                    <span className="text-[11px] tabular-nums">
                       {formatMinutes(cycleMinutes(tier.boostsPerCycle, tier.minutesPerBoost))}
                     </span>
-                    <span className="font-mono text-[9px] text-zinc-600 tabular-nums">
+                    <span className="text-[9px] text-zinc-600 tabular-nums">
                       {tier.boostsPerCycle} × {tier.minutesPerBoost}m
                     </span>
                   </div>

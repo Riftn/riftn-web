@@ -182,7 +182,6 @@ export default function PlannedPage() {
         back
         backFallback="/app"
         title={t('planned.title', { defaultValue: 'Planned' })}
-        subtitle={t('planned.subtitle', { defaultValue: 'Posts, Lives and Stages you have scheduled' })}
         tabs={
           <PageTabs
             value={filter}

@@ -29,7 +29,6 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { getNFTInfo } from '@/lib/api/dehub';
 import { Loader2 } from "lucide-react";
-import Lock from "@/components/ui/cut-icons/privacy";
 import Check from "@/components/ui/cut-icons/check";
 
 import { toast } from 'sonner';
@@ -223,7 +222,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
         ) : !status?.tier ? (
           <div className="flex flex-col gap-4 py-4 text-center">
             <ThemedIcon icon="lock" alt="" className="w-12 h-12 mx-auto object-contain opacity-70" />
-            <p className="text-white text-sm">{t('superpowers.currentIntro', { defaultValue: 'Badge holders get fresh boosts every fortnight. Team up is open to everyone: combine wallet power with up to seven others and every member gets the badge your total unlocks.' })}</p>
+            <p className="text-white text-sm">{t('superpowers.currentIntro', { defaultValue: 'Badge holders get new boosts every two weeks. Anyone can Team up to share a higher badge.' })}</p>
             <Button variant="outline" onClick={() => setBuyOpen(true)}>
               {t('nav.buyDhb')}
             </Button>
@@ -251,7 +250,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                 <span className="block text-white text-lg font-semibold tabular-nums">
                   {status.minutesPerBoost}
                 </span>
-                <span className="block text-[10px] uppercase tracking-wider text-zinc-500">
+                <span className="block text-xs text-zinc-500">
                   {t('superpowers.minutes')}
                 </span>
               </span>
@@ -294,6 +293,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                 const isChosen = power.key === chosen;
                 return (
                   <button
+                    aria-pressed={isChosen}
                     key={power.key}
                     type="button"
                     onClick={() => power.enabled && setChosen(power.key)}

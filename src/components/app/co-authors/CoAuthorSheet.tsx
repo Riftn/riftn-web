@@ -179,7 +179,7 @@ export default function CoAuthorSheet({ tokenId, onClose }: { tokenId: string; o
 
         {loaded && (state.users.length > 0 || (isCreator && (state.pending?.length ?? 0) > 0)) && (
           <div className="flex flex-col pt-3">
-            <span className="text-zinc-500 text-xs font-medium uppercase tracking-wide px-3 pb-1">{t('coAuthors.alreadyOn', 'On this post')}</span>
+            <span className="text-zinc-500 text-xs font-medium px-3 pb-1">{t('coAuthors.alreadyOn', 'On this post')}</span>
             {state.users.map(user => (
               <PersonRow
                 key={user.address}

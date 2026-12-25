@@ -16,7 +16,6 @@ import Gift from "@/components/ui/cut-icons/gifts";
 import Eye from "@/components/ui/cut-icons/visibility";
 import EyeOff from "@/components/ui/cut-icons/hidden";
 import Check from "@/components/ui/cut-icons/check";
-import Info from "@/components/ui/cut-icons/information";
 import Users from "@/components/ui/cut-icons/communities";
 import Coins from "@/components/ui/cut-icons/coins";
 
@@ -741,7 +740,7 @@ export function PostAccessToggles({
           value={isWatch2Earn && w2eTotal ? <>{w2eTotal} <DhbCoin /></> : off} on={isWatch2Earn} onClick={() => handleBountyToggle(!isWatch2Earn)} />
       )}
       {!quoteMode && page && !NO_PAYWALL.has(page.type) && (
-        <Tile toggles icon={<Shield />} label={_copy("copy.b0c1d4150deb", { defaultValue: "Token Gated" })}
+        <Tile toggles icon={<Shield />} label={_copy("copy.b0c1d4150deb", { defaultValue: "Token gated" })}
           value={isTokenGated && tokenAmount ? <DhbAmount amount={tokenAmount} currency={tokenSymbol} /> : off} on={isTokenGated} onClick={() => handleTokenToggle(!isTokenGated)} />
       )}
       {setShopLinks && !quoteMode && (
@@ -839,7 +838,7 @@ export function PostAccessToggles({
                 </button>
               )}
               {postCategories.map((cat) => (
-                <span key={cat} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-white/10 text-white/80 border border-white/10">
+                <span key={cat} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] bg-white/10 text-white/80 border border-white/10">
                   {cat}
                   <button type="button" onClick={() => removeCategory(cat)} className="hover:text-red-400 transition-colors">
                     <X className="w-2.5 h-2.5" />
@@ -896,7 +895,7 @@ export function PostAccessToggles({
             </label>
             {selectedCommunitySlug && (
               <div className="flex items-center gap-1.5 pl-6">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-white/10 text-white/80 border border-white/10">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] bg-white/10 text-white/80 border border-white/10">
                   <Users className="w-2.5 h-2.5" />
                   {userCommunities.find(m => m.communities.slug === selectedCommunitySlug)?.communities.name || selectedCommunitySlug}
                   <button type="button" onClick={() => {
@@ -1034,12 +1033,12 @@ export function PostAccessToggles({
         <label className="flex min-h-10 items-center justify-between py-0.5 cursor-pointer">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-white" />
-            <span className="text-sm text-white">{_copy("copy.b0c1d4150deb", { defaultValue: "Token Gated" })}</span>
+            <span className="text-sm text-white">{_copy("copy.b0c1d4150deb", { defaultValue: "Token gated" })}</span>
             {isTokenGated && tokenAmount && (
               <span className="text-xs text-white/50">(<DhbAmount amount={tokenAmount} currency={tokenSymbol} />)</span>
             )}
           </div>
-          <Switch aria-label={_copy("copy.b0c1d4150deb", { defaultValue: "Token Gated" })} checked={isTokenGated} onCheckedChange={handleTokenToggle} className="data-[state=checked]:bg-white" />
+          <Switch aria-label={_copy("copy.b0c1d4150deb", { defaultValue: "Token gated" })} checked={isTokenGated} onCheckedChange={handleTokenToggle} className="data-[state=checked]:bg-white" />
         </label>
         )}
 
@@ -1230,7 +1229,7 @@ export function PostAccessToggles({
         <DrawerContent column glass hideHandle hideClose className="max-h-[90dvh]">
           <div className="flex items-center justify-between px-4 pt-4 pb-2">
             <div className="flex items-center gap-2 text-white font-medium">
-              <Hash className="w-5 h-5" />{_copy("copy.aed360004d43", { defaultValue: "Select Categories" })}</div>
+              <Hash className="w-5 h-5" />{_copy("copy.aed360004d43", { defaultValue: "Select categories" })}</div>
             <button type="button" onClick={() => setCategoryDrawerOpen(false)} className="text-sm text-white/60 hover:text-white transition-colors">{_copy("copy.11a6767d5674", { defaultValue: "Done" })}</button>
           </div>
           <div className="px-4 pb-4 space-y-3">
@@ -1238,7 +1237,7 @@ export function PostAccessToggles({
             {selectedCategoriesArray.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {selectedCategoriesArray.map((cat) => (
-                  <span key={cat} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-white/15 text-white border border-white/20">
+                  <span key={cat} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-white/15 text-white border border-white/20">
                     {cat}
                     <button type="button" onClick={() => removeCategory(cat)} className="hover:text-red-400 transition-colors">
                       <X className="w-3 h-3" />
@@ -1337,7 +1336,7 @@ export function PostAccessToggles({
         <DrawerContent column glass hideHandle className="max-h-[90dvh]">
           <div className="flex items-center justify-between px-4 pt-4 pb-2">
             <div className="flex items-center gap-2 text-white font-medium">
-              <Users className="w-5 h-5" />{_copy("copy.3b707a701159", { defaultValue: "Select Community" })}</div>
+              <Users className="w-5 h-5" />{_copy("copy.3b707a701159", { defaultValue: "Select community" })}</div>
             <button type="button" onClick={() => setCommunityDrawerOpen(false)} className="text-sm text-white/60 hover:text-white transition-colors">{_copy("copy.11a6767d5674", { defaultValue: "Done" })}</button>
           </div>
           <div className="px-4 pb-6 space-y-1 max-h-[50vh] overflow-y-auto">
@@ -1460,12 +1459,7 @@ export function PostAccessToggles({
               </div>
             )}
             {!riftOnlyPpv && (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-              <Info className="w-4 h-4 text-white/50 shrink-0" />
-              <span className="text-xs text-white/50">
-                {tempPpvCurrency === 'DHB' ? t('drawers.ppvDhbInfo') : t('drawers.ppvStableInfo', { symbol: tempPpvCurrency })}
-              </span>
-            </div>
+            <p className="text-[13px] text-white/50">{tempPpvCurrency === 'DHB' ? t('drawers.ppvDhbInfo') : t('drawers.ppvStableInfo', { symbol: tempPpvCurrency })}</p>
             )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
@@ -1613,12 +1607,7 @@ export function PostAccessToggles({
             </div>
             )}
             {validBounty && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-                <Info className="w-4 h-4 text-white/50 shrink-0" />
-                <span className="text-xs text-white/50">
-                  {t('drawers.totalLocked', { amount: totalBounty.toLocaleString(undefined, { maximumFractionDigits: 8 }) })}
-                </span>
-              </div>
+              <p className="text-[13px] text-white/50">{t('drawers.totalLocked', { amount: totalBounty.toLocaleString(undefined, { maximumFractionDigits: 8 }) })}</p>
             )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
@@ -1673,10 +1662,7 @@ export function PostAccessToggles({
 
             {gateKind === 'nft' ? (
               <>
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-                  <Info className="w-4 h-4 text-white/50 shrink-0" />
-                  <span className="text-xs text-white/50">{_copy("copy.6abe6e978b53", { defaultValue: "Only people who hold this NFT, or enough of its fractions, can see this. It's checked every time, so selling or sending it removes access." })}</span>
-                </div>
+                <p className="text-[13px] text-white/50">{_copy("copy.6abe6e978b53", { defaultValue: "Only people who hold this NFT, or enough of its fractions, can see this. It's checked every time, so selling or sending it removes access." })}</p>
                 <div className="space-y-2">
                   <label className="text-sm text-white/70">{_copy("copy.c949271b11e4", { defaultValue: "NFT post link or number" })}</label>
                   <input
@@ -1722,11 +1708,7 @@ export function PostAccessToggles({
               </>
             ) : (
             <>
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-zinc-800/30 border border-white/10">
-              <Info className="w-4 h-4 text-white/50 shrink-0" />
-              <span className="text-xs text-white/50">{_copy("copy.c39e7a48904a", { defaultValue: "Viewers need the minimum balance of the selected token on " })}{chainLabel}.
-              </span>
-            </div>
+            <p className="text-[13px] text-white/50">{_copy("copy.c39e7a48904a", { defaultValue: "Viewers need this balance on " })}{chainLabel}.</p>
 
             {!useCustomToken && (
               <div className="space-y-2">
@@ -1734,6 +1716,7 @@ export function PostAccessToggles({
                 <div className="flex flex-wrap gap-2">
                   {lockTokens.map((tok) => (
                     <button
+                      aria-pressed={tempTokenSymbol === tok.symbol}
                       key={`${tok.symbol}-${tok.address}`}
                       type="button"
                       onClick={() => setTempTokenSymbol(tok.symbol)}

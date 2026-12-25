@@ -157,14 +157,15 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     & [data-kit-button='primary']:hover { opacity: 0.75; }
   }
 
-  /* The tip sheet: amounts are words like every tab, and the one button that
-     pays is a soft key, never a white slab. */
+  /* A pop-up is one task: its buttons are soft keys, never bare words that
+     read like text and never a white slab. */
   & [data-tip-chips] { gap: 22px; }
-  & [data-tip-sheet] [data-kit-button] {
+  & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) [data-kit-button] {
+    padding-inline: 16px;
     background: rgb(255 255 255 / 0.08) !important;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important;
   }
-  & [data-tip-sheet] [data-kit-button='primary'] { background: rgb(255 255 255 / 0.14) !important; }
+  & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) [data-kit-button='primary'] { background: rgb(255 255 255 / 0.2) !important; }
   /* Making and paying for an ad: the same soft key. */
   & .ads-form > [data-kit-button='primary'] {
     background: rgb(255 255 255 / 0.14) !important;
@@ -181,7 +182,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
      Posts, dialogs, drawers, controls on photos and Home are left alone. */
 
   /* A card: its text runs from the page edge and a hairline closes it. */
-  & [data-main-panel] :is(div, section, article, li, a, button, blockquote, figure).border:is([class*='rounded-xl'], [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[10px]'], [class*='rounded-[1'], [class*='rounded-[2'], .rounded-lg):is([class*='border-white'], [class*='border-zinc-'], [class*='border-foreground/'], .border-border):not([data-assistant-input], [data-comment-field], [data-search-surface], :has(> :is(input, textarea))):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] :is(div, section, article, li, a, button, blockquote, figure).border:is([class*='rounded-xl'], [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[10px]'], [class*='rounded-[1'], [class*='rounded-[2'], .rounded-lg):is([class*='border-white'], [class*='border-zinc-'], [class*='border-foreground/'], .border-border):not([data-assistant-input], [data-comment-field], [data-search-surface], :has(> :is(input, textarea))):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     padding-inline: 0;
     border: 0 solid var(--lo-line) !important;
     border-bottom-width: 1px !important;
@@ -190,37 +191,37 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     box-shadow: none !important;
     backdrop-filter: none !important;
   }
-  & [data-main-panel] :is(button, a, [role='radio'], [role='option']).border[class*='rounded']:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-state='on']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] :is(button, a, [role='radio'], [role='option']).border[class*='rounded']:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-state='on']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border-bottom-color: #fff !important;
   }
 
   /* A small tag: icon and word, no pill. */
-  & [data-main-panel] :is(div, span):is([class*='bg-white/5'], [class*='bg-white/10'], [class*='bg-white/[0.0']).rounded-lg:is(.py-1, [class*='py-1.5'], [class*='py-0.5']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] :is(div, span):is([class*='bg-white/5'], [class*='bg-white/10'], [class*='bg-white/[0.0']).rounded-lg:is(.py-1, [class*='py-1.5'], [class*='py-0.5']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     padding-inline: 0;
     border: 0;
     background: transparent;
   }
 
   /* The square behind an icon. */
-  & [data-main-panel] :is(div, span):is([class*='bg-white/'], [class*='bg-zinc-']):is(.w-8, .w-9, .w-10, .w-11, .w-12, .size-8, .size-9, .size-10, .size-11):has(> svg:only-child):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] :is(div, span):is([class*='bg-white/'], [class*='bg-zinc-']):is(.w-8, .w-9, .w-10, .w-11, .w-12, .size-8, .size-9, .size-10, .size-11):has(> svg:only-child):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border: 0;
     background: transparent;
     box-shadow: none;
   }
 
   /* Buttons drawn by hand or by ui/button.tsx. */
-  & [data-main-panel] :is(button, a):is([data-theme-button]:not([data-button-variant='destructive'], [data-button-variant='ghost'], [data-button-variant='link']), [class*='from-white/20'], [class*='bg-zinc-8'], [class*='bg-zinc-9'], [class*='bg-white/[0.0'], .bg-white, .bg-white\/5, .bg-white\/10, [class*='bg-foreground/'], [data-network-follow]):not([role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] :is(button, a):is([data-theme-button]:not([data-button-variant='destructive'], [data-button-variant='ghost'], [data-button-variant='link']), [class*='from-white/20'], [class*='bg-zinc-8'], [class*='bg-zinc-9'], [class*='bg-white/[0.0'], .bg-white, .bg-white\/5, .bg-white\/10, [class*='bg-foreground/'], [data-network-follow]):not([role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     background: transparent !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
   }
-  & [data-main-panel] :is(button, a):is([data-theme-button]:not([data-button-variant='destructive'], [data-button-variant='ghost'], [data-button-variant='link']), .bg-white):not([role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] :is(button, a):is([data-theme-button]:not([data-button-variant='destructive'], [data-button-variant='ghost'], [data-button-variant='link']), .bg-white):not([role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     color: #fff !important;
   }
   @media (hover: hover) {
-    & [data-main-panel] :is(button, a):is([data-theme-button], .bg-white, [class*='from-white/20']):hover:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) { opacity: 0.75; }
+    & [data-main-panel] :is(button, a):is([data-theme-button], .bg-white, [class*='from-white/20']):hover:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { opacity: 0.75; }
   }
-  & [data-main-panel] [data-theme-control-surface]:not([data-glass-indicator]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] [data-theme-control-surface]:not([data-glass-indicator]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border-color: transparent !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -228,17 +229,17 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   }
 
   /* A button is only its words: no outline and no closing line. */
-  &:not(#_) [data-main-panel] :is(button, a):is([data-theme-button], .bg-white, [class*='from-white/20'], .justify-center, .items-center.flex-col, [data-network-follow]):not(.text-left, .text-start, [aria-pressed], [role='radio'], [role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  &:not(#_) [data-main-panel] :is(button, a):is([data-theme-button], .bg-white, [class*='from-white/20'], .justify-center, .items-center.flex-col, [data-network-follow]):not(.text-left, .text-start, [aria-pressed], [role='radio'], [role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border-color: transparent !important;
     border-width: 0 !important;
   }
-  & [data-main-panel] [data-theme-control-surface]:not([data-glass-indicator]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) { padding-inline: 0; margin-inline-end: 12px; }
+  & [data-main-panel] [data-theme-control-surface]:not([data-glass-indicator]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { padding-inline: 0; margin-inline-end: 12px; }
 
   /* Boxes a page paints from its own sheet. */
-  & [data-main-panel] :is([data-mission-card], [data-podcasters-invite-link], .pack-card):not(code):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]),
-  & [data-main-panel] div:has(> [data-podcasters-invite-link]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]),
+  & [data-main-panel] :is([data-mission-card], [data-podcasters-invite-link], .pack-card):not(code):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] div:has(> [data-podcasters-invite-link]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
   & [data-main-panel] [data-discovery-surface],
-  & [data-main-panel] [data-page-bento]:not([data-kit-island], [data-kit-section], [data-feed-nav], [data-chat-composer-input], [data-bento-flat]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] [data-page-bento]:not([data-kit-island], [data-kit-section], [data-feed-nav], [data-chat-composer-input], [data-bento-flat]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     padding-inline: 0;
     border: 0 !important;
     border-radius: 0 !important;
@@ -257,11 +258,11 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & [data-stats-sections] ~ button[data-kit-button] { margin: 12px; }
   & [data-main-panel] [data-discovery-surface] :is([data-active-tab-indicator], [data-side-panel-tabs]) { background: transparent !important; box-shadow: none !important; }
 
-  & [data-main-panel] :is(div, button, blockquote)[class*='rounded-[10px]'][style*='background']:not([data-jackpot-hero] *):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]),
-  & [data-main-panel] section.rounded-2xl[class*='bg-white/']:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]),
-  & [data-main-panel] div[class*='rounded-'].p-1:is([class*='bg-white/'], [class*='bg-zinc-8']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]),
-  & [data-main-panel] div.rounded-full[class*='bg-white/']:has(> button):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]),
-  & [data-main-panel] select:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]),
+  & [data-main-panel] :is(div, button, blockquote)[class*='rounded-[10px]'][style*='background']:not([data-jackpot-hero] *):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] section.rounded-2xl[class*='bg-white/']:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] div[class*='rounded-'].p-1:is([class*='bg-white/'], [class*='bg-zinc-8']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] div.rounded-full[class*='bg-white/']:has(> button):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] select:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
   & [data-main-panel] :is([data-book-chip], [data-book-rowbutton]) {
     padding-inline: 0;
     border-color: transparent !important;
@@ -270,7 +271,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   }
   & [data-main-panel] [data-book-chip]:not([data-active='true']) { color: var(--lo-mute) !important; }
   & [data-main-panel] div:has(> [data-book-chip]) { gap: 20px; margin-inline: 0; }
-  & [data-main-panel] span.rounded-md:is([class*='bg-white/5'], [class*='bg-white/10']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) { padding-inline: 0; background: transparent; }
+  & [data-main-panel] span.rounded-md:is([class*='bg-white/5'], [class*='bg-white/10']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { padding-inline: 0; background: transparent; }
 
   /* Notifications tabs: icons, with a line under the open one. */
   & .notification-tabs { gap: 8px; }
@@ -305,7 +306,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & [data-arcade-card] :is(a, button).bg-zinc-800 { color: var(--lo-mute) !important; }
 
   /* The sliding tab box becomes a line under the open tab. */
-  & [data-main-panel] [data-glass-indicator]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] [data-glass-indicator]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border: 0 !important;
     border-radius: 0 !important;
     /* The box measures the whole tab; the line is only as wide as its word. */
@@ -317,7 +318,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   /* Tabs that shared the row equally sit at their own width, so the line has a word to match. */
   & [data-main-panel] [data-glass-indicator] ~ .flex > button.flex-1,
   & [data-main-panel] [data-glass-indicator] ~ button[role='tab'],
-  & [data-main-panel] [data-filter-option]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *),
+  & [data-main-panel] [data-filter-option]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *),
   & [data-main-panel] button[aria-pressed].flex-1:is(.rounded-lg, .rounded-full) { flex: 0 0 auto; }
   & [data-main-panel] .grid > button[aria-pressed]:is(.px-3, .py-2):is(.rounded-lg, .rounded-full) { justify-self: center; }
   & [data-main-panel] [data-audio-chart-sort]:not(:where([data-cached-page='home'] *)) button[aria-pressed='true']::after {
@@ -327,27 +328,27 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     box-shadow: none;
   }
   /* Filter rows and tabs with their own padding draw the line under their text. */
-  & [data-main-panel] [data-filter-option][data-active='true']:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *),
+  & [data-main-panel] [data-filter-option][data-active='true']:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *),
   & [data-main-panel] [data-settings-tabs] > [aria-selected='true'],
   & [data-main-panel] [data-glass-indicator] ~ button[role='tab'][aria-selected='true'] {
     border-radius: 0;
     background: linear-gradient(#fff, #fff) content-box 0 calc(100% + 6px) / 100% 2px no-repeat;
     background-clip: border-box;
   }
-  & [data-main-panel] [data-filter-indicator]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *) > [data-glass-indicator],
+  & [data-main-panel] [data-filter-indicator]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *) > [data-glass-indicator],
   & [data-main-panel] [data-glass-indicator]:has(~ button[role='tab'], ~ [data-settings-tabs]) { display: none; }
   & [data-main-panel] [data-glass-indicator]:is(*, #_)::before,
   & [data-main-panel] [data-glass-indicator]:is(*, #_)::after { content: none; }
 
   /* Fields: one line to type on. */
-  & [data-main-panel] :is([data-search-surface], [data-kit-island] input, input[type='search'], .relative:has(> svg, > span > svg) > input):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] :is([data-search-surface], [data-kit-island] input, input[type='search'], .relative:has(> svg, > span > svg) > input):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
   }
 
-  & [data-main-panel] button:is([data-no-navigate].bg-white\/10, [role='group'] > [aria-pressed]):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] button:is([data-no-navigate].bg-white\/10, [role='group'] > [aria-pressed]):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -356,17 +357,17 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & [data-main-panel] [role='group'].rounded-full:has(> [aria-pressed]) { background: transparent !important; box-shadow: none !important; }
   & [data-main-panel] [role='group'] > button[aria-pressed='true'] { color: #fff !important; }
 
-  & [data-main-panel] span.rounded[class~='bg-white/10'][class~='text-[10px]']:not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) { padding-inline: 0; background: transparent !important; color: var(--lo-mute); }
+  & [data-main-panel] span.rounded[class~='bg-white/10'][class~='text-[10px]']:not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { padding-inline: 0; background: transparent !important; color: var(--lo-mute); }
 
   /* Two or three choices side by side: words, with a line under the chosen one. */
-  & [data-main-panel] button[aria-pressed]:is(.px-3, .py-2):is(.rounded-lg, .rounded-full):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] button[aria-pressed]:is(.px-3, .py-2):is(.rounded-lg, .rounded-full):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
     color: var(--lo-mute) !important;
   }
-  & [data-main-panel] button[aria-pressed='true']:is(.px-3, .py-2):is(.rounded-lg, .rounded-full):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento]) {
+  & [data-main-panel] button[aria-pressed='true']:is(.px-3, .py-2):is(.rounded-lg, .rounded-full):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
     background: linear-gradient(#fff, #fff) content-box 0 calc(100% + 6px) / 100% 2px no-repeat !important;
     background-clip: border-box !important;
     color: #fff !important;

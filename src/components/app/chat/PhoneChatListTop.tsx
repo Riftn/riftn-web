@@ -135,7 +135,7 @@ export function PhoneChatListTop({
           </>
         )}
         <DropdownMenuSeparator className="my-1 h-px bg-white/10" />
-        <DropdownMenuLabel className="px-2.5 pb-1 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
+        <DropdownMenuLabel className="px-2.5 pb-1 pt-1 text-xs font-bold text-zinc-500">
           {t('chatTextSize.title', 'Text size')}
         </DropdownMenuLabel>
         <ChatTextSizeSlider />

@@ -6,7 +6,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { useSurfaceVisible } from '@/hooks/use-route-visible';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CreditCard, Loader2, AlertCircle, Zap, CheckCircle2, XCircle, TrendingUp, Activity, Package } from "lucide-react";
+import { CreditCard, Loader2, AlertCircle, Zap, CheckCircle2, XCircle, TrendingUp, Activity } from "lucide-react";
 import ArrowLeft from '@/components/ui/cut-icons/back';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import Wallet from "@/components/ui/cut-icons/wallet";
@@ -29,23 +29,8 @@ import { ShimmerHoverEffect } from '@/components/ui/shimmer-hover-effect';
 import { AppState } from '@/components/app/AppState';
 import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  getDPayPrice,
-  getDPayPriceByChain,
-  getAvailableTokens,
-  getAvailableGasTokens,
-  getTokenAvailableSupply,
-  createCheckoutSession,
-  getDPaySessionStatus,
-  getDPayTransactions,
-  getAllDPayTransactions,
-  getDPayTotal,
-  getBadgeDiscount,
-  type DPayToken,
-  type DPayTransaction,
-} from '@/lib/api/dpay';
+import { getDPayPrice, getDPayPriceByChain, getAvailableTokens, getAvailableGasTokens, getTokenAvailableSupply, createCheckoutSession, getDPaySessionStatus, getAllDPayTransactions, getDPayTotal, getBadgeDiscount, type DPayToken } from '@/lib/api/dpay';
 import dehubCoin from '@/assets/dehub-coin.png';
-import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { SEOHead } from '@/components/SEOHead';
 import { format } from 'date-fns';
 import { invalidateSelfBadgeBalance } from '@/hooks/use-self-badge-balance';
@@ -105,14 +90,14 @@ function BuyTokensWithCrypto() {
         url={url}
         jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Buy Tokens with crypto', url, description: t('cryptoTopup.seoDescription'), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
       />
-      {scroller && <PageIsland back title={t('tokenPacks.title', { defaultValue: 'Buy Tokens' })} />}
+      {scroller && <PageIsland back title={t('tokenPacks.title', { defaultValue: 'Buy tokens' })} />}
       <PageBody className={scroller ? undefined : 'mx-auto max-w-lg px-3 sm:px-6'}>
         {!scroller && <header className="mb-5 flex items-center gap-3 pb-3 text-white">
           <button type="button" data-swipe-back className="-ml-2 grid size-10 place-items-center" aria-label={t('common.back', { defaultValue: 'Go back' })} onClick={() => navigate(-1)}>
             <ArrowLeft className="size-5" />
           </button>
           <ThemedIcon icon="buy" alt="" className="size-8 object-contain" />
-          <h1 className="text-xl font-bold">{t('tokenPacks.title', { defaultValue: 'Buy Tokens' })}</h1>
+          <h1 className="text-xl font-bold">{t('tokenPacks.title', { defaultValue: 'Buy tokens' })}</h1>
         </header>}
         {isAuthenticated
           ? <CryptoTokenBuy />
@@ -627,6 +612,7 @@ function BuyCoinsCheckout() {
           <label className="text-sm text-zinc-400 block">{t('buyCoins.paymentMethod')}</label>
           
           <button
+            aria-pressed={paymentMethod === 'card'}
             onClick={() => setPaymentMethod('card')}
             className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors ${
               paymentMethod === 'card'
@@ -644,6 +630,7 @@ function BuyCoinsCheckout() {
             {paymentMethod === 'card' && <Check className="w-5 h-5 text-white" />}
           </button>
           <button
+            aria-pressed={paymentMethod === 'crypto'}
             onClick={() => setPaymentMethod('crypto')}
             className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors ${paymentMethod === 'crypto' ? 'bg-white/10 border border-white/20' : 'bg-zinc-800 hover:bg-zinc-700 border border-transparent'}`}
           >
@@ -689,7 +676,7 @@ function BuyCoinsCheckout() {
             {purchaseStatus === 'polling' && (
               <div className="flex flex-col items-center justify-center gap-3 animate-fade-in">
                 <Loader2 className="w-10 h-10 animate-spin text-white" />
-                <h3 className="text-white font-semibold text-lg">{_copy("copy.6f2ab309aba5", { defaultValue: "Processing Purchase" })}</h3>
+                <h3 className="text-white font-semibold text-lg">{_copy("copy.6f2ab309aba5", { defaultValue: "Processing purchase" })}</h3>
                 <p className="text-sm text-white/60">
                   {pollingMessage}
                 </p>
@@ -736,21 +723,21 @@ function BuyCoinsCheckout() {
             {purchaseStatus === 'failed' && (
               <>
                 <XCircle className="w-10 h-10 text-red-400 mx-auto" />
-                <h3 className="text-white font-semibold text-lg">{_copy("copy.e46464aa55f4", { defaultValue: "Purchase Failed" })}</h3>
+                <h3 className="text-white font-semibold text-lg">{_copy("copy.e46464aa55f4", { defaultValue: "Purchase failed" })}</h3>
                 <p className="text-sm text-zinc-400">{_copy("copy.cb1ac99de8c5", { defaultValue: "Something went wrong. Please try again or contact support." })}</p>
                 <Button
                   variant="glass"
                   className="mt-2"
                   onClick={() => setPurchaseStatus('idle')}
-                >{_copy("copy.df0fe9e00d35", { defaultValue: "Try Again" })}</Button>
+                >{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>
               </>
             )}
             {purchaseStatus === 'expired' && (
               <>
                 <XCircle className="w-10 h-10 text-amber-400 mx-auto" />
-                <h3 className="text-white font-semibold text-lg">{_copy("copy.f61de761d956", { defaultValue: "Checkout Expired" })}</h3>
+                <h3 className="text-white font-semibold text-lg">{_copy("copy.f61de761d956", { defaultValue: "Checkout expired" })}</h3>
                 <p className="text-sm text-zinc-400">{_copy("copy.02eeddf22117", { defaultValue: "No payment was completed. Start a new checkout when you are ready." })}</p>
-                <Button variant="glass" className="mt-2" onClick={() => setPurchaseStatus('idle')}>{_copy("copy.df0fe9e00d35", { defaultValue: "Try Again" })}</Button>
+                <Button variant="glass" className="mt-2" onClick={() => setPurchaseStatus('idle')}>{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>
               </>
             )}
           </div>
@@ -762,7 +749,7 @@ function BuyCoinsCheckout() {
             <div className="text-center">
               <div className="flex items-center justify-center gap-1.5 mb-1">
                 <TrendingUp className="w-4 h-4 text-emerald-400" />
-                <span className="text-xs text-zinc-400">{_copy("copy.f92db8fc0164", { defaultValue: "Total Volume" })}</span>
+                <span className="text-xs text-zinc-400">{_copy("copy.f92db8fc0164", { defaultValue: "Total volume" })}</span>
               </div>
               <span className="text-white font-semibold">
                 ${platformStats.totalVolume.toLocaleString(undefined, { maximumFractionDigits: 0 })}
@@ -784,7 +771,7 @@ function BuyCoinsCheckout() {
 
         {/* Purchase History */}
         <div data-page-bento data-kit-section className="bg-zinc-900 p-4 border border-zinc-800">
-          <h3 className="text-white font-semibold mb-3 text-center">{_copy("copy.6c8c242860dc", { defaultValue: "Purchase History" })}</h3>
+          <h3 className="text-white font-semibold mb-3 text-center">{_copy("copy.6c8c242860dc", { defaultValue: "Purchase history" })}</h3>
           
           {/* Search */}
           <div className="relative mb-3">

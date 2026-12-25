@@ -6,13 +6,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useGovernanceProposal } from '@/hooks/use-governance-proposal';
-import {
-  useGovernanceUserVotes,
-  useVoteGovernanceProposal,
-  useSelfVoteWeight,
-  useExplainCannotVote,
-  type GovernanceProposal,
-} from '@/hooks/use-governance';
+import { useGovernanceUserVotes, useVoteGovernanceProposal, useSelfVoteWeight, useExplainCannotVote } from '@/hooks/use-governance';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -158,7 +152,7 @@ export default function GovernanceProposalPage() {
           icon="governance"
           title={_copy("copy.01d2c83f38c6", { defaultValue: "Proposal not found" })}
           action={
-            <KitButton variant="quiet" onClick={() => navigate('/app/governance')}>{_copy("copy.ff18b6454a3b", { defaultValue: "Back to Governance" })}</KitButton>
+            <KitButton variant="quiet" onClick={() => navigate('/app/governance')}>{_copy("copy.ff18b6454a3b", { defaultValue: "Back to governance" })}</KitButton>
           }
         />
       </div>
@@ -180,7 +174,7 @@ export default function GovernanceProposalPage() {
 
   return (
     <div className="min-h-screen max-w-2xl mx-auto">
-      <SEOHead title={_copy("copy.c1cd85f576ed", { defaultValue: "{{value1}} | Riftn Governance", value1: proposal.title })} description={(proposal.description || _copy("copy.2f33a51e3171", { defaultValue: "Riftn governance proposal, vote and discuss." })).slice(0, 155)} url={`https://riftn.com${proposalPath(proposal)}`} type="article" {...(proposal.media_type === 'image' && proposal.media_url ? { image: proposal.media_url } : {})} />
+      <SEOHead title={_copy("copy.c1cd85f576ed", { defaultValue: "{{value1}} | Riftn Governance", value1: proposal.title })} description={(proposal.description || _copy("copy.2f33a51e3171", { defaultValue: "Riftn governance proposal: vote and discuss." })).slice(0, 155)} url={`https://riftn.com${proposalPath(proposal)}`} type="article" {...(proposal.media_type === 'image' && proposal.media_url ? { image: proposal.media_url } : {})} />
       <PageIsland
         back
         onBack={() => navigate('/app/governance')}
@@ -276,7 +270,6 @@ export default function GovernanceProposalPage() {
       {/* Discussion — always visible: the place to ask before you vote */}
       <div ref={discussionRef} data-kit-section className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-4 scroll-mt-24">
         <h3 className="text-white text-sm font-semibold">{t('governance.discussion.title')}</h3>
-        <p className="text-zinc-500 text-xs mb-2">{t('governance.discussion.intro')}</p>
         <ProposalDiscussion
           proposalId={proposal.id}
           proposalAuthorAddress={proposal.author_wallet_address}

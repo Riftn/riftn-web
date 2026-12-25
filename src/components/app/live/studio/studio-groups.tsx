@@ -82,12 +82,10 @@ export function useStudioScrollSpy(onGroup: (id: StudioGroupId) => void) {
 export function StudioGroup({
   id,
   title,
-  hint,
   children,
 }: {
   id: StudioGroupId;
   title: string;
-  hint: string;
   children: ReactNode;
 }) {
   return (
@@ -98,7 +96,6 @@ export function StudioGroup({
         <h2 id={`studio-${id}-title`} className="text-[20px] font-bold leading-tight text-white">
           {title}
         </h2>
-        <p className="mt-1 text-[13px] leading-snug text-zinc-400">{hint}</p>
       </header>
       {children}
     </section>

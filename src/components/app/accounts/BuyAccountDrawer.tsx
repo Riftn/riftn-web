@@ -29,7 +29,6 @@ import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { CalendarClock, Loader2 } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import ShieldCheck from "@/components/ui/cut-icons/security";
@@ -182,7 +181,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
             )}
 
             {/* Price */}
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div>
               <p className="text-xs text-zinc-500 mb-1">{t('accounts.askingPrice')}</p>
               <p className="text-2xl font-bold text-white flex items-center gap-2">
                 <img src={dehubCoin} alt={tokenLabel()} className="w-6 h-6" />
@@ -197,11 +196,12 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
 
             {/* Where the account will land. */}
             {quote && (
-              <div className="rounded-xl bg-white/5 border border-white/10 p-4 space-y-2.5">
+              <div className="space-y-2.5 border-t border-white/10 pt-4">
                 <p className="text-xs text-zinc-500">{t('accounts.deliverAccountTo')}</p>
 
                 {quote.selfReceivable && (
                   <button
+                    aria-pressed={deliverToSelf}
                     disabled={busy}
                     onClick={() => setDeliverToSelf(v => !v)}
                     className={`w-full flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors disabled:opacity-50 ${
@@ -218,7 +218,6 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
 
                 {!usingSelf && (
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-zinc-400">{t('accounts.receivingWalletAddress')}</Label>
                     <div className="relative">
                       <Input
                         value={receiveAddress}
@@ -226,6 +225,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
                         spellCheck={false}
                         autoCapitalize="none"
                         placeholder="0x…"
+                        aria-label={t('accounts.receivingWalletAddress')}
                         disabled={busy}
                         className="pr-9 bg-black/60 border-white/10 rounded-xl text-white font-mono text-sm"
                       />
@@ -253,8 +253,6 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
 
             {tokenPay.on && quote && !isOwn && (
               <TokenPayRows
-                label={t('subscriptions.youPayNow')}
-                cost={quote.priceDhb}
                 balance={tokenPay.balance}
                 note={tokenPay.short ? t('appTokens.errorInsufficient') : t('tokenHold.account')}
               />

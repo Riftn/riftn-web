@@ -7,7 +7,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from "lucide-react";
-import Upload from "@/components/ui/cut-icons/upload";
 
 import X from "@/components/ui/cut-icons/close";
 import Plus from "@/components/ui/cut-icons/add";
@@ -111,6 +110,7 @@ export function SkillCreateModal({ open, onOpenChange, editing }: Props) {
             <div className="flex gap-2">
               {(['image', 'chat'] as const).map((k) => (
                 <button
+                  aria-pressed={kind === k}
                   key={k}
                   type="button"
                   onClick={() => setKind(k)}

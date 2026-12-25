@@ -164,7 +164,7 @@ export function KeywordFiltersSection() {
                   aria-pressed={on}
                   onClick={() => toggleContext(context)}
                   className={cn(
-                    'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                    'rounded-lg border px-3 py-1 text-xs font-medium transition-colors',
                     on ? 'border-white bg-white text-black' : 'border-zinc-700 text-zinc-300 hover:bg-zinc-700',
                   )}
                 >

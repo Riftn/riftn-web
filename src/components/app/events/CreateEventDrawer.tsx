@@ -295,7 +295,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
           </div>
 
           {/* Event Type: Private */}
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+          <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
             <label className="flex items-center justify-between cursor-pointer">
               <div className="flex items-center gap-2">
                 {isPrivate ? (
@@ -313,7 +313,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
           </div>
 
           {/* Gate Fee */}
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 space-y-3">
+          <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 space-y-3">
             <label className="flex items-center justify-between cursor-pointer">
               <div className="flex items-center gap-2">
                 <img src={dehubCoin} alt={_copy("copy.7ae57d9d0e8c", { defaultValue: "Coins" })} className="w-5 h-5" />

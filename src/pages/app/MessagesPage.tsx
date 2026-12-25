@@ -66,7 +66,6 @@ import { useChatTabs } from '@/hooks/use-chat-tabs';
 import { CHAT_DRAG_TYPE, ChatGroupsSwitch, ChatTabBar, ChatTabDeleteConfirm, ChatTabEditor, ChatTabEmpty, ChatTabsManager, type TabCandidate } from '@/components/app/chat/ChatTabs';
 import { setMessagesGroupsShown, useMessagesGroupsShown } from '@/lib/messages-groups';
 import { PUBLIC_CHAT_TAB_ID } from '@/lib/api/dehub/chat-tabs';
-import { formatDistanceToNow } from 'date-fns';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { ChatLinesLoading, InboxRows, opensPublicChat, ThreadLoading } from '@/components/app/chat/ChatLoading';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -147,7 +146,6 @@ export function ConversationItem({
   selecting = false,
   checked = false,
   onLongPress,
-  compactTime = false,
   reactions,
 }: {
   conversation: DeHubConversation;
@@ -163,7 +161,6 @@ export function ConversationItem({
   /** Phones: holding the row starts picking (or toggles it while picking). */
   onLongPress?: () => void;
   /** Computers' card inbox: short times (4m, 2h, 3d). */
-  compactTime?: boolean;
   /** Reactions to your messages here that you haven't seen yet. */
   reactions?: ChatReactionSummary | null;
 }) {
@@ -183,9 +180,7 @@ export function ConversationItem({
       || (lastMessage?.content && stripBold(previewLinks(lastMessage.content)))
       || _copy("copy.f42e0f66017d", { defaultValue: "No messages yet" });
   const lastMessageTime = conversation.lastMessage?.createdAt
-    ? (compactTime
-      ? formatTimeAgo(conversation.lastMessage.createdAt)
-      : formatDistanceToNow(new Date(conversation.lastMessage.createdAt), { addSuffix: false }))
+    ? formatTimeAgo(conversation.lastMessage.createdAt)
     : '';
 
   // An unsent message left in this thread's composer. Shown in place of the
@@ -1449,7 +1444,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
         <div data-keep-dark className="w-12 h-12 rounded-lg bg-black flex items-center justify-center flex-shrink-0">
           <img 
             src={dehubLogo} 
-            alt={_copy("copy.f73b495201cb", { defaultValue: "Public Chat" })} 
+            alt={_copy("copy.f73b495201cb", { defaultValue: "Public chat" })} 
             className="w-8 h-8 object-contain"
           />
         </div>
@@ -1512,7 +1507,6 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
         onBlock={handleBlockConversationUser}
         pref={richList ? chatPrefs.get(conv.id) : phonePref(chatPrefs.get(conv.id))}
         onLongPress={richList ? undefined : () => holdToPick(conv.id)}
-        compactTime={cards}
         reactions={selectedConversation?.id === conv.id ? null : chatPrefs.get(conv.id)?.reactions}
       />
     );
@@ -1578,7 +1572,6 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
         id: c.id,
         name,
         avatar: u?.address ? buildAvatarUrl(u.address, extractAvatarPath(u)) : undefined,
-        kind: _copy('chatTabs.kindDirect', { defaultValue: 'Direct' }),
         round: true,
       };
     }),
@@ -2027,7 +2020,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
             {!searchDiscover && searchQuery.trim().length >= 2 && newUserResults.length > 0 && (
               <>
                 <div className="px-4 py-2 mt-2">
-                  <p className="text-zinc-500 text-xs uppercase tracking-wider font-medium">{_copy("copy.4787aa7e2d5c", { defaultValue: "Start new conversation" })}</p>
+                  <p className="text-zinc-500 text-xs font-medium">{_copy("copy.4787aa7e2d5c", { defaultValue: "Start new conversation" })}</p>
                 </div>
                 {newUserResults.map((user: DeHubUser) => {
                   const avatarPath = extractAvatarPath(user);

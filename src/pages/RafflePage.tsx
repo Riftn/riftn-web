@@ -221,8 +221,7 @@ export default function RafflePage() {
                 transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
                 className="relative z-10 max-w-2xl"
               >
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">{_copy("copy.7be7e0c287c7", { defaultValue: "Community prize draws" })}</p>
-                <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.96] tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">{_copy("copy.f45afe59e4d8", { defaultValue: "Every draw, settled on-chain." })}</h1>
+                <h1 className="max-w-3xl text-5xl font-semibold leading-[0.96] tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">{_copy("copy.f45afe59e4d8", { defaultValue: "Every draw, settled on-chain." })}</h1>
                 <p className="mt-6 max-w-xl text-base leading-7 text-zinc-300 sm:text-lg">
                   {t('raffle.heroBody')}
                 </p>
@@ -250,7 +249,7 @@ export default function RafflePage() {
                 className="relative"
               >
                 <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.99310ccb97ff", { defaultValue: "Anatomy of a draw" })}</p>
+                  <p className="text-lg font-semibold text-white">{_copy("copy.99310ccb97ff", { defaultValue: "Anatomy of a draw" })}</p>
                   <dl className="mt-6 space-y-5">
                     {[
                       [_copy("copy.0a489d848c5a", { defaultValue: "Prize" }), _copy("copy.faad0a0c8426", { defaultValue: "Stated when the draw opens. Never changed afterwards." })],
