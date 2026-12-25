@@ -6,6 +6,9 @@
  * and the coins are small. A bigger tip sends more coins, counts its amount up
  * and wears the theme's colour on its edge. It never takes over the screen.
  *
+ * A small gift (100 to 900) gets one quiet line, its icon beside the amount, and
+ * no coins: the icon flying up from the heart button is the show.
+ *
  * Compositor only. The card and every coin are Web Animations of transform
  * and opacity, so a tip cannot make the video under it stutter. Nothing here
  * takes a tap off the player or the chat, and anyone who asked for less motion
@@ -59,6 +62,7 @@ function streamerPoint(root: HTMLElement): { x: number; y: number; el: HTMLEleme
 const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot: number; still: boolean; lift: string }) => {
   const { t } = useTranslation();
   const plan = coinFlightPlan(item.amount);
+  const small = !!item.tier.small;
   const card = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLSpanElement>(null);
   const coins = useRef<HTMLDivElement>(null);
@@ -80,7 +84,7 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
     ], { duration: plan.totalMs, fill: 'both' })];
     let frame = 0;
 
-    if (!still) {
+    if (!still && !small) {
       const base = root.getBoundingClientRect();
       const m = mark.current?.getBoundingClientRect();
       const from = m ? { x: m.left + m.width / 2 - base.left, y: m.top + m.height / 2 - base.top } : { x: 40, y: base.height - 80 };
@@ -131,15 +135,18 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const gift = `${item.tier.emoji} ${t(item.tier.labelKey, item.tier.name)}`;
+  const name = t(item.tier.labelKey, item.tier.name);
+  const gift = small ? name : `${item.tier.emoji} ${name}`;
   return (
     <>
       <div
         ref={card}
         data-live-tip-card
+        data-keep-dark
         data-big={plan.big ? '' : undefined}
         className={cn(
-          'absolute left-3 flex max-w-[min(17rem,calc(100%-1.5rem))] items-start gap-2.5 rounded-xl border p-3 text-white opacity-0 backdrop-blur-md',
+          'absolute left-3 flex max-w-[min(17rem,calc(100%-1.5rem))] items-start rounded-xl border text-white opacity-0 backdrop-blur-md',
+          small ? 'gap-2 py-2 pl-2 pr-3' : 'gap-2.5 p-3',
           plan.big ? 'border-transparent' : 'border-white/15 bg-black/45',
         )}
         style={{
@@ -151,18 +158,28 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
           } : null),
         }}
       >
-        <span ref={mark} className="mt-0.5 shrink-0"><TipperFace item={item} className="h-8 w-8" /></span>
+        <span ref={mark} className={cn('shrink-0', !small && 'mt-0.5')}><TipperFace item={item} className={small ? 'h-7 w-7' : 'h-8 w-8'} /></span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold leading-4 text-white/75">
-            {item.username ? `${item.username} · ` : ''}{gift}
-          </p>
-          <p className={cn('font-extrabold tabular-nums leading-[22px]', plan.big ? 'text-[19px]' : 'text-[17px]')}>
-            <span ref={amount}>{item.amount.toLocaleString()}</span>
-          </p>
+          {small ? (
+            <p className="flex h-7 items-center gap-1.5 text-[13px] leading-4">
+              <span className="min-w-0 truncate font-semibold">{item.username ? `${item.username} · ` : ''}{gift}</span>
+              <img src={`/gift-show/small/${item.tier.key}.webp`} alt="" className="h-7 w-7 shrink-0" />
+              <span className="shrink-0 font-extrabold tabular-nums">{item.amount.toLocaleString()}</span>
+            </p>
+          ) : (
+            <>
+              <p className="truncate text-xs font-semibold leading-4 text-white/75">
+                {item.username ? `${item.username} · ` : ''}{gift}
+              </p>
+              <p className={cn('font-extrabold tabular-nums leading-[22px]', plan.big ? 'text-[19px]' : 'text-[17px]')}>
+                <span ref={amount}>{item.amount.toLocaleString()}</span>
+              </p>
+            </>
+          )}
           {item.message && <p className="mt-0.5 line-clamp-2 text-[13px] font-medium leading-[17px] text-white/90">{item.message}</p>}
         </div>
       </div>
-      {!still && (
+      {!still && !small && (
         <div ref={coins} aria-hidden>
           {Array.from({ length: plan.coins }, (_, i) => (
             <img key={i} src={dehubCoin} alt="" className="absolute left-0 top-0 h-5 w-5 opacity-0" style={{ willChange: 'transform, opacity' }} />

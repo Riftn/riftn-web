@@ -10,6 +10,7 @@ import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { matureSlideForReveal } from '@/lib/short-video';
 import { toOpenedShort } from '@/lib/profile-reel';
 import { useMatureContent } from '@/hooks/use-mature-content';
+import { useMatureWarning } from '@/lib/mature-warning-pref';
 import type { ShortVideo } from '@/types/feed.types';
 
 /** `true`: show the slide its row already carries. */
@@ -19,6 +20,7 @@ const NONE: Opened = new Map();
 export function useOpenedShorts(kidsMode: boolean) {
   const { t } = useTranslation();
   const { showMatureContent } = useMatureContent();
+  const [warnFirst] = useMatureWarning();
   const [opened, setOpened] = useState<Opened>(NONE);
   const [opening, setOpening] = useState<string | null>(null);
   useEffect(() => { if (kidsMode) setOpened(NONE); }, [kidsMode]);
@@ -44,5 +46,5 @@ export function useOpenedShorts(kidsMode: boolean) {
       .finally(() => setOpening(now => (now === id ? null : now)));
   }, [t]);
 
-  return { opened, opening, open, showMature: showMatureContent && !kidsMode };
+  return { opened, opening, open, showMature: showMatureContent && !warnFirst && !kidsMode };
 }

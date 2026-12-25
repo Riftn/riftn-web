@@ -15,6 +15,9 @@
  * Love Heart. Display names go through i18n; `name` stays English on the wire.
  */
 
+/** The small gifts, 100 to 900: an icon that flies up from the heart button instead of a show on the screen. */
+export type SmallGiftKey = 'rose' | 'wave' | 'star' | 'maple' | 'earth' | 'planet' | 'clover' | 'posy' | 'rocket';
+
 export type GiftTierKey =
   | 'heart'
   | 'chocolate'
@@ -30,7 +33,8 @@ export type GiftTierKey =
   | 'supercar'
   | 'champagne'
   | 'gold10'
-  | 'ultimate';
+  | 'ultimate'
+  | SmallGiftKey;
 
 export interface GiftTier {
   key: GiftTierKey;
@@ -51,7 +55,23 @@ export interface GiftTier {
    * Reserved Tailwind text colour for a tier mark. The picker uses emoji.
    */
   accent: string;
+  /** One icon that climbs from the heart button. Never takes the screen, never waits for another gift. */
+  small?: boolean;
 }
+
+/** A small gift. `durationMs` matches SMALL_SECONDS in /public/gift-show/small.js. */
+const small = (key: SmallGiftKey, min: number, name: string, emoji: string, durationMs = 3780): GiftTier => ({
+  key,
+  min,
+  name,
+  labelKey: `liveGift.tier.${key}`,
+  descKey: 'liveGift.tierDesc.small',
+  descFallback: 'Flies up from the heart button.',
+  emoji,
+  durationMs,
+  accent: 'text-zinc-400',
+  small: true,
+});
 
 /** Richest first, so `tierFromAmount` can take the first match. */
 export const GIFT_TIERS: readonly GiftTier[] = [
@@ -220,6 +240,16 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     durationMs: 2400,
     accent: 'text-zinc-400',
   },
+  small('rocket', 900, 'Rockets', '🚀', 2800),
+  // Not 'Bouquet of Flowers', which is the 25,000 one.
+  small('posy', 800, 'Bouquet', '💐'),
+  small('clover', 700, 'Clovers', '🍀'),
+  small('planet', 600, 'Planets', '🪐'),
+  small('earth', 500, 'Earth', '🌍'),
+  small('maple', 400, 'Maple Leaves', '🍁'),
+  small('star', 300, 'Stars', '⭐'),
+  small('wave', 200, 'Waves', '🌊'),
+  small('rose', 100, 'Roses', '🌹'),
 ] as const;
 
 /** The floor: any gift at all plays something, even one below the ladder. */

@@ -95,6 +95,7 @@ import { CommentedIcon } from './CommentedIcon';
 import { useViewerCommentedPost } from '@/hooks/use-viewer-commented-post';
 import { subscribePostTipped } from '@/lib/tip-events';
 import { useViewerTippedPost } from '@/hooks/use-post-tip-count';
+import { usePostGift } from '@/lib/post-gift';
 import {
   Drawer,
   DrawerContent,
@@ -888,6 +889,9 @@ export function ActionBar({
 
   const tippedPost = useViewerTippedPost(tokenId != null ? String(tokenId) : postId, walletAddress);
   const viewerTipped = tipped || tippedPost;
+  const tipPostId = tokenId != null ? String(tokenId) : postId;
+  /** The gift they sent, which took the diamond's place. A live's row keeps its diamond. */
+  const postGift = usePostGift(compact ? null : tipPostId);
   // Lit like a liked thumb once this viewer has commented here.
   const [viewerCommented, commentBurst] = useViewerCommentedPost(tokenId != null ? String(tokenId) : postId, isAuthenticated ? walletAddress : null);
   // Bumps each time this viewer tips this post, replaying the gem's swirl.
@@ -1232,11 +1236,12 @@ export function ActionBar({
         <button
           onClick={(e) => { e.stopPropagation(); onTip(); }}
           data-room-tip={compact ? '' : undefined}
+          data-tip-post={compact ? undefined : tipPostId}
           data-tipped={viewerTipped || tipBurst > 0 ? '' : undefined}
           className={cn('flex items-center gap-0 text-white hover:text-zinc-400 transition-colors', compact && COMPACT_BUTTON_CLASS)}
           aria-label={_copy("copy.3838a4d8cb8c", { defaultValue: "Tips" })}
         >
-          <TipGemIcon tipped={viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={!compact} className={FEED_ICON_CLASS.tip} />
+          <TipGemIcon tipped={viewerTipped || tipBurst > 0} burstKey={tipBurst} counted={!compact} gift={postGift} className={FEED_ICON_CLASS.tip} />
           {/* Counts come off over a video: the icons are the controls, and a
               tally beside each one is three more numbers on someone's frame. */}
           {!compact && (

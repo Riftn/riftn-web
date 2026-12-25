@@ -58,6 +58,8 @@ import { getAccountInfo, registerTipMessage, bindTipMessage, cancelTipMessage, T
 import { emitTipMessageSent } from '@/lib/tip-events';
 import { toast } from 'sonner';
 import { noteSentGift, playSentGift, warmSentGiftStage } from '@/lib/live/sent-gifts';
+import { loadGiftEngine } from '@/lib/live/gift-engine';
+import { canFlyToPost, flyGiftToPost } from '@/lib/post-gift';
 import { DHB_PRELISTING_USD } from '@/lib/subscription-pricing';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { TipFundingSource } from '@/lib/tip-funding';
@@ -91,7 +93,7 @@ interface TipModalProps {
   requestId?: string;
   /** Tipping a Public Chat line: pays whoever wrote it. */
   chatMessageId?: string;
-  /** Tipping a live that is on air: the quick amounts become the gift ladder. */
+  /** Tipping a live that is on air: the gift plays on the stream. Posts sell the same gifts. */
   liveGift?: boolean;
   /** The tip went through, in tokens. Not called for a tip paid in USDC or USDT. */
   onTipped?: (amount: number) => void;
@@ -144,6 +146,11 @@ function TipModalBody({
   const resolvedTokenId = tokenId || context;
   // A message goes with a tip on a post, not on a comment or a chat.
   const canMessage = !commentId && /^[1-9]\d*$/.test(String(resolvedTokenId ?? ''));
+  /** A tip on a post that is not on air: the same gifts, and the one sent flies into the post's diamond. */
+  const postGift = canMessage && !liveGift && !requestId && !chatMessageId;
+  const gifts = liveGift || postGift;
+  /** The gift is in the air: the post's count waits for it to land. */
+  const flying = useRef(false);
   const trimmedMessage = message.trim();
   const messageTooLong = message.length > TIP_MESSAGE_MAX_LENGTH;
   const { pinnedChainId } = useTipNetwork();
@@ -166,6 +173,8 @@ function TipModalBody({
   const appTipKey = useRef<string | null>(null);
   // A gift to a live plays over the whole window the moment it is paid: its stage is fetched as the sheet opens.
   useEffect(() => { if (open && liveGift) warmSentGiftStage(); }, [open, liveGift]);
+  // A gift to a post flies the moment the sheet has closed: its drawing file is fetched as the sheet opens.
+  useEffect(() => { if (open && postGift) void loadGiftEngine(); }, [open, postGift]);
   // The other coins are offered on the last step: fetched as the sheet opens, so they are there when it is reached.
   useEffect(() => { if (open) void import('@/components/app/tips/TipPayWith'); }, [open]);
 
@@ -200,21 +209,44 @@ function TipModalBody({
   const tipChainId = payWith ? (BASE_CHAIN_ID as ChainId) : pinnedChainId ?? autoChainId ?? (BASE_CHAIN_ID as ChainId);
 
   const afterTipSent = () => {
+    const sentNow = sending.current;
+    const paid = lastTipAmount.current;
+    if (postGift && resolvedTokenId && sentNow && canFlyToPost(resolvedTokenId)) {
+      flying.current = true;
+      const key = tierFromAmount(directToken ? Math.round(sentNow.amount / DHB_PRELISTING_USD) : sentNow.amount).key;
+      flyGiftToPost(resolvedTokenId, key, () => {
+        flying.current = false;
+        countTip(paid);
+        queryClient.invalidateQueries({ queryKey: ['post-tip-count', resolvedTokenId] });
+      });
+      finishTip();
+      onOpenChange(false);
+      return;
+    }
+    countTip(paid);
+    finishTip();
+    if (liveGift || !sentNow) onOpenChange(false);
+    else setSent(sentNow);
+  };
+
+  /** The post's figure and its diamond hear of the tip. */
+  const countTip = (paid: number) => {
     // Comment tips pay the comment's author, not the post — the post's
     // counter must not move for them.
-    if (!commentId && resolvedTokenId && lastTipAmount.current > 0) {
+    if (!commentId && resolvedTokenId && paid > 0) {
       queryClient.cancelQueries({ queryKey: ['post-tip-count', resolvedTokenId] });
-      queryClient.setQueryData(['post-tip-count', resolvedTokenId], (old: number | undefined) => (old || 0) + lastTipAmount.current);
+      queryClient.setQueryData(['post-tip-count', resolvedTokenId], (old: number | undefined) => (old || 0) + paid);
       queryClient.invalidateQueries({ queryKey: ['post-tip-count', resolvedTokenId], refetchType: 'none' });
     }
     if (commentId) emitPostTipped(commentTipKey(commentId));
     else if (requestId || resolvedTokenId) emitPostTipped((requestId || resolvedTokenId)!);
-    if (!directToken && lastTipAmount.current > 0) onTipped?.(lastTipAmount.current);
+    if (!directToken && paid > 0) onTipped?.(paid);
+  };
+
+  const finishTip = () => {
     setAmount.complete(amount, '');
     tipLanded.current = true;
     if (tipMessageId.current) setMessage.complete(message, '');
-    if (liveGift || !sending.current) onOpenChange(false);
-    else setSent(sending.current);
   };
 
   const afterTipConfirmed = (txHash?: string) => {
@@ -230,7 +262,7 @@ function TipModalBody({
     }
     if (commentId && resolvedTokenId) {
       queryClient.invalidateQueries({ queryKey: ['comment-tips', resolvedTokenId] });
-    } else if (resolvedTokenId) {
+    } else if (resolvedTokenId && !flying.current) {
       queryClient.invalidateQueries({ queryKey: ['post-tip-count', resolvedTokenId] });
     }
   };
@@ -297,6 +329,7 @@ function TipModalBody({
       queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
       // The server wrote the tip's record with the tip itself, so the post's
       // and comments' tip figures can be read back straight away.
+      if (postGift && canFlyToPost(String(resolvedTokenId))) flying.current = true;
       afterTipConfirmed(res.receipt);
       if (liveGift) {
         playSentGift({
@@ -523,13 +556,15 @@ function TipModalBody({
                   )}
                 </div>
               ) : undefined}
-              gifts={liveGift ? {
+              gifts={gifts ? {
                 tiers: GIFT_LADDER,
                 nameOf: (tier) => t(tier.labelKey, tier.name),
                 amountOf: (tier) => (directToken ? Math.max(MIN_DIRECT_TIP, Math.round(tier.min * DHB_PRELISTING_USD * 100) / 100) : tier.min),
                 tierOf: (value) => tierFromAmount(directToken ? Math.round(value / DHB_PRELISTING_USD) : value),
                 priceOf: directToken ? (tier) => `${(Math.round(tier.min * DHB_PRELISTING_USD * 100) / 100).toLocaleString()} ${directToken.symbol}` : undefined,
-                plays: (tier) => t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(tier.labelKey, tier.name) }),
+                plays: (tier) => liveGift
+                  ? t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(tier.labelKey, tier.name) })
+                  : t('tip.sendsGift', 'Sends {{tier}}', { tier: t(tier.labelKey, tier.name) }),
               } : undefined}
               amounts={directToken ? DIRECT_LADDER : QUICK_AMOUNTS}
               amount={amount}
@@ -594,7 +629,7 @@ function TipModalBody({
                         open={open && stage === 'buy'}
                         onClose={done}
                         onFunded={() => { void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] }); done(); }}
-                        returnTo={liveGift ? 'gift' : t('tip.title', 'Tip')}
+                        returnTo={gifts ? 'gift' : t('tip.title', 'Tip')}
                       />
                     </Suspense>
                   ),

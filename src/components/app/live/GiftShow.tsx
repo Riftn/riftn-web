@@ -12,7 +12,9 @@
  * middle of a dimmed picture, with who sent it in a glass banner on top,
  * instead of in the bottom corner they were laid out for on a phone.
  *
- * One plays at a time, in the order they arrive. Nothing here takes a tap.
+ * One plays at a time, in the order they arrive. The small gifts (100 to 900)
+ * are apart from that: each is one icon that flies up from the heart button the
+ * moment it lands, on a canvas of its own. Nothing here takes a tap.
  * A gift plays in full for everyone, also on a device set to show less motion:
  * with nothing on screen a paid gift reads as broken.
  */
@@ -49,6 +51,28 @@ function streamerPoint(canvas: HTMLElement): { x: number; y: number } | undefine
   return undefined;
 }
 
+/**
+ * The middle of the heart button that belongs to `canvas`, in its own px. A
+ * feed's button sits in the row under the picture: the flight then starts at
+ * the picture's foot, right above it.
+ */
+function heartPoint(canvas: HTMLElement): { x: number; y: number } | undefined {
+  const base = canvas.getBoundingClientRect();
+  if (!base.width || !base.height) return undefined;
+  let best: { x: number; y: number; d: number } | undefined;
+  document.querySelectorAll<HTMLElement>('[data-live-like]').forEach((button) => {
+    const r = button.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const x = r.left + r.width / 2 - base.left;
+    const y = r.top + r.height / 2 - base.top;
+    const d = Math.hypot(x - base.width, y - base.height);
+    // Beside the picture or far from its foot is another live's button.
+    if (x < 0 || x > base.width || y < base.height / 2 || y > base.height + 120) return;
+    if (!best || d < best.d) best = { x, y, d };
+  });
+  return best && { x: best.x, y: best.y };
+}
+
 /** How far down the banner starts: below a site bar that floats over the top of the player. */
 function bannerTop(canvas: HTMLElement): number {
   const rest = 16;
@@ -63,6 +87,9 @@ function bannerTop(canvas: HTMLElement): number {
   return below < base.height * 0.3 ? Math.max(rest, below) : rest;
 }
 
+/** The drawing file, with one more try if it did not arrive: a dropped connection must not cost a gift. */
+const fetchEngine = () => loadGiftEngine().then(mod => mod ?? new Promise<void>(r => setTimeout(r, 1200)).then(loadGiftEngine));
+
 export function GiftShow({ items, lift = 0, boxed = false, named = false, className }: {
   items: GiftCelebration[];
   /** px covered at the foot of the player, which the small gifts clear. */
@@ -74,6 +101,8 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, classN
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const smallCanvas = useRef<HTMLCanvasElement>(null);
+  const flights = useRef(new Set<{ stop(): void }>());
   const seen = useRef(new Set<string>());
   const waiting = useRef<GiftCelebration[]>([]);
   const banner = useRef<HTMLDivElement>(null);
@@ -86,7 +115,10 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, classN
 
   useEffect(() => {
     alive.current = true;
+    const air = flights.current;
     return () => {
+      air.forEach(flight => flight.stop());
+      air.clear();
       alive.current = false;
       waiting.current = [];
       playing.current?.stop();
@@ -94,12 +126,26 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, classN
     };
   }, []);
 
+  const fly = (key: string) => {
+    void fetchEngine().then(mod => {
+      const el = smallCanvas.current;
+      if (!alive.current || !el || !mod) return;
+      const flight = mod.flySmall(el, key, { from: heartPoint(el) });
+      flights.current.add(flight);
+      void flight.done.then(() => flights.current.delete(flight));
+    });
+  };
+
   useEffect(() => {
     const fresh = items.filter(item => !seen.current.has(item.id));
     if (!fresh.length) return;
     for (const item of fresh) seen.current.add(item.id);
     if (seen.current.size > 200) seen.current = new Set(items.map(item => item.id));
-    for (const item of fresh) waiting.current.push(item);
+    for (const item of fresh) {
+      // A stream overlay's box has no heart button: a small gift takes its turn there.
+      if (item.tier.small && !boxed) fly(item.tier.key);
+      else waiting.current.push(item);
+    }
     if (waiting.current.length > MAX_WAITING) waiting.current.splice(0, waiting.current.length - MAX_WAITING);
 
     const next = () => {
@@ -110,8 +156,7 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, classN
       // Held from here, so a second gift landing while the file loads waits its turn.
       const slot = { stop() {} };
       playing.current = slot;
-      // One more try for a file that did not arrive: a dropped connection must not cost this gift.
-      void loadGiftEngine().then(mod => mod ?? new Promise<void>(r => setTimeout(r, 1200)).then(loadGiftEngine)).then(mod => {
+      void fetchEngine().then(mod => {
         if (!alive.current || playing.current !== slot) return;
         const key = job.tier.key;
         if (!mod || !mod.GIFT_SECONDS[key]) { playing.current = null; return next(); }
@@ -150,6 +195,7 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, classN
 
   return (
     <>
+      <canvas ref={smallCanvas} aria-hidden data-live-small-gifts className={cn('pointer-events-none absolute inset-0 z-30 h-full w-full', className)} />
       <canvas ref={canvas} aria-hidden data-live-gift-show className={cn('pointer-events-none absolute inset-0 z-30 h-full w-full', className)} />
       <div
         ref={banner}

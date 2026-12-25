@@ -25,6 +25,7 @@ import EyeOff from "@/components/ui/cut-icons/hidden";
 
 import { NoticeGate } from './NoticeGate';
 import { useMatureContent } from '@/hooks/use-mature-content';
+import { useMatureWarning } from '@/lib/mature-warning-pref';
 import type { ContentRating } from '@/lib/api/dehub/types';
 
 /**
@@ -35,12 +36,13 @@ import type { ContentRating } from '@/lib/api/dehub/types';
  */
 export function useMatureGate(contentRating?: ContentRating) {
   const { showMatureContent } = useMatureContent();
+  const [warnFirst] = useMatureWarning();
   const [revealed, setRevealed] = useState(false);
 
   const reveal = useCallback(() => setRevealed(true), []);
 
   return {
-    isGated: contentRating === 'mature' && !showMatureContent && !revealed,
+    isGated: contentRating === 'mature' && (!showMatureContent || warnFirst) && !revealed,
     reveal,
   };
 }
