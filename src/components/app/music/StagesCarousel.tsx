@@ -1,4 +1,5 @@
 import { fetchStageRecordings, hasStageRecording, searchStageRecordings } from '@/lib/stage-recordings';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Stages Carousel for Music Feed
@@ -50,7 +51,7 @@ interface StagesCarouselProps {
   onOpenStages: () => void;
 }
 
-function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClick: () => void; wide?: boolean }) {
+const StageCard = walledRow(function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClick: () => void; wide?: boolean }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const totalListeners = (space.speaker_count || 1) + (space.listener_count || 0);
@@ -129,7 +130,7 @@ function StageCard({ space, onClick, wide = false }: { space: AudioSpace; onClic
       </div>
     </button>
   );
-}
+}, (props) => props.space, 'StageCard');
 
 export function StagesCarousel({ onOpenStages }: StagesCarouselProps) {
   const { t: _copy } = _useCopy();

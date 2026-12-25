@@ -1,4 +1,5 @@
 import { tokenLabel } from '@/lib/token-label';
+import { walledRow } from '@/components/ErrorBoundary';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -19,7 +20,7 @@ const TYPE_ICON: Record<WorkJobType, ThemeIconKey> = {
   contract: 'command',
 };
 
-export function JobCard({ job }: { job: WorkJob }) {
+export const JobCard = walledRow(function JobCard({ job }: { job: WorkJob }) {
   const { t } = useTranslation();
   const isBoosted = job.boost_expires_at && new Date(job.boost_expires_at) > new Date();
   const deadline = job.deadline ? new Date(job.deadline).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
@@ -64,4 +65,4 @@ export function JobCard({ job }: { job: WorkJob }) {
       </div>
     </div>
   );
-}
+}, (props) => props.job, 'JobCard');

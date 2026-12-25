@@ -1,5 +1,5 @@
 html:has(.square){scrollbar-gutter:auto}
-.square{position:fixed;inset:0;background:#0a1126;color:#fff;font:500 14px/1.4 Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;--top:max(env(safe-area-inset-top),12px);--base:max(env(safe-area-inset-bottom),16px);--side:max(env(safe-area-inset-left),12px);--pane:#0b1226e6;--door:url(/square/door.webp);--line:#ffffff1f}
+.square{position:fixed;inset:0;background:#0a1126;color:#fff;font:500 14px/1.4 Manrope,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;--top:max(env(safe-area-inset-top),12px);--base:max(env(safe-area-inset-bottom),16px);--side:max(env(safe-area-inset-left),12px);--pane:#0b1226e6;--door:url(/square/door-wide.webp);--line:#ffffff1f}
 .square-world,.square-world canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:0;display:block}
 .square button,.square input{font:inherit;color:inherit}
 .square button{cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0;transition:transform .12s,background-color .15s}
@@ -11,12 +11,17 @@ html:has(.square){scrollbar-gutter:auto}
 .square .square-main{min-height:44px;padding:0 18px;border-radius:10px;background:#fff;color:#0b0b0d;font-weight:600}
 .square-panel,.square-top,.square-feel,.square .square-chat-open{background:var(--pane);border:1px solid var(--line)}
 
-.square-gate{position:absolute;inset:0;display:grid;align-items:end;justify-items:center;padding:calc(var(--top) + 56px) 20px calc(var(--base) + 24px);background:linear-gradient(#0a112699,#0a112600 16% 44%,#0a1126a6 64%,#0a1126f2 88%),var(--door) 50% 62%/cover}
-.square-door{position:absolute;inset:0;background:linear-gradient(#0a11264d,#0a112699),var(--door) 50% 62%/cover;transition:opacity .9s ease-out,visibility 0s .9s}
-.square-door[data-up]{opacity:0;visibility:hidden}
+.square-gate{position:absolute;inset:0;display:grid;align-items:end;justify-items:center;padding:calc(var(--top) + 56px) 20px calc(var(--base) + 24px);background:linear-gradient(#0a112699,#0a112600 16% 60%,#0a1126b3)}
+.square-show{position:absolute;inset:0;background:var(--door) 50% 62%/cover}
+.square-show video{width:100%;height:100%;object-fit:cover;object-position:50% 62%;opacity:0;transition:opacity .4s linear}
+.square-show video[data-on]{opacity:1}
+.square-door{position:absolute;inset:0;background:linear-gradient(#0a11264d,#0a112699)}
+.square-show[data-up],.square-door[data-up]{opacity:0;visibility:hidden;transition:opacity .9s ease-out,visibility 0s .9s}
 .square-door b{position:absolute;left:50%;bottom:calc(var(--base) + 190px);width:180px;height:3px;margin-left:-90px;border-radius:2px;background:#ffffff40;overflow:hidden}
 .square-door i{display:block;height:100%;background:#fff;transform-origin:0 50%;transition:transform .3s ease-out}
-.square-gate>div{display:grid;gap:14px;justify-items:center;text-align:center;max-width:440px}
+.square-gate>div{position:relative;isolation:isolate;display:grid;gap:14px;justify-items:center;text-align:center;max-width:440px}
+/* A shade behind the words only, so the crowd beside them stays bright. It grows with them. */
+.square-gate>div:before{content:'';position:absolute;z-index:-1;inset:-90px -210px -110px;background:radial-gradient(closest-side,#0a1126eb 45%,#0a1126a6 68%,#0a112600)}
 .square-gate h1{font-size:32px;line-height:1.15;font-weight:800;margin:0;text-wrap:balance}
 .square-gate p{font-size:15px;color:#dfe5f7;margin:0;text-wrap:pretty}
 .square-gate .square-main{min-width:200px;font-size:15px}
@@ -91,7 +96,6 @@ html:has(.square){scrollbar-gutter:auto}
   .square-stick span{width:46px;height:46px;border-radius:50%;background:#ffffff4d;border:1px solid #ffffff80;transform:translate(var(--dx,0),var(--dy,0))}
 }
 @media(max-width:700px){
-  .square-gate,.square-door{background-position:0 0,27% 0}
   .square-feel{width:calc(100% - 24px);justify-content:space-between}
   .square-feel button{flex:1;min-width:0}
   .square .square-dress{flex:none;padding:0 10px;font-size:13px}
@@ -113,4 +117,4 @@ html:has(.square){scrollbar-gutter:auto}
   .square .square-offer{bottom:calc(var(--base) + 190px)}
 }
 @media(max-height:520px){.square-host{top:calc(var(--top) + 52px);bottom:auto;max-height:calc(100% - 80px);overflow:auto}.square-mirror{height:150px}.square-mirror canvas{margin-left:-50px}.square-mirror:not([data-back]) canvas{transform-origin:50px 50%}.square-chat{max-height:52%}}
-@media (min-width:900px){.square{--door:url(/square/door-wide.webp)}}
+@media (orientation:portrait){.square{--door:url(/square/door-tall.webp)}.square-gate{background:linear-gradient(#0a112699,#0a112600 16% 48%,#0a1126a6 66%,#0a1126f2 90%)}.square-gate>div:before{content:none}.square-show,.square-show video{background-position:50% 40%;object-position:50% 40%}}

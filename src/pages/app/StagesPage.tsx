@@ -1,4 +1,5 @@
 import { stageRoomLabel, stageTopicLabel, stageHeadcount } from '@/i18n/stage-room-copy';
+import { walledRow } from '@/components/ErrorBoundary';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { fetchStageRecordings, hasStageRecording } from '@/lib/stage-recordings';
 import { countdownParts, useMinuteTick } from '@/lib/schedule/countdown';
@@ -89,7 +90,7 @@ const HOSTING_TAB: StagesTabDef = { icon: Mic, labelKey: 'stages.tabHosting', va
  * StageCoverArt) in a consistent 16:9 frame. Without a cover the card shows
  * the stage's generated poster (GeneratedStageCover).
  */
-function ScheduledStageCard({
+const ScheduledStageCard = walledRow(function ScheduledStageCard({
   space,
   isHost,
   isBusy,
@@ -230,7 +231,7 @@ function ScheduledStageCard({
       </div>
     </div>
   );
-}
+}, (props) => props.space, 'ScheduledStageCard');
 
 function ColourfulLiveArt() {
   const id = useId();
@@ -266,7 +267,7 @@ function ColourfulLiveArt() {
   );
 }
 
-function LiveStageCard({
+const LiveStageCard = walledRow(function LiveStageCard({
   space,
   isCurrent,
   isLoading,
@@ -404,7 +405,7 @@ function LiveStageCard({
       )}
     </article>
   );
-}
+}, (props) => props.space, 'LiveStageCard');
 
 export default function StagesPage() {
   const { t: _copy } = _useCopy();

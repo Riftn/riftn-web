@@ -59,6 +59,9 @@ export function raise(poses: Float32Array, joints: number, tall: number, sex: 0 
   return [at, count, rate, 0];
 }
 
+/** For a vertex shader that knows the `time`: which two recorded poses a move is between right now, and how far. */
+export const pose = `vec3 pose(vec4 move) { float f = mod((time - move.w) * move.z, move.y), f0 = floor(f); return vec3(move.x + f0, move.x + mod(f0 + 1., move.y), f - f0); }`;
+
 /** Which rows of moves have a lit screen in front of a face, and how high and how far out it is held. */
 export const glows = (spans: Record<'phone' | 'film', Span>[]) => spans.flatMap(({ phone, film }) => [new T.Vector4(phone[0], phone[0] + phone[1], 1.24, 0.27), new T.Vector4(film[0], film[0] + film[1], 1.86, 0.4)]);
 
@@ -70,8 +73,8 @@ export function phones(scene: T.Scene, shared: Record<string, T.IUniform>, most:
   const material = new T.ShaderMaterial({
     uniforms: { ...shared, spots: { value: held.map(({ wrist, along, palm }) => wrist.clone().addScaledVector(along, 0.1).addScaledVector(palm, 0.034)) }, ways: { value: held.map(({ along, palm, side }) => new T.Matrix3().setFromMatrix4(new T.Matrix4().makeBasis(side, along, palm))) } },
     vertexShader: `uniform vec3 spots[2]; uniform mat3 ways[2]; attribute vec3 hold;
-      uniform sampler2D moves, rows; uniform float tall;
-      vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(hold.x)), 0); }
+      uniform sampler2D moves, rows; uniform float tall, time;
+      vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(hold.x)), 0); } ${pose}
       vec3 grip(vec3 pose, vec3 from) {
         ivec2 a = ivec2(${HAND * 2}, int(pose.x)), b = ivec2(${HAND * 2}, int(pose.y)), next = ivec2(1, 0); vec4 q = texelFetch(moves, a, 0), r = texelFetch(moves, b, 0);
         q = normalize(mix(q, dot(q, r) < 0. ? -r : r, pose.z)); return from + 2. * cross(q.xyz, cross(q.xyz, from) + q.w * from) + mix(texelFetch(moves, a + next, 0).xyz, texelFetch(moves, b + next, 0).xyz, pose.z) * tall;
@@ -79,7 +82,7 @@ export function phones(scene: T.Scene, shared: Record<string, T.IUniform>, most:
       varying vec2 vUv; varying vec3 vAt, vHolo, vOwner; varying float vFace, vKind, vSeed;
       void main() {
         int own = int(hold.y + .5), kind = own / 2, sex = own - kind * 2; mat3 way = ways[sex]; vec4 stand = cell(0);
-        vec3 at = grip(cell(1).xyz, spots[sex] + way * position * hold.z);
+        vec3 at = grip(pose(cell(1)), spots[sex] + way * position * hold.z);
         float c = cos(stand.z), s = sin(stand.z); at = mat3(c, 0., -s, 0., 1., 0., s, 0., c) * at * stand.w + vec3(stand.x, 0., stand.y);
         vUv = uv; vAt = at; vFace = normal.z; vKind = float(kind); vHolo = cell(5).rgb; vSeed = fract(hold.x * .618); vOwner = vec3(stand.x, clamp(cameraPosition.y, 0., 1.7), stand.y);
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);

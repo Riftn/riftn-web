@@ -13,6 +13,7 @@
  */
 
 import { useNavigate } from 'react-router-dom';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation } from 'react-i18next';
 import { formatRelativeTime } from '@/i18n/date-locale';
 import { Headphones } from 'lucide-react';
@@ -28,7 +29,7 @@ import { formatCount } from '@/lib/format-count';
 import { stageDuration } from '@/lib/stage-recordings';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
 import { PersonName } from '@/components/app/person/PersonName';
-export function PastStageCard({ space, className }: { space: AudioSpace; className?: string }) {
+export const PastStageCard = walledRow(function PastStageCard({ space, className }: { space: AudioSpace; className?: string }) {
   const { i18n } = useTranslation();
   const endedAt = space.ended_at && Number.isFinite(Date.parse(space.ended_at)) ? space.ended_at : null;
   const navigate = useNavigate();
@@ -107,6 +108,6 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
       </div>
     </button>
   );
-}
+}, (props) => props.space, 'PastStageCard');
 
 export default PastStageCard;

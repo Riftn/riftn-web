@@ -570,7 +570,9 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     loadingOlderRef.current = true;
     setLoadingOlder(true);
     try {
-      const page = await getLiveChatMessagePage(roomId, { limit: pageSize, before: oldest.id, signedIn: authRef.current });
+      // Reading back takes more at a time than opening the room does; a guest's one older page keeps its size.
+      const limit = authRef.current ? Math.round(pageSize * 1.5) : pageSize;
+      const page = await getLiveChatMessagePage(roomId, { limit, before: oldest.id, signedIn: authRef.current });
       if (page.signInRequired) {
         setSignInWall(true);
         setHasOlder(false);
