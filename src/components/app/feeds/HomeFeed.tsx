@@ -20,7 +20,7 @@ import { useFirstInteraction } from '@/hooks/use-boot-settled';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { useFeedAhead } from '@/hooks/use-feed-ahead';
 import { useScrollParkedPointer } from '@/hooks/use-scroll-parked-pointer';
-import { estimateDesktopRow } from '@/lib/feed-row-estimate';
+import { estimateDesktopRow, estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { isFirstVisibleFeedCard } from '@/lib/feed-first-card';
 import { visibleFeedTokenIds } from '@/lib/feed-visible-counts';
 import { isShortsPhoto, shortsPhotoMedia } from '@/lib/shorts-photos';
@@ -2058,7 +2058,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // Desktop can show a row of cards. On narrow screens let viewport
   // observation mount the next cards after the first one commits.
   const desktopFeed = wideFeed;
-  useFeedAhead(listedItems, desktopFeed && isHomeActive && railsEnabled);
+  useFeedAhead(listedItems, (desktopFeed || isPhoneFeed()) && isHomeActive && railsEnabled);
   const feedRootRef = useRef<HTMLDivElement>(null);
   useScrollParkedPointer(feedRootRef);
   const renderFeedItem = (item: FeedItemType, index: number, section: 'optimistic' | 'pinned' | 'feed' = 'feed', beforeShorts = false, afterShorts = false) => {
@@ -2132,7 +2132,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     return (
       <WindowedFeedItem
         key={key}
-        eager={eager} estimatedHeight={desktopFeed && colCount <= 1 && item.type !== 'ad' ? estimateDesktopRow(item) : parseInt(intrinsicH, 10)}
+        eager={eager} estimatedHeight={colCount > 1 || item.type === 'ad' ? parseInt(intrinsicH, 10)
+          : desktopFeed ? estimateDesktopRow(item) : isPhoneFeed() ? estimatePhoneRow(item) : parseInt(intrinsicH, 10)}
         // A card arriving with a new page eases in once (the slot outlives
         // windowing, so scrolling back never replays it). Single column only:
         // masonry re-packs columns and would replay it.

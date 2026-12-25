@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { estimateDesktopRow } from '@/lib/feed-row-estimate';
+import { estimateDesktopRow, estimatePhoneRow } from '@/lib/feed-row-estimate';
 import { noteImageSizes } from '@/lib/image-size-hints';
 import { useScrollParkedPointer } from '@/hooks/use-scroll-parked-pointer';
 import { useRef } from 'react';
@@ -40,6 +40,64 @@ describe('height of a post before it is drawn', () => {
     const text = (content: string) => estimateDesktopRow({ type: 'post', data: { content } as TextPost });
     expect(text('one\ntwo')).toBeGreaterThan(text('one'));
     expect(text('line\n'.repeat(40))).toBe(text('line\n'.repeat(80)));
+  });
+});
+
+describe('height of a post before it is drawn on a phone', () => {
+  beforeEach(() => { vi.stubGlobal('innerWidth', 393); vi.stubGlobal('innerHeight', 852); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const off = (row: Parameters<typeof estimatePhoneRow>[0], real: number) => Math.abs(estimatePhoneRow(row) - real);
+  const post = (content: string, extra = {}) => ({ type: 'post' as const, data: { content, ...extra } as TextPost });
+  const video = (title: string, extra = {}) => ({ type: 'video' as const, data: { title, storedAspect: 0.5625, ...extra } as VideoItem });
+  const image = (file: string, extra = {}) => ({ type: 'image' as const, data: { image: `https://cdn/x/${file}`, ...extra } as ImagePost });
+
+  // Real cards measured on riftn.com at 393x852.
+  it('lands within a few pixels of the real card', () => {
+    noteImageSizes([{ imageSizes: [{ f: 'upright.jpg', w: 800, h: 1000 }, { f: 'low.jpg', w: 1500, h: 1000 }] }]);
+    expect(off(post('Good morning everyone'), 183)).toBeLessThan(6);
+    expect(off(post('A second line starts once the words no longer fit beside each other.'), 206)).toBeLessThan(6);
+    expect(off(video('A clip with a short name'), 642)).toBeLessThan(6);
+    expect(off(video('Wide one', { storedAspect: 16 / 9 }), 371)).toBeLessThan(6);
+    expect(off(image('upright.jpg', { description: 'One line' }), 614)).toBeLessThan(6);
+    expect(off(image('low.jpg', { description: 'One line', repostCount: 1 }), 433)).toBeLessThan(6);
+  });
+
+  it('stops at the same line as the caption, and leaves room for its button', () => {
+    expect(off(post('word '.repeat(200)), 320)).toBeLessThan(6);
+    expect(estimatePhoneRow(post('word '.repeat(200)))).toBe(estimatePhoneRow(post('word '.repeat(900))));
+  });
+
+  it('makes room for the card under a link', () => {
+    expect(estimatePhoneRow(post('Read this https://example.com/a')) - estimatePhoneRow(post('Read this'))).toBeGreaterThan(200);
+  });
+
+  it('is worked out again when the phone is turned', () => {
+    const clip = video('Wide one', { storedAspect: 16 / 9 });
+    const upright = estimatePhoneRow(clip);
+    vi.stubGlobal('innerWidth', 600);
+    expect(estimatePhoneRow(clip)).toBeGreaterThan(upright);
+  });
+});
+
+describe('Show more under a long caption', () => {
+  let report: (() => void) | undefined;
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { report = cb; } observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(60);
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  it('is there in the frame that measures the text, and stays while a translation lands', async () => {
+    const { FeedCaptionExpander } = await import('@/components/app/cards/FeedCaptionExpander');
+    const view = render(<FeedCaptionExpander textKey="hola"><p>hola</p></FeedCaptionExpander>);
+    const button = () => view.container.querySelector('[data-caption-more]');
+    expect(button()).toBeNull();
+    // Outside act(), as the browser calls it: drawn by the time it returns.
+    report!();
+    expect(button()).not.toBeNull();
+    view.rerender(<FeedCaptionExpander textKey="hello"><p>hello</p></FeedCaptionExpander>);
+    expect(button()).not.toBeNull();
   });
 });
 

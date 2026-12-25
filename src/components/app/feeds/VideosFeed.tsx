@@ -1,6 +1,7 @@
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { topicLabel } from '@/lib/topic-label';
 import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
 import { scrollDocumentTo } from '@/lib/document-scroll';
@@ -937,7 +938,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
                   data-cinematic={viewMode === 'list' ? undefined : 'video'}
                   data-cinematic-first={index === 0 && viewMode !== 'list' ? '' : undefined}
                   className={viewMode === 'list' ? undefined : "rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3"}
-                  eager={index < 3} estimatedHeight={viewMode === 'list' ? 330 : 520}
+                  eager={index < 3} estimatedHeight={viewMode === 'list' ? 330 : isPhoneFeed() ? estimatePhoneRow({ type: 'video', data: video }) : 520}
                   vanishOnDislike={video.id}
                 >
                   {viewMode === 'list' ? (

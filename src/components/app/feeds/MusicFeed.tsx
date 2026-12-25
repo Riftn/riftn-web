@@ -2,6 +2,7 @@ import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceMusicArtists } from './spaceMusicArtists';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import '@/components/app/audio/audio-studio.css';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation, useTranslation as _useCopy } from 'react-i18next';
@@ -429,7 +430,7 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
           key={video.id}
           data-feed-item
           className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3"
-          eager={index < 3} estimatedHeight={520}
+          eager={index < 3} estimatedHeight={isPhoneFeed() ? estimatePhoneRow({ type: 'video', data: video }) : 520}
           vanishOnDislike={video.id}
         >
           <CardFrost />
