@@ -1,0 +1,65 @@
+/**
+ * Boot-path side of the measured page placeholders. PageBones and the shapes
+ * for this screen size are lazy, fetched when the browser is first idle or by
+ * the first placeholder that needs them. Until they land the placeholder is
+ * blank: showing a generic shape first meant every cold open drew one layout,
+ * then another, then the page.
+ */
+import { createContext, useContext, useEffect, useReducer, type ComponentType, type ReactNode } from 'react';
+import { isPhoneWelcome, isWelcomeFocused } from '@/hooks/use-welcome-focus';
+
+type Kit = typeof import('./PageBones');
+let kit: Kit | null = null;
+let failed = false;
+let asked: Promise<void> | null = null;
+
+function load(): Promise<void> {
+  asked ??= import('./PageBones')
+    .then(async (m) => { await m.loadBones(); kit = m; failed = false; })
+    .catch(() => { failed = true; asked = null; });
+  return asked;
+}
+if (typeof document !== 'undefined' && document.documentElement.hasAttribute('data-boot-page')) {
+  // The site was opened on a page that waits in its own shape (index.html): ask now, not once React has drawn.
+  void load();
+} else if (typeof window !== 'undefined' && !isPhoneWelcome() && !isWelcomeFocused()) {
+  const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  if (idle) idle(() => void load(), { timeout: 4000 }); else window.setTimeout(() => void load(), 2500);
+}
+
+/** Loaded kit, null while on its way, false when it could not be fetched. */
+function useKit(): Kit | null | false {
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    if (kit) return;
+    let alive = true;
+    void load().then(() => { if (alive) redraw(); });
+    return () => { alive = false; };
+  }, []);
+  return kit ?? (failed ? false : null);
+}
+
+/** Holds the page's height while its shapes are fetched. */
+const Blank = () => <div data-page-bones-wait aria-hidden="true" className="invisible min-h-[100dvh] w-full" />;
+
+/** A cached page's placeholder: its measured shapes, or `fallback` for a page with none. */
+export function withPageBones(page: string, Fallback: ComponentType): ComponentType {
+  function BonesSkeleton() {
+    const ready = useKit();
+    if (ready === null) return <Blank />;
+    return ready ? <ready.PageBones page={page} fallback={Fallback} /> : <Fallback />;
+  }
+  BonesSkeleton.displayName = `PageBones(${page})`;
+  return BonesSkeleton;
+}
+
+/** The same for a page with its own route, found by its address. */
+export function RouteBones({ pathname, fallback: Fallback }: { pathname: string; fallback: ComponentType }): ReactNode {
+  const ready = useKit();
+  if (ready === null) return <Blank />;
+  return ready ? <ready.RoutePageBones pathname={pathname} fallback={Fallback} /> : <Fallback />;
+}
+
+/** True inside AppLayout's main column, where a page's own placeholder belongs. */
+export const InAppShellContext = createContext(false);
+export const useInAppShell = () => useContext(InAppShellContext);
