@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Delite objave, videoposnetke, povezave in citate od koderkoli na Riftn in spremljajte obvestila."
+  },
+  "riftIt": {
+    "message": "Na Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Deli na Riftn"
+  },
+  "riftThisPage": {
+    "message": "Deli to stran"
+  },
+  "openRiftn": {
+    "message": "Odpri Riftn"
+  },
+  "unread": {
+    "message": "Neprebrana obvestila: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Prijavite se na riftn.com, da vidite obvestila."
+  }
+}
