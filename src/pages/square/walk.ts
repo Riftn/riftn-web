@@ -1,9 +1,10 @@
 import * as T from 'three';
-import { crowd, loadCrowd } from './crowd';
+import { crowd, hangCrowd, loadCrowd } from './crowd';
+import { taken } from './files';
 import { heading, nearest, settle } from './ground';
 import { looks, pace } from './pace';
 import { evening } from './sound';
-import { loadWorld, world, type Quality } from './world';
+import { hangWorld, loadWorld, world, type Quality } from './world';
 import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
 type Report = { near: (corner: number, away: number) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
@@ -11,6 +12,8 @@ export type Tag = { n: number; x: number; y: number; size: number };
 type Words = Parameters<typeof world>[4];
 const touch = () => matchMedia('(pointer: coarse)').matches;
 type Files = [Awaited<ReturnType<typeof loadWorld>>, Awaited<ReturnType<typeof loadCrowd>>];
+/** The files are the first part of the loading bar, handing them to the graphics card is the rest. */
+const FETCHED = 0.65;
 let files: Promise<Files> | null = null, tell: (share: number) => void = () => {}, share = 0;
 /** Fetches the square once, ahead of time if there is a chance to. told hears how much has arrived. Phones get the smaller pictures. */
 export function loadSquare(told = tell) {
@@ -18,7 +21,7 @@ export function loadSquare(told = tell) {
   if (files) tell(share);
   else {
     const small = touch() || innerWidth < 900; let got = 0, all = 0; share = 0;
-    const count = <P,>(file: Promise<P>) => { all++; return file.then(value => { tell(share = ++got / all); return value; }); };
+    const count = <P,>(file: Promise<P>) => { all++; return file.then(value => { tell(share = ++got / all * FETCHED); return value; }); };
     files = Promise.all([loadWorld(small, count), loadCrowd(small, count)]);
     files.catch(() => { files = null; });
   }
@@ -34,18 +37,14 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   // The picture is smoothed where it is drawn, so the canvas itself needs no help.
   const renderer = new T.WebGLRenderer({ antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   renderer.toneMapping = T.NoToneMapping; renderer.info.autoReset = false;
+  // Asking after mistakes makes everything wait for the answer.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const canvas = renderer.domElement; canvas.tabIndex = -1; host.append(canvas);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(58, 1, 0.1, 900);
   // A graphics card of its own has the memory for more. One that lives in the processor shares the computer's, and that is what runs out first.
   const pen = renderer.getContext(), told = pen.getExtension('WEBGL_debug_renderer_info'), strong = fine && /nvidia|geforce|radeon (rx|pro)|apple m\d/i.test(String(pen.getParameter(told ? told.UNMASKED_RENDERER_WEBGL : pen.RENDERER)));
   const quality: Quality = { fine, mirror: strong ? 0.5 : fine ? 0.42 : weak ? 0.22 : 0.34, rest: !strong, samples: strong ? 4 : 2, bloom: fine ? 6 : 5 }, most = strong ? 5.5e6 : 2.3e6;
-  const place = world(scene, renderer, corners, quality, words, stuff), people = crowd(scene, renderer, crowdData, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 });
-  let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6), me = 0, stage = -1, close = -1, dead = false, paused = false;
-  const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
-  const stop = new AbortController(), on = { signal: stop.signal };
-  const sound = evening(); let company = 0, counted = 0;
-  place.hear((at, crackles, after) => sound?.shell(at.x, at.y, at.z, crackles, after));
-
+  let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6);
   const size = () => {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
@@ -53,6 +52,17 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     camera.aspect = w / h; camera.fov = w < h ? 70 : 58; camera.updateProjectionMatrix();
   };
   const watch = new ResizeObserver(size); watch.observe(host); size();
+
+  // One thing after the other, so that the loading picture keeps moving and nothing stands still once you are in.
+  let laid = 0; const bar = (part: number) => tell(share = FETCHED + (1 - FETCHED) * part), one = () => bar(++laid / (stuff.stones.length + crowdData.pictures.length) * 0.6);
+  const hung = await hangWorld(renderer, stuff, strong ? 8 : 4, one), dressed = await hangCrowd(renderer, crowdData, one);
+  const place = world(scene, renderer, corners, quality, words, hung); await taken(renderer);
+  const people = crowd(scene, dressed, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 });
+  let me = 0, stage = -1, close = -1, dead = false, paused = false;
+  const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
+  const stop = new AbortController(), on = { signal: stop.signal };
+  const sound = evening(); let company = 0, counted = 0;
+  place.hear((at, crackles, after) => sound?.shell(at.x, at.y, at.z, crackles, after));
 
   addEventListener('keydown', event => {
     if (paused || event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement)?.closest?.('input,textarea,[role=dialog]')) return;
@@ -164,7 +174,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     // The first moments are spent handing over pictures and say nothing about the rest.
     stuck = ms < 100 ? 0 : stuck + 1; if (clock > 2 && (!stuck || stuck > 3)) keep(ms);
   };
-  await place.ready(camera);
+  await taken(renderer); await place.ready(camera, part => bar(0.6 + 0.4 * part));
+  frame(0); await taken(renderer);
   renderer.setAnimationLoop(loop);
 
   return {

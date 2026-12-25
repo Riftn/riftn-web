@@ -1339,9 +1339,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                 <PeekPicture show={first?.activity?.show} cover={cover} face={face ?? null} />
                 <span data-sv-peek-words>
                   <CardTag kind={kind} />
-                  {kind === 'jackpot'
-                    ? <><b dir="auto">{detail}</b><small>{nameOf(e.author)}</small></>
-                    : <><b dir="auto">{(first?.activity && peekTitle(first.activity)) || nameOf(e.author)}</b>{detail && <small>{detail}</small>}</>}
+                  <b dir="auto">{(first?.activity && peekTitle(first.activity)) || nameOf(e.author)}</b>
+                  {detail && <small>{detail}</small>}
                 </span>
               </button>
             );

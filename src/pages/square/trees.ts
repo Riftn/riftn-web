@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { FROM, haze, nowhere, type Lights } from './light';
+import { FROM, haze, nowhere, thin, type Lights } from './light';
 import { shine, type Stones } from './stone';
 import { MIRROR } from './crowd';
 
@@ -58,12 +58,18 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `
-      precision highp sampler2DArray; uniform sampler2DArray stones; uniform sampler2D leaves; varying vec3 vPlain, vTurned; varying vec3 vAt; varying vec4 vLeaf; ${haze}
+      precision highp sampler2DArray; uniform sampler2DArray stones, leans; uniform sampler2D leaves; varying vec3 vPlain, vTurned; varying vec3 vAt; varying vec4 vLeaf; ${haze} ${thin}
       void main() {
-        vec3 c; float solid = 1.;
-        if (vLeaf.z < .5) c = texture(stones, vec3(vLeaf.xy, 6.)).rgb * vPlain;
-        else {
-          vec4 leaf = texture2D(leaves, vLeaf.xy); solid = clamp((leaf.a * vLeaf.w - .4) / max(fwidth(leaf.a), .1) + .5, 0., 1.); // a clump seen from its edge would be a blade
+        // Slopes are taken up here, because one taken inside a branch makes some cards run both sides of it for every dot.
+        vec3 c; float solid = 1.; vec2 gx = dFdx(vLeaf.xy), gy = dFdy(vLeaf.xy);
+        if (vLeaf.z < .5) {
+          if (thin(vAt, 1.6, 2.9)) discard;
+          // The lamp in the grass shines up the trunk, so whatever faces down catches it and the cracks stay dark.
+          vec3 on = vec3(vLeaf.xy * 2., 6.), lean = textureGrad(leans, on, gx * 2., gy * 2.).xyz * 2. - 1.; float near = smoothstep(26., 6., distance(cameraPosition, vAt));
+          c = textureGrad(stones, on, gx * 2., gy * 2.).rgb * vPlain * mix(1., clamp(.9 - lean.y * 1.3 + lean.x * .5, .25, 2.2), near);
+        } else {
+          vec2 size = vec2(textureSize(leaves, 0)); float dots = sqrt(max(dot(gx * size, gx * size), dot(gy * size, gy * size)));
+          vec4 leaf = textureGrad(leaves, vLeaf.xy, gx, gy); solid = clamp((leaf.a * vLeaf.w - .4) / clamp(dots * .3, .1, .35) + .5, 0., 1.); // a clump seen from its edge would be a blade
           if (solid < .06) discard;
           c = leaf.rgb * vPlain + dot(leaf.rgb, vec3(.3, .6, .1)) * vTurned;
         }

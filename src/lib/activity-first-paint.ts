@@ -2,7 +2,7 @@
  * How Home's activity row first appears.
  *
  * The row is put together from many lists (lives, stages, lobbies, Stories,
- * mints, events, the jackpot, TV) and each used to add its tiles the moment it
+ * mints, events, TV) and each used to add its tiles the moment it
  * answered, so the row was drawn five or six times in the first seconds and
  * every tile moved. Now it waits for all of them and appears once. A return
  * visit starts from the row that was there last time, and changes once.
@@ -12,7 +12,6 @@ import type { LiveNowItem } from '@/components/app/feeds/LiveNowBar';
 import type { Extra } from '@/components/app/stories/activity';
 import type { GameLobby } from '@/hooks/use-game-lobbies';
 import type { StoryShelfData } from '@/hooks/use-story-shelf';
-import type { ShelfJackpot } from '@/lib/jackpot-shelf';
 import type { ShelfTv } from '@/lib/shelf-tv';
 
 /** Everything the row is drawn from. */
@@ -20,7 +19,6 @@ export interface ActivityRow {
   live: LiveNowItem[];
   rooms: GameLobby[];
   extras: Extra[];
-  jackpot: ShelfJackpot | null;
   tv: ShelfTv | null;
   storiesEnabled: boolean;
   data?: StoryShelfData;
@@ -71,7 +69,7 @@ export function expectedRowLook(desktop: boolean): RowLook {
 }
 
 const anythingIn = (row: ActivityRow) =>
-  row.live.length + row.rooms.length + row.extras.length + (row.data?.shelf.length ?? 0) > 0 || !!row.jackpot || !!row.tv;
+  row.live.length + row.rooms.length + row.extras.length + (row.data?.shelf.length ?? 0) > 0 || !!row.tv;
 
 /**
  * The row to draw: null while there is nothing to show yet, then the saved row

@@ -4,7 +4,7 @@ import { birds, drifting } from './birds';
 import { lanterns } from './lanterns';
 import { bursts } from './bursts';
 import { MIRROR } from './crowd';
-import { open, picture, pile, unpacker, unzip, type Count } from './files';
+import { lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
 import { ground, heading } from './ground';
@@ -35,21 +35,27 @@ export async function loadWorld(small: boolean, count: Count) {
   return { reader, data, light, sky, leaves, stones };
 }
 
+/** Hands the pictures to the graphics card, one at a time. */
+export async function hangWorld(renderer: T.WebGLRenderer, { stones, light, sky, leaves, ...rest }: Awaited<ReturnType<typeof loadWorld>>, sharp: number, next: () => void) {
+  return {
+    ...rest,
+    stones: await pile(renderer, stones.slice(0, LAYERS.length), { color: true, repeat: true, sharp, next }), leans: await pile(renderer, stones.slice(LAYERS.length), { color: false, repeat: true, sharp, next }),
+    fallen: await lay(renderer, light, false), sky: await lay(renderer, sky, false, { wrapS: T.RepeatWrapping, generateMipmaps: false, minFilter: T.LinearFilter }), leaves: await lay(renderer, leaves, true, { anisotropy: 4 }),
+  };
+}
+
 const LAMP = new T.Color(1, 0.6, 0.29), TALL = 3.95;
 
-export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner[], quality: Quality, words: Words, { reader, data, light: fallenArt, sky: skyArt, leaves: leafArt, stones: stoneArt }: Awaited<ReturnType<typeof loadWorld>>) {
+export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner[], quality: Quality, words: Words, { reader, data, stones, leans, fallen, sky, leaves }: Awaited<ReturnType<typeof hangWorld>>) {
   const { fine } = quality, { head: plan, part } = open<Plan>(data), twice = <O extends T.Object3D>(object: O) => { object.traverse(each => each.layers.enable(MIRROR)); return object; };
-  const still = (art: ImageBitmap, color: boolean, more: Partial<T.Texture> = {}) => {
-    const map = new T.Texture(art as unknown as HTMLImageElement); map.flipY = false; map.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace; map.generateMipmaps = true; map.minFilter = T.LinearMipmapLinearFilter; Object.assign(map, more); map.needsUpdate = true; return map;
-  };
-  const shared = { stones: { value: pile(renderer, stoneArt.slice(0, LAYERS.length), { color: true, repeat: true, sharp: quality.samples > 2 ? 8 : 4 }) as T.Texture }, leans: { value: pile(renderer, stoneArt.slice(LAYERS.length), { color: false, repeat: true, sharp: quality.samples > 2 ? 8 : 4 }) as T.Texture }, time: { value: 0 }, clock: { value: new T.Vector2() } };
+  const shared = { stones: { value: stones as T.Texture }, leans: { value: leans as T.Texture }, time: { value: 0 }, clock: { value: new T.Vector2() } };
   const lamps: Lamp[] = plan.lamps.map(([x, z]) => ({ x, y: TALL, z, color: LAMP.clone().multiplyScalar(2.1), reach: 5 }));
   // The lit front of the town hall reaches a good way out over the square.
   lamps.push({ x: 0, y: 8, z: plan.hall + 4, color: LAMP.clone().multiplyScalar(1.8), reach: 14 });
   const light = lights(lamps, corners); scene.background = HAZE;
 
   // ---------------------------------------------------------------- sky
-  const art = { sky: { value: still(skyArt, false, { wrapS: T.RepeatWrapping, generateMipmaps: false, minFilter: T.LinearFilter }) }, time: shared.time };
+  const art = { sky: { value: sky }, time: shared.time };
   /** rough: for the wet ground, which shows it blurred anyway. */
   const above = (rough: boolean) => new T.Mesh(new T.SphereGeometry(400, 48, 24), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, uniforms: art,
@@ -74,7 +80,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
       }`,
   }));
   // Last of all that is solid, so it is only worked out where it shows.
-  [above(false), above(true)].forEach((sky, i) => { sky.renderOrder = 5; sky.layers.set(i ? MIRROR : 0); scene.add(sky); });
+  [above(false), above(true)].forEach((dome, i) => { dome.renderOrder = 5; dome.layers.set(i ? MIRROR : 0); scene.add(dome); });
 
   // ---------------------------------------------------------------- the town hall, the ground, the lamps
   const shape = <G extends T.BufferGeometry>({ points: [at, length, count], index, few }: Shape, geometry: G, rough: G) => {
@@ -88,7 +94,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   };
   const marble = stone('hall', shared, light);
   shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; if (i) hall.layers.set(MIRROR); scene.add(hall); });
-  const where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, fallen = still(fallenArt, false), floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, rest: quality.rest }); scene.add(floor.mesh);
+  const where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, rest: quality.rest }); scene.add(floor.mesh);
   scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, fine }));
   const rise = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) > 1.03 ? 0.16 : 0, lit = nowhere();
   const spread = (name: 'lamp' | 'bench', places: number[][], own: number) => {
@@ -103,7 +109,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     return (x: number, z: number) => { const near = (i: number) => Math.hypot(stand[i * 4] - x, stand[i * 4 + 2] - z) < (fine ? 17 : 11), all = places.map((_, i) => i); close(all.filter(near)); rough(all.filter(i => !near(i))); };
   };
   const props = stone('prop', shared, light); const sorts = [spread('lamp', plan.lamps, 0.25), spread('bench', plan.benches, 0)], sorted = new T.Vector2(1e6, 0);
-  const wood = trees(scene, shared, light, { kinds: plan.kinds, wood: plan.trees, leaves: still(leafArt, true, { anisotropy: 4 }), fine });
+  const wood = trees(scene, shared, light, { kinds: plan.kinds, wood: plan.trees, leaves, fine });
 
   const lawn = grass(scene, shared, light, { fallen, field: where, fine });
 
@@ -205,7 +211,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
       }
     },
     draw(camera: T.PerspectiveCamera, time: number) { floor.reflect(renderer, scene, camera); film.render(scene, camera, time); },
-    ready: (camera: T.PerspectiveCamera) => film.ready(scene, camera),
+    ready: (camera: T.PerspectiveCamera, next: (share: number) => void) => film.ready(scene, camera, next),
     /** The reflections and the glow, for as long as the device can keep up with them. */
     shine(mirror: boolean, glow: boolean) { floor.shine(mirror); film.shine(glow); },
     dispose() { show.dispose(); floor.dispose(); film.dispose(); fallen.dispose(); shared.stones.value.dispose(); shared.leans.value.dispose(); stages.forEach(({ holo }) => holo.dispose()); },

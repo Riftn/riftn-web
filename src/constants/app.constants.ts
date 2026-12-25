@@ -91,8 +91,6 @@ export const NAV_ITEMS: NavItem[] = [
   { icon: Vote, label: 'Governance', path: '/governance' },
   // Decentralized Moderation: community downvotes, bans and ban appeals.
   { icon: Gavel, label: 'Moderation', path: '/moderation' },
-  // The Christmas Jackpot: 1,000 token entry, one winner (pages/app/JackpotPage).
-  { icon: Gift, label: 'Christmas Jackpot', path: '/christmasjackpot', themedIcon: 'jackpot' },
   { icon: Landmark, label: 'DAO', path: '/dao' },
   { icon: Target, label: 'Bounties', path: '/work' },
   { icon: Handshake, label: 'Affiliate', path: '/affiliate' },

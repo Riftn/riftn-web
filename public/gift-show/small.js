@@ -239,10 +239,41 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
     burst(TURN * climb + DROP_S, into.x, into.y, 10, [spark(colour), glint(colour)], { reach: 30, width: 12, life: 0.5, salt: 90 });
     return;
   }
-  // It goes out in sparks at the top.
+  // It bursts at the top, into what it is made of.
   const [ex, ey] = at(0.95);
-  burst(climb * 0.9, ex, ey, 12, [spark(colour), glint(colour)], { reach: 40, width: 15, life: 0.6, salt: 90 });
-  if (key === 'rocket') burst(climb * 0.9, ex, ey, 16, [spark('#ffd36b'), spark('#ff6a5a'), glint('#ffffff')], { reach: 66, width: 15, life: 0.75, fall: 30, salt: 70 });
+  const top = climb * 0.9;
+  const age = t - top;
+  if (age < 0) return;
+  put(halo(colour), ex, ey, 150 + age * 160, 1.3 * (1 - soft(age / 0.5)));
+  burst(top, ex, ey, 16, [spark(colour), glint(colour)], { reach: 58, width: 17, life: 0.7, salt: 90 });
+  const bits = FINALE[key];
+  if (bits) scatter(bits, { k, age, seed, put, x: ex, y: ey, life: Math.min(1.25, (SETTLE - 0.9) * climb) });
+}
+
+/** What a gift bursts into: how many bits, how big, how hard they are thrown and how fast they fall. */
+const FINALE = {
+  rose: { count: 22, width: 19, speed: 150, fall: 95, spin: 3, flip: 6, image: (i) => petal(['#f0264b', '#ff7d98', '#c9103a'][i % 3]) },
+  wave: { count: 30, width: 14, speed: 185, fall: 270, spin: 1, image: () => drop() },
+  star: { count: 11, width: 25, speed: 160, fall: 60, spin: 2.4, image: () => ART.star },
+  maple: { count: 12, width: 25, speed: 135, fall: 70, spin: 2.2, flip: 4, image: () => ART.maple },
+  earth: { count: 26, width: 13, speed: 175, fall: 10, lit: true, image: (i) => spark(['#7fd0ff', '#8dffb0', '#ffffff'][i % 3]) },
+  planet: { count: 22, width: 12, speed: 180, fall: 0, flat: 0.32, lit: true, image: (i) => spark(['#ffcf6b', '#c79bff'][i % 2]) },
+  clover: { count: 12, width: 24, speed: 145, fall: 100, spin: 2.6, image: () => ART.clover },
+  posy: { count: 6, width: 30, speed: 115, fall: -45, flip: 24, image: () => ART.posy },
+  rocket: { count: 44, width: 15, speed: 215, fall: 75, lit: true, image: (i) => [spark('#ffd36b'), spark('#ff6a5a'), glint('#ffffff'), spark('#6bc7ff')][i % 4] },
+};
+/** Throws those bits out from (x, y): fast at first, then they drift down and go. */
+function scatter({ count, width, speed, fall, spin = 0, flip = 0, flat = 1, lit = false, image }, { k, age, seed, put, x, y, life }) {
+  for (let i = 0; i < count; i++) {
+    const own = seed + i * 3.7;
+    const p = age / (life * (0.7 + 0.3 * random(own, 1)));
+    if (p >= 1) continue;
+    const angle = (i / count) * 6.283 + (random(own, 2) - 0.5) * 0.6;
+    const d = (speed * (0.45 + 0.55 * random(own, 3)) * (1 - Math.exp(-3.4 * age))) / 3.4 * 1.35;
+    put(image(i), x + Math.cos(angle) * d * k, y + (Math.sin(angle) * d * flat + fall * age * age) * k,
+      width * (0.65 + 0.6 * random(own, 4)) * Math.min(1, age / 0.08), GONE(p, 0.55),
+      { lit, turn: angle * (spin ? 1 : 0) + age * spin * (i % 2 ? 1 : -1), flip: flip ? Math.cos(age * flip + i) : 1 });
+  }
 }
 
 /** On a post: how much of the climb is flown before it turns round, and how long the way down takes. */
