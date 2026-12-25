@@ -7,7 +7,7 @@ import { MIRROR } from './crowd';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
-import { ground, heading } from './ground';
+import { ground, heading, lawn, seats } from './ground';
 import { hologram, signals } from './hologram';
 import { HAZE, lights, nowhere, type Lamp } from './light';
 import { grass } from './grass';
@@ -99,7 +99,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, rest: quality.rest }); scene.add(floor.mesh);
   await breath();
   scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, fine }));
-  const rise = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) > 1.03 ? 0.16 : 0, lit = nowhere();
+  const rise = lawn, lit = nowhere();
   const spread = (name: 'lamp' | 'bench', places: number[][], own: number) => {
     const stand = new Float32Array(places.length * 4), warm = new Float32Array(places.length * 3);
     places.forEach(([x, z, turn = Math.atan2(-x, ground.z - z)], i) => { stand.set([x, rise(x, z) + (name === 'lamp' ? 0.14 : 0), z, turn], i * 4); light.at(x, z, lit); warm.set([0.05 + lit.warm.r * 0.8 + own, 0.06 + lit.warm.g * 0.8 + own * 0.6, 0.12 + lit.warm.b * 0.8 + own * 0.3], i * 3); });
@@ -117,7 +117,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const wood = trees(scene, shared, light, { kinds: plan.kinds, wood: plan.trees, leaves, fine });
 
   await breath();
-  const lawn = grass(scene, shared, light, { fallen, field: where, fine });
+  const blades = grass(scene, shared, light, { fallen, field: where, fine });
 
   // ---------------------------------------------------------------- light in the air
   const glows: number[] = [], colors: number[] = [], add = (x: number, y: number, z: number, size: number, color: T.Color, power: number) => { glows.push(x, y, z, size); colors.push(color.r * power, color.g * power, color.b * power); };
@@ -203,7 +203,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const film = finish(renderer, quality), eye = new T.Vector3(); let met = false;
 
   return {
-    light, stages, birds: flights, burst: cheers.send, hear: show.hear,
+    light, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear,
     /** Who is hosting where. */
     halls(halls: (Hall | null)[]) {
       stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
@@ -211,7 +211,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
       shared.time.value = time; const now = new Date(); show.step(now.getTime()); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
-      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); lawn.see(eye);
+      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
       for (const stage of stages) {
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));

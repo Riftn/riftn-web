@@ -8039,22 +8039,51 @@ const INITIAL_PUBLIC_ROUTES = new Set([
 
 const PAGE_META_TAGS = /<title>[^<]*<\/title>|<meta\b[^>]*(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>|<link\b[^>]*(?:rel="canonical"|hreflang="[^"]+")[^>]*>/gi;
 
-async function withInitialPublicContent(shell, page, pageStatus, showThread = false, pageHeaders, resolvedPost = null) {
-  if (!shell.ok || !shell.headers.get('Content-Type')?.includes('text/html')) return shell;
-  const html = await shell.text();
-  const root = '<div id="root">';
-  if (!html.includes(root)) return new Response(html, shell);
+const NO_SCRIPT_STYLE = '<noscript><style>#root>.bskel,#root+noscript{display:none}</style></noscript>';
+
+/** The public slug the edge already resolved, for the app to ask for the post
+ *  at once. Viewer permissions and media still come from the normal
+ *  authenticated request. */
+function postHint(post) {
+  return post && /^[a-z0-9-]{1,121}$/.test(post.slug) && /^[1-9]\d{0,14}$/.test(post.id)
+    ? '<meta name="riftn-post" content="' + post.slug + ':' + post.id + '">' : '';
+}
+
+/** What a prerendered page adds to the app's own document. */
+function publicContentParts(page, showThread) {
   const head = page.match(/<head>([\s\S]*?)<\/head>/i)?.[1] || '';
   const metadata = (head.match(PAGE_META_TAGS) || []).join('\n');
   const graph = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)]
     .flatMap(([, source]) => {
       try { const node = JSON.parse(source); return node['@graph'] || [node]; } catch { return []; }
     });
-  // Pass only the public slug mapping the edge already resolved. Viewer
-  // permissions and media still come from the normal authenticated request.
-  const hint = pageStatus === 200 && showThread && resolvedPost &&
-    /^[a-z0-9-]{1,121}$/.test(resolvedPost.slug) && /^[1-9]\d{0,14}$/.test(resolvedPost.id)
-    ? '<meta name="riftn-post" content="' + resolvedPost.slug + ':' + resolvedPost.id + '">' : '';
+  const jsonLd = graph.length
+    ? '<script id="seo-jsonld" type="application/ld+json">' +
+      jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
+    : '';
+  const content = page.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || '';
+  const style = `<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta{display:none}
+#root .edge-public-content .dh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#root .edge-public-content .dh-head img{width:auto;height:26px}
+#root .edge-public-content .dh-watch-player{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;background:#000;border-radius:16px}
+#root .edge-public-content h1{font-size:1.25rem;line-height:1.25;margin:8px 0}
+</style>` + watchPlayerStyle(content);
+  // The app paints its own first screen on every one of these pages. Drawn
+  // in the open, the readable page sat there as plain text until the app
+  // started and then swapped for a different layout. It stays as the
+  // fallback for browsers without JavaScript, with its metadata in the head.
+  const readable = showThread ? content.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') : content;
+  const body = '<noscript><div class="edge-public-content">' + readable + '</div></noscript>';
+  return { graph, metadata, jsonLd, body, style };
+}
+
+async function withInitialPublicContent(shell, page, pageStatus, showThread = false, pageHeaders, resolvedPost = null) {
+  if (!shell.ok || !shell.headers.get('Content-Type')?.includes('text/html')) return shell;
+  const html = await shell.text();
+  const root = '<div id="root">';
+  if (!html.includes(root)) return new Response(html, shell);
+  const { graph, metadata, jsonLd, body, style } = publicContentParts(page, showThread);
+  const hint = pageStatus === 200 && showThread ? postHint(resolvedPost) : '';
   // Start the same fetch as BlogPost during HTML parsing, before the app boots.
   const article = graph.find(node => node?.['@type'] === 'BlogPosting');
   const slug = !/<html\b[^>]*lang="(?!en")/i.test(page) &&
@@ -8068,30 +8097,13 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   ).join(', ');
   const heroHint = candidates ? '<link rel="preload" as="image" fetchpriority="high" imagesrcset="' +
     candidates + '" imagesizes="(min-width: 896px) 896px, 100vw">' : '';
-  const meta = hint + preload + metadata + (graph.length
-    ? '<script id="seo-jsonld" type="application/ld+json">' +
-      jsonLdScript({ '@context': 'https://schema.org', '@graph': graph }) + '</script>'
-    : '');
-  const body = page.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || '';
+  const meta = hint + preload + metadata + jsonLd;
   const language = page.match(/<html\b[^>]*\blang="([^"]+)"/i)?.[1];
-  const style = `<style>#root .edge-public-content{box-sizing:border-box;max-width:74ch;margin:0 auto;padding:2rem 1rem;color:var(--boot-fg,CanvasText);background:var(--boot-bg,Canvas);line-height:1.55;overflow-wrap:anywhere}#root .edge-public-content img{max-width:100%;height:auto}#root .edge-public-content .dh-cta{display:none}
-#root .edge-public-content .dh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-#root .edge-public-content .dh-head img{width:auto;height:26px}
-#root .edge-public-content .dh-watch-player{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;object-fit:contain;background:#000;border-radius:16px}
-#root .edge-public-content h1{font-size:1.25rem;line-height:1.25;margin:8px 0}
-</style>`;
-  const fallbackStyle = '<noscript><style>#root>.bskel,#root+noscript{display:none}</style></noscript>';
-  // The app paints its own first screen on every one of these pages. Drawn
-  // in the open, the readable page sat there as plain text until the app
-  // started and then swapped for a different layout. It stays as the
-  // fallback for browsers without JavaScript, with its metadata in the head.
-  const readable = showThread ? body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '') : body;
-  const initialBody = '<noscript><div class="edge-public-content">' + readable + '</div></noscript>';
   const result = html.replace(PAGE_META_TAGS, '')
     .replace(/<meta\b[^>]*\bname=["']viewport["'][^>]*>/i, tag => tag + heroHint)
-    .replace('<head>', () => '<head>' + meta + style + watchPlayerStyle(body) + fallbackStyle)
+    .replace('<head>', () => '<head>' + meta + style + NO_SCRIPT_STYLE)
     .replace(/<html\b[^>]*>/i, tag => language ? tag.replace(/\blang="[^"]*"/i, 'lang="' + language + '"') : tag)
-    .replace(root, () => root + initialBody);
+    .replace(root, () => root + body);
   const response = new Response(result, { status: pageStatus, headers: shell.headers });
   for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) response.headers.delete(name);
   response.headers.append('Vary', 'User-Agent');
@@ -8102,7 +8114,105 @@ async function withInitialPublicContent(shell, page, pageStatus, showThread = fa
   return response;
 }
 
-async function handleRequest(request, env, ctx) {
+/**
+ * A post's readable page for someone in a browser, held at the edge.
+ *
+ * The app draws the post itself. What this page adds is the title, the share
+ * card and the words for readers without JavaScript, and every visit waited
+ * for all of it before the first byte left: 0.6 to 1.3 s on a post's address
+ * against 0.05 s on Home (Dec 25 2026). So it is held for five minutes, then
+ * served while it is built again. With nothing held the app leaves at once,
+ * and the page follows at the end of the same answer.
+ */
+const POST_ID_FRESH_SECONDS = 6 * 60 * 60;
+const POST_ID_KEEP_SECONDS = 7 * 86400;
+const POST_PAGE_FRESH_SECONDS = 300;
+/** Kept no longer than this, so a post taken down doesn't linger. */
+const POST_PAGE_KEEP_SECONDS = 3600;
+/** The app starts when its document ends, so a slow page gives up its place. */
+const POST_PAGE_TAIL_MS = 1500;
+const POST_PAGE_HEADER = 'x-dh-post-page';
+
+/** The finished page as data, for `heldPostDocument` to keep. */
+function postPageData(html, status, headers, post) {
+  const kept = {};
+  for (const name of ['X-Robots-Tag', 'tdm-reservation', 'Content-Signal']) {
+    if (headers.has(name)) kept[name] = headers.get(name);
+  }
+  return Response.json({ html, status, headers: kept, post, live: headers.get(POST_PAGE_HEADER) === 'live' }, { headers: { [POST_PAGE_HEADER]: '1' } });
+}
+
+/**
+ * @param {{ waitUntil?: (p: Promise<unknown>) => void } | undefined} ctx
+ * @param {{ url: URL, slug: string, shell: () => Promise<Response>, render: () => Promise<Response> }} post
+ * @returns {Promise<Response | null>} null when the slug has no known post, for the caller to answer.
+ */
+export async function heldPostDocument(ctx, { url, slug, shell, render }) {
+  const id = await edgeHeldRead(ctx, `post-id:${slug}`, () => resolveArticleSlugTokenId(slug, 1500), {
+    freshSeconds: (found) => (found ? POST_ID_FRESH_SECONDS : NOT_THERE_SECONDS),
+    keepSeconds: (found) => (found ? POST_ID_KEEP_SECONDS : NOT_THERE_SECONDS),
+    waitMs: BROWSER_CHECK_WAIT_MS,
+  });
+  if (!id) return null;
+  let building;
+  const page = await edgeHeldRead(ctx, `post-page:${url.host}/${slug}?${requestedLocale(url) || ''}`, () => {
+    building = render().then(async (answer) => {
+      if (answer.headers.get(POST_PAGE_HEADER)) return answer.json();
+      if (answer.status === 301) return { status: 301, location: answer.headers.get('Location') };
+      // The app without a page beside it: a post that is not for everyone.
+      return answer.status === 200 ? { status: 200 } : undefined;
+    });
+    return building;
+  }, {
+    freshSeconds: (held) => (held.status === 200 ? POST_PAGE_FRESH_SECONDS : NOT_THERE_SECONDS),
+    keepSeconds: (held) => (held.live ? 0 : held.status === 200 ? POST_PAGE_KEEP_SECONDS : NOT_THERE_SECONDS),
+    waitMs: 1,
+  });
+  if (page?.location) {
+    const to = new URL(page.location);
+    to.search = url.search;
+    return new Response(null, { status: 301, headers: { Location: to.href } });
+  }
+  if (page?.html) return withInitialPublicContent(await shell(), page.html, page.status, true, new Headers(page.headers), page.post);
+  const answer = await shell();
+  if (page || !answer.ok || !answer.body) return answer;
+  return withPublicContentAfter(ctx, answer, building, { slug, id });
+}
+
+/** The app now, its readable page at the end of the same document. */
+async function withPublicContentAfter(ctx, shell, building, post) {
+  const html = await shell.text();
+  const headers = new Headers(shell.headers);
+  for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) headers.delete(name);
+  headers.append('Vary', 'User-Agent');
+  const end = html.lastIndexOf('</body>');
+  if (end < 0) return new Response(html, { status: shell.status, headers });
+  // The site's own title and card would be read first, so they wait with the
+  // page and only go in when it doesn't come. The boot script reads robots.
+  const own = [];
+  const start = html.slice(0, end)
+    .replace(PAGE_META_TAGS, (tag) => (/["']robots["']/i.test(tag) ? tag : (own.push(tag), '')))
+    .replace('<head>', () => '<head>' + postHint(post) + NO_SCRIPT_STYLE);
+  const { readable, writable } = new TransformStream();
+  const send = (async () => {
+    const writer = writable.getWriter();
+    const bytes = new TextEncoder();
+    await writer.write(bytes.encode(start));
+    const page = await Promise.race([
+      Promise.resolve(building).catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, POST_PAGE_TAIL_MS)),
+    ]);
+    const parts = page?.html && publicContentParts(page.html, true);
+    // It stands beside #root here, not in it.
+    const after = parts ? parts.metadata + parts.jsonLd + parts.style.replaceAll('#root ', 'body ') + parts.body : own.join('\n');
+    await writer.write(bytes.encode(after + html.slice(end)));
+    await writer.close();
+  })().catch(() => { /* The visitor left. */ });
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(send);
+  return new Response(readable, { status: shell.status, headers });
+}
+
+async function handleRequest(request, env, ctx, postPageOnly = false) {
   const acme = standbyAcmeChallenge(request);
   if (acme) return acme;
   const aiRefusal = aiTrainingBotRefusal(request);
@@ -8280,8 +8390,11 @@ async function handleRequest(request, env, ctx) {
       html = html.replace(/<\/(main|article|body)>/i, match => link + match);
     }
     if (browserPublicDocument && (resp.status === 200 || resp.status === 404 || resp.status === 410)) {
-      if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) return withInitialPublicContent(await guardNext(), html, resp.status, postDocument, pageHeaders,
-        searchPost && articleSlugOf(pathname) ? { slug: articleSlugOf(pathname), id: searchPost } : null);
+      if (!(postDocument && Number(url.searchParams.get('replies')) > 0)) {
+        const post = searchPost && articleSlugOf(pathname) ? { slug: articleSlugOf(pathname), id: searchPost } : null;
+        if (postPageOnly) return postPageData(html, resp.status, pageHeaders, post);
+        return withInitialPublicContent(await guardNext(), html, resp.status, postDocument, pageHeaders, post);
+      }
       html = html.replace(/<script\b(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/gi, '');
     }
     return new Response(html, {
@@ -8813,6 +8926,7 @@ async function handleRequest(request, env, ctx) {
     }
   }
   const guardNext = async () => {
+    if (postPageOnly) return new Response(null, { status: 200 });
     const resp = await env.ASSETS.fetch(request);
     const isHtml = (resp.headers.get('Content-Type') || '').toLowerCase().startsWith('text/html');
     if (isHtml) {
@@ -9438,7 +9552,7 @@ async function handleRequest(request, env, ctx) {
       'X-Robots-Tag': 'noindex',
     },
   }));
-  const entityUnavailable = () => (isSearchBotUa(userAgent)
+  const entityUnavailable = () => (postPageOnly ? new Response(null, { status: 503 }) : isSearchBotUa(userAgent)
     ? guard(new Response('Temporarily unavailable', {
       status: 503,
       headers: {
@@ -10103,6 +10217,18 @@ async function handleRequest(request, env, ctx) {
   const ssrHit = isBot ? await ssrCacheGet(ssrKey) : null;
   if (ssrHit) return ssrHit;
 
+  const browserSlug = browserPublicDocument && !postPageOnly && !(Number(url.searchParams.get('replies')) > 0) && articleSlugOf(pathname);
+  if (browserSlug) {
+    // Built from the address alone: what is held here is served to everyone.
+    const plain = new URL(url.origin + pathname);
+    if (requestedLocale(url)) plain.searchParams.set('hl', url.searchParams.get('hl'));
+    const held = await heldPostDocument(ctx, {
+      url, slug: browserSlug, shell: guardNext,
+      render: () => handleRequest(new Request(plain, { headers: { Accept: 'text/html', 'User-Agent': userAgent } }), env, ctx, true),
+    });
+    if (held) return held;
+  }
+
   // A post asked for by number whose slug this colo already knows moves
   // there at once (see postSlugCacheGet).
   const numberedPost = pathname.match(/^\/(?:app\/)?post\/(\d+)\/?$/);
@@ -10695,6 +10821,7 @@ async function handleRequest(request, env, ctx) {
         'X-Powered-By': 'DeHub-Edge-SEO',
         ...(robotsHeader ? { 'X-Robots-Tag': robotsHeader } : {}),
         ...(aiReserved ? { 'tdm-reservation': '1' } : {}),
+        ...(postPageOnly && liveShareState(postShareRecord) ? { [POST_PAGE_HEADER]: 'live' } : {}),
       },
     }), publicThreadAllowed(postShareRecord) ? proxiedPostId : '', proxiedHandle, !!liveShareState(postShareRecord));
     if (isBot && rendered.status === 200 && !liveShareState(postShareRecord)) ssrCachePut(ctx, ssrKey, rendered);

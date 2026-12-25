@@ -14,9 +14,29 @@ export function settle(x: number, z: number, corners: Corner[]): [number, number
     const dx = x - corner.x, dz = z - corner.z, away = Math.hypot(dx, dz) || 0.001, clear = 3.5 * corner.s;
     if (away < clear) { x = corner.x + dx / away * clear; z = corner.z + dz / away * clear; }
   }
-  const out = Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) / 0.985;
-  return out > 1 ? [x / out, ground.z + (z - ground.z) / out] : [x, z];
+  const over = out(x, z) / 0.985;
+  return over > 1 ? [x / over, ground.z + (z - ground.z) / over] : [x, z];
 }
+
+/** How far out a place is: 1 on the rim. */
+const out = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz);
+/** The lawn lies a kerb higher than the stones. */
+export const lawn = (x: number, z: number) => 0.16 * Math.min(1, Math.max(0, (out(x, z) - 1.005) / 0.025));
+
+/** Somewhere to sit: where your feet are, which way you look, and the spot on the stones that stands for it. */
+export type Seat = { x: number; z: number; face: number; spot: [number, number] };
+/**
+ * Three places on every bench. They stand on the lawn, where the server lets
+ * nobody go, so whoever sits there is sent as standing on one exact spot in
+ * front of it, looking one exact way.
+ */
+export const seats = (benches: number[][], corners: Corner[]): Seat[] => benches.flatMap(([bx, bz, turn]) => [-0.74, 0, 0.74].map(side => {
+  const x = bx + Math.sin(turn) * 0.3 + Math.cos(turn) * side, z = bz + Math.cos(turn) * 0.3 - Math.sin(turn) * side, inward = 0.955 / out(x, z);
+  return { x, z, face: turn, spot: [x * inward, ground.z + (z - ground.z) * inward] as [number, number] };
+})).filter(({ spot }) => corners.every(({ x, z, s }) => Math.hypot(x - spot[0], z - spot[1]) > 3.6 * s));
+/** The seat a spot stands for, give or take what is lost on the way here. */
+export const seated = (all: Seat[], x: number, z: number, face: number) =>
+  all.find(({ spot, face: way }) => Math.abs(spot[0] - x) < 0.03 && Math.abs(spot[1] - z) < 0.03 && Math.abs(Math.sin((way - face) / 2)) < 0.02) ?? null;
 
 /** The corner nearest to a place, and how far it is. */
 export function nearest(x: number, z: number, corners: Corner[]) {

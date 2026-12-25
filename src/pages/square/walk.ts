@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { crowd, hangCrowd, loadCrowd } from './crowd';
 import { breath, taken } from './files';
-import { ground, heading, nearest, settle } from './ground';
+import { ground, heading, nearest, settle, type Seat } from './ground';
 import { looks, pace } from './pace';
 import { evening } from './sound';
 import { hangWorld, loadWorld, world, type Quality } from './world';
@@ -57,7 +57,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let laid = 0; const bar = (part: number) => tell(share = FETCHED + (1 - FETCHED) * part), one = () => bar(++laid / (stuff.stones.length + crowdData.pictures.length) * 0.6);
   const hung = await hangWorld(renderer, stuff, strong ? 8 : 4, one), dressed = await hangCrowd(renderer, crowdData, one);
   const place = await world(scene, renderer, corners, quality, words, hung); await taken(renderer);
-  const people = await crowd(scene, dressed, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 });
+  const people = await crowd(scene, dressed, place.light, { seats: place.seats, ...fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 } });
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
@@ -84,21 +84,59 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (!touch) return;
     touch.x = event.clientX; touch.y = event.clientY;
     if (touches.size > 1) { const now = spread(); if (apart > 0 && now > 0) draw(apart / now); apart = now; return; }
-    look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
+    swing = null; look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
     px = event.clientX; py = event.clientY;
   }, on);
   canvas.addEventListener('webglcontextlost', () => report.failed(), on);
 
   const held = (...codes: string[]) => codes.some(code => keys.has(code)) ? 1 : 0;
   const going = new T.Vector2();
+  /** The bench you are on. `there` once you have reached it, `kept` until you let go of what brought you, and `up` on the way back to the stones. */
+  let seat: Seat | null = null, there = false, kept = false, up = false, leaning = 0, swing: number | null = null;
+  const rise = () => { up = !!seat; seat = null; there = false; swing = null; leaning = 0; };
+  /** One step, with the edge of the stones letting you in gently when you come from a bench. */
+  const tread = (dt: number) => {
+    const x = spot.x + going.x * dt, z = spot.z + going.y * dt, [toX, toZ] = settle(x, z, corners), off = Math.hypot(toX - x, toZ - z), part = 1.2 * dt / off;
+    up &&= part < 1; [spot.x, spot.z] = up ? [x + (toX - x) * part, z + (toZ - z) * part] : [toX, toZ];
+    return off;
+  };
+  /** Walk up against the rim in front of a bench and you sit down on it. */
+  const bench = (dx: number, dz: number) => {
+    let best: Seat | null = null, close = 3.7;
+    for (const one of place.seats) {
+      const x = one.x - spot.x, z = one.z - spot.z, away = Math.hypot(x, z);
+      if (away < close && (x * dx + z * dz) / away > 0.85 && !people.on(one, me)) { best = one; close = away; }
+    }
+    return best;
+  };
+  const sit = (dt: number, push: number) => {
+    if (!seat) return;
+    if (push < 0.12) kept = false;
+    const x = seat.x - spot.x, z = seat.z - spot.z, away = Math.hypot(x, z), other = people.on(seat, me);
+    // Two at once: whoever came to the square first keeps it.
+    if (push >= 0.12 && !kept || other && other < me) { rise(); return; }
+    going.set(0, 0);
+    if (away > 0.02) { const go = Math.min(1, 1.9 * dt / away); spot.x += x * go; spot.z += z * go; if (away > 0.2) spot.face = Math.atan2(x, z); }
+    if (away < 0.2) {
+      spot.face = seat.face;
+      if (!there) { there = true; swing = calm ? null : 0; }
+    }
+    if (swing !== null) {
+      // Round to where they look, unless you would rather look yourself.
+      const turn = seat.face + Math.PI - look.yaw, rest = Math.atan2(Math.sin(turn), Math.cos(turn)); swing = Math.min(1, swing + dt * 0.7);
+      look.yaw += rest * (1 - Math.exp(-2.6 * swing * dt)); if (Math.abs(rest) < 0.02) swing = null;
+    }
+  };
   const step = (dt: number) => {
     let ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') - wish.y, side = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + wish.x;
     const push = Math.min(1, Math.hypot(ahead, side));
     if (stage >= 0) { spot.move = 0; going.set(0, 0); return; }
+    sit(dt, paused ? 0 : push);
+    if (seat) { spot.move = 0; return; }
     if (paused || push < 0.12) {
       // Nobody stops dead.
-      spot.move = 0; going.multiplyScalar(Math.exp(-13 * dt));
-      if (going.lengthSq() < 0.01) going.set(0, 0); else [spot.x, spot.z] = settle(spot.x + going.x * dt, spot.z + going.y * dt, corners);
+      spot.move = 0; leaning = 0; going.multiplyScalar(Math.exp(-13 * dt));
+      if (going.lengthSq() < 0.01) going.set(0, 0); else tread(dt);
       return;
     }
     const long = Math.hypot(ahead, side); ahead /= long; side /= long;
@@ -106,10 +144,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     // Ahead is away from the camera, which looks along -z when yaw is nought.
     const dx = -Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * side, dz = -Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * side;
     const catching = 1 - Math.exp(-9 * dt); going.x += (dx * speed - going.x) * catching; going.y += (dz * speed - going.y) * catching;
-    [spot.x, spot.z] = settle(spot.x + going.x * dt, spot.z + going.y * dt, corners);
-    spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
+    leaning = tread(dt) > speed * dt * 0.6 && !up ? leaning + dt : 0; spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
+    if (leaning > 0.2 && (seat = bench(dx, dz))) { kept = true; there = false; leaning = 0; }
   };
-  let glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1;
+  let low = 0, glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, left = new T.Vector3(), way = new T.Quaternion(), next = new T.Quaternion(), facing = new T.Matrix4();
   /** The camera crosses the square in one arc instead of jumping to where you are next. */
   const fly = () => { left.copy(camera.position); way.copy(camera.quaternion); flight = calm ? 1 : 0; glide = 0; length = 0; };
@@ -128,9 +166,11 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       eye.set(x - sin * back + cos * over, (T.MathUtils.lerp(3.9, 2.7, front) + look.pitch * 3) * s, z - cos * back - sin * over);
       aim.set(x + sin * 9 * (1 - front), T.MathUtils.lerp(2.2, 3.9 * s, front) - look.pitch * 2, z + cos * 9 * (1 - front));
     } else {
+      // Down a little with whoever sits down.
+      low += ((there ? 1 : 0) - low) * (1 - Math.exp(-2 * dt));
       const back = (portrait ? 4.6 : 5.2) * zoom, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
-      eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 1.45 + 0.7 * zoom + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over); clear(eye, 1.14);
-      aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, (portrait ? 2.75 : 2.5) - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
+      eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 1.45 + 0.7 * zoom - 0.2 * low + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over); clear(eye, 1.14);
+      aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, (portrait ? 2.75 : 2.5) - 0.9 * low - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
     }
     if (flight < 1) {
       if (!length) length = 1 + Math.min(1.1, left.distanceTo(eye) * 0.028);
@@ -152,11 +192,11 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   /** Names float over the people closest to you, except guests, who have none worth reading. */
   const names = () => {
     const { clientWidth: w, clientHeight: h } = host, tags: (Tag & { away: number })[] = [];
-    for (const [n, { x: x_, z: z_, asideX, asideZ, hidden }] of people.people) {
+    for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now }] of people.people) {
       const x = x_ + asideX, z = z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
       if (hidden || away > 16 || away < 1.6 || n === me || !report.named(n)) continue;
-      head.set(x, 2.16, z).project(camera);
+      head.set(x, now === 'sit' || now === 'lean' ? 1.78 : 2.16, z).project(camera);
       if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * w, y: (1 - head.y) / 2 * h, size: T.MathUtils.clamp(8 / away, 0.62, 1), away });
     }
     // The nearest name wins where two would sit on top of each other.
@@ -175,7 +215,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let before = 0, clock = 0;
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
-    if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true);
+    if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
     people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people);
     place.tick(clock, dt, camera, canvas.height);
     renderer.info.reset(); place.draw(camera, clock); names();
@@ -213,7 +253,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       look.yaw = Math.atan2(x - corners[0].x, z - corners[0].z) * 0.8; spot.face = look.yaw + Math.PI;
       glide = calm ? 0 : 1; flight = 1; film(0); if (!glide) { camera.position.copy(eye); gaze.copy(aim); }
     },
-    where: (): Pose => [spot.x, spot.z, spot.face, spot.move],
+    where: (): Pose => seat ? [...seat.spot, seat.face, 0] : [spot.x, spot.z, spot.face, spot.move],
     joined: (cards: Card[]) => { for (const [n, , wears, pose] of cards) people.add(n, wears, pose); },
     dress: (wears: Look) => people.add(me, wears, [0, 0, 0, 0]),
     left: (gone: number[]) => gone.forEach(people.remove),
@@ -230,6 +270,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     /** Takes you to the crowd at a corner. */
     visit(corner: number) {
       if (stage >= 0) return;
+      rise(); up = false;
       const { x, z, s } = corners[corner], turn = heading(corners[corner]) + (Math.random() - 0.5) * 0.7, away = (5.5 + Math.random() * 2) * s;
       [spot.x, spot.z] = settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
       look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; fly();
@@ -237,6 +278,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     stick: (x: number, y: number) => wish.set(x, y),
     /** Stand at a corner as its host, or step down again. */
     host(corner: number) {
+      rise(); up = false;
       if (corner !== stage) fly();
       if (corner < 0 && stage >= 0) {
         const { x, z, s } = corners[stage], turn = heading(corners[stage]);
@@ -253,7 +295,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },
     pause: (next: boolean) => { paused = next; if (next) keys.clear(); },
     /** One picture at a time, for tests that step the clock themselves. */
-    film: { frame, camera, renderer, scene, spot, look, hold: () => renderer.setAnimationLoop(null) },
+    film: { frame, camera, renderer, scene, spot, look, seats: place.seats, people: people.people, hold: () => renderer.setAnimationLoop(null) },
     get dead() { return dead; },
     dispose() {
       dead = true; stop.abort(); watch.disconnect(); renderer.setAnimationLoop(null);
