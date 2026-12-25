@@ -115,7 +115,7 @@ describe('the foot of an activity page', () => {
   it('ticks Going when it is tapped, and takes it back on a second tap', () => {
     draw({ kind: 'event', toggle: { type: 'rsvp', eventId: 'e' } });
     const going = screen.getByRole('button', { name: 'Going' });
-    expect(going.querySelector('[data-rsvp-tick]')).toBeNull();
+    expect(going.querySelector('[data-confirm-tick]')).toBeNull();
     fireEvent.click(going);
     expect(going).toHaveAttribute('aria-pressed', 'true');
     expect(going.querySelector('[data-cheer]')).not.toBeNull();

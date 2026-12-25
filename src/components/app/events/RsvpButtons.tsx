@@ -1,7 +1,7 @@
 /** Going and Interested, side by side: the one you picked is filled and ticked. */
 import { useState } from 'react';
 import { KitButton } from '@/components/app/page-kit/PageKit';
-import { RsvpTick } from './RsvpTick';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 
 type Choice = 'going' | 'interested';
 
@@ -27,7 +27,7 @@ export function RsvpButtons({ mine, labels, onAnswer, disabled }: {
               onAnswer(choice);
             }}
           >
-            {on && <RsvpTick cheer={choice === 'going' ? cheer : 0} />}{labels[choice]}
+            {on && <ConfirmTick cheer={choice === 'going' ? cheer : 0} />}{labels[choice]}
           </KitButton>
         );
       })}

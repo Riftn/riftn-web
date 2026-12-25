@@ -31,6 +31,8 @@ const stageReminderKeys = {
   facesForStage: (spaceId: string) => [...stageReminderKeys.all, 'faces', spaceId] as const,
 };
 
+interface ReminderRoster { addresses: string[]; total: number }
+
 export function useStageReminder(spaceId: string | undefined) {
   const { t: _copy } = _useCopy();
   const { isAuthenticated, walletAddress } = useAuth();
@@ -52,10 +54,32 @@ export function useStageReminder(spaceId: string | undefined) {
     },
   });
 
+  const ownKey = stageReminderKeys.forStage(spaceId ?? '', walletAddress);
+  const facesKey = stageReminderKeys.facesForStage(spaceId ?? '');
   const toggle = useMutation({
-    mutationFn: async (): Promise<boolean | undefined> => {
+    // The bell, the faces and the number answer the tap; saving catches up.
+    onMutate: async (next: boolean) => {
       if (!spaceId || !walletAddress) return undefined;
-      if (query.data) {
+      const me = walletAddress.toLowerCase();
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: ownKey, exact: true }),
+        queryClient.cancelQueries({ queryKey: facesKey, exact: true }),
+      ]);
+      const own = queryClient.getQueryData<{ id: string } | null>(ownKey);
+      const faces = queryClient.getQueryData<ReminderRoster>(facesKey);
+      queryClient.setQueryData(ownKey, next ? { id: `mine-${spaceId}` } : null);
+      if (faces && !!own !== next) {
+        const others = faces.addresses.filter((address) => address.toLowerCase() !== me);
+        queryClient.setQueryData<ReminderRoster>(facesKey, {
+          addresses: next && others.length < FACE_CANDIDATES ? [...others, me] : others,
+          total: Math.max(0, faces.total + (next ? 1 : -1)),
+        });
+      }
+      return { own, faces };
+    },
+    mutationFn: async (next: boolean): Promise<boolean | undefined> => {
+      if (!spaceId || !walletAddress) return undefined;
+      if (!next) {
         const { error } = await supabase
           .from('stage_reminders')
           .delete()
@@ -77,19 +101,25 @@ export function useStageReminder(spaceId: string | undefined) {
       return true;
     },
     onSuccess: (nowSet) => {
-      void queryClient.invalidateQueries({ queryKey: stageReminderKeys.all });
       if (nowSet === true) toast.success(_copy("copy.918c4c717571", { defaultValue: "Reminder set. You'll be notified when it starts" }));
       if (nowSet === false) toast.success(_copy("copy.b2afd441461d", { defaultValue: "Reminder removed" }));
     },
-    onError: () => toast.error(_copy("copy.e7a148aa735e", { defaultValue: "Could not update the reminder" })),
+    onError: (_error, _next, before) => {
+      if (before) {
+        queryClient.setQueryData(ownKey, before.own ?? null);
+        if (before.faces) queryClient.setQueryData(facesKey, before.faces);
+      }
+      toast.error(_copy("copy.e7a148aa735e", { defaultValue: "Could not update the reminder" }));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: stageReminderKeys.all }),
   });
 
   return {
     /** Whether the signed-in wallet holds a reminder for this stage. */
     hasReminder: !!query.data,
     isLoading: query.isLoading,
-    toggleReminder: () => toggle.mutate(),
-    isToggling: toggle.isPending,
+    /** A second tap while the first is saving is dropped, so the two can't land out of order. */
+    toggleReminder: () => { if (!toggle.isPending) toggle.mutate(!query.data); },
   };
 }
 

@@ -1,4 +1,5 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
@@ -148,6 +149,10 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
     setEditPrivate(team?.isPrivate ?? false);
     setEditing(true);
   };
+
+  // Once the team is on screen the search row is done saying so.
+  const { reset: resetJoin } = join;
+  useEffect(() => { if (team?.id) resetJoin(); }, [team?.id, resetJoin]);
 
   const sendJoin = (target: TeamUpTeam, message?: string) => join.mutate(
     { teamId: target.id, message },
@@ -508,6 +513,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                   {(teams.data ?? []).map(candidate => {
                     const full = candidate.memberCount >= candidate.maxMembers;
                     const pending = !team && candidate.myRequestPending === true;
+                    const joined = !team && !candidate.isPrivate && join.variables?.teamId === candidate.id && (join.isPending || join.isSuccess);
                     const composing = !team && requesting === candidate.id;
                     return (
                       <div key={candidate.id} className="rounded-xl bg-white/[0.03] px-3.5 py-3 flex flex-col gap-2">
@@ -519,14 +525,18 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                             </p>
                             <p className="text-[11px] text-zinc-500 mt-0.5">
                               {t('superpowers.teamUp.teamMeta', {
-                                count: candidate.memberCount,
+                                count: candidate.memberCount + Number(joined),
                                 max: candidate.maxMembers,
                                 tier: tierLabel(candidate.tier),
                                 amount: formatPooled(candidate.pooledBadgeBalance),
                               })}
                             </p>
                           </div>
-                          {full ? (
+                          {joined ? (
+                            <span role="status" className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 text-sm font-semibold text-black">
+                              <ConfirmTick cheer={1} />{t('communities.joined')}
+                            </span>
+                          ) : full ? (
                             <Button size="sm" variant="outline" disabled>{t('superpowers.teamUp.full')}</Button>
                           ) : team ? null : pending ? (
                             <Button

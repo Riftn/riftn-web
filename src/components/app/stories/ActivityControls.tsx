@@ -7,7 +7,7 @@ import Gift from '@/components/ui/cut-icons/gifts';
 import Send from '@/components/ui/cut-icons/send';
 import { Button } from '@/components/ui/button';
 import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
-import { RsvpTick } from '@/components/app/events/RsvpTick';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import type { NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStage } from '@/contexts/StageContext';
@@ -415,7 +415,7 @@ function EventControl({ play, eventId, onFocus }: { play: ActivityPlay; eventId:
         <i key={fills} data-sv-answer data-off={answer ? undefined : ''} style={{ '--at': answer ? ANSWERS.indexOf(answer) : seat } as React.CSSProperties} aria-hidden />
         {ANSWERS.map(key => (
           <button key={key} type="button" aria-pressed={answer === key} onClick={() => pick(key)}>
-            {key === 'going' && answer === key && <RsvpTick cheer={cheer} />}<b>{words[key]}</b>
+            {key === 'going' && answer === key && <ConfirmTick cheer={cheer} />}<b>{words[key]}</b>
           </button>
         ))}
       </div>
@@ -424,12 +424,14 @@ function EventControl({ play, eventId, onFocus }: { play: ActivityPlay; eventId:
   );
 }
 
-function RemindRow({ play, on, busy, detail, onClick }: { play: ActivityPlay; on: boolean; busy?: boolean; detail: string; onClick: () => void }) {
+function RemindRow({ play, on, detail, onClick }: { play: ActivityPlay; on: boolean; detail: string; onClick: () => void }) {
   const { t } = useTranslation();
+  const [cheer, setCheer] = useState(0);
   return (
     <>
-      <button type="button" role="switch" aria-checked={on} title={detail} data-sv-bar disabled={busy} onClick={onClick}>
-        <Bell aria-hidden />
+      <button type="button" role="switch" aria-checked={on} title={detail} data-sv-bar
+        onClick={() => { if (!on) setCheer(taps => taps + 1); onClick(); }}>
+        {on ? <ConfirmTick cheer={cheer} /> : <Bell aria-hidden />}
         <b>{t('stages.remindMeShort', { defaultValue: 'Remind me' })}</b>
         <i data-sv-switch aria-hidden />
       </button>
@@ -441,8 +443,8 @@ function RemindRow({ play, on, busy, detail, onClick }: { play: ActivityPlay; on
 function StageReminder({ play, spaceId }: { play: ActivityPlay; spaceId: string }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const { hasReminder, toggleReminder, isToggling } = useStageReminder(spaceId);
-  return <RemindRow play={play} on={hasReminder} busy={isToggling} detail={t('stories.do.beforeStart', { defaultValue: '10 minutes before it starts' })}
+  const { hasReminder, toggleReminder } = useStageReminder(spaceId);
+  return <RemindRow play={play} on={hasReminder} detail={t('stories.do.beforeStart', { defaultValue: '10 minutes before it starts' })}
     onClick={() => (isAuthenticated ? toggleReminder() : openLoginModal())} />;
 }
 
@@ -453,7 +455,11 @@ function LiveReminder({ play, toggle, following }: { play: ActivityPlay; toggle:
   const notify = useNotifyWhenLive();
   const [asked, setAsked] = useState(false);
   return <RemindRow play={play} on={asked || following} detail={t('stories.do.whenLive', { defaultValue: 'When it goes live' })}
-    onClick={() => { if (!isAuthenticated) return openLoginModal(); void notify(toggle.creator, toggle.name).then(() => setAsked(true)); }} />;
+    onClick={() => {
+      if (!isAuthenticated) return openLoginModal();
+      setAsked(true);
+      void notify(toggle.creator, toggle.name).then(on => { if (!on) setAsked(false); });
+    }} />;
 }
 
 /** Quick reactions, a reply and a gift for the post behind the page: a post, or the replay of a live. */

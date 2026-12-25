@@ -32,6 +32,8 @@ import { useStageReminderFaces } from '@/hooks/use-stage-reminders';
 import { StageAvatar } from './StageAvatar';
 import { profilePath } from '@/lib/profile-path';
 import { someone } from '@/lib/person-name';
+import { RollingCount } from '@/components/ui/rolling-count';
+import { formatCount } from '@/lib/format-count';
 
 export function StageReminderFaces({
   spaceId,
@@ -100,7 +102,7 @@ export function StageReminderFaces({
       )}
       <span className="flex items-center gap-1 text-zinc-400 text-[11px] font-medium">
         <Bell className="w-3 h-3 shrink-0" />
-        {hidden > 0 ? `+${hidden}` : total}
+        {hidden > 0 ? <span>+<RollingCount value={hidden} format={formatCount} /></span> : <RollingCount value={total} format={formatCount} />}
       </span>
     </div>
   );

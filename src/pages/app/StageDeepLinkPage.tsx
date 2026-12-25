@@ -1,4 +1,5 @@
 import { stageRoomLabel } from '@/i18n/stage-room-copy';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * StageDeepLinkPage - Handles /stage/:id and /stages/:n invite links
@@ -38,7 +39,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNowStrict } from 'date-fns';
-import { CalendarPlus, Loader2, BellRing, Headphones, Square, Clock, PictureInPicture2, FileText } from "lucide-react";
+import { CalendarPlus, Loader2, Headphones, Square, Clock, PictureInPicture2, FileText } from "lucide-react";
 import CalendarDays from "@/components/ui/cut-icons/events";
 import Radio from "@/components/ui/cut-icons/live";
 import Users from "@/components/ui/cut-icons/communities";
@@ -142,7 +143,8 @@ export default function StageDeepLinkPage() {
       query.state.data && query.state.data.status !== 'ended' ? 15_000 : false,
   });
 
-  const { hasReminder, toggleReminder, isToggling } = useStageReminder(stage?.id);
+  const { hasReminder, toggleReminder } = useStageReminder(stage?.id);
+  const [cheer, setCheer] = useState(0);
 
   // Who actually turned up. speaker_count/listener_count are a *live*
   // headcount, so by the time a stage ends they read whatever the room emptied
@@ -398,13 +400,12 @@ export default function StageDeepLinkPage() {
                   {starting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Radio className="w-4 h-4" />}{_copy("copy.9ff3a615582e", { defaultValue: "Start now" })}</button>
               ) : isAuthenticated ? (
                 <Button
-                  onClick={toggleReminder}
-                  disabled={isToggling}
+                  onClick={() => { if (!hasReminder) setCheer(taps => taps + 1); toggleReminder(); }}
                   aria-pressed={hasReminder}
                   variant={hasReminder ? 'secondary' : 'default'}
                   className="flex-1 h-auto py-2.5"
                 >
-                  {hasReminder ? <BellRing className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
+                  {hasReminder ? <ConfirmTick cheer={cheer} /> : <Bell className="w-4 h-4" />}
                   {hasReminder ? t('stages.reminderSet') : t('stages.remindMeShort')}
                 </Button>
               ) : (

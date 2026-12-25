@@ -240,15 +240,46 @@ export function useCreateDaoProposal() {
   });
 }
 
+type OwnDaoVotes = Record<string, { type: 1 | -1; weight: number }>;
+
 export function useVoteDaoProposal() {
   const queryClient = useQueryClient();
   const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? null;
+  const votesKey = ['dao-proposal-votes', wallet];
   return useMutation({
     mutationFn: ({ proposalId, voteType }: { proposalId: string; voteType: 1 | -1 | 0 }) =>
       callDao<{ action: 'voted' | 'removed'; weight: number }>({ action: 'vote', proposalId, voteType }),
-    onSuccess: () => {
+    // The side and the bar move on the tap. The weight is only for drawing: the server counts its own.
+    onMutate: async ({ proposalId, voteType }) => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: DAO_PROPOSALS_KEY }),
+        queryClient.cancelQueries({ queryKey: votesKey }),
+      ]);
+      const proposals = queryClient.getQueryData<DaoProposal[]>(DAO_PROPOSALS_KEY);
+      const votes = queryClient.getQueryData<OwnDaoVotes>(votesKey);
+      const weight = queryClient.getQueryData<Record<string, number>>(['dao-proposal-eligibility', wallet])?.[proposalId] ?? 0;
+      const before = votes?.[proposalId];
+      const next = voteType === 0 || before?.type === voteType ? undefined : { type: voteType, weight };
+      if (votes) {
+        const { [proposalId]: _old, ...others } = votes;
+        queryClient.setQueryData<OwnDaoVotes>(votesKey, next ? { ...others, [proposalId]: next } : others);
+        const on = (vote: OwnDaoVotes[string] | undefined, side: 1 | -1) => (vote?.type === side ? vote.weight : 0);
+        queryClient.setQueryData<DaoProposal[]>(DAO_PROPOSALS_KEY, rows => rows?.map(row => row.id === proposalId ? {
+          ...row,
+          accept_dhb: Math.max(0, row.accept_dhb + on(next, 1) - on(before, 1)),
+          reject_dhb: Math.max(0, row.reject_dhb + on(next, -1) - on(before, -1)),
+        } : row));
+      }
+      return { proposals, votes };
+    },
+    onError: (_error, _vote, before) => {
+      if (before?.votes) queryClient.setQueryData(votesKey, before.votes);
+      if (before?.proposals) queryClient.setQueryData(DAO_PROPOSALS_KEY, before.proposals);
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: DAO_PROPOSALS_KEY });
-      queryClient.invalidateQueries({ queryKey: ['dao-proposal-votes', walletAddress?.toLowerCase() ?? null] });
+      queryClient.invalidateQueries({ queryKey: votesKey });
     },
   });
 }

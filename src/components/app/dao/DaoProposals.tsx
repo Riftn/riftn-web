@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -86,8 +87,11 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
   const quorumPct = proposal.electorate_dhb > 0 ? Math.min(100, (cast / proposal.electorate_dhb) * 100) : 0;
   const isBuyer = walletAddress?.toLowerCase() === proposal.proposer_address.toLowerCase();
 
+  const [cheer, setCheer] = useState(0);
   const castVote = (voteType: 1 | -1) => {
     if (!isAuthenticated) { openLoginModal(); return; }
+    if (vote.isPending) return;
+    setCheer(taps => taps + 1);
     vote.mutate({ proposalId: proposal.id, voteType }, {
       onSuccess: (result) => toast.success(result.action === 'removed' ? i18n.t('dao.voteWithdrawn', { defaultValue: 'Vote withdrawn' }) : i18n.t('dao.voteRecorded', { defaultValue: 'Vote recorded' })),
       onError: (error) => toast.error(error instanceof Error ? error.message : i18n.t('dao.voteFailed', { defaultValue: 'Could not record vote' })),
@@ -145,7 +149,7 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
 
       <div className="mt-4">
         <div className="h-2 overflow-hidden rounded-full bg-rose-400/20">
-          <div className="h-full bg-emerald-400 transition-[width]" style={{ width: `${acceptPct}%` }} />
+          <div className="h-full bg-emerald-400 transition-[width] duration-300" style={{ width: `${acceptPct}%` }} />
         </div>
         <div className="mt-2 flex items-center justify-between text-xs">
           <span className="text-emerald-300">{_copy("copy.e1245cea2208", { defaultValue: "Accept " })}<DhbAmount amount={number.format(proposal.accept_dhb)} /></span>
@@ -161,18 +165,20 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
             size="sm"
             variant={ownVote === 1 ? 'default' : 'outline'}
             className="rounded-xl"
-            disabled={vote.isPending || (isAuthenticated && ownWeight <= 0)}
+            aria-pressed={ownVote === 1}
+            disabled={isAuthenticated && ownWeight <= 0}
             onClick={() => castVote(1)}
           >
-            <ThumbsUp className="w-4 h-4" />{_copy("copy.b50104341b2b", { defaultValue: " Accept" })}</Button>
+            {ownVote === 1 ? <ConfirmTick cheer={cheer} sparks={false} /> : <ThumbsUp className="w-4 h-4" />}{_copy("copy.b50104341b2b", { defaultValue: " Accept" })}</Button>
           <Button
             size="sm"
             variant={ownVote === -1 ? 'destructive' : 'outline'}
             className="rounded-xl"
-            disabled={vote.isPending || (isAuthenticated && ownWeight <= 0)}
+            aria-pressed={ownVote === -1}
+            disabled={isAuthenticated && ownWeight <= 0}
             onClick={() => castVote(-1)}
           >
-            <ThumbsDown className="w-4 h-4" />{_copy("copy.90cdcff9db62", { defaultValue: " Reject" })}</Button>
+            {ownVote === -1 ? <ConfirmTick cheer={cheer} sparks={false} /> : <ThumbsDown className="w-4 h-4" />}{_copy("copy.90cdcff9db62", { defaultValue: " Reject" })}</Button>
           {isAuthenticated && ownWeight > 0 && (
             <span className="ml-auto text-xs text-zinc-500">{_copy("copy.c4c2179c3053", { defaultValue: "Your weight: " })}<DhbAmount amount={number.format(ownWeight)} /></span>
           )}

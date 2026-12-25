@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation as _useCopy, useTranslation } from 'react-i18next';
 import { Clock, Loader2 } from "lucide-react";
 import UserPlus from "@/components/ui/cut-icons/add-account";
-import Check from "@/components/ui/cut-icons/check";
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,6 +17,7 @@ export function ProfileFollowButton({ profile, apiProfile, isViewingOwnProfile, 
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [showUnfollowConfirm, setShowUnfollowConfirm] = useState(false);
+  const [cheer, setCheer] = useState(0);
   if (isViewingOwnProfile || isBlocked) return null;
   if (isFetchingProfile && profile.isFollowing == null && profile.isPending == null) return <Skeleton className="h-9 w-24 rounded-xl bg-white/10" />;
   return <>
@@ -34,11 +36,11 @@ export function ProfileFollowButton({ profile, apiProfile, isViewingOwnProfile, 
                       size="sm"
                       variant="glass"
                       data-profile-follow
-                      className="rounded-xl gap-2"
-                      onClick={handleFollow}
+                      className={cn('rounded-xl gap-2', !isTargetPrivate && 'disabled:opacity-100')}
+                      onClick={() => { setCheer(taps => taps + 1); handleFollow(); }}
                       disabled={isFollowLoading}
                     >
-                      {isFollowLoading ? (
+                      {isFollowLoading && isTargetPrivate ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
                         <UserPlus className="w-4 h-4" />
@@ -52,15 +54,10 @@ export function ProfileFollowButton({ profile, apiProfile, isViewingOwnProfile, 
                       variant="glass"
                       className="rounded-xl gap-2"
                       onClick={() => setShowUnfollowConfirm(true)}
-                      disabled={isFollowLoading}
                     >
-                      {isFollowLoading ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        // The tick is drawn inset in its box, so pull it out to
-                        // match the label's edge and keep both sides even.
-                        <Check className="w-4 h-4 -ml-[1.4px]" />
-                      )}
+                      {/* The tick is drawn inset in its box, so pull it out to
+                          match the label's edge and keep both sides even. */}
+                      <ConfirmTick cheer={cheer} className="-ms-[2.8px]" />
                       {t('profile.following')}
                     </Button>
                   )}
