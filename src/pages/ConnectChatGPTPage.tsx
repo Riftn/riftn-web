@@ -4,6 +4,7 @@ import ArrowLeft from '@/components/ui/cut-icons/back';
 import { SEOHead } from '@/components/SEOHead';
 import AccountConnection from '@/components/AccountConnection';
 import ConnectChatGPTLink, { ChatGPTManualSteps } from '@/components/ConnectChatGPTLink';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 
 const PAGE_URL = 'https://riftn.com/connect/chatgpt';
 const OG_IMAGE = 'https://riftn.com/og/connect-chatgpt.jpg';
@@ -28,11 +29,12 @@ export default function ConnectChatGPTPage() {
           <AccountConnection key={requestId} />
         ) : (
           <>
-            <Link to="/app" className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm text-white/70 hover:text-white">
+            <Link to="/app" data-on-scene="" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
               <ArrowLeft className="size-4" />
               {t('copy.2e69c1cda2b3', { defaultValue: 'Back to Riftn' })}
             </Link>
 
+            <PageSection className="mb-3">
             <h1 className="text-3xl font-semibold tracking-tight md:text-5xl">
               {t('accountConnect.chatgptTitle', { defaultValue: 'Riftn for ChatGPT' })}
             </h1>
@@ -44,17 +46,18 @@ export default function ConnectChatGPTPage() {
               {t('accountConnect.chatgptInstructions', { defaultValue: 'Choose Connect in ChatGPT, then sign in to Riftn and approve access.' })}
             </p>
             <ChatGPTManualSteps />
+            </PageSection>
 
             <AccountConnection />
 
-            <section className="mt-10">
+            <PageSection className="mb-3">
               <h2 className="text-xl font-semibold">{t('copy.7887eb17f548', { defaultValue: 'Prompts to try' })}</h2>
               <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-white/80">
                 <li>{t('copy.276b978fa5ec', { defaultValue: 'Summarise the top 10 trending posts on Riftn right now.' })}</li>
                 <li>{t('accountConnect.libraryPrompt', { defaultValue: 'Show the latest assets in my Riftn Creator library.' })}</li>
                 <li>{t('accountConnect.generatePrompt', { defaultValue: "Show me Riftn's image models and quote a portrait before generating it." })}</li>
               </ul>
-            </section>
+            </PageSection>
           </>
         )}
       </main>

@@ -23,6 +23,7 @@ import { extractReplayUrl, replayRecordOf } from '@/lib/live-replay';
 import type { VideoItem, ImagePost, TextPost } from '@/types/feed.types';
 import type { ContentRating } from '@/lib/api/dehub/types';
 import { BLOCKED_POST_IDS } from '@/constants/post.constants';
+import { isHiddenCreatorName } from '@/lib/hidden-creators';
 import { useAuth } from '@/contexts/AuthContext';
 import { memoizeFeedRow } from '@/lib/memoize-feed-row';
 import { displayPostTitle } from '@/lib/post-caption';
@@ -270,23 +271,11 @@ export interface UnifiedFeedResponse {
 // BLOCKLIST
 // ===========================================================================
 
-/** Hardcoded fallback usernames/display names to filter out from feeds */
-const BLOCKED_CREATORS_FALLBACK = [
-  'monkey d luffy',
-  'monkey d. luffy',
-  'monkeydluffy',
-  'monkey_d_luffy',
-];
-
 function isBlockedCreator(item: UnifiedFeedItem, dynamicBlockedAddresses?: Set<string>): boolean {
   if (dynamicBlockedAddresses && dynamicBlockedAddresses.has(item.minter?.toLowerCase())) {
     return true;
   }
-  const displayName = (item.minterDisplayName || '').toLowerCase();
-  const username = (item.minterUsername || '').toLowerCase();
-  return BLOCKED_CREATORS_FALLBACK.some(blocked => 
-    displayName.includes(blocked) || username.includes(blocked)
-  );
+  return isHiddenCreatorName(item.minterDisplayName, item.minterUsername);
 }
 
 function isBlockedPost(item: UnifiedFeedItem): boolean {
@@ -654,7 +643,7 @@ function isUnairedLivePost(item: { postType?: string; stream?: { startedAt?: str
  * issued (page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all, no
  * other filters). Must stay in lockstep with the inline <script> in index.html.
  */
-function isBootDefaultFeedParams(params: UnifiedFeedParams): boolean {
+export function isBootDefaultFeedParams(params: UnifiedFeedParams): boolean {
   return (
     params.page === 1 &&
     params.limit === HOME_FEED_PAGE_SIZE &&

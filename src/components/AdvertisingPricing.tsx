@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { DollarSign, ImageIcon } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { AdSizes } from '@/components/app/ads/AdSizes';
 import { AD_CPM_USD } from '@/lib/ads/povr';
 
@@ -12,9 +11,8 @@ const AdvertisingPricing = () => {
     <div className="grid md:grid-cols-2 gap-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <DollarSign className="w-5 h-5" />
-            <span>{t('ads.priceTitle', { defaultValue: '{{amount}} for every 1,000 views', amount })}</span>
+          <CardTitle>
+            {t('ads.priceTitle', { defaultValue: '{{amount}} for every 1,000 views', amount })}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-muted-foreground">
@@ -24,9 +22,8 @@ const AdvertisingPricing = () => {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ImageIcon className="w-5 h-5" />
-            <span>{t('ads.sizesTitle', 'Picture and video sizes')}</span>
+          <CardTitle>
+            {t('ads.sizesTitle', 'Picture and video sizes')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-muted-foreground">

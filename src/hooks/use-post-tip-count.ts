@@ -97,17 +97,22 @@ export function usePostTipCount(tokenId?: string, backendTotal?: number) {
     // Tips change rarely; the tipped post's own count is patched optimistically
     // and invalidated by TipModal, so a long staleTime costs no freshness.
     staleTime: 5 * 60_000,
+    // Nearly every post answers "none": the card shows that already.
+    placeholderData: 0,
   });
-  return { ...query, data: Math.max(query.data ?? 0, backendTotal ?? 0) };
+  // Only the number. Handing on the whole query drew every card in the feed
+  // again when its request started and again when it ended.
+  return { data: Math.max(query.data ?? 0, backendTotal ?? 0) };
 }
 
 /** The biggest gifts a post was given, richest first, for everyone who sees it. Asked for with its count, in one query. */
 export function usePostTopGifts(tokenId?: string): GiftTierKey[] {
   const query = useQuery({
     queryKey: ['post-top-gifts', tokenId],
-    queryFn: () => requestPostTips(tokenId!).then((tips) => tips.gifts),
+    queryFn: () => requestPostTips(tokenId!).then((tips) => (tips.gifts.length ? tips.gifts : NO_GIFTS)),
     enabled: !!tokenId,
     staleTime: 5 * 60_000,
+    placeholderData: NO_GIFTS,
   });
   return query.data ?? NO_GIFTS;
 }

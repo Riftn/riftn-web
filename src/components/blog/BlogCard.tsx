@@ -92,9 +92,9 @@ const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false }) => {
   };
 
   return (
-    <article className={`group bg-card rounded-xl border border-border hover:border-primary/40 transition-all duration-200 hover:shadow-lg overflow-hidden ${featured ? 'lg:col-span-2' : ''}`}>
+    <article className={`group min-w-0 ${featured ? 'lg:col-span-2' : ''}`}>
       <Link to={href} className="block" onClick={handleLinkClick}>
-        <div className="relative">
+        <div className="relative overflow-hidden rounded-xl">
           <BlogBanner
             src={getBannerImage()}
             width={736}
@@ -106,12 +106,12 @@ const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false }) => {
           />
         </div>
 
-        <div className={`p-6 ${featured ? 'lg:p-8' : ''}`}>
-          <p className="text-sm text-muted-foreground mb-3">
+        <div className="pt-3">
+          <p className="text-sm text-muted-foreground mb-1">
             {displayDate} · {_copy("copy.77aed61df729", { defaultValue: "{{value1}} min read", value1: post.readingTime })}
           </p>
 
-          <h2 className={`font-bold text-foreground mb-3 group-hover:text-muted-foreground transition-colors duration-200 font-exo ${featured ? 'text-2xl lg:text-3xl' : 'text-xl'}`}>
+          <h2 className={`font-bold text-foreground mb-1 group-hover:text-muted-foreground transition-colors duration-200 font-exo ${featured ? 'text-2xl lg:text-3xl' : 'text-xl'}`}>
             {title}
           </h2>
 

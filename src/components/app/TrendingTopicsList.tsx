@@ -1,6 +1,7 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { memo, useState, useRef, useCallback, useEffect } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from "lucide-react";
@@ -49,7 +50,6 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
   const [topicPeriod, setTopicPeriod] = useState<TopicPeriod>(defaultPeriod);
   const dirRef = useRef(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const loaderRef = useRef<HTMLDivElement>(null);
 
   const { data: limitedCategories = [], isPending: limitedPending } = useTrendingCategories(topicPeriod);
   
@@ -66,22 +66,11 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
     setVisibleCount(PAGE_SIZE);
   }, [topicPeriod]);
 
-  // Infinite scroll observer for "all" period
-  useEffect(() => {
-    if (topicPeriod !== 'all' || !hasMore) return;
-    const el = loaderRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          setVisibleCount(prev => prev + PAGE_SIZE);
-        }
-      },
-      { threshold: 0.1, rootMargin: '100px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [topicPeriod, hasMore]);
+  // More of the "all" period is drawn as the end comes near.
+  const loaderRef = useNextPageAhead({
+    hasNextPage: hasMore, isFetchingNextPage: false, near: 100, shown: visibleCount,
+    fetchNextPage: () => setVisibleCount(prev => prev + PAGE_SIZE),
+  });
 
   const handlePeriodChange = useCallback((newPeriod: TopicPeriod) => {
     dirRef.current = PERIOD_INDEX[newPeriod] - PERIOD_INDEX[topicPeriod];

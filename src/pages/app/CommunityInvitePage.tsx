@@ -13,7 +13,9 @@ import { Loader2 } from "lucide-react";
 import { EntityCover } from '@/components/app/covers/EntityCover';
 import Users from "@/components/ui/cut-icons/communities";
 
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
+import { formatCount } from '@/lib/format-count';
 import { SEOHead } from '@/components/SEOHead';
 import { useAuth } from '@/contexts/AuthContext';
 import { useInvitePreview, useJoinViaInvite } from '@/hooks/use-community-admin';
@@ -46,14 +48,13 @@ export default function CommunityInvitePage() {
     return (
       <div className="max-w-2xl mx-auto px-3 py-4">
         <SEOHead title={_copy("copy.62918f8e0390", { defaultValue: "{{value1}} - Riftn Community", value1: t('common.somethingWentWrong') })} description={t('common.somethingWentWrong')} noindex />
-        <div role="alert" className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 text-center space-y-3">
+        <PageSection as="div" role="alert" className="text-center space-y-3">
           <p className="text-white font-medium text-sm">{t('common.somethingWentWrong')}</p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Button
               size="sm"
               onClick={() => void refetch()}
               disabled={isFetching}
-              className="rounded-xl h-9 px-3 bg-white text-black hover:bg-white/90"
             >
               {isFetching && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {t('common.retry')}
@@ -62,12 +63,11 @@ export default function CommunityInvitePage() {
               size="sm"
               variant="outline"
               onClick={() => navigate('/app/communities')}
-              className="rounded-xl h-9 px-3 border-white/10 text-white"
             >
               {t('communities.backButton')}
             </Button>
           </div>
-        </div>
+        </PageSection>
       </div>
     );
   }
@@ -91,17 +91,16 @@ export default function CommunityInvitePage() {
           title={t('communities.invite.invalidTitle', { defaultValue: 'Invite link - Riftn Community' })}
           description={message}
         />
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 text-center space-y-3">
+        <PageSection as="div" className="text-center space-y-3">
           <p className="text-white font-medium text-sm">{message}</p>
           <Button
             size="sm"
             variant="outline"
             onClick={() => navigate('/app/communities')}
-            className="rounded-xl h-9 px-3 border-white/10 text-white"
           >
             {t('communities.invite.browse', { defaultValue: 'Browse communities' })}
           </Button>
-        </div>
+        </PageSection>
       </div>
     );
   }
@@ -135,7 +134,7 @@ export default function CommunityInvitePage() {
         description={preview.description || _copy("copy.2dc2e3027208", { defaultValue: "Join {{value1}} on Riftn", value1: communityName })}
       />
 
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] overflow-hidden">
+      <PageSection as="div" flush className="overflow-hidden">
         <div className="h-24 bg-white/[0.06]">
           {preview.banner_url ? (
             <img src={storageImage(preview.banner_url, deviceWidth(480))} alt="" className="w-full h-full object-cover" />
@@ -156,7 +155,7 @@ export default function CommunityInvitePage() {
               <p className="text-zinc-500 text-xs">
                 {t('communities.invite.memberCount', {
                   defaultValue: '{{n}} members',
-                  n: preview.member_count ?? 0,
+                  n: formatCount(preview.member_count ?? 0),
                 })}
               </p>
             </div>
@@ -169,7 +168,7 @@ export default function CommunityInvitePage() {
           <Button
             onClick={handleJoin}
             disabled={joinMutation.isPending}
-            className="w-full rounded-xl bg-white text-black hover:bg-white/90 font-medium"
+            className="w-full"
           >
             {joinMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {joinLabel}
@@ -183,7 +182,7 @@ export default function CommunityInvitePage() {
             </p>
           )}
         </div>
-      </div>
+      </PageSection>
     </div>
   );
 }

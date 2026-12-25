@@ -1,4 +1,6 @@
 import { memo, useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
+import { growingPage } from '@/lib/growing-page';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { personMenu } from '@/lib/item-menu';
 import { useNavigate } from 'react-router-dom';
@@ -468,7 +470,6 @@ export function FollowersListDrawer({
   const followBackAnnouncedRef = useRef(false);
   const followBackStreakRef = useRef(0);
 
-  const sentinelRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -504,8 +505,7 @@ export function FollowersListDrawer({
   const fetchPage = useCallback(async (pageNo: number) => {
     const type = tab === 'friends' ? 'friends' : tab === 'followers' ? 'followers' : 'following';
     return getFollowList(profileAddress, type, {
-      page: pageNo,
-      limit: PAGE_SIZE,
+      ...growingPage(pageNo, PAGE_SIZE, PAGE_SIZE * 2),
       ...SORT_API[sort],
       ...(debouncedSearch ? { search: debouncedSearch } : {}),
       ...(apiFilter ? { filter: apiFilter } : {}),
@@ -588,14 +588,11 @@ export function FollowersListDrawer({
     }
   }, [isLoadingMore, hasMore, tab, fetchPage, page, stampOwn]);
 
-  useEffect(() => {
-    if (!open) return;
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) void loadMore(); }, { root: scrollRef.current, rootMargin: '300px' });
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [open, loadMore, users.length]);
+  // The second page follows the first quietly: 30 people are three screens of
+  // the sheet, and the first flick would stop dead at their end.
+  const sentinelRef = useNextPageAhead({
+    hasNextPage: open && hasMore && tab !== 'lists', isFetchingNextPage: isLoadingMore, fetchNextPage: loadMore, near: 1400, shown: users.length,
+  });
 
   // Closing resets everything but the remembered sort.
   useEffect(() => {

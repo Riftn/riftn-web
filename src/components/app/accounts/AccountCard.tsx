@@ -63,7 +63,7 @@ export const AccountCard = memo(function AccountCard({ listing, onClick, isOwn }
   return (
     <button
       onClick={onClick}
-      className="w-full text-left rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm hover:border-white/20 transition-colors px-4 py-3.5 flex items-center gap-4"
+      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
     >
       {/* The account's face. */}
       {avatar ? (

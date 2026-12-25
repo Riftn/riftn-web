@@ -42,12 +42,12 @@ export function HostPanel({ corner, square, refused, close }: { corner: number; 
   }, [camera]);
   useEffect(() => {
     if (!camera || !pass) return;
-    const off = goOnAir(pass, camera.video, camera.audio, setUp);
+    const off = goOnAir(pass, camera.video, camera.audio, setUp), world = walk.current; world?.hear(pass.corner, off.loudness);
     const send = () => void camera.still().then(jpeg => { if (jpeg) still(jpeg); });
     send();
     const timer = setInterval(send, STILL_EVERY);
-    return () => { clearInterval(timer); off(); setUp(false); };
-  }, [camera, pass, still]);
+    return () => { clearInterval(timer); off(); world?.hear(pass.corner, null); setUp(false); };
+  }, [camera, pass, still, walk]);
 
   // Your own giant moves as you do, drawn from the camera itself and not from what comes back.
   useEffect(() => {

@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 import { SPLURGE_ITEM_LIMIT, useSplurge, type SplurgeMode } from '@/hooks/use-splurge';
 import { formatSplurgeAmount, splurgeCurrency } from '@/lib/splurge-currency';
+import { cn } from '@/lib/utils';
 import './arcade-splurge.css';
 
 const PAGE_URL = 'https://riftn.com/arcade/splurge';
@@ -41,7 +42,7 @@ function Splurge({ address, signIn }: { address: string | null; signIn: () => vo
         buttonClassName="min-h-11 min-w-20 rounded-xl text-sm focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
       />
 
-      <div className="splurge-play" data-mode={game.mode} data-keep-dark={crt || undefined}>
+      <div className={cn('splurge-play', !crt && 'rounded-2xl bg-zinc-900 px-4')} data-mode={game.mode} data-kit-section={crt ? undefined : ''} data-keep-dark={crt || undefined}>
         <section className="splurge-round" aria-labelledby="splurge-budget">
           <h2 id="splurge-budget" className="splurge-caption">{t('games.splurge.budget')}</h2>
           <p className="splurge-amount" aria-live="polite" aria-atomic="true">{money(game.amount)}</p>
@@ -134,8 +135,8 @@ export default function ArcadeSplurgePage() {
             {t('games.splurge.arcade')}
           </Link>
         </Button>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">{title}</h1>
-        <p className="mb-5 mt-1 text-sm text-muted-foreground">{t('games.splurge.intro')}</p>
+        <h1 data-on-scene="" className="mt-3 text-3xl font-semibold tracking-tight">{title}</h1>
+        <p data-on-scene="" className="mb-5 mt-1 text-sm text-foreground">{t('games.splurge.intro')}</p>
         {isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">{t('games.splurge.loading')}</p>
         ) : <Splurge key={address ?? 'guest'} address={address} signIn={() => void connect()} />}

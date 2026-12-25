@@ -184,7 +184,7 @@ export default function GovernanceProposalPage() {
 
       <PageBody measure>
       {/* Proposal card */}
-      <div data-kit-section className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-4">
+      <div data-kit-section className="bg-zinc-900 p-4">
         <div className="flex items-start justify-between mb-3">
           <CardHeader
             username={displayName}
@@ -268,7 +268,7 @@ export default function GovernanceProposalPage() {
       </div>
 
       {/* Discussion — always visible: the place to ask before you vote */}
-      <div ref={discussionRef} data-kit-section className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-4 scroll-mt-24">
+      <div ref={discussionRef} data-kit-section className="bg-zinc-900 p-4 scroll-mt-24">
         <h3 className="text-white text-sm font-semibold">{t('governance.discussion.title')}</h3>
         <ProposalDiscussion
           proposalId={proposal.id}

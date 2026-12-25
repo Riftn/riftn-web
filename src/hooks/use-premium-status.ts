@@ -39,6 +39,8 @@ export function useIsPremium(address?: string | null): boolean {
     enabled: !!client && EVM.test(key),
     staleTime: 10 * 60_000,
     retry: false,
+    // Drawn as "no" until it answers, so a "no" does not draw the name again.
+    placeholderData: false,
   }, client ?? detached);
   return data === true;
 }

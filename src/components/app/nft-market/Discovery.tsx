@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { Star, ChevronLeft, Search, BadgeCheck } from 'lucide-react';
 import { NftArt, formatPrice } from './NftCard';
 import { FractionSearchResults } from './FractionSearchResults';
@@ -26,18 +27,9 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
   const localize = (items: string[][]) => items.map(([id, label]) => [id, t(`market.discovery.${id || "networks"}`, { defaultValue: label })]);
   const d = useDiscovery(viewer, true, true);
   const { item, collection, order, mode, feed, details, listing } = d;
-  const sentinel = useRef<HTMLDivElement>(null);
   const start = useRef<HTMLElement>(null);
   const allowNext = feed.hasNextPage && !feed.isFetching && !feed.isError && !d.busy && !item && mode !== 'saved';
-  useEffect(() => {
-    const node = sentinel.current;
-    if (!node || !allowNext || !d.rows.length || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { observer.disconnect(); d.more(); }
-    }, { rootMargin: '240px' });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [allowNext, d.rows.length, d.more]);
+  const sentinel = useNextPageAhead({ hasNextPage: allowNext && d.rows.length > 0, isFetchingNextPage: feed.isFetching, fetchNextPage: d.more, near: 240, shown: d.rows.length });
   const go = (row: Entry) => {
     if (row.mints) return onNative(row);
     d.open(row);

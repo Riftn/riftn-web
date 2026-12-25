@@ -11,7 +11,8 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import governanceShieldIcon from '@/assets/governance-shield.png';
 
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useNavigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation } from 'react-i18next';
@@ -539,19 +540,8 @@ function GovernanceSkeletons() {
 // ──────────────────────────────────────────────────
 // Infinite Scroll Sentinel
 // ──────────────────────────────────────────────────
-function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () => void; isFetching: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting && !isFetching) onIntersect(); },
-      { rootMargin: '200px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [onIntersect, isFetching]);
+function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () => unknown; isFetching: boolean }) {
+  const ref = useNextPageAhead({ hasNextPage: true, isFetchingNextPage: isFetching, fetchNextPage: onIntersect, near: 200 });
 
   return (
     <div ref={ref} className="flex justify-center py-4">

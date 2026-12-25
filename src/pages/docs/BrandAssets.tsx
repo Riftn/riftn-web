@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -9,8 +9,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { FileText, Package, Palette } from "lucide-react";
-import ImageIcon from "@/components/ui/cut-icons/images";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import Download from "@/components/ui/cut-icons/download";
@@ -26,7 +24,6 @@ const markBlack = { url: '/brand/riftn-icon-black.png' };
 type LogoAsset = {
   id: string;
   name: string;
-  description: string;
   url: string;
   filename: string;
   bg: 'dark' | 'light';
@@ -59,7 +56,6 @@ const BrandAssets = () => {
     {
       id: 'wordmark-white',
       name: t('brandAssets.logoWordmarkWhite'),
-      description: _copy("copy.febe4ba8ab01", { defaultValue: "Full Riftn wordmark for use on dark backgrounds." }),
       url: wordmarkWhite.url,
       filename: 'riftn-wordmark-white.png',
       bg: 'dark',
@@ -67,7 +63,6 @@ const BrandAssets = () => {
     {
       id: 'wordmark-black',
       name: t('brandAssets.logoWordmarkBlack'),
-      description: _copy("copy.b3a0a6360ee6", { defaultValue: "Full Riftn wordmark for use on light backgrounds." }),
       url: wordmarkBlack.url,
       filename: 'riftn-wordmark-black.png',
       bg: 'light',
@@ -75,7 +70,6 @@ const BrandAssets = () => {
     {
       id: 'mark-white',
       name: t('brandAssets.logoMarkWhite'),
-      description: _copy("copy.91387693b21c", { defaultValue: "Riftn icon mark for use on dark backgrounds." }),
       url: markWhite.url,
       filename: 'riftn-icon-white.png',
       bg: 'dark',
@@ -83,7 +77,6 @@ const BrandAssets = () => {
     {
       id: 'mark-black',
       name: t('brandAssets.logoMarkBlack'),
-      description: _copy("copy.eef94579ec7c", { defaultValue: "Riftn icon mark for use on light backgrounds." }),
       url: markBlack.url,
       filename: 'riftn-icon-black.png',
       bg: 'light',
@@ -105,27 +98,22 @@ const BrandAssets = () => {
     <div className="space-y-8">
       <div className="space-y-4">
         <h1 className="text-4xl font-bold text-foreground">{t('brandAssets.title')}</h1>
-        <p className="text-xl text-muted-foreground leading-relaxed">{t('brandAssets.subtitle')}</p>
       </div>
 
       {/* LOGOS */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ImageIcon className="w-5 h-5" />
+          <CardTitle>
             {t('brandAssets.logoDownloads')}
           </CardTitle>
-          <CardDescription>{t('brandAssets.logoDownloadsDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid md:grid-cols-2 gap-6">
             {logoAssets.map((asset) => (
-              <div key={asset.id} className="border border-border rounded-lg p-6 space-y-4">
+              <div key={asset.id} className="space-y-4">
                 <div
-                  className={`aspect-video rounded-lg flex items-center justify-center p-6 ${
-                    asset.bg === 'dark' ? 'bg-black' : ''
-                  }`}
-                  style={asset.bg === 'light' ? { backgroundColor: '#ffffff' } : undefined}
+                  className="aspect-video rounded-lg flex items-center justify-center p-6 border border-border"
+                  style={{ backgroundColor: asset.bg === 'light' ? '#ffffff' : '#000000' }}
                 >
                   <img
                     src={asset.url}
@@ -135,7 +123,6 @@ const BrandAssets = () => {
                 </div>
                 <div className="space-y-2">
                   <h3 className="font-semibold text-lg text-foreground">{asset.name}</h3>
-                  <p className="text-sm text-muted-foreground">{asset.description}</p>
                   <div className="flex flex-wrap gap-2">
                     {(['png', 'svg'] as const).map((format) => (
                       <Button
@@ -149,11 +136,6 @@ const BrandAssets = () => {
                       </Button>
                     ))}
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    {asset.id.startsWith('wordmark')
-                      ? 'PNG image or scalable vector SVG with editable paths.'
-                      : 'PNG image or scalable vector SVG. The icon is separate from the R in the wordmark.'}
-                  </p>
                 </div>
               </div>
             ))}
@@ -164,8 +146,8 @@ const BrandAssets = () => {
       {/* MONOCHROME PALETTE */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Palette className="w-5 h-5" />{_copy("copy.c67ade5cbfe4", { defaultValue: "Monochrome palette" })}</CardTitle>
+          <CardTitle>
+            {_copy("copy.c67ade5cbfe4", { defaultValue: "Monochrome palette" })}</CardTitle>
           <CardDescription>{_copy("copy.5a28721d3125", { defaultValue: "Riftn is strictly black, white and grey. No decorative colour." })}</CardDescription>
         </CardHeader>
         <CardContent>
@@ -204,8 +186,7 @@ const BrandAssets = () => {
       {/* TYPOGRAPHY */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText className="w-5 h-5" />
+          <CardTitle>
             {t('brandAssets.typography')}
           </CardTitle>
           <CardDescription>{t('brandAssets.typographyDesc')}</CardDescription>
@@ -220,7 +201,7 @@ const BrandAssets = () => {
             ].map((f) => (
               <div
                 key={f.value}
-                className="border border-border rounded-lg p-4 flex flex-col justify-center items-center"
+                className="flex flex-col justify-center items-center"
               >
                 <p className={`text-5xl ${f.weight}`}>{_copy("copy.81acaafba961", { defaultValue: "Aa" })}</p>
                 <p className="mt-2 text-lg font-semibold text-foreground">{f.label}</p>
@@ -247,8 +228,8 @@ const BrandAssets = () => {
       {/* SOCIAL MEDIA TEMPLATES */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <ImageIcon className="w-5 h-5" />{_copy("copy.37c3f0f37b36", { defaultValue: "Social media templates" })}</CardTitle>
+          <CardTitle>
+            {_copy("copy.37c3f0f37b36", { defaultValue: "Social media templates" })}</CardTitle>
           <CardDescription>{_copy("copy.19249dfea533", { defaultValue: "Editable Figma templates for social posts, banners and campaigns." })}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -296,28 +277,20 @@ const BrandAssets = () => {
       {/* COMPLETE PACKAGE */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Package className="w-5 h-5" />
+          <CardTitle>
             {t('brandAssets.completeBrandPackage')}
           </CardTitle>
           <CardDescription>{t('brandAssets.completeBrandPackageDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="bg-muted/50 rounded-lg p-6 text-center space-y-4">
-            <Package className="w-12 h-12 text-muted-foreground mx-auto" />
-            <div className="space-y-3">
-              <h3 className="font-semibold text-foreground">{t('brandAssets.requestFullBrandKit')}</h3>
-              <p className="text-sm text-muted-foreground">{t('brandAssets.requestFullBrandKitDesc')}</p>
-              <div className="flex items-center justify-center gap-3 flex-wrap">
-                <Button asChild>
-                  <a href={designSystemZip.url} download="dehub-design-system.zip">
-                    <Download className="w-4 h-4 mr-2" />{_copy("copy.8bd075ad6b13", { defaultValue: "Download kit" })}</a>
-                </Button>
-                <Button variant="outline" asChild>
-                  <a href="mailto:dev@riftn.com">{t('brandAssets.contactBrandTeam')}</a>
-                </Button>
-              </div>
-            </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <Button asChild>
+              <a href={designSystemZip.url} download="dehub-design-system.zip">
+                <Download className="w-4 h-4 mr-2" />{_copy("copy.8bd075ad6b13", { defaultValue: "Download kit" })}</a>
+            </Button>
+            <Button variant="outline" asChild>
+              <a href="mailto:dev@riftn.com">{t('brandAssets.contactBrandTeam')}</a>
+            </Button>
           </div>
         </CardContent>
       </Card>

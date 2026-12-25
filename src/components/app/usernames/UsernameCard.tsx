@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { NameBadge } from '@/components/app/NameBadge';
+import { personName } from '@/lib/person-name';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 
 interface Props {
@@ -32,19 +33,18 @@ interface Props {
  * Handle type size, by length.
  *
  * A full-width row can hold ~30 characters at the largest step, so this only
- * steps down for genuinely long names — and the floor is still bigger than the
- * old tile's ceiling.
+ * steps down for genuinely long names.
  */
 function handleClass(length: number): string {
-  if (length <= 12) return 'text-2xl sm:text-3xl';
-  if (length <= 20) return 'text-xl sm:text-2xl';
-  return 'text-lg sm:text-xl';
+  if (length <= 12) return 'text-lg sm:text-xl';
+  if (length <= 20) return 'text-base sm:text-lg';
+  return 'text-[15px] sm:text-base';
 }
 
 export const UsernameCard = memo(function UsernameCard({ listing, onClick, isOwn }: Props) {
   const { t } = useTranslation();
   const avatar = buildAvatarUrl(listing.seller.address, listing.seller.avatarUrl);
-  const sellerName = listing.seller.displayName || shortAddress(listing.seller.address);
+  const sellerName = personName(listing.seller, '');
 
   const facts = [
     isOwn && t('usernames.yours'),
@@ -52,12 +52,12 @@ export const UsernameCard = memo(function UsernameCard({ listing, onClick, isOwn
     listing.isNumeric && t('usernames.numbersOnly'),
   ].filter(Boolean);
   // A seller who goes by the name on sale would only repeat it.
-  const showSeller = sellerName.toLowerCase() !== listing.username.toLowerCase();
+  const showSeller = !!sellerName && sellerName.toLowerCase() !== listing.username.toLowerCase();
 
   return (
     <button
       onClick={onClick}
-      className="w-full text-left rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm hover:border-white/20 transition-colors px-4 py-3.5 flex items-center gap-4"
+      className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
     >
       {/* Left: the handle and what makes it worth having. `min-w-0` so the
           flex child may actually shrink — without it a long name pushes the
@@ -113,7 +113,3 @@ export const UsernameCard = memo(function UsernameCard({ listing, onClick, isOwn
     </button>
   );
 });
-
-function shortAddress(address: string) {
-  return `${address.slice(0, 6)}…${address.slice(-4)}`;
-}

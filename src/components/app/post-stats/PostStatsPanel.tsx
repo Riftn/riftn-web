@@ -24,6 +24,7 @@ import { rangeForDays, type StatsRange } from './range';
 import { asReaction, reactionMeta } from '@/lib/reactions';
 import { personName } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const DAY_DEFAULTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -254,7 +255,8 @@ function HowCounted({ opens = false }: { opens?: boolean }) {
     t('postStats.howDays', 'Per-day numbers use UTC days.'),
   ];
   return (
-    <details className="bg-white/5 rounded-xl p-4 border border-white/10 group">
+    <PageSection as="div">
+    <details className="group">
       <summary className="text-sm font-medium text-white/60 cursor-pointer list-none flex items-center justify-between">
         {t('postStats.howCounted', 'How each number is counted')}
         <span className="text-white/40 group-open:rotate-180 transition-transform" aria-hidden>▾</span>
@@ -263,6 +265,7 @@ function HowCounted({ opens = false }: { opens?: boolean }) {
         {rows.map((r) => <li key={r}>{r}</li>)}
       </ul>
     </details>
+    </PageSection>
   );
 }
 

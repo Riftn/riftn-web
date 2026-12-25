@@ -1,6 +1,5 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const TokenUtility = () => {
@@ -23,23 +22,18 @@ const TokenUtility = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-xl">{t('tokenUtility.benefitsTitle')}</CardTitle>
+          <CardTitle>{t('tokenUtility.benefitsTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {benefits.map((benefit, index) => (
-              <div key={index} className="flex items-start space-x-3">
-                <CheckCircle className="w-5 h-5 text-foreground mt-0.5 flex-shrink-0" />
-                <p className="text-muted-foreground leading-relaxed">{benefit}</p>
-              </div>
-            ))}
-          </div>
+          <ul className="list-disc space-y-2 pl-5 text-muted-foreground leading-relaxed">
+            {benefits.map((benefit, index) => <li key={index}>{benefit}</li>)}
+          </ul>
         </CardContent>
       </Card>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground">{t('tokenUtility.disclaimer')}</CardTitle>
+          <CardTitle>{t('tokenUtility.disclaimer')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground leading-relaxed text-sm">{t('faq.a20')}</p>

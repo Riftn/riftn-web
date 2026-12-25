@@ -7,7 +7,8 @@
 
 import { useTranslation } from 'react-i18next';
 import { personMenu } from '@/lib/item-menu';
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -108,24 +109,13 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
     }
   }, [open, loadPage]);
 
-  // Infinite scroll observer
-  const observerRef = useRef<IntersectionObserver | null>(null);
-
-  const loaderCallback = useCallback((node: HTMLDivElement | null) => {
-    if (observerRef.current) observerRef.current.disconnect();
-    if (!node || !hasMore || loading) return;
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasMore && !loading) {
-          const nextPage = page + 1;
-          setPage(nextPage);
-          loadPage(nextPage);
-        }
-      },
-      { rootMargin: '400px' }
-    );
-    observerRef.current.observe(node);
-  }, [hasMore, loading, page, loadPage]);
+  const loaderRef = useNextPageAhead({
+    hasNextPage: hasMore, isFetchingNextPage: loading, near: 400,
+    fetchNextPage: () => {
+      setPage(page + 1);
+      return loadPage(page + 1);
+    },
+  });
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -181,7 +171,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
             </div>
           )}
 
-          {hasMore && !loading && <div ref={loaderCallback} className="h-4" />}
+          {hasMore && !loading && <div ref={loaderRef} className="h-4" />}
         </div>
       </DrawerContent>
     </Drawer>

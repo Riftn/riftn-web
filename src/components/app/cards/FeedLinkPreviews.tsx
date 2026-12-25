@@ -73,7 +73,9 @@ export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
   useEffect(() => {
     let cancelled = false;
     const known = url && refreshes === 0 ? peekLinkPreview(url) : null;
-    setPreviews(known ? new Map([[url!, known]]) : new Map());
+    // Most posts have no link, and most links here were read on the first draw.
+    setPreviews(before => before.get(url ?? '') === (known ?? undefined) && before.size === (known ? 1 : 0)
+      ? before : known ? new Map([[url!, known]]) : new Map());
     setApp(null);
     setLoading(!!url && !known);
     if (!url) return;

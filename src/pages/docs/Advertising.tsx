@@ -1,15 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Shield, TrendingUp, AlertTriangle, DollarSign, Bot, TrendingDown, Target, Calculator } from "lucide-react";
-import Eye from "@/components/ui/cut-icons/visibility";
-import BarChart3 from "@/components/ui/cut-icons/stats";
+import { Card, CardContent,  CardHeader, CardTitle } from '@/components/docs/DocsCard';
 
 import AdvertisingPricing from '@/components/AdvertisingPricing';
-import CampaignCreator from '@/components/advertising/CampaignCreator';
-import CampaignAnalytics from '@/components/advertising/CampaignAnalytics';
-import BudgetCalculator from '@/components/advertising/BudgetCalculator';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const Advertising = () => {
@@ -24,8 +17,8 @@ const Advertising = () => {
       </div>
 
       {/* Live product CTA — the self-serve POVR Ads Manager */}
-      <Card className="border-foreground/15 bg-foreground/[0.04]">
-        <CardContent className="py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <Card>
+        <CardContent className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <h3 className="font-semibold text-foreground">{_copy("copy.bd22e7a24198", { defaultValue: "POVR Ads Manager is live" })}</h3>
             <p className="text-sm text-muted-foreground">
@@ -41,9 +34,8 @@ const Advertising = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Eye className="w-5 h-5 text-primary" />
-            <span>{t('advertising.povrTitle')}</span>
+          <CardTitle>
+            {t('advertising.povrTitle')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -55,38 +47,35 @@ const Advertising = () => {
         </CardContent>
       </Card>
 
-      <Card className="border-destructive/30 bg-destructive/5">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <AlertTriangle className="w-5 h-5 text-destructive" />
-            <span>{t('advertising.problemTitle')}</span>
+          <CardTitle>
+            {t('advertising.problemTitle')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <p className="text-muted-foreground">
-            {t('advertising.problemDesc')} <span className="font-semibold text-destructive">{t('advertising.problemAmount')}</span>{t('advertising.problemDesc2')}
+            {t('advertising.problemDesc')} <span className="font-semibold text-foreground">{t('advertising.problemAmount')}</span>{t('advertising.problemDesc2')}
           </p>
           
           <div>
-            <h4 className="font-semibold text-foreground flex items-center gap-2 mb-3">
-              <TrendingDown className="w-4 h-4 text-destructive" />
+            <h4 className="font-semibold text-foreground mb-3">
               {t('advertising.keyFigures')}
             </h4>
-            <ul className="space-y-2 text-muted-foreground ml-6">
-              <li className="flex items-start gap-2"><span className="text-destructive font-medium">{t('advertising.costs2023')}</span> {t('advertising.costs2023Desc')}</li>
-              <li className="flex items-start gap-2"><span className="text-destructive font-medium">{t('advertising.projections2024')}</span> {t('advertising.projections2024Desc')}</li>
-              <li className="flex items-start gap-2"><span className="text-destructive font-medium">{t('advertising.futureGrowth')}</span> {t('advertising.futureGrowthDesc')}</li>
-              <li className="flex items-start gap-2"><span className="text-destructive font-medium">{t('advertising.spendLost')}</span> {t('advertising.spendLostDesc')}</li>
-              <li className="flex items-start gap-2"><span className="text-destructive font-medium">{t('advertising.impact')}</span> {t('advertising.impactDesc')}</li>
+            <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+              <li><span className="font-medium text-foreground">{t('advertising.costs2023')}</span> {t('advertising.costs2023Desc')}</li>
+              <li><span className="font-medium text-foreground">{t('advertising.projections2024')}</span> {t('advertising.projections2024Desc')}</li>
+              <li><span className="font-medium text-foreground">{t('advertising.futureGrowth')}</span> {t('advertising.futureGrowthDesc')}</li>
+              <li><span className="font-medium text-foreground">{t('advertising.spendLost')}</span> {t('advertising.spendLostDesc')}</li>
+              <li><span className="font-medium text-foreground">{t('advertising.impact')}</span> {t('advertising.impactDesc')}</li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold text-foreground flex items-center gap-2 mb-3">
-              <Bot className="w-4 h-4 text-destructive" />
+            <h4 className="font-semibold text-foreground mb-3">
               {t('advertising.whyCostly')}
             </h4>
-            <ul className="space-y-2 text-muted-foreground ml-6">
+            <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
               <li><span className="font-medium">{t('advertising.sophisticatedBots')}</span> {t('advertising.sophisticatedBotsDesc')}</li>
               <li><span className="font-medium">{t('advertising.incentives')}</span> {t('advertising.incentivesDesc')}</li>
               <li><span className="font-medium">{t('advertising.followMoney')}</span> {t('advertising.followMoneyDesc')}</li>
@@ -94,11 +83,10 @@ const Advertising = () => {
           </div>
 
           <div>
-            <h4 className="font-semibold text-foreground flex items-center gap-2 mb-3">
-              <DollarSign className="w-4 h-4 text-destructive" />
+            <h4 className="font-semibold text-foreground mb-3">
               {t('advertising.consequences')}
             </h4>
-            <ul className="space-y-2 text-muted-foreground ml-6">
+            <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
               <li><span className="font-medium">{t('advertising.wastedBudget')}</span> {t('advertising.wastedBudgetDesc')}</li>
               <li><span className="font-medium">{t('advertising.skewedData')}</span> {t('advertising.skewedDataDesc')}</li>
               <li><span className="font-medium">{t('advertising.lostRoi')}</span> {t('advertising.lostRoiDesc')}</li>
@@ -109,9 +97,8 @@ const Advertising = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <TrendingUp className="w-5 h-5 text-primary" />
-            <span>{t('advertising.howItWorks')}</span>
+          <CardTitle>
+            {t('advertising.howItWorks')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -124,9 +111,8 @@ const Advertising = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Shield className="w-5 h-5 text-primary" />
-            <span>{t('advertising.preventFraud')}</span>
+          <CardTitle>
+            {t('advertising.preventFraud')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -136,44 +122,6 @@ const Advertising = () => {
       </Card>
 
       <AdvertisingPricing />
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <BarChart3 className="w-5 h-5 text-primary" />
-            <span>{t('advertising.dashboardPreview')}</span>
-          </CardTitle>
-          <CardDescription>{t('advertising.dashboardDesc')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="creator" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="creator" className="flex items-center justify-center gap-2">
-                <Target className="w-4 h-4" />
-                <span className="hidden sm:inline">{t('advertising.campaignCreator')}</span>
-              </TabsTrigger>
-              <TabsTrigger value="analytics" className="flex items-center justify-center gap-2">
-                <BarChart3 className="w-4 h-4" />
-                <span className="hidden sm:inline">{t('advertising.analytics')}</span>
-              </TabsTrigger>
-              <TabsTrigger value="calculator" className="flex items-center justify-center gap-2">
-                <Calculator className="w-4 h-4" />
-                <span className="hidden sm:inline">{t('advertising.budgetCalculator')}</span>
-              </TabsTrigger>
-            </TabsList>
-            
-            <TabsContent value="creator" className="mt-6">
-              <CampaignCreator />
-            </TabsContent>
-            <TabsContent value="analytics" className="mt-6">
-              <CampaignAnalytics />
-            </TabsContent>
-            <TabsContent value="calculator" className="mt-6">
-              <BudgetCalculator />
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
     </div>
   );
 };

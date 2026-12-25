@@ -15,6 +15,7 @@ import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { toast } from 'sonner';
 import { isDhb } from '@/components/app/DhbAmount';
@@ -300,6 +301,56 @@ function useNotificationActors(rows: DeHubNotification[], active: boolean) {
   }, [people, viewer, user?.avatarImageUrl]);
 }
 
+/** The people one row can look up: whoever sent it, by address and by handle. */
+function actorsOfRow(bundle: BundledNotification, actors: Map<string, EnrichedAvatar>) {
+  const own = new Map<string, EnrichedAvatar>();
+  const keep = (key: string | null | undefined) => {
+    const info = key ? actors.get(key) : undefined;
+    if (!key || !info || own.has(key)) return;
+    own.set(key, info);
+    keep(info.address?.toLowerCase());
+    keep(toUsernameCacheKey(info.username));
+  };
+  for (const row of bundle.allNotifications) {
+    keep(row.actorAddress?.toLowerCase());
+    keep(row.actor?.address?.toLowerCase());
+    for (const name of [row.actorUsername, ...(row.latestActorNames ?? [])]) {
+      keep(toUsernameCacheKey(name));
+      keep(normalizeUsername(name));
+    }
+  }
+  return own;
+}
+
+const sameActors = (a: Map<string, EnrichedAvatar>, b: Map<string, EnrichedAvatar>) =>
+  a.size === b.size && [...a].every(([key, was]) => {
+    const now = b.get(key);
+    return !!now && was.avatarUrl === now.avatarUrl && was.username === now.username
+      && was.displayName === now.displayName && was.address === now.address;
+  });
+
+/**
+ * The list as rows that stay the same object until something on that row
+ * changes. A new page of notifications, or one more profile arriving, then
+ * draws only the rows it touches, and a flick is not held up by all the others.
+ */
+export function useNotificationRows(notifications: DeHubNotification[], actors: Map<string, EnrichedAvatar>) {
+  const drawn = useRef(new Map<string, { bundle: BundledNotification; actors: Map<string, EnrichedAvatar> }>());
+  return useMemo(() => {
+    const rows = bundleNotifications(notifications.filter(n => n && n.id)).map(next => {
+      const was = drawn.current.get(next.primary.id);
+      const bundle = was && was.bundle.postCount === next.postCount
+        && was.bundle.allNotifications.length === next.allNotifications.length
+        && was.bundle.allNotifications.every((row, i) => row === next.allNotifications[i]) ? was.bundle : next;
+      const own = actorsOfRow(bundle, actors);
+      const rowActors = was && sameActors(was.actors, own) ? was.actors : own;
+      return was && was.bundle === bundle && was.actors === rowActors ? was : { bundle, actors: rowActors };
+    });
+    drawn.current = new Map(rows.map(row => [row.bundle.primary.id, row]));
+    return rows;
+  }, [notifications, actors]);
+}
+
 // Bundled notification: wraps one or more raw notifications into a display group
 export interface BundledNotification {
   /** The primary notification (most recent in the bundle) */
@@ -327,7 +378,7 @@ export interface BundledNotification {
  * 1. Same actor + same type within 24h → "Frank liked 5 of your posts"
  * 2. Same type (follows) from different actors within 24h → "okanbey and 2 others started following you"
  */
-export function bundleNotifications(notifications: DeHubNotification[], enrichedAvatars: Map<string, EnrichedAvatar>): BundledNotification[] {
+export function bundleNotifications(notifications: DeHubNotification[]): BundledNotification[] {
   if (!notifications.length) return [];
 
   // Older replies can have both records. Keep the reply, which points directly
@@ -473,33 +524,12 @@ const API_BACKED_TYPES = new Set([
  */
 const DEHUB_MARK_SRC = dehubMarkWhite;
 
-/**
- * Observe the nearest scroller and keep the mobile lookahead short.
- */
+/** Asks for older rows before they are reached: far ahead of a flick on phones, a screen and a half on a computer. */
 function LoadMoreSentinel({ onReach, busy, children }: { onReach: () => unknown; busy: boolean; children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reach = useRef(onReach);
-  reach.current = onReach;
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || busy || typeof IntersectionObserver === 'undefined') return;
-    let root: HTMLElement | null = el.parentElement;
-    while (root && !/(auto|scroll)/.test(getComputedStyle(root).overflowY)) root = root.parentElement;
-    const phone = window.matchMedia('(max-width: 767px)').matches;
-    // On desktop the page scrolls the window, and the first "scroller" found
-    // is <body> (overflow-y set, but as tall as the whole list). Watching it
-    // put the sentinel in range forever, so every page of history loaded the
-    // moment the list opened. Watch the viewport there instead.
-    if (!phone && root && (root === document.body || root === document.documentElement || root.scrollHeight <= root.clientHeight)) root = null;
-    const height = root?.clientHeight || window.innerHeight;
-    const lookahead = phone ? 0.35 : 1.5;
-    const io = new IntersectionObserver(
-      (entries) => { if (entries.some((e) => e.isIntersecting)) void reach.current(); },
-      { root, rootMargin: `0px 0px ${Math.round(height * lookahead)}px 0px` },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [busy]);
+  // Far enough that the second page follows the first quietly: 15 rows are
+  // barely more than a screen, and the first flick would hit their end.
+  const [near] = useState(() => Math.round(window.innerHeight * 1.5));
+  const ref = useNextPageAhead({ hasNextPage: true, isFetchingNextPage: busy, fetchNextPage: onReach, near });
   return <div ref={ref} className="p-4 flex justify-center">{children}</div>;
 }
 
@@ -2279,10 +2309,7 @@ export function FilteredNotificationsSection() {
     notifyOnNew: false,
   });
   const enrichedAvatars = useNotificationActors(notifications, open);
-  const bundles = useMemo(
-    () => bundleNotifications(notifications.filter(n => n && n.id), enrichedAvatars),
-    [notifications, enrichedAvatars],
-  );
+  const rows = useNotificationRows(notifications, enrichedAvatars);
 
   return (
     <div data-filtered-notifications data-notifications-page data-notification-surface className="mt-4 overflow-hidden rounded-2xl border border-white/5">
@@ -2301,18 +2328,18 @@ export function FilteredNotificationsSection() {
       {open && (
         isLoading ? (
           <div className="flex justify-center p-4"><Loader2 className="h-4 w-4 animate-spin text-zinc-500" /></div>
-        ) : bundles.length === 0 ? (
+        ) : rows.length === 0 ? (
           <p className="px-4 pb-4 text-sm text-zinc-500">{t('notificationFilters.filteredEmpty')}</p>
         ) : (
           <div className="divide-y divide-zinc-800 border-t border-zinc-800">
-            {bundles.map(bundle => (
+            {rows.map(({ bundle, actors }) => (
               <NotificationItem
                 key={bundle.primary.id}
                 notification={bundle.primary}
                 bundle={bundle}
                 onMarkAsRead={handleMarkAsRead}
                 isMarkingAsRead={bundle.allIds.includes(markingNotificationId || '')}
-                enrichedAvatars={enrichedAvatars}
+                enrichedAvatars={actors}
               />
             ))}
             {hasNextPage && (
@@ -2630,24 +2657,18 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   const forLaterRows = useMemo(() => forLater.map(keep => {
     // A reminder that went off is new again until it is looked at.
     const rows = keep.rows.map(row => ({ ...row, read: !keep.alert }));
-    return { keep, bundle: bundleNotifications(rows, new Map())[0] };
+    return { keep, bundle: bundleNotifications(rows)[0] };
   }), [forLater]);
   const keptActors = useNotificationActors(useMemo(() => forLater.flatMap(keep => keep.rows), [forLater]), isAuthenticated && isNotificationListActive);
 
-  // Bundling is O(n²) over ~130 rows; memoized so the avatar-enrichment
-  // drip (one state update per resolved actor) doesn't recompute it every
-  // render — it re-runs only when the list or avatar map actually changes.
-  const bundledNotifications = useMemo(
-    // Strictly newest first: unread rows keep their place in time and only
-    // carry the unread dot (lifting them to the top read as a random order).
-    () => bundleNotifications(listedNotifications.filter(n => n && n.id), enrichedAvatars),
-    [listedNotifications, enrichedAvatars]
-  );
+  // Strictly newest first: unread rows keep their place in time and only
+  // carry the unread dot (lifting them to the top read as a random order).
+  const listRows = useNotificationRows(listedNotifications, enrichedAvatars);
 
-  const selectableIds = bundledNotifications.flatMap(bundle => bundle.allIds);
+  const selectableIds = listRows.flatMap(row => row.bundle.allIds);
   const selectedIds = selection ? selectableIds.filter(id => selection.has(id)) : [];
   const selectedCount = selection
-    ? bundledNotifications.filter(bundle => bundle.allIds.some(id => selection.has(id))).length
+    ? listRows.filter(row => row.bundle.allIds.some(id => selection.has(id))).length
     : 0;
   const allShownSelected = selectableIds.length > 0 && selectedIds.length === selectableIds.length;
   // Every loaded row picked on the unfiltered list while older pages remain:
@@ -3083,10 +3104,10 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             <div key={activeTab} data-notification-feed className="pb-2">
               {/* Keep rows in normal flow so scroll anchoring can follow the
                   visible row when a refresh inserts or reorders notifications. */}
-              {bundledNotifications.map((bundle, index) => {
+              {listRows.map(({ bundle, actors }, index) => {
                 const group = feedGroupOf(bundle);
                 // Unread rows lead with no heading: anything at the top is new.
-                const showLabel = group !== 'new' && (index === 0 || feedGroupOf(bundledNotifications[index - 1]) !== group);
+                const showLabel = group !== 'new' && (index === 0 || feedGroupOf(listRows[index - 1].bundle) !== group);
                 return (
                   <div key={bundle.primary.id} style={index < 12 ? undefined : {
                     contentVisibility: 'auto',
@@ -3102,7 +3123,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                       bundle={bundle}
                       onMarkAsRead={handleMarkAsRead}
                       isMarkingAsRead={bundle.allIds.includes(markingNotificationId || '')}
-                      enrichedAvatars={enrichedAvatars}
+                      enrichedAvatars={actors}
                       onSelect={toggleSelection}
                       selecting={selecting}
                       selected={bundle.allIds.some(id => selection?.has(id))}

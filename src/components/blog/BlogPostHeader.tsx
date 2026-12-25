@@ -8,11 +8,12 @@ import { useLanguage } from '@/contexts/LanguageContext';
 interface BlogPostHeaderProps {
   post: BlogPost;
   displayDate: string;
+  revisedDate?: string;
   shareUrl: string;
   imageUrl?: string;
 }
 
-export const BlogPostHeader: React.FC<BlogPostHeaderProps> = ({ post, displayDate, shareUrl, imageUrl }) => {
+export const BlogPostHeader: React.FC<BlogPostHeaderProps> = ({ post, displayDate, revisedDate, shareUrl, imageUrl }) => {
   const { t } = useLanguage();
 
   return (
@@ -23,7 +24,8 @@ export const BlogPostHeader: React.FC<BlogPostHeaderProps> = ({ post, displayDat
       
       <p className="mb-6 text-royal-blue/70 font-exo">
         {post.author?.name ? <><Link to="/docs/team" rel="author" className="hover:underline">{post.author.name}</Link> · </> : null}
-        {displayDate} · {post.readingTime} {t('blog.minRead')}
+        {/* bdi keeps each Arabic or Hebrew date whole beside a Latin author name. */}
+        <bdi>{displayDate}</bdi> · {revisedDate ? <><bdi>{t('blog.updated').replace('{{date}}', revisedDate)}</bdi> · </> : null}<bdi>{post.readingTime} {t('blog.minRead')}</bdi>
       </p>
 
       <div className="flex flex-wrap gap-2 mb-6">

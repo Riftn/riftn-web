@@ -10,13 +10,13 @@ const Games = () => {
 
   return (
     <div className="space-y-8">
-      <div className="text-center space-y-4">
+      <div className="space-y-4">
         <h1 className="text-4xl font-bold text-foreground mb-4">{t('games.title')}</h1>
-        <p className="text-xl text-muted-foreground max-w-3xl mx-auto">{t('games.subtitle')}</p>
+        <p className="text-lg text-muted-foreground">{t('games.subtitle')}</p>
       </div>
 
       <div className="space-y-8">
-        <div className="bg-card/50 rounded-lg p-6 border border-border">
+        <div>
           <p className="text-foreground/90">{t('games.intro1')}</p>
         </div>
 
@@ -28,7 +28,7 @@ const Games = () => {
           </TabsList>
 
           <TabsContent value="upcoming" className="space-y-6">
-            <div className="bg-card/50 rounded-lg p-6 border border-border">
+            <div>
               <h3 className="text-2xl font-semibold text-foreground mb-4">{t('games.upcomingTitle')}</h3>
               <div className="space-y-4">
                 <h4 className="text-xl font-semibold text-foreground">{t('games.lcsTitle')}</h4>
@@ -42,7 +42,7 @@ const Games = () => {
           </TabsContent>
 
           <TabsContent value="released" className="space-y-6">
-            <div className="bg-card/50 rounded-lg p-6 border border-border">
+            <div>
               <h3 className="text-2xl font-semibold text-foreground mb-6">{t('games.releasedTitle')}</h3>
               <p className="text-foreground/90 mb-6">{t('games.releasedIntro')}</p>
               {/* The six entries in `config/arcade-games.ts`, in the order the
@@ -89,16 +89,11 @@ const Games = () => {
           </TabsContent>
 
           <TabsContent value="features" className="space-y-6">
-            <div className="bg-card/50 rounded-lg p-6 border border-border">
+            <div>
               <h3 className="text-2xl font-semibold text-foreground mb-6">{t('games.featuresTitle')}</h3>
-              <div className="space-y-4">
-                {[t('games.feature2'), t('games.feature3')].map((feature, i) => (
-                  <div key={i} className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-primary rounded-full mt-2"></div>
-                    <p className="text-foreground/90">{feature}</p>
-                  </div>
-                ))}
-              </div>
+              <ul className="list-disc space-y-2 pl-5 text-foreground/90">
+                {[t('games.feature2'), t('games.feature3')].map((feature) => <li key={feature}>{feature}</li>)}
+              </ul>
             </div>
           </TabsContent>
         </Tabs>

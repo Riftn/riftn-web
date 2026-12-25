@@ -1,3 +1,4 @@
+import { COVER_SIZES, COVER_WIDTHS, firstProfileSeed } from '@/boot/first-profile';
 import { cdnImageSrcSet } from '@/lib/media-url';
 /** Route fallbacks reserve space for the page chrome and its first content. */
 import { Skeleton } from '@/components/ui/skeleton';
@@ -297,9 +298,12 @@ export interface ProfileSkeletonSeed {
   handle?: string;
   avatarUrl?: string;
   coverUrl?: string;
+  bio?: string;
 }
 
-export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } = {}) {
+export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | null } = {}) {
+  // A profile link: index.html already shows who it is.
+  const seed = given ?? firstProfileSeed();
   const handle = seed?.handle ? `@${seed.handle.replace(/^@/, '')}` : '';
   const { theme, themeChoice } = useAppTheme();
   if (theme === 'scroller' || theme === 'immersive') {
@@ -329,8 +333,8 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
         {seed?.coverUrl ? (
           <img
             src={seed.coverUrl}
-            srcSet={cdnImageSrcSet(seed.coverUrl, [480, 736, 1100, 1500])}
-            sizes="(min-width: 1024px) 700px, 100vw"
+            srcSet={cdnImageSrcSet(seed.coverUrl, COVER_WIDTHS)}
+            sizes={COVER_SIZES}
             fetchPriority="high"
             alt=""
             className="aspect-[3/1] w-full object-cover"
@@ -353,22 +357,26 @@ export function ProfileSkeleton({ seed }: { seed?: ProfileSkeletonSeed | null } 
             <Skeleton className={`-mr-1 h-9 w-24 rounded-xl ${SK}`} />
           </div>
           {seed?.name || handle ? (
-            <div data-profile-seed-name className="min-w-0">
-              {seed?.name && <div className="text-xl font-bold text-white truncate leading-7">{seed.name}</div>}
+            <div data-profile-seed-name className="min-w-0 space-y-1 py-1">
+              {seed?.name && <div className="text-2xl font-bold text-white truncate">{seed.name}</div>}
               {handle && <div className="text-zinc-400 truncate leading-6">{handle}</div>}
             </div>
           ) : (
-            // 52px, the height of the name and handle lines above, so the
-            // rows below stay put when the name arrives.
-            <div className="py-1 space-y-2">
+            // As high as the name and handle lines above, so the rows below
+            // stay put when the name arrives.
+            <div className="py-2 space-y-3">
               <Skeleton className={`h-5 w-40 ${SK}`} />
               <Skeleton className={`h-4 w-28 ${SK}`} />
             </div>
           )}
-          <div className="mt-3 space-y-1.5">
-            <Skeleton className={`h-4 w-full ${SK}`} />
-            <Skeleton className={`h-4 w-3/4 ${SK}`} />
-          </div>
+          {seed?.bio?.trim() ? (
+            <p data-profile-seed-bio dir="auto" className="mt-3 text-white/90 text-base leading-6 whitespace-pre-wrap break-words">{seed.bio.trim()}</p>
+          ) : (
+            <div className="mt-3 space-y-1.5">
+              <Skeleton className={`h-4 w-full ${SK}`} />
+              <Skeleton className={`h-4 w-3/4 ${SK}`} />
+            </div>
+          )}
           <div className="flex gap-4 mt-3">
             <Skeleton className={`h-4 w-24 ${SK}`} />
             <Skeleton className={`h-4 w-24 ${SK}`} />

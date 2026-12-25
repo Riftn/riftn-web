@@ -43,9 +43,11 @@ export function useBlankPoster(url?: string | null): boolean {
     if (!url) {
       return;
     }
+    // Only a blank one is worth drawing the card again for: it was drawn as
+    // having a picture.
     const cached = cache.get(url);
     if (cached !== undefined) {
-      setMeasured({ url, blank: cached });
+      if (cached) setMeasured({ url, blank: true });
       return;
     }
 
@@ -65,7 +67,6 @@ export function useBlankPoster(url?: string | null): boolean {
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (!ctx) {
           cache.set(url, false);
-          setMeasured({ url, blank: false });
           return;
         }
         ctx.drawImage(img, 0, 0, w, h);
@@ -80,15 +81,11 @@ export function useBlankPoster(url?: string | null): boolean {
         }
         const isBlank = max - min < UNIFORM_THRESHOLD;
         cache.set(url, isBlank);
-        setMeasured({ url, blank: isBlank });
+        if (isBlank) setMeasured({ url, blank: true });
       } catch {
         // Tainted canvas (missing CORS) or other read failure — do not flag.
         cache.set(url, false);
-        setMeasured({ url, blank: false });
       }
-    };
-    img.onerror = () => {
-      if (!cancelled) setMeasured({ url, blank: false });
     };
     img.src = url;
 

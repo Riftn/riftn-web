@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, CircleDashed, Clock, Flag } from 'lucide-react';
 import { toast } from 'sonner';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -155,9 +155,9 @@ const FAQ = () => {
         </Accordion>
       </div>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground">{t('faq.stillHaveQuestions')}</CardTitle>
+          <CardTitle>{t('faq.stillHaveQuestions')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground leading-relaxed mb-4">

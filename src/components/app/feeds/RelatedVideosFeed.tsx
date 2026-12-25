@@ -8,7 +8,7 @@
  */
 
 import { CardFrost } from '@/components/app/feeds/CardFrost';
-import { useRef, useEffect, useCallback } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { searchNFTs } from '@/lib/api/dehub';
@@ -26,7 +26,6 @@ interface RelatedVideosFeedProps {
   /** Current video ID to exclude from the feed */
   currentVideoId: string;
   /** Optional scroll container ref for IntersectionObserver root (needed for fixed containers) */
-  scrollContainerRef?: React.RefObject<HTMLElement>;
 }
 
 
@@ -37,10 +36,8 @@ export function RelatedVideosFeed(props: RelatedVideosFeedProps) {
   return origin ? <ProfileFormatFeed origin={origin} currentPostId={props.currentVideoId} fallback={related} /> : related;
 }
 
-function LatestVideosFeed({ currentVideoId, scrollContainerRef }: RelatedVideosFeedProps) {
+function LatestVideosFeed({ currentVideoId }: RelatedVideosFeedProps) {
   const compact = useImmersiveDesktop()?.post;
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
 
 
   // Fetch latest videos with pagination
@@ -95,40 +92,11 @@ function LatestVideosFeed({ currentVideoId, scrollContainerRef }: RelatedVideosF
     page.data.map((nft: any, index: number) => mapNFTToVideoItem(nft, index))
   ) || [];
 
-  // Infinite scroll observer
-  const handleLoadMore = useCallback(() => {
-    if (isFetchingRef.current || !hasNextPage || isFetchingNextPage || videosLoading) return;
-    isFetchingRef.current = true;
-    fetchNextPage().finally(() => {
-      isFetchingRef.current = false;
-    });
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, videosLoading]);
-
-  useEffect(() => {
-    // Don't attach observer until first page is loaded — prevents
-    // endless prefetching when the sentinel is intersecting before
-    // initial videos have rendered (iOS 15 Safari is especially eager).
-    if (videosLoading || videos.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          handleLoadMore();
-        }
-      },
-      {
-        rootMargin: '200px',
-        root: scrollContainerRef?.current || null,
-        threshold: 0.01,
-      }
-    );
-
-    if (loadMoreRef.current) {
-      observer.observe(loadMoreRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [handleLoadMore, scrollContainerRef, videosLoading, videos.length]);
+  // Watched only once the first page is there: an end already in view before
+  // that asked for page after page (iOS 15 Safari is especially eager).
+  const loadMoreRef = useNextPageAhead({
+    hasNextPage: hasNextPage && !videosLoading && videos.length > 0, isFetchingNextPage, fetchNextPage, near: 200,
+  });
 
   const isLoading = videosLoading;
 

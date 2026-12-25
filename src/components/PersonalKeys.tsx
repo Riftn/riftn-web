@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 import { AuthContext } from '@/contexts/AuthContext';
 import { ensureFreshToken } from '@/lib/api/dehub/core';
 import { Button } from '@/components/ui/button';
+import { PageSection } from '@/components/app/page-kit/PageKit';
+import { MCP_URL } from '@/lib/mcp-url';
 import Copy from '@/components/ui/cut-icons/copy';
 
 /**
@@ -12,7 +14,6 @@ import Copy from '@/components/ui/cut-icons/copy';
  * (server/account-mcp-auth.js, route /mcp/oauth/keys), shown once, kept only
  * as a hash, and works on the person's account and the agents they own.
  */
-export const MCP_URL = 'https://riftn.com/mcp';
 const SCOPES = ['dehub:read', 'dehub:social', 'dehub:profile', 'dehub:agents', 'dehub:generate'] as const;
 const LABELS: Record<string, string> = {
   'dehub:read': 'accountConnect.read', 'dehub:profile': 'accountConnect.profile', 'dehub:social': 'accountConnect.social',
@@ -92,8 +93,8 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
   const date = (ms: number) => new Date(ms).toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' });
 
   return (
-    <section id="keys" className="mb-12 scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.03] p-5 md:p-6" aria-label={t('mcpKeys.title')}>
-      <h2 className="text-2xl font-semibold">{t('mcpKeys.title')}</h2>
+    <PageSection id="keys" className="mb-3 scroll-mt-24" aria-label={t('mcpKeys.title')}>
+      <h2 className="text-xl font-semibold">{t('mcpKeys.title')}</h2>
       <p className="mt-2 text-sm text-white/60">{t('mcpKeys.body')}</p>
       {!signedIn ? (
         <Button className="mt-4" onClick={() => auth?.openLoginModal()}>{t('mcpKeys.signIn')}</Button>
@@ -148,6 +149,6 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
         )}
       </>}
       {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
-    </section>
+    </PageSection>
   );
 }

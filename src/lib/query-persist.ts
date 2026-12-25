@@ -25,6 +25,7 @@
  * @module lib/query-persist
  */
 
+import { FIRST_POSTS_KEY } from '@/boot/first-posts-record';
 import { QueryClient, dehydrate, hydrate } from '@tanstack/react-query';
 
 const PERSIST_KEY = 'dehub_rq_cache_v1';
@@ -114,7 +115,10 @@ function trimInfinitePages(state: ReturnType<typeof dehydrate>): ReturnType<type
  */
 export function clearPersistedQueryCache(): void {
   if (typeof window === 'undefined') return;
-  try { localStorage.removeItem(PERSIST_KEY); } catch { /* nothing else to do */ }
+  try {
+    localStorage.removeItem(PERSIST_KEY);
+    localStorage.removeItem(FIRST_POSTS_KEY);
+  } catch { /* nothing else to do */ }
 }
 
 /**

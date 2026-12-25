@@ -85,10 +85,11 @@ export default function SquarePage() {
     let off = () => {}, gone = false;
     void watch(tuned).then(reply => {
       if (gone || !('path' in reply) || !reply.path) return;
-      off = listen(reply.path, !!reply.picture, element, up => world.stages[tuned].holo.video(up && reply.picture ? element : null));
+      const line = listen(reply.path, !!reply.picture, element, up => world.stages[tuned].holo.video(up && reply.picture ? element : null));
+      off = line; world.hear(tuned, line.loudness);
     });
     const timer = setInterval(() => { element.volume = loudness(away.current, corners[tuned]?.s); element.muted = hush.current || element.volume === 0; }, 200);
-    return () => { gone = true; clearInterval(timer); off(); world.stages[tuned].holo.video(null); unwatch(); };
+    return () => { gone = true; clearInterval(timer); off(); world.hear(tuned, null); world.stages[tuned].holo.video(null); unwatch(); };
   }, [tuned, since, state, corners, watch, unwatch, walk]);
   // The evening goes quiet for a host, whose microphone would pick it up, and steps back for a listener.
   useEffect(() => { walk.current?.quiet(quiet || hosting >= 0); walk.current?.voice(tuned >= 0); }, [quiet, hosting, tuned, walk, arrived]);
@@ -99,10 +100,11 @@ export default function SquarePage() {
   const last = lines[lines.length - 1];
   useEffect(() => {
     if (!last) return;
+    walk.current?.talk(last.n, last.text.length);
     setBubbles(old => ({ ...old, [last.n]: last.text }));
     const timer = setTimeout(() => setBubbles(old => { const { [last.n]: said, ...rest } = old; return said === last.text ? rest : old; }), BUBBLE_MS);
     return () => clearTimeout(timer);
-  }, [last]);
+  }, [last, walk]);
 
   const refused = (why: Refusal) => ({
     slow: t('square.slow', 'Give it a second, then try again'), refused: t('square.refused', 'That can’t be used here'), banned: t('square.banned', 'You can’t do that right now'),

@@ -6,6 +6,8 @@ Turns the people of the [Microsoft Rocketbox avatar library](https://github.com/
 2. `pip install bpy numpy pillow scipy`
 3. `python3 people.py src out moves`, then `python3 people.py src out <names>` for the bodies (split the names over a few processes), then `node pack.mjs out` from a folder with these scripts, `meshoptimizer@1.3` and `sharp` (the page's own copy of meshoptimizer is older and can't wrap a body in one skin).
 
+`pack.mjs` also works out which piece of clothing every corner belongs to (a top, trousers or a skirt, shoes), from the bones it hangs on. The page dyes the tops and gives trousers colours of their own.
+
 Everyone of a kind shares one skeleton of 28 joints, so any move fits any body, and a thousand people are a thousand rows of numbers.
 
 The avatars are used under the MIT licence:

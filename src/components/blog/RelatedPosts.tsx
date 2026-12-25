@@ -19,7 +19,7 @@ const RelatedPostCard: React.FC<{ post: BlogPost }> = ({ post }) => {
   return (
     <Link
       to={url.pathname + url.search}
-      className="group bg-plain-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden border border-sky-blue/10"
+      className="group block min-w-0"
     >
       <BlogBanner
         src={post.bannerImage}
@@ -29,7 +29,7 @@ const RelatedPostCard: React.FC<{ post: BlogPost }> = ({ post }) => {
         alt={translatedPage.data?.h1 || post.bannerImageAlt}
         imgClassName="group-hover:scale-105 transition-transform duration-200"
       />
-      <div className="p-4">
+      <div className="pt-3">
         <h4 className="font-semibold text-royal-blue group-hover:text-middle-blue transition-colors line-clamp-2 mb-2">
           {translatedPage.data?.h1 || post.title}
         </h4>

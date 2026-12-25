@@ -2013,6 +2013,7 @@
   },
   "errors": {
     "sponsorshipUnavailable": "Ücretsiz işlemler bizim tarafımızda duraklatıldı, cüzdanınızda değil. Lütfen birazdan tekrar deneyin.",
+    "serverBusy": "Riftn şu anda çok yoğun. Birazdan tekrar deneyin.",
     "gasSponsorshipFailed": "Bu işlemin ücreti karşılanamadı. Lütfen birazdan tekrar deneyin."
   },
   "fractionEarnings": {
@@ -7653,7 +7654,6 @@
       "hint": "Kendi şarkılarını ya da bir listeyi çal, istediğinde konuş.",
       "row": "Radyo",
       "start": "Yayın başlat",
-      "empty": "Şu an radyo yayını yok. Bir tane başlat: mikrofonun ve kendi müziğinle canlı yayına geç.",
       "listening_one": "{{formatted}} dinliyor",
       "listening_other": "{{formatted}} dinliyor",
       "onAir": "Yayında",

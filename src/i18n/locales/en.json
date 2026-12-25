@@ -2013,6 +2013,7 @@
   },
   "errors": {
     "sponsorshipUnavailable": "Free transactions are paused on our side, not on your wallet. Please try again shortly.",
+    "serverBusy": "Riftn is busy right now. Try again in a moment.",
     "gasSponsorshipFailed": "This transaction could not be sponsored. Please try again in a moment."
   },
   "fractionEarnings": {
@@ -7649,7 +7650,6 @@
       "hint": "Play your own songs or a playlist and talk when you like.",
       "row": "Radio",
       "start": "Start a show",
-      "empty": "No radio shows on right now. Start one: go live with your mic and your own music.",
       "listening_one": "{{formatted}} listening",
       "listening_other": "{{formatted}} listening",
       "onAir": "On air",

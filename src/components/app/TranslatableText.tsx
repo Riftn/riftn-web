@@ -1542,6 +1542,9 @@ export function TranslatableText({
     handleShowOriginal,
   } = useTranslation(text, auto, elementRef, publicContent);
 
+  const shownFirst = useRef(isTranslated);
+  const toggled = useRef(false);
+
   // Listen to shared context signals — auto-translate/show-original when a sibling triggers
   const [lastTranslateSignal, setLastTranslateSignal] = useState(0);
   const [lastOriginalSignal, setLastOriginalSignal] = useState(0);
@@ -1583,11 +1586,15 @@ export function TranslatableText({
   // this text, because the clamp applies to the element's own line boxes and a
   // block child is not one. The key still restarts the fade on a translate
   // toggle; the fade is now a CSS animation on the element itself.
+  //
+  // Only the toggle fades. Words that are simply there show with their card,
+  // on the first screen and every time a card scrolls back in.
+  if (isTranslated !== shownFirst.current) toggled.current = true;
   return (
     <Component
       ref={elementRef as React.Ref<never>}
       key={isTranslated ? 'translated' : 'original'}
-      className={cn("whitespace-pre-wrap break-words animate-in fade-in duration-150", className)}
+      className={cn("whitespace-pre-wrap break-words", toggled.current && "animate-in fade-in duration-150", className)}
     >
       {renderTextWithLinks(isTranslated ? translatedText : text, { flagged })}
     </Component>

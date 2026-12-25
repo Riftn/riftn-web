@@ -17,8 +17,10 @@ function Links({ title, rows }: { title?: string; rows: Row[] }) {
           <li key={row.title}>
             <a href={row.link} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-3 py-2 text-foreground hover:opacity-80">
               <row.icon className="h-5 w-5 shrink-0" />
-              <span className="min-w-0 flex-1 font-medium font-exo">{row.title}</span>
-              {row.note && <span className="min-w-0 truncate text-sm text-muted-foreground font-exo">{row.note}</span>}
+              <span className="min-w-0 flex-1 font-exo">
+                <span className="block font-medium">{row.title}</span>
+                {row.note && <span className="block text-sm text-muted-foreground">{row.note}</span>}
+              </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </a>
           </li>
