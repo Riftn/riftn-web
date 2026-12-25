@@ -13,6 +13,7 @@ import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 import { compactBootHead } from "./src/build/boot-html";
 import { firstPostsPlugin } from "./src/build/first-posts-plugin";
+import { ENTRY_RECOVERY } from "./src/build/entry-recovery";
 import { builtInWordsPlugin } from "./src/build/built-in-words-plugin";
 import { releaseNote } from "./src/lib/release-note";
 
@@ -891,7 +892,8 @@ function startEntryAfterFirstPaintPlugin() {
           // All files are already downloading. A task between imports lets
           // the browser paint and process input even on a warm cache.
           'function run(){if(i<stages.length){var f=stages[i++];mark("entry-stage:"+f);import("/"+f).then(function(){setTimeout(run,0);},entry);return;}entry();}',
-          'function entry(){mark("entry-import");import(e).catch(function(){});}',
+          ENTRY_RECOVERY,
+          'function entry(){mark("entry-import");import(e).catch(function(x){entryLost(e,x);});}',
           // The first photo goes first (src/boot/first-posts.ts): starting the
           // app asks for all of its files at once.
           'function start(){if(window.__firstPhoto)window.__firstPhoto.then(run);else run();}',

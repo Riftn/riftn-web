@@ -115,9 +115,9 @@ export default function LaunchpadPage() {
                 ))}
               </div>
             : isError
-              ? <PageEmpty icon="launchpad" title={t('launchpad.loadFailed')} action={<KitButton variant="quiet" onClick={() => refetch()}>{t('launchpad.retry')}</KitButton>} />
+              ? <PageEmpty icon="market" title={t('launchpad.loadFailed')} action={<KitButton variant="quiet" onClick={() => refetch()}>{t('launchpad.retry')}</KitButton>} />
               : filtered.length === 0
-                ? <PageEmpty icon="launchpad" title={t('launchpad.noCoins')} />
+                ? <PageEmpty icon="market" title={t('launchpad.noCoins')} />
                 : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {filtered.map(t => <CoinCard key={t.id} token={t} />)}
                   </div>}
