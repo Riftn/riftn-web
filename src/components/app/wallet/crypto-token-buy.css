@@ -1,0 +1,4 @@
+/* Pack gold: the pale gold reads on dark and glass, but on paper it needs a
+   deep gold to pass contrast. */
+.token-gold-check[aria-current="true"] { border-color: #f4d49c; background-color: #f4d49c; color: #000; }
+html:is([data-theme="light"], [data-system-tone="light"]) .token-gold-check[aria-current="true"]:not(#_) { border-color: #8a6200; background-color: #8a6200; color: #fff; }
