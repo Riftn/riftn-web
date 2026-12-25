@@ -203,8 +203,8 @@ export default function ComparePage() {
   return (
     <>
       <SEOHead
-        title={copy('seoTitle', 'Riftn vs YouTube, X, TikTok, Twitch and more: every feature compared')}
-        description={copy('seoDescription', 'One chart of {{total}} features across Riftn, YouTube, X, Kick, Twitch, Facebook, Instagram, TikTok, Rumble, Mastodon, Bluesky and Farcaster. See who has the most.', { total: FEATURES.length })}
+        title={copy('seoTitle', 'Social Media Platforms Compared: 12 Apps, {{total}} Features', { total: FEATURES.length })}
+        description={copy('seoDescription', 'YouTube, TikTok, Instagram, X, Facebook, Twitch, Mastodon, Bluesky, Farcaster and Riftn side by side: live video, tips, polls, data export and who lets you leave.')}
         url="https://riftn.com/compare"
         image="https://riftn.com/og/compare.jpg"
       />
@@ -224,6 +224,10 @@ export default function ComparePage() {
             {copy('matrixSocialNote', 'About {{editor}} rows are Riftn’s built-in editor, design, chart and presentation tools, which the others ship as separate apps or not at all. Leave them out and it is {{dehub}} of {{count}} for Riftn against {{rivalCount}} for {{rival}}.', {
               editor: FEATURES.length - socialCount, dehub: social.dehub.yes, count: socialCount, rival: socialRunnerUp.name, rivalCount: social[socialRunnerUp.id].yes,
             })}
+          </p>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            <a className="underline" href="/guides/best-decentralised-social-media-platforms-2026">{copy('decentralizedGuide', 'Best decentralized social media platforms')}</a>
+            <a className="underline" href="/guides/top-10-alternative-social-media-apps-2026">{copy('alternativeGuide', 'Top 10 alternative social media apps')}</a>
           </p>
           <details className="mt-3 text-sm leading-relaxed">
             <summary className="cursor-pointer font-semibold text-white">{copy('liveChoiceTitle', 'Riftn or Bluesky for a live community?')}</summary>

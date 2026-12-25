@@ -25640,6 +25640,8 @@
     "title": "Notas"
   },
   "comparison": {
+    "decentralizedGuide": "Las mejores redes sociales descentralizadas",
+    "alternativeGuide": "Las 10 mejores redes sociales alternativas",
     "rewardsGuide": "Compara las recompensas en Riftn, Hive Blog y 3Speak",
     "paymentGuide": "Compara comisiones de propinas y suscripciones",
     "timelineGuide": "Encuentra un feed cronológico",
@@ -26549,8 +26551,8 @@
     "viewAll": "Todas las funciones",
     "viewSocial": "Solo social",
     "viewLacks": "Lo que le falta a Riftn",
-    "seoTitle": "Riftn vs YouTube, X, TikTok, Twitch y más: comparación de todas las funciones",
-    "seoDescription": "Compara {{total}} funciones de Riftn, YouTube, X, Kick, Twitch, Facebook, Instagram, TikTok, Rumble, Mastodon, Bluesky y Farcaster en una sola tabla. Descubre qué plataforma ofrece más.",
+    "seoTitle": "Comparativa de redes sociales: 12 apps y {{total}} funciones",
+    "seoDescription": "YouTube, TikTok, Instagram, X, Facebook, Twitch, Mastodon, Bluesky, Farcaster y Riftn frente a frente: directos, propinas, encuestas, exportación de datos y cuáles te dejan irte.",
     "unavailableOnRiftn": "Esta función aún no está disponible en Riftn.",
     "title": "Comparar Riftn",
     "search": "Buscar funciones",

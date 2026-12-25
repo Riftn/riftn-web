@@ -121,6 +121,38 @@ def shade(points, normals, tree):
         out[i] = seen / weight
     return out
 
+# How far each joint of the face moves for a smile with the mouth shut, in millimetres: outwards, back, up. The library only comes with a blank stare.
+SMILE = {'MouthCorner': (6.5, 4.5, 8.5), 'Caninus': (3, -1, 5), 'Cheek': (1, -3, 5), 'Upperlip': (2, .8, 2.2), 'MouthBottom': (2, .8, 2.2), 'EyeBlinkBottom': (0, 0, 2.5), 'OuterEyebrow': (0, 0, 1.2)}
+def smile(name, spots, held):
+    """Everyone smiles a little, some more than others."""
+    much = .45 + .55 * (sum(map(ord, name)) * 37 % 101) / 100
+    for joint, (out, back, up) in SMILE.items():
+        for side, way in (('R', -1), ('L', 1)):
+            for i, w in held.get(side + joint, {}).items(): spots[i] = spots[i] + Vector((way * out, back, up)) * (w * much / 1000)
+def lids(spots, held):
+    """How far down each point of an eyelid goes when the eye shuts, in metres. The lower lid comes up a little to meet it."""
+    way = {}
+    for side in 'RL':
+        top, low = held[side + 'EyeBlinkTop'], held[side + 'EyeBlinkBottom']; most, least = max(top.values()), max(low.values())
+        rim = lambda points, all_: np.median([spots[i].z for i, w in points.items() if w > .85 * all_]); gap = rim(top, most) - rim(low, least)
+        for i, w in top.items(): way[i] = way.get(i, 0) + w / most * gap * .84
+        for i, w in low.items(): way[i] = way.get(i, 0) - w / least * gap * .2
+        print('  eye', side, 'opens', round(gap * 1000, 1), 'mm', len(top), len(low))
+    return way
+
+# The picture of a head is mostly scalp and neck. The face gets the middle of the page, so it is sharp from close by, and one eye has a corner to itself.
+ACROSS, DOWN = ((0, .34, .66, 1), (0, .22, .78, 1)), ((0, .2, .54, 1), (0, .16, .68, 1))
+HEAD, EYE, IRIS = (640, 512), 72, .1
+def warped(u, v): return float(np.interp(u, *ACROSS)), float(np.interp(v, *DOWN))
+def warp(face, eye):
+    out = Image.new('RGBA', HEAD); xs, ys = [[round(at * size) for at in to] for (_, to), size in ((ACROSS, HEAD[0]), (DOWN, HEAD[1]))]
+    for i in range(3):
+        for j in range(3):
+            box = (ACROSS[0][i] * face.width, DOWN[0][j] * face.height, ACROSS[0][i + 1] * face.width, DOWN[0][j + 1] * face.height)
+            out.paste(face.resize((xs[i + 1] - xs[i], ys[j + 1] - ys[j]), Image.LANCZOS, box=box), (xs[i], ys[j]))
+    box = [(eye[k % 2] + (-.5 if k < 2 else .5) * IRIS) * face.size[k % 2] for k in range(4)]
+    out.paste(face.resize((EYE, EYE), Image.LANCZOS, box=[min(max(v, 0), face.size[k % 2]) for k, v in enumerate(box)]), (0, HEAD[1] - EYE)); return out
+
 def body(name, women, bones):
     rig = load(f'{SOURCE}/{name}.fbx'); own, _ = rest(rig)
     mesh = next(o for o in bpy.data.objects if o.type == 'MESH'); data = mesh.data
@@ -137,11 +169,26 @@ def body(name, women, bones):
             if n not in ease or g.weight <= 0: continue
             to += g.weight * (ease[n] @ p); sum_ += g.weight; k = KEEP.index(keeper(n)); mine[k] = mine.get(k, 0) + g.weight
         spots.append(to / sum_ if sum_ else p); holds.append(sorted(mine.items(), key=lambda h: -h[1])[:4] or [(0, 1)])
-    faces = [tuple(t.vertices) for t in data.loop_triangles]
-    kinds = [data.materials[t.material_index].name.split('_')[-1].split('.')[0] for t in data.loop_triangles]
+    held = {}
+    for v in data.vertices:
+        for g in v.groups:
+            if g.weight > .01: held.setdefault(groups[g.group], {})[v.index] = g.weight
+    smile(name, spots, held); shut = lids(spots, held)
+    balls = {i for side in 'RL' for i, w in held[side + 'Eye'].items() if w > .98 and i not in shut}
+    uv = data.uv_layers.active.data; seen = lambda loop: (uv[loop].uv[0], 1 - uv[loop].uv[1])
+    triangles, kinds = [], []
+    for t in data.loop_triangles:
+        k = data.materials[t.material_index].name.split('_')[-1].split('.')[0]; u, v = np.mean([seen(loop) for loop in t.loops], axis=0)
+        if k == 'head' and all(i in balls for i in t.vertices): k = 'eye'
+        elif k == 'head' and (u < .21 and v > .8 or u < .13 and v > .6): k = 'mouth'  # never opens, and is only kept to close the body for the far levels
+        triangles.append(t); kinds.append(k)
+    faces = [tuple(t.vertices) for t in triangles]
+    front = [min((spots[i].y, seen(loop)) for t, k in zip(triangles, kinds) if k == 'eye' for loop, i in zip(t.loops, t.vertices) if way * spots[i].x > 0)[1] for way in (-1, 1)]
+    eye = np.mean(front, axis=0)
+    print('  iris', np.round(front, 3).tolist())
     solid = [f for f, k in zip(faces, kinds) if k != 'opacity']
     tree = BVHTree.FromPolygons(spots, solid)
-    uv = data.uv_layers.active.data; normals = np.zeros((len(spots), 3))
+    normals = np.zeros((len(spots), 3))
     for f, k in zip(faces, kinds):
         n = (spots[f[1]] - spots[f[0]]).cross(spots[f[2]] - spots[f[0]])
         for i in f: normals[i] += n
@@ -156,22 +203,26 @@ def body(name, women, bones):
     open_ = shade(spots, normals, tree)
     # Hair cards stick out every way. They are lit as the round head they lie on.
     centre = bones['Head'].translation + Vector((0, 0, .09))
-    corners, index = {}, []
-    for t, k in zip(data.loop_triangles, kinds):
+    corners, index, inside = {}, [], []
+    for t, k in zip(triangles, kinds):
         for loop, i in zip(t.loops, t.vertices):
-            u, v = uv[loop].uv; key = (i, round(u, 5), round(v, 5), k)
+            u, v = uv[loop].uv; u, v = (u % 1 if u % 1 or not u else 1), 1 - (v % 1 if v % 1 or not v else 1)
+            if k in ('head', 'mouth'): u, v = warped(u, v)
+            if k == 'eye':
+                a, b = [min(max((at - mid) / IRIS + .5, .02), .98) * EYE for at, mid in zip((u, v), eye)]; u, v = a / HEAD[0], 1 - (EYE - b) / HEAD[1]
+            key = (i, round(u, 5), round(v, 5), k)
             if key not in corners: corners[key] = len(corners)
-            index.append(corners[key])
-    out = {'position': [], 'normal': [], 'joint': [], 'weight': [], 'uv': [], 'kind': [], 'open': []}
+            (inside if k == 'mouth' else index).append(corners[key])
+    out = {'position': [], 'normal': [], 'joint': [], 'weight': [], 'uv': [], 'kind': [], 'open': [], 'lid': []}
     for i, u, v, k in corners:
         p = spots[i]; n = Vector(normals[i])
         if k == 'opacity': n = (Vector(p) - centre).normalized()
         out['position'] += [p.x, p.z, -p.y]; out['normal'] += [n.x, n.z, -n.y]; h = holds[i] + [(0, 0)] * (4 - len(holds[i])); s = sum(w for _, w in h)
-        out['joint'] += [j for j, _ in h]; out['weight'] += [w / s for _, w in h]; out['uv'] += [u % 1 if u % 1 or not u else 1, 1 - (v % 1 if v % 1 or not v else 1)]
-        out['kind'].append(['body', 'head', 'opacity'].index(k) if k in ('body', 'head', 'opacity') else 0); out['open'].append(float(open_[i]))
-    out['index'] = index
+        out['joint'] += [j for j, _ in h]; out['weight'] += [w / s for _, w in h]; out['uv'] += [u, v]; out['lid'].append(shut.get(i, 0))
+        out['kind'].append({'head': 1, 'mouth': 1, 'opacity': 2, 'eye': 5}.get(k, 0)); out['open'].append(float(open_[i]))
+    out['index'], out['inside'] = index, inside
     json.dump(out, open(f'{OUT}/{name}.json', 'w'), default=float)
-    return {m.name.split('_')[0] for m in data.materials}.pop(), len(index) // 3
+    return {m.name.split('_')[0] for m in data.materials}.pop(), len(index) // 3, eye
 
 # Clothes as pale as skin: where on the picture skin can be at all, as rows from and to and how far in from the side.
 BARE = {'Male_Adult_05': [], 'Female_Adult_05': [(0, 296, 325)], 'Male_Adult_01': [(262, 452, 512), (612, 1024, 512)]}
@@ -202,7 +253,7 @@ def printed(clothes):
     clothes[y:y + logo.height, x:x + wide] = under * (1 - ink) + (178 + under * .6) * ink
     return clothes
 
-def picture(name, code):
+def picture(name, code, eye):
     """One tall picture: clothes on top, the head and loose hair below. Where alpha is low on the clothes, they can be dyed."""
     size = 1024; page = Image.new('RGBA', (size, size * 3 // 2), (0, 0, 0, 255))
     got = lambda part: Image.open(f'{SOURCE}/{code}_{part}_color.tga')
@@ -212,7 +263,7 @@ def picture(name, code):
     mask = Image.fromarray((bareness(clothes, face, name) * 255).astype(np.uint8)).filter(__import__('PIL.ImageFilter', fromlist=['x']).GaussianBlur(2))
     top = Image.fromarray(clothes.astype(np.uint8)).convert('RGBA'); top.putalpha(mask); page.paste(top, (0, 0))
     low = size // 2; wide = 640
-    page.paste(got('head').convert('RGBA').resize((wide, low), Image.LANCZOS), (0, size)); page.paste(Image.new('L', (wide, low), 255), (0, size)) if False else None
+    page.paste(warp(got('head').convert('RGBA'), eye), (0, size))
     if os.path.exists(f'{SOURCE}/{code}_opacity_color.tga'):
         hair = got('opacity').convert('RGBA'); flat = np.asarray(hair).astype(np.float32); a = flat[..., 3:] / 255
         # Spreads the hair's colour under its clear parts, or a pale edge shows round every strand.
@@ -225,7 +276,7 @@ if len(sys.argv) > 3 and sys.argv[3] != 'moves':
     kept = json.load(open(f'{OUT}/moves.json'))['rest']
     for name in sys.argv[3:]:
         women = name in WOMEN; bones = {n: Matrix(m) for n, m in kept[0 if women else 1].items()}
-        code, count = body(name, women, bones); picture(name, code); print('body', name, code, count, flush=True)
+        code, count, eye = body(name, women, bones); picture(name, code, eye); print('body', name, code, count, flush=True)
 else:
     all_rows, spans, rests = [], [], []
     for women in (True, False):

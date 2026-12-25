@@ -9,10 +9,10 @@ import type { Corner } from './wire';
  * one sum each, with no real lamps at all.
  */
 export type Lamp = { x: number; y: number; z: number; color: T.Color; reach: number };
-/** What reaches one spot: warm light and where from, hologram light and where from, and the light behind the shadow. */
-export type Lit = { warm: T.Color; from: T.Vector3; holo: T.Color; beside: T.Vector3; caster: T.Vector3; dark: number };
+/** What reaches one spot: warm light and where from, hologram light and where from, the light behind the shadow, and the corner that shines brightest, if any does. */
+export type Lit = { host: number; warm: T.Color; from: T.Vector3; holo: T.Color; beside: T.Vector3; caster: T.Vector3; dark: number };
 
-export const nowhere = (): Lit => ({ warm: new T.Color(), from: new T.Vector3(), holo: new T.Color(), beside: new T.Vector3(), caster: new T.Vector3(0, 9, 0), dark: 0 });
+export const nowhere = (): Lit => ({ host: -1, warm: new T.Color(), from: new T.Vector3(), holo: new T.Color(), beside: new T.Vector3(), caster: new T.Vector3(0, 9, 0), dark: 0 });
 
 export function lights(lamps: Lamp[], corners: Corner[]) {
   /** x, height, z, power. A corner is bright while someone hosts there. */
@@ -25,16 +25,17 @@ export function lights(lamps: Lamp[], corners: Corner[]) {
     lamps, places, tints, reaches, flash: { value: new T.Color(0, 0, 0) },
     at(x: number, z: number, out: Lit) {
       out.warm.r = out.warm.g = out.warm.b = out.holo.r = out.holo.g = out.holo.b = 0; out.from.set(0, 0.001, 0); out.beside.set(0, 0.001, 0);
-      let most = 0, all = 0.1;
-      const reach = (dx: number, dy: number, dz: number, size: number, power: number, color: T.Color, holo: boolean) => {
+      let most = 0, all = 0.1, shone = 0; out.host = -1;
+      const reach = (dx: number, dy: number, dz: number, size: number, power: number, color: T.Color, host: number) => {
         const away = Math.sqrt(dx * dx + dy * dy + dz * dz), amount = power / (1 + (away / size) ** 2 * 3) * Math.max(0, 1 - away / (size * 4));
         if (amount < 0.004) return;
-        add(holo ? out.holo : out.warm, holo ? out.beside : out.from, color, amount, dx, dy, dz, away); all += amount;
+        if (host >= 0 && amount > shone) { shone = amount; out.host = host; }
+        add(host >= 0 ? out.holo : out.warm, host >= 0 ? out.beside : out.from, color, amount, dx, dy, dz, away); all += amount;
         // A light at the edge of its reach hands the shadow over gently.
         if (amount > most) { most = amount; out.caster.set(x + dx, 1.1 + dy, z + dz); }
       };
-      for (const { x: lx, y, z: lz, color, reach: size } of lamps) reach(lx - x, y - 1.1, lz - z, size, 1, color, false);
-      for (let i = 0; i < places.length; i++) if (places[i].w > 0.01) reach(places[i].x - x, places[i].y - 1.1, places[i].z - z, reaches[i], places[i].w * 1.6, tints[i], true);
+      for (const { x: lx, y, z: lz, color, reach: size } of lamps) reach(lx - x, y - 1.1, lz - z, size, 1, color, -1);
+      for (let i = 0; i < places.length; i++) if (places[i].w > 0.01) reach(places[i].x - x, places[i].y - 1.1, places[i].z - z, reaches[i], places[i].w * 1.6, tints[i], i);
       out.from.normalize(); out.beside.normalize();
       out.dark = Math.min(0.64, most / all * 1.45) * Math.min(1, most * 9);
       return out;

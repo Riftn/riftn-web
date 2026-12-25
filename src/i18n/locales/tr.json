@@ -25647,6 +25647,8 @@
     "title": "Notlar"
   },
   "comparison": {
+    "decentralizedGuide": "En iyi merkeziyetsiz sosyal medya platformları",
+    "alternativeGuide": "En iyi 10 alternatif sosyal medya uygulaması",
     "rewardsGuide": "Riftn, Hive Blog ve 3Speak ödüllerini karşılaştır",
     "paymentGuide": "Bahşiş ve abonelik ücretlerini karşılaştır",
     "timelineGuide": "Kronolojik akış bul",
@@ -26556,8 +26558,8 @@
     "viewAll": "Tüm özellikler",
     "viewSocial": "Sadece sosyal",
     "viewLacks": "Riftn'in eksikleri",
-    "seoTitle": "Riftn, YouTube, X, TikTok, Twitch ve daha fazlasına karşı: her özellik karşılaştırıldı",
-    "seoDescription": "Riftn, YouTube, X, Kick, Twitch, Facebook, Instagram, TikTok, Rumble, Mastodon, Bluesky ve Farcaster’ın {{total}} özelliğini tek tabloda karşılaştırın. En çok özelliği hangi platformun sunduğunu görün.",
+    "seoTitle": "Sosyal medya platformları karşılaştırması: 12 uygulama, {{total}} özellik",
+    "seoDescription": "YouTube, TikTok, Instagram, X, Facebook, Twitch, Mastodon, Bluesky, Farcaster ve Riftn yan yana: canlı yayın, bahşiş, anket, veri dışa aktarma ve ayrılmana izin verenler.",
     "unavailableOnRiftn": "Riftn’de henüz sunulmuyor.",
     "title": "Riftn’i karşılaştır",
     "search": "Özellikleri ara",
