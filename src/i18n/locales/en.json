@@ -25602,6 +25602,8 @@
     "title": "Status"
   },
   "comparison": {
+    "decentralizedGuide": "Best decentralized social media platforms",
+    "alternativeGuide": "Top 10 alternative social media apps",
     "rewardsGuide": "Compare creator rewards on Riftn, Hive Blog and 3Speak",
     "paymentGuide": "Compare fees on tips and subscriptions",
     "timelineGuide": "Find a chronological feed",
@@ -26509,8 +26511,8 @@
     "viewAll": "All features",
     "viewSocial": "Social only",
     "viewLacks": "What Riftn lacks",
-    "seoTitle": "Riftn vs YouTube, X, TikTok, Twitch and more: every feature compared",
-    "seoDescription": "One chart of {{total}} features across Riftn, YouTube, X, Kick, Twitch, Facebook, Instagram, TikTok, Rumble, Mastodon, Bluesky and Farcaster. See who has the most.",
+    "seoTitle": "Social Media Platforms Compared: 12 Apps, {{total}} Features",
+    "seoDescription": "YouTube, TikTok, Instagram, X, Facebook, Twitch, Mastodon, Bluesky, Farcaster and Riftn side by side: live video, tips, polls, data export and who lets you leave.",
     "unavailableOnRiftn": "Not available on Riftn yet.",
     "title": "Compare Riftn",
     "search": "Search features",
