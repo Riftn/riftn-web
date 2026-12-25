@@ -24,9 +24,11 @@ interface LiveVideoGiftsProps {
   watching: boolean;
   /** Nothing of the app covers the video (the live's own page opens over its card). */
   onTop: boolean;
+  /** The video plays without sound: so do its gifts. */
+  muted?: boolean;
 }
 
-export default function LiveVideoGifts({ streamId, creatorId, watching, onTop }: LiveVideoGiftsProps) {
+export default function LiveVideoGifts({ streamId, creatorId, watching, onTop, muted = true }: LiveVideoGiftsProps) {
   const root = useRef<HTMLDivElement | null>(null);
   const { items, enqueue } = useGiftAnimations({ durationMs: (sent) => coinFlightPlan(sent).totalMs });
   // The creator's own alert decides what the room's gifts do here, as on the live's page.
@@ -35,6 +37,10 @@ export default function LiveVideoGifts({ streamId, creatorId, watching, onTop }:
   overlayRef.current = overlay;
   const onTopRef = useRef(onTop);
   onTopRef.current = onTop;
+
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+  const volume = useCallback(() => (mutedRef.current || !onTopRef.current ? 0 : 1), []);
 
   useEffect(() => { if (watching) warmGiftEngine(); }, [watching]);
 
@@ -76,7 +82,7 @@ export default function LiveVideoGifts({ streamId, creatorId, watching, onTop }:
   return (
     <div ref={root} data-live-video-gifts className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
       {/* The picture is small here: the banner names the sender, in place of the tip card and its coins. */}
-      <GiftShow items={items} named />
+      <GiftShow items={items} named sound={volume} />
     </div>
   );
 }

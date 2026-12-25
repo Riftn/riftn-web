@@ -100,6 +100,13 @@ let current: Line | undefined;
 let draining = false;
 /** Viewers who have turned tip readings off. Also honoured by a muted player. */
 let enabled = true;
+/** Told when a line starts being read, and when the last one ends. */
+const listeners = new Set<(on: boolean) => void>();
+export function onTipReading(listener: (on: boolean) => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+const tellReading = (on: boolean) => listeners.forEach((listener) => listener(on));
 /** Settles the line being read when it is cut short. */
 let cutCurrent: (() => void) | null = null;
 
@@ -133,6 +140,7 @@ async function drain(): Promise<void> {
       if (!line) break;
       if (!line.host && !enabled) continue;
       current = line;
+      tellReading(true);
       const { text } = line;
       try {
         if (line.clip && (await playClip(line.clip))) continue;
@@ -151,6 +159,7 @@ async function drain(): Promise<void> {
   } finally {
     current = undefined;
     draining = false;
+    tellReading(false);
   }
 }
 

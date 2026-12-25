@@ -11,7 +11,7 @@
  * the full gift, which only players play: that one is added here. Loaded on demand by the live card, which is on the boot
  * path.
  */
-import { useEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import '@/styles/live-overlay.css';
 import { apiCall } from '@/lib/api/dehub/core';
@@ -96,6 +96,7 @@ async function loadTimeline(streamId: string): Promise<{ startedAt: number; mome
 export default function ReplayOverlayLayer({ streamId, overlay, videoRef }: Props) {
   const layerRef = useRef<HTMLDivElement>(null);
   const picture = useVideoPictureRect(layerRef, videoRef);
+  const volume = useCallback(() => (videoRef.current && !videoRef.current.muted ? videoRef.current.volume : 0), [videoRef]);
   const bus = useMemo(() => createOverlayEventBus(), []);
   const { data: log } = useQuery({
     queryKey: ['replay-timeline', streamId],
@@ -148,7 +149,7 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoRef }: Prop
         {picture.width > 0 &&
           visible.map((widget) => (
             <div key={widget.id} data-overlay-widget={widget.kind} data-ow-spill={spillsOverPicture(widget) || undefined} style={boxStyle(widget, picture)}>
-              <OverlayWidgetView kind={widget.kind as OverlayKind} settings={widget.settings || {}} streamId={streamId} stats={stats} initialViewers={0} rect={rectFor(widget, picture.portrait)} />
+              <OverlayWidgetView kind={widget.kind as OverlayKind} settings={widget.settings || {}} streamId={streamId} stats={stats} initialViewers={0} rect={rectFor(widget, picture.portrait)} sound={volume} />
             </div>
           ))}
       </div>

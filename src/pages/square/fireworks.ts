@@ -37,7 +37,7 @@ export function fireworks(time: { value: number }, high: { value: number }, ligh
           head = climb(late) + (lead ? vec3(0.) : position * (t - late) * 1.6); tail = lead ? climb(max(late - .28, 0.)) : head - vec3(0., .5, 0.); c = vec3(1., .66, .34) * (lead ? 4. : 1.4 * (1. - seed * 5.)) * (1.15 - t / ${RISE.toFixed(1)} * .6);
         } else {
           willow = look.w > .5 && look.w < 1.5; bool ring = look.w > 1.5 && look.w < 2.5, crackle = look.w > 2.5; float a = t - ${RISE.toFixed(1)}; big = (14. + 6. * fract(shell.x * .37)) * (.86 + .28 * seed); way = position;
-          if (ring && seed > .35) { float tilt = shell.x * .7; way = normalize(vec3(way.x, 1e-4, way.z)); way = vec3(way.x * cos(tilt), way.x * sin(tilt), way.z); big = 19.; } else if (ring) big *= .42;
+          if (ring && seed > .35) { float lean = sin(shell.x * 9.) * .95, tilt = shell.x * .7; vec2 hoop = normalize(way.xz + 1e-4); way = vec3(hoop.x, hoop.y * cos(lean), hoop.y * sin(lean)); way.xy = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * way.xy; big = 19.; } // a hoop, turned towards the square else if (ring) big *= .42;
           head = flown(a); tail = flown(max(0., a - (willow ? .62 : .3)));
           float life = willow ? 3.7 : 2.1 + seed * .8, show = smoothstep(life, life * .35, a); if (crackle && a > .7) { show *= step(.5, fract(seed * 91. + floor(time * 15.) * .377)) * 2.4; tail = mix(head, tail, .25); }
           c = mix(mix(vec3(1.7), look.rgb, smoothstep(0., .18, a)), ends[k], smoothstep(.7, 1.3, a)) * show * (willow ? 1.5 : 2.3);

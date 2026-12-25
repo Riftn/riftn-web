@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { taken } from './files';
 
 /**
  * What a film gets after the camera: bright things bleed into the air around
@@ -80,10 +81,20 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
       }
       develop.uniforms.time.value = time; draw(develop, shown); draw(smooth, null);
     },
-    /** Lets the graphics card read every recipe while the loading picture is still up, or the first second would stand still. */
-    ready(scene: T.Scene, camera: T.Camera) {
-      renderer.setRenderTarget(picture); const read = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
-      return Promise.race([read, new Promise(done => setTimeout(done, 9000))]);
+    /** Lets the graphics card read every recipe, then draws everything once where nobody sees it, a few things at a time. All behind the loading picture, or the first seconds would stand still. next hears how far it is. */
+    async ready(scene: T.Scene, camera: T.Camera, next: (share: number) => void) {
+      const read = (what: T.Scene, eyes: T.Camera, to: T.WebGLRenderTarget | null) => { renderer.setRenderTarget(to); const done = renderer.compileAsync(what, eyes); renderer.setRenderTarget(null); return done; };
+      const recipes = [read(scene, camera, picture)];
+      for (const [material, to] of [[shrink, steps[0]], [spread, steps[0]], [develop, shown], [smooth, null]] as const) { sheet.material = material; recipes.push(read(stage, eye, to)); }
+      await Promise.race([Promise.all(recipes), new Promise(done => setTimeout(done, 9000))]); next(0.5);
+      const all = [...scene.children], some = 4, far = camera.clone(); far.layers.enableAll();
+      for (let at = 0; at < all.length; at += some) {
+        const was = all.map(each => each.visible), now = new Set(all.slice(at, at + some)), seen: [T.Object3D, boolean, boolean][] = [];
+        all.forEach(each => { each.visible = now.has(each); if (each.visible) each.traverse(part => { seen.push([part, part.visible, part.frustumCulled]); part.visible = true; part.frustumCulled = false; }); });
+        renderer.setRenderTarget(picture); renderer.render(scene, far); renderer.setRenderTarget(null);
+        seen.forEach(([part, visible, culled]) => { part.visible = visible; part.frustumCulled = culled; }); all.forEach((each, i) => { each.visible = was[i]; });
+        await taken(renderer); next(0.5 + 0.5 * at / all.length);
+      }
     },
     shine(yes: boolean) { develop.uniforms.power.value = yes && bloom ? GLOW : 0; },
     dispose() { picture.dispose(); shown.dispose(); steps.forEach(step => step.dispose()); sheet.geometry.dispose(); for (const material of [shrink, spread, develop, smooth]) material.dispose(); },
