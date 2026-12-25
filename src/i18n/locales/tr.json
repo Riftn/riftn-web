@@ -6704,6 +6704,8 @@
     "bannedFromCommunity": "Bu topluluktan yasaklandınız",
     "newChat": {
       "channelRow": "Kanal · {{formattedCount}} üye",
+      "group": "Grup",
+      "channel": "Kanal",
       "groupRow": "Grup · {{formattedCount}} üye",
       "communityRow": "Topluluk · {{formattedCount}} üye",
       "newChannel": "Yeni kanal",

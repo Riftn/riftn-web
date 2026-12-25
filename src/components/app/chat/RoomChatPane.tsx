@@ -24,7 +24,7 @@ import { roomChatId } from '@/lib/api/dehub/chat-prefs';
 import { useAuth } from '@/contexts/AuthContext';
 import { ChatBackgroundEditor, ChatBackgroundLayer } from '@/components/app/chat/ChatBackground';
 
-import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 import { typingLine, useRoomTypers } from '@/lib/community-typing';
 
 const ChatMediaSheet = lazy(() => import('@/components/app/chat/ChatMediaSheet').then((m) => ({ default: m.ChatMediaSheet })));
@@ -79,7 +79,7 @@ export function RoomChatPane({ community, onBack, headerActions }: {
           <span className="min-w-0">
             <span className="block truncate font-semibold text-white">{community.name}</span>
             <span className="block truncate text-xs text-zinc-500" data-group-typing={typingText ? '' : undefined} aria-live="polite">
-              {typingText ?? t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count: community.member_count ?? 0, formattedCount: formatCount(community.member_count ?? 0) })}
+              {typingText ?? memberCountLabel(t, community.member_count)}
             </span>
           </span>
         </button>

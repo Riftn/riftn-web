@@ -8,6 +8,7 @@ import type { Community } from '@/hooks/use-communities';
 import type { DeHubUser } from '@/lib/api/dehub';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { memberCountLabel } from '@/lib/member-count';
 import { buildAvatarUrl, extractAvatarPath, storageImage, deviceWidth } from '@/lib/media-url';
 import Search from '@/components/ui/cut-icons/search';
 import MessageCircle from '@/components/ui/cut-icons/message-envelope';
@@ -57,9 +58,6 @@ function useCommunitySearch(query: string) {
 
 /** Same hand-off as the menu search's "search Riftn for …" row. */
 const exploreSearchHref = (q: string) => `/app/explore?q=${encodeURIComponent(q.trim())}`;
-
-const compact = (n: number) =>
-  new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
 
 const GLASS = 'rounded-2xl border border-white/[0.14] bg-white/[0.04] shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]';
 
@@ -161,7 +159,7 @@ export function ChatSearchDiscover({ query, users, usersLoading, onMessageUser, 
                     <span className="relative min-w-0">
                       <span className="block truncate text-[14px] font-bold text-white">{c.name}</span>
                       <span className="block truncate text-[12px] text-zinc-400">
-                        {_copy('chatSearch.members', { defaultValue: '{{n}} members', n: compact(c.member_count) })}
+                        {memberCountLabel(_copy, c.member_count)}
                       </span>
                     </span>
                   </button>

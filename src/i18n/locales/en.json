@@ -6704,6 +6704,8 @@
     "bannedFromCommunity": "You are banned from this community",
     "newChat": {
       "channelRow": "Channel · {{formattedCount}} members",
+      "group": "Group",
+      "channel": "Channel",
       "groupRow": "Group · {{formattedCount}} members",
       "communityRow": "Community · {{formattedCount}} members",
       "newChannel": "New channel",

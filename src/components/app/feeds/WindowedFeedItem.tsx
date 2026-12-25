@@ -3,7 +3,13 @@ import { isFeedScrolling, isFeedTouched, subscribeFeedScrollSettled } from '@/li
 import { useDislikeVanish } from '@/hooks/use-dislike-vanish';
 import { useRetainedPostPinned } from '@/lib/retained-post-surface';
 
-type Subscription = { intersect: (entry: IntersectionObserverEntry, ahead?: boolean) => void; resize: (entry: ResizeObserverEntry) => void; arrive: () => void };
+type Subscription = {
+  intersect: (entry: IntersectionObserverEntry, ahead?: boolean) => void;
+  resize: (entry: ResizeObserverEntry) => void;
+  arrive: () => void;
+  /** A post above the screen came within reach, or went out of it. `far`: not among the next few. */
+  above: (within: boolean, far?: boolean) => void;
+};
 const subscriptions = new Map<Element, Subscription>();
 let visibility: IntersectionObserver | undefined;
 let runway: IntersectionObserver | undefined;
@@ -105,6 +111,57 @@ function roomForRunway() {
   const { deviceMemory, connection } = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   return !(deviceMemory && deviceMemory < 4) && !connection?.saveData;
 }
+
+/**
+ * Posts that went up past the top of the screen, and whether they are within
+ * reach. The feed is cut off under the bar at the top, and past a cut an
+ * observer sees nothing, however wide its margin: every post counted as far
+ * away the moment it went under that bar, so the way back up was empty. How far
+ * off these are is read from the page instead, every few hundred pixels.
+ */
+const above = new Map<Element, boolean>();
+const KEEP_ABOVE = 1600;
+const LOOK_EVERY = 300;
+/** On the way back up a phone makes posts ready further ahead: a flick goes past 1600px. */
+let rising = false;
+let lookedAt = 0;
+let lookFrame = 0;
+const reachAbove = () => rising && isPhone() && roomForRunway() ? 3200 : KEEP_ABOVE;
+const reachBelow = () => !isPhone() ? 2600 : runway ? 5000 : reachFar ? 2200 : 800;
+
+function lookAbove() {
+  const reach = reachAbove();
+  let farInARow = 0;
+  // Last to leave is nearest. Once a few in a row are out of reach, so are the
+  // ones that left before them; those within reach are always looked at.
+  for (const [element, within] of [...above].reverse()) {
+    if (!within && farInARow > 5) continue;
+    const box = element.getBoundingClientRect();
+    // On a page that is not showing.
+    if (!box.height) continue;
+    // Below the reader after a jump to the top: the observers have it again,
+    // but say nothing about one that was out of their sight all along.
+    if (box.top > window.innerHeight / 2) {
+      above.delete(element);
+      if (box.top > window.innerHeight + reachBelow()) subscriptions.get(element)?.above(false);
+      continue;
+    }
+    const now = -box.bottom <= reach;
+    farInARow = now ? 0 : farInARow + 1;
+    if (now === within) continue;
+    above.set(element, now);
+    subscriptions.get(element)?.above(now, -box.bottom > KEEP_ABOVE);
+  }
+}
+function followAbove({ target }: Event) {
+  if (target !== document && !(target instanceof Element && above.size && target.contains(above.keys().next().value!))) return;
+  const y = target instanceof Element ? target.scrollTop : window.scrollY;
+  if (lookFrame || Math.abs(y - lookedAt) < LOOK_EVERY) return;
+  rising = y < lookedAt;
+  lookedAt = y;
+  if (above.size) lookFrame = requestAnimationFrame(() => { lookFrame = 0; lookAbove(); });
+}
+
 function watchRunway() {
   return new IntersectionObserver(entries => {
     for (const entry of nearestFirst(entries)) subscriptions.get(entry.target)?.intersect(entry, true);
@@ -139,7 +196,14 @@ function reachFurther() {
 function observe(element: HTMLElement, subscription: Subscription) {
   if (!visibility) {
     visibility = watchReach();
-    stopActivity = subscribeFeedScrollSettled(work, reachFurther);
+    const stopSettled = subscribeFeedScrollSettled(() => { lookAbove(); work(); }, reachFurther);
+    window.addEventListener('scroll', followAbove, { passive: true, capture: true });
+    stopActivity = () => {
+      stopSettled();
+      window.removeEventListener('scroll', followAbove, { capture: true });
+      cancelAnimationFrame(lookFrame);
+      lookFrame = 0; lookedAt = 0; rising = false;
+    };
     widenTimer = setTimeout(() => nextIdle(reachFurther), WIDEN_AFTER);
   }
   // Dragging the scrollbar outruns the buffer above: the card is asked for while
@@ -162,6 +226,7 @@ function observe(element: HTMLElement, subscription: Subscription) {
     onScreen?.unobserve(element);
     sizes?.unobserve(element);
     subscriptions.delete(element);
+    above.delete(element);
     stay(element);
     drawn(element);
     if (!subscriptions.size) {
@@ -200,7 +265,28 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
   useEffect(() => {
     if (!supported || vanished || !root.current) return;
     const element = root.current;
+    const draw = (jobs: Jobs) => {
+      jobs.set(element, () => startTransition(() => setMounted(true)));
+      work();
+    };
+    const release = (gone: number) => leave(element, () => {
+      // Hidden cached tabs and an open dialog must retain their current state.
+      if (pinnedRef.current || !gone || element.contains(document.activeElement)
+        // During a breakpoint change an exit recorded for the split
+        // can arrive after the inline thread has replaced its anchor.
+        || element.querySelector('[data-feed-split-anchor], [data-comments-inline]')
+        || document.querySelector('[role="dialog"][data-state="open"], [aria-modal="true"]')) return;
+      // Its turn to go can come long after it left the screen: a translation
+      // or a caption may have changed its height since.
+      height.current ??= gone;
+      setMounted(false);
+    });
     return observe(element, {
+      above(within, far) {
+        stay(element);
+        if (within) { if (!mountedRef.current) draw(far ? ahead : near); }
+        else if (mountedRef.current) release(element.getBoundingClientRect().height);
+      },
       arrive() { stay(element); if (!mountedRef.current) setMounted(true); },
       resize(entry) {
         // Observer measurements do not force synchronous layout during a swipe.
@@ -211,36 +297,25 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
         // Already on its way at a nearer reach: the runway has nothing to add.
         if (far && entry.isIntersecting && !mountedRef.current && near.has(element)) return;
         stay(element);
+        const box = entry.boundingClientRect;
         if (entry.isIntersecting) {
+          above.delete(element);
           if (mountedRef.current) return;
-          if (far) {
-            ahead.set(element, () => startTransition(() => setMounted(true)));
-            work();
-            return;
-          }
+          if (far) { draw(ahead); return; }
           // The observer includes the prefetch buffer. Let taps interrupt
           // rendering distant cards, but never defer a card already in view.
-          const rect = entry.boundingClientRect;
-          if (rect.top >= window.innerHeight || rect.bottom <= 0) {
-            near.set(element, () => startTransition(() => setMounted(true)));
-            work();
-          } else setMounted(true);
+          if (box.top >= window.innerHeight || box.bottom <= 0) draw(near);
+          else setMounted(true);
           return;
         }
+        // Gone under the bar at the top, which says nothing about how far.
+        if (box.height && box.top < window.innerHeight / 2) {
+          const within = -box.bottom <= reachAbove();
+          above.set(element, within);
+          if (within) { if (!mountedRef.current) draw(near); return; }
+        }
         if (!mountedRef.current) { setMounted(false); return; }
-        const gone = entry.boundingClientRect.height;
-        leave(element, () => {
-          // Hidden cached tabs and an open dialog must retain their current state.
-          if (pinnedRef.current || !gone || element.contains(document.activeElement)
-            // During a breakpoint change an exit recorded for the split
-            // can arrive after the inline thread has replaced its anchor.
-            || element.querySelector('[data-feed-split-anchor], [data-comments-inline]')
-            || document.querySelector('[role="dialog"][data-state="open"], [aria-modal="true"]')) return;
-          // Its turn to go can come long after it left the screen: a translation
-          // or a caption may have changed its height since.
-          height.current ??= gone;
-          setMounted(false);
-        });
+        release(box.height);
       },
     });
   }, [supported, vanished]);

@@ -21,7 +21,7 @@ import { DescriptionWithLinks } from './DescriptionWithLinks';
 import { storageImage, deviceWidth, isMdUp } from '@/lib/media-url';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
-import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 
 interface CommunityHeaderProps {
   community: Community;
@@ -283,7 +283,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
         ) : null}
 
         <p className="mt-2.5 text-sm text-zinc-400">
-          <span className="font-bold text-white tabular-nums">{formatCount(community.member_count)}</span> {t('communities.members')}
+          {memberCountLabel(t, community.member_count)}
         </p>
 
       </div>

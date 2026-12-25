@@ -16,6 +16,7 @@ import { WHALES_COMMUNITY_ID } from '@/lib/whale-chat';
 import { useAuth } from '@/contexts/AuthContext';
 import '@/styles/chat-tabs.css';
 import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 
 /** RIFTN-style fluke: each lobe one straight edge + one curved, split stalk,
  *  over one water bar cut like the bar in our mark (two opposite corners round). */
@@ -80,7 +81,7 @@ export function WhaleChatButton({ whale }: { whale: WhaleChat }) {
   if (!whale.available) return null;
   // Everyone in Riftn Whales: every account holding 10M+ is added automatically.
   const count = whale.community?.member_count ?? 0;
-  const label = `${whale.community?.name ?? ''}, ${t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count, formattedCount: formatCount(count) })}`;
+  const label = `${whale.community?.name ?? ''}, ${memberCountLabel(t, count)}`;
   const on = whale.tab === 'whales';
   return (
     <button
@@ -216,7 +217,7 @@ function WhaleLocked({ whale }: { whale: WhaleChat }) {
         <FlukeIcon className="h-14 w-14 text-white" />
         <p className="text-lg font-bold text-white">{whale.community?.name}</p>
         <p className="text-sm text-zinc-400 tabular-nums">
-          {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count, formattedCount: formatCount(count) })}
+          {memberCountLabel(t, count)}
         </p>
         <p data-holder-gate className="inline-flex items-center rounded-lg border border-white/[0.1] bg-white/[0.05] px-3 py-1 text-xs text-zinc-300">
           {t('communities.holderGate.chip', { defaultValue: 'Holders only · {{amount}}+', amount: '10M' })}

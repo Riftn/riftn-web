@@ -66,3 +66,22 @@ export const JobCard = walledRow(function JobCard({ job }: { job: WorkJob }) {
     </div>
   );
 }, (props) => props.job, 'JobCard');
+
+/** A bounty that is still on its way, in the card's own shape. */
+export function JobCardSkeleton() {
+  return (
+    <div data-kit-section data-kit-tile aria-hidden="true" className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-5">
+      <div className="mb-3 flex h-[46px] items-start justify-between gap-3">
+        <div className="theme-skeleton h-4 w-24 rounded" />
+        <div className="theme-skeleton h-6 w-20 rounded" />
+      </div>
+      <div className="theme-skeleton mb-2 h-5 w-3/5 rounded" />
+      <div className="theme-skeleton mb-2 h-3 w-full rounded" />
+      <div className="theme-skeleton h-3 w-2/3 rounded" />
+      <div className="mt-3 flex h-9 items-center justify-between">
+        <div className="theme-skeleton h-3 w-28 rounded" />
+        <div className="theme-skeleton h-7 w-7 rounded-lg" />
+      </div>
+    </div>
+  );
+}

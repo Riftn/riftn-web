@@ -66,6 +66,8 @@ import { useStreamAudience } from '@/hooks/use-stream-audience';
 import { useLiveAudience } from '@/hooks/use-live-audience';
 import { LiveAudienceSheet } from '@/components/app/live/LiveAudienceSheet';
 import { isAtEnd, useFollowNewest } from '@/hooks/use-follow-newest';
+import { UnreadJumpButton } from '@/components/app/chat/UnreadJump';
+import { glideToBottom } from '@/lib/chat-lines-below';
 import { useAuth } from '@/contexts/AuthContext';
 import { SendStatus } from '@/components/app/chat/SendStatus';
 import '@/styles/tip-wall.css';
@@ -940,6 +942,14 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     }, CHAT_SETTLED_MS);
   }, [followingRef, settleLines]);
 
+  const toNewest = useCallback(() => {
+    const list = messagesContainerRef.current;
+    if (!list) return;
+    followingRef.current = true;
+    setReadingBack(false);
+    glideToBottom(list);
+  }, [followingRef]);
+
   // The broadcaster's modal makes everything outside it inert. Keep the
   // desktop menus inside that layer, outside the scrolling chat and preview.
   const menuContainer = menuInDrawer ? rootRef.current?.closest<HTMLElement>('[data-vaul-drawer]') ?? undefined : undefined;
@@ -1438,6 +1448,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       )}
 
       {/* Messages */}
+      <div className={cn('relative flex min-h-0 flex-col', (overlay || watchPanel) && 'flex-1', overlay && 'justify-end', hideMessages && 'hidden')}>
       <div
         ref={messagesContainerRef}
         // Scrolling the messages is not a swipe to the next short.
@@ -1499,6 +1510,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             ))}
           </ChatLines>
         )}
+      </div>
+      {/* Beside the last line while you read back: one tap returns to the newest. */}
+      <div data-keep-dark="" className={cn('absolute right-1 z-10', overlay ? 'bottom-3' : watchPanel ? 'bottom-2' : 'bottom-5')}>
+        <UnreadJumpButton show={readingBack && !held} up={false} count={0} onClick={toNewest} />
+      </div>
       </div>
 
       {replayOverlay && (

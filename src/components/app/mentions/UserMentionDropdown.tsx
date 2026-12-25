@@ -20,6 +20,7 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { supabase } from '@/integrations/supabase/client';
 import { escapeFilterValue } from '@/lib/postgrest-filter';
 import { storageImage } from '@/lib/media-url';
+import { memberCountLabel } from '@/lib/member-count';
 import { mentionLinkFor } from '@/lib/dehub-links';
 import { filterNavItems } from '@/components/app/navigation/nav-search';
 import { LINKABLE_PAGE_ROWS, appPageLabel } from '@/components/app/navigation/app-page-rows';
@@ -313,8 +314,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                           <>
                             <span className="text-white/20">·</span>
                             <span className="flex-shrink-0">
-                              <span className="text-white/55 font-medium">{formatCount(user.memberCount)}</span>
-                              {_copy('mentionLinks.members', { defaultValue: ' members' })}
+                              {memberCountLabel(_copy, user.memberCount)}
                             </span>
                           </>
                         )}

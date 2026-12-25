@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import History from "@/components/ui/cut-icons/history";
 
 import { useBrowseJobs, useRecentCompletedJobs } from '@/features/work/hooks/use-work';
-import { JobCard } from '@/features/work/components/JobCard';
+import { JobCard, JobCardSkeleton } from '@/features/work/components/JobCard';
 import type { WorkJobType, WorkCurrency } from '@/features/work/types';
 import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
@@ -41,8 +41,11 @@ export default function WorkPage() {
   // offer to clear it; if nothing is open at all, fall back to recently
   // completed bounties so the page still shows what a bounty looks like.
   const hasFilters = tab !== 'all' || currency !== 'all' || search.trim().length > 0;
+  // Asked for together with the open ones: "No open bounties" used to stand
+  // alone until the finished ones dropped in under it.
+  const { data: completedJobs = [], isLoading: completedLoading } = useRecentCompletedJobs(!hasFilters);
   const showCompletedFallback = !isLoading && jobs.length === 0 && !hasFilters;
-  const { data: completedJobs = [] } = useRecentCompletedJobs(showCompletedFallback);
+  const waiting = isLoading || (showCompletedFallback && completedLoading);
   const clearFilters = () => { setTab('all'); setCurrency('all'); setSearch.complete(search, ''); };
 
   return (
@@ -105,11 +108,9 @@ export default function WorkPage() {
 
       {/* List */}
       <PageBody className="max-w-6xl mx-auto">
-        {isLoading ? (
+        {waiting ? (
           <div className="grid sm:grid-cols-2 gap-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-40 rounded-2xl theme-skeleton animate-pulse" />
-            ))}
+            {Array.from({ length: 6 }, (_, i) => <JobCardSkeleton key={i} />)}
           </div>
         ) : jobs.length === 0 ? (
           <div>

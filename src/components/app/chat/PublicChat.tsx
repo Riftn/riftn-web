@@ -88,6 +88,7 @@ import Plus from '@/components/ui/cut-icons/add';
 import { CHAT_MENU_CONTENT } from './ChatOptionsMenu';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { dehubLinkFor, parseDehubLink } from '@/lib/dehub-links';
 import { copyChatEmbedCode } from '@/lib/chat-embed-code';
@@ -1023,7 +1024,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             <h2 className="font-bold text-white truncate">{roomName}</h2>
             {whalesOn ? (
               <p data-whale-chat-members className="text-xs text-zinc-400 tabular-nums truncate">
-                {t('communities.chat.paneMembers', { defaultValue: '{{formattedCount}} members', count: whale.community?.member_count ?? 0, formattedCount: formatCount(whale.community?.member_count ?? 0) })}
+                {memberCountLabel(t, whale.community?.member_count)}
               </p>
             ) : phoneB ? (
               selectedRoomId ? (

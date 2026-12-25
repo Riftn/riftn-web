@@ -9,6 +9,7 @@ import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { searchNFTs } from '@/lib/api/dehub';
+import { grownPage } from '@/lib/grown-page';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { mapToTextPost, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { PostCard } from '@/components/app/cards/PostCard';
@@ -42,12 +43,13 @@ function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
   } = useInfiniteQuery({
     queryKey: ['related-posts-feed', currentPostId],
     queryFn: async ({ pageParam = 0 }) => {
+      const asked = grownPage(pageParam + 1, ITEMS_PER_PAGE);
       const response = await searchNFTs({
         sortMode: 'new',
         status: 'all',
         postType: 'feed-simple',
-        page: pageParam,
-        unit: ITEMS_PER_PAGE,
+        page: asked.page - 1,
+        unit: asked.limit,
       });
 
       const rawData = (response as any).result || response.data || [];
@@ -60,7 +62,7 @@ function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
       return {
         data: filtered,
         page: pageParam,
-        hasMore: rawData.length >= ITEMS_PER_PAGE,
+        hasMore: rawData.length >= asked.limit,
       };
     },
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.page + 1 : undefined,

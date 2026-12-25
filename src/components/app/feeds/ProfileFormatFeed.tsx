@@ -11,7 +11,7 @@
  */
 
 import { CardFrost } from '@/components/app/feeds/CardFrost';
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useDeHubUserContent, separateUserContent } from '@/hooks/use-dehub-profile';
@@ -34,7 +34,8 @@ function tokenIdOf(item: UnifiedFeedItem): string {
   return String(raw.tokenId ?? raw.id ?? '');
 }
 
-function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
+/** Kept while its post is the same, so a new page leaves the cards already there alone. */
+const FeedEntry = memo(function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
   const { posts, images, videos, lives } = separateUserContent([item]);
   if (posts[0]) {
     return (
@@ -60,7 +61,7 @@ function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
       <VideoCard video={video} disableAutoplay aboveFold={index < 2} />
     </div>
   );
-}
+});
 
 export function ProfileFormatFeed({ origin, currentPostId, fallback }: {
   origin: ProfileFeedOrigin;
