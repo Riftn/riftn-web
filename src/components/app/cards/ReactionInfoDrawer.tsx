@@ -32,6 +32,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { SocialAvatarImage } from '@/components/app/cards/SocialAvatarImage';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -63,6 +64,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useInfiniteQuery({
     queryKey: ['post-reaction-info', String(tokenId)],
     queryFn: async ({ pageParam = 0 }) => {
@@ -199,13 +201,15 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
               ))}
 
               {hasNextPage && (
-                <button
-                  onClick={() => fetchNextPage()}
-                  disabled={isFetchingNextPage}
-                  className="w-full rounded-[10px] py-3 text-sm text-white/70 transition-colors hover:text-white disabled:opacity-50"
-                >
-                  {isFetchingNextPage ? t("common.loading") : t("common.loadMore")}
-                </button>
+                <LoadsAhead onReach={fetchNextPage} busy={isFetchingNextPage || isFetchNextPageError}>
+                  <button
+                    onClick={() => fetchNextPage()}
+                    disabled={isFetchingNextPage}
+                    className="w-full rounded-[10px] py-3 text-sm text-white/70 transition-colors hover:text-white disabled:opacity-50"
+                  >
+                    {isFetchingNextPage ? t("common.loading") : t("common.loadMore")}
+                  </button>
+                </LoadsAhead>
               )}
             </div>
           )}

@@ -16,8 +16,7 @@ import { NAV_ITEMS } from '@/constants/app.constants';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { MobileHeader } from './navigation/MobileHeader';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
-import { DesktopSidebar } from './navigation/DesktopSidebar';
-import { ImmersiveNavigation } from './navigation/ImmersiveNavigation';
+import { DesktopSidebar, ImmersiveNavigation } from '@/lib/sidebar-code';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { favoritesGroup, groupMenuItems } from './navigation/menu-groups';
@@ -505,6 +504,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     </>
   );
 
+  const railSpace = <div aria-hidden="true" className={isCollapsed ? 'hidden lg:block w-[68px] shrink-0' : 'hidden lg:block w-[231px] shrink-0'} />;
   return (
     <>
       {signOutDialog}
@@ -520,9 +520,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
           skips that work; the hook is live, so a rotation or resize past lg
           mounts it at that moment, exactly where the CSS would have revealed
           it. Same gate the right rail uses. */}
-      {isDesktop && theme === 'scroller' ? <Suspense fallback={<div aria-hidden="true" className="scroller-menu-host" />}><ScrollerRail onCreate={openPostModal} /></Suspense> : isDesktop ? <DesktopSidebar onPostClick={openPostModal} onSignOut={requestSignOut} /> : (
-        <div aria-hidden="true" className={isCollapsed ? 'hidden lg:block w-[68px] shrink-0' : 'hidden lg:block w-[231px] shrink-0'} />
-      )}
+      {isDesktop && theme === 'scroller' ? <Suspense fallback={<div aria-hidden="true" className="scroller-menu-host" />}><ScrollerRail onCreate={openPostModal} /></Suspense> : isDesktop ? <Suspense fallback={railSpace}><DesktopSidebar onPostClick={openPostModal} onSignOut={requestSignOut} /></Suspense> : railSpace}
 
       {followListMounted && (user?.address || walletAddress) && (
         <Suspense fallback={null}>

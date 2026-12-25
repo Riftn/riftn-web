@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -91,9 +92,9 @@ export default function FiltersPage() {
           </PageSection>
         )}
         {query.hasNextPage && (
-          <div className="flex justify-center pb-8">
+          <LoadsAhead className="flex justify-center pb-8" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
             <KitButton variant="quiet" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>{t('madeFilters.more', { defaultValue: 'Show more' })}</KitButton>
-          </div>
+          </LoadsAhead>
         )}
       </PageBody>
     </div>

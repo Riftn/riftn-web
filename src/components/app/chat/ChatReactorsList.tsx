@@ -18,6 +18,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getChatReactors, getAccountSummaries, type ChatReactor } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
@@ -106,7 +107,8 @@ export function useChatReactors({ reactions, remoteMessageId }: ReactorsSource, 
       isLoading: remoteQuery.isLoading,
       hasNextPage: !!remoteQuery.hasNextPage,
       isFetchingNextPage: remoteQuery.isFetchingNextPage,
-      fetchNextPage: () => { void remoteQuery.fetchNextPage(); },
+      isFetchNextPageError: remoteQuery.isFetchNextPageError,
+      fetchNextPage: () => remoteQuery.fetchNextPage(),
     };
   }
 
@@ -132,6 +134,7 @@ export function useChatReactors({ reactions, remoteMessageId }: ReactorsSource, 
     isLoading: local.length > 0 && localQuery.isLoading,
     hasNextPage: false,
     isFetchingNextPage: false,
+    isFetchNextPageError: false,
     fetchNextPage: () => undefined,
   };
 }
@@ -152,7 +155,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
   const [emoji, setEmoji] = useState<string | null>(initialEmoji);
   useEffect(() => { setEmoji(initialEmoji); }, [remoteMessageId, initialEmoji]);
 
-  const { rows, counts, peopleCount, canView, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
+  const { rows, counts, peopleCount, canView, isLoading, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } =
     useChatReactors({ reactions, remoteMessageId }, emoji);
   const filters = Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
 
@@ -237,15 +240,17 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
             })}
 
             {hasNextPage && (
-              <button
-                type="button"
-                onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
-                data-chat-reactors-chip
-                className="w-full py-2.5 rounded-xl text-sm transition-colors disabled:opacity-50"
-              >
-                {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
-              </button>
+              <LoadsAhead onReach={fetchNextPage} busy={isFetchingNextPage || isFetchNextPageError}>
+                <button
+                  type="button"
+                  onClick={() => fetchNextPage()}
+                  disabled={isFetchingNextPage}
+                  data-chat-reactors-chip
+                  className="w-full py-2.5 rounded-xl text-sm transition-colors disabled:opacity-50"
+                >
+                  {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
+                </button>
+              </LoadsAhead>
             )}
           </div>
         )}

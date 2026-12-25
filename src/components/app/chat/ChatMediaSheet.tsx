@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import Mic from '@/components/ui/cut-icons/mic';
 import ArrowLeft from '@/components/ui/cut-icons/back';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -180,7 +181,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
                     ))}
                   </div>
                   {media.hasNextPage && (
-                    <div className="flex justify-center pt-4">
+                    <LoadsAhead className="flex justify-center pt-4" onReach={media.fetchNextPage} busy={media.isFetchingNextPage || media.isFetchNextPageError}>
                       <button
                         type="button"
                         onClick={() => void media.fetchNextPage()}
@@ -191,7 +192,7 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
                         {media.isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin" />}
                         {t('chatMedia.more', 'Show more')}
                       </button>
-                    </div>
+                    </LoadsAhead>
                   )}
                 </>
               )}

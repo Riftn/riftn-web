@@ -8,7 +8,8 @@ import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 // @ts-expect-error plain .js module shared with the edge worker, no types
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
-import { POST_CARDS, sharedPartGroups } from "./src/build/feed-code-groups";
+import { POST_CARDS, sharedPartGroups, startNeeds } from "./src/build/feed-code-groups";
+import { iconImportsPlugin } from "./src/build/icon-imports-plugin";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 import { createHash } from "node:crypto";
@@ -458,6 +459,10 @@ function postLinkCodePlugin() {
         const layoutCode = closure([appLayout], linked);
         const sidebar = chunkOf('components/app/AppSidebar.tsx');
         const sidebarCode = closure([sidebar], new Set([...linked, ...layoutCode]));
+        // The side menu itself, which only a computer draws.
+        const menus = chunkOf('components/app/navigation/ComputerMenus.ts') ?? chunkOf('components/app/navigation/DesktopSidebar.tsx');
+        const menuCode = closure([menus], new Set([...linked, ...layoutCode, ...sidebarCode]));
+        if (!menus || !menuCode.includes(menus)) throw new Error('Phones must not download the computer side menu');
         const bottomNavCode = closure([chunkOf('components/app/MobileBottomNav.tsx')], new Set([...linked, ...layoutCode]));
         // The welcome screen needs the Home controls but not the hidden cards.
         const homeCode = closure([chunkOf('pages/app/HomePage.tsx')], new Set([...linked, ...layoutCode]));
@@ -475,6 +480,7 @@ function postLinkCodePlugin() {
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))
           .replace('"__SIDEBAR_CODE__"', () => JSON.stringify(sidebarCode))
+          .replace('"__COMPUTER_MENU_CODE__"', () => JSON.stringify(menuCode))
           .replace('"__BOTTOM_NAV_CODE__"', () => JSON.stringify(bottomNavCode))
           .replace(HOME_MARKER, () => JSON.stringify(homeCode))
           .replace('"__HOME_FEED_CODE__"', () => JSON.stringify(feedCode))
@@ -952,6 +958,7 @@ export default defineConfig(({ mode, command }) => ({
     firstPostsPlugin(__dirname),
     builtInWordsPlugin(__dirname),
     sharedTranslationPlugin(),
+    iconImportsPlugin(),
     react(),
     blogManifestPlugin(),
     buildVersionPlugin(),
@@ -1047,6 +1054,7 @@ export default defineConfig(({ mode, command }) => ({
         // $initial tag, so routes, the wallet stack and theme extras stay split.
         codeSplitting: {
           groups: [
+            { name: startIconsName, debugName: 'start-icons', priority: 11 },
             { name: vendorChunkName, debugName: 'vendor', priority: 10 },
             // These are static on every boot. Keep them on the eager budget
             // while giving desktop Home task boundaries before the main entry.
@@ -1080,17 +1088,23 @@ export default defineConfig(({ mode, command }) => ({
 
 // Named vendor chunks (was output.manualChunks, which Rolldown ignores once
 // codeSplitting is set).
+let startIcons: Set<string> | undefined;
+/** Icons the start draws, and what every icon is made with. Taken first, so no other icon comes along. */
+function startIconsName(id: string, graph: Parameters<typeof startNeeds>[0]): string | null {
+  if (!id.includes('/node_modules/lucide-react/')) return null;
+  return (startIcons ??= startNeeds(graph, id)).has(id) ? 'vendor-icons' : null;
+}
+
 function vendorChunkName(id: string): string | null {
   // The default strings and the translation engine are on every boot path.
   // Leave the app's language choice and the lazy locale packs in place.
   if (id.includes('/node_modules/i18next/') || id.endsWith('/src/i18n/core-en.json')) {
     return 'vendor-locale';
   }
-  // Shared icon modules otherwise create a separate request per icon.
-  // Keep the used Lucide exports together; tree shaking still drops
-  // unused icons before this chunk is emitted.
+  // Shared icon modules otherwise create a separate request per icon. What
+  // the start draws is already in vendor-icons (startIconsName).
   if (id.includes('/node_modules/lucide-react/')) {
-    return 'vendor-icons';
+    return 'more-icons';
   }
   // Three.js — only used by lazy theme backgrounds / landing hero.
   // Match ONLY the npm package: a broader '/three/' also catches

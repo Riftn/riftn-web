@@ -9,8 +9,9 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  * this tab just shows who is here and offers moderators a way in.
  */
 
-import { useMemo, useState } from 'react';
+import { startTransition, useMemo, useState } from 'react';
 import { Crown, Shield } from "lucide-react";
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import VolumeX from "@/components/ui/cut-icons/mute";
 
 import User from "@/components/ui/cut-icons/profile";
@@ -109,6 +110,7 @@ export function CommunityMembers({ members, community, membership, onManage, sho
   const abilities = useCommunityAbilities(community, membership);
   const [query, setQuery] = useSurfaceDraft("components/app/communities/CommunityMembers.tsx:query", '', draftIdentity(community));
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const showMore = () => startTransition(() => setVisible(v => v + PAGE_SIZE));
 
   // Only moderators can read the queue, so only ask for it when it will resolve.
   const { data: pendingMembers = [] } = usePendingCommunityMembers(
@@ -190,13 +192,15 @@ export function CommunityMembers({ members, community, membership, onManage, sho
       )}
 
       {visible < filtered.length && (
-        <Button
-          variant="ghost"
-          onClick={() => setVisible(v => v + PAGE_SIZE)}
-          className="w-full rounded-xl h-9 text-zinc-400 hover:text-white border border-white/[0.08]"
-        >
-          {t('communities.showMore', { defaultValue: 'Show more' })}
-        </Button>
+        <LoadsAhead onReach={showMore} shown={visible}>
+          <Button
+            variant="ghost"
+            onClick={showMore}
+            className="w-full rounded-xl h-9 text-zinc-400 hover:text-white border border-white/[0.08]"
+          >
+            {t('communities.showMore', { defaultValue: 'Show more' })}
+          </Button>
+        </LoadsAhead>
       )}
     </div>
   );

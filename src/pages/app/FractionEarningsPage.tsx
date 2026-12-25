@@ -14,6 +14,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
@@ -180,7 +181,7 @@ export default function FractionEarningsPage() {
                 />
                 {query.isLoading ? (
                   <PageSection><PageRowsLoading /></PageSection>
-                ) : query.isError || !first ? (
+                ) : !first ? (
                   <PageSection>
                     <PageEmpty
                       icon="fractions"
@@ -225,11 +226,11 @@ export default function FractionEarningsPage() {
                           {items.map((item) => <EarningRow key={item.id} item={item} role={role} locale={locale} />)}
                         </ul>
                         {query.hasNextPage ? (
-                          <div className="mt-3 flex justify-center">
+                          <LoadsAhead className="mt-3 flex justify-center" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
                             <KitButton variant="quiet" onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage}>
                               {t('fractionEarnings.loadMore', { defaultValue: 'Load more' })}
                             </KitButton>
-                          </div>
+                          </LoadsAhead>
                         ) : null}
                       </PageSection>
                     )}

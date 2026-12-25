@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
 import type { FeedItem, TextPost, VideoItem, ImagePost, ShortVideo } from '@/types/feed.types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { CashtagPriceCard } from '@/components/app/CashtagPriceCard';
 import { useDexScreenerSearchMulti, type DexPair } from '@/hooks/use-dexscreener';
 import { useCmcMarketCap } from '@/hooks/use-cmc-market-cap';
@@ -80,7 +81,7 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
   // every navigation, and the old effect refired the search with a skeleton
   // flash each time. Cached for 2 min, so bouncing between a community and
   // the rest of the app re-renders instantly from cache.
-  const { data, isLoading: loading, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
+  const { data, isLoading: loading, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useInfiniteQuery({
     queryKey: ['community-feed', communityId, categoryTag, wallet],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
@@ -125,7 +126,7 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
     );
   }
 
-  if (isError) return <AppState kind="error" title={t('common.failedToLoad')} primaryAction={{label:t('common.retry'),onClick:()=>void refetch()}} />;
+  if (isLoadingError) return <AppState kind="error" title={t('common.failedToLoad')} primaryAction={{label:t('common.retry'),onClick:()=>void refetch()}} />;
   if (memberPosts.length === 0) {
     return (
       <div className="space-y-3">
@@ -174,7 +175,7 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
           </div>
         );
       })}
-      {more}
+      {more && <LoadsAhead onReach={fetchNextPage} busy={isFetchingNextPage || isFetchNextPageError}>{more}</LoadsAhead>}
     </div>
   );
 }

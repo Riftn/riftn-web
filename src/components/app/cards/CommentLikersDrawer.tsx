@@ -24,6 +24,7 @@ import { personMenu } from '@/lib/item-menu';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -60,6 +61,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useInfiniteQuery({
     queryKey: ['comment-likers', cacheScope, commentId],
     queryFn: async ({ pageParam = 0 }) => {
@@ -150,13 +152,15 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
               })}
 
               {hasNextPage && (
-                <button
-                  onClick={() => fetchNextPage()}
-                  disabled={isFetchingNextPage}
-                  className="w-full rounded-[10px] py-3 text-sm text-white/70 transition-colors hover:text-white disabled:opacity-50"
-                >
-                  {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
-                </button>
+                <LoadsAhead onReach={fetchNextPage} busy={isFetchingNextPage || isFetchNextPageError}>
+                  <button
+                    onClick={() => fetchNextPage()}
+                    disabled={isFetchingNextPage}
+                    className="w-full rounded-[10px] py-3 text-sm text-white/70 transition-colors hover:text-white disabled:opacity-50"
+                  >
+                    {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
+                  </button>
+                </LoadsAhead>
               )}
             </div>
           )}

@@ -97,7 +97,7 @@
           // Ordinary app routes still fetch the feed layout alongside the
           // shared entry, even though full-screen chat can now skip it.
           var appLayoutCode = "__APP_LAYOUT_CODE__";
-          var sidebarCode = "__SIDEBAR_CODE__";
+          var sidebarCode = "__SIDEBAR_CODE__", menuCode = "__COMPUTER_MENU_CODE__";
           var bottomNavCode = "__BOTTOM_NAV_CODE__";
           if (Array.isArray(appLayoutCode) && Array.isArray(bottomNavCode) &&
               !window.matchMedia('(min-width: 1024px)').matches) {
@@ -125,7 +125,7 @@
           } else if (Array.isArray(appLayoutCode) && !(conn && conn.saveData) && !/^\/(?:docs|guides)(?:\/|$)/.test(location.pathname)) {
             window.__preloadRouteCode = function () {
               var layout = document.documentElement.dataset.phoneWelcome === 'on' || !Array.isArray(sidebarCode)
-                ? appLayoutCode : appLayoutCode.concat(sidebarCode);
+                ? appLayoutCode : appLayoutCode.concat(sidebarCode, Array.isArray(menuCode) && window.matchMedia('(min-width: 1024px)').matches ? menuCode : []);
               if (!withHome) return want(layout);
               // Read at dispatch, after the inline welcome script has run.
               // Match isWelcomeFocused in src/hooks/use-welcome-focus.ts.
