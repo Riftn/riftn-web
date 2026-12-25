@@ -59,6 +59,7 @@ function FollowRowInner({ user, phase, onOpen, onFollow, meta, followedLabel }: 
       </Avatar>
       <span className="min-w-0 flex-1">
         <BadgedName
+          address={user.address}
           badgeBalance={user.hideBadgeAndBalance ? 0 : user.badgeBalance}
           badgeLock={user.hideBadgeAndBalance ? null : user.badgeLock}
           username={user.username}

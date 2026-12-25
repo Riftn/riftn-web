@@ -93,6 +93,7 @@ export function PastStageCard({ space, className }: { space: AudioSpace; classNa
             {avatar && <img src={avatar} alt="" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
           </div>
           <BadgedName
+            address={space.host_wallet_address}
             lookupId={space.host_username || space.host_wallet_address}
             className="text-xs text-zinc-400"
           >

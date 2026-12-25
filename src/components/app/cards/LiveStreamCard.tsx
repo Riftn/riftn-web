@@ -3553,7 +3553,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               onStage={setGiftStage}
               face={(size) => <TipFace name={stream.streamer || stream.creatorUsername} address={stream.creatorId} avatarUrl={stream.avatar} className={size} />}
               heading={
-                <BadgedName badgeBalance={stream.creatorBadgeBalance} lookupId={stream.creatorUsername || stream.creatorId} username={stream.creatorUsername} className="text-white">
+                <BadgedName address={stream.creatorId} badgeBalance={stream.creatorBadgeBalance} lookupId={stream.creatorUsername || stream.creatorId} username={stream.creatorUsername} className="text-white">
                   {t('tip.toCreator', 'Tip {{name}}', { name: stream.streamer || stream.creatorUsername })}
                 </BadgedName>
               }

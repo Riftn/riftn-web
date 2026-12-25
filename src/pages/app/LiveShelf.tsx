@@ -32,7 +32,7 @@ export function LiveShelfTile({ item }: { item: LiveStream }) {
       <span className="absolute inset-x-3 bottom-3 flex items-center gap-2 [text-shadow:0_1px_2px_rgb(0_0_0/0.35)] [&>div:first-child]:h-7 [&>div:first-child]:w-7">
         <ShortAvatar avatar={item.avatar} username={name} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <BadgedName lookupId={item.creatorUsername || item.creatorId || name} username={item.creatorUsername || name}
+          <BadgedName address={item.creatorId} lookupId={item.creatorUsername || item.creatorId || name} username={item.creatorUsername || name}
             wrapperClassName="text-[13px] leading-4" className="font-semibold">
             {name}
           </BadgedName>

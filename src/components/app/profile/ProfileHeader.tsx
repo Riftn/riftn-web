@@ -53,7 +53,6 @@ import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { buildAvatarCdnFallbackUrl, cdnImageSrcSet } from '@/lib/media-url';
 import { PremiumMark } from '@/components/premium/PremiumMark';
-import { useIsPremium } from '@/hooks/use-premium-status';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
@@ -330,7 +329,6 @@ export function ProfileHeader({
         return null;
     }
   };
-  const premium = useIsPremium(profile.walletAddress);
   const nameSplit = (profile.name ?? '').lastIndexOf(' ');
   const nameHead = nameSplit > 0 ? profile.name.slice(0, nameSplit + 1) : '';
   const nameTail = nameSplit > 0 ? profile.name.slice(nameSplit + 1) : profile.name;
@@ -786,7 +784,7 @@ export function ProfileHeader({
                         into it, so it needs an element to measure. */}
                     <span data-inline-name-badges className="inline-flex shrink-0 items-center">
                       {gluedBadges.map((id, i) => nameBadge(id, i === 0 ? 'ml-1' : 'ml-1.5'))}
-                      {premium && <PremiumMark size={22} className="ml-1.5" />}
+                      <PremiumMark address={profile.walletAddress} size={22} className="ml-1.5" />
                     </span>
                   </span>
                 </h2>

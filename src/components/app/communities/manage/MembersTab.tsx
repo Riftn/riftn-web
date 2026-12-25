@@ -112,6 +112,7 @@ function PendingRow({
       <Avatar url={profile?.avatarUrl} />
       <div className="flex-1 min-w-0">
         <BadgedName
+          address={member.wallet_address}
           badgeBalance={profile?.badgeBalance}
           username={profile?.handle}
           className="text-white text-sm font-medium"
@@ -179,6 +180,7 @@ function MemberRow({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <BadgedName
+            address={member.wallet_address}
             badgeBalance={profile?.badgeBalance}
             username={profile?.handle}
             className="text-white text-sm font-medium"
@@ -229,6 +231,7 @@ function BannedRow({
       <Avatar url={profile?.avatarUrl} />
       <div className="flex-1 min-w-0">
         <BadgedName
+          address={member.wallet_address}
           badgeBalance={profile?.badgeBalance}
           username={profile?.handle}
           className="text-white text-sm font-medium"

@@ -2420,6 +2420,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     >
                       {currentShort.displayName && (
                         <BadgedName
+                          address={currentShort.creatorId}
                           lookupId={currentShort.creatorUsername || currentShort.creatorId || currentShort.username}
                           username={currentShort.creatorUsername || currentShort.username}
                           className="truncate text-white font-semibold text-base [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] leading-tight"
@@ -3024,6 +3025,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       <button onClick={() => handleNavigateToProfile()} className="flex flex-col items-start text-left min-w-0">
                         {currentShort.displayName && (
                           <BadgedName
+                            address={currentShort.creatorId}
                             lookupId={currentShort.creatorUsername || currentShort.creatorId || currentShort.username}
                             username={currentShort.creatorUsername || currentShort.username}
                             className="text-white font-semibold text-base [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)] leading-tight"
@@ -3405,6 +3407,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 <div className="flex flex-col flex-1 min-w-0">
                   {currentShort.displayName && (
                     <BadgedName
+                      address={currentShort.creatorId}
                       lookupId={currentShort.creatorUsername || currentShort.creatorId || currentShort.username}
                       username={currentShort.creatorUsername || currentShort.username}
                       className="text-white font-semibold text-sm lg:text-base hover:underline"

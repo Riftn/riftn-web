@@ -171,7 +171,7 @@ export function ActivityRow({
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-[13px] leading-[18px] text-white/70">
           <Link to={profilePath(handleOf(e.actor))} className="font-semibold text-white [@media(hover:hover)]:hover:underline">
-            <BadgedName badgeBalance={e.actor.badgeBalance} badgeLock={e.actor.badgeLock} username={e.actor.username} wrapperClassName="align-baseline" className="max-w-[160px]">
+            <BadgedName address={e.actor.address} badgeBalance={e.actor.badgeBalance} badgeLock={e.actor.badgeLock} username={e.actor.username} wrapperClassName="align-baseline" className="max-w-[160px]">
               {nameOf(e.actor)}
             </BadgedName>
           </Link>{' '}

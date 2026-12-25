@@ -816,6 +816,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                 padding out of step with the icon when the viewer's own live
                 balance promoted a badge the comment payload didn't carry. */}
             <BadgedName
+              address={comment.address}
               badgeBalance={comment.badgeBalance}
               badgeLock={comment.badgeLock}
               lookupId={comment.badgeLookupId}

@@ -169,6 +169,7 @@ export function StageLinkEmbed({ stageId, stageShortId, fallback = null }: Stage
               {avatar && <img src={avatar} alt="" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
             </div>
             <BadgedName
+              address={stage.host_wallet_address}
               lookupId={stage.host_username || stage.host_wallet_address}
               className="text-xs text-zinc-400"
             >

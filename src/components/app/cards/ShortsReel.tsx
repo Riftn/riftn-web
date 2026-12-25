@@ -211,6 +211,7 @@ export function ShortsReel({ shorts, pool, onLoadMore, hasMore, isLoadingMore }:
                 <div className="absolute top-2 left-2 right-2 flex items-center gap-1 text-[10px] md:text-xs text-white [text-shadow:0_4px_3px_rgb(0_0_0/0.07),0_2px_2px_rgb(0_0_0/0.06)]">
                   <ShortAvatar avatar={short.avatar} username={short.displayName || short.username} />
                   <BadgedName
+                    address={short.creatorId}
                     lookupId={short.creatorUsername || short.creatorId || short.username}
                     username={short.creatorUsername || short.username}
                     className="font-semibold"

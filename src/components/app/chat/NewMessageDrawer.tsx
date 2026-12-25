@@ -25,6 +25,7 @@ import Search from '@/components/ui/cut-icons/search';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { PremiumMark } from '@/components/premium/PremiumMark';
 import { useUserSearchForDM } from '@/hooks/use-messages';
 import { getBlockList, getFollowList, type DeHubConversation, type DeHubUser } from '@/lib/api/dehub';
 import { rankNewMessageSuggestions } from '@/lib/new-message-suggestions';
@@ -208,6 +209,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
         <span className="flex items-center gap-1 min-w-0">
           <span className="truncate text-sm font-semibold text-white">{nameOf(u)}</span>
           <BadgeIcon badgeBalance={(u as Loose).badgeBalance as number | undefined} badgeLock={(u as Loose).badgeLock as BadgeLockProp} username={u.username || nameOf(u)} className="w-[1em] h-[1em] shrink-0" />
+          <PremiumMark address={addrOf(u)} size={15} />
         </span>
         <span className="block truncate text-xs text-zinc-500">{subline(u)}</span>
       </span>

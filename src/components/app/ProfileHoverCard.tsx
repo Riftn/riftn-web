@@ -19,6 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
 import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { PremiumMark } from '@/components/premium/PremiumMark';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { getBadgeUrl } from '@/lib/staking-badges';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -266,6 +267,7 @@ export function ProfileHoverCard({
                     username={profile.username || ''}
                     className="w-[1em] h-[1em]"
                   />
+                  <PremiumMark address={profile.address} size={16} />
                 </span>
                 {profile.verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
                 <NewMemberChip address={profile.address} className="ml-1" />

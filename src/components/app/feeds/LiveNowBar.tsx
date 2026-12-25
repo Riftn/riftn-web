@@ -385,6 +385,7 @@ export function LiveNowList({ items, onOpen }: { items: LiveNowItem[]; onOpen: (
 function NameWithBadge({ item, className }: { item: LiveNowItem; className?: string }) {
   return (
     <BadgedName
+      address={item.wallet}
       wrapperClassName={item.kind === 'stream' ? '[&>[data-badge-playing]]:-top-px' : undefined}
       badgeBalance={item.badgeBalance ?? undefined}
       badgeLock={item.badgeLock ?? undefined}

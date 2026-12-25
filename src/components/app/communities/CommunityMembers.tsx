@@ -75,6 +75,7 @@ function MemberRow({ member, anonymous, showPresence }: { member: CommunityMembe
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <BadgedName
+            address={member.wallet_address}
             badgeBalance={profile?.badgeBalance}
             username={handle}
             className="text-white text-sm font-medium"

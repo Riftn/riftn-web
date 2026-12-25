@@ -367,6 +367,7 @@ export default function StageDeepLinkPage() {
                   className="w-7 h-7 rounded-lg text-xs"
                 />
                 <BadgedName
+                  address={stage.host_wallet_address}
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
                 >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
@@ -539,6 +540,7 @@ export default function StageDeepLinkPage() {
                   className="w-7 h-7 rounded-lg text-xs"
                 />
                 <BadgedName
+                  address={stage.host_wallet_address}
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
                 >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
@@ -765,6 +767,7 @@ export default function StageDeepLinkPage() {
                   className="w-7 h-7 rounded-lg text-xs"
                 />
                 <BadgedName
+                  address={stage.host_wallet_address}
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
                 >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />

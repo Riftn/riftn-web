@@ -367,6 +367,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                         </Avatar>
                         <div className="flex-1 min-w-0">
                           <BadgedName
+                            address={addr}
                             badgeBalance={member.hideBadgeAndBalance ? 0 : member.badgeBalance}
                             lookupId={member.hideBadgeAndBalance ? null : (member.username || addr)}
                             username={member.username}

@@ -26,6 +26,7 @@ import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { PremiumMark } from '@/components/premium/PremiumMark';
 import { buildAvatarUrl } from '@/lib/media-url';
 import type { LiveAudience, LiveAudienceAccount } from '@/lib/api/dehub/livestream';
 import { profilePath } from '@/lib/profile-path';
@@ -91,6 +92,7 @@ function Row({ account, meta, right, large, onOpen }: RowProps) {
           {!account.hideBadgeAndBalance ? (
             <BadgeIcon badgeBalance={account.badgeBalance} username={account.username} className="h-[11px] w-[11px] shrink-0" />
           ) : null}
+          <PremiumMark address={account.address} size={15} />
         </span>
         <span className="flex items-center gap-1 text-[12px]" data-live-audience-muted>{meta}</span>
       </span>

@@ -5,6 +5,7 @@ import { ImmersiveLiveChrome } from '@/components/app/live/ImmersiveLiveChrome';
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
 vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({}) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, fallback?: string) => fallback || key }) }));
+vi.mock('@/hooks/use-premium-status', () => ({ useIsPremium: () => false }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({}) }));
 vi.mock('@/hooks/use-dehub-profile', () => ({ useDeHubProfile: () => ({}) }));
 vi.mock('@/hooks/use-follow', () => ({ useFollowOverrides: () => new Map(), toggleFollowFor: vi.fn() }));

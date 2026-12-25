@@ -3958,6 +3958,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             <span className="mt-1 flex max-w-full items-center gap-1 text-[13px] font-semibold text-white">
               <span className="truncate">
                 <BadgedName
+                  address={otherUser?.address}
                   badgeBalance={(otherUser as any)?.badgeBalance}
                   badgeLock={(otherUser as any)?.badgeLock}
                   username={otherUser?.username}
@@ -4016,6 +4017,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             <div className="min-w-0">
               <h2 className={`font-semibold text-white flex items-center gap-1.5 truncate ${dock ? 'text-sm' : ''}`}>
                 <BadgedName
+                  address={otherUser?.address}
                   badgeBalance={(otherUser as any)?.badgeBalance}
                   badgeLock={(otherUser as any)?.badgeLock}
                   username={otherUser?.username}
