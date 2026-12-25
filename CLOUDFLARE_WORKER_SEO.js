@@ -1959,11 +1959,11 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   },
   'premium': {
     title: 'Riftn Extra: Premium Membership',
-    description: 'Riftn without ads, a Premium badge, timeline boosts, profile visitors and AI Tokens every month. Paid with Tokens.',
+    description: 'Riftn without ads, a blue tick, timeline boosts, profile visitors and AI Tokens every month. Paid with Tokens.',
     heading: 'Riftn Extra',
     bodyHtml: `<ul>
 <li>No ads in your feed.</li>
-<li>An animated Premium badge beside your name.</li>
+<li>A blue tick beside your name.</li>
 <li>Timeline boosts every two weeks.</li>
 <li>Profile visitors and the followers who engage most.</li>
 <li>AI Tokens every paid month: 3,300 on Extra, 7,900 on Family, 33,300 on Extra Large.</li>

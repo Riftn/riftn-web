@@ -833,8 +833,8 @@ serve(async (req) => {
             },
             "premium": {
                 title: "Riftn Extra: Premium Membership",
-                description: "Riftn without ads, a Premium badge, timeline boosts, profile visitors and AI Tokens every month. Paid with Tokens.",
-                body: `<h2>What you get</h2><ul><li>No ads in your feed.</li><li>An animated Premium badge beside your name.</li><li>Timeline boosts every two weeks.</li><li>Profile visitors and the followers who engage most.</li><li>AI Tokens every paid month: 3,300 on Extra, 7,900 on Family, 33,300 on Extra Large.</li></ul><p>Extra is 4,990 Tokens a month, Family 11,990 for you and up to 5 people, Extra Large 50,000 for you and up to 20. 1,000 Tokens is $1. Plans renew from your Token balance and can be cancelled any time.</p>`,
+                description: "Riftn without ads, a blue tick, timeline boosts, profile visitors and AI Tokens every month. Paid with Tokens.",
+                body: `<h2>What you get</h2><ul><li>No ads in your feed.</li><li>A blue tick beside your name.</li><li>Timeline boosts every two weeks.</li><li>Profile visitors and the followers who engage most.</li><li>AI Tokens every paid month: 3,300 on Extra, 7,900 on Family, 33,300 on Extra Large.</li></ul><p>Extra is 4,990 Tokens a month, Family 11,990 for you and up to 5 people, Extra Large 50,000 for you and up to 20. 1,000 Tokens is $1. Plans renew from your Token balance and can be cancelled any time.</p>`,
             },
             "governance": {
                 title: "Riftn Governance: Vote with tokens",
