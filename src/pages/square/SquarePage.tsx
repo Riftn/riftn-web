@@ -38,7 +38,7 @@ export default function SquarePage() {
   const [bubbles, setBubbles] = useState<Record<number, string>>({});
   const [copied, setCopied] = useState(false);
   const [lost, setLost] = useState(false);
-  const [quiet, setQuiet] = useState(false);
+  const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem('riftn.square.quiet') === '1'; } catch { return false; } });
   // How much of the square has been fetched, from nought to one. Two means it is up.
   const [arrived, setArrived] = useState(0);
   const place = useRef<HTMLDivElement>(null), ear = useRef<HTMLVideoElement>(null), hush = useRef(quiet), away = useRef(Infinity);
@@ -90,6 +90,9 @@ export default function SquarePage() {
     const timer = setInterval(() => { element.volume = loudness(away.current, corners[tuned]?.s); element.muted = hush.current || element.volume === 0; }, 200);
     return () => { gone = true; clearInterval(timer); off(); world.stages[tuned].holo.video(null); unwatch(); };
   }, [tuned, since, state, corners, watch, unwatch, walk]);
+  // The evening goes quiet for a host, whose microphone would pick it up, and steps back for a listener.
+  useEffect(() => { walk.current?.quiet(quiet || hosting >= 0); walk.current?.voice(tuned >= 0); }, [quiet, hosting, tuned, walk, arrived]);
+  const hushed = () => { setQuiet(!quiet); try { localStorage.setItem('riftn.square.quiet', quiet ? '0' : '1'); } catch { /* a private window forgets it */ } };
   // A host stands with their giant; anyone else walks.
   const seat = pass?.corner ?? -1;
   useEffect(() => { walk.current?.host(seat); if (seat >= 0) setHosting(seat); }, [seat, walk, me.n]);
@@ -148,13 +151,13 @@ export default function SquarePage() {
         <button className="square-icon" aria-label={t('square.leave', 'Leave the square')} onClick={leave}><Back /></button>
         <p role="status">{broken ? t('square.no3d', 'This device can’t show the square') : state === 'moved' ? t('square.moved', 'You’re in the square on another screen')
           : state === 'full' ? refused('full') : state !== 'in' ? (walk.current ? refused('away') : t('square.loading', 'Walking in…')) : <><b>{title}</b>{words.here(square.count)}</>}</p>
+        {state === 'in' && !broken && hosting < 0 && <button className="square-icon" aria-pressed={quiet} aria-label={quiet ? t('square.soundOn', 'Sound on') : t('square.soundOff', 'Sound off')} onClick={hushed}>{quiet ? <Mute /> : <Volume />}</button>}
         <button className="square-icon" aria-label={t('square.share', 'Share')} onClick={() => void share()}><Share /></button>
         {copied && <span role="status" className="square-copied">{t('square.copied', 'Link copied')}</span>}
       </header>
       {state === 'in' && !broken && hosting < 0 && halls.some(Boolean) && <nav className="square-halls" aria-label={t('square.now', 'Town halls on now')}>
         {halls.map((one, i) => one && <button key={i} aria-current={hall === one && near.reach} onClick={() => walk.current?.visit(i)}>
           <i style={{ background: corners[i]?.tint }} /><b dir="auto">{one.title}</b><span>{formatCount(one.here)}</span></button>)}
-        {hall && near.reach && <button className="square-icon" aria-pressed={quiet} aria-label={quiet ? t('square.soundOn', 'Sound on') : t('square.soundOff', 'Sound off')} onClick={() => setQuiet(!quiet)}>{quiet ? <Mute /> : <Volume />}</button>}
         {hall && near.close && me.staff && <button className="square-stop" onClick={() => void square.end(near.corner)}>{t('square.end', 'End')}</button>}
       </nav>}
       {state === 'in' && !broken && <>

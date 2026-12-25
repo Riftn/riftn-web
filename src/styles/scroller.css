@@ -377,11 +377,11 @@ html[data-theme="scroller"] [data-shorts-seek-slot] .origin-left { background-co
 /* On the phone feed the line lies along the top of the bottom bar, edge to
    edge. The part a finger can grab is above it, clear of the bar's buttons. */
 @media (max-width: 767px) {
-  html[data-theme="scroller"] [data-scroller-home] [data-shorts-seek-slot] { height: 28px; margin-inline: 0; }
-  html[data-theme="scroller"] [data-scroller-home] [data-shorts-scrubber] > div:first-child { top: auto; bottom: 0; translate: none; transform: none; border-radius: 0; box-shadow: none; }
-  html[data-theme="scroller"] [data-scroller-home] [data-shorts-scrubber] > [data-keep-white] { top: calc(100% - 4px); }
-  html[data-theme="scroller"] [data-scroller-home] [data-shorts-scrubber][data-seeking] > [data-keep-white] { top: calc(100% - 24px); }
-  html[data-theme="scroller"] [data-scroller-home] [data-shorts-scrubber] > :is(span, button)[data-shorts-line-rest] { left: 16px; bottom: 8px; margin: 0; padding: 0; }
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-seek-slot] { height: 28px; margin-inline: 0; }
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-scrubber] > div:first-child { top: auto; bottom: 0; translate: none; transform: none; border-radius: 0; box-shadow: none; }
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-scrubber] > [data-keep-white] { top: calc(100% - 4px); }
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-scrubber][data-seeking] > [data-keep-white] { top: calc(100% - 24px); }
+  html[data-theme="scroller"] [data-scroller-line] [data-shorts-scrubber] > :is(span, button)[data-shorts-line-rest] { left: 16px; bottom: 8px; margin: 0; padding: 0; }
 }
 /* The timeline is drawn on the video, so black and white keeps it white on Scroller Light too. */
 html[data-theme="scroller"][data-scroller-mono] [data-shorts-seek-slot] [data-shorts-scrubber] .bg-white { background-color: #fff !important; }
@@ -499,6 +499,15 @@ html[data-theme="scroller"] [data-scroller-dock] [data-shorts-layout] {
 }
 html[data-theme="scroller"]:has([data-scroller-dock]) [data-bottom-nav] {
   z-index: 61;
+}
+/* A Short opened from anywhere else sits on the same bottom bar. It stays up
+   even when the page underneath had scrolled it away. */
+html[data-theme="scroller"]:has([data-bottom-nav]) [data-scroller-undernav] [data-shorts-layout] {
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+html[data-theme="scroller"]:has([data-scroller-undernav]) [data-bottom-nav] {
+  z-index: 61;
+  transform: none !important;
 }
 
 /* The desktop feed lives in the viewer portal, outside the app shell. */

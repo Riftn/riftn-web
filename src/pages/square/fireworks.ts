@@ -2,6 +2,8 @@ import * as T from 'three';
 import type { Lights } from './light';
 
 const COLORS = ['#58d8ff', '#ffab5e', '#63f0ae', '#b796ff', '#ff86b4', '#ffd36b', '#ff5a4a'].map(color => new T.Color(color)), GOLD = new T.Color('#ffb84d'), RISE = 1.5;
+/** Where a shell opens, whether it crackles, and how many seconds from now. */
+export type Bang = (at: T.Vector4, crackles: boolean, after: number) => void;
 /** Seconds of show at the turn of the hour, and at every other quarter. */
 const LONG = 60, SHORT = 20, QUARTER = 900_000;
 
@@ -48,15 +50,18 @@ export function fireworks(time: { value: number }, high: { value: number }, ligh
     fragmentShader: 'varying vec3 c; varying vec2 u; void main() { float along = u.y * u.y; gl_FragColor = vec4(c * exp(-u.x * u.x * 3.2) * (along * .75 + along * along * along * 1.5) * smoothstep(1., .93, u.y), 1.); }',
   }));
   points.frustumCulled = false; points.renderOrder = 1; points.visible = false;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let next = 0, sent = -1, show = -1, last = -99;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let next = 0, sent = -1, show = -1, last = -99, heard: Bang | null = null;
   /** some: any number, always the same shell for the same one. late: how long ago it went up. */
   const send = (some: number, late: number, tint?: T.Color) => {
     const roll = (n: number) => { const s = Math.sin(some * 127.1 + n * 311.7) * 43758.5453; return s - Math.floor(s); }, kind = Math.floor(roll(1) * 4), first = tint ?? (kind === 1 ? GOLD : COLORS[Math.floor(roll(2) * COLORS.length)]);
     shells[next].set((roll(3) - 0.5) * 104, 21 + roll(4) * 14, hall - 12 - roll(5) * 20, time.value - late); looks[next].set(first.r, first.g, first.b, kind); ends[next].copy(kind === 1 ? GOLD : tint ?? COLORS[Math.floor(roll(6) * COLORS.length)]);
     last = Math.max(last, time.value - late); next = (next + 1) % many;
+    if (late < RISE) heard?.(shells[(next + many - 1) % many], kind === 3, RISE - late);
   };
   return {
     points,
+    /** Who wants to know when one goes off. */
+    hear(bang: Bang) { heard = bang; },
     /** Someone has just stepped up: three in their colour. */
     greet(tint: string) { if (!calm) { const color = new T.Color(tint), some = Math.random() * 1e4; for (let i = 0; i < 3; i++) send(some + i, -0.2 - i * 0.55, color); } },
     step(now: number) {

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { FROM, haze, type Lights } from './light';
+import { FROM, haze, thin, type Lights } from './light';
 
 /**
  * Everything made of stone, metal, wood or glass: the town hall, the kerbs, the
@@ -25,7 +25,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
       varying vec3 vAt, vN, vLight; varying vec2 vUv; flat varying int vMat;
       void main() {
         vec3 light = lit.rgb * lit.a * lit.a * 8., n = normal;
-        ${kind === 'hall' ? 'vec3 at = position * 65.534 + vec3(0., 0., -15.);' : ''}
+        ${kind === 'hall' ? 'vec3 at = position * 65.534 + vec3(0., 0., -15.); if (at.y < .01 && normal.y > .9) at.y -= .1; // the lowest flat piece lies on the ground itself, and the two would flicker' : ''}
         ${kind === 'prop' ? 'float c = cos(stand.w), s = sin(stand.w); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); vec3 at = turn * position * 65.534 + stand.xyz; n = turn * normal; light *= warm;' : ''}
         ${kind === 'corner' ? 'vec3 at = (modelMatrix * vec4(position, 1.)).xyz; n = normalize(mat3(modelMatrix) * normal);' : ''}
         ${kind === 'corner' ? '// From across the square a strip of light would be thinner than a dot and break up, so its lower edge comes down a little.\n        if (mat > 20.5) at.y -= clamp(distance(cameraPosition, at) * .0017 - .03, 0., .07);' : ''}
@@ -83,7 +83,8 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
         if (some > .74 && high < 1.5) { vec3 at = from + d * (.9 / max(d.z, .2)); vec2 q = vec2(at.x - .25 * sin(time * .11 + some * 40.), at.y); float body = min(length((q - vec2(0., 1.68)) * vec2(1.25, 1.)) - .13, max(length((q - vec2(0., .9)) * vec2(1., .36)) - .27, q.y - 1.5)); c = mix(c * .1, c, smoothstep(-.02, .03, body)); }
         return mix(c * warm * .95, warm * (.3 + .4 * p.y) * (.75 + .25 * sin(p.x * 95.) * fine), cloth) * mix(.7, 1.15, some);
       }
-      void main() {
+      ${kind === 'prop' ? thin : ''}
+      void main() {${kind === 'prop' ? ' if (thin(vAt, 1., 3.2)) discard;' : ''}
         vec3 n = normalize(vN), v = normalize(cameraPosition - vAt), light = vLight, c; if (!gl_FrontFacing) n = -n; vec2 uv = vUv, lean = vec2(0.), gx = dFdx(uv), gy = dFdy(uv); float open = 1., gloss = .05, metal = 0.;
         ${kind === 'corner' ? 'vec3 round = texture2D(fallen, (vAt.xz - field.xy) / field.zw).rgb; light += round * round * 2. * (.4 + .6 * max(n.y, 0.)) * mix(.55, 1., smoothstep(0., .5, vAt.y));' : ''}
         float stain = cloudy(vAt.xy * .55 + vAt.z * .3) * .6 + cloudy(vAt.xy * 2.3 + vAt.zz) * .4;

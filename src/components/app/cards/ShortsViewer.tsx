@@ -964,6 +964,21 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     if (location.pathname === openedAt.current) return;
     onClose();
   }, [location.pathname, onClose]);
+  // Scroller phones keep the app's bottom bar under a Short wherever it was
+  // opened, as on Home: the video line rests on the bar, and the player's
+  // buttons are in the ⋯ menu.
+  const overBar = theme === 'scroller' && isMobile && !scrollerHeader;
+  // The bar's button for the page underneath changes no address, so the
+  // viewer would stay up in front of it.
+  useEffect(() => {
+    if (!overBar) return;
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement | null)?.closest?.<HTMLAnchorElement>('[data-bottom-nav] a[href]');
+      if (link && link.pathname === openedAt.current) onClose();
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [overBar, onClose]);
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   // What one reaction from this viewer counts for — their badge multiplier.
   const voteWeight = useEngagementWeight();
@@ -2038,7 +2053,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
    */
   useEffect(() => {
     if (
-      immersiveReel || scrollerHeader || !isMobile ||
+      immersiveReel || scrollerHeader || overBar || !isMobile ||
       isPaused ||
       autoHidden ||
       overlaysHidden ||
@@ -2057,7 +2072,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     const timer = setTimeout(() => setAutoHidden(true), AUTO_HIDE_MS);
     return () => clearTimeout(timer);
   }, [
-    immersiveReel, scrollerHeader, isMobile, isPaused, autoHidden, overlaysHidden, isTransitioning,
+    immersiveReel, scrollerHeader, overBar, isMobile, isPaused, autoHidden, overlaysHidden, isTransitioning,
     isTimelineSeeking, isDescriptionExpanded, showComments, shareSheetOpen, shareToDmOpen,
     showReportModal, showDeleteModal,
   ]);
@@ -2476,7 +2491,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 <div
                   ref={setSeekSlot}
                   data-shorts-seek-slot
-                  data-shorts-line-clean={(!!onFeedMenu && !isPaused) || undefined}
+                  data-shorts-line-clean={((!!onFeedMenu || overBar) && !isPaused) || undefined}
                   className={cn("relative z-10 mx-4 mt-1 h-11 empty:hidden pointer-events-auto", autoFade(inInfo), (showComments || chromeInert) && "pointer-events-none")}
                 />
 
@@ -2486,12 +2501,12 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   data-shorts-tools
                   data-on-media
                   data-shorts-playback={phonePlayer || undefined}
-                  // Scroller's home feed on phones has no button row (owner pick): speed,
+                  // Scroller on phones has no button row (owner pick): speed,
                   // subtitles and picture in picture live in the ⋯ menu and the
                   // sound sits top right. The row stays mounted, hidden, so the
                   // subtitle button the ⋯ menu presses is still there.
-                  data-scroller-no-row={scrollerHeader && isMobile ? "" : undefined}
-                  className={cn("flex items-center pointer-events-auto", !!scrollerHeader && isMobile && "hidden", phonePlayer ? "px-2 min-h-11" : "px-4 justify-between", autoFade(inInfo), (showComments || chromeInert || autoHidden) && "pointer-events-none")}
+                  data-scroller-no-row={(scrollerHeader && isMobile) || overBar ? "" : undefined}
+                  className={cn("flex items-center pointer-events-auto", ((!!scrollerHeader && isMobile) || overBar) && "hidden", phonePlayer ? "px-2 min-h-11" : "px-4 justify-between", autoFade(inInfo), (showComments || chromeInert || autoHidden) && "pointer-events-none")}
                   onTouchStart={handleOverlayGestureTouchStart}
                   onTouchEnd={handleOverlayGestureTouchEnd}
                   onTouchCancel={() => { overlaySwipeStartY.current = null; overlaySwipeStartX.current = null; }}
@@ -2612,6 +2627,8 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       data-scroller-desktop={desktopFeed && !immersiveReel ? "" : undefined}
       data-scroller-thread-open={desktopFeed && !immersiveReel && showComments && !!postId && !isLiveSlide ? "" : undefined}
       data-scroller-home={scrollerHeader ? "" : undefined}
+      data-scroller-line={scrollerHeader || overBar ? "" : undefined}
+      data-scroller-undernav={overBar && !isLiveSlide && !mini.minimized && !isFullscreen && !showComments && !chromeHidden ? "" : undefined}
       data-no-quick-actions={scrollerHeader || immersiveReel ? "" : undefined}
       data-scroller-dock={scrollerHeader && isMobile && !isLiveSlide && !mini.minimized && !isFullscreen && !showComments && !chromeHidden ? "" : undefined}
       data-shorts-viewer
@@ -3528,7 +3545,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   <Power className="size-5" />
                 </button>
               )}
-              {side && !phoneVideo && <button
+              {(side || overBar) && !phoneVideo && <button
                 onClick={handleSpeakerClick}
                 className="flex h-11 w-11 items-center justify-center text-white"
                 aria-label={speakerSilent ? _copy("copy.ce4ee4efc5e3", { defaultValue: "Unmute" }) : _copy("copy.8dd6857baf02", { defaultValue: "Mute" })}
@@ -3683,7 +3700,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 </button>
               </div>
             )}
-            {(playableVideo || (scrollerHeader && !!currentShort.soundtrackUrl)) && (
+            {(playableVideo || ((scrollerHeader || overBar) && !!currentShort.soundtrackUrl)) && (
               <div className={scrollerHeader ? 'scroller-volume' : 'contents'}>
                 <button type="button" onClick={handleSpeakerClick} className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
                   {speakerSilent ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}

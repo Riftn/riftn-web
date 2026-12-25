@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { birds, drifting } from './birds';
 import { lanterns } from './lanterns';
 import { bursts } from './bursts';
@@ -7,8 +8,9 @@ import { open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
 import { ground, heading } from './ground';
-import { hologram } from './hologram';
+import { hologram, signals } from './hologram';
 import { HAZE, lights, nowhere, type Lamp } from './light';
+import { grass } from './grass';
 import { fallenLeaves } from './leaves';
 import { paving } from './paving';
 import { LAYERS, stone } from './stone';
@@ -103,6 +105,8 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   const props = stone('prop', shared, light); const sorts = [spread('lamp', plan.lamps, 0.25), spread('bench', plan.benches, 0)], sorted = new T.Vector2(1e6, 0);
   const wood = trees(scene, shared, light, { kinds: plan.kinds, wood: plan.trees, leaves: still(leafArt, true, { anisotropy: 4 }), fine });
 
+  const lawn = grass(scene, shared, light, { fallen, field: where, fine });
+
   // ---------------------------------------------------------------- light in the air
   const glows: number[] = [], colors: number[] = [], add = (x: number, y: number, z: number, size: number, color: T.Color, power: number) => { glows.push(x, y, z, size); colors.push(color.r * power, color.g * power, color.b * power); };
   for (const [x, z] of plan.lamps) { add(x, TALL + rise(x, z) + 0.1, z, 1.5, LAMP, 0.55); add(x, TALL + rise(x, z) - 0.6, z, 6, LAMP, 0.055); }
@@ -110,7 +114,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   add(0, 7, plan.hall + 7, 44, LAMP, 0.05); add(0, 27, plan.hall - 5, 20, LAMP, 0.07); add(0, 4.4, plan.hall + 2, 9, LAMP, 0.16);
   const halo = new T.ShaderMaterial({
     uniforms: { high: { value: 700 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    vertexShader: 'uniform float high; attribute float size; attribute vec3 color; varying vec3 c; void main() { vec4 q = viewMatrix * vec4(position, 1.); q.z += min(size * .35, -q.z * .3); gl_Position = projectionMatrix * q; float r = high * size * projectionMatrix[1][1] * .5 / -q.z; gl_PointSize = min(r, 900.); c = color * smoothstep(1., 4., -q.z); }',
+    vertexShader: 'uniform float high; attribute float size; attribute vec3 color; varying vec3 c; void main() { vec4 q = viewMatrix * vec4(position, 1.); q.xyz *= 1. - min(size * .35 / max(-q.z, .1), .3); gl_Position = projectionMatrix * q; float r = high * size * projectionMatrix[1][1] * .5 / -q.z; gl_PointSize = min(r, 900.); c = color * smoothstep(1., 4., -q.z); }',
     fragmentShader: 'varying vec3 c; void main() { float d = length(gl_PointCoord - .5) * 2., f = max(0., 1. - d); gl_FragColor = vec4(c * (f * f * f + .5 * exp(-d * d * 22.) * f), 1.); }',
   });
   // The wet ground only shows the small ones. The wide, faint ones would be lost in it.
@@ -156,15 +160,17 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     geometry.setIndex(index); return geometry;
   };
   const sheets = new T.PlaneGeometry(4.9, 1.05);
+  const steps: T.BufferGeometry[] = [], beams = signals(corners.map(corner => corner.tint)); scene.add(twice(beams.ray.mesh), twice(beams.mic.mesh));
   const stages = corners.map((corner, i) => {
     const stage = new T.Group(); stage.position.set(corner.x, 0, corner.z); stage.rotation.y = heading(corner); stage.scale.setScalar(corner.s); scene.add(stage);
-    stage.add(twice(new T.Mesh(dais(light.tints[i]), daisStone)));
+    stage.updateMatrixWorld(); steps.push(dais(light.tints[i]).applyMatrix4(stage.matrixWorld));
     const art = document.createElement('canvas'); art.width = fine ? 1400 : 1000; art.height = art.width * 3 / 14; const map = new T.CanvasTexture(art); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
-    const board = new T.Mesh(sheets, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, side: T.DoubleSide, color: new T.Color(1.35, 1.4, 1.5) }));
+    const board = new T.Mesh(sheets, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, color: new T.Color(1.35, 1.4, 1.5) }));
     board.renderOrder = 9; board.scale.setScalar(corner.s); scene.add(twice(board));
-    const holo = hologram(stage, corner.tint, fine); twice(holo.root); twice(holo.ray); twice(holo.lean); twice(holo.ring);
+    const holo = hologram(stage, corner.tint, fine, beams, i); twice(holo.root); twice(holo.ring);
     return { stage, board, map, art, holo, hall: null as Hall | null, open: 1, drawn: '', lamp: light.places[i], corner };
   });
+  const daises = new T.Mesh(mergeGeometries(steps), daisStone); daises.frustumCulled = false; scene.add(twice(daises)); steps.forEach(step => step.dispose());
   const write = (index: number) => {
     const { map, art, hall: here, corner, drawn } = stages[index], top = here ? here.title : words.free, below = here ? `${here.name}   ${words.here(here.here)}` : words.host;
     if (drawn === top + below) return;
@@ -180,7 +186,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   const film = finish(renderer, quality), eye = new T.Vector3(); let met = false;
 
   return {
-    light, stages, birds: flights, burst: cheers.send,
+    light, stages, birds: flights, burst: cheers.send, hear: show.hear,
     /** Who is hosting where. */
     halls(halls: (Hall | null)[]) {
       stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
@@ -188,7 +194,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
       shared.time.value = time; const now = new Date(); show.step(now.getTime()); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
-      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye);
+      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); lawn.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
       for (const stage of stages) {
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));
@@ -200,9 +206,8 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     },
     draw(camera: T.PerspectiveCamera, time: number) { floor.reflect(renderer, scene, camera); film.render(scene, camera, time); },
     ready: (camera: T.PerspectiveCamera) => film.ready(scene, camera),
-    /** Turns the reflections off on a device that cannot keep up, and then the glow. */
-    dull() { floor.dull(); },
-    plain() { film.dull(); },
+    /** The reflections and the glow, for as long as the device can keep up with them. */
+    shine(mirror: boolean, glow: boolean) { floor.shine(mirror); film.shine(glow); },
     dispose() { show.dispose(); floor.dispose(); film.dispose(); fallen.dispose(); shared.stones.value.dispose(); shared.leans.value.dispose(); stages.forEach(({ holo }) => holo.dispose()); },
   };
 }

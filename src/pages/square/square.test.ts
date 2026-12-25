@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ground, heading, loudness, nearest, REACH, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
+import { looks, pace, type Way } from './pace';
 import { far, near } from './wire';
 
 const corners = [{ x: -2.6, z: -6, s: 1.3, tint: '#fff' }, { x: 15, z: -11, s: 1, tint: '#fff' }];
@@ -43,4 +44,22 @@ describe('what you wear', () => {
     const mine = wear(randomLook());
     expect(myLook()).toEqual(mine);
   });
+});
+
+describe('keeping it smooth', () => {
+  /** Runs two minutes on a pretend device and says where it ends up. */
+  const end = (cost: (way: Way, t: number) => number, finger = false) => {
+    const all = looks(finger ? 1.6 : 1.25, finger); let now = all[0], t = 0; const step = pace(all, 0, way => { now = way; }, finger);
+    while (t < 120) { const ms = Math.max(16.7, cost(now, t)); step(ms); t += ms / 1000; }
+    return now;
+  };
+  const card = (way: Way, slow: number) => slow * (way.ratio ** 2 * 9 + (way.mirror ? 2 : 0) + (way.glow ? 1.2 : 0)) + 4;
+  it('leaves a quick computer alone', () => { expect(end(way => card(way, 0.5))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
+  it('gives up sharpness before the reflections, and the reflections only when it must', () => {
+    expect(end(way => card(way, 2))).toMatchObject({ mirror: true, glow: true });
+    expect(end(way => card(way, 2)).ratio).toBeLessThan(1);
+    expect(end(way => card(way, 5)).mirror).toBe(false);
+  });
+  it('takes nothing away when that would not help', () => { expect(end(() => 27)).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); expect(end(() => 33.4, true)).toMatchObject({ ratio: 1.6, mirror: true, glow: true }); });
+  it('comes back after a busy moment', () => { expect(end((way, t) => t > 5 && t < 25 ? 34 : card(way, 0.7))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
 });

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type { Look, Pose } from './wire';
 import { open, picture, pile, unpacker, unzip, type Count } from './files';
-import { FROM, haze, nowhere, type Lights } from './light';
+import { FROM, haze, nowhere, thin, type Lights } from './light';
 
 /**
  * Up to a thousand people in a few dozen draw calls. Their moves are recorded
@@ -74,9 +74,10 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform vec3 flash;
-      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh; ${haze}
+      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh; ${haze} ${few ? '' : thin}
       vec3 turned(vec3 c, float a) { const vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c * o + cross(k, c) * s + k * dot(k, c) * (1. - o), 0.); }
       void main() {
+        ${few ? '' : 'if (thin(vAt, .75, 1.2)) discard;'}
         ${few ? `// From further off everyone is one closed skin, painted from two sides.
         vec4 seen = texture2D(distant, vUv.xy); float known = clamp(seen.a * 2. - 1., 0., 1.); const bool strands = false, body = true; const float solid = 1.;` : `vec4 seen = texture(wear, vUv); float known = clamp(seen.a * 2. - 1., 0., 1.); bool strands = vKind > 1.5, body = vKind < .5;
         float solid = strands ? clamp((known - .35) / max(fwidth(known), .08) + .5, 0., 1.) : 1.; if (solid < .05) discard;`}
@@ -259,7 +260,7 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
         ball.center.set(someone.x, 0.9, someone.z);
         const distance = ball.center.distanceTo(camera), far = distance / zoom, seen = frustum.intersectsSphere(ball);
         // Nobody stands inside the camera. Someone just out of view can still throw a shadow into it.
-        if (distance < 1.1 || !seen && distance > 9) continue;
+        if (distance < 0.8 || !seen && distance > 9) continue;
         const o = someone.row * CELLS * 4, smooth = 1 - (1 - someone.ease) ** 2 * (1 + 2 * someone.ease);
         cells[o] = someone.x; cells[o + 1] = someone.z; cells[o + 2] = someone.face; cells[o + 3] = someone.size;
         poseAt(o + 4, spans[someone.now], someone.at); cells[o + 7] = 1 - smooth;
