@@ -4,6 +4,7 @@ import wordmark from '@/assets/riftn-wordmark-white.png';
 import { formatCount } from '@/lib/format-count';
 import { cdnImageSource, directMediaUrl } from '@/lib/media-url';
 import { badgeImage } from '@/lib/staking-badges';
+import { canvasBadgeRoom, drawCanvasBadge, loadCanvasBadge, type CanvasBadge } from '@/lib/name-badge-canvas';
 import type { YearSlide, YearStat } from './year';
 import { WORLDS } from './year-scenes';
 import { markBox, markDial, markPicture, markWord, MONO, monoReady, YearWorld, type Box, type Marks } from './year-world';
@@ -107,13 +108,6 @@ function fit(ctx: CanvasRenderingContext2D, text: string, width: number): string
   return chars.join('').trimEnd() + '…';
 }
 
-/** A badge beside words: as tall as they are, with a little air before it. */
-const besideWords = (size: number, badge: ImageBitmap | null) => (badge ? size * 1.36 : 0);
-function drawBadge(ctx: CanvasRenderingContext2D, badge: ImageBitmap | null, x: number, y: number, size: number) {
-  if (!badge) return;
-  const k = (size * 1.1) / Math.max(badge.width, badge.height);
-  ctx.drawImage(badge, x + size * 0.26, y - (badge.height * k) / 2, badge.width * k, badge.height * k);
-}
 /** Holds a badge's place while a line is measured. */
 const SEAT = '\ue000\ue000';
 
@@ -173,7 +167,7 @@ export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, w
   const ctx = sheet();
   const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px ${MONO}`; };
   const load = loader();
-  const [face, mark, badge] = await Promise.all([load(who.face), load(wordmark), load(card.tier ? who.badge ?? badgeImage(card.tier) : null), fonts()]);
+  const [face, mark, badge] = await Promise.all([load(who.face), load(wordmark), loadCanvasBadge(who.badge ?? badgeImage(card.tier), load), fonts()]);
   const colour = WORLDS.card.tones[1];
   if (mark) ctx.drawImage(mark, PAD, PAD, (mark.width / mark.height) * 60, 60);
 
@@ -181,12 +175,9 @@ export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, w
   tile(ctx, face, who.name, PAD, row - 56, 112);
   ctx.fillStyle = '#fff';
   font(800, 54);
-  const name = fit(ctx, who.name, W - PAD * 2 - 112 - 32 - (badge ? 96 : 0));
+  const name = fit(ctx, who.name, W - PAD * 2 - 112 - 32 - canvasBadgeRoom(ctx, badge));
   ctx.fillText(name, PAD + 144, row);
-  if (badge) {
-    const size = 72 / Math.max(badge.width, badge.height);
-    ctx.drawImage(badge, PAD + 144 + ctx.measureText(name).width + 24, row - (badge.height * size) / 2, badge.width * size, badge.height * size);
-  }
+  drawCanvasBadge(ctx, badge, PAD + 144 + ctx.measureText(name).width, row);
 
   const column = (W - PAD * 2) / 3;
   card.stats.forEach((s, i) => {
@@ -280,9 +271,9 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
   const named = slide.type === 'stayed' ? { name: slide.host, badge: slide.badge } : frame;
   const load = loader();
   const [[face, mark, hero, own, inTitle], faces, badges] = await Promise.all([
-    Promise.all([load(frame.face), load(wordmark), load(lead), load(frame.badge), load(slide.type === 'fan' ? slide.badge : named.badge)]),
+    Promise.all([load(frame.face), load(wordmark), load(lead), loadCanvasBadge(frame.badge, load), loadCanvasBadge(slide.type === 'fan' ? slide.badge : named.badge, load)]),
     Promise.all(rows.map(p => load(p.avatar))),
-    Promise.all(rows.map(p => load(p.badge))),
+    Promise.all(rows.map(p => loadCanvasBadge(p.badge, load))),
     fonts(),
   ]);
 
@@ -302,7 +293,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
   font(700, 34);
   const signed = fit(ctx, frame.name, 480);
   ctx.fillText(signed, PAD + 96, foot);
-  drawBadge(ctx, own, PAD + 96 + ctx.measureText(signed).width, foot, 34);
+  drawCanvasBadge(ctx, own, PAD + 96 + ctx.measureText(signed).width, foot);
   ctx.fillStyle = colour;
   font(700, 32);
   right('riftn.com', foot);
@@ -321,7 +312,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     y -= 150;
   }
   /** The big one, in characters as long as that can be read. */
-  const loud = (text: string, most: number, badge: ImageBitmap | null = null) => {
+  const loud = (text: string, most: number, badge: CanvasBadge | null = null) => {
     let size = most;
     const count = /^\d/.test(text);
     // A name keeps the face it has on its page.
@@ -330,7 +321,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.05em';
     const set = () => { ctx.font = `800 ${size}px ${count || size >= least ? DIGITS : MONO}`; };
     set();
-    while (size > 80 && ctx.measureText(text).width + besideWords(size, badge) > W - PAD * 2) { size -= 10; set(); }
+    while (size > 80 && ctx.measureText(text).width + canvasBadgeRoom(ctx, badge) > W - PAD * 2) { size -= 10; set(); }
     // Arabic letters and long tails reach well past a capital's height, so the word makes room for its own.
     ctx.textBaseline = 'alphabetic';
     const half = ctx.measureText('0').actualBoundingBoxAscent / 2;
@@ -342,9 +333,9 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       back.marks.push(c => markWord(c, text, PAD - size * 0.03, at, `800 ${size}px ${DIGITS}`));
     } else {
       ctx.fillStyle = '#fff';
-      const said = fit(ctx, text, W - PAD * 2 - besideWords(size, badge));
+      const said = fit(ctx, text, W - PAD * 2 - canvasBadgeRoom(ctx, badge));
       ctx.fillText(said, PAD, y);
-      drawBadge(ctx, badge, PAD + ctx.measureText(said).width, y, size);
+      drawCanvasBadge(ctx, badge, PAD + ctx.measureText(said).width, y);
     }
     ctx.restore();
     y -= Math.max(size * 0.36 + 40, reach.actualBoundingBoxAscent - half + 10);
@@ -364,8 +355,8 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       ctx.fillText(before, PAD, y);
       if (after !== undefined) {
         const to = PAD + ctx.measureText(before).width;
-        drawBadge(ctx, inTitle, to, y, 50);
-        ctx.fillText(after, to + besideWords(50, inTitle), y);
+        drawCanvasBadge(ctx, inTitle, to, y);
+        ctx.fillText(after, to + canvasBadgeRoom(ctx, inTitle), y);
       }
       y -= 64;
     }
@@ -391,10 +382,10 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       ctx.fillStyle = '#fff';
       font(700, 34);
       const badge = badges[i + from];
-      const called = fit(ctx, p.name, plain ? W - PAD * 2 : 600 - besideWords(34, badge));
+      const called = fit(ctx, p.name, plain ? W - PAD * 2 : 600 - canvasBadgeRoom(ctx, badge));
       const x = PAD + (plain ? 0 : 104);
       ctx.fillText(called, x, mid);
-      drawBadge(ctx, badge, x + ctx.measureText(called).width, mid, 34);
+      drawCanvasBadge(ctx, badge, x + ctx.measureText(called).width, mid);
       ctx.fillStyle = 'rgba(255,255,255,0.86)';
       font(600, 32);
       right(p.value, mid);
@@ -405,15 +396,15 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     ctx.fillStyle = colour;
     font(700, 46);
     const beside = ctx.measureText(rows[0].value).width;
-    const room = W - PAD * 2 - beside - 40 - besideWords(84, badges[0]);
     ctx.fillStyle = '#fff';
     font(800, 92);
+    const badge = canvasBadgeRoom(ctx, badges[0]);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '-0.05em';
-    const called = fit(ctx, rows[0].name, room);
+    const called = fit(ctx, rows[0].name, W - PAD * 2 - beside - 40 - badge);
     ctx.fillText(called, PAD, y - 34);
     const end = PAD + ctx.measureText(called).width;
-    drawBadge(ctx, badges[0], end, y - 34, 84);
-    const next = end + besideWords(84, badges[0]) + 32;
+    drawCanvasBadge(ctx, badges[0], end, y - 34);
+    const next = end + badge + 32;
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0em';
     ctx.fillStyle = colour;
     font(700, 46);
@@ -535,9 +526,9 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
         const called = fit(ctx, p.name, 640);
         const end = PAD + ctx.measureText(called).width;
         ctx.fillText(called, PAD, at + tall + 38);
-        drawBadge(ctx, badges[i], end, at + tall + 38, 34);
+        drawCanvasBadge(ctx, badges[i], end, at + tall + 38);
         ctx.fillStyle = colour;
-        ctx.fillText(p.value, end + besideWords(34, badges[i]) + 28, at + tall + 38);
+        ctx.fillText(p.value, end + canvasBadgeRoom(ctx, badges[i]) + 28, at + tall + 38);
       });
       break;
     }

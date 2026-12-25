@@ -18,7 +18,7 @@ import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { getLeaderboard, type LeaderboardEntry } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { AppState } from '@/components/app/AppState';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
@@ -89,9 +89,7 @@ const LeaderboardCard = memo(function LeaderboardCard({
           <div className="flex items-center gap-0.5">
             <span className="inline-flex items-baseline gap-1 shrink min-w-0">
               <span className="text-sm font-semibold text-white truncate">{displayName}</span>
-              {!hidden && (
-                <BadgeIcon badgeBalance={entry.badgeBalance || entry.total} username={entry.username} className="w-[1em] h-[1em]" />
-              )}
+              <NameBadge address={entry.account} hidden={hidden} badgeBalance={entry.badgeBalance || entry.total} username={entry.username} />
             </span>
           </div>
         </div>

@@ -13,7 +13,7 @@ const post = {
 };
 
 test('share badges keep the exact profile still artwork', () => {
-  for (const file of readdirSync(new URL('../public/brand/share-badges/', import.meta.url))) {
+  for (const file of readdirSync(new URL('../public/brand/share-badges/', import.meta.url)).filter((name) => name !== 'riftn-gold.png')) {
     const source = file === 'killer-whale.png' ? '../src/assets/badges/Killer Whale.png' : `../src/assets/badges/hover/${file}`;
     assert.deepEqual(readFileSync(new URL(`../public/brand/share-badges/${file}`, import.meta.url)), readFileSync(new URL(source, import.meta.url)), file);
   }
@@ -66,20 +66,20 @@ test('mature posts and unreadable records share the brand card without their vid
     assert.ok(result.includes('summary_large_image') && result.includes('content="630"'));
   }
   const media = applyPostShareImage(html, { ...post, postType: 'video', videoUrl: 'videos/6501.mp4', thumbnail_url: 'images/6501.jpg' });
-  assert.equal((media.match(/https:\/\/riftn\.com\/_og\/post\/v9\/6501.png/g) || []).length, 3);
+  assert.equal((media.match(/https:\/\/riftn\.com\/_og\/post\/v10\/6501.png/g) || []).length, 3);
   assert.ok(media.includes('og:video'), 'a safe video keeps og:video for players that use it');
 });
 
 test('both crawler tags and structured data select the same versioned PNG', () => {
   const html = '<head><meta property="og:image" content="avatar.jpg"><meta name="twitter:image" content="avatar.jpg"><script type="application/ld+json">{"@type":"SocialMediaPosting","image":"avatar.jpg"}</script></head>';
   const result = applyPostShareImage(html, post);
-  assert.equal((result.match(/https:\/\/riftn\.com\/_og\/post\/v9\/6501.png/g) || []).length, 4);
+  assert.equal((result.match(/https:\/\/riftn\.com\/_og\/post\/v10\/6501.png/g) || []).length, 4);
   assert.ok(result.includes('content="1200"'));
   assert.ok(result.includes('content="630"'));
   assert.ok(result.includes('summary_large_image'));
   assert.ok(!result.includes('avatar.jpg'));
   const audio = applyPostShareImage(html, { ...post, postType: 'feed-audio', title: 'Night drive (demo)' });
-  assert.equal((audio.match(/https:\/\/riftn\.com\/_og\/post\/v9\/6501.png/g) || []).length, 4, 'audio posts share their own card');
+  assert.equal((audio.match(/https:\/\/riftn\.com\/_og\/post\/v10\/6501.png/g) || []).length, 4, 'audio posts share their own card');
   assert.ok(renderPostCardSvg(postCardData({ ...post, postType: 'feed-audio', title: 'Night drive' }), { logo: '' }).includes('Listen on Riftn'));
 });
 
@@ -164,7 +164,7 @@ test('profiles share a rendered card with their name, handle and followers', asy
   for (const patch of [{ isBanned: true }, { username: '' }, { username: '../x' }]) assert.equal(profileCardData({ ...account, ...patch }), null);
   const html = '<head><meta property="og:image" content="avatar.jpg"><meta name="twitter:card" content="summary"></head>';
   const tagged = applyProfileShareImage(html, account);
-  assert.equal((tagged.match(/https:\/\/riftn\.com\/_og\/profile\/v5\/mal.eth.png/g) || []).length, 3);
+  assert.equal((tagged.match(/https:\/\/riftn\.com\/_og\/profile\/v6\/mal.eth.png/g) || []).length, 3);
   assert.ok(tagged.includes('summary_large_image') && tagged.includes('content="1200"') && !tagged.includes('avatar.jpg'));
   assert.equal(applyProfileShareImage(html, null), html);
   await initWasm(readFileSync(new URL('../node_modules/@resvg/resvg-wasm/index_bg.wasm', import.meta.url))).catch(() => {});

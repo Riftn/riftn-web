@@ -11671,6 +11671,7 @@
     "cancel": "Annuler",
     "saveChanges": "Enregistrer les modifications",
     "payFeeToJoin": "Payez le droit d'entrée pour rejoindre cet événement",
+    "rsvpFailed": "Impossible de mettre à jour la réponse",
     "needApproval": "Vous devez être approuvé pour confirmer votre présence",
     "requestSent": "Demande envoyée au créateur de l'événement",
     "entryFeeCoins_one": "{{count}} Droit d'entrée en pièces",

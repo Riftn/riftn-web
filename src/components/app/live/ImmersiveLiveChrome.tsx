@@ -38,8 +38,7 @@ import Plus from "@/components/ui/cut-icons/add";
 
 import { formatDistanceToNow } from 'date-fns';
 import dehubCoin from '@/assets/dehub-coin.png';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -354,9 +353,7 @@ export function ImmersiveLiveChrome({
           <button type="button" onClick={openCreatorProfile} className={cn('min-w-0 shrink text-left', TEXT_SHADOW)}>
             <span className="flex min-w-0 items-baseline gap-1 text-[14px] font-extrabold leading-tight text-white">
               <span className="truncate">{streamerName}</span>
-              <PremiumMark address={creatorId} size={15}>
-                <BadgeIcon badgeBalance={badgeBalance} username={creatorUsername} className="-top-px shrink-0" />
-              </PremiumMark>
+              <NameBadge address={creatorId} badgeBalance={badgeBalance} username={creatorUsername} />
             </span>
             {startedLabel ? (
               <span className="block truncate text-[11px] font-semibold leading-tight text-white/80">{startedLabel}</span>

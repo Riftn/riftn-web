@@ -17,7 +17,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { profileAvatar, profileName, useWalletProfiles } from '@/hooks/use-wallet-profiles';
 import type { DeHubUser } from '@/lib/api/dehub/types';
@@ -71,11 +71,7 @@ function BoardRow({
         <p className="flex items-center gap-1.5 text-sm font-medium text-white">
           <span className="inline-flex items-baseline gap-1 min-w-0 truncate">
             {name}
-            <BadgeIcon
-              badgeBalance={profile?.badgeBalance}
-              username={profile?.username}
-              className="h-[1em] w-[1em]"
-            />
+            <NameBadge address={row.wallet} badgeBalance={profile?.badgeBalance} username={profile?.username} />
           </span>
           {mine ? <span className="shrink-0 text-[10px] font-normal text-zinc-500">{t('leaderboard.you')}</span> : null}
         </p>

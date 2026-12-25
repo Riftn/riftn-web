@@ -391,6 +391,21 @@ All colors MUST be HSL.
     touch-action: manipulation;
   }
 
+  #app-root {
+    touch-action: manipulation;
+    overscroll-behavior: none;
+  }
+
+  /* The browser takes up and down, the page takes sideways (swipe back), so a
+     swipe never waits for the page. A row that scrolls sideways is its own
+     scroller and keeps its drag. See lib/sideways-touch. */
+  @supports (touch-action: pan-y pinch-zoom) and (not (-webkit-touch-callout: none)) {
+    html:not([data-page-zoomed]) :is(body, #app-root),
+    :where(html:not([data-page-zoomed]) :is(.overflow-y-auto, .overflow-y-scroll):not(.overflow-x-auto, .overflow-x-scroll)) {
+      touch-action: pan-y pinch-zoom;
+    }
+  }
+
   #root {
     /* `vh` on iOS is the LARGE viewport — the height the page would have with
        Safari's URL bar retracted — so `100vh` is taller than what you can

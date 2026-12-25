@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import type { AccountListing } from '@/lib/api/dehub/account-market';
 
 interface Props {
@@ -75,12 +75,12 @@ export const AccountCard = memo(function AccountCard({ listing, onClick, isOwn }
       {/* Middle: the handle and what makes the account worth having. `min-w-0`
           so the flex child may actually shrink. */}
       <div className="min-w-0 flex-1">
-        <p className={`font-bold text-white break-all leading-tight flex items-center gap-1.5 ${handleClass(listing.username.length)}`}>
+        <p className={`font-bold text-white break-all leading-tight flex items-baseline gap-1.5 ${handleClass(listing.username.length)}`}>
           <span className="min-w-0 break-all">
             <span className="text-zinc-500">@</span>
             {listing.username}
           </span>
-          <BadgeIcon badgeBalance={listing.seller.badgeBalance} className="w-[1em] h-[1em] shrink-0" />
+          <NameBadge address={listing.seller.address} badgeBalance={listing.seller.badgeBalance} />
         </p>
 
         <p className="mt-1 text-xs text-zinc-300">{facts.join(' · ')}</p>

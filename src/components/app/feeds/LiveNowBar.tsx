@@ -386,7 +386,6 @@ function NameWithBadge({ item, className }: { item: LiveNowItem; className?: str
   return (
     <BadgedName
       address={item.wallet}
-      wrapperClassName={item.kind === 'stream' ? '[&>[data-badge-playing]]:-top-px' : undefined}
       badgeBalance={item.badgeBalance ?? undefined}
       badgeLock={item.badgeLock ?? undefined}
       lookupId={item.badgeBalance == null ? item.username || item.wallet : undefined}

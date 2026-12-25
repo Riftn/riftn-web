@@ -32,7 +32,7 @@ import Pencil from "@/components/ui/cut-icons/edit";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import X from "@/components/ui/cut-icons/close";
 
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
+import { RsvpButtons } from './RsvpButtons';
 import { cn } from '@/lib/utils';
 import { GLASS_STYLES } from '@/constants/app.constants';
 import { useAuth } from '@/contexts/AuthContext';
@@ -44,7 +44,7 @@ import { useHasPaidGate, useEventGatePayment } from '@/hooks/use-event-gate-paym
 import { toast } from 'sonner';
 import { EventChat } from './EventChat';
 import { EventAttendeesDrawer } from './EventAttendeesDrawer';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
 import dehubCoin from '@/assets/dehub-coin.png';
@@ -78,10 +78,7 @@ function CreatorInfo({ event }: { event: CommunityEvent }) {
       <span className="inline-flex items-baseline gap-1 shrink min-w-0">
         <span className="text-xs text-zinc-400 group-hover:text-white transition-colors">{_copy("copy.b2742e6cae24", { defaultValue: "Created by " })}<span className="font-medium text-zinc-300 group-hover:text-white">{displayName}</span>
         </span>
-        <BadgeIcon
-          lookupId={handle || event.creator_wallet_address}
-          className="w-[1em] h-[1em]"
-        />
+        <NameBadge address={event.creator_wallet_address} lookupId={handle || event.creator_wallet_address} />
       </span>
     </button>
   );
@@ -208,11 +205,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
       toast.info(t('events.youreApproved'));
       return;
     }
-    if (myRsvp?.status === status) {
-      toggleRsvp.mutate({ eventId: event.id, status: 'remove' });
-    } else {
-      toggleRsvp.mutate({ eventId: event.id, status });
-    }
+    if (toggleRsvp.isPending) return;
+    toggleRsvp.mutate({ eventId: event.id, status: myRsvp?.status === status ? 'remove' : status, open: !isPrivate && !hasGateFee });
   };
 
   const handleRequestAccess = () => {
@@ -438,34 +432,15 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               )}
 
               {/* RSVP Buttons */}
-              <div className="flex gap-2">
-                <LiquidGlassBubble2
-                  label={t('events.goingWithCount', { count: goingList.length })}
-                  icon={<CheckCircle2 className="w-4 h-4" />}
-                  onClick={() => handleRsvp('going')}
-                  disabled={toggleRsvp.isPending || !canInteract}
-                  width="100%"
-                  height="42px"
-                  className={cn(
-                    'flex-1',
-                    !canInteract && 'opacity-50',
-                    (myRsvp?.status === 'going' || holdsPrivatePlace) && 'opacity-100 [&>div]:!border [&>div]:!border-white/30'
-                  )}
-                />
-                <LiquidGlassBubble2
-                  label={t('events.interestedWithCount', { count: interestedList.length })}
-                  icon={<Flame className="w-4 h-4" />}
-                  onClick={() => handleRsvp('interested')}
-                  disabled={toggleRsvp.isPending || !canInteract}
-                  width="100%"
-                  height="42px"
-                  className={cn(
-                    'flex-1',
-                    !canInteract && 'opacity-50',
-                    myRsvp?.status === 'interested' && !holdsPrivatePlace && 'opacity-100 [&>div]:!border [&>div]:!border-white/30'
-                  )}
-                />
-              </div>
+              <RsvpButtons
+                mine={myRsvp?.status === 'going' || holdsPrivatePlace ? 'going' : myRsvp?.status === 'interested' ? 'interested' : null}
+                labels={{
+                  going: t('events.goingWithCount', { count: goingList.length }),
+                  interested: t('events.interestedWithCount', { count: interestedList.length }),
+                }}
+                onAnswer={handleRsvp}
+                disabled={!canInteract}
+              />
 
               {/* Description */}
               {event.description && (

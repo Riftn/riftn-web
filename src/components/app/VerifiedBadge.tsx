@@ -1,23 +1,21 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
+import { useInlineBadgeFont } from '@/hooks/use-inline-badge-font';
+import { nameBadgeHeight } from '@/lib/name-badge-layout';
 import { cn } from '@/lib/utils';
 
-interface VerifiedBadgeProps {
-  className?: string;
-}
-
-export function VerifiedBadge({ className }: VerifiedBadgeProps) {
+/** The white verified mark: the height of every other badge, standing on the name's line. */
+export function VerifiedBadge({ className }: { className?: string }) {
   const { t: _copy } = _useCopy();
+  const ref = useInlineBadgeFont();
+  const label = _copy("copy.7ca9d36a6c25", { defaultValue: "Verified account" });
   return (
-    <svg
-      className={cn('text-white flex-shrink-0 self-center', className)}
-      width={VERIFIED_BADGE_SIZE}
-      height={VERIFIED_BADGE_SIZE}
-      fill="currentColor"
-      viewBox="3.2 3.3 18 18"
-      aria-label={_copy("copy.7ca9d36a6c25", { defaultValue: "Verified account" })}
-    >
-      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
-    </svg>
+    <span ref={ref} data-verified-badge role="img" aria-label={label}
+      style={{ width: nameBadgeHeight(), height: nameBadgeHeight(), lineHeight: 0, verticalAlign: 'baseline' }}
+      className={cn('relative inline-block shrink-0 self-baseline text-white', className)}>
+      <svg className="absolute inset-0 h-full w-full" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="1 1 22 22" aria-hidden>
+        <circle cx="12" cy="12" r="10" />
+        <path d="m8.2 12.4 2.6 2.6 5-5.4" />
+      </svg>
+    </span>
   );
 }

@@ -16,6 +16,7 @@ import { useStageReminderFaces } from '@/hooks/use-stage-reminders';
 import { GeneratedEventCover } from '@/components/app/events/GeneratedEventCover';
 import { NftArt } from '@/components/app/nft-market/NftCard';
 import { formatCount } from '@/lib/format-count';
+import { RollingCount } from '@/components/ui/rolling-count';
 import { useShelfTv } from '@/lib/shelf-tv';
 import { warmLiveRoom } from '@/lib/preload-post-page';
 
@@ -339,12 +340,15 @@ function EventSlide({ eventId, at, place, going, play, cover, onReady }: { event
   const { t, i18n } = useTranslation();
   const rsvps = useEventRsvps(eventId);
   const goingList = (rsvps.data ?? []).filter(r => r.status === 'going' || r.status === 'approved');
-  const people = Math.max(going ?? 0, goingList.length);
+  // The guest list moves the moment you answer; the event's own number stands in until it is here,
+  // or when there are more guests than one page of it holds.
+  const people = rsvps.data && rsvps.data.length < 1000 ? goingList.length : Math.max(going ?? 0, goingList.length);
   useEffect(() => { if (!cover) onReady(); }, [cover, onReady]);
   const date = at && Number.isFinite(Date.parse(at))
     ? new Intl.DateTimeFormat(i18n?.language, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(at))
     : play.detail;
-  const comes = people > 0 ? t('stories.play.going', { n: formatCount(people), defaultValue: '{{n}} going' }) : null;
+  const facts = [date, place].filter(Boolean).join(', ');
+  const [before, after] = t('stories.play.going', { n: '#', defaultValue: '{{n}} going' }).split('#');
   return (
     <>
       {cover ? (
@@ -356,7 +360,8 @@ function EventSlide({ eventId, at, place, going, play, cover, onReady }: { event
         <div data-sv-activity-full><GeneratedEventCover event={{ id: eventId, title: play.title }} variant="art" /></div>
       )}
       <CardMelt src={cover} />
-      <CardWords kind={play.kind} title={play.title} size="medium" line={[date, place, comes].filter(Boolean).join(', ')}
+      <CardWords kind={play.kind} title={play.title} size="medium"
+        line={<span>{facts}{people > 0 && <>{facts && ', '}{before}<RollingCount value={people} format={formatCount} />{after}</>}</span>}
         faces={goingList.slice(0, 3).map(r => faceOf(r.wallet_address))} />
     </>
   );

@@ -24,8 +24,7 @@ import Quote from '@/components/ui/cut-icons/quote';
 import Search from '@/components/ui/cut-icons/search';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import { useUserSearchForDM } from '@/hooks/use-messages';
 import { getBlockList, getFollowList, type DeHubConversation, type DeHubUser } from '@/lib/api/dehub';
 import { rankNewMessageSuggestions } from '@/lib/new-message-suggestions';
@@ -59,7 +58,7 @@ const addrOf = (u: Partial<DeHubUser> | undefined | null) => (u?.address || '').
 const nameOf = (u: Partial<DeHubUser>) => personName(u);
 
 type Loose = Record<string, unknown>;
-type BadgeLockProp = React.ComponentProps<typeof BadgeIcon>['badgeLock'];
+type BadgeLockProp = React.ComponentProps<typeof NameBadge>['badgeLock'];
 type DmSettingsShape = { disables?: string[] } | undefined;
 
 function dmDisabled(u: Partial<DeHubUser>) {
@@ -206,11 +205,9 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
     >
       <Face user={u} size="w-10 h-10" />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1 min-w-0">
+        <span className="flex items-baseline gap-1 min-w-0">
           <span className="truncate text-sm font-semibold text-white">{nameOf(u)}</span>
-          <PremiumMark address={addrOf(u)} size={15}>
-            <BadgeIcon badgeBalance={(u as Loose).badgeBalance as number | undefined} badgeLock={(u as Loose).badgeLock as BadgeLockProp} username={u.username || nameOf(u)} className="w-[1em] h-[1em] shrink-0" />
-          </PremiumMark>
+          <NameBadge address={addrOf(u)} badgeBalance={(u as Loose).badgeBalance as number | undefined} badgeLock={(u as Loose).badgeLock as BadgeLockProp} username={u.username || nameOf(u)} />
         </span>
         <span className="block truncate text-xs text-zinc-500">{subline(u)}</span>
       </span>

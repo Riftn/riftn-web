@@ -104,6 +104,7 @@ it('claims downward browser touch movement while leaving horizontal movement nat
     return <div ref={containerRef} data-browser-surface><div data-no-swipe><div data-content /></div></div>;
   }
   act(() => root.render(<BrowserHarness />));
+  act(() => vi.advanceTimersByTime(1));
   const content = node.querySelector('[data-content]')!;
   const move = (x: number, y: number) => {
     const event = new Event('touchmove', { bubbles: true, cancelable: true });
@@ -117,6 +118,37 @@ it('claims downward browser touch movement while leaving horizontal movement nat
   expect(hook.isPulling).toBe(false);
   act(() => hook.handlers.onTouchEnd());
   expect(refresh).not.toHaveBeenCalled();
+});
+it('takes its claim off the page away from the top, and puts it back there', () => {
+  function BrowserHarness() {
+    const containerRef = React.useRef<HTMLDivElement>(null);
+    hook = usePullToRefresh({ enabled: true, isRefreshing: false, onRefresh: refresh, containerRef });
+    return <div ref={containerRef} data-browser-surface><div data-content /></div>;
+  }
+  const claims = new Set<unknown>();
+  const add = HTMLElement.prototype.addEventListener, remove = HTMLElement.prototype.removeEventListener;
+  const spyAdd = vi.spyOn(HTMLElement.prototype, 'addEventListener').mockImplementation(function (this: HTMLElement, type: string, fn: any, options?: any) {
+    if (type === 'touchmove' && options?.passive === false) claims.add(fn);
+    return add.call(this, type, fn, options);
+  });
+  const spyRemove = vi.spyOn(HTMLElement.prototype, 'removeEventListener').mockImplementation(function (this: HTMLElement, type: string, fn: any, options?: any) {
+    if (type === 'touchmove') claims.delete(fn);
+    return remove.call(this, type, fn, options);
+  });
+  try {
+    act(() => root.render(<BrowserHarness />));
+    act(() => vi.advanceTimersByTime(1));
+    expect(claims.size).toBe(1);
+    node.scrollTop = 400;
+    act(() => { node.dispatchEvent(new Event('scroll')); });
+    expect(claims.size).toBe(0);
+    // A row scrolling sideways inside the feed says nothing about the page.
+    node.scrollTop = 0;
+    act(() => { node.querySelector('[data-content]')!.dispatchEvent(new Event('scroll')); });
+    expect(claims.size).toBe(0);
+    act(() => { node.dispatchEvent(new Event('scroll')); });
+    expect(claims.size).toBe(1);
+  } finally { spyAdd.mockRestore(); spyRemove.mockRestore(); }
 });
 it('leaves player controls and scrolled nested panels alone', () => {
   pull(0, 180, node.querySelector('button')!); act(() => hook.handlers.onTouchEnd());

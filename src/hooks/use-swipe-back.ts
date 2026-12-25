@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAnyOverlayOpen } from '@/lib/overlay-open';
+import { browserLeavesSideways, isPageZoomed, watchPageZoom } from '@/lib/sideways-touch';
 import { canGoBackInApp, findSwipeBackControl, completesSwipeBack, pageSwipeAllowed, SWIPE_BACK_EDGE, SWIPE_BACK_PAGE_DISTANCE } from '@/lib/swipe-back';
 
 const ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';
@@ -54,6 +55,7 @@ function createCue(rtl: boolean) {
 export function useSwipeBack() {
   const location = useLocation();
   const overlayOpen = useAnyOverlayOpen();
+  useEffect(watchPageZoom, []);
   useEffect(() => {
     let start: { id: number; x: number; y: number; at: number; control: HTMLElement | null; edge: boolean } | null = null;
     let dragging = false;
@@ -62,6 +64,9 @@ export function useSwipeBack() {
     const rtl = document.documentElement.dir === 'rtl';
     const direction = rtl ? -1 : 1;
     const cue = createCue(rtl);
+    // Where the browser leaves sideways drags to the page there is nothing to
+    // cancel, and a listener that never cancels lets the list scroll on its own.
+    const leftToUs = browserLeavesSideways();
     // A page that re-renders under the finger detaches the touched node, and
     // its later touch events then never bubble to the document. Listen on the
     // node itself too, handling each event once.
@@ -82,7 +87,7 @@ export function useSwipeBack() {
     };
     const onStart = (event: TouchEvent) => {
       reset();
-      if (locked || event.touches.length !== 1 || !window.matchMedia('(pointer: coarse)').matches) return;
+      if (locked || event.touches.length !== 1 || isPageZoomed() || !window.matchMedia('(pointer: coarse)').matches) return;
       const touch = event.touches[0];
       const fromEdge = rtl ? window.innerWidth - touch.clientX : touch.clientX;
       if (fromEdge < 0) return;
@@ -98,7 +103,7 @@ export function useSwipeBack() {
       if (control?.hasAttribute('data-swipe-back-protect-sideways') && target?.closest('[data-no-swipe]')) return;
       start = { id: touch.identifier, x: touch.clientX, y: touch.clientY, at: performance.now(), control, edge };
       held = event.target;
-      held?.addEventListener('touchmove', move as EventListener, { passive: false });
+      held?.addEventListener('touchmove', move as EventListener, { passive: leftToUs });
       held?.addEventListener('touchend', end as EventListener, { passive: false });
       held?.addEventListener('touchcancel', cancel);
     };
@@ -116,10 +121,10 @@ export function useSwipeBack() {
         if (dx > claim && dx > dy * 2) dragging = true;
         // The browser commits a touch to scrolling on its first move. Keep a
         // sideways start ours, or the rest of the drag never reaches the page.
-        else if (dx > 0 && dx > dy * 1.5 && event.cancelable) event.preventDefault();
+        else if (!leftToUs && dx > 0 && dx > dy * 1.5 && event.cancelable) event.preventDefault();
       }
       if (!dragging) return;
-      if (event.cancelable) event.preventDefault();
+      if (!leftToUs && event.cancelable) event.preventDefault();
       cue.show(dx / (start.edge ? 64 : SWIPE_BACK_PAGE_DISTANCE), touch.clientY);
     };
     const onEnd = (event: TouchEvent) => {
@@ -150,7 +155,7 @@ export function useSwipeBack() {
     const move = once(onMove);
     const end = once(onEnd);
     document.addEventListener('touchstart', onStart, { passive: true, capture: true });
-    document.addEventListener('touchmove', move, { passive: false, capture: true });
+    document.addEventListener('touchmove', move, { passive: leftToUs, capture: true });
     document.addEventListener('touchend', end, { passive: false, capture: true });
     document.addEventListener('touchcancel', cancel, true);
     window.addEventListener('popstate', cancel);

@@ -222,7 +222,7 @@ it('keeps the directory after pinned links and distinguishes browse topics from 
 it('keeps a badge beside the name on Immersive desktop feed cards, in greys', () => {
   const card = readFileSync(resolve('src/components/app/feeds/FeedListCard.tsx'), 'utf8');
   const byline = card.match(/<span className="fvl-byline">[\s\S]*?<span className="fvl-meta">/)?.[0];
-  expect(byline).toContain('<BadgeIcon badgeBalance={face.badgeBalance}');
+  expect(byline).toContain('<NameBadge address={face.wallet} badgeBalance={face.badgeBalance}');
   const css = readFileSync(resolve('src/styles/immersive-desktop.css'), 'utf8');
   expect(css).toMatch(/\.fvl-badge \{[^}]*filter: grayscale\(1\)/);
 });

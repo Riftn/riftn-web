@@ -48,7 +48,7 @@ import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { ArcadeLeaderboard } from '@/components/app/arcade/ArcadeLeaderboard';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -230,11 +230,7 @@ function ChallengeRow({
           <p className="flex items-center gap-1.5 text-sm font-medium text-white">
             <span className="inline-flex items-baseline gap-1 min-w-0 truncate">
               {name}
-              <BadgeIcon
-                badgeBalance={profile?.badgeBalance}
-                username={profile?.username}
-                className="h-[1em] w-[1em]"
-              />
+              <NameBadge address={match.created_by} badgeBalance={profile?.badgeBalance} username={profile?.username} />
             </span>
             {mine ? <span className="shrink-0 text-[10px] font-normal text-zinc-500">{_copy("copy.d1eb47c77576", { defaultValue: "(you)" })}</span> : null}
           </p>

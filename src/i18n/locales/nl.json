@@ -11856,6 +11856,7 @@
     "cancel": "Annuleren",
     "saveChanges": "Wijzigingen opslaan",
     "payFeeToJoin": "Betaal de toegangsprijs om deel te nemen aan dit evenement",
+    "rsvpFailed": "Kon aanmelding niet bijwerken",
     "needApproval": "Je moet worden goedgekeurd om in te schrijven",
     "requestSent": "Verzoek verzonden naar de maker van het evenement",
     "entryFeeCoins_one": "{{count}} Coin toegangsprijs",

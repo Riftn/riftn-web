@@ -668,7 +668,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const isDynamicRoute = !shortsEntry && !isCached && !showHomePagePersisted;
 
   return (
-    <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip" style={{ touchAction: 'manipulation', overscrollBehavior: 'none' }}>
+    <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip">
       <ImmersiveDesktopContext.Provider value={immersive}>
       <ImmersiveTabletContext.Provider value={tablet}>
       <ImmersiveSearchProvider path={desktop && destination && !onHomeFeed ? imPath : undefined}>

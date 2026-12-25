@@ -125,6 +125,47 @@ describe('windowed feed cards', () => {
   });
 });
 
+describe('while the feed is moving', () => {
+  const slots = (count: number) => render(<>{Array.from({ length: count }, (_, i) =>
+    <WindowedFeedItem key={i} eager estimatedHeight={520} data-testid={`slot${i}`}><span>Card {i}</span></WindowedFeedItem>)}</>);
+  const drawn = (i: number) => screen.getByTestId(`slot${i}`).dataset.feedMounted;
+  beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('innerWidth', 390); });
+  afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+  it('clears posts that left only once it has come to rest', () => {
+    slots(2);
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    visibility(screen.getByTestId('slot0'), false);
+    visibility(screen.getByTestId('slot1'), false);
+    expect([drawn(0), drawn(1)]).toEqual(['true', 'true']);
+    // Back before it settled: it was never taken down.
+    visibility(screen.getByTestId('slot1'), true);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect([drawn(0), drawn(1)]).toEqual(['false', 'true']);
+  });
+
+  it('never keeps more than a handful waiting', () => {
+    slots(10);
+    act(() => { window.dispatchEvent(new Event('scroll')); });
+    for (let i = 0; i < 10; i++) visibility(screen.getByTestId(`slot${i}`), false);
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(Array.from({ length: 10 }, (_, i) => drawn(i)).filter(v => v === 'true')).toHaveLength(8);
+    expect(drawn(0)).toBe('false');
+  });
+
+  it('draws posts ahead one at a time, the nearest first', () => {
+    render(<>{[0, 1, 2].map(i => <WindowedFeedItem key={i} estimatedHeight={520} data-testid={`slot${i}`}><span>Card {i}</span></WindowedFeedItem>)}</>);
+    const ahead = (i: number, top: number) => ({ target: screen.getByTestId(`slot${i}`), isIntersecting: true, boundingClientRect: { top, bottom: top + 520, height: 520 } }) as unknown as IntersectionObserverEntry;
+    // Coming back up the feed: the last one is the nearest.
+    act(() => intersect([ahead(0, -2000), ahead(1, -1400), ahead(2, -800)], {} as IntersectionObserver));
+    expect([drawn(0), drawn(1), drawn(2)]).toEqual(['false', 'false', 'false']);
+    act(() => { vi.advanceTimersByTime(17); });
+    expect([drawn(0), drawn(1), drawn(2)]).toEqual(['false', 'false', 'true']);
+    act(() => { vi.advanceTimersByTime(60); });
+    expect([drawn(0), drawn(1), drawn(2)]).toEqual(['true', 'true', 'true']);
+  });
+});
+
 describe('disliked feed cards', () => {
   it('fold away when the viewer dislikes the post, and stay gone on remount until undone', async () => {
     const { hideDislikedPost, restoreDislikedPost } = await import('@/lib/disliked-posts-store');

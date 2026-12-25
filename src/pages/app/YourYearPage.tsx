@@ -8,6 +8,7 @@
  * first, in a post or a story they send themselves. Closing it lands on their
  * profile.
  */
+import { useNameBadgeUrl } from '@/hooks/use-name-badge-url';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,7 +26,7 @@ import { getYourYear, shareYearLink } from '@/lib/api/dehub/your-year';
 import { buildInviteUrl } from '@/lib/inviteLink';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl } from '@/lib/media-url';
 import { personName } from '@/lib/person-name';
-import { getBadgeName, getBadgeUrl } from '@/lib/staking-badges';
+import { getBadgeName } from '@/lib/staking-badges';
 import { isWrapUpCode, WRAP_YEAR, wrapUpPath } from '@/lib/year-wrap';
 import { pictureToApp, tellApp, yearInApp } from '@/components/app/stories/year/year-app';
 import { useStoriesStore } from '@/store/storiesStore';
@@ -66,7 +67,7 @@ export default function YourYearPage() {
   }, [moving, link, navigate]);
 
   const name = user ? personName(user) : '';
-  const badge = user && user.hideBadgeAndBalance !== true ? getBadgeUrl(user.badgeBalance, user.username, { lock: user.badgeLock }) : null;
+  const badge = useNameBadgeUrl({ address: me, hidden: user?.hideBadgeAndBalance === true, badgeBalance: user?.badgeBalance, badgeLock: user?.badgeLock, username: user?.username });
   const face = (me && (user?.avatarImageUrl ? buildAvatarUrl(me, user.avatarImageUrl) : buildAvatarCdnFallbackUrl(me))) || null;
   const slides = useMemo(() => {
     if (!own || !year.data || !user) return null;

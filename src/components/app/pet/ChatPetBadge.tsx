@@ -17,6 +17,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { AuthContext } from '@/contexts/AuthContext';
 import { readChatPet, requestChatPet, subscribeChatPets, treatChatPet } from '@/lib/api/dehub/stream-pet';
 import { formatCount } from '@/lib/format-count';
+import { useInlineBadgeFont } from '@/hooks/use-inline-badge-font';
+import { nameBadgeHeight } from '@/lib/name-badge-layout';
 import { cn } from '@/lib/utils';
 import { PetSprite } from './PetSprite';
 
@@ -24,15 +26,12 @@ const STAGES = ['egg', 'baby', 'kid', 'teen', 'grown', 'legend'] as const;
 
 /**
  * By a name the pet matches the tier badge beside it (BadgeIcon): the badge's
- * body is 1.27 cap heights tall and rests on the name's baseline. In the
+ * height comes from name-badge-layout and it rests on the name's baseline. In the
  * `fit` crop the pet's head-to-feet fills 90 of the box's 94 units and the
  * last 4 are its shadow, so the box is 94/90 of the badge's height and drops
  * by that shadow strip to put the feet on the baseline.
  */
-const NAME_PET_BOX =
-  typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('height', '1cap')
-    ? `${(1.27 * 94) / 90}cap`
-    : `${(0.93 * 94) / 90}em`;
+const NAME_PET_BOX = nameBadgeHeight(94 / 90);
 const NAME_PET_STYLE = { width: NAME_PET_BOX, height: NAME_PET_BOX, top: `calc(${4 / 94} * ${NAME_PET_BOX})` };
 
 export function useChatPet(address: string | null | undefined) {
@@ -60,6 +59,7 @@ export function ChatPetBadge({
   const { t } = useTranslation();
   const auth = useContext(AuthContext);
   const pet = useChatPet(address);
+  const nameFont = useInlineBadgeFont<HTMLButtonElement>();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [chomp, setChomp] = useState(0);
@@ -103,6 +103,7 @@ export function ChatPetBadge({
       <PopoverTrigger asChild>
         <button
           type="button"
+          ref={fit ? nameFont : undefined}
           data-chat-pet
           aria-label={t('streamPet.chat.open', { defaultValue: '{{pet}}, {{stage}} pet', pet: pet.name, stage })}
           onClick={(e) => e.stopPropagation()}

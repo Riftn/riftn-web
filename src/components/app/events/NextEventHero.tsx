@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import Check from '@/components/ui/cut-icons/check';
+import { RollingCount } from '@/components/ui/rolling-count';
 import MapPin from '@/components/ui/cut-icons/location';
 import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,6 +16,7 @@ import { formatCount } from '@/lib/format-count';
 import { personHandle, someone } from '@/lib/person-name';
 import { EventTranslateControl, useEventTranslation } from './EventTranslation';
 import { GeneratedEventCover } from './GeneratedEventCover';
+import { RsvpButtons } from './RsvpButtons';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 export function NextEventHero({ event, onOpen, onStarted }: {
@@ -41,6 +42,7 @@ export function NextEventHero({ event, onOpen, onStarted }: {
 
   const answer = (status: 'going' | 'interested') => {
     if (!isAuthenticated) { openLoginModal(); return; }
+    if (toggle.isPending) return;
     toggle.mutate({ eventId: event.id, status: mine === status ? 'remove' : status });
   };
 
@@ -83,26 +85,31 @@ export function NextEventHero({ event, onOpen, onStarted }: {
             </span>
           ) : null}
           <span className="text-[13px] tabular-nums opacity-80">
-            {t('events.goingCount', { count: event.going_count, defaultValue: '{{count}} going' }).replace(String(event.going_count), formatCount(event.going_count))}
+            <CountedWords words={t('events.goingCount', { count: event.going_count, defaultValue: '{{count}} going' })} value={event.going_count} />
             {' · '}
-            {t('events.interestedCount', { count: event.interested_count, defaultValue: '{{count}} interested' }).replace(String(event.interested_count), formatCount(event.interested_count))}
+            <CountedWords words={t('events.interestedCount', { count: event.interested_count, defaultValue: '{{count}} interested' })} value={event.interested_count} />
           </span>
         </div>
         {paid ? (
           <KitButton className="w-full" onClick={onOpen}>{t('events.details')}</KitButton>
         ) : (
-          <div className="grid grid-cols-2 gap-2">
-            <KitButton variant={mine === 'going' ? 'primary' : 'quiet'} aria-pressed={mine === 'going'} disabled={toggle.isPending} onClick={() => answer('going')}>
-              {mine === 'going' ? <Check className="h-4 w-4" /> : null}{t('events.going')}
-            </KitButton>
-            <KitButton variant={mine === 'interested' ? 'primary' : 'quiet'} aria-pressed={mine === 'interested'} disabled={toggle.isPending} onClick={() => answer('interested')}>
-              {mine === 'interested' ? <Check className="h-4 w-4" /> : null}{t('events.interested')}
-            </KitButton>
-          </div>
+          <RsvpButtons
+            mine={mine === 'going' || mine === 'interested' ? mine : null}
+            labels={{ going: t('events.going'), interested: t('events.interested') }}
+            onAnswer={answer}
+          />
         )}
       </div>
     </PageSection>
   );
+}
+
+/** "2 going", with the number rolling when it moves. */
+function CountedWords({ words, value }: { words: string; value: number }) {
+  const shown = words.replace(String(value), formatCount(value));
+  const at = shown.indexOf(formatCount(value));
+  if (at < 0) return <>{shown}</>;
+  return <>{shown.slice(0, at)}<RollingCount value={value} format={formatCount} />{shown.slice(at + formatCount(value).length)}</>;
 }
 
 /** Its own component, so the tick redraws four numbers and nothing else. */

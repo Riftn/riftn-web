@@ -119,6 +119,24 @@ export function dropPendingCarry() {
   return left;
 }
 
+/**
+ * Once an item is lifted the page must not scroll under the finger. Only the
+ * items themselves ask for a say in the touch: the same listener on the whole
+ * document made every swipe in the app wait for the page before it could move.
+ */
+const lifted = new Set<object>();
+const holdPage = (e: TouchEvent) => {
+  if (lifted.size && e.cancelable) e.preventDefault();
+};
+const HOLD: AddEventListenerOptions = { passive: false };
+function setLifted(owner: object, on: boolean) {
+  if (on) lifted.add(owner);
+  else lifted.delete(owner);
+  // The held node can be redrawn mid-drag, so the document backs it up until the drop.
+  if (lifted.size) document.addEventListener('touchmove', holdPage, HOLD);
+  else document.removeEventListener('touchmove', holdPage);
+}
+
 const TOUCH_SLOP = 8;
 const MOUSE_SLOP = 5;
 const EDGE = 48;
@@ -226,13 +244,17 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
     let fn = refFns.current.get(id);
     if (!fn) {
       fn = (el: HTMLElement | null) => {
-        if (el) els.current.set(id, el);
-        else els.current.delete(id);
+        if (el) {
+          els.current.set(id, el);
+          // A grip already has `touch-action: none`. Left on when the item goes:
+          // a finger may still be holding it.
+          if (!handle) el.addEventListener('touchmove', holdPage, HOLD);
+        } else els.current.delete(id);
       };
       refFns.current.set(id, fn);
     }
     return fn;
-  }, []);
+  }, [handle]);
 
   /** Keep the lifted item under the pointer, wherever its slot now is. */
   const place = useCallback((): string | undefined => {
@@ -391,6 +413,7 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
     const el = els.current.get(d.id);
     if (!el) return;
     d.started = true;
+    setLifted(drag, true);
     d.holdTimer = null;
     if (d.pressTimer) window.clearTimeout(d.pressTimer);
     d.pressTimer = null;
@@ -426,6 +449,7 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
   const finish = useCallback((commit: boolean) => {
     const d = drag.current;
     drag.current = null;
+    setLifted(drag, false);
     if (!d) return;
     if (d.holdTimer) window.clearTimeout(d.holdTimer);
     if (d.pressTimer) window.clearTimeout(d.pressTimer);
@@ -478,6 +502,7 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
     const d = drag.current;
     if (!d || !d.started) return null;
     drag.current = null;
+    setLifted(drag, false);
     if (d.raf) cancelAnimationFrame(d.raf);
     const el = els.current.get(d.id);
     let grabX = 0;
@@ -523,6 +548,7 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
       followStill: 0,
     };
     drag.current = d;
+    setLifted(drag, true);
     el.style.transition = reducedMotion() ? 'none' : `box-shadow ${LIFT_MS}ms ${EASE}, background-color ${LIFT_MS}ms ${EASE}`;
     el.style.zIndex = '60';
     el.style.scale = reducedMotion() ? '' : String(liftScale);
@@ -581,11 +607,6 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
       if (!d || e.pointerId !== d.pointerId) return;
       finish(d.started);
     };
-    // Once lifted, the page must not scroll under the finger. Non-passive so
-    // preventDefault holds; touchmove is what decides a pan on mobile.
-    const onTouchMove = (e: TouchEvent) => {
-      if (drag.current?.started && e.cancelable) e.preventDefault();
-    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && drag.current?.started) {
         orderRef.current = idsRef.current;
@@ -621,7 +642,6 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
     document.addEventListener('pointercancel', onCancel);
-    document.addEventListener('touchmove', onTouchMove, { passive: false });
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('touchend', onTouchEnd);
@@ -632,7 +652,6 @@ export function useDragReorder({ ids, onCommit, onDropOutside, disabled = false,
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup', onUp);
       document.removeEventListener('pointercancel', onCancel);
-      document.removeEventListener('touchmove', onTouchMove);
       document.removeEventListener('keydown', onKey);
     };
   }, [begin, finish, hitTest, place, handle]);

@@ -18,7 +18,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { useNavigate } from 'react-router-dom';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { getAccountSummaries } from '@/lib/api/dehub/users';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
 
@@ -154,13 +154,9 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
                   <AvatarFallback className="bg-zinc-700 text-white text-xs">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0 text-left">
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-baseline gap-1">
                     <p className="text-sm font-medium text-white truncate">{displayName}</p>
-                    <BadgeIcon
-                      badgeBalance={a.badge_balance}
-                      username={handle || undefined}
-                      className="w-3 h-3 shrink-0"
-                    />
+                    <NameBadge address={a.wallet_address} badgeBalance={a.badge_balance} username={handle || undefined} />
                   </div>
                   {handle && (
                     <p className="text-xs text-zinc-500">@{handle}</p>

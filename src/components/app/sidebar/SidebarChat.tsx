@@ -48,8 +48,7 @@ import { expandChat, forgetChatOrigin } from '@/lib/chat-expand';
 import { AppState } from '@/components/app/AppState';
 import { VoiceRecorder } from '@/components/app/chat/VoiceRecorder';
 import { VoiceWaveformPlayer } from '../chat/VoiceWaveformPlayer';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import type { BadgeLock } from '@/lib/staking-badges';
 import { toast } from 'sonner';
 import { wasShownToUser } from '@/lib/chat-refusal';
@@ -134,11 +133,6 @@ function SidebarAvatar({ src, address, name }: { src?: string | null; address?: 
       </AvatarFallback>
     </Avatar>
   );
-}
-
-/** Sidebar chat badge */
-function SidebarChatBadge({ badgeBalance, badgeLock, username }: { badgeBalance?: number | null; badgeLock?: BadgeLock | null; username?: string | null }) {
-  return <BadgeIcon badgeBalance={badgeBalance} badgeLock={badgeLock} username={username} className="w-[1em] h-[1em]" />;
 }
 
 /** Compact reaction pills for sidebar */
@@ -631,7 +625,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                         <span className="inline-flex items-baseline gap-1.5">
                           <span className="inline-flex items-baseline gap-1 text-xs">
                             <button type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="font-semibold text-white hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</button>
-                            <BadgeIcon username={ASSISTANT_USERNAME} className="w-[1em] h-[1em]" />
+                            <NameBadge username={ASSISTANT_USERNAME} />
                           </span>
                           <span className="text-[8px] uppercase tracking-wide px-1 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
                             AI
@@ -720,9 +714,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                       <span className={continued && !showSendState ? 'sr-only' : 'inline-flex items-baseline gap-1.5'}>
                         <span className="relative inline-flex items-baseline gap-1 shrink min-w-0 pr-3">
                           <button onClick={goToProfile} disabled={!handle} className={`text-xs font-semibold text-white truncate ${handle ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>{name}</button>
-                          <PremiumMark address={msg.sender_address} size={14}>
-                            <SidebarChatBadge badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
-                          </PremiumMark>
+                          <NameBadge address={msg.sender_address} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
                         </span>
                         <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
                         {msg.client_key && (

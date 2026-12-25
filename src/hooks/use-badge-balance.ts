@@ -24,6 +24,8 @@
  * have to wait for it: see use-self-badge-balance.
  */
 
+import { getPremiumAmong } from '@/lib/api/dehub/premium';
+import { PREMIUM_TICK_URL } from '@/lib/name-badge-layout';
 import { useQuery } from '@tanstack/react-query';
 import { getAccountInfo, getAccountSummariesMixed, type AccountSummary } from '@/lib/api/dehub/users';
 import {
@@ -140,9 +142,11 @@ function lookupBadge(key: string): Promise<ResolvedBadge> {
   });
 }
 
-/** The badge pictures of several accounts at once, for a page drawn outside React. Nobody without one, or hiding theirs, is in it. */
+/** The badges of several accounts at once, for a page drawn outside React: the blue tick or the animal badge. Nobody without one is in it. */
 export async function badgeUrls(addresses: string[]): Promise<Record<string, string | null>> {
+  const ticks = new Set((addresses.length ? await getPremiumAmong(addresses).catch(() => []) : []).map((address) => address.toLowerCase()));
   const found = await Promise.all(addresses.map(async (address) => {
+    if (ticks.has(address.toLowerCase())) return [address, PREMIUM_TICK_URL] as const;
     const badge = await lookupBadge(badgeKey(address)).catch(() => null);
     return [address, badge && !badge.hideBadgeAndBalance ? getBadgeUrl(badge.badgeBalance, badge.username, { scale: activeBadgeScale(), lock: badge.badgeLock }) : null] as const;
   }));

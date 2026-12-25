@@ -11667,6 +11667,7 @@
     "cancel": "Cancelar",
     "saveChanges": "Guardar cambios",
     "payFeeToJoin": "Paga la entrada para unirte a este evento",
+    "rsvpFailed": "No se pudo actualizar la asistencia",
     "needApproval": "Necesitas aprobación para confirmar asistencia",
     "requestSent": "Solicitud enviada al organizador del evento",
     "entryFeeCoins_one": "Entrada de {{count}} moneda",

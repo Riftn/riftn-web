@@ -1,8 +1,8 @@
 /**
  * BadgedName — a display name with its staking badge inline beside it.
  *
- * A single badge sits on the name baseline. When a verification tick is
- * present, both pieces of artwork share a height and vertical center.
+ * Every badge, the verified mark included, has one height and stands on the
+ * name's baseline.
  *
  * Pass `badgeBalance` when the payload carries one (feed cards), or `lookupId`
  * — a username or wallet address — when it does not (stage hosts, community
@@ -10,10 +10,8 @@
  */
 
 import { cn } from '@/lib/utils';
-import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { VerifiedBadge } from './VerifiedBadge';
-import { PremiumMark } from '@/components/premium/PremiumMark';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from './NameBadge';
 import type { BadgeLock } from '@/lib/staking-badges';
 
 interface BadgedNameProps {
@@ -60,16 +58,7 @@ export function BadgedName({
       {/* min-w-0 so the name can shrink below its content width and actually
           ellipsise — a flex child defaults to min-width:auto and would not. */}
       <span className={cn('truncate min-w-0', className)}>{children}</span>
-      <PremiumMark address={address ?? lookupId}>
-        <BadgeIcon
-          artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined}
-          badgeBalance={badgeBalance}
-          lookupId={lookupId}
-          username={username}
-          badgeLock={badgeLock}
-          className="w-[1em] h-[1em]"
-        />
-      </PremiumMark>
+      <NameBadge address={address} badgeBalance={badgeBalance} lookupId={lookupId} username={username} badgeLock={badgeLock} />
       {verified && <VerifiedBadge />}
     </span>
   );

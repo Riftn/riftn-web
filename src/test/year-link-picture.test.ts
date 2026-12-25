@@ -13,7 +13,7 @@ const remove = vi.fn(async () => true);
 const link = 'Kq7ZtB2mXw9RfHdN4s';
 const kept: string[] = [];
 const ask = (owner: unknown, account: unknown = { address, username: 'ada' }) =>
-  handleYearShareImage(new Request(`https://riftn.com/_og/year/v5/${link}/2026.png`), env, ctx, link, '2026', async () => owner, async () => account, undefined);
+  handleYearShareImage(new Request(`https://riftn.com/_og/year/v6/${link}/2026.png`), env, ctx, link, '2026', async () => owner, async () => account, undefined);
 
 describe('the link picture of a year', () => {
   beforeEach(() => {

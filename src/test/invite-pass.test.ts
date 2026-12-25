@@ -74,6 +74,7 @@ describe("Personal invite artwork", () => {
       const svg = renderInviteSvg(profile, layout, {
         logo: "mark", avatar: "portrait.png", banner: "cover.jpg",
         badges: [{ kind: "staking", name: "Crab", bounds: [0, 0, 128, 128], canvas: 128, uri: "crab.png" }],
+        measure: (text: string) => text.length * 20,
       });
       expect(svg).toContain('font-family="Manrope"');
       expect(svg).toContain('xlink:href="mark"');

@@ -33,8 +33,7 @@ import Download from "@/components/ui/cut-icons/download";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import qrcode from "qrcode-generator";
 import { SEOHead } from "@/components/SEOHead";
-import { BadgeIcon } from "@/components/app/BadgeIcon";
-import { VERIFIED_BADGE_SIZE } from "@/lib/badge-poster-bounds";
+import { NameBadge } from "@/components/app/NameBadge";
 import { VerifiedBadge } from "@/components/app/VerifiedBadge";
 import { useDeHubProfile } from "@/hooks/use-dehub-profile";
 import { AFFILIATE_COMMISSION_PCT, AFFILIATE_L1_COMMISSION_PCT, AFFILIATE_L2_COMMISSION_PCT, DEFAULT_AFFILIATE_LANDING, AFFILIATE_CTA_PRESETS, MAX_AFFILIATE_LANDING_CTAS, isSafeLandingDestination, joinedPercent, loadAffiliateStats, ownLandingMessage, saveAffiliateLanding, type AffiliateLandingCustomization, type AffiliateLandingCta, type AffiliateStats, type AffiliateReferralEntry } from "@/lib/affiliate";
@@ -538,9 +537,9 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               <span>{_copy("copy.5601cb6b373b", { defaultValue: "Affiliate wallet: " })}</span>
               <code className="font-mono">{wallet.slice(0, 6)}…{wallet.slice(-4)}</code>
               {displayName ? (
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-baseline gap-1">
                   <span>· {displayName}</span>
-                  <BadgeIcon badgeBalance={badgeBalance ?? undefined} username={username} className="w-[1em] h-[1em]" />
+                  <NameBadge address={wallet} badgeBalance={badgeBalance ?? undefined} username={username} />
                 </span>
               ) : null}
             </p>
@@ -816,14 +815,14 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
       </Avatar>
 
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-baseline gap-1">
           {isLoading && !profile ? (
             <Skeleton className="h-4 w-28" />
           ) : (
             <span className="font-medium text-white truncate">{name}</span>
           )}
+          <NameBadge address={entry.address} badgeBalance={profile?.badgeBalance ?? undefined} username={username} />
           {profile?.verified && <VerifiedBadge />}
-          <BadgeIcon artworkSize={profile?.verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={profile?.badgeBalance ?? undefined} username={username} className="w-[1em] h-[1em]" />
         </div>
         <div className="text-xs text-white/45 truncate">
           {username ? `@${username}` : ''}

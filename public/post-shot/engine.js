@@ -352,9 +352,9 @@ function play(ctx, x, y, size) {
 /* ── Blocks: each knows its height, then draws itself ─────────────────── */
 
 const SIZES = {
-  post: { avatar: 48, name: 19, handle: 15, badge: 21, gap: 12, text: { size: 18, line: 27, weight: 500 }, title: { size: 20, line: 28, weight: 700 }, radius: 14 },
-  comment: { avatar: 40, name: 17, handle: 14, badge: 19, gap: 12, text: { size: 17, line: 25, weight: 500 }, title: { size: 17, line: 25, weight: 700 }, radius: 12 },
-  quote: { avatar: 28, name: 15, handle: 13, badge: 17, gap: 9, text: { size: 16, line: 23, weight: 500 }, title: { size: 16, line: 23, weight: 700 }, radius: 10 },
+  post: { avatar: 48, name: 19, handle: 15, gap: 12, text: { size: 18, line: 27, weight: 500 }, title: { size: 20, line: 28, weight: 700 }, radius: 14 },
+  comment: { avatar: 40, name: 17, handle: 14, gap: 12, text: { size: 17, line: 25, weight: 500 }, title: { size: 17, line: 25, weight: 700 }, radius: 12 },
+  quote: { avatar: 28, name: 15, handle: 13, gap: 9, text: { size: 16, line: 23, weight: 500 }, title: { size: 16, line: 23, weight: 700 }, radius: 10 },
 };
 
 /** Cuts a name to its line; only names shorten, never what somebody wrote. */
@@ -375,8 +375,14 @@ function heading(ctx, theme, art, body, width, size, oneLine) {
       const room = width - size.avatar - size.gap;
       const badge = art.get(body.badge);
       const handle = body.handle ? `@${body.handle}` : '';
-      const badgeRoom = badge ? size.badge + 6 : 0;
       ctx.textBaseline = 'middle';
+      ctx.font = `700 ${size.name}px ${FAMILY}`;
+      // The server says where the badge goes for a capital one unit tall (src/lib/name-badge-layout.ts).
+      const capital = ctx.measureText('H');
+      const cap = capital.actualBoundingBoxAscent + capital.actualBoundingBoxDescent;
+      const spot = badge && body.badgeSpot;
+      const badgeGap = spot ? spot.gap * size.name : 0;
+      const badgeRoom = spot ? badgeGap + spot.width * cap : 0;
       ctx.font = `500 ${size.handle}px ${FAMILY}`;
       const handleWidth = oneLine && handle ? Math.min(ctx.measureText(handle).width, room * 0.45) + 8 : 0;
       ctx.font = `700 ${size.name}px ${FAMILY}`;
@@ -385,7 +391,7 @@ function heading(ctx, theme, art, body, width, size, oneLine) {
       const nameWidth = ctx.measureText(name).width;
       const nameY = oneLine ? y + size.avatar / 2 : y + size.avatar / 2 - size.handle * 0.72;
       ctx.fillText(name, left, nameY);
-      if (badge) fit(ctx, badge, left + nameWidth + 6, nameY - size.badge / 2 - 1, size.badge, size.badge);
+      if (spot) fit(ctx, badge, left + nameWidth + badgeGap + spot.x * cap, nameY + capital.actualBoundingBoxDescent + spot.y * cap, spot.size * cap, spot.size * cap);
       if (!handle) return;
       ctx.font = `500 ${size.handle}px ${FAMILY}`;
       ctx.fillStyle = theme.soft;

@@ -127,32 +127,57 @@ export function useToggleRsvp() {
 
   return useMutation({
     mutationKey: ['event-rsvp-write', walletAddress],
-    onMutate: async ({ eventId, status }) => {
+    onMutate: async ({ eventId, status, open }) => {
       const event = queryClient.getQueryData<CommunityEvent>(['event', eventId]) ??
         queryClient.getQueriesData<CommunityEvent[]>({ queryKey: ['events'] }).flatMap(([, rows]) => rows ?? []).find(row => row.id === eventId);
-      if (!walletAddress || !event || event.is_private || event.gate_fee > 0 || status === 'pending') return;
+      const openToAll = event ? !event.is_private && !(event.gate_fee > 0) : open;
+      if (!walletAddress || !openToAll || status === 'pending') return;
       const key = ['event-rsvp', eventId, walletAddress];
-      await Promise.all([queryClient.cancelQueries({ queryKey: key }), queryClient.cancelQueries({ queryKey: ['events'] }), queryClient.cancelQueries({ queryKey: ['event', eventId] })]);
-      const previous = queryClient.getQueryData<EventRsvp | null>(key);
+      const guestsKey = ['event-rsvps', eventId];
+      const me = walletAddress.toLowerCase();
+      await Promise.all([queryClient.cancelQueries({ queryKey: key }), queryClient.cancelQueries({ queryKey: guestsKey, exact: true }), queryClient.cancelQueries({ queryKey: ['events'] }), queryClient.cancelQueries({ queryKey: ['event', eventId] })]);
+      const guests = queryClient.getQueryData<EventRsvp[]>(guestsKey);
+      const guest = guests?.find(row => row.wallet_address.toLowerCase() === me);
+      const own = queryClient.getQueryData<EventRsvp | null>(key);
+      const previous = own === undefined && guests ? guest ?? null : own;
       // Unknown prior status cannot safely determine the count delta.
       if (previous === undefined) return;
-      const counts = {
+      const counts = event && {
         going_count: Math.max(0, event.going_count + Number(status === 'going') - Number(previous?.status === 'going' || previous?.status === 'approved')),
         interested_count: Math.max(0, event.interested_count + Number(status === 'interested') - Number(previous?.status === 'interested')),
       };
-      queryClient.setQueryData(key, status === 'remove' ? null : { ...previous, event_id: eventId, wallet_address: walletAddress.toLowerCase(), status });
-      queryClient.setQueriesData<CommunityEvent[]>({ queryKey: ['events'] }, rows => rows?.map(row => row.id === eventId ? { ...row, ...counts } : row));
-      queryClient.setQueryData<CommunityEvent>(['event', eventId], row => row ? { ...row, ...counts } : row);
-      return { key, previous, event };
+      queryClient.setQueryData(key, status === 'remove' ? null : { ...previous, event_id: eventId, wallet_address: me, status });
+      queryClient.setQueryData<EventRsvp[]>(guestsKey, rows => rows && (status === 'remove'
+        ? rows.filter(row => row.wallet_address.toLowerCase() !== me)
+        : guest
+          ? rows.map(row => row.wallet_address.toLowerCase() === me ? { ...row, status } : row)
+          : [...rows, { id: `mine-${eventId}`, event_id: eventId, wallet_address: me, status, created_at: new Date().toISOString() }]));
+      if (counts) {
+        queryClient.setQueriesData<CommunityEvent[]>({ queryKey: ['events'] }, rows => rows?.map(row => row.id === eventId ? { ...row, ...counts } : row));
+        queryClient.setQueryData<CommunityEvent>(['event', eventId], row => row ? { ...row, ...counts } : row);
+      }
+      return { key, previous, event, guestsKey, guest, me };
     },
     onError: (_error, { eventId }, context) => {
+      toast.error(_translateCopy('events.rsvpFailed', { defaultValue: 'Could not update RSVP' }));
       if (!context) return;
       queryClient.setQueryData(context.key, context.previous);
-      const counts = { going_count: context.event.going_count, interested_count: context.event.interested_count };
+      queryClient.setQueryData<EventRsvp[]>(context.guestsKey, rows => {
+        const others = rows?.filter(row => row.wallet_address.toLowerCase() !== context.me);
+        return others && context.guest ? [...others, context.guest].sort((a, b) => a.created_at.localeCompare(b.created_at)) : others;
+      });
+      const { event } = context;
+      if (!event) return;
+      const counts = { going_count: event.going_count, interested_count: event.interested_count };
       queryClient.setQueriesData<CommunityEvent[]>({ queryKey: ['events'] }, rows => rows?.map(row => row.id === eventId ? { ...row, ...counts } : row));
       queryClient.setQueryData<CommunityEvent>(['event', eventId], row => row ? { ...row, ...counts } : row);
     },
-    mutationFn: async ({ eventId, status }: { eventId: string; status: 'going' | 'interested' | 'pending' | 'remove' }) => {
+    mutationFn: async ({ eventId, status }: {
+      eventId: string;
+      status: 'going' | 'interested' | 'pending' | 'remove';
+      /** The caller knows the event is public and free, so the answer can show before the event itself is loaded. */
+      open?: boolean;
+    }) => {
       if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
       const addr = walletAddress.toLowerCase();
 

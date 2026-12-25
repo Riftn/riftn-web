@@ -1,6 +1,7 @@
 import { liveShareState, saysOnlyLive } from './live-share-copy.js';
+import { nameBadgesWidth, nameWithBadges, roughRuler } from './name-badges.js';
 
-export const POST_CARD_VERSION = 'v9';
+export const POST_CARD_VERSION = 'v10';
 export const POST_CARD_TTL = 300;
 const ORIGIN = 'https://riftn.com';
 const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
@@ -352,35 +353,21 @@ export function monolithFrame({ backdrop, scrim = true, logo, tag, live }) {
   ${tag ? cornerTag(tag, live) : ''}`;
 }
 
-/** Author chip: face, name with profile badges, handle. Returns svg and its right edge. */
-function authorChip(data, avatar, badges, room = 250) {
-  const x = M.x, y = M.footY;
+/** Author chip: face, name with its badges, handle. Returns svg and its right edge. */
+function authorChip(data, avatar, badges, measure, room) {
+  const x = M.x, y = M.footY, left = x + 78;
   const initials = Array.from(data.author).slice(0, 2).join('').toUpperCase();
-  const name = wrapBold(data.author, 24, room, 1)[0] || data.handle;
-  const { svg: badgeArt, end: at } = profileBadgeRow(badges, x + 78 + textWidth(name, 24) * BOLD + 6, y);
-  const handle = data.handle ? wrapPostText(`@${data.handle}`, 19, room, 1)[0] : '';
-  const script = ARABIC.test(name + initials) ? ' font-family="Noto Sans Arabic"' : '';
+  const name = nameWithBadges({
+    name: drawableText(data.author).trim() || data.handle, badges, measure, x: left, baseline: y - 5, size: 24,
+    room: room - 78 - nameBadgesWidth(badges, 24), attrs: ' fill="#f4f4f6"',
+  });
+  const handle = data.handle ? wrapPostText(`@${data.handle}`, 19, 250, 1)[0] : '';
+  const script = ARABIC.test(initials) ? ' font-family="Noto Sans Arabic"' : '';
   const face = avatar
     ? `<rect x="${x}" y="${y - 32}" width="64" height="64" rx="16" fill="#25262c"/><image x="${x}" y="${y - 32}" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#face)" xlink:href="${avatar}"/>`
     : `<rect x="${x}" y="${y - 32}" width="64" height="64" rx="16" fill="#25262c" stroke="#5d5f69"/><text x="${x + 32}" y="${y + 8}" text-anchor="middle"${script} font-size="23" fill="#dedee3">${escape(initials)}</text>`;
-  const svg = `<g data-author="">${face}<text x="${x + 78}" y="${y - 5}"${script} font-size="24" font-weight="700" fill="#f4f4f6">${escape(name)}</text>${badgeArt}${handle ? `<text x="${x + 78}" y="${y + 22}" font-size="19" fill="#b4b6bf">${escape(handle)}</text>` : ''}</g>`;
-  return { svg, end: Math.max(at, x + 78 + textWidth(handle, 19)) };
-}
-
-export function profileBadgeRow(badges, at, y) {
-  const badgeArt = badges.map((badge) => {
-    const left = at;
-    if (badge.kind === 'new') {
-      at += 54;
-      return `<g data-profile-badge="New"><rect x="${left}" y="${y - 26}" width="48" height="20" rx="5" fill="#000" fill-opacity=".4" stroke="#fff" stroke-opacity=".3"/><text x="${left + 9}" y="${y - 11}" font-size="12" fill="#e2e3e8">New</text></g>`;
-    }
-    const h = 20;
-    const w = h * (badge.bounds[2] - badge.bounds[0]) / (badge.bounds[3] - badge.bounds[1]);
-    at += w + 5;
-    const [l, t, r, b] = badge.bounds;
-    return `<svg data-profile-badge="${escape(badge.name)}" x="${left}" y="${y - 27}" width="${w}" height="${h}" viewBox="${l} ${t} ${r - l} ${b - t}" overflow="visible"><image width="${badge.canvas}" height="${badge.canvas}" xlink:href="${badge.uri}"/></svg>`;
-  }).join('');
-  return { svg: badgeArt, end: at };
+  const svg = `<g data-author="">${face}${name.svg}${handle ? `<text x="${left}" y="${y + 22}" font-size="19" fill="#b4b6bf">${escape(handle)}</text>` : ''}</g>`;
+  return { svg, end: Math.max(name.end, left + textWidth(handle, 19)) };
 }
 
 /** Width over height of a JPEG or PNG data URI; 0 when it cannot be read. */
@@ -422,7 +409,7 @@ function renderPicture(uri, column, video) {
  * A post's card. Pass `media` (the post's picture as a data URI) to stand it
  * beside the words; without it a media post falls back to its words.
  */
-export function renderPostCardSvg(data, { logo, avatar = '', badges = [], media = '', backdrop = '' }) {
+export function renderPostCardSvg(data, { logo, avatar = '', badges = [], media = '', backdrop = '', measure = roughRuler }) {
   const showMedia = !!(media && data.media);
   const live = data.live;
   // `pureglo is live` under a finished stream would be wrong: it says whose stream it was instead.
@@ -452,7 +439,8 @@ export function renderPostCardSvg(data, { logo, avatar = '', badges = [], media 
   const stats = [[data.likes, 'likes'], [data.comments, 'comments'], [data.views, 'views'], ...(data.tips ? [[data.tips, 'tips']] : [])].filter(([value]) => value > 0);
   // The footer ends where the picture (or the button) begins; counts that would cross it lose the last ones first.
   const edge = showMedia ? M.x + column.copy : M.right - Math.ceil(textWidth(cta, 19) * BOLD) - 98;
-  const author = authorChip(data, avatar, badges, showMedia ? 210 : 250);
+  // The name comes first: it takes what it needs up to most of the footer, and the counts share what is left.
+  const author = authorChip(data, avatar, badges, measure, Math.min(500, edge - M.x));
   let row = statRow(stats, author.end + 32, M.footY);
   while (stats.length && row.end > edge) { stats.pop(); row = statRow(stats, author.end + 32, M.footY); }
   return `${monolithFrame({ backdrop: picture, scrim: !showMedia, logo, tag, live: live === 'live' })}
@@ -468,7 +456,7 @@ export function renderPostCardSvg(data, { logo, avatar = '', badges = [], media 
 </svg>`;
 }
 
-export const PROFILE_CARD_VERSION = 'v5';
+export const PROFILE_CARD_VERSION = 'v6';
 const PROFILE_HANDLE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/;
 
 export function profileShareImageUrl(handle) {
@@ -509,10 +497,15 @@ export function applyProfileShareImage(html, account) {
 
 
 /** A profile card: the face stands whole and bright on the right, name and handle on the left column. */
-export function renderProfileCardSvg(data, { logo, avatar = '', backdrop = '' }) {
+export function renderProfileCardSvg(data, { logo, avatar = '', backdrop = '', badges = [], measure = roughRuler }) {
   const column = avatar ? 550 : 1040;
-  const size = [96, 84, 72].find((s) => wrapBold(data.name, s, column, 1)[0] === data.name) || 64;
-  const lines = wrapBold(data.name, size, column, 3);
+  const name = drawableText(data.name).replace(/\s+/g, ' ').trim() || data.handle;
+  const tight = ' letter-spacing="-2"';
+  const room = (at) => column - nameBadgesWidth(badges, at);
+  const whole = [96, 84, 72, 64].find((at) => measure(name, `font-size="${at}" font-weight="700"${ARABIC.test(name) ? ' font-family="Noto Sans Arabic"' : ''}${tight}`) <= room(at));
+  const size = whole || 64;
+  // A name on several lines keeps room after the last one, where its badges sit.
+  const lines = whole ? [name] : wrapBold(name, size, room(size), 3);
   const handleY = M.bottom;
   const nameY = handleY - 54 - (lines.length - 1) * Math.ceil(size * 1.02);
   const face = avatar
@@ -524,7 +517,8 @@ export function renderProfileCardSvg(data, { logo, avatar = '', backdrop = '' })
   return `${monolithFrame({ backdrop: back, scrim: false, logo })}
   <g font-family="Manrope" font-weight="500">
     ${face}
-    ${textLines(lines, M.x, nameY, size, Math.ceil(size * 1.02), '#ffffff', 700, ' letter-spacing="-2"')}
+    ${textLines(lines.slice(0, -1), M.x, nameY, size, Math.ceil(size * 1.02), '#ffffff', 700, tight)}
+    ${nameWithBadges({ name: lines.at(-1), badges, measure, x: M.x, baseline: handleY - 54, size, room: room(size), attrs: `${tight} fill="#ffffff"` }).svg}
     <text x="${M.x}" y="${handleY}" font-size="32" fill="#d2d3da">${escape(wrapPostText(`@${data.handle}`, 32, column, 1)[0])}</text>
     <text x="${M.x}" y="${M.footY + 9}" font-size="26" font-weight="700" fill="#ffffff">${escape(facts || 'riftn.com')}</text>
     ${avatar ? '' : ctaPill('Follow on Riftn', M.footY)}

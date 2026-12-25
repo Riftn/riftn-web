@@ -7,7 +7,8 @@
  * so no menu can turn it into a picture by mistake.
  */
 import { publicThreadAllowed, postCardMedia } from './post-share-card.js';
-import { publicPollResult, publicProfileBadges } from './post-share-details.js';
+import { premiumTicks, publicPollResult, publicProfileBadges } from './post-share-details.js';
+import { BADGE_GAP, placeNameBadge } from '../src/lib/name-badge-layout.ts';
 
 const API = 'https://api.dehub.io/api';
 const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
@@ -36,14 +37,18 @@ function storageUrl(raw, folder) {
   } catch { return ''; }
 }
 
-function person(user, price) {
-  const badge = publicProfileBadges(user, null, price).find((entry) => entry.kind === 'staking');
+const walletOf = (value) => String(value || '').toLowerCase();
+
+function person(user, wallet, { price, ticks }) {
+  const badge = publicProfileBadges(user, null, price, false, ticks.includes(walletOf(wallet)))[0];
   const handle = String(user?.username || '').replace(/^@/, '');
   return {
     name: shotText(user?.displayName) || handle || 'Riftn',
     handle,
     avatar: storageUrl(user?.avatarImageUrl, '/avatars/'),
-    badge: badge ? `/brand/share-badges/${badge.slug}.png` : '',
+    badge: !badge ? '' : badge.kind === 'tick' ? '/brand/premium-tick.svg' : `/brand/share-badges/${badge.slug}.png`,
+    // Where it goes for a capital one unit tall, from the end of the name and its baseline.
+    ...(badge ? { badgeSpot: { ...placeNameBadge(badge, 1, 0, 0), gap: BADGE_GAP } } : {}),
   };
 }
 
@@ -62,7 +67,7 @@ function postMedia(post) {
   return cover ? [{ url: cover.url, ...(AUDIO_TYPES.includes(post.postType) ? { play: true } : {}) }] : [];
 }
 
-function postBody(post, price) {
+function postBody(post, look) {
   const title = shotText(post.title) || shotText(post.name);
   const text = shotText(post.description);
   const author = person({
@@ -70,22 +75,25 @@ function postBody(post, price) {
     displayName: post.minterDisplayName || post.minterUser?.displayName,
     username: post.mintername || post.minterUsername || post.minterUser?.username,
     avatarImageUrl: post.minterAvatarUrl || post.minterUser?.avatarImageUrl,
-  }, price);
+  }, post.minter, look);
   // Older posts repeat their opening words as the title.
   const repeated = title && text.replace(/\s+/g, ' ').startsWith(title.replace(/(?:\.{3}|…)$/, '').replace(/\s+/g, ' '));
   return { ...author, title: repeated ? '' : title, text, media: postMedia(post) };
 }
 
-function commentBody(comment, price) {
+function commentBody(comment, look) {
+  const user = comment.user || comment.writor;
   const image = storageUrl(comment.imageUrl);
   return {
-    ...person(comment.user || comment.writor, price),
+    ...person(user, commentWallet(comment), look),
     title: '',
     text: shotText(comment.content),
     media: image ? [{ url: image }] : [],
     voice: !!(comment.voiceNote || comment.audioUrl || comment.voiceUrl) || undefined,
   };
 }
+
+const commentWallet = (comment) => comment.address || comment.user?.address || comment.writor?.address;
 
 /** Open to everyone, by the post's own settings and its author's private-account switch. */
 const shown = (post) => publicThreadAllowed(post) && post.minterUser?.isPrivate !== true;
@@ -138,15 +146,16 @@ export async function handlePostShot(request, tokenId, commentId, fetchRecord, {
     ]);
     if (!thread) return reply({ error: 'unavailable' }, 404);
 
-    const scale = badgePrice?.prices?.DHB;
+    const ticks = await premiumTicks([post.minter, quoted?.minter, ...thread.map(commentWallet)]) ?? [];
+    const look = { price: badgePrice?.prices?.DHB, ticks };
     const data = {
       tokenId,
       post: {
-        ...postBody(post, scale),
-        ...(post.isQuotePost ? { quote: quoted && shown(quoted) ? postBody(quoted, scale) : { gone: true } } : {}),
+        ...postBody(post, look),
+        ...(post.isQuotePost ? { quote: quoted && shown(quoted) ? postBody(quoted, look) : { gone: true } } : {}),
         poll: publicPollResult(poll?.status !== false ? poll?.result : null, tokenId) || undefined,
       },
-      comments: thread.map((comment) => commentBody(comment, scale)),
+      comments: thread.map((comment) => commentBody(comment, look)),
       emoji: {},
     };
     const words = JSON.stringify([data.post, data.comments]);

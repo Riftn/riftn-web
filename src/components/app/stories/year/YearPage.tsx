@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, MessageCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { NameBadgeStill } from '@/components/app/NameBadgeStill';
 import Repeat2 from '@/components/ui/cut-icons/repost';
 import wordmark from '@/assets/riftn-wordmark-white.png';
 import { badgeImage } from '@/lib/staking-badges';
@@ -36,7 +37,7 @@ function Face({ src, ...rest }: { src: string | null } & React.HTMLAttributes<HT
 
 /** A name with its badge. A long one is cut short before the badge is. */
 function Named({ name, badge }: { name: string; badge?: string | null }) {
-  return badge ? <span data-year-named><span>{name}</span><img data-year-tick src={badge} alt="" draggable={false} /></span> : <>{name}</>;
+  return badge ? <span data-year-named><span>{name}</span><NameBadgeStill src={badge} /></span> : <>{name}</>;
 }
 
 /** How much wider a badge makes a big name, in characters. */
@@ -79,7 +80,7 @@ function Decode({ text, wait = 0 }: { text: string; wait?: number }) {
 function Said({ text, wait, name, badge }: { text: string; wait: number; name: string; badge?: string | null }) {
   const spot = badge ? badgeSpot(text, name) : null;
   if (!spot) return <Decode text={text} wait={wait} />;
-  return <><Decode text={spot[0]} wait={wait} />{'\u2060'}<img data-year-tick src={badge!} alt="" draggable={false} />{spot[1] && <Decode text={spot[1]} wait={wait} />}</>;
+  return <><Decode text={spot[0]} wait={wait} />{'\u2060'}<span data-year-tick><NameBadgeStill src={badge} /></span>{spot[1] && <Decode text={spot[1]} wait={wait} />}</>;
 }
 
 /** A small number running up to where it lands. */
@@ -291,7 +292,7 @@ export function YearPage({ slide, name, badge, face, year, onReady }: {
         <>
           <div data-year-card-who>
             <Face src={face ?? null} />
-            <b>{name}</b>{slide.tier && <img data-tier src={badge ?? badgeImage(slide.tier) ?? undefined} alt={tierLabel(slide.tier)} draggable={false} />}
+            <b><Named name={name} badge={badge ?? (slide.tier && badgeImage(slide.tier))} /></b>
             <img data-wordmark src={wordmark} alt="Riftn" draggable={false} />
           </div>
           {slide.stats.length > 0 && (
@@ -309,6 +310,14 @@ export function YearPage({ slide, name, badge, face, year, onReady }: {
   const [said, shown] = page();
   // In a wide window the button stands with the words it belongs to, not in a far corner.
   const seat = useRef<HTMLDivElement>(null);
+  // The viewer's own bars and buttons dress for the year. Said with an attribute:
+  // the same thing asked with `:has()` made every post in the feed behind restyle.
+  useLayoutEffect(() => {
+    const page = seat.current?.closest<HTMLElement>('[data-sv-page]');
+    const around = [page, page?.closest<HTMLElement>('[data-story-viewer]')];
+    around.forEach(el => el?.setAttribute('data-year-on', slide.type));
+    return () => around.forEach(el => el?.removeAttribute('data-year-on'));
+  }, [slide.type]);
   useLayoutEffect(() => {
     const el = seat.current;
     const frame = el?.closest<HTMLElement>('[data-sv-page]');
