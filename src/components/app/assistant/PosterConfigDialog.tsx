@@ -111,11 +111,9 @@ const FEATURE_GROUPS: { group: string; groupLabel: string; items: { value: strin
     items: [
       { value: 'dhb-staking', get label() { return _translateCopy("copy.0039cdece89a", { defaultValue: "Token staking (Base)" }); }, blurb: 'Stake tokens, earn rewards' },
       { value: 'lp-farming', get label() { return _translateCopy("copy.ffd397381778", { defaultValue: "LP farming" }); }, blurb: 'Provide liquidity, earn yield' },
-      { value: 'token-bridge', get label() { return _translateCopy("copy.5441d9dc54f6", { defaultValue: "Token bridge" }); }, blurb: 'BNB ↔ Base cross-chain' },
       { value: 'governance', get label() { return _translateCopy("copy.7e9ecb6a5eff", { defaultValue: "Governance" }); }, blurb: 'On-chain proposals & voting' },
       { value: 'token-utility', get label() { return _translateCopy("copy.e3e81d3d76cf", { defaultValue: "Token utility" }); }, blurb: 'Fees, boosts, gating, tipping' },
       { value: 'fiat-onramp', get label() { return _translateCopy("copy.6818215dba2d", { defaultValue: "Fiat on-ramp" }); }, blurb: 'Card → USDC → tokens' },
-      { value: 'fiat-offramp', get label() { return _translateCopy("copy.b295e355b543", { defaultValue: "Fiat off-ramp" }); }, blurb: 'Token-to-cash conversion' },
       { value: 'uniswap-swap', get label() { return _translateCopy("copy.831e71a8e8c6", { defaultValue: "In-app swap" }); }, blurb: 'Uniswap V3, one click' },
       { value: 'wallet', get label() { return _translateCopy("copy.e54d786a7b76", { defaultValue: "Cross-chain wallet" }); }, blurb: 'BNB + Base aggregated' },
     ],
@@ -204,7 +202,6 @@ function detectFeatures(prompt: string): string[] {
   if (/\b(staking|stake dhb)\b/.test(lower)) hits.push('dhb-staking');
   if (/\bai (toolkit|tools?|assistant|agent)\b/.test(lower)) hits.push('ai-toolkits');
   if (/\b(ad|advertis)/.test(lower)) hits.push('ad-stack');
-  if (/\b(off[- ]?ramp|fiat)\b/.test(lower)) hits.push('fiat-offramp');
   if (/\bsdk|developer\b/.test(lower)) hits.push('sdks');
   if (/\bmulti[- ]?post|cross[- ]?post\b/.test(lower)) hits.push('multi-posting');
   if (/\bstream(ing)?\b/.test(lower)) hits.push('streaming');

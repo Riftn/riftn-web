@@ -77,7 +77,6 @@ const LiveStudioPage = lazyWithRetry(() => import('@/pages/app/LiveStudioPage'))
 const PlannedPage = lazyWithRetry(() => import('@/pages/app/PlannedPage'));
 const FeedbackPage = lazyWithRetry(() => import('@/pages/app/FeedbackPage'));
 const StakingPage = lazyWithRetry(() => import('@/pages/app/StakingPage'));
-const BridgePage = lazyWithRetry(() => import('@/pages/app/BridgePage'));
 const Top100CryptosPage = lazyWithRetry(() => import('@/pages/app/Top100CryptosPage'));
 const CommunitiesPage = lazyWithRetry(() => import('@/pages/app/CommunitiesPage'));
 const EventsPage = lazyWithRetry(() => import('@/pages/app/EventsPage'));
@@ -135,7 +134,6 @@ const CACHED_PAGES: CachedPageConfig[] = [
   { key: 'planned', path: ['/app/planned', '/planned'], component: PlannedPage, skeleton: withPageBones('planned', GenericPageSkeleton) },
   { key: 'feedback', path: ['/feedback', '/app/feedback'], component: FeedbackPage, skeleton: withPageBones('feedback', GenericPageSkeleton) },
   { key: 'stake', path: ['/app/stake', '/stake'], component: StakingPage, skeleton: withPageBones('stake', GenericPageSkeleton) },
-  { key: 'bridge', path: ['/app/bridge', '/bridge'], component: BridgePage, skeleton: withPageBones('bridge', GenericPageSkeleton) },
   { key: 'top-100', path: ['/app/top-100', '/top-100'], component: Top100CryptosPage, skeleton: withPageBones('top-100', LeaderboardSkeleton) },
   { key: 'communities', path: ['/app/communities', '/communities'], component: CommunitiesPage, skeleton: withPageBones('communities', GenericPageSkeleton) },
   { key: 'events', path: ['/app/events', '/events'], component: EventsPage, skeleton: withPageBones('events', GenericPageSkeleton) },

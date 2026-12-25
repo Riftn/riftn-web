@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { annex } from './floor';
 import { airy, matte } from './kit';
 import { mark } from './mark';
 
@@ -19,7 +20,7 @@ function add(scene: T.Object3D, shape: T.BufferGeometry, material: T.Material) {
   return mesh;
 }
 /** The right-hand half of the dome, from the floor up to the top. Wide enough that no frame reaches the glass at the back. */
-const dome: [x: number, y: number][] = [[7.2, 0], [8.1, 1.5], [8.1, 4.1], [7.35, 6.3], [5.3, 8.1], [2.1, 9]];
+export const dome: [x: number, y: number][] = [[7.2, 0], [8.1, 1.5], [8.1, 4.1], [7.35, 6.3], [5.3, 8.1], [2.1, 9]];
 const [[foot], [sill]] = dome, [crown, roof] = dome[dome.length - 1];
 /** Where the roof is above a point this far from the middle. */
 export const ceiling = (x: number) => {
@@ -31,8 +32,10 @@ export const ceiling = (x: number) => {
 
 /** The building: a glass dome above the city, on slim frames with light in them, open to the stars. */
 export function station(scene: T.Object3D, { part, glow }: Tools) {
-  const under = add(scene, new T.PlaneGeometry(16.4, 19.6), new T.MeshBasicMaterial({ color: 0x060b13 }));
-  under.rotation.x = -Math.PI / 2; under.position.y = -0.03;
+  // Four bays to the door and five to the back.
+  const bays = 4 + Math.round(annex / 2.4), middle = -annex / 2, long = 19.4 + annex;
+  const under = add(scene, new T.PlaneGeometry(16.4, 19.6 + annex), new T.MeshBasicMaterial({ color: 0x060b13 }));
+  under.rotation.x = -Math.PI / 2; under.position.set(0, -0.03, middle);
   const points = [...dome.map(([x, y]) => [-x, y]), ...[...dome].reverse()];
   const outline = (grow: number) => points.map(([x, y]) => new T.Vector2(x + Math.sign(x) * grow, y ? y + grow * (y > 7 ? 1 : 0) : -0.2));
   const hull = matte(0x2a3240, 0.38, 0.72), pale = matte(0xaab3c1, 0.32, 0.25), frames: T.BufferGeometry[] = [], rims: T.BufferGeometry[] = [], lines: T.BufferGeometry[] = [];
@@ -42,15 +45,15 @@ export function station(scene: T.Object3D, { part, glow }: Tools) {
     solid.translate(0, 0, z - depth / 2);
     return solid;
   };
-  for (let i = -4; i <= 4; i++) {
+  for (let i = -bays; i <= 4; i++) {
     const z = i * 2.4;
     frames.push(frame(0.3, 0, 0.42, z)); rims.push(frame(0.02, -0.13, 0.2, z)); lines.push(frame(-0.125, -0.15, 0.05, z));
   }
   add(scene, mergeGeometries(frames), hull); add(scene, mergeGeometries(rims), pale); add(scene, mergeGeometries(lines), light());
   const windows: T.BufferGeometry[] = [];
-  for (let i = -4; i < 4; i++) windows.push(new T.PlaneGeometry(crown * 2, 1.95).rotateX(Math.PI / 2).translate(0, roof, i * 2.4 + 1.2));
+  for (let i = -bays; i < 4; i++) windows.push(new T.PlaneGeometry(crown * 2, 1.95).rotateX(Math.PI / 2).translate(0, roof, i * 2.4 + 1.2));
   for (const s of [-1, 1]) {
-    for (let i = -4; i < 4; i++) {
+    for (let i = -bays; i < 4; i++) {
       const z = i * 2.4 + 1.2;
       // Hull below the window, stepped like armour, with a slot of light.
       part(s * (foot + 0.45), 0.55, z, 0.16, 1.24, 1.9, 0x2a3240, false, 'box', 0, 0, s * -0.49);
@@ -62,22 +65,22 @@ export function station(scene: T.Object3D, { part, glow }: Tools) {
       }
     }
     // Pipes and rails that run the length of the deck.
-    part(s * (foot - 0.4), 0.09, 0, 0.5, 0.16, 19.4, 0x2a3240); part(s * (foot - 0.67), 0.12, 0, 0.03, 0.05, 19.4, 0xf6f8ff, true);
-    part(s * (sill - 0.27), 1.52, 0, 0.09, 19.4, 0.09, 0xc4cad3, false, 'tube', Math.PI / 2);
-    for (const [x, y] of [dome[3], dome[4], dome[5]]) part(s * (x + 0.06), y + 0.06, 0, 0.1, 19.4, 0.1, 0x2a3240, false, 'tube', Math.PI / 2);
-    part(s * 0.8, 0.012, 0, 0.12, 0.012, 19, 0x2a3240); part(s * 0.8, 0.02, 0, 0.03, 0.008, 19, 0xf6f8ff, true);
-    for (let j = 0; j < 10; j++) part(s * 0.62, 0.014, j * 1.9 - 8.6, 0.16, 0.008, 0.5, 0xf6f8ff, true, 'box', 0, s * 0.6);
+    part(s * (foot - 0.4), 0.09, middle, 0.5, 0.16, long, 0x2a3240); part(s * (foot - 0.67), 0.12, middle, 0.03, 0.05, long, 0xf6f8ff, true);
+    part(s * (sill - 0.27), 1.52, middle, 0.09, long, 0.09, 0xc4cad3, false, 'tube', Math.PI / 2);
+    for (const [x, y] of [dome[3], dome[4], dome[5]]) part(s * (x + 0.06), y + 0.06, middle, 0.1, long, 0.1, 0x2a3240, false, 'tube', Math.PI / 2);
+    part(s * 0.8, 0.012, middle, 0.12, 0.012, long - 0.4, 0x2a3240); part(s * 0.8, 0.02, middle, 0.03, 0.008, long - 0.4, 0xf6f8ff, true);
+    for (let j = -1; j < 10; j++) part(s * 0.62, 0.014, j * 1.9 - 8.6, 0.16, 0.008, 0.5, 0xf6f8ff, true, 'box', 0, s * 0.6);
   }
   // The two ends of the hall: the same armour and rail as the sides, and glass above it.
   for (const s of [-1, 1]) {
-    const z = s * 9.32;
+    const z = s > 0 ? 9.32 : -9.32 - annex;
     for (let i = -3; i <= 3; i++) {
       if (s > 0 && !i) continue;
       part(i * 2.12, 0.55, z, 1.98, 1.24, 0.16, 0x2a3240, false, 'box', s * 0.3); part(i * 2.12, 0.36, z - s * 0.19, 1.6, 0.62, 0.1, 0xaab3c1, false, 'box', s * 0.3); part(i * 2.12, 0.8, z - s * 0.13, 1.6, 0.03, 0.02, 0xf6f8ff, true, 'box', s * 0.3);
     }
     part(0, 0.09, z - s * 0.3, 14.4, 0.16, 0.4, 0x2a3240); part(0, 0.12, z - s * 0.51, 14.4, 0.05, 0.03, 0xf6f8ff, true);
     part(0, 1.32, z, 15.4, 0.09, 0.09, 0xc4cad3);
-    windows.push(new T.ShapeGeometry(new T.Shape(outline(0))).translate(0, 0, s * 9.6));
+    windows.push(new T.ShapeGeometry(new T.Shape(outline(0))).translate(0, 0, s > 0 ? 9.6 : -9.6 - annex));
   }
   // The way in: a round-shouldered airlock with the mark on its doors, and slim posts that carry the glass beside it.
   const front = 9.2, arch = (grow: number) => { const w = 1.32 + grow, h = 2.86 + grow, c = 0.5; return [[-w, 0], [-w, h - c], [-w + c, h], [w - c, h], [w, h - c], [w, 0]].map(([x, y]) => new T.Vector2(x, y)); };

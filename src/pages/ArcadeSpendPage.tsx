@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import { SEOHead } from '@/components/SEOHead';
 import { useAuth } from '@/contexts/AuthContext';
 import { spendAction, spendCreate, spendGet, spendList } from '@/lib/api/dehub/games';
@@ -340,7 +341,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
       )}
       {active && currentSeat && !currentSeat.out && (
         <button type="button" disabled={action.isPending} className={quiet}
-          onClick={() => { if (window.confirm(t('games.spend.confirmGiveUp'))) act({ name: 'give-up' }); }}>
+          onClick={async () => { if (await askConfirm(t('games.spend.confirmGiveUp'), { action: t('games.spend.giveUp'), danger: true })) act({ name: 'give-up' }); }}>
           {t('games.spend.giveUp')}
         </button>
       )}

@@ -217,7 +217,7 @@ html[data-theme="scroller"] {
       grid-area: 2 / 2; gap: 4px 24px;
       & > :is(button, div) { flex-direction: row; align-items: baseline; gap: 6px; min-height: 0; font-size: 16px; }
       & > :is(button, div) > span:first-child { font-size: 17px; font-weight: 800; }
-      & > :is(button, div) > span + span { font-size: 15px; color: var(--page-dim); }
+      & > :is(button, div) > span:nth-child(n+2) { font-size: 15px; color: var(--page-dim); }
     }
     & [data-media-profile="scroller"] [data-channel-controls] > [data-profile-actions] {
       grid-area: 3 / 2; margin-block: 4px;

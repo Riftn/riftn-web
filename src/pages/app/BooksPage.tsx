@@ -216,9 +216,9 @@ export default function BooksPage() {
       ))}
     </div>
   ) : tab === 'library' ? (
-    <PageEmpty icon="books" title={tx('emptyLibraryTitle')} body={tx('emptyLibraryBody')} action={<button type="button" data-kit-button="primary" onClick={() => setTab('foryou')}>{tx('browseBooks')}</button>} />
+    <PageEmpty icon="books" title={tx('emptyLibraryTitle')} action={<button type="button" data-kit-button="primary" onClick={() => setTab('foryou')}>{tx('browseBooks')}</button>} />
   ) : (
-    <PageEmpty icon="books" title={tx('emptyShelfTitle')} body={tx('emptyShelfBody')} action={<button type="button" data-kit-button="primary" onClick={publish}>{tx('publish')}</button>} />
+    <PageEmpty icon="books" title={tx('emptyShelfTitle')} action={<button type="button" data-kit-button="primary" onClick={publish}>{tx('publish')}</button>} />
   );
 
   const body = failed && !home ? (

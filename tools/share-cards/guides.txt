@@ -170,6 +170,7 @@ mint-posts-and-live-streams-card | How to mint a post or live stream on Riftn | 
 protect-your-live-community-card | Why live streams get removed | And how to protect your community | blog | shield
 riftn-vs-discord-vs-telegram-card | Riftn vs Discord vs Telegram | for community rewards | blog | handshake
 first-user-owned-social-network-card | The first truly user-owned social network |  | blog | handshake
+first-user-built-social-network-card | The first user-built social network | Owned by the public | blog | handshake
 blockchains-most-github-commits-december-2026-card | Blockchains With the Most GitHub Commits | December 2026 | blog | rocket
 open-source-projects-most-github-commits-december-2026-card | Open Source Projects With the Most GitHub Commits | December 2026 | blog | rocket
 most-active-crypto-projects-github-december-2026-card | Most Active Crypto Projects on GitHub | December 2026 Update | blog | chart-pie

@@ -2,6 +2,7 @@ import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
 import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, useWidthColumns, wideImagesColumnsFor } from '@/lib/feed-view-mode';
@@ -317,6 +318,7 @@ function EndlessScrollView({
   // the 'home' surface because the images tab is a home feed tab (it has no URL
   // of its own, it renders at /app), so it draws on inventory that already
   // exists rather than needing a new surface taught to the ads-serve function.
+  const holdPlace = useHoldFeedPlace();
   const { data: servedAdList = [] } = useServedAds('home', { count: 1 });
   const servedAd = servedAdList[0] ?? null;
 
@@ -379,7 +381,7 @@ function EndlessScrollView({
     // The scroll anchor is the first child, so space-y would hand the first
     // card a 12px top margin and the gap under the pill would double against
     // the home feed's. The card right after the anchor keeps no margin.
-    <div data-feed-root className={cn("p-2 sm:p-3 pt-0 sm:pt-0 space-y-3 relative [&>[data-scroll-anchor]+*]:!mt-0", wide && "md:mx-auto md:max-w-[46rem]")}>
+    <div ref={holdPlace} data-feed-root className={cn("p-2 sm:p-3 pt-0 sm:pt-0 space-y-3 relative [&>[data-scroll-anchor]+*]:!mt-0", wide && "md:mx-auto md:max-w-[46rem]")}>
       {/* Returning to the grid is the nav pill's left slot (it swaps its
           settings icon for a back arrow while this view is up), so there is no
           floating button over the feed. */}
@@ -603,7 +605,7 @@ export function ImagesFeed({
     <AppState
       icon={isError ? 'notifications' : 'images'}
       title={isError ? _translateCopy("copy.37c7145de50e", { defaultValue: "Images could not load" }) : _translateCopy("copy.0318e75932f9", { defaultValue: "No images yet" })}
-      description={isError ? _translateCopy("copy.0ab44d0aca8a", { defaultValue: "Try loading the image feed again." }) : _translateCopy("copy.ff00aefda574", { defaultValue: "Image posts will appear here." })}
+      description={isError ? _translateCopy("copy.0ab44d0aca8a", { defaultValue: "Try loading the image feed again." }) : undefined}
       kind={isError ? 'error' : 'empty'}
       size="page"
       primaryAction={isError ? { get label() { return _translateCopy("copy.d8b8392e2c54", { defaultValue: "Try again" }); }, onClick: () => refetch(), icon: <RefreshCw /> } : undefined}

@@ -16,7 +16,7 @@ export default function AssemblyReview({ state, session, changed, names, onPrevi
   const disabled = state.busy || changed;
   const label = (id: string) => { const c = [...state.media, ...state.sounds].find(c => c.id === id); return c ? names[c.mediaId] || t(c.kind === "image" ? "editor.app.photo" : c.kind === "audio" ? "editor.video.sound" : "editor.video.video") : id; };
   const errors = { selectMedia: "editor.video.emptyTimeline", limit: "editor.shots.hint", changed: "editor.agent.failed", failed: "common.somethingWentWrong", noMatch: "editor.assembly.noMatch", matchLimit: "editor.assembly.matchLimit", matchDuration: "editor.assembly.matchDuration", matchFailed: "editor.assembly.matchFailed" };
-  return <div className="space-y-3 rounded-xl border border-white/15 p-3 text-[11px] text-white">
+  return <div className="space-y-3 border-t border-white/10 py-3 text-[11px] text-white">
     <div className="font-semibold">{t("easyTrade.reviewTitle")} · {t("editor.video.video")}</div>
     <div className="text-white/60">{t("editor.export.duration", { value: Number.isFinite(assemblyDuration(state)) ? assemblyDuration(state).toFixed(2) : "—" })}</div>
     {(changed || state.error) && <p role="status" className="text-white/70">{t(changed ? "editor.agent.failed" : errors[state.error!])}</p>}

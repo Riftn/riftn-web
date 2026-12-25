@@ -231,9 +231,6 @@ export function FilmReviews({
         </ul>
       )}
 
-      {!isPending && !summary?.count && me && (
-        <p className="mt-4 text-sm text-zinc-600">{_copy("copy.8d3f31ff21cf", { defaultValue: "Be the first to review this." })}</p>
-      )}
     </section>
   );
 }

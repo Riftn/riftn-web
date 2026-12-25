@@ -46,3 +46,28 @@ it('paints a destination shell without rendering the outgoing feed again', () =>
     cancel.mockRestore();
   }
 });
+
+it('draws a plain page switch once, in the render that saw the new address', () => {
+  const destinationRender = vi.fn();
+  const drawn: string[] = [];
+  function Destination() { destinationRender(); return <main>Explore</main>; }
+  const routes = (location: { pathname: string }) => {
+    drawn.push(location.pathname);
+    return <Routes location={location}>
+      <Route path="/app" element={<main>Feed</main>} />
+      <Route path="/app/explore" element={<Destination />} />
+    </Routes>;
+  };
+  function App() {
+    const navigate = useNavigate();
+    return <>
+      <button onClick={() => navigate('/app/explore')}>Open</button>
+      <SurfaceTransition>{routes}</SurfaceTransition>
+    </>;
+  }
+  render(<MemoryRouter initialEntries={['/app']}><App /></MemoryRouter>);
+  fireEvent.click(screen.getByText('Open'));
+  expect(screen.getByText('Explore')).toBeTruthy();
+  expect(drawn).toEqual(['/app', '/app/explore']);
+  expect(destinationRender).toHaveBeenCalledOnce();
+});

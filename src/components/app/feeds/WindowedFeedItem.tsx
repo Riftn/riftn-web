@@ -236,7 +236,9 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
             // can arrive after the inline thread has replaced its anchor.
             || element.querySelector('[data-feed-split-anchor], [data-comments-inline]')
             || document.querySelector('[role="dialog"][data-state="open"], [aria-modal="true"]')) return;
-          height.current = gone;
+          // Its turn to go can come long after it left the screen: a translation
+          // or a caption may have changed its height since.
+          height.current ??= gone;
           setMounted(false);
         });
       },

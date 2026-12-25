@@ -5,7 +5,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { luck } from './luck';
-import { desks, nearby, table, tooClose, walkable, route } from './floor';
+import { desks, LEGAL, nearby, table, tooClose, walkable, route } from './floor';
 import { fitOut } from './atrium';
 import { redAlert, type Status } from './alarm';
 import { airBanner } from './banner';
@@ -21,6 +21,9 @@ import { BEAT, fixtures, LENGTH } from './lightshow';
 import { breaks, dances, person, type Move } from './people';
 import { hearing, voiceFrom } from './desk-sounds';
 import { visitors, type Spot } from './visitors';
+import { christmas } from './christmas';
+import { jumpers } from './jumpers';
+import { festive } from './season';
 import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
 
@@ -30,6 +33,7 @@ const looks=[
   {coat:'#2b5f86',trim:'#141c2c'},
   {coat:'#b4533c',trim:'#231a24'},
   {coat:'#6d7486',trim:'#181b28'},
+  {coat:'#0c0d11',trim:'#0a0b0e',shoe:'#0b0c0f',suit:true},
 ];
 
 type Report={proximity:(index:number)=>void;inspect:(index:number)=>void;
@@ -52,6 +56,7 @@ const SPARED='riftn.hqSpared';
 const front={x:0,z:glass.z+2.45+(glass.size-1)*2.8};
 
 export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) {
+  const xmas = festive();
   const compact = matchMedia('(pointer:coarse)').matches || innerWidth<780;
   // Less motion keeps your own view steady. The team still moves, or the room would look broken.
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -126,12 +131,12 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     },desk};
   });
   lamps.forEach(({light,desk})=>light(desk));
-  const {gloss,view}=fitOut(scene,sky,compact);
+  const {gloss,view}=fitOut(scene,sky,compact,xmas);
   const wall=workWall(scene,view.behind,compact);
   const banner=airBanner(scene), others=visitors(scene), tv=television(scene), thread=wisp(scene);
   lunchTable(scene);
   const people=desks.map(({x,z},i)=>{
-    const s=Math.sign(x), actor=person({...looks[i],shoe:'#e8eefb',glow:'#ffffff'},i*1.7);
+    const s=Math.sign(x), dressed=xmas && (jumpers[i]?{coat:jumpers[i].base,jumper:jumpers[i]}:{holly:true}), actor=person({shoe:'#e8eefb',glow:'#ffffff',...looks[i],...dressed},i*1.7);
     const post=at(x-s*.56,0,z-.609);
     actor.root.position.copy(post);
     scene.add(actor.root);
@@ -154,6 +159,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   const tech=new T.Group(), common=sharedGear();scene.add(tech);
   desks.forEach(({z},i)=>gear(tech,people[i].post.x,z,i,displays[i].page,common));
   bake(tech);
+  const festivities=xmas?christmas(scene,compact,still):undefined;
   const lit=fixtures(scene), party=celebration(scene,lit,compact,still), alert=redAlert(scene,lit,compact);
   const tidy=cleaners(scene,desks,party);
   let messy=false;
@@ -201,6 +207,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const together=roll()<.34;
     people.forEach((actor,i)=>{
       actor.routine=[0,1,2].map(turn=>deck[(turn*5+(together?0:i))%deck.length]);actor.began=clock;actor.moment=undefined;actor.until=clock+11+i*.4;
+      // Legal joins in from his chair.
+      if(i===LEGAL){if(focus!==i)actor.answer={move:roll()<.5?'clap':'fists',left:12};return;}
       if(focus===i||actor.state!=='desk' && actor.state!=='home')return;
       if(actor.state==='desk')actor.leg=0;
       actor.state='out';
@@ -377,6 +385,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
         // Echo, Kai and Juno can't sit still in an emergency.
         if(alarm && (i===0||i===2||i===3) && focus!==i && clock>actor.until){actor.state='out';actor.leg=0;}
       }
+      if(i===LEGAL)heading=T.MathUtils.clamp(Math.atan2(Math.sin(heading),Math.cos(heading)),-.55,.55);
       const turn=heading-root.rotation.y;
       root.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*ease(8,dt);
       if(move!==actor.move)actor.moved=clock;
@@ -471,7 +480,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       const seat=Math.hypot(p.x-table.x,p.z-table.z)<2.5?people.findIndex((_,i)=>eating(i)):-1, next=seat>=0?seat:nearby(p.x,p.z);
       if(last!==next){last=next;proximity(next);if(next>=0)hello[next]=1.5;}
     }
-    view.step(time/1000,canvas.height);
+    view.step(time/1000,canvas.height);festivities?.step(Math.min(.5,behind),p,canvas.height);
     const active=focus>=0?focus:last;
     const current=desks[active];
     if(current && compact)lamps[0].light(current);
@@ -588,7 +597,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     write(code:Snippet[][]){displays.forEach((display,i)=>display.load(code[i]??[]));},
     dispose(){
       renderer.setAnimationLoop(null);controls.abort();observer.disconnect();
-      gloss.layer.getRenderTarget().dispose();wall.dispose();tv.dispose();displays.forEach(display=>display.dispose());others.dispose();
+      gloss.layer.getRenderTarget().dispose();festivities?.dispose();wall.dispose();tv.dispose();displays.forEach(display=>display.dispose());others.dispose();
       const resources=new Set<{dispose():void}>([sky,env.map]);
       scene.traverse(o=>{
         if(o instanceof T.InstancedMesh||o instanceof T.SpotLight)resources.add(o);

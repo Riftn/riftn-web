@@ -422,7 +422,7 @@ html:is([data-theme='light'], [data-system-tone='light']) .pbg-picker-btn--done 
    the name and handle take the sheet's ink instead of the white meant for a
    backdrop. White on a light sheet hid the name (araf, 2026-12-10). */
 .pbg-preview:not([data-pbg]) .pbg-preview-who span { color: inherit; }
-.pbg-preview:not([data-pbg]) .pbg-preview-who b + span { opacity: 0.66; }
+.pbg-preview:not([data-pbg]) .pbg-preview-who > span > span { opacity: 0.66; }
 .pbg-preview-text { flex: 1; display: flex; align-items: center; font-weight: 700; font-size: 20px; line-height: 1.32; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .pbg-picker-name { text-align: center; display: grid; gap: 2px; }
 .pbg-picker-name b { font-size: 20px; font-weight: 800; }

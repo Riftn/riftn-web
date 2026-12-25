@@ -60,6 +60,7 @@ import { voiceRecordingFile } from '@/lib/voice-recording';
 import { VoiceWaveformPlayer } from '../chat/VoiceWaveformPlayer';
 import { supabase } from '@/integrations/supabase/client';
 import { getAuthToken, uploadChatImage } from '@/lib/api/dehub';
+import { ensureFreshToken } from '@/lib/api/dehub/core';
 import { PUBLIC_CHAT_IMAGE_TYPES, PUBLIC_CHAT_IMAGE_MAX_SIZE } from '@/lib/public-chat-media';
 import { toast } from 'sonner';
 import { NameBadge } from '@/components/app/NameBadge';
@@ -967,7 +968,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       }
       setAdminThinking(true);
       try {
+        const token = await ensureFreshToken();
         const { error } = await supabase.functions.invoke('community-admin-chat', {
+          headers: { 'x-dehub-token': token },
           body: {
             communityId,
             prompt,
@@ -1407,7 +1410,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               <AppState
                 icon="messages"
                 title={t('communities.noMessagesYet')}
-                description={t('communities.beFirstToChat')}
                 size="section"
                 className="h-full"
               />

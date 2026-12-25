@@ -5,7 +5,7 @@ import { CharCount } from '@/components/ui/CharCount';
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
@@ -135,7 +135,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
       <PageSection>
 
         {submitted ? (
-          <div className="flex items-start gap-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+          <div className="flex items-start gap-2">
             <Check className="w-4 h-4 text-zinc-300 mt-0.5 shrink-0" />
             <div className="text-xs text-zinc-400 leading-relaxed">
               {t(
@@ -230,14 +230,11 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
         )}
       </PageSection>
 
-      <PageSection>
+      {feedback.isSuccess && approved.length === 0 ? null : <PageSection>
         <h2 className="mb-3 text-sm font-semibold text-white">{t('stats.feedback.wallTitle', 'What people say')}</h2>
-        <div role="status" className="text-xs text-zinc-400">
-          {feedback.isPending ? t('common.loading') : null}
-          {!feedback.isPending && !feedback.isError && approved.length === 0 ? t('explorePage.noResults') : null}
-          {feedback.isError ? t('common.failedToLoad') : null}
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-3">
+        {feedback.isPending && <PageRowsLoading round />}
+        {feedback.isError && <p role="status" className="text-xs text-zinc-400">{t('common.failedToLoad')}</p>}
+        <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-8">
           {approved.map((item) => {
             const account = item.username ? accounts?.[item.username.toLowerCase()] : undefined;
             const handle = account?.username ?? item.username;
@@ -264,7 +261,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
               </span>
             );
             return (
-              <figure key={item.id} className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+              <figure key={item.id} className="border-t border-white/10 py-3">
                 <figcaption className="mb-2">
                   {handle ? (
                     <Link to={profilePath(handle)} className="inline-flex max-w-full items-center gap-2 rounded-lg hover:opacity-80 transition-opacity">
@@ -289,7 +286,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
             {t(feedback.isFetching ? 'common.loading' : feedback.isError ? 'common.retry' : 'common.loadMore')}
           </KitButton>
         )}
-      </PageSection>
+      </PageSection>}
     </div>
   );
 }

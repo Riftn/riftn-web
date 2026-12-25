@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUp, Flag, Heart, Loader2, Mail, RotateCcw, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import { SEOHead } from '@/components/SEOHead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -27,6 +28,7 @@ import {
   type GamePlayer, type GratitudeCheck, type GratitudeGame, type GratitudeLevel,
 } from '@/lib/api/dehub/games';
 import { personName } from '@/lib/person-name';
+import { buildAvatarUrl } from '@/lib/media-url';
 
 const PAGE_URL = 'https://riftn.com/arcade/gratitude';
 const OG_IMAGE = 'https://riftn.com/og/arcade-gratitude.jpg';
@@ -103,7 +105,7 @@ function share(url: string, title: string, copied: string) {
 function Face({ player, size = 'h-8 w-8' }: { player: GamePlayer | null | undefined; size?: string }) {
   return (
     <Avatar className={`${size} shrink-0`}>
-      {player?.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
+      {player?.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
       <AvatarFallback className="bg-zinc-800 text-xs text-white">{initial(player)}</AvatarFallback>
     </Avatar>
   );
@@ -385,8 +387,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => {
-                  if (window.confirm(t('games.gratitude.giveUpConfirm', { defaultValue: 'Out of ideas? {{name}} wins this game.', name: opponentName }))) void run(() => gratitudeAction(id, 'give-up'));
+                onClick={async () => {
+                  if (await askConfirm(t('games.gratitude.giveUpConfirm', { defaultValue: 'Out of ideas? {{name}} wins this game.', name: opponentName }), { action: t('games.spend.giveUp'), danger: true })) void run(() => gratitudeAction(id, 'give-up'));
                 }}
                 className={`${button} bg-zinc-800 text-red-300`}
               >
@@ -567,7 +569,7 @@ function Lobby({ wallet }: { wallet: string }) {
           </section>
         ) : null))}
         {!isLoading && !games.length && !(data?.open ?? []).length ? (
-          <p className="text-center text-sm text-zinc-500">{t('games.gratitude.empty2', { defaultValue: 'No games yet. Invite a friend or play the computer above.' })}</p>
+          <p className="text-center text-sm text-zinc-500">{t('games.gratitude.empty2', { defaultValue: 'No games yet' })}</p>
         ) : null}
       </div>
       <div className="w-full md:w-72"><Rules /></div>

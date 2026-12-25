@@ -422,12 +422,6 @@ export default function FullWalletPage() {
           <Lock className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{isBanned ? t('staking.appUnstake', 'Unstake') : t('wallet.stake')}</span>
         </Button>
-        {!appTokensOn && !isBanned && (
-          <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/bridge')}>
-            <ArrowDownUp className="w-5 h-5" />
-            <span className="max-w-full truncate text-xs">{_copy("copy.3892e10346fd", { defaultValue: "Bridge" })}</span>
-          </Button>
-        )}
         <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setTradeOpen(true)}>
           <ChartNoAxesColumn className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.trade')}</span>

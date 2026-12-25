@@ -141,7 +141,7 @@ const BlogPost = () => {
           description: post.seoDescription || post.excerpt,
           image: shareImage,
           datePublished: post.publishedAt,
-          ...(revisedAt ? { dateModified: revisedAt } : {}),
+          dateModified: post.updatedAt || post.publishedAt,
           author: {
             '@type': 'Person',
             name: post.author.name,

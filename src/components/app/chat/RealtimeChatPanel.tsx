@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askConfirm } from '@/lib/ask';
 import { CharCount } from '@/components/ui/CharCount';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useDraftState } from '@/hooks/use-draft-state';
@@ -228,7 +229,7 @@ export function RealtimeChatPanel({
 }: RealtimeChatPanelProps) {
   const { t: _copy } = _useCopy();
   const title = titleProp ?? _copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" });
-  const emptyHint = emptyHintProp ?? _copy("copy.815cd42549ac", { defaultValue: "No messages yet. Say something." });
+  const emptyHint = emptyHintProp ?? _copy("publicChat.noMessages", { defaultValue: "No messages yet" });
   const placeholder = placeholderProp ?? _copy("copy.8cbff9ea966c", { defaultValue: "Type here..." });
   const signInLabel = signInLabelProp ?? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" });
   const [newMessage, setNewMessage] = useDraft(draftKey);
@@ -328,6 +329,10 @@ export function RealtimeChatPanel({
     else onReact(id, emoji);
   };
 
+  const askDelete = async (id: string) => {
+    if (await askConfirm(_copy('copy.8f6e2cda49ca', { defaultValue: 'Delete this message?' }), { action: _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }), danger: true })) onDelete(id);
+  };
+
   // Hold a line on a phone for the reaction + action sheet. Desktop gets the
   // same actions from a right-click or the one "..." on hover.
   const [held, setHeld] = useState<{ msg: RealtimeChatMessage; el: HTMLElement } | null>(null);
@@ -362,7 +367,7 @@ export function RealtimeChatPanel({
     if ((menuMine || canModerate) && isAuthenticated) menuActions.push({
       key: 'delete', divided: true, destructive: true, icon: menuIcons.delete,
       label: menuMine ? _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }) : _copy('copy.c3812fc4acb8', { defaultValue: 'Remove' }),
-      onSelect: () => { if (confirm(_copy('copy.8f6e2cda49ca', { defaultValue: 'Delete this message?' }))) onDelete(menuMsg.id); },
+      onSelect: () => void askDelete(menuMsg.id),
     });
   }
   const menuMineReactions = menuMsg && walletAddress
@@ -383,7 +388,7 @@ export function RealtimeChatPanel({
     if ((heldMine || canModerate) && isAuthenticated) holdActions.push({
       key: 'delete', destructive: true, icon: <Trash2 />,
       label: heldMine ? _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }) : _copy('copy.c3812fc4acb8', { defaultValue: 'Remove' }),
-      onSelect: () => { if (confirm(_copy('copy.8f6e2cda49ca', { defaultValue: 'Delete this message?' }))) onDelete(heldMsg.id); },
+      onSelect: () => void askDelete(heldMsg.id),
     });
   }
   const heldMineReactions = heldMsg && walletAddress

@@ -7,7 +7,7 @@ import { HoldToTalkButton } from '@/components/app/features/HoldToTalkButton';
 import { formatCount } from '@/lib/format-count';
 import { useActivity } from '../useActivity';
 import { away } from './away';
-import { desks } from './floor';
+import { desks, LEGAL } from './floor';
 import { enter } from './scene';
 import type { Screen } from './screens';
 import { code as codeFor } from './code';
@@ -52,7 +52,7 @@ const UNSENT = 'riftn.hqUnsent';
 const unsent = () => { try { return localStorage.getItem(UNSENT) ?? ''; } catch { return ''; } };
 /** Marks a request among the work on the wall. */
 const ASKED = 'ask:';
-const emergency = spoken.flatMap((moments, who) => (['down', 'snap', 'back'] as const).flatMap(moment =>
+const emergency = spoken.slice(0, LEGAL).flatMap((moments, who) => (['down', 'snap', 'back'] as const).flatMap(moment =>
   moments[moment].map((_, i) => '/sounds/hq/voices/' + desks[who].name.toLowerCase() + '/' + moment + '-' + i + '.mp3')));
 
 export default function Office({lists,errors,close,draft,request,embedded}: Props) {
@@ -216,7 +216,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   useEffect(()=>{
     if(mine<=answered.current)return;
     answered.current=mine;
-    if(alarm)void team.tell(near>=0?near:Math.floor(Math.random()*desks.length),'snap');
+    if(alarm)void team.tell(near>=0?near:Math.floor(Math.random()*LEGAL),'snap');
   },[mine,alarm,near,team]);
   // Words that could not be sent are still here next time, until they are.
   useEffect(()=>{
@@ -271,9 +271,9 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   const screens:Screen[]=desks.map((_,i)=>{
     if(alarm)return {title:broken,job:t('hq.fixingIt','Getting it back up'),busy:true,alert:true};
     if(i===0)return {title:names[0],job:rows[0][0],busy:!!openTotal};
-    const mine=covering(work,beats[i]), open=mine.filter(isOpen), item=newest(open) ?? newest(mine);
+    const mine=covering(work,beats[i]), open=mine.filter(i===LEGAL?({stage})=>stage==='review':isOpen), item=newest(open) ?? newest(mine);
     return {
-      title:i===4?names[3]:beats[i].map(app=>appNames[app]).join(' + '),
+      title:i===LEGAL?steps.review:i===4?names[3]:beats[i].map(app=>appNames[app]).join(' + '),
       count:live.data?formatCount(open.length):undefined,
       busy:!!open.length,
       job:item?label(item):idle,
@@ -481,7 +481,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
         <button key={d.name} aria-pressed={section<0 && near===i} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}
-        {!failed && <button aria-pressed={section>=0} onClick={()=>game.current?.wall()}><span aria-hidden="true">06</span>{t('hq.wall','Wall')}</button>}</nav>
+        {!failed && <button aria-pressed={section>=0} onClick={()=>game.current?.wall()}><span aria-hidden="true">0{desks.length+1}</span>{t('hq.wall','Wall')}</button>}</nav>
       {section>=0 && <nav className="hq-apps" aria-label={t('hq.wall','Wall')}>{lots.map(({name,lines},i)=>
         <button key={name} aria-pressed={section===i} onClick={()=>game.current?.wall(i)}>{name} <b>{formatCount(lines.length)}</b></button>)}</nav>}
       {alarm && section<0 && <p className="hq-ticker hq-alert" role="alert"><i aria-hidden="true"/><b>{broken}</b><span aria-hidden="true">{clock}</span>

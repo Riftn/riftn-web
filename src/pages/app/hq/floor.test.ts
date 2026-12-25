@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { desks, nearby, tooClose, walkable, route } from './floor';
+import { annex, desks, nearby, tooClose, walkable, route } from './floor';
 
 describe('HQ navigation', () => {
   it('starts within talking distance of Echo', () => {
@@ -13,10 +13,10 @@ describe('HQ navigation', () => {
     });
   });
   it('blocks windows and keeps the aisle clear', () => {
-    for(let z=-8;z<=8;z+=.1) expect(walkable(0,z)).toBe(true);
+    for(let z=-8-annex;z<=8;z+=.1) expect(walkable(0,z)).toBe(true);
     for(const side of [-1,1]) {
       expect(walkable(side*7,0)).toBe(false);
-      expect(walkable(0,side*9)).toBe(false);
+      expect(walkable(0,side>0?9:-9-annex)).toBe(false);
     }
   });
 });

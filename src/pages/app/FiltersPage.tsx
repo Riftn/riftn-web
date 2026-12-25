@@ -76,7 +76,7 @@ export default function FiltersPage() {
           </div>
         </PageSection>
         {query.isSuccess && !items.length ? (
-          <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} body={t('madeFilters.noneBody', { defaultValue: 'Be the first: make one in a Story.' })} />
+          <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} />
         ) : (
           <div className="grid grid-cols-2 gap-3 px-3 pb-6 sm:grid-cols-3">
             {items.map(filter => (

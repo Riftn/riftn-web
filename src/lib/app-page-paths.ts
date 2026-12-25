@@ -70,7 +70,6 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/shorts',
   '/music',
   '/app/buy',
-  '/app/bridge',
   '/app/top-100',
   '/app/agents',
   '/work/history',

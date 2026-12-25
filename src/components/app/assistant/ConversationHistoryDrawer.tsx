@@ -106,7 +106,7 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
     return (
       <button
         onClick={toggleAudio}
-        className="col-span-3 flex items-center gap-3 px-3 py-2.5 rounded-xl border border-white/10 hover:border-white/20 bg-white/[0.03] transition-all"
+        className="col-span-3 flex items-center gap-3 transition-all rounded-[10px] px-2 py-2"
       >
         <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center shrink-0">
           {isPlaying ? (
@@ -561,7 +561,6 @@ export function ConversationHistoryDrawer({
               <AppState
                 icon="lock"
                 title={_copy("copy.cd4c18ea7781", { defaultValue: "Log in to view history" })}
-                description={_copy("copy.ee5a1f5511a6", { defaultValue: "Your saved conversations and generated media will appear here." })}
                 kind="restricted"
                 size="drawer"
                 primaryAction={{ label: _copy('games.signIn', { defaultValue: 'Sign in' }), onClick: () => askSignIn() }}
@@ -574,7 +573,6 @@ export function ConversationHistoryDrawer({
                 <AppState
                   icon="images"
                   title={_copy("copy.d30f57c76653", { defaultValue: "No media generated yet" })}
-                  description={_copy("copy.ec86a388d121", { defaultValue: "Images, videos and music you create will appear here." })}
                   size="drawer"
                 />
               ) : (

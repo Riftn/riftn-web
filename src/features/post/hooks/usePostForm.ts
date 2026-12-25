@@ -70,6 +70,7 @@ import type { Draft } from '../components/DraftsSheet';
 import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
 import type { DeHubNFT, PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
 import { getDefaultLicense, type PostLicense } from '@/lib/post-license';
+import { getDefaultVisibility } from '@/lib/post-visibility';
 import type { PostFileDraft } from '@/lib/api/dehub/post-files';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { normalizeCategoryList } from '@/lib/category-names';
@@ -311,8 +312,10 @@ export function usePostForm(
   const license: PostLicense = licenseChoice ?? getDefaultLicense(user?.customs as Record<string, unknown> | undefined);
   // Who may stitch a video post. null follows the account's setting.
   const [stitchPolicy, setStitchPolicy] = useState<RemixPolicy | null>(null);
-  // Who may see the post. Everyone, unless the creator narrows it; fixed once posted.
-  const [visibility, setVisibility] = useState<PostVisibility>('public');
+  // Who may see the post; fixed once posted. null follows the account's default
+  // (Settings > Privacy), read fresh so a change there reaches an open composer.
+  const [visibilityChoice, setVisibility] = useState<PostVisibility | null>(null);
+  const visibility: PostVisibility = visibilityChoice ?? getDefaultVisibility(user?.customs as Record<string, unknown> | undefined);
   const [isEnhancing, setIsEnhancing] = useState(false);
   // AI menu > Translate: what the draft said before, kept so it can be undone
   // until the post goes out or the writer types over the translation.
@@ -1364,7 +1367,7 @@ export function usePostForm(
     setReplyPolicy('public');
     setLicense(null);
     setStitchPolicy(null);
-    setVisibility('public');
+    setVisibility(null);
     setScheduledDate(null);
     setDripGap(null);
     setTitleText.complete(titleText, '');
@@ -3160,7 +3163,7 @@ export function usePostForm(
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
     isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, stitchPolicy,
-    , _copy
+    _copy,
   ]);
 
   /**

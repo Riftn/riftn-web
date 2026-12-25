@@ -16,19 +16,16 @@ raw = np.asarray(leaf).astype(float); mask = np.clip((raw.max(-1) - 34) / 46, 0,
 k = 1024 / 330; fronds = [leaf.crop(tuple(int(v * k) for v in b)) for b in ((52, 4, 330, 158), (78, 192, 330, 330))]; fronds[1] = fronds[1].transpose(Image.FLIP_LEFT_RIGHT)
 side = 1024; sheet = Image.new('RGBA', (side * 2, side * 2), (44, 58, 26, 0))
 for c in range(4):
-    clump = Image.new('RGBA', (side, side), (44, 58, 26, 0))
-    # A handful of twigs, each with its own leaves, so that no two edges are alike.
-    twigs = [(a, side * r) for a, r in zip(rng.uniform(0, math.tau, 13), np.sqrt(rng.uniform(.02, 1, 13)) * .35)]
-    for light, many, more in ((.42, 9, 1.1), (.7, 9, 1), (1.02, 7, .85)):
-        for way, out in twigs:
-            tx, ty = side / 2 + math.cos(way) * out, side / 2 + math.sin(way) * out; tone = light * rng.uniform(.82, 1.12)
-            for i in range(many):
-                f = fronds[rng.integers(2)]; long = int(side * rng.uniform(.1, .17) * more); f = f.resize((long, max(4, long * f.height // f.width)), Image.LANCZOS)
-                f = ImageEnhance.Brightness(f).enhance(tone * rng.uniform(.85, 1.15)); a = way + rng.normal(0, 1.15); r = side * rng.uniform(.0, .13)
-                # Leaves hang outward along their twig, and a little down.
-                f = f.rotate(math.degrees(math.atan2(-math.sin(a) - .25, math.cos(a))) + rng.uniform(-30, 30), expand=True, resample=Image.BICUBIC)
-                x, y = tx + math.cos(a) * r - f.width / 2, ty + math.sin(a) * r - f.height / 2
-                x, y = min(max(x, 8), side - f.width - 8), min(max(y, 8), side - f.height - 8); clump.alpha_composite(f, (int(x), int(y)))
+    clump = Image.new('RGBA', (side, side), (44, 58, 26, 0)); waves = rng.uniform(0, math.tau, 3)
+    # One loose spray: full in the middle, thinner towards a ragged rim, so that one clump runs into the next without an outline.
+    for light, many, reach in ((.4, 120, .43), (.68, 110, .41), (1.02, 85, .37)):
+        for way, far in zip(rng.uniform(0, math.tau, many), rng.uniform(.0, 1, many) ** .62):
+            far *= side * reach * (.8 + .12 * math.sin(way * 2 + waves[0]) + .1 * math.sin(way * 5 + waves[1]) + .06 * math.sin(way * 11 + waves[2])); x, y = side / 2 + math.cos(way) * far, side / 2 + math.sin(way) * far
+            f = fronds[rng.integers(2)]; long = int(side * rng.uniform(.075, .135)); f = f.resize((long, max(4, long * f.height // f.width)), Image.LANCZOS)
+            f = ImageEnhance.Brightness(f).enhance(light * rng.uniform(.75, 1.2)); a = way + rng.normal(0, .8)
+            # Leaves hang outward, and a little down.
+            f = f.rotate(math.degrees(math.atan2(-math.sin(a) - .25, math.cos(a))) + rng.uniform(-30, 30), expand=True, resample=Image.BICUBIC)
+            x, y = min(max(x - f.width / 2, 8), side - f.width - 8), min(max(y - f.height / 2, 8), side - f.height - 8); clump.alpha_composite(f, (int(x), int(y)))
     sheet.paste(clump, (c % 2 * side, c // 2 * side))
 small = sheet.resize((1024, 1024), Image.LANCZOS); a = np.asarray(small).astype(float)
 # Spread the green under the clear parts, or every leaf gets a dark edge from far away.
@@ -63,12 +60,24 @@ for variant in range(2):
     out = dict(p=[], n=[], u=[], f=[], g=[])  # f: trunk and great limbs, g: the thin ones the leaves nearly hide
     tips, bulbs = [], []; limb(out, tips, bulbs, (0, -.15, 0), (0, 1, 0), 2.7, .24, 0)
     tips = np.array(tips); middle = np.array([tips[:, 0].mean(), tips[:, 1].mean() - .5, tips[:, 2].mean()]); reach = np.percentile(np.linalg.norm(tips - middle, axis=1), 90)
-    cards = []
-    for t in tips:
+    # A crown is a dozen heads of leaves, not one ball. Each is round by itself, and dark where it meets the next.
+    heads = tips[rng.choice(len(tips), 13, replace=False)]
+    for _ in range(12): mine = np.linalg.norm(tips[:, None] - heads[None], axis=2).argmin(1); heads = np.array([tips[mine == i].mean(0) if (mine == i).any() else heads[i] for i in range(len(heads))])
+    # A twig out on its own joins the nearest head.
+    heads = heads[np.bincount(mine, minlength=len(heads)) > 3]; mine = np.linalg.norm(tips[:, None] - heads[None], axis=2).argmin(1); tips = np.array([heads[i] + (t - heads[i]) * min(1, 1.25 / max(np.linalg.norm(t - heads[i]), .01)) for t, i in zip(tips, mine)])
+    size = np.array([np.linalg.norm(tips[mine == i] - heads[i], axis=1).mean() * .9 + .75 if (mine == i).any() else 1 for i in range(len(heads))]); spots, ways, cards = [], [], []
+    for t, head in zip(tips, mine):
         for _ in range(10):
-            c = t + rng.normal(0, .5, 3); n = c - middle; far = np.linalg.norm(n) / reach; n = n / np.linalg.norm(n); c = middle + n * reach * min(far, 1 + .4 * (1 - math.exp((1 - far) / .4))) if far > 1 else c  # no clump floats off by itself
-            look = n + rng.normal(0, .5, 3); look /= np.linalg.norm(look)
-            s = np.cross(look, Y + rng.normal(0, .35, 3)); s /= np.linalg.norm(s); u = np.cross(s, look); w = rng.uniform(.5, .74); cards.append((c, s * w, u * w, n, min(1, far) ** 1.4, int(rng.integers(4))))
+            c = t + rng.normal(0, .55, 3); n = c - heads[head]; far = np.linalg.norm(n); n = n / far; c = heads[head] + n * size[head] * np.clip(far / size[head], .5, 1) * (1, .82, 1)
+            whole = c - middle; whole = whole / np.linalg.norm(whole); n = n * .7 + whole * .4 + Y * .1; spots.append(c); ways.append(n / np.linalg.norm(n))
+    spots, ways = np.array(spots), np.array(ways)
+    for c, n in zip(spots, ways):
+        # How much air there is in front of it.
+        to = spots - c; far = np.linalg.norm(to, axis=1) + 1e-6; near = far < 2.6; full = (np.clip((to[near] @ n) / far[near], 0, 1) * (1 - far[near] / 2.6)).sum()
+        look = n + rng.normal(0, .5, 3); look /= np.linalg.norm(look)
+        s = np.cross(look, Y + rng.normal(0, .35, 3)); s /= np.linalg.norm(s); u = np.cross(s, look); w = rng.uniform(.5, .74); cards.append([c, s * w, u * w, n, full, int(rng.integers(4))])
+    full = np.array([card[4] for card in cards]); low, high = np.percentile(full, (6, 88))
+    for card in cards: card[4] = float(np.clip(1 - (card[4] - low) / (high - low), 0, 1)) ** 1.3
     order = rng.permutation(len(cards)); cards = [cards[i] for i in order]
     kinds.append(dict(p=np.round(out['p'], 3).tolist(), n=np.round(out['n'], 2).tolist(), u=np.round(out['u'], 3).tolist(), f=np.array(out['f']).tolist(), g=np.array(out['g']).tolist(), middle=middle.round(2).tolist(), reach=round(float(reach), 2),
         cards=[[*np.round(np.concatenate(c[:4]), 3).tolist(), round(c[4], 2), c[5]] for c in cards], bulbs=np.round(np.array(bulbs)[rng.permutation(len(bulbs))[:220]], 2).tolist()))

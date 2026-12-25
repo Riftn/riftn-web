@@ -1,3 +1,4 @@
+import { formatCount } from '@/lib/format-count';
 import { TokenAmount } from '@/components/app/DhbAmount';
 /**
  * NFT Market
@@ -647,7 +648,6 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                     <PageEmpty
                       icon="nfts"
                       title={t('nftMarket.emptyTitle', { defaultValue: 'Nothing listed yet' })}
-                      body={t('nftMarket.emptyBody', { defaultValue: 'Be the first. List an NFT from your wallet and anyone on Riftn can buy it.' })}
                       action={<KitButton onClick={() => setTab('sell')}>{t('nftMarket.sellOne', { defaultValue: 'Sell an NFT' })}</KitButton>}
                     />
                   ) : null}
@@ -697,7 +697,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                           collection={n.collectionName}
                           image={n.image}
                           chainId={sellChain}
-                          badge={picking ? (isPicked ? '✓' : null) : n.standard === 'erc1155' && n.balance !== '1' ? `×${n.balance}` : null}
+                          badge={picking ? (isPicked ? '✓' : null) : n.standard === 'erc1155' && n.balance !== '1' ? `×${formatCount(Number(n.balance))}` : null}
                           price={picking ? null : offerOn.get(`${n.contract.toLowerCase()}:${n.tokenId}`) ?? null}
                           priceLabel={t('nftMarket.bestOffer', { defaultValue: 'Best offer' })}
                           onClick={() => (picking ? togglePick(target) : setOpen(target))}

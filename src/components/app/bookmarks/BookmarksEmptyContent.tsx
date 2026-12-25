@@ -3,16 +3,16 @@ import { AppState } from '@/components/app/AppState';
 import type { ThemeIconKey } from '@/components/app/war/WarHudIcon';
 import type { BookmarkType } from '@/hooks/use-bookmarks';
 
-const tabConfig: Record<BookmarkType, { icon: ThemeIconKey; titleKey: string; descKey: string }> = {
-  all: { icon: 'bookmarks', titleKey: 'bookmarks.noBookmarksYet', descKey: 'bookmarks.startSaving' },
-  liked: { icon: 'pinned', titleKey: 'bookmarks.noLikedYet', descKey: 'bookmarks.likedStartSaving' },
-  history: { icon: 'stats', titleKey: 'bookmarks.noHistoryYet', descKey: 'bookmarks.historyStartSaving' },
-  folders: { icon: 'bookmarks', titleKey: 'bookmarks.noBookmarksYet', descKey: 'bookmarks.startSaving' },
-  ppv: { icon: 'lock', titleKey: 'bookmarks.noPpvYet', descKey: 'bookmarks.ppvStartSaving' },
-  images: { icon: 'images', titleKey: 'bookmarks.noImagesYet', descKey: 'bookmarks.imagesStartSaving' },
-  videos: { icon: 'videos', titleKey: 'bookmarks.noVideosYet', descKey: 'bookmarks.videosStartSaving' },
-  music: { icon: 'audio', titleKey: 'bookmarks.noMusicYet', descKey: 'bookmarks.musicStartSaving' },
-  text: { icon: 'posts', titleKey: 'bookmarks.noTextYet', descKey: 'bookmarks.textStartSaving' },
+const tabConfig: Record<BookmarkType, { icon: ThemeIconKey; titleKey: string }> = {
+  all: { icon: 'bookmarks', titleKey: 'bookmarks.noBookmarksYet' },
+  liked: { icon: 'pinned', titleKey: 'bookmarks.noLikedYet' },
+  history: { icon: 'stats', titleKey: 'bookmarks.noHistoryYet' },
+  folders: { icon: 'bookmarks', titleKey: 'bookmarks.noBookmarksYet' },
+  ppv: { icon: 'lock', titleKey: 'bookmarks.noPpvYet' },
+  images: { icon: 'images', titleKey: 'bookmarks.noImagesYet' },
+  videos: { icon: 'videos', titleKey: 'bookmarks.noVideosYet' },
+  music: { icon: 'audio', titleKey: 'bookmarks.noMusicYet' },
+  text: { icon: 'posts', titleKey: 'bookmarks.noTextYet' },
 };
 
 interface Props {
@@ -28,7 +28,7 @@ export function BookmarksEmptyContent({ activeTab, searchQuery }: Props) {
     <AppState
       icon={searchQuery ? 'search' : config.icon}
       title={searchQuery ? t('bookmarks.noMatchingBookmarks') : t(config.titleKey)}
-      description={searchQuery ? t('bookmarks.noMatchSearch', { query: searchQuery }) : t(config.descKey)}
+      description={searchQuery ? t('bookmarks.noMatchSearch', { query: searchQuery }) : undefined}
       kind={searchQuery ? 'search-empty' : 'empty'}
       size="page"
     />

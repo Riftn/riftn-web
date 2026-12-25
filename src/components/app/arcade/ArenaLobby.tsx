@@ -115,7 +115,7 @@ export function ArenaLobby({
               ? t('arena.coopPitch', { defaultValue: 'Team up with a partner and clear the street together.' })
               : board && board.online.players > 0
               ? t('arena.onlineNow', { defaultValue: '{{shown}} playing now', count: board.online.players, shown: formatCount(board.online.players) })
-              : t('arena.beFirst', { defaultValue: 'First to 30 wins. Be the first one in.' })}
+              : t('arena.beFirst', { defaultValue: 'First to 30 wins.' })}
           </p>
         </div>
 

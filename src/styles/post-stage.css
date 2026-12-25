@@ -366,7 +366,7 @@ html [data-stage-sheet] [data-stage-sheet-tile] svg:not(#_),
 html [data-stage-sheet] [data-stage-sheet-list] svg:not([data-stage-muted]):not(#_) {
   color: var(--stage-ink);
 }
-html [data-stage-sheet] [data-stage-sheet-list] > button + button:not(#_) {
+html [data-stage-sheet] [data-stage-sheet-list] > button:nth-child(n+2):not(#_) {
   border-top: 1px solid var(--stage-border);
 }
 html [data-stage-sheet] [data-stage-share-target]:not(#_):not(#_) {

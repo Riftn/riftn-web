@@ -17,6 +17,7 @@ import RefreshCw from '@/components/ui/cut-icons/refresh';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
 import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
 import { FeedPostBgSlot } from '@/components/app/feeds/FeedPostBgSlot';
@@ -64,6 +65,7 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
     if (refreshKey > 0) refetch();
   }, [refreshKey, refetch]);
 
+  const holdPlace = useHoldFeedPlace();
   const loaderRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 600 });
 
   if (feed.isLoading) return <FeedBodySkeleton />;
@@ -81,7 +83,7 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
   }
 
   return (
-    <div data-feed-root data-text-feed className="flex flex-col gap-2 px-2 pb-2 sm:gap-3 sm:px-3 sm:pb-3">
+    <div ref={holdPlace} data-feed-root data-text-feed className="flex flex-col gap-2 px-2 pb-2 sm:gap-3 sm:px-3 sm:pb-3">
       {posts.map((post, index) => (
         <WindowedFeedItem
           key={`text-${post.id}`}

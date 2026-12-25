@@ -11,7 +11,7 @@ export const NAV_ICON_KEYS: Record<string, ThemeIconKey> = {
   SuperPowers: 'superpowers', Earnings: 'buy', Activity: 'live', Governance: 'governance', Moderation: 'moderation', DAO: 'dao', Bounties: 'bounties',
   Careers: 'careers', Stores: 'stores', Fractions: 'market', 'NFT Market': 'nfts', Usernames: 'usernames',
   Accounts: 'accounts', 'Advertise on Riftn': 'ads', Advertising: 'ads', 'Live TV': 'tv', Prompt: 'wand',
-  Glossary: 'glossary', 'Compare Riftn': 'glossary', Stats: 'stats', 'Buy Tokens': 'buy', Bridge: 'bridge',
+  Glossary: 'glossary', 'Compare Riftn': 'glossary', Stats: 'stats', 'Buy Tokens': 'buy',
   Wallet: 'buy', Affiliate: 'subscriptions', Converter: 'videos', Migrate: 'bridge',
   Guide: 'pinned', Docs: 'posts', Blog: 'email',
   // Search-only rows (nav-search.ts): only shown once something is typed.

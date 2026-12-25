@@ -38,7 +38,7 @@ it.each([true, false])('publishes one feed promise and defers only a covered pho
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-function firstMedia(item: Record<string, unknown>, covered = false, saveData = false, phoneWelcome = false) {
+function firstMedia(item: Record<string, unknown>, covered = false, saveData = false, phoneWelcome = false, wide = true) {
   const start = html.indexOf('window.__DEHUB_FEED__.then(function (d)');
   const end = html.indexOf('});', html.indexOf('/* hint only */', start));
   const links: HTMLLinkElement[] = [];
@@ -48,7 +48,7 @@ function firstMedia(item: Record<string, unknown>, covered = false, saveData = f
     head: { appendChild: (link: HTMLLinkElement) => links.push(link) },
   };
   const win = {
-    innerWidth: 1280, matchMedia: () => ({ matches: true }),
+    innerWidth: wide ? 1280 : 412, devicePixelRatio: wide ? 1 : 3, matchMedia: () => ({ matches: wide }),
     __DEHUB_FEED__: { then: (receive: (data: unknown) => void) => receive({ result: [item] }) },
   };
   new Function('document', 'window', 'navigator', 'location', 'sessionStorage', html.slice(start, end + 3))(
@@ -72,6 +72,13 @@ it('preloads just the first visible photo with the same candidates as the feed',
     { visibility: 'followers' }, { spoilerText: 'hidden' }, { imageUrls: ['https://other.example/x.jpg'] }]) {
     expect(firstMedia({ ...photo, ...flags })).toEqual([]);
   }
+});
+
+it('never asks for an uploaded original on a phone', () => {
+  const src = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/feed-images/12.jpg';
+  const phone = (item: Record<string, unknown>) => firstMedia(item, false, false, false, false)[0];
+  expect(phone({ postType: 'feed-images', imageUrls: ['feed-images/12.jpg'] }).imageSrcset).toBe(src + '.w400.webp 400w, ' + src + '.w800.webp 800w');
+  expect(phone({ postType: 'video', imageUrl: 'images/3.jpg' }).href).toMatch(/images\/3\.jpg\.w800\.webp$/);
 });
 
 it('matches ImageCard for relative API photo keys without guessing restricted or external URLs', () => {

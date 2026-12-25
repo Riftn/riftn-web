@@ -14,13 +14,14 @@ function chosen() {
   return !openedVideoMuted();
 }
 
-/** What makes each of the five sound like a machine: a hint of buzz, a hint of metal, and how narrow their speaker is. */
+/** What makes each of them sound like a machine: a hint of buzz, a hint of metal, and how narrow their speaker is. */
 const machines = [
   { buzz: 68, mix: 0.07, echo: 0.009, ring: 0.1, low: 110, high: 6800 },
   { buzz: 0, mix: 0, echo: 0.013, ring: 0.12, low: 120, high: 7500 },
   { buzz: 41, mix: 0.06, echo: 0.006, ring: 0.12, low: 100, high: 6500 },
   { buzz: 30, mix: 0.06, echo: 0, ring: 0, low: 180, high: 5500 },
   { buzz: 0, mix: 0, echo: 0.031, ring: 0.12, low: 70, high: 6500 },
+  { buzz: 0, mix: 0, echo: 0.01, ring: 0.1, low: 90, high: 6800 },
 ];
 
 function machine(speaker: AudioContext, who: number, from: AudioNode, to: AudioNode) {
@@ -65,7 +66,7 @@ export function useSound() {
   const [on, setOn] = useState(chosen);
   const allowed = useRef(on), context = useRef<AudioContext>();
   const song = useRef<{ source: AudioBufferSourceNode; level: GainNode } | null>(null);
-  /** Whoever is talking. Each of the five has one mouth, and they can all talk at once. */
+  /** Whoever is talking. Each of them has one mouth, and they can all talk at once. */
   const talking = useRef(new Map<number, { source: AudioBufferSourceNode; reach: GainNode; side: StereoPannerNode }>());
   const ears = useRef<{ voices: Voice[]; front: number }>({ voices: [], front: -1 });
   const files = useRef(new Map<string, Promise<AudioBuffer>>()), kept = useRef(new Map<string, ArrayBuffer>());

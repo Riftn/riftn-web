@@ -1541,7 +1541,8 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
     freeImageEligible,
     currentAssets,
     setReference,
-  , _copy]);
+    _copy,
+  ]);
 
   /**
    * Called by the paywall once the DHB transfer confirms, or straight from

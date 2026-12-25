@@ -44,7 +44,7 @@ if (!only || only === 'shapes') {
 if (!only || only === 'pictures') {
   const save = async (picture, name, wide, high, quality, more = {}) => { for (const [folder, k] of [['', 1], ['s', .5]]) await picture.clone().resize(Math.round(wide * k), Math.round(high * k), { kernel: 'lanczos3', fit: 'fill' }).webp({ quality, effort: 5, ...more }).toFile(path.join(out, 'world', folder, `${name}.webp`)); };
   const ground = sharp(path.join(from, 'ground.png')), { width, height } = await ground.metadata();
-  await save(ground, 'light', width, height, 88, { smartSubsample: true }); await save(sharp(path.join(from, 'sky.png')), 'sky', 4096, 1024, 97, { smartSubsample: true }); await save(sharp(path.join(from, 'leaves.png')), 'leaves', 1024, 1024, 82, { alphaQuality: 70, exact: true });
+  await save(ground, 'light', width, height, 88, { smartSubsample: true }); await save(sharp(path.join(from, 'sky.png')), 'sky', 4096, 1024, 97, { smartSubsample: true }); await save(sharp(path.join(from, 'leaves.png')), 'leaves', 1024, 1024, 78, { alphaQuality: 60, exact: true });
   const stone = [['cobble', 'patterned_cobblestone'], ['granite', 'granite_tile'], ['ashlar', 'marble_01'], ['smooth', 'beige_wall_002'], ['slate', 'roof_slates_03'], ['grass', 'leafy_grass'], ['bark', 'bark_platanus']];
   for (const [name, folder] of stone) {
     const at = file => path.join(source, folder, `${file}.jpg`), grey = file => sharp(at(file)).resize(1024, 1024).greyscale().raw().toBuffer();

@@ -100,7 +100,7 @@ export function ElementsPanel() {
       ))}
 
       <PanelHeading className="mt-5">{t('editor.draw.heading')}</PanelHeading>
-      <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+      <div className="space-y-3 border-t border-white/10 py-3">
         <button
           type="button"
           aria-pressed={!!draw}

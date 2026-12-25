@@ -1275,7 +1275,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
               primaryAction={{ label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }), onClick: () => void refetch(), icon: <RefreshCw /> }}
             />
           ) : messages.length === 0 ? (
-            <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} description={_copy("copy.39e31bf6b245", { defaultValue: "Be the first to say something." })} size="section" className="h-full" />
+            <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} size="section" className="h-full" />
           ) : (
             <>
             {signInWall ? (

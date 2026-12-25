@@ -192,7 +192,7 @@ export function DesignPanel() {
       </div>
 
       <PanelHeading className="mt-5">{t('editor.design.canvas')}</PanelHeading>
-      <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+      <div className="border-t border-white/10 py-3">
         <div className="flex items-center justify-between text-[12px]">
           <span className="text-white/50">{t('editor.design.resolution')}</span>
           <span className="tabular-nums text-white/85">

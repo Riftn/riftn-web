@@ -95,7 +95,6 @@ const sectionDefs: GuideSectionDef[] = [
   { id: "bounties-stores", icon: ShoppingCart, steps: 5, tips: 3 },
   { id: "creator-studio", icon: PenSquare, steps: 5, tips: 3 },
   { id: "buying-dhb", icon: ShoppingCart, screenshot: screenshotCommandCentre, steps: 7, tips: 3 },
-  { id: "bridge", icon: ArrowLeftRight, screenshot: screenshotCommandCentre, steps: 7, tips: 3 },
   { id: "music-tv", icon: Music, screenshot: screenshotTv, steps: 6, tips: 2 },
   { id: "post-info", icon: BookOpen, screenshot: screenshotHomeFeed, steps: 6, tips: 3 },
   { id: "buying-fractions", icon: ShoppingCart, screenshot: screenshotHomeFeed, steps: 7, tips: 3 },
@@ -207,12 +206,10 @@ const SectionCard = React.forwardRef<HTMLDivElement, { section: GuideSection; to
       <div
         ref={ref}
         id={section.id}
-        className="bg-white/5 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6 md:p-8 scroll-mt-24"
+        className="border-t border-white/10 py-8 first:border-t-0 first:pt-0 scroll-mt-24"
       >
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-            <Icon className="w-5 h-5 text-white" />
-          </div>
+          <Icon className="w-5 h-5 text-white shrink-0" />
           <h2 className="min-w-0 break-words text-xl md:text-2xl font-bold text-white">
             <HighlightText text={section.title} tokens={tokens} />
           </h2>
@@ -452,7 +449,7 @@ const GuidePage: React.FC = () => {
 <FeedSwallowMotion className="space-y-6">
           {/* Hero */}
           {!isSearching && (
-            <div className="bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 rounded-2xl p-6 md:p-10 mb-2">
+            <div className="mb-2 pt-2">
               <h1 className="text-3xl md:text-4xl font-bold mb-3">
                 {t("guide.heroTitle")}
               </h1>
@@ -483,16 +480,20 @@ const GuidePage: React.FC = () => {
 
           {/* Empty state */}
           {isSearching && filteredSections.length === 0 && (
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-10 text-center">
+            <div className="p-10 text-center">
               <ThemedIcon icon="search" alt="" className="w-14 h-14 object-contain mx-auto mb-4 opacity-55" />
               <p className="text-white/40 text-sm mb-2">{t("guide.noMatchingSections")}</p>
               <p className="text-white/20 text-xs">{t("guide.tryDifferentKeywords")}</p>
             </div>
           )}
 
-          {filteredSections.map(s => (
-            <SectionCard key={s.id} section={s} tokens={tokens} />
-          ))}
+          {filteredSections.length > 0 && (
+            <div data-page-bento className="rounded-2xl bg-zinc-900 px-4 pt-6 md:px-8 md:pt-8">
+              {filteredSections.map(s => (
+                <SectionCard key={s.id} section={s} tokens={tokens} />
+              ))}
+            </div>
+          )}
         </FeedSwallowMotion>
 </main>
 </div>

@@ -89,7 +89,7 @@ export default function PremiumInsights() {
               ] as Array<[string, number]>).filter(([, n]) => n > 0).map(([label, n]) => `${label}: ${formatCount(n)}`).join(' · ')} />
             ))}
           </ul>
-        ) : <p className={SUB}>{t('premiumPlan.engagersEmpty', 'Followers who like, repost, comment and tip show up here.')}</p>}
+        ) : <p className={SUB}>{t('premiumPlan.engagersEmpty', 'Nothing yet')}</p>}
       </Panel>
     </section>
   );

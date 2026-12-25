@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useRef, useEffect } from 'react';
@@ -48,7 +49,7 @@ export default function PromptLanding() {
   const toggleRecord = () => {
     const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      alert(t('prompt.voiceUnsupported', 'Voice input is not supported in this browser.'));
+      toast.error(t('prompt.voiceUnsupported', 'Voice input is not supported in this browser.'));
       return;
     }
 

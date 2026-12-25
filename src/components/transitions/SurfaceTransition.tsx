@@ -37,12 +37,15 @@ export function SurfaceTransition({ children }: SurfaceTransitionProps) {
   const reduceMotion = useReducedMotion();
   const displayedLocation = useAppRouteMotion(location, reduceMotion);
   const surface = getSurface(location.pathname);
-  const renderedRoutes = useRef<{ location: Location; node: ReactNode } | null>(null);
+  const renderedRoutes = useRef<{ location: Location; children: SurfaceTransitionProps['children']; node: ReactNode } | null>(null);
   // Reuse the exact source element for the loading shell's first frame. Even
   // rendering Routes with the old location creates a fresh context value and
   // needlessly re-renders the outgoing feed before the shell can paint.
-  if (displayedLocation.key === location.key || renderedRoutes.current?.location !== displayedLocation) {
-    renderedRoutes.current = { location: displayedLocation, node: children(displayedLocation) };
+  // The same goes for this component's own updates: only a new page or a new
+  // `children` from the parent builds the routes again.
+  const drawn = renderedRoutes.current;
+  if (drawn?.location !== displayedLocation || (displayedLocation.key === location.key && drawn.children !== children)) {
+    renderedRoutes.current = { location: displayedLocation, children, node: children(displayedLocation) };
   }
   const routeTree = renderedRoutes.current!.node;
   // Routes itself subscribes to the outer location even with a location prop.

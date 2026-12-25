@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { nextReady } from './chats';
-import { desks } from './floor';
+import { desks, LEGAL } from './floor';
 
 type Chat = { id: string; mood: string; said: [who: number, words: string][] };
 const folder = 'public/hq/chats/', EACH = 25;
@@ -13,7 +13,7 @@ const plain = (words: string) => words.toLowerCase().replace(/[^a-z ]/g, '');
 
 describe('the HQ team chats', () => {
   it('has every chat it promises, for every pair', () => {
-    const pairs = desks.flatMap((_, a) => desks.slice(a + 1).map((_, i) => a + '-' + (a + 1 + i)));
+    const talkers = desks.slice(0, LEGAL), pairs = talkers.flatMap((_, a) => talkers.slice(a + 1).map((_, i) => a + '-' + (a + 1 + i)));
     expect(Object.keys(counts).sort()).toEqual(pairs.sort());
     for (const [pair, count] of Object.entries(counts)) {
       const ids = Array.from({ length: Math.ceil(count / EACH) }, (_, n) => read(pair + '-' + n + '.json') as Chat[]).flat().map(({ id }) => id);

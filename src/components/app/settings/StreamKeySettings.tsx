@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEffect, useState } from 'react';
 import { Loader2 } from "lucide-react";
@@ -86,7 +87,7 @@ export function StreamKeySettings() {
     // A permanent credential that cannot be revoked is a liability, and a
     // rotation silently breaks every encoder it was pasted into — so it is
     // confirmed rather than one click away from a misplaced tap.
-    if (!window.confirm(t('settings.streamKey.rotateConfirm', 'Issue a new stream key? Every encoder using the old one will stop working until you paste the new key in.'))) {
+    if (!(await askConfirm(t('settings.streamKey.rotateConfirm', 'Issue a new stream key? Every encoder using the old one will stop working until you paste the new key in.'), { action: t('settings.streamKey.rotate'), danger: true }))) {
       return;
     }
     setRotating(true);
