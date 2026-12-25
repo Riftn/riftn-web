@@ -5,7 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useSessionText } from '@/hooks/use-session-text';
 import { tokenLabel } from '@/lib/token-label';
-﻿import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useRef, useEffect, useCallback, useMemo, type CSSProperties } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,6 @@ import { IslandAction, PageBody, PageIsland, usePhonePill } from '@/components/a
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronDown, ChevronRight } from "lucide-react";
@@ -57,17 +56,14 @@ import LastSeenIcon from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Pause from "@/components/ui/cut-icons/pause";
 
-import SettingsIcon from "@/components/ui/cut-icons/settings";
 import User from "@/components/ui/cut-icons/profile";
 import Bell from "@/components/ui/cut-icons/alerts";
 import { setShowMessagesCount, setShowNotificationCount, useShowMessagesCount, useShowNotificationCount } from "@/lib/notification-count-pref";
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import MessageCircle from "@/components/ui/cut-icons/messages";
-import Repeat2 from "@/components/ui/cut-icons/repost";
 import Play from "@/components/ui/cut-icons/play";
 import Gem from "@/components/ui/cut-icons/diamond";
 import X from "@/components/ui/cut-icons/close";
-import Download from "@/components/ui/cut-icons/download";
 
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
@@ -88,16 +84,7 @@ import { usePostingChain } from '@/hooks/use-posting-chain';
 import { useTipNetwork, type TipNetworkOption } from '@/hooks/use-tip-network';
 import { setSmartRepliesEnabled, useSmartRepliesEnabled } from '@/hooks/use-smart-replies-enabled';
 import { setCoachEnabled, useCoachEnabled } from '@/hooks/use-coach-enabled';
-import {
-  SettingsFieldLabel,
-  SettingsFold,
-  SettingsGroup,
-  SettingsRow,
-  SETTINGS_CONTROL_CLASS,
-  SETTINGS_FIELD_CLASS,
-  SETTINGS_HEADING_CLASS,
-  SETTINGS_LABEL_CLASS,
-} from '@/components/app/settings/SettingsRow';
+import { SettingsFieldLabel, SettingsFold, SettingsGroup, SettingsRow, SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS } from '@/components/app/settings/SettingsRow';
 import { TwoFactorSettings } from '@/components/app/settings/TwoFactorSettings';
 import { useAuth } from '@/contexts/AuthContext';
 import { AuthGate } from '@/components/app/AuthGate';
@@ -109,7 +96,7 @@ import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
 import { apiCall } from '@/lib/api/dehub/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { updateProfile, getAccountInfo, type UpdateProfileData, type DeHubUser } from '@/lib/api/dehub';
+import { updateProfile, getAccountInfo, type UpdateProfileData } from '@/lib/api/dehub';
 import { previewProfileImages } from '@/lib/profile-cache-seed';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import { useProfileImageMenu } from '@/components/app/profile/useProfileImageMenu';
@@ -151,7 +138,6 @@ import { normaliseFeedVideoShape, useFeedVideoShape, writeFeedVideoShape } from 
 import { MENU_LAYOUT_PREF_KEY, normaliseMenuLayout, useMenuLayout, writeMenuLayout } from '@/lib/menu-layout';
 import { isWideVideoMode, useWideVideoMode, writeWideVideoMode } from '@/lib/wide-video-mode';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
-import { useCoinPlacement } from '@/hooks/use-coin-placement';
 import { usePrivacySettings } from '@/hooks/use-privacy-settings';
 import { useNewMemberSelf } from '@/hooks/use-new-members';
 import { useWalletUnlockInterval, type WalletUnlockIntervalOption } from '@/hooks/use-wallet-unlock-interval';
@@ -238,7 +224,6 @@ const DM_ACCESS_OPTIONS = (t: TFunction) => [
   {
     value: 'everyone',
     label: t('settings.everyone', 'Everyone'),
-    description: t('settings.dmEveryoneHelp', 'Anyone on the platform can message you'),
   },
   {
     value: 'no-new',
@@ -247,8 +232,7 @@ const DM_ACCESS_OPTIONS = (t: TFunction) => [
   },
   {
     value: 'none',
-    label: t('settings.noOneClosed', 'No one'),
-    description: t('settings.noOneClosedDesc', 'Disable all incoming messages'),
+    label: t('settings.noOneClosed', 'No one (closed)'),
   },
 ];
 
@@ -275,7 +259,7 @@ function MessageFeeControl() {
         inputMode="decimal"
         min={0}
         placeholder="0"
-        aria-label={t('settings.messageFee', 'Message fee')}
+        aria-label={t('settings.messageFee', 'Minimum tip to message me')}
         value={feeInput !== '' ? feeInput : (messageFee > 0 ? String(messageFee) : '')}
         onChange={(e) => setFeeInput(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
@@ -1277,7 +1261,6 @@ function ProfileSettings() {
         <div data-setting-anchor="username">
           <SettingsFieldLabel
             htmlFor="settings-username"
-            info={<p>{t('settings.usernameHint')}</p>}
             status={<>
             {isCheckingUsername && (
               <>
@@ -1310,6 +1293,7 @@ function ProfileSettings() {
             placeholder={t('settings.usernamePlaceholder')}
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+            maxLength={30}
             aria-invalid={usernameAvailable === false || undefined}
             className={cn(
               SETTINGS_FIELD_CLASS,
@@ -1340,7 +1324,6 @@ function ProfileSettings() {
           <SettingsFold
             icon={<Link2 />}
             title={t('settings.socialLinks')}
-            info={<p>{t('settings.socialConnectHint')}</p>}
             description={[
               twitterLink && 'X', instagramLink && 'Instagram', tiktokLink && 'TikTok', youtubeLink && 'YouTube',
               discordLink && 'Discord', telegramLink && 'Telegram', facebookLink && 'Facebook',
@@ -1439,7 +1422,6 @@ function ProfileSettings() {
           icon={<Clock />}
           title={t('profile.shareLocalTime', { defaultValue: 'Show my local time' })}
           htmlFor="settings-public-timezone"
-          info={<p>{t('profile.shareLocalTimeHint', { defaultValue: 'Show your timezone and local time on your public profile and in chat.' })}</p>}
           action={
             <Switch
               id="settings-public-timezone"
@@ -1453,7 +1435,7 @@ function ProfileSettings() {
       </SettingsGroup>
 
       {/* How you get back in. */}
-      <SettingsGroup title={t('settings.signInWays.title')} info={<p>{t('settings.signInWays.hint')}</p>} anchor="sign-in">
+      <SettingsGroup title={t('settings.signInWays.title')} anchor="sign-in">
         <SignInMethods />
         {/* An ENS name is an alias for the profile URL, not a rename. */}
         <div data-setting-anchor="ens">
@@ -1474,7 +1456,6 @@ function ProfileSettings() {
           as="button"
           icon={<BellRing />}
           title={t('liveStudio.settingsLinkTitle')}
-          info={<p>{t('liveStudio.settingsLinkBody')}</p>}
           onClick={() => navigate('/live-studio')}
           action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
         />
@@ -1498,7 +1479,6 @@ function ProfileSettings() {
           anchor="creator"
           icon={<CreatorIcon />}
           title={t('commandCentre.creator', 'Creator')}
-          info={<p>{t('creator.heroSubtitle', 'Images, video, music and 3D. Pay per creation in tokens.')}</p>}
           onClick={() => navigate('/creator')}
           action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
         />
@@ -1509,7 +1489,6 @@ function ProfileSettings() {
           anchor="connect-ai"
           icon={<ConnectIcon />}
           title={t('nav.connectAi', 'Connect AI')}
-          info={<p>{t('mcpKeys.settingsBody')}</p>}
           onClick={() => navigate('/connect')}
           action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
         />
@@ -1536,8 +1515,6 @@ function ProfileSettings() {
 function SupportSettings() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { user: authUser } = useAuthContext();
-  const username = authUser?.username || 'Anonymous';
 
   // Same row as every other tab — these were zinc cards with a
   // hover:bg-zinc-750 that is not a Tailwind colour, so they never lit up.
@@ -1555,7 +1532,7 @@ function SupportSettings() {
           as="button"
           anchor="report-bug"
           icon={<Bug />}
-          title={t('settings.reportBug', 'Report a Bug')}
+          title={t('settings.reportBug', 'Report a bug')}
           onClick={() => navigate('/build?report=bug')}
           action={arrow}
         />
@@ -1780,7 +1757,6 @@ function NotificationSettings() {
             icon={MessageSquare}
             anchor="private-message-push-only"
             title={t('settings.privateMessagePushOnly', 'Private messages: push only')}
-            info={t('settings.privateMessagePushOnlyDesc', 'Get one-to-one message alerts by push only. Existing private message alerts are hidden in Notifications while this is on.')}
             defaultChecked={notifPrefs?.privateMessagePushOnly === true}
             onCheckedChange={value => privateMessagePushOnlyMutation.mutate(value)}
             disabled={!notifPrefs || privateMessagePushOnlyMutation.isPending}
@@ -1788,7 +1764,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={MessageSquare}
             anchor="notify-comment-replies"
-            title={_copy("copy.68be60ea70c8", { defaultValue: "Comment Replies" })}
+            title={_copy("copy.68be60ea70c8", { defaultValue: "Comment replies" })}
             defaultChecked={getInAppPref(notifPrefs, 'commentReplies')}
             onCheckedChange={handleToggle('commentReplies')}
             disabled={isDisabled}
@@ -1811,7 +1787,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={Coins}
             anchor="notify-tips"
-            title={_copy("copy.b9c1fb1d8de8", { defaultValue: "Tips Received" })}
+            title={_copy("copy.b9c1fb1d8de8", { defaultValue: "Tips received" })}
             defaultChecked={getInAppPref(notifPrefs, 'tips')}
             onCheckedChange={handleToggle('tips')}
             disabled={isDisabled}
@@ -1819,7 +1795,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={Handshake}
             anchor="notify-subscribers"
-            title={_copy("copy.a0ce07fbc726", { defaultValue: "New Subscribers" })}
+            title={_copy("copy.a0ce07fbc726", { defaultValue: "New subscribers" })}
             defaultChecked={getInAppPref(notifPrefs, 'subscriptions')}
             onCheckedChange={handleToggle('subscriptions')}
             disabled={isDisabled}
@@ -1827,7 +1803,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={Coins}
             anchor="notify-ppv"
-            title={_copy("copy.dbc6e9280cb5", { defaultValue: "PPV Purchases" })}
+            title={_copy("copy.dbc6e9280cb5", { defaultValue: "PPV purchases" })}
             defaultChecked={getInAppPref(notifPrefs, 'ppvPurchases')}
             onCheckedChange={handleToggle('ppvPurchases')}
             disabled={isDisabled}
@@ -1837,13 +1813,12 @@ function NotificationSettings() {
 
       {/* Content & Platform */}
       <div>
-        <h3 className="font-medium text-zinc-400 text-sm mb-4">{_copy("copy.d56c1dff8692", { defaultValue: "Content & Platform" })}</h3>
+        <h3 className="font-medium text-zinc-400 text-sm mb-4">{_copy("copy.d56c1dff8692", { defaultValue: "Content & platform" })}</h3>
         <div className="space-y-4">
           <SettingToggle
             icon={Play}
             anchor="notify-livestream"
-            title={_copy("copy.36389cced6a5", { defaultValue: "Livestream Start" })}
-            info={_copy("copy.73bcd1190b63", { defaultValue: "When someone you follow starts a livestream" })}
+            title={_copy("copy.36389cced6a5", { defaultValue: "Livestream start" })}
             defaultChecked={getInAppPref(notifPrefs, 'livestreamStart')}
             onCheckedChange={handleToggle('livestreamStart')}
             disabled={isDisabled}
@@ -1852,7 +1827,6 @@ function NotificationSettings() {
             icon={Sparkles}
             anchor="notify-milestones"
             title={_copy("copy.39c33dc2375f", { defaultValue: "Milestones" })}
-            info={_copy("copy.236a62b1e534", { defaultValue: "When you reach a follower or engagement milestone" })}
             defaultChecked={getInAppPref(notifPrefs, 'milestones')}
             onCheckedChange={handleToggle('milestones')}
             disabled={isDisabled}
@@ -1861,8 +1835,7 @@ function NotificationSettings() {
           <SettingToggle
             icon={Shield}
             anchor="notify-account-alerts"
-            title={_copy("copy.1d3358ba19cc", { defaultValue: "Account Alerts" })}
-            info={_copy("copy.9fe70131f0db", { defaultValue: "Security and account activity you should know about" })}
+            title={_copy("copy.1d3358ba19cc", { defaultValue: "Account alerts" })}
             defaultChecked={getInAppPref(notifPrefs, 'accountAlerts')}
             onCheckedChange={handleToggle('accountAlerts')}
             disabled={isDisabled}
@@ -1913,7 +1886,6 @@ function QuietHoursSection() {
   const handleToggle = (checked: boolean) => {
     setEnabled(checked);
     try { localStorage.setItem(QH_ENABLED_KEY, String(checked)); } catch {}
-    toast.success(checked ? 'Quiet hours enabled' : 'Quiet hours disabled');
   };
 
   const handleStartChange = (h: number) => {
@@ -2025,7 +1997,6 @@ function PrivacySettings() {
   const handleNewMemberToggle = useCallback(async (checked: boolean) => {
     try {
       await setNewMemberOptedOut(!checked);
-      toast.success(checked ? 'Showing as a new member' : 'Hidden from new members');
     } catch {
       toast.error(_copy("copy.8eb4917bbe54", { defaultValue: "Failed to update" }));
     }
@@ -2177,7 +2148,6 @@ function PrivacySettings() {
             icon={Radio}
             anchor="show-online"
             title={t('settings.showOnline')}
-            info={t('settings.showOnlineDesc')}
             defaultChecked={showOnline}
             onCheckedChange={(checked) => updateSettings({ show_online: checked })}
             disabled={isUpdating || isLoading}
@@ -2186,7 +2156,6 @@ function PrivacySettings() {
             icon={LastSeenIcon}
             anchor="show-last-seen"
             title={t('settings.showLastSeen')}
-            info={t('settings.showLastSeenDesc')}
             defaultChecked={showLastSeen}
             onCheckedChange={(checked) => updateSettings({ show_last_seen: checked })}
             disabled={isUpdating || isLoading}
@@ -2195,7 +2164,6 @@ function PrivacySettings() {
             icon={ListeningIcon}
             anchor="show-listening"
             title={t('settings.showListening')}
-            info={t('settings.showListeningDesc')}
             defaultChecked={showListening}
             onCheckedChange={(checked) => updateSettings({ show_listening: checked })}
             disabled={isUpdating || isLoading}
@@ -2204,7 +2172,6 @@ function PrivacySettings() {
             icon={ListTree}
             anchor="auto-chapters"
             title={t('settings.autoChapters')}
-            info={t('settings.autoChaptersDesc')}
             defaultChecked={autoChapters}
             onCheckedChange={(checked) => updateSettings({ auto_chapters: checked })}
             disabled={isUpdating || isLoading}
@@ -2213,7 +2180,6 @@ function PrivacySettings() {
             icon={Heart}
             anchor="show-likes"
             title={t('settings.showLikes')}
-            info={t('settings.showLikesDesc')}
             defaultChecked={showLikes}
             onCheckedChange={(checked) => updateSettings({ show_likes: checked })}
             disabled={isUpdating || isLoading}
@@ -2221,8 +2187,7 @@ function PrivacySettings() {
           <SettingToggle
             icon={Eye}
             anchor="show-visits"
-            title={t('settings.showVisits', 'Show me in profile visitors')}
-            info={t('settings.showVisitsDesc', 'Premium members can see your name when you open their profile. Off: you are only counted.')}
+            title={t('settings.showVisits', 'Show my name when I visit a profile')}
             defaultChecked={showVisits}
             onCheckedChange={(checked) => updateSettings({ show_visits: checked })}
             disabled={isUpdating || isLoading}
@@ -2249,7 +2214,6 @@ function PrivacySettings() {
             icon={ThumbsDown}
             anchor="show-dislikes"
             title={t('settings.showDislikes')}
-            info={t('settings.showDislikesDesc')}
             defaultChecked={showDislikes}
             onCheckedChange={(checked) => updateSettings({ show_dislikes: checked })}
             disabled={isUpdating || isLoading}
@@ -2258,7 +2222,6 @@ function PrivacySettings() {
             icon={ReplyIcon}
             anchor="show-replies"
             title={t('settings.showReplies')}
-            info={t('settings.showRepliesDesc')}
             defaultChecked={showReplies}
             onCheckedChange={(checked) => updateSettings({ show_replies: checked })}
             disabled={isUpdating || isLoading}
@@ -2267,7 +2230,6 @@ function PrivacySettings() {
             icon={Gem}
             anchor="show-collected"
             title={t('collected.settingsTitle', { defaultValue: 'Show my NFTs on my profile' })}
-            info={t('collected.settingsDesc', { defaultValue: 'Your Collected tab lists the NFTs your wallet holds on every chain.' })}
             defaultChecked={showCollected}
             onCheckedChange={(checked) => updateSettings({ show_collected: checked })}
             disabled={isUpdating || isLoading}
@@ -2277,7 +2239,6 @@ function PrivacySettings() {
             icon={Radio}
             anchor="show-streamer-level"
             title={t('profileCards.level')}
-            info={t('profileCards.levelHint')}
             defaultChecked={showStreamerLevel}
             onCheckedChange={(checked) => updateSettings({ show_streamer_level: checked })}
             disabled={isUpdating || isLoading}
@@ -2286,7 +2247,6 @@ function PrivacySettings() {
             icon={BookOpen}
             anchor="show-books"
             title={t('profileCards.books')}
-            info={t('profileCards.booksHint')}
             defaultChecked={showBooks}
             onCheckedChange={(checked) => updateSettings({ show_books: checked })}
             disabled={isUpdating || isLoading}
@@ -2300,10 +2260,6 @@ function PrivacySettings() {
               icon={Sparkles}
               anchor="new-member"
               title={t('settings.showAsNewMember', 'Show me as a new member')}
-              info={t(
-                'settings.showAsNewMemberDesc',
-                'Lets other members see you just joined so they can welcome you. Ends automatically 30 days after you signed up.',
-              )}
               defaultChecked={!newMemberOptedOut}
               onCheckedChange={handleNewMemberToggle}
               disabled={isNewMemberUpdating || isNewMemberLoading}
@@ -2313,7 +2269,6 @@ function PrivacySettings() {
             icon={Users}
             anchor="show-followers-list"
             title={t('settings.showFollowersList')}
-            info={t('settings.showFollowersListDesc')}
             defaultChecked={showFollowersList}
             onCheckedChange={(checked) => updateSettings({ show_followers_list: checked })}
             disabled={isUpdating || isLoading}
@@ -2322,7 +2277,6 @@ function PrivacySettings() {
             icon={UserCheck}
             anchor="show-following-list"
             title={t('settings.showFollowingList')}
-            info={t('settings.showFollowingListDesc')}
             defaultChecked={showFollowingList}
             onCheckedChange={(checked) => updateSettings({ show_following_list: checked })}
             disabled={isUpdating || isLoading}
@@ -2331,7 +2285,6 @@ function PrivacySettings() {
             icon={Hash}
             anchor="follow-visibility"
             title={t('settings.showFollowCounts')}
-            info={t('settings.showFollowCountsDesc')}
             defaultChecked={!hideFollowerCounts}
             onCheckedChange={(checked) => updateSettings({ show_follower_counts: checked })}
             disabled={isUpdating || isLoading}
@@ -2353,8 +2306,8 @@ function PrivacySettings() {
               disabled={isUpdating || isLoading || isUpdatingVisibility}
               title={t('settings.defaultPostVisibility')}
               options={[
-                { value: 'public', label: t('settings.public'), description: t('settings.publicDesc') },
-                { value: 'private', label: t('settings.private'), description: t('settings.privateDesc') },
+                { value: 'public', label: t('settings.public') },
+                { value: 'private', label: t('settings.private') },
               ]}
             />}
           />
@@ -2362,7 +2315,6 @@ function PrivacySettings() {
             icon={<CreativeCommons />}
             anchor="default-license"
             title={t('postLicense.default', 'Default license')}
-            info={t('postLicense.defaultDesc', 'New posts start with this. You can change it on each post.')}
             action={<SettingDrawerSelect
               value={defaultLicense}
               onValueChange={(value) => updateSettings({ default_license: value as PostLicense })}
@@ -2420,7 +2372,7 @@ function PrivacySettings() {
             anchor="wallet-unlock"
             wrapAction
             title={t('settings.walletUnlockInterval', 'Wallet unlock prompt')}
-            description={t('settings.walletUnlockIntervalDesc', 'How long your wallet stays unlocked for posting, tipping and transfers before we ask for your password again. Survives refreshes; logging out always locks it.')}
+            description={t('settings.walletUnlockIntervalDesc', 'How long your wallet stays unlocked before we ask for your password again. Logging out locks it.')}
             action={<SettingDrawerSelect
               value={walletUnlockInterval}
               wrapLabel
@@ -2489,7 +2441,7 @@ function PrivacySettings() {
             <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-white/10 bg-white/10">
               <Users className="size-7 text-white" />
             </div>
-            <h3 id="go-public-title" className="text-white font-bold text-lg text-center">{_copy("copy.e186aeeede46", { defaultValue: "Switch to Public?" })}</h3>
+            <h3 id="go-public-title" className="text-white font-bold text-lg text-center">{_copy("copy.e186aeeede46", { defaultValue: "Switch to public?" })}</h3>
             <p className="text-zinc-300 text-sm text-center">{_copy("copy.1bd68dc16f30", { defaultValue: "You have " })}<span className="text-white font-semibold">{formatCount(pendingRequestCount)}</span>{_copy("copy.8342c8fd8b8e", { defaultValue: " pending follow " })}{pendingRequestCount === 1 ? _copy("copy.1f58b9145b24", { defaultValue: "request" }) : _copy("copy.ec72420df5df", { defaultValue: "requests" })}{_copy("copy.942059c59c39", { defaultValue: ". What would you like to do before going public?" })}</p>
             <div className="space-y-2 pt-1">
               <Button
@@ -2497,14 +2449,14 @@ function PrivacySettings() {
                 onClick={handleAcceptAllAndGoPublic}
                 loading={goPublicBusy}
                 className="h-11 w-full font-semibold"
-              >{_copy("copy.49a212b67b4d", { defaultValue: "Accept All & Go Public" })}</Button>
+              >{_copy("copy.49a212b67b4d", { defaultValue: "Accept all & go public" })}</Button>
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleDeclineAllAndGoPublic}
                 loading={goPublicBusy}
                 className={cn(SETTINGS_CONTROL_CLASS, 'h-11 w-full font-semibold')}
-              >{_copy("copy.4be2a1270a46", { defaultValue: "Decline All & Go Public" })}</Button>
+              >{_copy("copy.4be2a1270a46", { defaultValue: "Decline all & go public" })}</Button>
               <button
                 type="button"
                 onClick={() => setGoPublicModalOpen(false)}
@@ -2521,7 +2473,6 @@ function PrivacySettings() {
 
 function BlockedUsersSection() {
   const { t: _copy } = _useCopy();
-  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuthContext();
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
@@ -2540,7 +2491,6 @@ function BlockedUsersSection() {
     setUnblockingId(user.address);
     try {
       await apiUnblockUser(user.address);
-      toast.success(`Unblocked ${personName(user)}`);
       queryClient.invalidateQueries({ queryKey: ['block-list-settings'] });
       queryClient.invalidateQueries({ queryKey: ['block-list'] });
     } catch {
@@ -2553,7 +2503,7 @@ function BlockedUsersSection() {
   return (
     <div>
       <h3 className={SETTINGS_HEADING_CLASS}>
-        <Ban className="size-4" />{_copy("copy.34e1447eb1e2", { defaultValue: "Blocked Users" })}</h3>
+        <Ban className="size-4" />{_copy("copy.34e1447eb1e2", { defaultValue: "Blocked users" })}</h3>
       {isLoading ? (
         <PageRowsLoading rows={3} label={_copy("copy.47d2a515ef2f", { defaultValue: "Loading..." })} className="py-3" />
       ) : items.length === 0 ? (
@@ -2616,8 +2566,7 @@ function DimLightsToggle() {
         as="label"
         className="cursor-pointer"
         icon={<Lamp />}
-        title={t('settings.dimLights', 'Dim Lights')}
-        info={t('settings.dimLightsDesc', 'Reduce blue light exposure')}
+        title={t('settings.dimLights', 'Dim lights')}
         action={<Switch checked={dimLights} onCheckedChange={setDimLights} />}
       />
 
@@ -2677,7 +2626,6 @@ function AutoPlayMutedToggle() {
       icon={<VolumeX />}
       anchor="autoplay-muted"
       title={t('settings.autoPlayMuted')}
-      info={t('settings.autoPlayMutedDesc')}
       action={<Switch checked={autoplayMuted} onCheckedChange={setAutoplayMuted} />}
     />
   );
@@ -2692,8 +2640,7 @@ function DataSaverToggle() {
       className="cursor-pointer"
       icon={<Gauge />}
       anchor="data-saver"
-      title={t('settings.dataSaver', 'Data Saver')}
-      info={t('settings.dataSaverDesc', 'Stop videos autoplaying and preloading to save data. Turns on automatically on slow connections.')}
+      title={t('settings.dataSaver', 'Data saver')}
       action={<Switch
         checked={pref === 'on'}
         onCheckedChange={(v) => setLiteModePref(v ? 'on' : 'auto')}
@@ -2727,7 +2674,6 @@ function LeftHandedToggle() {
       icon={<Hand />}
       anchor="left-handed"
       title={t('settings.leftHanded')}
-      info={t('settings.leftHandedDesc')}
       action={<Switch checked={leftHanded} onCheckedChange={setLeftHanded} />}
     />
   );
@@ -2742,8 +2688,7 @@ function ShortsEnabledToggle() {
       className="cursor-pointer"
       icon={<Film />}
       anchor="shorts"
-      title={t('settings.shortsEnabled', 'Shorts')}
-      info={t('settings.shortsEnabledDesc', 'Show the Shorts feed tab and Shorts carousels on Home.')}
+      title={t('settings.shortsEnabled', 'Show Shorts')}
       action={<Switch checked={shortsEnabled} onCheckedChange={setShortsEnabled} />}
     />
   );
@@ -2912,8 +2857,7 @@ function ThemeColorPicker({ theme }: { theme: string }) {
     <div className="mt-4 space-y-4 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-4">
       <SettingsRow
         icon={<Paintbrush />}
-        title={t('settings.themeColor', 'Theme Color')}
-        info={t('settings.themeColorDesc', 'Pick a custom color for this theme')}
+        title={t('settings.themeColor', 'Theme color')}
         action={value !== defaultValue ? (
           <button
             type="button"
@@ -2987,7 +2931,7 @@ function ThemeColorPicker({ theme }: { theme: string }) {
           max={359}
           value={sliderHue}
           data-hue-slider
-          aria-label={t('settings.themeColor', 'Theme Color')}
+          aria-label={t('settings.themeColor', 'Theme color')}
           onChange={(e) => {
             setThemeHue(theme, Number(e.target.value));
             setHexDraft(null);
@@ -3127,8 +3071,8 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
               onValueChange={(val) => setCollapsed(val === 'compact')}
               title={t('settings.feedLayout')}
               options={[
-                { value: 'comfortable', label: t('settings.comfortable'), description: t('settings.comfortableDesc') },
-                { value: 'compact', label: t('settings.compact'), description: t('settings.compactDesc') },
+                { value: 'comfortable', label: t('settings.comfortable') },
+                { value: 'compact', label: t('settings.compact') },
               ]}
             />}
           />
@@ -3153,7 +3097,6 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             icon={<LayoutGrid />}
             anchor="default-profile-tab"
             title={t('settings.defaultProfileTab', 'Default profile tab')}
-            info={t('settings.defaultProfileTabDesc', 'Choose which tab visitors see first on your profile')}
             action={<SettingDrawerSelect
               value={defaultProfileTab}
               onValueChange={(value) => updateSettings({ default_profile_tab: value })}
@@ -3169,7 +3112,6 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             icon={<LayoutGrid />}
             anchor="default-profile-view"
             title={t('settings.defaultProfileView', 'Profile posts layout')}
-            info={t('settings.defaultProfileViewDesc', 'Show your posts as a grid or a list when people open your profile')}
             action={<SettingDrawerSelect
               value={defaultProfileView}
               onValueChange={(value) => updateSettings({ default_profile_view: value === 'list' ? 'list' : 'grid' })}
@@ -3185,7 +3127,6 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             icon={<LayoutGrid />}
             anchor="reader-profile-view"
             title={t('settings.readerProfileView', 'Open other profiles as')}
-            info={t('settings.readerProfileViewDesc', 'Pick grid or list for every profile you open, or keep each person\'s own choice')}
             action={<SettingDrawerSelect
               value={readerProfileView}
               onValueChange={(value) => updateSettings({ reader_profile_view: value === 'grid' || value === 'list' ? value : 'owner' })}
@@ -3230,7 +3171,6 @@ function DefaultFeedSetting() {
       icon={<HomeCutIcon />}
       anchor="default-feed"
       title={t('settings.defaultFeed', 'Default feed')}
-      info={t('settings.defaultFeedDesc', 'Choose which feed opens every time you open Riftn')}
       action={<SettingDrawerSelect
         value={tab}
         onValueChange={(value) => {
@@ -3261,8 +3201,7 @@ function FeedTogglesSetting() {
     <SettingsRow
       icon={<FilterCutIcon />}
       anchor="feed-toggles"
-      title={t('settings.feedToggles', 'Reset feed toggles')}
-      info={t('settings.feedTogglesDesc', 'Filters you turn on in a feed stay on as your defaults until you reset them')}
+      title={t('settings.feedToggles', 'Reset feed filters')}
       action={
         <Button
           variant="outline"
@@ -3291,8 +3230,8 @@ function LanguageSelector() {
       searchable
       options={SUPPORTED_LANGUAGES.map(l => ({
         value: l.code,
-        label: `${l.nativeName}`,
-        description: l.name,
+        label: l.nativeName,
+        description: l.name === l.nativeName ? undefined : l.name,
       }))}
     />
   );
@@ -3353,7 +3292,6 @@ function ContentSettings() {
             icon={Eye}
             anchor="show-stories"
             title={t('settings.showStories', 'Show Stories on Home')}
-            info={t('settings.showStoriesDesc', 'Live broadcasts stay visible when Stories are off.')}
             defaultChecked={storiesEnabled}
             onCheckedChange={setStoriesEnabled}
             disabled={!canChange}
@@ -3362,7 +3300,6 @@ function ContentSettings() {
             icon={Eye}
             anchor="today-bar"
             title={t('settings.todayBar', 'Show What’s on today?')}
-            info={t('settings.todayBarDesc', 'Swipe the bar to change its background. Hold it to choose a style or hide it.')}
             defaultChecked={!todayHidden}
             onCheckedChange={shown => setTodayBarHidden(!shown)}
           />
@@ -3450,9 +3387,8 @@ function FreeAccessListSection() {
     <div data-setting-anchor="free-dm-access">
       <h3 className={SETTINGS_HEADING_CLASS}>
         <Gift className="size-4" />
-        {t('settings.freeAccessList', 'Free DM Access List')}
+        {t('settings.freeAccessList', 'Free DM access list')}
       </h3>
-      <p className="text-zinc-500 text-sm mb-4">{t('settings.freeAccessListDesc', 'Users who can message you for free, bypassing your message fee.')}</p>
       <div className="relative mb-3">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
         <Input
@@ -3544,7 +3480,6 @@ function StreamPetProfileToggle() {
     onSuccess: (next) => {
       if (next) qc.setQueryData(['my-stream-pet'], (prev: typeof data) => ({ feeders: prev?.feeders ?? [], pet: next }));
       void qc.invalidateQueries({ queryKey: ['creator-pet'] });
-      toast.success(next?.showOnProfile === false ? t('profileCards.hidden') : t('profileCards.shown'));
     },
     onError: () => toast.error(t('streamPet.errors.failed')),
   });
@@ -3555,7 +3490,6 @@ function StreamPetProfileToggle() {
       icon={PawPrint}
       anchor="show-stream-pet"
       title={t('profileCards.pet')}
-      info={t('profileCards.petHint')}
       defaultChecked={pet.showOnProfile}
       onCheckedChange={(checked) => save.mutate(checked)}
       disabled={save.isPending || isLoading}
@@ -3576,9 +3510,9 @@ function SettingToggle({
 }: { 
   icon: any; 
   title: string; 
-  /** What is true right now, or what a switch costs. Explanations go in `info`. */
+  /** What is true right now, or what a switch costs. */
   description?: string;
-  /** The explanation, behind an "i" beside the title. */
+  /** An "i" beside the title: money, privacy or account safety only. */
   info?: string;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
@@ -3601,7 +3535,7 @@ function SettingToggle({
         comingSoon ? (
           <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{title}</span>
-            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-4 tracking-wide text-zinc-300">
+            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold leading-4 text-zinc-300">
               {soon}
             </span>
           </span>
@@ -3646,7 +3580,7 @@ function MatureContentToggle() {
     <SettingToggle
       icon={EyeOff}
       anchor="mature-content"
-      title={t('settings.matureContent', 'Show Mature Content')}
+      title={t('settings.matureContent', 'Show mature content')}
       description={t(
         'settings.matureContentDesc',
         'Include adult and graphic posts in your feeds, and drop the warning on ones you already see. Off by default.',
@@ -3741,10 +3675,6 @@ function HideWatchedToggle() {
       icon={EyeOff}
       anchor="hide-watched"
       title={t('settings.hideWatched', 'Hide watched videos')}
-      info={t(
-        'settings.hideWatchedDesc',
-        'Keep videos you have already played out of your feeds. Watched videos stay marked either way. Off by default.',
-      )}
       defaultChecked={hideWatched}
       onCheckedChange={setHideWatched}
       disabled={!isAuthenticated}
@@ -3761,7 +3691,6 @@ function ShortsPhotosToggle() {
       icon={Images}
       anchor="shorts-photos"
       title={t('settings.shortsPhotos', 'Photos with music in Shorts')}
-      info={t('settings.shortsPhotosDesc', 'Mix photo posts that have a song into Shorts. Turn off to see only videos.')}
       defaultChecked={on}
       onCheckedChange={setOn}
     />
@@ -3777,7 +3706,6 @@ function ShortsWholeToggle() {
       icon={Maximize}
       anchor="shorts-whole"
       title={t('settings.shortsWhole', 'Show the whole video in Shorts')}
-      info={t('settings.shortsWholeDesc', 'On phones, tall videos fill the screen and the sides can get cut off. Turn on to see the full picture with a soft edge around it.')}
       defaultChecked={on}
       onCheckedChange={setOn}
     />
@@ -3801,7 +3729,6 @@ function NotificationCountRow() {
       icon={Bell}
       anchor="notify-show-count"
       title={t('settings.notificationShowCount', 'Show the number on the bell')}
-      info={t('settings.notificationShowCountDesc', 'See how many notifications are unread instead of just the glow')}
       defaultChecked={on}
       onCheckedChange={setShowNotificationCount}
     />
@@ -3817,7 +3744,6 @@ function MessagesCountRow() {
       icon={MessageSquare}
       anchor="messages-show-count"
       title={t('settings.messagesShowCount', 'Show the number on Messages')}
-      info={t('settings.messagesShowCountDesc', 'See how many messages are unread instead of just the glow')}
       defaultChecked={on}
       onCheckedChange={setShowMessagesCount}
     />
@@ -3887,10 +3813,6 @@ function SkipSegmentsToggle() {
       icon={FastForward}
       anchor="skip-segments"
       title={t('settings.skipSegments', 'Skip sponsors and intros')}
-      info={t(
-        'settings.skipSegmentsDesc',
-        'Jump past sections other viewers have marked as sponsor reads, intros or outros. Every skip can be undone. Off by default.',
-      )}
       defaultChecked={skipSegments}
       onCheckedChange={(checked) => {
         writeSkipSegments(checked);
@@ -3915,10 +3837,6 @@ function VideoGlitchToggle() {
       icon={Radio}
       anchor="video-glitch"
       title={t('settings.videoGlitch', 'Glitch effect while videos load')}
-      info={t(
-        'settings.videoGlitchDesc',
-        'Play an RGB-split TV-static animation over the first frame while a video loads. Off by default.',
-      )}
       defaultChecked={videoGlitch}
       onCheckedChange={(checked) => {
         writeVideoGlitch(checked);
@@ -3938,13 +3856,12 @@ function WideVideoModeRow() {
   const mode = useWideVideoMode();
   const isDesktop = useIsDesktopViewport();
   if (!isDesktop) return null;
-  const title = t('settings.wideMediaMode', 'Long form media on wide screens');
+  const title = t('settings.wideMediaMode', 'Beside tall videos and photos');
   return (
     <SettingsRow
       icon={<RectangleHorizontal />}
       anchor="wide-video-mode"
       title={title}
-      info={t('settings.wideMediaModeDesc', 'What fills the space beside tall and square videos and photos on a computer')}
       action={<SettingDrawerSelect
         value={mode}
         onValueChange={(value) => { if (isWideVideoMode(value)) writeWideVideoMode(value); }}
@@ -3972,7 +3889,6 @@ function MenuLayoutRow() {
       icon={<LayoutGrid />}
       anchor="menu-layout"
       title={t('settings.menuLayout', 'Menu layout')}
-      info={t('settings.menuLayoutDesc', 'How the menu groups its pages')}
       action={<SettingDrawerSelect
         value={layout}
         onValueChange={(value) => {
@@ -4001,7 +3917,6 @@ function FeedVideoShapeRow() {
       icon={<RectangleHorizontal />}
       anchor="feed-video-shape"
       title={t('settings.feedVideoShape', 'Video size in your feed')}
-      info={t('settings.feedVideoShapeDesc', 'Keep tall vertical videos from filling the screen while you scroll. Tap a video to see it full size.')}
       action={<SettingDrawerSelect
         value={shape}
         onValueChange={(value) => {
@@ -4011,9 +3926,9 @@ function FeedVideoShapeRow() {
         }}
         title={t('settings.feedVideoShape', 'Video size in your feed')}
         options={[
-          { value: 'original', label: t('settings.feedVideoShapeOriginal', 'Original'), description: t('settings.feedVideoShapeOriginalDesc', 'Every video keeps its own shape') },
-          { value: 'square', label: t('settings.feedVideoShapeSquare', 'Square'), description: t('settings.feedVideoShapeSquareDesc', 'Tall videos fit inside a square') },
-          { value: 'wide', label: t('settings.feedVideoShapeWide', 'Widescreen'), description: t('settings.feedVideoShapeWideDesc', 'Every video fits a 16:9 frame') },
+          { value: 'original', label: t('settings.feedVideoShapeOriginal', 'Original') },
+          { value: 'square', label: t('settings.feedVideoShapeSquare', 'Square') },
+          { value: 'wide', label: t('settings.feedVideoShapeWide', 'Widescreen') },
         ]}
       />}
     />
@@ -4032,7 +3947,6 @@ function AdLoadRow() {
       icon={<Megaphone />}
       anchor="ad-load"
       title={t('settings.adLoad', 'Ads in your feed')}
-      info={t('settings.adLoadDesc', 'Ads pay the creators you watch. Fewer means half as many in the feed.')}
       action={<SettingDrawerSelect
         value={adLoad}
         onValueChange={(value) => {
@@ -4056,7 +3970,7 @@ function BuyBotToggle() {
   return (
     <SettingToggle
       icon={Bot}
-      title={_copy("copy.62bdeec861d8", { defaultValue: "Buy Bot Alerts" })}
+      title={_copy("copy.62bdeec861d8", { defaultValue: "Buy bot alerts" })}
       defaultChecked={!isHidden}
       onCheckedChange={(checked) => (checked ? show() : hide())}
     />
@@ -4216,7 +4130,7 @@ function AssetsSettings() {
           description={
             heldUsernames?.length
               ? t('settings.usernamesCount', { count: heldUsernames.length })
-              : t('settings.usernamesDesc')
+              : undefined
           }
           onClick={() => setUsernamesDrawerOpen(true)}
           action={<span className="text-sm text-zinc-500">{t('settings.manage')}</span>}
@@ -4233,14 +4147,14 @@ function AssetsSettings() {
         />
 
         {/* Gas Sponsorship */}
-        <SettingsRow
-          anchor="gas-fees"
-          icon={<Coins />}
-          title={_copy("copy.70f5f804b634", { defaultValue: "Gas Fees" })}
-          description={isGasSponsored
-            ? _copy("copy.ec917e978281", { defaultValue: "Transaction gas fees are sponsored" })
-            : _copy("copy.4a367cdb8047", { defaultValue: "You pay gas fees via your external wallet" })}
-        />
+        {!isGasSponsored && (
+          <SettingsRow
+            anchor="gas-fees"
+            icon={<Coins />}
+            title={_copy("copy.70f5f804b634", { defaultValue: "Gas fees" })}
+            description={_copy("copy.4a367cdb8047", { defaultValue: "You pay gas fees via your external wallet" })}
+          />
+        )}
 
         {/* Where Solana money arrives. Sits with Tip network because both answer
             "how does value move", and an account without this simply cannot be
@@ -4254,7 +4168,6 @@ function AssetsSettings() {
           anchor="tip-network"
           icon={<Gem />}
           title={_copy("copy.39ea78d27b31", { defaultValue: "Tip network" })}
-          info={_copy("copy.faa60ebb3539", { defaultValue: "Which chain your tips are paid from. Automatic uses whichever holds enough, Base first." })}
           action={<SettingDrawerSelect
             value={tipNetwork}
             onValueChange={value => setTipNetwork(value as TipNetworkOption)}
@@ -4316,27 +4229,6 @@ function AssetsSettings() {
         />
       </div>
 
-      {/* Owned Usernames */}
-      <div data-setting-anchor="owned-usernames">
-        <h3 className={SETTINGS_HEADING_CLASS}>
-          <AtSign className="size-4" />
-          {t('settings.usernamesOwn')}
-        </h3>
-        <OwnershipList
-          query={holdings}
-          rows={holdings.data?.map(holding => ({
-            key: holding.username,
-            label: `@${holding.username}`,
-          }))}
-          empty={
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <ThemedIcon icon="profile" alt="" className="w-14 h-14 object-contain mb-3 opacity-65" />
-              <p className="text-zinc-500">{t('settings.noUsernames')}</p>
-            </div>
-          }
-        />
-      </div>
-
       {/* Offers Made */}
       <div data-setting-anchor="offers-made">
         <h3 className={SETTINGS_HEADING_CLASS}>
@@ -4384,7 +4276,6 @@ function CoachSuggestionsToggle() {
       icon={<Sparkles />}
       anchor="coach-suggestions"
       title={t('conversation.coach.settingLabel')}
-      info={t('conversation.coach.settingHint')}
       action={<Switch checked={enabled} onCheckedChange={setCoachEnabled} />}
     />
   );
@@ -4400,7 +4291,6 @@ function SmartRepliesToggle() {
       icon={<Wand2 />}
       anchor="smart-replies"
       title={t('settings.smartReplies', 'Suggested replies')}
-      info={t('settings.smartRepliesDesc', 'Draft two replies you can tap in a chat. The × on the suggestions turns this off.')}
       action={<Switch checked={enabled} onCheckedChange={setSmartRepliesEnabled} />}
     />
   );
@@ -4445,8 +4335,7 @@ function MessagesSettings() {
           <SettingsRow
             icon={<BellRing />}
             anchor="ringtone"
-            title={t('ringtone.title', 'Ringtone')}
-            info={t('ringtone.desc', 'The sound of an incoming call on this device')}
+            title={t('ringtone.title', 'Call ringtone')}
             action={<RingtoneSetting />}
           />
 
@@ -4454,8 +4343,7 @@ function MessagesSettings() {
           <SettingsRow
             icon={<img src={dehubCoin} alt="" />}
             anchor="message-fee"
-            title={t('settings.messageFee', 'Message fee')}
-            info={t('settings.messageFeeDesc')}
+            title={t('settings.messageFee', 'Minimum tip to message me')}
             action={<MessageFeeControl />}
           />
 
@@ -4464,7 +4352,6 @@ function MessagesSettings() {
             icon={Ban}
             anchor="do-not-disturb"
             title={t('settings.doNotDisturb', 'Do not disturb')}
-            info={t('settings.doNotDisturbDesc', 'Mute message alerts while the app is open')}
             defaultChecked={doNotDisturb}
             onCheckedChange={(checked) => updateDoNotDisturb(checked)}
             disabled={isDmUpdating}
@@ -4492,7 +4379,6 @@ function MessagesSettings() {
             icon={<Lock />}
             anchor="e2e-encryption"
             title={t('settings.e2eEncryption')}
-            info={t('settings.e2eEncryptionDesc')}
             action={<span className="text-sm font-medium text-zinc-300">{t('settings.automatic', "Automatic")}</span>}
           />
         </div>

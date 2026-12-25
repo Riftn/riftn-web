@@ -267,7 +267,7 @@ export function LiveStudio() {
     <div data-live-studio className="mx-auto w-full max-w-3xl space-y-10 pb-24">
       {justEnded && <RecapPanel address={walletAddress} streamId={justEnded} />}
 
-      <StudioGroup id="stream" title={t('liveStudio.groups.stream')} hint={t('liveStudio.groups.streamHint')}>
+      <StudioGroup id="stream" title={t('liveStudio.groups.stream')}>
         <QuickControls overlay={data} queryKey={myOverlayKey} />
         <DestinationsPanel address={walletAddress} />
         <ObsPanel
@@ -279,7 +279,7 @@ export function LiveStudio() {
         />
       </StudioGroup>
 
-      <StudioGroup id="overlay" title={t('liveStudio.groups.overlay')} hint={t('liveStudio.intro')}>
+      <StudioGroup id="overlay" title={t('liveStudio.groups.overlay')}>
         <PageSection title={t('liveStudio.preview')} action={previewTabs}>
           <OverlayEventContext.Provider value={bus}>
             <RuleBusContext.Provider value={ruleBus}>
@@ -410,7 +410,7 @@ export function LiveStudio() {
         <RulesPanel hasAlertWidget={widgets.some((w) => w.kind === 'rule_alert' && w.enabled)} />
       </StudioGroup>
 
-      <StudioGroup id="viewers" title={t('liveStudio.groups.viewers')} hint={t('liveStudio.groups.viewersHint')}>
+      <StudioGroup id="viewers" title={t('liveStudio.groups.viewers')}>
         <PollPanel poll={poll} onPoll={setPoll} />
         <SubathonPanel subathon={subathon} onChange={setSubathon} />
         <RewardsPanel />
@@ -419,12 +419,12 @@ export function LiveStudio() {
         <BadgesPanel />
       </StudioGroup>
 
-      <StudioGroup id="chat" title={t('liveStudio.groups.chat')} hint={t('liveStudio.groups.chatHint')}>
+      <StudioGroup id="chat" title={t('liveStudio.groups.chat')}>
         <StreamBotPanel />
         <ModerationPanel />
       </StudioGroup>
 
-      <StudioGroup id="replays" title={t('liveStudio.groups.replays')} hint={t('liveStudio.groups.replaysHint')}>
+      <StudioGroup id="replays" title={t('liveStudio.groups.replays')}>
         {!justEnded && <RecapPanel address={walletAddress} />}
         <HighlightsPanel address={walletAddress} />
       </StudioGroup>

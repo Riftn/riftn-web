@@ -7,6 +7,7 @@
  * the caller from the token, the same list as the Planned page. Both panels
  * also refuse to show anything unless the profile is the signed-in account.
  */
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,7 +18,6 @@ import Clock from '@/components/ui/cut-icons/clock';
 import ImageIcon from '@/components/ui/cut-icons/images';
 import VideoIcon from '@/components/ui/cut-icons/video';
 import MicIcon from '@/components/ui/cut-icons/mic';
-import { Loader2 } from 'lucide-react';
 import { AppState } from '@/components/app/AppState';
 import { EditPostModal } from '@/components/app/modals/EditPostModal';
 import { useAuth } from '@/contexts/AuthContext';
@@ -51,9 +51,7 @@ function OnlyYouNote() {
 
 function PanelLoading() {
   return (
-    <div className="flex items-center justify-center py-10">
-      <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
-    </div>
+    <PageRowsLoading rows={5} className="py-3" />
   );
 }
 

@@ -530,8 +530,8 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
         <div>{near>=0 && <button onClick={()=>inspect(near)}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
             <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
-          </svg>{t('hq.talk','Talk to')} {desks[near].name} <kbd>E</kbd></button>}
-          <button className="hq-cheer" disabled={partying || alarm} onClick={start}>{t('hq.celebrate','Celebrate')} <kbd>C</kbd></button></div>
+          </svg>{t('hq.talk','Talk to')} {desks[near].name} <kbd data-keys-hint>E</kbd></button>}
+          <button className="hq-cheer" disabled={partying || alarm} onClick={start}>{t('hq.celebrate','Celebrate')} <kbd data-keys-hint>C</kbd></button></div>
       </footer>}
     </>}
     {!alone && <HqChat together={together} hidden={desk>=0 || section>=0 || !!opened} voice={!embedded} signIn={()=>{

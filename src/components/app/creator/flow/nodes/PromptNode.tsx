@@ -147,6 +147,7 @@ export default function PromptNode({ id, data, selected }: NodeProps<FlowNode>) 
 
       <div className="flex shrink-0 items-center gap-2 px-2.5 pb-1 pt-2" onMouseDown={(e) => e.stopPropagation()}>
         <button
+          aria-pressed={mode !== 'text'}
           type="button"
           onClick={toggleMode}
           disabled={readOnly}

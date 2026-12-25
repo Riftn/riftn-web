@@ -42,7 +42,7 @@ export function PlatformIcon({ platform }: { platform: string }) {
   const config = SOCIAL_CONFIGS.find((c) => c.key === ICON_KEY[platform]);
   if (config) return <span className="[&_svg]:h-4 [&_svg]:w-4">{config.icon}</span>;
   return (
-    <span className="flex h-4 w-4 items-center justify-center rounded bg-white/15 text-[10px] font-bold uppercase">
+    <span className="flex h-4 w-4 items-center justify-center rounded bg-white/15 text-xs font-bold">
       {(PLATFORM_NAMES[platform] ?? platform).charAt(0)}
     </span>
   );
@@ -261,7 +261,7 @@ export function MultiPostSettings() {
             aria-valuetext={t('multiPost.topUpCredits', { count: credits })}
           />
           <div className="mt-1 flex justify-between text-[11px] text-zinc-500">
-            {BUNDLE_STOPS.map((s) => <span key={s}>{s >= 1000 ? `${s / 1000}k` : s}</span>)}
+            {BUNDLE_STOPS.map((s) => <span key={s}>{s >= 1000 ? `${s / 1000}K` : s}</span>)}
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <div>

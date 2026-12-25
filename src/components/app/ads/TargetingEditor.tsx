@@ -11,7 +11,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * reach numbers.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from "lucide-react";
@@ -295,7 +295,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
       {/* Communities */}
       <div>
         <Label className="text-foreground">{t('ads.communities')}</Label>
-        <p className="text-xs text-muted-foreground mb-2">{t('ads.communitiesHint')}</p>
+        
         <Input
           placeholder={t('ads.searchCommunities')}
           value={communitySearch}
@@ -358,7 +358,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
       {/* Followers of creators */}
       <div>
         <Label htmlFor="ads-creator-input" className="text-foreground">{t('ads.followersOfCreators')}</Label>
-        <p className="text-xs text-muted-foreground mb-2">{_copy("copy.bcd6cfdbf8d4", { defaultValue: "Target the follower base of specific creators (wallet addresses). Audiences are materialized when your campaign is approved." })}</p>
+        <p className="text-xs text-muted-foreground mb-2">{_copy("copy.bcd6cfdbf8d4", { defaultValue: "Reach people who follow these creators." })}</p>
         <div className="flex gap-2">
           <Input
             id="ads-creator-input"
@@ -376,7 +376,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
         {(value.followedCreators ?? []).length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-2">
             {(value.followedCreators ?? []).map((w) => (
-              <Badge key={w} variant="outline" className="font-mono text-[11px] gap-1 border-foreground/15 text-foreground">
+              <Badge key={w} variant="outline" className="tabular-nums text-[11px] gap-1 border-foreground/15 text-foreground">
                 {w.slice(0, 6)}…{w.slice(-4)}
                 <button
                   type="button"

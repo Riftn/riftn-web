@@ -3,8 +3,7 @@ import { useDraftState } from '@/hooks/use-draft-state';
 import { tokenLabel } from '@/lib/token-label';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
-import { Loader2, Star, Clock, FileText } from "lucide-react";
-import Gift from "@/components/ui/cut-icons/gifts";
+import { Loader2, Star } from "lucide-react";
 
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
@@ -188,10 +187,7 @@ export function EditPlanModal({ open, onOpenChange, plan }: EditPlanModalProps) 
 
           {/* Description */}
           <div>
-            <label className="text-sm text-zinc-400 mb-1.5 block flex items-center gap-1">
-              <FileText className="w-3.5 h-3.5" />
-              {t('subscriptions.descriptionOptional')}
-            </label>
+            <label className="text-sm text-zinc-400 mb-1.5 block">{t('subscriptions.descriptionOptional')}</label>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -229,13 +225,11 @@ export function EditPlanModal({ open, onOpenChange, plan }: EditPlanModalProps) 
 
           {/* Duration */}
           <div>
-            <label className="text-sm text-zinc-400 mb-1.5 block flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" />
-              {t('subscriptions.duration')}
-            </label>
+            <label className="text-sm text-zinc-400 mb-1.5 block">{t('subscriptions.duration')}</label>
             <div className="grid grid-cols-3 gap-2">
               {DURATION_PRESETS.map((preset) => (
                 <button
+                  aria-pressed={duration === preset.months}
                   key={preset.months}
                   onClick={() => setDuration(preset.months)}
                   className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
@@ -252,10 +246,7 @@ export function EditPlanModal({ open, onOpenChange, plan }: EditPlanModalProps) 
 
           {/* Benefits */}
           <div>
-            <label className="text-sm text-zinc-400 mb-1.5 block flex items-center gap-1">
-              <Gift className="w-3.5 h-3.5" />
-              {t('subscriptions.benefitsOptional')}
-            </label>
+            <label className="text-sm text-zinc-400 mb-1.5 block">{t('subscriptions.benefitsOptional')}</label>
             <div className="space-y-2">
               {benefits.map((benefit, index) => (
                 <div key={index} className="flex gap-2">
@@ -313,7 +304,7 @@ export function EditPlanModal({ open, onOpenChange, plan }: EditPlanModalProps) 
           <Button
             onClick={handleSubmit}
             disabled={!isValid || updatePlanMutation.isPending}
-            className="w-full rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white font-semibold"
+            className="w-full"
           >
             {updatePlanMutation.isPending ? (
               <>

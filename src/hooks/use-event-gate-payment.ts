@@ -163,7 +163,7 @@ export function useEventGatePayment({
       }
       localStorage.removeItem(key);
 
-      toast.success(dhbText(_copy("copy.e08897abcc4f", { defaultValue: "Paid {{value1}} DHB entry fee!", value1: amount })), { id: 'gate-payment' });
+      toast.success(dhbText(_copy("copy.e08897abcc4f", { defaultValue: "Paid {{value1}} tokens entry fee!", value1: amount })), { id: 'gate-payment' });
 
       queryClient.invalidateQueries({ queryKey: ['event-gate-paid', eventId] });
       onSuccess?.();

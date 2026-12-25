@@ -205,7 +205,7 @@ export function WhySeeingSheet({ open, onOpenChange, tokenId, authorId, authorLa
         <DrawerContent scrollable column glass className="px-4 pb-6" data-why-seeing-sheet>
           <DrawerHeader className="pb-2">
             <DrawerTitle className="text-lg text-white">{t('whySeeing.title')}</DrawerTitle>
-            <DrawerDescription className="text-[13px] text-white/70">{t('whySeeing.subtitle')}</DrawerDescription>
+            <DrawerDescription className="sr-only">{t('whySeeing.subtitle')}</DrawerDescription>
           </DrawerHeader>
 
           <ul className="flex flex-col gap-1">
@@ -237,7 +237,6 @@ export function WhySeeingSheet({ open, onOpenChange, tokenId, authorId, authorLa
                 <Minus className="h-5 w-5 shrink-0" />
                 <span className="min-w-0">
                   <span className="block text-[15px] font-medium">{t('whySeeing.fewer')}</span>
-                  <span className="block text-[12px] text-white/70">{t('whySeeing.fewerHint')}</span>
                 </span>
               </button>
             )}
@@ -246,7 +245,6 @@ export function WhySeeingSheet({ open, onOpenChange, tokenId, authorId, authorLa
                 <VolumeX className="h-5 w-5 shrink-0" />
                 <span className="min-w-0">
                   <span className="block text-[15px] font-medium">{t('whySeeing.mute', { topic: `#${topic}` })}</span>
-                  <span className="block text-[12px] text-white/70">{t('whySeeing.muteHint')}</span>
                 </span>
               </button>
             )}

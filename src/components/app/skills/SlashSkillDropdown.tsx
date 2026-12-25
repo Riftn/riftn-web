@@ -87,7 +87,7 @@ export function SlashSkillDropdown({
       className="absolute bottom-full left-0 right-0 mb-2 z-50 rounded-2xl bg-black/70 backdrop-blur-[24px] border border-white/10 shadow-2xl overflow-hidden max-w-md"
     >
       <div className="px-3 py-2 flex items-center justify-between border-b border-white/5">
-        <div className="text-[11px] uppercase tracking-wider text-white/50 flex items-center gap-1.5">
+        <div className="text-xs text-white/50 flex items-center gap-1.5">
           <Sparkles className="w-3 h-3" /> {t('skills.skills')} {query && <span className="normal-case tracking-normal text-white/40">"{query}"</span>}
         </div>
         <button
@@ -126,7 +126,7 @@ export function SlashSkillDropdown({
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-white truncate">{s.name}</span>
                     <span className="text-[10px] text-white/40 font-mono truncate">/{s.slug}</span>
-                    {s.is_featured && <span className="text-[9px] uppercase tracking-wide text-white/60 border border-white/15 rounded px-1">{t('skills.featShort')}</span>}
+                    {s.is_featured && <span className="text-xs text-white/60 border border-white/15 rounded px-1">{t('skills.featShort')}</span>}
                   </div>
                   {s.description && <div className="text-[11px] text-white/50 truncate">{s.description}</div>}
                 </div>

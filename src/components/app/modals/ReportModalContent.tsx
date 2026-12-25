@@ -213,7 +213,7 @@ export function ReportModal({
   };
 
   const title = reportType === 'user'
-    ? _copy("copy.ae89cfa0886b", { defaultValue: "Report User" })
+    ? _copy("copy.ae89cfa0886b", { defaultValue: "Report user" })
     : reportType === 'comment'
       ? t('comments.reportCommentTitle')
       : contentType === 'video'
@@ -235,7 +235,7 @@ export function ReportModal({
             <Flag className="w-5 h-5 text-red-500" />
             {title}
           </DrawerTitle>
-          <DrawerDescription className="text-zinc-400">
+          <DrawerDescription className="sr-only">
             {subtitle}
           </DrawerDescription>
         </DrawerHeader>
@@ -320,7 +320,7 @@ export function ReportModal({
                 <>
                   <Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.64115d5b9c79", { defaultValue: "Submitting..." })}</>
               ) : (
-                _copy("copy.e7e72948c5d5", { defaultValue: "Submit Report" })
+                _copy("copy.e7e72948c5d5", { defaultValue: "Submit report" })
               )}
             </Button>
           </div>

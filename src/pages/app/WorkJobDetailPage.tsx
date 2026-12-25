@@ -153,7 +153,7 @@ export default function WorkJobDetailPage() {
             <span className="px-2 py-0.5 rounded-md bg-white/10 text-white/80 inline-flex items-center gap-1">
               <ThemedIcon icon={TYPE_ICON[job.job_type] ?? 'bounties'} alt="" className="w-4 h-4 object-contain" /> {job.job_type}
             </span>
-            {job.platform && <span className="px-2 py-0.5 rounded-md bg-white/5 text-white/60 uppercase">{job.platform}</span>}
+            {job.platform && <span className="px-2 py-0.5 rounded-md bg-white/5 text-white/60">{job.platform}</span>}
             <span className={`px-2 py-0.5 rounded-md ${statusBadgeClass(job.status)}`}>{t(statusLabelKey(job.status))}</span>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
@@ -627,7 +627,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div className="text-[11px] text-white/40 uppercase tracking-wide">{label}</div>
+      <div className="text-xs text-white/55">{label}</div>
       <div className="text-sm font-semibold text-white">{value}</div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Revenue ledger
@@ -22,7 +23,7 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Loader2, ReceiptText } from "lucide-react";
+import { ChevronDown, ReceiptText } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import Download from "@/components/ui/cut-icons/download";
@@ -203,9 +204,7 @@ export function RevenueLedger({
       {open && (
         <div className="border-t border-zinc-800 px-4 pb-4 pt-3 space-y-3">
           {isLoading && (
-            <div className="flex items-center justify-center py-8">
-              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-            </div>
+            <PageRowsLoading rows={3} className="py-3" />
           )}
 
           {!isLoading && (isError || !ledger) && (
@@ -226,7 +225,7 @@ export function RevenueLedger({
                       setShown(PAGE);
                     }}
                     className={cn(
-                      'text-xs rounded-full px-2.5 py-1 border transition-colors',
+                      'text-xs rounded-lg px-2.5 py-1 border transition-colors',
                       source == null
                         ? 'bg-white text-black border-white'
                         : 'text-zinc-300 border-zinc-700 hover:border-zinc-500',
@@ -244,7 +243,7 @@ export function RevenueLedger({
                       setShown(PAGE);
                     }}
                     className={cn(
-                      'text-xs rounded-full px-2.5 py-1 border transition-colors tabular-nums',
+                      'text-xs rounded-lg px-2.5 py-1 border transition-colors tabular-nums',
                       view.active === chip.id
                         ? 'bg-white text-black border-white'
                         : 'text-zinc-300 border-zinc-700 hover:border-zinc-500',

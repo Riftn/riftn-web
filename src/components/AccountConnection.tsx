@@ -126,7 +126,7 @@ function AccountConnectionPanel() {
 
   return <section className="mt-8 rounded-2xl border border-white/15 bg-white/[0.03] p-5" aria-labelledby="linked-apps">
     <h2 id="linked-apps" className="text-xl font-semibold">{t('connectGuide.manageTitle', { defaultValue: 'Your linked apps' })}</h2>
-    <p className="mt-2 text-sm text-white/70">{t('connectGuide.manageBody', { defaultValue: 'Linked apps stay connected while you use them and disconnect after 30 days unused. You can see or disconnect them at any time.' })}</p>
+    <p className="mt-2 text-sm text-white/70">{t('connectGuide.manageBody', { defaultValue: 'Apps you don\'t use for 30 days are disconnected.' })}</p>
     {!isAuthenticated ? <Button variant="outline" className="mt-4 min-h-11" onClick={() => openLoginModal()}>{t('accountConnect.signIn', { defaultValue: 'Sign in to Riftn' })}</Button> : <>
       <Button className="mt-4 min-h-11" variant="outline" disabled={busy} onClick={loadConnections}>{t('accountConnect.manage', { defaultValue: 'Manage account connections' })}</Button>
       {loaded && <div className="mt-4 space-y-3">{connections.length === 0 ? <p className="text-sm text-white/60">{t('accountConnect.empty')}</p> : connections.map(connection => <div key={connection.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3"><div><p>{connection.client_name}</p><p className="text-xs text-white/60">{new Date(connection.expires_at).toLocaleString()}</p></div><Button variant="outline" disabled={busy} onClick={() => disconnect(connection.id)}>{t('accountConnect.disconnect')}</Button></div>)}</div>}

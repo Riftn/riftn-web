@@ -1,6 +1,6 @@
 import type { ProfileAsk } from "./useProfileChat";
 import { useState } from 'react';
-import { ChevronLeft, PenLine, Plus, Zap, ArrowUp } from 'lucide-react';
+import { ChevronLeft, Heart, PenLine, Plus, Zap, ArrowUp } from 'lucide-react';
 
 import { useTranslation } from 'react-i18next';
 import CutAssistant from '@/components/ui/cut-icons/assistant';
@@ -34,9 +34,6 @@ export function AskAiMenuRow({ onClick }: { onClick: () => void }) {
       </div>
       <div className="min-w-0">
         <span className="block text-white font-medium">{t('profileAskAi.row', { defaultValue: 'Ask AI' })}</span>
-        <span className="block text-xs text-white/50 truncate">
-          {t('profileAskAi.rowSub', { defaultValue: 'Follow, like everything, catch up' })}
-        </span>
       </div>
       <ChevronLeft className="w-4 h-4 ml-auto rotate-180 text-white/40 shrink-0" />
     </button>
@@ -69,15 +66,13 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose, onAsk 
       key: 'followLikeAll',
       icon: <Plus className="w-4 h-4" />,
       title: t('profileAskAi.followLikeAll', { defaultValue: 'Follow and like everything' }),
-      sub: t('profileAskAi.followLikeAllSub', { handle, defaultValue: 'Follows {{handle}}, reacts to every post' }),
       prompt: t('profileAskAi.promptFollowLikeAll', { handle, defaultValue: 'Follow {{handle}} and react to all of their posts' }),
       count: posts,
     },
     {
       key: 'likeAll',
-      icon: <span className="text-base leading-none">❤️</span>,
+      icon: <Heart className="w-4 h-4" />,
       title: t('profileAskAi.likeAll', { defaultValue: 'Like all their posts' }),
-      sub: t('profileAskAi.likeAllSub', { defaultValue: 'Skips ones you already reacted to' }),
       prompt: t('profileAskAi.promptLikeAll', { handle, defaultValue: 'React to all of the posts by {{handle}}' }),
       count: posts,
     },
@@ -85,7 +80,6 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose, onAsk 
       key: 'catchUp',
       icon: <Zap className="w-4 h-4" />,
       title: t('profileAskAi.catchUp', { defaultValue: 'Catch me up' }),
-      sub: t('profileAskAi.catchUpSub', { handle, defaultValue: 'What {{handle}} posted lately, in short' }),
       prompt: t('profileAskAi.promptCatchUp', { handle, defaultValue: 'Catch me up on what {{handle}} has posted lately' }),
       count: null,
     },
@@ -93,11 +87,10 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose, onAsk 
       key: 'message',
       icon: <PenLine className="w-4 h-4" />,
       title: t('profileAskAi.message', { defaultValue: 'Write them a message' }),
-      sub: t('profileAskAi.messageSub', { defaultValue: 'Drafts a message, you send it' }),
       prompt: t('profileAskAi.promptMessage', { handle, defaultValue: 'Help me write a message to {{handle}}' }),
       count: null,
     },
-  ].filter(Boolean) as { key: string; icon: JSX.Element; title: string; sub: string; prompt: string; count: number | null }[];
+  ].filter(Boolean) as { key: string; icon: JSX.Element; title: string; prompt: string; count: number | null }[];
 
   const submit = () => {
     const q = question.trim();
@@ -158,13 +151,12 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose, onAsk 
             </div>
             <div className="min-w-0">
               <span className="block font-semibold text-[15px] leading-5">{a.title}</span>
-              <span className={cn('block text-xs truncate', primary ? 'text-black/55' : 'text-white/50')}>{a.sub}</span>
             </div>
             {a.count != null && (
               <span
                 className={cn(
-                  'ml-auto shrink-0 text-xs font-bold px-2 py-0.5 rounded-full tabular-nums',
-                  primary ? 'bg-black text-white' : 'bg-white/10 text-white',
+                  'ml-auto shrink-0 text-[13px] tabular-nums',
+                  primary ? 'text-black/60' : 'text-white/60',
                 )}
               >
                 {formatCount(a.count)}
@@ -179,7 +171,7 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose, onAsk 
           e.preventDefault();
           submit();
         }}
-        className="mt-1.5 flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-full bg-white/[0.06] border border-white/15"
+        className="mt-1.5 flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-xl bg-white/[0.06] border border-white/15"
       >
         <input
           value={question}

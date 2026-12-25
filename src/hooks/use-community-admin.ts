@@ -20,28 +20,28 @@ import type { Community, CommunityMember } from '@/hooks/use-communities';
 // ─── Rights ──────────────────────────────────────────────────────────────────
 
 export const ADMIN_RIGHTS = [
-  { key: 'change_info',      get label() { return _translateCopy("copy.e1cf4fb834a7", { defaultValue: "Change community info" }); }, get hint() { return _translateCopy("copy.6efa129ffc5d", { defaultValue: "Name, description, avatar, banner and ticker" }); } },
-  { key: 'delete_messages',  get label() { return _translateCopy("copy.708b60941566", { defaultValue: "Delete messages" }); }, get hint() { return _translateCopy("copy.2471878adf9f", { defaultValue: "Remove any message from the chat" }); } },
-  { key: 'restrict_members', get label() { return _translateCopy("copy.6e0921c6c48a", { defaultValue: "Ban users" }); }, get hint() { return _translateCopy("copy.042fe48cc94f", { defaultValue: "Approve, mute, ban and remove members" }); } },
-  { key: 'invite_users',     get label() { return _translateCopy("copy.32bb1a843217", { defaultValue: "Invite users via link" }); }, get hint() { return _translateCopy("copy.7739af962ec9", { defaultValue: "Create and revoke invite links" }); } },
-  { key: 'pin_messages',     get label() { return _translateCopy("copy.d25966790478", { defaultValue: "Pin messages" }); }, get hint() { return _translateCopy("copy.3c4ea43f652c", { defaultValue: "Pin a message to the top of the chat" }); } },
-  { key: 'manage_events',    get label() { return _translateCopy("copy.9d0aa070ff87", { defaultValue: "Manage events" }); }, get hint() { return _translateCopy("copy.f2a819b334db", { defaultValue: "Edit and remove community events" }); } },
+  { key: 'change_info',      get label() { return _translateCopy("copy.e1cf4fb834a7", { defaultValue: "Change community info" }); }, },
+  { key: 'delete_messages',  get label() { return _translateCopy("copy.708b60941566", { defaultValue: "Delete messages" }); }, },
+  { key: 'restrict_members', get label() { return _translateCopy("copy.6e0921c6c48a", { defaultValue: "Mute and ban members" }); }, },
+  { key: 'invite_users',     get label() { return _translateCopy("copy.32bb1a843217", { defaultValue: "Invite people" }); }, },
+  { key: 'pin_messages',     get label() { return _translateCopy("copy.d25966790478", { defaultValue: "Pin messages" }); }, },
+  { key: 'manage_events',    get label() { return _translateCopy("copy.9d0aa070ff87", { defaultValue: "Manage events" }); }, },
   { key: 'add_admins',       get label() { return _translateCopy("copy.58287b1ebe9e", { defaultValue: "Add new admins" }); }, get hint() { return _translateCopy("copy.712c5cee22ab", { defaultValue: "Promote members to admin. Only the owner can demote one" }); } },
   { key: 'remain_anonymous', get label() { return _translateCopy("copy.f31a396d38f6", { defaultValue: "Remain anonymous" }); }, get hint() { return _translateCopy("copy.8e8d20d6c719", { defaultValue: "Hide the admin badge on this account" }); } },
-] as const;
+] as const satisfies readonly { key: string; label: string; hint?: string }[];
 
 export type AdminRight = (typeof ADMIN_RIGHTS)[number]['key'];
 
 export const MEMBER_RIGHTS = [
-  { key: 'send_messages', get label() { return _translateCopy("copy.27a3f5335350", { defaultValue: "Send messages" }); }, get hint() { return _translateCopy("copy.de36d7d2949b", { defaultValue: "Post in the community chat" }); } },
-  { key: 'send_media',    get label() { return _translateCopy("copy.708d98ff019c", { defaultValue: "Send media" }); }, get hint() { return _translateCopy("copy.bd438e587ff4", { defaultValue: "Attach images and GIFs" }); } },
-  { key: 'embed_links',   get label() { return _translateCopy("copy.2737af7ac8aa", { defaultValue: "Embed links" }); }, get hint() { return _translateCopy("copy.1a1dd5fb913d", { defaultValue: "Show link previews" }); } },
-  { key: 'add_members',   get label() { return _translateCopy("copy.d600b9239ea2", { defaultValue: "Add members" }); }, get hint() { return _translateCopy("copy.bf7584afb7c5", { defaultValue: "Share the community with others" }); } },
-  { key: 'create_events', get label() { return _translateCopy("copy.dfb39b614c22", { defaultValue: "Create events" }); }, get hint() { return _translateCopy("copy.149eedd00eb1", { defaultValue: "Schedule community events" }); } },
-  { key: 'pin_messages',  get label() { return _translateCopy("copy.d25966790478", { defaultValue: "Pin messages" }); }, get hint() { return _translateCopy("copy.3c4ea43f652c", { defaultValue: "Pin a message to the top of the chat" }); } },
-  { key: 'change_info',   get label() { return _translateCopy("copy.44937f6efcbb", { defaultValue: "Change info" }); }, get hint() { return _translateCopy("copy.9cf5ecd7bb2e", { defaultValue: "Edit the community name and description" }); } },
-  { key: 'start_calls',   get label() { return _translateCopy("communities.manage.startCalls", { defaultValue: "Start group calls" }); }, get hint() { return _translateCopy("communities.manage.startCallsHint", { defaultValue: "Ring everyone in the group. Admins always can." }); } },
-] as const;
+  { key: 'send_messages', get label() { return _translateCopy("copy.27a3f5335350", { defaultValue: "Send messages" }); }, },
+  { key: 'send_media',    get label() { return _translateCopy("copy.708d98ff019c", { defaultValue: "Send media" }); }, },
+  { key: 'embed_links',   get label() { return _translateCopy("copy.2737af7ac8aa", { defaultValue: "Show link previews" }); }, },
+  { key: 'add_members',   get label() { return _translateCopy("copy.d600b9239ea2", { defaultValue: "Add members" }); }, },
+  { key: 'create_events', get label() { return _translateCopy("copy.dfb39b614c22", { defaultValue: "Create events" }); }, },
+  { key: 'pin_messages',  get label() { return _translateCopy("copy.d25966790478", { defaultValue: "Pin messages" }); }, },
+  { key: 'change_info',   get label() { return _translateCopy("copy.44937f6efcbb", { defaultValue: "Change info" }); }, },
+  { key: 'start_calls',   get label() { return _translateCopy("communities.manage.startCalls", { defaultValue: "Start group calls" }); }, },
+] as const satisfies readonly { key: string; label: string; hint?: string }[];
 
 export type MemberRight = (typeof MEMBER_RIGHTS)[number]['key'];
 export type CommunityRight = AdminRight | MemberRight;

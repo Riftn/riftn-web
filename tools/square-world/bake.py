@@ -81,8 +81,11 @@ for s in (-1, 1):
 lamp((0, 16.8, H - 2.2), 520, WARM, .12, (0, 22, H - 4.2), 95)
 top = 11.4 + 1.6 + 3.3 + 6.4 + 1.24
 for i in range(8): a = (i + .5) / 8 * math.tau; lamp((math.sin(a) * 3.35, top + .35, H - 7.5 + math.cos(a) * 3.35), 170, GOLD, .08, (math.sin(a) * 2.6, top + 5, H - 7.5 + math.cos(a) * 2.6), 90); lamp((math.sin(a) * 3.7, top + 6.2, H - 7.5 + math.cos(a) * 3.7), 210, COOL, .08, (math.sin(a) * 1.4, top + 9, H - 7.5 + math.cos(a) * 1.4), 100)
-for x, y, z, s, _, near in wood:
-    if near: lamp((x + .5, y + .35, z + .5), 170 * s * s, GOLD, .1, (x, y + 7 * s, z), 95)
+for x, y, z, s, turn, near in wood:
+    if not near: continue
+    # One in the grass by each tree, shining up into it, with a little left over for the lawn.
+    lx, lz = x + (math.cos(turn) + math.sin(turn)) * .5 * s, z + (math.cos(turn) - math.sin(turn)) * .5 * s
+    lamp((lx, y + .35, lz), 170 * s * s, GOLD, .1, (x, y + 7 * s, z), 95); lamp((lx, y + .8, lz), 42 * s, GOLD, .12)
 
 scene.render.engine = 'CYCLES'; c = scene.cycles; c.max_bounces = 4; c.diffuse_bounces = 3; c.caustics_reflective = c.caustics_refractive = False; scene.view_settings.view_transform = 'Standard'
 if 'hall' in JOBS:

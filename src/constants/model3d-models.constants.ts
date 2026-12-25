@@ -118,10 +118,10 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     typicalDuration: '1-3 min',
     get tips() {
       return [
-        _translateCopy("copy.17f0305abae4", { defaultValue: "🗿 The safe default: clean topology and reliable texturing" }),
-        _translateCopy("copy.4e4a6fee7170", { defaultValue: "🖼️ Attach an image for a much closer match than text alone" }),
-        _translateCopy("copy.3952ec2eadc0", { defaultValue: "📐 Quad topology if you plan to edit the mesh in Blender" }),
-        _translateCopy("copy.a2295359cbd3", { defaultValue: "🎨 HD textures cost more but hold up close to camera" }),
+        _translateCopy("copy.17f0305abae4", { defaultValue: "The safe default: clean topology and reliable texturing" }),
+        _translateCopy("copy.4e4a6fee7170", { defaultValue: "Attach an image for a much closer match than text alone" }),
+        _translateCopy("copy.3952ec2eadc0", { defaultValue: "Quad topology if you plan to edit the mesh in Blender" }),
+        _translateCopy("copy.a2295359cbd3", { defaultValue: "HD textures cost more but hold up close to camera" }),
       ];
     },
   },
@@ -140,10 +140,10 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     typicalDuration: '1-2 min',
     get tips() {
       return [
-        _translateCopy("copy.29eb0bd604b2", { defaultValue: "🌏 Strongest geometry for the price" }),
-        _translateCopy("copy.2c5d0b0bb14a", { defaultValue: "🖼️ Needs an image. It has no text-to-3D path" }),
-        _translateCopy("copy.1ad2517b885e", { defaultValue: "⚪ Untextured is a third of the price; texture only when you need it" }),
-        _translateCopy("copy.8e0359a174a2", { defaultValue: "🔍 Higher octree resolution sharpens detail and costs render time" }),
+        _translateCopy("copy.29eb0bd604b2", { defaultValue: "Strongest geometry for the price" }),
+        _translateCopy("copy.2c5d0b0bb14a", { defaultValue: "Needs an image. It has no text-to-3D path" }),
+        _translateCopy("copy.1ad2517b885e", { defaultValue: "Untextured is a third of the price; texture only when you need it" }),
+        _translateCopy("copy.8e0359a174a2", { defaultValue: "Higher octree resolution sharpens detail and costs render time" }),
       ];
     },
   },
@@ -161,10 +161,10 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     typicalDuration: '30-60 s',
     get tips() {
       return [
-        _translateCopy("copy.9f83d1d03403", { defaultValue: "⚡ Fastest way to see whether an idea reads in 3D" }),
-        _translateCopy("copy.180bf6efef31", { defaultValue: "🖼️ Image only. Describe nothing, attach something" }),
-        _translateCopy("copy.ff4dc503a91d", { defaultValue: "🔁 Pin a seed to compare settings on the same mesh" }),
-        _translateCopy("copy.322eae865bed", { defaultValue: "💡 Cheap enough to run three times and pick the best" }),
+        _translateCopy("copy.9f83d1d03403", { defaultValue: "Fastest way to see whether an idea reads in 3D" }),
+        _translateCopy("copy.180bf6efef31", { defaultValue: "Image only. Describe nothing, attach something" }),
+        _translateCopy("copy.ff4dc503a91d", { defaultValue: "Pin a seed to compare settings on the same mesh" }),
+        _translateCopy("copy.322eae865bed", { defaultValue: "Cheap enough to run three times and pick the best" }),
       ];
     },
   },
@@ -184,10 +184,10 @@ export const MODEL3D_MODELS: Record<string, Model3dModel> = {
     typicalDuration: '2-5 min',
     get tips() {
       return [
-        _translateCopy("copy.399f6c7158f3", { defaultValue: "💎 The one to use when the mesh is going into a real pipeline" }),
-        _translateCopy("copy.13bb81848781", { defaultValue: "📦 Exports FBX, OBJ, USDZ and STL as well as GLB" }),
-        _translateCopy("copy.beba774c16f6", { defaultValue: "✨ PBR materials react properly to scene lighting" }),
-        _translateCopy("copy.ccb72461e35d", { defaultValue: "🖼️ Works from a prompt, an image, or both together" }),
+        _translateCopy("copy.399f6c7158f3", { defaultValue: "The one to use when the mesh is going into a real pipeline" }),
+        _translateCopy("copy.13bb81848781", { defaultValue: "Exports FBX, OBJ, USDZ and STL as well as GLB" }),
+        _translateCopy("copy.beba774c16f6", { defaultValue: "PBR materials react properly to scene lighting" }),
+        _translateCopy("copy.ccb72461e35d", { defaultValue: "Works from a prompt, an image, or both together" }),
       ];
     },
   },

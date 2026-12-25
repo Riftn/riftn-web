@@ -118,7 +118,7 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
                 })}
           </p>
 
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+          <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
             <p className="text-white font-medium text-sm mb-2.5">
               {t('communities.manage.duration', { defaultValue: 'Duration' })}
             </p>

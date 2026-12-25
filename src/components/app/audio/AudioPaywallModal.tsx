@@ -43,7 +43,6 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2, AlertCircle } from "lucide-react";
 import Lightbulb from "@/components/ui/cut-icons/feature-requests";
-import Music2 from "@/components/ui/cut-icons/music";
 
 import {
   getAudioCostDhb,
@@ -183,7 +182,6 @@ export function AudioPaywallModal({
       <DrawerContent column glass hideHandle={false} className="max-h-[85dvh]">
         <DrawerHeader className="text-left pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <Music2 className="w-5 h-5 text-cyan-400" />
             {t(spec.labelKey)}
           </DrawerTitle>
           <DrawerDescription className="text-zinc-400">
@@ -195,7 +193,6 @@ export function AudioPaywallModal({
           <div className="space-y-3 pb-4">
             <div className="rounded-xl bg-zinc-800/50 p-3">
               <div className="flex items-center gap-3">
-                <span className="text-xl">{spec.emoji}</span>
                 <div className="min-w-0">
                   <p className="font-medium text-white text-sm">{t(spec.labelKey)}</p>
                   <p className="text-xs text-zinc-500">{t(spec.descriptionKey)}</p>

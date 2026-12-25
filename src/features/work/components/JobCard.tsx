@@ -1,10 +1,6 @@
 import { tokenLabel } from '@/lib/token-label';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Clock } from "lucide-react";
-import Eye from "@/components/ui/cut-icons/visibility";
-import Users from "@/components/ui/cut-icons/communities";
-import Coins from "@/components/ui/cut-icons/coins";
 
 import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
 import type { WorkJob, WorkJobType } from '../types';
@@ -26,16 +22,19 @@ const TYPE_ICON: Record<WorkJobType, ThemeIconKey> = {
 export function JobCard({ job }: { job: WorkJob }) {
   const { t } = useTranslation();
   const isBoosted = job.boost_expires_at && new Date(job.boost_expires_at) > new Date();
+  const deadline = job.deadline ? new Date(job.deadline).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const ended = !!job.deadline && Date.parse(job.deadline) <= Date.now();
   return (
-    <div data-kit-section data-kit-tile className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-colors">
-    <Link to={bountyPath(job)} className="block">
+    <div data-kit-section data-kit-tile className="relative bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-colors">
+    {/* One link per card: its ::after covers the whole tile, Share sits above it. */}
+    <Link to={bountyPath(job)} className="block after:absolute after:inset-0">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-2 text-xs">
-          <span className="px-2 py-0.5 rounded-md bg-white/10 text-white/80 inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 text-white/70">
             <ThemedIcon icon={TYPE_ICON[job.job_type] ?? 'bounties'} alt="" className="w-4 h-4 object-contain" /> {t(TYPE_LABEL_KEY[job.job_type] ?? 'work.typeContract')}
           </span>
           {job.platform && (
-            <span className="px-2 py-0.5 rounded-md bg-white/5 text-white/60 uppercase">{job.platform}</span>
+            <span className="text-white/60">{job.platform}</span>
           )}
           {isBoosted && <span className="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200">{t('work.boosted')}</span>}
         </div>
@@ -52,21 +51,16 @@ export function JobCard({ job }: { job: WorkJob }) {
       </div>
 
       <h3 className="text-base font-semibold text-white line-clamp-1 mb-1">{job.title}</h3>
-      <p className="text-sm text-white/60 line-clamp-2 mb-4">{job.description}</p>
-
-      <div className="flex items-center gap-4 text-xs text-white/50">
-        <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" />{t('work.appsCount', { count: job.application_count })}</span>
-        <span className="inline-flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{t('work.subsCount', { count: job.submission_count })}</span>
-        <span className="inline-flex items-center gap-1"><Coins className="w-3.5 h-3.5" />{job.units_approved}/{job.max_units}</span>
-        {job.deadline && (
-          <span className="inline-flex items-center gap-1 ml-auto"><Clock className="w-3.5 h-3.5" />
-            {new Date(job.deadline).toLocaleDateString()}
-          </span>
-        )}
-      </div>
+      <p className="text-sm text-white/60 line-clamp-2">{job.description}</p>
     </Link>
-      <div className="flex justify-end mt-3">
-        <BountyShareButton job={job} />
+      <div className="mt-2 flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/50">
+          {job.application_count > 0 && <span>{t('work.appsCount', { count: job.application_count })}</span>}
+          {job.submission_count > 0 && <span>{t('work.subsCount', { count: job.submission_count })}</span>}
+          {job.max_units > 1 && <span>{t('work.unitsDone', { done: job.units_approved, max: job.max_units })}</span>}
+          {job.deadline && <span>{ended ? deadline : t('work.endsOn', { date: deadline })}</span>}
+        </div>
+        <div className="relative z-10"><BountyShareButton job={job} iconOnly /></div>
       </div>
     </div>
   );

@@ -115,28 +115,16 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
   const showExtras = isCreator || !!data?.has;
   if (supply == null && !showExtras && !(auction && auction.status === 'live')) return null;
 
+  const facts = [
+    supply == null ? null : supply === 1
+      ? t('collect.oneOfOne', { defaultValue: '1 of 1' })
+      : t('collect.copiesPill', { defaultValue: '{{copies}} copies', copies: formatCount(supply) }),
+    royaltyBps > 0 ? t('collect.royaltyPill', { defaultValue: '{{pct}} to the creator on resales', pct: bpsLabel(royaltyBps) }) : null,
+  ].filter(Boolean).join(' · ');
+
   return (
-    <section className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-4" data-collector-panel>
-      <div className="flex flex-wrap gap-2">
-        {supply != null && (
-          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-white" data-edition-pill>
-            {supply === 1
-              ? t('collect.oneOfOne', { defaultValue: '1 of 1' })
-              : t('collect.copiesPill', { defaultValue: '{{copies}} copies', copies: formatCount(supply) })}
-          </span>
-        )}
-        {royaltyBps > 0 && (
-          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-white/10 text-white">
-            {t('collect.royaltyPill', { defaultValue: '{{pct}} to the creator on resales', pct: bpsLabel(royaltyBps) })}
-          </span>
-        )}
-        {data?.has && (
-          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-400/15 text-amber-200 inline-flex items-center gap-1">
-            <Lock className="w-3 h-3" />
-            {t('collect.ownerExtrasPill', { defaultValue: 'Owner extras' })}
-          </span>
-        )}
-      </div>
+    <section className="space-y-4" data-collector-panel>
+      {facts && <p className="text-sm text-white/70" data-edition-pill>{facts}</p>}
 
       {auction && auction.status === 'live' && (
         <Link

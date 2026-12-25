@@ -114,6 +114,7 @@ export function GivePointsSheet({ open, onOpenChange, streamId, balance, dailyCa
             <div className="flex flex-wrap gap-2">
               {QUICK_AMOUNTS.filter((n) => n <= dailyCap).map((n) => (
                 <button
+                  aria-pressed={amount === n}
                   key={n}
                   type="button"
                   data-filter-chip

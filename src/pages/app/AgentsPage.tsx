@@ -12,7 +12,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Bot } from "lucide-react";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -296,7 +296,7 @@ export default function AgentsPage() {
 
   return (
     <div className="min-h-screen">
-      <SEOHead title={_copy("copy.c3b249872662", { defaultValue: "AI Agents: Build & Manage Bots" })} description={_copy("copy.42739bad06c8", { defaultValue: "Create and manage AI-powered agents on Riftn. Automate posting, engage with your audience, and integrate with the Riftn API." })} url="https://riftn.com/app/agents" jsonLd={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Riftn AI Agents', url: 'https://riftn.com/app/agents', applicationCategory: 'DeveloperApplication', description: _copy("copy.056df2381a18", { defaultValue: "Create and manage AI-powered agents on Riftn." }), operatingSystem: 'Web' }} />
+      <SEOHead title={_copy("copy.c3b249872662", { defaultValue: "AI Agents: Build & Manage Bots" })} description={_copy("copy.42739bad06c8", { defaultValue: "Make AI agents that post, reply and run tasks for you on Riftn. You choose what each one can do and can stop it at any time." })} url="https://riftn.com/app/agents" jsonLd={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Riftn AI Agents', url: 'https://riftn.com/app/agents', applicationCategory: 'DeveloperApplication', description: _copy("copy.056df2381a18", { defaultValue: "Create and manage AI-powered agents on Riftn." }), operatingSystem: 'Web' }} />
       <h1 className="sr-only">{_copy("copy.69a9d7f732d3", { defaultValue: "Riftn AI Agents — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       <PageIsland back icon="assistant" title={t('agents.title')} />
 
@@ -328,14 +328,13 @@ export default function AgentsPage() {
         <AgentWorkspacePanel wallet={walletAddress} />
         <AgentTasksPanel wallet={walletAddress} agents={listedAgents ?? []} team={team} />
 
-        {agentAllowance && <p className="py-1 text-sm text-white/75">{t('agents.capacity', { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t('agents.noBadge') })}{feesOn && fees ? ` ${t('agents.fee.capacityPrice', { defaultValue: 'Each agent runs for {{amount}} tokens a month.', amount: feeTokens(fees.price.tokens) })}` : ''}</p>}
+        {agentAllowance && <p className="py-1 text-sm text-white/75">{t('agents.capacity', { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t('agents.noBadge') })}{feesOn && fees ? ` · ${t('agents.fee.capacityPrice', { defaultValue: 'Each agent runs for {{amount}} tokens a month.', amount: feeTokens(fees.price.tokens) })}` : ''}</p>}
 
         {/* Create new agent */}
         {isCreating ? (
           <Card data-kit-section className="bg-white/5 border-white/10">
             <CardHeader>
               <CardTitle className="text-white">{t('agents.newAgent')}</CardTitle>
-              <CardDescription>{t('agents.createDescription')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
@@ -555,7 +554,7 @@ export default function AgentsPage() {
                         onClick={() =>
                           copyText(
                             agent.owner_wallet_address,
-                            t('agents.walletCopied', 'Wallet address copied'),
+                            t('agents.walletCopied', 'Address copied'),
                           )
                         }
                       >

@@ -17,8 +17,8 @@ export function ShareIconSetting() {
   const title = t('settings.shareIcon', 'Share icon');
 
   const options = [
-    { value: 'classic', label: t('settings.shareIconClassic', 'Classic'), description: t('settings.shareIconClassicDesc', 'Three linked dots') },
-    { value: 'distribute', label: t('settings.shareIconDistribute', 'Distribute'), description: t('settings.shareIconDistributeDesc', 'A person in a circle with arrows pointing out') },
+    { value: 'classic', label: t('settings.shareIconClassic', 'Classic') },
+    { value: 'distribute', label: t('settings.shareIconDistribute', 'Distribute') },
   ];
 
   return (
@@ -26,7 +26,6 @@ export function ShareIconSetting() {
       icon={<PostShareIcon />}
       anchor="share-icon"
       title={title}
-      info={t('settings.shareIconDesc', 'The icon on the Share button under posts')}
       action={
         <SettingDrawerSelect
           value={value}

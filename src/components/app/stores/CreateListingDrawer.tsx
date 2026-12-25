@@ -200,7 +200,7 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
             <Label className="text-zinc-300 cursor-pointer">{t('stores.podToggle')}</Label>
           </label>
           {isPod && (
-            <div className="space-y-3 rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="space-y-3 border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
               <p className="text-xs text-zinc-400">{t('stores.podHint')}</p>
               <div>
                 <Label className="text-zinc-300">{t('stores.podUrlLabel')}</Label>

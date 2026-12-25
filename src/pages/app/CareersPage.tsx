@@ -11,7 +11,7 @@ import Plus from '@/components/ui/cut-icons/add';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { ShowAction, ShowHero, ShowLine, ShowPage, ShowShelf } from '@/components/app/page-kit/Showroom';
-import { CompanyCover, CompanyLogo, InterviewInfo, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
+import { CompanyCover, CompanyLogo, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
 import { RIFTN_ROLES } from '@/components/app/careers/RiftnRoles';
 import { getCompanies } from '@/lib/api/dehub/careers';
 
@@ -28,7 +28,7 @@ export default function CareersPage() {
         title={t('copy.90f2963ac688', { defaultValue: 'Careers: Join the Riftn Team' })}
         description={t('copy.55075065cfc5', { defaultValue: 'Join the team building the future of decentralized media. Explore open positions at Riftn and help shape Web3 social.' })}
         url="https://riftn.com/jobs"
-        jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Careers at Riftn', url: 'https://riftn.com/jobs', description: t('copy.668281a1d0d0', { defaultValue: 'Open positions at Riftn, building the future of decentralized media.' }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
+        jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Careers at Riftn', url: 'https://riftn.com/jobs', description: t('copy.668281a1d0d0', { defaultValue: 'Open positions at Riftn: building the future of decentralized media.' }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
       />
       <h1 className="sr-only">{title}</h1>
       <ShowPage
@@ -46,9 +46,7 @@ export default function CareersPage() {
                 <CompanyLogo company="riftn" />
                 <h2>{t('careers.workAtRiftn', 'Work at Riftn')}</h2>
                 <p>{roles(RIFTN_ROLES)}. {t('careers.interviewsOnVideo', 'Interviews happen on Riftn video.')}</p>
-                <InterviewInfo>
-                  <KitButton onClick={() => navigate(`/careers/${RIFTN_SLUG}`)}>{t('careers.seeRoles', 'See roles')}</KitButton>
-                </InterviewInfo>
+                <KitButton onClick={() => navigate(`/careers/${RIFTN_SLUG}`)}>{t('careers.seeRoles', 'See roles')}</KitButton>
               </>
             ),
           }]}

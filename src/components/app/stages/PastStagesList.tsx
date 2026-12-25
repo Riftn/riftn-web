@@ -431,7 +431,7 @@ export function PastStagesList({
                     onSeek={space.recording_url ? (pos) => seek(space, pos) : undefined}
                   />
                   {isLoaded && playbackTimeLeft && (
-                    <span className="text-[10px] text-zinc-500 font-mono shrink-0 w-10 text-right">
+                    <span className="text-[10px] text-zinc-500 tabular-nums shrink-0 w-10 text-right">
                       {playbackTimeLeft}
                     </span>
                   )}

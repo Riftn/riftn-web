@@ -140,10 +140,6 @@ export function StreamKeySettings() {
     <SettingsFold
       icon={<Radio />}
       title={heading}
-      info={<p>{t(
-        'settings.streamKey.blurb',
-        'Paste these into OBS, your capture app or your console once. They never change. Press Start in your encoder and Riftn creates the live post for you.',
-      )}</p>}
     >
       <div>
         <SettingsFieldLabel>{t('settings.streamKey.server', 'Server')}</SettingsFieldLabel>
@@ -191,7 +187,6 @@ export function StreamKeySettings() {
       <div>
         <SettingsFieldLabel
           htmlFor="settings-stream-title"
-          info={<p>{t('settings.streamKey.defaultTitleHint', 'Used when you go live from an encoder without setting a post up first.')}</p>}
         >
           {t('settings.streamKey.defaultTitle', 'Default stream title')}
         </SettingsFieldLabel>

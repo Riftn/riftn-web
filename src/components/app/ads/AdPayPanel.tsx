@@ -119,7 +119,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
   return (
     <div className="ads-form text-white">
       <AdSegment value={payWith} onChange={setPayWith} disabled={busy} label={t('ads.payWith', 'Pay with')} options={[
-        { id: 'tokens', label: t('ads.payTokens', 'Pay in Tokens') },
+        { id: 'tokens', label: t('ads.payTokens', 'Pay in tokens') },
         { id: 'usd', label: t('ads.payUsd', 'Pay in $') },
       ]} />
       <div className="ads-chips" role="group" aria-label={t('ads.addToBalance', 'Add to your ads')}>
@@ -138,7 +138,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
           {short > 0 && <p className="ads-muted">{t('stores.needMoreTokens', { defaultValue: 'You need {{amount}} more tokens', amount: whole(short) })}</p>}
           {short > 0 ? <KitButton disabled={busy} onClick={() => setPayWith('usd')}>{t('ads.payAnotherWay', 'Pay another way')}</KitButton> : (
             <KitButton disabled={busy || have === null} onClick={payTokens}>
-              {isPending ? t('ads.paying', 'Paying...') : t('ads.payAmountTokens', { defaultValue: 'Pay {{amount}} Tokens', amount: whole(need) })}
+              {isPending ? t('ads.paying', 'Paying...') : t('ads.payAmountTokens', { defaultValue: 'Pay {{amount}} tokens', amount: whole(need) })}
             </KitButton>
           )}
         </>

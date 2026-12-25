@@ -135,7 +135,6 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
         <AppState
           icon="posts"
           title={isMember ? t('communities.noPosts') : t('communities.joinToSeePosts')}
-          description={isMember ? t('communities.selectCommunityHint') : undefined}
           size="section"
         />
         {more}

@@ -194,7 +194,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
         isLoading: false,
         error: 'Stream unavailable'
       }));
-      toast.error(_copy("copy.fb89f39a0240", { defaultValue: "Stream Error" }), {
+      toast.error(_copy("copy.fb89f39a0240", { defaultValue: "Stream error" }), {
         description: _copy("copy.86e07faffa39", { defaultValue: "Unable to play this station. Try another one." }),
       });
     };
@@ -248,7 +248,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     const streamUrl = station.url_resolved || station.url;
     
     if (!streamUrl) {
-      toast.error(_copy("copy.7ca25367f903", { defaultValue: "No Stream URL" }), {
+      toast.error(_copy("copy.7ca25367f903", { defaultValue: "No stream URL" }), {
         description: _copy("copy.f9f8908630ad", { defaultValue: "This station does not have a valid stream." }),
       });
       return;

@@ -362,7 +362,7 @@ export function FreeAssetsPanel() {
                 key={suggestion}
                 type="button"
                 onClick={() => { if (suggestion !== query) { session.current.cancel(); setPreview(null); setQuery(suggestion); } }}
-                className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9px] text-white/55 transition hover:border-white/25 hover:bg-white/10 hover:text-white"
+                className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9px] text-white/55 transition hover:border-white/25 hover:bg-white/10 hover:text-white"
               >
                 {suggestion}
               </button>
@@ -372,7 +372,7 @@ export function FreeAssetsPanel() {
 
         {loading ? <ResultsSkeleton audio={isAudio} /> : error ? (
           <AppState
-            icon="notifications"
+            icon="images"
             title={_copy("copy.29a9b4e8f9e8", { defaultValue: "Assets could not load" })}
             description={error}
             kind="error"

@@ -301,7 +301,7 @@ export function NoteRecordButton({
         <div className="flex max-w-full flex-col items-center gap-3 rounded-[16px] border border-white/10 bg-[rgb(18_18_22/0.86)] px-4 py-3 shadow-[0_10px_30px_rgb(0_0_0/0.45)] backdrop-blur-xl">
           <div className="flex items-center gap-2 text-white">
             <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />
-            <span className="font-mono text-sm tabular-nums">{formatNoteTime(elapsed)}</span>
+            <span className="text-sm tabular-nums">{formatNoteTime(elapsed)}</span>
             <LiveMicBars stream={stream} className="h-[22px] w-32" />
           </div>
           {controls}

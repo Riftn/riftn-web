@@ -20,7 +20,6 @@ export function ChatDeleteChoiceSetting() {
       icon={<Trash2 />}
       anchor="chat-delete-choice"
       title={title}
-      info={t('settings.chatDeleteChoiceDesc', 'Ask every time, or always delete for you only or for everyone in the chat.')}
       action={
         <SettingDrawerSelect
           value={choice}
@@ -28,7 +27,7 @@ export function ChatDeleteChoiceSetting() {
           title={title}
           options={[
             { value: 'ask', label: t('settings.chatDeleteAsk', 'Ask every time') },
-            { value: 'me', label: t('settings.chatDeleteMe', 'Delete for me'), description: t('settings.chatDeleteMeDesc', 'Gone from your chat, others still see it') },
+            { value: 'me', label: t('settings.chatDeleteMe', 'Delete for me') },
             { value: 'everyone', label: t('settings.chatDeleteEveryone', 'Delete for everyone'), description: t('settings.chatDeleteEveryoneDesc', 'When you can. Someone else’s message in a group still goes for you only') },
           ]}
         />

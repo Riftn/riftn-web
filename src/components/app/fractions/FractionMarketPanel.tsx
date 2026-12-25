@@ -341,7 +341,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                           {isBuyer && <span className="text-primary ml-1">{t('fractions.you')}</span>}
                         </span>
                         {offer.target_seller && (
-                          <span className="px-2 py-0.5 text-[10px] rounded-full bg-white/10 text-white/50">{_copy("copy.855ffa7d1809", { defaultValue: "Directed" })}</span>
+                          <span className="px-2 py-0.5 text-[10px] rounded-lg bg-white/10 text-white/50">{_copy("copy.855ffa7d1809", { defaultValue: "Directed" })}</span>
                         )}
                       </div>
                       <div className="flex items-center justify-between gap-3">

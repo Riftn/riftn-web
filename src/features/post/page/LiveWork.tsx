@@ -91,7 +91,6 @@ export function StageWork({ title, onTitle, name, avatar, cover, onAir }: {
       <div className="cp-media cp-stage" data-keep-dark>
         {cover && <img src={cover.preview} alt="" className="cp-hero-blur" />}
         <textarea rows={1} className="cp-stage-title" data-post-title value={title} maxLength={140} onChange={(e) => onTitle(e.target.value.replace(/\n/g, ' '))} placeholder={t('createPage.stage.title', { defaultValue: 'What will you talk about?' })} aria-label={t('createPage.stage.title', { defaultValue: 'What will you talk about?' })} />
-        <p>{t('liveTiming.nowHintStage', { defaultValue: 'Your stage opens as soon as you tap Start.' })}</p>
         <div className="cp-stage-host">
           <span>{avatar ? <img src={avatar} alt="" /> : <b>{name.charAt(0).toUpperCase()}</b>}</span>
           <b>{name}</b>

@@ -65,18 +65,18 @@ function bodyFor(pushState: WebPushState): string {
   if (pushState === 'display-failed') {
     return i18n.t(
       'toasts.push_display_failed_body',
-      'This browser could not display a notification, so none of them are reaching you. Your system settings are not the cause. The browser reported the failure itself.',
+      'This browser can\'t show notifications.',
     );
   }
   if (pushState === 'unavailable') {
     return i18n.t(
       'toasts.push_tab_only_body',
-      'This browser would not register for background notifications, so nothing reaches you while Riftn is closed.',
+      'This browser can\'t notify you while Riftn is closed.',
     );
   }
   return i18n.t(
     'toasts.push_blocked_body',
-    'Your system is blocking notifications for this browser, so nothing reaches you while Riftn is closed. Turn them back on for your browser in your system notification settings, then switch Riftn notifications off and on again.',
+    'Your device blocks notifications from this browser. Turn them on in your device settings.',
   );
 }
 

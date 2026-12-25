@@ -96,7 +96,7 @@ export function EditorTopBar() {
               <FilePlus2 className="mr-1.5 h-4 w-4" />{_copy("copy.f26b9b1d6597", { defaultValue: " New project" })}</Button>
             <div className="max-h-72 overflow-y-auto">
               {projects.length === 0 && (
-                <AppState icon="posts" title={_copy("copy.0ee8ba284063", { defaultValue: "No saved projects yet" })} size="compact" />
+                <AppState icon="files" title={_copy("copy.0ee8ba284063", { defaultValue: "No saved projects yet" })} size="compact" />
               )}
               {projects.map((p) => (
                 <div key={p.id}

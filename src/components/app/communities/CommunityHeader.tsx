@@ -245,7 +245,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
             {holderGate && <HolderGateChip gate={holderGate} />}
             <CommunityKindChip community={community} />
             {community.ticker_symbol && !canEdit && (
-              <p className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300">
+              <p className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300">
                 <TrendingUp className="w-3 h-3" />${community.ticker_symbol}
               </p>
             )}

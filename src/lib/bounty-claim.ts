@@ -63,7 +63,7 @@ export async function submitBountyClaim(tokenId: string, type: 'viewer' | 'comme
   const [post, eligibility] = await Promise.all([getNFTInfo(tokenId), getBountyEligibility(tokenId)]);
   const sig = eligibility.result?.[type];
   if (eligibility.error) throw new Error(String(eligibility.error));
-  if (eligibility.result?.[`${type}_claimed`] || !sig) throw new Error(_translateCopy("copy.5c2dfa1435f7", { defaultValue: "Not Eligible" }));
+  if (eligibility.result?.[`${type}_claimed`] || !sig) throw new Error(_translateCopy("copy.5c2dfa1435f7", { defaultValue: "Not eligible" }));
   const chainId = (post.chainId || 56) as ChainId;
   const config = getChainConfig(chainId);
   const call = bountyClaimCall(tokenId, type, chainId, sig);

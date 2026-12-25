@@ -4,14 +4,13 @@ import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
+import { JobCostRows } from '@/components/app/credits/JobCostRows';
 import { Button } from '@/components/ui/button';
-import { clientNavigate } from '@/lib/client-navigate';
-import { Loader2, AlertCircle, ChevronDown, Film, Hash } from "lucide-react";
+import { Loader2, ChevronDown } from "lucide-react";
 import Video from "@/components/ui/cut-icons/video";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import Upload from "@/components/ui/cut-icons/upload";
 import Image from "@/components/ui/cut-icons/images";
-import Music from "@/components/ui/cut-icons/music";
 
 import X from "@/components/ui/cut-icons/close";
 import Plus from "@/components/ui/cut-icons/add";
@@ -25,7 +24,6 @@ import { payForJob, useSpendableDhb } from '@/lib/ai-payment';
 import { useJobQuote, fetchJobQuote, type QuoteRequest } from '@/hooks/use-ai-quote';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { dhbText } from '@/lib/dhb-toast';
 import { AvatarVideoPaywall } from './AvatarVideoPaywall';
 import { Slider } from '@/components/ui/slider';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
@@ -370,8 +368,8 @@ const [modelSearch, setModelSearch] = useState('');
       <DrawerContent column glass hideHandle={false} className="max-h-[85dvh] md:w-[min(40rem,var(--app-main-width,100vw))] md:left-[calc(var(--app-main-left,0px)_+_(var(--app-main-width,100vw)_-_min(40rem,var(--app-main-width,100vw)))_/_2)]">
         <DrawerHeader className="text-left pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <BrandIcon src="/theme-icons/system/videos.webp" alt="" className="h-6 w-6 shrink-0 object-contain" />{_copy("copy.2fd59b9cdec1", { defaultValue: "Generate Video" })}</DrawerTitle>
-          <DrawerDescription className="text-zinc-400">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DrawerDescription>
+            <BrandIcon src="/theme-icons/system/videos.webp" alt="" className="h-6 w-6 shrink-0 object-contain" />{_copy("copy.2fd59b9cdec1", { defaultValue: "Generate video" })}</DrawerTitle>
+          <DrawerDescription className="sr-only">{_copy("copy.a16541cb1ea8", { defaultValue: "Select a model and confirm payment" })}</DrawerDescription>
         </DrawerHeader>
 
         <ScrollArea className="flex-1 overflow-y-auto px-4">
@@ -464,12 +462,11 @@ setModelSearch('');
 
             {/* Duration Slider (for models with configurable duration) */}
             {model.minDuration && model.maxDuration && !model.requiresVideoInput && (
-              <div className="bg-zinc-800/50 rounded-xl p-3 space-y-2">
+              <div className="space-y-2 py-1">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-zinc-400">{_copy("copy.4fc52a3c4c55", { defaultValue: "Duration" })}</span>
                   <span className="text-white font-medium">
                     {duration}s
-                    {isPerSecond && <span className="text-zinc-500 ml-1 text-[10px]">(${costUsd.toFixed(2)})</span>}
                   </span>
                 </div>
                 {model.allowedDurations?.length ? (
@@ -483,7 +480,7 @@ setModelSearch('');
                         onClick={() => setDuration(d)}
                         className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
                           duration === d
-                            ? 'bg-purple-500/30 text-purple-300 border border-purple-500/40'
+                            ? 'bg-white/20 text-white border border-white/40'
                             : 'bg-zinc-700/50 text-zinc-400 border border-zinc-600/30 hover:bg-zinc-700'
                         }`}
                       >
@@ -512,7 +509,7 @@ setModelSearch('');
 
             {/* Resolution Toggle (for supported models) */}
             {model.supportsResolution && (
-              <div className="bg-zinc-800/50 rounded-xl p-3">
+              <div className="py-1">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-zinc-400">{_copy("copy.d4055fafa379", { defaultValue: "Resolution" })}</span>
                   <div className="flex gap-1.5">
@@ -526,13 +523,12 @@ setModelSearch('');
                         onClick={() => setResolution(res as string)}
                         className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
                           resolution === res
-                            ? 'bg-purple-500/30 text-purple-300 border border-purple-500/40'
+                            ? 'bg-white/20 text-white border border-white/40'
                             : 'bg-zinc-700/50 text-zinc-400 border border-zinc-600/30 hover:bg-zinc-700'
                         }`}
                       >
                         {res}
                         {res === '480p' && <span className="ml-0.5 text-[9px] opacity-60">{_copy("copy.115dc3606fbf", { defaultValue: "fast" })}</span>}
-                        {res === '1080p' && <span className="ml-0.5 text-[9px] opacity-60">2K</span>}
                       </button>
                     ))}
                   </div>
@@ -544,7 +540,7 @@ setModelSearch('');
 {model.tips && model.tips.length > 0 && (
 <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 {model.tips.map((tip, idx) => (
-<span key={idx} className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-zinc-800/60 px-3 py-1.5 text-[11px] leading-snug text-zinc-300">{tip}</span>
+<span key={idx} className="shrink-0 whitespace-nowrap rounded-lg border border-white/10 bg-zinc-800/60 px-3 py-1.5 text-[11px] leading-snug text-zinc-300">{tip}</span>
 ))}
 </div>
 )}
@@ -552,13 +548,13 @@ setModelSearch('');
 
             {/* Negative Prompt (for supported models) */}
             {model.supportsNegativePrompt && (
-              <div className="bg-zinc-800/50 rounded-xl p-3 space-y-1.5">
-                <label className="text-sm text-zinc-400">{_copy("copy.9973b8991b35", { defaultValue: "Negative Prompt " })}<span className="text-zinc-600">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span></label>
+              <div className="space-y-1.5 py-1">
+                <label className="text-sm text-zinc-400">{_copy("copy.9973b8991b35", { defaultValue: "Negative prompt " })}<span className="text-zinc-600">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span></label>
                 <textarea
                   value={negativePrompt}
                   onChange={(e) => setNegativePrompt(e.target.value)}
                   placeholder={_copy("copy.d5e3a72caf7e", { defaultValue: "Elements to exclude, e.g. blur, watermark, low quality..." })}
-                  className="w-full bg-zinc-900/60 border border-zinc-700/50 rounded-lg p-2 text-sm text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-purple-500/40"
+                  className="w-full bg-zinc-900/60 border border-zinc-700/50 rounded-lg p-2 text-sm text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-white/40"
                   rows={2}
                   maxLength={500}
                 />
@@ -570,9 +566,9 @@ setModelSearch('');
               <button
                 type="button"
                 onClick={() => setShowAdvanced(!showAdvanced)}
-                className="w-full flex items-center justify-between text-sm text-purple-400 hover:text-purple-300 transition-colors px-1"
+                className="w-full flex items-center justify-between text-sm text-white/80 hover:text-white transition-colors px-1"
               >
-                <span className="font-medium">{_copy("copy.dfa2817fb222", { defaultValue: "Advanced Options" })}</span>
+                <span className="font-medium">{_copy("copy.dfa2817fb222", { defaultValue: "Advanced options" })}</span>
                 <ChevronDown className={`w-4 h-4 transition-transform ${showAdvanced ? 'rotate-180' : ''}`} />
               </button>
             )}
@@ -581,16 +577,16 @@ setModelSearch('');
               <div className="space-y-2.5">
                 {/* Reference Images */}
                 {model.supportsReferenceImages && (
-                  <div className="bg-zinc-800/50 rounded-xl p-3 space-y-2">
+                  <div className="space-y-2 py-1">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm text-zinc-300 font-medium flex items-center gap-1.5">
-                          <Image className="w-3.5 h-3.5 text-blue-400" />{_copy("copy.1f218e788605", { defaultValue: "Reference Images" })}</p>
+                        <p className="text-sm text-zinc-300 font-medium">
+                          {_copy("copy.1f218e788605", { defaultValue: "Reference images" })}</p>
                         <p className="text-[10px] text-zinc-500 mt-0.5">
                           {/* The @Image tokens are what the model reads in the prompt, so they stay untranslated. */}
                           {(() => {
                             const [before, after] = _copy("copy.1bb9b6960e55", { defaultValue: "Use {{value1}} in prompt", value1: '\u0001' }).split('\u0001');
-                            return <>{before}<code className="text-purple-400">@Image1</code>–<code className="text-purple-400">@Image9</code>{after}</>;
+                            return <>{before}<code className="text-white">@Image1</code>–<code className="text-white">@Image9</code>{after}</>;
                           })()}
                         </p>
                       </div>
@@ -622,7 +618,7 @@ setModelSearch('');
                                 <X className="w-3 h-3" />
                               </button>
                             </div>
-                            <span className="absolute bottom-0 left-0 right-0 text-center text-[7px] bg-black/70 text-purple-300 py-0.5">@Image{idx + 1}
+                            <span className="absolute bottom-0 left-0 right-0 text-center text-[7px] bg-black/70 text-white py-0.5">@Image{idx + 1}
                             </span>
                           </div>
                         ))}
@@ -633,12 +629,12 @@ setModelSearch('');
 
                 {/* End Frame Image */}
                 {model.supportsEndFrame && (
-                  <div className="bg-zinc-800/50 rounded-xl p-3 space-y-2">
+                  <div className="space-y-2 py-1">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm text-zinc-300 font-medium flex items-center gap-1.5">
-                          <Film className="w-3.5 h-3.5 text-green-400" />{_copy("copy.30fd40fd22fd", { defaultValue: "End Frame" })}</p>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.2cc3e03f4453", { defaultValue: "AI interpolates between start & end" })}</p>
+                        <p className="text-sm text-zinc-300 font-medium">
+                          {_copy("copy.30fd40fd22fd", { defaultValue: "End frame" })}</p>
+                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.2cc3e03f4453", { defaultValue: "The video ends on this picture" })}</p>
                       </div>
                       {!endFrameFile && (
                         <button
@@ -672,12 +668,12 @@ setModelSearch('');
 
                 {/* Audio Input (Lip-sync) */}
                 {model.supportsAudioInput && (
-                  <div className="bg-zinc-800/50 rounded-xl p-3 space-y-2">
+                  <div className="space-y-2 py-1">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm text-zinc-300 font-medium flex items-center gap-1.5">
-                          <Music className="w-3.5 h-3.5 text-pink-400" />{_copy("copy.44d3ad658904", { defaultValue: "Audio Input" })}</p>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.5152ac7a5f5b", { defaultValue: "Lip-sync / music-reactive (up to 3)" })}</p>
+                        <p className="text-sm text-zinc-300 font-medium">
+                          {_copy("copy.44d3ad658904", { defaultValue: "Audio input" })}</p>
+                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.5152ac7a5f5b", { defaultValue: "For lip sync or moving to music, up to 3" })}</p>
                       </div>
                       {audioFiles.length < 3 && (
                         <button
@@ -714,12 +710,12 @@ setModelSearch('');
 
                 {/* Video Input (Restyling) */}
                 {model.supportsVideoInput && (
-                  <div className="bg-zinc-800/50 rounded-xl p-3 space-y-2">
+                  <div className="space-y-2 py-1">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm text-zinc-300 font-medium flex items-center gap-1.5">
-                          <Video className="w-3.5 h-3.5 text-orange-400" />{_copy("copy.4116f98065fd", { defaultValue: "Video Input" })}</p>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.d38bd93df9c5", { defaultValue: "Restyle existing video (up to 3)" })}</p>
+                        <p className="text-sm text-zinc-300 font-medium">
+                          {_copy("copy.4116f98065fd", { defaultValue: "Video input" })}</p>
+                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.d38bd93df9c5", { defaultValue: "Restyle a video you have, up to 3" })}</p>
                       </div>
                       {videoFiles.length < 3 && (
                         <button
@@ -756,20 +752,20 @@ setModelSearch('');
 
                 {/* Seed */}
                 {model.supportsSeed && (
-                  <div className="bg-zinc-800/50 rounded-xl p-3">
+                  <div className="py-1">
                     <div className="flex items-center gap-3">
                       <div className="flex-1">
-                        <p className="text-sm text-zinc-300 font-medium flex items-center gap-1.5">
-                          <Hash className="w-3.5 h-3.5 text-yellow-400" />{_copy("copy.0802bcab258d", { defaultValue: "Seed " })}<span className="text-zinc-600 text-xs font-normal">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span>
+                        <p className="text-sm text-zinc-300 font-medium">
+                          {_copy("copy.0802bcab258d", { defaultValue: "Seed " })}<span className="text-zinc-600 text-xs font-normal">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span>
                         </p>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.fefa3c8ec824", { defaultValue: "Same seed + prompt = same result" })}</p>
+                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.fefa3c8ec824", { defaultValue: "Same seed and prompt, same result" })}</p>
                       </div>
                       <input
                         type="number"
                         value={seed}
                         onChange={(e) => setSeed(e.target.value)}
                         placeholder={_copy("copy.67bc484430fe", { defaultValue: "Random" })}
-                        className="w-24 bg-zinc-900/60 border border-zinc-700/50 rounded-lg px-2 py-1.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-purple-500/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        className="w-24 bg-zinc-900/60 border border-zinc-700/50 rounded-lg px-2 py-1.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                       />
                     </div>
                   </div>
@@ -777,86 +773,16 @@ setModelSearch('');
               </div>
             )}
 
-            {/* Cost Breakdown */}
-            <div className="bg-zinc-800/50 rounded-xl p-3 space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-zinc-400">{_copy("copy.2f51aac56113", { defaultValue: "Video Cost" })}</span>
-                <span className="text-zinc-300">
-                  ${costUsd.toFixed(2)}
-                  {isPerSecond && <span className="text-zinc-500 ml-1 text-[10px]">({duration}s × ${(costUsd / duration).toFixed(3)}/s)</span>}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-zinc-400">{_copy("copy.6689b99d8132", { defaultValue: "Staker Discount" })}</span>
-                <span className="text-white font-bold">0%</span>
-              </div>
-              <div className="border-t border-zinc-700 pt-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-zinc-300 font-medium text-sm">{_copy("copy.c9b3c38247f7", { defaultValue: "Total" })}</span>
-                  <span className="text-white font-semibold">${costUsd.toFixed(2)}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* DHB Cost */}
-            <div className="bg-zinc-800/50 rounded-xl p-3 border border-white/10">
-              {loading || isQuoting ? (
-                <div className="flex items-center justify-center py-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-purple-400" />
-                  <span className="ml-2 text-zinc-400 text-sm">{_copy("copy.3730788afedc", { defaultValue: "Fetching live price..." })}</span>
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <img src={dhbCoinImage} alt="" className="w-5 h-5" />
-                      <span className="text-white font-medium text-sm">{t('tokenPaywall.payWithTokens')}</span>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-lg font-bold text-white">{formatDhb(costDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} /></p>
-                      <p className="text-[10px] text-zinc-500">{t('tokenPaywall.pricePerToken', { price: dhbPrice?.toFixed(6) })}</p>
-                    </div>
-                  </div>
-                  {(error || quoteError) && (
-                    <div className="flex items-center gap-2 mt-1.5 text-yellow-500 text-xs">
-                      <AlertCircle className="w-3 h-3" />
-                      <span>{quoteError || error}</span>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-
-            {/* Wallet balance */}
-            <div className="flex items-center justify-between text-sm bg-zinc-800/30 rounded-lg p-2.5">
-              <span className="text-zinc-400">{t('tokenPaywall.yourTokens')}</span>
-              <div className="flex items-center gap-2">
-                <img src={dhbCoinImage} alt="" className="w-4 h-4" />
-                {isWalletLoading ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-zinc-400" />
-                ) : (
-                  <span className={needsTokens ? 'text-red-400' : 'text-white font-bold'}>
-                    {formatDhb(walletDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} />
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {needsTokens && !loading && (
-              <div className="bg-red-900/20 border border-red-500/30 rounded-lg p-2.5 flex flex-col items-center gap-1.5">
-                <p className="text-red-400 text-xs text-center">
-                  {t('tokenPaywall.notEnoughNeedMore', { amount: formatDhb(costDhb - walletDhb) })}
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="bg-emerald-600/20 border-emerald-500/40 text-emerald-400 hover:bg-emerald-600/30 text-xs h-7"
-                  onClick={() => setCoinPayOpen(true)}
-                >
-                  {t('coinPay.open', { defaultValue: 'Pay with another coin' })}
-                </Button>
-              </div>
-            )}
+            <JobCostRows
+              cost={formatDhb(costDhb)}
+              usd={costUsd.toFixed(2)}
+              detail={isPerSecond ? `${duration}s × $${(costUsd / duration).toFixed(3)}` : null}
+              held={formatDhb(walletDhb)}
+              missing={needsTokens ? formatDhb(costDhb - walletDhb) : null}
+              pricing={loading || isQuoting}
+              reading={isWalletLoading}
+              error={quoteError || error}
+            />
           </div>
         </ScrollArea>
 
@@ -883,6 +809,8 @@ setModelSearch('');
             ) : isGenerating ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.49286f33b674", { defaultValue: "Generating..." })}</>
+            ) : needsTokens ? (
+              t('coinPay.open', { defaultValue: 'Pay with another coin' })
             ) : (
               <>
                 <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-black/15 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]">

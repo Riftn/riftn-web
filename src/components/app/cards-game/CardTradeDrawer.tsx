@@ -8,6 +8,7 @@
  * Cards you have listed for sale are held back, so a trade can never leave a
  * live listing without the fractions behind it.
  */
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -111,9 +112,7 @@ export function CardTradeDrawer({ want, owner, ownerName, onClose }: CardTradeDr
         <div className="flex flex-col gap-2 pt-5">
           <span className="px-1 text-xs font-medium text-zinc-400">{t('cards.yourCards', { defaultValue: 'Your cards' })}</span>
           {isLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="h-5 w-5 animate-spin text-white/40" />
-            </div>
+            <PageRowsLoading rows={3} className="py-3" />
           ) : tradeable.length === 0 ? (
             <p className="px-1 py-4 text-sm text-zinc-400">
               {t('cards.noneToTrade', { defaultValue: 'You have no cards to trade yet. Buy a fraction on the market to get your first card.' })}

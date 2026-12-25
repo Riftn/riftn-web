@@ -20,17 +20,16 @@ export function ChatReactionStyleSetting() {
       icon={<SmilePlus />}
       anchor="chat-reaction-style"
       title={title}
-      info={t('settings.chatReactionStyleDesc', 'How a reaction moves when it lands in a chat, yours or someone else’s.')}
       action={
         <SettingDrawerSelect
           value={style}
           onValueChange={(value) => { if (isChatReactionStyle(value)) setChatReactionStyle(value); }}
           title={title}
           options={[
-            { value: 'fly', label: t('settings.chatReactionFly', 'Fly in'), description: t('settings.chatReactionFlyDesc', 'The emoji flies onto the message') },
-            { value: 'pop', label: t('settings.chatReactionPop', 'Pop'), description: t('settings.chatReactionPopDesc', 'It springs in place, small and calm') },
-            { value: 'burst', label: t('settings.chatReactionBurst', 'Burst'), description: t('settings.chatReactionBurstDesc', 'Yours blooms big with sparks') },
-            { value: 'off', label: t('settings.chatReactionOff', 'Off'), description: t('settings.chatReactionOffDesc', 'No motion, the number just changes') },
+            { value: 'fly', label: t('settings.chatReactionFly', 'Fly in') },
+            { value: 'pop', label: t('settings.chatReactionPop', 'Pop') },
+            { value: 'burst', label: t('settings.chatReactionBurst', 'Burst') },
+            { value: 'off', label: t('settings.chatReactionOff', 'Off') },
           ]}
         />
       }

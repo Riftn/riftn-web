@@ -1,5 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { DhbAmount } from '@/components/app/DhbAmount';
 
@@ -8,7 +7,7 @@ const TippingFlowchart = () => {
   const tippingTiers = [
     { 
       threshold: "0", 
-      effect: _copy("copy.892a2d378858", { defaultValue: "No Live Display" }), 
+      effect: _copy("copy.892a2d378858", { defaultValue: "No live display" }), 
       description: _copy("copy.10d2fe3df4f9", { defaultValue: "No visual effects on screen" }),
       emoji: "❌"
     },
@@ -77,7 +76,7 @@ const TippingFlowchart = () => {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle className="text-center">{_copy("copy.5eccd3810ba7", { defaultValue: "Tipping Animation System" })}</CardTitle>
+        <CardTitle className="text-center">{_copy("copy.5eccd3810ba7", { defaultValue: "Tipping animation system" })}</CardTitle>
         <p className="text-center text-sm text-muted-foreground">{_copy("copy.97954de3aa4d", { defaultValue: "Different tip amounts trigger different visual effects and animations on stream" })}</p>
       </CardHeader>
       <CardContent>
@@ -92,7 +91,7 @@ const TippingFlowchart = () => {
                 </div>
               </div>
               <div className="text-right">
-                <DhbAmount amount={tier.threshold} className="text-sm font-mono font-semibold" />
+                <DhbAmount amount={tier.threshold} className="text-sm tabular-nums font-semibold" />
               </div>
             </div>
           ))}

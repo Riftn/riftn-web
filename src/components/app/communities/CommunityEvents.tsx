@@ -56,7 +56,7 @@ export function CommunityEvents({ communityId, canCreate, allowExport }: Communi
     <div className="space-y-4">
       {canCreate && (
         <Button onClick={handleCreate} variant="outline" size="sm" className="rounded-xl border-white/10 text-white gap-1.5">
-          <Plus className="w-4 h-4" />{_copy("copy.7a9f7d429145", { defaultValue: "Create Event" })}</Button>
+          <Plus className="w-4 h-4" />{_copy("copy.7a9f7d429145", { defaultValue: "Create event" })}</Button>
       )}
 
       {isLoading ? (
@@ -69,7 +69,7 @@ export function CommunityEvents({ communityId, canCreate, allowExport }: Communi
         <>
           {upcoming.length > 0 && (
             <div>
-              <h3 className="text-xs font-medium text-zinc-500 uppercase mb-2">{_copy("copy.5f1a2542e4e4", { defaultValue: "Upcoming" })}</h3>
+              <h3 className="text-xs font-medium text-zinc-500 mb-2">{_copy("copy.5f1a2542e4e4", { defaultValue: "Upcoming" })}</h3>
               {exportable && (
                 <Button type="button" onClick={download} variant="outline" size="sm"
                   className="mb-3 h-auto whitespace-normal rounded-xl border-white/10 py-2 text-white">
@@ -83,7 +83,7 @@ export function CommunityEvents({ communityId, canCreate, allowExport }: Communi
           )}
           {past.length > 0 && (
             <div>
-              <h3 className="text-xs font-medium text-zinc-500 uppercase mb-2 mt-4">{_copy("copy.ca1530e8d701", { defaultValue: "Past" })}</h3>
+              <h3 className="text-xs font-medium text-zinc-500 mb-2 mt-4">{_copy("copy.ca1530e8d701", { defaultValue: "Past" })}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {past.map(e => <EventCard key={e.id} event={e} onClick={() => setSelectedEvent(e)} />)}
               </div>

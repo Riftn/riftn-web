@@ -92,10 +92,10 @@ export function ThemeFamilyPicker({ choices, choice, onChange }: Props) {
         </div>
       )}
       {twin && choices.includes(twin) && (
-        <div className="inline-flex rounded-full bg-white/5 p-1">
+        <div className="inline-flex rounded-xl bg-white/5 p-1">
           {[base, twin].map(value => (
             <button type="button" key={value} aria-pressed={choice === value}
-              className={`rounded-full px-4 py-2 text-sm ${choice === value ? 'bg-white text-black' : 'text-zinc-400'}`}
+              className={`rounded-lg px-4 py-2 text-sm ${choice === value ? 'bg-white text-black' : 'text-zinc-400'}`}
               onClick={() => onChange(value)}>
               {value === base ? t('common.darkMode', 'Dark mode') : t('common.lightMode', 'Light mode')}
             </button>

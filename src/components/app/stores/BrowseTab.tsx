@@ -132,10 +132,11 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
         <PopoverContent className="w-72 bg-black/80 backdrop-blur-2xl border-white/10 p-4 space-y-4" align="end">
           {/* Sort */}
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">{t('stores.sortBy')}</p>
+            <p className="text-xs font-semibold text-zinc-400">{t('stores.sortBy')}</p>
             <div className="flex flex-wrap gap-1.5">
               {SORT_OPTIONS.map(o => (
                 <button
+                  aria-pressed={sort === o.value}
                   key={o.value}
                   onClick={() => setSort(o.value)}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
@@ -152,10 +153,11 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
 
           {/* Price range */}
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">{t('stores.priceRange')}</p>
+            <p className="text-xs font-semibold text-zinc-400">{t('stores.priceRange')}</p>
             <div className="flex flex-wrap gap-1.5">
               {PRICE_PRESETS.map(p => (
                 <button
+                  aria-pressed={minPrice === String(p.min) && (p.max === Infinity ? maxPrice === '' : maxPrice === String(p.max))}
                   key={p.labelKey}
                   onClick={() => applyPreset(p)}
                   className={`px-2 py-1.5 rounded-lg text-[10px] font-medium transition-colors ${

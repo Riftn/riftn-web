@@ -93,7 +93,6 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useBookBoost, useSuperpowers } from '@/hooks/use-superpowers';
 import { deleteStageRecordings } from '@/lib/stage-recording-delete';
-import { formatDistanceToNow } from 'date-fns';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 
@@ -601,7 +600,7 @@ export function AudioSpacesModalBody() {
                             onSeek={space.recording_url ? (pos) => seekPastStage(space, pos) : undefined}
                           />
                           {playingStageId === space.id && playbackTimeLeft && (
-                            <span className="text-[10px] text-white/50 font-mono shrink-0 w-10 text-right">{playbackTimeLeft}</span>
+                            <span className="text-[10px] text-white/50 tabular-nums shrink-0 w-10 text-right">{playbackTimeLeft}</span>
                           )}
                         </div>
                         <div className={cn(
@@ -620,7 +619,7 @@ export function AudioSpacesModalBody() {
                             />
                           </div>
                           {playingStageId === space.id && playbackTimeLeft && (
-                            <span className="block text-[10px] text-white/50 font-mono text-right mt-0.5">{playbackTimeLeft}</span>
+                            <span className="block text-[10px] text-white/50 tabular-nums text-right mt-0.5">{playbackTimeLeft}</span>
                           )}
                         </div>
                         {/* Playback speed — persisted, shared with every other
@@ -790,7 +789,7 @@ export function AudioSpacesModalBody() {
                 />
               </div>
 
-              <label className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.06] cursor-pointer" data-radio-show-toggle>
+              <label className="flex items-start gap-3 cursor-pointer" data-radio-show-toggle>
                 <input
                   type="checkbox"
                   checked={radioShow}
@@ -810,7 +809,7 @@ export function AudioSpacesModalBody() {
                   get dubbing, just in a stock voice. */}
               <label
                 className={cn(
-                  'flex items-start gap-3 p-3 rounded-xl bg-white/[0.06]',
+                  'flex items-start gap-3',
                   isAuthenticated ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed',
                 )}
               >
@@ -836,18 +835,14 @@ export function AudioSpacesModalBody() {
                 />
                 <span className="min-w-0">
                   <span className="block text-sm text-white">{t('stages.dubMeInMyVoice')}</span>
-                  <span className="block text-xs text-white/50 mt-0.5">
-                    {dubVoice
-                      ? t('stages.dubOnHint')
-                      : t('stages.dubOffHint')}
-                  </span>
+                  {!dubVoice && <span className="block text-xs text-white/50 mt-0.5">{t('stages.dubOffHint')}</span>}
                 </span>
               </label>
 
               <Button
                 onClick={handleCreate}
                 disabled={!title.trim() || isLoading}
-                className="w-full bg-white/10 hover:bg-white/20 text-white border-0 rounded-xl"
+                className="w-full"
               >
                 {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Mic className="w-4 h-4 mr-2" />}
                 {t('stages.goLive')}
@@ -1002,7 +997,7 @@ export function AudioSpacesModalBody() {
               {myRole === 'host' && handRequests.length > 0 && (
                 <div className="max-lg:!order-3 space-y-2 p-3 bg-white/5 rounded-xl border border-white/10">
                   <h3 className="text-sm font-medium text-white flex items-center gap-2">
-                    <Hand className="w-4 h-4" />{_copy("copy.f829dbe0ed70", { defaultValue: "Requests to Speak ({{value1}})", value1: handRequests.length })}
+                    <Hand className="w-4 h-4" />{_copy("copy.f829dbe0ed70", { defaultValue: "Requests to speak ({{value1}})", value1: handRequests.length })}
                   </h3>
                   <div className="space-y-2">
                     {handRequests.map((request) => (

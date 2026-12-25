@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -416,7 +417,7 @@ export function ProfileTabContent({
         {showLoading ? null : PROFILE_POSTS.length === 0 ? (
           isContentFiltered
             ? <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("profile.tabs.articles", { defaultValue: "Articles" })} iconClassName="opacity-90" {...NO_MATCHES_COPY} />
-            : <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("profile.tabs.articles", { defaultValue: "Articles" })} iconClassName="opacity-90" title={_copy("profile.articles.emptyTitle", { defaultValue: "No articles yet" })} subtitle={_copy("profile.articles.emptySubtitle", { defaultValue: "Articles will appear here" })} />
+            : <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("profile.tabs.articles", { defaultValue: "Articles" })} iconClassName="opacity-90" title={_copy("profile.articles.emptyTitle", { defaultValue: "No articles yet" })} />
         ) : (
           <div className="space-y-3">
             {PROFILE_POSTS.map((post, index) => (
@@ -791,9 +792,7 @@ function PostsTabPanel({
         );
       })}
       {isLoadingAll && (
-        <div className="flex justify-center py-4">
-          <Loader2 className="w-6 h-6 text-muted-foreground animate-spin" />
-        </div>
+        <PageRowsLoading rows={3} className="py-3" />
       )}
       {hasNextPage && (
         <div className="flex justify-center py-4">
@@ -838,10 +837,7 @@ function SubscribersTabPanel({
   const draftPlanCount = plans.filter((p) => !isPlanPublished(p)).length;
   if (isLoadingPlans) {
     return (
-      <div className="flex flex-col items-center justify-center py-16">
-        <Loader2 className="w-8 h-8 text-zinc-400 animate-spin mb-3" />
-        <p className="text-zinc-500 text-sm">{_copy("copy.22b880b2bbf8", { defaultValue: "Loading plans..." })}</p>
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
   
@@ -849,12 +845,12 @@ function SubscribersTabPanel({
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <BrandIcon src={star3dIcon} alt={_copy("copy.e357d396871d", { defaultValue: "Star" })} className="w-16 h-16 object-contain mb-4" />
-        <h3 className="text-white font-bold text-xl mb-3">{_copy("copy.ba89e1b6dd81", { defaultValue: "Subscriber Content" })}</h3>
+        <h3 className="text-white font-bold text-xl mb-3">{_copy("copy.ba89e1b6dd81", { defaultValue: "Subscriber content" })}</h3>
         <Button
           onClick={() => setCreatePlanModalOpen(true)}
           className="rounded-xl bg-white/10 border border-white/[0.08] hover:bg-white/20 text-white font-semibold gap-2 backdrop-blur-md"
         >
-          <Plus className="w-4 h-4" />{_copy("copy.732f4d852708", { defaultValue: "Create Your First Plan" })}</Button>
+          <Plus className="w-4 h-4" />{_copy("copy.732f4d852708", { defaultValue: "Create your first plan" })}</Button>
       </div>
     );
   }
@@ -863,13 +859,13 @@ function SubscribersTabPanel({
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-white font-semibold">{_copy("copy.f04dca8697ae", { defaultValue: "Your Subscription Plans" })}</h3>
+          <h3 className="text-white font-semibold">{_copy("copy.f04dca8697ae", { defaultValue: "Your subscription plans" })}</h3>
           <Button 
             onClick={() => setCreatePlanModalOpen(true)}
             size="sm"
             className="rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white gap-1"
           >
-            <Plus className="w-4 h-4" />{_copy("copy.3e1e7128307d", { defaultValue: "Add Plan" })}</Button>
+            <Plus className="w-4 h-4" />{_copy("copy.3e1e7128307d", { defaultValue: "Add plan" })}</Button>
         </div>
         {/* Not one plan on the platform has ever been listed on chain, because
             creating a plan and publishing it are two steps and only the first
@@ -882,7 +878,7 @@ function SubscribersTabPanel({
             <p className="text-xs text-white/70">
               {draftPlanCount === 1
                 ? _copy("copy.4bf441cdf785", { defaultValue: "One of your plans is still a draft. " })
-                : _copy("copy.c309a91b813f", { count: draftPlanCount, defaultValue: "{{count}} of your plans are still drafts. " })}{_copy("copy.50a8089f73e2", { defaultValue: "A plan only sells once it is published on chain. Until then nobody can subscribe to you, and the Subscribers switch on a new post stays off." })}</p>
+                : _copy("copy.c309a91b813f", { count: draftPlanCount, defaultValue: "{{count}} of your plans are still drafts. " })}{_copy("copy.50a8089f73e2", { defaultValue: "Publish a plan so people can subscribe to you." })}</p>
           </div>
         )}
         <div className="grid gap-4">
@@ -912,7 +908,7 @@ function SubscribersTabPanel({
   
   return (
     <div className="space-y-4">
-      <h3 className="text-white font-semibold mb-4">{_copy("copy.3adfe65bf195", { defaultValue: "Subscription Plans" })}</h3>
+      <h3 className="text-white font-semibold mb-4">{_copy("copy.3adfe65bf195", { defaultValue: "Subscription plans" })}</h3>
       <div className="grid gap-4">
         {plans.map((plan) => (
           <PlanCard 
@@ -1067,9 +1063,7 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
 
@@ -1231,9 +1225,7 @@ function PlaylistPostsPanel({
       <PlaylistPlayButtons posts={items} loadAll={() => loadAllPublicPlaylistItems(profileAddress.toLowerCase(), playlistId)} />
 
       {query.isLoading ? (
-        <div className="flex items-center justify-center py-10">
-          <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-        </div>
+        <PageRowsLoading rows={5} className="py-3" />
       ) : query.isError ? (
         // A 404 here means the owner made it private again after the link was shared.
         <AppState icon="bookmarks" title={name || t('profile.tabs.playlists')} description={t('bookmarks.playlist.unavailable')} size="section" />
@@ -1304,9 +1296,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
 
   if (query.isLoading) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
 
@@ -1371,9 +1361,7 @@ function PinnedTabPanel({ profileAddress }: { profileAddress: string }) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <PageRowsLoading rows={5} className="py-3" />
     );
   }
 

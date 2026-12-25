@@ -1505,14 +1505,14 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label={_copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}
+                  aria-label={_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}
                   className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700"
                   onClick={onPollClick}
                 >
                   <BarChart3 className="w-5 h-5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}</TooltipContent>
+              <TooltipContent>{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</TooltipContent>
             </Tooltip>
           )}
 

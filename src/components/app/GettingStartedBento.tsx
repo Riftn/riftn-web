@@ -155,7 +155,7 @@ export function GettingStartedBento() {
             <img src={TOUR_ICON} alt="" aria-hidden="true" className="h-8 w-8 object-contain" />
             <h2 className="text-base font-bold text-white">{t('onboarding.checklist.title')}</h2>
           </div>
-          <p className="text-xs text-zinc-500">{t('onboarding.checklist.subtitle')}</p>
+          
         </div>
         <button
           type="button"

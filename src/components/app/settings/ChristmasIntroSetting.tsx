@@ -20,7 +20,6 @@ export function ChristmasIntroSetting() {
       icon={<Gifts />}
       anchor="christmas-intro"
       title={t('settings.christmasIntro', 'Christmas intro')}
-      info={t('settings.christmasIntroDesc', 'A short snowy intro when you open Riftn in December')}
       action={<Switch checked={on} onCheckedChange={setChristmasIntro} />}
     />
   );

@@ -1,5 +1,4 @@
 import { TokenAmount } from '@/components/app/DhbAmount';
-import { ppvTokenLabel } from '@/lib/token-label';
 /**
  * NFT Market
  * ==========
@@ -26,7 +25,7 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { NftArt, NftCard, formatPrice } from '@/components/app/nft-market/NftCard';
 import { NftSheet, errorText, type NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { toast } from 'sonner';
-import { MarketBoard, SweepReview } from '@/components/app/nft-market/MarketBoard';
+import { SweepReview } from '@/components/app/nft-market/MarketBoard';
 import { Discovery } from '@/components/app/nft-market/Discovery';
 import { OrderSeller } from '@/components/app/nft-market/OrderSeller';
 import { OpenSeaSheet } from '@/components/app/nft-market/OpenSeaSheet';
@@ -369,7 +368,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     const dehub: MarketCollection = {
       chainId: 0,
       contract: DEHUB_ALL,
-      name: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' }),
+      name: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' }),
       image: dehubTotals.image,
       isDehub: true,
       listed: dehubTotals.listed,
@@ -403,7 +402,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     standard: 'erc1155',
     name: n.name,
     image: n.image,
-    collectionName: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' }),
+    collectionName: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' }),
   });
   const titleOf = (name: string | null | undefined, tokenId: string) => name?.trim() || `#${tokenId}`;
 

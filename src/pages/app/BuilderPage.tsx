@@ -152,7 +152,7 @@ export default function BuilderPage() {
         <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-5 pt-6 sm:pt-12 pb-16">
           <div className="max-w-xl mx-auto">
           <p className="flex justify-center mb-5">
-            <span className={cn('rounded-full border px-3 py-1.5 text-[13px] backdrop-blur-md', stroke, isLight ? 'bg-[rgba(255,255,255,0.7)] text-[#3b2a8a]' : 'bg-[rgba(10,10,12,0.55)] text-[#c7b8ff]')}>
+            <span className={cn('rounded-lg border px-3 py-1.5 text-[13px] backdrop-blur-md', stroke, isLight ? 'bg-[rgba(255,255,255,0.7)] text-[#3b2a8a]' : 'bg-[rgba(10,10,12,0.55)] text-[#c7b8ff]')}>
               {t('builder.liveChip')}
             </span>
           </p>
@@ -199,7 +199,7 @@ export default function BuilderPage() {
                     aria-checked={tier === model}
                     onClick={() => setTier(model)}
                     className={cn(
-                      'rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors',
+                      'rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
                       tier === model ? 'bg-[#7c5cff] text-[#fff]' : dim,
                     )}
                   >
@@ -238,7 +238,7 @@ export default function BuilderPage() {
                   inputRef.current?.focus();
                 }}
                 className={cn(
-                  'rounded-full border px-3.5 py-2 text-[14px] text-[#e8e8ea] transition-colors',
+                  'rounded-lg border px-3.5 py-2 text-[14px] text-[#e8e8ea] transition-colors',
                   'bg-[rgba(10,10,12,0.45)] hover:bg-[rgba(30,30,34,0.6)] backdrop-blur-md',
                   stroke,
                 )}

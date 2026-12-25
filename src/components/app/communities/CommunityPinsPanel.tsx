@@ -63,7 +63,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
               aria-selected={filter === f.key}
               data-pin-filter={f.key}
               onClick={() => setFilter(f.key)}
-              className={cn('rounded-full border px-3 py-1 text-xs', filter === f.key ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground')}
+              className={cn('rounded-lg border px-3 py-1 text-xs', filter === f.key ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground')}
             >
               {f.label}
             </button>

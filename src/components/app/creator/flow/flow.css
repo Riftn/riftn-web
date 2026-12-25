@@ -26,6 +26,8 @@
   backdrop-filter: blur(16px);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
+/* Phones zoom with two fingers; the toolbar takes the bottom row there. */
+@media (max-width: 767px) { .cflow .react-flow__controls { display: none; } }
 .cflow .react-flow__controls-button {
   background: transparent;
   border-bottom: 1px solid var(--cflow-border);
@@ -70,9 +72,7 @@
   position: absolute;
   top: -20px;
   left: 2px;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 12px;
   font-weight: 600;
   color: var(--cflow-faint);
   user-select: none;

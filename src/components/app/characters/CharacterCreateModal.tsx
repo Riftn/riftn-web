@@ -118,7 +118,7 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl bg-zinc-900 border-white/10 max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{editing ? _copy("copy.c2e08169f2db", { defaultValue: "Edit Character" }) : _copy("copy.fd8c3b1965fd", { defaultValue: "Create Character" })}</DialogTitle>
+          <DialogTitle>{editing ? _copy("copy.c2e08169f2db", { defaultValue: "Edit character" }) : _copy("copy.fd8c3b1965fd", { defaultValue: "Create character" })}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div>
@@ -138,7 +138,7 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
               placeholder={_copy("copy.4437ae0544b7", { defaultValue: "28yo, silver hair, leather jacket, cinematic noir lighting" })}
               className="resize-none"
             />
-            <p className="text-[12px] text-zinc-400 mt-1">{_copy("copy.78c705bd9058", { defaultValue: "Prepended to every prompt that references this character." })}</p>
+            <p className="text-[12px] text-zinc-400 mt-1">{_copy("copy.78c705bd9058", { defaultValue: "Added to every prompt that uses this character." })}</p>
           </div>
           <div>
             <label className="text-[13px] text-zinc-300 mb-2 block">{_copy("copy.8d840c4d4dc7", { defaultValue: "Reference images (" })}{refs.length}/{MAX_REFS}{_copy("copy.37e140ad64ef", { defaultValue: "): first one is the video starting frame" })}</label>
@@ -181,13 +181,14 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
                 </label>
               )}
             </div>
-            <p className="text-[12px] text-zinc-400">{_copy("copy.a428fbbe6ad2", { defaultValue: "Upload 1–6 clear photos: front view, side view, different expressions. More angles = better consistency." })}</p>
+            <p className="text-[12px] text-zinc-400">{_copy("copy.a428fbbe6ad2", { defaultValue: "Upload 1 to 6 clear photos from different angles." })}</p>
           </div>
           <div>
             <label className="text-[13px] text-zinc-300 mb-1 block">{_copy("copy.7448611d5f93", { defaultValue: "Visibility" })}</label>
             <div className="flex gap-2">
               {(['private', 'public'] as const).map((v) => (
                 <button
+                  aria-pressed={visibility === v}
                   key={v}
                   type="button"
                   onClick={() => setVisibility(v)}

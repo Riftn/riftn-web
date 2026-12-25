@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { OutArrow } from '@/components/ui/out-arrow';
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -32,7 +33,6 @@ import { AuthGate } from '@/components/app/AuthGate';
 import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -40,8 +40,6 @@ import { useAllChainsTokens } from '@/hooks/use-wallet-tokens';
 import { useDhbHoldings } from '@/hooks/use-dhb-holdings';
 import { tokenAmount, sumTokenAmounts } from '@/lib/wallet/token-amount';
 import { useTokenPrices } from '@/hooks/use-token-prices';
-import { showWeb3AuthCheckout, isWeb3AuthConnected } from '@/lib/web3auth';
-import { getDexBuyLink } from '@/lib/wallet/buy-links';
 import { getERC20Metadata, saveCustomToken, type WalletChainId, type WalletToken } from '@/lib/wallet/tokens';
 import { BASE_CHAIN_ID, BNB_CHAIN_ID, CHAIN_CONFIGS } from '@/lib/contracts/dhb-token';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
@@ -475,11 +473,11 @@ export default function FullWalletPage() {
 
       {/* Import Token button */}
       <button
-        aria-label={t('wallet.importCustomToken')}
         onClick={() => setImportDialogOpen(true)}
-        className="w-full h-11 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-sm text-zinc-400 hover:text-zinc-200 transition-colors flex items-center justify-center"
+        className="w-full h-11 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-sm text-sm font-medium text-zinc-300 hover:text-white transition-colors flex items-center justify-center gap-2"
       >
         <Plus className="w-4 h-4" />
+        {t('wallet.importCustomToken')}
       </button>
 
       {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
@@ -547,18 +545,17 @@ export default function FullWalletPage() {
           <DialogContent data-wallet-page className="max-h-[85dvh] overflow-y-auto bg-zinc-950 text-white border-white/10 sm:max-w-sm">
             <DialogHeader><DialogTitle>{t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' })}</DialogTitle></DialogHeader>
             <p className="text-sm text-zinc-300">{t('wallet.peer.guide', { defaultValue: 'Choose USDC on Base. Check fees, holds and the receiving wallet before paying the seller. Peer may require its app or browser extension.' })}</p>
-            <div className="rounded-xl bg-white/5 p-3 space-y-2">
+            <div className="space-y-2">
               <p className="text-xs text-zinc-400">{t('wallet.peer.address', { defaultValue: 'Your Riftn address on Base' })}</p>
               <p className="font-mono text-sm break-all select-all">{peerAddress}</p>
               <Button variant="glass" className="w-full" onClick={() => handleCopy(peerAddress)}>{t('wallet.copyAddress', 'Copy address')}</Button>
             </div>
             <p className="text-xs text-zinc-300">{t('wallet.peer.transfer', { defaultValue: 'If Peer pays a different wallet you control, send the USDC from there to this address on Base. Verify the full address before sending. Buying USDC does not buy Riftn tokens.' })}</p>
-            <p className="text-xs text-zinc-300">{t('wallet.peerCardEligibility', { defaultValue: 'Check each Peer offer to see whether you can pay by debit or credit card.' })}</p>
             <div className="grid grid-cols-2 gap-2">
               {PEER_METHODS.map(([name, path]) => (
                 <a key={path} href={PEER_BUY + path} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white/10 p-3 text-center text-sm hover:bg-white/20">{name} <OutArrow /></a>
               ))}
-              <a href={PEER_BUY} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white p-3 text-center text-sm text-black">{t('wallet.peer.more', { defaultValue: 'All payment methods' })} <OutArrow /></a>
+              <a href={PEER_BUY} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white p-3 text-center text-sm text-black">{t('wallet.peer.more', { defaultValue: 'All payment methods' })}{'\u00a0'}<OutArrow /></a>
             </div>
             <p aria-live="polite" className="text-sm">{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {peerUsdc ? peerUsdc.formattedBalance : '—'}</p>
             <Button variant="glass" onClick={() => void refetch()}>{t('wallet.peer.refresh', { defaultValue: 'Refresh balance' })}</Button>
@@ -611,9 +608,7 @@ export default function FullWalletPage() {
                 ? t('wallet.receiveSolanaDescription')
                 : t('wallet.receiveDescription')}
             </p>
-            <div className="w-full bg-white/5 border border-white/10 rounded-xl p-3">
-              <p className="text-xs text-white/60 font-mono break-all text-center">{receiveAddress}</p>
-            </div>
+            <p className="w-full break-all text-center font-mono text-xs text-white/60">{receiveAddress}</p>
             <Button variant="glass" className="w-full rounded-xl" onClick={() => handleCopy(receiveAddress)}>
               {copied ? <Check className="w-4 h-4 mr-2 text-emerald-400" /> : <Copy className="w-4 h-4 mr-2" />}
               {t('wallet.copyAddress')}
@@ -726,6 +721,8 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [buyMethodOpen, setBuyMethodOpen] = useState(false);
+  // Coinbase sells only these for a card. Everything else goes straight to crypto.
+  const cardBuy = !!walletAddress && ['ETH', 'USDT', 'USDC'].includes(grouped?.symbol || '');
   if (!grouped) return null;
   const icon = TOKEN_ICONS[grouped.symbol] || grouped.logo;
   const hasBalance = grouped.totalBalance > BigInt(0);
@@ -775,8 +772,11 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
               if (grouped.symbol === 'DHB') {
                 onOpenChange(false);
                 navigate('/app/buy');
-              } else {
+              } else if (cardBuy) {
                 setBuyMethodOpen(true);
+              } else {
+                onOpenChange(false);
+                onBuyCrypto(grouped.symbol);
               }
             }}
           >
@@ -794,7 +794,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
             <h3 className="text-white font-semibold text-base mb-4">{_copy("copy.e8c84f1c82bf", { defaultValue: "Buy " })}{tokenLabel(grouped?.symbol)}</h3>
             {grouped?.symbol !== 'DHB' && (
               <>
-                {(['ETH', 'USDT', 'USDC'].includes(grouped?.symbol || '')) && walletAddress ? (
+                {cardBuy ? (
                   <button
                     onClick={() => {
                       const url = `https://pay.coinbase.com/buy/select-asset?appId=default&addresses=${encodeURIComponent(JSON.stringify({ [walletAddress]: ['base'] }))}&assets=${encodeURIComponent(JSON.stringify([grouped!.symbol]))}`;
@@ -806,22 +806,11 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
                   >
                     <CreditCard className="w-5 h-5 text-white/70" />
                     <div className="text-left">
-                      <span className="text-sm font-medium text-white">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with Card" })}</span>
+                      <span className="text-sm font-medium text-white">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with card" })}</span>
                       <p className="text-xs text-zinc-300">{t('wallet.cardEligibility', { provider: 'Coinbase', defaultValue: 'Check whether {{provider}} accepts your debit or credit card.' })}</p>
                     </div>
                   </button>
-                ) : (
-                  <button
-                    disabled
-                    className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] border border-white/10 opacity-50 cursor-not-allowed"
-                  >
-                    <CreditCard className="w-5 h-5 text-white/70" />
-                    <div className="text-left flex-1">
-                      <span className="text-sm font-medium text-white">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with Card" })}</span>
-                    </div>
-                    <span className="text-[10px] text-white/30 font-medium bg-white/[0.06] px-2 py-0.5 rounded">{_copy("copy.4f7d64017689", { defaultValue: "Coming soon" })}</span>
-                  </button>
-                )}
+                ) : null}
                 <button
                   onClick={() => {
                     setBuyMethodOpen(false);
@@ -834,7 +823,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
                 >
                   <Wallet className="w-5 h-5 text-white/70" />
                   <div className="text-left">
-                    <span className="text-sm font-medium text-white">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with Crypto" })}</span>
+                    <span className="text-sm font-medium text-white">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with crypto" })}</span>
                     <p className="text-xs text-white/40">{_copy("copy.4be8f5f56303", { defaultValue: "BTC, SOL, ETH, USDC & more from any chain" })}</p>
                   </div>
                 </button>
@@ -943,12 +932,13 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
           </DrawerHeader>
           <div className="space-y-4">
             {/* Chain selector for import */}
-            <div className="flex gap-1.5">
+            <div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 scrollbar-hide">
               {CHAIN_OPTIONS.map(chain => (
                 <button
                   key={chain.id}
+                  aria-pressed={chainId === chain.id}
                   onClick={() => { setChainId(chain.id); setTokenInfo(null); }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                  className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                     chainId === chain.id ? 'bg-white/15 text-white border border-white/20' : 'bg-white/5 text-zinc-400 hover:text-zinc-200 hover:bg-white/10 border border-white/5'
                   }`}
                 >
@@ -958,7 +948,6 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
               ))}
             </div>
 
-            <p className="text-xs text-zinc-400">{t('wallet.importDescription', { network: selectedChain?.name || CHAIN_CONFIGS[chainId as ChainId]?.name || 'this network' })}</p>
             <div className="space-y-2">
               <label className="text-sm text-zinc-400">{isSolana ? _copy("copy.15e17712534d", { defaultValue: "Token mint address" }) : t('wallet.tokenContractAddress')}</label>
               <Input
@@ -1001,9 +990,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
             <div className="pt-2 border-t border-white/10">
               <p className="text-xs text-zinc-400 mb-3">{_copy("copy.0730ee08cd26", { defaultValue: "Your tokens on " })}{selectedChain?.name || CHAIN_CONFIGS[chainId as ChainId]?.name || _copy("copy.b4c1cebc35f6", { defaultValue: "this network" })}</p>
               {discovering ? (
-                <div className="flex items-center justify-center py-6">
-                  <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-                </div>
+                <PageRowsLoading rows={3} round />
               ) : discoveredTokens.length > 0 ? (
                 <div className="space-y-1 max-h-[280px] overflow-y-auto">
                   {discoveredTokens.map(token => (
@@ -1028,10 +1015,11 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
                         <span className="text-xs text-zinc-400">{token.formattedBalance}</span>
                         {!token.isCustom && (
                           <button
+                            aria-label={t('wallet.importToken', { symbol: tokenLabel(token.symbol) })}
                             onClick={() => handleQuickImport(token)}
-                            className="opacity-0 group-hover:opacity-100 text-xs text-emerald-400 hover:text-emerald-300 transition-all"
+                            className="-mr-2 grid h-9 w-9 place-items-center rounded-lg text-zinc-300 transition-colors hover:text-white"
                           >
-                            <Plus className="w-3.5 h-3.5" />
+                            <Plus className="w-4 h-4" />
                           </button>
                         )}
                       </div>

@@ -16,7 +16,8 @@ html:not([data-theme='light']):not([data-system-tone='light']) body
 
 html:not([data-theme='light']):not([data-system-tone='light']) body
   :is(input, textarea):not(:where(.docs-root *, [data-keep-white] *)):not(#_):not(#_)::placeholder {
-  color: #fff !important;
+  /* Dimmer than typed text, or an example reads as something already filled in. */
+  color: rgb(255 255 255 / 0.62) !important;
   opacity: 1;
 }
 

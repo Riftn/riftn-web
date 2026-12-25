@@ -55,10 +55,10 @@ export function MutedUsersSection() {
     <div>
       <h3 className={SETTINGS_HEADING_CLASS}>
         <VolumeX className="size-4" />
-        {t('mutedPosts.title', 'Muted Accounts')}
+        {t('mutedPosts.title', 'Muted accounts')}
       </h3>
       <p className="mb-3 text-sm text-zinc-500">
-        {t('mutedPosts.hint', 'Posts from people you mute stay out of your feeds. They are never told. Mute someone from the ⋯ on their profile or a post.')}
+        {t('mutedPosts.hint', 'Their posts stay out of your feeds. They are never told.')}
       </p>
       {isLoading ? null : items.length === 0 ? (
         <p className="py-2 text-sm text-zinc-500">{t('mutedPosts.empty', "You haven't muted anyone.")}</p>

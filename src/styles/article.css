@@ -98,7 +98,7 @@ html[data-system-tone="light"] [data-article] {
   text-underline-offset: 3px;
 }
 .article-body blockquote {
-  border-left: 3px solid var(--art-accent);
+  border-left: 2px solid var(--art-line);
   padding: 0.1em 0 0.1em 1em;
   color: var(--art-ink);
   font-style: italic;
@@ -136,9 +136,7 @@ html[data-system-tone="light"] [data-article] {
 
 /* ---- Shared pieces ---- */
 .article-label {
-  font: 600 11px/1 ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 600 12px/1 ui-sans-serif, system-ui, sans-serif;
   color: var(--art-accent);
 }
 .article-meta { color: var(--art-ink-3); }
@@ -220,9 +218,9 @@ html[data-theme="osaka"] .article-pill svg { filter: drop-shadow(0 0 4px rgba(25
 html[data-theme="war"] .article-pill svg { color: var(--art-accent); filter: drop-shadow(0 0 3px rgba(79, 227, 224, 0.7)); }
 html[data-theme="hacker"] .article-pill svg { color: var(--art-accent); filter: drop-shadow(0 0 3px rgba(57, 255, 136, 0.7)); }
 
-.article-toc a { color: var(--art-ink-3); display: block; padding: 4px 0 4px 10px; border-left: 2px solid var(--art-line); font-size: 14px; }
+.article-toc a { color: var(--art-ink-3); display: block; padding: 4px 0; font-size: 14px; }
 .article-toc a:hover { color: var(--art-ink); }
-.article-toc a[data-active="true"] { color: var(--art-ink); border-left-color: var(--art-accent); }
+.article-toc a[data-active="true"] { color: var(--art-ink); font-weight: 600; }
 
 /* ---- Composer ---- */
 .article-input {

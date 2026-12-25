@@ -163,7 +163,7 @@ export function HighlightsPanel({ address }: Props) {
 
           {posted.length > 0 && (
             <div>
-              <div className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">
+              <div className="mb-2 text-xs font-medium text-zinc-500">
                 {t('liveClips.postedCount', '{{count}} clips posted', { count: posted.length })}
               </div>
               <ul className="space-y-1.5">

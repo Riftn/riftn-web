@@ -150,8 +150,8 @@ function UnifiedRow({ asset, rank, onClick }: { asset: UnifiedAsset; rank: numbe
           <span className="text-zinc-500 text-xs">{asset.symbol}</span>
         </div>
       </td>
-      <td className="py-3 px-3 text-right text-zinc-300 text-sm font-mono">{formatLargeNumber(asset.marketCap)}</td>
-      <td className="py-3 px-3 text-white text-sm text-right font-mono whitespace-nowrap">{formatPrice(asset.price)}</td>
+      <td className="py-3 px-3 text-right text-zinc-300 text-sm tabular-nums">{formatLargeNumber(asset.marketCap)}</td>
+      <td className="py-3 px-3 text-white text-sm text-right tabular-nums whitespace-nowrap">{formatPrice(asset.price)}</td>
       <td className="py-3 px-3 text-right hidden lg:table-cell">
         {asset.change1h != null ? <PercentBadge value={asset.change1h} /> : '—'}
       </td>
@@ -159,7 +159,7 @@ function UnifiedRow({ asset, rank, onClick }: { asset: UnifiedAsset; rank: numbe
       <td className="py-3 px-3 text-right hidden xl:table-cell">
         {asset.change7d != null ? <PercentBadge value={asset.change7d} /> : '—'}
       </td>
-      <td className="py-3 px-3 text-right text-zinc-400 text-sm font-mono hidden 2xl:table-cell">{formatLargeNumber(asset.volume24h)}</td>
+      <td className="py-3 px-3 text-right text-zinc-400 text-sm tabular-nums hidden 2xl:table-cell">{formatLargeNumber(asset.volume24h)}</td>
     </tr>
   );
 }
@@ -249,7 +249,7 @@ export default function Top100CryptosPage() {
         back
         onBack={() => navigate(-1)}
         icon="stats"
-        title={_copy("copy.c603180499e7", { defaultValue: "Top Assets" })}
+        title={_copy("copy.c603180499e7", { defaultValue: "Top assets" })}
         subtitle={!clean && !isLoading && allAssets.length > 0
           ? _copy("copy.ccf0988984a3", { defaultValue: "Showing {{value1}} of {{value2}}", value1: visibleAssets.length.toLocaleString(), value2: allAssets.length.toLocaleString() })
           : undefined}
@@ -269,7 +269,7 @@ export default function Top100CryptosPage() {
         <AppState
           icon={cryptoError || assetsError ? 'notifications' : 'stats'}
           title={cryptoError || assetsError ? _copy("copy.706b4d2da0bf", { defaultValue: "Couldn't load market data" }) : _copy("copy.12c2486eb469", { defaultValue: "No market data available" })}
-          description={cryptoError || assetsError ? _copy("copy.481859b689b0", { defaultValue: "Check your connection and try again." }) : _copy("copy.b98cb2290638", { defaultValue: "Market data will appear here when available." })}
+          description={cryptoError || assetsError ? _copy("copy.481859b689b0", { defaultValue: "Check your connection and try again." }) : _copy("copy.b98cb2290638", { defaultValue: "Try again in a minute." })}
           kind={cryptoError || assetsError ? 'error' : 'empty'}
           size="page"
           primaryAction={{ label: _copy("copy.942087cc2d41", { defaultValue: "Retry" }), onClick: () => { refetchCrypto(); refetchAssets(); } }}
@@ -309,10 +309,10 @@ export default function Top100CryptosPage() {
         <div data-page-bento data-kit-section className="border border-white/10 overflow-x-auto">
           <table className="w-full min-w-[540px]">
             <thead>
-              <tr className="border-b border-white/10 text-zinc-500 text-xs uppercase">
+              <tr className="border-b border-white/10 text-zinc-500 text-xs">
                 <th className="py-3 px-3 text-left">#</th>
                 <th className="py-3 px-3 text-left">{_copy("copy.dcd1d5223f73", { defaultValue: "Name" })}</th>
-                <th className="py-3 px-3 text-right whitespace-nowrap">{_copy("copy.fb25999766b1", { defaultValue: "Market Cap" })}</th>
+                <th className="py-3 px-3 text-right whitespace-nowrap">{_copy("copy.fb25999766b1", { defaultValue: "Market cap" })}</th>
                 <th className="py-3 px-3 text-right whitespace-nowrap">{_copy("copy.93c91c851e7a", { defaultValue: "Price" })}</th>
                 <th className="py-3 px-3 text-right hidden lg:table-cell">1h</th>
                 <th className="py-3 px-3 text-right whitespace-nowrap">24h</th>

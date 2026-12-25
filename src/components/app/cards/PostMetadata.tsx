@@ -151,7 +151,7 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); navigate('/app/superpowers'); }}
-          className="uppercase tracking-wider text-[11px] text-white/80 hover:text-white transition-colors"
+          className="text-xs text-white/80 hover:text-white transition-colors"
         >
           {_copy("copy.c1f1c8819e33", { defaultValue: "Boosted" })}
         </button>

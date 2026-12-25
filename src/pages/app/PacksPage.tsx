@@ -68,7 +68,7 @@ function PackCard({ pack, action }: { pack: CreatorPack; action?: ReactNode }) {
       <div className="min-w-0">
         <p className="text-sm font-medium text-white truncate">{pack.name}</p>
         <p className="text-[11px] text-zinc-400">
-          {t('creatorPacks.itemCount', { count: pack.item_count })} · {t('creatorPacks.saveCount', { count: pack.save_count })}
+          {t('creatorPacks.itemCount', { count: pack.item_count })}{pack.save_count > 0 ? ` · ${t('creatorPacks.saveCount', { count: pack.save_count })}` : ''}
         </p>
       </div>
     </Link>

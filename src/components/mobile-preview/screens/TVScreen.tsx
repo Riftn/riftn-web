@@ -69,7 +69,7 @@ export function TVScreen() {
 
       {/* Channel list */}
       <div className="px-4 flex-1">
-        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.8a422ea5d758", { defaultValue: "All Channels" })}</h3>
+        <h3 className="text-white text-sm font-semibold mb-3">{_copy("copy.8a422ea5d758", { defaultValue: "All channels" })}</h3>
         <div className="space-y-1">
           {MOCK_CHANNELS.map((channel) => (
             <div key={channel.name} className="flex items-center gap-3 py-2.5 rounded-lg">

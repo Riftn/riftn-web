@@ -9,8 +9,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Star, MessageSquarePlus, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
-import ThumbsUp from "@/components/ui/cut-icons/like";
+import { Star, MessageSquarePlus, ChevronDown, ChevronUp } from "lucide-react";
 
 import { StarRating } from './StarRating';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
@@ -30,7 +29,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
-  const { data: reviews = [], isLoading } = useListingReviews(listingId);
+  const { data: reviews = [] } = useListingReviews(listingId);
   const { data: hasPurchased } = useHasPurchased(listingId);
   const createReview = useCreateReview();
 
@@ -63,6 +62,9 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
     setComment.complete(comment, '');
   };
 
+  // Nothing to read and nothing to write: no empty section.
+  if (reviews.length === 0 && !canReview) return null;
+
   return (
     <div className="space-y-3">
       {/* Header */}
@@ -73,7 +75,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
         <div className="flex items-center gap-2">
           <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
           <span className="text-sm font-semibold text-foreground">{_copy("copy.84cb7871b741", { defaultValue: "Reviews" })}</span>
-          <span className="text-xs text-muted-foreground">({reviews.length})</span>
+          {reviews.length > 0 && <span className="text-xs text-muted-foreground">{formatCount(reviews.length)}</span>}
         </div>
         {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
       </button>
@@ -162,13 +164,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
           )}
 
           {/* Review list */}
-          {isLoading ? (
-            <div className="flex justify-center py-4">
-              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-            </div>
-          ) : reviews.length === 0 ? (
-            <p className="text-xs text-muted-foreground text-center py-3">{t('stores.noReviews')}</p>
-          ) : (
+          {reviews.length > 0 && (
             <div className="space-y-2">
               {reviews.map(review => (
                 <LiquidGlassBubble key={review.id} shimmer noBorder className="[&>div]:!rounded-xl">
@@ -178,7 +174,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                         <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-[10px] font-bold text-foreground">
                           {review.reviewer_address.slice(2, 4).toUpperCase()}
                         </div>
-                        <span className="text-xs text-muted-foreground font-mono">
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           <PersonName address={review.reviewer_address} />
                         </span>
                       </div>

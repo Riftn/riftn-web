@@ -538,7 +538,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
   if (broadcastEnded) return <LiveEndedMedia thumbnail={thumbnail} live={liveCover} coverVariant={coverVariant} />;
 
   const liveBadge = !broadcastPaused && (
-    <span data-on-media className="pointer-events-none absolute left-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/80 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+    <span data-on-media className="pointer-events-none absolute left-2 top-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/80 px-2 py-0.5 text-[11px] font-semibold text-white">
       <LiveDot />
       {_copy("copy.35e0d0360a0a", { defaultValue: "LIVE" })}
     </span>

@@ -201,7 +201,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
         <DrawerContent column glass className="px-4 pb-8 max-h-[80dvh]">
           <DrawerHeader className="border-b border-white/10 mb-4">
             <DrawerTitle className="text-white flex items-center gap-2">
-              <Users className="w-5 h-5" />{_copy("copy.8e4622c03c80", { defaultValue: "Group Settings" })}</DrawerTitle>
+              <Users className="w-5 h-5" />{_copy("copy.8e4622c03c80", { defaultValue: "Group settings" })}</DrawerTitle>
           </DrawerHeader>
 
           {isLoading ? (
@@ -214,7 +214,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
               {isEditing ? (
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <label className="text-sm text-zinc-400">{_copy("copy.8e7526fdcc5c", { defaultValue: "Group Name" })}</label>
+                    <label className="text-sm text-zinc-400">{_copy("copy.8e7526fdcc5c", { defaultValue: "Group name" })}</label>
                     <Input
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
@@ -423,7 +423,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                     aria-busy={isJoining || undefined}
                     className="w-full rounded-xl gap-2"
                   >
-                    {isJoining ? <ButtonLoader /> : <UserPlus className="w-4 h-4" />}{_copy("copy.b245d5b75bbb", { defaultValue: "Join Group" })}</Button>
+                    {isJoining ? <ButtonLoader /> : <UserPlus className="w-4 h-4" />}{_copy("copy.b245d5b75bbb", { defaultValue: "Join group" })}</Button>
                 )}
 
                 <Button
@@ -431,7 +431,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                   variant="outline"
                   className="w-full border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 rounded-xl gap-2"
                 >
-                  <LogOut className="w-4 h-4" />{_copy("copy.0099d0462f96", { defaultValue: "Leave Group" })}</Button>
+                  <LogOut className="w-4 h-4" />{_copy("copy.0099d0462f96", { defaultValue: "Leave group" })}</Button>
               </div>
             </div>
           ) : (
@@ -444,7 +444,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
       <AlertDialog open={showLeaveConfirm} onOpenChange={setShowLeaveConfirm}>
         <AlertDialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white">{_copy("copy.9f97ae74bf23", { defaultValue: "Leave Group?" })}</AlertDialogTitle>
+            <AlertDialogTitle className="text-white">{_copy("copy.9f97ae74bf23", { defaultValue: "Leave group?" })}</AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">{_copy("copy.651245780d28", { defaultValue: "You'll no longer receive messages from this group. You can rejoin later if the group is public." })}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

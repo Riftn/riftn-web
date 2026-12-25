@@ -143,7 +143,6 @@ export function ProfileFieldsSetting() {
           <SettingsRow
             icon={<ListPlus />}
             title={t('profileFields.title')}
-            info={<p>{t('profileFields.descriptionPresets', 'Add a website, pronouns or anything else. Links show with your socials.')}</p>}
             // The save state takes the button's place while there is one to show.
             action={autoSave.status === 'idle' ? add : <AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} />}
           />

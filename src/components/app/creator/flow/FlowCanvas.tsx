@@ -767,18 +767,18 @@ function FlowCanvasInner({ onOpenLogin, signedIn, onSyncNow }: CanvasProps) {
 
         {/* Run */}
         <div className="absolute right-4 top-4 z-[100] flex items-center gap-2">
-          <button
+          {genCount > 0 && <button
             type="button"
             onClick={runAll}
-            disabled={genCount === 0 || isRunning || planning}
+            disabled={isRunning || planning}
             className={cn(
-              'flex h-9 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold backdrop-blur-xl transition',
-              genCount === 0 || isRunning || planning ? 'border-white/10 bg-white/5 text-white/40' : 'border-white/20 bg-white text-black hover:bg-zinc-200',
+              'flex h-9 items-center gap-2 rounded-lg border px-4 text-[13px] font-semibold backdrop-blur-xl transition',
+              isRunning || planning ? 'border-white/10 bg-white/5 text-white/40' : 'border-white/20 bg-white text-black hover:bg-zinc-200',
             )}
           >
             {isRunning || planning ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
             {isRunning ? t('creatorFlow.running') : t('creatorFlow.runFlow', { count: genCount })}
-          </button>
+          </button>}
         </div>
 
         {snapGuides.length > 0 && (
@@ -794,42 +794,36 @@ function FlowCanvasInner({ onOpenLogin, signedIn, onSyncNow }: CanvasProps) {
           </svg>
         )}
 
-        {nodes.length === 0 && (
+        {nodes.length === 0 && !addMenuAnchor && (
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center">
             <div className="flex flex-col items-center gap-10">
-              <div className="flex flex-col items-center gap-3">
-                <h2 className="text-[26px] font-semibold tracking-tight text-white">{t('creatorFlow.welcomeTitle')}</h2>
-                <p className="text-[14px] text-white/40">{t('creatorFlow.welcomeSubtitle')}</p>
-              </div>
+              <h2 className="text-[26px] font-semibold tracking-tight text-white">{t('creatorFlow.welcomeTitle')}</h2>
               <div className="pointer-events-auto flex flex-wrap items-stretch justify-center gap-4">
                 {[
-                  { type: 'promptNode', labelKey: 'creatorFlow.nodeText', descKey: 'creatorFlow.welcomeText', icon: <MessageSquare size={20} strokeWidth={1.6} /> },
-                  { type: 'imageGenNode', labelKey: 'creatorFlow.nodeImageGen', descKey: 'creatorFlow.welcomeImage', icon: <Sparkles size={20} strokeWidth={1.6} /> },
-                  { type: 'videoGenNode', labelKey: 'creatorFlow.nodeVideoGen', descKey: 'creatorFlow.welcomeVideo', icon: <Clapperboard size={20} strokeWidth={1.6} /> },
+                  { type: 'promptNode', labelKey: 'creatorFlow.nodeText', icon: <MessageSquare size={20} strokeWidth={1.6} /> },
+                  { type: 'imageGenNode', labelKey: 'creatorFlow.nodeImageGen', icon: <Sparkles size={20} strokeWidth={1.6} /> },
+                  { type: 'videoGenNode', labelKey: 'creatorFlow.nodeVideoGen', icon: <Clapperboard size={20} strokeWidth={1.6} /> },
                 ].map((card) => (
                   <button
                     key={card.type}
                     type="button"
                     onClick={() => addNodeAtCenter(card.type)}
-                    className="flex w-[210px] flex-col items-start gap-4 rounded-2xl border border-white/10 bg-white/5 p-6 text-left backdrop-blur-sm transition hover:-translate-y-1 hover:border-white/30 hover:bg-white/10"
+                    className="flex w-[210px] items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-left backdrop-blur-sm transition hover:-translate-y-1 hover:border-white/30 hover:bg-white/10"
                   >
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">{card.icon}</span>
-                    <span>
-                      <span className="block text-[15px] font-semibold text-white">{t(card.labelKey)}</span>
-                      <span className="mt-1.5 block text-[12.5px] leading-snug text-white/45">{t(card.descKey)}</span>
-                    </span>
+                    <span className="text-[15px] font-semibold text-white">{t(card.labelKey)}</span>
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] tracking-wide text-white/25">{t('creatorFlow.welcomeDrop')}</p>
+              <p data-keys-hint className="text-xs text-white/55">{t('creatorFlow.welcomeDrop')}</p>
             </div>
           </div>
         )}
 
         {log.length > 0 && (
-          <div className="absolute bottom-4 left-20 z-[90] max-h-28 w-[min(420px,calc(100%-9rem))] overflow-y-auto rounded-xl border border-white/10 bg-zinc-950/90 px-3 py-2 backdrop-blur-xl">
+          <div className="absolute bottom-4 left-20 z-[90] max-h-28 w-[min(420px,calc(100%-9rem))] max-md:bottom-20 max-md:left-2 max-md:w-[calc(100%-1rem)] overflow-y-auto rounded-xl border border-white/10 bg-zinc-950/90 px-3 py-2 backdrop-blur-xl">
             {log.map((l, i) => (
-              <p key={i} className={cn('font-mono text-[11px] leading-5', l.ok ? 'text-zinc-400' : 'text-white')}>{l.text}</p>
+              <p key={i} className={cn('text-[11px] leading-5', l.ok ? 'text-zinc-400' : 'text-white')}>{l.text}</p>
             ))}
           </div>
         )}

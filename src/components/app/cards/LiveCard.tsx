@@ -282,7 +282,7 @@ export function LiveCard({ stream }: LiveCardProps) {
             thumbnail={stream.thumbnail}
             live={{ id: stream.streamId, title: stream.title, host: stream.creatorUsername }}
             label={stream.replayUrl
-              ? (stream.replayTruncated ? _copy("copy.7874ebc95c83", { defaultValue: "PARTIAL REPLAY" }) : _copy("copy.92d23f5381ea", { defaultValue: "REPLAY" }))
+              ? (stream.replayTruncated ? _copy("copy.7874ebc95c83", { defaultValue: "Partial replay" }) : _copy("copy.92d23f5381ea", { defaultValue: "Replay" }))
               : undefined}
           />
         )}

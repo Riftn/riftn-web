@@ -10,7 +10,7 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
@@ -32,7 +32,7 @@ import medal9 from '@/assets/medal-9.png';
 import medal10 from '@/assets/medal-10.png';
 
 const MEDALS = [medal1, medal2, medal3, medal4, medal5, medal6, medal7, medal8, medal9, medal10];
-import { Ticket, Heart, Star, Unlock, ArrowUpDown, Zap, Crown, TrendingUp, Clock, CheckCircle2, RotateCcw, ChevronUp, ChevronDown, Pin, AtSign, Hash, Globe, Tag, HandCoins } from "lucide-react";
+import { Ticket, Unlock, ArrowUpDown, Zap, Crown, TrendingUp, Clock, CheckCircle2, RotateCcw, ChevronUp, ChevronDown, Pin, AtSign, Hash, Globe, Tag, HandCoins } from "lucide-react";
 import ThumbsDown from "@/components/ui/cut-icons/dislike";
 import Languages from "@/components/ui/cut-icons/language";
 import Eye from "@/components/ui/cut-icons/visibility";
@@ -49,8 +49,6 @@ import Image from "@/components/ui/cut-icons/images";
 import Coins from "@/components/ui/cut-icons/coins";
 import Users from "@/components/ui/cut-icons/communities";
 import Lock from "@/components/ui/cut-icons/privacy";
-import BookOpen from "@/components/ui/cut-icons/docs";
-import Volume2 from "@/components/ui/cut-icons/volume";
 import Copy from "@/components/ui/cut-icons/copy";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -270,7 +268,7 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
               <img src={medal} alt={_copy("copy.11fe66e7be8e", { defaultValue: "Rank {{value1}}", value1: i + 1 })} className="w-6 h-6 object-contain relative" />
             </span>
           ),
-          title: _copy("copy.20c63c3c707d", { defaultValue: "#{{value1}} Trophy", value1: i + 1 }),
+          title: _copy("copy.20c63c3c707d", { defaultValue: "#{{value1}} trophy", value1: i + 1 }),
           description: _copy("copy.a86233be3ef9", { defaultValue: "Awarded to the #{{value1}} ranked user on the leaderboard. Displayed next to their avatar.", value1: i + 1 }),
         })),
         { icon: <Zap size={iconSize} />, title: t('glossary.tokenId', 'Token ID'), description: t('glossary.tokenIdDesc', 'A unique on-chain identifier a post gets when it\'s minted as an NFT on the blockchain. Minting is optional, so a post that hasn\'t been minted has no Token ID yet.') },
@@ -340,7 +338,6 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
       <PageIsland
         icon={<BrandIcon src={glossaryIcon} alt={_copy("copy.4c4e436f9a45", { defaultValue: "Glossary" })} className="w-8 h-8 object-contain brightness-75" />}
         title={t('glossary.title', 'Glossary')}
-        subtitle={t('glossary.subtitle', 'Learn what every icon and feature means')}
       >
         {/* Search */}
         {searchField}

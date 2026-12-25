@@ -1,11 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, User } from "lucide-react";
-import Calendar from "@/components/ui/cut-icons/events";
 
 import { BlogPost } from '@/types/blog';
 import { ShareButtons } from './ShareButtons';
-import BackButton from './BackButton';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface BlogPostHeaderProps {
@@ -20,28 +17,14 @@ export const BlogPostHeader: React.FC<BlogPostHeaderProps> = ({ post, displayDat
 
   return (
     <header className="mb-8">
-      <BackButton />
-      
       <h1 className="text-4xl lg:text-5xl font-bold text-royal-blue mb-6 leading-tight font-exo">
         {post.title}
       </h1>
       
-      <div className="flex flex-wrap items-center gap-6 text-royal-blue/70 mb-6">
-        {post.author?.name ? (
-          <div className="flex items-center gap-1">
-            <User className="w-4 h-4" />
-            <Link to="/docs/team" rel="author" className="font-exo hover:underline">{post.author.name}</Link>
-          </div>
-        ) : null}
-        <div className="flex items-center gap-1">
-          <Calendar className="w-4 h-4" />
-          <span className="font-exo">{displayDate}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <Clock className="w-4 h-4" />
-          <span className="font-exo">{post.readingTime} {t('blog.minRead')}</span>
-        </div>
-      </div>
+      <p className="mb-6 text-royal-blue/70 font-exo">
+        {post.author?.name ? <><Link to="/docs/team" rel="author" className="hover:underline">{post.author.name}</Link> · </> : null}
+        {displayDate} · {post.readingTime} {t('blog.minRead')}
+      </p>
 
       <div className="flex flex-wrap gap-2 mb-6">
         {post.tags.map(tag => (

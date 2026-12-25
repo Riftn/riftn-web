@@ -85,7 +85,7 @@ export default function FlowSidebar({ syncStatus, lastSyncedAt, signedIn, onSign
   return (
     <aside className="flex w-[240px] shrink-0 flex-col border-r border-white/10 bg-zinc-950/80 backdrop-blur-xl">
       <div className="flex items-center justify-between px-3 pb-2 pt-3">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">{t('creatorFlow.flows')}</span>
+        <span className="text-xs font-semibold text-white/55">{t('creatorFlow.flows')}</span>
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => createFlow()} title={t('creatorFlow.newFlow')} aria-label={t('creatorFlow.newFlow')} className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition hover:bg-white/20">
             <Plus size={14} />

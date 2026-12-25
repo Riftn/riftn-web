@@ -279,7 +279,7 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
           </button>
           {surface === 'feed' && (
             <button type="button" data-fc-see-all onClick={() => navigate('/app/explore')}>
-              {_copy("copy.44c9d36485b7", { defaultValue: "See All" })}<ChevronRight className="w-3.5 h-3.5" />
+              {_copy("copy.44c9d36485b7", { defaultValue: "See all" })}<ChevronRight className="w-3.5 h-3.5" />
             </button>
           )}
         </div>

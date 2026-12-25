@@ -23,7 +23,7 @@
  * @module components/app/profile/BadgeMuseum
  */
 
-import { useId, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useId, useRef, useState, type CSSProperties } from 'react';
 import {
   Award,
   ChevronRight,
@@ -59,6 +59,8 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { useLateArrival } from '@/hooks/use-late-arrival';
 import { fanCountryName, isFanBadge, type FanBadge } from '@/lib/fan-badge';
 import '@/styles/badge-museum.css';
+
+const FanBadgeSheet = lazy(() => import('@/components/app/fan-badge/FanBadgeSheet').then((m) => ({ default: m.FanBadgeSheet })));
 
 /** One glyph per step, so each medal reads apart from its neighbours. */
 const ICONS: Record<string, LucideIcon> = {
@@ -357,6 +359,9 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
   const { address: me } = useMyFanBadge();
   const isOwner = !!me && !!address && me === address.toLowerCase();
   const fanBadge = useShownFanBadge(address, data?.fanBadge);
+  // Picking a fan badge swaps the museum for the picker and back again.
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState(false);
 
   const earned = earnedByRarity(data?.milestones ?? []);
   const podium = earned.slice(0, 3);
@@ -369,7 +374,8 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
   ];
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <>
+    <Drawer open={open && !picking} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[88dvh]" data-badge-museum>
         <DrawerHeader className="px-4 pb-1 text-left">
           <DrawerTitle className="flex items-center gap-2 text-white">
@@ -378,7 +384,7 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
           </DrawerTitle>
           <DrawerDescription className="text-xs text-white/50">
             {data
-              ? t('badgeMuseum.summary', {
+              ? data.total > 0 && t('badgeMuseum.summary', {
                   defaultValue: '{{earned}} of {{total}} badges earned',
                   earned: formatCount(data.earned),
                   total: formatCount(data.total),
@@ -395,7 +401,7 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
         <div className="overflow-y-auto scrollbar-hide px-4 pb-8">
           {/* The fan badge sits first (Requests c82c50aa). The owner can pick or change it here. */}
           {isOwner ? (
-            <div data-museum-fan-badge className="mx-auto mt-3 max-w-lg space-y-3"><NameBadgePicker /><FanBadgeEntry /></div>
+            <div data-museum-fan-badge className="mx-auto mt-3 max-w-lg space-y-3"><NameBadgePicker /><FanBadgeEntry onOpen={() => { setPicked(true); setPicking(true); }} /></div>
           ) : fanBadge ? (
             <div data-museum-fan-badge className="flex flex-col items-center gap-1.5 pt-4">
               <FanBadgeArt badge={fanBadge} size={88} breathe />
@@ -445,6 +451,12 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
         </div>
       </DrawerContent>
     </Drawer>
+    {picked && (
+      <Suspense fallback={null}>
+        <FanBadgeSheet open={open && picking} onOpenChange={setPicking} />
+      </Suspense>
+    )}
+    </>
   );
 }
 
@@ -492,7 +504,7 @@ function WallMedal({ m, t, index }: { m: Milestone; t: TFunction; index: number 
           <span aria-hidden className="bm-bar">
             <span className="bm-bar-fill" style={{ width: `${progressPct(m)}%` }} />
           </span>
-          <span className="-mt-0.5 font-mono text-[10px] leading-tight text-white/45">
+          <span className="-mt-0.5 tabular-nums text-[10px] leading-tight text-white/45">
             {t('badgeMuseum.progress', {
               defaultValue: '{{value}} / {{goal}}',
               value: formatCount(m.value),

@@ -231,7 +231,7 @@ function LiveCategoriesCarousel() {
     <div>
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-bold text-white flex items-center gap-2">
-          <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />{_copy("copy.0bdcc439bd5f", { defaultValue: "Live Categories" })}</h3>
+          <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />{_copy("copy.0bdcc439bd5f", { defaultValue: "Live categories" })}</h3>
         <button onClick={() => openLiveTab(null)} className="text-red-400 text-sm hover:underline flex items-center gap-1">{_copy("copy.14c21c5e3ffe", { defaultValue: "See all " })}<ChevronRight className="w-4 h-4" />
         </button>
       </div>
@@ -267,7 +267,7 @@ function SortFilterSection({ selected, onSelect }: { selected: SortOption; onSel
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.sort')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.sort')}</span>
       <div className="relative">
         <GlassFilterRow
           items={SORT_OPTIONS.map((o) => ({ key: o.label, label: t(o.labelKey, o.label) }))}
@@ -284,7 +284,7 @@ function DurationFilterSection({ selected, onSelect }: { selected: DurationFilte
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.duration')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.duration')}</span>
       <div className="relative">
         <GlassFilterRow
           items={DURATION_FILTERS.map((o) => ({ key: o.label, label: o.label === 'Any' ? t('filters.any') : o.label }))}
@@ -301,7 +301,7 @@ function UploadDateFilterSection({ selected, onSelect }: { selected: DateFilterO
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.uploadDate')}</span>
       <div className="relative">
         <GlassFilterRow
           items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.label, label: o.value === 'all' ? t('filters.all') : o.label }))}
@@ -329,7 +329,7 @@ function ContentTypeFilterSection({
   const activeFilterClass = useActiveFilterClass();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentType')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.contentType')}</span>
       <div className="relative">
         <div ref={fadeRef} className="flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap pl-1 pr-6 py-1" style={{ touchAction: 'manipulation', ...fadeStyle }}>
           {CONTENT_TYPE_FILTERS.map((filter) => (
@@ -393,7 +393,7 @@ function CategoryFilterSection({
   if (isLoading) {
     return (
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.category')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.category')}</span>
         <div className="flex items-center justify-center py-3">
           <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
           <span className="text-xs text-zinc-500 ml-2">{_copy("copy.d3cf16ece088", { defaultValue: "Loading categories..." })}</span>
@@ -404,7 +404,7 @@ function CategoryFilterSection({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.category')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.category')}</span>
       <input
         type="search"
         value={search}
@@ -737,7 +737,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
         // that carried a title AND a description only ever showed the second.
         title: item.name || '',
         description: item.description || '',
-        sound: _translateCopy("copy.9ef6cdcd044c", { defaultValue: "Original Sound" }),
+        sound: _translateCopy("copy.9ef6cdcd044c", { defaultValue: "Original sound" }),
         comments: formatCount(item.commentCount || 0),
         shares: '0',
         repostCount: ((item as any).totalReposts || (item as any).reposts || 0) + ((item as any).quotes || 0),
@@ -850,7 +850,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
               <DurationFilterSection selected={selectedDuration} onSelect={selectDuration} />
               <UploadDateFilterSection selected={selectedUploadDate} onSelect={selectUploadDate} />
               <div className="flex flex-col gap-2">
-                <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentType')}</span>
+                <span className="text-xs text-zinc-500">{t('filters.contentType')}</span>
                 <div className="relative">
                   <div ref={fadeRef} className="flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap pl-1 pr-6 py-1" style={{ touchAction: 'manipulation', ...fadeStyle }}>
                     {CONTENT_TYPE_FILTERS.map((filter) => (
@@ -979,7 +979,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
               </div>
             )}
             {!hasNextPage && videos.length > 0 && (
-              <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end 🎉" })}</p>
+              <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end" })}</p>
             )}
           </div>
         </div>

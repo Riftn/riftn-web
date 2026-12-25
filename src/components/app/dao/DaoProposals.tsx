@@ -32,12 +32,7 @@ import {
 } from '@/hooks/use-dao-proposals';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { useWalletLocked } from '@/hooks/use-wallet-locked';
-import {
-  DAO_PAYMENT_OPTIONS,
-  daoPaymentRecipient,
-  sendDaoOfferPayment,
-  type DaoPaymentOption,
-} from '@/lib/dao-offer-payment';
+import { DAO_PAYMENT_OPTIONS, daoPaymentRecipient, sendDaoOfferPayment } from '@/lib/dao-offer-payment';
 import { shortAddress } from '@/lib/dao-treasury';
 import { CHAIN_CONFIGS } from '@/lib/contracts/dhb-token';
 import { isWalletLockedError } from '@/lib/contracts/aa-utils';
@@ -45,6 +40,7 @@ import { PersonName } from '@/components/app/person/PersonName';
 
 const money = { format: (value: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD' }).format(value) };
 const number = { format: (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 4 }).format(value) };
+const unitPrice = { format: (value: number) => new Intl.NumberFormat(i18n.language, { maximumSignificantDigits: 3, maximumFractionDigits: 12 }).format(value) };
 
 function deadlineLabel(iso: string): string {
   const ms = Date.parse(iso) - Date.now();
@@ -112,10 +108,10 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="text-[11px] uppercase tracking-wide text-zinc-400">
+            <span className="text-xs text-zinc-400">
               {proposal.kind === 'buy' ? _copy("copy.07070fb32c93", { defaultValue: "Buy offer" }) : _copy("copy.52a9fac889f1", { defaultValue: "Spend request" })}
             </span>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${statusClass(proposal)}`}>
+            <span className={`rounded-lg px-2 py-0.5 text-[11px] font-medium ${statusClass(proposal)}`}>
               {statusLabel(proposal)}
             </span>
             {isOpen && (
@@ -133,7 +129,7 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
             <>
               <div className="font-semibold text-white"><DhbAmount amount={number.format(proposal.dhb_amount ?? 0)} /></div>
               <div className="text-xs text-zinc-400">
-                {money.format(proposal.total_usd ?? 0)} · ${number.format(proposal.price_usd ?? 0)}/<DhbCoin />
+                {money.format(proposal.total_usd ?? 0)} · ${unitPrice.format(proposal.price_usd ?? 0)}/<DhbCoin />
               </div>
             </>
           ) : (
@@ -156,7 +152,7 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
           <span className="text-rose-300">{_copy("copy.02b24c18771c", { defaultValue: "Reject " })}<DhbAmount amount={number.format(proposal.reject_dhb)} /></span>
         </div>
         <p className="mt-1 text-[11px] text-zinc-500">
-          {number.format(quorumPct)}{_copy("copy.895bc4b96601", { defaultValue: "% participation · 10% quorum · contribution-weighted snapshot" })}</p>
+          {Math.round(quorumPct * 10) / 10}{_copy("copy.895bc4b96601", { defaultValue: "% voted, 10% needed" })}</p>
       </div>
 
       {isOpen && (
@@ -258,12 +254,12 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           </DrawerHeader>
 
           <div className="grid grid-cols-2 gap-2 mb-5">
-            <button type="button" onClick={() => setKind('buy')} className={`rounded-xl border p-3 text-left ${kind === 'buy' ? 'border-white/30 bg-white/10' : 'border-white/10 bg-white/[0.03]'}`}>
+            <button aria-pressed={kind === 'buy'} type="button" onClick={() => setKind('buy')} className={`rounded-xl border p-3 text-left ${kind === 'buy' ? 'border-white/30 bg-white/10' : 'border-white/10 bg-white/[0.03]'}`}>
               <ShoppingCart className="w-4 h-4 mb-2 text-zinc-300" />
               <div className="text-sm font-medium text-white">{t('dao.offerToBuyTokens')}</div>
               <div className="text-xs text-zinc-500">{_copy("copy.6cf2865295e4", { defaultValue: "Name your quantity and price" })}</div>
             </button>
-            <button type="button" onClick={() => setKind('spend')} className={`rounded-xl border p-3 text-left ${kind === 'spend' ? 'border-white/30 bg-white/10' : 'border-white/10 bg-white/[0.03]'}`}>
+            <button aria-pressed={kind === 'spend'} type="button" onClick={() => setKind('spend')} className={`rounded-xl border p-3 text-left ${kind === 'spend' ? 'border-white/30 bg-white/10' : 'border-white/10 bg-white/[0.03]'}`}>
               <Send className="w-4 h-4 mb-2 text-zinc-300" />
               <div className="text-sm font-medium text-white">{_copy("copy.7ba3d14233b1", { defaultValue: "Request a spend" })}</div>
               <div className="text-xs text-zinc-500">{_copy("copy.52c6b1284570", { defaultValue: "Ask the DAO to send an asset" })}</div>
@@ -292,9 +288,11 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                     <Input type="number" min="0" step="any" value={priceUsd} onChange={(event) => setPriceUsd(event.target.value)} placeholder="0.001" className="bg-white/5 border-white/10 text-white" />
                   </div>
                 </div>
-                <div className="rounded-xl bg-white/[0.05] p-4">
-                  <div className="text-xs text-zinc-500">{_copy("copy.700f18a93687", { defaultValue: "Offer value" })}</div>
-                  <div className="mt-1 text-2xl font-semibold text-white">{Number.isFinite(total) ? money.format(total) : money.format(0)}</div>
+                <div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm text-zinc-400">{_copy("copy.700f18a93687", { defaultValue: "Offer value" })}</span>
+                    <span className="text-lg font-semibold tabular-nums text-white">{Number.isFinite(total) ? money.format(total) : money.format(0)}</span>
+                  </div>
                   <p className="mt-1 text-xs text-zinc-500">{_copy("copy.4be2a5e0d00a", { defaultValue: "No escrow. If accepted, you have 72 hours to transfer payment for manual DAO verification." })}</p>
                 </div>
               </>
@@ -318,9 +316,7 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
               </>
             )}
 
-            <div className="rounded-xl border border-white/10 p-3 text-xs text-zinc-400">
-              {t('dao.votingPowerNote')}
-            </div>
+            <p className="text-xs text-zinc-400">{t('dao.votingPowerNote')}</p>
 
             <Button className="w-full rounded-xl" disabled={!valid || create.isPending} onClick={submit}>
               {create.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : null}

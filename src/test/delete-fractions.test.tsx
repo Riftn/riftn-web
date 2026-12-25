@@ -104,7 +104,7 @@ describe('Delete post', () => {
   it('leaves the fractions alone unless ticked', async () => {
     open();
     await screen.findByText('Delete its 1,000 fractions too');
-    fireEvent.click(button('Delete Post'));
+    fireEvent.click(button('Delete post'));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
     expect(h.steps).toEqual(['delete post']);
   });

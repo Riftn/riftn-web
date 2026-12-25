@@ -177,7 +177,7 @@ function PostShotBody({ request, phone }: { request: PostShotRequest; phone: boo
           <div role="alert" className="m-auto flex max-w-[320px] flex-col items-center gap-3 px-3 py-6 text-center text-[15px] leading-snug">
             <p>{message}</p>
             {(failure === 'photo' || failure === 'unavailable') && (
-              <KitButton variant="quiet" onClick={() => setAttempt((value) => value + 1)}>{t('common.tryAgain', 'Try Again')}</KitButton>
+              <KitButton variant="quiet" onClick={() => setAttempt((value) => value + 1)}>{t('common.tryAgain', 'Try again')}</KitButton>
             )}
           </div>
         ) : (

@@ -55,7 +55,7 @@ export function hoursFromViewer(timeZone: unknown, at = Date.now()): number | nu
 
 type Copy = (key: string, options: Record<string, unknown>) => string;
 
-/** "Local time 3:12 AM GMT · 8 hrs ahead", or '' when they have not switched it on. */
+/** "Local time 3:12 AM GMT · 8 hr ahead", or '' when they have not switched it on. */
 export function localTimeLine(copy: Copy, time: string, timeZone: unknown): string {
   if (!time) return '';
   const base = copy('profile.localTime', { defaultValue: 'Local time {{time}}', time });
@@ -63,7 +63,7 @@ export function localTimeLine(copy: Copy, time: string, timeZone: unknown): stri
   if (diff == null || diff === 0) return base;
   const hours = Math.abs(diff);
   const gap = diff > 0
-    ? copy('profile.localTimeAhead', { defaultValue: '{{hours}} hrs ahead', hours })
-    : copy('profile.localTimeBehind', { defaultValue: '{{hours}} hrs behind', hours });
+    ? copy('profile.localTimeAhead', { defaultValue: '{{hours}} hr ahead', hours })
+    : copy('profile.localTimeBehind', { defaultValue: '{{hours}} hr behind', hours });
   return `${base} · ${gap}`;
 }

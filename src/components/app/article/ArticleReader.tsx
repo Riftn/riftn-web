@@ -164,7 +164,7 @@ export function ArticleReader({ title, body, coverUrl, createdAt, children, shar
           {headings.length >= 2 && (
             <button type="button" onClick={openContents} className="flex h-9 w-9 items-center justify-center rounded-full" aria-label={t('articles.contents', 'In this article')}><ListOrdered /></button>
           )}
-          <button type="button" onClick={cycleSize} className="flex h-9 items-center gap-1 rounded-full px-2" aria-label={t('articles.textSize', 'Text size')}>
+          <button type="button" onClick={cycleSize} className="flex h-9 items-center gap-1 rounded-lg px-2" aria-label={t('articles.textSize', 'Text size')}>
             <Type /><span className="text-[11px] font-semibold uppercase tabular-nums">{size === 'm' ? 'A' : size === 's' ? 'A−' : 'A+'}</span>
           </button>
           <button type="button" onClick={onComment} className="flex h-9 w-9 items-center justify-center rounded-full" aria-label={t('articles.comments', 'Comments')}><MessageSquare /></button>

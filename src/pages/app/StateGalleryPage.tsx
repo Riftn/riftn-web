@@ -349,7 +349,7 @@ function UsernameReserveGallery() {
       <div className="grid gap-6 sm:grid-cols-2">
         {states.map((s) => (
           <div key={s.state} className="flex flex-col items-center gap-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{s.label}</p>
+            <p className="text-xs font-semibold text-zinc-500">{s.label}</p>
             <UsernameReserve username="nova" preview={{ state: s.state, secondsLeft: s.secondsLeft }} />
           </div>
         ))}
@@ -427,20 +427,20 @@ function ComicGallery() {
     <section data-comic-gallery className="mb-5 space-y-6">
       <h2 className="text-sm font-semibold">Comic posts</h2>
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">In the feed</p>
+        <p className="mb-2 text-xs font-semibold text-zinc-500">In the feed</p>
         <ComicDeck images={GALLERY_COMIC_PAGES} captions={GALLERY_COMIC_CAPTIONS} descriptions={GALLERY_COMIC_ALTS} title="The Walking Bed" onOpen={noop} />
       </div>
       <div>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">On the post page</p>
+        <p className="mb-2 text-xs font-semibold text-zinc-500">On the post page</p>
         <ComicDeck images={GALLERY_COMIC_PAGES} captions={GALLERY_COMIC_CAPTIONS} descriptions={GALLERY_COMIC_ALTS} title="The Walking Bed" full />
       </div>
       <div className="rounded-2xl bg-zinc-950 p-3">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">Comic tab</p>
+        <p className="mb-1 text-xs font-semibold text-zinc-500">Comic tab</p>
         <ComicPagesEditor media={media} limit={50} onAddPages={noop} onRemove={noop} onMove={noop} onCaption={noop} onAlt={noop} />
         <div className="mt-3"><ComicBorderPicker value={pickedBorder} onChange={setPickedBorder} cover={GALLERY_COMIC_PAGES[0]} title="The Walking Bed" /></div>
       </div>
       <div data-comic-borders>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">Border presets</p>
+        <p className="mb-2 text-xs font-semibold text-zinc-500">Border presets</p>
         <div className="grid grid-cols-2 gap-x-2 gap-y-1">
           {COMIC_BORDERS.map(border => (
             <div key={border} data-comic-border-sample={border}>
@@ -1228,7 +1228,7 @@ function AuthorThreadGallery() {
       {([['author', GALLERY_THREAD_AUTHOR_AUTH], ['reader', GALLERY_AUTH]] as const).map(([who, auth]) => (
         <AuthContext.Provider key={who} value={auth}>
           <div data-author-thread-view={who} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">{who}</h2>
+            <h2 className="mb-2 text-xs font-semibold text-zinc-500">{who}</h2>
             <GalleryPostCard
               post={post}
               threadSlot={<AuthorThread tokenId="990001" authorAddress={GALLERY_THREAD_AUTHOR} />}
@@ -1429,19 +1429,19 @@ function ArticleGallery({ onAction }: { onAction: () => void }) {
     <section data-article-gallery className="mb-5 grid gap-5 lg:grid-cols-2">
       <div className="space-y-5">
         <div data-feed-item className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.572fbffbb7a7", { defaultValue: "Article in the feed" })}</p>
+          <p className="mb-3 text-xs font-semibold text-zinc-500">{_copy("copy.572fbffbb7a7", { defaultValue: "Article in the feed" })}</p>
           <ArticleFeedCover title={SAMPLE_ARTICLE.title} body={SAMPLE_ARTICLE.body} coverUrl={SAMPLE_ARTICLE.cover} onOpen={onAction}>
             <p className="article-ink-2 text-[15.25px] leading-[22.5px]">{SAMPLE_ARTICLE.summary}</p>
           </ArticleFeedCover>
         </div>
         <div data-feed-item className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.88bd6a8020c0", { defaultValue: "Article without a cover" })}</p>
+          <p className="mb-3 text-xs font-semibold text-zinc-500">{_copy("copy.88bd6a8020c0", { defaultValue: "Article without a cover" })}</p>
           <ArticleFeedCover title={SAMPLE_ARTICLE.title} body={SAMPLE_ARTICLE.body} onOpen={onAction}>
             <p className="article-ink-2 text-[15.25px] leading-[22.5px]">{SAMPLE_ARTICLE.summary}</p>
           </ArticleFeedCover>
         </div>
         <div data-feed-item className="flex h-[720px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
-          <p className="px-4 pt-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.3ab556ac9956", { defaultValue: "Writing an article" })}</p>
+          <p className="px-4 pt-3 text-xs font-semibold text-zinc-500">{_copy("copy.3ab556ac9956", { defaultValue: "Writing an article" })}</p>
           <ArticleComposer
             title={title} setTitle={setTitle} summary={summary} setSummary={setSummary} body={body} setBody={setBody}
             coverPreview={SAMPLE_ARTICLE.cover} onCoverChange={onAction} onOpenFreeImages={onAction} onSaveDraft={onAction} onPublish={onAction}
@@ -1450,7 +1450,7 @@ function ArticleGallery({ onAction }: { onAction: () => void }) {
         </div>
       </div>
       <div data-feed-item className="rounded-2xl border border-white/10 bg-white/[0.04] p-3" data-article-reader-sample>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.fd5dcf90c053", { defaultValue: "Reading an article" })}</p>
+        <p className="mb-3 text-xs font-semibold text-zinc-500">{_copy("copy.fd5dcf90c053", { defaultValue: "Reading an article" })}</p>
         <ArticleReader
           title={SAMPLE_ARTICLE.title} body={SAMPLE_ARTICLE.body} coverUrl={SAMPLE_ARTICLE.cover}
           createdAt="2026-09-28T12:00:00Z" shareUrl="https://riftn.com/app/post/1" onComment={onAction} onTip={onAction}
@@ -2269,7 +2269,7 @@ function LockedDmGallery() {
   });
   const cell = (label: string, node: ReactNode) => (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</span>
+      <span className="text-xs text-zinc-500">{label}</span>
       {node}
     </div>
   );
@@ -2296,7 +2296,7 @@ function UnlockRevealGallery() {
   const [phase, setPhase] = useState<UnlockPhase | null>(null);
   const tile = (kind: UnlockRevealKind, label: string) => (
     <div className="flex flex-col gap-1.5" key={kind}>
-      <span className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</span>
+      <span className="text-xs text-zinc-500">{label}</span>
       <div data-reveal-tile={kind} className="relative w-[200px] overflow-hidden rounded-lg" style={{ aspectRatio: '4 / 5' }}>
         <img src={real} alt="" className="h-full w-full object-cover" />
         {plays[kind] > 0 && (
@@ -3536,13 +3536,14 @@ export default function StateGalleryPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-zinc-500">{_copy("copy.fa03600217af", { defaultValue: "Universal app states" })}</p>
+            <p className="text-xs font-semibold text-zinc-500">{_copy("copy.fa03600217af", { defaultValue: "Universal app states" })}</p>
             <h1 className="mt-2 text-3xl font-semibold capitalize">{themeChoice.replace('-', ' ')}{_copy("copy.ac06016aec14", { defaultValue: " theme" })}</h1>
             <p className="mt-2 max-w-xl text-sm text-zinc-500">{_copy("copy.b061895ebdc1", { defaultValue: "One semantic system, with the icon material owned by the active theme." })}</p>
           </div>
           <div className="flex max-w-2xl flex-wrap justify-end gap-2">
             {THEMES.map((item) => (
               <button
+                aria-pressed={item === themeChoice}
                 key={item}
                 type="button"
                 onClick={() => chooseTheme(item)}
@@ -3680,8 +3681,8 @@ export default function StateGalleryPage() {
             ))}
           </div>
           <div className="mt-4 flex flex-wrap gap-4" data-badge-font-inheritance>
-            <BadgedName badgeBalance={50_000_000} className="text-xs font-semibold">{_copy("copy.dbbdf8b3a103", { defaultValue: "H Compact name" })}</BadgedName>
-            <BadgedName badgeBalance={50_000_000} className="text-2xl font-bold">{_copy("copy.5331015e914e", { defaultValue: "H Profile name" })}</BadgedName>
+            <BadgedName badgeBalance={50_000_000} className="text-xs font-semibold">{_copy("copy.dbbdf8b3a103", { defaultValue: "H compact name" })}</BadgedName>
+            <BadgedName badgeBalance={50_000_000} className="text-2xl font-bold">{_copy("copy.5331015e914e", { defaultValue: "H profile name" })}</BadgedName>
           </div>
         </section>
         {badge && <Suspense fallback={null}>
@@ -3690,7 +3691,7 @@ export default function StateGalleryPage() {
         </Suspense>}
 
         <section data-page-bento className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-xl">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">{_copy("copy.d08726f3e653", { defaultValue: "Semantic icon family" })}</p>
+          <p className="mb-3 text-xs font-semibold text-zinc-500">{_copy("copy.d08726f3e653", { defaultValue: "Semantic icon family" })}</p>
           <div className="grid grid-cols-4 gap-3 sm:grid-cols-8" data-theme-icon-grid>
             {ICONS.map((icon) => (
               <div key={icon} className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3">

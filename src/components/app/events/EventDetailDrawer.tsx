@@ -1,12 +1,11 @@
-import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
+import { TokenAmount } from '@/components/app/DhbAmount';
 import { personMenu } from '@/lib/item-menu';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { TokenEntryDrawer } from '@/components/app/token-entry/TokenEntryDrawer';
 import { useTokenCheckout } from '@/hooks/use-token-checkout';
-import { ppvTokenLabel } from '@/lib/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useTranslation } from 'react-i18next';
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,9 +20,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format, isSameDay } from 'date-fns';
-import { Flame, CheckCircle2, Globe, Clock, UserCheck, UserX } from "lucide-react";
-import MapPin from "@/components/ui/cut-icons/location";
-import Calendar from "@/components/ui/cut-icons/events";
+import { Flame, CheckCircle2, Clock, UserCheck, UserX, Loader2 } from "lucide-react";
 import Users from "@/components/ui/cut-icons/communities";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Lock from "@/components/ui/cut-icons/privacy";
@@ -279,14 +276,13 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               {/* Date/time + share */}
               <div className="flex items-start gap-3">
                 <div className="bg-white/10 rounded-lg px-3 py-2 text-center shrink-0">
-                  <div className="text-xs font-bold text-white/70 uppercase">{format(startDate, 'MMM')}</div>
+                  <div className="text-xs font-bold text-white/70">{format(startDate, 'MMM')}</div>
                   <div className="text-xl font-bold text-white">{format(startDate, 'd')}</div>
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-lg font-bold text-white">{translation.title}</h2>
                   <EventTranslateControl translation={translation} className="mt-0.5" />
-                  <p className="text-sm text-zinc-400 flex items-center gap-1 mt-0.5">
-                    <Calendar className="w-3.5 h-3.5" />
+                  <p className="mt-0.5 text-sm text-zinc-400">
                     {format(startDate, 'EEEE, MMMM d · h:mm a')}
                     {event.ends_at && ` – ${format(new Date(event.ends_at), isSameDay(startDate, new Date(event.ends_at)) ? 'h:mm a' : 'MMM d, yyyy · h:mm a')}`}
                   </p>
@@ -298,8 +294,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     </a>
                   )}
                   {event.location && (
-                    <p className="text-sm text-zinc-400 flex items-center gap-1 mt-0.5">
-                      <MapPin className="w-3.5 h-3.5" />
+                    <p className="mt-0.5 break-words text-sm text-zinc-400">
                       {event.location}
                     </p>
                   )}
@@ -324,7 +319,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
               {/* Gate Fee Banner */}
               {hasGateFee && (
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <img src={dehubCoin} alt={_copy("copy.7ae57d9d0e8c", { defaultValue: "Coins" })} className="w-5 h-5" />
@@ -347,7 +342,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                         className="rounded-xl gap-1.5"
                       >
                         {isPaying ? (
-                          <span className="animate-spin">⏳</span>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         ) : (
                           <Lock className="w-3.5 h-3.5" />
                         )}
@@ -370,7 +365,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
 
               {/* Private Event: Request Access */}
               {isPrivate && !isCreator && (
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Lock className="w-4 h-4 text-zinc-400" />
@@ -416,7 +411,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               {isCreator && isPrivate && pendingList.length > 0 && (
                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-3">
                   <h3 className="text-sm font-medium text-white mb-2 flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-amber-400" />{_copy("copy.513ee42263bc", { defaultValue: "Pending Requests (" })}{pendingList.length})
+                    <Clock className="w-4 h-4 text-amber-400" />{_copy("copy.513ee42263bc", { defaultValue: "Pending requests (" })}{pendingList.length})
                   </h3>
                   <div className="divide-y divide-white/[0.06]">
                     {pendingList.map((rsvp) => (
@@ -435,8 +430,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               <RsvpButtons
                 mine={myRsvp?.status === 'going' || holdsPrivatePlace ? 'going' : myRsvp?.status === 'interested' ? 'interested' : null}
                 labels={{
-                  going: t('events.goingWithCount', { count: goingList.length }),
-                  interested: t('events.interestedWithCount', { count: interestedList.length }),
+                  going: t('events.going'),
+                  interested: t('events.interested'),
                 }}
                 onAnswer={handleRsvp}
                 disabled={!canInteract}
@@ -458,20 +453,20 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     <FriendsAtEvent eventId={event.id} mode="inline" />
                   </div>
                   <div className="flex gap-4 text-xs text-zinc-400">
-                    <button
+                    {goingList.length > 0 && <button
                       onClick={() => setAttendeesType('going')}
                       className="flex items-center gap-1 hover:text-white transition-colors"
                     >
                       <Users className="w-3.5 h-3.5" />
                       {t('events.goingCount', { count: goingList.length })}
-                    </button>
-                    <button
+                    </button>}
+                    {interestedList.length > 0 && <button
                       onClick={() => setAttendeesType('interested')}
                       className="flex items-center gap-1 hover:text-white transition-colors"
                     >
                       <Flame className="w-3.5 h-3.5" />
                       {t('events.interestedCount', { count: interestedList.length })}
-                    </button>
+                    </button>}
                   </div>
                 </div>
               )}

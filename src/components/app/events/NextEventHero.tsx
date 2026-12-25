@@ -2,7 +2,7 @@
  * The next event, big, at the top of the Events page: its picture, a countdown
  * that ticks, who is going, and Going / Interested right there.
  */
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { RollingCount } from '@/components/ui/rolling-count';
@@ -85,9 +85,10 @@ export function NextEventHero({ event, onOpen, onStarted }: {
             </span>
           ) : null}
           <span className="text-[13px] tabular-nums opacity-80">
-            <CountedWords words={t('events.goingCount', { count: event.going_count, defaultValue: '{{count}} going' })} value={event.going_count} />
-            {' · '}
-            <CountedWords words={t('events.interestedCount', { count: event.interested_count, defaultValue: '{{count}} interested' })} value={event.interested_count} />
+            {[
+              event.going_count > 0 && <CountedWords words={t('events.goingCount', { count: event.going_count, defaultValue: '{{count}} going' })} value={event.going_count} />,
+              event.interested_count > 0 && <CountedWords words={t('events.interestedCount', { count: event.interested_count, defaultValue: '{{count}} interested' })} value={event.interested_count} />,
+            ].filter(Boolean).map((words, i) => <Fragment key={i}>{i > 0 && ' · '}{words}</Fragment>)}
           </span>
         </div>
         {paid ? (
@@ -126,19 +127,21 @@ function Countdown({ until, onDone }: { until: number; onDone: () => void }) {
     return () => window.clearInterval(id);
   }, [until]);
   const left = timeLeft(until, now);
-  const parts: [number, string][] = [
+  const all: [number, string][] = [
     [left.days, t('events.days', { defaultValue: 'Days' })],
     [left.hours, t('events.hours', { defaultValue: 'Hours' })],
     [left.minutes, t('events.minutes', { defaultValue: 'Min' })],
     [left.seconds, t('events.seconds', { defaultValue: 'Sec' })],
   ];
+  // Seconds only mean something on the day itself.
+  const parts = left.days > 0 ? all.slice(0, 3) : all.slice(1);
   return (
-    <div role="timer" className="grid grid-cols-4 gap-2">
+    <div role="timer" className="flex items-baseline gap-4">
       {parts.map(([value, label]) => (
-        <div key={label} className="rounded-[10px] py-2 text-center" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline, rgb(255 255 255 / 0.12))' }}>
-          <p className="text-[22px] font-bold leading-tight tabular-nums">{value}</p>
-          <p className="text-[12px] opacity-80">{label}</p>
-        </div>
+        <p key={label} className="flex items-baseline gap-1">
+          <span className="text-[22px] font-bold leading-tight tabular-nums">{value}</span>
+          <span className="text-[13px] opacity-80">{label}</span>
+        </p>
       ))}
     </div>
   );

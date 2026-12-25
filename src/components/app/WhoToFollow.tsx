@@ -1,8 +1,8 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { personMenu } from '@/lib/item-menu';
 import { useMemo, useCallback, useRef, useEffect } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { AppState } from '@/components/app/AppState';
@@ -166,9 +166,7 @@ export function WhoToFollow() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 text-zinc-500 animate-spin" />
-      </div>
+      <PageRowsLoading rows={3} round className="py-3" />
     );
   }
 
@@ -232,9 +230,7 @@ export function WhoToFollow() {
           </div>
         ))}
         {isFetchingNextPage && (
-          <div className="flex items-center justify-center py-4">
-            <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
-          </div>
+          <PageRowsLoading rows={3} round className="py-3" />
         )}
       </div>
 

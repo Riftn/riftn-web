@@ -129,7 +129,7 @@ export function StageRecordingMiniPlayer() {
           </div>
 
           {timeLeft && (
-            <span className="text-[10px] text-white/50 font-mono shrink-0">{timeLeft}</span>
+            <span className="text-[10px] text-white/50 tabular-nums shrink-0">{timeLeft}</span>
           )}
 
           <StageRateButton />

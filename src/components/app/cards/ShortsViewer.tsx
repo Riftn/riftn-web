@@ -155,7 +155,6 @@ import { swipeStep } from '@/lib/swipe-step';
 import { commitsDismiss } from '@/lib/video-hold-gestures';
 import { isAnyOverlayOpen, useAnyOverlayOpen, useBackCloses } from '@/lib/overlay-open';
 import { watchShortsEngagement, type ShortsEngagement } from '@/lib/shorts-engaged';
-import { UserMentionDropdown } from '@/components/app/mentions';
 import { usePostLinkCopyCount, useLinkCopyFloor, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
 import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { ShareToDmModal } from '@/components/app/modals/ShareToDmModal';
@@ -2151,7 +2150,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const handleCopyLink = () => {
     const url = viewerShareUrl(window.location.origin + postSharePath(currentShort.id, currentShort.articleSlug));
     navigator.clipboard.writeText(url);
-    toast.success(_copy("copy.e91de547a0b8", { defaultValue: "Post URL copied to clipboard" }));
+    toast.success(_copy("copy.e91de547a0b8", { defaultValue: "Link copied" }));
     // A copy is a share: it counts once per actor per post, next to reposts.
     trackLinkCopy(currentShort?.id, walletAddress, linkCopyCount);
     setShareSheetOpen(false);
@@ -3443,7 +3442,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       checking ? 'opacity-0' : isCreatorFollowed(currentShort.creatorId) ? 'opacity-50' : 'opacity-100',
                     )}
                   >
-                    {isCreatorFollowed(currentShort.creatorId) ? _copy("copy.ec7a1a6ce401", { defaultValue: "Following ✓" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
+                    {isCreatorFollowed(currentShort.creatorId) ? _copy("copy.ec7a1a6ce401", { defaultValue: "Following" }) : _copy("copy.641d1ef657bd", { defaultValue: "Follow" })}
                   </button>
                 );
               })()}
@@ -3607,7 +3606,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   <MessageSquare />{_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}
                 </button>
                 <button type="button" onClick={handleCopyLink}>
-                  <Link />{_copy("copy.d9a664a0310b", { defaultValue: " Copy Link" })}
+                  <Link />{_copy("copy.d9a664a0310b", { defaultValue: " Copy link" })}
                 </button>
                 <button type="button" onClick={() => { closeOptions(); setShowTipModal(true); }}>
                   <Gem />{_copy("copy.a4245a3c4f56", { defaultValue: "Tip" })}
@@ -3748,7 +3747,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
               onClick={() => { setShareSheetOpen(false); setCommentsInitialTab('reposts'); setShowComments(true); }}
               className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
             >
-              <Repeat2 className="w-5 h-5" />{_copy("copy.3c6161e34023", { defaultValue: " See Engagements" })}</button>
+              <Repeat2 className="w-5 h-5" />{_copy("copy.3c6161e34023", { defaultValue: " See engagements" })}</button>
             {!isOwnShort && currentShort?.creatorId && !isCreatorFollowed(currentShort.creatorId) && (
               <button
                 onClick={handleFollow}
@@ -3772,7 +3771,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 }}
                 className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
               >
-                <Ban className="w-5 h-5" />{_copy("copy.eb326e0e85cf", { defaultValue: " Block Creator" })}</button>
+                <Ban className="w-5 h-5" />{_copy("copy.eb326e0e85cf", { defaultValue: " Block creator" })}</button>
             )}
             {!isOwnShort && canGiftBoost && canBoostCurrent && (
               <button
@@ -3806,7 +3805,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                 >
                   {visibility === 'public' ? <EyeOff className="w-5 h-5" /> : <PublicIcon className="w-5 h-5" />}
-                  {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make Private" }) : _copy("copy.24139936d627", { defaultValue: "Make Public" })}
+                  {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make private" }) : _copy("copy.24139936d627", { defaultValue: "Make public" })}
                 </button>
                 <button
                   onClick={() => { setShareSheetOpen(false); setTimeout(() => setShowDeleteModal(true), 300); }}

@@ -120,7 +120,7 @@ export default function ConnectClaudePage() {
           aria-hidden="true"
         />
 
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 backdrop-blur-[24px]">
+        <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/60 px-3 py-1.5 backdrop-blur-[24px]">
           <img src={dehubIcon} alt="Riftn" className="h-4 w-4 object-contain" />
           <span className="text-white/40">×</span>
           <img src={anthropicLogo} alt="Claude" className="h-4 w-4 object-contain" />

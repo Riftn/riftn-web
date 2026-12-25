@@ -139,7 +139,7 @@ export default function NodePickerMenu({ dropState, onClose }: Props) {
       style={{ left: Math.min(dropState.screenX + 8, window.innerWidth - 256), top: Math.min(dropState.screenY - 12, window.innerHeight - 300) }}
       role="menu"
     >
-      <p className="border-b border-white/10 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">{t('creatorFlow.connectTo')}</p>
+      <p className="border-b border-white/10 px-3 py-2 text-xs font-semibold text-white/55">{t('creatorFlow.connectTo')}</p>
       <div className="p-1.5">
         {candidates.length === 0 && <p className="px-3 py-4 text-center text-[12px] text-white/40">{t('creatorFlow.nothingConnects')}</p>}
         {candidates.map((n) => (

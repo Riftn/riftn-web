@@ -40,8 +40,8 @@ export const ShareButtons: React.FC<ShareButtonsProps> = ({ shareUrl: articleUrl
         break;
       case 'copy':
         navigator.clipboard.writeText(shareUrl);
-        toast.success(_copy("copy.93f102a54ec8", { defaultValue: "Link Copied" }), {
-          description: _copy("copy.413ecefdf0a6", { defaultValue: "Blog post link copied to clipboard" }),
+        toast.success(_copy("copy.93f102a54ec8", { defaultValue: "Link copied" }), {
+          description: _copy("copy.413ecefdf0a6", { defaultValue: "Link copied" }),
         });
         return;
     }

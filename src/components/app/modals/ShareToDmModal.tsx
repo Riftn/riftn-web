@@ -273,7 +273,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
    * Public chat sits first: it opens the room with the link typed in the
    * composer (caption above it), and the sender posts it from there.
    */
-  const publicChatName = _copy('publicChat.title', { defaultValue: 'Public Chat' });
+  const publicChatName = _copy('publicChat.title', { defaultValue: 'Public chat' });
   const showPublicChat = !search.trim() || publicChatName.toLowerCase().includes(search.trim().toLowerCase());
   const sendToPublicChat = () => {
     if (onPick) return onPick({ to: 'public' });
@@ -362,7 +362,6 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               <RecipientRow
                 icon={<SquarePen className="h-5 w-5" />}
                 name={newPostName}
-                subtitle={_copy('shareIn.newPostHint', { defaultValue: 'Share it with everyone on Riftn' })}
                 fee={0}
                 status="idle"
                 actionLabel={_copy('shareIn.writePost', { defaultValue: 'Write' })}
@@ -373,7 +372,6 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               <RecipientRow
                 icon={<Globe className="h-5 w-5" />}
                 name={publicChatName}
-                subtitle={_copy('publicChat.subtitle', { defaultValue: 'Join the community conversation' })}
                 fee={0}
                 status="idle"
                 actionLabel={_copy("copy.0600175af842", { defaultValue: "Open chat" })}
@@ -381,7 +379,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               />
             )}
             {groups.length > 0 && (
-              <p className="text-zinc-500 text-[11px] uppercase tracking-wider font-medium px-1 pb-1 pt-2">{_copy('dm.shareGroups', { defaultValue: 'Groups' })}</p>
+              <p className="text-zinc-500 text-xs font-medium px-1 pb-1 pt-2">{_copy('dm.shareGroups', { defaultValue: 'Groups' })}</p>
             )}
             {groups.map((group) => {
               const key = `group:${group.id}`;
@@ -404,7 +402,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               );
             })}
             {(groups.length > 0 || showPublicChat) && filteredConversations.length > 0 && (
-              <p className="text-zinc-500 text-[11px] uppercase tracking-wider font-medium px-1 pt-3 pb-1">{_copy('explore.people', { defaultValue: 'People' })}</p>
+              <p className="text-zinc-500 text-xs font-medium px-1 pt-3 pb-1">{_copy('explore.people', { defaultValue: 'People' })}</p>
             )}
 
             {filteredConversations.map((conv) => {
@@ -434,7 +432,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
 
             {/* New users from search */}
             {newUserResults.length > 0 && (
-              <p className="text-zinc-500 text-[11px] uppercase tracking-wider font-medium px-1 pt-3 pb-1">{_copy("copy.5460ee7363b2", { defaultValue: "Other people" })}</p>
+              <p className="text-zinc-500 text-xs font-medium px-1 pt-3 pb-1">{_copy("copy.5460ee7363b2", { defaultValue: "Other people" })}</p>
             )}
             {newUserResults.map((user) => {
               const key = `user:${user.address || user._id}`;

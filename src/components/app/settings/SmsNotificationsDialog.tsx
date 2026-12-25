@@ -296,7 +296,7 @@ function PriceList({ status }: { status: SmsNotificationStatus }) {
 
   return (
     <div>
-      <p className="mb-2 text-xs uppercase tracking-wider text-zinc-500">
+      <p className="mb-2 text-xs text-zinc-500">
         {t('settings.smsPricesHeading')}
       </p>
       <ul className="space-y-1 text-sm">

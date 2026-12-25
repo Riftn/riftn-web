@@ -177,7 +177,7 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
     face.cover = undefined;
     face.locked = locked;
     face.poster = mature ? t('copy.9b8b53102e77', 'Mature content')
-      : data.spoilerText?.trim() || t('copy.e8315b2fde86', 'Locked Content');
+      : data.spoilerText?.trim() || t('copy.e8315b2fde86', 'Locked content');
     face.title = face.poster;
   }
   const avatar = face.avatar || undefined;

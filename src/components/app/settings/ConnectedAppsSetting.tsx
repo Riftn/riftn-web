@@ -49,7 +49,7 @@ export function ConnectedAppsSetting() {
 
   return (
     <div data-setting-anchor="connected-apps" className="space-y-3">
-      <SettingsRow icon={<AppWindow />} title={t('mastodonApps.connectedTitle')} info={<p>{t('mastodonApps.connectedDescription')}</p>} />
+      <SettingsRow icon={<AppWindow />} title={t('mastodonApps.connectedTitle')} />
       <ul className="space-y-3 ps-8">
         {apps.map((app) => (
           <li key={app.clientId} className="flex items-center gap-3">

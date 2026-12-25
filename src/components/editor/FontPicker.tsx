@@ -113,7 +113,7 @@ export function FontPicker({ value, onChange }: Props) {
               type="button"
               onClick={() => setCategory(c)}
               className={cn(
-                "rounded-md px-2 py-0.5 text-[10px] uppercase tracking-wide transition",
+                "rounded-md px-2 py-0.5 text-[11px] transition",
                 category === c
                   ? "bg-white/15 text-white"
                   : "text-white/50 hover:bg-white/5 hover:text-white",
@@ -143,7 +143,7 @@ export function FontPicker({ value, onChange }: Props) {
                   )}
                 >
                   <span className="flex flex-col overflow-hidden">
-                    <span className="truncate text-[10px] uppercase tracking-wide text-white/40">
+                    <span className="truncate text-xs text-white/55">
                       {f.category}
                     </span>
                     <span

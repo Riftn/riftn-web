@@ -91,9 +91,12 @@ function Question({ question, page, canEdit }: { question: FaqQuestion; page?: F
         <span className="min-w-0 space-y-1.5">
           <span className="block text-base font-semibold leading-snug text-foreground">{number ? t(`faq.q${number}`) : copy(`livingFaq.${key}`)}</span>
           <span className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] font-normal text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-              <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />{copy(`livingFaq.${status}`)}
-            </span>
+            {/* Answered is the normal case, so only an open question is marked. */}
+            {status !== 'answered' && (
+              <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+                <StatusIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />{copy(`livingFaq.${status}`)}
+              </span>
+            )}
             <span>{copy('livingFaq.updated', { date: updated })}</span>
             {asked ? (
               <span className="inline-flex items-center gap-1.5">
@@ -133,7 +136,6 @@ const FAQ = () => {
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <h1 className="mb-3 text-[28px] font-bold leading-tight text-foreground lg:text-4xl">{t('faq.title')}</h1>
-        <p className="text-[15px] leading-relaxed text-muted-foreground lg:text-lg">{copy('livingFaq.intro')}</p>
       </div>
 
       <div>

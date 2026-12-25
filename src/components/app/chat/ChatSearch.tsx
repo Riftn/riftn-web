@@ -262,7 +262,7 @@ interface ChatSearchPanelProps {
 
 function SectionLabel({ children, count }: { children: ReactNode; count?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+    <div className="flex items-center justify-between px-4 pb-1 pt-3 text-xs font-semibold text-zinc-500">
       <span>{children}</span>
       {count != null ? <span>{typeof count === 'number' || typeof count === 'string' ? formatCount(count) : count}</span> : null}
     </div>
@@ -281,7 +281,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
         <div className="mx-4 my-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-4 text-center">
           <p className="text-sm font-semibold text-white">{_copy('chatSearch.signInTitle', { defaultValue: 'Sign in to search the chat' })}</p>
           <p className="mt-1 text-xs text-zinc-400">{_copy("copy.674e70bcd915", { defaultValue: "The full chat history is open to everyone with an account." })}</p>
-          <Button size="sm" className="mt-3 rounded-full px-5" onClick={onSignIn}>
+          <Button size="sm" className="mt-3 rounded-lg px-5" onClick={onSignIn}>
             {_copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" })}
           </Button>
         </div>
@@ -312,7 +312,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
       {filters && !q && (
         <div className="flex flex-wrap gap-1.5 px-4 pt-3">
           {filters.map(filter => (
-            <button type="button" className="rounded-full bg-white/10 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/20"
+            <button type="button" className="rounded-lg bg-white/10 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/20"
               key={filter} onClick={() => onPickText(filter + ' ')}>{filter}</button>
           ))}
         </div>

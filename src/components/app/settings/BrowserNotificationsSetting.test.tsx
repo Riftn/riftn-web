@@ -17,14 +17,14 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it.each(['row', 'card'] as const)('keeps the %s switch usable without an active worker', async (variant) => {
+it('keeps the switch usable without an active worker', async () => {
   vi.useFakeTimers();
   vi.stubGlobal('PushManager', class {});
   vi.stubGlobal('navigator', { userAgent: 'Chrome', serviceWorker: { ready: new Promise(() => {}) } });
   const requestPermission = vi.fn();
   vi.stubGlobal('Notification', { permission: 'granted', requestPermission });
 
-  render(<BrowserNotificationsSetting variant={variant} />);
+  render(<BrowserNotificationsSetting />);
   const control = screen.getByRole('switch');
   expect(control).not.toBeChecked();
   fireEvent.click(control);

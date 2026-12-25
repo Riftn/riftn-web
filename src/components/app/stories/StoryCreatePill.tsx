@@ -36,13 +36,13 @@ const StoryStatusLauncher = lazy(() => import('./StoryStatusLauncher'));
 type Kind = 'moment' | 'post' | 'nft' | 'live' | 'stage' | 'status';
 type IconType = ComponentType<{ className?: string }>;
 
-const OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconType; label: string; hint: string }> = [
-  { kind: 'moment', icon: Camera, label: 'Story', hint: 'Photo or video for 24 hours' },
-  { kind: 'post', icon: Edit, label: 'Post', hint: 'Words, photos or video on your feed' },
-  { kind: 'nft', icon: Diamond, label: 'Create NFT', hint: 'An NFT or fractions, posted only if you want' },
-  { kind: 'live', icon: Live, label: 'Live', hint: 'Go live with video right now' },
-  { kind: 'stage', icon: Mic, label: 'Stage', hint: 'Talk live with voices' },
-  { kind: 'status', icon: Chat, label: 'Status', hint: 'A short note your followers see' },
+const OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconType; label: string }> = [
+  { kind: 'moment', icon: Camera, label: 'Story' },
+  { kind: 'post', icon: Edit, label: 'Post' },
+  { kind: 'nft', icon: Diamond, label: 'Create NFT' },
+  { kind: 'live', icon: Live, label: 'Live' },
+  { kind: 'stage', icon: Mic, label: 'Stage' },
+  { kind: 'status', icon: Chat, label: 'Status' },
 ];
 
 /** Exit motion length; the menu stays mounted until it ends. */
@@ -186,12 +186,12 @@ function useCreateMenu(onPost?: () => void) {
           >
             <span data-ask-grab aria-hidden="true" />
             <div data-ask-title>{createLabel}</div>
-            {OPTIONS.map(({ kind, icon: Icon, label: fallback, hint }) => (
+            {OPTIONS.map(({ kind, icon: Icon, label: fallback }) => (
               <button key={kind} type="button" role="menuitem" data-ask-row={kind} onPointerEnter={kind === 'live' ? warmLive : undefined} onClick={() => pick(kind)}>
                 <span data-ask-row-icon><Icon className="h-5 w-5" /></span>
                 <span data-ask-row-text>
                   <b>{kind === 'nft' ? t('nftCreate.kindTitle', { defaultValue: fallback }) : label(kind, fallback)}</b>
-                  <span data-ask-hint={kind === 'post' && postHint ? 'home-allowance' : undefined}>{kind === 'nft' ? t('nftCreate.menuHint', { defaultValue: hint }) : kind === 'post' && postHint ? postHint : t(`stories.ask.${kind}Hint`, { defaultValue: hint })}</span>
+                  {kind === 'post' && postHint ? <span data-ask-hint="home-allowance">{postHint}</span> : null}
                 </span>
               </button>
             ))}

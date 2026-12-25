@@ -224,7 +224,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
               <Hourglass className="h-4 w-4 shrink-0" />
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-semibold">{t('dmSchedule.whenOnline', { defaultValue: "When they're next online" })}</span>
-                <span className="whitespace-normal text-xs font-medium leading-snug opacity-70">{t('dmSchedule.whenOnlineHint', { defaultValue: 'Shows as sent now. It reaches them the next time they open Riftn, and the tick turns double when they read it.' })}</span>
+                <span className="whitespace-normal text-xs font-medium leading-snug opacity-70">{t('dmSchedule.whenOnlineHint', { defaultValue: 'They get it the next time they open Riftn.' })}</span>
               </span>
             </button>
           )}
@@ -314,7 +314,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
                     </div>
                     <p className="pt-1 text-[11px] text-white/50">
                       {fans.data?.basis === 'followers'
-                        ? t('whenSheet.fansBasis', { defaultValue: 'Brighter means more of your followers were watching, last {{count}} days.', count: fans.data.days })
+                        ? t('whenSheet.fansBasis', { defaultValue: 'Brighter means more followers were watching, last {{count}} days.', count: fans.data.days })
                         : t('whenSheet.everyoneBasis', { defaultValue: 'Not enough follower activity yet, so this is everyone on Riftn.' })}
                     </p>
                   </div>
@@ -324,7 +324,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
           )}
 
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50">{t('whenSheet.orPickDay', { defaultValue: 'Or pick a day' })}</p>
+            <p className="mb-2 text-xs font-semibold text-white/50">{t('whenSheet.orPickDay', { defaultValue: 'Or pick a day' })}</p>
             <div ref={stripRef} role="tablist" className="scrollbar-hide -mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [mask-image:linear-gradient(90deg,transparent,#000_12px,#000_calc(100%_-_28px),transparent)]">
               {days.map((d, i) => {
                 const active = i === dayIndex;

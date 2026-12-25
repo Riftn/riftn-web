@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { personMenu } from '@/lib/item-menu';
 import { useAuth } from '@/contexts/AuthContext';
@@ -150,7 +151,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
       <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white text-lg font-bold flex items-center gap-2">
-            <UserPlus className="w-5 h-5" />{_copy("copy.da8adbe77105", { defaultValue: "Follow Requests" })}{requests.length > 0 && (
+            <UserPlus className="w-5 h-5" />{_copy("copy.da8adbe77105", { defaultValue: "Follow requests" })}{requests.length > 0 && (
               <span className="px-2 py-0.5 text-xs font-medium bg-white/10 text-white rounded-lg">
                 {requests.length}
               </span>
@@ -173,7 +174,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               ) : (
                 <CheckCheck className="w-3.5 h-3.5" />
               )}
-              <span className="text-xs">{_copy("copy.3e86b1723088", { defaultValue: "Accept All" })}</span>
+              <span className="text-xs">{_copy("copy.3e86b1723088", { defaultValue: "Accept all" })}</span>
             </Button>
             <Button
               size="sm"
@@ -187,16 +188,14 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               ) : (
                 <XCircle className="w-3.5 h-3.5" />
               )}
-              <span className="text-xs">{_copy("copy.9c4f23ca0026", { defaultValue: "Reject All" })}</span>
+              <span className="text-xs">{_copy("copy.9c4f23ca0026", { defaultValue: "Reject all" })}</span>
             </Button>
           </div>
         )}
 
         <div className="overflow-y-auto max-h-[60vh] space-y-2">
           {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-            </div>
+            <PageRowsLoading rows={5} round className="py-3" />
           ) : requests.length === 0 ? (
             <AppState
               icon="accounts"

@@ -20,7 +20,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * of one thing would be noise.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { AlertTriangle, ArrowRight, Loader2 } from "lucide-react";
@@ -143,6 +143,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
           <div className="flex flex-wrap gap-2">
             {held.map(holding => (
               <button
+                aria-pressed={holding.username === sellingUsername}
                 key={holding.username}
                 type="button"
                 onClick={() => onUsernameChange?.(holding.username)}

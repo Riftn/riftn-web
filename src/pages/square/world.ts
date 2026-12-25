@@ -93,6 +93,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   // ---------------------------------------------------------------- light in the air
   const glows: number[] = [], colors: number[] = [], add = (x: number, y: number, z: number, size: number, color: T.Color, power: number) => { glows.push(x, y, z, size); colors.push(color.r * power, color.g * power, color.b * power); };
   for (const [x, z] of plan.lamps) { add(x, TALL + rise(x, z) + 0.1, z, 1.5, LAMP, 0.55); add(x, TALL + rise(x, z) - 0.6, z, 6, LAMP, 0.055); }
+  for (const [x, y, z, size, turn, near] of plan.trees) if (near) add(x + Math.cos(turn) * 0.5 * size + Math.sin(turn) * 0.5 * size, y + 0.22, z - Math.sin(turn) * 0.5 * size + Math.cos(turn) * 0.5 * size, 1.1, LAMP, 0.4);
   add(0, 7, plan.hall + 7, 44, LAMP, 0.05); add(0, 27, plan.hall - 5, 20, LAMP, 0.07); add(0, 4.4, plan.hall + 2, 9, LAMP, 0.16);
   const air = new T.BufferGeometry(); air.setAttribute('position', new T.Float32BufferAttribute(glows.filter((_, i) => i % 4 < 3), 3)); air.setAttribute('size', new T.Float32BufferAttribute(glows.filter((_, i) => i % 4 === 3), 1)); air.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   const halo = new T.ShaderMaterial({
@@ -143,7 +144,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     const art = document.createElement('canvas'); art.width = fine ? 1400 : 1000; art.height = art.width * 3 / 14; const map = new T.CanvasTexture(art); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
     const board = new T.Mesh(sheets, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, side: T.DoubleSide, color: new T.Color(1.35, 1.4, 1.5) }));
     board.renderOrder = 9; board.scale.setScalar(corner.s); scene.add(twice(board));
-    const holo = hologram(stage, corner.tint, fine); twice(holo.root); twice(holo.ray); twice(holo.lean);
+    const holo = hologram(stage, corner.tint, fine); twice(holo.root); twice(holo.ray); twice(holo.lean); twice(holo.ring);
     return { stage, board, map, art, holo, hall: null as Hall | null, open: 1, drawn: '', lamp: light.places[i], corner };
   });
   const write = (index: number) => {
@@ -180,6 +181,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
       }
     },
     draw(camera: T.PerspectiveCamera, time: number) { floor.reflect(renderer, scene, camera); film.render(scene, camera, time); },
+    ready: (camera: T.PerspectiveCamera) => film.ready(scene, camera),
     /** Turns the reflections off on a device that cannot keep up, and then the glow. */
     dull() { floor.dull(); },
     plain() { film.dull(); },

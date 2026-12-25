@@ -94,7 +94,7 @@ export function ProfileFilterPanel({ filters, onChange, onReset, showPostType, d
       {/* Category */}
       {categories.length > 0 && (
         <div className="flex flex-col gap-2">
-          <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.category')}</span>
+          <span className="text-xs text-zinc-500">{t('filters.category')}</span>
           <input
             type="search"
             value={categorySearch}
@@ -126,7 +126,7 @@ export function ProfileFilterPanel({ filters, onChange, onReset, showPostType, d
 
       {/* Upload date */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.uploadDate')}</span>
         <div className="relative">
           <GlassFilterRow
             items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.value, label: o.label }))}
@@ -141,7 +141,7 @@ export function ProfileFilterPanel({ filters, onChange, onReset, showPostType, d
       {/* Post type */}
       {showPostType && (
         <div className="flex flex-col gap-2">
-          <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.postType')}</span>
+          <span className="text-xs text-zinc-500">{t('filters.postType')}</span>
           <div className="relative">
             <GlassFilterRow
               items={POST_TYPE_FILTERS.map((o) => ({ key: o.value, label: o.value === 'article' ? t('articles.label') : t(`filters.${postTypeLabelKey(o.value)}`, o.label) }))}
@@ -156,7 +156,7 @@ export function ProfileFilterPanel({ filters, onChange, onReset, showPostType, d
 
       {/* Content access — multi-select, like the home feed's row */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentAccess')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.contentAccess')}</span>
         <div className="relative">
           <GlassFilterRow
             items={CONTENT_TYPE_FILTERS.map((o) => ({ key: o.value, label: t(`filters.${o.value === 'w2e' ? 'bounty' : o.value}`, o.label) }))}

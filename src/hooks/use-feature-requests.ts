@@ -8,7 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Aggressively cached in sessionStorage for instant page loads.
  */
 
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -77,8 +77,8 @@ export interface FeatureRequestVote {
 const CATEGORY_LABELS: Record<FeatureCategory, string> = {
   get ui_ux() { return _translateCopy("copy.4599f843c38a", { defaultValue: "UI/UX" }); },
   get performance() { return _translateCopy("copy.442aded87a55", { defaultValue: "Performance" }); },
-  get new_feature() { return _translateCopy("copy.badca3cc6ee9", { defaultValue: "New Feature" }); },
-  get bug_fix() { return _translateCopy("copy.f082d3499d2d", { defaultValue: "Bug Fix" }); },
+  get new_feature() { return _translateCopy("copy.badca3cc6ee9", { defaultValue: "New feature" }); },
+  get bug_fix() { return _translateCopy("copy.f082d3499d2d", { defaultValue: "Bug fix" }); },
   get integration() { return _translateCopy("copy.9a42d40a3f31", { defaultValue: "Integration" }); },
   get other() { return _translateCopy("copy.f97e9da0e3b8", { defaultValue: "Other" }); },
 };
@@ -111,9 +111,9 @@ function normalizeRows(rows: FeatureRequest[]): FeatureRequest[] {
 
 const STATUS_LABELS: Record<FeatureStatus, string> = {
   get open() { return _translateCopy("copy.ed077f3d8125", { defaultValue: "Open" }); },
-  get under_review() { return _translateCopy("copy.115fe4ba8ea9", { defaultValue: "Under Review" }); },
+  get under_review() { return _translateCopy("copy.115fe4ba8ea9", { defaultValue: "Under review" }); },
   get planned() { return _translateCopy("copy.fb6f7c93e6bf", { defaultValue: "Planned" }); },
-  get in_progress() { return _translateCopy("copy.b4cc4b07c300", { defaultValue: "In Progress" }); },
+  get in_progress() { return _translateCopy("copy.b4cc4b07c300", { defaultValue: "In progress" }); },
   get completed() { return _translateCopy("copy.d332dadf1646", { defaultValue: "Shipped" }); },
   get shipped() { return _translateCopy("copy.d332dadf1646", { defaultValue: "Shipped" }); },
   get declined() { return _translateCopy("copy.2ab63e6ced90", { defaultValue: "Not feasible" }); },
@@ -1024,11 +1024,11 @@ export function useSetFeatureStatus() {
       invalidateFeatureRows(queryClient);
       toast.success(
         status === 'shipped'
-          ? _copy("copy.366cb56b38ce", { defaultValue: "Marked Shipped" })
+          ? _copy("copy.366cb56b38ce", { defaultValue: "Marked shipped" })
           : status === 'in_progress'
-            ? _copy("copy.ae6a0ffbe609", { defaultValue: "Marked Queued" })
+            ? _copy("copy.ae6a0ffbe609", { defaultValue: "Marked queued" })
             : status === 'declined'
-              ? _copy("copy.79688f176607", { defaultValue: "Marked Not feasible" })
+              ? _copy("copy.79688f176607", { defaultValue: "Marked not feasible" })
             : _copy("copy.9db7b5ba03bb", { defaultValue: "Moved back to Requests" }),
       );
     },

@@ -248,11 +248,12 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
               </span>
               <p className="text-xs text-muted-foreground">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</p>
             </div>
-            <div className="flex gap-2">
-              {listing.is_digital && <span className="text-xs bg-muted text-foreground px-2 py-0.5 rounded">{t('stores.digital')}</span>}
-              <span className="text-xs bg-muted px-2 py-0.5 rounded capitalize text-foreground">{t(CONDITION_KEYS[listing.condition] ?? 'stores.condUsed')}</span>
-              <span className="text-xs bg-muted px-2 py-0.5 rounded capitalize text-foreground">{t(CATEGORY_KEYS[listing.category] ?? 'stores.catOther')}</span>
-            </div>
+            <p className="shrink-0 text-xs text-muted-foreground">
+              {[
+                listing.is_digital ? t('stores.digital') : t(CONDITION_KEYS[listing.condition] ?? 'stores.condUsed'),
+                listing.category && listing.category !== 'other' ? t(CATEGORY_KEYS[listing.category] ?? 'stores.catOther') : null,
+              ].filter(Boolean).join(' · ')}
+            </p>
           </div>
 
           {variants.length > 0 && (
@@ -283,12 +284,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           )}
 
           {podUrl && (
-            <div className="flex gap-2.5 p-3 rounded-xl border border-border bg-muted">
-              <Package className="w-4 h-4 text-foreground shrink-0 mt-0.5" />
-              <p className="text-xs text-foreground">
-                {t('stores.podNote', { provider: podProviderLabel(listing.pod_provider) ?? podUrl.hostname })}
-              </p>
-            </div>
+            <p className="text-[13px] text-foreground">{t('stores.podNote', { provider: podProviderLabel(listing.pod_provider) ?? podUrl.hostname })}</p>
           )}
 
           {/* Description */}

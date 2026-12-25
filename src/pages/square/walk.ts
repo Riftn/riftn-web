@@ -26,15 +26,17 @@ export function loadSquare(told = tell) {
 /** The square on screen, and you walking about in it. */
 export async function walkIn(host: HTMLElement, { corners, words, report, load = loadSquare() }: { corners: Corner[]; words: Words; report: Report; load?: ReturnType<typeof loadSquare> }) {
   const [stuff, crowdData] = await load; files = null; // the pictures can only be handed over once
-  const finger = touch(), fine = !finger && innerWidth > 900 && (navigator.hardwareConcurrency ?? 4) > 4;
+  const finger = touch(), cores = navigator.hardwareConcurrency ?? 4, fine = !finger && innerWidth > 900 && cores > 4;
+  // An older phone starts where pace() below would have taken it after a few slow seconds.
+  const weak = !fine && (cores <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
   // The picture is smoothed where it is drawn, so the canvas itself needs no help.
   const renderer = new T.WebGLRenderer({ antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   renderer.toneMapping = T.NoToneMapping; renderer.info.autoReset = false;
   const canvas = renderer.domElement; canvas.tabIndex = -1; host.append(canvas);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(58, 1, 0.1, 900);
-  const quality: Quality = { fine, mirror: fine ? 0.5 : 0.34, samples: 4, bloom: fine ? 6 : 5 };
-  const place = world(scene, renderer, corners, quality, words, stuff), people = crowd(scene, renderer, crowdData, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : { reach: [5, 13, 30], shadows: 16 });
-  let ratio = Math.min(devicePixelRatio, fine ? 1.75 : 1.6), me = 0, stage = -1, close = -1, dead = false, paused = false;
+  const quality: Quality = { fine, mirror: fine ? 0.5 : weak ? 0.22 : 0.34, samples: weak ? 2 : 4, bloom: fine ? 6 : 5 };
+  const place = world(scene, renderer, corners, quality, words, stuff), people = crowd(scene, renderer, crowdData, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 });
+  let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6), me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
 
@@ -74,14 +76,16 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     [spot.x, spot.z] = settle(spot.x + dx * speed * dt, spot.z + dz * speed * dt, corners);
     spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
   };
-  let glide = 0;
+  let glide = 0, showing = 0, turned = 0;
   const film = (dt: number) => {
     const portrait = camera.aspect < 1;
     if (stage >= 0) {
-      // A host looks out over their crowd from beside their own giant.
-      const { x, z, s } = corners[stage], turn = heading(corners[stage]), right = turn + Math.PI / 2;
-      eye.set(x - Math.sin(turn) * 5 * s + Math.sin(right) * 3.4 * s, 5.4 * s, z - Math.cos(turn) * 5 * s + Math.cos(right) * 3.4 * s);
-      aim.set(x + Math.sin(turn + look.yaw * 0.3) * 9, 0.6 + look.pitch, z + Math.cos(turn + look.yaw * 0.3) * 9);
+      // A host looks out over their crowd from beside their own giant, and can turn right round to see it from the front.
+      const { x, z, s } = corners[stage]; turned += (showing * Math.PI - turned) * (1 - Math.exp(-3.2 * dt));
+      const turn = heading(corners[stage]) + look.yaw + turned, front = 0.5 - 0.5 * Math.cos(look.yaw + turned), sin = Math.sin(turn), cos = Math.cos(turn);
+      const back = T.MathUtils.lerp(portrait ? 9 : 8, portrait ? 13 : 10, front) * s, over = T.MathUtils.lerp(portrait ? 0.7 : 3.7, 0, front) * s;
+      eye.set(x - sin * back + cos * over, (T.MathUtils.lerp(3.9, 2.7, front) + look.pitch * 3) * s, z - cos * back - sin * over);
+      aim.set(x + sin * 9 * (1 - front), T.MathUtils.lerp(2.2, 3.9 * s, front) - look.pitch * 2, z + cos * 9 * (1 - front));
     } else {
       const back = portrait ? 4.6 : 4.2, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
       eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 2.15 + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over);
@@ -132,18 +136,21 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   /** Gives up sharpness, then reflections, then glow, before it gives up smoothness. */
   const pace = (ms: number) => {
     slow = slow * 0.96 + ms * 0.04;
-    if (settled || ++frames < 90 || slow < 27) return;
+    if (settled || ++frames < (slow > 45 ? 30 : 90) || slow < 27) return;
     // A phone saving its battery shows thirty pictures a second whatever they cost. Giving up more would buy nothing.
     if (slow > was * 0.94 && slow < 36) { settled = true; return; }
     was = slow; frames = 0; slow = 16;
     if (ratio > 1.3) { ratio = Math.max(1.25, ratio * 0.8); size(); } else if (quality.mirror) { quality.mirror = 0; place.dull(); } else if (quality.bloom) { quality.bloom = 0; place.plain(); } else if (ratio > 0.7) { ratio *= 0.85; size(); }
   };
+  let stuck = 0;
   const loop = (now: number) => {
     const ms = Math.min(100, now - (before || now)); before = now;
     if (document.hidden) return;
     frame(ms / 1000);
-    if (ms < 100) pace(ms);
+    // One long wait is a hiccup. Several in a row is a device that cannot keep up.
+    stuck = ms < 100 ? 0 : stuck + 1; if (!stuck || stuck > 3) pace(ms);
   };
+  await place.ready(camera);
   renderer.setAnimationLoop(loop);
 
   return {
@@ -188,8 +195,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
         look.yaw = turn; spot.face = turn + Math.PI;
       }
       if (corner >= 0) { spot.x = corners[corner].x; spot.z = corners[corner].z; spot.move = 0; spot.face = heading(corners[corner]); look.yaw = look.pitch = 0; }
-      stage = corner;
+      stage = corner; showing = turned = 0;
     },
+    /** Turns a host round to face their own giant, or back to the crowd. */
+    face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },
     pause: (next: boolean) => { paused = next; if (next) keys.clear(); },
     /** One picture at a time, for tests that step the clock themselves. */
     film: { frame, camera, renderer, scene, spot, look, hold: () => renderer.setAnimationLoop(null) },

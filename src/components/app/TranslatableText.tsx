@@ -171,7 +171,7 @@ function EmailCopyInline({ email }: { email: string }) {
           {copied ? <Check className="w-3 h-3 text-white" /> : <Mail className="w-3 h-3" />}
         </button>
       </TooltipTrigger>
-      <TooltipContent>{copied ? _copy("copy.ea61bc15688d", { defaultValue: "Copied!" }) : email}</TooltipContent>
+      <TooltipContent>{copied ? _copy("copy.ea61bc15688d", { defaultValue: "Copied" }) : email}</TooltipContent>
     </Tooltip>
   );
 }

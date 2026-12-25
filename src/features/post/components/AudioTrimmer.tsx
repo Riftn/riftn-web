@@ -1,6 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useRef, useEffect, useCallback } from 'react';
-import Scissors from "@/components/ui/cut-icons/trim";
 import Check from "@/components/ui/cut-icons/check";
 import Music from "@/components/ui/cut-icons/music";
 
@@ -295,7 +294,7 @@ export function AudioTrimmer({
   return (
     <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent column hideHandle className="bg-zinc-950 border-zinc-800 max-h-[90dvh] overflow-hidden flex flex-col">
-        <DrawerTitle className="sr-only">{_copy("copy.6fdc83d79136", { defaultValue: "Trim Audio" })}</DrawerTitle>
+        <DrawerTitle className="sr-only">{_copy("copy.6fdc83d79136", { defaultValue: "Trim audio" })}</DrawerTitle>
         
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 shrink-0">
@@ -305,7 +304,7 @@ export function AudioTrimmer({
           >
             <X className="w-5 h-5 text-zinc-400" />
           </button>
-          <span className="text-white font-semibold">{_copy("copy.6fdc83d79136", { defaultValue: "Trim Audio" })}</span>
+          <span className="text-white font-semibold">{_copy("copy.6fdc83d79136", { defaultValue: "Trim audio" })}</span>
           <button
             onClick={handleApply}
             disabled={isLoading || isProcessing || selectionDuration > maxDuration}
@@ -343,7 +342,7 @@ export function AudioTrimmer({
             <span className="text-zinc-400">{_copy("copy.a00808a0584f", { defaultValue: "Select up to " })}{maxDuration}s
             </span>
             <span className={cn(
-              "font-medium px-2 py-0.5 rounded-full text-xs",
+              "font-medium px-2 py-0.5 rounded-lg text-xs",
               selectionDuration > maxDuration 
                 ? "bg-red-500/20 text-red-400 border border-red-500/30" 
                 : "bg-white/10 text-white border border-white/20"
@@ -470,10 +469,11 @@ export function AudioTrimmer({
             <span className="text-xs text-zinc-500 mr-1">{_copy("copy.6b23717a37a6", { defaultValue: "Speed:" })}</span>
             {PLAYBACK_SPEEDS.map((speed) => (
               <button
+                aria-pressed={playbackSpeed === speed}
                 key={speed}
                 onClick={() => setPlaybackSpeed(speed)}
                 className={cn(
-                  "px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-300",
+                  "px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300",
                   playbackSpeed === speed
                     ? "bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.2)]"
                     : "bg-white/5 border border-white/10 text-zinc-400 hover:bg-white/10 hover:text-white hover:border-white/20"
@@ -485,8 +485,8 @@ export function AudioTrimmer({
           </div>
 
           {/* Keyboard shortcuts hint */}
-          <div className="hidden sm:flex items-center justify-center gap-4 mt-4 text-[10px] text-zinc-600">
-            <span><kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-400">{_copy("copy.20eac5aae274", { defaultValue: "Space" })}</kbd>{_copy("copy.4ff927989d2b", { defaultValue: " Play/Pause" })}</span>
+          <div data-keys-hint className="hidden sm:flex items-center justify-center gap-4 mt-4 text-[10px] text-zinc-600">
+            <span><kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-400">{_copy("copy.20eac5aae274", { defaultValue: "Space" })}</kbd>{_copy("copy.4ff927989d2b", { defaultValue: " Play/pause" })}</span>
             <span><kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-400">←→</kbd>{_copy("copy.67e6ba3b52c6", { defaultValue: " Move window" })}</span>
             <span><kbd className="px-1 py-0.5 rounded bg-zinc-800 text-zinc-400">{_copy("copy.2e544a292f69", { defaultValue: "Shift" })}</kbd>{_copy("copy.9a5253015a01", { defaultValue: " Faster" })}</span>
           </div>

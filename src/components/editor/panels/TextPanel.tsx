@@ -75,14 +75,14 @@ export function TextPanel() {
             className="group flex cursor-grab flex-col items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-4 text-white/85 transition hover:border-white/25 hover:bg-white/[0.09] hover:text-white active:cursor-grabbing"
           >
             <span className="leading-none" style={{ fontWeight: p.fontWeight, fontSize: p.previewSize }}>{_copy("copy.81acaafba961", { defaultValue: "Aa" })}</span>
-            <span className="text-[10px] uppercase tracking-wide text-white/45 group-hover:text-white/70">
+            <span className="text-xs text-white/55 group-hover:text-white/70">
               {p.label}
             </span>
           </div>
         ))}
       </div>
 
-      <p className="mt-3 px-0.5 text-[11px] leading-relaxed text-white/40">{_copy("copy.6e27f636c2e2", { defaultValue: "Drag a style onto the canvas to place it exactly, or onto the timeline to schedule when it appears. Double-click to drop it at the playhead." })}</p>
+      <p className="mt-3 px-0.5 text-[11px] leading-relaxed text-white/40">{_copy("copy.06fed7124583", { defaultValue: "Drag a style onto the page or the timeline." })}</p>
     </div>
   );
 }

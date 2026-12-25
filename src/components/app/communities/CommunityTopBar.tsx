@@ -203,7 +203,7 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
           </button>
           {canInvite && (
             <button onClick={() => setInviteOpen(true)} className={`w-full hover:bg-white/10 ${MENU_ROW}`}>
-              <Send className="h-4 w-4 text-zinc-400" />{t('communities.sendInMessage', { defaultValue: 'Send Invite' })}
+              <Send className="h-4 w-4 text-zinc-400" />{t('communities.sendInMessage', { defaultValue: 'Send invite' })}
             </button>
           )}
           <button

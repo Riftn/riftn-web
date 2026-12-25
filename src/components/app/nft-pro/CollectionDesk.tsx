@@ -133,7 +133,7 @@ export function CollectionDesk({
           <h3 className="text-[12.5px] font-extrabold">{t('nftPro.offers', { defaultValue: 'Offers' })}</h3>
           {desk.book?.count ? <span className="nft-pro-muted2 text-[11px] font-semibold">{t('nftPro.offerCount', { defaultValue: '{{n}} open', n: formatCount(desk.book.count) })}</span> : null}
         </div>
-        <div className="nft-pro-muted2 mt-2 grid grid-cols-[1fr_auto_auto] gap-x-3 text-[10.5px] font-bold uppercase tracking-wide">
+        <div className="nft-pro-muted2 mt-2 grid grid-cols-[1fr_auto_auto] gap-x-3 text-xs font-bold">
           <span>{t('nftPro.price', { defaultValue: 'Price' })}</span>
           <span className="text-right">{t('nftPro.size', { defaultValue: 'Size' })}</span>
           <span className="text-right">{t('nftPro.bidders', { defaultValue: 'Bidders' })}</span>
@@ -307,7 +307,7 @@ function Filters({
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="nft-pro-muted2 text-[10.5px] font-bold uppercase tracking-wide">{t('nftPro.status', { defaultValue: 'Status' })}</h3>
+        <h3 className="nft-pro-muted2 text-xs font-bold">{t('nftPro.status', { defaultValue: 'Status' })}</h3>
         <div className="mt-2 flex flex-col gap-1.5">
           {statuses.map(([id, label]) => (
             <button key={id} type="button" data-kit-chip data-size="sm" data-active={status === id ? 'true' : undefined} onClick={() => setStatus(id)} className="justify-start">{label}</button>
@@ -315,14 +315,14 @@ function Filters({
         </div>
       </div>
       <div>
-        <h3 className="nft-pro-muted2 text-[10.5px] font-bold uppercase tracking-wide">{t('nftPro.price', { defaultValue: 'Price' })}{unit ? ` (${unit})` : ''}</h3>
+        <h3 className="nft-pro-muted2 text-xs font-bold">{t('nftPro.price', { defaultValue: 'Price' })}{unit ? ` (${unit})` : ''}</h3>
         <div className="mt-2 flex items-center gap-1.5">
           <input inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value.replace(/[^0-9.]/g, ''))} placeholder={t('nftPro.min', { defaultValue: 'Min' })} className="nft-pro-input w-full min-w-0" />
           <input inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value.replace(/[^0-9.]/g, ''))} placeholder={t('nftPro.max', { defaultValue: 'Max' })} className="nft-pro-input w-full min-w-0" />
         </div>
       </div>
       <div>
-        <h3 className="nft-pro-muted2 text-[10.5px] font-bold uppercase tracking-wide">{t('nftPro.sort', { defaultValue: 'Sort' })}</h3>
+        <h3 className="nft-pro-muted2 text-xs font-bold">{t('nftPro.sort', { defaultValue: 'Sort' })}</h3>
         <div className="mt-2 flex flex-col gap-1.5">
           {sorts.map(([id, label]) => (
             <button key={id} type="button" data-kit-chip data-size="sm" data-active={sort === id ? 'true' : undefined} onClick={() => setSort(id)} className="justify-start">{label}</button>

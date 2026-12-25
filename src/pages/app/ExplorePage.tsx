@@ -1090,7 +1090,7 @@ export default function ExplorePage() {
                 {/* People Results */}
                 {showResults && (activeTab === 'all' || activeTab === 'people') && searchResults.users.length > 0 && (
                   <div className="mb-6">
-                    <h3 className={scrollerWall ? 'text-lg font-bold mb-3' : 'text-sm text-zinc-400 uppercase tracking-wider mb-3'}>
+                    <h3 className={scrollerWall ? 'text-lg font-bold mb-3' : 'text-sm text-zinc-400 mb-3'}>
                       {t('explorePage.people')} ({searchResults.users.length})
                     </h3>
                     <SearchPeopleCards
@@ -1112,7 +1112,7 @@ export default function ExplorePage() {
                 {/* Content Results - Using Feed Cards */}
                 {showResults && activeTab !== 'people' && mappedFeedItems.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className={scrollerWall ? 'text-lg font-bold mb-3' : 'text-sm text-zinc-400 uppercase tracking-wider mb-3'}>
+                    <h3 className={scrollerWall ? 'text-lg font-bold mb-3' : 'text-sm text-zinc-400 mb-3'}>
                       {activeTab === 'all' ? t('explorePage.content') : activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} ({mappedFeedItems.length}{hasNextPage ? '+' : ''})
                     </h3>
                     

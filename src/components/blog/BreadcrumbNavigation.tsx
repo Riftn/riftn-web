@@ -45,10 +45,10 @@ export const BreadcrumbNavigation: React.FC<BreadcrumbNavigationProps> = ({ curr
       </script>
       <nav aria-label={_copy("copy.2bd873d6c734", { defaultValue: "Breadcrumb" })} className="mb-6">
         <ol className="flex items-center space-x-2 text-sm text-royal-blue/70">
-          {breadcrumbs.map((breadcrumb, index) => (
+          {(currentPost ? breadcrumbs.slice(0, 2) : breadcrumbs).map((breadcrumb, index) => (
             <li key={breadcrumb.href} className="flex items-center">
               {index > 0 && <ChevronRight className="w-4 h-4 mx-2 text-royal-blue/40" />}
-              {index === breadcrumbs.length - 1 ? (
+              {!currentPost && index === breadcrumbs.length - 1 ? (
                 <span className="text-royal-blue font-medium" aria-current="page">
                   {breadcrumb.label}
                 </span>

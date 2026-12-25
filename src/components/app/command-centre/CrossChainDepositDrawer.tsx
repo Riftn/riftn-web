@@ -378,7 +378,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                   placeholder={`e.g. ${selectedToken.symbol === 'USDC' || selectedToken.symbol === 'USDT' ? '50' : '0.01'}`}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="bg-white/[0.06] border-white/10 text-white backdrop-blur-sm text-lg font-mono"
+                  className="bg-white/[0.06] border-white/10 text-white backdrop-blur-sm text-lg tabular-nums"
                 />
               </div>
 
@@ -407,7 +407,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                   {quoteLoading ? (
                     <Loader2 className="w-3.5 h-3.5 text-white/40 animate-spin" />
                   ) : estimatedOut ? (
-                    <span className="text-white font-mono">{estimatedOut} {destSymbol}</span>
+                    <span className="text-white tabular-nums">{estimatedOut} {destSymbol}</span>
                   ) : (
                     <span className="text-white/30">—</span>
                   )}
@@ -474,7 +474,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-white/50">{t('commandCentre.youllReceive')}</span>
-                  <span className="text-white font-mono">{estimatedOut} {destSymbol}</span>
+                  <span className="text-white tabular-nums">{estimatedOut} {destSymbol}</span>
                 </div>
               </div>
 

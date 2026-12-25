@@ -22,7 +22,7 @@ export function mapUserToSearchCreator(user: DeHubUser): SearchCreator {
   
   return {
     id: address || user._id || user.id || '',
-    name: user.displayName || user.display_name || user.username || _translateCopy("copy.bd47bcdbf137", { defaultValue: "Unknown User" }),
+    name: user.displayName || user.display_name || user.username || _translateCopy("copy.bd47bcdbf137", { defaultValue: "Unknown user" }),
     handle: user.username ? `@${user.username.replace('@', '')}` : '@unknown',
     avatar: buildAvatarUrl(address, rawAvatarUrl),
     verified: user.isVerified || user.is_verified || false,

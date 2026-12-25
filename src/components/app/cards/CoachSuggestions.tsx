@@ -76,7 +76,7 @@ export function CoachSuggestions({ status, flags, onDismiss, onClear, onPostAnyw
         >
           <Sparkles className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-200" />
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-200">
+            <p className="text-xs font-semibold text-amber-200">
               {t(`conversation.coach.kind.${flag.kind}`)}
             </p>
             {flag.quote && (

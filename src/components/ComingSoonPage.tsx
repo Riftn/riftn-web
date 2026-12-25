@@ -25,7 +25,7 @@ const ComingSoonPage = ({
           
           <div className="space-y-3">
             <p className="text-gray-700 font-exo text-lg">
-              {description || _copy("copy.1515cc6f1d25", { defaultValue: "This section is currently under construction." })}
+              {description || _copy("copy.1515cc6f1d25", { defaultValue: "Not ready yet." })}
             </p>
             
             {additionalNote && <div className="pt-4 border-t border-gray-200">

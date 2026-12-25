@@ -85,7 +85,7 @@ function Chip({ label, on, onClick, disabled }: { label: string; on: boolean; on
       disabled={disabled}
       aria-pressed={on}
       className={cn(
-        'h-10 shrink-0 rounded-full border px-3.5 text-xs transition-colors disabled:opacity-35',
+        'h-10 shrink-0 rounded-[10px] border px-3.5 text-xs transition-colors disabled:opacity-35',
         on ? 'border-white bg-white font-semibold text-black' : 'border-white/15 text-white/70 hover:text-white',
       )}
     >
@@ -366,7 +366,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
               type="button"
               aria-pressed={aspect === a}
               onClick={() => setAspect(a)}
-              className={cn('rounded-full border px-3 py-1 text-[11px] transition-colors', aspect === a ? 'border-white/60 bg-white/15 text-white' : 'border-white/15 text-white/60 hover:text-white')}
+              className={cn('rounded-lg border px-3 py-1 text-[11px] transition-colors', aspect === a ? 'border-white/60 bg-white/15 text-white' : 'border-white/15 text-white/60 hover:text-white')}
             >
               {t(`painting.aspect.${a}`, { defaultValue: ASPECT_FALLBACK[a] })}
             </button>

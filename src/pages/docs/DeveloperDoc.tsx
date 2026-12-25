@@ -152,7 +152,7 @@ export default function DeveloperDoc({ route }: { route: string }) {
         {page.sections.length > 2 && (
           <nav aria-label="On this page" className="flex flex-wrap gap-2 pt-1">
             {page.sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground">
+              <a key={s.id} href={`#${s.id}`} className="rounded-lg border border-border px-3 py-1 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground">
                 {s.heading}
               </a>
             ))}

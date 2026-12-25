@@ -406,7 +406,7 @@ function LiveCount({ item }: { item: LiveNowItem }) {
   const { t } = useTranslation();
   return (
     <span className="flex items-center gap-1.5 shrink-0">
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-foreground">
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground">
         <LiveDot />
         {t('stages.liveBadge', { defaultValue: 'LIVE' })}
       </span>

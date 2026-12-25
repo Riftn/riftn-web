@@ -460,7 +460,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
 
             {/* Live preview */}
             <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider text-zinc-500 mb-2">{t('ads.feedPreview')}</p>
+              <p className="text-sm font-medium text-zinc-400 mb-2">{t('ads.feedPreview')}</p>
               <div className="rounded-2xl border border-white/10 bg-zinc-950/60 p-4 pointer-events-none">
                 <SponsoredAdCard ad={previewAd} />
               </div>
@@ -536,7 +536,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
               </div>
             </div>
             {projections.audienceLimited && (
-              <p className="text-xs text-yellow-500">{_copy("copy.73153533a07d", { defaultValue: "Your budget exceeds what this audience can deliver at the chosen frequency cap. Delivery will be audience-limited. Widen targeting or lower the daily budget." })}</p>
+              <p className="text-xs text-yellow-500">{_copy("copy.73153533a07d", { defaultValue: "Your budget is more than this audience can use. Widen the audience or lower the daily budget." })}</p>
             )}
           </div>
         )}

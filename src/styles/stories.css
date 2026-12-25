@@ -681,20 +681,6 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-st-glass] {
 [data-sv-song-pill] { max-width: 220px; }
 [data-sv-song-pill] img { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; }
 [data-sv-song-pill] span { overflow: hidden; text-overflow: ellipsis; }
-/* Live wears a red LIVE tag; a moment wears the theme's own key colour. */
-[data-sv-tag] {
-  border-radius: 5px;
-  padding: 1px 6px;
-  font-size: 9.5px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-shadow: none;
-  color: #0b0b0c;
-  background: #fff;
-}
-:is([data-theme='hazy'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='cosmic'], [data-theme='glass'], [data-theme='lavalamp'], [data-theme='swarms'], [data-theme='winter'], [data-theme='island'], [data-theme='horror'], [data-theme='hacker']) [data-sv-tag] {
-  background: var(--tint-accent, #fff);
-}
 
 /* The foot row: a box to say something and square glass keys. */
 [data-sv-field] {
@@ -1101,7 +1087,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-reply] > button:is
   color: rgb(255 255 255 / 0.85) !important;
   -webkit-text-fill-color: rgb(255 255 255 / 0.85) !important;
 }
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-sv-reply] > button[data-sv-send], [data-sv-reply] > button[data-sv-cta]:not([data-sv-cta-second]), [data-sv-reply] [data-sv-count], [data-sv-tag]) {
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-sv-reply] > button[data-sv-send], [data-sv-reply] > button[data-sv-cta]:not([data-sv-cta-second]), [data-sv-reply] [data-sv-count]) {
   color: #0b0b0c !important;
   -webkit-text-fill-color: #0b0b0c !important;
 }
@@ -1577,8 +1563,7 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 [data-sv-word-faces] { flex: none; display: inline-flex; gap: 4px; }
 [data-sv-word-faces] img { width: 24px; height: 24px; border-radius: 20%; object-fit: cover; }
 @media (max-height: 640px) { [data-sv-word-title] { font-size: 26px; } [data-sv-word-title][data-size='text'] { font-size: 23px; } }
-/* Shared posts: their words and tag sit here, so the small creator chip and the tag at the top go. */
-[data-sv-page]:has([data-sv-words]) [data-sv-tag] { display: none; }
+/* Shared posts: their words and tag sit here, so the small creator chip goes. */
 [data-sv-media-frame]:has([data-sv-words]) [data-sm-card] :is([data-sm-head], [data-sm-text], [data-sm-stats]) { display: none; }
 [data-sv-media-frame]:has([data-sv-words]) [data-sm-card]:not([data-fill]) { top: 41%; width: min(78cqw, calc(56cqh * var(--sm-ratio))); min-width: 0; border-radius: 16px; }
 /* Live */

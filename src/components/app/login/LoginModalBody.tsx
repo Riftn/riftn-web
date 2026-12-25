@@ -664,7 +664,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
     const copyLink = async () => {
       try {
         await navigator.clipboard.writeText(window.location.href);
-        toast.success(t('toasts.link_copied', 'Link copied!'));
+        toast.success(t('toasts.link_copied', 'Link copied'));
       } catch { /* clipboard blocked in this browser */ }
     };
     return (
@@ -742,7 +742,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
   const renderPasskeyStep = (compact = false) => (
     <div className="space-y-4">
       {!compact && <p className="text-white/60 text-sm">
-        {t('loginModal.passkeyIntro', 'Your fingerprint or face is your account. Nothing to remember, nothing to type.')}
+        {t('loginModal.passkeyIntro', 'Your fingerprint or face is your account.')}
       </p>}
       <Button
         onClick={() => handlePasskey(createWithPasskey ? 'signup' : 'signin')}
@@ -754,7 +754,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         ) : (
           <Fingerprint className="w-5 h-5" />
         )}
-        <span>{createWithPasskey ? t('loginModal.passkeyCreate', 'Create a new account') : t('loginModal.passkeySignIn', 'Sign in with Bio')}</span>
+        <span>{createWithPasskey ? t('loginModal.passkeyCreate', 'Create a new account') : t('loginModal.passkeySignIn', 'Sign in with bio')}</span>
       </Button>
       {!createWithPasskey ? (
         <Button
@@ -781,7 +781,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
           ) : (
             <Fingerprint className="w-5 h-5" />
           )}
-          <span>{t('loginModal.passkeySignIn', 'Sign in with Bio')}</span>
+          <span>{t('loginModal.passkeySignIn', 'Sign in with bio')}</span>
         </Button>
       )}
       {passkeyError && (
@@ -966,9 +966,6 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
           )}
         </Button>
 
-        <p className="text-white/40 text-xs text-center">
-          {t('loginModal.magicLinkInfo')}
-        </p>
       </form>
     </div>
   );
@@ -1110,7 +1107,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         </p>}
         {phoneError && phoneIsComplete && renderPhoneBackups()}
         {!compact && <p className="text-white/40 text-xs text-center">
-          {t('loginModal.phoneCodeInfo', "We'll text you a 6-digit verification code.")}
+          {t('loginModal.phoneCodeInfo', "We'll text you a 6-digit code.")}
         </p>}
       </form>
     </div>

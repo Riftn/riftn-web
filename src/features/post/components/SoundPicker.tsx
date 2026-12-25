@@ -416,7 +416,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
                 <Back className="h-5 w-5" />
               </button>
             ) : <Music className="w-5 h-5" />}
-            {picked ? _copy("copy.55b1ec6f0360", { defaultValue: "Pick the part" }) : _copy("copy.76d311c4cef6", { defaultValue: "Add Sound" })}
+            {picked ? _copy("copy.55b1ec6f0360", { defaultValue: "Pick the part" }) : _copy("copy.76d311c4cef6", { defaultValue: "Add sound" })}
           </DrawerTitle>
         </DrawerHeader>
 
@@ -496,6 +496,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
               <div className="flex gap-2">
                 {LENGTHS.map(seconds => (
                   <button
+                    aria-pressed={length === seconds}
                     key={seconds}
                     type="button"
                     onClick={() => { setLength(seconds); if (duration) setStart(s => Math.min(s, Math.max(0, duration - seconds))); }}

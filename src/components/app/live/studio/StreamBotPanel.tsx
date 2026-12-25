@@ -122,12 +122,11 @@ export function StreamBotPanel() {
 
   return (
     <PageSection title={t('liveStudio.bot.title')}>
-      <p className="mb-4 text-xs text-zinc-500">{t('liveStudio.bot.intro')}</p>
+      
       <div className="space-y-4">
         <Block>
           <Toggle
             label={t('liveStudio.bot.enabled')}
-            hint={t('liveStudio.bot.enabledHint')}
             checked={settings.enabled}
             // Switching it on or off saves straight away: it is the one setting
             // people flip mid-stream.

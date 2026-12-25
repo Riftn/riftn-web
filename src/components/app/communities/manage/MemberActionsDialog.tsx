@@ -178,7 +178,7 @@ export function MemberActionsDialog({
             </p>
           ) : (
             <div className="space-y-3">
-              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+              <div className="flex items-center gap-3 border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
                 <div className="w-9 h-9 rounded-lg bg-white/[0.08] flex items-center justify-center overflow-hidden flex-shrink-0">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
@@ -224,7 +224,7 @@ export function MemberActionsDialog({
               {open && (abilities.isOwner || abilities.isAdmin) && (
                 <MemberRightsPreview key={target.wallet_address} community={community} member={target} canRestrict={canRestrict} />
               )}
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+              <div className="divide-y divide-white/10 border-y border-white/10">
                 <ActionRow
                   icon={<ExternalLink className="w-3.5 h-3.5" />}
                   label={t('communities.manage.viewProfile', { defaultValue: 'View profile' })}

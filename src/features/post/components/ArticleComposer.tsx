@@ -249,7 +249,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
               </div>
             ) : (
               <div className="cp-article-empty">
-                <label className="cp-drop"><Images />{t('articles.addCover', 'Add a cover')}<small>{t('articles.coverHint', 'It sits on top of your article and is the picture people see when it is shared')}</small>{pickCover}</label>
+                <label className="cp-drop"><Images />{t('articles.addCover', 'Add a cover')}<small>{t('articles.coverHint', 'Shown on top and when shared')}</small>{pickCover}</label>
                 <button type="button" className="cp-drop" onClick={onOpenFreeImages}><ImagePlus />{t('freeImages.title', { defaultValue: 'Free images' })}</button>
               </div>
             )}
@@ -412,7 +412,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
           <label className="article-drop flex aspect-[3/1] cursor-pointer flex-col items-center justify-center gap-1.5 px-4 text-center text-sm">
             <ThemedIcon icon="images" className="h-10 w-10 object-contain" />
             <span className="article-ink-2 font-medium">{t('articles.addCover', 'Add a cover')} · {t('common.optional', 'Optional')}</span>
-            <span className="text-xs">{t('articles.coverHint', 'It sits on top of your article and is the picture people see when it is shared')}</span>
+            <span className="text-xs">{t('articles.coverHint', 'Shown on top and when shared')}</span>
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => onCoverChange(e.target.files?.[0] || null)} />
           </label>
         )}

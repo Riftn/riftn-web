@@ -162,7 +162,7 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-xs text-zinc-500 font-mono w-4 shrink-0">{i + 1}</span>
+                      <span className="text-xs text-zinc-500 tabular-nums w-4 shrink-0">{i + 1}</span>
                       <span className="text-sm text-zinc-200 truncate transition-colors">
                         {cat.name}
                       </span>

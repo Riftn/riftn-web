@@ -237,15 +237,15 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
             <p className="truncate font-mono text-[11px] text-zinc-400">{app.url.host}</p>
           </div>
           {app.badge === 'verified' ? (
-            <span className="flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300">
+            <span className="flex items-center gap-1 rounded-lg bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300">
               <BadgeCheck className="h-3 w-3" /> {t('miniApps.badge.verified')}
             </span>
           ) : app.badge === 'unreviewed' ? (
-            <span className="flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+            <span className="flex items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
               <ShieldAlert className="h-3 w-3" /> {t('miniApps.badge.unreviewed')}
             </span>
           ) : app.badge === 'dev' ? (
-            <span className="flex items-center gap-1 rounded-full bg-violet-500/15 px-2 py-0.5 text-[11px] font-medium text-violet-300">
+            <span className="flex items-center gap-1 rounded-lg bg-violet-500/15 px-2 py-0.5 text-[11px] font-medium text-violet-300">
               <Wrench className="h-3 w-3" /> {t('miniApps.badge.dev')}
             </span>
           ) : null}
@@ -332,7 +332,7 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
         <div className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
           <div className="w-full max-w-sm rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
             {testMode ? (
-              <p className="mb-2 inline-block rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">{t('miniApps.pay.testBadge')}</p>
+              <p className="mb-2 inline-block rounded-lg bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">{t('miniApps.pay.testBadge')}</p>
             ) : null}
             <p className="text-base font-semibold text-white">{t('miniApps.pay.title', { name: app.name })}</p>
             <p className="mt-1 font-mono text-xs text-zinc-400">{app.url.host}</p>

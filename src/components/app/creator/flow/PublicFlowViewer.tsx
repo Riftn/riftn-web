@@ -126,7 +126,7 @@ export default function PublicFlowViewer({ id, onLoaded }: Props) {
           <button
             type="button"
             onClick={openCopy}
-            className="flex h-9 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 text-[13px] font-medium text-white backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20"
+            className="flex h-9 items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 text-[13px] font-medium text-white backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20"
           >
             <Copy size={14} /> {t('creatorFlow.openACopy')}
           </button>

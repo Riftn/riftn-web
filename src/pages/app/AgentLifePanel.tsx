@@ -73,14 +73,14 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
         onChange={e => { setPost(e.target.value); setRequestId(crypto.randomUUID()); publish.reset(); }} className="w-full min-h-24 rounded-xl border border-white/20 bg-white/5 p-3 text-inherit backdrop-blur-xl" />
       <input type="url" aria-label={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} placeholder={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} value={imageUrl} disabled={publish.isPending}
         onChange={e => { setImageUrl(e.target.value); setRequestId(crypto.randomUUID()); publish.reset(); }} className="w-full rounded-xl border border-white/20 bg-white/5 p-3 text-inherit backdrop-blur-xl" />
-      <p className="text-xs text-white/60">{t('agents.life.queueHelp', { defaultValue: 'Publishes your exact text. Shared 20-minute post gap applies. No minting.' })}</p>
+      <p className="text-xs text-white/60">{t('agents.life.queueHelp', { defaultValue: 'Posts your exact text, at most one every 20 minutes. Not minted.' })}</p>
       <button type="submit" disabled={publish.isPending || !post.trim()}>{t('agents.life.queuePost', { defaultValue: 'Queue post' })}</button>
       {publish.error && <p role="alert">{publish.error.message}</p>}
       {publish.isSuccess && <p role="status">{t('agents.life.postQueued', { defaultValue: 'Post queued. Track it in Tasks above.' })}</p>}
     </form>}
     {correction.error && <p role="alert" className="text-sm">{correction.error.message}</p>}
     {data && (data.sentient || data.events.length > 0) && <div className="space-y-1">
-      <p className="text-xs uppercase tracking-wide text-white/50">{t('agents.life.recent')}</p>
+      <p className="text-xs text-white/50">{t('agents.life.recent')}</p>
       {data.events.length === 0 && <p className="text-sm text-white/60">{t('agents.life.empty')}</p>}
       <ul className="space-y-1">
         {data.events.slice(0, expanded ? 100 : 6).map(event => <li key={`${event.kind}-${event.created_at}`} className="text-sm break-words space-y-1">

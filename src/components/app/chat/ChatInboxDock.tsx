@@ -186,7 +186,6 @@ function ChatInboxPanel() {
             key={conversation.id}
             conversation={conversation}
             isSelected={false}
-            compactTime
             pref={chatPrefs.get(conversation.id)}
             reactions={chatPrefs.get(conversation.id)?.reactions}
             onClick={() => setView({ kind: 'dm', conversation })}

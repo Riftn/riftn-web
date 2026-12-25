@@ -11,14 +11,13 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
-import { Loader2, SmilePlus, CornerDownRight, LogIn } from "lucide-react";
+import { SmilePlus, CornerDownRight, LogIn } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Check from "@/components/ui/cut-icons/check";
 
 import Send from "@/components/ui/cut-icons/send";
 import X from "@/components/ui/cut-icons/close";
-import MessageSquare from "@/components/ui/cut-icons/messages";
 
 import { NameBadge } from '@/components/app/NameBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -40,7 +39,7 @@ import { AppState } from '@/components/app/AppState';
 import { useEventChat, type EventChatMessage } from '@/hooks/use-event-chat';
 import { useNavigate } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
-import { replaceLinksWithEmoji, TranslatableText, SharedTranslationContext } from '../TranslatableText';
+import { TranslatableText, SharedTranslationContext } from '../TranslatableText';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { getAuthToken } from '@/lib/api/dehub';
@@ -85,7 +84,7 @@ function ChatReactions({
       {entries.map(([emoji, addresses]) => {
         const mine = currentUserAddress ? addresses.some(a => a.toLowerCase() === currentUserAddress.toLowerCase()) : false;
         return (
-          <button key={emoji} onClick={() => mine ? onRemoveReaction(messageId, emoji) : onReact(messageId, emoji)}
+          <button aria-pressed={mine} key={emoji} onClick={() => mine ? onRemoveReaction(messageId, emoji) : onReact(messageId, emoji)}
             className={`group/reaction inline-flex items-center gap-0.5 text-[10px] px-1 py-0.5 rounded-md border transition-colors ${mine ? 'border-white/30 bg-white/10 text-white' : 'border-zinc-700 bg-zinc-800/50 text-zinc-400 hover:border-zinc-600'}`}>
             <span className="text-xs inline-flex items-center"><InlineEmoji value={emoji} className="h-4 m-0" /></span>
             {mine ? (

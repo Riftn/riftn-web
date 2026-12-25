@@ -84,7 +84,7 @@ export function EngagementChart() {
               />
               <Legend wrapperStyle={{ fontSize: 11, paddingTop: 4 }} />
               <Line type="monotone" dataKey="likes" stroke="#22c55e" dot={false} strokeWidth={2} name={_copy("copy.cca0662f9ddd", { defaultValue: "Likes" })} />
-              <Line type="monotone" dataKey="followers" stroke="#3b82f6" dot={false} strokeWidth={2} name={_copy("copy.375b90c2d3d1", { defaultValue: "New Followers" })} />
+              <Line type="monotone" dataKey="followers" stroke="#3b82f6" dot={false} strokeWidth={2} name={_copy("copy.375b90c2d3d1", { defaultValue: "New followers" })} />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -92,7 +92,7 @@ export function EngagementChart() {
         {data && (
           <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/[0.06]">
             {[
-              { label: _copy("copy.0c1d7b48b2fb", { defaultValue: "Total Likes" }), value: data.totals.likes },
+              { label: _copy("copy.0c1d7b48b2fb", { defaultValue: "Total likes" }), value: data.totals.likes },
               { label: _copy("copy.a145ab342a4a", { defaultValue: "Followers" }), value: data.totals.followers },
               { label: _copy("copy.d084236cbcc7", { defaultValue: "Uploads" }), value: data.totals.uploads },
             ].map(stat => (

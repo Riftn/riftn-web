@@ -84,7 +84,7 @@ export function CrossPostPicker() {
                 aria-pressed={on}
                 onClick={() => toggle(account.id)}
                 className={cn(
-                  'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+                  'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors',
                   on ? 'border-white/60 bg-white/15 text-white' : 'border-white/15 text-white/60 hover:border-white/30',
                 )}
               >
@@ -96,7 +96,7 @@ export function CrossPostPicker() {
           <button
             type="button"
             onClick={openSettings}
-            className="rounded-full border border-dashed border-white/20 px-2.5 py-1 text-xs text-white/60 hover:border-white/40"
+            className="rounded-lg border border-dashed border-white/20 px-2.5 py-1 text-xs text-white/60 hover:border-white/40"
           >
             {t('multiPost.manage')}
           </button>

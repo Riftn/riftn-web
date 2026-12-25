@@ -250,7 +250,7 @@ export function FeedPresetsRow({
   return (
     <div data-feed-presets className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs uppercase tracking-wider text-zinc-500">{t('feedFilters.myPresets', 'My presets')}</span>
+        <span className="text-xs text-zinc-500">{t('feedFilters.myPresets', 'My presets')}</span>
         {presets.length > 0 && (
           <button
             type="button"

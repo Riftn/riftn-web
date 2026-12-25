@@ -122,7 +122,7 @@ export function CaptureCardSetup() {
           </p>
         )}
         {actual && actual.w > 0 && (
-          <span className="absolute right-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] text-white">
+          <span className="absolute right-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 tabular-nums text-[10px] text-white">
             {actual.w}×{actual.h} · {actual.fps} fps
           </span>
         )}

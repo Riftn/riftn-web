@@ -28,7 +28,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Loader2, Square } from "lucide-react";
-import Sparkles from "@/components/ui/cut-icons/assistant";
 
 import Play from "@/components/ui/cut-icons/play";
 
@@ -204,7 +203,6 @@ export function VoiceDesignDrawer({
       <DrawerContent column glass hideHandle={false} className="max-h-[85dvh]">
         <DrawerHeader className="text-left pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <Sparkles className="h-5 w-5 text-cyan-400" />
             {t('creator.designAVoice')}
           </DrawerTitle>
           <DrawerDescription className="text-zinc-400">
@@ -229,6 +227,7 @@ export function VoiceDesignDrawer({
               const active = selected === preview.generatedVoiceId;
               return (
                 <button
+                  aria-pressed={active}
                   key={preview.generatedVoiceId}
                   type="button"
                   onClick={() => setSelected(preview.generatedVoiceId)}

@@ -762,7 +762,7 @@ export function PageSection({
       {title || eyebrow || action ? (
         <header className={cn('mb-3 flex items-end justify-between gap-3', flush && 'px-4 pt-4')}>
           <div className="min-w-0">
-            {eyebrow ? <p data-kit-eyebrow className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-500">{eyebrow}</p> : null}
+            {eyebrow ? <p data-kit-eyebrow className="text-xs font-semibold text-zinc-500">{eyebrow}</p> : null}
             {title ? <h2 className="truncate text-[15px] font-semibold text-white">{title}</h2> : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}

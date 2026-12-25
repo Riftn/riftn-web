@@ -1439,7 +1439,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                     onClick={() => { setShowOptionsDrawer(false); setTimeout(() => setShowPollCreator(true), 300); }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
-                    <BarChart2 className="w-5 h-5" />{_copy("copy.b8e082c979d9", { defaultValue: " Create Poll" })}</button>
+                    <BarChart2 className="w-5 h-5" />{_copy("copy.b8e082c979d9", { defaultValue: " Create poll" })}</button>
                   {postTokenId && images.length > 0 && (
                     <button
                       onClick={() => { setShowOptionsDrawer(false); setTimeout(() => setShowTagger(true), 300); }}
@@ -1504,7 +1504,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
                     {visibility === 'public' ? <EyeOff className="w-5 h-5" /> : <Globe className="w-5 h-5" />}
-                    {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make Private" }) : _copy("copy.24139936d627", { defaultValue: "Make Public" })}
+                    {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make private" }) : _copy("copy.24139936d627", { defaultValue: "Make public" })}
                   </button>
                 </>
               )}
@@ -1609,7 +1609,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 <div data-keep-dark className="w-16 h-16 rounded-2xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 mb-3">
                   <Ticket className="h-7 w-7 text-white" />
                 </div>
-                <p className="text-white font-semibold text-sm mb-1">{_copy("copy.48e072480fc5", { defaultValue: "Pay-Per-View Content" })}</p>
+                <p className="text-white font-semibold text-sm mb-1">{_copy("copy.48e072480fc5", { defaultValue: "Pay-per-view content" })}</p>
                 <p className="text-white/70 text-xs"><TokenText text={_copy("copy.f298ff07e69b", { defaultValue: "Unlock for {{value1}} {{value2}}", value1: formatCompact(Number(post.ppvPrice)), value2: tokenSlot(post.ppvCurrency || 'DHB') })} />
                 </p>
                 
@@ -1689,7 +1689,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 <div data-keep-dark className="w-16 h-16 rounded-2xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 mb-3">
                   <Lock className="h-7 w-7 text-white" />
                 </div>
-                <p className="text-white font-semibold text-sm mb-1">{_copy("copy.490f4babbf34", { defaultValue: "Holdings Required" })}</p>
+                <p className="text-white font-semibold text-sm mb-1">{_copy("copy.490f4babbf34", { defaultValue: "Holdings required" })}</p>
                 <p className="text-white/70 text-xs">{_copy("copy.5ec168a82232", { defaultValue: "Must be holding " })}<DhbAmount amount={formatCompact(Number(post.lockedPrice))} currency={post.lockedCurrency} />
                 </p>
               </div>
@@ -2122,9 +2122,6 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                   </div>
                 </div>
               )}
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.bountyDescription')}
-              </p>
               <Suspense fallback={null}>
                 <BountyClaimActions tokenId={post.id} open={showBountyDrawer} />
               </Suspense>
@@ -2226,7 +2223,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       <Drawer open={showPollCreator} onOpenChange={setShowPollCreator}>
         <DrawerContent scrollable column glass className="px-4 pb-6">
           <DrawerHeader className="pb-2">
-            <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}</DrawerTitle>
+            <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3">
             <input
@@ -2283,7 +2280,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 queryClient.invalidateQueries({ queryKey: ['polls', tokenIdNum] });
               }}
             >
-              {createPollMutation.isPending ? _copy("copy.c79ed9492e3c", { defaultValue: "Creating…" }) : _copy("copy.b2b9c2e81c4c", { defaultValue: "Create Poll" })}
+              {createPollMutation.isPending ? _copy("copy.c79ed9492e3c", { defaultValue: "Creating…" }) : _copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}
             </button>
           </div>
         </DrawerContent>

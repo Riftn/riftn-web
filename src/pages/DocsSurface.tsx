@@ -195,11 +195,11 @@ export default function DocsSurface() {
             <Route path="/guides/:slug" element={wrap(BlogPost, true)} />
             <Route path="/docs/faq" element={wrap(FAQ)} />
             <Route path="/docs/donate" element={wrap(Donate)} />
-            <Route path="/docs/website" element={<ComingSoonPage title={_copy("copy.b048526ff7d1", { defaultValue: "Website Documentation" })} description={_copy("copy.88324d21e07e", { defaultValue: "Learn about our website features and capabilities." })} />} />
-            <Route path="/docs/app" element={<ComingSoonPage title={_copy("copy.f569d8ad4ccc", { defaultValue: "App Documentation" })} description={_copy("copy.2785ac1adc62", { defaultValue: "Mobile and desktop application guides and features." })} />} />
-            <Route path="/docs/dehub" element={<ComingSoonPage title={_copy("copy.e5e1e25f7f1d", { defaultValue: "Riftn Platform" })} description={_copy("copy.87acb1194366", { defaultValue: "Complete guide to using the Riftn decentralized platform." })} />} />
-            <Route path="/docs/x" element={<ComingSoonPage title={_copy("copy.deace4186d0f", { defaultValue: "X Integration" })} description={_copy("copy.6f5fcdf9e99b", { defaultValue: "Social media integration and X platform features." })} />} />
-            <Route path="/docs/instagram" element={<ComingSoonPage title={_copy("copy.4d10e3879b66", { defaultValue: "Instagram Integration" })} description={_copy("copy.4036f800a55f", { defaultValue: "Instagram connectivity and social features." })} />} />
+            <Route path="/docs/website" element={<ComingSoonPage title={_copy("copy.b048526ff7d1", { defaultValue: "Website documentation" })} description={_copy("copy.88324d21e07e", { defaultValue: "Learn about our website features and capabilities." })} />} />
+            <Route path="/docs/app" element={<ComingSoonPage title={_copy("copy.f569d8ad4ccc", { defaultValue: "App documentation" })} description={_copy("copy.2785ac1adc62", { defaultValue: "Mobile and desktop application guides and features." })} />} />
+            <Route path="/docs/dehub" element={<ComingSoonPage title={_copy("copy.e5e1e25f7f1d", { defaultValue: "Riftn platform" })} description={_copy("copy.87acb1194366", { defaultValue: "Complete guide to using the Riftn decentralized platform." })} />} />
+            <Route path="/docs/x" element={<ComingSoonPage title={_copy("copy.deace4186d0f", { defaultValue: "X integration" })} description={_copy("copy.6f5fcdf9e99b", { defaultValue: "Social media integration and X platform features." })} />} />
+            <Route path="/docs/instagram" element={<ComingSoonPage title={_copy("copy.4d10e3879b66", { defaultValue: "Instagram integration" })} description={_copy("copy.4036f800a55f", { defaultValue: "Instagram connectivity and social features." })} />} />
             <Route path="/docs/architecture" element={<ComingSoonPage title={_copy("copy.cd74053c5481", { defaultValue: "Architecture" })} description={_copy("copy.b12f30287c18", { defaultValue: "System architecture and technical infrastructure details." })} />} />
           </Route>
         </Routes>

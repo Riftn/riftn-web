@@ -75,7 +75,7 @@ export default function NftMarketProPage() {
   const fromTable = rows.find((r) => r.slug === slug) || watch.rows.find((r) => r.slug === slug);
   const deskHead = useDesk(slug && slug !== RIFTN && !fromTable ? slug : '', 0, period, viewer, !!slug && slug !== RIFTN && !fromTable).head;
   const head = slug === RIFTN
-    ? { name: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' }), image: riftnRow.image, verified: true }
+    ? { name: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' }), image: riftnRow.image, verified: true }
     : fromTable ?? deskHead ?? { name: slug, image: null, verified: false };
 
   const chains: Array<[ProChain, string]> = [
@@ -106,14 +106,14 @@ export default function NftMarketProPage() {
         onBack={slug && tab === 'collections' ? () => go({}) : undefined}
         backFallback="/nftmarket"
         icon={<ThemedIcon icon="nftmarket" alt="" className="h-[18px] w-[18px] object-contain" />}
-        title={t('nftPro.title', { defaultValue: 'NFT Market' })}
+        title={t('nftPro.title', { defaultValue: 'NFT market' })}
         tabs={(
           <PageTabs<Tab>
             value={tab}
             onChange={(id) => go({ tab: id })}
             tabs={[
               { id: 'collections', label: t('nftPro.tabCollections', { defaultValue: 'Collections' }) },
-              { id: 'riftn', label: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn Posts' }) },
+              { id: 'riftn', label: t('nftMarket.dehubPostsName', { defaultValue: 'Riftn posts' }) },
               { id: 'activity', label: t('nftPro.tabActivity', { defaultValue: 'Live' }) },
             ]}
           />

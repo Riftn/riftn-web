@@ -6,7 +6,10 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { __resetDraftCacheForTests, flushDrafts } from '@/lib/draft-cache';
 import CreatorLearningPage from './CreatorLearningPage';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({
+  initReactI18next: { type: '3rdParty', init: () => {} },
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock('@/contexts/AuthContext', async () => { const react = await import('react'); const context = react.createContext({ walletAddress: null }); return { AuthContext: context, useAuth: () => react.useContext(context) }; });
 vi.mock('@/components/SEOHead', () => ({ SEOHead: () => null }));
 vi.mock('@/components/app/creator/studio/CreatorStudio', () => ({ CreatorStudio: (props: unknown) => <pre aria-label="Exercise draft">{JSON.stringify(props)}</pre> }));

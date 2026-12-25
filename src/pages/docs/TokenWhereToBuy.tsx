@@ -20,7 +20,7 @@ const TokenWhereToBuy = () => {
 
       <Card data-token-coming-soon>
         <CardContent className="p-6 sm:p-8 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
             <Clock className="w-3.5 h-3.5" />
             {_t('tokenLaunch.eyebrow', 'Coming soon')}
           </span>

@@ -87,7 +87,7 @@ export function ExploreRadioShows({ boxed = false }: { boxed?: boolean }) {
               </span>
               <span
                 className={cn(
-                  'shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase',
+                  'shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold',
                   row.live ? 'bg-red-500 text-white' : 'bg-white/10 text-zinc-300',
                 )}
               >

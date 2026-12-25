@@ -8,8 +8,8 @@ export function PPVFeed() {
     <div className="p-4 sm:p-6">
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <ThemedIcon icon="lock" alt="" className="w-16 h-16 object-contain mb-4" />
-        <h3 className="text-xl font-semibold text-white mb-2">{_copy("copy.48e072480fc5", { defaultValue: "Pay-Per-View Content" })}</h3>
-        <p className="text-zinc-400 max-w-md">{_copy("copy.f90c97109509", { defaultValue: "Exclusive premium content from your favorite creators. Unlock to view." })}</p>
+        <h3 className="text-xl font-semibold text-white mb-2">{_copy("copy.48e072480fc5", { defaultValue: "Pay-per-view content" })}</h3>
+        
       </div>
       
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -24,7 +24,7 @@ export function PPVFeed() {
               </div>
             </div>
             <div className="p-3">
-              <h4 className="text-white font-medium truncate">{_copy("copy.aa5e4b4c70f5", { defaultValue: "Premium Content #" })}{i}</h4>
+              <h4 className="text-white font-medium truncate">{_copy("copy.aa5e4b4c70f5", { defaultValue: "Premium content #" })}{i}</h4>
               <p className="text-zinc-400 text-sm">{_copy("copy.877db1b57c60", { defaultValue: "@creator" })}{i}</p>
             </div>
           </div>

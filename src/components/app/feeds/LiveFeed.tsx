@@ -127,7 +127,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
       <p className="text-zinc-400 text-sm max-w-xs mb-4">
         {isError 
           ? _copy("copy.c9eebd6e986b", { defaultValue: "Unable to load streams. {{value1}}", value1: error?.message || _copy("copy.eea4fb33efd3", { defaultValue: "Please try again." }) })
-          : _copy("copy.b0fa8ed37810", { defaultValue: "No one is streaming right now. Check back later!" })}
+          : _copy("copy.b0fa8ed37810", { defaultValue: "Nobody is live right now." })}
       </p>
       <button 
         onClick={() => refetch()}
@@ -163,7 +163,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
             className="overflow-hidden"
           >
             <div data-no-swipe data-feed-filter-panel className="relative rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-2 sm:px-3 py-3">
-              <span className="text-xs text-zinc-500 uppercase tracking-wider mb-2 block">{_copy("copy.b8b1d894c683", { defaultValue: "Categories" })}</span>
+              <span className="text-xs text-zinc-500 mb-2 block">{_copy("copy.b8b1d894c683", { defaultValue: "Categories" })}</span>
               <GlassFilterRow
                 items={categoryItems}
                 activeKey={selectedCategory || 'all'}
@@ -185,7 +185,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
               <h2 className="font-bold text-white flex items-center gap-2">
                 {shownStreams.some(s => s.isLive) && <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />}{game ? game.name : _copy("copy.bfd297afbf9e", { defaultValue: "Streams" })}</h2>
               {game && (
-                <button onClick={() => setSelectedCategory(null)} className="text-red-400 text-sm hover:underline">{_copy("copy.e1c32645f2f8", { defaultValue: "Show All" })}</button>
+                <button onClick={() => setSelectedCategory(null)} className="text-red-400 text-sm hover:underline">{_copy("copy.e1c32645f2f8", { defaultValue: "Show all" })}</button>
               )}
             </div>
 
@@ -231,7 +231,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
                 <button 
                   onClick={() => navigate('/app/tv')}
                   className="text-zinc-400 text-sm hover:text-white transition-colors flex items-center gap-1"
-                >{_copy("copy.e1c32645f2f8", { defaultValue: "Show All" })}<ChevronRight className="w-4 h-4" />
+                >{_copy("copy.e1c32645f2f8", { defaultValue: "Show all" })}<ChevronRight className="w-4 h-4" />
                 </button>
               </div>
               

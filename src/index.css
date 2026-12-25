@@ -115,6 +115,27 @@ RIFTN DESIGN SYSTEM RULES - MUST FOLLOW FOR ALL COMPONENTS
 All colors MUST be HSL.
 */
 
+/* Every fold-out line gets the house chevron, not the browser's black triangle. */
+:where(summary) { list-style: none; }
+:where(summary)::-webkit-details-marker { display: none; }
+:where(summary:not(.list-none):not([data-no-chevron]):not([data-cr-more] > *):not([data-glass-audio-options] *):not(.advertise *))::after {
+  content: '';
+  display: inline-block;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-inline: 8px 2px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0.6;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 160ms ease-out;
+}
+:where(details[open] > summary:not(.list-none):not([data-no-chevron]):not([data-cr-more] > *):not([data-glass-audio-options] *):not(.advertise *))::after { transform: translateY(0) rotate(225deg); }
+
+/* Keyboard and mouse tips only show where there is a keyboard and a mouse. */
+@media (hover: none) { [data-keys-hint] { display: none !important; } }
+
 @layer base {
   /* Exo carries no emoji glyphs, so every emoji falls through to the next font
      in the stack. Without emoji families listed here the browser hits its

@@ -98,7 +98,7 @@ export function MultiSelectSection() {
       </div>
       <SelectionTransformControls />
       <LayerNamingControls />
-      <p className="text-[10px] uppercase tracking-wide text-white/40">{t("editor.multi.alignTogether")}</p>
+      <p className="text-xs text-white/55">{t("editor.multi.alignTogether")}</p>
       <div className="grid grid-cols-6 gap-1">
         {btn(t("editor.layer.alignLeft"), <AlignStartVertical className="h-3.5 w-3.5" />, () => align("x", "start"), layers.length < 2)}
         {btn(t("editor.layer.alignCentre"), <AlignCenterVertical className="h-3.5 w-3.5" />, () => align("x", "centre"), layers.length < 2)}
@@ -107,7 +107,7 @@ export function MultiSelectSection() {
         {btn(t("editor.layer.alignMiddle"), <AlignCenterHorizontal className="h-3.5 w-3.5" />, () => align("y", "centre"), layers.length < 2)}
         {btn(t("editor.layer.alignBottom"), <AlignEndHorizontal className="h-3.5 w-3.5" />, () => align("y", "end"), layers.length < 2)}
       </div>
-      <p className="text-[10px] uppercase tracking-wide text-white/40">{t("editor.multi.spacing")}</p>
+      <p className="text-xs text-white/55">{t("editor.multi.spacing")}</p>
       <div className="grid grid-cols-2 gap-1">
         {btn(t("editor.multi.spaceHorizontal"), <AlignHorizontalSpaceAround className="h-3.5 w-3.5" />, () => distribute("x"), layers.length < 3)}
         {btn(t("editor.multi.spaceVertical"), <AlignVerticalSpaceAround className="h-3.5 w-3.5" />, () => distribute("y"), layers.length < 3)}
@@ -123,7 +123,6 @@ export function MultiSelectSection() {
           <Trash2 className="h-3 w-3" /> {t("editor.menu.delete")}
         </button>
       </div>
-      <p className="text-[10px] leading-snug text-white/40">{t("editor.multi.hint")}</p>
     </div>
   );
 }

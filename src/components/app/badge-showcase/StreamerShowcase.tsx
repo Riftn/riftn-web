@@ -153,7 +153,7 @@ function StreamerDetails({
   return (
     <>
       <div className="flex flex-col items-center gap-1.5 text-center lg:items-start lg:text-left">
-        <p className="text-[10px] font-bold uppercase leading-3 tracking-[0.14em] text-white/40">
+        <p className="text-[12px] font-medium leading-4 text-white/60">
           {t('streamerShowcase.cardOf', { index: api.index + 1, total })}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 lg:justify-start">
@@ -189,7 +189,7 @@ function StreamerDetails({
       {/* Progress toward this card: same shape as the holder slider panel. */}
       <div className={cn(BENTO, BENTO_IDLE, 'mt-3')}>
         <div className="flex h-5 items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-[10px] font-bold uppercase tracking-[0.12em] text-white/45">
+          <span className="min-w-0 truncate text-[12px] font-medium text-white/60">
             {t('streamerShowcase.progress')}
           </span>
           <span className="shrink-0 whitespace-nowrap text-[13px] font-bold tabular-nums lg:text-[14px]">{goalText}</span>

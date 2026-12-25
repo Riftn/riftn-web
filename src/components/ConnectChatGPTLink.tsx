@@ -33,13 +33,13 @@ export function ChatGPTManualSteps() {
     t('connectGuide.chatgpt5'),
   ];
   return (
-    <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5" data-chatgpt-manual>
-      <p className="text-sm font-semibold">{t('connectGuide.chatgptFallback', { defaultValue: "If ChatGPT says it can't load the plugin, add Riftn yourself:" })}</p>
+    <details className="mt-3" data-chatgpt-manual>
+      <summary className="cursor-pointer py-2 text-sm font-semibold">{t('connectGuide.chatgptFallback', { defaultValue: "ChatGPT can't load it? Add Riftn yourself" })}</summary>
       <code className="mt-3 block select-all break-all font-mono text-sm">{MCP_URL}</code>
       <ol className="mt-3 list-inside list-decimal space-y-2 text-sm text-white/80">
         {/* By position: words still loading are all blank, and equal keys left empty steps behind. */}
         {steps.map((step, index) => <li key={index}>{step}</li>)}
       </ol>
-    </div>
+    </details>
   );
 }

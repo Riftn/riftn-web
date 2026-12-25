@@ -381,7 +381,7 @@ function RuleEditor({ rule, onChange }: { rule: LiveRule; onChange: (change: Par
           {rule.actions.map((action, i) => (
             <li key={i} className="rounded-lg bg-zinc-800/50 p-3">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">{t(`liveStudio.rules.actionTypes.${action.type}`)}</span>
+                <span className="text-xs font-semibold text-zinc-400">{t(`liveStudio.rules.actionTypes.${action.type}`)}</span>
                 <button
                   onClick={() => removeAction(i)}
                   aria-label={t('liveStudio.rules.removeAction')}

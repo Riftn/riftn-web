@@ -347,7 +347,7 @@ function TradeSheetMarket({ open, onOpenChange, tokens }: TradeSheetProps) {
         </div>}
 
         {step === 'review' && <div className="space-y-3">
-          <dl className="rounded-xl border border-white/10 bg-white/[0.04] p-4 grid grid-cols-[1fr_auto] gap-y-2.5 text-sm">
+          <dl className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 grid grid-cols-[1fr_auto] gap-y-2.5 text-sm">
             <dt className="text-zinc-400">{t('easyTrade.youSell')}</dt><dd className="text-white text-right"><DhbAmount amount={formatSize(Number(amount))} /></dd>
             <dt className="text-zinc-400">{t('easyTrade.method')}</dt><dd className="text-white text-right">{route === 'list' ? t('easyTrade.methodList', { price: formatPrice(myPrice) }) : t('easyTrade.methodInstant')}</dd>
             <dt className="text-zinc-400">{route === 'list' ? t('easyTrade.ifFilled') : t('easyTrade.youGet')}</dt>

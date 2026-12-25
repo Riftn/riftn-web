@@ -114,8 +114,8 @@ export const DownloadTray = forwardRef<HTMLDivElement, DownloadViewProps>(functi
                   <Check className="dl-ink" width={13} height={13} strokeWidth={2.4} aria-hidden="true" />
                   <span className="dl-ell">
                     {item.bytes
-                      ? t('downloads.savedSize', { size: formatMb(item.bytes), defaultValue: 'Saved to Downloads · {{size}} MB' })
-                      : t('downloads.savedTo', { defaultValue: 'Saved to Downloads' })}
+                      ? t('downloads.savedSize', { size: formatMb(item.bytes), defaultValue: 'Saved to downloads · {{size}} MB' })
+                      : t('downloads.savedTo', { defaultValue: 'Saved to downloads' })}
                   </span>
                 </div>
               </div>
@@ -255,7 +255,7 @@ export const DownloadStrip = forwardRef<HTMLDivElement, DownloadViewProps>(funct
     content = (
       <>
         <Check className="dl-ink" width={15} height={15} strokeWidth={2.4} aria-hidden="true" style={{ position: 'relative', marginLeft: 6, flexShrink: 0 }} />
-        <div className="dl-strip-text dl-ink dl-ell">{t('downloads.savedTo', { defaultValue: 'Saved to Downloads' })}</div>
+        <div className="dl-strip-text dl-ink dl-ell">{t('downloads.savedTo', { defaultValue: 'Saved to downloads' })}</div>
         {openable && onOpen && (
           <button type="button" className="dl-quiet" onClick={() => onOpen(openable)}>{t('downloads.open', { defaultValue: 'Open' })}</button>
         )}
@@ -311,7 +311,7 @@ export function DownloadSheetList({ items, onCancel, onRetry, onOpen }: Pick<Dow
         const at = toPercent(item.failedAt ?? 0);
         const left = timeLeft(item);
         const sub = item.state === 'done'
-          ? (item.bytes ? t('downloads.savedSize', { size: formatMb(item.bytes), defaultValue: 'Saved to Downloads · {{size}} MB' }) : t('downloads.savedTo', { defaultValue: 'Saved to Downloads' }))
+          ? (item.bytes ? t('downloads.savedSize', { size: formatMb(item.bytes), defaultValue: 'Saved to downloads · {{size}} MB' }) : t('downloads.savedTo', { defaultValue: 'Saved to downloads' }))
           : item.state === 'failed'
             ? (at > 0 ? t('downloads.lostAt', { percent: at, defaultValue: 'Connection lost at {{percent}}%' }) : t('downloads.failed', { defaultValue: 'Couldn’t save the video' }))
             : item.state === 'waiting'

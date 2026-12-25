@@ -489,7 +489,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     if (isAuthenticated) menuActions.push({ key: 'reply', icon: menuIcons.reply, label: _copy('copy.c253f451bdd5', { defaultValue: 'Reply' }), onSelect: () => setReplyTo(menuMsg), hint: 'R' });
     if (own && (!menuMsg.message_type || menuMsg.message_type === 'text')) menuActions.push({ key: 'edit', icon: menuIcons.edit, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => startEdit(menuMsg.id), hint: 'E' });
     if (menuMsg.content?.trim() && (!menuMsg.message_type || menuMsg.message_type === 'text')) menuActions.push({
-      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy Text' }), hint: 'C',
+      key: 'copy', icon: menuIcons.copy, label: _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), hint: 'C',
       onSelect: () => { void navigator.clipboard?.writeText(menuMsg.content).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
     });
     if (menuMsg.content?.trim() && (!menuMsg.message_type || menuMsg.message_type === 'text')) menuActions.push(
@@ -501,7 +501,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
       : menuMsg.message_type === 'gif' ? copyableMediaUrl(menuMsg.image_url || menuMsg.content) : null;
     const saveGif = saveGifAction(menuMsg.message_type === 'gif' ? sideMediaUrl : null);
     if (saveGif) menuActions.push(saveGif);
-    if (sideMediaUrl) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy Media' }), onSelect: () => copyMediaWithToast(sideMediaUrl, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
+    if (sideMediaUrl) menuActions.push({ key: 'copy-media', icon: menuIcons.copyMedia, label: _copy('msgMenu.copyMedia', { defaultValue: 'Copy media' }), onSelect: () => copyMediaWithToast(sideMediaUrl, menuMsg.message_type === 'gif' ? 'gif' : 'image', _copy) });
     if (!own && roomId === 'global' && !isAssistantAddress(menuMsg.sender_address) && !staff.includes((menuMsg.sender_address || '').toLowerCase()) && !menuMsg.send_state) menuActions.push({
       key: 'downvote', divided: true, icon: menuIcons.downvote,
       label: menuMsg.downvoted ? _copy('publicChat.removeDownvote', { defaultValue: 'Remove downvote' }) : _copy('publicChat.downvote', { defaultValue: 'Downvote' }),
@@ -627,7 +627,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                             <button type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="font-semibold text-white hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</button>
                             <NameBadge username={ASSISTANT_USERNAME} />
                           </span>
-                          <span className="text-[8px] uppercase tracking-wide px-1 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
+                          <span className="text-[11px] px-1 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
                             AI
                           </span>
                           <span className="text-zinc-600 text-[10px]">{formatTimeAgo(assistantView.at)}</span>

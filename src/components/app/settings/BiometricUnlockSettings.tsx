@@ -320,7 +320,7 @@ export function BiometricUnlockSettings() {
           icon={<Fingerprint />}
           title={_copy("copy.18e709a14cb1", { defaultValue: "Biometric unlock" })}
           description={!biometricAvailable && wraps.length === 0
-            ? _copy('settings.walletPasskeyUnavailable', { defaultValue: 'This browser can’t use a passkey for wallet unlock. Open Riftn in a browser that supports passkeys for wallet unlock, or use your wallet password if you’ve set one.' })
+            ? _copy('settings.walletPasskeyUnavailable', { defaultValue: 'This browser can’t unlock with a fingerprint or face. Use your password or another browser.' })
             : wraps.length === 0
             ? _copy("copy.0d355ddcbf67", { defaultValue: "Unlock your wallet with your fingerprint or face instead of a password" })
             : _copy("copy.b833d24ae4f5", { defaultValue: "Devices with biometric access to this wallet: {{value1}}", value1: wraps.length, value2: wraps.length === 1 ? '' : 's' })}
@@ -334,7 +334,7 @@ export function BiometricUnlockSettings() {
           ) : undefined}
         />
 
-        <p className="pl-8 text-xs text-zinc-500">{_copy('settings.walletNativeDeviceUnlock', { defaultValue: 'Web biometric unlock uses a browser passkey. On iOS and Android, the Riftn app uses the phone’s biometrics or screen lock for wallets stored in the app.' })}</p>
+        
 
         {wraps.length > 0 && (
           <ul className="space-y-2 pl-8">
@@ -382,8 +382,8 @@ export function BiometricUnlockSettings() {
         {!biometricAvailable && wraps.length > 0 && (
           <p className="text-zinc-500 text-xs pl-8">
             {canUseBiometrics
-              ? _copy('settings.walletPasskeyEnrollmentUnavailable', { defaultValue: 'This browser can try a saved wallet passkey. To add a passkey on this device, open Riftn in a browser that supports wallet passkey setup.' })
-              : _copy('settings.walletPasskeyUnavailable', { defaultValue: 'This browser can’t use a passkey for wallet unlock. Open Riftn in a browser that supports passkeys for wallet unlock, or use your wallet password if you’ve set one.' })}
+              ? _copy('settings.walletPasskeyEnrollmentUnavailable', { defaultValue: 'To add a fingerprint or face on this device, open Riftn in another browser.' })
+              : _copy('settings.walletPasskeyUnavailable', { defaultValue: 'This browser can’t unlock with a fingerprint or face. Use your password or another browser.' })}
           </p>
         )}
 

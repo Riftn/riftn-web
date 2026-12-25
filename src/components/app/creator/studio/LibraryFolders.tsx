@@ -47,6 +47,7 @@ export function FolderBar() {
   return (
     <div className="mb-3 flex flex-wrap items-center gap-1.5">
       <button
+        aria-pressed={selected === null}
         type="button"
         onClick={() => selectFolder(null)}
         className={cn('h-8 rounded-lg border px-3 text-[13px] font-medium transition', selected === null ? 'border-white/40 bg-white/20 text-white' : 'border-white/10 bg-white/5 text-white/60 hover:border-white/25 hover:text-white')}

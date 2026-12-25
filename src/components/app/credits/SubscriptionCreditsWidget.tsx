@@ -115,7 +115,7 @@ export function SubscriptionCreditsPill() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={t('credits.canSpend', { defaultValue: 'Can spend {{usd}}', usd: usdFormat(usable.usd ?? usage.left) })}
-        className="flex h-7 items-center gap-1.5 rounded-full bg-white/10 border border-white/10 px-2.5"
+        className="flex h-7 items-center gap-1.5 rounded-lg bg-white/10 border border-white/10 px-2.5"
       >
         {/* One line: what the wallet can spend here, in dollars — Studio
             balance, DHB and every coin a job can be paid with. A coin next to

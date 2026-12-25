@@ -125,12 +125,12 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-4 right-5 z-[1000] flex h-10 items-center gap-2 rounded-full border border-white/15 bg-zinc-950/90 pl-3 pr-4 text-[13px] font-medium text-white/90 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-xl transition hover:border-white/30 hover:bg-white/10"
+        className="fixed bottom-4 right-5 z-[1000] flex h-10 items-center gap-2 rounded-xl border border-white/15 bg-zinc-950/90 pl-3 pr-4 max-md:right-3 max-md:w-10 max-md:justify-center max-md:px-0 text-[13px] font-medium text-white/90 shadow-[0_8px_32px_rgba(0,0,0,0.5)] backdrop-blur-xl transition hover:border-white/30 hover:bg-white/10"
         aria-expanded={open}
       >
         <Sparkles size={14} />
-        <span>{t('creatorFlow.assistant')}</span>
-        <kbd className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] text-white/50">⌘K</kbd>
+        <span className="max-md:sr-only">{t('creatorFlow.assistant')}</span>
+        <kbd data-keys-hint className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] text-white/50">⌘K</kbd>
       </button>
 
       {open && (
@@ -189,7 +189,7 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
                     <button
                       type="button"
                       onClick={() => onUsePrompt(m.content)}
-                      className="mt-1 rounded-full border border-white/15 px-2 py-0.5 text-[10.5px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
+                      className="mt-1 rounded-lg border border-white/15 px-2 py-0.5 text-[10.5px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
                     >
                       {t('creatorFlow.useAsTextNode')}
                     </button>
@@ -236,7 +236,7 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
                 <button
                   type="button"
                   onClick={() => setModelOpen((o) => !o)}
-                  className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white/40 transition hover:bg-white/10 hover:text-white/70"
+                  className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-white/55 transition hover:bg-white/10 hover:text-white/70"
                 >
                   {ASSISTANT_MODELS.find((m) => m.id === model)?.label}
                   <span aria-hidden>▴</span>
@@ -265,7 +265,7 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
                   </div>
                 )}
               </div>
-              <span className="flex items-center gap-2 text-[10px] tracking-wide text-white/25">
+              <span data-keys-hint className="flex items-center gap-2 text-[10px] tracking-wide text-white/25">
                 <kbd className="rounded border border-white/10 bg-white/5 px-1 text-white/40">↵</kbd> {t('creatorFlow.send')}
                 <span>·</span>
                 <kbd className="rounded border border-white/10 bg-white/5 px-1 text-white/40">{_copy("copy.c5b7d0ec4f69", { defaultValue: "ESC" })}</kbd> {t('creatorFlow.close')}

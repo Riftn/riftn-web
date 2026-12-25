@@ -56,7 +56,7 @@ export function NftSpotlight({ items }: { items: SpotlightItem[] }) {
           <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 sm:hidden" style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0))' }} />
         </button>
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 sm:static sm:justify-center sm:gap-3 sm:p-7">
-          <span className="w-fit rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em]" style={{ background: 'rgba(0,0,0,0.62)', border: '1px solid rgba(255,255,255,0.22)', ...ON_ART, backdropFilter: 'blur(8px)' }}>
+          <span className="w-fit rounded-lg px-2.5 py-1 text-[11px] font-semibold" style={{ background: 'rgba(0,0,0,0.62)', border: '1px solid rgba(255,255,255,0.22)', ...ON_ART, backdropFilter: 'blur(8px)' }}>
             {item.price ? t('nftMarket.spotlightForSale', { defaultValue: 'For sale now' }) : t('nftMarket.spotlightNew', { defaultValue: 'Just minted' })}
             {' · '}
             {CHAIN_LABEL[item.chainId] ?? item.chainId}
@@ -68,7 +68,7 @@ export function NftSpotlight({ items }: { items: SpotlightItem[] }) {
             <button
               type="button"
               onClick={item.onOpen}
-              className="rounded-full px-4 py-2 text-[13.5px] font-bold transition-transform active:scale-95"
+              className="rounded-lg px-4 py-2 text-[13.5px] font-bold transition-transform active:scale-95"
               style={{ background: '#fff', color: '#000' }}
             >
               {item.price

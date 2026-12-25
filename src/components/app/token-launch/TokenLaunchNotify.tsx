@@ -90,7 +90,7 @@ export function TokenLaunchNotify({ className, compact }: { className?: string; 
       <span className={cn('mx-auto flex items-center justify-center', compact ? 'mb-3 h-12 w-12' : 'mb-4 h-16 w-16')}>
         <ThemedIcon icon="buy" alt="" className="h-full w-full object-contain" />
       </span>
-      <p data-kit-eyebrow className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+      <p data-kit-eyebrow className="text-xs font-semibold text-zinc-500">
         {t('tokenLaunch.eyebrow')}
       </p>
       <h2 className="mt-1 text-[19px] font-semibold text-white">{t('tokenLaunch.riftTitle')}</h2>

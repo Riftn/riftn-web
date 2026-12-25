@@ -59,7 +59,7 @@ export interface RadioTag {
 // ============================================================================
 
 export const RADIO_GENRES = [
-  { id: 'top', get label() { return _translateCopy("copy.fecfbd745662", { defaultValue: "Top Stations" }); }, tag: '' },
+  { id: 'top', get label() { return _translateCopy("copy.fecfbd745662", { defaultValue: "Top stations" }); }, tag: '' },
   { id: 'lofi', get label() { return _translateCopy("copy.6c4b0016baa4", { defaultValue: "Lo-Fi" }); }, tag: 'lofi' },
   { id: 'pop', get label() { return _translateCopy("copy.4d616d53988e", { defaultValue: "Pop" }); }, tag: 'pop' },
   { id: 'rock', get label() { return _translateCopy("copy.f302f0ea1db5", { defaultValue: "Rock" }); }, tag: 'rock' },

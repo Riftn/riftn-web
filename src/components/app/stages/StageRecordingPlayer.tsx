@@ -183,7 +183,7 @@ export function StageRecordingPlayer({
           onSeek={seek}
         />
         {isLoaded && timeLeft && (
-          <span className="text-[10px] text-white/50 font-mono shrink-0 w-10 text-right">
+          <span className="text-[10px] text-white/50 tabular-nums shrink-0 w-10 text-right">
             {timeLeft}
           </span>
         )}

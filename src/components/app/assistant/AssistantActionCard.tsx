@@ -380,7 +380,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
             type="button"
             onClick={cancel}
             disabled={busy}
-            className="h-9 px-4 rounded-full border border-white/15 text-sm text-white/80 hover:bg-white/10 disabled:opacity-60"
+            className="h-9 px-4 rounded-lg border border-white/15 text-sm text-white/80 hover:bg-white/10 disabled:opacity-60"
           >
             {t('assistantCards.cancel', { defaultValue: 'Not now' })}
           </button>

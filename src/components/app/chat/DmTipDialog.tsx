@@ -229,7 +229,7 @@ export function DmTipDialog({
       <DrawerContent scrollable column glass className="px-4 pb-6">
         <DrawerHeader className="pb-3">
           <DrawerTitle className="text-white text-lg flex items-center justify-center gap-2">
-            <Gem className="w-5 h-5 text-white" />{_copy("copy.f3b690653334", { defaultValue: "Send Tip" })}</DrawerTitle>
+            <Gem className="w-5 h-5 text-white" />{_copy("copy.f3b690653334", { defaultValue: "Send tip" })}</DrawerTitle>
           {recipientName && (
             <p className="text-white/60 text-sm mt-1">{_copy("copy.ded08bf9c1f0", { defaultValue: "Tip {{value1}}", value1: recipientName })}
             </p>

@@ -246,13 +246,14 @@ export default function LaunchpadCreatePage() {
             )}
 
             <div className="flex items-center justify-between pt-2 gap-3">
-              <LiquidGlassBubble2
-                label={t('launchpad.back')}
-                icon={<ChevronLeft className="h-4 w-4" />}
-                onClick={() => setStep(s => Math.max(1, s - 1))}
-                disabled={step === 1}
-                width="90px"
-              />
+              {step > 1 ? (
+                <LiquidGlassBubble2
+                  label={t('launchpad.back')}
+                  icon={<ChevronLeft className="h-4 w-4" />}
+                  onClick={() => setStep(s => Math.max(1, s - 1))}
+                  width="90px"
+                />
+              ) : <span />}
               {step < 3
                 ? <LiquidGlassBubble2
                     label={t('launchpad.next')}
@@ -289,7 +290,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <label className="text-[11px] uppercase text-white/50">{label}</label>
+        <label className="text-xs text-white/50">{label}</label>
         {hint && <span className="text-[10px] text-white/30">{hint}</span>}
       </div>
       {children}

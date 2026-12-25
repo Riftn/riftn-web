@@ -197,7 +197,7 @@ export function FractionEarnings() {
           <DhbAmount amount={`−${money(Number(out.paid), locale)}`} />
         </Line>
         <KitButton variant="quiet" className="mt-2 w-full" onClick={() => navigate('/app/earnings')}>
-          {t('fractions.earnOpenPage', { defaultValue: 'Open Earnings page' })}
+          {t('fractions.earnOpenPage', { defaultValue: 'Open earnings page' })}
         </KitButton>
       </section>
       <section>

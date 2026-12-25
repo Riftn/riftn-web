@@ -41,7 +41,6 @@ export function StitchPolicySetting() {
       icon={<Scissors />}
       anchor="allow-stitches"
       title={title}
-      info={t('remixLinks.stitch.allowDesc', 'Who can use up to 5 seconds of your videos in their own. You can change it per post too.')}
       action={
         <SettingDrawerSelect
           value={save.variables ?? data?.settings.stitch.account ?? 'everyone'}

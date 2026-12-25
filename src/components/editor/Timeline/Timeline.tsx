@@ -921,7 +921,7 @@ function TransitionHandle({ clip }: { clip: Clip }) {
       >
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-white/70">{_copy("copy.2fe70464aadf", { defaultValue: "Transition" })}</span>
+            <span className="text-xs font-semibold text-white/70">{_copy("copy.2fe70464aadf", { defaultValue: "Transition" })}</span>
             {tr && (
               <button
                 onClick={() => setClipTransition(clip.id, null)}

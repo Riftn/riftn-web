@@ -188,6 +188,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
   }, [storageKey]);
   const canEdit = !!storageKey && visibility?.key === storageKey;
   const hidden = new Set(canEdit ? visibility.hidden : []);
+  const editable = canEdit && !manage && items.length > 0;
   const toggle = (id: string) => {
     const next = new Set(hidden);
     if (next.has(id)) next.delete(id);
@@ -278,18 +279,15 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
           <MarketChip on={onHidden} count={items.filter((n) => hidden.has(assetId(n))).length} onClick={() => setList('hidden')}>{t('fractions.ownHidden', { defaultValue: 'Hidden' })}</MarketChip>
         </ChipRow>
       ) : null}
-      {canEdit && !manage && items.length > 0 ? (
-        <div className="flex items-center justify-between gap-2 px-1 text-sm">
-          <span>{t("wallet.title")}</span>
-          <KitButton variant="quiet" onClick={() => setEditing(!editing)}>{editing ? t("common.done") : t("common.edit")}</KitButton>
-        </div>
-      ) : null}
-      {split ? (
-        <ChipRow>
+      {split || editable ? (
+        <div className="flex items-center justify-between gap-2">
+        {split ? <ChipRow>
           <MarketChip on={kind === 'all'} count={nftCount + fractionCount} onClick={() => setKind('all')}>{t('collected.all', { defaultValue: 'All' })}</MarketChip>
           <MarketChip on={kind === 'nfts'} count={nftCount} onClick={() => setKind('nfts')}>{t('collected.walletTitle', { defaultValue: 'NFTs' })}</MarketChip>
           <MarketChip on={kind === 'fractions'} count={fractionCount} onClick={() => setKind('fractions')}>{t('fractions.title', { defaultValue: 'Fractions' })}</MarketChip>
-        </ChipRow>
+        </ChipRow> : <span />}
+        {editable ? <KitButton variant="quiet" className="shrink-0" onClick={() => setEditing(!editing)}>{editing ? t("common.done") : t("common.edit")}</KitButton> : null}
+        </div>
       ) : null}
       {chainsHeld.length > 1 && !manage ? (
         <GlowTabs

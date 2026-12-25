@@ -160,7 +160,7 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
             {isPPV ? <Ticket className="w-5 h-5 text-white" /> : <Lock className="w-5 h-5 text-white" />}
           </div>
           <p className="text-white font-semibold text-xs">
-            {isPPV ? _copy("copy.48e072480fc5", { defaultValue: "Pay-Per-View Content" }) : _copy("copy.e8315b2fde86", { defaultValue: "Locked Content" })}
+            {isPPV ? _copy("copy.48e072480fc5", { defaultValue: "Pay-per-view content" }) : _copy("copy.e8315b2fde86", { defaultValue: "Locked content" })}
           </p>
         </div>
       )}
@@ -387,7 +387,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
         </div>
 
         {/* Text content */}
-        {quotedPost.articleBody && <span className="mb-1 block text-xs font-semibold uppercase tracking-widest text-white/60">{_copy("copy.29d94922512b", { defaultValue: "Article" })}</span>}
+        {quotedPost.articleBody && <span className="mb-1 block text-xs font-semibold text-white/60">{_copy("copy.29d94922512b", { defaultValue: "Article" })}</span>}
         {quotedPost.articleBody && quotedPost.name?.trim() && <h3 className="text-lg font-semibold text-white">{quotedPost.name}</h3>}
         {content && (
           <p className={`text-base leading-6 text-foreground whitespace-pre-wrap break-words${compact ? ' line-clamp-3' : ''}`}>{content}</p>

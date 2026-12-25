@@ -6,7 +6,6 @@ import Wallet from "@/components/ui/cut-icons/wallet";
 import ImagesIcon from "@/components/ui/cut-icons/images";
 import Gift from "@/components/ui/cut-icons/gifts";
 import Ban from "@/components/ui/cut-icons/blocked";
-import LayoutDashboard from "@/components/ui/cut-icons/command";
 import ShieldCheck from "@/components/ui/cut-icons/security";
 import Flag from "@/components/ui/cut-icons/report";
 
@@ -17,7 +16,6 @@ import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { openDmDock } from '@/hooks/use-dm-dock';
 import { useTranslation } from 'react-i18next';
-import { DISPLAY_WALLET_OVERRIDES } from './ProfileConstants';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import { LendBadgeRows } from './LendBadgeRows';
 import { ProfileMuteButton } from './ProfileMuteButton';
@@ -120,22 +118,22 @@ export function ProfileOptionsContent({
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col">
       {!isViewingOwnProfile && !isBlocked && <AskAiMenuRow onClick={() => setAskingAi(true)} />}
       <button
         onClick={handleCopyProfileUrl}
-        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left"
+        className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
       >
-        <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+        <div className="w-8 h-8 flex items-center justify-center">
           <Copy className="w-4 h-4 text-white" />
         </div>
         <span className="text-white font-medium">{t('profileOptions.copyProfileUrl')}</span>
       </button>
       <button
         onClick={handleCopyUsername}
-        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left"
+        className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
       >
-        <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+        <div className="w-8 h-8 flex items-center justify-center">
           <AtSign className="w-4 h-4 text-white" />
         </div>
         <span className="text-white font-medium">{t('profileOptions.copyUsername')}</span>
@@ -143,9 +141,9 @@ export function ProfileOptionsContent({
       {!profile.isPrivate && (
         <button
           onClick={handleCopyRssFeed}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left"
+          className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
         >
-          <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+          <div className="w-8 h-8 flex items-center justify-center">
             <Rss className="w-4 h-4 text-white" />
           </div>
           <span className="text-white font-medium">{t('profileOptions.copyRssFeed')}</span>
@@ -157,9 +155,9 @@ export function ProfileOptionsContent({
             setShareSheetOpen(false);
             navigate('/app/wallet');
           }}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left"
+          className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
         >
-          <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+          <div className="w-8 h-8 flex items-center justify-center">
             <Wallet className="w-4 h-4 text-white" />
           </div>
           <span className="text-white font-medium">{t('profileOptions.openWallet')}</span>
@@ -171,9 +169,9 @@ export function ProfileOptionsContent({
             setShareSheetOpen(false);
             onPostBackground();
           }}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left"
+          className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
         >
-          <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+          <div className="w-8 h-8 flex items-center justify-center">
             <ImagesIcon className="w-4 h-4 text-white" />
           </div>
           <span className="text-white font-medium">{t('postBg.title', 'Post background')}</span>
@@ -188,9 +186,9 @@ export function ProfileOptionsContent({
                   setShareSheetOpen(false);
                   openDmDock({ address: profile.walletAddress, username: profile.handle?.replace('@', '') });
                 }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left"
+                className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-8 h-8 flex items-center justify-center">
                   <MessageCircle className="w-4 h-4 text-white" />
                 </div>
                 <span className="text-white font-medium">{t('profileOptions.message')}</span>
@@ -198,9 +196,9 @@ export function ProfileOptionsContent({
               {onTip && (
                 <button
                   onClick={() => { setShareSheetOpen(false); onTip(); }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left"
+                  className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                  <div className="w-8 h-8 flex items-center justify-center">
                     <Gift className="w-4 h-4 text-white" />
                   </div>
                   <span className="text-white font-medium">{t('profileOptions.sendTip')}</span>
@@ -208,9 +206,9 @@ export function ProfileOptionsContent({
               )}
               <button
                 onClick={onMakeOffer}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left"
+                className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-8 h-8 flex items-center justify-center">
                   <Handshake className="w-4 h-4 text-white" />
                 </div>
                 <span className="text-white font-medium">{t('profileOptions.makeOffer')}</span>
@@ -218,9 +216,9 @@ export function ProfileOptionsContent({
               {profile.walletAddress && (
                 <button
                   onClick={() => setLendingBadge(true)}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left"
+                  className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+                  <div className="w-8 h-8 flex items-center justify-center">
                     <Award className="w-4 h-4 text-white" />
                   </div>
                   <span className="text-white font-medium">{t('settings.badgeDelegation')}</span>
@@ -230,9 +228,9 @@ export function ProfileOptionsContent({
               {isFollowing && (
                 <button
                   onClick={handleUnfollow}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-red-500/10 backdrop-blur-md border border-red-500/20 hover:bg-red-500/20 active:scale-[0.98] transition-[background-color,transform] text-left"
+                  className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-red-500/10 transition-colors text-left"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-red-500/20 backdrop-blur-sm flex items-center justify-center">
+                  <div className="w-8 h-8 flex items-center justify-center">
                     <UserMinus className="w-4 h-4 text-red-400" />
                   </div>
                   <span className="text-red-400 font-medium">{t('profileOptions.unfollow')}</span>
@@ -243,21 +241,21 @@ export function ProfileOptionsContent({
               {/* Report User */}
               <button
                 onClick={() => { setShareSheetOpen(false); setReportModalOpen(true); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-red-500/10 backdrop-blur-md border border-red-500/20 hover:bg-red-500/20 active:scale-[0.98] transition-[background-color,transform] text-left"
+                className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-red-500/10 transition-colors text-left"
               >
-                <div className="w-8 h-8 rounded-xl bg-red-500/20 backdrop-blur-sm flex items-center justify-center">
+                <div className="w-8 h-8 flex items-center justify-center">
                   <Flag className="w-4 h-4 text-red-400" />
                 </div>
-                <span className="text-red-400 font-medium">{_copy("copy.ae89cfa0886b", { defaultValue: "Report User" })}</span>
+                <span className="text-red-400 font-medium">{_copy("copy.ae89cfa0886b", { defaultValue: "Report user" })}</span>
               </button>
             </>
           )}
           <button
             onClick={onBlockClick}
             disabled={isBlockLoading}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-red-500/10 backdrop-blur-md border border-red-500/20 hover:bg-red-500/20 active:scale-[0.98] transition-[background-color,transform] text-left disabled:opacity-50"
+            className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-red-500/10 transition-colors text-left disabled:opacity-50"
           >
-            <div className="w-8 h-8 rounded-xl bg-red-500/20 backdrop-blur-sm flex items-center justify-center">
+            <div className="w-8 h-8 flex items-center justify-center">
               {isBlockLoading ? (
                 <Loader2 className="w-4 h-4 text-red-400 animate-spin" />
               ) : isBlocked ? (

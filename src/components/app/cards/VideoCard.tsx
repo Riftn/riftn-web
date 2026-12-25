@@ -1,6 +1,5 @@
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
-import { ppvTokenLabel } from '@/lib/token-label';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment, getStreamMomentTokenId } from '@/lib/moment-share';
 import { canScreenshotPost } from '@/lib/post-shot';
@@ -75,7 +74,7 @@ const SegmentMarkerDrawer = lazy(() =>
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { useQueryClient } from '@tanstack/react-query';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
-import { ListPlus, Clock, Zap, Ticket, Star, Code } from "lucide-react";
+import { Zap, Ticket, Star, Code } from "lucide-react";
 import { VideoSetControls, useSideSwipe, useVideoSetIndex } from "@/features/post/components/VideoSetControls";
 import { videoSlideSource } from "@/features/post/lib/video-slide";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
@@ -102,7 +101,6 @@ import { CastMenuItem } from './CastMenuItem';
 import Play from "@/components/ui/cut-icons/play";
 import Pause from "@/components/ui/cut-icons/pause";
 import MessageCircle from "@/components/ui/cut-icons/messages";
-import MessageSquare from "@/components/ui/cut-icons/messages";
 import Gem from "@/components/ui/cut-icons/diamond";
 import Repeat from "@/components/ui/cut-icons/repost";
 import X from "@/components/ui/cut-icons/close";
@@ -111,9 +109,6 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useFeedSuperpowers } from '@/contexts/FeedSuperpowersContext';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import dehubCoin from '@/assets/dehub-coin.png';
-import ppvTicketIcon from '@/assets/ppv-ticket-icon.png';
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { CardHeader } from './CardHeader';
@@ -642,9 +637,6 @@ function MobileCreatorInfo({
               <Suspense fallback={null}>
                 <BountyClaimActions tokenId={tokenId || ''} open={showBountyDrawer} />
               </Suspense>
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.bountyDescription')}
-              </p>
             </div>
           </DrawerContent>
         </Drawer>
@@ -2888,7 +2880,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
 
         {feedWatch && (
           <WatchDiscussion open={!feedRoomClosed} streamKey={video.isLivePost ? `video:${video.id}` : undefined} inlineOnly
-            label={video.isLivePost ? t("copy.c4ea7311107b", "Live Chat") : t('postInfo.comments')}>
+            label={video.isLivePost ? t("copy.c4ea7311107b", "Live chat") : t('postInfo.comments')}>
             {feedRoomMounted && feedRoom}
           </WatchDiscussion>
         )}
@@ -3185,7 +3177,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               <div data-keep-dark className="w-16 h-16 rounded-2xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 mb-3">
                 <Lock className="h-7 w-7 text-white" />
               </div>
-              <p className="text-white font-semibold text-sm mb-1">{_copy("copy.490f4babbf34", { defaultValue: "Holdings Required" })}</p>
+              <p className="text-white font-semibold text-sm mb-1">{_copy("copy.490f4babbf34", { defaultValue: "Holdings required" })}</p>
               <p className="text-white/70 text-xs">{_copy("copy.5ec168a82232", { defaultValue: "Must be holding " })}<DhbAmount amount={formatCompact(Number(video.lockedPrice))} currency={video.lockedCurrency} />
               </p>
             </div>
@@ -3213,11 +3205,9 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 <Gift className="h-7 w-7 text-white" />
               </div>
               <p className="text-white font-semibold text-sm mb-1">{t('drawers.bountyTitle')}</p>
-              <p className="text-white/70 text-xs">
-                {video.bountyAmount && video.bountyAmount > 0 
-                  ? <DhbAmount amount={formatCompact(video.bountyAmount)} currency={video.bountyCurrency} />
-                  : t('drawers.bountyDescription')}
-              </p>
+              {video.bountyAmount && video.bountyAmount > 0 ? (
+                <p className="text-white/70 text-xs"><DhbAmount amount={formatCompact(video.bountyAmount)} currency={video.bountyCurrency} /></p>
+              ) : null}
             </div>
           </>
         ) : (
@@ -4173,12 +4163,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                 <Gem className="w-5 h-5" /> {t('postOptions.sendTip')}
               </button>
             )}
-            <button className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
-              <ListPlus className="w-5 h-5" /> {t('postOptions.queue')}
-            </button>
-            <button className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
-              <Clock className="w-5 h-5" /> {t('postOptions.watchList')}
-            </button>
             {!video.isAudio && (
               <button
                 onClick={() => { setShowOptionsDrawer(false); setSegmentDrawerMounted(true); }}
@@ -4441,9 +4425,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                   </div>
                 </div>
               )}
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.bountyDescription')}
-              </p>
               {/* Close / View action buttons */}
               <Suspense fallback={null}>
                 <BountyClaimActions tokenId={video.id} open={showBountyDrawer} />

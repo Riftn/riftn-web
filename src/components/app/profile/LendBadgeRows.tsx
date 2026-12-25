@@ -111,7 +111,7 @@ export function LendBadgeRows({ address, handle, onBack, onDone }: LendBadgeRows
 
           {grantableTiers.length > 1 && (
             <div className="px-3 pb-1">
-              <p className="pb-2 text-xs uppercase tracking-wide text-white/40">
+              <p className="pb-2 text-xs text-white/55">
                 {t('settings.badgeDelegationPickTier')}
               </p>
               <div
@@ -154,9 +154,9 @@ export function LendBadgeRows({ address, handle, onBack, onDone }: LendBadgeRows
                 )
               }
               disabled={grant.isPending}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 active:scale-[0.98] transition-[background-color,transform] text-left disabled:opacity-50"
+              className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left disabled:opacity-50"
             >
-              <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
+              <div className="w-8 h-8 flex items-center justify-center">
                 {grant.isPending ? (
                   <Loader2 className="w-4 h-4 text-white animate-spin" />
                 ) : (

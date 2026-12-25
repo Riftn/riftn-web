@@ -146,7 +146,7 @@ function SortFilterSection({ selected, onSelect }: { selected: SortOption; onSel
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.sort')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.sort')}</span>
       <div className="relative">
         <GlassFilterRow
           items={SORT_OPTIONS.map((o) => ({ key: o.label, label: t(o.labelKey, o.label) }))}
@@ -162,7 +162,7 @@ function DurationFilterSection({ selected, onSelect }: { selected: DurationFilte
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.duration')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.duration')}</span>
       <div className="relative">
         <GlassFilterRow
           items={DURATION_FILTERS.map((o) => ({ key: o.label, label: o.label === 'Any' ? t('filters.any') : o.label }))}
@@ -215,7 +215,7 @@ function CategoryFilterSection({
   if (isLoading) {
     return (
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.category')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.category')}</span>
         <div className="flex items-center justify-center py-3">
           <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
           <span className="text-xs text-zinc-500 ml-2">{_copy("copy.d3cf16ece088", { defaultValue: "Loading categories..." })}</span>
@@ -226,7 +226,7 @@ function CategoryFilterSection({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.category')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.category')}</span>
       <input
         type="search"
         value={search}
@@ -285,7 +285,7 @@ function UploadDateFilterSection({ selected, onSelect }: { selected: DateFilterO
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.uploadDate')}</span>
       <div className="relative">
         <GlassFilterRow
           items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.label, label: o.value === 'all' ? t('filters.all') : o.label }))}

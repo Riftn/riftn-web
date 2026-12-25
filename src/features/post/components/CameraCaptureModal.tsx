@@ -406,7 +406,7 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
                 className="flex-1 h-14 rounded-xl bg-white/10 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 flex items-center justify-center gap-2 hover:bg-white/20 transition-all"
               >
                 {exporting ? <Loader2 className="w-5 h-5 text-white animate-spin" /> : <Check className="w-5 h-5 text-white" />}
-                <span className="text-white font-medium">{_copy("copy.30be3ea2fb19", { defaultValue: "Use Video" })}</span>
+                <span className="text-white font-medium">{_copy("copy.30be3ea2fb19", { defaultValue: "Use video" })}</span>
               </button>
             </div>
           )}

@@ -22,6 +22,7 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
+import { CharCount } from '@/components/ui/CharCount';
 import { Textarea } from '@/components/ui/textarea';
 import { appealModerationDecision } from '@/lib/api/dehub';
 
@@ -103,7 +104,7 @@ export function AppealDrawer({
           <p className="text-xs text-zinc-500 text-right">
             {trimmed.length < MIN_REASON
               ? _copy("copy.1c6c54160ae0", { defaultValue: "{{value1}} more characters", value1: MIN_REASON - trimmed.length })
-              : `${reason.length}/${MAX_REASON}`}
+              : <CharCount length={reason.length} max={MAX_REASON} />}
           </p>
 
           <div className="flex gap-3 pt-1">
@@ -117,7 +118,7 @@ export function AppealDrawer({
               {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}{_copy("copy.13f597e9b138", { defaultValue: "Send appeal" })}</Button>
           </div>
 
-          <p className="text-[11px] text-zinc-500">{_copy("copy.2d129229aa3c", { defaultValue: "You get a reference number, and the answer comes back here. One appeal per decision. Sending again shows you the first one." })}</p>
+          <p className="text-[11px] text-zinc-500">{_copy("copy.2d129229aa3c", { defaultValue: "You get a reference number and the answer comes back here. One appeal per decision." })}</p>
         </div>
       </DrawerContent>
     </Drawer>

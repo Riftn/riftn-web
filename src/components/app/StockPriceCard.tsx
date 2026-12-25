@@ -52,7 +52,7 @@ function StatRow({ label, value, color }: { label: string; value: string; color?
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <p className="text-zinc-500 text-[10px] uppercase tracking-wider mb-1">{children}</p>;
+  return <p className="text-zinc-500 text-xs mb-1">{children}</p>;
 }
 
 export function StockPriceCard({ data }: StockPriceCardProps) {
@@ -94,7 +94,7 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-white font-bold text-lg">${data.symbol}</span>
-              <span className="text-zinc-500 text-xs uppercase bg-zinc-700/50 px-1.5 py-0.5 rounded">
+              <span className="text-zinc-500 text-xs bg-zinc-700/50 px-1.5 py-0.5 rounded">
                 {data.exchangeShort || data.exchange}
               </span>
               <span className="text-emerald-400 text-xs bg-emerald-400/10 px-1.5 py-0.5 rounded font-medium">
@@ -174,7 +174,7 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
       <div className="px-4 py-3 flex items-center gap-4 text-xs border-t border-zinc-700/50">
         {data.marketCap && (
           <div>
-            <span className="text-zinc-500">{_copy("copy.fb25999766b1", { defaultValue: "Market Cap" })}</span>
+            <span className="text-zinc-500">{_copy("copy.fb25999766b1", { defaultValue: "Market cap" })}</span>
             <p className="text-white font-medium">{formatCompact(data.marketCap, data.currency)}</p>
           </div>
         )}
@@ -186,7 +186,7 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
         )}
         {data.dayHigh != null && data.dayLow != null && (
           <div>
-            <span className="text-zinc-500">{_copy("copy.de596950e758", { defaultValue: "Day Range" })}</span>
+            <span className="text-zinc-500">{_copy("copy.de596950e758", { defaultValue: "Day range" })}</span>
             <p className="text-white font-medium">
               {formatPrice(data.dayLow, data.currency)} – {formatPrice(data.dayHigh, data.currency)}
             </p>
@@ -214,11 +214,11 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
               {/* 52-Week Range */}
               {(data.fiftyTwoWeekHigh != null || data.fiftyTwoWeekLow != null) && (
                 <div className="px-4 py-3 border-b border-zinc-700/30">
-                  <SectionTitle>{_copy("copy.c4ffe5737502", { defaultValue: "52-Week Range" })}</SectionTitle>
+                  <SectionTitle>{_copy("copy.c4ffe5737502", { defaultValue: "52-week range" })}</SectionTitle>
                   {data.fiftyTwoWeekLow != null && data.fiftyTwoWeekHigh != null && (
                     <>
-                      <StatRow label={_copy("copy.736e32671628", { defaultValue: "52W Low" })} value={formatPrice(data.fiftyTwoWeekLow, data.currency)} />
-                      <StatRow label={_copy("copy.bf370792fe48", { defaultValue: "52W High" })} value={formatPrice(data.fiftyTwoWeekHigh, data.currency)} />
+                      <StatRow label={_copy("copy.736e32671628", { defaultValue: "52W low" })} value={formatPrice(data.fiftyTwoWeekLow, data.currency)} />
+                      <StatRow label={_copy("copy.bf370792fe48", { defaultValue: "52W high" })} value={formatPrice(data.fiftyTwoWeekHigh, data.currency)} />
                       {data.price != null && (
                         <div className="mt-2">
                           <div className="w-full h-1.5 rounded-full bg-zinc-700/50 overflow-hidden relative">
@@ -245,19 +245,19 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
                 <div className="px-4 py-3 border-b border-zinc-700/30">
                   <SectionTitle>{_copy("copy.c49d9c4f4572", { defaultValue: "Valuation" })}</SectionTitle>
                   {data.trailingPE != null && <StatRow label={_copy("copy.46f50f3107ee", { defaultValue: "P/E (TTM)" })} value={data.trailingPE.toFixed(2)} />}
-                  {data.forwardPE != null && <StatRow label={_copy("copy.0a5d0f8bb70a", { defaultValue: "P/E (Forward)" })} value={data.forwardPE.toFixed(2)} />}
+                  {data.forwardPE != null && <StatRow label={_copy("copy.0a5d0f8bb70a", { defaultValue: "P/E (forward)" })} value={data.forwardPE.toFixed(2)} />}
                   {data.epsTrailingTwelveMonths != null && <StatRow label={_copy("copy.c0d4c5406f01", { defaultValue: "EPS (TTM)" })} value={formatPrice(data.epsTrailingTwelveMonths, data.currency)} />}
-                  {data.epsForward != null && <StatRow label={_copy("copy.48a2d44bf2c8", { defaultValue: "EPS (Forward)" })} value={formatPrice(data.epsForward, data.currency)} />}
-                  {data.epsCurrentYear != null && <StatRow label={_copy("copy.b92727206967", { defaultValue: "EPS (Current Year)" })} value={formatPrice(data.epsCurrentYear, data.currency)} />}
+                  {data.epsForward != null && <StatRow label={_copy("copy.48a2d44bf2c8", { defaultValue: "EPS (forward)" })} value={formatPrice(data.epsForward, data.currency)} />}
+                  {data.epsCurrentYear != null && <StatRow label={_copy("copy.b92727206967", { defaultValue: "EPS (current year)" })} value={formatPrice(data.epsCurrentYear, data.currency)} />}
                   {data.priceToBook != null && <StatRow label={_copy("copy.9675a5615bbe", { defaultValue: "Price/Book" })} value={data.priceToBook.toFixed(2)} />}
-                  {data.bookValue != null && <StatRow label={_copy("copy.80bff5300130", { defaultValue: "Book Value" })} value={formatPrice(data.bookValue, data.currency)} />}
+                  {data.bookValue != null && <StatRow label={_copy("copy.80bff5300130", { defaultValue: "Book value" })} value={formatPrice(data.bookValue, data.currency)} />}
                 </div>
               )}
 
               {/* Moving Averages */}
               {(data.fiftyDayAverage != null || data.twoHundredDayAverage != null) && (
                 <div className="px-4 py-3 border-b border-zinc-700/30">
-                  <SectionTitle>{_copy("copy.50710864a072", { defaultValue: "Moving Averages" })}</SectionTitle>
+                  <SectionTitle>{_copy("copy.50710864a072", { defaultValue: "Moving averages" })}</SectionTitle>
                   {data.fiftyDayAverage != null && (
                     <StatRow
                       label={_copy("copy.e6163204f9b0", { defaultValue: "50-Day MA" })}
@@ -277,10 +277,10 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
               {(data.dividendRate != null || data.dividendYield != null) && (
                 <div className="px-4 py-3 border-b border-zinc-700/30">
                   <SectionTitle>{_copy("copy.6e0b22a7cbc0", { defaultValue: "Dividends" })}</SectionTitle>
-                  {data.dividendRate != null && <StatRow label={_copy("copy.9031bdeee7ac", { defaultValue: "Annual Dividend" })} value={formatPrice(data.dividendRate, data.currency)} />}
-                  {data.dividendYield != null && <StatRow label={_copy("copy.b43b86317a9e", { defaultValue: "Dividend Yield" })} value={`${(data.dividendYield * 100).toFixed(2)}%`} />}
+                  {data.dividendRate != null && <StatRow label={_copy("copy.9031bdeee7ac", { defaultValue: "Annual dividend" })} value={formatPrice(data.dividendRate, data.currency)} />}
+                  {data.dividendYield != null && <StatRow label={_copy("copy.b43b86317a9e", { defaultValue: "Dividend yield" })} value={`${(data.dividendYield * 100).toFixed(2)}%`} />}
                   {data.exDividendDate != null && (
-                    <StatRow label={_copy("copy.0e3909f00cbc", { defaultValue: "Ex-Dividend Date" })} value={new Date(data.exDividendDate * 1000).toLocaleDateString()} />
+                    <StatRow label={_copy("copy.0e3909f00cbc", { defaultValue: "Ex-dividend date" })} value={new Date(data.exDividendDate * 1000).toLocaleDateString()} />
                   )}
                 </div>
               )}
@@ -288,19 +288,19 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
               {/* Analyst Ratings */}
               {(data.targetMeanPrice != null || recommendationLabel) && (
                 <div className="px-4 py-3 border-b border-zinc-700/30">
-                  <SectionTitle>{_copy("copy.1d35f42dc8cc", { defaultValue: "Analyst Consensus" })}</SectionTitle>
+                  <SectionTitle>{_copy("copy.1d35f42dc8cc", { defaultValue: "Analyst consensus" })}</SectionTitle>
                   {recommendationLabel && (
                     <StatRow label={_copy("copy.9f29530464f7", { defaultValue: "Rating" })} value={recommendationLabel} color={recommendationColor} />
                   )}
                   {data.recommendationMean != null && (
-                    <StatRow label={_copy("copy.8c3a7bb39f68", { defaultValue: "Mean Score" })} value={`${data.recommendationMean.toFixed(1)} / 5`} />
+                    <StatRow label={_copy("copy.8c3a7bb39f68", { defaultValue: "Mean score" })} value={`${data.recommendationMean.toFixed(1)} / 5`} />
                   )}
                   {data.numberOfAnalystOpinions != null && (
                     <StatRow label={_copy("copy.08bdc351bbbe", { defaultValue: "# Analysts" })} value={data.numberOfAnalystOpinions.toString()} />
                   )}
-                  {data.targetMeanPrice != null && <StatRow label={_copy("copy.82d4f829bf92", { defaultValue: "Target (Mean)" })} value={formatPrice(data.targetMeanPrice, data.currency)} />}
-                  {data.targetHighPrice != null && <StatRow label={_copy("copy.4d27a5eacc4f", { defaultValue: "Target (High)" })} value={formatPrice(data.targetHighPrice, data.currency)} />}
-                  {data.targetLowPrice != null && <StatRow label={_copy("copy.a8a5dae56867", { defaultValue: "Target (Low)" })} value={formatPrice(data.targetLowPrice, data.currency)} />}
+                  {data.targetMeanPrice != null && <StatRow label={_copy("copy.82d4f829bf92", { defaultValue: "Target (mean)" })} value={formatPrice(data.targetMeanPrice, data.currency)} />}
+                  {data.targetHighPrice != null && <StatRow label={_copy("copy.4d27a5eacc4f", { defaultValue: "Target (high)" })} value={formatPrice(data.targetHighPrice, data.currency)} />}
+                  {data.targetLowPrice != null && <StatRow label={_copy("copy.a8a5dae56867", { defaultValue: "Target (low)" })} value={formatPrice(data.targetLowPrice, data.currency)} />}
                 </div>
               )}
 
@@ -308,32 +308,32 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
               {(data.sharesOutstanding != null || data.floatShares != null || data.shortRatio != null) && (
                 <div className="px-4 py-3 border-b border-zinc-700/30">
                   <SectionTitle>{_copy("copy.d4ea333d8b1f", { defaultValue: "Shares" })}</SectionTitle>
-                  {data.sharesOutstanding != null && <StatRow label={_copy("copy.186b466bdd3b", { defaultValue: "Shares Outstanding" })} value={formatNumber(data.sharesOutstanding)} />}
+                  {data.sharesOutstanding != null && <StatRow label={_copy("copy.186b466bdd3b", { defaultValue: "Shares outstanding" })} value={formatNumber(data.sharesOutstanding)} />}
                   {data.floatShares != null && <StatRow label={_copy("copy.1a693c00c40c", { defaultValue: "Float" })} value={formatNumber(data.floatShares)} />}
-                  {data.shortRatio != null && <StatRow label={_copy("copy.8d6091fdfacb", { defaultValue: "Short Ratio" })} value={data.shortRatio.toFixed(2)} />}
-                  {data.shortPercentOfFloat != null && <StatRow label={_copy("copy.be39cd4d55e6", { defaultValue: "Short % of Float" })} value={`${(data.shortPercentOfFloat * 100).toFixed(2)}%`} />}
+                  {data.shortRatio != null && <StatRow label={_copy("copy.8d6091fdfacb", { defaultValue: "Short ratio" })} value={data.shortRatio.toFixed(2)} />}
+                  {data.shortPercentOfFloat != null && <StatRow label={_copy("copy.be39cd4d55e6", { defaultValue: "Short % of float" })} value={`${(data.shortPercentOfFloat * 100).toFixed(2)}%`} />}
                 </div>
               )}
 
               {/* Trading */}
               <div className="px-4 py-3 border-b border-zinc-700/30">
                 <SectionTitle>{_copy("copy.fde20a1b4621", { defaultValue: "Trading" })}</SectionTitle>
-                <StatRow label={_copy("copy.a9688779c0b8", { defaultValue: "Previous Close" })} value={data.previousClose != null ? formatPrice(data.previousClose, data.currency) : '—'} />
+                <StatRow label={_copy("copy.a9688779c0b8", { defaultValue: "Previous close" })} value={data.previousClose != null ? formatPrice(data.previousClose, data.currency) : '—'} />
                 {data.change24h != null && (
                   <StatRow
-                    label={_copy("copy.406474c2483b", { defaultValue: "Change (Absolute)" })}
+                    label={_copy("copy.406474c2483b", { defaultValue: "Change (absolute)" })}
                     value={`${data.change24h >= 0 ? '+' : ''}${formatPrice(data.change24h, data.currency)}`}
                     color={data.change24h >= 0 ? 'text-emerald-400' : 'text-red-400'}
                   />
                 )}
                 {data.bid != null && data.ask != null && (
-                  <StatRow label={_copy("copy.694bd43602c6", { defaultValue: "Bid / Ask" })} value={`${formatPrice(data.bid, data.currency)} × ${data.bidSize ?? '—'} / ${formatPrice(data.ask, data.currency)} × ${data.askSize ?? '—'}`} />
+                  <StatRow label={_copy("copy.694bd43602c6", { defaultValue: "Bid / ask" })} value={`${formatPrice(data.bid, data.currency)} × ${data.bidSize ?? '—'} / ${formatPrice(data.ask, data.currency)} × ${data.askSize ?? '—'}`} />
                 )}
                 {data.averageDailyVolume10Day != null && (
-                  <StatRow label={_copy("copy.4d8a4057771f", { defaultValue: "Avg Volume (10d)" })} value={formatNumber(data.averageDailyVolume10Day)} />
+                  <StatRow label={_copy("copy.4d8a4057771f", { defaultValue: "Avg volume (10d)" })} value={formatNumber(data.averageDailyVolume10Day)} />
                 )}
                 {data.averageDailyVolume3Month != null && (
-                  <StatRow label={_copy("copy.c44b14bd3c76", { defaultValue: "Avg Volume (3m)" })} value={formatNumber(data.averageDailyVolume3Month)} />
+                  <StatRow label={_copy("copy.c44b14bd3c76", { defaultValue: "Avg volume (3m)" })} value={formatNumber(data.averageDailyVolume3Month)} />
                 )}
               </div>
 
@@ -341,10 +341,10 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
               {(data.enterpriseValue != null || data.profitMargins != null) && (
                 <div className="px-4 py-3 border-b border-zinc-700/30">
                   <SectionTitle>{_copy("copy.4e4f1565fb7c", { defaultValue: "Financials" })}</SectionTitle>
-                  {data.enterpriseValue != null && <StatRow label={_copy("copy.9eb0a50a94cc", { defaultValue: "Enterprise Value" })} value={formatCompact(data.enterpriseValue, data.currency)} />}
+                  {data.enterpriseValue != null && <StatRow label={_copy("copy.9eb0a50a94cc", { defaultValue: "Enterprise value" })} value={formatCompact(data.enterpriseValue, data.currency)} />}
                   {data.revenue != null && <StatRow label={_copy("copy.c4b7330bd91e", { defaultValue: "Revenue" })} value={formatCompact(data.revenue, data.currency)} />}
-                  {data.revenuePerShare != null && <StatRow label={_copy("copy.ef223f92946e", { defaultValue: "Revenue/Share" })} value={formatPrice(data.revenuePerShare, data.currency)} />}
-                  {data.profitMargins != null && <StatRow label={_copy("copy.30242b1819ad", { defaultValue: "Profit Margin" })} value={`${(data.profitMargins * 100).toFixed(2)}%`} />}
+                  {data.revenuePerShare != null && <StatRow label={_copy("copy.ef223f92946e", { defaultValue: "Revenue/share" })} value={formatPrice(data.revenuePerShare, data.currency)} />}
+                  {data.profitMargins != null && <StatRow label={_copy("copy.30242b1819ad", { defaultValue: "Profit margin" })} value={`${(data.profitMargins * 100).toFixed(2)}%`} />}
                 </div>
               )}
 
@@ -352,13 +352,13 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
               {data.earningsTimestamp != null && (
                 <div className="px-4 py-3 border-b border-zinc-700/30">
                   <SectionTitle>{_copy("copy.81920761dd55", { defaultValue: "Earnings" })}</SectionTitle>
-                  <StatRow label={_copy("copy.47446c03c79b", { defaultValue: "Next Earnings" })} value={new Date(data.earningsTimestamp * 1000).toLocaleDateString()} />
+                  <StatRow label={_copy("copy.47446c03c79b", { defaultValue: "Next earnings" })} value={new Date(data.earningsTimestamp * 1000).toLocaleDateString()} />
                 </div>
               )}
 
               {/* Company Info */}
               <div className="px-4 py-3 border-b border-zinc-700/30">
-                <SectionTitle>{_copy("copy.cd82232bedf1", { defaultValue: "Company Info" })}</SectionTitle>
+                <SectionTitle>{_copy("copy.cd82232bedf1", { defaultValue: "Company info" })}</SectionTitle>
                 <StatRow label={_copy("copy.d60a318dd8a0", { defaultValue: "Exchange" })} value={data.exchange} />
                 <StatRow label={_copy("copy.baaddf70fb5d", { defaultValue: "Type" })} value={data.instrumentType} />
                 <StatRow label={_copy("copy.3ac1a9ec4fa7", { defaultValue: "Currency" })} value={data.currency} />

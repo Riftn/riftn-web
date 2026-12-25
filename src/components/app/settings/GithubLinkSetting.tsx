@@ -74,7 +74,6 @@ export function GithubLinkSetting({ address }: { address?: string } = {}) {
         anchor="github-link"
         icon={<GithubMark className="size-5" />}
         title="GitHub"
-        info={<p>{t('githubLink.hint')}</p>}
         description={status.isPending ? t('common.loading') : linked ? (
           <a
             href={githubProfileUrl(data!.login!)}

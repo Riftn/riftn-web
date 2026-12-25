@@ -428,7 +428,7 @@ function CreativeCard({ creative }: { creative: AdCreative }) {
   return (
     <div className="rounded-xl border border-foreground/10 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className={cn('px-2 py-0.5 rounded-full text-[11px] font-medium capitalize', CREATIVE_STATUS_STYLES[creative.status])}>
+        <span className={cn('px-2 py-0.5 rounded-lg text-[11px] font-medium capitalize', CREATIVE_STATUS_STYLES[creative.status])}>
           {creative.status}
         </span>
         <Button

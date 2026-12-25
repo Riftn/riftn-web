@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -101,7 +102,7 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
   }, []);
 
   if (item.type === 'audio') {
-    const displayTitle = item.title || _copy("copy.b7dd9cadc901", { defaultValue: "Untitled Song" });
+    const displayTitle = item.title || _copy("copy.b7dd9cadc901", { defaultValue: "Untitled song" });
     return (
       <button
         onClick={toggleAudio}
@@ -180,6 +181,8 @@ export function ConversationHistoryDrawer({
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [activeTab, setActiveTab] = useState<'chats' | 'media'>('chats');
   const [isLoading, setIsLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [mediaFilter, setMediaFilter] = useState<'all' | 'image' | 'video' | 'audio'>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isClearingAll, setIsClearingAll] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
@@ -274,6 +277,7 @@ export function ConversationHistoryDrawer({
     if (!walletAddress) return;
     
     setIsLoading(true);
+    setFailed(false);
     try {
       const { data, error } = await withWalletHeader(
         supabase
@@ -289,7 +293,7 @@ export function ConversationHistoryDrawer({
       setConversations(data || []);
     } catch (error) {
       console.error('Error fetching conversations:', error);
-      toast.error(_copy("copy.e141f9175006", { defaultValue: "Failed to load conversation history" }));
+      setFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -468,7 +472,7 @@ export function ConversationHistoryDrawer({
           <DrawerHeader className="shrink-0 border-b border-white/10">
             <div className="flex items-center justify-between">
               <DrawerTitle className="text-white flex items-center gap-2">
-                <History className="w-5 h-5 text-white" />{_copy("copy.de7df85d9021", { defaultValue: "Conversation History" })}</DrawerTitle>
+                <History className="w-5 h-5 text-white" />{_copy("copy.de7df85d9021", { defaultValue: "Conversation history" })}</DrawerTitle>
               <div className="flex items-center gap-2">
                 {conversations.length > 0 && (
                   showClearConfirm ? (
@@ -483,7 +487,7 @@ export function ConversationHistoryDrawer({
                         disabled={isClearingAll}
                         className="px-2.5 py-1 rounded-lg text-xs font-medium text-red-400 bg-red-400/10 hover:bg-red-400/20 transition-colors disabled:opacity-50"
                       >
-                        {isClearingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : _copy("copy.3e49f10693ea", { defaultValue: "Yes, Clear" })}
+                        {isClearingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : _copy("copy.3e49f10693ea", { defaultValue: "Yes, clear" })}
                       </button>
                     </div>
                   ) : (
@@ -491,7 +495,7 @@ export function ConversationHistoryDrawer({
                       onClick={() => setShowClearConfirm(true)}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400 hover:bg-red-400/10 transition-colors"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />{_copy("copy.ddceb7adfdb8", { defaultValue: "Clear All" })}</button>
+                      <Trash2 className="w-3.5 h-3.5" />{_copy("copy.ddceb7adfdb8", { defaultValue: "Clear all" })}</button>
                   )
                 )}
                 <button
@@ -535,7 +539,7 @@ export function ConversationHistoryDrawer({
                       ? 'bg-white/10 text-white'
                       : 'text-white/50 hover:text-white/70'
                   }`}
-                >{_copy("copy.baca75897cfe", { defaultValue: "💬 Chats" })}</button>
+                >{_copy("copy.baca75897cfe", { defaultValue: "Chats" })}</button>
                 <button
                   onClick={() => setActiveTab('media')}
                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 ${
@@ -563,9 +567,7 @@ export function ConversationHistoryDrawer({
                 primaryAction={{ label: _copy('games.signIn', { defaultValue: 'Sign in' }), onClick: () => askSignIn() }}
               />
             ) : isLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-6 h-6 animate-spin text-white/60" />
-              </div>
+              <PageRowsLoading rows={5} className="py-3" />
             ) : activeTab === 'media' ? (
               /* ---- MEDIA TAB ---- */
               mediaItems.length === 0 ? (
@@ -579,22 +581,25 @@ export function ConversationHistoryDrawer({
                 <div className="p-3">
                   {/* Filter chips */}
                   <div className="flex gap-1.5 mb-3">
-                    {['all', 'image', 'video', 'audio'].map((filter) => {
+                    {(['all', 'image', 'video', 'audio'] as const).map((filter) => {
                       const count = filter === 'all' ? mediaItems.length : mediaItems.filter(m => m.type === filter).length;
                       if (filter !== 'all' && count === 0) return null;
                       return (
                         <button
                           key={filter}
+                          type="button"
+                          aria-pressed={mediaFilter === filter}
+                          onClick={() => setMediaFilter(filter)}
                           className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-white/60 hover:bg-white/10 transition-colors"
                         >
-                          {filter === 'all' ? _copy("copy.c80312252586", { defaultValue: "🎨 All" }) : filter === 'image' ? _copy("copy.221dff1bea78", { defaultValue: "🖼️ Images" }) : filter === 'video' ? _copy("copy.633c80a3ecf2", { defaultValue: "🎬 Videos" }) : _copy("copy.95956a639e7a", { defaultValue: "🎵 Audio" })}
+                          {filter === 'all' ? _copy("copy.c80312252586", { defaultValue: "All" }) : filter === 'image' ? _copy("copy.221dff1bea78", { defaultValue: "Images" }) : filter === 'video' ? _copy("copy.633c80a3ecf2", { defaultValue: "Videos" }) : _copy("copy.95956a639e7a", { defaultValue: "Audio" })}
                           <span className="ml-1 text-white/30">{formatCount(count)}</span>
                         </button>
                       );
                     })}
                   </div>
                   <div className="grid grid-cols-3 gap-2">
-                    {mediaItems.map((item) => (
+                    {mediaItems.filter((item) => mediaFilter === 'all' || item.type === mediaFilter).map((item) => (
                       <MediaThumbnail
                         key={item.id}
                         item={item}
@@ -605,6 +610,14 @@ export function ConversationHistoryDrawer({
                   </div>
                 </div>
               )
+            ) : failed && displayedConversations.length === 0 ? (
+              <AppState
+                icon="assistant"
+                title={_copy("copy.e141f9175006", { defaultValue: "Failed to load conversation history" })}
+                kind="error"
+                size="drawer"
+                primaryAction={{ label: _copy('common.retry', { defaultValue: 'Retry' }), onClick: () => void fetchConversations() }}
+              />
             ) : displayedConversations.length === 0 && !searchQuery ? (
               /* ---- CHATS TAB (empty) ---- */
               <AppState

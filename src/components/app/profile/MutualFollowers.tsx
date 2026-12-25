@@ -37,8 +37,8 @@ export function MutualFollowers({ profileAddress }: MutualFollowersProps) {
 
   const count = Math.max(totalCount, mutuals.length);
   const countLabel = count === 1
-    ? _copy('profile.mutualsOne', { defaultValue: '{{count}} Mutual:', count })
-    : _copy('profile.mutualsMany', { defaultValue: '{{count}} Mutuals:', count });
+    ? _copy('profile.mutualsOne', { defaultValue: '{{count}} mutual:', count })
+    : _copy('profile.mutualsMany', { defaultValue: '{{count}} mutuals:', count });
 
   return (
     <div className="flex items-center gap-2 mt-2">

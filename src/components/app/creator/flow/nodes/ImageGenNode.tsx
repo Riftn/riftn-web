@@ -198,7 +198,7 @@ export default function ImageGenNode({ id, data, selected }: NodeProps<FlowNode>
               disabled={busy || isRunning}
               title={t('creatorFlow.generate')}
               className={cn(
-                'flex h-7 shrink-0 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold backdrop-blur-xl transition',
+                'flex h-7 shrink-0 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-semibold backdrop-blur-xl transition',
                 busy || isRunning ? 'border-white/10 bg-white/5 text-white/40' : 'border-white/20 bg-white text-black hover:bg-zinc-200',
               )}
             >

@@ -1,7 +1,7 @@
 /** The small pieces every Careers page shares. */
-import { useId, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, Info, Video } from 'lucide-react';
+import { BadgeCheck, Video } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { companyCover } from '@/lib/careers-links';
@@ -33,30 +33,6 @@ export function VerifiedTick() {
   const { t } = useTranslation();
   const label = t('careers.verified', 'Work email confirmed');
   return <BadgeCheck className="careers-tick" role="img" aria-label={label} />;
-}
-
-/** The same note behind a small info button, for the large picture on Careers. */
-export function InterviewInfo({ children }: { children: ReactNode }) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  const title = t('careers.interviewTitle', 'Interview on Riftn video');
-  return (
-    <>
-      <div id={id} className="careers-info" data-open={open || undefined} aria-hidden={!open}>
-        <div>
-          <p className="careers-note-title">{title}</p>
-          <p>{t('careers.interviewBody', 'Verified companies only. Never pay to apply.')}</p>
-        </div>
-      </div>
-      <div className="flex items-center gap-1">
-        {children}
-        <button type="button" className="careers-info-button" aria-label={title} aria-expanded={open} aria-controls={id} onClick={() => setOpen((was) => !was)}>
-          <Info className="size-5" aria-hidden />
-        </button>
-      </div>
-    </>
-  );
 }
 
 /** Said on every Careers page, because job scams start with a fee or another app. */

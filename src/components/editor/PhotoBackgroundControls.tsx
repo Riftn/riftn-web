@@ -10,7 +10,7 @@ export function PhotoBackgroundControls() {
   const photo = clips.find(clip => ids.length === 1 && clip.id === ids[0] && clip.kind === "image");
   const [error, setError] = useState("");
   return <div className="space-y-2 rounded-lg border border-white/10 p-3">
-    <p className="text-xs text-white/60">{t("editor.photoBackground.hint", { defaultValue: "Select a photo to use behind this page. Double-click the background to reframe it, or detach it as a movable layer." })}</p>
+    <p className="text-xs text-white/60">{t("editor.photoBackground.hint", { defaultValue: "Select a photo to put behind this page." })}</p>
     <button type="button" disabled={!photo || photo.locked} onClick={() => {
       const store = useEditorStore.getState(), before = store.toSnapshot(), current = before.clips.find(clip => clip.id === photo?.id);
       if (current?.kind !== "image") return;

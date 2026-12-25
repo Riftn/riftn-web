@@ -9,6 +9,7 @@ import { saveProject, setLastProjectId } from '@/lib/editor/projectStore';
 import { writeEditorRecovery } from '@/lib/editor/draftRecovery';
 import { useAccountDraftKey } from '@/hooks/use-draft-state';
 import { DEFAULT_SETTINGS, type ProjectSnapshot } from '@/lib/editor/types';
+import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { checkRemixSource as checkSource } from '@/lib/remix/checkRemixSource';
 
 const sourceTokenId = (sourceUrl: string) => decodeURIComponent(new URL(sourceUrl).pathname.split('/').pop()!);
@@ -107,9 +108,11 @@ export default function VideoRemix() {
     window.addEventListener('message', onMessage);
     return () => { closed = true; window.removeEventListener('message', onMessage); };
   }, [config, navigate, quota.walletAddress, quota.badgeBalance, quota.username, scope]);
-  if (!config) return <main className="p-8 text-white"><h1>{t('videoRemix.menu', { defaultValue: 'Remix' })}</h1>
-    <p>{t('videoRemix.selectSource', { defaultValue: 'Open a video’s options and choose Remix to start.' })}</p>
-    <button onClick={() => navigate('/app')}>{t('common.back', { defaultValue: 'Back' })}</button></main>;
+  if (!config) return <main className="flex min-h-[100dvh] items-center justify-center bg-black text-white">
+    <PageEmpty icon="editor" title={t('videoRemix.menu', { defaultValue: 'Remix' })}
+      body={t('videoRemix.selectSource', { defaultValue: 'Open a video’s options and choose Remix to start.' })}
+      action={<KitButton onClick={() => navigate('/app')}>{t('common.back', { defaultValue: 'Back' })}</KitButton>} />
+  </main>;
   return <main className="fixed inset-0 z-[100] bg-black">
     {error && <p role="alert" className="absolute bottom-0 z-10 bg-black p-2 text-red-200">{error}</p>}
     {available ? <iframe key={`${config.bridgeKey}:${quota.walletAddress ?? 'guest'}`} ref={frame} title="Remix studio" srcDoc={html}

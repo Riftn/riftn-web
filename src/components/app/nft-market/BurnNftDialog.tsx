@@ -16,7 +16,6 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Checkbox } from '@/components/ui/checkbox';
-import { BURN_ADDRESS } from '@/lib/market/burn';
 
 export function BurnNftDialog({ open, onOpenChange, name, chain, copies, riftnPost, busy, onConfirm }: {
   open: boolean;
@@ -49,7 +48,6 @@ export function BurnNftDialog({ open, onOpenChange, name, chain, copies, riftnPo
             {riftnPost ? (
               <span className="block">{t('nftMarket.burnRiftnPost', { defaultValue: 'These are fractions of a Riftn post. Burned fractions stop earning and can’t be sold.' })}</span>
             ) : null}
-            <span className="block break-all font-mono text-[11px] text-zinc-500">{BURN_ADDRESS}</span>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[14px] text-zinc-200">
@@ -63,7 +61,7 @@ export function BurnNftDialog({ open, onOpenChange, name, chain, copies, riftnPo
             data-burn-confirm
             disabled={!sure || busy}
             onClick={onConfirm}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-red-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-500 disabled:opacity-40"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-red-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-500 disabled:opacity-40"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
             {t('nftMarket.burn', { defaultValue: 'Burn' })}

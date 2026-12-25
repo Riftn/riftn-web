@@ -68,7 +68,7 @@ export default function ShareModal({ flowId, open, onOpenChange, canPublish, onS
       <DialogContent className="max-w-md border border-white/10 bg-zinc-950/90 text-white shadow-2xl backdrop-blur-xl">
         <DialogHeader>
           <DialogTitle>{t('creatorFlow.shareTitle')}</DialogTitle>
-          <DialogDescription className="text-zinc-400">{t('creatorFlow.shareDescription')}</DialogDescription>
+          <DialogDescription className="sr-only">{t('creatorFlow.shareDescription')}</DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3.5">
@@ -83,7 +83,7 @@ export default function ShareModal({ flowId, open, onOpenChange, canPublish, onS
             type="button"
             onClick={toggle}
             disabled={loading || !canPublish}
-            className="h-8 shrink-0 rounded-full border border-white/20 bg-white/10 px-3.5 text-[12px] font-medium backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 disabled:opacity-50"
+            className="h-8 shrink-0 rounded-lg border border-white/20 bg-white/10 px-3.5 text-[12px] font-medium backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 disabled:opacity-50"
           >
             {loading ? '…' : isPublic ? t('creatorFlow.makePrivate') : t('creatorFlow.makePublic')}
           </button>
@@ -106,7 +106,6 @@ export default function ShareModal({ flowId, open, onOpenChange, canPublish, onS
           </div>
         )}
 
-        <p className="text-[11px] text-zinc-500">{t('creatorFlow.shareFooter')}</p>
       </DialogContent>
     </Dialog>
   );

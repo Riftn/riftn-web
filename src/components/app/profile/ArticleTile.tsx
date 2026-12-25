@@ -104,7 +104,7 @@ export function ArticleTilePicker({ open, current, sample, saving, onCancel, onS
           {option('cover', t('articleTile.cover', 'Cover'))}
           {option('dropcap', t('articleTile.dropcap', 'Drop cap'))}
         </div>
-        <p className="pbg-picker-hint">{t('articleTile.hint', 'How your articles look on your profile grid. Only you can change this.')}</p>
+        
       </div>
     </div>,
     document.body,

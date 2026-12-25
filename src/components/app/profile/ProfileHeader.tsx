@@ -405,7 +405,7 @@ export function ProfileHeader({
       <button
         onClick={() => {
           navigator.clipboard.writeText(profile.walletAddress!);
-          toast.success(_copy("copy.b00057d60b08", { defaultValue: "Address copied to clipboard" }));
+          toast.success(_copy("copy.b00057d60b08", { defaultValue: "Address copied" }));
         }}
         data-profile-wallet
         className={cn("flex items-center gap-1.5 text-zinc-500 text-sm hover:text-zinc-300 transition-colors group", !colourful && "mt-1")}
@@ -665,10 +665,10 @@ export function ProfileHeader({
                     size="sm"
                     data-profile-edit
                     className="rounded-xl gap-2"
-                    aria-label={_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit Profile" })}
+                    aria-label={_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit profile" })}
                     onClick={() => navigate('/app/settings?highlight=display-name')}
                   >
-                    <Pencil className="w-4 h-4" /><span className={wrapUp ? 'hidden sm:inline' : undefined}>{_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit Profile" })}</span></Button>
+                    <Pencil className="w-4 h-4" /><span className={wrapUp ? 'hidden sm:inline' : undefined}>{_copy("copy.fec2ac0f4cf1", { defaultValue: "Edit profile" })}</span></Button>
                 </>
               ) : isBlocked ? (
                 <Button 
@@ -697,7 +697,7 @@ export function ProfileHeader({
                         });
                       }}
                     >
-                      <Star className="w-4 h-4" />{_copy("copy.0cc60490a82f", { defaultValue: "Subscribe Now" })}</Button>
+                      <Star className="w-4 h-4" />{_copy("copy.0cc60490a82f", { defaultValue: "Subscribe now" })}</Button>
                   )}
                   {isSubscribed && (
                     <Button 
@@ -813,7 +813,7 @@ export function ProfileHeader({
                   const username = profile.handle.replace('@', '');
                   navigator.clipboard.writeText(viewerShareUrl(`https://riftn.com/${username}`));
                   trackShare('copy_link', { kind: 'profile' });
-                  toast.success(_copy("copy.04a12cab619d", { defaultValue: "Profile URL copied to clipboard" }));
+                  toast.success(_copy("copy.04a12cab619d", { defaultValue: "Link copied" }));
                 }}
                 className="min-w-0 max-w-full truncate text-zinc-500 text-lg hover:text-zinc-300 transition-colors"
               >
@@ -829,7 +829,7 @@ export function ProfileHeader({
                   onClick={() => {
                     navigator.clipboard.writeText(viewerShareUrl(`https://riftn.com/${profile.ensName}`));
                     trackShare('copy_link', { kind: 'profile' });
-                    toast.success(_copy("copy.0877581001b8", { defaultValue: "ENS profile URL copied to clipboard" }));
+                    toast.success(_copy("copy.0877581001b8", { defaultValue: "Link copied" }));
                   }}
                   title={_copy("copy.9f8fb573515e", { defaultValue: "Verified ENS name: riftn.com/{{value1}}", value1: profile.ensName })}
                   className="rounded-md bg-zinc-800/60 px-2 py-0.5 text-xs text-zinc-300 transition-colors hover:bg-zinc-700/50 hover:text-white"

@@ -172,7 +172,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
           {show ? <Captions className="w-5 h-5" /> : <CaptionsOff className="w-5 h-5" />}
           {/* Which language you are reading, without opening the menu. */}
           {show && active && (
-            <span className="absolute bottom-0.5 inset-x-0 text-[9px] font-semibold uppercase tracking-wide text-white/80">
+            <span className="absolute bottom-0.5 inset-x-0 text-xs font-semibold text-white/80">
               {active.code}
             </span>
           )}
@@ -227,7 +227,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
           <DropdownMenuItem onSelect={() => dubbing.stop()}>
             <Volume2 className="w-4 h-4 mr-2 shrink-0 text-primary" />
             <span className="flex-1">{t('stages.stopDubbing')}</span>
-            <span className="ml-2 text-[10px] font-mono text-muted-foreground tabular-nums">
+            <span className="ml-2 text-[10px] text-muted-foreground tabular-nums">
               {t('stages.minutesShort', { count: dubbing.minutes })}
             </span>
           </DropdownMenuItem>
@@ -253,7 +253,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
             <Headphones className="w-4 h-4 mr-2 shrink-0" />
             <span className="flex-1">{t('stages.hearItIn', { language: active?.name ?? language })}</span>
             {dubQuote && (
-              <span className="ml-2 text-[10px] font-mono text-muted-foreground tabular-nums">
+              <span className="ml-2 text-[10px] text-muted-foreground tabular-nums">
                 {dubQuote.pricePerMinuteDhb}{_copy("copy.ad17a742ccdb", { defaultValue: "/min" })}</span>
             )}
           </DropdownMenuItem>

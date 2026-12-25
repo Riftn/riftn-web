@@ -306,7 +306,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   // and a viewer cannot start watching until the next one arrives.
   const encoderSettingsTip = t('goLive.encoderSettingsTip', {
     defaultValue:
-      'So your stream opens fast for viewers, set Keyframe Interval to 2 seconds in your encoder (OBS: Settings → Output), and B-frames to 0 if it has that setting. Left on auto, viewers can wait up to 8 seconds for the picture.',
+      'For a fast start, set Keyframe Interval to 2 seconds and B-frames to 0 in your encoder.',
   });
   /**
    * The creator's PERMANENT encoder credentials, if they have any.
@@ -1500,7 +1500,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     onClick={() => setSource('camera')}
                     icon={<Video className="w-4 h-4" />}
                     title={t('goLive.sourceCamera')}
-                    subtitle={t('goLive.sourceCameraHint')}
                   />
                   {canShareScreen && (
                     <SourceOption
@@ -1508,7 +1507,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       onClick={() => setSource('screen')}
                       icon={<ScreenShare className="w-4 h-4" />}
                       title={t('goLive.sourceScreen')}
-                      subtitle={t('goLive.sourceScreenHint')}
                     />
                   )}
                   {!canShareScreen && (
@@ -1517,7 +1515,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       onClick={() => setSource('screen')}
                       icon={<ScreenShare className="w-4 h-4" />}
                       title={t('goLive.sourceScreen')}
-                      subtitle={t('goLive.screenInAppHint')}
                     />
                   )}
                   {/* Desktop only, same test as screen: a capture card is a
@@ -1528,7 +1525,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       onClick={() => setSource('capture')}
                       icon={<Cable className="w-4 h-4" />}
                       title={t("copy.4a1bd4a3aaf3", { defaultValue: "Capture card" })}
-                      subtitle={t("copy.150d73bf85e7", { defaultValue: "Elgato, AVerMedia… no OBS" })}
                     />
                   )}
                   <SourceOption
@@ -1536,14 +1532,12 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     onClick={() => setSource('rtmp')}
                     icon={<MonitorPlay className="w-4 h-4" />}
                     title={t('goLive.sourceEncoder')}
-                    subtitle={t('goLive.sourceEncoderHint')}
                   />
                   <SourceOption
                     selected={source === 'external'}
                     onClick={() => setSource('external')}
                     icon={<ExternalLink className="w-4 h-4" />}
                     title="Owncast / HLS"
-                    subtitle="Use your own server"
                   />
                 </div>
                 {source === 'external' && (
@@ -1606,7 +1600,6 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     >
                       <span className="min-w-0">
                         <span className="block font-medium">{t('liveStudio.settingsLinkTitle')}</span>
-                        <span className="block text-zinc-400">{t('liveStudio.settingsLinkBody')}</span>
                       </span>
                       <span className="shrink-0 font-medium">{t('liveStudio.open')}</span>
                     </a>
@@ -1869,7 +1862,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   )}
 
                   <div className="bg-zinc-800/50 rounded-xl p-4 space-y-2">
-                    <p className="text-white font-medium text-xs uppercase tracking-wider">{t('goLive.quickSetupGuide')}</p>
+                    <p className="text-white font-medium text-xs">{t('goLive.quickSetupGuide')}</p>
                     <ol className="text-xs text-zinc-400 space-y-1 list-decimal list-inside">
                       <li>{t('goLive.obsStep1')}</li>
                       <li>{t('goLive.obsStep2')}</li>
@@ -2068,13 +2061,11 @@ function SourceOption({
   onClick,
   icon,
   title,
-  subtitle,
 }: {
   selected: boolean;
   onClick: () => void;
   icon: React.ReactNode;
   title: string;
-  subtitle: string;
 }) {
   return (
     <button
@@ -2092,7 +2083,6 @@ function SourceOption({
         {icon}
         {title}
       </span>
-      <span className="text-[11px] text-zinc-500">{subtitle}</span>
     </button>
   );
 }

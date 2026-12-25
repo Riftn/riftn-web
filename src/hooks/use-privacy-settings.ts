@@ -290,7 +290,6 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
       // position while it is clickable again.
       await queryClient.invalidateQueries({ queryKey: ['dehub-profile'] });
       void refreshUser();
-      toast.success(_copy("copy.3bc473d05556", { defaultValue: "Privacy settings updated" }));
     },
     onError: (error) => {
       console.error('Failed to update privacy settings:', error);

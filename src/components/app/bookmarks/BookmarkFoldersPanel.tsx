@@ -129,7 +129,7 @@ function PublicControls({
       >
         <Globe className="w-4 h-4" />
         {!compact && folder.isPublic && (
-          <span className="hidden text-[11px] font-semibold uppercase tracking-wide sm:inline">{t('bookmarks.playlist.publicBadge')}</span>
+          <span className="hidden text-xs font-semibold sm:inline">{t('bookmarks.playlist.publicBadge')}</span>
         )}
       </button>
     </>

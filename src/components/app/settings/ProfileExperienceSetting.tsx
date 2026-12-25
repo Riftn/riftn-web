@@ -112,7 +112,6 @@ export function ProfileExperienceSetting() {
       <SettingsRow
         icon={<Briefcase />}
         title={t('experience.title', { defaultValue: 'Experience' })}
-        info={<p>{t('experience.hint', { defaultValue: 'Where you work or worked. The logos show under your bio.' })}</p>}
         action={list.length < MAX_EXPERIENCE ? (
           <SettingsButton onClick={() => setEditing({ index: null })}>
             <Plus className="size-4" />

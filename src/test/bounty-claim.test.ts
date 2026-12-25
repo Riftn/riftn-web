@@ -50,11 +50,11 @@ describe('bounty claims', () => {
       [5588n, sig.r, sig.s, 27, 1], { chainId: 8453, context: 'claim bounty' });
     expect(wait).toHaveBeenCalledWith(1);
   });
-  it.each([{ error: 'Not Eligible', result: {} }, { result: { commentor: sig, commentor_claimed: true } }])
+  it.each([{ error: 'Not eligible', result: {} }, { result: { commentor: sig, commentor_claimed: true } }])
     ('does not submit an ineligible or already claimed reward', async response => {
       vi.mocked(getNFTInfo).mockResolvedValue({ chainId: 8453 } as any);
       vi.mocked(apiCall).mockResolvedValue(response);
-      await expect(submitBountyClaim('5588', 'commentor')).rejects.toThrow('Not Eligible');
+      await expect(submitBountyClaim('5588', 'commentor')).rejects.toThrow('Not eligible');
       expect(writeContractAA).not.toHaveBeenCalled();
     });
   it('does not report success for a reverted receipt', async () => {

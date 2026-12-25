@@ -1710,7 +1710,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
             value: m.id,
             label: m.name,
             detail: m.referenceMode === 'extend' ? t(m.id.endsWith('forward') ? 'creator.extensionForward' : 'creator.extensionBackward') : m.description,
-            meta: m.provider === 'venice' ? t('creator.liveQuote', { defaultValue: 'Live quote' }) : `$${getVideoCostUsd(m, m.defaultDuration ?? 5).toFixed(2)}`,
+            meta: m.provider === 'venice' ? undefined : `$${getVideoCostUsd(m, m.defaultDuration ?? 5).toFixed(2)}`,
             disabled: (needsImage && !reference && !m.requiresVideoInput) || (rejectsImage && !!reference),
             disabledReason: t(needsImage ? 'creator.needsAttachedImage' : 'creator.cannotUseAttached'),
           };
@@ -1979,7 +1979,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
                       setPrompt(undoEnhance);
                       setBeforeEnhance((b) => ({ ...b, [mode]: null }) as ByMode<string | null>);
                     }}
-                    className="rounded-full px-2 py-0.5 text-[11px] font-medium text-white/70 underline-offset-2 transition hover:bg-white/10 hover:text-white hover:underline"
+                    className="rounded-lg px-2 py-0.5 text-[11px] font-medium text-white/70 underline-offset-2 transition hover:bg-white/10 hover:text-white hover:underline"
                   >{_copy("copy.a8283ade3185", { defaultValue: "Undo" })}</button>
                 </div>
               )}

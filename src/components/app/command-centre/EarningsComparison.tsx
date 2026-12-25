@@ -29,8 +29,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from "lucide-react";
-import Info from "@/components/ui/cut-icons/information";
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 import { useAuth } from '@/contexts/AuthContext';
 import { getAccountInfo, getMyPosts, getDHBPrice } from '@/lib/api/dehub';
@@ -52,7 +51,6 @@ interface Platform {
   label: string;
   defaultRpm: number;
   range: string;
-  note: string;
 }
 
 const PLATFORMS: Platform[] = [
@@ -61,28 +59,24 @@ const PLATFORMS: Platform[] = [
     label: 'YouTube',
     defaultRpm: 2.0,
     range: '$0.50 – $6.00',
-    get note() { return _translateCopy("copy.4f558bb3921c", { defaultValue: "After YouTube’s 45% ad-revenue cut. Swings hardest by niche and viewer country." }); },
   },
   {
     key: 'twitch',
     get label() { return _translateCopy("copy.a731a58c4cf3", { defaultValue: "Twitch" }); },
     defaultRpm: 3.0,
     range: '$2.00 – $4.00',
-    get note() { return _translateCopy("copy.cc1b7168f16e", { defaultValue: "Ad revenue only, excludes subs and bits, which are usually the larger share." }); },
   },
   {
     key: 'tiktok',
     label: 'TikTok',
     defaultRpm: 0.03,
     range: '$0.02 – $0.04',
-    get note() { return _translateCopy("copy.64e7a24c5311", { defaultValue: "Creator Rewards. Famously low per view; scale is the entire model." }); },
   },
   {
     key: 'reels',
     get label() { return _translateCopy("copy.b19565a545ba", { defaultValue: "Instagram Reels" }); },
     defaultRpm: 0.02,
     range: '$0.01 – $0.05',
-    get note() { return _translateCopy("copy.63c815c265a3", { defaultValue: "Bonus programmes are invite-only and have been repeatedly wound down." }); },
   },
 ];
 
@@ -164,52 +158,50 @@ export function EarningsComparison() {
     <div data-page-bento className="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 sm:p-5">
       <div className="mb-4">
         <h3 className="text-white font-semibold">{_copy("copy.a7e8af837a2b", { defaultValue: "Earnings comparison" })}</h3>
-        <p className="text-zinc-500 text-xs mt-0.5">{_copy("copy.6b7b77d53839", { defaultValue: "Your real Riftn earnings against what the same views would have paid elsewhere." })}</p>
+        
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-10">
-          <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-        </div>
+        <PageRowsLoading rows={4} className="py-3" />
       ) : (
         <>
           {/* Your actual numbers */}
           <div className="grid grid-cols-3 gap-2 mb-4">
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3">
+            <div className="py-1">
               <p className="text-zinc-500 text-[11px]">{_copy("copy.1dc1e547e65f", { defaultValue: "Earned on Riftn" })}</p>
               <p className="text-white text-lg font-bold mt-0.5">
                 {priceKnown ? usd(dehubUsd) : '—'}
               </p>
             </div>
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3">
+            <div className="py-1">
               <p className="text-zinc-500 text-[11px]">{_copy("copy.ddcfdfe02311", { defaultValue: "Total views" })}</p>
               <p className="text-white text-lg font-bold mt-0.5">{compact(totalViews)}</p>
-              <p className="text-zinc-600 text-[10px] mt-0.5">{_copy("copy.29aa7a49aa25", { defaultValue: "across " })}{formatCount(postCount)}{_copy("copy.e8468d49b505", { defaultValue: " posts" })}</p>
+              <p className="text-zinc-500 text-[11px] mt-0.5">{_copy("copy.29aa7a49aa25", { defaultValue: "across " })}{formatCount(postCount)}{_copy("copy.e8468d49b505", { defaultValue: " posts" })}</p>
             </div>
-            <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3">
+            <div className="py-1">
               <p className="text-zinc-500 text-[11px]">{_copy("copy.9f9c6f0d0963", { defaultValue: "Your Riftn RPM" })}</p>
               <p className="text-white text-lg font-bold mt-0.5">
                 {totalViews > 0 && priceKnown ? usd((dehubUsd / totalViews) * 1000) : '—'}
               </p>
-              <p className="text-zinc-600 text-[10px] mt-0.5">{_copy("copy.1d097df795ff", { defaultValue: "per 1,000 views" })}</p>
+              <p className="text-zinc-500 text-[11px] mt-0.5">{_copy("copy.1d097df795ff", { defaultValue: "per 1,000 views" })}</p>
             </div>
           </div>
 
           {/* Comparison rows */}
-          <div className="space-y-1.5">
+          <div>
             {rows.map((r) => (
               <div
                 key={r.key}
-                className="rounded-xl bg-white/[0.02] border border-white/[0.08] p-3"
+                className="border-t border-white/[0.08] py-3 first:border-t-0"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-white text-sm font-medium">{r.label}</p>
-                    <p className="text-zinc-600 text-[10px] mt-0.5">{_copy("copy.43fb11b48038", { defaultValue: "typical " })}{r.range}{_copy("copy.4caa918bf60d", { defaultValue: " per 1,000" })}</p>
+                    <p className="text-zinc-500 text-[11px] mt-0.5">{_copy("copy.43fb11b48038", { defaultValue: "typical " })}{r.range}{_copy("copy.4caa918bf60d", { defaultValue: " per 1,000" })}</p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
                     <label className="flex items-center gap-1">
-                      <span className="text-zinc-600 text-[10px]">{_copy("copy.6bdf24e0e55f", { defaultValue: "RPM $" })}</span>
+                      <span className="text-zinc-500 text-[11px]">{_copy("copy.6bdf24e0e55f", { defaultValue: "RPM $" })}</span>
                       <input
                         type="number"
                         step="0.01"
@@ -227,19 +219,18 @@ export function EarningsComparison() {
                       {priceKnown ? (
                         <p
                           className={cn(
-                            'text-[10px]',
+                            'text-[11px]',
                             r.delta >= 0 ? 'text-emerald-400/80' : 'text-red-400/80'
                           )}
                         >
                           {r.delta >= 0 ? '+' : '−'}
                           {usd(Math.abs(r.delta))}{_copy("copy.0435a318b3b4", { defaultValue: " on Riftn" })}</p>
                       ) : (
-                        <p className="text-zinc-600 text-[10px]">—</p>
+                        <p className="text-zinc-500 text-[11px]">—</p>
                       )}
                     </div>
                   </div>
                 </div>
-                <p className="text-zinc-600 text-[10px] mt-2">{r.note}</p>
               </div>
             ))}
           </div>
@@ -260,9 +251,9 @@ export function EarningsComparison() {
                 {estimatorRows.map((r) => (
                   <div
                     key={r.key}
-                    className="rounded-xl bg-white/[0.02] border border-white/[0.08] p-2.5"
+                    className="py-1"
                   >
-                    <p className="text-zinc-500 text-[10px]">{r.label}</p>
+                    <p className="text-zinc-500 text-[11px]">{r.label}</p>
                     <p className="text-white text-sm font-semibold mt-0.5">{usd(r.wouldEarn)}</p>
                   </div>
                 ))}
@@ -270,12 +261,7 @@ export function EarningsComparison() {
             )}
           </div>
 
-          <div className="flex items-start gap-2 mt-4 text-zinc-600">
-            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-            <p className="text-[10px] leading-relaxed">
-              {t('commandCentre.earningsComparisonNote')}
-            </p>
-          </div>
+          <p className="mt-4 text-xs leading-relaxed text-zinc-500">{t('commandCentre.earningsComparisonNote')}</p>
         </>
       )}
     </div>

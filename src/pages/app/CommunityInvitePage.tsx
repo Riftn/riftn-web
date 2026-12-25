@@ -92,10 +92,7 @@ export default function CommunityInvitePage() {
           description={message}
         />
         <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5 text-center space-y-3">
-          <p className="text-white font-medium text-sm">
-            {t('communities.invite.invalidHeading', { defaultValue: 'This invite cannot be used' })}
-          </p>
-          <p className="text-zinc-400 text-sm">{message}</p>
+          <p className="text-white font-medium text-sm">{message}</p>
           <Button
             size="sm"
             variant="outline"

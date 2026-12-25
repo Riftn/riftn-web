@@ -141,7 +141,7 @@ export function ChatTabBar(p: ChatTabBarProps) {
               </button>
             </Ctx.ContextMenuTrigger>
             <Ctx.ContextMenuContent data-chat-tab-menu className={CHAT_MENU_CONTENT}>
-              <div className="px-2.5 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
+              <div className="px-2.5 pb-1 pt-1.5 text-xs font-bold text-zinc-500">
                 {tab.emoji ? `${tab.emoji} ` : ''}{tab.name}
               </div>
               {tab.builtin ? (
@@ -262,7 +262,8 @@ export interface TabCandidate {
   name: string;
   avatar?: string;
   /** Shown under the name: Direct, Group, Channel, Community, Public. */
-  kind: string;
+  /** Group, channel, community or public. A person's own chat has none. */
+  kind?: string;
   round?: boolean;
 }
 
@@ -333,7 +334,7 @@ export function ChatTabEditor({ initial, candidates, onSave, onDelete, onClose }
       {emojiOpen && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {EMOJIS.map(e => (
-            <button key={e} type="button" onClick={() => { setEmoji(e); setEmojiOpen(false); }} className={cn('flex h-9 w-9 items-center justify-center rounded-xl text-[17px]', emoji === e ? 'bg-white/15 ring-[1.5px] ring-white' : 'bg-white/[0.05] hover:bg-white/10')}>{e}</button>
+            <button aria-pressed={emoji === e} key={e} type="button" onClick={() => { setEmoji(e); setEmojiOpen(false); }} className={cn('flex h-9 w-9 items-center justify-center rounded-xl text-[17px]', emoji === e ? 'bg-white/15 ring-[1.5px] ring-white' : 'bg-white/[0.05] hover:bg-white/10')}>{e}</button>
           ))}
           <button type="button" onClick={() => { setEmoji(''); setEmojiOpen(false); }} aria-label={t('chatTabs.noEmoji', 'No emoji')} className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.05] text-zinc-400 hover:bg-white/10"><X className="h-4 w-4" /></button>
         </div>
@@ -341,11 +342,11 @@ export function ChatTabEditor({ initial, candidates, onSave, onDelete, onClose }
       {!editing && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {[t('chatTabs.sFriends', 'Friends'), t('chatTabs.sWork', 'Work'), t('chatTabs.sTrading', 'Trading'), t('chatTabs.sCreators', 'Creators'), t('chatTabs.sGaming', 'Gaming')].map(s => (
-            <button key={s} type="button" onClick={() => setName(s)} className="h-7 rounded-full bg-white/[0.05] px-2.5 text-[12.5px] font-semibold text-zinc-300 ring-1 ring-inset ring-white/10 hover:bg-white/10">{s}</button>
+            <button key={s} type="button" onClick={() => setName(s)} className="h-7 rounded-lg bg-white/[0.05] px-2.5 text-[12.5px] font-semibold text-zinc-300 ring-1 ring-inset ring-white/10 hover:bg-white/10">{s}</button>
           ))}
         </div>
       )}
-      <div className="mb-2 mt-5 flex items-baseline justify-between text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
+      <div className="mb-2 mt-5 flex items-baseline justify-between text-xs font-bold text-zinc-500">
         {t('chatTabs.chatsInTab', 'Chats in this tab')}
         <span className="text-[12px] normal-case tracking-normal text-zinc-300">{t('chatTabs.picked', '{{n}} picked', { n: chats.length })}</span>
       </div>
@@ -363,7 +364,7 @@ export function ChatTabEditor({ initial, candidates, onSave, onDelete, onClose }
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold">{c.name}</span>
-                <span className="block text-[12.5px] text-zinc-500">{c.kind}</span>
+                {c.kind && <span className="block text-[12.5px] text-zinc-500">{c.kind}</span>}
               </span>
               <span className={cn('flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full', on ? 'bg-white' : 'ring-[1.5px] ring-inset ring-zinc-600')}>
                 {on && <span className="block h-[6px] w-[10px] -translate-y-px -rotate-45 border-b-2 border-l-2 border-black" />}
@@ -437,16 +438,16 @@ export function ChatTabsManager({ tabs, onReorder, onHide, onEdit, onDelete, onN
           onDrop={(e) => { e.preventDefault(); if (drag) move(drag, i); setDrag(null); setOver(null); }}
           onDragEnd={() => { setDrag(null); setOver(null); }}
           className={cn(
-            'mb-1.5 flex items-center gap-2 rounded-xl bg-white/[0.03] py-2 pl-1.5 pr-1 ring-1 ring-inset ring-white/[0.06]',
-            over === tab.id && 'ring-white', drag === tab.id && 'opacity-40', tab.hidden && 'opacity-60',
+            'flex min-h-12 items-center gap-2 border-b border-white/10 py-2 last-of-type:border-b-0',
+            over === tab.id && 'bg-white/10', drag === tab.id && 'opacity-40', tab.hidden && 'opacity-60',
           )}
         >
           <span className={cn('flex w-6 justify-center text-zinc-600', i > 0 && 'cursor-grab')}>{i > 0 && <GripVertical className="h-4 w-4" />}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14.5px] font-semibold">{tab.emoji ? `${tab.emoji} ` : ''}{tab.name}</span>
-            <span className="block text-[12px] text-zinc-500">
-              {tab.builtin ? t('chatTabs.builtIn', 'Built in') : t('chatTabs.chatCount', '{{n}} chats', { n: tab.chats.length })}
-            </span>
+            {!tab.builtin && (
+              <span className="block text-[12px] text-zinc-500">{t('chatTabs.chatCount', '{{n}} chats', { n: tab.chats.length })}</span>
+            )}
           </span>
           {i > 0 && (
             <>
@@ -454,9 +455,7 @@ export function ChatTabsManager({ tabs, onReorder, onHide, onEdit, onDelete, onN
               <button type="button" aria-label={t('chatTabs.moveDown', 'Move down')} disabled={i >= tabs.length - 1} onClick={() => move(tab.id, i + 1)} className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white disabled:opacity-25"><ArrowDown className="h-4 w-4" /></button>
             </>
           )}
-          {i === 0 ? (
-            <span className="px-2 text-[10.5px] font-bold uppercase tracking-[0.1em] text-zinc-600">{t('chatTabs.alwaysOn', 'Always on')}</span>
-          ) : tab.builtin ? (
+          {i === 0 ? null : tab.builtin ? (
             <button type="button" data-chat-tab-hide={tab.id} aria-label={tab.hidden ? t('chatTabs.show', 'Show tab') : t('chatTabs.hide', 'Hide tab')} onClick={() => onHide(tab.id, !tab.hidden)} className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10">
               {tab.hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>

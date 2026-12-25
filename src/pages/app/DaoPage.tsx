@@ -46,7 +46,7 @@ function formatDhb(amount: number): string {
   if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(2)}M`;
   if (amount >= 10_000) return Math.round(amount).toLocaleString();
   if (amount >= 1) return amount.toLocaleString(undefined, { maximumFractionDigits: 2 });
-  return amount.toFixed(4);
+  return amount.toLocaleString(undefined, { maximumFractionDigits: 4 });
 }
 
 function formatShare(share: number): string {
@@ -83,7 +83,7 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-sm font-semibold text-white truncate">{profile.name}</span>
-          {isSelf && <span className="text-[10px] uppercase tracking-wide text-zinc-400">{t('dao.you')}</span>}
+          {isSelf && <span className="text-xs text-zinc-400">{t('dao.you')}</span>}
         </div>
         <div className="text-xs text-zinc-500 truncate">
           {profile.handle} · {t('dao.transferCount', { count: row.txCount })}
@@ -359,7 +359,7 @@ export default function DaoPage() {
         <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="text-xs uppercase tracking-wide text-zinc-500">{t('dao.treasuryBalance')}</div>
+              <div className="text-xs text-zinc-500">{t('dao.treasuryBalance')}</div>
               <div className="text-3xl sm:text-4xl font-bold text-white tabular-nums mt-1">
                 {isLoading ? <Skeleton className="h-9 sm:h-10 w-44 rounded-lg" aria-hidden /> : <DhbAmount amount={formatDhb(data?.totalBalance ?? 0)} iconClassName="h-7 w-7 sm:h-8 sm:w-8" className="gap-2" />}
               </div>
@@ -398,7 +398,7 @@ export default function DaoPage() {
         {/* Your share */}
         {isAuthenticated && data && (
           <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
-            <div className="text-xs uppercase tracking-wide text-zinc-500 mb-2">{t('dao.yourPower')}</div>
+            <div className="text-xs text-zinc-500 mb-2">{t('dao.yourPower')}</div>
             {ownRow ? (
               <div className="flex items-end justify-between gap-3">
                 <div>

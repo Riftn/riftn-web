@@ -43,10 +43,11 @@ export function SlippageSettings({ slippageBps, onSlippageChange }: SlippageSett
 
       {open && (
         <div data-glass-menu className="absolute right-0 top-full mt-2 z-50 bg-zinc-900/95 backdrop-blur-xl border border-white/10 rounded-xl p-3 space-y-2.5 min-w-[200px] shadow-xl">
-          <p className="text-[11px] text-zinc-400 font-medium">{_copy("copy.e50f1f5e6029", { defaultValue: "Slippage Tolerance" })}</p>
+          <p className="text-[11px] text-zinc-400 font-medium">{_copy("copy.e50f1f5e6029", { defaultValue: "Slippage tolerance" })}</p>
           <div className="flex gap-1.5">
             {PRESETS.map(p => (
               <button
+                aria-pressed={slippageBps === p.bps}
                 key={p.bps}
                 onClick={() => {
                   onSlippageChange(p.bps);
@@ -85,12 +86,12 @@ export function SlippageSettings({ slippageBps, onSlippageChange }: SlippageSett
           {slippageBps > 500 && (
             <p className="text-[10px] text-amber-400/80 text-center">
               <AlertTriangle className="w-2.5 h-2.5 inline-block align-[-.1em] mr-1" />
-              <span>{_copy("copy.c6631765f885", { defaultValue: "HIGH SLIPPAGE - RISK OF LOSS" })}</span>
+              <span>{_copy("copy.c6631765f885", { defaultValue: "High slippage, you could lose money" })}</span>
               <AlertTriangle className="w-2.5 h-2.5 inline-block align-[-.1em] ml-1" />
             </p>
           )}
           {slippageBps < 50 && (
-            <p className="text-[10px] text-amber-400/80">{_copy("copy.d4cf65e66b62", { defaultValue: "⚠ Low slippage. Transaction may fail" })}</p>
+            <p className="text-[10px] text-amber-400/80">{_copy("copy.d4cf65e66b62", { defaultValue: "Low slippage. Transaction may fail" })}</p>
           )}
         </div>
       )}

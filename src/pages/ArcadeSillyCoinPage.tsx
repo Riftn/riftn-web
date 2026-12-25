@@ -404,7 +404,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
                 aria-checked={on}
                 aria-label={option ? t('games.sillycoin.numbersFull', { defaultValue: 'Full numbers' }) : t('games.sillycoin.numbersShort', { defaultValue: 'Short numbers' })}
                 onClick={() => setFullNumbers(option)}
-                className="rounded-full px-3 py-1 text-xs font-bold tabular-nums transition-colors"
+                className="rounded-lg px-3 py-1 text-xs font-bold tabular-nums transition-colors"
                 style={on ? neonButton : { color: SW.lilac }}
               >
                 {option ? '1,200,000' : '1.2M'}
@@ -441,7 +441,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
             </button>
           </div>
           <p className="absolute inset-x-0 bottom-1 z-10 flex justify-center px-2">
-            <span className="rounded-full px-3 py-1 text-xs font-medium ring-1 ring-[#ff2bd6]/30" style={{ color: SW.lilac, background: 'rgba(18,0,43,0.88)' }}>{t('games.sillycoin.tapHint', { defaultValue: 'Tap the coin to mine. Up to 15 taps a second count.' })}</span>
+            <span className="rounded-lg px-3 py-1 text-xs font-medium ring-1 ring-[#ff2bd6]/30" style={{ color: SW.lilac, background: 'rgba(18,0,43,0.88)' }}>{t('games.sillycoin.tapHint', { defaultValue: 'Tap the coin to mine. Up to 15 taps a second count.' })}</span>
           </p>
         </div>
 

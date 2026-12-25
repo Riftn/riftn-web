@@ -116,14 +116,14 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
 
   const handleStakeCoins = () => {
     if (!stakeAmount || Number(stakeAmount) <= 0) return;
-    toast.success(_copy("copy.d9374ea70c62", { defaultValue: "Staked {{value1}} coins", value1: stakeAmount }));
+    toast.success(_copy("copy.d9374ea70c62", { defaultValue: "Staked {{value1}} tokens", value1: stakeAmount }));
     setIsOpen(false);
     setMenuView('main');
   };
 
   const handleStakeAll = () => {
     if (balance <= 0) {
-      toast.error(_copy("copy.4508884e64ac", { defaultValue: "No coins to stake" }));
+      toast.error(_copy("copy.4508884e64ac", { defaultValue: "No tokens to stake" }));
       return;
     }
     setStakeAmount(balance.toString());
@@ -139,7 +139,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
     >
       <img 
         src={dehubCoin} 
-        alt={_copy("copy.62f014cb3162", { defaultValue: "coins" })} 
+        alt={_copy("copy.62f014cb3162", { defaultValue: "tokens" })} 
         className={`transition-all duration-300 group-hover:scale-110 group-hover:drop-shadow-[0_0_8px_rgba(255,215,0,0.6)] ${variant === 'mobile' ? 'h-[26px] w-[26px]' : 'h-5 w-5'}`}
       />
     </div>
@@ -167,7 +167,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
       <div className="px-3 py-3 mb-2 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 space-y-2">
         {/* Riftn Coin Balance */}
         <div className="flex items-center gap-2">
-          <img src={dehubCoin} alt={_copy("copy.62f014cb3162", { defaultValue: "coins" })} className="w-5 h-5" />
+          <img src={dehubCoin} alt={_copy("copy.62f014cb3162", { defaultValue: "tokens" })} className="w-5 h-5" />
           <span className="text-white font-semibold">{formatBalance(balance)}</span>
         </div>
         {/* USD Balance with USDC logo */}
@@ -188,7 +188,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
         <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
           <Plus className="w-4 h-4 text-white" />
         </div>
-        <span className="text-white font-medium">{_copy("copy.dd3632ffdf11", { defaultValue: "Buy Coins" })}</span>
+        <span className="text-white font-medium">{_copy("copy.dd3632ffdf11", { defaultValue: "Buy tokens" })}</span>
       </button>
       <button
         onClick={() => {
@@ -200,7 +200,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
         <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
           <Minus className="w-4 h-4 text-white" />
         </div>
-        <span className="text-white font-medium">{_copy("copy.dde0cacd953d", { defaultValue: "Buy / Sell" })}</span>
+        <span className="text-white font-medium">{_copy("copy.dde0cacd953d", { defaultValue: "Buy / sell" })}</span>
       </button>
       <button
         onClick={() => (hasAddressChoice ? setMenuView('receive') : handleCopyAddress())}
@@ -210,7 +210,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
           {copied ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4 text-white" />}
         </div>
         <div className="flex flex-col">
-          <span className="text-white font-medium">{_copy("copy.f322a587e79e", { defaultValue: "Receive Coins" })}</span>
+          <span className="text-white font-medium">{_copy("copy.f322a587e79e", { defaultValue: "Receive tokens" })}</span>
           <span className="text-xs text-zinc-400">{formattedWalletAddress ?? _copy("copy.7b1f118169bc", { defaultValue: "Connect wallet" })}</span>
         </div>
       </button>
@@ -221,7 +221,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
         <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
           <Lock className="w-4 h-4 text-white" />
         </div>
-        <span className="text-white font-medium">{_copy("copy.b051ea55295c", { defaultValue: "Stake Coins" })}</span>
+        <span className="text-white font-medium">{_copy("copy.b051ea55295c", { defaultValue: "Stake tokens" })}</span>
       </button>
 
     </div>
@@ -243,7 +243,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
         <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
           <CreditCard className="w-4 h-4 text-white" />
         </div>
-        <span className="text-white font-medium">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with Card" })}</span>
+        <span className="text-white font-medium">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with card" })}</span>
       </button>
       <button
         onClick={handleBuyWithCrypto}
@@ -252,7 +252,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
         <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
           <Bitcoin className="w-4 h-4 text-white" />
         </div>
-        <span className="text-white font-medium">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with Crypto" })}</span>
+        <span className="text-white font-medium">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with crypto" })}</span>
       </button>
     </div>
   );
@@ -272,13 +272,13 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
           <Lock className="w-4 h-4 text-white" />
           <span className="text-white font-medium text-sm">{_copy("copy.5190ff487713", { defaultValue: "Staking" })}</span>
         </div>
-        <p className="text-xs text-zinc-400">{_copy("copy.fc0f58010b05", { defaultValue: "Stake your coins to earn rewards over time." })}</p>
+        <p className="text-xs text-zinc-400">{_copy("copy.fc0f58010b05", { defaultValue: "Stake tokens to earn rewards." })}</p>
       </div>
       
       <div>
-        <label className="text-sm text-zinc-400 mb-1 block">{_copy("copy.661d104ca22d", { defaultValue: "Amount to Stake" })}</label>
+        <label className="text-sm text-zinc-400 mb-1 block">{_copy("copy.661d104ca22d", { defaultValue: "Amount to stake" })}</label>
         <div className="relative">
-          <img src={dehubCoin} alt={_copy("copy.62f014cb3162", { defaultValue: "coins" })} className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" />
+          <img src={dehubCoin} alt={_copy("copy.62f014cb3162", { defaultValue: "tokens" })} className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" />
           <Input
             type="number"
             placeholder="0"
@@ -287,7 +287,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
             className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
           />
         </div>
-        <p className="text-xs text-zinc-400 mt-1">{_copy("copy.01b4b7133070", { defaultValue: "Available: {{value1}} coins", value1: balance.toLocaleString() })}</p>
+        <p className="text-xs text-zinc-400 mt-1">{_copy("copy.01b4b7133070", { defaultValue: "Available: {{value1}} tokens", value1: balance.toLocaleString() })}</p>
       </div>
       
       <div className="flex gap-2">
@@ -295,7 +295,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
           onClick={handleStakeAll}
           variant="outline"
           className="flex-1 bg-white/5 backdrop-blur-md border-white/10 text-white hover:bg-white/10"
-        >{_copy("copy.26d2d4fc2c0f", { defaultValue: "Stake All" })}</Button>
+        >{_copy("copy.26d2d4fc2c0f", { defaultValue: "Stake all" })}</Button>
         <Button
           onClick={handleStakeCoins}
           disabled={!stakeAmount || Number(stakeAmount) <= 0 || Number(stakeAmount) > balance}
@@ -326,7 +326,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
       </DrawerTrigger>
       <DrawerContent column glass hideHandle={false} className="px-4 pt-1 pb-8">
         <DrawerHeader className="sr-only">
-          <DrawerTitle>{_copy("copy.151c8f21638e", { defaultValue: "Coin Menu" })}</DrawerTitle>
+          <DrawerTitle>{_copy("copy.151c8f21638e", { defaultValue: "Coin menu" })}</DrawerTitle>
         </DrawerHeader>
         {getMenuContent()}
       </DrawerContent>
@@ -373,13 +373,13 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
 
   const handleStakeCoins = () => {
     if (!stakeAmount || Number(stakeAmount) <= 0) return;
-    toast.success(_copy("copy.d9374ea70c62", { defaultValue: "Staked {{value1}} coins", value1: stakeAmount }));
+    toast.success(_copy("copy.d9374ea70c62", { defaultValue: "Staked {{value1}} tokens", value1: stakeAmount }));
     onClose?.();
   };
 
   const handleStakeAll = () => {
     if (balance <= 0) {
-      toast.error(_copy("copy.4508884e64ac", { defaultValue: "No coins to stake" }));
+      toast.error(_copy("copy.4508884e64ac", { defaultValue: "No tokens to stake" }));
       return;
     }
     setStakeAmount(balance.toString());
@@ -419,7 +419,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
           <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
             <CreditCard className="w-4 h-4 text-white" />
           </div>
-          <span className="text-white font-medium">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with Card" })}</span>
+          <span className="text-white font-medium">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with card" })}</span>
         </button>
         <button
           onClick={handleBuyWithCrypto}
@@ -428,7 +428,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
           <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
             <Bitcoin className="w-4 h-4 text-white" />
           </div>
-          <span className="text-white font-medium">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with Crypto" })}</span>
+          <span className="text-white font-medium">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with crypto" })}</span>
         </button>
       </div>
     );
@@ -450,13 +450,13 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
             <Lock className="w-4 h-4 text-white" />
             <span className="text-white font-medium text-sm">{_copy("copy.5190ff487713", { defaultValue: "Staking" })}</span>
           </div>
-          <p className="text-xs text-zinc-400">{_copy("copy.fc0f58010b05", { defaultValue: "Stake your coins to earn rewards over time." })}</p>
+          <p className="text-xs text-zinc-400">{_copy("copy.fc0f58010b05", { defaultValue: "Stake tokens to earn rewards." })}</p>
         </div>
         
         <div>
-          <label className="text-sm text-zinc-400 mb-1 block">{_copy("copy.661d104ca22d", { defaultValue: "Amount to Stake" })}</label>
+          <label className="text-sm text-zinc-400 mb-1 block">{_copy("copy.661d104ca22d", { defaultValue: "Amount to stake" })}</label>
           <div className="relative">
-            <img src={dehubCoin} alt={_copy("copy.62f014cb3162", { defaultValue: "coins" })} className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" />
+            <img src={dehubCoin} alt={_copy("copy.62f014cb3162", { defaultValue: "tokens" })} className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" />
             <Input
               type="number"
               placeholder="0"
@@ -465,7 +465,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
               className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
-          <p className="text-xs text-zinc-400 mt-1">{_copy("copy.01b4b7133070", { defaultValue: "Available: {{value1}} coins", value1: balance.toLocaleString() })}</p>
+          <p className="text-xs text-zinc-400 mt-1">{_copy("copy.01b4b7133070", { defaultValue: "Available: {{value1}} tokens", value1: balance.toLocaleString() })}</p>
         </div>
         
         <div className="flex gap-2">
@@ -489,7 +489,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
     <div className="space-y-1">
       <div className="px-3 py-3 mb-2 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 space-y-2">
         <div className="flex items-center gap-2">
-          <img src={dehubCoin} alt={_copy("copy.62f014cb3162", { defaultValue: "coins" })} className="w-5 h-5" />
+          <img src={dehubCoin} alt={_copy("copy.62f014cb3162", { defaultValue: "tokens" })} className="w-5 h-5" />
           <span className="text-white font-semibold">{formatBalance(balance)}</span>
         </div>
         {/* Held back until a quote is in: rendering $0.00 against a real
@@ -509,7 +509,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
         <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
           <Plus className="w-4 h-4 text-white" />
         </div>
-        <span className="text-white font-medium">{_copy("copy.dd3632ffdf11", { defaultValue: "Buy Coins" })}</span>
+        <span className="text-white font-medium">{_copy("copy.dd3632ffdf11", { defaultValue: "Buy tokens" })}</span>
       </button>
       <button
         onClick={() => {
@@ -521,7 +521,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
         <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
           <Minus className="w-4 h-4 text-white" />
         </div>
-        <span className="text-white font-medium">{_copy("copy.dde0cacd953d", { defaultValue: "Buy / Sell" })}</span>
+        <span className="text-white font-medium">{_copy("copy.dde0cacd953d", { defaultValue: "Buy / sell" })}</span>
       </button>
       <button
         onClick={() => (hasAddressChoice ? setMenuView('receive') : handleCopyAddress())}
@@ -531,7 +531,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
           {copied ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4 text-white" />}
         </div>
         <div className="flex flex-col">
-          <span className="text-white font-medium">{_copy("copy.f322a587e79e", { defaultValue: "Receive Coins" })}</span>
+          <span className="text-white font-medium">{_copy("copy.f322a587e79e", { defaultValue: "Receive tokens" })}</span>
           <span className="text-xs text-zinc-400">{formattedWalletAddress ?? _copy("copy.7b1f118169bc", { defaultValue: "Connect wallet" })}</span>
         </div>
       </button>
@@ -542,7 +542,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
         <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-sm flex items-center justify-center">
           <Lock className="w-4 h-4 text-white" />
         </div>
-        <span className="text-white font-medium">{_copy("copy.b051ea55295c", { defaultValue: "Stake Coins" })}</span>
+        <span className="text-white font-medium">{_copy("copy.b051ea55295c", { defaultValue: "Stake tokens" })}</span>
       </button>
     </div>
   );

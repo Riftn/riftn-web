@@ -54,7 +54,7 @@ export function useCloudProjects(address: string | null | undefined, factory: (a
     const check = () => { if (!mounted.current || scope.current.wallet !== selectedWallet) throw new EditorError("copy.a61859af3755", "Cloud project account changed"); };
     busyRef.current = true; setBusy(true); setError(""); setSaved(false);
     try { await action(device, check); check(); }
-    catch (cause) { if (mounted.current && scope.current.wallet === selectedWallet) setError(editorErrorText(cause, translateCopy("copy.d271097f29d8", { defaultValue: "Cloud project operation failed" }))); }
+    catch (cause) { if (mounted.current && scope.current.wallet === selectedWallet) setError(editorErrorText(cause, translateCopy("copy.f774009f6ff2", { defaultValue: "Could not reach your cloud projects" }))); }
     finally { busyRef.current = false; if (mounted.current) setBusy(false); }
   }
   return { available: !!device, busy, error, saved, received: currentReceived, canReceive: !!device && !!context.receive && !!currentId && !linkPending, sharedOwner, linkPending, mergeCopy: availableMergeCopy, projects, history, selected, viewTrash, viewShared, sharedProjects, review, members, comments, clearReview,

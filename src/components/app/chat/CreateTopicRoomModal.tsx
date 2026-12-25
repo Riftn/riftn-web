@@ -56,7 +56,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl text-white max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
-            <MessageSquarePlus className="w-5 h-5" />{_copy("copy.cad72c1050b0", { defaultValue: "New Topic Room" })}</DialogTitle>
+            <MessageSquarePlus className="w-5 h-5" />{_copy("copy.cad72c1050b0", { defaultValue: "New topic room" })}</DialogTitle>
           <DialogDescription className="text-zinc-400">{_copy("copy.ee088652116b", { defaultValue: "Create a chat room around a topic" })}</DialogDescription>
         </DialogHeader>
 
@@ -90,7 +90,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
             variant="glass"
             className="w-full rounded-xl font-semibold gap-2"
           >
-            {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquarePlus className="w-4 h-4" />}{_copy("copy.3f855ba1babc", { defaultValue: "Create Room" })}</Button>
+            {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquarePlus className="w-4 h-4" />}{_copy("copy.3f855ba1babc", { defaultValue: "Create room" })}</Button>
         </div>
       </DialogContent>
     </Dialog>

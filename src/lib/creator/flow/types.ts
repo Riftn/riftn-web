@@ -108,16 +108,16 @@ export const uid = (): string => Date.now().toString(36) + Math.random().toStrin
 
 /** Human-readable label with the per-type counter. */
 export function nodeLabel(type: string, n: number): string {
-  if (type === 'assistantNode') return 'ASSISTANT';
+  if (type === 'assistantNode') return 'Assistant';
   const names: Record<string, string> = {
-    promptNode: 'TEXT',
-    imageInputNode: 'IMAGE',
-    videoInputNode: 'VIDEO',
-    imageGenNode: 'IMAGE GEN',
-    videoGenNode: 'VIDEO GEN',
-    audioInputNode: 'AUDIO',
-    audioGenNode: 'AUDIO GEN',
-    groupNode: 'GROUP',
+    promptNode: 'Text',
+    imageInputNode: 'Image',
+    videoInputNode: 'Video',
+    imageGenNode: 'Image generator',
+    videoGenNode: 'Video generator',
+    audioInputNode: 'Audio',
+    audioGenNode: 'Audio generator',
+    groupNode: 'Group',
   };
-  return `${names[type] ?? type} #${n}`;
+  return `${names[type] ?? type} ${n}`;
 }

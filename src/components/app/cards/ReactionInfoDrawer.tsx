@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Reaction Info Drawer
@@ -31,7 +32,6 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { SocialAvatarImage } from '@/components/app/cards/SocialAvatarImage';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -132,13 +132,11 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
 
         <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-6">
           {isLoading ? (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-            </div>
+            <PageRowsLoading rows={5} round className="py-3" />
           ) : !canView ? (
             <AppState icon="lock" title={t("reactionInfo.privateTitle")} description={t("reactionInfo.privateDescription")} kind="restricted" size="drawer" />
           ) : groups.length === 0 && anonymousCount === 0 ? (
-            <AppState icon="pinned" title={t("reactionInfo.empty")} description={t("reactionInfo.emptyDescription")} size="drawer" />
+            <AppState icon="pinned" title={t("reactionInfo.empty")} size="drawer" />
           ) : (
             <div className="space-y-5">
               {anonymousCount > 0 ? (
@@ -190,7 +188,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                           </div>
                           {hasBadge && (
                             <div className="flex items-center gap-1 shrink-0">
-                              <span className="font-mono text-xs text-white/60">{formatEngagementWeight(weight)}</span>
+                              <span className="tabular-nums text-xs text-white/60">{formatEngagementWeight(weight)}</span>
                             </div>
                           )}
                         </Link>

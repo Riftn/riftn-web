@@ -1,7 +1,7 @@
 import { useSharedListing } from '@/hooks/useSharedListing';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Browse Tab
  * ==========
@@ -161,6 +161,7 @@ export function BrowseTab() {
               <div className="grid grid-cols-2 gap-1.5">
                 {PRICE_PRESETS.map(preset => (
                   <button
+                    aria-pressed={minPriceUsd === preset.min && maxPriceUsd === preset.max}
                     key={preset.id}
                     onClick={() => { setMinPriceUsd(preset.min); setMaxPriceUsd(preset.max); }}
                     className={`text-xs rounded-lg border px-2 py-1.5 ${

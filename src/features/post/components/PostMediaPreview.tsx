@@ -1,12 +1,11 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Square, Loader2, Paintbrush, Grip } from "lucide-react";
+import { Square, Loader2, Grip } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Upload from "@/components/ui/cut-icons/upload";
 import Music from "@/components/ui/cut-icons/music";
 import Crop from "@/components/ui/cut-icons/crop";
-import Scissors from "@/components/ui/cut-icons/trim";
 import Pencil from "@/components/ui/cut-icons/edit";
 import ImageIcon from "@/components/ui/cut-icons/images";
 
@@ -15,7 +14,6 @@ import Mic from "@/components/ui/cut-icons/mic";
 import Play from "@/components/ui/cut-icons/play";
 import Pause from "@/components/ui/cut-icons/pause";
 
-import nailIcon from '@/assets/icons/nail-icon.png';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Progress } from '@/components/ui/progress';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -1132,7 +1130,7 @@ export function PostMediaPreview({
                             className="w-full aspect-square object-cover"
                           />
                           <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/60 backdrop-blur-sm rounded-lg">
-                            <span className="text-white text-xs font-medium">{_copy("copy.3b35bbf626b5", { defaultValue: "Cover Art" })}</span>
+                            <span className="text-white text-xs font-medium">{_copy("copy.3b35bbf626b5", { defaultValue: "Cover art" })}</span>
                           </div>
                           <button
                             type="button"

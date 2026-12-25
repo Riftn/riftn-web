@@ -56,13 +56,9 @@ import {
 } from '@/components/app/settings/SmsNotificationsDialog';
 import { useAuth } from '@/contexts/AuthContext';
 
-interface SmsNotificationsSettingProps {
-  variant?: 'row' | 'card';
-}
-
 const nf = (value: number) => value.toLocaleString('en-US');
 
-export function SmsNotificationsSetting({ variant = 'row' }: SmsNotificationsSettingProps) {
+export function SmsNotificationsSetting() {
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress } = useAuth();
   const queryClient = useQueryClient();
@@ -131,8 +127,8 @@ export function SmsNotificationsSetting({ variant = 'row' }: SmsNotificationsSet
   const title = t('settings.smsNotifications');
   const description = describe();
 
-  function describe(): string {
-    if (loading) return t('settings.smsNotificationsDesc');
+  function describe(): string | undefined {
+    if (loading) return undefined;
     if (!status?.available) return t('settings.smsUnavailable');
     if (!status.unlocked) {
       return t('settings.smsNotificationsLocked', {
@@ -180,7 +176,7 @@ export function SmsNotificationsSetting({ variant = 'row' }: SmsNotificationsSet
   );
 
   /**
-   * The dropdown itself, shared by both variants.
+   * The dropdown itself.
    *
    * Options come from `status.scopes` and never from a list in here — a
    * scope this client invented would be refused on write and read as `all`
@@ -213,11 +209,6 @@ export function SmsNotificationsSetting({ variant = 'row' }: SmsNotificationsSet
    * Only while the switch is on. A "what to text" picker above a channel
    * that is off is a control over nothing, and the row above already carries
    * two states — locked, no number — that need the reader's attention more.
-   *
-   * Two shapes because the two surfaces are two materials: Settings is a
-   * SettingsRow, the notifications sheet is a white/10 card. Rendering the
-   * settings material inside the sheet is what makes an added control look
-   * bolted on.
    */
   const showScope = ready && isOn && !!status?.scopes?.length;
 
@@ -225,24 +216,8 @@ export function SmsNotificationsSetting({ variant = 'row' }: SmsNotificationsSet
     <SettingsRow
       icon={<ListFilter />}
       title={t('settings.smsScopeLabel')}
-      description={t('settings.smsScopeDesc')}
       action={scopeSelect}
     />
-  );
-
-  const scopePickerCard = showScope && (
-    <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-white/10 p-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
-          <ListFilter className="h-5 w-5 text-white" />
-        </div>
-        <div className="min-w-0">
-          <p className="font-medium text-white">{t('settings.smsScopeLabel')}</p>
-          <p className="text-sm text-white/50">{t('settings.smsScopeDesc')}</p>
-        </div>
-      </div>
-      {scopeSelect}
-    </div>
   );
 
   const dialog = (
@@ -253,28 +228,6 @@ export function SmsNotificationsSetting({ variant = 'row' }: SmsNotificationsSet
       statusKey={statusKey}
     />
   );
-
-  if (variant === 'card') {
-    return (
-      <div>
-        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white/10 p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10">
-              <MessageSquare className="h-5 w-5 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="font-medium text-white">{title}</p>
-              <p className="text-sm text-white/50">{description}</p>
-            </div>
-          </div>
-          {control}
-        </label>
-        {footer}
-        {scopePickerCard}
-        {dialog}
-      </div>
-    );
-  }
 
   return (
     <div data-setting-anchor="sms-notifications">

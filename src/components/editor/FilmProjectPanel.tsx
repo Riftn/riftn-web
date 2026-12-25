@@ -27,7 +27,6 @@ export function FilmProjectPanel() {
   const input = 'w-full rounded-xl border border-white/20 bg-transparent p-2 text-sm';
   if (!film) return <section className="my-4 rounded-2xl border border-white/15 p-3">
     <h3 className="font-semibold">{t('editor.film.title')}</h3>
-    <p className="my-2 text-xs opacity-70">{t('editor.film.intro')}</p>
     <button type="button" className={button} onClick={() => update({ version: 1, title: '', brief: '', referenceMediaIds: [], shots: [] })}>{t('editor.film.create')}</button>
   </section>;
   const shot = film.shots.find(item => item.id === selected) ?? film.shots[0];
@@ -55,7 +54,6 @@ export function FilmProjectPanel() {
   };
   return <section className="my-4 rounded-2xl border border-white/15 p-3">
     <h3 className="font-semibold">{t('editor.film.title')}</h3>
-    <p className="my-2 text-xs opacity-70">{t('editor.film.intro')}</p>
     {missing.size > 0 && <button type="button" className={button} onClick={() => { const clean = removeFilmProjectMedia(film, missing); if (clean) update(clean); }}>{t('editor.film.repairRefs')}</button>}
     <label className="mt-3 block text-xs">{t('editor.film.name')}<input className={`${input} mt-1`} value={film.title} maxLength={200} onChange={event => update({ ...film, title: event.target.value })} /></label>
     <label className="mt-3 block text-xs">{t('editor.film.brief')}<textarea className={`${input} mt-1`} rows={3} value={film.brief} maxLength={3000} onChange={event => update({ ...film, brief: event.target.value })} /></label>
@@ -88,7 +86,7 @@ export function FilmProjectPanel() {
         <button type="button" className={button} disabled={preparing || !shot.prompt.trim()} onClick={() => void prepare('image')}>{t('editor.film.frame')}</button>
         <button type="button" className={button} disabled={preparing || !shot.prompt.trim()} onClick={() => void prepare('video')}>{t('editor.film.video')}</button>
       </div>
-      <p className="mt-2 text-xs opacity-70">{t('editor.film.review')}</p>
+      
       <label className="mt-3 block text-xs">{t('editor.film.result')}<select className={`${input} mt-1`} value={shot.resultMediaId ?? ''} onChange={event => changeShot({ resultMediaId: event.target.value || undefined })}>
         <option value="">{t('editor.film.noResult')}</option>
         {media.filter(item => item.kind === 'image' || item.kind === 'video').map(item => <option key={item.id} value={item.id}>{item.name}</option>)}

@@ -1,9 +1,9 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import { TranslatableText } from '@/components/app/TranslatableText';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { getDPayTransactions, type DPayTransaction } from '@/lib/api/dpay';
 import { useAuth } from '@/contexts/AuthContext';
@@ -330,9 +330,6 @@ export function RecentTransactions() {
     <div data-page-bento className={cardClass}>
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-white font-semibold">{t('commandCentre.recentTransactions')}</h3>
-        <Button variant="glass" size="sm" className="text-xs h-8 rounded-xl">
-          {t('commandCentre.viewAll')}
-        </Button>
       </div>
 
       {/* Time Filters */}
@@ -357,9 +354,7 @@ export function RecentTransactions() {
       )}
 
       {isLoading || (recent.length === 0 && isPartiallyLoading) ? (
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-        </div>
+        <PageRowsLoading rows={3} className="py-3" />
       ) : recent.length === 0 && loadFailed ? (
         <AppState
           kind="error"

@@ -484,7 +484,7 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
 
       {/* Preview — hidden while adding, it would show the last hovered emoji */}
       {!adding && (
-      <div className="flex items-center gap-2.5 h-14 px-3 border-t border-white/10">
+      <div data-keys-hint className="flex items-center gap-2.5 h-14 px-3 border-t border-white/10">
         {preview && previewChar ? (
           <>
             <div className="w-10 h-10 flex items-center justify-center text-[32px] leading-none">
@@ -509,7 +509,7 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
         ) : (
           <div className="flex items-center gap-2 text-[11px] text-zinc-500">
             <span className="text-2xl leading-none">{withToneChar(data, '👋', tone, maxV)}</span>
-            {t('emojiPicker.multiPickHint')}
+            <span>{t('emojiPicker.multiPickHint')}</span>
           </div>
         )}
       </div>

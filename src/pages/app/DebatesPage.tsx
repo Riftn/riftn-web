@@ -200,7 +200,7 @@ function DebateCard({ debate, board, me, onAction, onChallenge, single }: {
               <div className="flex flex-wrap items-center gap-2">
                 {match.space_id && label.state !== 'ended' ? (
                   <button type="button" data-kit-chip data-size="sm" data-active={label.state === 'live'} onClick={() => navigate(`/stage/${match.space_id}`)}>
-                    {label.state === 'live' ? t('debates.listen', { defaultValue: 'Listen' }) : t('debates.open', { defaultValue: 'Open Stage' })}
+                    {label.state === 'live' ? t('debates.listen', { defaultValue: 'Listen' }) : t('debates.open', { defaultValue: 'Open stage' })}
                   </button>
                 ) : null}
                 {debate.audience_votes && !onStage ? (['a', 'b'] as DebateSide[]).map(s => {
@@ -363,7 +363,7 @@ export default function DebatesPage() {
         ) : (
           <PageSection>
             <p className="text-[14px] leading-snug opacity-80">
-              {t('debates.intro', { defaultValue: 'Take a side on a topic, or tap someone on the other side to challenge them. When they accept, you both go on a Stage.' })}
+              {t('debates.intro', { defaultValue: 'Pick a side, or tap someone on the other side to challenge them.' })}
             </p>
             {!empty && !formOpen && !query.isLoading ? (
               <KitButton className="mt-3" onClick={() => openForm()}>{t('debates.startTitle', { defaultValue: 'Start a debate' })}</KitButton>

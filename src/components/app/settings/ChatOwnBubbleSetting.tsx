@@ -21,7 +21,6 @@ export function ChatOwnBubbleSetting() {
       icon={<MessagesIcon />}
       anchor="chat-own-bubble"
       title={t('settings.chatOwnBubble', 'Bubbles for my messages in Public Chat')}
-      info={t('settings.chatOwnBubbleDesc', 'Your own messages sit in a bubble, like in private chats')}
       action={<Switch checked={on} onCheckedChange={setChatOwnBubble} />}
     />
   );
@@ -38,7 +37,6 @@ export function MessagesPillsSetting() {
       icon={<MessagesIcon />}
       anchor="messages-pills"
       title={t('settings.messagesPills', 'Pill tabs in Messages')}
-      info={t('settings.messagesPillsDesc', 'The open tab is a filled pill and unread counts are round')}
       action={<Switch checked={on} onCheckedChange={setMessagesPills} />}
     />
   );

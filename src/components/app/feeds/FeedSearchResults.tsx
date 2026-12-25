@@ -309,7 +309,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
     <div data-feed-search-results className={cn('px-0.5 pt-1 transition-opacity duration-150', stale && 'opacity-60')}>
       {tab === 'home' && accounts.length > 0 && (
         <div className="pb-3">
-          <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{_copy("copy.7db20897053b", { defaultValue: "People" })}</p>
+          <p className="px-1 pb-2 text-xs font-semibold text-zinc-500">{_copy("copy.7db20897053b", { defaultValue: "People" })}</p>
           <div className="flex gap-3 overflow-x-auto px-1 scrollbar-hide">
             {accounts.map((a) => (
               <button key={a.id} type="button" {...personMenu(a.handle)} onClick={() => navigate(profilePath(a.handle.replace('@', '')))} className="flex w-14 shrink-0 flex-col items-center gap-1">
@@ -326,7 +326,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
       {extras && <MusicSearchShelves stages={extras.stages} stations={extras.stations} showMusicTitle={extraCount > 0 && items.length > 0} />}
 
       {tab === 'home' && items.length > 0 && (
-        <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{_copy("copy.a80811cf6889", { defaultValue: "Posts" })}</p>
+        <p className="px-1 pb-2 text-xs font-semibold text-zinc-500">{_copy("copy.a80811cf6889", { defaultValue: "Posts" })}</p>
       )}
 
       {items.length > 0 && (

@@ -51,7 +51,7 @@ export function CryptoTokenBuyDialog({ open, onOpenChange }: { open: boolean; on
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-wallet-page className="gap-1 bg-zinc-950 border-zinc-800 max-w-md max-h-[90vh] overflow-y-auto p-5">
         <DialogHeader className="text-start">
-          <DialogTitle className="text-xl font-bold text-white">{t('tokenPacks.title', { defaultValue: 'Buy Tokens' })}</DialogTitle>
+          <DialogTitle className="text-xl font-bold text-white">{t('tokenPacks.title', { defaultValue: 'Buy tokens' })}</DialogTitle>
         </DialogHeader>
         {open && <CryptoTokenBuy active={open} />}
       </DialogContent>

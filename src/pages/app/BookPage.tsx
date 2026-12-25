@@ -204,7 +204,7 @@ export default function BookPage() {
 
   const authorTools = v?.isAuthor && book ? (
     <section className="mt-5 rounded-xl p-3" style={CHIP} data-book-author-tools>
-      <p className="text-[12px] font-semibold uppercase tracking-wide text-zinc-400">{tx('yourBook')}</p>
+      <p className="text-[12px] font-semibold text-zinc-400">{tx('yourBook')}</p>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button type="button" data-kit-button="primary" className={FIT_BUTTON} onClick={() => setAdding(true)}><Plus className="h-4 w-4 shrink-0" />{tx('addChapter')}</button>
         <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={() => navigate(`/app/books/new?edit=${book.slug}`)}><Pencil className="h-4 w-4 shrink-0" />{tx('editBook')}</button>

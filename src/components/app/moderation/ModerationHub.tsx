@@ -40,7 +40,6 @@ import type { ImagePost, TextPost, VideoItem } from '@/types/feed.types';
 
 export type ModerationTab = 'appeals' | 'posts' | 'chat' | 'banned';
 
-const CHIP_STYLE = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' };
 
 export function useModerationCopy() {
   const { t, i18n } = useTranslation();
@@ -107,7 +106,7 @@ function PersonLine({ person, meta }: { person: ModerationPerson; meta?: ReactNo
 
 function Row({ children, className, ...rest }: { children: ReactNode; className?: string } & Record<string, unknown>) {
   return (
-    <div data-moderation-row className={cn('rounded-xl p-3', className)} style={CHIP_STYLE} {...rest}>
+    <div data-moderation-row data-kit-section data-kit-tile className={cn('rounded-xl border border-white/10 p-3', className)} {...rest}>
       {children}
     </div>
   );
@@ -158,11 +157,13 @@ function TallyBar({ appeal }: { appeal: BanAppeal }) {
   const { tx, txn } = useModerationCopy();
   const { unbanWeight, keepWeight, unbanVoters, keepVoters } = appeal.tally;
   const total = unbanWeight + keepWeight;
-  const unbanPct = total ? Math.round((unbanWeight / total) * 100) : 0;
+  // No votes yet: an empty bar with "0 votes, 0 people" twice says nothing.
+  if (!total) return null;
+  const unbanPct = Math.round((unbanWeight / total) * 100);
   return (
     <div className="mt-3" data-appeal-tally>
       <div className="flex h-2 overflow-hidden rounded-full" style={{ background: 'var(--kit-hairline)' }}>
-        {total ? <div className="h-full transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${unbanPct}%`, background: 'var(--tint-accent, #fff)' }} /> : null}
+        <div className="h-full transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${unbanPct}%`, background: 'var(--tint-accent, #fff)' }} />
       </div>
       <div className="mt-1.5 flex justify-between gap-3 text-[12px] leading-snug opacity-80">
         <span>
@@ -198,7 +199,6 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
     vote.mutate(
       { id: appeal.id, choice: next, weight: me?.weight ?? 1 },
       {
-        onSuccess: () => toast.success(next ? tx('voteSaved') : tx('voteRemoved')),
         onError: (err: unknown) => {
           toast.error((err as Error)?.message || tx('voteFailed'));
         },
@@ -244,13 +244,19 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
               </button>
             ))}
           </div>
-          <p className="mt-2 text-[12px] leading-tight opacity-70">
-            {!isAuthenticated ? tx('signInToVote') : me?.canVote ? tx('yourVote', { count: me.weight }) : tx('needBadge')}
-          </p>
         </div>
       ) : null}
     </Row>
   );
+}
+
+/** Who can vote, said once above the list instead of on every card. */
+function VoteNote({ overview }: { overview?: ModerationOverview }) {
+  const { tx } = useModerationCopy();
+  const { isAuthenticated } = useAuth();
+  const me = overview?.me;
+  if (isAuthenticated && !me) return null;
+  return <p className="text-[13px] leading-snug opacity-70">{!isAuthenticated ? tx('signInToVote') : me?.canVote ? tx('yourVote', { count: me.weight }) : tx('needBadge')}</p>;
 }
 
 function AppealsList({ overview }: { overview?: ModerationOverview }) {
@@ -278,7 +284,10 @@ function AppealsList({ overview }: { overview?: ModerationOverview }) {
           body={which === 'open' ? tx('noAppealsBody') : undefined}
         />
       ) : (
-        items.map((a) => <AppealCard key={a.id} appeal={a} overview={overview} />)
+        <>
+          {which === 'open' && <VoteNote overview={overview} />}
+          {items.map((a) => <AppealCard key={a.id} appeal={a} overview={overview} />)}
+        </>
       )}
       <LoadMore show={!!q.hasNextPage} busy={q.isFetchingNextPage} onClick={() => q.fetchNextPage()} />
     </div>

@@ -20,7 +20,7 @@ const cardClass = "rounded-2xl p-5 bg-zinc-900 border border-zinc-800";
 // they are left out rather than drawn as a permanent zero.
 const SOURCE_CONFIG = [
   { key: 'tips', get label() { return _translateCopy("copy.3838a4d8cb8c", { defaultValue: "Tips" }); }, color: '#22c55e' },
-  { key: 'ppv', get label() { return _translateCopy("copy.0c0f9221e9fc", { defaultValue: "PPV Sales" }); }, color: '#ec4899' },
+  { key: 'ppv', get label() { return _translateCopy("copy.0c0f9221e9fc", { defaultValue: "PPV sales" }); }, color: '#ec4899' },
 ] as const;
 
 function getFilterStartDate(filter: string): Date | null {

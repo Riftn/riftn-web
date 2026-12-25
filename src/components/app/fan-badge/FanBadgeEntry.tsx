@@ -14,7 +14,13 @@ import { FanBadgeArt } from './FanBadgeArt';
 
 const FanBadgeSheet = lazy(() => import('./FanBadgeSheet').then((m) => ({ default: m.FanBadgeSheet })));
 
-export function FanBadgeEntry({ className, demo, startOpen }: { className?: string; demo?: FanBadgeDemo; startOpen?: boolean }) {
+export function FanBadgeEntry({ className, demo, startOpen, onOpen }: {
+  className?: string;
+  demo?: FanBadgeDemo;
+  startOpen?: boolean;
+  /** Set where the row sits in a sheet: that sheet hides itself and shows the picker, so the two never stack. */
+  onOpen?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const { address, state } = useMyFanBadge(demo);
   const [open, setOpen] = useState(!!startOpen);
@@ -37,7 +43,7 @@ export function FanBadgeEntry({ className, demo, startOpen }: { className?: stri
       <button
         type="button"
         data-fan-badge-entry
-        onClick={() => { setMounted(true); setOpen(true); }}
+        onClick={() => { if (onOpen) { onOpen(); return; } setMounted(true); setOpen(true); }}
         className={cn(
           'flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition-transform active:scale-[0.97]',
           '[@media(hover:hover)]:hover:bg-white/[0.07]',

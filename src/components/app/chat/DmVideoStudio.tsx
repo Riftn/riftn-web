@@ -926,14 +926,12 @@ export function DmMediaStudio({
                   onClick={() => { set({ hidden: undefined }); onLockPriceChange?.(null); }}
                   icon={<Eye className="h-3.5 w-3.5" />}
                   title={_copy('dmVideo.showNormally', { defaultValue: 'Show normally' })}
-                  body={_copy('dmVideo.showNormallyBody', { defaultValue: 'They see it right away' })}
                 />
                 {isVideo && <HideOption
                   active={options.hidden === 'reveal' && lockPrice == null}
                   onClick={() => { set({ hidden: 'reveal' }); onLockPriceChange?.(null); }}
                   icon={<EyeOff className="h-3.5 w-3.5" />}
                   title={_copy('dmVideo.hideUntilTap', { defaultValue: 'Hide until tapped' })}
-                  body={_copy('dmVideo.hideUntilTapBody', { defaultValue: 'Blurred until they tap it' })}
                 />}
                 <HideOption
                   disabled={!onLockPriceChange}
@@ -941,9 +939,7 @@ export function DmMediaStudio({
                   onClick={() => { set({ hidden: undefined }); if (lockPrice == null) onLockPriceChange?.(LOCK_DEFAULT_USD); }}
                   icon={<Lock className="h-3.5 w-3.5" />}
                   title={_copy('dmVideo.hidePrice', { defaultValue: 'Hide behind a price' })}
-                  body={onLockPriceChange
-                    ? _copy('dmVideo.hidePriceBody', { defaultValue: 'Blurred until they pay you' })
-                    : _copy('dmVideo.priceUnavailable', { defaultValue: 'Not in this chat' })}
+                  body={onLockPriceChange ? undefined : _copy('dmVideo.priceUnavailable', { defaultValue: 'Not in this chat' })}
                 />
               </div>
             )}
@@ -1026,9 +1022,7 @@ export function DmMediaStudio({
                   ))}
                 </div>
                 <p className="text-[11px] leading-snug text-zinc-400">
-                  {postTimer.value == null
-                    ? _copy('post.destruct.offBody', { defaultValue: 'The post stays up.' })
-                    : _copy('post.destruct.onBody', { defaultValue: 'The post deletes itself {{value1}} after it goes up.', value1: postDestructLabel(postTimer.value) })}
+                  {postTimer.value != null && _copy('post.destruct.onBody', { defaultValue: 'The post deletes itself {{value1}} after it goes up.', value1: postDestructLabel(postTimer.value) })}
                 </p>
               </div>
             )}
@@ -1057,7 +1051,7 @@ export function DmMediaStudio({
                   onChange={(e) => onItemChange(active, { description: e.target.value })}
                   maxLength={1000}
                   rows={3}
-                  placeholder={isVideo ? _copy('altText.placeholderVideo', { defaultValue: 'Describe this video' }) : _copy('altText.placeholder', { defaultValue: 'Describe this photo' })}
+                  placeholder={isVideo ? _copy('altText.placeholderVideo', { defaultValue: 'Describe this video' }) : _copy('altText.placeholder', { defaultValue: 'What does it show? Include any text in it.' })}
                   className="w-full resize-none rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
                 />
                 <p className="text-[11px] text-zinc-400">{_copy('altText.hint', { defaultValue: 'Say what is in it for people who cannot see it.' })}</p>
@@ -1085,7 +1079,7 @@ export function DmMediaStudio({
                 </div>
                 {/* Countdown that starts when they first open it, so it can't
                     run out before they have seen it. */}
-                <p className="pt-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500">
+                <p className="pt-1 text-xs font-semibold text-zinc-500">
                   {_copy('dmVideo.timerOnOpen', { defaultValue: 'Once they open it' })}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1125,7 +1119,7 @@ export function DmMediaStudio({
                 )}
                 <p className="text-[11px] leading-snug text-zinc-400">
                   {destruct == null
-                    ? _copy('dmVideo.timerOffBody', { defaultValue: 'It stays in the chat.' })
+                    ? null
                     : isOpenChoice(destruct)
                       ? _copy('dmVideo.timerOpenBody', { defaultValue: 'Gone for both of you {{value1}} after they first open it.', value1: destructLabel(destruct) })
                     : destruct === 'view'
@@ -1162,7 +1156,7 @@ function DestructChip({ choice, short, replay }: { choice: DmDestructChoice; sho
   );
 }
 
-function HideOption({ active, onClick, icon, title, body, disabled }: { active?: boolean; onClick?: () => void; icon: React.ReactNode; title: string; body: string; disabled?: boolean }) {
+function HideOption({ active, onClick, icon, title, body, disabled }: { active?: boolean; onClick?: () => void; icon: React.ReactNode; title: string; body?: string; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -1175,7 +1169,7 @@ function HideOption({ active, onClick, icon, title, body, disabled }: { active?:
       )}
     >
       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white">{icon}{title}</span>
-      <span className="text-[10px] leading-tight text-zinc-400">{body}</span>
+      {body && <span className="text-[10px] leading-tight text-zinc-400">{body}</span>}
     </button>
   );
 }

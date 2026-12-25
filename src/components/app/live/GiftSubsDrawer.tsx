@@ -288,7 +288,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
               )}
 
               {tokenPay.on && (
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-sm space-y-2" data-gift-tokens>
+                <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0 text-sm space-y-2" data-gift-tokens>
                   <div className="flex justify-between text-zinc-400">
                     <span>{t('subscriptions.youPayNow')}</span>
                     <TokenAmount value={cost} className="font-medium text-white" />

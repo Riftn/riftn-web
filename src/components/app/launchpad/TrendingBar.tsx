@@ -130,7 +130,7 @@ export function TrendingBar() {
     <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden">
       <div className="flex items-center gap-2 px-3 py-2 border-b border-white/10">
         <Flame className="h-3.5 w-3.5 text-white/80" />
-        <span className="text-white text-xs font-semibold uppercase tracking-wide">
+        <span className="text-white text-xs font-semibold">
           {t('launchpad.trending')}
         </span>
         <span className="text-white/40 text-[10px]">

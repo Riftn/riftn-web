@@ -47,7 +47,6 @@ export function ViralTemplateShowcase({ onPick }: { onPick: (effect: ViralTempla
   const visible = results.slice(0, limit);
   return <section id="viral-templates" aria-labelledby="viral-templates-title" className="mx-auto w-full max-w-[1072px] scroll-mt-24 px-3 pb-4 pt-8 text-white sm:px-4">
     <h2 id="viral-templates-title" data-cr-heading>{t('viralTemplates.title')}</h2>
-    <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-white/70">{t('viralTemplates.intro')}</p>
     <div className="my-2 flex items-center justify-between gap-3">
       <button type="button" aria-expanded={expanded} aria-controls="viral-template-library" onClick={() => { setExpanded(!expanded); setPlaying(null); }}
         className="min-h-11 text-sm font-semibold underline decoration-white/25 underline-offset-4 hover:decoration-white">{t(expanded ? 'viralTemplates.featured' : 'viralTemplates.browse', { count: VIRAL_TEMPLATES.length })}</button>

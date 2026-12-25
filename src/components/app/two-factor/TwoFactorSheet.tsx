@@ -254,7 +254,7 @@ export function TwoFactorSheet({
 
           {step === 'codes' && (
             <div className="flex flex-col items-center gap-5">
-              <div className="flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm font-medium text-emerald-500">
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm font-medium text-emerald-500">
                 <CheckIcon className="size-4" />
                 {t('twoFactor.nowOn', 'Two-step sign-in is on')}
               </div>

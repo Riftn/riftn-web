@@ -54,15 +54,15 @@ export function GovernanceScreen() {
       <div className="flex gap-2 px-4 pb-4">
         <div className="flex-1 p-3 rounded-xl border border-white/[0.08] bg-white/[0.02] text-center">
           <p className="text-white text-lg font-bold">24</p>
-          <p className="text-zinc-600 text-[10px]">{_copy("copy.dead825df821", { defaultValue: "Total Proposals" })}</p>
+          <p className="text-zinc-600 text-[10px]">{_copy("copy.dead825df821", { defaultValue: "Total proposals" })}</p>
         </div>
         <div className="flex-1 p-3 rounded-xl border border-white/[0.08] bg-white/[0.02] text-center">
           <p className="text-white text-lg font-bold">2</p>
-          <p className="text-zinc-600 text-[10px]">{_copy("copy.a3b4295b32a3", { defaultValue: "Active Now" })}</p>
+          <p className="text-zinc-600 text-[10px]">{_copy("copy.a3b4295b32a3", { defaultValue: "Active now" })}</p>
         </div>
         <div className="flex-1 p-3 rounded-xl border border-white/[0.08] bg-white/[0.02] text-center">
           <p className="text-white text-lg font-bold">8.4K</p>
-          <p className="text-zinc-600 text-[10px]">{_copy("copy.e1056b0bb68b", { defaultValue: "Total Votes" })}</p>
+          <p className="text-zinc-600 text-[10px]">{_copy("copy.e1056b0bb68b", { defaultValue: "Total votes" })}</p>
         </div>
       </div>
 

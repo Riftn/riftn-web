@@ -343,7 +343,7 @@ function SortFilterSection({
       {presetsRow}
       {/* Sort Options */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.sort')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.sort')}</span>
         <div className="relative">
           <GlassFilterRow
             items={SORT_OPTIONS.map((o) => ({ key: o.label, label: t(o.labelKey, o.label) }))}
@@ -357,7 +357,7 @@ function SortFilterSection({
 
       {/* Category Filter */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.category')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.category')}</span>
         <input
           type="search"
           data-home-category-search
@@ -392,7 +392,7 @@ function SortFilterSection({
       
       {/* Date Filter Options */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.uploadDate')}</span>
         <div className="relative">
           <GlassFilterRow
             items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.value, label: t(homeDateLabelKeys[o.value], o.label) }))}
@@ -406,7 +406,7 @@ function SortFilterSection({
 
       {/* Post Type Filter */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.postType')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.postType')}</span>
         <div className="relative">
           <GlassFilterRow
             items={POST_TYPE_FILTERS.map((o) => ({ key: o.value, label: o.value === 'article' ? t('articles.label') : t(`filters.${o.value === 'all' ? 'all' : o.value === 'video' ? 'videos' : o.value === 'feed-images' ? 'images' : o.value === 'feed-audio' ? 'audio' : 'text'}`, o.label) }))}
@@ -423,7 +423,7 @@ function SortFilterSection({
 
       {/* Content Type Filters */}
       <div className="flex flex-col gap-2">
-        <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentAccess')}</span>
+        <span className="text-xs text-zinc-500">{t('filters.contentAccess')}</span>
         <div className="relative">
           <GlassFilterRow
             items={CONTENT_TYPE_FILTERS.map((filter) => ({ key: filter.value, label: t(`filters.${filter.value === 'w2e' ? 'bounty' : filter.value}`, filter.label) }))}
@@ -629,7 +629,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         ...storedPostAspect(pinnedPost),
         duration: formatDuration(pinnedPost.videoDuration || pinnedPost.duration || 0),
         title: pinnedPost.name || pinnedPost.description?.split('\n')[0] || '',
-        channel: pinnedPost.minterDisplayName || pinnedPost.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown Creator" }),
+        channel: pinnedPost.minterDisplayName || pinnedPost.mintername || _translateCopy("copy.056823642989", { defaultValue: "Unknown creator" }),
         channelAvatar,
         verified: false,
         views: formatViews(views),
@@ -1453,7 +1453,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         // that carried a title AND a description only ever showed the second.
         title: item.name || '',
         description: item.description || '',
-        sound: _copy("copy.9ef6cdcd044c", { defaultValue: "Original Sound" }),
+        sound: _copy("copy.9ef6cdcd044c", { defaultValue: "Original sound" }),
         ...shortsPhotoMedia(item),
         comments: formatCount(item.commentCount || 0),
         shares: '0',
@@ -2587,7 +2587,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
                   </div>
                 )}
                 {!hasNextPage && items.length > 0 && (
-                  <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end 🎉" })}</p>
+                  <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end" })}</p>
                 )}
               </div>
             </div>

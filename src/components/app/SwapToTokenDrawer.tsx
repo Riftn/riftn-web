@@ -14,15 +14,14 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
 import { Input } from '@/components/ui/input';
-import { Loader2, ArrowDown, CheckCircle2, AlertCircle, CreditCard, ChevronDown } from "lucide-react";
-import Wallet from "@/components/ui/cut-icons/wallet";
+import { Loader2, ArrowDown, CheckCircle2, AlertCircle, ChevronDown } from "lucide-react";
 
 import Plus from "@/components/ui/cut-icons/add";
 import Send from "@/components/ui/cut-icons/send";
 
 import { useOptionalGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { CrossChainDepositDrawer } from '@/components/app/command-centre/CrossChainDepositDrawer';
-import { getSwapQuote, applySlippage, swapTokens, getNativeBalance } from '@/lib/contracts/uniswap-swap';
+import { getSwapQuote, applySlippage, swapTokens } from '@/lib/contracts/uniswap-swap';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -84,7 +83,6 @@ export function SwapToTokenDrawer({
   const [swapping, setSwapping] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
-  const [buyTokenOpen, setBuyTokenOpen] = useState(false);
   const [crossChainOpen, setCrossChainOpen] = useState(false);
   const [tokenPickerOpen, setTokenPickerOpen] = useState(false);
   const [selectedTokenAddress, setSelectedTokenAddress] = useState<string>('0x0');
@@ -324,7 +322,7 @@ export function SwapToTokenDrawer({
                       : _copy("copy.7c662c639791", { defaultValue: "Balance: {{value1}} {{value2}}", value1: balanceFormatted, value2: selectedToken.symbol })}
                   </p>
                   <button
-                    onClick={() => setBuyTokenOpen(true)}
+                    onClick={() => setCrossChainOpen(true)}
                     className="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1"
                   >
                     <Plus className="w-3 h-3" />{_copy("copy.9b5f8d89fc43", { defaultValue: "Buy {{value1}}", value1: selectedToken.symbol })}
@@ -366,7 +364,7 @@ export function SwapToTokenDrawer({
     <Drawer open={tokenPickerOpen} onOpenChange={setTokenPickerOpen}>
       <DrawerContent column glass hideHandle={false}>
         <DrawerHeader>
-          <DrawerTitle className="text-white">{_copy("copy.cd2a7fc0fddf", { defaultValue: "Select Token to Pay With" })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.cd2a7fc0fddf", { defaultValue: "Select token to pay with" })}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-1 max-h-[50vh] overflow-y-auto">
           {payTokens.map(token => {
@@ -375,6 +373,7 @@ export function SwapToTokenDrawer({
             const isSelected = token.address.toLowerCase() === selectedToken.address.toLowerCase();
             return (
               <button
+                aria-pressed={isSelected}
                 key={`${token.address}-${token.chainId}`}
                 onClick={() => {
                   setSelectedTokenAddress(token.address);
@@ -409,39 +408,6 @@ export function SwapToTokenDrawer({
           {payTokens.length === 0 && (
             <AppState icon="search" title={_copy("copy.12d94ad7271f", { defaultValue: "No tokens found on Base" })} kind="search-empty" size="drawer" />
           )}
-        </div>
-      </DrawerContent>
-    </Drawer>
-
-    {/* Buy Token sub-drawer */}
-    <Drawer open={buyTokenOpen} onOpenChange={setBuyTokenOpen}>
-      <DrawerContent column glass hideHandle={false}>
-        <div className="p-5 pb-8 space-y-2">
-          <h3 className="text-white font-semibold text-base mb-4">{_copy("copy.9b5f8d89fc43", { defaultValue: "Buy {{value1}}", value1: selectedToken.symbol })}</h3>
-          <button
-            disabled
-            className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] border border-white/10 opacity-50 cursor-not-allowed"
-          >
-            <CreditCard className="w-5 h-5 text-white/70" />
-            <div className="text-left flex-1">
-              <span className="text-sm font-medium text-white">{_copy("copy.a0027ccd58bf", { defaultValue: "Buy with Card" })}</span>
-              <p className="text-xs text-white/40">{_copy("copy.20cc4ce111fa", { defaultValue: "Purchase using Visa, Mastercard, Apple Pay" })}</p>
-            </div>
-            <span className="text-[10px] text-white/30 font-medium bg-white/[0.06] px-2 py-0.5 rounded">{_copy("copy.4f7d64017689", { defaultValue: "Coming soon" })}</span>
-          </button>
-          <button
-            onClick={() => {
-              setBuyTokenOpen(false);
-              setTimeout(() => setCrossChainOpen(true), 200);
-            }}
-            className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] backdrop-blur-sm border border-white/10 transition-colors"
-          >
-            <Wallet className="w-5 h-5 text-white/70" />
-            <div className="text-left">
-              <span className="text-sm font-medium text-white">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with Crypto" })}</span>
-              <p className="text-xs text-white/40">{_copy("copy.4be8f5f56303", { defaultValue: "BTC, SOL, ETH, USDC & more from any chain" })}</p>
-            </div>
-          </button>
         </div>
       </DrawerContent>
     </Drawer>

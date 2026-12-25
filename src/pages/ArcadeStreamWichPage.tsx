@@ -224,7 +224,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
 
         <p
           data-streamwich-status={live ? live.reason : 'offline'}
-          className="mx-auto mt-3 inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
+          className="mx-auto mt-3 inline-flex max-w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold"
           style={{ background: skin.field, color: skin.ink, boxShadow: `0 0 0 1px ${skin.panelEdge}` }}
         >
           <span className="h-2 w-2 flex-none rounded-full" style={{ background: live?.earning ? '#ff3b3b' : skin.faint }} />

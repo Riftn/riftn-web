@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
 import { useTranslation } from 'react-i18next';
-import { Loader2, MessageSquareQuote } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import Quote from "@/components/ui/cut-icons/quote";
 
@@ -133,18 +133,6 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
   return (
     <div className="flex flex-col gap-2 sm:gap-3">
       <PageSection>
-        <div className="flex items-center gap-2 mb-2">
-          <MessageSquareQuote className="w-4 h-4 text-zinc-400" />
-          <span className="text-sm font-semibold text-white">
-            {t('stats.feedback.title', 'Feedback')}
-          </span>
-        </div>
-        <p className="text-xs text-zinc-400 leading-relaxed mb-3">
-          {t(
-            'stats.feedback.intro',
-            'Been using Riftn for a while? Tell us what it has been like. Good, bad or specific, all of it is read. If you are happy for us to quote you, tick the box and we may use it in posts, videos or on the site.',
-          )}
-        </p>
 
         {submitted ? (
           <div className="flex items-start gap-2 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
@@ -152,7 +140,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
             <div className="text-xs text-zinc-400 leading-relaxed">
               {t(
                 'stats.feedback.thanks',
-                'Got it, thank you. Anything you cleared for promotional use is reviewed by a person before it appears anywhere.',
+                'Thank you. A person checks every quote before we use it.',
               )}{' '}
               <button
                 type="button"
@@ -194,7 +182,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
               <span className="text-xs text-zinc-400 leading-relaxed">
                 {t(
                   'stats.feedback.consentPromo',
-                  'I authorise Riftn to quote this feedback in marketing and promotional materials.',
+                  'Riftn can quote this in its marketing',
                 )}
               </span>
             </label>
@@ -212,7 +200,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
                 <span className="text-xs text-zinc-400 leading-relaxed">
                   {t(
                     'stats.feedback.consentName',
-                    'You can show my username alongside it. Leave this unticked to be quoted anonymously.',
+                    'Show my username with it',
                   )}
                 </span>
               </label>
@@ -243,15 +231,7 @@ export function FeedbackSection({ source }: { source?: 'converter' | 'migration'
       </PageSection>
 
       <PageSection>
-        <div className="flex items-center gap-2 mb-3">
-          <Quote className="w-4 h-4 text-zinc-400" />
-          <span className="text-sm font-semibold text-white">
-            {t('stats.feedback.wallTitle', 'What people say')}
-          </span>
-          <span className="text-[11px] text-zinc-500 ml-auto">
-            {t('stats.feedback.wallNote', 'published with permission')}
-          </span>
-        </div>
+        <h2 className="mb-3 text-sm font-semibold text-white">{t('stats.feedback.wallTitle', 'What people say')}</h2>
         <div role="status" className="text-xs text-zinc-400">
           {feedback.isPending ? t('common.loading') : null}
           {!feedback.isPending && !feedback.isError && approved.length === 0 ? t('explorePage.noResults') : null}

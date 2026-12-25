@@ -213,7 +213,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
               type="button"
               onClick={(e) => { e.stopPropagation(); onEngaged?.(); if (!replyOpen && !draft) setDraft(replyMention(replyTo)); setReplyOpen((v) => !v); }}
               data-active={replyOpen ? '' : undefined}
-              className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+              className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
               aria-label={t('messages.reply', { defaultValue: 'Reply' })}
             >
               <MessageSquare className="h-[17px] w-[17px] shrink-0" />
@@ -226,7 +226,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
               onClick={toggleVote}
               data-active={upvoted ? '' : undefined}
               aria-pressed={upvoted}
-              className="flex h-8 items-center gap-1 rounded-full px-2 text-[13px]"
+              className="flex h-8 items-center gap-1 rounded-lg px-2 text-[13px]"
               aria-label={t('glossary.upvote', { defaultValue: 'Upvote' })}
             >
               <ArrowBigUp className={cn('h-[19px] w-[19px] shrink-0', upvoted && 'fill-current')} strokeWidth={1.8} />
@@ -239,7 +239,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
                 onClick={toggleLike}
                 data-active={liked ? '' : undefined}
                 aria-pressed={liked}
-                className="flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+                className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
                 aria-label={t('reactionInfo.labels.like', { defaultValue: 'Like' })}
               >
                 <ThumbsUp className={cn('h-[17px] w-[17px] shrink-0', liked && 'fill-current')} />
@@ -250,7 +250,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onEngaged?.(); open(); }}
-            className="ml-auto flex h-8 items-center gap-1.5 rounded-full px-2 text-[13px]"
+            className="ml-auto flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px]"
             aria-label={t('dehubLinks.viewRequest', { defaultValue: 'View request' })}
             title={t('dehubLinks.viewRequest', { defaultValue: 'View request' })}
           >

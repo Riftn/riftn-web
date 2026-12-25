@@ -13,13 +13,12 @@ export function AboutDialog({ open, onOpenChange }: Props) {
       <DialogContent className="border-white/10 bg-black/80 text-white backdrop-blur-[24px] sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{_copy("copy.cf3ad1573bd1", { defaultValue: "About the editor" })}</DialogTitle>
-          <DialogDescription className="text-white/60">{_copy("copy.8ffc61077997", { defaultValue: "An in-browser, WebCodecs-powered video editor built into Riftn." })}</DialogDescription>
+          <DialogDescription className="sr-only">{_copy("copy.8ffc61077997", { defaultValue: "An in-browser, WebCodecs-powered video editor built into Riftn." })}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3 text-sm text-white/80">
-          <p>{_copy("copy.7ada607eeedc", { defaultValue: "Multi-track timeline, live preview, transitions, per-clip effects and audio, and direct MP4 / WebM export, all client-side. Nothing leaves your browser until you post." })}</p>
-          <div className="rounded-md border border-white/10 bg-white/5 p-3 text-xs text-white/70">
-            <p className="font-semibold text-white/90">{_copy("copy.2a6b24ad2872", { defaultValue: "Credits" })}</p>
-            <p className="mt-1">{_copy("copy.5abca84ba535", { defaultValue: "Editor architecture inspired by" })}{" "}
+          <p>{_copy("copy.0d6178e3c2cf", { defaultValue: "Nothing leaves your browser until you post." })}</p>
+          <div className="text-xs text-white/70">
+            <p>{_copy("copy.5abca84ba535", { defaultValue: "Editor architecture inspired by" })}{" "}
               <a
                 href="https://github.com/OpenCut-app/OpenCut"
                 target="_blank"

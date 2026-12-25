@@ -160,7 +160,6 @@ export default function FractionEarningsPage() {
           backFallback="/fractions"
           icon="fractions"
           title={t('fractionEarnings.title', { defaultValue: 'Fraction earnings' })}
-          subtitle={t('fractionEarnings.subtitle', { defaultValue: 'Shares of post earnings' })}
         />
         <PageBody>
           <div className="flex flex-col gap-3">

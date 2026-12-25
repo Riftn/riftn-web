@@ -442,7 +442,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
               <p className="text-[12px] text-zinc-500 px-1">
                 {t('superpowers.anchorNeedsTheirThread', {
                   defaultValue:
-                    "An Anchor holds your comment at the top of somebody else's thread. On your own post a pin is already free.",
+                    "Pins your comment to the top of someone else's thread. On your own post it's free.",
                 })}
               </p>
               {loadingComments && (

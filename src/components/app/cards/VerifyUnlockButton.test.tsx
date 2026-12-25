@@ -26,7 +26,7 @@ describe('holdings verification', () => {
     mocks.balance.mockRejectedValue(new Error('RPC unavailable'));
     const onUnlocked = vi.fn();
     render(<VerifyUnlockButton requiredAmount={5} currency="DHB" tokenAddress="0xD20ab1015f6a2De4a6FdDEbAB270113F689c2F7c" chainId={8453} onUnlocked={onUnlocked} />);
-    fireEvent.click(screen.getByText('Verify & Unlock'));
+    fireEvent.click(screen.getByText('Verify & unlock'));
     await waitFor(() => expect(onUnlocked).toHaveBeenCalledOnce());
     expect(mocks.balance).not.toHaveBeenCalled();
   });
@@ -36,7 +36,7 @@ describe('holdings verification', () => {
     mocks.tokens.mockResolvedValue({ balance: '600', staked: '400' });
     const onUnlocked = vi.fn();
     render(<VerifyUnlockButton requiredAmount={1000} currency="RIFT" onUnlocked={onUnlocked} />);
-    fireEvent.click(screen.getByText('Verify & Unlock'));
+    fireEvent.click(screen.getByText('Verify & unlock'));
     await waitFor(() => expect(onUnlocked).toHaveBeenCalledOnce());
     expect(mocks.balance).not.toHaveBeenCalled();
   });
@@ -46,7 +46,7 @@ describe('holdings verification', () => {
     mocks.balance.mockResolvedValue(0n);
     const onUnlocked = vi.fn();
     render(<VerifyUnlockButton requiredAmount={5} currency="DHB" onUnlocked={onUnlocked} />);
-    fireEvent.click(screen.getByText('Verify & Unlock'));
+    fireEvent.click(screen.getByText('Verify & unlock'));
     await screen.findByText('Top up');
     expect(onUnlocked).not.toHaveBeenCalled();
   });
@@ -56,7 +56,7 @@ describe('holdings verification', () => {
     mocks.metadata.mockResolvedValue({ decimals: 6 });
     const onUnlocked = vi.fn();
     render(<VerifyUnlockButton requiredAmount={5} currency="USDC" tokenAddress="0xother" onUnlocked={onUnlocked} />);
-    fireEvent.click(screen.getByText('Verify & Unlock'));
+    fireEvent.click(screen.getByText('Verify & unlock'));
     await waitFor(() => expect(onUnlocked).toHaveBeenCalledOnce());
     expect(mocks.account).not.toHaveBeenCalled();
   });

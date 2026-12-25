@@ -116,7 +116,7 @@ export function NotificationRowsGallery() {
       <div className="mb-5 grid max-w-4xl gap-4 md:grid-cols-2">
         {sets.map((set) => (
           <section key={set.label} data-notif-gallery={set.label.toLowerCase()} data-notifications-page className="rounded-xl border border-white/[0.12] p-2">
-            <p className="px-3 pb-1 text-xs uppercase tracking-wider opacity-60">{set.label}</p>
+            <p className="px-3 pb-1 text-xs opacity-60">{set.label}</p>
             <div data-notification-list>
               {set.items.map((n) => {
                 const bundle: BundledNotification = ('bundled' in set && set.bundled)

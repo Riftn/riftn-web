@@ -176,7 +176,7 @@ export function useTipPayment({
           toast.error(_copy("copy.ebb51e28caa3", { defaultValue: "Minimum tip is {{value1}} {{value2}}", value1: MIN_DIRECT_TIP, value2: unit }));
           return;
         }
-        toast.error(dhbText(_copy("copy.0ea3027cdb14", { defaultValue: "Amount must be between {{value1}} and {{value2}} DHB", value1: MIN_TIP_DHB, value2: MAX_TIP_DHB })));
+        toast.error(dhbText(_copy("copy.0ea3027cdb14", { defaultValue: "Amount must be between {{value1}} and {{value2}} tokens", value1: MIN_TIP_DHB, value2: MAX_TIP_DHB })));
         return;
       }
 
@@ -249,7 +249,7 @@ export function useTipPayment({
             }
 
             // DB saved — reconcile UI
-            toast.success(dhbText(_copy("copy.76a7616a1518", { defaultValue: "DHB {{value1}} tip sent!", value1: amount.toLocaleString() })), { id: 'tip-payment' });
+            toast.success(dhbText(_copy("copy.76a7616a1518", { defaultValue: "{{value1}} token tip sent!", value1: amount.toLocaleString() })), { id: 'tip-payment' });
             onConfirmed?.(confirmedTxHash);
           } catch (err) {
             console.error('[Tip] Background confirmation failed:', err);

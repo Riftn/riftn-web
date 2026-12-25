@@ -116,7 +116,7 @@ export function UsernameReserve({ username, onTaken, preview }: Props) {
   return (
     <div className="flex w-full max-w-[400px] flex-col items-center text-center" data-username-reserve={state}>
       <ThemedIcon icon={state === 'held' ? 'lock' : 'usernames'} alt="" className="h-[76px] w-[76px] object-contain" />
-      <div className="mt-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-zinc-400">{eyebrow}</div>
+      <div className="mt-3.5 text-xs font-semibold text-zinc-400">{eyebrow}</div>
       <h1
         className="mb-2.5 mt-3.5 max-w-full break-all font-extrabold leading-none tracking-[-0.035em] text-white"
         // Long names shrink to one line instead of wrapping a lone letter.

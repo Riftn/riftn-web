@@ -276,7 +276,7 @@ export function AgentPanel() {
               ))}
             </div>
             <div className="space-y-1.5">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-white/40">{t('editor.agent.recipesTitle')}</p>
+              <p className="text-xs font-semibold text-white/55">{t('editor.agent.recipesTitle')}</p>
               <div className="grid grid-cols-2 gap-1.5">
                 {AGENT_RECIPES.map((id) => (
                   <button key={id} type="button" onClick={() => void send(t(`editor.agent.recipe.${id}.prompt`))}
@@ -406,7 +406,7 @@ export function AgentPanel() {
           </button>
         </div>
         <div className="mt-1 flex items-center justify-between px-1 text-[10px] text-white/35">
-          <span>{t('editor.agent.hint')}</span>
+          <span data-keys-hint>{t('editor.agent.hint')}</span>
           {entries.length > 0 && (
             <button type="button" onClick={() => { closeHighlights(); closeAssembly(); setVisualConsent(null); clear(); }} className="flex items-center gap-1 hover:text-white/70">
               <Trash2 className="h-3 w-3" /> {t('editor.agent.clear')}

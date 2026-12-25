@@ -199,11 +199,7 @@ export function RepostShareSheet({
               <Repeat2 className="h-5 w-5" />
               {isReposted ? t('postStage.undoRepost', 'Undo repost') : t('postStage.repost', 'Repost')}
             </span>
-            <span data-stage-muted className="text-xs">
-              {isReposted
-                ? t('postStage.undoRepostHint', 'Take it off your profile')
-                : canRepost ? t('postStage.repostHint', 'Instantly, to your followers') : t('postVisibility.noRepost')}
-            </span>
+            {!isReposted && !canRepost && <span data-stage-muted className="text-xs">{t('postVisibility.noRepost')}</span>}
           </button>
           <button
             type="button"
@@ -217,11 +213,11 @@ export function RepostShareSheet({
               <Quote className="h-5 w-5" />
               {t('postStage.quote', 'Quote')}
             </span>
-            <span data-stage-muted className="text-xs">{canQuote ? t('postStage.quoteHint', 'Add your own words') : canRepost ? t('quotePolicy.off') : t('postVisibility.noRepost')}</span>
+            {!canQuote && <span data-stage-muted className="text-xs">{canRepost ? t('quotePolicy.off') : t('postVisibility.noRepost')}</span>}
           </button>
         </div>
 
-        <p data-stage-muted className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-wider">
+        <p data-stage-muted className="mb-2 mt-4 text-xs font-bold">
           {t('postStage.shareTo', 'Share to')}
         </p>
         <div className="grid grid-cols-5 gap-1">

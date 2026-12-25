@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { FractionPostNumber } from './FractionPostNumber';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -140,9 +141,7 @@ export function SellFractionsDrawer({
 
         <div className="space-y-5">
           {loadingBalance ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
-            </div>
+            <PageRowsLoading rows={3} className="py-3" />
           ) : balance === null ? (
             <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />

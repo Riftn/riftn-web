@@ -16,7 +16,6 @@ import {
   withProfileSong,
   type ProfileSong,
 } from '@/lib/profile-song';
-import { SettingInfo } from './SettingInfo';
 import { SettingsButton, SettingsRow } from './SettingsRow';
 
 /**
@@ -75,7 +74,6 @@ export function ProfileSongSetting({ previewSong }: { /** State gallery: show th
       <SettingsRow
         icon={<Music2 />}
         title={t('profileSong.title', 'Profile song')}
-        info={<p>{t('profileSong.hint', 'A song under your bio. People tap it to listen.')}</p>}
         action={song ? null : (
           <SettingsButton data-profile-song-add disabled={song === undefined || saving} onClick={() => setPickerOpen(true)}>
             {t('profileSong.add', 'Add a song')}
@@ -88,14 +86,9 @@ export function ProfileSongSetting({ previewSong }: { /** State gallery: show th
           <ProfileSongRow song={song} isOwn autoStart={false} />
           <p className="text-sm text-zinc-500">{t('profileSong.part', { defaultValue: 'Plays {{part}}', part: profileSongPartLabel(song) })}</p>
           <div className="flex min-h-9 items-center justify-between gap-4">
-            <span className="flex min-w-0 items-center gap-1.5 text-sm text-white">
-              <label htmlFor="settings-profile-song-autoplay" className="min-w-0">
-                {t('profileSong.autoplay', 'Play when people visit')}
-              </label>
-              <SettingInfo label={t('profileSong.autoplay', 'Play when people visit')}>
-                <p>{t('profileSong.autoplayHint', 'Fades in softly when someone opens your profile. They can stop it with one tap.')}</p>
-              </SettingInfo>
-            </span>
+            <label htmlFor="settings-profile-song-autoplay" className="min-w-0 text-sm text-white">
+              {t('profileSong.autoplay', 'Play when people visit')}
+            </label>
             <Switch
               id="settings-profile-song-autoplay"
               checked={song.autoplay}

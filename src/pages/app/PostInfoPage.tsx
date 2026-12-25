@@ -14,7 +14,7 @@ import { tokenLabel } from '@/lib/token-label';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Link, useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { Loader2, Tag, Hash, HandCoins, Globe, Ticket, CreativeCommons, Network } from "lucide-react";
+import { Loader2, Hash, Globe, Ticket, CreativeCommons, Network } from "lucide-react";
 import { CC_LICENSE_NAMES, CC_LICENSE_URLS, ccLicense, parsePostLicense } from "@/lib/post-license";
 import Copy from "@/components/ui/cut-icons/copy";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
@@ -29,8 +29,6 @@ import Coins from "@/components/ui/cut-icons/coins";
 import { PageIsland } from '@/components/app/page-kit/PageKit';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
-import User from "@/components/ui/cut-icons/profile";
-import Plus from "@/components/ui/cut-icons/add";
 
 import { useTranslation } from 'react-i18next';
 import { formatPostDate, parsePostTimestamp } from '@/i18n/post-timestamp';
@@ -64,12 +62,9 @@ import { FractionHistoryDrawer } from '@/components/app/fractions/FractionHistor
 import { getTokenHolders, TOTAL_FRACTIONS } from '@/lib/api/token-holders';
 import { useNamedRows } from '@/hooks/use-person-name';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { isContentModerator } from '@/lib/content-moderator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { EditPostModal } from '@/components/app/modals/EditPostModal';
 import { DeletePostModal } from '@/components/app/modals/DeletePostModal';
@@ -576,12 +571,9 @@ export default function PostInfoPage() {
                 <h2 className="text-sm font-medium text-white/60 mb-2">{t('postInfo.tokenId')}</h2>
                 <p className="text-xl font-bold text-white">#{nftInfo.tokenId}</p>
               </div>
-              {nftInfo.status && (
-                <span className={`px-2.5 py-1 text-xs font-medium rounded-lg ${
-                  nftInfo.status === 'minted'
-                    ? 'bg-green-500/20 text-green-400'
-                    : 'bg-yellow-500/20 text-yellow-400'
-                }`}>
+              {/* "Minted on" below already says it, so only another state is marked. */}
+              {nftInfo.status && nftInfo.status !== 'minted' && (
+                <span className="px-2.5 py-1 text-xs font-medium rounded-lg bg-yellow-500/20 text-yellow-400">
                   {nftInfo.status}
                 </span>
               )}
@@ -590,10 +582,7 @@ export default function PostInfoPage() {
             {created && (
               <div className="border-t border-white/10 pt-4">
                 <h2 className="text-sm font-medium text-white/60 mb-2">{t('postInfo.mintedOn')}</h2>
-                <div className="space-y-1">
-                  <p className="text-white font-medium">{formatPostDate(created, i18n.language, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                  <p className="text-sm text-white/60">{formatPostDate(created, i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' })}</p>
-                </div>
+                <p className="text-white font-medium">{formatPostDate(created, i18n.language, { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</p>
               </div>
             )}
 
@@ -601,7 +590,7 @@ export default function PostInfoPage() {
               <div className="border-t border-white/10 pt-4">
                 <h2 className="text-sm font-medium text-white/60 mb-2">{t('postInfo.transactionHash')}</h2>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 text-sm text-white bg-white/5 p-3 rounded-lg font-mono break-all">
+                  <code className="flex-1 text-[13px] text-white font-mono break-all">
                     {nftInfo.mintTxHash}
                   </code>
                   <button
@@ -621,9 +610,6 @@ export default function PostInfoPage() {
                     <ExternalLink className="w-4 h-4" />
                   </a>
                 </div>
-                <p className="text-xs text-white/40 mt-2">
-                  {t('postInfo.viewOnExplorer', { explorer: chainInfo.explorerName })}
-                </p>
               </div>
             )}
           </section>
@@ -816,19 +802,17 @@ export default function PostInfoPage() {
               <FractionHistoryDrawer tokenId={nftInfo.tokenId} open={historyOpen} onOpenChange={setHistoryOpen} />
             )}
             
-            <div className="mb-1.5 flex items-center justify-between">
+            {(isLoadingHolders || holders.length > 0) && <div className="mb-1.5 flex items-center justify-between">
               <span className="text-xs text-white/60">{t('postInfo.distribution')}</span>
               <span className="text-xs font-medium text-white">
                 {isLoadingHolders ? (
                   <span className="sr-only" role="status">{t('postInfo.loading')}</span>
-                ) : holders.length > 0 ? (
-                  <>
-                    {/* The count is only shown when every fraction is accounted for. */}
-                    {coverage < 100 ? `${coverage}%` : t('postInfo.owner', { count: holders.length })}
-                  </>
-                ) : t('postInfo.unavailable')}
+                ) : (
+                  // The count is only shown when every fraction is accounted for.
+                  coverage < 100 ? `${coverage}%` : t('postInfo.owner', { count: holders.length })
+                )}
               </span>
-            </div>
+            </div>}
 
             {/* Owners List */}
             <div className="space-y-3">

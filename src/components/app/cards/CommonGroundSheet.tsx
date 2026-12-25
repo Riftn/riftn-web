@@ -90,7 +90,7 @@ export function CommonGroundSheet({ open, onOpenChange, draft, onConfirm }: Comm
 
   const body = (
     <div data-common-ground-step={step} className="flex flex-col gap-4">
-      <p className="text-[11px] uppercase tracking-wide text-zinc-500">{stepLabel}</p>
+      <p className="text-xs text-zinc-500">{stepLabel}</p>
 
       {step === 1 && (
         <div className="flex flex-col gap-2">
@@ -134,7 +134,7 @@ export function CommonGroundSheet({ open, onOpenChange, draft, onConfirm }: Comm
 
       {step === 3 && (
         <div className="flex flex-col gap-3">
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+          <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">
             <div className="flex items-center gap-2 text-white">
               <Scale className="w-4 h-4 shrink-0 text-zinc-300" />
               <p className="text-sm font-medium">{t('conversation.commonGround.reminderTitle')}</p>
@@ -151,7 +151,7 @@ export function CommonGroundSheet({ open, onOpenChange, draft, onConfirm }: Comm
               </li>
             </ul>
           </div>
-          <div className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
+          <div className="flex items-start gap-2 border-t border-white/10 pt-4">
             <MessageCircleWarning className="w-4 h-4 mt-0.5 shrink-0 text-zinc-300" />
             <p className="text-sm text-zinc-300">{t('conversation.commonGround.noShouting')}</p>
           </div>

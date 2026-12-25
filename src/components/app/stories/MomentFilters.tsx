@@ -224,7 +224,7 @@ export function FilterMaker({ draft, onChange, onSaved, onCancel }: {
             </button>
           )}
         </div>
-        <span className="text-[12px] text-white/70">{t('madeFilters.frameHint', { defaultValue: 'A tall PNG with a see-through middle works best, like a border with your event or brand name.' })}</span>
+        <span className="text-[12px] text-white/70">{t('madeFilters.frameHint', { defaultValue: 'A tall PNG with a see-through middle works best.' })}</span>
         <input ref={fileRef} type="file" accept="image/png,image/webp,image/gif,image/jpeg" hidden onChange={e => { pickFrame(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       <div className="flex flex-col gap-2">

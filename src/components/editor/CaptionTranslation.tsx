@@ -66,11 +66,13 @@ export function CaptionTranslation({ disabled, onBusyChange }: { disabled: boole
       if (active.current === job) { active.current = null; if (mounted.current) { setProgress(null); onBusyChange(false); } }
     }
   };
+  // No captions, nothing to translate.
+  if (!captions.length) return null;
   return <div className="space-y-2 border-t border-white/10 pt-3">
     <label className="block text-[11px] text-white/70">
       {t("editor.captions.targetLanguage", { defaultValue: "Caption language" })}
       <select aria-label={t("editor.captions.targetLanguage", { defaultValue: "Caption language" })} value={language} disabled={disabled || !!progress} onChange={event => setLanguage(event.target.value)} className="mt-1 h-8 w-full rounded border border-white/10 bg-black px-2 text-xs text-white">
-        {SUPPORTED_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.nativeName} · {item.name}</option>)}
+        {SUPPORTED_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.nativeName === item.name ? item.name : `${item.nativeName} · ${item.name}`}</option>)}
       </select>
     </label>
     <Button size="sm" variant="ghost" disabled={disabled || !count || !!progress} onClick={() => { void start(); }} className="h-8 w-full border border-white/10 text-[11px]">

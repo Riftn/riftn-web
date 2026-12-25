@@ -148,7 +148,7 @@ function SortFilterSection({ selected, onSelect }: { selected: SortOption; onSel
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.sort')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.sort')}</span>
       <div className="relative">
         <GlassFilterRow
           items={SORT_OPTIONS.map((o) => ({ key: o.label, label: t(o.labelKey, o.label) }))}
@@ -164,7 +164,7 @@ function UploadDateFilterSection({ selected, onSelect }: { selected: DateFilterO
   const { t } = useI18n();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.uploadDate')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.uploadDate')}</span>
       <div className="relative">
         <GlassFilterRow
           items={DATE_FILTER_OPTIONS.map((o) => ({ key: o.label, label: o.value === 'all' ? t('filters.all') : o.label }))}
@@ -189,7 +189,7 @@ function ContentTypeFilterSection({
   const { ref: fadeRef, style: fadeStyle } = useScrollFadeMask<HTMLDivElement>();
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentType')}</span>
+      <span className="text-xs text-zinc-500">{t('filters.contentType')}</span>
       <div className="relative">
         <div ref={fadeRef} className="flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap pl-1 pr-6 py-1" style={fadeStyle}>
           {CONTENT_TYPE_FILTERS.map((filter) => (
@@ -341,7 +341,7 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
           </div>
         )}
         {!hasNextPage && posts.length > 0 && (
-          <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end 🎉" })}</p>
+          <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end" })}</p>
         )}
       </div>
     </div>
@@ -471,7 +471,7 @@ function EndlessScrollView({
             </div>
           )}
           {!hasNextPage && posts.length > 0 && (
-            <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end 🎉" })}</p>
+            <p className="text-zinc-500 text-sm">{_copy("copy.4020afe05053", { defaultValue: "You've reached the end" })}</p>
           )}
         </div>
       )}
@@ -710,7 +710,7 @@ export function ImagesFeed({
                 onSelect={selectUploadDate}
               />
               <div className="flex flex-col gap-2">
-                <span className="text-xs text-zinc-500 uppercase tracking-wider">{t('filters.contentType')}</span>
+                <span className="text-xs text-zinc-500">{t('filters.contentType')}</span>
                 <div className="relative">
                   <div ref={fadeRef} className="flex gap-1.5 overflow-x-auto overflow-y-visible scrollbar-hide whitespace-nowrap pl-1 pr-6 py-1" style={fadeStyle}>
                     {CONTENT_TYPE_FILTERS.map((filter) => (

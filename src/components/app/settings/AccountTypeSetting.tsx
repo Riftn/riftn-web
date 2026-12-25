@@ -103,7 +103,6 @@ export function AccountTypeSetting() {
       <SettingsRow
         icon={<User />}
         title={t('accountType.title', 'Account type')}
-        info={<p>{t('accountType.hint', 'Creator and Business accounts show a category under your name. Business adds a Contact button. Every feature stays open to every account.')}</p>}
         action={<AutoSaveStatus status={autoSave.status} onRetry={autoSave.retry} className="h-5" />}
       />
       <div role="radiogroup" aria-label={t('accountType.title', 'Account type')} className="grid grid-cols-3 gap-2">

@@ -94,7 +94,7 @@ export function BalanceCard({ ownBalance, badgeLoading }: { ownBalance?: number;
 
       {/* Other currencies */}
       <div className="space-y-2 flex-1">
-        <span className="text-zinc-500 text-xs uppercase tracking-wider font-medium">{t('commandCentre.otherAssets')}</span>
+        <span className="text-zinc-500 text-xs font-medium">{t('commandCentre.otherAssets')}</span>
         <div className="space-y-1.5">
           {otherBalances.map((c) => (
             <div key={c.symbol} className="flex items-center justify-between py-1.5">

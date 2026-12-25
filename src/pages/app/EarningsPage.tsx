@@ -554,7 +554,7 @@ function TxRow({ tx }: { tx: EarningsTx }) {
             </>
           ) : null}
           <dt className="text-zinc-400">{t('earnings.paidTo', 'Paid to')}</dt>
-          <dd className="text-right text-white">{tx.paidTo === 'wallet' ? t('earnings.paidWallet', 'Your wallet') : t('earnings.paidBalance', 'Your Tokens balance')}</dd>
+          <dd className="text-right text-white">{tx.paidTo === 'wallet' ? t('earnings.paidWallet', 'Your wallet') : t('earnings.paidBalance', 'Your tokens balance')}</dd>
           <dt className="text-zinc-400">{t('earnings.reference', 'Reference')}</dt><dd className="truncate text-right font-mono text-[11px] text-zinc-300" title={tx.id}>{tx.id}</dd>
           {link ? (
             <>
@@ -876,7 +876,6 @@ export default function EarningsPage() {
           backFallback="/app"
           icon="stats"
           title={t('earnings.title', 'Earnings')}
-          subtitle={t('earnings.subtitle', 'Money you earned')}
           tabs={signedIn ? <PageTabs value={tab} onChange={setTab} tabs={tabs} /> : undefined}
         />
         <PageBody>

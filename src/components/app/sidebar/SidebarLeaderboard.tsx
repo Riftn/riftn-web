@@ -1,7 +1,7 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useState, useEffect, useCallback, useRef, forwardRef, useImperativeHandle, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
@@ -89,9 +89,7 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
       return <AppState icon="trophy" title={t('leaderboard.failedToLoad')} size="compact" />;
     }
     return (
-      <div className="flex items-center justify-center py-8" role="status" aria-label={t('leaderboard.loadingBoard')}>
-        <Loader2 className="w-6 h-6 text-zinc-500 animate-spin" aria-hidden="true" />
-      </div>
+      <PageRowsLoading rows={3} round label={t('leaderboard.loadingBoard')} className="py-3" />
     );
   }
 

@@ -6,6 +6,7 @@
  * here matches what the phone shows. Web previously had no way to see or revoke
  * other devices at all.
  */
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useCallback, useEffect, useState } from 'react';
 import i18n from '@/i18n';
 import { formatRelativeTime as localizedRelativeTime } from '@/i18n/date-locale';
@@ -127,14 +128,9 @@ export function ActiveSessions() {
         </button>
       </div>
 
-      <p className="text-zinc-500 text-sm mb-4">
-        {t('settings.activeSessionsDesc', 'Devices currently signed in to your account.')}
-      </p>
 
       {loading ? (
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-        </div>
+        <PageRowsLoading rows={3} className="py-3" />
       ) : sessions.length === 0 && loadError ? (
         <div className="bg-zinc-800/50 rounded-xl border border-zinc-700/50">
           <AppState
@@ -171,7 +167,7 @@ export function ActiveSessions() {
                         {getDeviceLabel(session)}
                       </span>
                       {session.current && (
-                        <span className="bg-emerald-500/20 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0">
+                        <span className="bg-emerald-500/20 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0">
                           {t('settings.thisDevice', 'This device')}
                         </span>
                       )}
@@ -244,7 +240,7 @@ export function ActiveSessions() {
               onClick={() => confirmTarget && void handleRevoke(confirmTarget)}
               className="bg-red-600 text-white hover:bg-red-700"
             >
-              {t('settings.logOut', 'Log Out')}
+              {t('settings.logOut', 'Log out')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -257,11 +253,7 @@ export function ActiveSessions() {
               {t('settings.signOutAllTitle', 'Sign out all other devices?')}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">
-              {t('settings.signOutAllDesc', {
-                defaultValue:
-                  'This signs out {{count}} other device(s). This device stays signed in.',
-                count: others.length,
-              })}
+              {t('settings.signOutOthersNote', 'Signs out all your other devices. This one stays signed in.')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
