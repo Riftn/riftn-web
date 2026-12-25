@@ -57,7 +57,9 @@
                 l.href = href;
                 fragment.appendChild(l);
               }
-              document.head.appendChild(fragment);
+              // While the first posts load, code waits its turn (src/boot/first-posts.ts).
+              if (window.__queueCode) window.__queueCode(fragment);
+              else document.head.appendChild(fragment);
               // Keep speculative hints from flooding the connection in a
               // single frame. Actual route imports never wait for this loop.
               if (i < files.length) {
@@ -152,7 +154,10 @@
             window.__initialPostSlug = { slug: resolved[0], id: postId, at: Date.now() };
           }
           if (!postId) return;
-          if (code) want(code.r);
+          // Phones draw the post before its code arrives, so the code waits for
+          // that script (src/build/first-posts-plugin.ts).
+          if (code && window.matchMedia('(max-width: 639px)').matches) window.__postCode = function () { want(code.r); };
+          else if (code) want(code.r);
           if (!window.fetch) return;
           var ls = window.localStorage, h = { Accept: 'application/json' };
           var tok = ls.getItem('dehub_token');
@@ -879,7 +884,7 @@
       @media (max-width: 1023px) {
         html[data-boot-live] #root > .bskel::after { content: ''; position: fixed; inset: 0; z-index: 100; background: #000; }
       }
-      html[data-boot-post] .bskel-main > :not(.bskel-island, .bskel-tabs, .bskel-post-loader) { display: none; }
+      html[data-boot-post] .bskel-main > :not(.bskel-island, .bskel-tabs, .bskel-post-loader, .bfirst) { display: none; }
       html[data-boot-post] .bskel-post-loader { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
       .bskel-post-loader > :last-child { width: 112px; height: 12px; }
       /* Only Home, profiles and posts can be drawn before the app starts. Any
@@ -896,11 +901,18 @@
       .bprof-card { margin: 0 -7px; overflow: hidden; background: var(--bskel-card, rgba(255,255,255,.03)); border-radius: 16px; }
       .bprof-cover { aspect-ratio: 3 / 1; }
       .bprof-body { padding: 0 16px 16px; }
-      .bprof-top { display: flex; align-items: flex-end; justify-content: space-between; margin: -48px 0 20px; }
+      .bprof-top { display: flex; align-items: flex-end; justify-content: space-between; margin: -48px 0 24px; }
       .bprof i.bprof-avatar { position: relative; width: 96px; height: 96px; border: 2px solid var(--bprof-ring, #18181b); border-radius: 20%; }
       .bprof i.bprof-follow { width: 96px; height: 36px; margin-right: -4px; border-radius: 12px; }
-      .bprof i.bprof-name { width: 160px; height: 20px; margin-bottom: 8px; }
-      .bprof i.bprof-handle { width: 112px; height: 16px; margin-bottom: 16px; }
+      .bprof i.bprof-name { width: 160px; height: 20px; margin-bottom: 12px; }
+      .bprof i.bprof-handle { width: 112px; height: 16px; margin-bottom: 20px; }
+      /* The person, once known (src/boot/first-profile.ts). */
+      .bprof img { display: block; object-fit: cover; }
+      .bprof img.bprof-cover { width: 100%; }
+      .bprof img.bprof-avatar { position: relative; width: 96px; height: 96px; border: 2px solid var(--bprof-ring, #18181b); border-radius: 20%; background: #27272a; }
+      .bprof-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--boot-fg, #fff); }
+      .bprof-name.bprof-words { margin-top: -4px; font-size: 24px; line-height: 32px; font-weight: 700; }
+      .bprof-handle.bprof-words { min-height: 24px; margin: 4px 0 12px; font-size: 16px; line-height: 24px; opacity: .64; }
       .bprof i.bprof-line { height: 16px; margin-bottom: 6px; }
       .bprof i.bprof-line + i.bprof-line { width: 75%; margin-bottom: 12px; }
       .bprof-stats { display: flex; gap: 16px; }
@@ -1054,6 +1066,42 @@
       .bskel-actions { display: flex; justify-content: space-between; align-items: center; height: 25px; margin-top: 8px; }
       .bskel-actions > div { width: 36px; height: 20px; border-radius: 6px; }
       .bskel-actions > div:last-child { width: 52px; }
+      /* The first posts, drawn into the cards above by src/boot/first-posts.ts.
+         Same places and sizes as CardHeader, ImageCard, VideoCard and PostCard
+         on a phone, so nothing moves when the app draws them. */
+      .bfirst { padding-bottom: 14px; color: var(--boot-fg, #fff); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .bfirst-tapped { opacity: .7; }
+      .bfirst .bskel-header { height: 48px; }
+      .bfirst-face { overflow: hidden; }
+      .bfirst img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .bfirst-who { min-width: 0; flex: 1; margin-top: -4px; }
+      .bfirst-name, .bfirst-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .bfirst-name { font-size: 16px; line-height: 20px; font-weight: 600; }
+      .bfirst-handle { margin-top: 3px; font-size: 14px; line-height: 16px; }
+      .bfirst .bskel-media { width: 100%; max-height: 55svh; overflow: hidden; aspect-ratio: var(--ratio, 16/9); }
+      .bfirst .bfirst-video { background-color: #000; }
+      .bfirst .bfirst-image { --cap: min(600px, max(55svh, 125vw)); position: relative; display: flex; align-items: center; justify-content: center; max-height: var(--cap); }
+      .bfirst .bfirst-image img { width: calc(var(--cap) * var(--photo)); max-width: 100%; height: auto; aspect-ratio: var(--photo); object-fit: contain; position: relative; }
+      .bfirst .bfirst-image img:not(:last-child) { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; transform: scale(1.25); opacity: .6; filter: blur(40px) saturate(150%); }
+      .bfirst .bfirst-several { box-sizing: content-box; width: calc(100% - 2px); margin-bottom: 18px; border: 1px solid rgba(255,255,255,.16); }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bfirst-several { border-color: rgba(11,11,13,.14); }
+      .bfirst-words { padding-top: 12px; font-size: 14px; }
+      .bfirst-words-image { padding-top: 16px; }
+      .bfirst-words-text { padding-top: 20px; }
+      .bfirst-title { line-height: 21px; overflow-wrap: break-word; white-space: pre-wrap; }
+      .bfirst-body { margin: 0; line-height: 22.75px; overflow: hidden; overflow-wrap: break-word; white-space: pre-wrap; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+      .bfirst-words-video .bfirst-body { line-height: 21px; }
+      .bfirst-words-video .bfirst-title + .bfirst-body { margin-top: 4px; }
+      .bfirst-words-text :is(.bfirst-title, .bfirst-body) { font-size: 15.25px; line-height: 22.5px; }
+      .bfirst-words-text .bfirst-body { -webkit-line-clamp: 6; opacity: .9; }
+      .bfirst-post { margin: 0 8px 12px; cursor: auto; }
+      .bfirst-post .bfirst-video { max-height: 75svh; }
+      .bfirst-post .bfirst-several { margin-bottom: 0; }
+      .bfirst-post .bfirst-body { display: block; }
+      .bfirst-line { width: 80%; height: 14px; margin: 4px 0; }
+      .bfirst-meta { width: 72px; height: 12px; margin-top: 14px; }
+      .bfirst .bskel-actions { margin-top: 13.7px; }
+      .bfirst-words-image ~ .bskel-actions { margin-top: 9.6px; }
       /* The welcome panel prerendered into the card slot at build (vite.config.ts
          prerenderHomeIntroPlugin). The boot script sets data-home-intro="off"
          when HomeIntro would not render: off "/", signed in, or dismissed. */
@@ -1252,6 +1300,18 @@
       }
       html[data-theme="minimal"] { --bskel: rgba(255,255,255,.10); --bskel-surface: transparent; --bskel-card: transparent; }
       html:is([data-theme="minimal"],[data-theme="war"],[data-theme="hacker"]) .bskel * { border-radius: 0; }
+      /* The drawn posts wear each theme the way the real cards do. */
+      html[data-system-tone="light"] .bfirst { border: 1px solid rgba(11,11,13,.11); border-radius: 16px; }
+      html[data-system-tone="light"] .bfirst-handle { color: rgba(11,11,13,.76); }
+      html:is([data-theme="war"],[data-theme="hacker"]) .bfirst .bskel-avatar { border-radius: 20%; }
+      html:is([data-theme="war"],[data-theme="hacker"]) .bfirst .bskel-media { border-radius: 16px; }
+      html[data-theme="hacker"] .bfirst { border-radius: 0; }
+      html:is([data-theme="light"],[data-theme="minimal"]) .bfirst { border: 0; }
+      html:is([data-theme="light"],[data-theme="minimal"]) :is(.bfirst, .bfirst *) { border-radius: 0; }
+      html:is([data-theme="light"],[data-theme="minimal"]) .bfirst .bfirst-image:not(.bfirst-several) { width: auto; margin-left: -21px; margin-right: -21px; }
+      html[data-theme="light"] .bfirst { color: #1a1a1a; }
+      html[data-theme="light"] .bfirst-handle { color: #444; }
+      html[data-theme="light"] .bfirst-body { color: #2e2e2e; }
     </style>
   
   
@@ -1370,6 +1430,9 @@
         <div class="bskel-panel" data-side-panel><div class="bskel-panel-tabs"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div><div class="bskel-navrow"></div><div class="bskel-navrow"></div></div>
       </div>
     </div></div>
+    <!-- Puts the first posts into the cards above on phones
+         (src/boot/first-posts.ts, written in by src/build/first-posts-plugin.ts). -->
+    <!-- first-posts -->
     <!-- No-JS fallback. The app is client-rendered, so anything that fetches
          this page without executing JS previously saw an empty <div id="root">
          and nothing else. The Cloudflare worker only prerenders for UAs matching

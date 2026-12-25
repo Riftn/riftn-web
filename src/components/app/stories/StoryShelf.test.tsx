@@ -82,8 +82,13 @@ it('keeps names and word tags up to six on phones, then faces only with Create k
     expect(row().querySelectorAll('[data-st-line] [data-st-tag]')).toHaveLength(6);
     expect(row().querySelector('[data-st-face-tag]')).toBeNull();
     expect(row().querySelector('[data-kind="create"]')).toBeTruthy();
+    // One more while someone looks: the row keeps its shape, the next one is faces.
     prefs.extra = 5;
     view.rerender(<StoryShelf />);
+    expect(row()).toHaveAttribute('data-up', '7');
+    expect(row()).not.toHaveAttribute('data-avatars-only');
+    view.unmount();
+    render(<StoryShelf />);
     expect(row()).toHaveAttribute('data-avatars-only');
     expect(row().querySelectorAll('[data-st-face-tag]')).toHaveLength(7);
     expect(row().querySelector('[data-kind="create"]')).not.toBeNull();
@@ -121,8 +126,9 @@ it('keeps full pills up to twelve on desktop', () => {
     const row = () => screen.getByRole('group', { name: 'Activity' });
     expect(row()).not.toHaveAttribute('data-avatars-only');
     expect(row().querySelector('[data-kind="create"]')).not.toBeNull();
+    view.unmount();
     prefs.extra = 11;
-    view.rerender(<StoryShelf />);
+    render(<StoryShelf />);
     expect(row()).toHaveAttribute('data-avatars-only');
   } finally {
     prefs.extra = 0;

@@ -14,7 +14,7 @@ import { glows, phones, raise } from './phones';
  * far.webp in there everyone from the front and the back for the far levels.
  * tools/square-people makes both.
  */
-type Move = 'stand' | 'listen' | 'phone' | 'film' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run';
+type Move = 'stand' | 'listen' | 'ease' | 'fold' | 'hips' | 'talk' | 'phone' | 'film' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run';
 /** Where a move starts, how many poses it has, how many a second, and how fast it travels. */
 type Span = [from: number, count: number, rate: number, speed: number];
 type Shaped = { points: [number, number, number]; levels: [number, number, number][] };
@@ -31,7 +31,9 @@ type Someone = {
   asideX: number; asideZ: number;
 };
 
-const MOST = 1024, CELLS = 8, EASE = 0.28;
+const MOST = 1024, CELLS = 8, EASE = 0.28, SETTLE = 0.8;
+/** The ways people stand about, each up to its share of the crowd. Whoever is left films or reads their phone. */
+const REST: [Move, number][] = [['stand', 0.2], ['listen', 0.4], ['ease', 0.56], ['fold', 0.68], ['hips', 0.77]];
 const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
 /** What only the reflections look at. */
 export const MIRROR = 2;
@@ -275,6 +277,11 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       const [, count, rate] = pack.spans[bodies[someone.body].sex][someone.act]; someone.until = Math.min(count / rate - EASE, 6.5);
       if (someone.now === someone.act) someone.at = 0;
     },
+    /** Someone who writes in the chat uses their hands, for about as long as it would take to say it. */
+    talk(n: number, letters: number) {
+      const someone = people.get(n);
+      if (someone && !someone.act) Object.assign(someone, { act: 'talk', until: Math.min(7, 2 + letters * 0.06) });
+    },
     hide(n: number, hidden: boolean) {
       const someone = people.get(n);
       if (someone) someone.hidden = hidden;
@@ -299,12 +306,12 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
         const turn = Math.atan2(Math.sin(face - someone.face), Math.cos(face - someone.face));
         someone.face += turn * (1 - Math.exp(-(idle ? 1.5 + someone.roll * 3 : 11) * dt));
 
-        const { sex, made, flat, twin } = bodies[someone.body], spans = pack.spans[sex], mood = hash(Math.floor(clock / 23 + someone.roll * 9) * 7919 + someone.row);
-        const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (n === me ? 'stand' : mood < 0.4 ? 'stand' : mood < 0.72 ? 'listen' : mood < 0.92 ? (someone.watching || look ? 'film' : 'listen') : 'phone');
+        const { sex, made, flat, twin } = bodies[someone.body], spans = pack.spans[sex], mood = hash(Math.floor(clock / 23 + someone.roll * 9) * 7919 + someone.row) * (n === me ? 0.76 : 1);
+        const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (REST.find(([, upTo]) => mood < upTo)?.[0] ?? (mood < 0.92 ? (someone.watching || look ? 'film' : 'listen') : 'phone'));
         if (moving) someone.act = null;
         if (next !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.now = next; someone.at = next === someone.act ? 0 : next === 'walk' || next === 'run' ? 0 : someone.roll * 40; someone.ease = 0; }
         const pace = moving ? Math.max(0.7, someone.speed / spans[next][3] / someone.size) : 0.92 + someone.roll * 0.16;
-        someone.at += dt * pace; someone.wasAt += dt; someone.ease = Math.min(1, someone.ease + dt / EASE);
+        someone.at += dt * pace; someone.wasAt += dt; someone.ease = Math.min(1, someone.ease + dt / (moving || someone.act || someone.was === 'walk' || someone.was === 'run' ? EASE : SETTLE));
         if (someone.act && someone.now === someone.act && someone.at > someone.until) someone.act = null;
         if (someone.hidden) continue;
         const x = someone.x + someone.asideX, z = someone.z + someone.asideZ;

@@ -21,15 +21,13 @@ import { ChevronDown } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { glideHeight, heightOf } from '@/lib/glide-height';
+import { squeezeBlankLines } from '@/lib/post-caption';
 
 const CLAMP_LINES = 3;
 const BOX_MAX_DESKTOP = 'min(40vh, 300px)';
 const BOX_MAX_PHONE = 'min(36dvh, 260px)';
 
-/** Blank lines squeezed to one break, so three preview lines carry text. */
-export function squeezeBlankLines(text: string): string {
-  return text.replace(/\r\n/g, '\n').replace(/\n[ \t]*\n+/g, '\n');
-}
+export { squeezeBlankLines };
 
 // Measured "Show more" verdicts, by caption text. Feed cards unmount far off
 // screen and mount again on the way back; without this each remount drew the

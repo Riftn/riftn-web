@@ -1,12 +1,13 @@
 import * as T from 'three';
 import { at } from './kit';
+import { BEAT } from './lightshow';
 import { CHEST, HEAD, HIPS, NECK, type Pose, reach, set, sides, SPINE } from './skeleton';
 
 /** Moves worked out joint by joint, on the beat of the celebration song. */
 export type Made = 'pogo' | 'floss' | 'robot' | 'wave' | 'pump' | 'shuffle' | 'disco' | 'stretch' | 'think' | 'nod' | 'tap' |
   'bow' | 'clap' | 'shrug' | 'facepalm' | 'laugh' | 'salute' | 'fists' | 'heart' | 'shy' | 'shake' | 'tilt' | 'flex' | 'point' | 'beg' | 'remote' | 'eat' | 'smoke';
 
-const BEATS = 123.75 / 60;
+const BEATS = 1 / BEAT;
 /** Slow out, slow in, between -1 and 1, once every two beats. */
 const swing = (beat: number) => Math.sin(beat * Math.PI);
 const snap = (beat: number) => { const from = Math.floor(beat), t = Math.min(1, (beat - from) * 4); return { step: from, k: t * t * (3 - 2 * t) }; };

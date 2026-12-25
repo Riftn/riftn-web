@@ -7,7 +7,7 @@
  * every tile moved. Now it waits for all of them and appears once. A return
  * visit starts from the row that was there last time, and changes once.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import type { LiveNowItem } from '@/components/app/feeds/LiveNowBar';
 import type { Extra } from '@/components/app/stories/activity';
 import type { GameLobby } from '@/hooks/use-game-lobbies';
@@ -97,4 +97,28 @@ export function useSteadyRow(now: ActivityRow, ready: boolean, owner: string, sa
     else if (!current.held && step === 1 && anythingIn(now)) current.held = now;
   }
   return current.open ? now : current.held;
+}
+
+/**
+ * Faces or pills, settled when the row appears. One tile more or less used to
+ * turn the whole row from the one into the other while someone looked at it,
+ * which moved every tile and the feed below. The count decides again while the
+ * page is out of sight, and for another `place` (account, screen width).
+ */
+export function useSteadyLook(place: string): (faces: boolean) => boolean {
+  const held = useRef<{ place: string; faces: boolean } | null>(null);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const settle = () => {
+      if (document.visibilityState !== 'hidden') return;
+      held.current = null;
+      redraw();
+    };
+    document.addEventListener('visibilitychange', settle);
+    return () => document.removeEventListener('visibilitychange', settle);
+  }, []);
+  return faces => {
+    if (held.current?.place !== place) held.current = { place, faces };
+    return held.current.faces;
+  };
 }

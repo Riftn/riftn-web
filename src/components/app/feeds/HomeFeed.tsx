@@ -75,6 +75,7 @@ import { useFeedFilterTransition } from '@/hooks/use-feed-filter-transition';
 import { useFeedIslandPortal } from '@/lib/feed-island-portal';
 import { isHomePath } from '@/lib/home-path';
 import { ScrollerSkeleton } from './ScrollerSkeleton';
+import { FirstPostBones } from './FirstPostBones';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { NewPostsBead, FEED_DRAWER_HEIGHT, type FeedDrawerFilters } from '@/components/app/navigation/NewPostsBead';
 import { feedDrawerClosed, feedDrawerOpen, feedDrawerExit, feedDrawerTransition } from '@/components/app/navigation/feed-drawer-motion';
@@ -128,6 +129,7 @@ import {
   mapToImagePost, 
   mapToTextPost,
   type UnifiedFeedItem,
+  isBootDefaultFeedParams,
 } from '@/hooks/use-unified-feed';
 import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { scrollDocumentTo } from '@/lib/document-scroll';
@@ -136,6 +138,7 @@ import { usePersistedFeedFilter, usePersistedContentFilters, clearPersistedFeedF
 import { getMediaUrl, getNFTInfo, getCategories } from '@/lib/api/dehub';
 import { useBoostQueue } from '@/hooks/use-superpowers';
 import { useBoostCheck, useBoostHold, useSteadyBoost } from '@/hooks/use-boost-hold';
+import { useFirstPostsMemory } from '@/hooks/use-first-posts-memory';
 import type { DeHubCategory } from '@/lib/api/dehub';
 import { getCuratedCarouselStations, type RadioStation } from '@/lib/api/radio-browser';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
@@ -1278,6 +1281,12 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     // Moderate shows Decentralized Moderation instead of posts.
     enabled: !useInterleavedFeed && deferredPostType !== MODERATE_FEED,
   });
+  useFirstPostsMemory(
+    singleFeed.data?.pages?.[0]?.items,
+    !useInterleavedFeed && viewMode === 'posts' && isBootDefaultFeedParams({ ...commonParams, page: 1, postType: queryPostType }),
+    isHomeActive && !isKidsMode,
+    walletAddress?.toLowerCase() || null,
+  );
 
 
   // "N new posts" pill — only for the chronological feed, where "newer than
@@ -2148,7 +2157,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         // masonry re-packs columns and would replay it.
         data-feed-arrive={index >= 3 && colCount <= 1 ? '' : undefined}
         vanishOnDislike={item.type === 'ad' ? undefined : (item.data as any)?.id}
-        bones={item.type === 'ad' ? undefined : <FeedCardSkeleton variant={item.type === 'post' ? 'text' : item.type === 'image' ? 'image' : 'video'} />}
+        bones={item.type === 'ad' ? undefined : <FirstPostBones id={String(item.data.id)}>
+          <FeedCardSkeleton variant={item.type === 'post' ? 'text' : item.type === 'image' ? 'image' : 'video'} />
+        </FirstPostBones>}
       >
         <BoostedPostContext.Provider value={boosted}>
           {item.type !== 'ad' && <FeedRepostedLine tokenId={item.data.id} isReposted={item.data.isReposted}

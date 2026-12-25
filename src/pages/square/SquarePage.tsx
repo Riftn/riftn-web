@@ -99,10 +99,11 @@ export default function SquarePage() {
   const last = lines[lines.length - 1];
   useEffect(() => {
     if (!last) return;
+    walk.current?.talk(last.n, last.text.length);
     setBubbles(old => ({ ...old, [last.n]: last.text }));
     const timer = setTimeout(() => setBubbles(old => { const { [last.n]: said, ...rest } = old; return said === last.text ? rest : old; }), BUBBLE_MS);
     return () => clearTimeout(timer);
-  }, [last]);
+  }, [last, walk]);
 
   const refused = (why: Refusal) => ({
     slow: t('square.slow', 'Give it a second, then try again'), refused: t('square.refused', 'That can’t be used here'), banned: t('square.banned', 'You can’t do that right now'),

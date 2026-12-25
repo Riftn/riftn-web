@@ -72,9 +72,10 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
         float round_ = atan(d.x, -d.z), hills = .034 + .009 * sin(round_ * 7. + 1.) + .006 * sin(round_ * 17.), tops = crown(round_ * 46.) * .011 + crown(round_ * 131. + 7.) * .006 + crown(round_ * 420.) * .0025;
         float near_ = smoothstep(.0016, -.0016, up - hills - tops), far_ = smoothstep(.002, -.002, up - hills * 1.3 - crown(round_ * 38. + 40.) * .009 - crown(round_ * 190.) * .004);
         c = mix(c, vec3(.075, .055, .082), far_ * .85); c = mix(c, vec3(.021, .023, .046), near_); c = mix(c, vec3(.07, .056, .075), .55 * exp(-max(up, 0.) * 55.) * near_);
-        // The first stars, high up where the cloud is thin.
-        vec2 g = vec2(uv.x * 900. * cos(up * 1.5708), up * 260.), cell = floor(g), f = fract(g) - .5; float s = h(cell); float star = step(.985, s) * smoothstep(.16, .0, length(f - (vec2(h(cell + 3.), h(cell + 7.)) - .5) * .6)) * smoothstep(.22, .6, up) * (.6 + .4 * sin(time * 2. + s * 900.));
-        gl_FragColor = vec4(mix(vec3(${HAZE.toArray().join(',')}), c * .98, smoothstep(-.02, .03, up)) + star * vec3(.55, .6, .8), 1.);
+        // The first stars, high up where the cloud is thin. Every row round the sky has whole cells of its own, or they would smear towards the top.
+        float row = floor(up * 220.), many = floor(900. * cos((row + .5) / 220. * 1.5708)); vec2 g = vec2(uv.x * many, up * 220.), cell = vec2(floor(g.x), row), f = fract(g) - .5;
+        float s = h(cell + 17.), big = h(cell + 5.); big *= big * big; float star = step(.978, s) * smoothstep(.09 + .12 * big, .0, length(f - (vec2(h(cell + 3.), h(cell + 7.)) - .5) * .6)) * (.35 + 2.2 * big) * smoothstep(.22, .6, up) * (.75 + .25 * sin(time * 2. + s * 9000.));
+        gl_FragColor = vec4(mix(vec3(${HAZE.toArray().join(',')}), c * .98, smoothstep(-.02, .03, up)) + star * mix(vec3(.75, .6, .5), vec3(.5, .62, .9), fract(s * 700.)), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

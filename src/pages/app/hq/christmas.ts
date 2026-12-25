@@ -5,6 +5,7 @@ import { airy, at, bake, block, ease, matte, put, surface } from './kit';
 import { jumpers } from './jumpers';
 import { show } from './lightshow';
 import { mark } from './mark';
+import { onAir, RADIO, songs } from './radio';
 import { turned } from './screens';
 import { ceiling, dome } from './station';
 import { TV } from './tv';
@@ -100,6 +101,28 @@ export function christmas(scene: T.Scene, compact: boolean, still: boolean) {
     // Something to unwrap looks out at the top.
     put(hung, new T.TorusGeometry(0.026, 0.0085, 7, 16, Math.PI), i % 2 ? snow : red, 0.012, 0.085, 0.012); put(hung, new T.CylinderGeometry(0.0085, 0.0085, 0.075, 8), i % 2 ? snow : red, -0.014, 0.05, 0.012); put(hung, new T.CylinderGeometry(0.0085, 0.0085, 0.02, 8), i % 2 ? snow : red, 0.038, 0.076, 0.012);
   });
+
+  // A radio on the desk of the one who runs the place. What is on, and who plays it, is on the front.
+  const set = new T.Group(), dial = surface(512, 128); set.position.set(RADIO.x, RADIO.y, RADIO.z); set.rotation.y = 0.1; root.add(set);
+  const body = new T.Group(), brass = matte(0xd6a842, 0.26, 0.9), walnut = matte(0x6d3a1e, 0.4), linen = matte(0xcdb88d, 0.95); set.add(body);
+  put(body, block(0.27, 0.165, 0.1, 0.022), walnut, 0, 0.09); put(body, block(0.244, 0.076, 0.006, 0.008), linen, 0, 0.127, 0.0495); put(body, block(0.2, 0.05, 0.005, 0.005), brass, -0.014, 0.053, 0.0495);
+  for (let i = 0; i < 9; i++) put(body, block(0.004, 0.068, 0.004, 0.001), walnut, -0.1 + i * 0.025, 0.127, 0.0535);
+  put(body, new T.CylinderGeometry(0.014, 0.015, 0.014, 20), brass, 0.108, 0.053, 0.055, Math.PI / 2);
+  for (const s of [-1, 1]) put(body, block(0.02, 0.012, 0.07, 0.003), brass, s * 0.1, 0.005);
+  put(body, new T.TorusGeometry(0.075, 0.005, 7, 24, Math.PI).scale(1, 0.5, 1), brass, 0, 0.17); put(body, new T.CylinderGeometry(0.0018, 0.0024, 0.24, 6), brass, 0.145, 0.275, -0.03, 0, 0, -0.22); put(body, new T.SphereGeometry(0.008, 12, 8), red, 0.171, 0.392, -0.03);
+  // A sprig of holly on the corner.
+  for (const s of [-1, 1]) put(body, new T.SphereGeometry(0.022, 10, 6).scale(1.5, 0.25, 0.7), matte(0x1f7a40, 0.5), -0.1 + s * 0.022, 0.178, 0.02, 0, s * 0.5, s * 0.25);
+  for (let i = 0; i < 3; i++) put(body, new T.SphereGeometry(0.009, 10, 8), red, -0.1 + Math.cos(i * 2.1) * 0.009, 0.186, 0.022 + Math.sin(i * 2.1) * 0.009);
+  bake(body);
+  const window = new T.Mesh(new T.PlaneGeometry(0.19, 0.0475), new T.MeshBasicMaterial({ map: dial.map })); window.position.set(-0.014, 0.053, 0.0525); set.add(window);
+  let shown = -1;
+  const announce = () => {
+    const { index } = onAir(); if (index === shown) return; shown = index;
+    const g = dial.ctx, { title, by } = songs[index], shade = g.createLinearGradient(0, 0, 0, 128); shade.addColorStop(0, '#ffcf7d'); shade.addColorStop(1, '#f2a441');
+    g.fillStyle = shade; g.fillRect(0, 0, 512, 128); g.textAlign = 'center'; g.fillStyle = '#3a1d08';
+    g.font = '800 44px Manrope, system-ui, sans-serif'; g.fillText(title, 256, 58, 484); g.font = '600 32px Manrope, system-ui, sans-serif'; g.fillText(by, 256, 102, 484); dial.map.needsUpdate = true;
+  };
+  announce();
 
   // The wall wears one along the top, clear of the words.
   const hooks = Array.from({ length: 5 }, (_, i) => { const x = (i - 2) / 2 * (glass.width / 2 - 0.12); return at(x, glass.y + glass.height / 2 + 0.05, glass.z + 0.042 * x * x + 0.08); });
@@ -220,10 +243,10 @@ export function christmas(scene: T.Scene, compact: boolean, still: boolean) {
     dispose() { standing.splice(standing.indexOf(spot), 1); },
     /** `eye` is where you stand: the sleigh is as far away as the moon, so it moves with you. */
     step(dt: number, eye: T.Vector3, pixels: number) {
-      clock += dt; time.value = clock; tall.value = pixels;
-      const t = (clock + 6) % lap / 15, shown = t < 1 && !still;
-      sleigh.visible = shown;
-      if (shown) { const across = -0.42 + t * 0.95, high = 0.33 + 0.1 * Math.sin(t * Math.PI) + Math.sin(clock * 1.7) * 0.003; sleigh.position.set(across, high, -1).normalize().multiplyScalar(118).add(eye); sleigh.lookAt(eye); sleigh.rotateZ(0.16 * Math.cos(t * Math.PI)); (sleigh.material as T.MeshBasicMaterial).opacity = ease(9, Math.min(t, 1 - t) * 5); }
+      clock += dt; time.value = clock; tall.value = pixels; announce();
+      const t = (clock + 6) % lap / 15, flying = t < 1 && !still;
+      sleigh.visible = flying;
+      if (flying) { const across = -0.42 + t * 0.95, high = 0.33 + 0.1 * Math.sin(t * Math.PI) + Math.sin(clock * 1.7) * 0.003; sleigh.position.set(across, high, -1).normalize().multiplyScalar(118).add(eye); sleigh.lookAt(eye); sleigh.rotateZ(0.16 * Math.cos(t * Math.PI)); (sleigh.material as T.MeshBasicMaterial).opacity = ease(9, Math.min(t, 1 - t) * 5); }
     },
   };
 }
