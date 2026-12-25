@@ -257,7 +257,7 @@ function SquareCard() {
         title: t('square.title', 'Town Hall Square'),
         description: t('square.entryHint', 'A live 3D place. Listen in, or host from your camera as a giant hologram.'),
         action: t('square.enter', 'Walk in'),
-        art: `/arcade/town-hall-square${seasonal('-snow')}.webp`,
+        art: `/arcade/town-hall-square${seasonal('-winter')}.webp`,
         artAlt: '',
       }}
     />

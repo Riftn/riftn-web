@@ -40,7 +40,7 @@ export const knitted = {
     }`,
     dot: `
     varying vec4 vWool;
-    vec4 knitted(vec3 skin, float bare) { return vec4(vWool.rgb * (.72 + .7 * dot(skin, vec3(.3, .6, .1))), smoothstep(.25, .6, bare) * smoothstep(.35, .65, vWool.a)); }`,
+    vec4 knitted(vec3 skin, float bare, float below) { return vec4(vWool.rgb * (.72 + .7 * dot(skin, vec3(.3, .6, .1))), mix(smoothstep(.25, .6, bare) * smoothstep(.35, .65, vWool.a), 1. - below, smoothstep(1.2, 1.7, vWool.a))); }`,
   },
 };
 
@@ -74,7 +74,8 @@ export function wraps(scene: T.Scene, shared: Record<string, T.IUniform>, most: 
     uniforms: { ...shared, necks: { value: necks } },
     vertexShader: `${joint} uniform vec3 necks[2]; varying vec3 vAt, vN, vOwner; varying vec2 vUv; flat varying int vRow;
       void main() {
-        int sex = int(cell(9).a + .5); vec3 p = pose(cell(1)), q_ = pose(cell(2)); float was = cell(10).x; vec4 stand = cell(0), q = swing(p, ${NECK}); vec3 from = necks[sex] + position * (sex == 1 ? vec3(1.1, 1., 1.08) : vec3(1.)), at = spin(q, from) + shift(p, ${NECK}), n = spin(q, normal);
+        int sex = int(cell(9).a + .5); vec3 p = pose(cell(1)), q_ = pose(cell(2)); float was = cell(10).x; vec4 stand = cell(0), q = swing(p, ${NECK}); // Over a coat it lies further out, and always clear of a collar behind.
+        float coat = cell(10).z > .5 ? 1. : 0.; vec3 from = necks[sex] + position * (sex == 1 ? vec3(1.1, 1., 1.08) : vec3(1.)); from.xz += position.y > -.07 && position.z < .11 ? position.xz * .14 * coat : vec2(0.); from += vec3(0., .012 * smoothstep(0., -.08, position.z), .026 * coat * smoothstep(.1, .115, position.z) - .014 * smoothstep(0., -.08, position.z)); vec3 at = spin(q, from) + shift(p, ${NECK}), n = spin(q, normal);
         if (was > .002) at = mix(at, spin(swing(q_, ${NECK}), from) + shift(q_, ${NECK}), was);
         // Too far away to see, it shrinks into the collar.
         vec3 mid = spin(q, necks[sex]) + shift(p, ${NECK}); at = mix(mid, at, hold.y); float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
@@ -110,8 +111,8 @@ export function wraps(scene: T.Scene, shared: Record<string, T.IUniform>, most: 
   const count = [0, 0];
   return {
     clear() { count[0] = count[1] = 0; },
-    /** far: how many metres away, for the eye. */
-    show(row: number, far: number) { if (row * 0.618 % 1 < 0.64 && far < 24 && count[0] < most) held[0].setXY(count[0]++, row, Math.min(1, (24 - far) / 4)); if (far < 15 && count[1] < most) held[1].setXY(count[1]++, row, Math.min(1, (15 - far) / 5)); },
+    /** far: how many metres away, for the eye. open: whether there is room for a scarf at all. */
+    show(row: number, far: number, open: boolean) { if (open && row * 0.618 % 1 < 0.64 && far < 24 && count[0] < most) held[0].setXY(count[0]++, row, Math.min(1, (24 - far) / 4)); if (far < 15 && count[1] < most) held[1].setXY(count[1]++, row, Math.min(1, (15 - far) / 5)); },
     done() { all.forEach((mesh, i) => { const shape = mesh.geometry as T.InstancedBufferGeometry; mesh.visible = count[i] > 0; shape.instanceCount = count[i]; if (count[i]) { held[i].clearUpdateRanges(); held[i].addUpdateRange(0, count[i] * 2); held[i].needsUpdate = true; } }); },
   };
 }

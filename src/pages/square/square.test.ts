@@ -2,6 +2,7 @@ import { BufferGeometry, Color, Float32BufferAttribute, Quaternion, SphereGeomet
 import { raise } from './phones';
 import { describe, expect, it, vi } from 'vitest';
 import { carols } from './carols';
+import { coated, dyed, HOODED } from './coats';
 import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
@@ -116,6 +117,13 @@ describe('the light show', () => {
   it('leaves whoever is speaking alone but for the quarters, and then without a tune', () => {
     const { show, at } = run(); at(180 * 7 + 20, true); expect(show.on).toBe(false);
     at(900 * 3 + 20, true); expect(show.on).toBe(true); expect(show.into).toBeNull();
+  });
+});
+
+describe('winter coats', () => {
+  it('come in colours the graphics card can read back exactly, and never over a headscarf', () => {
+    for (let roll = 0; roll < 1; roll += 0.01) { const colour = dyed(roll); expect(colour).toBeGreaterThan(0); expect(Math.fround(colour)).toBe(colour); expect(colour).toBeLessThan(2 ** 24); expect(coated(HOODED[0], roll)).toBe(false); }
+    expect(coated(1, 0.1)).toBe(true); expect(coated(1, 0.9)).toBe(false);
   });
 });
 

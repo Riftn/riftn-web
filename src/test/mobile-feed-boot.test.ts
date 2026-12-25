@@ -16,7 +16,8 @@ it('removes author notes while retaining route placeholders and inline code', ()
 
 it.each([true, false])('publishes one feed promise and defers only a covered phone (covered %s)', async covered => {
   const built = compactBootHead(html);
-  const start = built.indexOf('function fetchFirstFeed()');
+  const start = built.indexOf('function first(path, ask)');
+  expect(start).toBeGreaterThan(0);
   const end = built.indexOf('window.__DEHUB_FEED__.then(function (d)', start);
   const frames: Array<() => void> = [];
   const raf = (fn: () => void) => frames.push(fn);
@@ -36,6 +37,17 @@ it.each([true, false])('publishes one feed promise and defers only a covered pho
   }
   await expect(pending).resolves.toBe(123);
   expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it.each([[{ result: [] }, 0], [null, 1]])('takes the posts the edge sent along with the page (%s)', async (sent, requests) => {
+  const built = compactBootHead(html);
+  const part = built.slice(built.indexOf('function first(path, ask)'), built.indexOf('window.__DEHUB_FEED__.then(function (d)'));
+  const fetch = vi.fn(async () => ({ ok: true, json: () => 123 }));
+  const win = { __DEHUB_FEED__: undefined as Promise<unknown> | undefined, __firstAnswer: vi.fn(async () => sent) };
+  new Function('document', 'window', 'fetch', 'h', part)({ documentElement: { dataset: {} } }, win, fetch, {});
+  await expect(win.__DEHUB_FEED__).resolves.toEqual(sent ?? 123);
+  expect(win.__firstAnswer).toHaveBeenCalledWith('feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all');
+  expect(fetch).toHaveBeenCalledTimes(requests);
 });
 
 function firstMedia(item: Record<string, unknown>, covered = false, saveData = false, phoneWelcome = false, wide = true) {

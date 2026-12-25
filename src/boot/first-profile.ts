@@ -26,7 +26,11 @@ interface FirstProfileState {
   seed?: FirstProfile;
 }
 
-export type ProfileWindow = Window & { __firstProfile__?: FirstProfileState };
+export type ProfileWindow = Window & {
+  __firstProfile__?: FirstProfileState;
+  /** What the edge sent along with the page, for a signed-out visitor. */
+  __firstAnswer?: (path: string) => Promise<unknown> | null;
+};
 
 const MAX_AGE = 20_000;
 export const COVER_WIDTHS = [480, 736, 1100, 1500];
@@ -53,11 +57,15 @@ export function askProfile(w: ProfileWindow, viewer: string | null): FirstProfil
   const token = localStorage.getItem('dehub_token');
   if (token && !(parseInt(localStorage.getItem('dehub_token_expires_at') || '', 10) > Date.now() + 5000)) return null;
   const name = raw.replace('@', '').trim();
+  const path = 'account_info/' + encodeURIComponent(name) + (viewer ? '?address=' + viewer : '');
+  const ask = () => fetch('https://api.dehub.io/api/' + path, {
+    headers: { Accept: 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+  }).then(r => (r.ok ? r.json() : null));
+  // The edge sends it along with the page when it can (firstAnswers in CLOUDFLARE_WORKER_SEO.js).
+  const sent = w.__firstAnswer?.(path);
   const first: FirstProfileState = {
     path: location.pathname, name, viewer, signedIn: !!token, at: Date.now(),
-    answer: fetch(`https://api.dehub.io/api/account_info/${encodeURIComponent(name)}${viewer ? '?address=' + viewer : ''}`, {
-      headers: { Accept: 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
-    }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+    answer: (sent ? sent.then(answer => answer || ask()) : ask()).catch(() => null),
   };
   // Seen before: the app keeps every opened profile (use-dehub-profile.ts).
   const kept = JSON.parse(localStorage.getItem('dehub-profile-cache:' + raw) || 'null');
