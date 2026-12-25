@@ -84,7 +84,7 @@ export function fir(time: { value: number }, high: { value: number }, light: Lig
 
   // Baubles, presents and the star share one small recipe: a colour, the light from the hall, and the sky in what is polished.
   const painted = (shape: T.BufferGeometry, color: number[], polish: number) => { const flat = shape.index ? shape.toNonIndexed() : shape, many = flat.attributes.position.count; flat.setAttribute('paint', new T.Float32BufferAttribute(Array.from({ length: many }, () => [...color, polish]).flat(), 4)); return flat; };
-  const things: T.BufferGeometry[] = [], ball = new T.IcosahedronGeometry(1, fine ? 2 : 1); ball.setAttribute('normal', ball.attributes.position.clone());
+  const things: T.BufferGeometry[] = [], ball = new T.IcosahedronGeometry(1, 1); ball.setAttribute('normal', ball.attributes.position.clone());
   tips.forEach(([x, y, z, turn, stand], i) => { if (i % (fine ? 5 : 8) !== 2 || y > stand.high * 0.9) return; const size = (0.13 + roll() * 0.1) * (stand.tub ? 0.5 : 1); things.push(painted(ball.clone().scale(size, size, size).translate(stand.x + x + Math.sin(turn) * 0.05, stand.y + y - size * 0.6, stand.z + z + Math.cos(turn) * 0.05), [[0.75, 0.03, 0.03], [0.85, 0.5, 0.1], [0.5, 0.58, 0.75], [0.75, 0.03, 0.03]][i % 4], 1)); });
   for (let i = 0; i < 11; i++) {
     const a = -2.5 + i * 0.4 + roll() * 0.12, r = 3.3 + roll() * 1.5, [w, h, d] = [0.6 + roll() * 0.7, 0.4 + roll() * 0.6, 0.6 + roll() * 0.5], face = roll() * 3, x = Math.sin(a + 0.6) * r, z = Math.cos(a + 0.6) * r, floor = hill(AT.x + x, AT.z + z) + h / 2 - 0.03;
@@ -122,5 +122,5 @@ export function fir(time: { value: number }, high: { value: number }, light: Lig
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'attribute vec3 on; varying vec3 vOn; void main() { vOn = on; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
     fragmentShader: 'varying vec3 vOn; void main() { float r = length(vOn.xy), k = max(0., 1. - r); gl_FragColor = vec4(vec3(.42, .21, .075) * k * k * smoothstep(.0, .34, r) * vOn.z, 1.); }',
   })); pool.frustumCulled = false; pool.renderOrder = 6; all.add(pool);
-  return { mesh: all, tops: stands.map(({ x, y, z, high, tub }) => ({ x, y: y + high + 0.1, z, tub })), base };
+  return { mesh: all, trim, tops: stands.map(({ x, y, z, high, tub }) => ({ x, y: y + high + 0.1, z, tub })), base };
 }

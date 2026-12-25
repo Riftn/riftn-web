@@ -86,7 +86,7 @@ export function evening() {
       if (crackles) for (let i = 0; i < 26; i++) knock(at + 0.75 + Math.random() * 1.3, 0.03, 0.16 * near * Math.random() ** 2, [filter('highpass', 2600)], [side]);
     },
     /** The tune of the light show, so many seconds in, or null while there is none. It keeps quiet when somebody speaks. */
-    show(into: number | null) { tune.play(live() && !voice ? into : null); },
+    show(into: number | null, which: number) { tune.play(live() && !voice ? into : null, which); },
     step(now: Heard, dt: number, clock: number) {
       ear = now; const quarter = Math.floor(clock / 900_000); if (hour < 0) hour = quarter;
       if (quarter !== hour) { hour = quarter; if (live()) { const strikes = quarter % 4 ? 1 : (new Date(clock).getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }

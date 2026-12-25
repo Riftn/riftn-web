@@ -91,12 +91,18 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
           float pool = smoothstep(.5, .66, broad + (1. - high) * .16 - slab * .035); wet = max(pool, .3 * smoothstep(.62, .3, high));
           c *= mix(.9, .5, wet); vec2 tip = (lean.xy - .502) * mix(1.5, .05, pool) / (1. + away * .03); n = normalize(vec3(tip.x, 1., -tip.y)); if (!way) n = normalize(vec3(tip.x, 1., tip.y));
           ${seasonal(`// Snow fills the joints first, then covers the stones. Where feet have been the wet stone looks out.
-          float white = smoothstep(.0, .13 + edge * 2., lying(p, out_) - high * .72 - .02); if (front) white *= .35 + .65 * smoothstep(5., 9., abs(p.x) + 2. * cloudy(p));
-          vec3 drift = normalize(vec3(tip.x * .25 + .7 * (cloudy(p * .9) - .5), 1., .7 * (cloudy(p.yx * .9 + 4.) - .5))); c = mix(c, ${WHITE} * (.84 + .22 * cloudy(p * 1.3)), white); n = normalize(mix(n, drift, white)); wet *= 1. - white; pool *= 1. - white; high = mix(high, .62, white);`)}
+          vec3 hill = blown(p, edge), feet = away < 22. ? trodden(p) * smoothstep(22., 9., away) : vec3(0.); float level = lying(p, out_) - high * .72 - .02 + hill.z * .3, white = smoothstep(.0, .035 + edge * 2.5, level); if (front) white *= .35 + .65 * smoothstep(5., 9., abs(p.x) + 2. * cloudy(p));
+          feet *= smoothstep(.75, .25, level); // where many have been
+          // Stone in the shade of its edge, and a thin blue rim where it starts.
+          c *= 1. - .4 * smoothstep(-.16, 0., level) * (1. - white);
+          vec3 drift = normalize(vec3(-hill.x * 2.6 + tip.x * .2 + feet.x * .8, 1., -hill.y * 2.6 + feet.y * .8)); c = mix(c, ${WHITE} * (.9 + .25 * hill.z) * mix(vec3(.62, .7, .86), vec3(1.), smoothstep(.0, .3, level)) * (1. - .22 * feet.z), white); n = normalize(mix(n, drift, white)); wet *= 1. - white; pool *= 1. - white; high = mix(high, .62, white);`)}
           // What a host says runs out over the stones, and the water on them stirs.
           vec2 gone = p - speaker.xy; float run = length(gone) / speaker.z; vec2 said_ = run < 15. ? wave(run) : vec2(0.); float rise = (run - spoken.w / 6.) * speaker.z * 15. - time * 60., thin_ = smoothstep(.16, .03, edge) * said_.x;
           n = normalize(n + vec3(gone.x, 0., gone.y) / max(run * speaker.z, .1) * (said_.y * .1 + cos(rise) * thin_ * .07));
-          float open = mix(1., smoothstep(.12, .62, high), .75 * (1. - pool)); light *= open * (1. + 1.7 * dot(n.xz, from));
+          float open = mix(1., smoothstep(.12, .62, high), .75 * (1. - pool)); light *= open * (1. + 1.7 * dot(n.xz, from));${seasonal(`
+          // The lamps are warm, but what snow gets from the sky is blue, and a little red from where the sun went.
+          light += white * (vec3(.012, .03, .085) * n.y + vec3(.11, .035, .06) * max(dot(n, vec3(-.35, .3, -.88)), 0.));
+          light /= 1. + white * .42 * max(light.r - .25, 0.); // right under a lamp it would burn out`)}
           float sheen = mix(30., 260., pool), much = mix(.05, .5, wet); vec3 glint = vec3(0.);
           vec3 way_ = normalize(vec3(from.x, .42, from.y)), h = normalize(way_ + v); glint += light * pow(max(dot(n, h), 0.), sheen) * much * 5.;
           sum = c * light;
@@ -116,7 +122,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
           sum += glint + spoken.rgb * said_.x * sqrt(said_.x) * (.075 + c * 3.3 + wet * .24) * (1. + .5 * sin(rise) * thin_);
         }
         ${seasonal(`// Here and there a crystal throws a lamp straight back at you, another one with every step.
-        float spark = step(.9982, grain(floor(p * 130.) + floor(v.xz * 26.) * 1.7)) * smoothstep(.09, .02, edge); if (lawn || wet < .02) sum += spark * (light + .08) * 1.9;`)}
+        if (away < 26. && (lawn || wet < .02)) sum += glitter(p, v, edge) * (light + .1) * 2.;`)}
         gl_FragColor = vec4(hazy(sum, vAt), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

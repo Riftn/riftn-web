@@ -205,6 +205,30 @@ describe('the page', () => {
     expect(drawn()).toEqual([]);
   });
 
+  it('goes before the full styles, and lets them in when no post comes', async () => {
+    const settled = async (w: { __firstCards: Promise<void> }) => {
+      let done = false;
+      w.__firstCards.then(() => { done = true; });
+      await new Promise(next => setTimeout(next, 60));
+      return done;
+    };
+    page();
+    let answer = (_: { result: never[] }) => {};
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (window as any).__DEHUB_SLOTS__ = new Promise(done => { answer = done; });
+    const w = start([row({}), row({})]);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await settled(w)).toBe(false);
+    answer({ result: [] });
+    expect(await settled(w)).toBe(true);
+    expect(drawn()).toHaveLength(2);
+
+    delete w.__DEHUB_SLOTS__;
+    page();
+    expect(await settled(start([]))).toBe(true);
+    expect(drawn()).toEqual([]);
+  });
+
   it('runs whole films and photos that are not wide to the edges of the card on a computer', async () => {
     const frame = async (first: FeedRow) => {
       page();

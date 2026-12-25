@@ -18,6 +18,7 @@ import { paving } from './paving';
 import { fir } from './fir';
 import { festive, seasonal, winter } from './season';
 import { drifts, snowfall, tracks } from './snow';
+import { snowmen } from './snowmen';
 import { LAYERS, stone } from './stone';
 import { flags, strings } from './trimmings';
 import { speaking } from './voice';
@@ -131,7 +132,13 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const glows: number[] = [], colors: number[] = [], add = (x: number, y: number, z: number, size: number, color: T.Color, power: number) => { glows.push(x, y, z, size); colors.push(color.r * power, color.g * power, color.b * power); };
   for (const [x, z] of plan.lamps) { add(x, TALL + rise(x, z) + 0.1, z, 1.5, LAMP, 0.55); add(x, TALL + rise(x, z) - 0.6, z, 6, LAMP, 0.055); }
   for (const [x, y, z, size, turn, near] of plan.trees) if (near) add(x + Math.cos(turn) * 0.5 * size + Math.sin(turn) * 0.5 * size, y + 0.22, z - Math.sin(turn) * 0.5 * size + Math.cos(turn) * 0.5 * size, 1.1, LAMP, 0.4);
-  const pine = festive ? fir(shared.time, HIGH, light, mapped.uniforms.show, fine) : null; if (pine) { scene.add(twice(pine.mesh)); for (const { x, y, z, tub } of pine.tops) add(x, y, z, tub ? 1.8 : 5.5, LAMP, tub ? 0.3 : 0.42); add(pine.base.x, pine.base.y + 6, pine.base.z + 1, 17, LAMP, 0.075); }
+  if (winter) scene.add(snowmen(light, plan.benches, [...plan.lamps, ...plan.trees.map(([x, , z]) => [x, z])], fine));
+  const pine = festive ? fir(shared.time, HIGH, light, mapped.uniforms.show, fine) : null;
+  if (pine) {
+    // Nobody can tell a present in a puddle, so those are not in the mirror.
+    scene.add(twice(pine.mesh)); pine.trim.layers.disable(MIRROR); add(pine.base.x, pine.base.y + 6, pine.base.z + 1, 17, LAMP, 0.075);
+    for (const { x, y, z, tub } of pine.tops) add(x, y, z, tub ? 1.8 : 5.5, LAMP, tub ? 0.3 : 0.42);
+  }
   add(0, 7, plan.hall + 7, 44, LAMP, 0.05); add(0, 27, plan.hall - 5, 20, LAMP, 0.07); add(0, 4.4, plan.hall + 2, 9, LAMP, 0.16);
   const halo = new T.ShaderMaterial({
     uniforms: { high: HIGH }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
@@ -219,7 +226,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
       stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
     },
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
-      shared.time.value = time; voice.step(dt); const now = new Date(); show.step(now.getTime()); mapped.step(now.getTime(), dt, stages.some(stage => stage.hall)); const minutes = now.getMinutes() + now.getSeconds() / 60;
+      shared.time.value = time; cheers.step(); voice.step(dt); const now = new Date(); show.step(now.getTime()); mapped.step(now.getTime(), dt, stages.some(stage => stage.hall)); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
       wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye); flowers.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }

@@ -894,8 +894,8 @@ function startEntryAfterFirstPaintPlugin() {
           'function batch(){var frag=d.createDocumentFragment(),end=phone?Math.min(k+12,l.length):l.length;',
           'for(;k<end;k++)frag.appendChild(l[k].cloneNode(true));if(window.__queueCode)window.__queueCode(frag);else d.head.appendChild(frag);if(k<l.length)setTimeout(batch,0);}batch();}',
           'function go(r){if(s)return;s=1;mark("entry-start:"+r);var prepare;',
-          theme ? 'if(window.__mainCss&&location.pathname==="/"&&(d.documentElement.dataset.phoneWelcome==="on"||d.documentElement.dataset.feedLoading==="on")){' +
-            'var ready=import("/' + theme + '").catch(function(){});prepare=function(links){return ready.then(function(){if(window.__prepareHomeStyles)return window.__prepareHomeStyles(links);});};}' : '',
+          // The first cards go before the full styles (src/boot/first-posts.ts).
+          'prepare=function(){return window.__firstCards;};',
           'var css=window.__mainCss&&window.__mainCss(prepare);add("link:not([data-prefetch-only])");',
           // Give each library its own evaluation opportunity while the entry
           // downloads. Standard imports reuse the same browser module map.
