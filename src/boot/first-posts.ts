@@ -44,6 +44,11 @@ const STYLES_LIMIT_MS = 1500;
 interface BootWindow extends Window {
   __DEHUB_FEED__?: Promise<{ result?: FeedRow[]; signInRequired?: boolean } | null> | null;
   __DEHUB_FEED_VIEWER__?: string | null;
+  /** What the edge sent along with the page, for a signed-out visitor (firstAnswers in CLOUDFLARE_WORKER_SEO.js). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  __firstAnswer?: (path: string) => Promise<any> | null;
+  /** How long the edge itself waited for that, in ms. */
+  __firstAnswerWait?: number;
   /** The running boosts, asked for together with the feed (index.html). */
   __DEHUB_SLOTS__?: Promise<{ result: BootBoost['slots'] }>;
   __DEHUB_BOOST__?: Promise<BootBoost | null> | null;
@@ -188,7 +193,10 @@ function askBoost(w: BootWindow, viewer: string | null): Promise<BootBoost | nul
   }).then(r => (r.ok ? r.json() : Promise.reject(r.status)));
   return (w.__DEHUB_SLOTS__ ?? get('superpowers/slots')).then(async ({ result: slots }: { result: BootBoost['slots'] }) => {
     const top = slots.find(boost => !(Date.parse(boost.endsAt) <= Date.now()));
-    return { slots, post: top ? await get('nft_info/' + top.tokenId).then(d => d.result || d) : null };
+    if (!top) return { slots, post: null };
+    const path = 'nft_info/' + top.tokenId;
+    const answer = (await w.__firstAnswer?.(path)) || await get(path);
+    return { slots, post: answer.result || answer };
   }).catch(() => null);
 }
 
@@ -205,7 +213,9 @@ function slowLine(): boolean {
   const [page] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
   // What this page itself took. Nothing to go by when it came from the cache.
   const took = page?.transferSize > 20_000 && page.responseEnd - page.responseStart;
-  return downlink < SLOW_LINE || (!!took && took > 0 && (page.transferSize * 8) / took / 1000 < SLOW_LINE);
+  // Its end can have stood open for the posts' answer, which says nothing about the line.
+  const answerWait = (window as BootWindow).__firstAnswerWait;
+  return downlink < SLOW_LINE || (!!took && took > (answerWait ? answerWait + 100 : 0) && (page.transferSize * 8) / took / 1000 < SLOW_LINE);
 }
 interface CodeQueue {
   /** The photo is on its way: on a slow line, only what is loading already goes on. */
@@ -219,27 +229,42 @@ function queueCode(w: BootWindow): CodeQueue {
   let loading = 0;
   let open = false;
   let held = false;
+  /** The app's first file, last of those it starts with (index.html's boot-preloads). */
+  let entry: 'waiting' | 'asked' | 'here' = 'waiting';
   let photoShown = () => {};
   const next = () => {
     const most = held ? 0 : slowLine() ? CODE_AT_ONCE_SLOW : CODE_AT_ONCE;
-    while (waiting.length && (open || loading < most)) {
+    // With the photo there, what the app starts with goes at once, and the rest
+    // after it: side by side they made its start half a second later.
+    while (waiting.length && (open ? entry !== 'asked' : loading < most)) {
       const link = waiting.shift()!;
+      const first = (link as HTMLElement).dataset?.entry !== undefined;
+      if (first) entry = 'asked';
+      const done = () => {
+        loading--;
+        if (first) entryHere();
+        else next();
+      };
       loading++;
       link.addEventListener('load', done);
       link.addEventListener('error', done);
       document.head.append(link);
     }
   };
-  const done = () => { loading--; next(); };
+  const entryHere = () => {
+    entry = 'here';
+    if (open) w.__queueCode = undefined;
+    next();
+  };
   w.__queueCode = files => { waiting.push(...files.childNodes); next(); };
   const release = () => {
     if (open) return;
     open = true;
-    w.__queueCode = undefined;
+    if (entry === 'here') w.__queueCode = undefined;
     photoShown();
     next();
   };
-  setTimeout(release, QUEUE_LIMIT_MS);
+  setTimeout(() => { release(); entryHere(); }, QUEUE_LIMIT_MS);
   const hold = () => {
     if (open || !slowLine()) return;
     held = true;

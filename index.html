@@ -167,12 +167,21 @@
             h.Authorization = 'Bearer ' + tok;
           }
           if (ls.getItem('dhb_kids_mode') === '1') h['X-Kids-Mode'] = '1';
+          // The edge sends it along with the page when it can (firstAnswers in
+          // CLOUDFLARE_WORKER_SEO.js).
+          var first = function (path) {
+            var sent = window.__firstAnswer && window.__firstAnswer(path);
+            var ask = function () {
+              return fetch('https://api.dehub.io/api/' + path, { headers: h, cache: 'no-store' })
+                .then(function (r) { return r.ok ? r.json() : null; });
+            };
+            return sent ? sent.then(function (j) { return j || ask(); }) : ask();
+          };
           window.__postPrefetch = {
             id: postId,
             at: Date.now(),
             signedIn: !!tok,
-            p: fetch('https://api.dehub.io/api/nft_info/' + postId, { headers: h, cache: 'no-store' })
-              .then(function (r) { return r.ok ? r.json() : null; })
+            p: first('nft_info/' + postId)
               .then(function (j) {
                 try {
                   var n = j && (j.result || j);
@@ -644,11 +653,18 @@
             // The phone welcome draws from inline HTML. Give it the first
             // frame before starting the speculative feed request. Publish
             // the promise immediately so early dismissal still joins it.
-            function fetchFirstFeed() {
+            // The edge sends the answers along with the page when it can
+            // (firstAnswers in CLOUDFLARE_WORKER_SEO.js).
+            function first(path, ask) {
+              var sent = window.__firstAnswer && window.__firstAnswer(path);
+              return sent ? sent.then(function (d) { return d || ask(); }) : ask();
+            }
+            var feedPath = "feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all";
+            function askFeed() {
               var feedAbort = new AbortController();
               var feedTimer = setTimeout(function () { feedAbort.abort(); }, 6000);
               return fetch(
-                "https://api.dehub.io/api/feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all",
+                "https://api.dehub.io/api/" + feedPath,
                 { headers: h, signal: feedAbort.signal,
                   priority: document.documentElement.dataset.phoneWelcome === "on" ||
                     (document.documentElement.dataset.feedLoading === "on" && window.matchMedia("(min-width: 1024px)").matches &&
@@ -657,6 +673,7 @@
                .catch(function () { return null; })
                .finally(function () { clearTimeout(feedTimer); });
             }
+            function fetchFirstFeed() { return first(feedPath, askFeed); }
             window.__DEHUB_FEED__ = document.documentElement.dataset.phoneWelcome === "on" &&
               !document.hidden && window.requestAnimationFrame
               ? new Promise(function (resolve) {
@@ -669,8 +686,10 @@
             // The boosted post stands on top of these, so the first cards wait
             // for this answer too (src/boot/first-posts.ts).
             if (document.documentElement.dataset.homeIntro === "off" && !/^(immersive|scroller)$/.test(document.documentElement.dataset.theme)) {
-              window.__DEHUB_SLOTS__ = fetch("https://api.dehub.io/api/superpowers/slots", { headers: h })
-                .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+              window.__DEHUB_SLOTS__ = first("superpowers/slots", function () {
+                return fetch("https://api.dehub.io/api/superpowers/slots", { headers: h })
+                  .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+              });
               window.__DEHUB_SLOTS__.catch(function () {});
             }
 

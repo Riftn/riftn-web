@@ -190,6 +190,26 @@ describe('the page', () => {
     expect(w.__firstPostTap__.id).toBe(String(rows[0].tokenId));
   });
 
+  it('puts the boost on top that came along with the page', async () => {
+    page();
+    const rows = [row({}), row({})];
+    const boosted = row({ name: 'Boosted' });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = window as any;
+    const sent: Record<string, unknown> = { ['nft_info/' + boosted.tokenId]: { result: boosted } };
+    w.__DEHUB_FEED__ = Promise.resolve({ result: rows });
+    w.__DEHUB_FEED_VIEWER__ = null;
+    w.__DEHUB_SLOTS__ = Promise.resolve({ result: [{ tokenId: boosted.tokenId, endsAt: new Date(Date.now() + 60_000).toISOString() }] });
+    w.__firstAnswer = async (path: string) => sent[path] ?? null;
+    const asked = vi.fn(async () => ({ ok: false, status: 500 }));
+    vi.stubGlobal('fetch', asked);
+    startFirstPosts(w);
+    await vi.waitFor(() => expect(drawn()).toEqual([boosted, rows[0]].map(r => String(r.tokenId))));
+    expect(asked).not.toHaveBeenCalled();
+    delete w.__firstAnswer;
+    delete w.__DEHUB_SLOTS__;
+  });
+
   it.each([
     ['Immersive', () => { document.documentElement.dataset.theme = 'immersive'; }],
     ['another feed tab', () => localStorage.setItem('dehub:defaultFeedTab', 'following')],
@@ -289,6 +309,8 @@ describe('the page', () => {
     startFirstPosts(w);
     const files = document.createDocumentFragment();
     for (let i = 0; i < 20; i++) files.append(document.createElement('link'));
+    // The last file the app starts with.
+    (files.children[12] as HTMLElement).dataset.entry = '';
     w.__queueCode(files);
     const links = () => document.head.querySelectorAll('link');
     expect(links()).toHaveLength(most);
@@ -309,7 +331,9 @@ describe('the page', () => {
     expect(links()).toHaveLength(line === 'slow' ? most + 2 : most + 3);
     expect(!!w.__firstPhoto).toBe(line === 'slow');
     shown();
-    await vi.waitFor(() => expect(links()).toHaveLength(20));
+    await vi.waitFor(() => expect(links()).toHaveLength(13));
+    links()[12].dispatchEvent(new Event('load'));
+    expect(links()).toHaveLength(20);
     expect(w.__queueCode).toBeUndefined();
     await w.__firstPhoto;
     complete.mockRestore();
@@ -347,7 +371,10 @@ describe('the page', () => {
     it('stays quiet when the post is gone', async () => {
       await open(null);
       expect(drawn()).toEqual([]);
-      expect((window as any).__queueCode).toBeUndefined(); // eslint-disable-line @typescript-eslint/no-explicit-any
+      const files = document.createDocumentFragment();
+      for (let i = 0; i < 9; i++) files.append(document.createElement('link'));
+      (window as any).__queueCode(files); // eslint-disable-line @typescript-eslint/no-explicit-any
+      expect(document.head.querySelectorAll('link')).toHaveLength(9);
     });
   });
 });

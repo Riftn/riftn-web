@@ -8071,6 +8071,118 @@ export async function edgeHeldRead(ctx, name, load, hold = {}) {
   return Promise.race([read, new Promise((resolve) => setTimeout(() => resolve(undefined), waitMs))]);
 }
 
+/**
+ * The first answers of a page, sent along with it.
+ *
+ * A page came from around the corner and then stood empty while the phone
+ * looked up api.dehub.io, connected to it and asked: four trips to London
+ * before the first post, over a second from Sydney. The edge asks the moment
+ * the page is asked for, over a line that is already open, and writes the
+ * answer into the same document: at the top when one is held, else at the very
+ * end as soon as it is there, so nothing of the page ever waits for it.
+ *
+ * What is sent is what everybody gets without signing in. `__firstAnswer`
+ * keeps it from anyone who is signed in or in kids mode, and answers null for
+ * whatever did not come, so the page asks by itself as it always did
+ * (index.html, src/boot/).
+ */
+const HOME_FEED_PATH = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all';
+const HOME_BOOSTS_PATH = 'superpowers/slots';
+const FIRST_ANSWER_FRESH_SECONDS = 10;
+const FIRST_ANSWER_KEEP_SECONDS = 60;
+/** The end of the document stays open this long at most. */
+const FIRST_ANSWER_TAIL_MS = 2500;
+
+async function publicAnswer(path) {
+  const answer = await fetch(`${DEHUB_API}/${path}`, {
+    headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(FIRST_ANSWER_TAIL_MS),
+  });
+  if (answer.ok) return answer.json();
+  answer.body?.cancel().catch(() => {});
+  return undefined;
+}
+
+/** Home's posts, and the boosted post that stands on top of them. */
+async function homeAnswers() {
+  const [feed, boosts] = await Promise.all([publicAnswer(HOME_FEED_PATH), publicAnswer(HOME_BOOSTS_PATH).catch(() => undefined)]);
+  if (!feed) return undefined;
+  const top = Array.isArray(boosts?.result) && boosts.result.find((boost) => !(Date.parse(boost.endsAt) <= Date.now()));
+  return {
+    [HOME_FEED_PATH]: feed,
+    ...(boosts && { [HOME_BOOSTS_PATH]: boosts }),
+    ...(top && await answerOf(`nft_info/${top.tokenId}`).catch(() => undefined)),
+  };
+}
+
+async function answerOf(path, read = publicAnswer(path)) {
+  const value = await read;
+  return value && { [path]: value };
+}
+
+/**
+ * @param {{ waitUntil?: (p: Promise<unknown>) => void } | undefined} ctx
+ * @param {string} name
+ * @param {string[]} paths what the page is going to ask for
+ * @param {() => Promise<Record<string, unknown> | undefined>} load
+ * @returns {Promise<{ head: string, tail: Promise<string> | null }>} for the start of `<head>`, and for the end of the document.
+ */
+export async function firstAnswers(ctx, name, paths, load) {
+  let running;
+  const from = Date.now();
+  const held = await edgeHeldRead(ctx, `first:${name}`, () => (running = load()), {
+    freshSeconds: FIRST_ANSWER_FRESH_SECONDS, keepSeconds: FIRST_ANSWER_KEEP_SECONDS, waitMs: 1,
+  });
+  const put = (answers) => `__firstAnswers(${jsonLdScript(answers || {})},${held ? 0 : Date.now() - from})`;
+  return {
+    head: `<script>(function(w,a,r){w.__firstAnswer=function(p){try{var s=w.localStorage;return s.getItem("dehub_token")||s.getItem("dhb_kids_mode")==="1"?null:a[p]||null}catch(e){return null}};`
+      + `w.__firstAnswers=function(v,ms){if(ms)w.__firstAnswerWait=ms;for(var p in v)r[p]?r[p](v[p]):a[p]=Promise.resolve(v[p]);for(p in r)r[p](null)};`
+      + `${jsonLdScript(paths)}.forEach(function(p){a[p]=new Promise(function(f){r[p]=f})});`
+      + `document.addEventListener("DOMContentLoaded",function(){w.__firstAnswers({})})})(window,{},{});${held ? put(held) : ''}</script>`,
+    tail: held ? null : Promise.race([
+      Promise.resolve(running).catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, FIRST_ANSWER_TAIL_MS)),
+    ]).then((answers) => `<script>${put(answers)}</script>`),
+  };
+}
+
+const postAnswers = (ctx, id) => firstAnswers(ctx, `post:${id}`, [`nft_info/${id}`], () => answerOf(`nft_info/${id}`));
+
+/** `shell`, with its first answers in it. */
+export async function withFirstAnswers(ctx, shell, first) {
+  if (!first || !shell.ok || !shell.body) return shell;
+  const { head, tail } = await first;
+  const headers = new Headers(shell.headers);
+  for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) headers.delete(name);
+  const { readable, writable } = new TransformStream();
+  const send = (async () => {
+    const writer = writable.getWriter();
+    const bytes = new TextEncoder();
+    const text = new TextDecoder('latin1');
+    const joined = (...parts) => {
+      const all = new Uint8Array(parts.reduce((length, part) => length + part.length, 0));
+      parts.reduce((at, part) => { all.set(part, at); return at + part.length; }, 0);
+      return all;
+    };
+    let start = new Uint8Array(0);
+    let placed = false;
+    const reader = shell.body.getReader();
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      if (!start) { await writer.write(part.value); continue; }
+      start = joined(start, part.value);
+      const end = text.decode(start.subarray(0, 4096)).indexOf('<head>') + 6;
+      placed = end > 5;
+      if (!placed && start.length < 4096) continue;
+      await writer.write(placed ? joined(start.subarray(0, end), bytes.encode(head), start.subarray(end)) : start);
+      start = null;
+    }
+    if (start) await writer.write(start);
+    if (placed && tail) await writer.write(bytes.encode(await tail));
+    await writer.close();
+  })().catch(() => { /* The visitor left. */ });
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(send);
+  return new Response(readable, { status: shell.status, headers });
+}
+
 // The standby copy of riftn.com on the DigitalOcean server (ops/STANDBY.md)
 // needs its own certificate so it can take over if Cloudflare goes down.
 // Let's Encrypt checks riftn.com/.well-known/acme-challenge/<token>, which
@@ -8220,6 +8332,7 @@ export async function heldPostDocument(ctx, { url, slug, shell, render }) {
     waitMs: BROWSER_CHECK_WAIT_MS,
   });
   if (!id) return null;
+  const first = postAnswers(ctx, id);
   let building;
   const page = await edgeHeldRead(ctx, `post-page:${url.host}/${slug}?${requestedLocale(url) || ''}`, () => {
     building = render().then(async (answer) => {
@@ -8239,14 +8352,14 @@ export async function heldPostDocument(ctx, { url, slug, shell, render }) {
     to.search = url.search;
     return new Response(null, { status: 301, headers: { Location: to.href } });
   }
-  if (page?.html) return withInitialPublicContent(await shell(), page.html, page.status, true, new Headers(page.headers), page.post);
+  if (page?.html) return withFirstAnswers(ctx, await withInitialPublicContent(await shell(), page.html, page.status, true, new Headers(page.headers), page.post), first);
   const answer = await shell();
   if (page || !answer.ok || !answer.body) return answer;
-  return withPublicContentAfter(ctx, answer, building, { slug, id });
+  return withPublicContentAfter(ctx, answer, building, { slug, id }, await first);
 }
 
 /** The app now, its readable page at the end of the same document. */
-async function withPublicContentAfter(ctx, shell, building, post) {
+async function withPublicContentAfter(ctx, shell, building, post, first) {
   const html = await shell.text();
   const headers = new Headers(shell.headers);
   for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) headers.delete(name);
@@ -8258,12 +8371,14 @@ async function withPublicContentAfter(ctx, shell, building, post) {
   const own = [];
   const start = html.slice(0, end)
     .replace(PAGE_META_TAGS, (tag) => (/["']robots["']/i.test(tag) ? tag : (own.push(tag), '')))
-    .replace('<head>', () => '<head>' + postHint(post) + NO_SCRIPT_STYLE);
+    .replace('<head>', () => '<head>' + first.head + postHint(post) + NO_SCRIPT_STYLE);
   const { readable, writable } = new TransformStream();
   const send = (async () => {
     const writer = writable.getWriter();
     const bytes = new TextEncoder();
     await writer.write(bytes.encode(start));
+    // Whichever is there first goes first.
+    const answered = first.tail?.then((script) => writer.write(bytes.encode(script)));
     const page = await Promise.race([
       Promise.resolve(building).catch(() => undefined),
       new Promise((resolve) => setTimeout(resolve, POST_PAGE_TAIL_MS)),
@@ -8271,6 +8386,7 @@ async function withPublicContentAfter(ctx, shell, building, post) {
     const parts = page?.html && publicContentParts(page.html, true);
     // It stands beside #root here, not in it.
     const after = parts ? parts.metadata + parts.jsonLd + parts.style.replaceAll('#root ', 'body ') + parts.body : own.join('\n');
+    await answered;
     await writer.write(bytes.encode(after + html.slice(end)));
     await writer.close();
   })().catch(() => { /* The visitor left. */ });
@@ -9646,7 +9762,11 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   // which causes an infinite reload loop on every route (/, /app/communities/x,
   // /app/post/x, /username, etc.). The React SPA handles all routing itself.
   if (!isBot && !browserPublicDocument) {
+    let first;
     if (!forceApp && request.method === 'GET' && request.headers.get('Accept')?.includes('text/html')) {
+      const numbered = pathname.match(/^\/(?:app\/)?(?:post|video|posts)\/([1-9]\d{0,14})\/?$/);
+      if (pathname === '/') first = firstAnswers(ctx, 'home', [HOME_FEED_PATH, HOME_BOOSTS_PATH], homeAnswers);
+      else if (numbered) first = postAnswers(ctx, numbered[1]);
       // Both checks are held at the edge (see edgeHeldRead): asked fresh on
       // every visit, they put a round trip to the API in front of every
       // profile and article link.
@@ -9666,14 +9786,20 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       const segment = pathname.split('/').filter(Boolean);
       if (segment.length === 1 && couldBeProfileSegment(segment[0], SYSTEM_ROUTES)) {
         const handle = segment[0].replace(/^(?:@|%40)/i, '');
-        const there = await edgeHeldRead(ctx, `profile:${handle.toLowerCase()}`, async () => {
-          const result = await fetch(DEHUB_API + '/account_info/' + encodeURIComponent(handle), {
-            signal: AbortSignal.timeout(1500),
-          }).catch(() => null);
-          if (result?.body) result.body.cancel().catch(() => {});
-          if (result?.status === 404) return false;
-          return result?.ok ? true : undefined;
-        }, checkHold);
+        // Asked once, for the check and for the page's first answer alike.
+        let asked;
+        const ask = () => (asked ??= fetch(DEHUB_API + '/account_info/' + encodeURIComponent(handle), {
+          signal: AbortSignal.timeout(1500),
+        }).then(async (result) => {
+          if (result.ok) return { there: true, account: await result.json() };
+          result.body?.cancel().catch(() => {});
+          return { there: result.status === 404 ? false : undefined };
+        }).catch(() => ({})));
+        if (/^[\w.-]+$/.test(handle)) {
+          const path = 'account_info/' + handle;
+          first = firstAnswers(ctx, path, [path], async () => answerOf(path, ask().then(({ account }) => account)));
+        }
+        const there = await edgeHeldRead(ctx, `profile:${handle.toLowerCase()}`, async () => (await ask()).there, checkHold);
         if (there === false) return missingInApp();
       }
     }
@@ -9690,7 +9816,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     // ?app=1 is a duplicate of the canonical URL: keep it out of the index,
     // while still letting a crawler follow the links on the page it lands on.
     if (forceApp) return noindexShell(varied);
-    return varied;
+    return withFirstAnswers(ctx, varied, first);
   }
 
   // Blog (edge-built, no Supabase SSR involved). Canonical URL for every post

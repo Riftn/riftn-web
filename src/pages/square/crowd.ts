@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { lawn, seated, type Seat } from './ground';
+import { coated, dyed, HOODED, quilted } from './coats';
 import { HATS, HUNG, hats, woolly } from './hats';
 import { festive, seasonal, winter } from './season';
 import { knitted, wraps } from './wraps';
@@ -100,12 +101,12 @@ const looking = `
   }`;
 
 /** `hangs` is what the corners know, when they are not those of a body. */
-const stood = (few: boolean, looks = true, hangs = '') => `
+const stood = (few: boolean, looks = true, hangs = '') => { const worn = winter && looks && !hangs; return `
   ${WHICH}
   uniform sampler2D moves, rows; uniform float tall, time; uniform int lot; ${hangs || 'attribute vec4 spot, joint, weight;'} float person = 0.;
   // The last column lists where the people of every shape start, and after that who they are.
   int listed(int i) { return int(texelFetch(rows, ivec2(${LIST}, i >> 2), 0)[i & 3]); }
-  vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(person)), 0); } ${pose}${few ? '' : `
+  vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(person)), 0); } ${pose} ${worn ? (few ? quilted.far : quilted).corner : ''}${few ? '' : `
   ${hangs ? '' : 'attribute float lid;'}
   // Everyone blinks every few seconds, in their own time: down in a sixteenth of a second, up again in an eighth.
   float shut() {
@@ -119,7 +120,7 @@ const stood = (few: boolean, looks = true, hangs = '') => `
   }`}
   vec3 spun(vec4 q, vec3 p) { return p + 2. * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
   void posed(vec2 poses, float part, float share, inout vec3 p, inout vec3 n) {
-    vec3 at = vec3(0.), way = vec3(0.); vec3 from = spot.xyz * tall;${few ? '' : `
+    vec3 at = vec3(0.), way = vec3(0.); vec3 from = spot.xyz * tall${worn ? ' + normal * puffed' : ''};${few ? '' : `
     if (lid != 0.) { float down = lid * 1e-4, t = shut(); from.y -= down * t; from.z += abs(down) * t * (1. - t) * .5; }`}
     for (int i = 0; i < ${few ? 2 : 4}; i++) {
       float w = weight[i]; if (w <= 0.) continue;
@@ -134,6 +135,7 @@ const stood = (few: boolean, looks = true, hangs = '') => `
   vec3 standing() {
     person = float(listed(listed(lot + which) + gl_InstanceID));
     vec4 stand = cell(0), how = cell(10), a = vec4(pose(cell(1)), how.x); layer = floor(how.y); // what is left over is how high the ground is
+    ${worn ? 'quilted(how.z);' : ''}
     ${few && !looks ? '' : 'vec4 b = how.x > 0. ? vec4(pose(cell(2)), 0.) : vec4(0.);'}
     posed(a.xy, a.z, 1. - a.w, inside, facing); ${few ? '' : 'if (a.w > .001) posed(b.xy, b.z, a.w, inside, facing);'}
     ${looks ? 'vec4 gaze = cell(9); if (gaze.z > .01) turnHead(a, b, gaze);' : ''}
@@ -141,41 +143,44 @@ const stood = (few: boolean, looks = true, hangs = '') => `
     ${few ? '' : `// The screen in someone's hand lights their face.
     for (int i = 0; i < 4; i++) if (a.x >= glows[i].x && a.x < glows[i].y) { vec3 to = vec3(-.07, glows[i].zw) - inside; float near = dot(to, to); glow = (1. - a.w) * max(dot(facing, to) / sqrt(near) + .15, 0.) * .042 / (near + .03); }`}
     facing = turn * facing; return turn * inside * stand.w + vec3(stand.x, fract(how.y), stand.y);
-  }`;
+  }`; };
 
 function cloth(shared: Record<string, T.IUniform>, few: boolean, lot: number) {
   return new T.ShaderMaterial({
     uniforms: { ...shared, lot: { value: lot } }, side: T.FrontSide, alphaToCoverage: !few,
     vertexShader: `${stood(few)} ${wave} ${seasonal(few ? knitted.far.corner : knitted.corner)} attribute vec2 face;
-      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside, vSaid; varying vec4 vDye, vLegs; varying float vKind, vOpen, vHigh, vGlow;
+      varying vec3 vUv, vAt, vFacing, vSaid; varying float vKind, vOpen, vHigh, vGlow; flat varying int vWho;
       void main() {
-        vec3 at = standing(); vGlow = glow; vec4 l0 = cell(4), l1 = cell(5), l2 = cell(6);
-        vUv = vec3(face, layer); vAt = at; vFacing = facing; vHigh = inside.y; vDye = cell(3); vLegs = cell(8); ${seasonal('knitted(vDye.rgb, vLegs.rgb);')}
-        vWarm = l0.rgb; vHolo = l1.rgb; vFrom = vec3(l0.w, l2.w, l1.w); vBeside = l2.xyz;
+        vec3 at = standing(); vGlow = glow; vWho = int(person);
+        vUv = vec3(face, layer); vAt = at; vFacing = facing; vHigh = inside.y; ${seasonal(`knitted(cell(3).rgb, cell(8).rgb);${few ? ' if (coated.a > 0.) vWool = coated;' : ''}`)}
         // A voice runs over the stones and lights whoever it passes, from below.
         float said_ = wave(distance(at.xz, speaker.xy) / speaker.z).x; vSaid = spoken.rgb * said_ * sqrt(said_) * exp(-inside.y * 1.5);
         float packed = spot.w * 32767.; vKind = floor(packed / 5400. + .00005); vOpen = (packed - vKind * 5400.) / 5399.;${few ? '' : ' if (vKind > 4.5) vUv.xy += glance() * vec2(.0085, .0022); if (lid > 0.) vOpen = mix(vOpen, max(vOpen, .9), shut());'}
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
-    fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform vec3 flash;
-      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside, vSaid; varying vec4 vDye, vLegs; varying float vKind, vOpen, vHigh, vGlow; ${haze} ${few ? '' : thin} ${seasonal(few ? knitted.far.dot : knitted.dot)}
+    fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform sampler2D rows; uniform vec3 flash;
+      varying vec3 vUv, vAt, vFacing, vSaid; varying float vKind, vOpen, vHigh, vGlow; flat varying int vWho; ${haze} ${few ? '' : thin} ${seasonal(few ? knitted.far.dot : knitted.dot + quilted.dot)}
       vec3 turned(vec3 c, float a) { const vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c * o + cross(k, c) * s + k * dot(k, c) * (1. - o), 0.); }
+      vec4 cell(int i) { return texelFetch(rows, ivec2(i, vWho), 0); }
       void main() {
         ${few ? '' : 'if (thin(vAt, .75, 1.2)) discard;'}
+        // What goes for the whole person is looked up here. Handing it down from every corner cost more than all the rest.
+        vec4 vDye = cell(3), l0 = cell(4), l1 = cell(5), l2 = cell(6), vLegs = cell(8); vec3 vWarm = l0.rgb, vHolo = l1.rgb, vFrom = vec3(l0.w, l2.w, l1.w), vBeside = l2.xyz;
         ${few ? `// From further off everyone is one closed skin, painted from two sides.
         vec4 seen = texture2D(distant, vUv.xy); float known = clamp(seen.a * 4. - 3., 0., 1.), below = clamp(3. - seen.a * 4., 0., 1.); const bool strands = false, body = true; const float solid = 1., eye_ = 0.;` : `vec4 seen = texture(wear, vUv); float known = clamp(seen.a * 2. - 1., 0., 1.); bool eye = vKind > 4.5; float eye_ = float(eye); float below = eye ? 0. : step(2.5, vKind); bool strands = vKind > 1.5 && below < .5, body = vKind < .5 || below > .5;
         float solid = strands ? clamp((known - .35) / max(fwidth(known), .08) + .5, 0., 1.) : 1.; if (solid < .05) discard;`}
         float skin = body ? known : strands${few ? '' : ' || eye'} ? 0. : smoothstep(.06, .2, seen.r - seen.b * .72) * smoothstep(.12, .3, seen.r);
         vec3 worn = turned(seen.rgb, vDye.w); worn = mix(worn, vec3(dot(worn, vec3(.3, .6, .1))), .24 * min(abs(vDye.w), 1.)); worn = mix(worn * vDye.rgb, mix(seen.rgb, vec3(dot(seen.rgb, vec3(.3, .6, .1))), vLegs.w) * (vKind > 3.5 ? vec3(1.) : vLegs.rgb), below); vec3 c = body ? mix(worn, seen.rgb, known) : seen.rgb;
-        ${seasonal(`if (body) { vec4 wool = knitted(seen.rgb, known${few ? '' : ', smoothstep(3., 1.2, distance(cameraPosition, vAt))'}); c = mix(c, wool.rgb, wool.a); skin *= 1. - wool.a; }`)}
+        ${seasonal(`if (body) { vec4 wool = knitted(seen.rgb, known${few ? ', below' : ', smoothstep(3., 1.2, distance(cameraPosition, vAt))'}); c = mix(c, wool.rgb, wool.a); skin *= 1. - wool.a; }${few ? '' : `
+        float coated = body && below < .5 && vCoat.w != 0. ? smoothstep(.35, .65, vKnit.x) * (1. - smoothstep(.45, .55, vKnit.z)) : 0.; vec2 quilt = quilted(); c = mix(c, coat(quilt), coated); skin *= 1. - coated;`}`)}
         // White cloth is never quite white.
         c *= 1. - .42 * smoothstep(.35, 1., dot(c, vec3(.3, .6, .1)));
         // Dark skin is lit for, as a camera crew would: a little more light goes in, and more of it shines back.
         float deep = skin * smoothstep(.2, .02, dot(c, vec3(.3, .6, .1))); c *= 1. + .75 * deep;
         vec3 n = normalize(vFacing), v = normalize(cameraPosition - vAt); 
         ${few ? '' : `// Up close the folds painted on the cloth catch the light too.
-        float fold = dot(texture(wear, vUv, 1.6).rgb, vec3(.35, .5, .15)), close = smoothstep(9., 2.5, distance(cameraPosition, vAt)) * (strands ? .5 : mix(1., .3, skin)); vec3 px = dFdx(vAt), py = dFdy(vAt), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1);
-        vec3 slope = sign(det) * (dFdx(fold) * r1 + dFdy(fold) * r2); n = normalize(abs(det) * n - slope * .02 * close);`}
+        float fold = dot(texture(wear, vUv, 1.6).rgb, vec3(.35, .5, .15)) * smoothstep(9., 2.5, distance(cameraPosition, vAt)) * (strands ? .5 : mix(1., .3, skin));${seasonal(' float gap = 1. - .8 * quilt.y * coated; fold = mix(fold, quilt.x * .55 * smoothstep(20., 9., distance(cameraPosition, vAt)), coated);')} vec3 px = dFdx(vAt), py = dFdy(vAt), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1);
+        vec3 slope = sign(det) * (dFdx(fold) * r1 + dFdy(fold) * r2); n = normalize(abs(det) * n - slope * .02);`}
         float open = mix(.25, 1., vOpen) * mix(.55, 1., smoothstep(0., .9, vHigh)), up = n.y * .5 + .5;
         // Evening sky from above, warm stone from below.
         vec3 light = mix(vec3(.13, .1, .1) + vWarm * .13 + vHolo * .12, vec3(.17, .21, .36), up) * open;
@@ -195,10 +200,10 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean, lot: number) {
         light += vec3(.62, .78, 1.15) * vGlow * vOpen; light += vSaid * (.9 - .6 * n.y);
         light += flash * (.25 + max(dot(n, ${FROM}), 0.)) * vOpen;
         vec3 sum = c * light;
-        float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin) + .07 * deep, edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
-        sum += (vWarm * pow(max(dot(n, normalize(vFrom + v)), 0.), tight) + vHolo * pow(max(dot(n, normalize(vBeside + v)), 0.), tight)) * much * vOpen * (strands ? c * 5. + .25 : vec3(1.));
+        float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin) + .07 * deep${few ? '' : seasonal(' + .06 * coated')}, edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
+        sum += (vWarm * pow(max(dot(n, normalize(vFrom + v)), 0.), tight) + vHolo * pow(max(dot(n, normalize(vBeside + v)), 0.), tight)) * much${few ? '' : seasonal(' * gap')} * vOpen * (strands ? c * 5. + .25 : vec3(1.));
         // Light catches the edge of someone standing in front of it.
-        sum += edge * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.) + trees * 1.1 * max(turned_ + .35, 0.)) * (.35 + c + .35 * deep);
+        sum += edge${few ? '' : seasonal(' * gap')} * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.) + trees * 1.1 * max(turned_ + .35, 0.)) * (.35 + c + .35 * deep);
         ${few ? '' : `// Eyes are wet: the lights stand in them, and a little of the sky always does.
         if (eye) {
           vec3 r = reflect(-v, n); float sky = dot(r, normalize(v + vec3(.12, .5, .12)));
@@ -306,6 +311,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     // Trousers keep to the colours trousers come in.
     const [tint, grey] = LEGS[Math.floor(hash(seed + 5) * LEGS.length)], worn = 0.8 + hash(seed + 6) * 0.45;
     cells.set([tint[0] * worn, tint[1] * worn, tint[2] * worn, grey], (someone.row * CELLS + 8) * 4);
+    cells[(someone.row * CELLS + 10) * 4 + 2] = winter && coated(someone.body, hash(seed + 10)) ? dyed(hash(seed + 11)) : 0;
     // Two in five wear a hat, and half of those the red one while the fir is up.
     someone.hat = !caps?.fits[someone.body] || hash(seed + 7) > 0.42 ? -1 : festive && hash(seed + 8) < 0.5 ? 2 : hash(seed + 9) < 0.6 ? 1 : 0;
   };
@@ -489,7 +495,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
         if (seen) { const level = n === me || far < reach[0] ? 0 : far < reach[1] ? 1 : far < reach[2] ? 2 : 3; show((level < 2 ? 0 : FAR - 2) + someone.body * 2 + level, someone.row); }
         if (far < shadows) show(FLAT + someone.body, someone.row);
         if (seen && far < 45 && (someone.now === 'film' || someone.now === 'phone')) screens.show(someone.row, sex, someone.now === 'film', smooth);
-        if (seen) warm?.show(someone.row, far);
+        if (seen) warm?.show(someone.row, far, !HOODED.includes(someone.body));
         if (seen && someone.hat >= 0 && far < reach[2]) show(LOTS + someone.body * HATS + someone.hat, someone.row);
         if (seen) { const i = shade.count++ * 16; patches[i + 12] = x; patches[i + 13] = 0.012 + high; patches[i + 14] = z; }
       }

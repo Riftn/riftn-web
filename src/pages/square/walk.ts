@@ -40,6 +40,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   // The picture is smoothed where it is drawn, so the canvas itself needs no help.
   // Nothing shines through the picture, and Windows gets it handed over directly. Going round by way of the page cost a laptop a third of its pictures.
   const canvas = document.createElement('canvas'), context = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', desynchronized: /Windows/.test(navigator.userAgent) });
+  // Windows builds a whole extra step into every shader with a value that is the same across a triangle, unless that value may come from its first corner.
+  context?.getExtension('WEBGL_provoking_vertex')?.provokingVertexWEBGL(0x8e4d);
   const renderer = new T.WebGLRenderer({ canvas, context: context ?? undefined, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   renderer.toneMapping = T.NoToneMapping; renderer.info.autoReset = false;
   // Asking after mistakes makes everything wait for the answer.

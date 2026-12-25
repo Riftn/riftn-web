@@ -2,7 +2,7 @@ import * as T from 'three';
 import { FROM, haze, nowhere, thin, type Lights } from './light';
 import { shine, type Stones } from './stone';
 import { MIRROR } from './crowd';
-import { seasonal } from './season';
+import { festive, seasonal } from './season';
 
 /** A kind of tree: its trunk and great limbs (f), the thin ones (g), the clumps of leaves on it (middle, half across, half up, outward, depth, picture), and where bulbs hang. */
 export type Kind = { p: number[][]; n: number[][]; u: number[][]; f: number[][]; g: number[][]; middle: number[]; reach: number; cards: number[][]; bulbs: number[][] };
@@ -25,6 +25,20 @@ function grown({ p, n, u, f, g, cards }: Kind, share: number, wood: 0 | 1 | 2) {
   shape.setAttribute('position', new T.Float32BufferAttribute(spots, 3)); shape.setAttribute('normal', new T.Float32BufferAttribute(ways, 3));
   shape.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); shape.setAttribute('kind', new T.Float32BufferAttribute(kinds, 2)); shape.setAttribute('across', new T.Float32BufferAttribute(across, 3)); shape.setAttribute('outward', new T.Float32BufferAttribute(outs, 3)); shape.setIndex(index);
   return shape;
+}
+
+/** Around Christmas the lights go round the trunk as well, from the roots to the first fork. */
+function wound({ p, f }: Kind, apart: number) {
+  const bark = [...new Set(f.flat())].map(i => p[i]), rings = [0.3, 0.9, 1.5, 2.1].map(high => {
+    const ring = bark.filter(spot => Math.abs(spot[1] - high) < 0.16), x = ring.reduce((sum, spot) => sum + spot[0], 0) / ring.length, z = ring.reduce((sum, spot) => sum + spot[2], 0) / ring.length;
+    return [x, z, ring.reduce((sum, spot) => sum + Math.hypot(spot[0] - x, spot[2] - z), 0) / ring.length];
+  });
+  const spots: number[][] = [];
+  for (let high = 0.42, a = 0; high < 2.1;) {
+    const at = (high - 0.3) / 0.6, i = Math.min(2, Math.floor(at)), [x, z, wide] = rings[i].map((value, k) => value + (rings[i + 1][k] - value) * (at - i)), out = wide * 1.07 + 0.012, step = apart / out;
+    spots.push([x + Math.sin(a) * out, high, z + Math.cos(a) * out]); a += step; high += 0.17 * step / 6.283;
+  }
+  return spots;
 }
 
 export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wood, leaves, fine }: { kinds: Kind[]; wood: Tree[]; leaves: T.Texture; fine: boolean }) {
@@ -115,7 +129,7 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
   kinds.forEach((kind, k) => {
     const mine = wood.filter((_, i) => i % kinds.length === k), near = mine.filter(tree => tree[5]), away = mine.filter(tree => !tree[5] && tree[1] > 0), bushes = mine.filter(tree => tree[1] <= 0);
     plant(kind, near, fine ? 1 : 0.55, fine ? 2 : 1, true, [0]); plant(kind, bushes, fine ? 0.4 : 0.25, 0, false, [0], 2); plant(kind, away, fine ? 0.6 : 0.35, 1, false, [0], 3); plant(kind, near, 0.14, 1, true, [MIRROR]);
-    const lights = new T.InstancedBufferGeometry(); lights.setAttribute('position', new T.Float32BufferAttribute(kind.bulbs.slice(0, fine ? 200 : 90).flat(), 3)); lights.instanceCount = near.length;
+    const lights = new T.InstancedBufferGeometry(); lights.setAttribute('position', new T.Float32BufferAttribute([...kind.bulbs.slice(0, fine ? 200 : 90), ...festive ? wound(kind, fine ? 0.14 : 0.24) : []].flat(), 3)); lights.instanceCount = near.length;
     lights.setAttribute('stand', new T.InstancedBufferAttribute(new Float32Array(near.flatMap(([x, y, z, s]) => [x, y, z, s])), 4)); lights.setAttribute('turn', new T.InstancedBufferAttribute(new Float32Array(near.map(tree => tree[4])), 1));
     const points = new T.Points(lights, bulb); points.frustumCulled = false; points.renderOrder = 7; scene.add(points);
   });
