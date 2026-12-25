@@ -5,6 +5,7 @@ import * as T from 'three';
  * still: the person in colour on the left half, their cut-out on the right.
  */
 const noise = `
+  float sq(float x) { return x * x; } // pow() of less than nothing is a black hole on some cards
   float h1(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n1(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }`;
 const TALL = 6.3, WIDE = TALL * 2 / 3, BASE = 0.55;
@@ -26,8 +27,8 @@ const person = (tint: string) => new T.ShaderMaterial({
   fragmentShader: `
     uniform sampler2D map; uniform vec3 tint; uniform float time, power, film; varying vec2 u; varying vec3 n, v; ${noise}
     // A still is turned into light values as it is read. A video is not, so that is done here.
-    vec3 light(vec2 p) { vec3 c = texture2D(map, p).rgb; return film > .5 ? pow(c, vec3(2.2)) : c; }
-    float who(vec2 p) { return p.x < .004 || p.x > .996 || p.y < 0. || p.y > .999 ? 0. : pow(light(vec2(.5 + p.x * .5, p.y)).r, .4545); }
+    vec3 light(vec2 p) { vec3 c = texture2D(map, p).rgb; return film > .5 ? pow(max(c, 0.), vec3(2.2)) : c; }
+    float who(vec2 p) { return p.x < .004 || p.x > .996 || p.y < 0. || p.y > .999 ? 0. : pow(max(light(vec2(.5 + p.x * .5, p.y)).r, 0.), .4545); }
     void main() {
       // A line slips now and then, never enough to hide the face.
       float slip = step(.985, h1(vec2(floor(u.y * 34.), floor(time * 9.)))) * step(.55, h1(vec2(floor(time * 2.3), 3.)));
@@ -39,9 +40,9 @@ const person = (tint: string) => new T.ShaderMaterial({
       // Feet and sides break into blocks of light, and so does the whole picture as it arrives.
       float e = clamp(min(min(u.x, 1. - u.x) / .045, u.y / .3), 0., 1.) * smoothstep(0., 1., power * 1.6 - u.y * .6);
       vec2 cell = floor(vec2(u.x * .667, u.y) * 104.); float bit = h1(cell + floor(time * 3. + h1(cell) * 3.) * .37), on = smoothstep(bit * .75, bit * .75 + .25, e);
-      float fineness = 1. / (1. + pow(fwidth(u.y) * 330., 2.)), scan = 1. - .16 * fineness * (.5 - .5 * sin(u.y * 900. - time * 9.)), sweep = exp(-pow((fract(time * .16) * 1.4 - .2 - u.y) * 16., 2.));
+      float fineness = 1. / (1. + sq(fwidth(u.y) * 330.)), scan = 1. - .16 * fineness * (.5 - .5 * sin(u.y * 900. - time * 9.)), sweep = exp(-sq((fract(time * .16) * 1.4 - .2 - u.y) * 16.));
       vec2 r = vec2(.012, .008); float around = (who(p + vec2(r.x, 0.)) + who(p - vec2(r.x, 0.)) + who(p + vec2(0., r.y)) + who(p - vec2(0., r.y))) * .25, rim = m * smoothstep(.02, .6, 1. - around);
-      c = pow(c, vec3(.82)); l = pow(l, .82);
+      c = pow(c, vec3(.82)); l = pow(max(l, 0.), .82);
       vec3 col = mix(c, tint * (l * 1.2 + .03), .2) * 1.22 * scan + tint * (rim * 1.1 + sweep * .14 + .045);
       // From behind there is no face to see: a body of light in the corner's own colour, brightest at the edge.
       if (!gl_FrontFacing) col = tint * (pow(l, .7) * .42 + .1 + rim * 1.5 + sweep * .3) * scan;
@@ -54,12 +55,13 @@ const person = (tint: string) => new T.ShaderMaterial({
     }`,
 });
 
+/** Only the far half is drawn, twice as bright: the same light for half the work, from outside and from within. */
 const beam = (tint: string) => new T.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+  transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.BackSide,
   uniforms: { tint: { value: new T.Color(tint) }, time: { value: 0 }, power: { value: 0 } },
   vertexShader: 'varying vec2 u; varying vec3 n, v; void main() { u = uv; vec4 q = modelViewMatrix * vec4(position, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q; }',
-  fragmentShader: `uniform vec3 tint; uniform float time, power; varying vec2 u; varying vec3 n, v; ${noise}
-    void main() { float f = pow(abs(dot(normalize(n), v)), 1.6), ray = .45 + .85 * pow(n1(vec2(u.x * 90., time * .5)), 2.); gl_FragColor = vec4(tint * .3 * power * f * ray * pow(1. - u.y, 1.5), 1.); }`,
+  fragmentShader: `uniform vec3 tint; uniform float time, power; varying vec2 u; varying vec3 n, v;
+    void main() { float f = pow(abs(dot(normalize(n), v)), 1.6), up = max(1. - u.y, 0.), s = .5 + .5 * sin(u.x * 201.062 + time * .7) * sin(u.x * 119.381 - time * .45); gl_FragColor = vec4(tint * .54 * power * f * (.5 + .55 * s * s) * up * sqrt(up), 1.); }`,
 });
 
 /** The moment someone steps up, seen from across the square. */
@@ -69,9 +71,9 @@ const arrival = (tint: string) => new T.ShaderMaterial({
   vertexShader: 'varying vec2 p; void main() { p = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
   fragmentShader: `uniform vec3 tint; uniform float time, far; varying vec2 p; ${noise}
     void main() {
-      float d = length(p), edge = d - far, front = exp(-pow(edge * 34., 2.)) + exp(-max(0., -edge) * 9.) * step(edge, 0.) * .3;
-      vec2 cell = floor(p * 90.); float bits = step(.62, h1(cell + floor(time * 9.))) * exp(-pow((edge + .05) * 13., 2.));
-      gl_FragColor = vec4(tint * (front + bits * .8) * pow(1. - far, 1.3) * smoothstep(.2, .26, d) * (1. - smoothstep(.9, 1., d)) * 2.2, 1.);
+      float d = length(p), edge = d - far, front = exp(-sq(edge * 34.)) + exp(-max(0., -edge) * 9.) * step(edge, 0.) * .3;
+      vec2 cell = floor(p * 90.); float bits = step(.62, h1(cell + floor(time * 9.))) * exp(-sq((edge + .05) * 13.));
+      gl_FragColor = vec4(tint * (front + bits * .8) * pow(max(1. - far, 0.), 1.3) * smoothstep(.2, .26, d) * (1. - smoothstep(.9, 1., d)) * 2.2, 1.);
     }`,
 });
 
@@ -82,11 +84,11 @@ const waiting = (tint: string) => new T.ShaderMaterial({
   vertexShader: 'varying vec2 u; varying vec3 n, v; varying float y; void main() { u = uv; y = position.y; vec4 q = modelViewMatrix * vec4(position, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q; }',
   fragmentShader: `uniform vec3 tint; uniform float time, power; varying vec2 u; varying vec3 n, v; varying float y; ${noise}
     void main() {
-      float edge = pow(1. - abs(dot(normalize(n), normalize(v))), 2.2), head = step(.62, y), px = fwidth(y) * 60. + .001;
+      float edge = pow(max(1. - abs(dot(normalize(n), normalize(v))), 0.), 2.2), head = step(.62, y), px = fwidth(y) * 60. + .001;
       // The head is a mesh of wires, the grip a few bright rings.
       vec2 g = abs(fract(vec2(u.x * 22. + y * 7., u.x * 22. - y * 7.)) - .5), w = fwidth(vec2(u.x * 22. + y * 7., u.x * 22. - y * 7.)); float wires = max(smoothstep(.1 + w.x, .1, g.x), smoothstep(.1 + w.y, .1, g.y)) / (1. + max(w.x, w.y) * 3.);
       float ring = smoothstep(.03, .0, abs(y - .56)) + smoothstep(.02, .0, abs(y + .1)) * .8 + smoothstep(.02, .0, abs(y + .95)) * .8;
-      float scan = .8 + .2 * sin(y * 60. - time * 5.) / (1. + px), sweep = exp(-pow((fract(time * .13) * 3.4 - 1.7 - y) * 6., 2.)), flick = .93 + .07 * h1(vec2(floor(time * 14.), 2.));
+      float scan = .8 + .2 * sin(y * 60. - time * 5.) / (1. + px), sweep = exp(-sq((fract(time * .13) * 3.4 - 1.7 - y) * 6.)), flick = .93 + .07 * h1(vec2(floor(time * 14.), 2.));
       gl_FragColor = vec4((tint * (edge * 1.25 + head * wires * .5 + ring * .9 + sweep * .35 + .05) + vec3(.35) * edge * edge) * scan * flick * power, 1.);
     }`,
 });

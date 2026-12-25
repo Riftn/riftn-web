@@ -34,7 +34,9 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   renderer.toneMapping = T.NoToneMapping; renderer.info.autoReset = false;
   const canvas = renderer.domElement; canvas.tabIndex = -1; host.append(canvas);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(58, 1, 0.1, 900);
-  const quality: Quality = { fine, mirror: fine ? 0.5 : weak ? 0.22 : 0.34, samples: weak ? 2 : 4, bloom: fine ? 6 : 5 };
+  // A graphics card of its own has the memory for more. One that lives in the processor shares the computer's, and that is what runs out first.
+  const pen = renderer.getContext(), told = pen.getExtension('WEBGL_debug_renderer_info'), strong = fine && /nvidia|geforce|radeon (rx|pro)|apple m\d/i.test(String(pen.getParameter(told ? told.UNMASKED_RENDERER_WEBGL : pen.RENDERER)));
+  const quality: Quality = { fine, mirror: strong ? 0.5 : fine ? 0.42 : weak ? 0.22 : 0.34, samples: strong ? 4 : 2, bloom: fine ? 6 : 5 }, most = strong ? 5.5e6 : 2.3e6;
   const place = world(scene, renderer, corners, quality, words, stuff), people = crowd(scene, renderer, crowdData, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 });
   let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6), me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
@@ -43,7 +45,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const size = () => {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
-    renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    ratio = Math.min(ratio, Math.sqrt(most / (w * h))); renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.fov = w < h ? 70 : 58; camera.updateProjectionMatrix();
   };
   const watch = new ResizeObserver(size); watch.observe(host); size();
@@ -146,12 +148,14 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   };
   /** Gives up sharpness, then reflections, then glow, before it gives up smoothness. */
   const pace = (ms: number) => {
+    // The first moments are spent handing over pictures and say nothing about the rest.
+    if (clock < 1.5) return;
     slow = slow * 0.96 + ms * 0.04;
-    if (settled || ++frames < (slow > 45 ? 30 : 90) || slow < 27) return;
+    if (settled || ++frames < (slow > 45 ? 30 : 90) || slow < (finger || ratio <= 1 ? 27 : 20.5)) return;
     // A phone saving its battery shows thirty pictures a second whatever they cost. Giving up more would buy nothing.
     if (slow > was * 0.94 && slow < 36) { settled = true; return; }
     was = slow; frames = 0; slow = 16;
-    if (ratio > 1.3) { ratio = Math.max(1.25, ratio * 0.8); size(); } else if (quality.mirror) { quality.mirror = 0; place.dull(); } else if (quality.bloom) { quality.bloom = 0; place.plain(); } else if (ratio > 0.7) { ratio *= 0.85; size(); }
+    if (ratio > 1.3) { ratio = Math.max(1.25, ratio * 0.8); size(); } else if (ratio > 1 && !finger) { ratio = 1; size(); } else if (quality.mirror) { quality.mirror = 0; place.dull(); } else if (quality.bloom) { quality.bloom = 0; place.plain(); } else if (ratio > 0.7) { ratio *= 0.85; size(); }
   };
   let stuck = 0;
   const loop = (now: number) => {

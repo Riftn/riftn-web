@@ -40,7 +40,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
       ${kind === 'corner' ? 'uniform sampler2D fallen; uniform vec4 field;' : ''}
       float hand(vec2 p, float turn, float reach, float wide) { vec2 d = vec2(sin(turn), cos(turn)); float along = dot(p, d); return step(-.12, along) * step(along, reach) * smoothstep(wide, wide * .5, abs(dot(p, vec2(d.y, -d.x)))); }
       /** The evening sky in the glass, more of it the flatter the look. */
-      vec3 edgeOf(vec3 n, vec3 v) { return vec3(.5, .22, .3) * pow(1. - max(dot(n, v), 0.), 4.) * .8; }
+      vec3 edgeOf(vec3 n, vec3 v) { return vec3(.5, .22, .3) * pow(max(1. - max(dot(n, v), 0.), 0.), 4.) * .8; }
       /** Where a look through an opening ends in the box of a room behind it, and on what: 0 a side, 1 floor or ceiling, 2 the back. */
       float inside(vec3 from, vec3 d, vec3 size, out vec3 hit) {
         vec3 t = vec3((sign(d.x) * size.x - from.x) / d.x, ((d.y > 0. ? size.y : 0.) - from.y) / d.y, size.z / max(d.z, .001)); float first = min(t.x, min(t.y, t.z));
@@ -57,7 +57,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
         return c * vec3(1.25, .86, .5) * (.2 + lit) * .42 + vec3(1.6, 1.05, .5) * glow;
       }
       /** Rooms with their lamps on, seen through old glass. d is the look into the wall: along it, up, and in. */
-      vec3 pane(vec2 uv, vec3 d) {
+      vec3 pane(vec2 uv, vec3 d, float dots) {
         float room = floor(uv.x), high = floor(uv.y); vec2 p = fract(uv);
         if (room > 79.) {
           vec2 q = (p - .5) * 2.; float r = length(q), a = atan(q.x, q.y), hour = abs(fract(a / 6.2832 * 12. + .5) - .5) / 12. * 6.2832 * r, quarter = step(abs(fract(a / 6.2832 * 4. + .5) - .5), .02);
@@ -68,7 +68,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
         if (room > 38.) return vec3(1.5, .82, .35);
         float some = grain(vec2(room, high)), side = abs(p.x - .5) * 2.; vec3 warm = mix(vec3(1.35, .66, .24), vec3(1.5, .95, .5), some);
         // Curtains to the sides, and between them the room itself: a wall of books or a painting, and a chandelier.
-        float cloth = smoothstep(.6, .74, side + .08 * sin(p.y * 5. + some * 6.)) * step(high, 1.5), fine = smoothstep(.05, .012, fwidth(p.x));
+        float cloth = smoothstep(.6, .74, side + .08 * sin(p.y * 5. + some * 6.)) * step(high, 1.5), fine = smoothstep(.05, .012, dots);
         vec3 from = vec3((p.x - .5) * 1.6, .8 + p.y * 2.5, 0.), size = vec3(2.1, 4.2, 4.6), hit; float wall = inside(from, d, size, hit);
         vec3 c = vec3(.8, .62, .42);
         if (wall < .5) c *= mix(.8, 1.15, smoothstep(.02, .06, abs(fract(hit.z * .8) - .5))) * (hit.y < 1.1 ? .6 : 1.);
@@ -82,16 +82,16 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
         return mix(c * warm * .95, warm * (.3 + .4 * p.y) * (.75 + .25 * sin(p.x * 95.) * fine), cloth) * mix(.7, 1.15, some);
       }
       void main() {
-        vec3 n = normalize(vN), v = normalize(cameraPosition - vAt), light = vLight, c; if (!gl_FrontFacing) n = -n; vec2 uv = vUv, lean = vec2(0.); float open = 1., gloss = .05, metal = 0.;
+        vec3 n = normalize(vN), v = normalize(cameraPosition - vAt), light = vLight, c; if (!gl_FrontFacing) n = -n; vec2 uv = vUv, lean = vec2(0.), gx = dFdx(uv), gy = dFdy(uv); float open = 1., gloss = .05, metal = 0.;
         ${kind === 'corner' ? 'vec3 round = texture2D(fallen, (vAt.xz - field.xy) / field.zw).rgb; light += round * round * 2. * (.4 + .6 * max(n.y, 0.)) * mix(.55, 1., smoothstep(0., .5, vAt.y));' : ''}
         float stain = cloudy(vAt.xy * .55 + vAt.z * .3) * .6 + cloudy(vAt.xy * 2.3 + vAt.zz) * .4;
-        if (vMat == 6) { vec3 along = normalize(vec3(n.z, 0., -n.x) + 1e-5); gl_FragColor = vec4(hazy(pane(uv, vec3(-dot(v, along), -v.y, max(dot(v, n), .02))) + edgeOf(n, v), distance(cameraPosition, vAt)), 1.); }
+        if (vMat == 6) { vec3 along = normalize(vec3(n.z, 0., -n.x) + 1e-5); gl_FragColor = vec4(hazy(pane(uv, vec3(-dot(v, along), -v.y, max(dot(v, n), .02)), abs(gx.x) + abs(gy.x)) + edgeOf(n, v), distance(cameraPosition, vAt)), 1.); }
         else if (vMat == 9) { gl_FragColor = vec4(vec3(5.2, 3.3, 1.55), 1.); }
         else if (vMat == 11) { gl_FragColor = vec4(vec3(1.9, 1.15, .52), 1.); }
         else if (vMat > 19) { gl_FragColor = vec4(vLight, 1.); }
         else {
           int layer = vMat == 0 ? 2 : vMat == 2 ? 1 : vMat == 3 ? 4 : 3; float size = vMat == 0 ? 4.6 : vMat == 2 ? 3.2 : vMat == 3 ? 4. : 2.6;
-          vec3 seen = texture(stones, vec3(uv / size, layer)).rgb, rough = texture(leans, vec3(uv / size, layer)).rgb; lean = rough.xy * 2. - 1.;
+          vec3 seen = textureGrad(stones, vec3(uv / size, layer), gx / size, gy / size).rgb, rough = textureGrad(leans, vec3(uv / size, layer), gx / size, gy / size).rgb; lean = rough.xy * 2. - 1.;
           if (vMat == 0) c = seen * vec3(1.02, .96, .88) * (.78 + .34 * stain);
           else if (vMat == 1) c = vec3(.62, .55, .45) * (seen.g / .235) * (.8 + .3 * stain);
           else if (vMat == 2) { c = vec3(.3, .295, .31) * (.45 + seen.g / .13 * .55) * (.75 + .4 * stain); gloss = .3; }
@@ -102,7 +102,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
           else { c = vec3(.4, .25, .09) * (.7 + .5 * stain); gloss = .6; metal = 1.; }
           // The light was caught point by point. Which way the stone leans puts the fine shading back.
           light *= 1. + dot(lean, vec2(.25, vMat == 2 ? .5 : -.8)) * .9;
-          float edge = pow(1. - max(dot(n, v), 0.), 4.); vec3 sum = c * light;
+          float edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.); vec3 sum = c * light;
           sum += light * gloss * (.1 + edge * .9) * mix(vec3(.35), c * 2.4, metal) + edge * gloss * vec3(.05, .055, .1);
           gl_FragColor = vec4(hazy(sum, distance(cameraPosition, vAt)), 1.);
         }

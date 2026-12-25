@@ -94,7 +94,7 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         light += vWarm * max((a + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.25 + vHolo * max((b + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.35;
         light += vec3(.11, .15, .27) * max(dot(n, vec3(-.38, .5, -.78)), 0.) * vOpen;
         vec3 sum = c * light;
-        float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin), edge = pow(1. - max(dot(n, v), 0.), 4.);
+        float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin), edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
         sum += (vWarm * pow(max(dot(n, normalize(vFrom + v)), 0.), tight) + vHolo * pow(max(dot(n, normalize(vBeside + v)), 0.), tight)) * much * vOpen * (strands ? c * 5. + .25 : vec3(1.));
         // Light catches the edge of someone standing in front of it.
         sum += edge * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.)) * (.35 + c);
