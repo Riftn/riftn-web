@@ -541,6 +541,24 @@ describe('proxied pages', () => {
     expect(meta(body, 'twitter:card')).toBe('summary_large_image');
   });
 
+  it('shares a public community as its own card, and leaves a private one alone', async () => {
+    const page = (image: string) => html(`<!DOCTYPE html><html><head><title>Debates</title>
+<meta property="og:image" content="${image}">
+<meta name="twitter:image" content="${image}">
+</head><body><h1>Debates</h1></body></html>`);
+    const row = (is_private: boolean) => json([{ name: 'Debates', description: 'Talk it out.', avatar_url: null, banner_url: null, is_private }]);
+    const communities = 'https://aigxuutjaqsywioxjefr.supabase.co/rest/v1/communities';
+    // With no avatar the page arrives with the old logo on it.
+    network({ [FN]: () => page(`${STORAGE}/logo/new_logo_Dehub.jpg`)(), [communities]: row(false) });
+    const open = (await crawl('/communities/debates')).body;
+    expect(meta(open, 'og:image')).toBe('https://riftn.com/_og/community/v3/debates.png');
+    expect(meta(open, 'twitter:image')).toBe('https://riftn.com/_og/community/v3/debates.png');
+    expect(meta(open, 'og:image:width')).toBe('1200');
+    network({ [FN]: () => page(`${STORAGE}/logo/new_logo_Dehub.jpg`)(), [communities]: row(true) });
+    const closed = (await crawl('/communities/closed-debates')).body;
+    expect(closed).not.toContain('/_og/community/');
+  });
+
   it('drops the retired SearchAction from the homepage and squares the logo', async () => {
     network({
       [FN]: html(`<!DOCTYPE html><html><head><title>Riftn — Open Source, User Owned &amp; Censorship Resistant Media</title>

@@ -19,6 +19,7 @@ let poll = { tokenId: 6501, question: "Don't use your alts, our AI has already c
 let progress = { totalStreams: 0, selectedBadgeId: null, cards: [] };
 const initialPoll = structuredClone(poll);
 let newMember = false;
+let privateCommunity = false;
 let failDetails = false;
 const outboundUrls = [];
 const artwork = await inviteArtwork();
@@ -28,7 +29,7 @@ const mf = new Miniflare(convertV4MiniflareOptions({
   serviceBindings: { ASSETS: request => {
     const path = decodeURIComponent(new URL(request.url).pathname);
     if (artwork.has(path)) return new WorkerResponse(artwork.get(path), { headers: { 'Content-Type': 'image/jpeg' } });
-    assert.ok(['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/font/noto-arabic-500.ttf', '/brand-kit/font/noto-arabic-700.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/bg/bg-12.jpg', '/brand-kit/bg/bg-10.jpg', '/og/riftn-share.png',
+    assert.ok(['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/font/noto-arabic-500.ttf', '/brand-kit/font/noto-arabic-700.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/bg/bg-12.jpg', '/brand-kit/icons/globe.png', '/brand-kit/bg/bg-10.jpg', '/og/riftn-share.png',
       '/brand-kit/bg/many.jpg', '/brand-kit/bg/legion.jpg', '/brand-kit/bg/ascii.jpg'].includes(path) || /^\/brand\/share-badges\/[a-z-]+\.png$/.test(path));
     return new WorkerResponse(readFileSync(new URL(`../public${path}`, import.meta.url)), { headers: { 'Content-Type': path.endsWith('.png') ? 'image/png' : path.endsWith('.jpg') ? 'image/jpeg' : 'font/ttf' } });
   } },
@@ -39,6 +40,9 @@ const mf = new Miniflare(convertV4MiniflareOptions({
     if (pathname === '/functions/v1/get-dhb-price') return json({ prices: { DHB: .001 } });
     if (pathname === '/rest/v1/affiliate_codes') return json([{ owner_address: profile.address }]);
     if (pathname === '/api/account_info/' + profile.address) return json({ result: profile });
+    if (pathname === '/rest/v1/communities') return json([{ slug: 'synth-lab', name: 'Synth Lab', description: 'مرحبا بكم', member_count: 42, is_private: privateCommunity,
+      avatar_url: 'https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/public/community-media/synth-lab/avatar.jpg' }]);
+    if (pathname.startsWith('/storage/v1/object/public/community-media/')) return new WorkerResponse(readFileSync(new URL('../public/og/apps.jpg', import.meta.url)), { headers: { 'Content-Type': 'image/jpeg' } });
     if (pathname === '/rest/v1/new_members') {
       assert.equal(request.headers.get('x-wallet-address'), null, 'roster read must respect anonymous opt-outs');
       return json(newMember ? [{ joined_at: new Date().toISOString() }] : []);
@@ -230,6 +234,13 @@ try {
   assert.equal(profilePng.readUInt32BE(16), 1200);
   assert.equal(profilePng.readUInt32BE(20), 630);
   writeFileSync('post-card-checks/worker-profile.png', profilePng);
+  const community = await dispatch('https://dehub.io/_og/community/v3/synth-lab.png');
+  assert.equal(community.headers.get('X-DeHub-Share-Card'), 'community-v3');
+  assert.ok(outboundUrls.some((u) => u.endsWith('/community-media/synth-lab/avatar.jpg')), 'the community card draws its own avatar');
+  writeFileSync('post-card-checks/worker-community.png', Buffer.from(await community.arrayBuffer()));
+  privateCommunity = true;
+  const closed = await dispatch('https://dehub.io/_og/community/v3/closed-lab.png', { redirect: 'manual' });
+  assert.equal(closed.status, 302, 'a private community has no card of its own');
   failDetails = true;
   const missingProfile = await dispatch('https://dehub.io/_og/profile/v5/maldoteth.png');
   assert.equal(missingProfile.headers.get('X-DeHub-Share-Card'), 'brand');

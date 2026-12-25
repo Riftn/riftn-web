@@ -1,5 +1,5 @@
 import './wallet/crypto-token-buy.css';
-import { PeerEstimate } from './wallet/PeerEstimate';
+import { PeerEstimate, type PackPay } from './wallet/PeerEstimate';
 import { ArrowLeft, Check } from 'lucide-react';
 import { isPrimaryPayment } from '@/lib/payment-options';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -68,7 +68,7 @@ export const MIN_TOKEN_PURCHASE = 1000;
  * buyer's Token balance and nothing is sent on chain, so the DHB sales pause
  * does not apply.
  */
-export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs, renderPacks }: { renderPacks?: (locked: boolean) => ReactNode; tokensToReceive: number; active?: boolean; onDelivered?: () => void; deliverAs?: 'app_tokens' }) {
+export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs, renderPacks }: { renderPacks?: (pay: PackPay) => ReactNode; tokensToReceive: number; active?: boolean; onDelivered?: () => void; deliverAs?: 'app_tokens' }) {
   const { t } = useTranslation();
   const { walletAddress, user, refreshUser } = useAuth();
   const location = useLocation();
@@ -93,6 +93,8 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
   }, [walletAddress, tokensToReceive, deliverAs, flow.assetId, flow.refund, purchase]);
   const deliveredRef = useRef<string | null>(null);
   const [cryptoOpen, setCryptoOpen] = useState(!renderPacks);
+  // Back from the crypto step lands on the ways to pay, not on the pack picker.
+  const [leftCrypto, setLeftCrypto] = useState(false);
   const picker = usePaymentPicker(flow.assets, walletAddress || '', user?.solanaAddress || undefined, isActive && cryptoOpen, loadPaymentBalances, flow.selectAsset);
   useEffect(() => { setAmountText(String(Math.max(1, Math.floor(tokensToReceive)))); }, [tokensToReceive]);
   const changeReceiveAmount = (value: string) => {
@@ -254,8 +256,7 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
       <button className="block text-xs text-zinc-400 underline break-all" onClick={() => copy(purchase.id)}>{t('nearBuy.purchaseId', { id: purchase.id })}</button>
       <Button variant="ghost" className="w-full text-white" onClick={() => { flow.setPurchase(null); setAgreed(false); }}>{t('nearBuy.startAnother')}</Button>
     </div> : <>
-      {renderPacks?.(busy === 'create' || busy === 'pay')}
-      {renderPacks && !cryptoOpen && <PeerEstimate usd={amount / 1000} onCrypto={() => {
+      {renderPacks && !cryptoOpen && <PeerEstimate usd={amount / 1000} packs={renderPacks} startOnMethods={leftCrypto} onPacks={() => setLeftCrypto(false)} onCrypto={() => {
         setSearch.complete(search, '');
         picker.showOther();
         setAgreed(false);
@@ -264,7 +265,7 @@ export function NearIntentBuy({ tokensToReceive, active, onDelivered, deliverAs,
       }}>{packTotal}</PeerEstimate>}
       {renderPacks && cryptoOpen && <div className="flex items-center justify-between gap-2">
         <button type="button" className="flex min-h-11 items-center gap-2 text-sm font-semibold" disabled={!!busy}
-          onClick={() => { setAgreed(false); setCryptoOpen(false); }}>
+          onClick={() => { setAgreed(false); setLeftCrypto(true); setCryptoOpen(false); }}>
           <ArrowLeft size={17} />{t('tokenPacks.payWith')}
         </button>
         {picking ? <h2 className="text-sm font-semibold">{t('peerBuy.near')}</h2> :

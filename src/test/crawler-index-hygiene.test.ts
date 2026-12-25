@@ -16,7 +16,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import worker, { isAiTrainingBotUa, legacyStreamRedirect, isBountyIndexable, isFilePath, setPageUrl, stylePrerendered } from '../../CLOUDFLARE_WORKER_SEO.js';
+import worker, { isAiTrainingBotUa, legacyStreamRedirect, isBountyIndexable, isFilePath, setPageUrl, stylePrerendered, withoutAppEscape } from '../../CLOUDFLARE_WORKER_SEO.js';
 import { isBountyIndexable as spaIsBountyIndexable } from '@/features/work/seo';
 
 const ROOT = resolve(__dirname, '../..');
@@ -519,6 +519,62 @@ describe('noindexed SPA shell', () => {
     const res = await get('/explore', CHROME);
     expect(res.robots).toBeNull();
     expect(res.body).toContain('content="index, follow"');
+  });
+});
+
+describe('what a search engine finds on an app screen', () => {
+  const BINGBOT =
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36';
+
+  it('is a small page that loads no release files, still under the noindex', async () => {
+    for (const path of ['/app/messages', '/app/wallet', '/delete-account', '/docs/quickstart']) {
+      for (const ua of [BINGBOT, GOOGLEBOT]) {
+        const res = await get(path, ua);
+        expect(res.status, path).toBe(200);
+        expect(res.robots, path).toBe('noindex, follow');
+        expect(res.body, path).toContain('<meta name="robots" content="noindex, follow">');
+        expect(res.body, path).not.toContain('id="root"');
+        expect(res.body, path).not.toMatch(/<script[^>]+src=|modulepreload|\/assets\//);
+        expect(res.body.match(/<h1/g), path).toHaveLength(1);
+        expect(tag(res.body, /<title>([^<]*)<\/title>/).length, path).toBeGreaterThan(30);
+        expect(tag(res.body, /<meta name="description" content="([^"]*)">/).length, path).toBeGreaterThan(110);
+        expect(res.body.match(/<img(?![^>]*\balt=")[^>]*>/), path).toBeNull();
+      }
+    }
+  });
+
+  it('never puts an id or an address in the title', async () => {
+    const res = await get('/dex/base/not-a-token', BINGBOT);
+    expect(tag(res.body, /<title>([^<]*)<\/title>/)).toBe('Dex: a screen inside the Riftn app');
+  });
+
+  it('leaves people and link previews with the app', async () => {
+    for (const ua of [CHROME, FACEBOOK]) expect((await get('/app/messages', ua)).body, ua).toContain('id="root"');
+  });
+
+  it('carries no ?app=1 link, while a link preview page keeps it', async () => {
+    for (const path of ['/pricing', '/explore', '/docs/contact']) {
+      const bot = await get(path, BINGBOT);
+      expect(bot.status, path).toBe(200);
+      expect(bot.body, path).not.toMatch(/[?;&]app=1/);
+      expect(canonicalOf(bot.body), path).toBe(`https://riftn.com${path}`);
+    }
+    expect((await get('/pricing', FACEBOOK)).body).toContain('href="https://riftn.com/pricing?app=1"');
+  });
+
+  it('takes only the escape out of a link', () => {
+    const cases = [
+      ['https://riftn.com/a?app=1', 'https://riftn.com/a'],
+      ['https://riftn.com/a?x=2&amp;app=1', 'https://riftn.com/a?x=2'],
+      ['https://riftn.com/a?x=2&app=1&amp;y=3#top', 'https://riftn.com/a?x=2&amp;y=3#top'],
+      ['https://riftn.com/a?app=1#top', 'https://riftn.com/a#top'],
+      ['https://riftn.com/a?app=12&amp;b=1', 'https://riftn.com/a?app=12&amp;b=1'],
+      ['https://riftn.com/a?myapp=1', 'https://riftn.com/a?myapp=1'],
+      ['#app=1', '#app=1'],
+      ['/plain', '/plain'],
+    ];
+    for (const [from, to] of cases) expect(withoutAppEscape(`<a href="${from}">x</a>`)).toBe(`<a href="${to}">x</a>`);
+    expect(withoutAppEscape('<p>add ?app=1 to the address</p>')).toBe('<p>add ?app=1 to the address</p>');
   });
 });
 

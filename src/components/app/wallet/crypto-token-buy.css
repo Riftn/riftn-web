@@ -1,17 +1,4 @@
-@container (min-width: 36rem) {
-  .token-pack-options[class] {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
 /* Pack gold: the pale gold reads on dark and glass, but on paper it needs a
    deep gold to pass contrast. */
-.token-gold { color: #f4d49c; }
-.token-gold-fill { background-color: #f4d49c; }
-.token-pack-option[aria-pressed="true"] { border-color: rgb(244 212 156 / 0.6); }
 .token-gold-check[aria-current="true"] { border-color: #f4d49c; background-color: #f4d49c; color: #000; }
-html:is([data-theme="light"], [data-system-tone="light"]) .token-gold:not(#_) { color: #6b4a00; }
-html:is([data-theme="light"], [data-system-tone="light"]) .token-gold-fill:not(#_) { background-color: #8a6200; }
-html:is([data-theme="light"], [data-system-tone="light"]) .token-pack-option:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border: 1px solid rgb(11 11 13 / 0.16) !important; }
-html:is([data-theme="light"], [data-system-tone="light"]) .token-pack-option[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border-color: #8a6200 !important; }
 html:is([data-theme="light"], [data-system-tone="light"]) .token-gold-check[aria-current="true"]:not(#_) { border-color: #8a6200; background-color: #8a6200; color: #fff; }

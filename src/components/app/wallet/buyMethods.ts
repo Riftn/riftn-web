@@ -40,3 +40,17 @@ export function prioritizeApp<T extends QuoteRow>(rows: T[], preferred?: Platfor
   const first = rows.find(row => row.platform === preferred);
   return first ? [first, ...rows.filter(row => row !== first)] : rows;
 }
+
+const LAST_METHOD = 'riftn.buy.method';
+
+/** The way this browser paid last time, so Buy goes straight back to it. */
+export function lastBuyMethod(): BuyMethod | null {
+  try {
+    const saved = localStorage.getItem(LAST_METHOD);
+    return buyMethods(true, true).find(method => method === saved) ?? null;
+  } catch { return null; }
+}
+
+export function rememberBuyMethod(method: BuyMethod) {
+  try { localStorage.setItem(LAST_METHOD, method); } catch { /* Storage may be disabled. */ }
+}

@@ -106,7 +106,7 @@ function BuyTokensWithCrypto() {
         jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Buy Tokens with crypto', url, description: t('cryptoTopup.seoDescription'), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
       />
       {scroller && <PageIsland back title={t('tokenPacks.title', { defaultValue: 'Buy Tokens' })} />}
-      <PageBody className={scroller ? undefined : 'mx-auto max-w-3xl px-3 sm:px-6'}>
+      <PageBody className={scroller ? undefined : 'mx-auto max-w-lg px-3 sm:px-6'}>
         {!scroller && <header className="mb-5 flex items-center gap-3 pb-3 text-white">
           <button type="button" data-swipe-back className="-ml-2 grid size-10 place-items-center" aria-label={t('common.back', { defaultValue: 'Go back' })} onClick={() => navigate(-1)}>
             <ArrowLeft className="size-5" />
