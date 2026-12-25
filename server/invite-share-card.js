@@ -34,6 +34,9 @@ export async function resolveInviteProfile(code, rows, fetchAccount) {
   };
 }
 
+/** Goes up when the Guest pass is redrawn, so chat apps fetch the new picture. */
+export const INVITE_EDITION = 7;
+
 export function inviteImageUrl(code, tag) {
   return 'https://riftn.com/_og/invite/v1/' + encodeURIComponent(code) + '/wide.png?v=' + tag;
 }

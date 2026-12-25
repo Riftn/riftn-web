@@ -170,7 +170,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
   return (
     <div className="space-y-3">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-2 min-w-0">
           <Button data-swipe-back variant="ghost" size="icon" className="shrink-0 text-muted-foreground" onClick={onBack} aria-label={t('ads.back')}>
             <ChevronLeft className="w-5 h-5" />
