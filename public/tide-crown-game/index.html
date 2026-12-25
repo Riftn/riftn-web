@@ -1,0 +1,489 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tide Crown | Riftn Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1450px;background:#071e2a;color:#fff4da;font:15px system-ui;padding:14px}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1,h2{font: bold 28px Georgia;margin:5px 0;color:#ffda8b}h2{font-size:22px}small{font-size:11px;letter-spacing:2px;color:#9ad5cc}button,select{cursor:pointer;color:inherit;font:600 14px system-ui;background:#1a414e;border:1px solid #41616b;padding:10px;border-radius:8px}button:hover:enabled,select:hover{border-color:white}button:disabled{opacity:.55;cursor:default}.primary{background:#ffda8b;color:#112a34}nav,footer{padding:10px 0}main{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:12px}aside,dialog{background:#103340;padding:15px;border-radius:14px}aside button{margin:3px 0;text-align:left;width:100%}dialog{color:inherit;border:1px solid #64868a;width:min(510px,95vw);padding:24px}dialog::backdrop{background:#041823cf}p{line-height:1.45;margin:9px 0}#scroll{overflow:auto;max-height:73vh;border-radius:13px;background:#155570}svg{display:block;width:100%;user-select:none}g[data-i]{cursor:pointer}g[data-i]:hover polygon{stroke:#fff;stroke-width:3}#legend,#log{color:#bbd9da;font-size:13px}#legend{padding:9px 0}.muted{color:#b4d2d3;font-size:13px}hr{border:0;border-top:1px solid #355865;margin:12px 0}b{color:#ffdc91}#status{font-size:16px}#hint{min-height:38px}select{width:100%;margin-bottom:10px}label{display:block;margin:10px 0 4px}#stand{display:flex;gap:12px;flex-wrap:wrap}#stand span{font-weight:bold}#log{max-height:100px;overflow:auto} @media(max-width:850px){main{grid-template-columns:1fr}#scroll{max-height:47vh}aside{padding:10px}aside button{width:auto;margin:3px}body{padding:8px}h1{font-size:23px}footer{position:sticky;bottom:0;background:#071e2a}button{padding:9px}}
+#tools4{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0}#tools4 button{padding:7px 9px}#mapname{padding:10px;border-radius:7px;font:inherit;background:#06242f;color:white;border:1px solid #639398;flex:1;min-width:120px}#chart4 text{pointer-events:none}#saved4{margin-top:12px}#dlg{max-height:96vh;overflow:auto}#chart4{cursor:crosshair}#valid4{color:#ffda8b}@media(max-width:700px){dialog{padding:10px}#tools4 button{padding:5px;font-size:12px}}
+/* Riftn frame: the page itself never scrolls (the app's web view cannot), the middle does. */
+html,body{height:100%}body{height:100dvh;display:flex;flex-direction:column;padding:12px 16px;overflow:hidden}header,nav,footer{flex:none}main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}button,select{touch-action:manipulation}#leave[hidden]{display:none}#log{padding:4px 0 8px}
+#dlg{overscroll-behavior:contain}#dlg img{display:block;width:100%;height:auto;aspect-ratio:1024/1368;border-radius:10px;margin:12px 0}
+@media(min-width:851px){#scroll{max-height:calc(100dvh - 235px)}}
+/* The host's own controls sit in this top strip on phones, and bottom left on a computer. */
+@media(max-width:1023px){body{padding:56px 12px 8px}#leave{position:fixed;top:10px;left:16px}#dlg{inset:56px 0 8px;margin:auto;max-height:calc(100dvh - 64px)}}
+@media(max-width:850px){main{gap:8px;display:flex;flex-direction:column}main>*,section>*{flex:none}section{display:contents}#stand{order:1}aside{order:2}#legend{order:3;padding:0}#log{order:4}#scroll{max-height:44dvh}header button,nav button,footer button{min-height:40px}aside button{min-height:44px}nav{padding:6px 0}#status{font-size:14px}footer{position:static;padding:8px 0 0;flex-wrap:nowrap}#turn{font-size:14px}#end{flex:none}select,#mapname{font-size:16px}}
+@media(max-width:1023px) and (hover:hover){.framed footer{padding-left:112px}}
+@media(min-width:1024px){.framed footer{padding-left:112px}}
+/* Large tablets: the web puts Go live top right there, and the app keeps its buttons top left. */
+@media(min-width:1024px) and (any-pointer:coarse){.framed header{margin-right:116px}html:not(.framed) body{padding-top:56px}}
+@media(max-width:560px){header{flex-wrap:nowrap}header .guide{display:none}#status{font-size:13px}}
+/* A phone on its side: the title moves up between the host's controls, the map sits beside the panel. */
+@media(max-height:500px) and (orientation:landscape){body{padding-top:8px}header{margin:0 116px 0 170px;flex-wrap:nowrap}header small{display:none}h1{font-size:18px;margin:0;white-space:nowrap}header button{padding:8px}nav{padding:4px 0}main{display:grid;grid-template-columns:minmax(0,1fr) 250px}section{display:block}#scroll{max-height:calc(100dvh - 160px)}footer{padding-top:4px}}
+</style>
+<header><div><small><span class="guide">THE OUTER ISLES · </span>BY @ARNOUD</small><h1>♛ Tide Crown</h1></div><div><button id="leave" hidden onclick="leave()">Leave game</button> <button onclick="rules()">Manual</button> <button class="guide" onclick="preview()">Play preview</button> <button onclick="setup()">New game</button></div></header>
+<nav><div id="status"></div><div><button onclick="focusNext()">Next unit</button> <button onclick="home()">Capital</button> <button onclick="zoom(-1)">−</button> <button onclick="zoom(1)">+</button></div></nav>
+<main><section><div id="scroll"><svg id="map" viewBox="0 0 1125 592"></svg></div>
+<div id="legend">♞ Knight　♟ Settler　⚓ Ship　◆ Gold　⬢ Iron　🐟 Fish　🌾 Wheat　≈ River　• Meadow　｜ White dots show moves. Red rings show attacks.</div><div id="stand"></div><div id="log" aria-live="polite"></div></section><aside id="panel"></aside></main>
+<footer><div id="turn"></div><button class="primary" id="end" onclick="end()">End turn →</button></footer>
+<dialog id="dlg"></dialog>
+<script>
+const $=id=>document.getElementById(id),colors=['#50f3da','#ff8169','#ffda6d','#cf9cff','#9fcaff'],names=['Jade','Ember','Sun','Iris','Frost'],symbols={Knight:'♞',Settler:'♟',Ship:'⚓'},key='tideCrownIsles2'
+// Inside Riftn the game runs in a sandboxed frame with no storage of its own, so the page around it keeps the match and maps.
+const framed=window.parent!==window,tell=m=>window.parent.postMessage(Object.assign({source:'tide-crown-game'},m),'*')
+let store=null,loading=false,kept={match:null,maps:[]};try{store=window.localStorage}catch{}
+function leave(){tell({source:'tide-crown-game',type:'exit'})}
+function keep(next){
+ const data=JSON.stringify(next)
+ if(data.length>200000)return false
+ if(store)try{store.setItem(key,data)}catch{return false}else if(framed&&!loading)tell({type:'save',data})
+ kept=next;return true
+}
+let S,sel,scale=innerWidth<850?1.35:0,waiting=false
+const pts=[]
+for(let y=0;y<12;y++)for(let x=0;x<20;x++)if(!([0,19].includes(x)&&[0,11].includes(y)))pts.push({x,y,X:36+54*x+27*(y%2),Y:38+47*y,q:x-Math.floor(y/2)})
+function dist(i,j){let x=pts[i].q-pts[j].q,y=pts[i].y-pts[j].y;return Math.max(Math.abs(x),Math.abs(y),Math.abs(x+y))}
+const ids=pts.map((_,i)=>i),adj=ids.map(i=>ids.filter(j=>dist(i,j)===1)),at=(x,y)=>pts.findIndex(t=>t.x===x&&t.y===y)
+const B=i=>S.b[i],P=()=>S.p[S.a],cities=a=>ids.filter(i=>B(i).c&&B(i).o===a),units=a=>ids.filter(i=>B(i).u?.a===a),held=a=>ids.filter(i=>B(i).o===a)
+function log(m){S.log.unshift('R'+S.r+' · '+names[S.a]+' — '+m);S.log.length=Math.min(25,S.log.length)}
+const edge=(i,j)=>Math.min(i,j)+'-'+Math.max(i,j)
+const banks=new Map(),vertices=new Map()
+for(const i of ids)for(const j of adj[i])if(i<j){
+ const ends=adj[i].filter(k=>adj[j].includes(k)).map(k=>{
+  const cells=[i,j,k].sort((a,b)=>a-b),key=cells.join('/')
+  if(!vertices.has(key))vertices.set(key,{cells,x:cells.reduce((v,n)=>v+pts[n].X,0)/3,y:cells.reduce((v,n)=>v+pts[n].Y,0)/3,links:[]})
+  return vertices.get(key)
+ })
+ if(ends.length!==2)continue
+ let id=edge(i,j),[a,b]=ends
+ banks.set(id,{i,j,a,b});a.links.push([id,b]);b.links.push([id,a])
+}
+function rivers(tiles){
+ const wet=i=>tiles[i].t==='Sea',out=[],used=new Set()
+ for(let stream=0;stream<2;stream++){
+ let q=[...vertices.values()].filter(v=>v.cells.filter(wet).length===1&&!used.has(v)),depth=new Map(q.map(v=>[v,0]))
+ for(let v of q)for(let [id,w] of v.links){
+ let {i,j}=banks.get(id)
+ if(!wet(i)&&!wet(j)&&!depth.has(w)&&!used.has(w)){depth.set(w,depth.get(v)+1);q.push(w)}
+ }
+ let candidates=q.filter(v=>depth.get(v)>=3)
+ if(!candidates.length)break
+ const rank=v=>depth.get(v)+(v.cells.some(i=>tiles[i].t==='Mountain')?4:0)
+ candidates.sort((a,b)=>rank(b)-rank(a))
+ let v=sample(candidates.slice(0,4))
+ used.add(v)
+ while(depth.get(v)>0){
+ let [id,next]=sample(v.links.filter(([id,w])=>depth.get(w)===depth.get(v)-1))
+ out.push(id);used.add(next);v=next
+ }
+ }
+ return out
+}
+function waterlines(list=[]){
+ let d=list.map(id=>{let {a,b}=banks.get(id);return 'M'+a.x+' '+a.y+' L'+b.x+' '+b.y}).join(' ')
+ return '<g fill="none" stroke-linecap="round" pointer-events="none"><path stroke="#105779" stroke-width="7" d="'+d+'"/><path stroke="#62deff" stroke-width="4" d="'+d+'"/></g>'
+}
+function migrate(m,tiles){
+ if(m.edges)return
+ m.edges=[]
+ tiles.forEach((t,i)=>{if(t.t==='River'){
+ t.t='Meadow';for(let j of adj[i])if(tiles[j].t!=='Sea'&&pts[j].X>pts[i].X&&banks.has(edge(i,j)))m.edges.push(edge(i,j))
+ }})
+}
+function crosses(i,j){return S.edges?.includes(edge(i,j))}
+function fertile(i){return B(i).t==='Meadow'||adj[i].some(j=>crosses(i,j))}
+function wheat(i){return B(i).t!=='Sea'&&[i,...adj[i]].some(j=>B(j).res==='Wheat')}
+function grain(tiles){
+ let pool=ids.filter(i=>tiles[i].t==='Meadow'&&!tiles[i].res&&!tiles[i].c)
+ for(let k=0;k<12&&pool.length;k++){let i=pool.splice(Math.floor(Math.random()*pool.length),1)[0];tiles[i].res='Wheat'}
+}
+
+function stockFish(tiles){
+ let pool=ids.filter(i=>tiles[i].t==='Sea'&&adj[i].some(j=>tiles[j].t!=='Sea'))
+ for(let k=0;k<12&&pool.length;k++){
+  const i=pool[Math.floor(Math.random()*pool.length)]
+  tiles[i].res='Fish'
+  pool=pool.filter(j=>j!==i&&!adj[i].includes(j))
+ }
+}
+function fishing(i){return B(i).t!=='Sea'&&adj[i].some(j=>B(j).res==='Fish')}
+function begin(h,n){plotting=false;
+ let starts=[[4,3],[15,8],[15,3],[4,8],[10,5]].slice(0,n)
+ S={h,r:1,a:0,log:[],p:starts.map(()=>({g:12,f:2,s:0,tech:[],trade:false})),b:pts.map(({x,y})=>{
+ let island=(x<=1||x>=18)&&[2,3,4,7,8,9].includes(y)||[0,11].includes(y)&&[7,8,9,10,11,12].includes(x)
+ let land=island||x>=3&&x<=16&&y>=2&&y<=9
+ let t=land?['Meadow','Forest','Mountain','Meadow'][Math.floor(Math.random()*4)]:'Sea'
+ return {t,island,o:-1,res:land&&Math.random()<.14?(Math.random()<.5?'Gold':'Iron'):''}
+ })}
+ for(let [x,y] of [[1,3],[18,3],[1,8],[18,8],[9,0],[10,11]])B(at(x,y)).res='Gold'
+ stockFish(S.b);starts.forEach(([x,y],a)=>{let i=at(x,y);B(i).t='Meadow';B(i).res='';found(i,a);let j=adj[i].find(k=>B(k).t!=='Sea'&&pts[k].y===y);B(j).res='Iron';B(j).u=make('Knight',a,i,false)})
+ S.edges=rivers(S.b);grain(S.b);sel=cities(0)[0];waiting=false;log('Select your knight to explore and claim resources.');save()
+}
+function make(k,a,base,m=true){return {k,a,base,m,hp:k==='Settler'?1:3}}
+function found(i,a){let b=B(i);delete b.u;b.o=a;b.c={size:1,grow:0,hp:3};for(let j of adj[i])if(B(j).o<0&&B(j).t!=='Sea')B(j).o=a}
+function all(a){return units(a).flatMap(i=>[B(i).u,B(i).u.cargo].filter(Boolean))}
+function used(i){return all(B(i).o).filter(u=>u.base===i).length}
+const life=c=>c.size+2, speed=c=>Math.max(1,4-c.size),growth=i=>(fertile(i)?3:5)-(fishing(i)||wheat(i)?1:0)
+function gain(a){let t=held(a);return [cities(a).length*2+(S.p[a].tech.includes(0)?t.filter(i=>B(i).t==='Forest').length:0)+t.filter(i=>B(i).res==='Gold').length*2,t.filter(i=>B(i).res==='Iron').length]}
+function cost(k){return k==='Ship'?6:4}
+function spawn(i,k){return [i,...adj[i]].find(j=>!B(j).u&&(k==='Ship'?B(j).t==='Sea':B(j).o===B(i).o&&B(j).t!=='Sea'))}
+function can(i,k){let b=B(i),c=b.c;return b.o===S.a&&c&&!c.job&&used(i)<c.size&&P().g>=cost(k)&&(k!=='Knight'||P().f>=1)&&(k!=='Ship'||adj[i].some(j=>B(j).t==='Sea'))}
+function build(i,k){if(!can(i,k))return;P().g-=cost(k);if(k==='Knight')P().f--;let c=B(i).c;c.job={k,left:speed(c)};log(k+' queued at '+coord(i))}
+function tick(){
+ let a=S.a,[g,f]=gain(a);P().g+=g;P().f+=f;P().s+=cities(a).length+(P().tech.includes(1)?2:0);P().trade=false
+ for(let i of units(a)){let u=B(i).u;u.m=false;if(u.cargo)u.cargo.m=false;if(B(i).c)u.hp=Math.min(u.k==='Settler'?1:3,+(u.hp+1).toFixed(2))}
+ for(let i of cities(a)){let c=B(i).c;if(c.size<5&&++c.grow>=growth(i)){c.size++;c.grow=0;c.hp=+(c.hp+1).toFixed(2);log(coord(i)+' grew to size '+c.size)}
+ if(c.job){let job=c.job;job.left=Math.max(0,job.left-1);if(!job.left&&job.k==='Walls'){c.walls=true;delete c.job;log('Walls completed at '+coord(i));continue}
+ if(!job.left){let j=spawn(i,job.k);if(j!==undefined){B(j).u=make(job.k,a,i,false);log(job.k+' ready at '+coord(j));delete c.job}}}}
+}
+function moves(i){let u=B(i).u;if(!u||u.a!==S.a||u.m)return []
+ return adj[i].filter(j=>{let b=B(j),v=b.u
+ if(u.k==='Ship')return b.t==='Sea'&&(!v||v.a!==u.a)
+ if(b.t==='Sea')return v?.a===u.a&&!v.cargo&&!v.m
+ if(v)return v.a!==u.a&&u.k==='Knight'
+ return !b.c||b.o===u.a||u.k==='Knight'})}
+function unloads(i){let u=B(i).u;return u?.cargo&&!u.m&&u.a===S.a?adj[i].filter(j=>B(j).t!=='Sea'&&!B(j).u&&(!B(j).c||B(j).o===u.a)):[]}
+function claim(j,u){if(u.k==='Knight')B(j).o=u.a}
+function conquer(j,a){let b=B(j),old=b.o;b.o=a;b.c.hp=life(b.c);delete b.c.job
+ for(let i of units(old)){let u=B(i).u;if(u.base===j)delete B(i).u;else if(u.cargo?.base===j)delete u.cargo}
+ for(let i of adj[j])if(B(i).o===old&&!B(i).c&&!B(i).u)B(i).o=a
+ log('Captured '+names[old]+' city at '+coord(j))
+ if(!cities(old).length){for(let i of held(old))B(i).o=-1;log(names[old]+' eliminated')}
+ if(S.p.filter((_,x)=>cities(x).length).length===1||!S.p.some((_,x)=>x<S.h&&cities(x).length))finish()
+}
+function act(i,j){
+ let src=B(i),b=B(j),u=src.u,v=b.u
+ if(unloads(i).includes(j)){b.u=u.cargo;delete u.cargo;u.m=b.u.m=true;claim(j,b.u);log('Landed at '+coord(j));return j}
+ if(!moves(i).includes(j))return i
+ u.m=true
+ if(v&&v.a===u.a){v.cargo=u;v.m=true;delete src.u;log('Boarded. Sail next turn.');return j}
+ if(v){let hit=damage(i,j);v.hp=+(v.hp-hit).toFixed(2);log('Hit '+coord(j)+' for '+hit);if(v.hp<=0){delete b.u;log('Defeated '+v.k)}else{u.hp=+(u.hp-1).toFixed(2);if(!u.hp)delete src.u;log('Clash at '+coord(j))}return i}
+ if(b.c&&b.o!==u.a){let hit=damage(i,j);b.c.hp=+(b.c.hp-hit).toFixed(2);log('City hit for '+hit);if(b.c.hp>0){if((u.hp=+(u.hp-1).toFixed(2))<=0)delete src.u;log('Siege at '+coord(j));return i}
+ delete src.u;b.u=u;conquer(j,u.a);return j}
+ delete src.u;b.u=u;claim(j,u);return j
+}
+function settleOK(i){let b=B(i);return b.u?.k==='Settler'&&b.u.a===S.a&&!b.u.m&&!b.c&&(b.o===-1||b.o===S.a)&&ids.every(j=>!B(j).c||dist(i,j)>=2)}
+function settle(i){if(settleOK(i)){found(i,S.a);log('Founded city at '+coord(i))}}
+function score(a){return (cities(a).length?S.p[a].tech.length*3:0)+held(a).length+5*cities(a).length+2*cities(a).reduce((n,i)=>n+B(i).c.size,0)+all(a).length}
+function finish(){S.over=true;S.r=Math.min(60,S.r)}
+function coord(i){return String.fromCharCode(65+pts[i].x)+(1+pts[i].y)}
+function route(i,targets,steps){
+ let Q=steps.map(j=>[j,j]),seen=new Set([i,...steps])
+ for(let [j,first] of Q){if(targets.has(j))return first
+ for(let k of adj[j])if(!seen.has(k)&&(B(k).t==='Sea')===(B(i).t==='Sea')&&(!B(k).u||targets.has(k))&&(!B(k).c||B(k).o===S.a||targets.has(k))){seen.add(k);Q.push([k,first])}}
+}
+const arts=['Forestry','Writing','Engineering']
+function study(j){if(S.over||P().tech.includes(j)||P().s<4+j*2)return;P().s-=4+j*2;P().tech.push(j);log(arts[j]+' discovered');save();draw()}
+function trade(){if(S.over||P().trade||P().f<2)return;P().f-=2;P().g+=3;P().trade=true;log('Sold 2 iron for 3 gold');save();draw()}
+function bot(){
+ let j=P().tech.length;if(j<3&&P().s>=4+j*2){P().s-=4+j*2;P().tech.push(j)}
+ let a=S.a,cs=cities(a),ours=units(a),ships=ours.filter(i=>B(i).u.k==='Ship'),settlers=ours.filter(i=>B(i).u.k==='Settler')
+ for(let i of cs){
+ if(B(i).c.size>=3&&P().g>=16&&!B(i).c.job&&!B(i).c.walls){walls(i);continue}
+ let k=ships.length===0&&S.r>=7&&can(i,'Ship')?'Ship':!settlers.length&&cs.length<4&&S.r<35?'Settler':'Knight'
+ if(can(i,k)){build(i,k);if(k==='Settler')settlers.push(i);if(k==='Ship')ships.push(i)}
+ }
+ for(let i of ours){if(S.over)return;let u=B(i).u;if(!u||u.m)continue
+ let opts=moves(i),enemy=j=>B(j).o>=0&&B(j).o!==a,atk=opts.find(j=>B(j).u&&B(j).u.a!==a||B(j).c&&enemy(j))
+ if(atk!==undefined){act(i,atk);continue}
+ let goals=[],step
+ if(u.k==='Ship'){
+ let land=unloads(i).find(j=>B(j).island&&B(j).o<0&&!adj[j].some(k=>B(k).c))
+ if(land!==undefined){act(i,land);continue}
+ if(!u.cargo)continue
+ goals=ids.filter(j=>B(j).t==='Sea'&&adj[j].some(k=>B(k).island&&B(k).o<0&&!adj[k].some(z=>B(z).c)))
+ }else if(u.k==='Settler'){
+ let boat=opts.find(j=>B(j).t==='Sea')
+ if(boat!==undefined&&!B(i).island){act(i,boat);continue}
+ if(settleOK(i)&&(B(i).island||cs.every(k=>dist(k,i)>=3))){settle(i);continue}
+ goals=ids.filter(j=>B(j).t!=='Sea'&&!enemy(j)&&!B(j).u&&cs.every(k=>dist(k,j)>=3)&&!adj[j].some(k=>B(k).c))
+ if(!B(i).island){let docks=units(a).filter(k=>B(k).u.k==='Ship'&&!B(k).u.cargo).flatMap(k=>adj[k]).filter(j=>B(j).t!=='Sea'&&!B(j).u&&dist(j,i)<5);if(docks.length)goals=docks}
+ }else goals=ids.filter(j=>B(j).c&&enemy(j))
+ let steps=opts.filter(j=>(B(j).t==='Sea')===(u.k==='Ship'))
+ step=route(i,new Set(goals),steps)??steps.find(j=>B(j).res&&B(j).o!==a)??steps[Math.floor(Math.random()*steps.length)]
+ if(step!==undefined)act(i,step)
+ }}
+function advance(){
+ do{S.a=(S.a+1)%S.p.length;if(S.a===0&&++S.r>60){finish();return}}while(!cities(S.a).length)
+ if(S.r>1)tick();if(S.a<S.h)for(let i of units(S.a))march(i)
+}
+let plotting=false
+function terrain(i){return ({Meadow:10,Forest:20,Mountain:50,Hills:50})[B(i).t]||0}
+function defence(i){
+ const b=B(i)
+ return b.c?(10+terrain(i)+(b.u?.k==='Knight'?10:0))*(b.c.walls?2:1):0
+}
+function power(i,j){return B(i).u.k==='Knight'?(crosses(i,j)?5.4:6):6}
+function damage(i,j){
+ const d=defence(j),force=power(i,j)
+ return Math.round(100*((d?force*20/(20+d):force/3)+(d&&!B(j).u&&P().tech.includes(2)?1:0)))/100
+}
+function walls(i){
+ let b=B(i)
+ if(b.o!==S.a||!b.c||b.c.walls||b.c.job||P().g<8||S.over)return
+ P().g-=8;b.c.job={k:'Walls',left:2};log('Walls started at '+coord(i));if(S.a<S.h){save();draw()}
+}
+function clearPath(i,j){
+ const b=B(j)
+ return b&&!b.u&&(B(i).t==='Sea')===(b.t==='Sea')&&(!b.c||b.o===S.a)
+}
+function pathTo(i,j){
+ let q=[i],prev=new Map([[i,-1]])
+ for(let k of q){
+  if(k===j){let path=[];while(k!==i){path.unshift(k);k=prev.get(k)}return path}
+  for(let n of adj[k])if(!prev.has(n)&&clearPath(i,n)){q.push(n);prev.set(n,k)}
+ }
+ return []
+}
+function march(i){
+ const u=B(i).u
+ if(!u?.path?.length||u.m||u.a!==S.a)return i
+ const j=u.path[0]
+ if(!adj[i].includes(j)||!clearPath(i,j)||!moves(i).includes(j)){
+  delete u.path;log('Route blocked at '+coord(j)+'. New orders needed.');return i
+ }
+ u.path.shift()
+ if(!u.path.length){delete u.path;log(u.k+' arrived at '+coord(j))}
+ return act(i,j)
+}
+function startRoute(i,j){
+ let u=B(i).u,path=pathTo(i,j)
+ if(!path.length){log('No clear route. Choose an empty reachable '+(u.k==='Ship'?'sea':'land')+' hex.');draw();return}
+ plotting=false;u.path=path;sel=march(i);save();draw();center()
+}
+function cancelRoute(){plotting=false;delete B(sel).u.path;save();draw()}
+function idle(){return units(S.a).filter(i=>!B(i).u.m)}
+function end(force=false){
+ if(S.over)return results()
+ if(waiting)return
+ let left=idle()
+ if(left.length&&!force){
+ modal('<small>BEFORE YOU FINISH</small><h2>'+left.length+(left.length===1?' unit has':' units have')+' not moved</h2><p>'+left.map(i=>B(i).u.k+' '+coord(i)).join(' · ')+'</p><button class="primary" onclick="closeD();focusNext()">Review units</button> <button onclick="closeD();end(true)">End anyway</button>')
+ return
+ }
+ plotting=false;advance()
+ while(!S.over&&S.a>=S.h){bot();if(!S.over)advance()}
+ sel=cities(S.a)[0]??0;save();draw();center()
+ if(S.over)results();else if(S.h>1)handoff()
+}
+function save(){keep({match:S,maps:kept.maps})}
+function modal(html,lock=false){let d=$('dlg');d.innerHTML=html;d.oncancel=e=>{if(lock)e.preventDefault()};if(!d.open)d.showModal()}
+function closeD(){$('dlg').close()}
+function handoff(){waiting=true;modal('<h2>Pass to '+names[S.a]+'</h2><p>Round '+S.r+' · shared screen</p><button class="primary" onclick="waiting=false;closeD()">Start turn</button>',true)}
+function results(){let order=S.p.map((p,a)=>a).filter(a=>cities(a).length).sort((a,b)=>score(b)-score(a));modal('<h2>'+(S.h===1&&order[0]!==0?'Defeat':order.length>1&&score(order[0])===score(order[1])?'Draw':names[order[0]]+' wins')+'</h2>'+'<p>'+order.map(a=>names[a]+' '+score(a)).join(' · ')+'</p><button onclick="closeD()">Inspect map</button> <button onclick="setup()">New game</button>')}
+const grounds=['Sea','Meadow','Forest','Mountain','River']
+let chart,brush='Meadow',history4=[],painting=false,lastCell,editing=false
+function readMaps(){return [...kept.maps]}
+const copy=x=>JSON.parse(JSON.stringify(x)),sample=xs=>xs[Math.floor(Math.random()*xs.length)]
+function blank(n,t='Sea'){return {edges:[],tiles:ids.map(()=>({t,res:''})),starts:Array(n).fill(-1)}}
+function groups(m){
+ let seen=new Set(),out=[]
+ for(let i of ids)if(!seen.has(i)&&m.tiles[i].t!=='Sea'){
+ let q=[i];seen.add(i)
+ for(let j of q)for(let k of adj[j])if(!seen.has(k)&&m.tiles[k].t!=='Sea'){seen.add(k);q.push(k)}
+ out.push(q)}
+ return out.sort((a,b)=>b.length-a.length)
+}
+function generate(n){
+ let m=blank(n),land=new Set(),add=i=>{land.add(i);m.tiles[i].t=sample(['Forest','Meadow','Meadow','Mountain'])}
+ let core=ids.filter(i=>{let {x,y}=pts[i];return x>=3&&x<=16&&y>=2&&y<=9})
+ for(let i of core)if(pts[i].x>=5&&pts[i].x<=14&&pts[i].y>=4&&pts[i].y<=7)add(i)
+ let size=82+Math.floor(Math.random()*22)
+ while(land.size<size)add(sample(core.filter(i=>!land.has(i)&&adj[i].some(j=>land.has(j)))))
+ let mainland=[...land]
+ for(let zone of [i=>pts[i].x<2,i=>pts[i].x>17,i=>pts[i].y===0,i=>pts[i].y===11]){
+ let area=ids.filter(i=>zone(i)&&!land.has(i)&&!adj[i].some(j=>land.has(j)))
+ if(!area.length)continue
+ let isle=[sample(area)],len=4+Math.floor(Math.random()*6)
+ while(isle.length<len){let k=sample(area.filter(i=>!isle.includes(i)&&adj[i].some(j=>isle.includes(j))));if(k===undefined)break;isle.push(k)}
+ isle.forEach(add);m.tiles[sample(isle)].res='Gold'
+ }
+ for(let i of land)if(!m.tiles[i].res&&Math.random()<.14)m.tiles[i].res=sample(['Gold','Iron'])
+ let pool=mainland.filter(i=>adj[i].filter(j=>land.has(j)).length>=4)
+ for(let a=0;a<n;a++){
+ let prev=m.starts.slice(0,a)
+ let j=a?pool.slice().sort((i,k)=>Math.min(...prev.map(z=>dist(z,k)))-Math.min(...prev.map(z=>dist(z,i))))[0]:sample(pool)
+ m.starts[a]=j;m.tiles[j]={t:'Meadow',res:''}
+ m.tiles[sample(adj[j].filter(i=>land.has(i)))].res='Iron'
+ }
+ m.edges=rivers(m.tiles);grain(m.tiles);stockFish(m.tiles);if(problem(m))return generate(n)
+ return m
+}
+function problem(m){
+ for(let [a,i] of m.starts.entries()){
+ if(i<0||m.tiles[i].t==='Sea')return 'Place '+names[a]+' on land.'
+ if(!adj[i].some(j=>m.tiles[j].t!=='Sea'))return names[a]+' needs adjacent land for its knight.'
+ if(m.starts.slice(0,a).some(j=>dist(i,j)<3))return 'Keep capitals at least 3 hexes apart.'
+ }
+ return ''
+}
+function startChart(m,h){
+ if(problem(m))return
+ plotting=false;waiting=false
+ let main=new Set(groups(m)[0])
+ S={edges:[...m.edges],h,r:1,a:0,log:[],p:m.starts.map(()=>({g:12,f:2,s:0,tech:[],trade:false})),b:m.tiles.map(({t,res},i)=>({t,res,o:-1,island:t!=='Sea'&&!main.has(i)}))}
+ m.starts.forEach((i,a)=>{found(i,a);let j=adj[i].find(k=>B(k).t!=='Sea');B(j).u=make('Knight',a,i,false)})
+ sel=m.starts[0];save();draw();center()
+}
+function restoreDialog(){editing=false;painting=false;$('dlg').style.width='';$('dlg').style.maxWidth=''}
+function openEditor(kind){
+ let mode=$('mode').value,n=mode==='local'?4:Number(mode)
+ let saved=kind==='saved'?readMaps()[Number($('maps').value)]:null
+ if(saved){mode=saved.mode;n=saved.map.starts.length}
+ chart=saved?copy(saved.map):kind==='random'?generate(n):blank(n,'Meadow')
+ migrate(chart,chart.tiles);editing=true;history4=[];brush='Meadow'
+ modal(`<div class="row"><div><small>WORLD BUILDER · ${mode==='local'?'PASS & PLAY':'SOLO · '+(n-1)+' AI'}</small><h2>Chart your realm</h2></div><button onclick="restoreDialog();setup()">Back</button></div>
+ <div class="row"><div><button onclick="replaceChart('random')">↻ Random map</button> <button onclick="replaceChart('Sea')">All sea</button> <button onclick="replaceChart('Meadow')">All land</button></div><button id="undo4" onclick="undo4map()">Undo</button></div>
+ <div id="tools4"></div><div style="overflow:auto;max-height:53vh;background:#175874;border-radius:10px"><svg id="chart4" viewBox="0 0 1125 592" style="min-width:730px;touch-action:pan-x pan-y"></svg></div>
+ <p id="valid4" aria-live="polite"></p><div class="row"><input id="mapname" aria-label="Map name" placeholder="Name your map" maxlength="42"><button onclick="storeMap()">Save map</button><button class="primary" id="play4">Start match</button></div>
+ <p class="muted" id="tip4">Tap a tile or drag with a mouse. Tap a shared land border with River to add or remove a segment. Paint wheat on land. Place fish on sea tiles next to land. Choose a kingdom to place or move its capital. Saves stay in this browser. Starting replaces your current match.</p>`)
+ $('dlg').style.width='1190px';$('dlg').style.maxWidth='97vw'
+ $('dlg').oncancel=()=>restoreDialog()
+ $('mapname').value=saved?.name||''
+ $('play4').onclick=()=>{if(!problem(chart)){restoreDialog();closeD();startChart(chart,mode==='local'?4:1)}}
+ $('play4').dataset.mode=mode
+ let svg=$('chart4')
+ function hit(e){let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('g[data-i]');if(!el||!svg.contains(el))return;let i=Number(el.dataset.i);if(brush==='River'){
+ let point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+ let choices=adj[i].map(j=>edge(i,j)).filter(id=>banks.has(id))
+ let distance=id=>{let {a,b}=banks.get(id);return Math.hypot((a.x+b.x)/2-point.x,(a.y+b.y)/2-point.y)}
+ let id=choices.sort((a,b)=>distance(a)-distance(b))[0]
+ if(!id||lastCell===id||distance(id)>20)return
+ lastCell=id;toggleEdge(id);renderChart()
+ }else if(i!==lastCell){lastCell=i;applyBrush(i);renderChart()}}
+ svg.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button===0){checkpoint();painting=true;lastCell=-1;svg.setPointerCapture(e.pointerId);hit(e)}}
+ svg.onpointermove=e=>{if(painting&&e.buttons===1)hit(e)}
+ svg.onpointerup=svg.onpointercancel=()=>painting=false
+ svg.onclick=e=>{if(e.pointerType!=='mouse'&&!painting){checkpoint();lastCell=-1;hit(e)}}
+ renderChart();tools4draw()
+}
+function checkpoint(){history4.push(copy(chart));if(history4.length>60)history4.shift()}
+function replaceChart(t){checkpoint();let n=chart.starts.length;chart=t==='random'?generate(n):blank(n,t);renderChart()}
+function undo4map(){if(history4.length)chart=history4.pop();renderChart()}
+function tools4draw(){
+ let options=[...grounds,'Gold','Iron','Fish','Wheat','Clear resource',...names.slice(0,chart.starts.length)]
+ $('tools4').innerHTML=options.map((k,j)=>'<button data-brush="'+k+'" style="border-color:'+(paint[k]||colors[j-10]||'#efa')+'" class="'+(brush===k?'primary':'')+'">'+(j>=10?'♜ ':k==='Wheat'?'🌾 ':k==='Fish'?'🐟 ':k==='Gold'?'◆ ':k==='Iron'?'⬢ ':'')+k+'</button>').join('')
+ $('tools4').onclick=e=>{if(e.target.dataset.brush){brush=e.target.dataset.brush;tools4draw()}}
+}
+function toggleEdge(id){
+ let {i,j}=banks.get(id)
+ if([i,j].some(x=>chart.tiles[x].t==='Sea'))return
+ if(chart.edges.includes(id))chart.edges=chart.edges.filter(k=>k!==id)
+ else chart.edges.push(id)
+}
+function applyBrush(i){
+ if(brush==='River')return
+ let tile=chart.tiles[i],a=names.indexOf(brush),prior=chart.starts.indexOf(i)
+ if(a>=0){if(tile.t==='Sea')return;if(prior>=0)chart.starts[prior]=-1;chart.starts[a]=i}
+ else if(grounds.includes(brush)){tile.t=brush;if(tile.res==='Fish')tile.res='';if(brush==='Sea'){chart.edges=chart.edges.filter(k=>![banks.get(k).i,banks.get(k).j].includes(i));tile.res='';if(prior>=0)chart.starts[prior]=-1}}
+ else if(brush==='Clear resource')tile.res=''
+ else if(brush==='Fish'){if(tile.t==='Sea')tile.res='Fish'}
+ else if(tile.t!=='Sea')tile.res=brush
+}
+function renderChart(){
+ let m=chart,err=problem(m),land=groups(m)
+ $('chart4').innerHTML=tilesSVG(i=>{let o=m.starts.indexOf(i);return {...m.tiles[i],o,c:o<0?null:{size:names[o][0]}}},-1,[],0).replaceAll('#pine','#epine').replaceAll('#keep','#ekeep').replaceAll('#peak','#epeak').replaceAll('id="pine"','id="epine"').replaceAll('id="keep"','id="ekeep"').replaceAll('id="peak"','id="epeak"')+waterlines(m.edges)
+ $('play4').disabled=!!err;$('undo4').disabled=!history4.length
+ $('valid4').textContent=(err||'Ready to play')+'  ·  '+land.flat().length+' land hexes  ·  '+Math.max(0,land.length-1)+' islands  ·  '+m.starts.filter(i=>i>=0).length+'/'+m.starts.length+' capitals'
+}
+function storeMap(){
+ let name=$('mapname').value.trim(),saved=readMaps()
+ if(!name){$('tip4').textContent='Enter a map name first.';return}
+ if(saved.some(x=>x.name===name)){name+=' '+(saved.length+1);while(saved.some(x=>x.name===name))name+='+'}
+ saved.push({name,map:copy(chart),mode:$('play4').dataset.mode})
+ $('tip4').textContent=keep({match:kept.match,maps:saved})?'Saved '+name+' in New game → Saved maps. You can reopen it for editing.':'No room to save another map. You can still play this one.'
+}
+function tilesSVG(B,sel,ms,a){return '<defs><path id="pine" d="M-8 6L0-10 8 6H2V10H-2V6Z" fill="#204b3a"/><path id="peak" d="M-16 7L-5-10 1 0 7-6 17 7Z" fill="#555e60"/><path id="keep" d="M-14 10V-9H-8V-4H-4V-14H4V-4H8V-9H14V10H3V3H-3V10Z" fill="#fff1cd" stroke="#293c39" stroke-width="2"/></defs>'+ids.map(i=>{
+ let {X,Y}=pts[i],t=B(i),v=t.u,o=t.o,co=colors[o],water=t.t==='Sea',m=ms.includes(i),attack=m&&(v&&v.a!==a||t.c&&o!==a)
+ let label=(x,y,n,col,size=12)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+col+'" text-anchor="middle" font-weight="bold">'+n+'</text>'
+ let deco=water?'<path d="M-12 0q6 5 12 0t12 0" fill="none" stroke="#347693" stroke-width="2"/>':t.t==='Forest'?'<use href="#pine" x="-7"/><use href="#pine" x="6" y="-4"/>':t.t==='Mountain'?'<use href="#peak"/>':'<path d="M-9 5l-4-7 6 3 2-9 2 10 5-4-4 7" fill="#739548"/>'
+ return '<g data-i="'+i+'" transform="translate('+X+' '+Y+')"><title>'+coord(i)+' · '+t.t+' '+t.res+' '+(names[o]||'')+' '+(v?.k||'')+'</title><polygon points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15" fill="'+paint[t.t]+'" stroke="'+(sel===i?'#fff':co||'#124558')+'" stroke-width="'+(sel===i?4:co?3:1)+'"/>'+deco+
+ (t.c?.walls?'<circle r="23" stroke="#f7db92" stroke-dasharray="6 3" stroke-width="4" fill="none"/>':'')+
+ (t.c?'<circle r="20" fill="#213744"/><use href="#keep"/>'+label(0,22,t.c.size,co):'')+
+ (v?'<circle r="16" stroke="'+colors[v.a]+'" stroke-width="2" fill="'+(v.m?'#405059':'#0a2232')+'"/>'+label(0,7,symbols[v.k],v.m?'#b8c5c6':colors[v.a],22)+label(16,13,Math.ceil(v.hp),'white')+(v.cargo?label(0,22,symbols[v.cargo.k],'white',15):''):'')+
+ (t.c&&v?label(-17,11,'♜','#fff6da',16):'')+
+ (t.res==='Wheat'?'<g transform="translate(-11 -12)"><circle r="10" fill="#584121"/><path d="M0 8V-6M0 5L-5 1M0 5L5 1M0 0L-5-4M0 0L5-4" stroke="#ffdb59" stroke-width="2.6" stroke-linecap="round"/></g>':t.res==='Fish'?'<g transform="translate('+(v?'-13 -14':'0 0')+') scale('+(v?.k?0.68:1)+')"><path d="M-7 0L-16-8V8Z M-8 0Q2-15 16 0Q2 15-8 0Z" fill="#9cfff2" stroke="#06334b" stroke-width="1.5"/><circle cx="9" cy="-1" r="2" fill="#06334b"/></g>':t.res?'<circle cx="-12" cy="-13" r="8" fill="#203843"/>'+label(-12,-9,t.res==='Gold'?'◆':'⬢',t.res==='Gold'?'#ffcd42':'#e2edf4',13):'')+
+ (m?'<circle r="'+(attack||v?21:7)+'" stroke="'+(attack?'#ff4a42':'white')+'" stroke-width="4" fill="'+(v||attack?'none':'#ffffff88')+'"/>':'')+'</g>'
+ }).join('')}
+function preview(turn=0,claim='',job=''){
+ let gold=12+turn*(claim==='Gold'?4:2)-(job?4:0),iron=2+turn*(claim==='Iron'?1:0)-(job==='Knight'?1:0)
+ let tile=(name,icon,action='')=>'<button style="clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:'+(action?'#b18b35':'#28675a')+';width:30%;height:78px;color:white;padding:0" '+(action?'onclick="'+action+'"':'disabled')+'>'+icon+'<br>'+name+'</button>'
+ modal(`<small>GUIDED PREVIEW · NO SAVE CHANGES</small><h2>First harvest</h2>
+ <p>Round ${turn+1}　◆ ${gold} gold　⬢ ${iron} iron</p>
+ <div style="text-align:center">${tile('Wheat','🌾')}${tile('City '+(turn>=2?2:1),'♜')}<br>
+ ${['Gold','Iron'].map(k=>tile(k,claim===k?'♞':k==='Gold'?'◆':'⬢',claim?'':"preview(0,'"+k+"')")).join(tile('Meadow',claim?'·':'♞'))}</div>
+ <p>${!claim?'Move your knight one hex. Choose Gold for +2 gold per turn or Iron for +1 iron per turn.':turn===0?'You claimed '+claim+'. Your knight has used its move. End the turn to collect income.':turn===1?'Wheat beside your meadow city cuts growth from three turns to two. Hold your position for one more turn.':!job?'Your city grew to size 2. It can support a second unit. Choose what to train.':job+' ordered. In two turns you can '+(job==='Knight'?'attack an enemy city. Cross a river and attack falls from 6 to 5.4.':'found a new city at least two hexes from another city.')}</p>
+ ${!claim?'':turn<2?`<button class="primary" onclick="preview(${turn+1},'${claim}')">End turn →</button>`:!job?['Knight','Settler'].map(k=>`<button onclick="preview(2,'${claim}','${k}')">${k} · 4 gold ${k==='Knight'?'+ 1 iron':''}</button>`).join(' '):'<button class="primary" onclick="setup()">New game</button>'}
+ <hr><button onclick="preview()">Restart</button> <button onclick="rules()">Manual</button> <button onclick="closeD()">Exit preview</button>`)
+}
+function setup(){modal(`<small>TIDE CROWN 2</small><h2>Chart a new realm</h2><p>Lead your kingdom for 60 rounds or capture every rival city. A new match replaces your saved one.</p><button onclick="rules()">Manual</button> <button onclick="preview()">Play preview</button><br><label for="mode">Players</label><select id="mode"><option value="2">Solo · 1 computer opponent</option><option value="3">Solo · 2 computer opponents</option><option value="4">Solo · 3 computer opponents</option><option value="5">Solo · 4 computer opponents</option><option value="local">4 people · pass and play</option></select><div class="row"><button class="primary" onclick="openEditor('random')">↻ Random map</button><button onclick="openEditor('custom')">✎ Build your own</button></div><p class="muted">Preview, edit or save your world before starting.</p><div id="saved4"><label for="maps">Saved maps · original player settings</label><select id="maps"></select><button onclick="openEditor('saved')">Open saved map</button></div><hr><button onclick="closeD()">Cancel</button>`)
+ let saved=readMaps();$('saved4').hidden=!saved.length
+ saved.forEach(({name,mode},i)=>$('maps').add(new Option(name+' · '+(mode==='local'?'4 players':(+mode-1)+' AI'),i)))
+}
+function rules(){modal(`<small>PLAYER MANUAL</small><h2>Rule the Outer Isles</h2><button onclick="preview()">Play preview</button> <button onclick="closeD()">Close</button>
+<img src="manual.jpg" width="1024" height="1368" alt="Chart your world, command your units, grow your cities, set sail and defend your kingdom. Capture every rival city or lead on points after 60 rounds.">
+<p><b>New game</b> Face one to four AI rivals or pass one device between four players. Choose Random map or Build your own. Select a brush and paint terrain, then resources. Use River on a shared land edge to toggle it. Place each capital on land and follow the map checks before starting.</p>
+<p><b>First turn</b> Select your knight and choose a marked hex. Move onto gold for income. Select a city to order units. End turn to collect income and advance production on your next turn.</p>
+<p><b>Routes</b> Select a piece, choose Plot route and tap a clear destination. It steps immediately if ready, then once at the start of each turn. Blocked routes stop. Attacks, boarding and landing require orders. Use Cancel route to stop future steps. The end-turn reminder lets you leave defenders in place.</p><p><b>Walls</b> Spend 8 gold and two production turns. No support slot is needed. A captured city keeps its walls.</p><p><b>Food</b> Wheat on or beside a city, or fish beside it, shortens growth by one turn. Food bonuses do not stack. Ships can sail through fish.</p><p><b>Growth</b> Cities on meadows or riverbanks grow every 3 turns, others every 5. Size caps at 5. Each point supports one unit, including cargo. Your starting knight fills the first slot. A settler frees its slot by founding a city.</p>
+<p><b>Production</b> All units take 3, 2 or 1 turns at size 1, 2 or 3+. Orders keep the original duration. A blocked order waits for room. Each city and gold deposit gives 2 gold per turn. Iron deposits give 1 iron each. Knights cost 4 gold and 1 iron, settlers 4 gold, ships 6 gold.</p>
+<p><b>Combat</b> One unit per hex. Each may step or attack once per turn. Knights claim land. Ships fight ships. Knights have 6 attack. Attacking across a blue river border reduces it by 10% once. Field damage is attack divided by 3. City defence starts at 10. Add 10 for meadow, 20 for forest or 50 for mountain, plus 10 for a defending knight. Walls double the total. City and garrison damage equals attack × 20 divided by (20 + defence). Engineering adds 1 against an exposed city. Map HP rounds up, with exact values in the panel. A surviving defender deals 1 back. Kill a garrison before attacking its city. Units have 3 health except settlers with 1. Heal 1 in a friendly city. City health equals size + 2 when intact. Capturing a city disbands its supported units and cancels its order.</p>
+<p><b>Islands</b> Build a ship in a coastal city. Move a settler or knight onto an unused adjacent ship. Boarding, sailing one hex and landing each take separate turns. Select the loaded ship and choose an empty shore to unload. A sunk ship loses its passenger. Only settlers found cities, at least two hexes from another city on friendly or neutral land.</p>
+<p><b>Research</b> Each city earns one science per turn. Select a city to buy a permanent discovery worth 3 points. Trade two iron for gold once per turn.</p><p><b>Victory</b> Take all rival cities or lead after round 60. Each tile and unit earns 1, each city 5 and each population point 2. Equal scores draw. Four humans share one device.</p><button class="primary" onclick="closeD()">Return</button>`)}
+function center(){let p=pts[sel],s=$('scroll'),z=$('map').clientWidth/1125;s.scrollLeft=p.X*z-s.clientWidth/2;s.scrollTop=p.Y*z-s.clientHeight/2}
+function zoom(d){scale=Math.max(0,Math.min(2.5,(scale||$('map').clientWidth/1125)+d*.35));if(scale<.65)scale=0;draw();center()}
+function home(){plotting=false;sel=cities(S.a)[0]??sel;draw();center()}
+function focusNext(){plotting=false;let v=units(S.a).filter(i=>!B(i).u.m);sel=v[(v.indexOf(sel)+1)%v.length]??sel;draw();center()}
+function pick(i){if(plotting)return startRoute(sel,i);if(!S.over&&(moves(sel).includes(i)||unloads(sel).includes(i))){sel=act(sel,i);save()}else sel=i;draw();if(S.over)results()}
+function order(k){build(sel,k);save();draw()}
+function colonize(){plotting=false;settle(sel);save();draw()}
+const paint={Sea:'#175874',Forest:'#50845a',Mountain:'#909284',Meadow:'#9eba64',River:'#84b880'}
+function draw(){
+ let a=S.a,b=B(sel),c=b.c,u=b.u,own=b.o===a&&!S.over,[g,f]=gain(a),ms=S.over?[]:[...moves(sel),...unloads(sel)]
+ $('status').innerHTML='<strong style="color:'+colors[a]+'">'+names[a]+'</strong>　<b>◆ '+P().g+' gold (+'+g+')</b>　⬢ '+P().f+' iron (+'+f+')　✧ '+P().s+' science'
+ if(plotting)ms=[];let map=$('map');map.style.minWidth=scale?scale*1125+'px':'0'
+ map.innerHTML=tilesSVG(B,sel,ms,a)+waterlines(S.edges)
+ if(u?.a===a&&u.path?.length)map.innerHTML+='<polyline pointer-events="none" fill="none" stroke="#fff4b1" stroke-width="5" stroke-dasharray="6 6" points="'+[sel,...u.path].map(j=>pts[j].X+','+pts[j].Y).join(' ')+'"/><circle pointer-events="none" r="13" fill="none" stroke="#ffda8b" stroke-width="4" cx="'+pts[u.path.at(-1)].X+'" cy="'+pts[u.path.at(-1)].Y+'"/>'
+ let panel='<small>'+coord(sel)+'　·　'+(names[b.o]||'Neutral')+'</small><h2>'+b.t+(b.island?' isle':'')+'</h2>'+(b.res==='Wheat'?'<b>Wheat · Local food supply</b>':b.res==='Fish'?'<b>Fish · Adjacent cities grow one turn faster</b>':b.res?'<b>'+b.res+' · '+(b.res==='Gold'?'+2 gold':'+1 iron')+' / turn</b>':'')
+ if(u){panel+='<p><b>'+names[u.a]+' '+u.k+'</b> · '+u.hp+' HP<br>Home '+coord(u.base)+(u.cargo?' · Carrying '+u.cargo.k:'')+'</p>'
+ if(u.a===a&&!S.over&&!plotting)panel+='<p class="muted">'+(u.m?'Action used this turn.':ms.length?'Choose a marked hex to move, attack or transport.':'No open route.')+'</p>'+(u.k==='Settler'?'<button class="primary" onclick="colonize()" '+(settleOK(sel)?'':'disabled')+'>Found city here</button>':'')}
+ if(u?.a===a&&!S.over){
+ if(u.k==='Knight')panel+='<p>Attack 6 · River 5.4</p>'
+ if(u.path?.length)panel+='<b>To '+coord(u.path.at(-1))+' · '+u.path.length+' steps left</b>'
+ panel+=plotting?'<p><b>Select a destination on the map.</b></p><button onclick="plotting=false;draw()">Back</button>':'<button class="primary" onclick="plotting=true;draw()">Plot route</button>'
+ if(u.path?.length)panel+='<button onclick="cancelRoute()">Cancel route</button>'
+ for(let j of ms)if(B(j).u&&B(j).u.a!==a||B(j).c&&B(j).o!==a)panel+='<p>Attack '+coord(j)+' · '+power(sel,j)+' strength → '+damage(sel,j)+' damage</p>'
+ }
+ if(adj[sel].some(j=>crosses(sel,j)))panel+='<p>Riverbank · Fast growth</p>'
+ if(wheat(sel))panel+='<p>🌾 Wheat · Growth every '+growth(sel)+' turns</p>'
+ else if(fishing(sel))panel+='<p style="color:#9cfff2">🐟 Fishing coast · Growth every '+growth(sel)+' turns</p>'
+ if(c){panel+='<p><b>Defence '+defence(sel)+'</b> · base 10 + '+terrain(sel)+' terrain'+(u?.k==='Knight'?' + 10 knight':'')+(c.walls?' · doubled by walls':'')+'</p>'
+ if(own&&!c.walls&&!c.job)panel+='<button onclick="walls(sel)" '+(P().g<8?'disabled':'')+'>Build walls · 8 gold · 2 turns</button>'
+ panel+='<hr><b>City · size '+c.size+'</b>　'+c.hp+'/'+life(c)+' HP<p>Support '+used(sel)+' / '+c.size+' units<br>'+(c.size===5?'Fully grown':'Growth in '+(growth(sel)-c.grow)+' turns')+' · Build in '+speed(c)+'</p>'
+ if(own){if(c.job)panel+='<b>'+c.job.k+' · '+(c.job.left?c.job.left+' turns left':'awaiting space')+'</b>'
+ else{if(used(sel)>=c.size)panel+='<p class="muted">Support full. Wait for growth or settle a new city.</p>'
+ for(let k in symbols)panel+='<button '+(can(sel,k)?'':'disabled')+' onclick="order(\''+k+'\')">'+symbols[k]+' '+k+' · '+cost(k)+' gold'+(k==='Knight'?' + 1 iron':k==='Ship'?' · coast':'')+'</button>'}}}
+ if(!c&&!u)panel+='<p>'+(b.t==='Sea'?'Only ships can sail here.':'City growth every '+growth(sel)+' turns. Use a settler to found a city.')+'</p>'
+ if(!S.over&&own&&c)panel+='<hr><small>ECONOMY · '+P().s+' SCIENCE</small><br><button onclick="trade()" '+(P().trade||P().f<2?'disabled':'')+'>Trade 2 iron for 3 gold</button>'+arts.map((k,j)=>'<button onclick="study('+j+')" '+(P().tech.includes(j)||P().s<4+j*2?'disabled':'')+'>'+k+' · '+(P().tech.includes(j)?'✓':(4+j*2)+' ✧')+'<br><span class="muted">'+['+1 gold per forest','+2 science per turn','+1 attack against cities'][j]+'</span></button>').join('')
+ $('panel').innerHTML=panel+'<hr><small>FIELD NOTES</small><p class="muted">'+(S.r<4?'Move your knight to claim land. Check the growth timer in your capital. Train a settler and found a coastal city for ships.':'Use Next unit to find an unused piece. Select a city to train units. Ships carry one passenger.')+'</p>'
+ $('turn').textContent='Round '+S.r+' / 60　·　'+units(a).filter(i=>!B(i).u.m).length+' ready　·　'+(S.h===4?'Pass & play':'Solo')
+ $('end').textContent=S.over?'Results':'End turn →'
+ $('stand').innerHTML=S.p.map((p,i)=>'<span style="color:'+colors[i]+'">'+names[i]+'　'+(cities(i).length?score(i)+' pts · '+cities(i).length+' ♜':'out')+'</span>').join('')
+ $('log').innerHTML=S.log.slice(0,8).join('<br>')
+}
+$('map').onclick=e=>{let t=e.target.closest('[data-i]');if(t)pick(+t.dataset.i)}
+function boot(data){
+ loading=false
+ try{
+  const saved=JSON.parse(data)
+  if(Array.isArray(saved.maps))kept.maps=saved.maps.filter(x=>typeof x?.name==='string'&&x.map?.tiles?.length===236&&Array.isArray(x.map.starts))
+  const match=saved.match
+  if(!match?.p?.[0]?.tech||match.b?.length!==236)throw Error()
+  S=match;kept.match=S;sel=cities(S.a)[0]??0;draw();center();if(S.over)results();else if(S.h===4)handoff()
+ }catch{begin(1,2);draw();center();setup()}
+ if(location.hash==='#manual'&&!waiting)rules()
+}
+if(framed){$('leave').hidden=false;document.documentElement.className='framed'}
+if(store||!framed){let data=null;try{data=store.getItem(key)}catch{}boot(data)}
+else{
+ loading=true;begin(1,2);draw();center()
+ addEventListener('message',e=>{if(loading&&e.source===window.parent&&e.data?.source==='arcade-save')boot(e.data.data)})
+ setTimeout(()=>{if(loading)boot(null)},2500)
+ tell({type:'load'})
+}
+</script></html>
