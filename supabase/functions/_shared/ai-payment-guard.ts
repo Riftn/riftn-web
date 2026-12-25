@@ -23,6 +23,7 @@ import { quotePriceDhb, type JobKind, type QuoteOptions } from './ai-pricing.ts'
 import { claimDhbPayment } from './dhb-transfer.ts';
 import { debitCredits, refundCredits } from './credits.ts';
 import { userProviderKey } from './byok.ts';
+import { freeAllowanceSpent } from './free-allowance.ts';
 import { refundJournalledGeneration, transitionGeneration } from './generation-terminal.ts';
 
 export interface ChargeRequest extends QuoteOptions {
@@ -41,6 +42,11 @@ export interface ChargeRequest extends QuoteOptions {
    * waived job cannot reach a paid provider once it is past this point.
    */
   free?: boolean;
+  /**
+   * Runs a day per account for a free tool that does cost us at the provider.
+   * Not taken when the job runs on the creator's own key.
+   */
+  freePerDay?: number;
   /**
    * The already-parsed request body, when the caller has one.
    *
@@ -86,6 +92,10 @@ export async function chargeForJob(req: Request, opts: ChargeRequest): Promise<C
 
   const ownKey = opts.ownKeyProvider ? await userProviderKey(guard.wallet, opts.ownKeyProvider) : null;
   if (opts.free || ownKey) {
+    if (opts.freePerDay && !ownKey) {
+      const spent = await freeAllowanceSpent(req, guard.wallet, opts.actionType, opts.freePerDay);
+      if (spent) return { ok: false, response: spent };
+    }
     console.log('[ai-payment] free job, no charge', { kind: opts.kind, modelId: opts.modelId, wallet: guard.wallet, ownKey: !!ownKey });
     return {
       ok: true,
@@ -276,12 +286,17 @@ export async function chargeCredits(
   dependencies: { db?: ReturnType<typeof serviceClient>; debit?: typeof debitCredits } = {},
 ): Promise<ChargeResult> {
   const supabase = dependencies.db || serviceClient();
-  const jobId = typeof body.clientJobId === 'string' && UUID_V4.test(body.clientJobId) ? body.clientJobId : crypto.randomUUID();
+  const journalled = JOURNALLED.includes(opts.actionType);
+  // Only a journalled job may reuse the caller's id: its row is what stops a
+  // second run on it. Without that row the debit would be skipped as already
+  // taken, and one payment would cover any number of runs.
+  const clientJobId = journalled && typeof body.clientJobId === 'string' && UUID_V4.test(body.clientJobId) ? body.clientJobId : null;
+  const jobId = clientJobId ?? crypto.randomUUID();
   const key = `ai:${jobId}`;
   // $0.001 per DHB: 1 DHB = 1000 micro-dollars.
   const usdMicros = Math.round(priceDhb * 1000);
 
-  if (body.clientJobId) {
+  if (clientJobId) {
     const previous = await supabase.from('ai_generation_jobs').select('*').eq('id', jobId).maybeSingle();
     if (previous.error) return { ok: false, response: jsonResponse({ error: 'Could not check the previous generation. Please retry.' }, 503) };
     if (previous.data) {
@@ -291,7 +306,6 @@ export async function chargeCredits(
     }
   }
 
-  const journalled = JOURNALLED.includes(opts.actionType);
   if (journalled) {
     const { error } = await supabase.rpc('ai_job_record_credits', {
       p_job_id: jobId,

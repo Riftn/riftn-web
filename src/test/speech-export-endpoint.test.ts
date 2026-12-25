@@ -3,6 +3,7 @@ import { frameSpeechPcm } from '../../supabase/functions/_shared/speech-audio';
 vi.mock('../../supabase/functions/_shared/auth.ts', () => ({
   requireDeHubAuth: vi.fn(async () => ({ ok: true, wallet: 'owner' })),
   checkRateLimit: vi.fn(async () => ({ allowed: true })), serviceClient: vi.fn(() => ({})),
+  callerIp: vi.fn(() => '203.0.113.7'), jsonResponse: vi.fn(),
 }));
 vi.mock('../../supabase/functions/_shared/voice-ownership.ts', () => ({ refuseForeignVoice: vi.fn(async () => null) }));
 vi.mock('../../supabase/functions/_shared/chirp-tts.ts', () => ({ isChirpVoice: vi.fn(() => false), synthesizeChirp: vi.fn() }));

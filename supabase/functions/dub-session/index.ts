@@ -296,6 +296,16 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: payment.reason, code: 'PAYMENT_UNVERIFIED', owedDhb: owed, minutes }, 402);
       }
 
+      // Stage and call tabs live in two tables, so look in both before closing.
+      const closed = await Promise.all(['stage_dub_usage', 'call_dub_usage'].map((table) =>
+        admin.from(table).select('settled_ref').eq('settled_ref', payment.hash).limit(1)));
+      if (closed.some(({ error }) => error)) {
+        return jsonResponse({ error: 'Could not check that payment. Try again.' }, 503);
+      }
+      if (closed.some(({ data }) => data?.length)) {
+        return jsonResponse({ error: 'That payment already closed another session.', code: 'PAYMENT_UNVERIFIED', owedDhb: owed, minutes }, 402);
+      }
+
       // `settled_ref` is unique, so the same transfer cannot close a second
       // tab: a replayed hash collides here rather than paying twice over.
       const { error: closeError } = await admin

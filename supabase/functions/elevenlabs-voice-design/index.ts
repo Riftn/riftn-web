@@ -49,6 +49,7 @@ Deno.serve(async (req) => {
           ? { limit: 5, windowMs: 60 * 60 * 1000 }
           : { limit: 20, windowMs: 60 * 60 * 1000 },
       free: true,
+      freePerDay: action === 'save' ? 10 : 40,
     });
     if (!charged.ok) return charged.response;
 

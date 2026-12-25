@@ -12,12 +12,19 @@
 //   2. stages    — ended stages with a recording and no transcript
 //   3. videos    — recent video posts with no transcript
 //
+// Every sweep also checks some finished transcripts against their post, so the
+// words of a post that was deleted, hidden or put behind a payment since stop
+// being public (see followPosts).
+//
 // `{ backfill: true, page, pages }` walks further back through the feed for the
 // one-off catch-up on everything posted before this existed. It needs the
 // service key, because it is the only mode that can spend real money in bulk.
+import { checkRateLimit } from '../_shared/auth.ts';
+import { nextBatch, visibilityChanges } from './follow-posts.ts';
 import {
   admin,
   corsHeaders,
+  currentVisibility,
   DEHUB_API_BASE,
   hasStoppedWaiting,
   isRetryable,
@@ -74,6 +81,44 @@ async function feedPage(postType: string, page: number, limit: number): Promise<
   return Array.isArray(body?.result) ? body.result : [];
 }
 
+/** Finished transcripts checked against their post per sweep: all of them within a day. */
+const FOLLOW_BATCH = 60;
+
+/**
+ * Move the visibility of finished transcripts to what their post says today.
+ *
+ * `transcribe` sets it when it writes the words, and a post can change long
+ * after that. Rows a moderator locked keep their setting.
+ */
+async function followPosts(db: any): Promise<number> {
+  const open = (columns: string, options?: { count: 'exact'; head: true }) => db
+    .from('transcripts')
+    .select(columns, options)
+    .eq('status', 'ready')
+    .eq('visibility_locked', false)
+    .in('source_kind', ['video', 'audio', 'live']);
+
+  const { count, error: countError } = await open('id', { count: 'exact', head: true });
+  if (countError) throw countError;
+  const [from, to] = nextBatch(count ?? 0, FOLLOW_BATCH);
+  const { data: rows, error } = await open('id, source_ref, visibility').order('id').range(from, to);
+  if (error) throw error;
+
+  const today: { id: string; held: string; now: string | null }[] = [];
+  for (let i = 0; i < (rows ?? []).length; i += WAVE) {
+    const wave = rows.slice(i, i + WAVE);
+    const answers = await Promise.all(wave.map((row: any) => currentVisibility(row.source_ref)));
+    wave.forEach((row: any, idx: number) => today.push({ id: row.id, held: row.visibility, now: answers[idx] }));
+  }
+
+  const changes = visibilityChanges(today);
+  for (const { id, now } of changes) {
+    const { error: writeError } = await db.from('transcripts').update({ visibility: now }).eq('id', id).eq('visibility_locked', false);
+    if (writeError) console.warn(`could not update the visibility of transcript ${id}`, writeError.message);
+  }
+  return changes.length;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -88,6 +133,14 @@ Deno.serve(async (req) => {
 
     const budget = backfill ? BACKFILL_BUDGET : SWEEP_BUDGET;
     const db = admin();
+
+    // The schedule calls this with the public key, so anyone can. There is only
+    // one sweep's worth of work, however many callers ask for it.
+    if (!backfill) {
+      const turn = await checkRateLimit(db as any, 'everyone', 'auto-transcribe-sweep', { limit: 1, windowMs: 2 * 60 * 1000 });
+      if (!turn.allowed) return json({ ok: true, mode: 'sweep', skipped: 'a sweep has just run' });
+    }
+
     const queued: Started[] = [];
 
     /* ── 1. retries ─────────────────────────────────────────────────────── */
@@ -172,7 +225,7 @@ Deno.serve(async (req) => {
     }
 
     /* ── 3. video and audio posts ───────────────────────────────────────── */
-    const startPage = Math.max(1, Number(body?.page ?? 1));
+    const startPage = backfill ? Math.max(1, Number(body?.page ?? 1)) : 1;
     const PAGE_SIZE = 100;
     /**
      * An ordinary sweep walks deeper when the front of the feed is already
@@ -189,13 +242,15 @@ Deno.serve(async (req) => {
     const pages = backfill ? Math.max(1, Math.min(Number(body?.pages ?? 1), 10)) : 6;
     const deepWalk = backfill || new Date().getUTCMinutes() < 15;
 
-    for (const postType of ['video', 'audio', 'feed-audio']) {
+    // 'live' finds ended lives: their replay transcribes as a video once its
+    // capture is ready (transcripts.ts resolveMedia).
+    for (const postType of ['video', 'live', 'audio', 'feed-audio']) {
       for (let p = startPage; p < startPage + pages; p++) {
         if (queued.length >= budget) break;
         const posts = await feedPage(postType, p, PAGE_SIZE);
         if (!posts.length) break;
 
-        const kind = postType === 'video' ? 'video' : 'audio';
+        const kind = postType === 'video' || postType === 'live' ? 'video' : 'audio';
         const refs = posts
           .map((n: any) => String(n?.tokenId ?? ''))
           .filter((r: string) => r && r !== 'undefined');
@@ -238,8 +293,11 @@ Deno.serve(async (req) => {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${SERVICE_KEY}` },
       body: JSON.stringify({ backfill: true, limit: backfill ? BACKFILL_BUDGET : SWEEP_BUDGET }),
     }).catch((e) => console.warn('categorize sweep kick failed', e));
+    const follow = followPosts(db)
+      .then((changed) => { if (changed) console.log(`[auto-transcribe] ${changed} transcripts now follow their post`); })
+      .catch((e) => console.warn('transcript visibility pass failed', e?.message ?? e));
     // @ts-ignore EdgeRuntime is provided by Supabase
-    if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(kick);
+    if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(Promise.all([kick, follow]));
 
     return json({
       ok: true,

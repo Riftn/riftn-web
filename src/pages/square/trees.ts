@@ -9,20 +9,20 @@ export type Tree = [x: number, y: number, z: number, size: number, turn: number,
 
 /** share: how many of the leaves. wood: 2 all of it, 1 only what shows from far away, 0 none, for a bush. */
 function grown({ p, n, u, f, g, cards }: Kind, share: number, wood: 0 | 1 | 2) {
-  const spots: number[] = p.flat(), ways: number[] = n.flat(), uv: number[] = u.flat(), kinds: number[] = p.flatMap(() => [0, 1]), across: number[] = p.flatMap(() => [0, 1, 0]), index: number[] = [...wood ? f.flat() : [], ...wood > 1 ? g.flat() : []];
+  const spots: number[] = p.flat(), ways: number[] = n.flat(), uv: number[] = u.flat(), kinds: number[] = p.flatMap(() => [0, 1]), outs: number[] = p.flatMap(() => [0, 0, 0]), across: number[] = p.flatMap(() => [0, 1, 0]), index: number[] = [...wood ? f.flat() : [], ...wood > 1 ? g.flat() : []];
   const many = Math.round(cards.length * share), grow = Math.sqrt(1 / share) * 0.96;
   for (const [cx, cy, cz, sx, sy, sz, ux, uy, uz, nx, ny, nz, open, sheet] of cards.slice(0, many)) {
     const base = spots.length / 3, fx = sy * uz - sz * uy, fy = sz * ux - sx * uz, fz = sx * uy - sy * ux, long = Math.hypot(fx, fy, fz);
     for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       spots.push(cx + (sx * a + ux * b) * grow, cy + (sy * a + uy * b) * grow, cz + (sz * a + uz * b) * grow);
       ways.push(nx + (sx * a + ux * b) * 0.35, ny + (sy * a + uy * b) * 0.35, nz + (sz * a + uz * b) * 0.35);
-      uv.push((sheet % 2 + (a + 1) / 2) / 2, (Math.floor(sheet / 2) + (1 - b) / 2) / 2); kinds.push(1, open); across.push(fx / long, fy / long, fz / long);
+      uv.push((sheet % 2 + (a + 1) / 2) / 2, (Math.floor(sheet / 2) + (1 - b) / 2) / 2); kinds.push(1, open); outs.push(nx, ny, nz); across.push(fx / long, fy / long, fz / long);
     }
     index.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
   const shape = new T.InstancedBufferGeometry();
   shape.setAttribute('position', new T.Float32BufferAttribute(spots, 3)); shape.setAttribute('normal', new T.Float32BufferAttribute(ways, 3));
-  shape.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); shape.setAttribute('kind', new T.Float32BufferAttribute(kinds, 2)); shape.setAttribute('across', new T.Float32BufferAttribute(across, 3)); shape.setIndex(index);
+  shape.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); shape.setAttribute('kind', new T.Float32BufferAttribute(kinds, 2)); shape.setAttribute('across', new T.Float32BufferAttribute(across, 3)); shape.setAttribute('outward', new T.Float32BufferAttribute(outs, 3)); shape.setIndex(index);
   return shape;
 }
 
@@ -32,7 +32,7 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
     uniforms: { ...shared, ...holo, leaves: { value: leaves } }, side: T.DoubleSide, alphaToCoverage: true,
     vertexShader: `
       uniform float time; uniform vec3 flash; uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}];
-      attribute vec2 kind; attribute vec4 stand; attribute vec4 warm; attribute vec3 across; varying vec3 vPlain, vTurned; varying vec3 vAt; varying vec4 vLeaf; ${shine}
+      attribute vec2 kind; attribute vec4 stand; attribute vec4 warm; attribute vec3 across, outward; varying vec3 vPlain, vTurned; varying vec3 vAt; varying vec4 vLeaf; ${shine}
       void main() {
         float c = cos(warm.w), s = sin(warm.w); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); vec3 p = position;
         // A trunk spreads into its roots.
@@ -44,6 +44,8 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
         // The whole crown leans a little, and every clump rustles by itself.
         float sway = p.y * p.y * .0022; p.xz += sway * vec2(sin(time * .7 + stand.x), cos(time * .55 + stand.z)); if (kind.x > .5) p += .035 * vec3(sin(time * 2.1 + p.y * 3. + stand.x), sin(time * 1.7 + p.x * 4.), cos(time * 1.9 + p.z * 3.));
         vec3 at = turn * p * stand.w + stand.xyz, n = normalize(turn * out_);
+        // The far side of a crown lies behind its near side, so a clump that points well away from you is not drawn at all.
+        float turned_ = kind.x > .5 ? dot(turn * outward, normalize(cameraPosition - stand.xyz - vec3(0., 4. * stand.w, 0.))) : 1.; if (turned_ < -.55) { gl_Position = vec4(2., 2., 2., 1.); return; }
         // One lamp in the grass shines up into each tree.
         vec3 up = vec3(.5, .3, .5) - p; float far = length(up); vec3 light = vec3(1., .56, .24) * step(.01, warm.x) * ((kind.x > .5 ? 17. : 9.) / (1. + far * far * .42)) * (.3 + .7 * max(dot(out_, up / far), 0.));
         light += warm.rgb * (.55 + .45 * -n.y) * .7 + vec3(.1, .135, .24) * (.5 + .5 * n.y) + vec3(.42, .2, .15) * max(dot(n, vec3(0., .3, -.95)), 0.) * .5;
@@ -57,7 +59,7 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
           // Autumn: some trees are still green, some have turned gold, a few are nearly red, and none of them evenly.
           float own = fract(stand.x * 7.13 + stand.z * 3.7), gone = smoothstep(.38, .62, own + .28 * (cloudy(at.xz * .9 + at.y * .7) - .5)), red = smoothstep(.8, .95, own + .2 * (cloudy(at.zy * 1.1) - .5));
           light *= mix(.13, 1.2, kind.y); vPlain = light * mix(vec3(1.05, 1., .8), vec3(.72, .95, .8), fract(own * 5.)) * (1. - gone); vTurned = light * mix(vec3(1.75, .92, .16), vec3(1.7, .5, .13), red) * gone;
-          vLeaf.w = smoothstep(.2, .55, abs(dot(turn * across, normalize(cameraPosition - at))));
+          vLeaf.w = smoothstep(.2, .55, abs(dot(turn * across, normalize(cameraPosition - at)))) * smoothstep(-.55, -.35, turned_);
         }
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
