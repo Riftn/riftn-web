@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Kongsi siaran, video, pautan dan petikan dari mana-mana ke Riftn, dan lihat pemberitahuan anda."
+  },
+  "riftIt": {
+    "message": "Ke Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Kongsi ke Riftn"
+  },
+  "riftThisPage": {
+    "message": "Kongsi halaman ini"
+  },
+  "openRiftn": {
+    "message": "Buka Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ pemberitahuan belum dibaca",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Log masuk di riftn.com untuk melihat pemberitahuan anda."
+  }
+}
