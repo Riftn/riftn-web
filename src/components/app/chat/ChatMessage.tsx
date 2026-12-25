@@ -45,8 +45,7 @@ import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
 import { seedProfileCache } from '@/lib/profile-cache-seed';
 import type { BadgeLock } from '@/lib/staking-badges';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { VoiceWaveformPlayer } from './VoiceWaveformPlayer';
 import { QUICK_CHAT_REACTIONS } from './reaction-options';
@@ -229,11 +228,6 @@ function ModeratorBadge({ address, moderators }: { address: string; moderators?:
       <TooltipContent>{_copy("copy.6748ec8b7668", { defaultValue: "Moderator" })}</TooltipContent>
     </Tooltip>
   );
-}
-
-/** Inline staking badge for chat messages */
-function StakingBadgeInline({ badgeBalance, badgeLock, username }: { badgeBalance?: number | null; badgeLock?: BadgeLock | null; username?: string }) {
-  return <BadgeIcon badgeBalance={badgeBalance} badgeLock={badgeLock} username={username} className="w-[1em] h-[1em]" />;
 }
 
 /** Reaction pills displayed below a message */
@@ -679,12 +673,10 @@ export const ChatMessage = memo(function ChatMessage({
               {senderName}
             </button>
             {assistant ? (
-              <BadgeIcon username={ASSISTANT_USERNAME} className="w-[1em] h-[1em]" />
+              <NameBadge username={ASSISTANT_USERNAME} />
             ) : (
               <>
-                <PremiumMark address={message.userId} size={15}>
-                  <StakingBadgeInline badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
-                </PremiumMark>
+                <NameBadge address={message.userId} badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
                 <ChatPetBadge address={message.userId} fit />
               </>
             )}

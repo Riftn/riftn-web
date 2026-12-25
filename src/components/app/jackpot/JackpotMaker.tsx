@@ -6,11 +6,10 @@ import { useQuery } from '@tanstack/react-query';
 import { personMenu } from '@/lib/item-menu';
 import { useNavigate } from 'react-router-dom';
 import { getAccountInfo } from '@/lib/api/dehub/users';
-import { badgeSmallSrcSet } from '@/lib/badge-small-art';
 import { useJackpotCopy } from '@/lib/jackpot';
 import { profilePath } from '@/lib/profile-path';
-import { riftnGoldBadge } from '@/lib/staking-badges';
-import { useBadgeVisual } from '@/hooks/use-badge-balance';
+import { useNameBadgeUrl } from '@/hooks/use-name-badge-url';
+import { NameBadgeStill } from '@/components/app/NameBadgeStill';
 import { useStoriesStore } from '@/store/storiesStore';
 import { PersonAvatar } from './JackpotParts';
 
@@ -21,14 +20,16 @@ export function JackpotMaker() {
   const { tx } = useJackpotCopy();
   const navigate = useNavigate();
   const { data } = useQuery({ queryKey: ['jackpot-maker'], queryFn: () => getAccountInfo(MAKER), staleTime: 600_000, retry: 1 });
-  const badge = useBadgeVisual({ badgeBalance: data?.badgeBalance, badgeLock: data?.badgeLock, username: data?.username, lookupId: MAKER });
+  const badge = useNameBadgeUrl({ address: MAKER, hidden: data?.hideBadgeAndBalance, badgeBalance: data?.badgeBalance, badgeLock: data?.badgeLock, username: data?.username, lookupId: MAKER });
   // Its room is kept, so nothing moves when the name lands.
   if (!data?.username) return <span data-jp-maker />;
   return (
     <button type="button" data-jp-maker {...personMenu(data.username)} onClick={() => { useStoriesStore.getState().closeViewer(); navigate(profilePath(data.username)); }}>
       <PersonAvatar person={{ address: MAKER, username: data.username, avatar: data.avatarImageUrl }} size={24} />
-      <b>{tx('by', { name: `@${data.username}` })}</b>
-      {badge.url && !data.hideBadgeAndBalance && <img src={badge.url} srcSet={badgeSmallSrcSet(badge.url === riftnGoldBadge ? 'Riftn Gold' : badge.name)} alt={badge.name ?? ''} draggable={false} />}
+      <span data-jp-maker-name>
+        <b>{tx('by', { name: `@${data.username}` })}</b>
+        <NameBadgeStill src={badge} />
+      </span>
     </button>
   );
 }

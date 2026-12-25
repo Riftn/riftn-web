@@ -1,7 +1,9 @@
 import { Resvg } from '@resvg/resvg-wasm';
 import { resvgReady } from './resvg.js';
+import { textRuler } from './resvg-tools.js';
+import { premiumTicks } from './post-share-details.js';
 import { brandCard, bytesToUri, loadAssets, loadCdnImage, renderPng, shareBadgeAsset } from './post-share-image.js';
-import { YEAR_CARD_VERSION, pickYearPictures, renderYearCardSvg, yearCardData, yearFillSvg, yearPictureReads, yearThumbsSvg, yearWordsSvg } from './year-share-card.js';
+import { YEAR_CARD_VERSION, pickYearPictures, renderYearCardSvg, yearCardData, yearFillSvg, yearPictureReads, yearThumbsSvg } from './year-share-card.js';
 
 // Short, because switching the picture off has to take it down.
 const PAGE = 'public, max-age=60';
@@ -32,13 +34,6 @@ async function yearLayer(env, name) {
     const response = await env.ASSETS.fetch(new Request(`https://riftn.com/year/${name}.png`));
     return response.ok && response.headers.get('Content-Type')?.startsWith('image/') ? bytesToUri(new Uint8Array(await response.arrayBuffer()), 'image/png') : '';
   } catch { return ''; }
-}
-
-function wordsEnd(svg, fontBuffers) {
-  const renderer = new Resvg(svg, { font: { fontBuffers, defaultFontFamily: 'Manrope' } });
-  let box;
-  try { box = renderer.getBBox(); return box ? box.x + box.width : 0; }
-  finally { box?.free?.(); renderer.free(); }
 }
 
 /**
@@ -73,11 +68,12 @@ export async function handleYearShareImage(request, env, ctx, link, year, fetchO
   try {
     // A slow post list must not cost the person their card: their own picture fills the digits.
     let complete = true;
-    const [posts, tokenPrice] = await Promise.all([
+    const [posts, tokenPrice, ticks] = await Promise.all([
       openPosts(account.address).catch(() => { complete = false; return []; }),
       price?.().catch(() => null),
+      premiumTicks([account.address]).then((found) => found ?? (complete = false, [])),
     ]);
-    const data = yearCardData(account, posts, year, tokenPrice?.prices?.DHB);
+    const data = yearCardData(account, posts, year, tokenPrice?.prices?.DHB, ticks.length > 0);
     if (!data || account.address.toLowerCase() !== owner.address.toLowerCase()) return brandCard(request, env, headers, 'unavailable');
     const [, [font, mark, bold], avatar, badge, back, ink, loaded] = await Promise.all([
       resvgReady(), loadAssets(env), picture(data.avatar, 1000, 1000),
@@ -92,7 +88,7 @@ export async function handleYearShareImage(request, env, ctx, link, year, fetchO
     const fill = bytesToUri(renderPng(yearFillSvg(own), []), 'image/png');
     const fonts = [font, bold];
     const png = renderPng(renderYearCardSvg(data, {
-      logo: bytesToUri(mark, 'image/png'), avatar, back, ink, fill, look: from, badge, wordsEnd: badge ? wordsEnd(yearWordsSvg(data), fonts) : 0,
+      logo: bytesToUri(mark, 'image/png'), avatar, back, ink, fill, look: from, badge, measure: textRuler(fonts),
     }), fonts);
     const cacheable = complete && (!data.avatar || !!avatar) && (pictures.length > 0 || candidates.length === data.pictures.length);
     const response = new Response(png, { headers: {

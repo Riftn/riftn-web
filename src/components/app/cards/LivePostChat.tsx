@@ -18,8 +18,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { Component, memo, startTransition, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type MutableRefObject, type ReactNode, type RefObject, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import { Loader2, RotateCcw, Pin, CornerDownRight, ArrowUp } from "lucide-react";
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import { placeMessageMenu } from '@/components/app/chat/message-menu-position';
@@ -145,11 +144,6 @@ function LiveMessageBody({ onReply, children }: { onReply?: () => void; children
   const ref = useRef<HTMLDivElement>(null);
   useSwipeReply(ref, onReply);
   return <div ref={ref} className="flex items-start gap-2">{children}</div>;
-}
-
-/** Live chat badge */
-function LiveChatBadge({ badgeBalance, badgeLock, username }: { badgeBalance?: number | null; badgeLock?: BadgeLock | null; username?: string | null }) {
-  return <BadgeIcon badgeBalance={badgeBalance} badgeLock={badgeLock} username={username} className="w-[1em] h-[1em]" />;
 }
 
 /** What the hold menu needs to offer Translate / Show original for one line. */
@@ -422,9 +416,7 @@ const LiveChatLine = memo(function LiveChatLine({ msg, moment, land, overlay, vi
                   <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
                 </span>
               )}
-              <PremiumMark address={msg.sender_address} size={14}>
-                <LiveChatBadge badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
-              </PremiumMark>
+              <NameBadge address={msg.sender_address} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
               <CreatorBadges badges={msg.sender_creator_badges} />
             </span>
             {pinned && <Pin className="w-2.5 h-2.5 text-blue-400 fill-current shrink-0" />}

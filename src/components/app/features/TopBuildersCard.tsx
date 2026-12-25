@@ -12,7 +12,7 @@ import { Info } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTopBuilders } from '@/hooks/use-top-builders';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -145,9 +145,9 @@ function BuilderRow({ b, rank, max, open, onToggle, mine }: { b: TopBuilder; ran
         <BuilderAvatar builder={b} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-white">
-            <span className="flex min-w-0 items-center gap-1">
+            <span className="flex min-w-0 items-baseline gap-1">
               <span className="truncate">{mine ? t('features.topBuilders.you', 'You') : displayName(b)}</span>
-              {b.username && <BadgeIcon username={b.username} lookupId={b.wallet} className="w-[1em] h-[1em] shrink-0" />}
+              {b.username && <NameBadge address={b.wallet} username={b.username} lookupId={b.wallet} />}
             </span>
             <span className="shrink-0 tabular-nums" title={exactScore}>{open ? exactScore : formatCount(b.points)}</span>
           </span>

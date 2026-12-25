@@ -35,8 +35,7 @@ import { Loader2 } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { SocialAvatarImage } from '@/components/app/cards/SocialAvatarImage';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import { getPostLikers, type PostLiker } from '@/lib/api/dehub';
 import { NEGATIVE_REACTIONS, REACTION_LIST, type PostReaction } from '@/lib/reactions';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
@@ -179,8 +178,9 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0">
-                            <span className="font-semibold text-white text-sm truncate block">
-                              {displayName}
+                            <span className="flex min-w-0 items-baseline gap-1 text-sm font-semibold text-white">
+                              <span className="truncate">{displayName}</span>
+                              <NameBadge address={person.address} hidden={!hasBadge} badgeBalance={person.badgeBalance} username={person.username} />
                             </span>
                             {person.username && (
                               <span className="text-zinc-500 text-xs truncate block">
@@ -190,9 +190,6 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                           </div>
                           {hasBadge && (
                             <div className="flex items-center gap-1 shrink-0">
-                              <PremiumMark address={person.address} size={15}>
-                                <BadgeIcon badgeBalance={person.badgeBalance} username={person.username} className="w-[1em] h-[1em]" />
-                              </PremiumMark>
                               <span className="font-mono text-xs text-white/60">{formatEngagementWeight(weight)}</span>
                             </div>
                           )}

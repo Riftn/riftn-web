@@ -8,8 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { AppState } from '@/components/app/AppState';
 import { getSuggestedAccounts, getCachedSuggestedProfiles, type SuggestedAccount } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReauthHandler } from '@/hooks/use-reauth-handler';
 import { useFollowedSuggestions } from '@/hooks/use-followed-suggestions';
@@ -215,9 +214,7 @@ export function WhoToFollow() {
             <div className="flex-1 min-w-0 overflow-hidden">
               <span className="inline-flex items-baseline gap-1 shrink min-w-0 max-w-full">
                 <span className="font-semibold text-white text-sm truncate">{getDisplayName(user)}</span>
-                <PremiumMark address={user.address} size={14}>
-                  <BadgeIcon badgeBalance={user.hideBadgeAndBalance ? 0 : user.badgeBalance} username={user.username} className="w-[1em] h-[1em]" />
-                </PremiumMark>
+                <NameBadge address={user.address} hidden={user.hideBadgeAndBalance} badgeBalance={user.badgeBalance} username={user.username} />
               </span>
             </div>
             <button

@@ -11670,6 +11670,7 @@
     "cancel": "İptal",
     "saveChanges": "Değişiklikleri kaydet",
     "payFeeToJoin": "Bu etkinliğe katılmak için giriş ücretini ödeyin",
+    "rsvpFailed": "Katılım yanıtı güncellenemedi",
     "needApproval": "Katılım bildirmek için onaylanmanız gerekiyor",
     "requestSent": "Talep etkinlik sahibine gönderildi",
     "entryFeeCoins_one": "{{count}} Coin giriş ücreti",

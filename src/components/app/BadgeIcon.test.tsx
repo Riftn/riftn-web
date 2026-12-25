@@ -66,14 +66,17 @@ describe('badge hover playback', () => {
     vi.unstubAllGlobals();
   });
 
-  it('uses a shared height and center when verification is present', () => {
+  it('stands the verified mark on the name line too, at the same height', () => {
+    vi.stubGlobal('CSS', { ...globalThis.CSS, supports: () => false });
     render(<BadgedName verified>Profile</BadgedName>);
-    const badge = screen.getByRole('button');
-    const tick = badge.nextElementSibling!;
-    expect(tick.tagName.toLowerCase()).toBe('svg');
-    expect(tick.getAttribute('height')).toBe(badge.style.height);
-    expect(tick.classList.contains('self-center')).toBe(true);
-    expect(badge.classList.contains('self-center')).toBe(true);
+    const mark = screen.getByRole('button').nextElementSibling as HTMLElement;
+    expect(mark.hasAttribute('data-verified-badge')).toBe(true);
+    expect(mark.style.height).toBe('0.93em');
+    for (const badge of [mark, screen.getByRole('button')]) {
+      expect(badge.style.verticalAlign).toBe('baseline');
+      expect(badge.classList.contains('self-baseline')).toBe(true);
+    }
+    vi.unstubAllGlobals();
   });
 
   it.each(['Crab', 'Killer Whale', 'Megalodon'])('centers all of %s inside a shared badge height', (tier) => {

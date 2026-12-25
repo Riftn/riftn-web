@@ -11,7 +11,7 @@ import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { getLeaderboard, type LeaderboardEntry, type LeaderboardPeriod } from '@/lib/api/dehub';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { AppState } from '@/components/app/AppState';
 import {
   applyLeaderboardRules,
@@ -181,9 +181,7 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
                   <span className="font-semibold text-white text-sm truncate min-w-0">
                     {displayName}
                   </span>
-                  {!hidden && (
-                    <BadgeIcon badgeBalance={entry.badgeBalance || entry.total} username={entry.username} className="w-[1em] h-[1em]" />
-                  )}
+                  <NameBadge address={entry.account} hidden={hidden} badgeBalance={entry.badgeBalance || entry.total} username={entry.username} />
                 </span>
               </div>
               <div className="flex items-center gap-2 text-xs min-w-0">

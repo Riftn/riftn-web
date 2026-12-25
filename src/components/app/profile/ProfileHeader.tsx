@@ -52,8 +52,7 @@ import { cn } from '@/lib/utils';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { buildAvatarCdnFallbackUrl, cdnImageSrcSet } from '@/lib/media-url';
-import { PremiumMark } from '@/components/premium/PremiumMark';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
 import { EarlySupporterChip } from '@/components/app/EarlySupporterChip';
@@ -314,9 +313,7 @@ export function ProfileHeader({
       case 'nft':
         return (
           <span key={id} ref={badgeSlotRef} className={cn('inline-flex items-center empty:ml-0', className)}>
-            <PremiumMark address={profile.walletAddress} size={22}>
-              <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} holder={profile.walletAddress} />
-            </PremiumMark>
+            <NameBadge address={profile.walletAddress} src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} />
           </span>
         );
       case 'streamer':
@@ -821,7 +818,7 @@ export function ProfileHeader({
               >
                 {profile.handle}
               </button>
-              {profile.verified && <VerifiedBadge className="w-5 h-5" />}
+              {profile.verified && <VerifiedBadge className="self-center" />}
               {showDetails && profile.ensName && (
                 /* Beside the handle, never instead of it: the username is what
                    this account is called, while the .eth name is a claim on

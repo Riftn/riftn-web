@@ -18,7 +18,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 
 interface Props {
@@ -80,8 +80,10 @@ export const UsernameCard = memo(function UsernameCard({ listing, onClick, isOwn
             ) : (
               <span className="w-4 h-4 rounded-full bg-white/10 shrink-0" />
             )}
-            <span className="text-xs text-zinc-400 truncate max-w-[14rem]">{sellerName}</span>
-            <BadgeIcon badgeBalance={listing.seller.badgeBalance} className="w-[1em] h-[1em] shrink-0" />
+            <span className="inline-flex min-w-0 items-baseline gap-1 text-xs text-zinc-400">
+              <span className="truncate max-w-[14rem]">{sellerName}</span>
+              <NameBadge address={listing.seller.address} badgeBalance={listing.seller.badgeBalance} />
+            </span>
           </span>}
         </div>
 
@@ -102,8 +104,10 @@ export const UsernameCard = memo(function UsernameCard({ listing, onClick, isOwn
         {/* Below sm the seller drops out of that line, so it lands here
             instead of vanishing entirely. */}
         {showSeller && <span className="sm:hidden flex items-center justify-end gap-1 mt-1 min-w-0">
-          <span className="text-[10px] text-zinc-500 truncate max-w-[7rem]">{sellerName}</span>
-          <BadgeIcon badgeBalance={listing.seller.badgeBalance} className="w-[1em] h-[1em] shrink-0" />
+          <span className="inline-flex min-w-0 items-baseline gap-1 text-[10px] text-zinc-500">
+            <span className="truncate max-w-[7rem]">{sellerName}</span>
+            <NameBadge address={listing.seller.address} badgeBalance={listing.seller.badgeBalance} />
+          </span>
         </span>}
       </div>
     </button>

@@ -35,7 +35,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSignInSheetState } from '@/lib/sign-in-handoff';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { ARRIVAL_INTRO_MS, useArrivalLook, type ArrivalLook } from '@/lib/arrival-look';
 import { CONCEPT_LOOKS, CONCEPT_NAME_MS, CONCEPT_REVEAL_MS, type ConceptLook } from './arrival-concept-timing';
 import type { ConceptHandle } from './arrival-concepts';
@@ -479,7 +479,7 @@ export function SignInHandoff() {
           // As on profiles: the name in bold with the badge after it, no pill.
           <p className="signin-rift__name text-white" aria-hidden>
             <span className="signin-rift__nametext">{name}</span>
-            <span className="signin-rift__badge"><BadgeIcon lookupId={address} username={user?.username || undefined} className="w-[1em] h-[1em]" /></span>
+            <span className="signin-rift__badge"><NameBadge address={address} lookupId={address} username={user?.username || undefined} /></span>
           </p>
         )}
       </div>

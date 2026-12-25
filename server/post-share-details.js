@@ -1,6 +1,7 @@
 import { loadStreamerCollection } from '../src/lib/streamer-collection.ts';
 import { getBadgeName, badgeScaleForPrice, parseBadgeLock } from '../src/lib/staking-badge-rules.ts';
-import { badgePosterBounds } from '../src/lib/badge-poster-bounds.ts';
+import { badgeInk, badgePosterBounds } from '../src/lib/badge-poster-bounds.ts';
+import { PREMIUM_TICK_SHAPE } from '../src/lib/name-badge-layout.ts';
 import { STREAMER_BADGE_IDS, streamerBadgeBounds, streamerBadgeSvg } from '../src/lib/streamer-badge-art.ts';
 import { pollHasEnded, pollVotePercent, pollOptionWins } from '../src/lib/poll-results.ts';
 import { plainPostText } from './post-share-card.js';
@@ -34,19 +35,36 @@ export function publicPollResult(raw, tokenId, now = Date.now()) {
   };
 }
 
-export function publicProfileBadges(profile, progress, price, isNew = false) {
+/**
+ * Which of these wallets wear the blue tick instead of an animal badge. The
+ * server decides that; null when it did not answer.
+ */
+export async function premiumTicks(addresses) {
+  const wallets = [...new Set(addresses.map((one) => String(one || '').toLowerCase()).filter((one) => /^0x[\da-f]{40}$/.test(one)))];
+  if (!wallets.length) return [];
+  const answer = await publicJson(`/premium/status?wallets=${wallets.join(',')}`);
+  return Array.isArray(answer?.tick) ? answer.tick.map((one) => String(one).toLowerCase()) : null;
+}
+
+const GOLD = { kind: 'staking', name: 'Riftn Gold', slug: 'riftn-gold', bounds: [1, 1, 127, 122], ink: badgeInk['Riftn Gold'], canvas: 128 };
+
+/** The badges beside a name, in order: the blue tick or the animal badge (never both), the streamer badge, New. */
+export function publicProfileBadges(profile, progress, price, isNew = false, tick = false) {
   if (!profile) return [];
   const badges = [];
-  if (profile.hideBadgeAndBalance !== true) {
+  if (tick) badges.push({ kind: 'tick', name: 'Premium', ...PREMIUM_TICK_SHAPE });
+  else if (profile.hideBadgeAndBalance !== true) {
     const balance = profile.badgeBalance || (Array.isArray(profile.balanceData)
       ? profile.balanceData.reduce((sum, row) => sum + number(row.walletBalance) + number(row.staked), 0) : 0);
     const name = getBadgeName(balance, profile.username, {
       scale: badgeScaleForPrice(price), lock: parseBadgeLock(profile.badgeLock),
     });
-    if (name) {
+    // The same two accounts wearsGoldBadge names in the app.
+    if (name === 'Megalodon' && ['riftn', 'assistant'].includes(String(profile.username || '').replace(/^@/, '').toLowerCase())) badges.push(GOLD);
+    else if (name) {
       const slug = name.toLowerCase().replace(/ /g, '-');
       const bounds = name === 'Killer Whale' ? [19, 17, 109, 121] : badgePosterBounds[name];
-      if (bounds) badges.push({ kind: 'staking', name, slug, bounds, canvas: 128 });
+      if (bounds) badges.push({ kind: 'staking', name, slug, bounds, ink: badgeInk[name], canvas: 128 });
     }
   }
   const equipped = progress?.cards?.find(card => card.id === progress.selectedBadgeId && card.earnedAt);
@@ -79,16 +97,17 @@ export async function loadPostShareDetails(data, { rows, price } = {}) {
 export async function profileShareDetails(profile, rows, tokenPrice) {
   const rawAddress = profile?.address || profile?.wallet_address;
   const address = typeof rawAddress === 'string' && /^0x[\da-f]{40}$/i.test(rawAddress) ? rawAddress.toLowerCase() : '';
-  const [progress, memberRows] = address ? await Promise.all([
+  const [progress, memberRows, ticks] = address ? await Promise.all([
     loadStreamerCollection(async collection => {
       const response = await publicJson(`/live/creator/${address}/progress?collection=${collection}`);
       return response?.result ?? response;
     }),
     rows?.(`new_members?select=joined_at&wallet_address=eq.${address}&joined_at=gte.${encodeURIComponent(new Date(Date.now() - 30 * 86400000).toISOString())}&limit=1`).catch(() => null),
-  ]) : [null, []];
+    premiumTicks([address]),
+  ]) : [null, [], []];
   return {
-    badges: publicProfileBadges(profile, progress, tokenPrice?.prices?.DHB, !!memberRows?.length),
-    complete: !address || (!!progress && Array.isArray(memberRows)),
+    badges: publicProfileBadges(profile, progress, tokenPrice?.prices?.DHB, !!memberRows?.length, !!ticks?.length),
+    complete: !address || (!!progress && Array.isArray(memberRows) && !!ticks),
   };
 }
 

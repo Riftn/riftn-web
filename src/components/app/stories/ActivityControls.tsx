@@ -7,6 +7,7 @@ import Gift from '@/components/ui/cut-icons/gifts';
 import Send from '@/components/ui/cut-icons/send';
 import { Button } from '@/components/ui/button';
 import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
+import { RsvpTick } from '@/components/app/events/RsvpTick';
 import type { NftSheetTarget } from '@/components/app/nft-market/NftSheet';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStage } from '@/contexts/StageContext';
@@ -61,7 +62,7 @@ export function ActivityControls(props: Props) {
     case 'post': if (play.heart) return <PostControl play={play} tokenId={play.heart} onFocus={onFocus} />;
   }
   switch (play.toggle?.type) {
-    case 'rsvp': return <EventControl play={play} eventId={play.toggle.eventId} />;
+    case 'rsvp': return <EventControl play={play} eventId={play.toggle.eventId} onFocus={onFocus} />;
     case 'stageReminder': return <StageReminder play={play} spaceId={play.toggle.spaceId} />;
     case 'notifyLive': return <LiveReminder play={play} toggle={play.toggle} following={following} />;
   }
@@ -366,32 +367,56 @@ function MintControl({ show, play, onFocus }: { show: Extract<ActivityShow, { ty
 }
 
 type Answer = 'going' | 'maybe' | 'no';
+const ANSWERS: Answer[] = ['going', 'maybe', 'no'];
+const RSVP = { going: 'going', maybe: 'interested', no: 'remove' } as const;
+/** How long the page waits after Going, so the tick and the new number are seen. */
+const CHEER_MS = 1600;
 
-function EventControl({ play, eventId }: { play: ActivityPlay; eventId: string }) {
+function EventControl({ play, eventId, onFocus }: { play: ActivityPlay; eventId: string; onFocus: Props['onFocus'] }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const rsvp = useEventRsvp(eventId);
   const write = useToggleRsvp();
-  const [picked, setPicked] = useState<Answer | null>(null);
+  const [picked, setPicked] = useState<Answer | 'none' | null>(null);
+  // Where the filled answer was last, so it fades out in place when it is taken back.
+  const [seat, setSeat] = useState(0);
+  const [cheer, setCheer] = useState(0);
+  const [fills, setFills] = useState(0);
+  const waiting = useRef(0);
+  useEffect(() => () => window.clearTimeout(waiting.current), []);
   const status = rsvp.data?.status;
-  const answer = picked ?? (status === 'going' || status === 'approved' ? 'going' : status === 'interested' ? 'maybe' : null);
+  const answer = picked === 'none' ? null : picked ?? (status === 'going' || status === 'approved' ? 'going' : status === 'interested' ? 'maybe' : null);
   const pick = (next: Answer) => {
     if (!isAuthenticated) return openLoginModal();
-    if (next === answer || write.isPending) return;
+    if (write.isPending) return;
     const before = picked;
-    setPicked(next);
-    write.mutate({ eventId, status: next === 'going' ? 'going' : next === 'maybe' ? 'interested' : 'remove' }, { onError: () => setPicked(before) });
+    // Tapping your answer again takes it back.
+    const undo = next === answer;
+    if (undo) setSeat(ANSWERS.indexOf(next));
+    else if (!answer) setFills(n => n + 1);
+    setPicked(undo ? 'none' : next);
+    if (next === 'going' && !undo) {
+      setCheer(n => n + 1);
+      onFocus('hold');
+      window.clearTimeout(waiting.current);
+      waiting.current = window.setTimeout(() => onFocus(null), CHEER_MS);
+    }
+    if (undo && next === 'no') return;
+    write.mutate({ eventId, status: undo ? 'remove' : RSVP[next], open: true }, { onError: () => setPicked(before) });
   };
-  const options: [Answer, string][] = [
-    ['going', t('stories.do.going', { defaultValue: 'Going' })],
-    ['maybe', t('stories.do.maybe', { defaultValue: 'Maybe' })],
-    ['no', t('stories.do.cant', { defaultValue: "Can't" })],
-  ];
+  const words: Record<Answer, string> = {
+    going: t('stories.do.going', { defaultValue: 'Going' }),
+    maybe: t('stories.do.maybe', { defaultValue: 'Maybe' }),
+    no: t('stories.do.cant', { defaultValue: "Can't" }),
+  };
   return (
     <>
       <div data-sv-bar data-answers>
-        {options.map(([key, label]) => (
-          <button key={key} type="button" aria-pressed={answer === key} onClick={() => pick(key)}>{label}</button>
+        <i key={fills} data-sv-answer data-off={answer ? undefined : ''} style={{ '--at': answer ? ANSWERS.indexOf(answer) : seat } as React.CSSProperties} aria-hidden />
+        {ANSWERS.map(key => (
+          <button key={key} type="button" aria-pressed={answer === key} onClick={() => pick(key)}>
+            {key === 'going' && answer === key && <RsvpTick cheer={cheer} />}<b>{words[key]}</b>
+          </button>
         ))}
       </div>
       <OpenKey play={play} />

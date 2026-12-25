@@ -63,8 +63,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getAuthToken, uploadChatImage } from '@/lib/api/dehub';
 import { PUBLIC_CHAT_IMAGE_TYPES, PUBLIC_CHAT_IMAGE_MAX_SIZE } from '@/lib/public-chat-media';
 import { toast } from 'sonner';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -1544,9 +1543,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                             <button onClick={goToProfile} disabled={!goToProfile} className={`text-xs font-semibold text-white truncate ${goToProfile ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>
                               {name}
                             </button>
-                            <PremiumMark address={msg.wallet_address} size={14}>
-                              <BadgeIcon badgeBalance={(msg as any).badge_balance} username={msg.username} className="w-[1em] h-[1em]" />
-                            </PremiumMark>
+                            <NameBadge address={msg.wallet_address} badgeBalance={(msg as any).badge_balance} username={msg.username} />
                           </span>
                           <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                           {isMine && msg.client_key && (

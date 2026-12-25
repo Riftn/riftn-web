@@ -109,6 +109,7 @@ import { ArticleReader } from '@/components/app/article/ArticleReader';
 import { ArticleComposer } from '@/features/post/components/ArticleComposer';
 import { BADGE_ORDER, badgeImage } from '@/lib/staking-badges';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { BadgeMuseumGallery } from '@/components/app/profile/BadgeMuseumGallery';
 import { FanBadgeGallery } from '@/components/app/fan-badge/FanBadgeGallery';
 import { PlanCard } from '@/components/app/subscriptions/PlanCard';
@@ -4261,7 +4262,7 @@ function PetByNameGallery() {
           <div key={r.owner} className="flex items-baseline gap-1.5">
             <span className="inline-flex items-baseline gap-1">
               <span className="font-semibold text-white">{r.user}</span>
-              <BadgeIcon badgeBalance={r.balance} username={r.handle} className="w-[1em] h-[1em]" />
+              <NameBadge address={r.owner} badgeBalance={r.balance} username={r.handle} />
               <ChatPetBadge address={r.owner} fit />
             </span>
             <span className="text-white/70">gm, the pet sits by my badge</span>

@@ -1,6 +1,7 @@
 import { resvgReady } from './resvg.js';
+import { textRuler } from './resvg-tools.js';
 import { passStyle, backgroundId } from '../src/lib/guestPass.ts';
-import { bytesToUri, loadAssets, loadCdnImage, renderPng, shareBadgeAsset } from './post-share-image.js';
+import { bytesToUri, loadArabicFonts, loadAssets, loadCdnImage, renderPng, shareBadgeAsset } from './post-share-image.js';
 import { profileShareDetails } from './post-share-details.js';
 import { resolveInviteProfile } from './invite-share-card.js';
 import { renderInviteSvg } from './invite-pass.js';
@@ -32,11 +33,11 @@ export async function handleInviteImage(request, env, ctx, code, layout, rows, f
     const params = new URL(request.url).searchParams;
     const design = passStyle(layout === 'welcome' ? null : params.get('pass'));
     const background = backgroundId(params.get('bg'));
-    const key = new Request(`https://riftn.com/_og/invite/v1/${code}/${layout}.png?edition=5&pass=${design}&bg=${background}&profile=${fingerprint}`);
+    const key = new Request(`https://riftn.com/_og/invite/v1/${code}/${layout}.png?edition=6&pass=${design}&bg=${background}&profile=${fingerprint}`);
     const cache = globalThis.caches?.default;
     let response = await cache?.match(key);
     if (!response) {
-      const [, [font, mark, bold, mono], avatar, banner, details, artwork] = await Promise.all([
+      const [, [font, mark, bold, mono], avatar, banner, details, artwork, arabic] = await Promise.all([
         resvgReady(), loadAssets(env),
         loadCdnImage(profile.avatar, { folder: '/avatars/', limit: 1500000, timeout: 3500,
           resize: { width: 256, fit: 'scale-down', format: 'jpeg', quality: 90 } }),
@@ -45,10 +46,12 @@ export async function handleInviteImage(request, env, ctx, code, layout, rows, f
         price().catch(() => null).then(value => profileShareDetails(account, rows, value))
           .catch(() => ({ badges: [], complete: false })),
         backgroundArtwork(env, background),
+        loadArabicFonts(env, profile.name),
       ]);
       const badges = (await Promise.all(details.badges.map(badge => shareBadgeAsset(env, badge).catch(() => null)))).filter(Boolean);
-      const svg = renderInviteSvg(profile, layout, { logo: bytesToUri(mark, 'image/png'), avatar, banner, badges, design, background, artwork });
-      const png = renderPng(svg, [font, bold, mono]);
+      const fonts = [font, bold, mono, ...arabic];
+      const svg = renderInviteSvg(profile, layout, { logo: bytesToUri(mark, 'image/png'), avatar, banner, badges, design, background, artwork, measure: textRuler(fonts) });
+      const png = renderPng(svg, fonts);
       const complete = details.complete && badges.length === details.badges.length && (!profile.avatar || avatar) && (background !== 'cover' || !profile.banner || banner);
       response = new Response(png, { headers: {
         ...headers, 'Content-Type': 'image/png',

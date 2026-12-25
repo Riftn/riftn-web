@@ -18,6 +18,7 @@ import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQu
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { NameBadgeStill } from '@/components/app/NameBadgeStill';
 import { toast } from 'sonner';
 import { ArrowRight, ChevronLeft, ChevronRight, Eye, EyeOff, Gamepad2, Heart, Link2, Loader2, Mic, Play, Repeat2, Star, Volume2, VolumeX, Wand2 } from 'lucide-react';
 import Close from '@/components/ui/cut-icons/close';
@@ -1043,7 +1044,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             )}
           </span>
           <button type="button" data-sv-who onClick={openAuthor}>
-            <b data-badged={item.activity?.badge ? '' : undefined}>{item.activity?.badge ? <><span>{nameOf(a)}</span><img src={item.activity.badge} alt="" draggable={false} /></> : own && !item.activity ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
+            <b data-badged={item.activity?.badge ? '' : undefined}>{item.activity?.badge ? <><span>{nameOf(a)}</span><NameBadgeStill src={item.activity.badge} /></> : own && !item.activity ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
             {item.activity ? (
               <small>{item.activity.when ?? item.activity.detail}</small>
             ) : (

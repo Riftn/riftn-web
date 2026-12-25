@@ -93,9 +93,9 @@ export function FullscreenPostDetails({ author, onLeave }: { author: FullscreenP
             </span>
           )}
           <span className="flex min-w-0 flex-col">
-            <span className="flex min-w-0 items-center gap-1">
+            <span className="flex min-w-0 items-baseline gap-1">
               <span className="truncate text-[15px] font-bold leading-tight text-white">{name}</span>
-              {verified && <VerifiedBadge className="h-3.5 w-3.5 shrink-0 self-center" />}
+              {verified && <VerifiedBadge />}
             </span>
             {handle ? <span className="truncate text-[13px] leading-tight text-white/65">@{handle}</span> : null}
           </span>

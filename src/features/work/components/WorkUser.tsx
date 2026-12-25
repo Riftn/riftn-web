@@ -13,7 +13,7 @@
  */
 import { Link } from 'react-router-dom';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { profileAvatar, profileName, useWalletProfiles } from '@/hooks/use-wallet-profiles';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -69,11 +69,7 @@ export function WorkUser({
         >
           <span className="inline-flex items-baseline gap-1 min-w-0 truncate">
             {name}
-            <BadgeIcon
-              badgeBalance={profile?.badgeBalance}
-              username={profile?.username}
-              className="h-[1em] w-[1em]"
-            />
+            <NameBadge address={address} badgeBalance={profile?.badgeBalance} username={profile?.username} />
           </span>
         </Link>
         {showAddress && (

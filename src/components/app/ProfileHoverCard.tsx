@@ -17,9 +17,8 @@ import UserPlus from "@/components/ui/cut-icons/add-account";
 import { CheckCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
-import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
+import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { getBadgeUrl } from '@/lib/staking-badges';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -261,16 +260,9 @@ export function ProfileHoverCard({
                   <span className="font-semibold text-white text-sm truncate max-w-[180px] leading-tight">
                     {profile.displayName || profile.username || _copy("copy.b764cdc0eab7", { defaultValue: "Unknown" })}
                   </span>
-                  <PremiumMark address={profile.address} size={16}>
-                    <BadgeIcon
-                      artworkSize={profile.verified ? VERIFIED_BADGE_SIZE : undefined}
-                      badgeBalance={profile.badgeBalance}
-                      username={profile.username || ''}
-                      className="w-[1em] h-[1em]"
-                    />
-                  </PremiumMark>
+                  <NameBadge address={profile.address} badgeBalance={profile.badgeBalance} username={profile.username || ''} />
+                  {profile.verified && <VerifiedBadge />}
                 </span>
-                {profile.verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
                 <NewMemberChip address={profile.address} className="ml-1" />
               </div>
               {profile.username && (

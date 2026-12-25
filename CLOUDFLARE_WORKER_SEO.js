@@ -9192,7 +9192,7 @@ async function handleRequest(request, env, ctx) {
     const { handleInviteImage } = await import('./server/invite-share-image.js');
     return handleInviteImage(request, env, ctx, guestPass[1].toUpperCase(), guestPass[2].toLowerCase(), supabaseRows, fetchAccountInfo, fetchShareBadgePrice);
   }
-  const textPostCard = pathname.match(/^\/_og\/post\/v(?:1|2|3|4|5|6|7|8|9)\/([1-9]\d{0,14})\.png$/);
+  const textPostCard = pathname.match(/^\/_og\/post\/v\d{1,2}\/([1-9]\d{0,14})\.png$/);
   if (textPostCard) {
     const { handlePostShareImage } = await import('./server/post-share-image.js');
     return handlePostShareImage(request, env, ctx, textPostCard[1], fetchPostRecord, {
@@ -9209,12 +9209,12 @@ async function handleRequest(request, env, ctx) {
       rows: supabaseRows, price: fetchShareBadgePrice,
     });
   }
-  const profileCard = pathname.match(/^\/_og\/profile\/v(?:1|2|3|4|5)\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\.png$/);
+  const profileCard = pathname.match(/^\/_og\/profile\/v\d{1,2}\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\.png$/);
   if (profileCard) {
     const { handleProfileShareImage } = await import('./server/post-share-image.js');
-    return handleProfileShareImage(request, env, ctx, profileCard[1], fetchAccountInfo);
+    return handleProfileShareImage(request, env, ctx, profileCard[1], fetchAccountInfo, { rows: supabaseRows, price: fetchShareBadgePrice });
   }
-  const yearCard = pathname.match(/^\/_og\/year\/v[12345]\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
+  const yearCard = pathname.match(/^\/_og\/year\/v\d{1,2}\/([A-Za-z0-9_][A-Za-z0-9_.-]{0,63})\/(2026)\.png$/);
   if (yearCard) {
     const { handleYearShareImage } = await import('./server/year-share-image.js');
     return handleYearShareImage(request, env, ctx, yearCard[1], yearCard[2], fetchYearOwner, fetchAccountInfo, fetchShareBadgePrice);

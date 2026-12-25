@@ -25,8 +25,7 @@ import { useDrawerPullDismiss } from '@/hooks/use-drawer-pull-dismiss';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import { buildAvatarUrl } from '@/lib/media-url';
 import type { LiveAudience, LiveAudienceAccount } from '@/lib/api/dehub/livestream';
 import { profilePath } from '@/lib/profile-path';
@@ -89,11 +88,7 @@ function Row({ account, meta, right, large, onOpen }: RowProps) {
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-baseline gap-1 text-[14px] font-bold" data-live-audience-ink>
           <span className="truncate">{name}</span>
-          <PremiumMark address={account.address} size={15}>
-            {!account.hideBadgeAndBalance ? (
-              <BadgeIcon badgeBalance={account.badgeBalance} username={account.username} className="h-[11px] w-[11px] shrink-0" />
-            ) : null}
-          </PremiumMark>
+          <NameBadge address={account.address} hidden={account.hideBadgeAndBalance} badgeBalance={account.badgeBalance} username={account.username} />
         </span>
         <span className="flex items-center gap-1 text-[12px]" data-live-audience-muted>{meta}</span>
       </span>

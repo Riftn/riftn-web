@@ -1,3 +1,4 @@
+import { badgeImage } from '@/lib/staking-badges';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, expect, it, vi } from 'vitest';
 import { expectedShelfSeat } from '@/lib/story-shelf-seat';
@@ -18,7 +19,7 @@ vi.mock('@/hooks/use-badge-balance', () => ({
     displayName: address === 'host' ? 'Stage Host' : undefined,
     hideBadgeAndBalance: prefs.hiddenBadge,
   }),
-  useBadgeVisual: () => ({ url: '/tier.png', name: 'Dolphin' }),
+  useBadgeVisual: () => ({ url: badgeImage('Dolphin'), name: 'Dolphin' }),
 }));
 vi.mock('@/hooks/use-stories-enabled', () => ({ useStoriesEnabled: () => prefs }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: 'owner' }) }));

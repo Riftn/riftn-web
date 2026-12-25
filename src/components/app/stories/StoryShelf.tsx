@@ -14,7 +14,9 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { useTranslation } from 'react-i18next';
 import { personHandle, personName } from '@/lib/person-name';
 import Refresh from '@/components/ui/cut-icons/refresh';
-import { useBadgeBalance, useBadgeVisual } from '@/hooks/use-badge-balance';
+import { useBadgeBalance } from '@/hooks/use-badge-balance';
+import { useNameBadgeUrl } from '@/hooks/use-name-badge-url';
+import { NameBadgeStill } from '@/components/app/NameBadgeStill';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLiveNowItems, faceUrlOf, type LiveNowItem } from '@/components/app/feeds/LiveNowBar';
 import { useStoriesEnabled } from '@/hooks/use-stories-enabled';
@@ -31,8 +33,6 @@ import { useTodayBarHidden } from '@/lib/today-bar';
 import { markActivityViewed, useViewedActivity } from '@/lib/activity-viewed';
 import { StoryCreatePill, StoryCreateTile } from './StoryCreatePill';
 import { formatCount } from '@/lib/format-count';
-import { badgeSmallSrcSet } from '@/lib/badge-small-art';
-import { riftnGoldBadge } from '@/lib/staking-badges';
 import { useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { activityMenuEvents as menuEvents, useActivityMenu } from '@/hooks/use-activity-menu';
 import type { ActivityTarget } from './ActivityShelfMenu';
@@ -635,14 +635,15 @@ function MeTile({ address, handle, avatar, entry, seen, processing, pending, onA
  */
 function useTileBadge(address: string, username: string | null, live?: LiveNowItem) {
   const account = useBadgeBalance(address, live?.badgeBalance);
-  const badge = useBadgeVisual({
+  const url = useNameBadgeUrl({
+    address,
+    hidden: !!live?.hideBadgeAndBalance || !!account.hideBadgeAndBalance,
     badgeBalance: live?.badgeBalance ?? account.badgeBalance,
     badgeLock: live?.badgeLock ?? account.badgeLock,
     username: username || account.username,
     lookupId: address,
   });
-  const hidden = !!live?.hideBadgeAndBalance || !!account.hideBadgeAndBalance;
-  return { account, url: hidden ? null : badge.url, name: badge.name };
+  return { account, url };
 }
 
 function TileIdentity({ address, username, displayName, live }: {
@@ -651,12 +652,12 @@ function TileIdentity({ address, username, displayName, live }: {
   displayName?: string | null;
   live?: LiveNowItem;
 }) {
-  const { account, url, name } = useTileBadge(address, username, live);
+  const { account, url } = useTileBadge(address, username, live);
   const label = displayName?.trim() || account.displayName?.trim() || handleOf({ address, username: username || account.username || null });
   return (
     <span data-st-label>
       <span data-st-name>{label}</span>
-      {url && <img data-st-badge src={url} srcSet={badgeSmallSrcSet(url === riftnGoldBadge ? 'Riftn Gold' : name)} alt={name ?? ''} draggable={false} />}
+      <NameBadgeStill src={url} />
     </span>
   );
 }

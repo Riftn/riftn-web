@@ -46,12 +46,21 @@ export function isClamped(el: HTMLElement): boolean {
   return hidden >= (Number.isFinite(lineHeight) ? lineHeight / 2 : 8);
 }
 
+// Asking for `fonts.ready` makes the browser finish all pending layout first, and
+// every card asked as it was drawn. Once the first set is in, later ones only
+// ever arrive through `loadingdone`.
+let firstFonts: Promise<unknown> | undefined;
+let firstFontsIn = false;
+
 /** Runs `measure` once web fonts have loaded, and again whenever more load. */
 export function onFontsSettled(measure: () => void): () => void {
   const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
   if (!fonts) return () => {};
   let live = true;
-  void fonts.ready.then(() => { if (live) measure(); });
+  if (!firstFontsIn) {
+    firstFonts ??= fonts.ready.then(() => { firstFontsIn = true; });
+    void firstFonts.then(() => { if (live) measure(); });
+  }
   const onDone = () => { if (live) measure(); };
   fonts.addEventListener?.('loadingdone', onDone);
   return () => {

@@ -112,12 +112,24 @@ describe('the foot of an activity page', () => {
     expect(post).toHaveBeenCalled();
   });
 
+  it('ticks Going when it is tapped, and takes it back on a second tap', () => {
+    draw({ kind: 'event', toggle: { type: 'rsvp', eventId: 'e' } });
+    const going = screen.getByRole('button', { name: 'Going' });
+    expect(going.querySelector('[data-rsvp-tick]')).toBeNull();
+    fireEvent.click(going);
+    expect(going).toHaveAttribute('aria-pressed', 'true');
+    expect(going.querySelector('[data-cheer]')).not.toBeNull();
+    fireEvent.click(going);
+    expect(going).toHaveAttribute('aria-pressed', 'false');
+    expect(h.rsvp).toHaveBeenLastCalledWith({ eventId: 'e', status: 'remove', open: true }, expect.anything());
+  });
+
   it('answers an event with Going, Maybe or Can’t', () => {
     draw({ kind: 'event', toggle: { type: 'rsvp', eventId: 'e' } });
     fireEvent.click(screen.getByText('Maybe'));
-    expect(h.rsvp).toHaveBeenCalledWith({ eventId: 'e', status: 'interested' }, expect.anything());
+    expect(h.rsvp).toHaveBeenCalledWith({ eventId: 'e', status: 'interested', open: true }, expect.anything());
     fireEvent.click(screen.getByText("Can't"));
-    expect(h.rsvp).toHaveBeenLastCalledWith({ eventId: 'e', status: 'remove' }, expect.anything());
+    expect(h.rsvp).toHaveBeenLastCalledWith({ eventId: 'e', status: 'remove', open: true }, expect.anything());
   });
 
   it('takes reactions, a reply and a gift on a replay, with no timeline', async () => {

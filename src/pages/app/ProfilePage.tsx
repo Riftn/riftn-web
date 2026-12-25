@@ -72,7 +72,7 @@ import { CollapsingProfileHeader } from '@/components/app/profile/CollapsingProf
 import { PageHeader } from '@/components/app/PageHeader';
 import { ProfileFollowButton } from '@/components/app/profile/ProfileFollowButton';
 import { UserAvatar } from '@/components/app/UserAvatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { PINNED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { StreamerBadge } from '@/components/app/live/StreamerBadge';
 import { POST_LOOK_EVENT, type PostLook } from '@/lib/post-menu';
@@ -919,7 +919,7 @@ return () => rail.removeEventListener('wheel', onWheel);
               <div className="hidden min-w-0 max-w-24 md:block">
                 <div className="flex items-center gap-1 text-xs sm:text-sm font-bold leading-tight text-white">
                   <p className="min-w-0 truncate">{data.profile.name}</p>
-                  <BadgeIcon src={data.badgeUrl} artworkSize={PINNED_BADGE_SIZE} />
+                  <NameBadge address={data.profile.walletAddress} src={data.badgeUrl} artworkSize={PINNED_BADGE_SIZE} />
                   <StreamerBadge address={data.profile.walletAddress} artworkSize={PINNED_BADGE_SIZE} />
                 </div>
                 <p className="truncate text-[10px] sm:text-xs leading-tight text-zinc-400">{data.profile.handle}</p>

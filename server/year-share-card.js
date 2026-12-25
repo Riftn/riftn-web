@@ -1,7 +1,8 @@
-import { postCardData, plainPostText, profileCardData, wrapBold, textWidth } from './post-share-card.js';
+import { postCardData, plainPostText, profileCardData } from './post-share-card.js';
 import { publicProfileBadges } from './post-share-details.js';
+import { nameBadgesWidth, nameWithBadges, roughRuler } from './name-badges.js';
 
-export const YEAR_CARD_VERSION = 'v5';
+export const YEAR_CARD_VERSION = 'v6';
 const DIGITS = 4;
 /** Pictures looked at before four are chosen: enough to skip dark and repeated ones. */
 export const YEAR_CANDIDATES = 20;
@@ -11,7 +12,7 @@ export function yearShareImageUrl(link, year) {
 }
 
 /** What a stranger may see of someone's year: name, picture, badge and the pictures of their open posts. */
-export function yearCardData(account, posts, year, price) {
+export function yearCardData(account, posts, year, price, tick = false) {
   const profile = profileCardData(account);
   if (!profile) return null;
   const address = String(account.address || '').toLowerCase();
@@ -25,7 +26,7 @@ export function yearCardData(account, posts, year, price) {
   const written = plainPostText(profile.name).replace(/\n/g, ' ');
   // The card's font draws these scripts only; any other name would come out as empty boxes.
   const name = /[^\P{L}\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]/u.test(written) ? `@${profile.handle}` : written;
-  const badge = publicProfileBadges(account, null, price).find(({ kind }) => kind === 'staking') || null;
+  const badge = publicProfileBadges(account, null, price, false, tick)[0] || null;
   return { year: String(year), handle: profile.handle, name, avatar: profile.avatar, badge, pictures };
 }
 
@@ -83,19 +84,14 @@ const BASE = 462;
 
 const NAME_X = LEFT + 104;
 
-/** "Araf's year on Riftn", as large as fits. A long name gives way, never the sentence. */
-function yearWords(data) {
-  const tail = "'s year on Riftn";
-  const room = (size) => 780 - textWidth(tail, size) * 1.07;
+/** "Araf's year on Riftn" and its badge, as large as fits. A long name gives way, never the sentence. */
+function yearWords(data, badges, measure) {
+  const suffix = "'s year on Riftn";
+  const attrs = ' letter-spacing="-1" fill="#fff"';
+  const room = (size) => 790 - nameBadgesWidth(badges, size);
   let size = 50;
-  while (size > 36 && wrapBold(data.name, size, room(size), 1)[0] !== data.name) size -= 2;
-  const name = wrapBold(data.name, size, room(size), 1)[0] || wrapBold(`@${data.handle}`, size, room(size), 1)[0];
-  return { name, size, svg: `<text x="${NAME_X}" y="${544 + size * .36}" font-family="Manrope" font-size="${size}" font-weight="700" letter-spacing="-1" fill="#fff">${escape(name + tail)}</text>` };
-}
-
-/** Only the words, so the renderer can measure where they end and the badge can sit right after them. */
-export function yearWordsSvg(data) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">${yearWords(data).svg}</svg>`;
+  while (size > 36 && measure(data.name + suffix, `font-size="${size}" font-weight="700"${attrs}`) > room(size)) size -= 2;
+  return nameWithBadges({ name: data.name, badges, measure, x: NAME_X, baseline: 544 + size * .36, size, room: room(size), attrs, suffix });
 }
 
 /** Characters across and down the card, as the scene files in public/year were drawn. */
@@ -118,21 +114,16 @@ export function yearFillSvg(pictures) {
  * The year in giant digits made of characters, over the first page of the wrap up, their name
  * under it. `ink` holds the shape of every character in the digits, `fill` their colours.
  */
-export function renderYearCardSvg(data, { logo, avatar = '', back = '', ink = '', fill = '', look: from = 'none', badge = null, wordsEnd = 0 }) {
+export function renderYearCardSvg(data, { logo, avatar = '', back = '', ink = '', fill = '', look: from = 'none', badge = null, measure = roughRuler }) {
   const digits = ink && fill
     ? `<mask id="ink" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="630"><image width="1200" height="630" xlink:href="${ink}"/></mask><g mask="url(#ink)"><image width="${GRID[0] * 9}" height="${GRID[1] * 15}" preserveAspectRatio="none" image-rendering="optimizeSpeed" xlink:href="${fill}"/></g>`
     // Nudged so the first and last digit meet the card's margins.
     : Array.from(data.year).map((digit, i) => `<text x="${LEFT + SLOT * (i + .5) - 13 + i * 7.7}" y="${BASE}" text-anchor="middle" font-family="Manrope" font-weight="700" font-size="466" fill="#35f07a">${digit}</text>`).join('');
-  const words = yearWords(data);
-  const initials = Array.from(words.name.replace(/^@/, '')).slice(0, 2).join('').toUpperCase();
+  const words = yearWords(data, badge ? [badge] : [], measure);
+  const initials = Array.from(data.name.replace(/^@/, '')).slice(0, 2).join('').toUpperCase();
   const face = avatar
     ? `<image x="${LEFT}" y="502" width="84" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#face)" xlink:href="${avatar}"/>`
     : `<rect x="${LEFT}" y="502" width="84" height="84" rx="16" fill="#25262c"/><text x="${LEFT + 42}" y="555" text-anchor="middle" font-size="30" font-weight="700" fill="#dedee3">${escape(initials)}</text>`;
-  const badgeArt = badge && wordsEnd ? (() => {
-    const [l, t, r, b] = badge.bounds;
-    const h = 52;
-    return `<svg data-year-badge="${escape(badge.name)}" x="${wordsEnd + 18}" y="518" width="${h * (r - l) / (b - t)}" height="${h}" viewBox="${l} ${t} ${r - l} ${b - t}"><image width="${badge.canvas}" height="${badge.canvas}" xlink:href="${badge.uri}"/></svg>`;
-  })() : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630" data-look="year" data-pictures="${from}">
   <defs>
     <clipPath id="face"><rect x="${LEFT}" y="502" width="84" height="84" rx="16"/></clipPath>
@@ -144,7 +135,6 @@ export function renderYearCardSvg(data, { logo, avatar = '', back = '', ink = ''
   ${face}
   <g font-family="Manrope">
     ${words.svg}
-    ${badgeArt}
     <text x="${RIGHT}" y="553" text-anchor="end" font-size="26" font-weight="700" fill="#35f07a">See yours</text>
   </g>
 </svg>`;

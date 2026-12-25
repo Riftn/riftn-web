@@ -31,8 +31,7 @@ import Send from "@/components/ui/cut-icons/send";
 import X from "@/components/ui/cut-icons/close";
 import MessageSquare from "@/components/ui/cut-icons/message-envelope";
 
-import { BadgeIcon } from '@/components/app/BadgeIcon';
-import { PremiumMark } from '@/components/premium/PremiumMark';
+import { NameBadge } from '@/components/app/NameBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { ChatLinkTextarea } from '@/components/app/chat/ChatLinkTextarea';
@@ -463,14 +462,7 @@ export function RealtimeChatPanel({
                                 messages that would otherwise show no badge at
                                 all. It also keeps an old message's badge
                                 current rather than frozen at send time. */}
-                            <PremiumMark address={msg.wallet_address} size={14}>
-                              <BadgeIcon
-                                badgeBalance={msg.badge_balance}
-                                username={msg.username}
-                                lookupId={msg.username || msg.wallet_address}
-                                className="w-[1em] h-[1em]"
-                              />
-                            </PremiumMark>
+                            <NameBadge address={msg.wallet_address} badgeBalance={msg.badge_balance} username={msg.username} lookupId={msg.username || msg.wallet_address} />
                             <ChatPetBadge address={msg.wallet_address} fit />
                           </span>
                           <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>

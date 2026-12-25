@@ -55,7 +55,7 @@ import { getOgChallengeLeaderboard, type OgChallengeEntry } from '@/lib/api/og-c
 import Trophy from "@/components/ui/cut-icons/leaderboard";
 import { buildAvatarUrl } from '@/lib/media-url';
 import { LiveDot } from '@/components/app/live/LiveDot';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { SEOHead } from '@/components/SEOHead';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import {
@@ -733,9 +733,7 @@ export default function LeaderboardPage() {
                     <div className="min-w-0">
                       <span className="flex min-w-0 items-baseline gap-1">
                         <span className="min-w-0 truncate text-sm font-semibold text-white">{displayName}</span>
-                        {!hidden && (
-                          <BadgeIcon badgeBalance={entry.badgeBalance || entry.total} username={entry.username} className="h-[1em] w-[1em] shrink-0" />
-                        )}
+                        <NameBadge address={entry.account} hidden={hidden} badgeBalance={entry.badgeBalance || entry.total} username={entry.username} />
                         {category === 'live' && entry.isLive && <OnAirTag label={t('leaderboard.live')} />}
                       </span>
                       <span className="block truncate text-xs text-zinc-500">{subline(entry)}</span>
@@ -794,9 +792,7 @@ export default function LeaderboardPage() {
                       <div className="flex items-center gap-1">
                         <span className="inline-flex items-baseline gap-1 shrink min-w-0">
                           <span className="font-semibold text-white truncate">{displayName}</span>
-                          {!hidden && (
-                            <BadgeIcon badgeBalance={entry.badgeBalance || entry.total} username={entry.username} className="w-[1em] h-[1em]" />
-                          )}
+                          <NameBadge address={entry.account} hidden={hidden} badgeBalance={entry.badgeBalance || entry.total} username={entry.username} />
                         </span>
                         {category === 'live' && entry.isLive && <OnAirTag label={t('leaderboard.live')} />}
                       </div>

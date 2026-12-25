@@ -85,7 +85,7 @@ import { callRpc } from '@/hooks/use-community-admin';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { supabase } from '@/integrations/supabase/client';
 import { formatTimeAgo } from '@/lib/feed-utils';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { Link, useNavigate } from 'react-router-dom';
 import dehubMarkWhite from '@/assets/dehub-mark-white.png';
 import { useQueries, useQuery, useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
@@ -788,11 +788,11 @@ function resolveActorProfileLink(actor: CanonicalActor, enrichedAvatarsMap?: Map
 }
 function notificationContentWithActorBadge(content: React.ReactNode, notification: DeHubNotification, actorCount: number): React.ReactNode {
   const actor = notification.actor;
-  if (typeof content !== 'string' || !actor || actor.hideBadgeAndBalance || actorCount > 1) return content;
+  if (typeof content !== 'string' || !actor || actorCount > 1) return content;
   const name = actor.displayName || actor.username || notification.actorUsername;
   const at = name ? content.indexOf(name) : -1;
   if (at < 0 || /\w/.test(content.charAt(at - 1)) || /\w/.test(content.charAt(at + name.length))) return content;
-  return <>{content.slice(0, at)}{name}{'\u2009'}<BadgeIcon badgeBalance={actor.badgeBalance} badgeLock={actor.badgeLock} username={actor.username} />{content.slice(at + name.length)}</>;
+  return <>{content.slice(0, at)}{name}{'\u2009'}<NameBadge address={actor.address} hidden={actor.hideBadgeAndBalance} badgeBalance={actor.badgeBalance} badgeLock={actor.badgeLock} username={actor.username} />{content.slice(at + name.length)}</>;
 }
 
 function getNotificationContent(

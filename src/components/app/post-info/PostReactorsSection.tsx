@@ -13,7 +13,7 @@ import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { SocialAvatarImage } from '@/components/app/cards/SocialAvatarImage';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { NameBadge } from '@/components/app/NameBadge';
 import { getPostLikers, type PostLiker } from '@/lib/api/dehub';
 import { REACTION_LIST } from '@/lib/reactions';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
@@ -91,11 +91,9 @@ export function PostReactorsSection({ tokenId, photoUrl }: { tokenId: string | n
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <span className="flex items-center gap-1 font-semibold text-white text-sm">
+                  <span className="flex items-baseline gap-1 font-semibold text-white text-sm">
                     <span className="truncate">{displayName}</span>
-                    {hasBadge && (
-                      <BadgeIcon badgeBalance={person.badgeBalance} username={person.username} className="w-[1em] h-[1em] shrink-0" />
-                    )}
+                    <NameBadge address={person.address} hidden={!hasBadge} badgeBalance={person.badgeBalance} username={person.username} />
                   </span>
                   {person.username && (
                     <span className="text-white/50 text-xs truncate block">@{person.username.replace('@', '')}</span>

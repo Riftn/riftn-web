@@ -11665,6 +11665,7 @@
     "cancel": "Cancel",
     "saveChanges": "Save Changes",
     "payFeeToJoin": "Pay the entry fee to join this event",
+    "rsvpFailed": "Could not update RSVP",
     "needApproval": "You need to be approved to RSVP",
     "requestSent": "Request sent to the event creator",
     "entryFeeCoins_one": "{{count}} Coin entry fee",

@@ -1,4 +1,4 @@
-import type { BrandOutroArtwork, BrandOutroLogo } from "./brandOutro";
+import type { BrandOutroArtwork, BrandOutroBadge, BrandOutroLogo } from "./brandOutro";
 import { BRAND_OUTRO_SOURCES } from "./brandOutroSources";
 
 // Sample the three paths of the official white icon once, in centred logo coordinates.
@@ -52,11 +52,11 @@ function loadOutroAvatar(url?: string, signal?: AbortSignal): Promise<HTMLCanvas
 
 let artworkPromise: Promise<BrandOutroLogo> | undefined;
 
-/** Draws a badge still and trims it to its artwork, so every tier sits at the same height. */
-function loadOutroBadge(url: string, signal?: AbortSignal): Promise<HTMLCanvasElement | undefined> {
+/** Draws a badge still, trims it to its artwork and finds the rows it stands between: a lone claw or whisker does not count. */
+function loadOutroBadge(url: string, signal?: AbortSignal): Promise<BrandOutroBadge | undefined> {
   return new Promise(resolve => {
     const image = new Image();
-    const finish = (badge?: HTMLCanvasElement) => {
+    const finish = (badge?: BrandOutroBadge) => {
       clearTimeout(timer);
       signal?.removeEventListener("abort", cancel);
       image.onload = image.onerror = null;
@@ -87,12 +87,20 @@ function loadOutroBadge(url: string, signal?: AbortSignal): Promise<HTMLCanvasEl
           if (y > bottom) bottom = y;
         }
         if (right < left) return finish();
-        const badge = document.createElement("canvas");
-        badge.width = right - left + 1; badge.height = bottom - top + 1;
-        const out = badge.getContext("2d");
+        const art = document.createElement("canvas");
+        art.width = right - left + 1; art.height = bottom - top + 1;
+        let first = top, last = bottom;
+        const solid = (y: number) => {
+          let on = 0;
+          for (let x = left; x <= right; x++) if (data[(y * w + x) * 4 + 3] > 16) on++;
+          return on >= art.width / 8;
+        };
+        while (first < last && !solid(first)) first++;
+        while (last > first && !solid(last)) last--;
+        const out = art.getContext("2d");
         if (!out) return finish();
         out.drawImage(full, -left, -top);
-        finish(badge);
+        finish({ art, ink: [first - top, last + 1 - top] });
       } catch { finish(); }
     };
     image.src = url;
