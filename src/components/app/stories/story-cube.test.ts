@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cubeFace, turnCube } from './story-cube';
+
+function page() {
+  const parent = document.createElement('div');
+  const el = document.createElement('div');
+  el.id = 'page';
+  el.innerHTML = '<video data-story-video class="fit"></video><button id="like">Like</button><audio></audio>';
+  parent.appendChild(el);
+  document.body.appendChild(parent);
+  const animate = vi.fn(() => ({ cancel: vi.fn(), onfinish: null as null | (() => void) }));
+  el.animate = animate as unknown as typeof el.animate;
+  return { parent, el, animate };
+}
+afterEach(() => { document.body.innerHTML = ''; });
+
+describe('story cube', () => {
+  it('leaves a still, silent face that nobody can tap', () => {
+    const face = cubeFace(page().el)!;
+    expect(face.querySelector('video, audio')).toBeNull();
+    expect(face.querySelector('canvas')?.getAttribute('class')).toBe('fit');
+    expect(face.querySelector('[id]')).toBeNull();
+    expect(face.getAttribute('aria-hidden')).toBe('true');
+    expect(face.style.pointerEvents).toBe('none');
+  });
+
+  it('turns both faces and takes the old one away when it lands', () => {
+    const { parent, el, animate } = page();
+    const face = document.createElement('div');
+    const turnAway = vi.fn();
+    face.animate = turnAway as unknown as typeof face.animate;
+    turnCube(el, face, 1);
+    expect(face.nextSibling).toBe(el);
+    expect((animate.mock.calls as unknown[][])[0][0]).toMatchObject([{ rotate: 'y 90deg' }, { rotate: 'y 0deg' }]);
+    expect(turnAway.mock.calls[0][0]).toMatchObject([{ rotate: 'y 0deg' }, { rotate: 'y -90deg' }]);
+    expect(parent.style.perspective).not.toBe('');
+    animate.mock.results[0].value.onfinish!();
+    expect(face.isConnected).toBe(false);
+    expect(parent.style.perspective).toBe('');
+  });
+
+  it('tidies up when the turn is cut short', () => {
+    const { parent, el } = page();
+    const face = document.createElement('div');
+    face.animate = vi.fn() as unknown as typeof face.animate;
+    turnCube(el, face, -1)();
+    expect(face.isConnected).toBe(false);
+    expect(parent.style.perspective).toBe('');
+  });
+});
