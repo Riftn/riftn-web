@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { JACKPOT_PATH, useShelfJackpot, type ShelfJackpot } from "@/lib/jackpot-shelf";
 import { tvPath, useShelfTv, type ShelfTv } from "@/lib/shelf-tv";
 import { rankActivity, RIFTN_ACCOUNT, type Extra } from "./activity";
 import { useNavigate } from "react-router-dom";
@@ -44,7 +43,7 @@ function useQuietMoment(hurry: boolean) {
   return quiet;
 }
 
-export function useExtraActivity(viewer: string, enabled: boolean, hurry = false): { rows: Extra[]; jackpot: ShelfJackpot | null; openJackpot: () => void; tv: ShelfTv | null; openTv: () => void; openRow: (row: Extra) => void; loading: boolean } {
+export function useExtraActivity(viewer: string, enabled: boolean, hurry = false): { rows: Extra[]; tv: ShelfTv | null; openTv: () => void; openRow: (row: Extra) => void; loading: boolean } {
   const kids = useKidsModeLock();
   const visible = useHomePostFilter();
   const active = enabled && !kids;
@@ -65,7 +64,6 @@ export function useExtraActivity(viewer: string, enabled: boolean, hurry = false
     ...options, queryKey: ["shelf-official", viewer],
     queryFn: async () => (await searchNFTs({ creator_id: RIFTN_ACCOUNT, sortMode: "new", unit: 4 })).data,
   });
-  const { jackpot, loading: jackpotLoading } = useShelfJackpot(active && quiet);
   const tv = useShelfTv(active && quiet);
   const events = useEvents(null, "upcoming", active && quiet);
   // Up to 200 lives are read here, so only new data (or a new minute, which
@@ -131,5 +129,5 @@ export function useExtraActivity(viewer: string, enabled: boolean, hurry = false
     const same = rows.find(({ kind, id }) => kind === row.kind && id === row.id);
     if (same) same.open(); else if (row.path) navigate(row.path);
   };
-  return { rows, openRow, jackpot, openJackpot: () => navigate(JACKPOT_PATH), tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, loading: active && (!quiet || spacesLoading || live.isLoading || market.isLoading || events.isLoading || official.isLoading || jackpotLoading || !tv) };
+  return { rows, openRow, tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, loading: active && (!quiet || spacesLoading || live.isLoading || market.isLoading || events.isLoading || official.isLoading || !tv) };
 }

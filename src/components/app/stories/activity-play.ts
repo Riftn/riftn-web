@@ -22,7 +22,6 @@ export type ActivityShow =
   | { type: 'replay'; url: string; views?: number | null }
   | { type: 'mint'; postId: string; price?: string | null; image?: string | null; nft?: { chainId: number; contract: string; tokenId: string } }
   | { type: 'event'; eventId: string; at?: string; place?: string | null; going?: number }
-  | { type: 'jackpot' }
   | { type: 'tv'; url: string }
   | { type: 'post'; text?: string | null; video?: string | null; views?: number | null };
 
@@ -65,7 +64,7 @@ export interface ActivityPlay {
 }
 
 export const ACTIVITY_ID = 'activity:';
-const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay', 'jackpot', 'tv']);
+const LONG = new Set<ActivityKind>(['stream', 'stage', 'lobby', 'replay', 'tv']);
 
 export function activityItem(author: StoryAuthor, key: string, at: string | null | undefined, cover: string | null | undefined, play: ActivityPlay): StoryItem {
   return {
@@ -110,7 +109,7 @@ export function hideLabel(kind: ActivityKind, t: TFunction, show?: ActivityShow)
     case 'mint': return t('stories.play.hideMint', { defaultValue: 'Hide mint' });
     case 'event': return t('stories.play.hideEvent', { defaultValue: 'Hide event' });
     case 'year': return t('year.hide', { defaultValue: 'Hide your year' });
-    case 'jackpot': case 'tv': return t('notes.hide', { defaultValue: 'Hide' });
+    case 'tv': return t('notes.hide', { defaultValue: 'Hide' });
     case 'post': return t('stories.play.hidePost', { defaultValue: 'Hide post' });
   }
 }

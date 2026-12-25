@@ -8,9 +8,9 @@ import { useStoriesStore } from '@/store/storiesStore';
 import { markActivityViewed } from '@/lib/activity-viewed';
 import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@/lib/activity-shelf-preferences';
 
-vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, jackpot: prefs.jackpot, openJackpot: vi.fn(), tv: prefs.tv, openTv: vi.fn(), loading: false }) }));
+vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, tv: prefs.tv, openTv: vi.fn(), loading: false }) }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [], useGameLobbiesLoading: () => false }));
-const prefs = vi.hoisted(() => ({ storiesEnabled: true, fetching: false, hiddenBadge: false, extra: 0, rows: [] as unknown[], jackpot: null as unknown, tv: null as unknown, ownStory: false, onAir: false }));
+const prefs = vi.hoisted(() => ({ storiesEnabled: true, fetching: false, hiddenBadge: false, extra: 0, rows: [] as unknown[], tv: null as unknown, ownStory: false, onAir: false }));
 const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
@@ -51,6 +51,25 @@ vi.mock('@/hooks/use-story-shelf', () => ({
 // The context menu is code-split; load it once so the first menu test does not
 // race a cold import against findByRole's one-second wait on slow machines.
 beforeAll(() => import('./ActivityShelfMenu'));
+
+it('draws the first row of a visit in once, then leaves the plain tiles', () => {
+  vi.useFakeTimers();
+  try {
+    const first = render(<StoryShelf />);
+    const drawn = () => document.querySelectorAll('[data-story-tile][data-paint]');
+    act(() => { vi.advanceTimersByTime(1200); });
+    expect(drawn().length).toBeGreaterThan(0);
+    expect((drawn()[1] as HTMLElement).style.getPropertyValue('--st-i')).toBe('1');
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(drawn()).toHaveLength(0);
+    first.unmount();
+    // Coming back to Home shows it at once.
+    render(<StoryShelf />).unmount();
+    expect(drawn()).toHaveLength(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});
 
 it('keeps names and word tags up to six on phones, then faces only with Create kept', () => {
   prefs.storiesEnabled = true;
@@ -306,24 +325,6 @@ it('shows your own live as your tile, with your Moments behind it', () => {
   } finally {
     prefs.ownStory = false;
     prefs.onAir = false;
-  }
-});
-
-it('shows the jackpot after what is on air: the prize and the clock, then who won', () => {
-  const open = { phase: 'open', prize: 49000, players: 49, drawAt: new Date(Date.now() + 22.5 * 36e5).toISOString() };
-  prefs.jackpot = open;
-  try {
-    const view = render(<StoryShelf />);
-    const tile = () => view.container.querySelector('[data-activity="jackpot"]');
-    expect(tile()).toHaveTextContent('49,000 tokens');
-    expect(tile()).toHaveTextContent('in 22h');
-    prefs.jackpot = { ...open, phase: 'won', winner: { address: '0x1', username: 'lucky', displayName: 'Lucky' } };
-    view.rerender(<StoryShelf />);
-    expect(tile()).toHaveTextContent('Lucky');
-    expect(tile()).toHaveTextContent('49,000');
-    expect(tile()).not.toHaveTextContent('in ');
-  } finally {
-    prefs.jackpot = null;
   }
 });
 
