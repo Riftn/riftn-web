@@ -36,6 +36,7 @@ import {
 } from '@/lib/api/dehub/games';
 import { getMyPet } from '@/lib/api/dehub/stream-pet';
 import { personName, personHandle } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 const PAGE_URL = 'https://riftn.com/arcade/streamwich';
 const OG_IMAGE = 'https://riftn.com/og/arcade-streamwich.jpg';
@@ -406,7 +407,9 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
             {board.map((row) => (
               <li key={row.player.address} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5" style={row.player.address === wallet ? { background: skin.field, boxShadow: `0 0 0 1px ${skin.accent}` } : undefined}>
                 <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums" style={{ color: skin.faint }}>{row.rank}</span>
-                <PlayerAvatar player={row.player} skin={skin} />
+                <ProfileFaceLink person={row.player} name={nameOf(row.player)}>
+                  <PlayerAvatar player={row.player} skin={skin} />
+                </ProfileFaceLink>
                 {row.player.username ? (
                   <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm hover:underline" style={{ color: skin.ink }}>{nameOf(row.player)}</Link>
                 ) : (

@@ -30,6 +30,7 @@ import {
   type GamePlayer, type PlayCoinState, type SillyMe, type SillyUpgradeKind,
 } from '@/lib/api/dehub/games';
 import { personName, personHandle } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 const MAX_TAPS_PER_SECOND = 15;
 const SYNC_MS = 3000;
@@ -379,7 +380,9 @@ function CoinGame({ symbol, wallet, data, onSignIn }: { symbol: string; wallet: 
               {data.leaderboard.map((row) => (
                 <li key={row.player.address} className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${row.player.address === wallet ? 'bg-white/10' : ''}`}>
                   <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums text-zinc-500">{row.rank}</span>
-                  <PlayerAvatar player={row.player} />
+                  <ProfileFaceLink person={row.player} name={nameOf(row.player)}>
+                    <PlayerAvatar player={row.player} />
+                  </ProfileFaceLink>
                   {row.player.username ? (
                     <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm text-white hover:underline">{nameOf(row.player)}</Link>
                   ) : (

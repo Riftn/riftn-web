@@ -9,6 +9,7 @@ import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { personName, personUsername } from '@/lib/person-name';
 import { profilePath } from '@/lib/profile-path';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 const SUB = 'text-[13px] leading-snug text-zinc-400';
 
@@ -18,10 +19,12 @@ function PersonRow({ person, detail }: { person: PremiumPerson; detail: string }
   const avatar = buildAvatarUrl(person.address, person.avatarImageUrl || undefined);
   return (
     <li className="flex items-center gap-3 border-t border-white/10 py-2.5 first:border-t-0">
-      <Avatar className="h-10 w-10 shrink-0">
-        {avatar ? <AvatarImage src={avatar} alt="" /> : null}
-        <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
-      </Avatar>
+      <ProfileFaceLink person={person} name={name}>
+        <Avatar className="h-10 w-10 shrink-0">
+          {avatar ? <AvatarImage src={avatar} alt="" /> : null}
+          <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+        </Avatar>
+      </ProfileFaceLink>
       <span className="min-w-0 flex-1">
         {username
           ? <Link to={profilePath(username)} className="block truncate text-sm font-semibold text-white">{name}</Link>

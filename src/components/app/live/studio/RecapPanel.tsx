@@ -18,6 +18,8 @@ import { formatDuration, getLastEndedStreamId, getStreamRecap, type StreamRecap 
 
 import { formatCount } from '@/lib/format-count';
 import { BroadcasterViewersSheet } from '../BroadcasterViewersSheet';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { personName } from '@/lib/person-name';
 interface Props {
   /** The creator's address, to find their last finished stream. */
   address: string | null | undefined;
@@ -137,7 +139,9 @@ export function RecapPanel({ address, streamId }: Props) {
                   {r.topTippers.map((p, i) => (
                     <li key={p.address} className="flex items-center gap-3 text-sm">
                       <span className="w-4 text-center text-zinc-500">{i + 1}</span>
-                      <img src={buildAvatarUrl(p.address, p.avatarImageUrl)} alt="" className="h-7 w-7 rounded-avatar object-cover" loading="lazy" />
+                      <ProfileFaceLink person={p} name={personName(p)}>
+                        <img src={buildAvatarUrl(p.address, p.avatarImageUrl)} alt="" className="h-7 w-7 rounded-avatar object-cover" loading="lazy" />
+                      </ProfileFaceLink>
                       <span className="min-w-0 flex-1 truncate text-white">{p.displayName || p.username || `${p.address.slice(0, 6)}…`}</span>
                       <span className="tabular-nums text-zinc-300">{`${whole(p.total)} ${tokenLabel()}`}</span>
                     </li>

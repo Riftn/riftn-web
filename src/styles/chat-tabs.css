@@ -20,6 +20,8 @@ html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] {
 /* Light themes: zinc-400 on white was 2.6:1. */
 html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] { --ct-idle: rgb(11 11 13 / 0.7); }
 html[data-theme='osaka'] [data-chat-tabs] { --ct-accent: #ff6fb5; }
+/* Winter: grey was lost over the northern lights, so closed tabs are pale ice blue. */
+html[data-theme='winter'] [data-chat-tabs] { --ct-idle: hsl(206 80% 90%); }
 
 /* A sideways row only moves sideways. The underline hangs a pixel below its tab,
    which was enough to let a finger drag the whole row up and down. */

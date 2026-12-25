@@ -16,6 +16,7 @@ import { formatCount } from '@/lib/format-count';
 import { personHandle, someone } from '@/lib/person-name';
 import { EventTranslateControl, useEventTranslation } from './EventTranslation';
 import { GeneratedEventCover } from './GeneratedEventCover';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 export function NextEventHero({ event, onOpen, onStarted }: {
   event: CommunityEvent;
@@ -71,10 +72,12 @@ export function NextEventHero({ event, onOpen, onStarted }: {
               {faces.map((face, i) => {
                 const name = personHandle({ username: face.username }, someone());
                 return (
-                  <Avatar key={face.address} className={`h-7 w-7 ${i ? '-ms-1' : ''}`} style={{ zIndex: faces.length - i }} title={name}>
-                    <AvatarImage src={face.avatarUrl} alt="" className="object-cover" />
-                    <AvatarFallback className="bg-zinc-700 text-[10px] text-white">{name.replace('@', '').charAt(0).toUpperCase()}</AvatarFallback>
-                  </Avatar>
+                  <ProfileFaceLink key={face.address} person={face} name={name}>
+                    <Avatar className={`h-7 w-7 ${i ? '-ms-1' : ''}`} style={{ zIndex: faces.length - i }} title={name}>
+                      <AvatarImage src={face.avatarUrl} alt="" className="object-cover" />
+                      <AvatarFallback className="bg-zinc-700 text-[10px] text-white">{name.replace('@', '').charAt(0).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                  </ProfileFaceLink>
                 );
               })}
             </span>

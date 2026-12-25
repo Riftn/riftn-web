@@ -31,6 +31,7 @@ import {
   type Debate, type DebateBoard, type DebateMatch, type DebateSide, type DebateVolunteer, type Me,
 } from '@/lib/debates';
 import { personHandle, someone } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 /** Two columns where the page is wide enough for them, one on phones. The form is the tall one, so it takes the second column. */
 const WIDE_PAIR = 'grid grid-cols-1 items-start gap-3 xl:grid-cols-2 xl:grid-rows-[auto_1fr] xl:[&>[data-debate-form]]:col-start-2 xl:[&>[data-debate-form]]:row-span-2 xl:[&>[data-debate-form]]:row-start-1';
@@ -163,7 +164,7 @@ function DebateCard({ debate, board, me, onAction, onChallenge, single }: {
         {debate.moderator ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[13px] font-semibold">{t('debates.moderators', { defaultValue: 'Moderators' })}</span>
-            {mods.slice(0, 8).map(p => <DebateFace key={p.wallet} person={p} size="h-7 w-7" />)}
+            {mods.slice(0, 8).map(p => <ProfileFaceLink key={p.wallet} person={{ username: p.username, address: p.wallet }} name={nameOf(p)}><DebateFace person={p} size="h-7 w-7" /></ProfileFaceLink>)}
             {mine?.side === 'mod' ? (
               <button type="button" data-kit-chip data-size="sm" data-active="true" onClick={() => onAction(m => setDebateSide(m, debate.id, null))}>
                 {t('debates.leaveModerate', { defaultValue: 'Moderating · Leave' })}
@@ -185,11 +186,15 @@ function DebateCard({ debate, board, me, onAction, onChallenge, single }: {
           return (
             <div key={match.id} className="flex flex-col gap-2 border-t pt-3" style={{ borderColor: 'var(--kit-hairline, rgb(255 255 255 / 0.1))' }} data-debate-match={match.id}>
               <div className="flex items-center gap-2">
-                <DebateFace person={a} size="h-7 w-7" />
+                <ProfileFaceLink person={{ username: a.username, address: a.wallet }} name={nameOf(a)}>
+                  <DebateFace person={a} size="h-7 w-7" />
+                </ProfileFaceLink>
                 <span className="min-w-0 truncate text-[13px] font-semibold">{nameOf(a)}</span>
                 <span className="shrink-0 text-[12px] opacity-70">{t('debates.vs', { defaultValue: 'vs' })}</span>
                 <span className="min-w-0 truncate text-[13px] font-semibold">{nameOf(b)}</span>
-                <DebateFace person={b} size="h-7 w-7" />
+                <ProfileFaceLink person={{ username: b.username, address: b.wallet }} name={nameOf(b)}>
+                  <DebateFace person={b} size="h-7 w-7" />
+                </ProfileFaceLink>
                 <span className="ml-auto shrink-0 text-[12px] font-semibold" data-live={label.state === 'live' || undefined}>{label.text}</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -379,7 +384,9 @@ export default function DebatesPage() {
                 return (
                   <div key={m.id} className="flex flex-col gap-2" data-debate-challenge={m.id}>
                     <div className="flex items-center gap-2">
-                      <DebateFace person={challenger} />
+                      <ProfileFaceLink person={{ username: challenger.username, address: challenger.wallet }} name={nameOf(challenger)}>
+                        <DebateFace person={challenger} />
+                      </ProfileFaceLink>
                       <p className="min-w-0 text-[13px] leading-snug">
                         {t('debates.challengedYou', { defaultValue: '{{name}} challenged you on “{{title}}”', name: nameOf(challenger), title: d?.title ?? '' })}
                       </p>
@@ -406,7 +413,9 @@ export default function DebatesPage() {
                   : { wallet: m.a_wallet, username: m.a_username, avatar: m.a_avatar };
                 return (
                   <div key={m.id} className="flex items-center gap-2">
-                    <DebateFace person={other} size="h-8 w-8" />
+                    <ProfileFaceLink person={{ username: other.username, address: other.wallet }} name={nameOf(other)}>
+                      <DebateFace person={other} size="h-8 w-8" />
+                    </ProfileFaceLink>
                     <p className="min-w-0 flex-1 truncate text-[13px]">
                       {t('debates.waitingFor', { defaultValue: 'Waiting for {{name}} · {{title}}', name: nameOf(other), title: d?.title ?? '' })}
                     </p>
