@@ -3,7 +3,7 @@ import { parse } from 'postcss';
 
 // Keep selectors, nested at-rules and relative URLs intact. A namespace or
 // import can affect a whole sheet, so leave those stylesheets in one piece.
-export function phoneStyles(css: string) {
+export function phoneStyles(css: string): { file: string; source: string }[] {
   if (css.length < 512 * 1024) return [];
   const { nodes } = parse(css);
   if (nodes.some(n => n.type === 'atrule' && /^(namespace|import|charset)$/i.test(n.name))) return [];
@@ -27,11 +27,15 @@ export function phoneStyles(css: string) {
 // Keep the full sheet as a disabled fallback in its original position.
 // Vite checks for the stylesheet URL when a route imports the entry. Without
 // the link, the route downloads and applies the entire cascade a second time.
-export function phoneStyleLoader(files: string[]) {
-  if (!files.length) return '';
+// `files` holds the parts for each look; every part is marked with its look
+// (`l.dataset.sheetLook`), see src/lib/theme-gated-styles.ts.
+export function phoneStyleLoader(files: Record<string, string[]>) {
+  const looks = Object.entries(files).filter(([, parts]) => parts.length);
+  if (!looks.length) return '';
   return [
-    'if(s.phoneWelcome==="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){',
-    'var parts=' + JSON.stringify(files.map(file => '/assets/' + file)) + ';',
+    'var parts=' + JSON.stringify(Object.fromEntries(looks)) + '[s.theme];',
+    'if(parts&&s.phoneWelcome==="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){',
+    'parts=parts.map(function(f){return "/assets/"+f;});',
     'window.__mainCss=function(prepare){if(p)return p;',
     'parts.forEach(function(url){var a=d.createElement("link");a.rel="preload";a.as="style";a.crossOrigin="";a.href=url;d.head.appendChild(a);});',
     'var anchor=d.querySelector("style[data-critical]"),links=[];',
@@ -39,7 +43,7 @@ export function phoneStyleLoader(files: string[]) {
     'function insert(l){if(anchor)anchor.insertAdjacentElement("afterend",l);else d.head.appendChild(l);anchor=l;}',
     'var fallback=sheet(h);fallback.setAttribute("disabled","");insert(fallback);',
     'function attach(url){return new Promise(function(resolve,reject){',
-    'var l=sheet(url);l.media="not all";l.onload=resolve;l.onerror=reject;links.push(l);insert(l);});}',
+    'var l=sheet(url);l.media="not all";l.dataset.sheetLook=s.theme;l.onload=resolve;l.onerror=reject;links.push(l);insert(l);});}',
     'p=parts.reduce(function(ready,url){return ready.then(function(){return new Promise(function(next){setTimeout(next,0);});}).then(function(){return attach(url);});},Promise.resolve())',
     '.then(function(){return activate(links,prepare);},function(){links.forEach(function(l){l.remove();});',
     'return new Promise(function(done){fallback.onload=fallback.onerror=done;fallback.removeAttribute("disabled");});});',

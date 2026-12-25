@@ -11,6 +11,8 @@ import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
 import { POST_CARDS, sharedPartGroups } from "./src/build/feed-code-groups";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
+import { createHash } from "node:crypto";
+import { stylesForLook } from "./src/build/look-styles";
 import { compactBootHead } from "./src/build/boot-html";
 import { firstPostsPlugin } from "./src/build/first-posts-plugin";
 import { ENTRY_RECOVERY } from "./src/build/entry-recovery";
@@ -704,13 +706,13 @@ function indexClassAttributeSelectorsPlugin() {
  * frame comes late enough that a preloaded sheet always had.
  */
 function inlineCriticalCssPlugin() {
-  const phoneAssets = new Map<string, string>();
+  const lookAssets = new Map<string, string>();
   return {
     name: 'inline-critical-css',
     apply: 'build' as const,
     writeBundle(options: { dir?: string }) {
       const assets = path.join(options.dir || path.resolve(__dirname, 'dist'), 'assets');
-      for (const [file, source] of phoneAssets) writeFileSync(path.join(assets, file), source);
+      for (const [file, source] of lookAssets) writeFileSync(path.join(assets, file), source);
     },
     transformIndexHtml: {
       order: 'post' as const,
@@ -735,19 +737,32 @@ function inlineCriticalCssPlugin() {
           const wide: string = splitWideUtilities(root);
           if (/<\/style/i.test(wide)) throw new Error('unsafe inline stylesheet');
           const href = m[1];
-          const parts = phoneStyles(wide ? root.toString() : css);
-          for (const part of parts) phoneAssets.set(part.file, part.source);
+          // The full sheet ready made for each look below, and its parts for a
+          // phone's first visit.
+          const looks: Record<string, string> = {};
+          const phoneParts: Record<string, string[]> = {};
+          for (const theme of ['winter', 'system']) {
+            const source = stylesForLook(wide ? root.toString() : css, { 'data-theme': theme, 'data-system-tone': 'dark' });
+            const file = 'look-' + theme + '-' + createHash('sha256').update(source).digest('hex').slice(0, 16) + '.css';
+            const parts = phoneStyles(source);
+            for (const part of [{ file, source }, ...parts]) lookAssets.set(part.file, part.source);
+            looks[theme] = '/assets/' + file;
+            phoneParts[theme] = parts.map(part => part.file);
+          }
           const loader = [
             `<style data-critical>${critical}</style>`,
             '<script>(function(){var d=document,s=d.documentElement.dataset,h=' + JSON.stringify(href) + ',p;',
             'if((s.theme==="winter"||s.theme==="system")&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s)&&!("obsOverlay" in s)){',
             activateStyles,
-            phoneStyleLoader(parts.map(part => part.file)),
+            'var v=' + JSON.stringify(looks) + '[s.theme];',
+            phoneStyleLoader(phoneParts),
             // Reserve the first transfer for the inline welcome and its art.
-            'if(s.feedLoading!=="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=h;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
-            'window.__mainCss=function(prepare){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=h;l.setAttribute("data-main-css","");',
+            'if(s.feedLoading!=="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=v;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
+            'window.__mainCss=function(prepare){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=v;l.setAttribute("data-main-css","");l.dataset.sheetLook=s.theme;',
+            // Vite looks for the sheet under its own name before a route loads it again.
+            'var own=d.createElement("link");own.rel="stylesheet";own.crossOrigin="";own.href=h;own.setAttribute("disabled","");',
             'if(prepare){l.media="not all";l.fetchPriority="high";}',
-            'p=new Promise(function(r){l.onload=l.onerror=r;}).then(function(){if(prepare)return activate([l],prepare);retire([l]);});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);return p;};}',
+            'p=new Promise(function(r){l.onload=l.onerror=r;}).then(function(){if(prepare)return activate([l],prepare);retire([l]);});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);l.insertAdjacentElement("beforebegin",own);return p;};}',
             `else{d.write('<link rel="stylesheet" crossorigin href="'+h+'">');}})();</script>`,
             `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`,
           ].join('');
