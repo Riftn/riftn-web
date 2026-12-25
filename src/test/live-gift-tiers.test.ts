@@ -30,7 +30,7 @@ const MOBILE_LADDER: Array<[string, number, string]> = [
   ['chocolate', 10_000, 'Box of Chocolate'],
   ['heart', 1_000, 'Love Heart'],
   ['rocket', 900, 'Rockets'],
-  ['posy', 800, 'Bouquet'],
+  ['posy', 800, 'Butterfly'],
   ['clover', 700, 'Clovers'],
   ['planet', 600, 'Planets'],
   ['earth', 500, 'Earth'],
@@ -89,8 +89,9 @@ describe('live gift tiers', () => {
     expect(tierFromGift({ amount: 60_000, selectedTier: 'Something Else' }).key).toBe('crown');
   });
 
-  it('keeps the small bouquet apart from the big one', () => {
-    expect(tierFromGift({ amount: 800, selectedTier: 'Bouquet' }).key).toBe('posy');
+  it('still knows a butterfly sent while it was a small bouquet, apart from the big one', () => {
+    expect(tierFromGift({ selectedTier: 'Bouquet' }).key).toBe('posy');
+    expect(tierFromGift({ amount: 800, selectedTier: 'Butterfly' }).key).toBe('posy');
     expect(tierFromGift({ amount: 25_000, selectedTier: 'Bouquet of Flowers' }).key).toBe('bouquet');
   });
 

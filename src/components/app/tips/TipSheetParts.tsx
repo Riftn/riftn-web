@@ -20,7 +20,8 @@ import type { GiftTier } from '@/lib/live/gift-tiers';
 import { tipKeyPlace } from './tip-key-place';
 
 /** Each gift cut out whole on nothing, drawn from the same art the gift plays with. */
-const giftArt = (key: string) => `/gift-show/clear/${key}.webp`;
+/** Bump when a picture in /gift-show/clear changes, so nobody keeps the old one. */
+const giftArt = (key: string) => `/gift-show/clear/${key}.webp?v=2`;
 
 /** Their picture, or the letter tile every list of people draws for them. */
 export function TipFace({ name, address, avatarUrl, className }: { name?: string; address?: string; avatarUrl?: string | null; className?: string }) {

@@ -112,7 +112,7 @@ describe('the tip sheet, a step at a time', () => {
     // No name is written under a gift: the picture says what it is. A screen reader still hears it.
     expect(tile.textContent).toBe('10K');
     expect(tile.getAttribute('aria-label')).toBe('Box of Chocolate, 10K');
-    expect(tile.querySelector('img')!.getAttribute('src')).toBe('/gift-show/clear/chocolate.webp');
+    expect(tile.querySelector('img')!.getAttribute('src')).toBe('/gift-show/clear/chocolate.webp?v=2');
     expect(tile.querySelector('[data-gift-cost]')!.textContent).toBe('10K');
     expect(tile.querySelector('[data-gift-cost] img')).toBeTruthy();
     tap('[data-gift-tier="chocolate"]');
