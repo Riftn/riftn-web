@@ -1,3 +1,4 @@
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { cn } from '@/lib/utils';
 import '@/styles/home-skeleton.css';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
@@ -22,6 +23,7 @@ export function FeedCardSkeleton({ variant = 'video', first = false, className }
       )}
       aria-hidden="true"
     >
+      <CardFrost />
       {/* Measured from the real card (412px phone): 44px header row with a
           36px avatar, media straight after it, then a 12px gap, a 23px
           caption line, the 16px time/views row and the 25px action row. */}

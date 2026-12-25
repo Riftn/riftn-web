@@ -7,6 +7,7 @@
  * @module components/app/feeds/RelatedImagesFeed
  */
 
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useRef, useEffect, useCallback } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -121,6 +122,7 @@ function LatestImagesFeed({ currentPostId }: RelatedImagesFeedProps) {
       {/* Latest Images */}
       {images.map((img) => (
         <div key={img.id} data-feed-item className="rounded-xl bg-white/[0.03] p-3">
+          <CardFrost flush />
           <ImageCard post={img} />
         </div>
       ))}

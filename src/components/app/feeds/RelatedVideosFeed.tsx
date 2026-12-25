@@ -7,6 +7,7 @@
  * @module components/app/feeds/RelatedVideosFeed
  */
 
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useRef, useEffect, useCallback } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -146,6 +147,7 @@ function LatestVideosFeed({ currentVideoId, scrollContainerRef }: RelatedVideosF
         <FeedListCard key={video.id} entry={{ type: 'video', data: video }} />
       ) : (
         <div key={video.id} data-feed-item className="rounded-xl bg-white/[0.03] p-3">
+          <CardFrost flush />
           <VideoCard video={video} disableAutoplay />
         </div>
       ))}

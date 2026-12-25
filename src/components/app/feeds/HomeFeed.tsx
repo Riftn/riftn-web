@@ -10,6 +10,7 @@ import { FeedRepostedLine } from '@/components/app/cards/FeedRepostedLine';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
 import { renamedCategory } from '@/lib/category-names';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
 import { FeedPostBgSlot } from '@/components/app/feeds/FeedPostBgSlot';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -2144,7 +2145,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
             repostCount={item.type === 'post' ? (item.data as TextPost).stats?.reposts : (item.data as VideoItem | ImagePost).repostCount} />}
           {retained
             ? <RetainedPostSurface id={String(item.data.id)} frameProps={frameProps}>{card}</RetainedPostSurface>
-            : <div data-feed-root=""><div {...frameProps}>{card}</div></div>}
+            : <div data-feed-root=""><div {...frameProps}><CardFrost />{card}</div></div>}
         </BoostedPostContext.Provider>
       </WindowedFeedItem>
     );

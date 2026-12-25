@@ -10,6 +10,7 @@
  * related feed takes its place.
  */
 
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useDeHubUserContent, separateUserContent } from '@/hooks/use-dehub-profile';
@@ -36,6 +37,7 @@ function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
   if (posts[0]) {
     return (
       <div data-feed-item data-cinematic="post" className="rounded-xl bg-white/[0.03] p-3">
+        <CardFrost flush />
         <PostCard post={posts[0]} />
       </div>
     );
@@ -43,6 +45,7 @@ function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
   if (images[0]) {
     return (
       <div data-feed-item data-cinematic="image" className="rounded-xl bg-white/[0.03] p-3">
+        <CardFrost flush />
         <ImageCard post={images[0]} />
       </div>
     );
@@ -51,6 +54,7 @@ function FeedEntry({ item, index }: { item: UnifiedFeedItem; index: number }) {
   if (!video) return null;
   return (
     <div data-feed-item data-cinematic="video" className="rounded-xl bg-white/[0.03] p-3">
+      <CardFrost flush />
       <VideoCard video={video} disableAutoplay aboveFold={index < 2} />
     </div>
   );

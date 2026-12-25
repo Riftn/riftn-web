@@ -1,3 +1,4 @@
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -374,6 +375,7 @@ export function ProfileTabContent({
           <div className="space-y-3">
             {PROFILE_IMAGES.map((image) => (
               <div key={image.id} data-feed-item data-cinematic="image" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
+                <CardFrost />
                 <ImageCard post={image} />
               </div>
             ))}
@@ -399,6 +401,7 @@ export function ProfileTabContent({
                 className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3"
                 style={offscreenCardStyle('video', index)}
               >
+                <CardFrost />
                 <VideoCard video={video} aboveFold={index < 3} />
               </div>
             ))}
@@ -418,6 +421,7 @@ export function ProfileTabContent({
           <div className="space-y-3">
             {PROFILE_POSTS.map((post, index) => (
               <div key={post.id} data-feed-item data-cinematic="post" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={offscreenCardStyle('post', index)}>
+                <CardFrost />
                 <PostCard post={post} />
               </div>
             ))}
@@ -451,6 +455,7 @@ export function ProfileTabContent({
           <div className="space-y-3">
             {ALL_PROFILE_VIDEOS.map((track, index) => (
               <div key={track.id} data-feed-item data-cinematic="video" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={offscreenCardStyle('video', index)}>
+                <CardFrost />
                 <VideoCard video={track} aboveFold={index < 3} />
               </div>
             ))}
@@ -466,6 +471,7 @@ export function ProfileTabContent({
           <div className="space-y-3">
             {PROFILE_LIVE.map((stream, index) => (
               <div key={stream.id} data-feed-item data-cinematic="video" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={offscreenCardStyle('video', index)}>
+                <CardFrost />
                 <VideoCard video={stream} aboveFold={index < 3} />
               </div>
             ))}
@@ -601,6 +607,7 @@ function HomeTabPanel({
           : <VideoCard key={op.id} video={op.data as VideoItem} />;
         return (
           <div key={op.id} data-feed-item data-cinematic={op.type} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" {...(op.type === 'post' ? postBgHostProps(bgFor(op.id), op.id) : {})}>
+            <CardFrost />
             {op.type === 'post' && <PostBgLayer bg={bgFor(op.id)} seed={op.id} />}
             {card}
           </div>
@@ -624,6 +631,7 @@ function HomeTabPanel({
             style={offscreenCardStyle(item.type, index)}
             {...(isPlainTextItem(item) ? postBgHostProps(bgFor(item.data.id), item.data.id) : {})}
           >
+            <CardFrost />
             {isPlainTextItem(item) && <PostBgLayer bg={bgFor(item.data.id)} seed={item.data.id} />}
             {item.isPinned && (
               <div className="flex items-center gap-1.5 text-zinc-500 text-xs mb-2 pl-1">
@@ -762,6 +770,7 @@ function PostsTabPanel({
           const plain = !(item.data as TextPost).articleBody;
           return (
             <div key={item.data.id} data-feed-item data-cinematic="post" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={cvStyle} {...(plain ? postBgHostProps(bgFor(item.data.id), item.data.id) : {})}>
+              <CardFrost />
               {plain && <PostBgLayer bg={bgFor(item.data.id)} seed={item.data.id} />}
               <PostCard post={item.data as TextPost} />
             </div>
@@ -1325,6 +1334,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
           data-cinematic={item.type === 'video' ? 'video' : item.type === 'image' ? 'image' : 'post'}
           className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3"
         >
+          <CardFrost />
           {item.type === 'video' ? (
             <VideoCard video={item as VideoItem} />
           ) : item.type === 'image' ? (
@@ -1395,6 +1405,7 @@ function PinnedPostCard({ pin }: { pin: any }) {
 
   return (
     <div data-feed-item data-cinematic={postType === 'video' || postType === 'audio' || postType === 'feed-audio' ? 'video' : postType === 'image' || postType === 'feed-images' ? 'image' : 'post'} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
+      <CardFrost />
       {(postType === 'video' || postType === 'audio' || postType === 'feed-audio') ? (
         <VideoCard video={{
           id: String(post.tokenId), type: 'video', contentRating: post.contentRating,

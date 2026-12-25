@@ -1,4 +1,5 @@
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { topicLabel } from '@/lib/topic-label';
 import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
@@ -944,7 +945,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
                       <FeedListCard entry={{ type: 'video', data: video }} eager={index < 3} />
                     </Suspense>
                   ) : (
-                    <VideoCard video={video} />
+                    <><CardFrost /><VideoCard video={video} /></>
                   )}
                 </WindowedFeedItem>
               );
