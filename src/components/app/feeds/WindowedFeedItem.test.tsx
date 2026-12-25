@@ -262,6 +262,69 @@ describe('while the feed is moving', () => {
   });
 });
 
+// The feed is cut off under the bar at the top, and an observer reports a post
+// as gone the moment it slides under that cut, however wide its margin.
+describe('posts the reader has just passed', () => {
+  let scrollY = 0;
+  const tops = [-2080, -1400, -800, -200, 400];
+  const drawn = () => tops.map((_, i) => screen.getByTestId(`slot${i}`).dataset.feedMounted === 'true');
+  const place = (i: number) => {
+    const top = tops[i] - scrollY;
+    return { top, bottom: top + 520, height: 520 } as DOMRect;
+  };
+  const show = (eager: boolean) => {
+    render(<>{tops.map((_, i) => <WindowedFeedItem key={i} eager={eager} estimatedHeight={520} data-testid={`slot${i}`}><span>Card {i}</span></WindowedFeedItem>)}</>);
+    tops.forEach((_, i) => { screen.getByTestId(`slot${i}`).getBoundingClientRect = () => place(i); });
+  };
+  /** What the observer says: only posts with something left below the bar count. */
+  const observe = () => act(() => intersect(tops.map((_, i) => ({
+    target: screen.getByTestId(`slot${i}`), isIntersecting: place(i).bottom > 60, boundingClientRect: place(i),
+  }) as unknown as IntersectionObserverEntry), {} as IntersectionObserver));
+  const scrollTo = (y: number) => {
+    scrollY = y;
+    vi.stubGlobal('scrollY', y);
+    act(() => { document.dispatchEvent(new Event('scroll', { bubbles: true })); vi.advanceTimersByTime(20); });
+  };
+  beforeEach(() => { vi.useFakeTimers(); scrollY = 0; vi.stubGlobal('scrollY', 0); });
+  afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+  it('stay drawn, and go once they are well out of reach', () => {
+    show(true);
+    observe();
+    expect(drawn()).toEqual([true, true, true, true, true]);
+    scrollTo(400);
+    expect(drawn()).toEqual([false, true, true, true, true]);
+    scrollTo(1100);
+    expect(drawn()).toEqual([false, false, true, true, true]);
+  });
+
+  it('are drawn again on the way back up, before they reach the screen', () => {
+    show(true);
+    scrollTo(2600);
+    observe();
+    expect(drawn()).toEqual([false, false, false, false, false]);
+    scrollTo(1800);
+    act(() => { vi.advanceTimersByTime(3000); });
+    // The last two are 880 and 1,480px above the screen, the one before them 2,080px.
+    expect(drawn()).toEqual([false, false, false, true, true]);
+  });
+
+  it('are made ready when a list opens part of the way down', () => {
+    show(false);
+    observe();
+    act(() => { vi.advanceTimersByTime(6000); });
+    expect(drawn()).toEqual([true, true, true, true, true]);
+  });
+
+  it('are let go after a jump to the top leaves them far below', () => {
+    show(true);
+    observe();
+    scrollTo(-6000);
+    // The fourth never left the observer's sight, so that one is the observer's.
+    expect(drawn().slice(0, 3)).toEqual([false, false, false]);
+  });
+});
+
 describe('disliked feed cards', () => {
   it('fold away when the viewer dislikes the post, and stay gone on remount until undone', async () => {
     const { hideDislikedPost, restoreDislikedPost } = await import('@/lib/disliked-posts-store');

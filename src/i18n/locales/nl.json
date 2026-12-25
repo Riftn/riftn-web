@@ -6893,6 +6893,8 @@
     "bannedFromCommunity": "Je bent verbannen uit deze community",
     "newChat": {
       "channelRow": "Kanaal · {{formattedCount}} leden",
+      "group": "Groep",
+      "channel": "Kanaal",
       "groupRow": "Groep · {{formattedCount}} leden",
       "communityRow": "Community · {{formattedCount}} leden",
       "newChannel": "Nieuw kanaal",

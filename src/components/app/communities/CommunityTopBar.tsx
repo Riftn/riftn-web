@@ -32,7 +32,7 @@ import { storageImage, deviceWidth } from '@/lib/media-url';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { copyChatEmbedCode } from '@/lib/chat-embed-code';
-import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 import dehubCoin from '@/assets/dehub-coin.png';
 
 /*
@@ -146,7 +146,7 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
           <span data-community-topbar-name className="block truncate text-[15px] font-bold leading-tight text-white lg:text-lg">{community.name}</span>
           <span className="mt-0.5 block truncate text-xs text-zinc-400 lg:text-[13px]">
             {kindLabel && <>{kindLabel} · </>}
-            <RollingCount className="tabular-nums" value={community.member_count} format={formatCount} /> {t('communities.members')}
+            <RollingCount className="tabular-nums" value={community.member_count} format={(n) => memberCountLabel(t, n)} />
           </span>
         </span>
       </button>

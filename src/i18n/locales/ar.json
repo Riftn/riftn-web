@@ -6732,6 +6732,8 @@
     "bannedFromCommunity": "تم حظرك من هذه المجموعة",
     "newChat": {
       "channelRow": "قناة · {{formattedCount}} عضواً",
+      "group": "مجموعة",
+      "channel": "قناة",
       "groupRow": "مجموعة · {{formattedCount}} عضواً",
       "communityRow": "مجتمع · {{formattedCount}} عضواً",
       "newChannel": "قناة جديدة",

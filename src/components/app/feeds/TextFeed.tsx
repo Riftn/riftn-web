@@ -18,6 +18,7 @@ import { PostCard } from '@/components/app/cards/PostCard';
 import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
+import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
 import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
 import { FeedPostBgSlot } from '@/components/app/feeds/FeedPostBgSlot';
@@ -65,10 +66,13 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
     if (refreshKey > 0) refetch();
   }, [refreshKey, refetch]);
 
+  // The server now and then answers with nothing: ask again before saying so.
+  const { isAutoRetrying } = useAutoRetryFeed({ itemCount: posts.length, isLoading: feed.isLoading, isError: feed.isError, refetch });
+
   const holdPlace = useHoldFeedPlace();
   const loaderRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 600 });
 
-  if (feed.isLoading) return <FeedBodySkeleton words />;
+  if (feed.isLoading || isAutoRetrying) return <FeedBodySkeleton words />;
   if (!posts.length) {
     return (
       <AppState

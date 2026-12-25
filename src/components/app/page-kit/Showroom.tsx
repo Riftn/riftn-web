@@ -75,6 +75,8 @@ export interface ShowSlide {
 }
 
 const SLIDE_MS = 6000;
+/** The words wait this long for a slow first picture, then come in without it. */
+const PICTURE_WAIT_MS = 2500;
 
 /** The large picture. With more than one slide it moves on by itself until touched. */
 export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; label: string; onBroken?: (id: string) => void }) {
@@ -84,6 +86,14 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
   const startX = useRef<number | null>(null);
   const total = slides.length;
   const index = total ? picked % total : 0;
+  // The words come in with the first picture: one that turns out broken is
+  // skipped (onBroken), and its name must not have been on screen by then.
+  const [shown, setShown] = useState(!slides[0]?.picture);
+  useEffect(() => {
+    if (shown) return;
+    const id = window.setTimeout(() => setShown(true), PICTURE_WAIT_MS);
+    return () => window.clearTimeout(id);
+  }, [shown]);
   useEffect(() => {
     if (held || total < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = window.setInterval(() => { if (!document.hidden) setPicked((now) => now + 1); }, SLIDE_MS);
@@ -91,7 +101,7 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
   }, [held, total]);
   const pick = (next: number) => { setHeld(true); setPicked((next + total) % total); };
   return (
-    <section className="show-hero" data-on-media data-keep-dark aria-roledescription={total > 1 ? 'carousel' : undefined} aria-label={label}
+    <section className="show-hero" data-waiting={!shown || undefined} data-on-media data-keep-dark aria-roledescription={total > 1 ? 'carousel' : undefined} aria-label={label}
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHeld(true); }}
       onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHeld(false); }}
       onFocus={() => setHeld(true)}
@@ -108,7 +118,7 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
           {slide.picture && (
             <>
               <img className="show-glow" src={slide.picture} alt="" loading={at ? 'lazy' : 'eager'} />
-              <img className="show-picture" src={slide.picture} alt="" loading={at ? 'lazy' : 'eager'} onError={() => onBroken?.(slide.id)} />
+              <img className="show-picture" src={slide.picture} alt="" loading={at ? 'lazy' : 'eager'} onLoad={at ? undefined : () => setShown(true)} onError={() => onBroken?.(slide.id)} />
             </>
           )}
           <div className="show-words">{slide.content}</div>

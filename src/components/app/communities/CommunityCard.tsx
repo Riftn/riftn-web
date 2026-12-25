@@ -12,7 +12,7 @@ import { storageImage, deviceWidth } from '@/lib/media-url';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { isLightChoice } from '@/lib/theme-light';
 
-import { formatCount } from '@/lib/format-count';
+import { memberCountLabel } from '@/lib/member-count';
 interface CommunityCardProps {
   community: Community;
   isMember: boolean;
@@ -74,7 +74,7 @@ export const CommunityCard = walledRow(function CommunityCard({ community, isMem
           <DescriptionWithLinks text={description} singleLine className="text-xs text-white" />
         ) : null}
         <div className="flex items-center gap-3 mt-0.5">
-          <span className="text-white text-xs">{formatCount(community.member_count)} {t('communities.members')}</span>
+          <span className="text-white text-xs">{memberCountLabel(t, community.member_count)}</span>
           {isMember && (
             isOwner ? (
               <span className={`flex items-center gap-1 text-xs ${isLight ? 'text-amber-800' : 'text-amber-400/80'}`}>

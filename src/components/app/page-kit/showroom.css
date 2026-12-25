@@ -12,6 +12,9 @@
 .show-picture { position: absolute; inset: 0 0 auto; width: 100%; height: 92%; object-fit: cover; object-position: 50% 35%; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
 .show-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 34%, rgb(0 0 0 / 0.55) 62%, rgb(0 0 0 / 0.84)); }
 .show-words { position: absolute; z-index: 1; inset: auto 16px 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.show-words, .show-dots, .show-slide::after { transition: opacity 200ms ease-out; }
+.show-hero[data-waiting] { background: var(--skeleton-fill); }
+.show-hero[data-waiting] :is(.show-words, .show-dots), .show-hero[data-waiting] .show-slide::after { opacity: 0; pointer-events: none; }
 .show-words p { font-size: 14px; line-height: 1.4; color: rgb(255 255 255 / 0.9); }
 .show-words h2 { font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -1.2px; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 2px; }
 .show-words .show-price { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 700; color: #fff; }
@@ -71,7 +74,7 @@ html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero :is(
 html[data-theme='hazy']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero [data-kit-button='primary'] { background: linear-gradient(90deg, #a391fc, #f39bff) !important; color: #160c2b !important; }
 /* Dark System turns page buttons into plain words (legacy-open.css). On a picture they stay solid. */
 html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero [data-kit-button='primary'] { padding-inline: 18px; background: #fff !important; color: #111114 !important; }
-@media (prefers-reduced-motion: reduce) { .show-slide, .show-dots i, .show-art, .show-art > img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .show-slide, .show-slide::after, .show-words, .show-dots, .show-dots i, .show-art, .show-art > img { transition: none; } }
 html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero :is([data-kit-button='primary'], [data-im-button='primary']) :is(svg, svg *) { color: inherit !important; }
 /* The flat themes have no boxes, so sections line up with the picture. */
 html:is([data-theme='system'], [data-theme='minimal'], [data-theme='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-page [data-kit-section] { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }

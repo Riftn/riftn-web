@@ -12,7 +12,9 @@ import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { searchNFTs } from '@/lib/api/dehub';
+import { grownPage } from '@/lib/grown-page';
 import { mapNFTToVideoItem } from '@/hooks/use-dehub-feed';
+import { memoizeFeedRow } from '@/lib/memoize-feed-row';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { FeedListCard } from './FeedListCard';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
@@ -22,6 +24,9 @@ import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 
 const AD_POST_ID = '2008';
 const ITEMS_PER_PAGE = 10;
+
+/** Same row, same card props: a new page leaves the cards already there alone. */
+const toVideoItem = memoizeFeedRow(mapNFTToVideoItem);
 
 interface RelatedVideosFeedProps {
   /** Current video ID to exclude from the feed */
@@ -51,11 +56,12 @@ function LatestVideosFeed({ currentVideoId }: RelatedVideosFeedProps) {
   } = useInfiniteQuery({
     queryKey: ['related-videos-feed', currentVideoId],
     queryFn: async ({ pageParam = 0 }) => {
+      const asked = grownPage(pageParam + 1, ITEMS_PER_PAGE);
       const response = await searchNFTs({
         sortMode: 'new',
         status: 'all',
-        page: pageParam,
-        unit: ITEMS_PER_PAGE,
+        page: asked.page - 1,
+        unit: asked.limit,
       });
       
       const rawData = (response as any).result || response.data || [];
@@ -75,7 +81,7 @@ function LatestVideosFeed({ currentVideoId }: RelatedVideosFeedProps) {
       return {
         data: videos,
         page: pageParam,
-        hasMore: rawData.length >= ITEMS_PER_PAGE,
+        hasMore: rawData.length >= asked.limit,
       };
     },
     getNextPageParam: (lastPage) => {
@@ -90,7 +96,7 @@ function LatestVideosFeed({ currentVideoId }: RelatedVideosFeedProps) {
 
   // Flatten all pages into a single array
   const videos = data?.pages.flatMap((page) => 
-    page.data.map((nft: any, index: number) => mapNFTToVideoItem(nft, index))
+    page.data.map((nft: any, index: number) => toVideoItem(nft, index))
   ) || [];
 
   // Watched only once the first page is there: an end already in view before
