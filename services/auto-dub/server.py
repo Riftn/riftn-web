@@ -3,11 +3,12 @@ import hmac
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
-from threading import BoundedSemaphore, Lock
+from threading import BoundedSemaphore, Condition, Lock
 
 from fastapi import FastAPI, Header, HTTPException
 
 import clips
+import handler as dubs
 import live_clips
 from handler import handler
 
@@ -35,6 +36,28 @@ clip_executor = ThreadPoolExecutor(max_workers=1)
 # clipped would have moved on by the time its turn came.
 live_clip_slots = {"grab": BoundedSemaphore(8), "render": BoundedSemaphore(6)}
 live_clip_executors = {"grab": ThreadPoolExecutor(max_workers=3), "render": ThreadPoolExecutor(max_workers=2)}
+# Dubs and clips share one CPU allowance, and a dub uses all of it for many
+# minutes: a 30 second clip took nearly three minutes next to one. Someone is
+# watching a clip being cut and nobody is watching a dub, so the dub waits
+# between lines, but never longer than this for one line.
+DUB_WAIT_S = 300
+cutting = 0
+cutting_changed = Condition()
+
+
+def cut_count(change: int) -> None:
+    global cutting
+    with cutting_changed:
+        cutting += change
+        cutting_changed.notify_all()
+
+
+def let_clips_finish() -> None:
+    with cutting_changed:
+        cutting_changed.wait_for(lambda: cutting == 0, timeout=DUB_WAIT_S)
+
+
+dubs.before_line = let_clips_finish
 
 
 @app.get("/")
@@ -65,9 +88,14 @@ def run(job):
 
 
 def run_live_clip(job):
+    waited_on = job["kind"] == "render"
+    if waited_on:
+        cut_count(1)
     try:
         live_clips.handler(job)
     finally:
+        if waited_on:
+            cut_count(-1)
         live_clip_slots[job["kind"]].release()
 
 
