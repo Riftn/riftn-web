@@ -1,0 +1,121 @@
+# file | headline | line under it | address shown | art
+# Needs: pip install playwright pillow (set CHROME to a Chromium binary if playwright has none).
+# art: a brand-kit icon name, or a picture: path@focusX,focusY (percent, full bleed), path#x,y,w,h (crop in a frame), path# (whole, in a frame), path~ (soft edges)
+accounts | Buy an account | Handle, posts, followers and badge, all in one | accounts | wallet
+admin-manual | The moderator handbook | The exact rules our moderators work to | admin-manual | shield
+ads | Ads that reach real people | Set a budget, pick who sees it, go live | ads | megaphone
+affiliate | Earn 20% from every invite | Share your link and get paid when they spend | affiliate | gift
+agents | Agents that post for you | Build one, set its style, let it run | agents | sparkles-duo
+apk | Skip the app stores | Get the newest Android build straight from us | apk | rocket
+apps-dev | Build a mini app | One script tag. Sign-in and sharing included. | apps/dev | chain
+apps | Apps inside Riftn | Games and tools anyone can build and open | apps | folder-star
+arcade | Free games. No download. | Shooters, chess, puzzles and more in your browser | arcade | gamepad
+assistant | Ask it anything | Chat, make pictures and get things done on Riftn | assistant | sparkle
+blog | News and guides | What we shipped, and how to use it | blog | megaphone
+bridge | Move tokens across chains | Between Base and BNB Chain | bridge | chain
+build | Build Riftn by talking to it | Post an idea. Vote on others. Watch it ship. | build | thumbs-up
+builder | Describe an app. Get an app. | Make it in chat and share the link | builder | pickaxe
+buy | Buy tokens | Pay with crypto, straight to your balance | buy | card
+chat | Your chats, full screen | Every conversation in one window | chat | tools/share-cards/art/chat.jpg~
+cinema | Where can I watch it? | Stream, rent or buy prices in 140+ countries | cinema | play
+communities | Find your people | Join a community or start your own | communities | handshake
+compare | How Riftn compares | Side by side with YouTube, X, Twitch and more | compare | chart-pie
+connect-chatgpt | Use Riftn in ChatGPT | Browse posts, look up people, see what's trending | connect/chatgpt | sparkles-duo
+connect-claude | Use Riftn in Claude | Browse posts, look up people, see what's trending | connect/claude | sparkles-duo
+connect | Connect your AI assistant | Post, reply and follow from the tools you use | connect | chain
+converter | Bring any video over | Paste a link from YouTube, TikTok, X and more | converter | play
+creator | Make it in Creator Studio | Images, video, audio and 3D in one place | creator | camera
+creators | Become a creator | Publish, go live and get paid by your audience | creators | camera
+dao | The community treasury | See the balance and who put in | dao | vault
+debates | Pick a side | Find someone to argue the other one, live | debates | mic
+depin | Power the network | Share spare storage and bandwidth to host media | depin | src/assets/depin-edge-network.webp@70,60
+dex | Trade at your price | Set a buy or sell order and let it fill | dex | chart-pie
+docs-advertising | How ads work here | Real views, with creators sharing the revenue | docs/advertising | megaphone
+docs-brand-assets | Logos and downloads | Official Riftn artwork, ready to use | docs/brand-assets | folder-star
+docs-brand-guidelines | Brand guidelines | How to use the logo, colours and type | docs/brand-guidelines | star
+docs-contact | Get in touch | Support, partnerships and press | docs/contact | megaphone
+docs-dapps | Everything Riftn does | Streaming, feed, messages, communities, wallet | docs/dapps | globe
+docs-developers | Build on Riftn | Mini apps, sign-in, payments and the API | docs/developers | rocket
+docs-donate | Support Riftn | Help build social media that users own | docs/donate | gift
+docs-faq | Questions, answered | The quick answers people ask for most | docs/faq | sparkle
+docs-featured-in | Riftn in the press | Where we have been featured | docs/featured-in | star
+docs-games | Riftn games | The Arcade and Last Chad Standing | docs/games | gamepad
+docs-overview | What is Riftn? | Open source social media, owned by its users | docs/overview | globe
+docs-privacy | Your privacy | What we keep, what we don't, and why | docs/privacy | vault
+docs-roadmap | What's coming next | What has shipped and what we are building | docs/roadmap | rocket-2
+docs-security | Security at Riftn | Audits, and how to report a problem | docs/security | shield
+docs-team | Meet the team | The people building Riftn | docs/team | handshake
+docs-terms-of-service | Terms of service | The rules for accounts and posting | docs/terms-of-service | shield
+docs-terms | Legal disclaimer | The risks and conditions to know about | docs/terms | shield
+docs-token-bridge | The legacy bridge | For older tokens on Base and BNB Chain | docs/token/bridge | chain
+docs-token-economics | Token supply | How many there are and who holds them | docs/token/economics | chart-pie
+docs-token-governance | How voting works | Proposals, vote weight and what passes | docs/token/governance | handshake
+docs-token-overview | Tokens, explained | What your balance can do on Riftn | docs/token/overview | vault
+docs-token-stake | How staking works | Rewards, badges and what you unlock | docs/token/stake | vault
+docs-token-utility | What tokens are for | Tips, unlocks and rewards | docs/token/utility | star
+docs-token-where-to-buy | Token launch status | Where things stand, and what to watch out for | docs/token/where-to-buy | clock
+docs | The Riftn docs | Guides to every part of the platform | docs | folder-star
+download | Get Riftn on everything | Windows, Mac, Linux, Android and iPhone | download | rocket
+editor | Edit video in your browser | Cut, trim, add effects and publish | editor | camera
+events | See what's on | Meetups and live events from the community | app/events | calendar
+explore | See what's trending | Creators, videos, music and lives right now | explore | globe
+feedbuilder | Build your own feed | Say what you want to see, in your own words | feedbuilder | sparkle
+files | Your files, backed up | Store them and share with a link | app/files | folder-star
+filters | Make your own filter | For Moments and video calls. Share the link. | filters | tools/share-cards/art/filters.jpg~
+fractions | Own a piece of a post | Buy and sell shares of videos, music and art | fractions | chart-pie
+glossary | What does this button do? | Every icon and feature, explained | glossary | folder-star
+governance | You get a vote | Decide what happens next on Riftn | governance | handshake
+guide | The visual guide | See every screen and how it works | guide | play
+guides-best-decentralized-social-media | The best decentralized social media | Compared for 2026 | guides | globe
+guides-best-decentralized-streaming-apps | The best decentralized streaming apps | Compared for 2026 | guides | play
+guides-best-web3-social-media-dapps | The best web3 social apps | Ranked for 2026 | guides | star
+images | Photos and art | The newest pictures from creators on Riftn | images | camera
+jackpot | Christmas Jackpot | One winner takes it all | jackpot | gift
+jobs | Come and work with us | See the open roles | jobs | suitcase
+launchpad | Launch your business | Browse live launches or start your own | launchpad | rocket
+leaderboard | Who's on top? | Top creators, tippers and holders | leaderboard | star
+link | Sign in on your TV | Type the code from your screen. That's it. | link | play
+live-studio | Make your stream look pro | Alerts, goals and overlays for your lives | live-studio | camera
+migrate-youtube | Bring your whole channel | YouTube, TikTok, Vimeo, SoundCloud and more | migrate-youtube | suitcase
+moderation | Moderated by the community | See every ban, every vote and every appeal | moderation | handshake
+music-binary-metal | Turn words into metal | Type anything and hear the riff | music/binary-metal | tools/share-cards/art/music-binary-metal.jpg#
+music | Music on Riftn | Songs, live radio and music videos | music | mic
+nftmarket | The NFT market | Live floors, offers and sales | nftmarket | chart-pie
+nfts | Buy and sell NFTs | Listed by creators and collectors | nfts | star
+packs | Emoji, stickers and GIFs | Packs made by the community. Add them in a tap. | packs | thumbs-up
+podcasters | Grow your podcast | Post episodes, talk live and get paid | podcasters | mic
+premium | Riftn Extra | No ads, a blue tick and more reach | premium | star
+pricing | Creator Studio plans | Pick the one that fits how much you make | pricing | card
+raffle | Win real prizes | Earn entries by taking part | raffle | gift
+shorts | Shorts | Quick videos, one swipe at a time | shorts | camera
+square | Walk into the square | Step up, turn your camera on and speak as a giant | square | public/square/door.webp@72,50
+stages | Talk live on Stages | Join an audio room or open your own | stages | mic
+stake | Stake your tokens | Earn a share of the reward pool | stake | vault
+stats | Riftn, in live numbers | Visitors, members, money in and money out | stats | chart-pie
+stores | Shop from creators | Art, merch, downloads and services | stores | suitcase
+superpowers | Use your SuperPowers | Your badge gives you boosts every two weeks | superpowers | megaphone
+top-100 | Live prices | Stocks, gold, oil and crypto in one list | top-100 | wallet
+tv-app | Riftn on your TV | Android TV, Google TV and Fire TV | tv-app | play
+tv | Free live TV | Channels from around the world. No subscription. | tv | play
+usernames | Get the name you want | Buy and sell Riftn usernames | usernames | handshake
+videos | Watch on Riftn | The newest videos from creators | videos | play
+work | Get paid for small jobs | Pick up a bounty or post your own | work | pickaxe
+arcade-chestard | Chestard | Roll the die, drop the checker, clear the row | arcade/chestard | tools/share-cards/art/arcade-chestard.jpg#
+arcade-claude-of-duty | Riftoff | A first-person shooter in your browser | arcade | public/arcade/claude-of-duty.webp@62,50
+arcade-correspondence-chess | Chess by post | Take up to a week for every move | arcade/correspondence-chess | tools/share-cards/art/arcade-correspondence-chess.jpg#
+arcade-faultline | Faultline | Join four crystals and set off a chain | arcade/faultline | tools/share-cards/art/arcade-faultline.jpg#
+arcade-gods-eye | God's Eye | Explore a live 3D map of the world | arcade/gods-eye | public/arcade/gods-eye.jpg@50,50
+arcade-gratitude | Gratitude Pen Pals | Take turns. No repeats. Don't miss yours. | arcade/gratitude | tools/share-cards/art/arcade-gratitude.jpg#
+arcade-jungle-trail | Jungle Trail | Walk through a rainforest. No score, no timer. | arcade/jungle-trail | public/arcade/jungle-trail.webp@60,50
+arcade-love-lock-bridge | Love Lock Bridge | Write a message and leave your lock | arcade/love-lock-bridge | public/arcade/love-lock-bridge.webp#420,60,604,520
+arcade-okey | Okey 101 | Open a table. Bots fill the empty seats. | arcade/okey | tools/share-cards/art/arcade-okey.jpg#
+arcade-playcoins | PlayCoins | Make your own play coin and send it to friends | arcade/playcoins | tools/share-cards/art/arcade-playcoins.jpg#
+arcade-sillycoin | SillyCoin | Tap to mine. Send coins to friends. | arcade/sillycoin | tools/share-cards/art/arcade-sillycoin.jpg#
+arcade-spend | SPEND! | Roll the die and spend it all | arcade/spend | tools/share-cards/art/arcade-spend.jpg#
+arcade-splurge | Splurge | You have a budget. What would you buy? | arcade/splurge | public/arcade/splurge.webp#40,40,1120,550
+arcade-streamwich | StreamWich | Earn a coin every second you stream | arcade/streamwich | tools/share-cards/art/arcade-streamwich.jpg#
+arcade-street-slayer | Street Slayer | Three fighters, one neon street, one boss | arcade/street-slayer | public/arcade/street-slayer.webp#200,130,900,580
+home | Social media owned by its users | Posts, video, lives, music and chat | / | globe
+fallback |  | Social media owned by its users |  | 
+riftn-share |  | Social media owned by its users |  | 
+invite | You’re invited to Riftn | Posts, video, lives, music and chat, owned by the people who use it | / | handshake
