@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { MonitorPlay, Radio } from 'lucide-react';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { OriginalVideoRow } from '@/components/app/page-kit/OriginalVideoRow';
 import { SEOHead } from '@/components/SEOHead';
 import { getNFTInfo } from '@/lib/api/dehub';
@@ -117,9 +118,11 @@ export default function PostReactionsPage() {
           )}
         </PageSection>
         {reactions.hasNextPage && (
-          <KitButton variant="quiet" disabled={reactions.isFetchingNextPage} onClick={() => void reactions.fetchNextPage()}>
-            {t('reactions.more', 'Show more')}
-          </KitButton>
+          <LoadsAhead onReach={reactions.fetchNextPage} busy={reactions.isFetchingNextPage || reactions.isFetchNextPageError}>
+            <KitButton variant="quiet" disabled={reactions.isFetchingNextPage} onClick={() => void reactions.fetchNextPage()}>
+              {t('reactions.more', 'Show more')}
+            </KitButton>
+          </LoadsAhead>
         )}
       </PageBody>
     </main>

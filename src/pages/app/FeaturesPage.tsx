@@ -22,8 +22,9 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { lazy, Suspense, useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { lazy, startTransition, Suspense, useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import type { MutableRefObject } from 'react';
 import { useFormDraft } from '@/hooks/use-form-draft';
 import { useTranslation as useI18n } from 'react-i18next';
@@ -1138,7 +1139,7 @@ function FeatureSkeletons({ count = 4 }: { count?: number }) {
 // Infinite Scroll Sentinel
 // ──────────────────────────────────────────────────
 function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () => unknown; isFetching: boolean }) {
-  const ref = useNextPageAhead({ hasNextPage: true, isFetchingNextPage: isFetching, fetchNextPage: onIntersect, near: 200 });
+  const ref = useNextPageAhead({ hasNextPage: true, isFetchingNextPage: isFetching, fetchNextPage: onIntersect, near: 1200 });
 
   return (
     <div ref={ref} className="flex justify-center py-4">
@@ -1312,7 +1313,7 @@ function BuildBoard() {
     }
   }, [searchParams, setSearchParams, handleSubmitClick, navigate, pathname, hash, state]);
 
-  const { data: featuresData, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
+  const { data: featuresData, isLoading, isLoadingError: isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
   const { data: privateData } = usePrivateFeatureRequests();
   const allFeatures = useMemo(() => featuresData?.pages.flat() ?? [], [featuresData]);
   const { data: shippedFeatures, isLoading: isLoadingShipped, isLoadingError: isShippedLoadError, refetch: refetchShipped } = useShippedFeatures(authorWallet);
@@ -1455,7 +1456,8 @@ function BuildBoard() {
   if (focusedId && focusedRequest) authorWallets.push(focusedRequest.author_wallet_address);
   if (savedOnly) authorWallets.push(...visibleSaved.map(row => row.author_wallet_address));
   const { profiles: authorProfiles, waiting: nameWaiting } = useWalletProfilesState(authorWallets);
-  const showMoreShipped = useCallback(() => setShippedLimit((limit) => limit + SHIPPED_PAGE_SIZE), []);
+  // Drawn in slices, so the page keeps scrolling while the cards are added.
+  const showMoreShipped = useCallback(() => startTransition(() => setShippedLimit((limit) => limit + SHIPPED_PAGE_SIZE)), []);
 
   // Bring the pinned card into view once it has actually rendered. Scrolling on
   // the id alone would fire before the row exists on a cold load.
@@ -2024,9 +2026,11 @@ function BuildBoard() {
                 </SharedTranslationProvider>
               ))}
               {renderedShipped.length < visibleShipped.length && (
-                <Button type="button" variant="outline" className="w-full" onClick={showMoreShipped}>
-                  {t('common.loadMore')}
-                </Button>
+                <LoadsAhead onReach={showMoreShipped} shown={renderedShipped.length}>
+                  <Button type="button" variant="outline" className="w-full" onClick={showMoreShipped}>
+                    {t('common.loadMore')}
+                  </Button>
+                </LoadsAhead>
               )}
             </div>
           ) : (

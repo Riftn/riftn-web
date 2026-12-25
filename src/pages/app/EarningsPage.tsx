@@ -15,6 +15,7 @@
  */
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { EarningsComparison } from '@/components/app/command-centre/EarningsComparison';
 import { EngagementChart } from '@/components/app/command-centre/EngagementChart';
 import { StatsBar } from '@/components/app/command-centre/StatsBar';
@@ -761,7 +762,7 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
       </div>
       {list.isLoading ? (
         <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
-      ) : list.isError ? (
+      ) : list.isLoadingError ? (
         <div className="px-4 pb-4"><KitButton variant="quiet" onClick={() => void list.refetch()}>{t('common.retry', 'Retry')}</KitButton></div>
       ) : items.length ? (
         <ul className="mt-2 flex flex-col">{items.map((tx) => <TxRow key={tx.id} tx={tx} />)}</ul>
@@ -769,11 +770,11 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
         <p className="px-4 py-8 text-center text-[13px] text-zinc-400">{t('earnings.txEmpty', 'No payments match.')}</p>
       )}
       {list.hasNextPage ? (
-        <div className="px-4 pb-4 pt-2">
+        <LoadsAhead className="px-4 pb-4 pt-2" onReach={list.fetchNextPage} busy={list.isFetchingNextPage || list.isFetchNextPageError}>
           <KitButton variant="quiet" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
             {t('earnings.loadMore', 'Load more')}
           </KitButton>
-        </div>
+        </LoadsAhead>
       ) : <div className="h-2" />}
     </PageSection>
   );

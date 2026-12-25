@@ -10,6 +10,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Columns2 } from 'lucide-react';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { OriginalVideoRow } from '@/components/app/page-kit/OriginalVideoRow';
 import { PersonName } from '@/components/app/person/PersonName';
 import { SEOHead } from '@/components/SEOHead';
@@ -108,9 +109,11 @@ export default function DuetsPage() {
           )}
         </PageSection>
         {duets.hasNextPage && (
-          <KitButton variant="quiet" onClick={() => void duets.fetchNextPage()} disabled={duets.isFetchingNextPage}>
-            {t('duet.loadMore', 'Load more')}
-          </KitButton>
+          <LoadsAhead className="flex flex-col" onReach={duets.fetchNextPage} busy={duets.isFetchingNextPage || duets.isFetchNextPageError}>
+            <KitButton variant="quiet" onClick={() => void duets.fetchNextPage()} disabled={duets.isFetchingNextPage}>
+              {t('duet.loadMore', 'Load more')}
+            </KitButton>
+          </LoadsAhead>
         )}
       </PageBody>
     </div>

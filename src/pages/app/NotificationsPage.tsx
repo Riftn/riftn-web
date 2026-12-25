@@ -16,7 +16,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
-import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { toast } from 'sonner';
 import { isDhb } from '@/components/app/DhbAmount';
@@ -524,15 +524,6 @@ const API_BACKED_TYPES = new Set([
  * mark is one too.
  */
 const DEHUB_MARK_SRC = dehubMarkWhite;
-
-/** Asks for older rows before they are reached: far ahead of a flick on phones, a screen and a half on a computer. */
-function LoadMoreSentinel({ onReach, busy, children }: { onReach: () => unknown; busy: boolean; children: React.ReactNode }) {
-  // Far enough that the second page follows the first quietly: 15 rows are
-  // barely more than a screen, and the first flick would hit their end.
-  const [near] = useState(() => Math.round(window.innerHeight * 1.5));
-  const ref = useNextPageAhead({ hasNextPage: true, isFetchingNextPage: busy, fetchNextPage: onReach, near });
-  return <div ref={ref} className="p-4 flex justify-center">{children}</div>;
-}
 
 /** The subset of a tab's types the API can filter on, or undefined for no server filter. */
 function apiTypesForTab(tab: NotificationTypeFilter): string[] | undefined {
@@ -3138,7 +3129,8 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             </div>
           )}
           {showLoadMore && (notifications.length > 0 || isRequestsTab) && (
-            <LoadMoreSentinel
+            <LoadsAhead
+              className="p-4 flex justify-center"
               onReach={() => loadNextPage()}
               busy={loadingNextPage || (isRequestsTab && (requestHistory.isFetchNextPageError || !!searchQuery))}
             >
@@ -3151,7 +3143,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                 {loadingNextPage && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
                 {t('notifications.loadMore')}
               </Button>
-            </LoadMoreSentinel>
+            </LoadsAhead>
           )}
         </div>
       </PageBody>

@@ -5,6 +5,9 @@ import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
+import { LoadsAhead } from '@/components/app/LoadsAhead';
+import { growingPage } from '@/lib/growing-page';
+import { joinNewest } from '@/lib/two-lists';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import React, { useState, useRef, useEffect, useMemo, useCallback, lazy, Suspense } from 'react';
@@ -267,16 +270,34 @@ export function ProfileTabContent({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
   } = useInfiniteQuery({
     queryKey: ['user-comments', profileAddress, !!isViewingOwnProfile],
-    queryFn: ({ pageParam = 1 }) => getUserComments(profileAddress, pageParam, 20, !!isViewingOwnProfile),
-    getNextPageParam: (lastPage) => lastPage.has_more ? lastPage.page + 1 : undefined,
+    queryFn: ({ pageParam = 1 }) => {
+      const { page, limit } = growingPage(pageParam, 20, 40);
+      return getUserComments(profileAddress, page, limit, !!isViewingOwnProfile);
+    },
+    getNextPageParam: (lastPage, pages) => lastPage.has_more ? pages.length + 1 : undefined,
     initialPageParam: 1,
     enabled: showReplies && !!profileAddress && visitedTabs.current.has('posts'),
     staleTime: 2 * 60 * 1000,
   });
 
-  const allComments = showReplies ? commentsData?.pages.flatMap(p => p.data) ?? [] : [];
+  const allComments = useMemo(
+    () => (showReplies && !isContentFiltered ? commentsData?.pages.flatMap(p => p.data) ?? [] : []),
+    [showReplies, isContentFiltered, commentsData],
+  );
+  // Posts and replies are two lists on one tab, each read a page at a time.
+  const postsAndReplies = useMemo(() => {
+    const posts = PROFILE_POSTS.map((data): PostsTabItem => ({ type: 'post', data, createdAt: data.createdAt || '' }));
+    // Under a toolbar sort or search the posts arrive already ordered by the
+    // server (and replies are left out: they are not this creator's posts,
+    // and "most viewed" means nothing for a reply), so leave the order alone.
+    if (isContentFiltered) return { rows: posts, next: null };
+    const replies = allComments.map((data): PostsTabItem => ({ type: 'comment', data, createdAt: data.createdAt || '' }));
+    return joinNewest({ rows: posts, more: hasNextContentPage }, { rows: replies, more: hasNextPage }, row => Date.parse(row.createdAt) || 0);
+  }, [PROFILE_POSTS, allComments, isContentFiltered, hasNextContentPage, hasNextPage]);
+  const repliesNext = postsAndReplies.next === 'second';
 
   // A post opened from this tab carries on through the same list.
   const feedOrigin = useMemo<ProfileFeedOrigin | null>(
@@ -331,12 +352,13 @@ export function ProfileTabContent({
       {/* POSTS TAB */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="posts">
         <PostsTabPanel
-          PROFILE_POSTS={PROFILE_POSTS}
-          allComments={isContentFiltered ? [] : allComments}
+          items={postsAndReplies.rows}
+          allComments={allComments}
           isContentFiltered={isContentFiltered}
           isLoadingComments={isLoadingComments}
-          hasNextPage={hasNextPage}
+          hasMoreReplies={repliesNext}
           isFetchingNextPage={isFetchingNextPage}
+          isFetchNextPageError={isFetchNextPageError}
           fetchNextPage={fetchNextPage}
           navigate={navigate}
           isViewingOwnProfile={isViewingOwnProfile}
@@ -506,7 +528,7 @@ export function ProfileTabContent({
       {/* On-scroll loading for content-backed tabs */}
       {fetchNextContentPage && ['home', 'posts', 'images', 'videos', 'songs', 'live', 'articles'].includes(activeTab) && (
         <LoadMoreSentinel
-          hasNextPage={hasNextContentPage}
+          hasNextPage={hasNextContentPage && !(activeTab === 'posts' && repliesNext)}
           isFetchingNextPage={isFetchingNextContentPage}
           fetchNextPage={fetchNextContentPage}
         />
@@ -640,12 +662,15 @@ function isPlainTextItem(item: ProfileContentItem): boolean {
   return item.type === 'post' && !(item.data as TextPost).articleBody && !item.isRepost;
 }
 
+type PostsTabItem = { createdAt: string } & ({ type: 'post'; data: TextPost } | { type: 'comment'; data: UserCommentItem });
+
 function PostsTabPanel({
-  PROFILE_POSTS,
+  items,
   allComments,
   isLoadingComments,
-  hasNextPage,
+  hasMoreReplies,
   isFetchingNextPage,
+  isFetchNextPageError,
   fetchNextPage,
   navigate,
   isViewingOwnProfile,
@@ -653,12 +678,14 @@ function PostsTabPanel({
   isLoadingContent,
   isContentFiltered = false,
 }: {
-  PROFILE_POSTS: TextPost[];
+  items: PostsTabItem[];
   allComments: UserCommentItem[];
   isLoadingComments: boolean;
-  hasNextPage: boolean | undefined;
+  /** The next rows down are replies that are not read yet. */
+  hasMoreReplies: boolean;
   isFetchingNextPage: boolean;
-  fetchNextPage: () => void;
+  isFetchNextPageError: boolean;
+  fetchNextPage: () => unknown;
   navigate: (to: string) => void;
   isViewingOwnProfile: boolean | undefined;
   profileAddress: string;
@@ -723,22 +750,9 @@ function PostsTabPanel({
     if (comment.tokenId) navigate(`/app/post/${comment.tokenId}?comment=${comment.id}`);
   }, [navigate]);
 
-  const mergedItems = React.useMemo(() => {
-    const items: Array<{ type: 'post' | 'comment'; data: TextPost | UserCommentItem; createdAt: string }> = [
-      ...PROFILE_POSTS.map(p => ({ type: 'post' as const, data: p, createdAt: p.createdAt || '' })),
-      ...allComments.map(c => ({ type: 'comment' as const, data: c, createdAt: c.createdAt || '' })),
-    ];
-    // Under a toolbar sort or search the posts arrive already ordered by the
-    // server (and comments are excluded — they are not this creator's posts,
-    // and "most viewed" means nothing for a reply), so leave the order alone.
-    if (isContentFiltered) return items;
-    items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    return items;
-  }, [PROFILE_POSTS, allComments, isContentFiltered]);
-
   const isLoadingAll = isLoadingComments && allComments.length === 0;
 
-  if (mergedItems.length === 0 && !isLoadingAll && !isLoadingContent) {
+  if (items.length === 0 && !isLoadingAll && !isLoadingContent) {
     return isContentFiltered
       ? <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("copy.a80811cf6889", { defaultValue: "Posts" })} iconClassName="opacity-90" {...NO_MATCHES_COPY} />
       : <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("copy.a80811cf6889", { defaultValue: "Posts" })} iconClassName="opacity-90" title={_copy("copy.06c31e423138", { defaultValue: "No posts, comments, or replies yet" })} />;
@@ -746,19 +760,19 @@ function PostsTabPanel({
 
   return (
     <div className="space-y-3">
-      {mergedItems.map((item, index) => {
+      {items.map((item, index) => {
         const cvStyle = offscreenCardStyle('post', index);
         if (item.type === 'post') {
-          const plain = !(item.data as TextPost).articleBody;
+          const plain = !item.data.articleBody;
           return (
             <div key={item.data.id} data-feed-item data-cinematic="post" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={cvStyle} {...(plain ? postBgHostProps(bgFor(item.data.id), item.data.id) : {})}>
               <CardFrost />
               {plain && <PostBgLayer bg={bgFor(item.data.id)} seed={item.data.id} />}
-              <PostCard post={item.data as TextPost} />
+              <PostCard post={item.data} />
             </div>
           );
         }
-        const comment = item.data as UserCommentItem;
+        const comment = item.data;
         const parentPost = comment.tokenId ? parentPostsMap[String(comment.tokenId)] : undefined;
         return (
           <div key={comment.id} style={cvStyle}>
@@ -775,8 +789,8 @@ function PostsTabPanel({
       {isLoadingAll && (
         <PageRowsLoading rows={3} className="py-3" />
       )}
-      {hasNextPage && (
-        <div className="flex justify-center py-4">
+      {hasMoreReplies && (
+        <LoadsAhead className="flex justify-center py-4" onReach={fetchNextPage} busy={isFetchingNextPage || isFetchNextPageError}>
           <Button
             variant="ghost"
             size="sm"
@@ -787,7 +801,7 @@ function PostsTabPanel({
             {isFetchingNextPage ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
             {isFetchingNextPage ? t('common.loadingMore') : t('common.loadMore')}
           </Button>
-        </div>
+        </LoadsAhead>
       )}
     </div>
   );
@@ -1207,7 +1221,7 @@ function PlaylistPostsPanel({
 
       {query.isLoading ? (
         <PageRowsLoading rows={5} className="py-3" />
-      ) : query.isError ? (
+      ) : query.isLoadingError ? (
         // A 404 here means the owner made it private again after the link was shared.
         <AppState icon="bookmarks" title={name || t('profile.tabs.playlists')} description={t('bookmarks.playlist.unavailable')} size="section" />
       ) : items.length === 0 ? (
@@ -1235,7 +1249,7 @@ function PlaylistPostsPanel({
             )
           ))}
           {query.hasNextPage && (
-            <div className="flex justify-center pt-1">
+            <LoadsAhead className="flex justify-center pt-1" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
               <Button
                 variant="ghost"
                 onClick={() => query.fetchNextPage()}
@@ -1244,7 +1258,7 @@ function PlaylistPostsPanel({
               >
                 {query.isFetchingNextPage ? <Loader2 className="w-4 h-4 animate-spin" /> : t('bookmarks.playlist.loadMore')}
               </Button>
-            </div>
+            </LoadsAhead>
           )}
         </div>
       )}
@@ -1281,7 +1295,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
     );
   }
 
-  if (query.isError) {
+  if (query.isLoadingError) {
     return <AppState icon="lock" title={(kind === 'likes' ? t('profile.likedPosts.privateTitle') : t('profile.dislikes.privateTitle'))} description={(kind === 'likes' ? t('profile.likedPosts.privateDesc') : t('profile.dislikes.privateDesc'))} size="section" />;
   }
 
@@ -1316,7 +1330,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
         </div>
       ))}
       {query.hasNextPage && (
-        <div className="flex justify-center pt-1">
+        <LoadsAhead className="flex justify-center pt-1" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
           <Button
             variant="ghost"
             onClick={() => query.fetchNextPage()}
@@ -1325,7 +1339,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
           >
             {query.isFetchingNextPage ? <Loader2 className="w-4 h-4 animate-spin" /> : (kind === 'likes' ? t('profile.likedPosts.loadMore') : t('profile.dislikes.loadMore'))}
           </Button>
-        </div>
+        </LoadsAhead>
       )}
     </div>
   );

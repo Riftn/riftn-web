@@ -43,6 +43,14 @@ function reach(graph: Graph, from: Iterable<string>, step: (module: GraphModule)
 /** Everything `roots` cannot run without. */
 const needs = (graph: Graph, roots: Iterable<string>, known?: ReadonlySet<string>) => reach(graph, roots, module => module.importedIds, known);
 
+/** Everything it takes to open the app and draw its first posts. `anyId` is any module: the way up from it leads to the app's start. */
+export function startNeeds(graph: Graph, anyId: string): Set<string> {
+  const above = reach(graph, [anyId], module => [...module.importers, ...module.dynamicImporters]);
+  const starts = [...above].filter(id => graph.getModuleInfo(id)?.isEntry);
+  const ids = reach(graph, starts, module => [...module.importedIds, ...module.dynamicallyImportedIds]);
+  return needs(graph, [...ids].filter(id => SHELL.test(id) || FRAME.test(id) || POST_CARDS.test(id)));
+}
+
 /** How many lazy parts of the app without a post card in them use each module of Home: Infinity when its frame does too. */
 export function countOtherUses(graph: Graph, anyId: string): Map<string, number> {
   const above = reach(graph, [anyId], module => [...module.importers, ...module.dynamicImporters]);
