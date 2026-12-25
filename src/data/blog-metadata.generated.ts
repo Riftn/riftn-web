@@ -4340,6 +4340,34 @@ export const newPostsMetadata: BlogPost[] = [
     "content": ""
   },
   {
+    "id": "first-user-built-social-network",
+    "slug": "first-user-built-social-network",
+    "title": "Riftn: The First User-Built Social Network, Owned by the Public",
+    "excerpt": "On Riftn, any user can prompt a feature. We counted 2,841 prompts and compared the results with Mastodon, Bluesky and other decentralized, alternative social networks.",
+    "content": "",
+    "bannerImage": "/media/first-user-built-social-network-card.jpg",
+    "bannerImageAlt": "Built by its users: why Riftn is the first user-built social network, owned by the public",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-25T14:00:00.000Z",
+    "updatedAt": "2026-12-25T14:00:00.000Z",
+    "tags": [
+      "User-Built Social Network",
+      "Decentralized Social Media",
+      "Alternative Social Media",
+      "Open Source Social Network",
+      "Community-Owned",
+      "Build",
+      "Riftn"
+    ],
+    "readingTime": 11,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "First User-Built Social Network vs Decentralized Alternatives",
+    "seoDescription": "Riftn users have shipped 2,699 features and fixes, half within 4.8 hours. See how it compares with Mastodon, Bluesky and other decentralized social networks."
+  },
+  {
     "id": "first-user-owned-social-network",
     "slug": "first-user-owned-social-network",
     "title": "Riftn: The First Truly User-Owned Social Network",
@@ -5810,29 +5838,32 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "riftn-vs-rift-chat",
-  "slug": "riftn-vs-rift-chat",
-  "title": "Riftn vs Rift Chat — Give us 100 fans and one Friday night",
-  "excerpt": "Riftn vs Rift Chat, from the first fan vote to the final payout. We compare 13 features, break down a $1,000 live show and explain where each app wins for creators, gamers and community hosts.",
+  "id": "first-user-built-social-network",
+  "slug": "first-user-built-social-network",
+  "title": "Riftn: The First User-Built Social Network, Owned by the Public",
+  "excerpt": "On Riftn, any user can prompt a feature. We counted 2,841 prompts and compared the results with Mastodon, Bluesky and other decentralized, alternative social networks.",
   "content": "",
-  "bannerImage": "/media/creator-guides/riftn-vs-rift-chat-cover.svg",
-  "bannerImageAlt": "Riftn vs Rift Chat — a silver stage microphone for a Friday night show",
+  "bannerImage": "/media/first-user-built-social-network-card.jpg",
+  "bannerImageAlt": "Built by its users: why Riftn is the first user-built social network, owned by the public",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-21T04:07:00.000Z",
-  "updatedAt": "2026-12-21T04:07:00.000Z",
+  "publishedAt": "2026-12-25T14:00:00.000Z",
+  "updatedAt": "2026-12-25T14:00:00.000Z",
   "tags": [
-    "Riftn",
-    "Rift Chat",
-    "Live Streaming",
-    "Creator Economy"
+    "User-Built Social Network",
+    "Decentralized Social Media",
+    "Alternative Social Media",
+    "Open Source Social Network",
+    "Community-Owned",
+    "Build",
+    "Riftn"
   ],
-  "readingTime": 8,
+  "readingTime": 11,
   "featured": false,
   "status": "published",
-  "seoTitle": "Riftn vs Rift Chat | Live shows, communities and payouts",
-  "seoDescription": "Compare 13 features in Riftn and Rift Chat and see how a $1,000 live show works for creators, gamers and community hosts."
+  "seoTitle": "First User-Built Social Network vs Decentralized Alternatives",
+  "seoDescription": "Riftn users have shipped 2,699 features and fixes, half within 4.8 hours. See how it compares with Mastodon, Bluesky and other decentralized social networks."
 };
 
 export const excludedTitles: string[] = [

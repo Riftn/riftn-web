@@ -1,5 +1,5 @@
 {
-  "version": "75c54bdc7372ef43",
+  "version": "cb4418473eee393f",
   "routes": {
     "/": [
       "ar",
@@ -1247,6 +1247,13 @@
       "tr"
     ],
     "/guides/first-livestream-tip-token-reward-and-bank-payout": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/first-user-built-social-network": [
       "ar",
       "es",
       "fr",
