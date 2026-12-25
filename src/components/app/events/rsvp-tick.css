@@ -1,0 +1,13 @@
+/* Drawn as strokes in one picture, so nothing around the button is lifted onto its own layer. */
+[data-rsvp-tick] { flex: none; width: 15px; height: 15px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+[data-rsvp-tick] line { stroke-width: 2.6; stroke-dasharray: 0.3 2; stroke-dashoffset: -1.2; }
+[data-rsvp-tick] line:nth-of-type(odd) { stroke: #ff8a1f; }
+[data-cheer] path { stroke-dasharray: 1 2; animation: rsvp-draw 280ms cubic-bezier(0.25, 0.8, 0.25, 1) 80ms backwards; }
+[data-cheer] line { animation: rsvp-spark 520ms cubic-bezier(0.25, 0.8, 0.25, 1) 140ms; }
+/* Fully offset, a round cap would still leave a dot, so both start and end past the line's ends. */
+@keyframes rsvp-draw { from { stroke-dashoffset: 1.2; } }
+@keyframes rsvp-spark { from { stroke-dashoffset: 0.4; } to { stroke-dashoffset: -1.2; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-cheer] path { animation: none; }
+  [data-rsvp-tick] line { display: none; }
+}
