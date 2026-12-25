@@ -1,0 +1,199 @@
+/* Chat tabs on /chat and /app/messages: plain labels, the open one lit with
+   a glowing underline in the theme's accent (same look as the Messages
+   page's tabs). */
+[data-chat-tabs] {
+  --ct-accent: color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 62%, white);
+  /* The accent is always pale on dark themes, so its count reads in ink. */
+  --ct-accent-ink: #0b0b0c;
+  --ct-soft: rgb(255 255 255 / 0.09);
+  --ct-ink: #fff;
+  --ct-idle: rgb(161 161 170);
+}
+html:is([data-theme='system'], [data-theme='minimal'], [data-theme='immersive'], [data-theme='scroller']) [data-chat-tabs] { --ct-accent: #fff; --ct-accent-ink: #0b0b0c; }
+/* Minimal is the black theme; only Minimal Light ('light') takes ink. */
+html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] {
+  --ct-accent: #0b0b0c;
+  --ct-accent-ink: #fff;
+  --ct-soft: rgb(11 11 13 / 0.06);
+  --ct-ink: #0b0b0c;
+}
+/* Light themes: zinc-400 on white was 2.6:1. */
+html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] { --ct-idle: rgb(11 11 13 / 0.7); }
+html[data-theme='osaka'] [data-chat-tabs] { --ct-accent: #ff6fb5; }
+/* Winter: grey was lost over the northern lights, so closed tabs are pale ice blue. */
+html[data-theme='winter'] [data-chat-tabs] { --ct-idle: hsl(206 80% 90%); }
+
+/* A sideways row only moves sideways. The underline hangs a pixel below its tab,
+   which was enough to let a finger drag the whole row up and down. */
+[data-chat-tabs].overflow-x-auto { overflow-y: hidden; overscroll-behavior-x: contain; }
+[data-chat-tabs][data-tabs-flush] [data-chat-tab][aria-selected='true']::after { bottom: 0; }
+[data-stats-top] + [data-stats-sections]:not(#_) { margin-top: 0; }
+
+[data-chat-tabs] [data-chat-tab] {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ct-idle);
+  background: transparent;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+@media (hover: hover) { [data-chat-tabs] [data-chat-tab]:hover { color: var(--ct-ink); } }
+[data-chat-tabs] [data-chat-tab][aria-selected='true'] { color: var(--ct-ink); }
+[data-chat-tabs] [data-chat-tab][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ct-accent);
+  box-shadow: 0 0 10px var(--ct-accent);
+}
+html:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] [data-chat-tab][aria-selected='true']::after {
+  box-shadow: 0 0 3px var(--ct-accent);
+}
+html:is([data-system-tone='light'], [data-theme='light']) [data-status-row] {
+  --status-cloud-shadow: 0 1px 4px rgb(0 0 0 / 0.09);
+}
+/* A chat dragged over a custom tab. */
+[data-chat-tabs] [data-chat-tab][data-drop] { color: var(--ct-ink); box-shadow: inset 0 0 0 1.5px var(--ct-accent); }
+[data-chat-tabs] [data-chat-tab-unread] {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--ct-accent);
+  color: var(--ct-accent-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+[data-chat-tabs] [data-chat-tab-unread][data-quiet] { background: var(--ct-soft); color: inherit; }
+
+/* Keep phone tools visible on the light canvas, including the standalone list. */
+html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_)
+  :is([data-phone-chat-tool='menu'], [data-phone-chat-tool='new']) {
+  background: rgb(11 11 13 / 0.08) !important;
+  color: #27272a !important;
+}
+html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_)
+  :is([data-phone-chat-tool='menu'], [data-phone-chat-tool='new']):is(:active, [aria-expanded='true']) {
+  background: rgb(11 11 13 / 0.16) !important;
+}
+html:is([data-theme='light'], [data-system-tone='light']) [data-fullscreen-chat] [data-fsc-list] {
+  border-inline-end-color: rgb(11 11 13 / 0.09);
+}
+html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_)
+  [data-fullscreen-chat] [data-fsc-list] [data-chat-list-row]:not([data-selected], [data-bulk-checked='true'], [aria-expanded='true']) {
+  background: transparent !important;
+}
+@media (hover: hover) {
+  html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_)
+    [data-fullscreen-chat] [data-fsc-list] [data-chat-list-row]:not([data-selected], [data-bulk-checked='true'], [aria-expanded='true']):hover {
+    background: rgb(11 11 13 / 0.045) !important;
+  }
+}
+[data-fullscreen-chat] [data-fsc-list] [data-chat-tabs] [data-chat-tab][aria-selected='true']::after {
+  bottom: 0;
+}
+
+/* Search is the only wide Public Chat header button with a resting surface. */
+html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-fullscreen-chat] [data-chat-header]:has([data-public-chat-wide-tools])
+  button:not([data-chat-search-open], [data-group-call-join]) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Riftn Whales tab beside Public Chat: while it shows, the header keeps
+   only the fluke (the other tools act on Public Chat). */
+[data-whale-active] [data-live-chat-toolbar] > :not([data-whale-chat-button]) { display: none; }
+[data-whale-chat-tabs] [data-chat-tab] > button { color: inherit; }
+.whale-pane-in { animation: whale-pane-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes whale-pane-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .whale-pane-in { animation: none; } }
+
+/* Groups on/off right after Saved in the row (lib/messages-groups). A
+   hairline, then the word and a small switch. */
+[data-chat-tabs] [data-chat-groups-switch] {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 2px 0 12px;
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ct-idle);
+  background: transparent;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+[data-chat-tabs] [data-chat-groups-switch][aria-checked='true'] { color: var(--ct-ink); }
+[data-chat-tabs] [data-chat-groups-switch]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--ct-soft);
+}
+[data-chat-groups-switch] [data-track] {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--ct-soft);
+  box-shadow: inset 0 0 0 1px var(--ct-idle);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+[data-chat-groups-switch] [data-knob] {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ct-idle);
+  transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.18s ease;
+}
+[data-chat-groups-switch][aria-checked='true'] [data-track] {
+  background: var(--ct-accent);
+  box-shadow: none;
+}
+[data-chat-groups-switch][aria-checked='true'] [data-knob] {
+  transform: translateX(12px);
+  background: #0b0b0c;
+}
+html:is([data-system-tone='light'], [data-theme='light']) [data-chat-groups-switch][aria-checked='true'] [data-knob] {
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-chat-groups-switch] [data-track], [data-chat-groups-switch] [data-knob] { transition: none; }
+}
+
+/* Stats section row on canvas themes: theme glass instead of a black strip,
+   so the live background shows through like every other bar. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-stats-sections]:not(#_):not(#_):not(#_) {
+  background: var(--theme-control-raised, color-mix(in srgb, var(--tint-accent, #fff) 14%, rgb(12 12 16 / 0.62)));
+  backdrop-filter: var(--tint-glass-blur, blur(20px) saturate(1.3));
+  -webkit-backdrop-filter: var(--tint-glass-blur, blur(20px) saturate(1.3));
+  border-bottom: 0;
+  border-radius: 12px;
+}
