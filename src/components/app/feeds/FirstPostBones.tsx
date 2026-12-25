@@ -20,6 +20,18 @@ export function FirstPostBones({ id, children }: { id: string; children: ReactNo
   return card ? <DrawnCard card={card} /> : <>{children}</>;
 }
 
+/** The comic index.html drew, until the real one's files are there. */
+export function DrawnComic({ id }: { id: string }) {
+  const [comic] = useState(() => {
+    const card = drawnCards().find(el => el.getAttribute('data-first-post') === id);
+    return card?.querySelector('.bfirst-comic') ? card : undefined;
+  });
+  if (!comic) return <div style={{ aspectRatio: '4 / 5' }} />;
+  return <div className={`${comic.className} !m-0 !border-0 !p-0`} ref={slot => {
+    if (slot && !slot.firstChild) slot.append(comic.querySelector('.bfirst-comic')!);
+  }} />;
+}
+
 const historyIndex = () => (window.history.state as { idx?: number } | null)?.idx ?? 0;
 const openedAt = typeof window === 'undefined' ? 0 : historyIndex();
 

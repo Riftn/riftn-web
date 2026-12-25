@@ -8,6 +8,7 @@ import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 // @ts-expect-error plain .js module shared with the edge worker, no types
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
 import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
+import { POST_CARDS, sharedPartGroups } from "./src/build/feed-code-groups";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 import { compactBootHead } from "./src/build/boot-html";
@@ -863,8 +864,13 @@ function startEntryAfterFirstPaintPlugin() {
         // their exact text, so the build checks that read them still do.
         const preloads: string[] = [];
         let out = html.replace(/[ \t]*<link\b[^>]*\brel="modulepreload"[^>]*>\n?/g, (tag) => { preloads.push(tag.trim()); return ''; });
+        // Small ones first: what is still loading when the first photo's address
+        // is known holds that photo up the least (src/boot/first-posts.ts).
+        const size = (tag: string) => bundle?.[tag.match(/href="\/([^"]+)"/)?.[1] ?? '']?.code?.length ?? 0;
+        preloads.push(`<link rel="modulepreload" data-entry crossorigin href="${entry}">`);
+        preloads.sort((a, b) => size(a) - size(b));
         const starter = [
-          `<template id="boot-preloads"><link rel="modulepreload" data-entry crossorigin href="${entry}">${preloads.join('')}</template>`,
+          `<template id="boot-preloads">${preloads.join('')}</template>`,
           '<script>(function(){var s=0,d=document,e=' + JSON.stringify(entry) + ';',
           'function mark(n){try{performance.mark(n);}catch(x){}}',
           'mark("boot-vis:"+d.visibilityState);',
@@ -886,7 +892,10 @@ function startEntryAfterFirstPaintPlugin() {
           // the browser paint and process input even on a warm cache.
           'function run(){if(i<stages.length){var f=stages[i++];mark("entry-stage:"+f);import("/"+f).then(function(){setTimeout(run,0);},entry);return;}entry();}',
           'function entry(){mark("entry-import");import(e).catch(function(){});}',
-          'if(css)css.then(function(){setTimeout(run,0);});else run();}',
+          // The first photo goes first (src/boot/first-posts.ts): starting the
+          // app asks for all of its files at once.
+          'function start(){if(window.__firstPhoto)window.__firstPhoto.then(run);else run();}',
+          'if(css)css.then(function(){setTimeout(start,0);});else start();}',
           'function afterPaint(){var p=0,sup=0;function f(r){if(p)return;p=1;setTimeout(function(){go(r);},0);}',
           'try{sup=PerformanceObserver.supportedEntryTypes.indexOf("paint")>=0;if(sup)new PerformanceObserver(function(l,o){o.disconnect();f("paint");}).observe({type:"paint",buffered:true});}catch(x){sup=0;}',
           'requestAnimationFrame(function(){mark("first-raf");if(sup)setTimeout(function(){f("frame");},1000);else requestAnimationFrame(function(){f("frame");});});}',
@@ -1036,11 +1045,13 @@ export default defineConfig(({ mode, command }) => ({
             // tiny hook shared with a later route. Keep the route boundaries.
             { name: 'WalletProviders', test: /[\\/]src[\\/]components[\\/]app[\\/]WalletProviders\.tsx$/, priority: 3 },
             { name: 'AppLayout', test: /[\\/]src[\\/]components[\\/]app[\\/]AppLayout\.tsx$/, priority: 2 },
+            ...sharedPartGroups([Infinity, 60, 30, 12, 1], 1),
             { name: 'HomePage', test: /[\\/]src[\\/]pages[\\/]app[\\/]HomePage\.tsx$/, priority: 1 },
             { name: 'MobileBottomNav', test: /[\\/]src[\\/]components[\\/]app[\\/]MobileBottomNav\.tsx$/, priority: 0 },
             // Moments shares many small utilities with the full feed. Fetch
             // them with the row, leaving the viewer and post cards lazy.
             { name: 'StoryShelf', test: /[\\/]src[\\/]components[\\/]app[\\/]stories[\\/]StoryShelf\.tsx$/, priority: 0 },
+            { name: 'PostFeed', test: POST_CARDS, priority: 0 },
           ],
         },
       },

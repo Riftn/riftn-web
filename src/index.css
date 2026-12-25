@@ -1757,12 +1757,20 @@ html[data-theme="winter"] :is([data-feed-nav], [data-kit-island], [data-feed-isl
   --feed-nav-fill: #16344d;
   --nav-glass-base: var(--feed-nav-fill);
 }
+/* index.html holds the sky, so a computer has it from the first frame, in a
+   light copy of 38 KB. WinterSnow puts the full picture in, gives upright
+   screens theirs, and hides the sky on pages without snow. */
 [data-winter-sky] {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
   background: #071423 center / cover no-repeat;
+}
+html[data-theme="winter"]:not([data-obs-overlay]) [data-winter-sky]:not([hidden]) { display: block; }
+@media (min-aspect-ratio: 1/1) {
+  html[data-theme="winter"] [data-winter-sky] { background-image: url(/brand-kit/bg/winter-landscape-first.webp); }
 }
 [data-winter-sky]::after {
   content: "";

@@ -1,8 +1,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { render } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { WinterSnow } from '@/components/app/WinterSnow';
 import { frostKind } from '@/lib/menu-frost';
 import { snowCount } from '@/lib/winterSky';
+
+const where = vi.hoisted(() => ({ theme: 'winter', pathname: '/' }));
+vi.mock('@/contexts/ThemeContext', () => ({ useAppTheme: () => ({ theme: where.theme }) }));
+vi.mock('react-router-dom', () => ({ useLocation: () => ({ pathname: where.pathname }) }));
 
 const source = (path: string) => readFileSync(resolve(process.cwd(), 'src', path), 'utf8');
 
@@ -14,14 +21,15 @@ describe('Winter', () => {
   });
 
   it('selects the alpine painting by shape without downloading both in the feed', () => {
-    const scene = source('components/app/WinterSnow.tsx');
-    expect(scene).toContain('min-aspect-ratio: 1/1');
-    for (const name of ['landscape', 'portrait']) {
-      expect(scene).toContain("import('@/assets/winter/" + name + ".json')");
-      const { width, height, uri } = JSON.parse(source('assets/winter/' + name + '.json'));
-      expect(width > height).toBe(name === 'landscape');
-      expect(uri).toMatch(/^data:image\/webp;base64,UklGR/);
-      expect(uri.length).toBeLessThan(400_000);
+    const file = (name: string) => '/brand-kit/bg/winter-' + name + '.webp';
+    const wide = /@media \(min-aspect-ratio: 1\/1\) \{\s*html\[data-theme="winter"\] \[data-winter-sky\] \{ background-image: url\(([^)]+)\)/;
+    expect(source('index.css').match(wide)?.[1]).toBe(file('landscape-first'));
+    expect(readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')).toContain("sky.href = '" + file('landscape-first') + "'");
+    expect(source('components/app/WinterSnow.tsx')).toContain("winter-${landscape ? 'landscape' : 'portrait'}.webp");
+    for (const [name, most] of [['landscape-first', 40_000], ['landscape', 300_000], ['portrait', 300_000]] as const) {
+      const art = readFileSync(resolve(process.cwd(), 'public' + file(name)));
+      expect(art.toString('latin1', 8, 12)).toBe('WEBP');
+      expect(art.length).toBeLessThan(most);
     }
     expect(JSON.parse(source('assets/winter/preview.json')).uri.length).toBeLessThan(32_000);
   });
@@ -39,6 +47,25 @@ describe('Winter', () => {
     expect(source('App.tsx')).toContain('path="/arcade/santa-dash"');
 
     expect(source('pages/app/SettingsPage.tsx')).toContain("navigate('/arcade/santa-dash'");
+  });
+
+  it('has its sky in the start page, and none on a preview, a stream overlay or a page without snow', () => {
+    const sky = document.createElement('div');
+    sky.id = 'winter-sky';
+    document.body.append(sky);
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(html).toContain('<div id="winter-sky" data-winter-sky aria-hidden="true"></div>');
+    expect(html.indexOf('id="winter-sky"')).toBeLessThan(html.indexOf('<div id="root">'));
+    expect(source('index.css')).toContain('html[data-theme="winter"]:not([data-obs-overlay]) [data-winter-sky]:not([hidden]) { display: block; }');
+    where.theme = 'winter';
+    where.pathname = '/';
+    const page = render(createElement(WinterSnow));
+    expect(sky.hidden).toBe(false);
+    where.pathname = '/feedbuilder';
+    page.rerender(createElement(WinterSnow));
+    expect(sky.hidden).toBe(true);
+    page.unmount();
+    sky.remove();
   });
 
   it('puts Winter posts in the original clear desktop side panel rules', () => {

@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import { firstPostCard, firstPostCards, type FeedRow } from '@/boot/first-post-card';
 import { FIRST_POSTS_KEY, readFirstPosts } from '@/boot/first-posts-record';
 import { startFirstPosts } from '@/boot/first-posts';
 import { mapToImagePost, mapToTextPost, mapToVideoItem, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
+import { COMIC_FOILS } from '@/lib/comic-look';
+import { cdnImage } from '@/lib/media-url';
 import { forgetFirstPosts, saveFirstPosts } from '@/lib/save-first-posts';
 
 let next = 100;
@@ -27,6 +30,15 @@ function phone(matches = true) {
 beforeEach(() => { phone(); localStorage.clear(); });
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
+it('frames a comic in the colours of comic.css', () => {
+  const css = readFileSync('src/styles/comic.css', 'utf8');
+  for (const [name, colours] of Object.entries(COMIC_FOILS)) {
+    const start = name === 'gold' ? '[data-comic] {' : css.includes(`[data-comic-border="${name}"] {`) ? `[data-comic-border="${name}"] {` : `html[data-theme="${name}"] [data-comic] {`;
+    const rule = css.slice(css.indexOf(start), css.indexOf('}', css.indexOf(start)));
+    expect(['--foil-a', '--foil-b', '--foil-c', '--comic-face'].map(key => rule.match(new RegExp(key + ': ([^;]+);'))?.[1]).join(' '), name).toBe(colours);
+  }
+});
+
 describe('a drawn card says what the real card says', () => {
   it('for a video', () => {
     const item = video({ name: 'Harbour at dawn', description: 'First ferry out.' });
@@ -48,6 +60,14 @@ describe('a drawn card says what the real card says', () => {
     const real = mapToImagePost(item as UnifiedFeedItem, 0);
     expect(card).toMatchObject({ id: real.id, name: real.username, avatar: real.avatar, title: real.title ?? '', body: real.description });
     expect(card.media?.src).toBe(real.image);
+  });
+
+  it('for a comic', () => {
+    const item = photo({ layout: 'comic', name: 'Cigarette', imageUrls: ['feed-images/a.jpg', 'feed-images/b.jpg'], mediaCaptions: ['An encounter', ''], comicBorder: 'bronze' });
+    const card = firstPostCard(item)!;
+    const real = mapToImagePost(item as UnifiedFeedItem, 0);
+    expect(card.comic).toMatchObject({ name: real.title, pages: 2, caption: real.mediaCaptions?.[0], face: '#170f0a' });
+    expect(card.media).toEqual({ src: cdnImage(real.imageUrls?.[0] ?? real.image, { width: 720 }), ratio: 1.5 });
   });
 
   it('for words', () => {
@@ -97,6 +117,18 @@ describe('which posts are drawn', () => {
 
   it('stops at a post it cannot draw, so nothing moves when the app takes over', () => {
     expect(firstPostCards([row({ postType: 'feed-audio' }), row({})], [], null, 2)).toEqual([]);
+  });
+
+  it.each([
+    ['with a quoted post', { isQuotePost: true, quotedPost: {} }],
+    ['that is an article', { articleBody: 'A long read' }],
+    ['with a link card', { description: 'Read https://example.com' }],
+    ['that is locked', { streamInfo: { isLockContent: true } }],
+    ['with a video of an unknown shape', { postType: 'video', imageUrl: 'images/1.jpg' }],
+  ])('stops after a post %s: it ends lower than the words say', (_, extra) => {
+    const [open, below] = [row(extra), row({})];
+    expect(firstPostCards([open, below], [], null, 2).map(card => card.id)).toEqual([String(open.tokenId)]);
+    expect(firstPostCards([below, open], [], null, 2)).toHaveLength(2);
   });
 });
 
@@ -171,9 +203,42 @@ describe('the page', () => {
     expect(drawn()).toEqual([]);
   });
 
-  it('lets the code in a few files at a time until the posts are there', async () => {
+  it('leaves room for "Show more" under words that run on', async () => {
+    const height = vi.spyOn(Element.prototype, 'scrollHeight', 'get');
+    const words = async (kind: (extra: FeedRow) => FeedRow, lines: (text: string) => number) => {
+      height.mockImplementation(function (this: Element) { return lines(this.textContent!); });
+      page();
+      start([kind({ name: '', description: 'One\n\nTwo' }), row({})]);
+      await vi.waitFor(() => expect(drawn()).toHaveLength(2));
+      const card = document.querySelector('[data-first-post]')!;
+      return [card.querySelector('.bfirst-body')!.textContent, !!card.querySelector('.bfirst-more')];
+    };
+    expect(await words(photo, () => 90)).toEqual(['One\nTwo', true]);
+    expect(await words(photo, text => (text.includes('\n\n') ? 90 : 0))).toEqual(['One\n\nTwo', false]);
+    expect(await words(row, () => 90)).toEqual(['One\n\nTwo', true]);
+    height.mockRestore();
+  });
+
+  it('loads the photo on screen first, under a post of only words too', async () => {
+    const order = async (rows: FeedRow[]) => {
+      page();
+      start(rows);
+      await vi.waitFor(() => expect(drawn()).toHaveLength(2));
+      return [...document.querySelectorAll('.bskel-media img')].map(img => [img.getAttribute('fetchpriority'), !!img.getAttribute('src')]);
+    };
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false);
+    HTMLImageElement.prototype.decode = () => new Promise(() => {});
+    expect(await order([row({}), photo()])).toEqual([['high', true]]);
+    expect(await order([photo(), photo()])).toEqual([['high', true], [null, false]]);
+    vi.restoreAllMocks();
+  });
+
+  it.each([['slow', 1.4, 3], ['quick', 10, 6]])('lets the code in a few files at a time until the first photo is there, on a %s line', async (line, downlink, most) => {
     page();
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { connection: { downlink } }));
     const w = window as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+    delete w.__firstPhoto;
+    document.head.innerHTML = '';
     let answer!: (value: unknown) => void;
     w.__DEHUB_FEED__ = new Promise(done => { answer = done; });
     w.__DEHUB_FEED_VIEWER__ = null;
@@ -183,13 +248,28 @@ describe('the page', () => {
     for (let i = 0; i < 20; i++) files.append(document.createElement('link'));
     w.__queueCode(files);
     const links = () => document.head.querySelectorAll('link');
-    expect(links()).toHaveLength(6);
+    expect(links()).toHaveLength(most);
     links()[0].dispatchEvent(new Event('load'));
     links()[1].dispatchEvent(new Event('error'));
-    expect(links()).toHaveLength(8);
-    answer({ result: [row({}), row({})] });
+    expect(links()).toHaveLength(most + 2);
+    // A slow answer does not open the gates.
+    await new Promise(done => setTimeout(done, 700));
+    expect(links()).toHaveLength(most + 2);
+
+    let shown!: () => void;
+    const decode = vi.fn(() => new Promise<void>(done => { shown = done; }));
+    HTMLImageElement.prototype.decode = decode;
+    const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false);
+    answer({ result: [photo(), row({})] });
+    await vi.waitFor(() => expect(decode).toHaveBeenCalled());
+    links()[2].dispatchEvent(new Event('load'));
+    expect(links()).toHaveLength(line === 'slow' ? most + 2 : most + 3);
+    expect(!!w.__firstPhoto).toBe(line === 'slow');
+    shown();
     await vi.waitFor(() => expect(links()).toHaveLength(20));
     expect(w.__queueCode).toBeUndefined();
+    await w.__firstPhoto;
+    complete.mockRestore();
   });
 
   describe('of a post link', () => {
