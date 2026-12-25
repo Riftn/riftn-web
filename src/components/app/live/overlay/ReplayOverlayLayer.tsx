@@ -7,8 +7,8 @@
  * played into the same widgets at the moment each happened, against the
  * replay's clock. Seeking jumps without replaying what was skipped.
  *
- * Only for overlays drawn in the app: an OBS stream already has them burned
- * into its recording. Loaded on demand by the live card, which is on the boot
+ * Overlays drawn into the creator's video are already in its recording, all but
+ * the full gift, which only players play: that one is added here. Loaded on demand by the live card, which is on the boot
  * path.
  */
 import { useEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
@@ -17,7 +17,7 @@ import '@/styles/live-overlay.css';
 import { apiCall } from '@/lib/api/dehub/core';
 import type { LiveRoomEvent } from '@/lib/api/dehub/stream-presence';
 import { useVideoPictureRect } from '@/hooks/use-video-picture-rect';
-import { drawOrder, placeWidget, rectFor, spillsOverPicture } from '@/lib/live-overlay/layout';
+import { addedToReplay, drawOrder, placeWidget, rectFor, spillsOverPicture } from '@/lib/live-overlay/layout';
 import { isKnownKind, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { OverlayWidget, PublicOverlay } from '@/lib/live-overlay/types';
 import { createOverlayEventBus, OverlayEventContext } from './overlay-events';
@@ -53,7 +53,7 @@ function userOf(raw: any) {
 }
 
 /** The log, oldest first, as room events at their offset from the stream's start. */
-async function loadTimeline(streamId: string): Promise<Timed[]> {
+async function loadTimeline(streamId: string): Promise<{ startedAt: number; moments: Timed[] }> {
   const rows: any[] = [];
   for (let page = 0; page < MAX_PAGES; page++) {
     const res = await apiCall<any>(`/api/live/${encodeURIComponent(streamId)}/activities`, {
@@ -65,7 +65,7 @@ async function loadTimeline(streamId: string): Promise<Timed[]> {
   }
   const start = rows.find((r) => r?.status === 'START') ?? rows[0];
   const t0 = start?.createdAt ? new Date(start.createdAt).getTime() : NaN;
-  if (!Number.isFinite(t0)) return [];
+  if (!Number.isFinite(t0)) return { startedAt: 0, moments: [] };
 
   const out: Timed[] = [];
   for (const r of rows) {
@@ -90,20 +90,26 @@ async function loadTimeline(streamId: string): Promise<Timed[]> {
       out.push({ at, events: [{ type: 'reaction', reactionType: m.reactionType, user }] });
     }
   }
-  return out;
+  return { startedAt: t0, moments: out };
 }
 
 export default function ReplayOverlayLayer({ streamId, overlay, videoRef }: Props) {
   const layerRef = useRef<HTMLDivElement>(null);
   const picture = useVideoPictureRect(layerRef, videoRef);
   const bus = useMemo(() => createOverlayEventBus(), []);
-  const { data: timeline } = useQuery({
+  const { data: log } = useQuery({
     queryKey: ['replay-timeline', streamId],
     queryFn: () => loadTimeline(streamId),
     staleTime: 10 * 60_000,
   });
 
-  const visible = useMemo(() => drawOrder(overlay.widgets.filter((w) => w.enabled && isKnownKind(w.kind) && REPLAYABLE.has(w.kind))), [overlay]);
+  const timeline = log?.moments;
+  const startedAt = log?.startedAt ?? 0;
+
+  const visible = useMemo(
+    () => drawOrder(overlay.widgets.filter((w) => w.enabled && isKnownKind(w.kind) && REPLAYABLE.has(w.kind) && addedToReplay(overlay, w, startedAt))),
+    [overlay, startedAt],
+  );
   // A replay starts from nothing: the goal bar and reaction counter count up as it plays.
   const stats = useMemo(() => ({ ...overlay.stats, totalTips: 0, reactions: 0, startedAt: null }), [overlay.stats]);
 

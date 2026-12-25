@@ -212,6 +212,7 @@ export default function ObsOverlayPage() {
                     streamId={streamId ?? ''}
                     stats={data!.stats}
                     initialViewers={0}
+                    inVideo
                     // A source made for one widget is placed by the creator in their own scene: it keeps to itself.
                     rect={onlyWidget ? undefined : rect}
                   />

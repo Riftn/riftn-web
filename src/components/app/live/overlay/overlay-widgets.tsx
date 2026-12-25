@@ -42,6 +42,8 @@ export interface WidgetProps {
   initialViewers: number;
   /** Where the box sits in the creator's picture, as fractions of it. Given where the whole picture is theirs to draw on. */
   rect?: OverlayRect;
+  /** Drawn into the creator's video, which reaches viewers seconds after their own player has the same event. */
+  inVideo?: boolean;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -88,7 +90,7 @@ function pictureFrom(rect: OverlayRect): CSSProperties {
 const BANNER_PICTURE_WIDTH = 960;
 const BANNER_UPRIGHT_WIDTH = 420;
 
-function TipAlert({ settings, rect }: WidgetProps) {
+function TipAlert({ settings, rect, inVideo }: WidgetProps) {
   const style = setting(settings, 'style', 'celebration');
   const minAmount = setting(settings, 'minAmount', 0);
   const showMessage = setting(settings, 'showMessage', true);
@@ -107,6 +109,10 @@ function TipAlert({ settings, rect }: WidgetProps) {
   };
 
   useOverlayEvent((event: LiveRoomEvent) => {
+    if (event.type !== 'tip' && event.type !== 'tipConfirmed') return;
+    // Every viewer's player plays the full gift, so a second one in the video would
+    // follow it seconds later. A test alert reaches no player: the video is its only copy.
+    if (inVideo && style !== 'banner' && !event.test) return;
     if (event.type === 'tip') {
       const item = { amount: event.amount, selectedTier: event.selectedTier, user: event.user, message: event.message };
       if (!confirmedOnly) return play(item);
@@ -114,7 +120,7 @@ function TipAlert({ settings, rect }: WidgetProps) {
       const now = Date.now();
       for (const [hash, entry] of held.current) if (now - entry.at > CONFIRM_WAIT_MS) held.current.delete(hash);
       held.current.set(event.transactionHash, { item, at: now });
-    } else if (event.type === 'tipConfirmed' && confirmedOnly) {
+    } else if (confirmedOnly) {
       const entry = held.current.get(event.transactionHash);
       if (!entry) return;
       held.current.delete(event.transactionHash);

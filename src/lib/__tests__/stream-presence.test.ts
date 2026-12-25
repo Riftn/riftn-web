@@ -419,8 +419,8 @@ describe('overlay control room', () => {
     sockets[0].deliver('overlay.test', { kind: 'tip', test: true, at: 'now', amount: 250000, message: 'hi', user: { address: '0xC' } });
     const [events] = batches as any[];
     expect(events.map((e: any) => e.type)).toEqual(['tip', 'tipConfirmed']);
-    expect(events[0]).toMatchObject({ amount: 250000, message: 'hi', transactionHash: 'test-now' });
-    expect(events[1]).toMatchObject({ paidAmount: 250000, transactionHash: 'test-now' });
+    expect(events[0]).toMatchObject({ amount: 250000, message: 'hi', transactionHash: 'test-now', test: true });
+    expect(events[1]).toMatchObject({ paidAmount: 250000, transactionHash: 'test-now', test: true });
   });
 
   it('passes a test follow through as a follow', async () => {

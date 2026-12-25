@@ -293,21 +293,6 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
         }
         ctx.restore();
       }
-      // What plays over the whole picture (a gift) goes on last, unclipped.
-      for (const p of placed) {
-        if (!p.painter.paintOver) continue;
-        ctx.save();
-        ctx.textBaseline = 'middle';
-        ctx.textAlign = 'left';
-        ctx.globalAlpha = 1;
-        sh.text.use(ctx);
-        try {
-          p.painter.paintOver(width, height);
-        } catch (error) {
-          options.onError?.(error, p.widget);
-        }
-        ctx.restore();
-      }
       ctx.restore();
     },
 

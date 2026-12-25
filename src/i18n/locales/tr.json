@@ -11182,6 +11182,7 @@
       "showStreak": "Haftalık seriyi göster",
       "showMessage": "Bahşiş mesajını göster",
       "confirmedOnly": "Yalnızca ödeme onaylandıktan sonra",
+      "styleHint": "Hediyenin tamamı her izleyicinin oynatıcısında oynar, bu yüzden videonda yer almaz. Bahşişleri videoda da göstermek için Afiş'i seç.",
       "confirmedOnlyHint": "Zincir için birkaç saniye bekler, böylece asla ödenmeyen bir bahşiş asla görünmez.",
       "duration": "Ekrandaki saniye sayısı",
       "metric": "Sayımlar",

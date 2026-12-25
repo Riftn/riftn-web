@@ -143,17 +143,17 @@ export function birds(scene: T.Scene, corners: Corner[], light: Lights, { fine, 
 export function drifting(time: { value: number }, many: number) {
   const seeds = new Float32Array(many * 4), shape = new T.InstancedBufferGeometry();
   for (let i = 0; i < many; i++) { const a = Math.random() * 6.283, far = 0.45 + Math.sqrt(Math.random()) * 0.72; seeds.set([Math.sin(a) * ground.rx * far, ground.z + Math.cos(a) * ground.rz * far, Math.random() * 100, Math.random()], i * 4); }
-  shape.setAttribute('position', new T.Float32BufferAttribute([0, 0, -1, 0.5, 0.14, -0.1, 0, 0, 1, -0.5, 0.14, -0.1], 3)); shape.setIndex([0, 1, 2, 0, 2, 3]); shape.setAttribute('seed', new T.InstancedBufferAttribute(seeds, 4)); shape.instanceCount = many;
+  shape.setAttribute('position', new T.Float32BufferAttribute([-0.5, 0.16, -1, 0, 0, -1, 0.5, 0.16, -1, -0.5, 0.16, 1, 0, 0, 1, 0.5, 0.16, 1], 3)); shape.setIndex([0, 1, 3, 1, 4, 3, 1, 2, 4, 2, 5, 4]); shape.setAttribute('seed', new T.InstancedBufferAttribute(seeds, 4)); shape.instanceCount = many;
   const mesh = new T.Mesh(shape, new T.ShaderMaterial({
     uniforms: { time }, side: T.DoubleSide,
-    vertexShader: `uniform float time; attribute vec4 seed; varying vec3 c; varying float away;
+    vertexShader: `uniform float time; attribute vec4 seed; varying vec3 c; varying float away; varying vec2 u;
       mat3 roll(vec3 a) { vec3 s = sin(a), k = cos(a); return mat3(k.y * k.z, k.y * s.z, -s.y, s.x * s.y * k.z - k.x * s.z, s.x * s.y * s.z + k.x * k.z, s.x * k.y, k.x * s.y * k.z + s.x * s.z, k.x * s.y * s.z - s.x * k.z, k.x * k.y); }
       void main() {
-        float long_ = 11. + seed.w * 9., t = fract((time + seed.z) / long_), swing = time * (1.1 + seed.w) + seed.z; vec3 at = vec3(seed.x, 7.4 * (1. - t), seed.y);
+        float long_ = 11. + seed.w * 9., t = fract((time + seed.z) / long_), swing = time * (1.1 + seed.w) + seed.z; vec3 at = vec3(seed.x, 7.4 * (1. - t), seed.y); u = position.xz;
         at.xz += vec2(sin(swing), cos(swing * .8)) * .7 + vec2(1.6, .7) * t * 2.4; at.y += .18 * sin(swing * 2.);
         float size = .075 * (.8 + seed.w * .5) * smoothstep(0., .06, t) * smoothstep(1., .97, t); vec3 p = roll(vec3(swing * 1.3, swing * .7, sin(swing) * .9)) * position * size + at; vec4 q = viewMatrix * vec4(p, 1.); away = -q.z;
         c = mix(vec3(.62, .3, .07), vec3(.75, .52, .12), fract(seed.z * 7.)) * (.45 + .5 * fract(seed.z * 3.)); gl_Position = projectionMatrix * q; }`,
-    fragmentShader: `varying vec3 c; varying float away; ${haze} void main() { gl_FragColor = vec4(hazy(c, away), 1.); }`,
+    fragmentShader: `varying vec3 c; varying float away; varying vec2 u; ${haze} void main() { float wide = .43 * pow(max(cos(u.y * 1.52), 0.), .8) * (.86 + .14 * cos(u.y * 26.)), rib = smoothstep(.035, .0, abs(u.x)) + .5 * smoothstep(.1, .0, abs(fract(u.y * 4. - abs(u.x) * 3.) - .5)); if (abs(u.x) > wide) discard; gl_FragColor = vec4(hazy(c * (.8 + .3 * rib), away), 1.); }`,
   }));
   mesh.frustumCulled = false; return mesh;
 }

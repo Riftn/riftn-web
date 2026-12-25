@@ -62,6 +62,12 @@ for (const [name, sex] of people) {
   fs.mkdirSync(path.join(out, 'people'), { recursive: true });
   // Alpha never falls below a half, or browsers would throw away the colour under it.
   const { data, info } = await sharp(path.join(from, `${name}.png`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  // Skin is told from cloth by its colour, which misses dark hands and is fooled by pink and sand. Hands always lie in the same two places.
+  for (let y = 0; y < info.width; y++) for (let x = 0; x < info.width; x++) {
+    const i = (y * info.width + x) * 4, side = Math.min(x, info.width - x) / info.width, down = y / info.width, hand = sex ? side < .255 && down > .84 : side < .2 && down < .29;
+    if (hand && sex && data[i] + data[i + 1] + data[i + 2] > 60) data[i + 3] = 255;
+    else if (!hand && ['f04', 'f05', 'm03', 'm08'].includes(code)) data[i + 3] = 0;
+  }
   for (let i = 3; i < data.length; i += 4) data[i] = 128 + (data[i] >> 1);
   // One jacket came with a sports label on the chest.
   if (name === 'Male_Adult_17') for (let y = Math.round(info.height * .328); y < info.height * .347; y++) for (let x = Math.round(info.width * .515); x < info.width * .565; x++) {

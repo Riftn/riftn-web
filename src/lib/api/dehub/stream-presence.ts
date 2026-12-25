@@ -615,9 +615,12 @@ export type LiveRoomEvent =
       user: StreamJoinUser;
       message?: string;
       transactionHash?: string;
+      /** Sent from Live Studio to try an alert out: no viewer's player gets it. */
+      test?: boolean;
     }
   | {
       type: 'tipConfirmed';
+      test?: boolean;
       anonymous?: boolean;
       paidAmount: number;
       address: string;

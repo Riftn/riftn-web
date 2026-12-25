@@ -76,12 +76,15 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     [spot.x, spot.z] = settle(spot.x + dx * speed * dt, spot.z + dz * speed * dt, corners);
     spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
   };
-  let glide = 0, showing = 0, turned = 0;
+  let glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, left = new T.Vector3(), way = new T.Quaternion(), next = new T.Quaternion(), facing = new T.Matrix4();
+  /** The camera crosses the square in one arc instead of jumping to where you are next. */
+  const fly = () => { left.copy(camera.position); way.copy(camera.quaternion); flight = calm ? 1 : 0; glide = 0; length = 0; };
   const film = (dt: number) => {
     const portrait = camera.aspect < 1;
     if (stage >= 0) {
       // A host looks out over their crowd from beside their own giant, and can turn right round to see it from the front.
-      const { x, z, s } = corners[stage]; turned += (showing * Math.PI - turned) * (1 - Math.exp(-3.2 * dt));
+      const { x, z, s } = corners[stage]; wanted += (showing * Math.PI - wanted) * (1 - Math.exp(-4.5 * dt)); turned += (wanted - turned) * (1 - Math.exp(-4.5 * dt));
       const turn = heading(corners[stage]) + look.yaw + turned, front = 0.5 - 0.5 * Math.cos(look.yaw + turned), sin = Math.sin(turn), cos = Math.cos(turn);
       const back = T.MathUtils.lerp(portrait ? 9 : 8, portrait ? 13 : 10, front) * s, over = T.MathUtils.lerp(portrait ? 0.7 : 3.7, 0, front) * s;
       eye.set(x - sin * back + cos * over, (T.MathUtils.lerp(3.9, 2.7, front) + look.pitch * 3) * s, z - cos * back - sin * over);
@@ -91,11 +94,19 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 2.15 + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over);
       aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, 2.75 - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
     }
+    if (flight < 1) {
+      if (!length) length = 1 + Math.min(1.1, left.distanceTo(eye) * 0.028);
+      flight = Math.min(1, flight + dt / length); const part = flight * flight * flight * (flight * (flight * 6 - 15) + 10);
+      camera.position.lerpVectors(left, eye, part); camera.position.y += Math.sin(part * Math.PI) * Math.min(7, left.distanceTo(eye) * 0.22);
+      // It turns as it goes and looks down a little from the top, over the crowd.
+      camera.quaternion.slerpQuaternions(way, next.setFromRotationMatrix(facing.lookAt(eye, aim, camera.up)), part); camera.rotateX(-0.3 * Math.sin(part * Math.PI));
+      gaze.copy(aim); return;
+    }
     if (glide > 0) {
       // The first look is from above the lamps. It comes down behind you, and hurries if you are already off.
-      glide = Math.max(0, glide - dt * (spot.move || stage >= 0 ? 0.9 : 0.24)); const left = glide * glide * (3 - 2 * glide), out = left ** 1.6;
-      camera.position.set(eye.x + Math.sin(look.yaw) * 7 * out, eye.y + 11 * left, eye.z + Math.cos(look.yaw) * 7 * out);
-      gaze.set(T.MathUtils.lerp(aim.x, 0, left), aim.y + 4.5 * left, T.MathUtils.lerp(aim.z, -44, left)); camera.lookAt(gaze); return;
+      glide = Math.max(0, glide - dt * (spot.move || stage >= 0 ? 0.9 : 0.24)); const high = glide * glide * (3 - 2 * glide), out = high ** 1.6;
+      camera.position.set(eye.x + Math.sin(look.yaw) * 7 * out, eye.y + 11 * high, eye.z + Math.cos(look.yaw) * 7 * out);
+      gaze.set(T.MathUtils.lerp(aim.x, 0, high), aim.y + 4.5 * high, T.MathUtils.lerp(aim.z, -44, high)); camera.lookAt(gaze); return;
     }
     camera.position.lerp(eye, 1 - Math.exp(-10 * dt)); gaze.lerp(aim, 1 - Math.exp(-12 * dt)); camera.lookAt(gaze);
   };
@@ -163,7 +174,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     start(x: number, z: number) {
       Object.assign(spot, { x, z, face: Math.PI });
       look.yaw = Math.atan2(x - corners[0].x, z - corners[0].z) * 0.8; spot.face = look.yaw + Math.PI;
-      glide = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1; film(0); if (!glide) { camera.position.copy(eye); gaze.copy(aim); }
+      glide = calm ? 0 : 1; flight = 1; film(0); if (!glide) { camera.position.copy(eye); gaze.copy(aim); }
     },
     where: (): Pose => [spot.x, spot.z, spot.face, spot.move],
     joined: (cards: Card[]) => { for (const [n, , wears, pose] of cards) people.add(n, wears, pose); },
@@ -183,19 +194,19 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       if (stage >= 0) return;
       const { x, z, s } = corners[corner], turn = heading(corners[corner]) + (Math.random() - 0.5) * 0.7, away = (5.5 + Math.random() * 2) * s;
       [spot.x, spot.z] = settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
-      look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; glide = 0;
-      film(10); camera.position.copy(eye); gaze.copy(aim);
+      look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; fly();
     },
     stick: (x: number, y: number) => wish.set(x, y),
     /** Stand at a corner as its host, or step down again. */
     host(corner: number) {
+      if (corner !== stage) fly();
       if (corner < 0 && stage >= 0) {
         const { x, z, s } = corners[stage], turn = heading(corners[stage]);
         [spot.x, spot.z] = settle(x + Math.sin(turn) * 4.4 * s, z + Math.cos(turn) * 4.4 * s, corners);
         look.yaw = turn; spot.face = turn + Math.PI;
       }
       if (corner >= 0) { spot.x = corners[corner].x; spot.z = corners[corner].z; spot.move = 0; spot.face = heading(corners[corner]); look.yaw = look.pitch = 0; }
-      stage = corner; showing = turned = 0;
+      stage = corner; showing = wanted = turned = 0;
     },
     /** Turns a host round to face their own giant, or back to the crowd. */
     face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },

@@ -66,8 +66,8 @@ export function watchOverlayControl(
         const transactionHash = `test-${at}`;
         // Both halves, so a widget that waits for the chain still plays.
         handlers.onTest?.([
-          { type: 'tip', amount, user, message: data?.message || undefined, transactionHash },
-          { type: 'tipConfirmed', paidAmount: amount, address: user.address || '', transactionHash },
+          { type: 'tip', amount, user, message: data?.message || undefined, transactionHash, test: true },
+          { type: 'tipConfirmed', paidAmount: amount, address: user.address || '', transactionHash, test: true },
         ]);
         return;
       }

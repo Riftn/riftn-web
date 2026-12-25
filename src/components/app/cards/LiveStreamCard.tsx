@@ -3214,7 +3214,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             />
           </Suspense>
         )}
-        {streamOverlay && streamOverlay.version > 0 && streamOverlay.renderIn === 'app' && streamEnded && stream.replayUrl && stream.streamId && (
+        {streamOverlay && streamOverlay.version > 0 && streamEnded && stream.replayUrl && stream.streamId && (
           <Suspense fallback={null}>
             <ReplayOverlayLayer streamId={stream.streamId} overlay={streamOverlay} videoRef={replayRef} />
           </Suspense>

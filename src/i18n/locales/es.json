@@ -11179,6 +11179,7 @@
       "showStreak": "Mostrar la racha semanal",
       "showMessage": "Mostrar el mensaje de propina",
       "confirmedOnly": "Solo después de que el pago se confirme",
+      "styleHint": "El regalo completo se ve en el reproductor de cada espectador, así que no está en tu vídeo. Elige Banderín para mostrar también las propinas en el vídeo.",
       "confirmedOnlyHint": "Espera unos segundos a la cadena, por lo que nunca aparece una propina que nunca se paga.",
       "duration": "Segundos en pantalla",
       "metric": "Recuentos",

@@ -186,9 +186,8 @@ export function TipFlow({
           {person(true)}
           <div className="flex flex-1 flex-col gap-3 pt-1">
             {tier && gifts ? (
-              <div data-tip-picked className="flex flex-col items-center gap-1.5 text-xs font-semibold leading-4 text-white">
+              <div data-tip-picked role="group" aria-label={gifts.nameOf(tier)} className="flex flex-col items-center">
                 <TipGiftPicture tierKey={tier.key} amount={figure} coin={unitIcon} className="w-24" />
-                {gifts.nameOf(tier)}
               </div>
             ) : (
               <p data-tip-picked className="flex items-center justify-center gap-2 text-[13px] leading-5 text-white/80">

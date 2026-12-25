@@ -59,8 +59,6 @@ import {
   type Raster,
 } from './draw';
 import { LINE_HEIGHT, ellipsize, fontOf, type TextKit } from './text';
-import { MAX_CELEBRATIONS, celebrationLife, paintCelebration, type Celebration } from './celebration';
-import { preloadGiftArt } from './gift-art';
 import type { Translate } from './strings';
 
 import { formatCount } from '@/lib/format-count';
@@ -135,8 +133,6 @@ export interface Widget {
   onEvent?(event: LiveRoomEvent, now: number): void;
   onRule?(fired: RuleFired, now: number): void;
   paint(box: Box): void;
-  /** What the widget plays over the whole picture, outside its box and over every other widget. */
-  paintOver?(width: number, height: number): void;
 }
 
 const nameOf = (sh: Shared, user: StreamJoinUser | undefined) => user?.displayName || user?.username || sh.t('liveOverlay.someone');
@@ -327,30 +323,23 @@ interface TipItem {
 /** An unconfirmed tip waits this long for its payment when only paid tips are shown, then is dropped. */
 const CONFIRM_WAIT_MS = 120_000;
 
-/** The most gifts waiting their turn over the whole picture. Older ones give way in a flood. */
-const MAX_STAGE_WAITING = 3;
-
+/**
+ * Tips in the outgoing video: the banner, when the creator picked it. The full
+ * gift is never painted here. Every viewer's player already plays it the moment
+ * it is sent, and a copy in the video would play it again seconds later.
+ */
 class TipAlert implements Widget {
   private banner = new AlertQueue<CardContent & { durationMs: number }>((item) => item.durationMs);
-  /** The small flying gifts, which stay in the alert's box. */
-  private celebrations: Celebration[] = [];
-  /** Every other gift plays over the whole picture, one at a time, as on a viewer's player. */
-  private onStage: Celebration | null = null;
-  private stageWaiting: Celebration[] = [];
-  /** When the gift before the next one ends. */
-  private stageFreeAt = 0;
   private held = new Map<string, { item: TipItem; at: number }>();
-  private seq = 0;
   private pose = newPose();
 
   constructor(
     private sh: Shared,
     public settings: Record<string, unknown>,
-  ) {
-    if (setting(settings, 'style', 'celebration') !== 'banner') preloadGiftArt();
-  }
+  ) {}
 
   onEvent(event: LiveRoomEvent, now: number) {
+    if (setting(this.settings, 'style', 'celebration') !== 'banner') return;
     const confirmedOnly = setting(this.settings, 'confirmedOnly', false);
     if (event.type === 'tip') {
       const item = { amount: event.amount, selectedTier: event.selectedTier, user: event.user, message: event.message };
@@ -374,66 +363,16 @@ class TipAlert implements Widget {
     const tier = tierFromGift(item);
     const label = this.sh.t(tier.labelKey, { defaultValue: tier.name });
     const name = nameOf(this.sh, item.user);
-    if (setting(this.settings, 'style', 'celebration') === 'banner') {
-      this.banner.push(
-        { emoji: tier.emoji, eyebrow: upper(label), title: name, message, figure: item.amount.toLocaleString(), durationMs: tier.durationMs },
-        now,
-      );
-      return;
-    }
-    const amount = Number(item.amount) || 0;
-    if (amount <= 0) return;
-    this.seq += 1;
-    const username = item.user.displayName || item.user.username;
-    const celebration: Celebration = {
-      id: this.seq,
-      tier,
-      amount,
-      name: username,
-      title: `${tier.emoji} ${label}`,
-      sub: `${username ? `${username} · ` : ''}${amount.toLocaleString()}`,
-      message,
-      start: now,
-      end: now + celebrationLife(tier),
-    };
-    if (!tier.small) {
-      this.stageWaiting.push(celebration);
-      if (this.stageWaiting.length > MAX_STAGE_WAITING) this.stageWaiting.shift();
-      return;
-    }
-    this.celebrations.push(celebration);
-    // The newest plays on top; past two, the oldest goes.
-    while (this.celebrations.length > MAX_CELEBRATIONS) this.celebrations.shift();
+    this.banner.push(
+      { emoji: tier.emoji, eyebrow: upper(label), title: name, message, figure: item.amount.toLocaleString(), durationMs: tier.durationMs },
+      now,
+    );
   }
 
   paint(box: Box) {
     const { sh } = this;
-    if (this.celebrations.length) {
-      this.celebrations = this.celebrations.filter((c) => c.end > sh.now);
-      for (const c of this.celebrations) {
-        // The DOM's caption is fixed-size type in a stage up to 340px wide; it keeps that share of the box here.
-        const unit = Math.min(sh.unit * 2, Math.max(sh.unit, box.w / 340));
-        paintCelebration(sh.ctx, c, box.x, box.y, box.w, box.h, sh.now, unit, sh.sprites, sh.images, sh.text);
-      }
-    }
     const slot = this.banner.at(sh.now);
     if (slot) paintCard(sh, box, slot.item, alertPose(slot, sh.now, this.pose));
-  }
-
-  /** A gift plays over the whole picture, not squeezed into the alert's box. */
-  paintOver(width: number, height: number) {
-    const { sh } = this;
-    if (this.onStage && this.onStage.end <= sh.now) this.onStage = null;
-    while (!this.onStage) {
-      const next = this.stageWaiting.shift();
-      if (!next) return;
-      // Its turn starts when it landed, or when the gift ahead of it ends: it plays its full time either way.
-      next.start = Math.max(next.start, this.stageFreeAt);
-      next.end = next.start + celebrationLife(next.tier);
-      this.stageFreeAt = next.end;
-      if (next.end > sh.now) this.onStage = next;
-    }
-    paintCelebration(sh.ctx, this.onStage, 0, 0, width, height, sh.now, sh.unit * 1.5, sh.sprites, sh.images, sh.text, true);
   }
 }
 
