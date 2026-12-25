@@ -89,6 +89,7 @@ import { updateTokenVisibility, repostPost, isFollowing as checkIsFollowing, rep
 import { useFollow } from '@/hooks/use-follow';
 import { cacheTextPostForNavigation } from '@/lib/post-cache';
 import { warmPostPage } from '@/lib/preload-post-page';
+import { warmOnPress } from '@/lib/press-or-swipe';
 import { useCreatePoll } from '@/hooks/use-polls';
 import { PollCard } from './PollCard';
 import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
@@ -498,7 +499,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       data-stats-token={post.id}
       onClick={handleCardClick}
       onContextMenu={onPostContextMenu}
-      onPointerDownCapture={warmPostPage}
+      onPointerDownCapture={event => warmOnPress(event.pointerType, warmPostPage)}
       className="overflow-visible relative cursor-pointer isolate"
     >
       <div className={stage ? 'contents' : 'flex items-start min-w-0'}>

@@ -148,6 +148,7 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
     };
     const step = (now: number) => {
       frame = requestAnimationFrame(step);
+      if (yearTurn.asleep) return;
       if (now - last < (turn ? FRAME / 2 : FRAME) - 4) return;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;

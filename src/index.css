@@ -1132,6 +1132,12 @@ body:has([id^="w3a-"]) {
   inherits: false;
 }
 
+/* The paid unlock reveal (unlock-reveal.css). Registering a property restyles
+   every element on the page, and that file arrives long after the page does:
+   it landed in the middle of the first swipe. So these come with the page. */
+@property --ur-r { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+@property --ur-p { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
+
 /* The same cost from Radix's `body { pointer-events: none }`, which every modal
    sheet, dialog, menu and select sets while it is open. pointer-events is
    inherited, so flipping it on <body> restyled every element in the app:

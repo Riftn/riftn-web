@@ -120,6 +120,7 @@ import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { HandoffImage } from './HandoffImage';
 import { galleryIndex, rememberGalleryIndex, subscribeGallery } from '@/lib/media-presentation';
 import { warmPostPage } from '@/lib/preload-post-page';
+import { warmOnPress } from '@/lib/press-or-swipe';
 import { cacheImageForNavigation } from '@/lib/post-cache';
 import { useRetainedPostPinned } from '@/lib/retained-post-surface';
 import { openBrainrotFeed } from '@/lib/brainrot-feed';
@@ -1521,7 +1522,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       data-stats-token={post.id}
       onClick={handleCardClick}
       onContextMenu={onPostContextMenu}
-      onPointerDownCapture={warmPostPage}
+      onPointerDownCapture={event => warmOnPress(event.pointerType, warmPostPage)}
       className={isImmersive ? 'overflow-hidden isolate' : 'overflow-visible cursor-pointer isolate'}
     >
       {/* Header with AI and menu buttons. Immersive draws it under the image. */}

@@ -64,7 +64,7 @@ const STICKER_SHAPES = ['→', '←', '↑', '↓', '↗', '↘', '➜', '○', 
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 
-export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, photo, page = false }: { onClose: () => void; /** Laid out in place on the create post page instead of over everything. */ page?: boolean; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; /** A picture made in the app: the editor starts with it. */ photo?: File }) {
+export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex, photo, seconds, page = false }: { onClose: () => void; /** Laid out in place on the create post page instead of over everything. */ page?: boolean; remixSource?: StoryRemixSource; postTokenId?: number; postImageIndex?: number; /** A picture or video made in the app: the editor starts with it. */ photo?: File; /** How long that video runs. */ seconds?: number }) {
   const { t } = useTranslation();
   const refreshShelf = useRefreshStoryShelf();
   const { data: storyCapabilities } = useQuery({
@@ -73,7 +73,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
     staleTime: 60_000,
     retry: false,
   });
-  const [media, setMedia] = useState<Media | null>(() => (photo ? { kind: 'photo', blob: photo, url: URL.createObjectURL(photo) } : null));
+  const [media, setMedia] = useState<Media | null>(() => (photo ? { kind: photo.type.startsWith('video/') ? 'video' : 'photo', blob: photo, url: URL.createObjectURL(photo), duration: seconds } : null));
   const remixLabel = remixSource
     ? t('stories.remixing', { name: remixSource.name, defaultValue: "Remixing {{name}}'s story" })
     : undefined;

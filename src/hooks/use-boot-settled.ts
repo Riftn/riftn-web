@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useState } from 'react';
+import { afterFeedRests } from '@/lib/feed-scroll-activity';
 
 /**
  * "The page has loaded and had one idle moment."
@@ -71,23 +72,30 @@ export function useBootSettled(): boolean {
  * scrollbar), and `isTrusted` keeps a synthetic dispatch from counting.
  */
 let interacted = false;
+/** The event has come; those waiting may not have been told yet. */
+let touched = false;
 const interactionListeners = new Set<() => void>();
 const INTERACTION_EVENTS = ['pointerdown', 'touchstart', 'wheel', 'keydown'] as const;
 
 function markInteracted(event: Event) {
-  if (interacted || !event.isTrusted) return;
-  interacted = true;
+  if (touched || !event.isTrusted) return;
+  touched = true;
   for (const ev of INTERACTION_EVENTS) window.removeEventListener(ev, markInteracted, { capture: true });
   // Not inside the event: an update made here renders before the browser may
   // answer the tap, and home and every card on screen listen, so the first tap
   // of every visit waited ~200 ms on a slow phone. Let the tap's own frame out
   // first, then tell them as a transition, which a second tap can cut in on.
   const tell = () => {
+    interacted = true;
     startTransition(() => {
       for (const l of interactionListeners) l();
       interactionListeners.clear();
     });
   };
+  // A finger landing is nearly always the first swipe. What waits for this is
+  // clips, a second feed and the code behind a post; on a slow phone they froze
+  // the page mid-swipe and the glide died. They start once the feed is at rest.
+  if (event.type === 'touchstart' || (event as PointerEvent).pointerType === 'touch') { afterFeedRests(tell); return; }
   let told = false;
   const once = () => { if (!told) { told = true; tell(); } };
   requestAnimationFrame(() => setTimeout(once, 0));

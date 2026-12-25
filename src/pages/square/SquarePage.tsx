@@ -18,12 +18,11 @@ import { randomLook, wear } from './look';
 import { SquareChat } from './SquareChat';
 import { stillUrl, useSquare, type Refusal } from './useSquare';
 import type { Tag, Walk } from './walk';
-import type { Corner } from './wire';
+import { reactions, type Corner } from './wire';
 import './square.css';
 
 type Now = { people: number; halls: { name: string; title: string; here: number }[] };
 type Bridge = { postMessage: (message: string) => void };
-const reactions = [['wave', '👋'], ['clap', '👏'], ['heart', '❤️'], ['laugh', '😂'], ['fire', '🔥'], ['dance', '💃']] as const;
 /** Two lines of someone's words stay over their head this long. */
 const BUBBLE_MS = 7000;
 

@@ -7,12 +7,16 @@ import { badgeImage } from '@/lib/staking-badges';
 import { canvasBadgeRoom, drawCanvasBadge, loadCanvasBadge, type CanvasBadge } from '@/lib/name-badge-canvas';
 import type { YearSlide, YearStat } from './year';
 import { WORLDS } from './year-scenes';
-import { markBox, markDial, markPicture, markWord, MONO, monoReady, YearWorld, type Box, type Marks } from './year-world';
+import { markBar, markBox, markDial, markPicture, markWord, MONO, monoReady, YearWorld, type Box, type Marks } from './year-world';
 import { badgeSpot, hourName, spent, yearLabels, yearWishes, yearWords, type YearVoice } from './year-words';
 
-const W = 1080;
-const H = 1350;
+export const W = 1080;
 const PAD = 72;
+/** What a page is laid out on: a picture to post, or a frame of a video. A story puts its own buttons over the ends of a tall one, so those stay free. */
+export interface Paper { h: number; top: number; foot: number }
+const POST: Paper = { h: 1350, top: 0, foot: 0 };
+export const FILM: Paper = { h: 1920, top: 130, foot: 190 };
+const roomOf = ({ h, top, foot }: Paper) => h - top - foot;
 /** Where a page starts, under the wordmark. */
 const TOP = PAD + 100;
 
@@ -115,61 +119,102 @@ const SEAT = '\ue000\ue000';
 const DIGITS = 'Manrope, system-ui, sans-serif';
 const fonts = () => Promise.all([monoReady(), document.fonts?.load(`800 40px ${DIGITS}`).catch(() => null)]);
 
-function sheet(): CanvasRenderingContext2D {
+export function sheet({ h, top }: Paper): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas');
   canvas.width = W;
-  canvas.height = H;
+  canvas.height = h;
   const ctx = canvas.getContext('2d')!;
+  ctx.translate(0, top);
   ctx.textBaseline = 'middle';
   return ctx;
 }
 
+/** Something big on a page. With `t`, the seconds the page has been open, it moves. */
+type Mark = (ctx: CanvasRenderingContext2D, t?: number) => void;
 /** Pictures the marks are made of, and how the scene sits behind them. */
-interface Backdrop { marks: Marks['paint'][]; faces: boolean; foot?: number; quiet: number; up: number; titled?: boolean }
+interface Backdrop { marks: Mark[]; faces: boolean; foot?: number; quiet: number; up: number; titled?: boolean }
 
 /** How wide the scene thinks the picture is, and its middle when moved `up`. */
-const SPAN = Math.min(W, H * 0.62);
-const middle = (up: number, above: number) => H / 2 - (up + above) * SPAN;
+const spanOf = ({ h }: Paper) => Math.min(W, h * 0.62);
+const middleOf = (paper: Paper, up: number, above: number) => roomOf(paper) / 2 - (up + above) * spanOf(paper);
+
+/** A page before it is a picture: its world, what is marked on it, and its words. */
+export interface LaidPage { type: YearSlide['type']; back: Backdrop; words: HTMLCanvasElement; paper: Paper; missed: boolean }
+
+/** Sets the engine up for a page. */
+export function stagePage(world: YearWorld, { type, back: { faces, quiet, up, titled }, paper }: LaidPage) {
+  const { h, top, foot } = paper;
+  const room = roomOf(paper);
+  const from = (y: number) => 1 - (top + y) / h;
+  world.hold = { spot: [0, 0], at: [0, up + (h / 2 - top - room / 2) / spanOf(paper)] };
+  world.shade = [(foot + 0.17 * room) / h, Math.max((foot + 0.3 * room) / h, from(quiet) + 0.12), titled ? from(0.26 * room) : 1.1, titled ? from(0.16 * room) : 1.2];
+  world.setup(type, W, h, faces ? 9 : 10, 1);
+}
+
+/** Everything big on a page, for the engine or for a plain canvas. */
+export const pageMarks = ({ back, paper }: LaidPage, t?: number): Marks => ({
+  foot: back.foot === undefined ? undefined : back.foot + paper.top,
+  paint: ctx => {
+    ctx.save();
+    ctx.translate(0, paper.top);
+    back.marks.forEach(m => m(ctx, t));
+    ctx.restore();
+  },
+});
+
+/** The dark behind the wordmark. */
+export function shadeTop(out: CanvasRenderingContext2D, { top }: Paper) {
+  const dark = out.createLinearGradient(0, -top, 0, 230);
+  dark.addColorStop(0, 'rgba(0,0,0,0.85)');
+  dark.addColorStop(1, 'rgba(0,0,0,0)');
+  out.fillStyle = dark;
+  out.fillRect(0, -top, W, 230 + top);
+}
 
 let engine: YearWorld | null | undefined;
 /** The page's world with its marks, and the words on top. Without the engine the marks are plain shapes on black. */
-async function press(type: YearSlide['type'], { marks, faces, foot, quiet, up, titled }: Backdrop, words: CanvasRenderingContext2D, name: string): Promise<File> {
-  const out = sheet();
+function press(page: LaidPage): HTMLCanvasElement {
+  const { paper } = page;
+  const out = sheet(paper);
   out.fillStyle = '#000';
-  out.fillRect(0, 0, W, H);
-  const paint = (ctx: CanvasRenderingContext2D) => marks.forEach(m => m(ctx));
+  out.fillRect(0, -paper.top, W, paper.h);
   try {
     engine ??= YearWorld.make();
     if (!engine) throw new Error('No scene');
-    engine.hold = { spot: [0, 0], at: [0, up] };
-    engine.shade = [0.17, Math.max(0.3, 1 - quiet / H + 0.12), titled ? 0.74 : 1.1, titled ? 0.84 : 1.2];
-    engine.setup(type, W, H, faces ? 9 : 10, 1);
-    engine.mark({ paint, foot });
+    stagePage(engine, page);
+    engine.mark(pageMarks(page));
     engine.draw(0.3);
-    out.drawImage(engine.canvas, 0, 0);
+    out.drawImage(engine.canvas, 0, -paper.top);
   } catch {
     engine = null;
-    paint(out);
+    page.back.marks.forEach(m => m(out));
   }
-  const top = out.createLinearGradient(0, 0, 0, 230);
-  top.addColorStop(0, 'rgba(0,0,0,0.85)');
-  top.addColorStop(1, 'rgba(0,0,0,0)');
-  out.fillStyle = top;
-  out.fillRect(0, 0, W, 230);
-  out.drawImage(words.canvas, 0, 0);
-  const blob = await new Promise<Blob | null>(done => out.canvas.toBlob(done, 'image/png'));
-  if (!blob) throw new Error('Picture not drawn');
-  return new File([blob], name, { type: 'image/png' });
+  shadeTop(out, paper);
+  out.drawImage(page.words, 0, -paper.top);
+  return out.canvas;
 }
 
-/** The last page as a picture to post anywhere. */
-export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, who: { name: string; face: string | null; badge?: string | null; year: number }, t: TFunction): Promise<File> {
-  const ctx = sheet();
+async function toFile(page: LaidPage, name: string): Promise<File> {
+  const canvas = press(page);
+  const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
+  if (!blob) throw new Error('Picture not drawn');
+  const file = new File([blob], name, { type: 'image/png' });
+  if (page.missed) unfinished.add(file);
+  return file;
+}
+
+/** The last page. */
+async function layCard(card: Extract<YearSlide, { type: 'card' }>, who: YearFrame, paper: Paper): Promise<LaidPage> {
+  const { t } = who;
+  const ctx = sheet(paper);
   const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px ${MONO}`; };
   const load = loader();
   const [face, mark, badge] = await Promise.all([load(who.face), load(wordmark), loadCanvasBadge(who.badge ?? badgeImage(card.tier), load), fonts()]);
   const colour = WORLDS.card.tones[1];
   if (mark) ctx.drawImage(mark, PAD, PAD, (mark.width / mark.height) * 60, 60);
+  // Everything else keeps its distances and sits in the middle of a taller page.
+  const down = (roomOf(paper) - POST.h) / 2;
+  ctx.translate(0, down);
 
   const row = 830;
   tile(ctx, face, who.name, PAD, row - 56, 112);
@@ -207,12 +252,13 @@ export async function drawYearCard(card: Extract<YearSlide, { type: 'card' }>, w
   font(700, 32);
   ctx.fillText(fit(ctx, inviteText(card.invite), W - beside - PAD), beside, 1232);
 
-  const file = await press('card', {
-    marks: [c => markWord(c, String(who.year), W / 2, 470, `800 440px ${DIGITS}`, 'center', '-0.06em')],
-    faces: false, quiet: 740, up: 0.08,
-  }, ctx, `riftn-${who.year}.png`);
-  if (load.missed) unfinished.add(file);
-  return file;
+  return {
+    type: 'card', words: ctx.canvas, paper, missed: load.missed,
+    back: {
+      marks: [(c, at) => markWord(c, who.year, W / 2, 470 + down, `800 440px ${DIGITS}`, 'center', '-0.06em', at)],
+      faces: false, quiet: 740 + down, up: 0.08,
+    },
+  };
 }
 
 /** Words over up to `most` lines, the last one cut short. */
@@ -255,9 +301,12 @@ function slideTotals(slide: YearSlide, t: TFunction): [string, string][] {
 
 export interface YearFrame extends YearVoice { face: string | null; badge?: string | null }
 
-/** Any page but the last as a picture to post, laid out like the page. */
-export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise<File> {
-  const ctx = sheet();
+/** Lays a page out the way the viewer shows it. */
+export async function layYearPage(slide: YearSlide, frame: YearFrame, paper: Paper = POST): Promise<LaidPage> {
+  if (slide.type === 'card') return layCard(slide, frame, paper);
+  const ctx = sheet(paper);
+  const H = roomOf(paper);
+  const SPAN = spanOf(paper);
   const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px ${MONO}`; };
   const colour = WORLDS[slide.type].tones[1];
   const words = yearWords(slide, frame);
@@ -282,7 +331,16 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     if (!img) return;
     back.faces = true;
     if (box[2] >= W) back.foot = box[1] + box[3];
-    back.marks.push(c => markPicture(c, img, box, tilt, 10));
+    const side = back.marks.length % 2 ? -1 : 1;
+    // Hangs loose and sways; one as wide as the page breathes instead.
+    back.marks.push((c, t) => {
+      if (t === undefined) return markPicture(c, img, box, tilt, 10);
+      const [x, y, w, h] = box;
+      const sway = Math.sin(t * 1.1 + side);
+      const grow = w >= W ? 0.03 + 0.03 * Math.sin(t * 0.8) : 0;
+      if (w >= W) markPicture(c, img, [x - (w * grow) / 2, y, w * (1 + grow), h], 0, 10);
+      else markPicture(c, img, [x, y + sway * h * 0.012, w, h], tilt + side * sway * 0.012, 10);
+    });
   };
   const right = (text: string, y: number) => { ctx.textAlign = 'right'; ctx.fillText(text, W - PAD, y); ctx.textAlign = 'left'; };
 
@@ -330,7 +388,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     y -= Math.max(size * 0.36, half + reach.actualBoundingBoxDescent - 36);
     if (size >= least) {
       const at = y;
-      back.marks.push(c => markWord(c, text, PAD - size * 0.03, at, `800 ${size}px ${DIGITS}`));
+      back.marks.push((c, t) => markWord(c, text, PAD - size * 0.03, at, `800 ${size}px ${DIGITS}`, 'left', '-0.05em', t));
     } else {
       ctx.fillStyle = '#fff';
       const said = fit(ctx, text, W - PAD * 2 - canvasBadgeRoom(ctx, badge));
@@ -427,7 +485,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       say(null);
       const size = 510;
       const mid = (PAD + 60 + y) / 2;
-      [frame.year.slice(0, 2), frame.year.slice(2)].forEach((half, i) => back.marks.push(c => markWord(c, half, W / 2, mid + (i ? 1 : -1) * size * 0.4, `800 ${size}px ${DIGITS}`, 'center', '-0.06em')));
+      [frame.year.slice(0, 2), frame.year.slice(2)].forEach((half, i) => back.marks.push((c, t) => markWord(c, half, W / 2, mid + (i ? 1 : -1) * size * 0.4, `800 ${size}px ${DIGITS}`, 'center', '-0.06em', t)));
       break;
     }
     case 'wishes': {
@@ -443,7 +501,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       let at = TOP + size * 0.55;
       for (const l of said) {
         const line = at;
-        back.marks.push(c => markWord(c, l, W / 2, line, `800 ${size}px ${DIGITS}`, 'center'));
+        back.marks.push((c, t) => markWord(c, l, W / 2, line, `800 ${size}px ${DIGITS}`, 'center', '-0.05em', t));
         at += size * 0.98;
       }
       break;
@@ -455,17 +513,17 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       const base = y - 6;
       slide.months.forEach((v, i) => {
         const h = Math.max(12, 440 * (v / most));
-        back.marks.push(c => markBox(c, [PAD + i * (wide + 16), base - h, wide, h], v === most));
+        back.marks.push((c, t) => markBar(c, [PAD + i * (wide + 16), base - h, wide, h], v === most, i, t));
       });
-      back.marks.push(c => markWord(c, formatCount(slide.total), PAD - 10, 330, `800 380px ${DIGITS}`));
+      back.marks.push((c, t) => markWord(c, formatCount(slide.total), PAD - 10, 330, `800 380px ${DIGITS}`, 'left', '-0.05em', t));
       break;
     }
     case 'clock': {
       say(null);
-      const [cx, cy, r] = [W / 2, middle(back.up, 0.17), SPAN * 0.3];
+      const [cx, cy, r] = [W / 2, middleOf(paper, back.up, 0.17), SPAN * 0.3];
       const text = String(words.big);
-      back.marks.push(c => markDial(c, cx, cy, r, slide.hours, slide.peak));
-      back.marks.push(c => markWord(c, text, cx, cy, `800 ${Math.max(100, (SPAN * 0.82) / text.length)}px ${DIGITS}`, 'center'));
+      back.marks.push((c, t) => markDial(c, cx, cy, r, slide.hours, slide.peak, t));
+      back.marks.push((c, t) => markWord(c, text, cx, cy, `800 ${Math.max(100, (SPAN * 0.82) / text.length)}px ${DIGITS}`, 'center', '-0.05em', t));
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(255,255,255,0.84)';
       font(600, 26);
@@ -481,7 +539,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
       const deep = Math.ceil(days / across);
       y -= deep * step - 20;
       const from = y;
-      for (let i = 0; i < days; i++) back.marks.push(c => markBox(c, [PAD + (i % across) * step, from + Math.floor(i / across) * step, step - 18, step - 18], true));
+      for (let i = 0; i < days; i++) back.marks.push((c, t) => markBar(c, [PAD + (i % across) * step, from + Math.floor(i / across) * step, step - 18, step - 18], true, i / 4, t));
       y -= 40;
       loud(formatCount(slide.days), 430);
       break;
@@ -535,7 +593,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     case 'fan': {
       say(null);
       loud(slide.name, 180, inTitle);
-      photo(hero, [0, 0, W, y]);
+      photo(hero, [0, -paper.top, W, y + paper.top]);
       break;
     }
     case 'builds':
@@ -556,10 +614,10 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
     ctx.drawImage(hero, x, top, w, h);
   } else if (slide.type === 'badge' && hero) {
     const k = (SPAN * 0.6) / Math.max(hero.width, hero.height);
-    ctx.drawImage(hero, (W - hero.width * k) / 2, middle(back.up, -0.16) - hero.height * k * 0.94, hero.width * k, hero.height * k);
+    ctx.drawImage(hero, (W - hero.width * k) / 2, middleOf(paper, back.up, -0.16) - hero.height * k * 0.94, hero.width * k, hero.height * k);
   } else if (slide.type === 'stayed') {
     const size = SPAN * 0.34;
-    const top = middle(back.up, 0.19) - size / 2;
+    const top = middleOf(paper, back.up, 0.19) - size / 2;
     ctx.beginPath();
     ctx.roundRect((W - size) / 2 - 22, top - 22, size + 44, size + 44, size * 0.2 + 22);
     ctx.fillStyle = '#000';
@@ -576,9 +634,7 @@ export async function drawYearSlide(slide: YearSlide, frame: YearFrame): Promise
   font(700, 44);
   right(frame.year, PAD + 30);
 
-  const file = await press(slide.type, back, ctx, `riftn-${frame.year}-${slide.type}.png`);
-  if (load.missed) unfinished.add(file);
-  return file;
+  return { type: slide.type, back, words: ctx.canvas, paper, missed: load.missed };
 }
 
 const drawn = new WeakMap<YearSlide, Promise<File | null>>();
@@ -587,10 +643,7 @@ const drawn = new WeakMap<YearSlide, Promise<File | null>>();
 export function prepareYearSlide(slide: YearSlide, frame: YearFrame): Promise<File | null> {
   const had = drawn.get(slide);
   if (had) return had;
-  const work = (slide.type === 'card'
-    ? drawYearCard(slide, { name: frame.name, face: frame.face, badge: frame.badge, year: Number(frame.year) }, frame.t)
-    : drawYearSlide(slide, frame)
-  ).then(file => {
+  const work = layYearPage(slide, frame).then(page => toFile(page, slide.type === 'card' ? `riftn-${frame.year}.png` : `riftn-${frame.year}-${slide.type}.png`)).then(file => {
     if (unfinished.has(file)) drawn.delete(slide);
     return file;
   }).catch(() => {
@@ -598,6 +651,27 @@ export function prepareYearSlide(slide: YearSlide, frame: YearFrame): Promise<Fi
     return null;
   });
   drawn.set(slide, work);
+  return work;
+}
+
+const small = new WeakMap<YearSlide, Promise<string | null>>();
+
+/** A page small enough to choose from. */
+export function yearThumb(slide: YearSlide, frame: YearFrame): Promise<string | null> {
+  const had = small.get(slide);
+  if (had) return had;
+  const work = layYearPage(slide, frame).then(page => {
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    Object.assign(ctx.canvas, { width: 288, height: 360 });
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(press(page), 0, 0, 288, 360);
+    if (page.missed) small.delete(slide);
+    return ctx.canvas.toDataURL('image/jpeg', 0.86);
+  }).catch(() => {
+    small.delete(slide);
+    return null;
+  });
+  small.set(slide, work);
   return work;
 }
 

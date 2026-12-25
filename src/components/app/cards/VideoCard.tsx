@@ -36,6 +36,7 @@ import type { PostPlayback } from '@/components/app/post-stage/VideoMoments';
 import { tagVideoTime } from '@/lib/video-time-tag';
 import { createPortal } from 'react-dom';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
+const warmShortsViewer = () => { import('@/components/app/BrainrotFeedHost').catch(() => {}); };
 const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
@@ -208,7 +209,8 @@ import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useMuteAuthor } from '@/hooks/use-mute-author';
 import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
 import { useMediaAspect, getMeasuredMediaAspect, knownLiveAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, fitReplayPoster, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
-import { isFeedScrolling } from '@/lib/feed-scroll-activity';
+import { afterFeedRests, isFeedScrolling } from '@/lib/feed-scroll-activity';
+import { warmOnPress, whenPressed } from '@/lib/press-or-swipe';
 import { fitPortraitStream, useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { FEED_VIDEO_MIN_ASPECT, useFeedVideoShape } from '@/lib/feed-video-shape';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
@@ -1527,8 +1529,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     // Warm the viewer code while its preview is visible, once the visitor has
     // touched the page: the viewer is ~70 code files, and a visit that never
     // scrolls or taps should not download them. Queries still start on
-    // touch-down so scrolling through cards does not fetch five feeds.
-    import('@/components/app/BrainrotFeedHost').catch(() => {});
+    // a press so scrolling through cards does not fetch five feeds.
+    return afterFeedRests(warmShortsViewer);
   }, [feedShortsTarget, bootSettled, interacted, nearViewport, liteMode]);
 
   /** Swiped up out of fullscreen: stop here and carry on in the shorts feed. */
@@ -2537,11 +2539,14 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     const touch = e.touches[0];
     touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
-    // A tap here opens the shorts viewer: start loading it on the way down.
+    // A tap here opens the shorts viewer: start loading it before the lift is
+    // answered. A swipe that starts here asks for nothing.
     if (feedPreviewRef.current) {
-      import('@/components/app/BrainrotFeedHost')
-        .then(m => m.prefetchBrainrotFeed(queryClient))
-        .catch(() => {});
+      whenPressed('touch', () => {
+        import('@/components/app/BrainrotFeedHost')
+          .then(m => m.prefetchBrainrotFeed(queryClient))
+          .catch(() => {});
+      });
     }
       // A touch is not a hover. Tapping a control can synthesize mouseenter
       // without a matching mouseleave on a phone, so do not let that stale
@@ -2823,8 +2828,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       onPointerDownCapture={event => {
         scrubZone.onPointerDownCapture?.(event);
         if (!event.isPropagationStopped() && !isImmersive && !stage && !isControlTarget(event.target)) {
-          if (feedShortsTarget) import('@/components/app/BrainrotFeedHost').catch(() => {});
-          else warmPostPage();
+          warmOnPress(event.pointerType, feedShortsTarget ? warmShortsViewer : warmPostPage);
         }
       }}
       data-tablet-portrait={tabletPortrait || undefined}

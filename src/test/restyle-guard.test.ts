@@ -54,4 +54,10 @@ describe('adding a post never restyles the page', () => {
     });
     expect(found).toEqual([]);
   });
+
+  it('registers properties with the page or with a theme, never in a file that comes later', () => {
+    const withThePage = /^src\/(index\.css|styles\/(feed-search|[a-z]+-(frame|theme))\.css)$/;
+    const late = sheets('src').filter(path => /^\s*@property\s/m.test(readFileSync(path, 'utf8')) && !withThePage.test(path));
+    expect(late).toEqual([]);
+  });
 });

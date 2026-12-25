@@ -74,6 +74,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     [spot.x, spot.z] = settle(spot.x + dx * speed * dt, spot.z + dz * speed * dt, corners);
     spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
   };
+  let glide = 0;
   const film = (dt: number) => {
     const portrait = camera.aspect < 1;
     if (stage >= 0) {
@@ -85,6 +86,12 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       const back = portrait ? 4.6 : 4.2, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
       eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 2.15 + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over);
       aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, 2.75 - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
+    }
+    if (glide > 0) {
+      // The first look is from above the lamps. It comes down behind you, and hurries if you are already off.
+      glide = Math.max(0, glide - dt * (spot.move || stage >= 0 ? 0.9 : 0.24)); const left = glide * glide * (3 - 2 * glide), out = left ** 1.6;
+      camera.position.set(eye.x + Math.sin(look.yaw) * 7 * out, eye.y + 11 * left, eye.z + Math.cos(look.yaw) * 7 * out);
+      gaze.set(T.MathUtils.lerp(aim.x, 0, left), aim.y + 4.5 * left, T.MathUtils.lerp(aim.z, -44, left)); camera.lookAt(gaze); return;
     }
     camera.position.lerp(eye, 1 - Math.exp(-10 * dt)); gaze.lerp(aim, 1 - Math.exp(-12 * dt)); camera.lookAt(gaze);
   };
@@ -106,11 +113,16 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     report.tags(clear);
   };
 
-  let before = 0, clock = 0, slow = 0, frames = 0;
+  const react = (n: number, emote: number) => {
+    const someone = people.people.get(n); people.emote(n, emote);
+    if (someone && !someone.hidden && Math.hypot(someone.x - camera.position.x, someone.z - camera.position.z) < 45) place.burst(someone.x, someone.z, emote);
+  };
+
+  let before = 0, clock = 0, slow = 16, frames = 0, was = Infinity, settled = false;
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true);
-    people.step(clock, dt, camera, me);
+    people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people);
     place.tick(clock, dt, camera, canvas.height);
     renderer.info.reset(); place.draw(camera, clock); names();
     const { index, away } = nearest(spot.x, spot.z, corners);
@@ -120,8 +132,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   /** Gives up sharpness, then reflections, then glow, before it gives up smoothness. */
   const pace = (ms: number) => {
     slow = slow * 0.96 + ms * 0.04;
-    if (++frames < 90 || slow < 27) return;
-    frames = 0; slow = 16;
+    if (settled || ++frames < 90 || slow < 27) return;
+    // A phone saving its battery shows thirty pictures a second whatever they cost. Giving up more would buy nothing.
+    if (slow > was * 0.94 && slow < 36) { settled = true; return; }
+    was = slow; frames = 0; slow = 16;
     if (ratio > 1.3) { ratio = Math.max(1.25, ratio * 0.8); size(); } else if (quality.mirror) { quality.mirror = 0; place.dull(); } else if (quality.bloom) { quality.bloom = 0; place.plain(); } else if (ratio > 0.7) { ratio *= 0.85; size(); }
   };
   const loop = (now: number) => {
@@ -142,15 +156,15 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     start(x: number, z: number) {
       Object.assign(spot, { x, z, face: Math.PI });
       look.yaw = Math.atan2(x - corners[0].x, z - corners[0].z) * 0.8; spot.face = look.yaw + Math.PI;
-      film(10); camera.position.copy(eye); gaze.copy(aim);
+      glide = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1; film(0); if (!glide) { camera.position.copy(eye); gaze.copy(aim); }
     },
     where: (): Pose => [spot.x, spot.z, spot.face, spot.move],
     joined: (cards: Card[]) => { for (const [n, , wears, pose] of cards) people.add(n, wears, pose); },
     dress: (wears: Look) => people.add(me, wears, [0, 0, 0, 0]),
     left: (gone: number[]) => gone.forEach(people.remove),
-    near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) people.emote(n, emote); } },
+    near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) react(n, emote); } },
     far: (rough: { n: number; x: number; z: number }[]) => { for (const { n, x, z } of rough) if (n !== me) people.drift(n, x, z); },
-    emote: (emote: number) => people.emote(me, emote),
+    emote: (emote: number) => react(me, emote),
     halls(halls: (Hall | null)[]) {
       const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : []));
       for (const n of people.people.keys()) people.hide(n, hosts.has(n));
@@ -162,7 +176,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       if (stage >= 0) return;
       const { x, z, s } = corners[corner], turn = heading(corners[corner]) + (Math.random() - 0.5) * 0.7, away = (5.5 + Math.random() * 2) * s;
       [spot.x, spot.z] = settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
-      look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI;
+      look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; glide = 0;
       film(10); camera.position.copy(eye); gaze.copy(aim);
     },
     stick: (x: number, y: number) => wish.set(x, y),
