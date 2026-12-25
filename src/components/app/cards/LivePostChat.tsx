@@ -50,6 +50,7 @@ import { useDraft } from '@/hooks/use-draft';
 import { LiveClearedLine, newestSpokenLine } from '@/components/app/live/LiveClearedLine';
 import { LiveChatFlowContext, LiveClearedLineContext, LiveRoomOfflineContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
+import { starterRewardName } from '@/components/app/live/points/useRewardNames';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
 import { useQuery as useGivingQuery } from '@tanstack/react-query';
 import { getStreamRewards } from '@/lib/api/dehub/live-rewards';
@@ -355,7 +356,7 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
               <span className="text-zinc-400 ml-1.5 inline-flex items-center gap-1 align-middle">
                 <PointsIcon className="h-3 w-3" />
                 {t('livePoints.chatRedeemedShort')}
-                <span className="font-semibold text-white">{moment.rewardTitle}</span>
+                <span className="font-semibold text-white">{starterRewardName(moment.rewardTitle ?? '', t)}</span>
               </span>
               {moment.message && (
                 <p className="chat-body text-zinc-300 break-words whitespace-pre-wrap mt-0.5">{moment.message}</p>
@@ -738,7 +739,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
           : moment.type === 'giftSub'
             ? t('liveHype.chat.giftedSubs', { count: moment.giftCount ?? 1 })
             : moment.type === 'reward'
-              ? t('livePoints.chatRedeemed', { title: moment.rewardTitle || '' }) + (moment.message ? `: ${moment.message}` : '')
+              ? t('livePoints.chatRedeemed', { title: starterRewardName(moment.rewardTitle || '', t) }) + (moment.message ? `: ${moment.message}` : '')
             : moment.type === 'pointsGift'
               ? t('livePoints.give.chatLine', { amount: formatCount(moment.pointsAmount ?? 0), name: moment.recipientName || '' })
             : t('live.chatJoined'),
