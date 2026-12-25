@@ -1,3 +1,4 @@
+import { ACCOUNT_BANNED_EVENT } from '@/lib/account-banned';
 import { isKidsModeLocked } from "@/lib/kids-mode-lock";
 import { MAX_ATTACHMENT_SIZE } from '@/lib/attachments';
 import { noteImageSizes } from '@/lib/image-size-hints';
@@ -658,10 +659,10 @@ export async function apiCall<T>(
     };
     apiError.httpStatus = response.status;
     // The server's own machine-readable reason, when it sends one.
-    // ACCOUNT_BANNED is the one callers branch on: a banned account reads
-    // everything and writes nothing, so a refused write is a state to explain
-    // rather than a failure to retry.
+    // ACCOUNT_BANNED means only the wallet is open: tell the app, so it can
+    // switch to the wallet-only screen if the ban landed mid-visit.
     if (typeof errorData?.code === 'string') apiError.errorCode = errorData.code;
+    if (apiError.errorCode === 'ACCOUNT_BANNED') window.dispatchEvent(new Event(ACCOUNT_BANNED_EVENT));
     throw apiError;
   }
 

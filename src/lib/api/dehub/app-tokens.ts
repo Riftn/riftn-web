@@ -47,6 +47,8 @@ export interface AppTokensAccount {
   symbol: string;
   balance: string;
   staked?: string;
+  /** Frozen by the team: nothing can be sent or unstaked until it is released. */
+  held?: boolean;
   entries: AppTokenEntry[];
 }
 

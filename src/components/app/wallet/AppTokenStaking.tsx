@@ -15,10 +15,10 @@ import {
 } from '@/lib/api/dehub/app-tokens';
 
 export function AppTokenStaking() {
-  const { walletAddress, isAuthenticated, isLoading, openLoginModal } = useAuth();
+  const { walletAddress, isAuthenticated, isLoading, openLoginModal, user } = useAuth();
   if (isLoading) return null;
   if (!isAuthenticated || !walletAddress) return <SignInToStake onSignIn={() => openLoginModal({ path: '/stake' })} />;
-  return <StakingForm key={walletAddress.toLowerCase()} address={walletAddress.toLowerCase()} />;
+  return <StakingForm key={walletAddress.toLowerCase()} address={walletAddress.toLowerCase()} unstakeOnly={!!user?.isBanned} />;
 }
 
 function SignInToStake({ onSignIn }: { onSignIn: () => void }) {
@@ -66,13 +66,14 @@ const GLOSS = 'linear-gradient(100deg, transparent, color-mix(in srgb, var(--con
 const SLOW_MS = 900;
 const DONE_MS = 1800;
 
-function StakingForm({ address }: { address: string }) {
+function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: boolean }) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion() ?? false;
   const { data, isPending, isError, refetch } = useAppTokens();
   const queryClient = useQueryClient();
-  const [pending, setPending] = useDraftState<AppTokenStakeRequest | null>('app-token-stake-request', null);
-  const [direction, setDirection] = useState<AppTokenStakeRequest['direction']>(pending?.direction ?? 'stake');
+  const [savedPending, setPending] = useDraftState<AppTokenStakeRequest | null>('app-token-stake-request', null);
+  const pending = unstakeOnly && savedPending?.direction === 'stake' ? null : savedPending;
+  const [direction, setDirection] = useState<AppTokenStakeRequest['direction']>(pending?.direction ?? (unstakeOnly ? 'unstake' : 'stake'));
   const [amount, setAmount] = useState(pending?.amount ?? '');
   const [phase, setPhase] = useState<Phase>(pending ? 'failed' : 'idle');
   const [slow, setSlow] = useState(false);
@@ -82,7 +83,7 @@ function StakingForm({ address }: { address: string }) {
   const balance = data?.balance ?? '0';
   const staked = data?.staked ?? '0';
   const max = direction === 'stake' ? balance : staked;
-  const valid = /^\d+(\.\d{1,6})?$/.test(amount) && Number(amount) > 0 && Number(amount) <= Number(max);
+  const valid = !data?.held && /^\d+(\.\d{1,6})?$/.test(amount) && Number(amount) > 0 && Number(amount) <= Number(max);
   const over = /^\d+(\.\d{1,6})?$/.test(amount) && Number(amount) > Number(max);
   const stakeLabel = t('staking.appStake', 'Stake');
   const unstakeLabel = t('staking.appUnstake', 'Unstake');
@@ -165,7 +166,7 @@ function StakingForm({ address }: { address: string }) {
 
   return (
     <form onSubmit={submit} data-kit-section className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
-      <p className="text-sm leading-relaxed text-white/65">{t('staking.inAppDescription', 'Stake from your Riftn wallet. Unstake at any time to make your tokens available again.')}</p>
+      {!unstakeOnly && <p className="text-sm leading-relaxed text-white/65">{t('staking.inAppDescription', 'Stake from your Riftn wallet. Unstake at any time to make your tokens available again.')}</p>}
 
       <div className="grid grid-cols-2 divide-x divide-white/10">
         <div className="min-w-0 pr-4">
@@ -181,7 +182,7 @@ function StakingForm({ address }: { address: string }) {
         </div>
       </div>
 
-      <div role="radiogroup" aria-label={t('staking.title', 'Staking')} className="relative grid h-11 grid-cols-2 rounded-xl border border-white/10 bg-white/5 p-1">
+      {!unstakeOnly && <div role="radiogroup" aria-label={t('staking.title', 'Staking')} className="relative grid h-11 grid-cols-2 rounded-xl border border-white/10 bg-white/5 p-1">
         <span aria-hidden className={cn('absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-300 ease-out motion-reduce:transition-none',
           direction === 'unstake' && 'translate-x-full')}
           style={{ background: 'var(--control-raised, rgba(255,255,255,0.24))', boxShadow: 'var(--control-shadow, none)' }} />
@@ -193,7 +194,7 @@ function StakingForm({ address }: { address: string }) {
             {option === 'stake' ? stakeLabel : unstakeLabel}
           </button>
         ))}
-      </div>
+      </div>}
 
       <div className="flex flex-col gap-3">
         <div className="relative">
@@ -221,6 +222,7 @@ function StakingForm({ address }: { address: string }) {
         </button>
       </div>
 
+      {data?.held && !message && <p className="-mt-1 px-1 text-sm leading-relaxed text-white/75">{t('banned.held')}</p>}
       {message && (
         <p role="status" className="-mt-1 px-1 text-sm leading-relaxed text-white/75 animate-in fade-in slide-in-from-top-1 duration-300">{message}</p>
       )}

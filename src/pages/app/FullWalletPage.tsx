@@ -48,6 +48,9 @@ import type { ChainId } from '@/components/app/ChainSelector';
 import { toast } from 'sonner';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { SEOHead } from '@/components/SEOHead';
+import { useBannedAccount } from '@/hooks/use-banned-account';
+import { BannedAccountNotice } from '@/components/app/BannedAccountNotice';
+import { WalletRecoveryTools } from '@/components/app/settings/WalletRecoveryTools';
 
 import { getGiveawayPrizeFor } from '@/lib/worldCupGiveaway';
 import { useWalletAddresses } from '@/hooks/use-wallet-addresses';
@@ -97,6 +100,8 @@ export default function FullWalletPage() {
   const immersive = useImmersivePage();
   const { t: _copy } = _useCopy();
   const { isAuthenticated, walletAddress } = useAuth();
+  // A banned account only has this page: see it and take its money out, no buying in.
+  const { isBanned } = useBannedAccount();
   const { isCollapsed } = useSidebarCollapse();
   const navigate = useNavigate();
   const location = useLocation();
@@ -303,11 +308,12 @@ export default function FullWalletPage() {
       <PageIsland
         icon="wallet"
         title={t('wallet.title')}
+        back={isBanned ? false : undefined}
         onBack={location.state?.from === 'command-centre' ? () => navigate('/app/command-centre') : undefined}
       />
 
       <PageBody>
-      <BackupReminderBanner />
+      {isBanned ? <BannedAccountNotice held={appTokens?.held} /> : <BackupReminderBanner />}
 
       {/* Wallet balance bar */}
       <div {...(immersive ? { 'data-im-section': '', 'data-im-balance': '' } : {
@@ -397,7 +403,7 @@ export default function FullWalletPage() {
 
       <div className="!mt-0 space-y-4 pt-4">
       {/* Wallet controls share one inset, with space between each section. */}
-      <div data-wallet-actions className={cn('grid grid-cols-3 gap-2', appTokensOn ? 'sm:grid-cols-5' : 'sm:grid-cols-6')}>
+      <div data-wallet-actions className={cn('grid grid-cols-3 gap-2', isBanned ? 'grid-cols-2 sm:grid-cols-4' : appTokensOn ? 'sm:grid-cols-5' : 'sm:grid-cols-6')}>
         <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setReceiveDialogOpen(true)}>
           <ArrowDownToLine className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.receive')}</span>
@@ -406,15 +412,17 @@ export default function FullWalletPage() {
           <Send className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.send')}</span>
         </Button>
-        <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/buy')}>
-          <ShoppingCart className="w-5 h-5" />
-          <span className="max-w-full truncate text-xs">{t('wallet.buy')}</span>
-        </Button>
+        {!isBanned && (
+          <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/buy')}>
+            <ShoppingCart className="w-5 h-5" />
+            <span className="max-w-full truncate text-xs">{t('wallet.buy')}</span>
+          </Button>
+        )}
         <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/stake')}>
           <Lock className="w-5 h-5" />
-          <span className="max-w-full truncate text-xs">{t('wallet.stake')}</span>
+          <span className="max-w-full truncate text-xs">{isBanned ? t('staking.appUnstake', 'Unstake') : t('wallet.stake')}</span>
         </Button>
-        {!appTokensOn && (
+        {!appTokensOn && !isBanned && (
           <Button variant="glass" className="flex-col h-auto px-2 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/bridge')}>
             <ArrowDownUp className="w-5 h-5" />
             <span className="max-w-full truncate text-xs">{_copy("copy.3892e10346fd", { defaultValue: "Bridge" })}</span>
@@ -427,7 +435,7 @@ export default function FullWalletPage() {
       </div>
 
 
-      {peerAddress && (
+      {peerAddress && !isBanned && (
         <Button variant="glass" className="w-full rounded-xl gap-2" onClick={() => setPeerOwner(peerAddress)}>
           <Globe className="h-4 w-4" />{t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' })} · Base
         </Button>
@@ -487,15 +495,17 @@ export default function FullWalletPage() {
             {_copy("collected.walletTitle", { defaultValue: "NFTs" })}
           </h2>
           <Suspense fallback={null}>
-            <CollectedNfts address={walletAddress} own showSwitch quickRemove />
+            <CollectedNfts address={walletAddress} own showSwitch={!isBanned} quickRemove={!isBanned} />
           </Suspense>
         </section>
       ) : null}
         {/* Moved from the old Command page so nothing is lost. */}
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <RecentTransactions />
-          <SubscriptionsSummary />
-        </div>
+        {isBanned ? <WalletRecoveryTools /> : (
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <RecentTransactions />
+            <SubscriptionsSummary />
+          </div>
+        )}
       </div>
       </PageBody>
 
@@ -510,6 +520,7 @@ export default function FullWalletPage() {
           if (g) chooseWhatToSend(g.chains.filter(tk => tk.balance > BigInt(0)), false);
         }}
         onReceive={() => { setActionGrouped(null); setReceiveDialogOpen(true); }}
+        canBuy={!isBanned}
         onBuyCrypto={(symbol) => {
           setActionGrouped(null);
           setCrossChainDestSymbol(symbol);
@@ -708,13 +719,14 @@ function AddressQr({ address }: { address: string }) {
   );
 }
 
-function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, onBuyCrypto, walletAddress }: {
+function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, onBuyCrypto, canBuy, walletAddress }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   grouped: GroupedToken | null;
   onSend: () => void;
   onReceive: () => void;
   onBuyCrypto: (symbol: string) => void;
+  canBuy: boolean;
   walletAddress?: string;
 }) {
   const { t: _copy } = _useCopy();
@@ -747,7 +759,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
             </div>
           </DrawerTitle>
         </DrawerHeader>
-        <div className="grid grid-cols-3 gap-2 px-4 pb-6">
+        <div className={cn('grid gap-2 px-4 pb-6', canBuy ? 'grid-cols-3' : 'grid-cols-2')}>
           <Button
             variant="glass"
             className="flex-col h-auto py-4 gap-2 rounded-xl"
@@ -765,7 +777,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
             <ArrowDownToLine className="w-5 h-5" />
             <span className="text-xs">{t('wallet.receive')}</span>
           </Button>
-          <Button
+          {canBuy && <Button
             variant="glass"
             className="flex-col h-auto py-4 gap-2 rounded-xl"
             onClick={() => {
@@ -782,7 +794,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
           >
             <ShoppingCart className="w-5 h-5" />
             <span className="text-xs">{t('wallet.buy')}</span>
-          </Button>
+          </Button>}
         </div>
       </DrawerContent>
     </Drawer>
