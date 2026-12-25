@@ -86,7 +86,7 @@ premium | Riftn Extra | No ads, a blue tick and more reach | premium | star
 pricing | Creator Studio plans | Pick the one that fits how much you make | pricing | card
 raffle | Win real prizes | Earn entries by taking part | raffle | gift
 shorts | Shorts | Quick videos, one swipe at a time | shorts | camera
-square | Walk into the square | Step up, turn your camera on and speak as a giant | square | public/square/door.webp@72,50
+square | Walk into the square | Step up, turn your camera on and speak as a giant | square | public/square/door-snow.webp@72,50
 stages | Talk live on Stages | Join an audio room or open your own | stages | mic
 stake | Stake your tokens | Earn a share of the reward pool | stake | vault
 stats | Riftn, in live numbers | Visitors, members, money in and money out | stats | chart-pie

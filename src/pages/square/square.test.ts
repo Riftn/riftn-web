@@ -1,4 +1,4 @@
-import { Color, Quaternion, Vector3 } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { raise } from './phones';
 import { describe, expect, it, vi } from 'vitest';
 import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
@@ -7,6 +7,8 @@ import type { Lights } from './light';
 import { lightshow } from './lightshow';
 import { looks, pace, type Way } from './pace';
 import { overheads } from './tags';
+import { HATS, hats } from './hats';
+import { drifts, tracks } from './snow';
 import { speaking } from './voice';
 import { far, near } from './wire';
 
@@ -143,4 +145,41 @@ describe('a voice as light', () => {
     expect(voice.loud).toBeLessThan(0.01); expect(voice.uniforms.said.value[30]).toBeGreaterThan(0.5);
     voice.hear(0, async () => 0); expect(Math.max(...voice.uniforms.said.value)).toBe(0); expect(voice.corner).toBe(0);
   });
+});
+
+describe('the snow', () => {
+  const light = { places: [], reaches: [], tints: [] } as unknown as Lights;
+  it('keeps a print for every step, left and right, and none of whoever stands or sits', () => {
+    const { mesh, step } = tracks({ value: 1 }, light, 8), shape = mesh.geometry as unknown as { instanceCount: number; attributes: { print: { array: Float32Array } } };
+    const one = { x: 0, z: 0, asideX: 0, asideZ: 0, face: 0, speed: 1.4, hidden: false }, still = { ...one, speed: 0 }, seated = { ...one, seat: {} }, people = new Map([[1, one], [2, still], [3, seated]]);
+    for (let i = 0; i < 30; i++) { one.z = still.x = seated.x = i * 0.1; step(people, new Vector3()); }
+    expect(shape.instanceCount).toBe(4);
+    const sides = [0, 1, 2, 3].map(i => Math.sign(shape.attributes.print.array[i * 4])); expect(sides).toEqual([-1, 1, -1, 1]);
+    // The oldest makes way, and nobody who is put somewhere else leaves a trail across the square.
+    for (let i = 0; i < 90; i++) { one.z += 0.1; step(people, new Vector3()); } expect(shape.instanceCount).toBe(8);
+    const before = shape.attributes.print.array.slice(); one.x = 20; step(people, new Vector3()); expect(shape.attributes.print.array).toEqual(before);
+  });
+  it('lies on a ledge from one end to the other, over its edge and no further', () => {
+    const line = new DataView(new ArrayBuffer(20)); [-2, 5, -40, 2, 5, -40].forEach((v, i) => line.setInt16(i * 2, v * 400, true)); line.setInt8(13, 127); for (let i = 14; i < 20; i++) line.setUint8(i, 200);
+    const shape = drifts(line.buffer), at = shape.attributes.position, xs = Array.from({ length: at.count }, (_, i) => at.getX(i) * 65.534), zs = Array.from({ length: at.count }, (_, i) => at.getZ(i) * 65.534 - 15);
+    expect(Math.min(...xs)).toBeCloseTo(-2); expect(Math.max(...xs)).toBeCloseTo(2); expect(Math.max(...zs)).toBeLessThan(-39.85); expect(Math.min(...zs)).toBeGreaterThan(-40.5);
+  });
+});
+
+describe('a woolly hat', () => {
+  /** A ball of a head with two eyes in front, `wide` metres across the hair. */
+  const head = (wide: number) => {
+    const ball = new SphereGeometry(wide, 24, 18).translate(0, 1.6, -0.008), at = ball.attributes.position, spots: number[] = [], joints: number[] = [], weights: number[] = [];
+    const add = (x: number, y: number, z: number, kind: number) => { spots.push(x / 2, y / 2, z / 2, (kind * 5400 + 100) / 32767); joints.push(5, 0, 0, 0); weights.push(1, 0, 0, 0); };
+    for (let i = 0; i < at.count; i++) add(at.getX(i), at.getY(i), at.getZ(i), 2);
+    add(-0.03, 1.588, 0.08, 5); add(0.03, 1.588, 0.08, 5);
+    return new BufferGeometry().setAttribute('spot', new Float32BufferAttribute(spots, 4)).setAttribute('joint', new Float32BufferAttribute(joints, 4)).setAttribute('weight', new Float32BufferAttribute(weights, 4));
+  };
+  it('goes round the head it is made for, above the eyes, and never through it', () => {
+    const shape = head(0.105), { geometry, starts, sizes, fits } = hats(shape, [shape.attributes.spot.count], 2), at = geometry.attributes.lay;
+    expect(fits).toEqual([true]); expect(starts).toHaveLength(HATS); expect(starts[1]).toBe(sizes[0]);
+    let front = 9, inside = 0; for (let i = 0; i < at.count; i++) { if (Math.hypot(at.getX(i), at.getY(i) - 1.6, at.getZ(i) + 0.008) < 0.1) inside++; if (at.getZ(i) > 0.07) front = Math.min(front, at.getY(i)); }
+    expect(inside).toBe(0); expect(front).toBeGreaterThan(1.6);
+  });
+  it('stays off big hair', () => { const shape = head(0.17); expect(hats(shape, [shape.attributes.spot.count], 2).fits).toEqual([false]); });
 });

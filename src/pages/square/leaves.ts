@@ -2,6 +2,7 @@ import * as T from 'three';
 import { BENEATH, turned } from './beds';
 import { ground, hill } from './ground';
 import { haze, type Lights } from './light';
+import { winter } from './season';
 import { shine } from './stone';
 import type { Kind, Tree } from './trees';
 import type { Corner } from './wire';
@@ -20,7 +21,7 @@ export function maple(shape: T.BufferGeometry) {
  */
 export function fallenLeaves(light: Lights, corners: Corner[], { fallen, field, kinds: sorts, wood, fine }: { fallen: { value: T.Texture }; field: { value: T.Vector4 }; kinds: Kind[]; wood: Tree[]; fine: boolean }) {
   let seed = 7; const roll = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const wanted = fine ? 12000 : 4000, spots: number[] = [], kinds: number[] = [], clump = (x: number, z: number) => 0.5 + 0.5 * Math.sin(x * 0.61 + Math.sin(z * 0.43) * 2) * Math.sin(z * 0.53 + Math.sin(x * 0.37) * 2.2);
+  const wanted = (fine ? 12000 : 4000) * (winter ? 0.12 : 1), spots: number[] = [], kinds: number[] = [], clump = (x: number, z: number) => 0.5 + 0.5 * Math.sin(x * 0.61 + Math.sin(z * 0.43) * 2) * Math.sin(z * 0.53 + Math.sin(x * 0.37) * 2.2);
   for (let i = 0; i < wanted * 60 && spots.length < wanted * 4; i++) {
     const a = roll() * Math.PI * 2, out = Math.sqrt(roll()) * 1.3, x = Math.sin(a) * ground.rx * out, z = ground.z + Math.cos(a) * ground.rz * out, edge = T.MathUtils.smoothstep(out, 0.5, 1.02);
     if (roll() > (0.035 + edge ** 4 * (out > 1.02 ? Math.max(0.12, 0.55 - (out - 1.02) * 2) : 0.95)) * (0.15 + 0.85 * clump(x, z) ** 2) || z < -42 && Math.abs(x) < 26 || corners.some(corner => Math.hypot(corner.x - x, corner.z - z) < 3.1 * corner.s)) continue;
@@ -29,7 +30,7 @@ export function fallenLeaves(light: Lights, corners: Corner[], { fallen, field, 
   // Under a tree they are its own colour, on top of those the lawn is painted with.
   wood.forEach(([tx, , tz, size, , near], i) => {
     const [red, green, , many] = turned(tx, tz), reach = sorts[i % sorts.length].reach * size; if (!near) return;
-    for (let k = 0; k < (fine ? 120 : 34) * many; k++) { const a = roll() * Math.PI * 2, r = reach * (0.16 + Math.sqrt(roll()) * 0.9), x = tx + Math.sin(a) * r, z = tz + Math.cos(a) * r; if (Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) > 1.04) { spots.push(x, hill(x, z) + 0.012, z, roll() * Math.PI * 2); kinds.push(0.055 + roll() * 0.05, roll() * 0.77, green / red > 0.4 ? 0.6 + roll() * 0.4 : roll() * 0.3); } }
+    for (let k = 0; k < (fine ? 120 : 34) * many * (winter ? 0.16 : 1); k++) { const a = roll() * Math.PI * 2, r = reach * (0.16 + Math.sqrt(roll()) * 0.9), x = tx + Math.sin(a) * r, z = tz + Math.cos(a) * r; if (Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) > 1.04) { spots.push(x, hill(x, z) + 0.012, z, roll() * Math.PI * 2); kinds.push(0.055 + roll() * 0.05, roll() * 0.77, green / red > 0.4 ? 0.6 + roll() * 0.4 : roll() * 0.3); } }
   });
   const shape = new T.InstancedBufferGeometry(), many = light.places.length, count = spots.length / 4;
   maple(shape);

@@ -87,12 +87,13 @@ export function lightshow(light: Lights, hall: number) {
     /** Seconds into the one that is on, for its tune. There is none while somebody has the word. */
     get into() { return on && !spoken ? show.x : null; },
     step(now: number, dt: number, hosting: boolean) {
-      const every = hosting ? SELDOM : EVERY, into = now / 1000 % every; spoken = hosting; on = !calm && into < LONG;
+      const every = hosting ? SELDOM : EVERY, into = now / 1000 % every; spoken = hosting; on = into < LONG;
       power += ((on ? 1 : 0) - power) * (1 - Math.exp(-1.6 * dt)); if (!on && power < 0.004) power = 0;
       show.set(on ? into : Math.min(show.x + dt, LONG + 9), power * T.MathUtils.smoothstep(LONG - show.x, 0, 1.2), power, Math.floor(now / 1000 / EVERY) % 5);
-      beams.visible = show.y > 0.002;
+      // Whoever asked for less motion sees it on the building alone, without searchlights or a square that pulses along.
+      beams.visible = !calm && show.y > 0.002;
       // Some of it falls back on the square.
-      if (show.y > 0.01) { const part = Math.min(4, Math.floor(show.x / PART)), beat = 1 - 0.4 * (show.x / BEAT % 1); light.flash.value.add(glow.copy(tints[part]).multiplyScalar(0.1 * show.y * beat)); }
+      if (show.y > 0.01) { const part = Math.min(4, Math.floor(show.x / PART)), beat = calm ? 0.7 : 1 - 0.4 * (show.x / BEAT % 1); light.flash.value.add(glow.copy(tints[part]).multiplyScalar(0.1 * show.y * beat)); }
     },
   };
 }

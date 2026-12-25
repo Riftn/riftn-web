@@ -2,6 +2,7 @@ import * as T from 'three';
 import { ground, hill } from './ground';
 import { haze, type Lights } from './light';
 import { shine, type Stones } from './stone';
+import { seasonal, winter } from './season';
 import type { Tree } from './trees';
 
 const FAR = 21, BLADES = 5;
@@ -28,6 +29,7 @@ export function grass(scene: T.Scene, shared: Stones, light: Lights, { fallen, f
         vec3 light = texture2D(fallen, (spot.xz - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light += flash * .55;
         for (int i = 0; i < ${many}; i++) { float r = distance(places[i].xyz, spot.xyz) / reaches[i]; if (r < 4.5 && places[i].w > .01) light += tints[i] * places[i].w * .8 / (1. + r * r * 3.) * (1. - r / 4.5); }
         c = vec3(.17, .3, .07) * (.6 + .7 * cloudy(spot.xz * .35)) * mix(vec3(1.), vec3(1.5, 1.05, .8), step(.8, fract(spot.w * 13.7 + position.z)) * .8) * mix(.5, 1.75, up) * light;
+        ${seasonal('c = mix(c * vec3(1.5, .85, 1.), vec3(.5, .56, .66) * light, .12 + .6 * up * step(.35, fract(spot.w * 5.1)));')}
         c = hazy(c, at); gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `varying vec3 c; void main() { gl_FragColor = vec4(c, 1.);
@@ -59,5 +61,5 @@ export function grass(scene: T.Scene, shared: Stones, light: Lights, { fallen, f
     for (const [tx, , tz, size] of mine) for (let k = 0; k < (fine ? 64 : 24); k++) { const a = Math.random() * 6.283, r = size * (0.34 + Math.random() ** 2 * 0.5), x = tx + Math.sin(a) * r, z = tz + Math.cos(a) * r; own.push(x, hill(x, z) - 0.012, z, 1 + Math.random()); }
     const x = mine.reduce((sum, tree) => sum + tree[0], 0) / mine.length, z = mine.reduce((sum, tree) => sum + tree[2], 0) / mine.length; sow(own, x, z, 1.5 + Math.max(...mine.map(tree => Math.hypot(tree[0] - x, tree[2] - z))));
   }
-  return { see(eye: T.Vector3) { for (const { mesh, shape, x, z, count } of patches) { const away = Math.hypot(eye.x - x, eye.z - z); mesh.visible = away < FAR + 3; shape.instanceCount = away < 12 ? count : count >> 1; } } };
+  return { see(eye: T.Vector3) { for (const { mesh, shape, x, z, count } of patches) { const away = Math.hypot(eye.x - x, eye.z - z); mesh.visible = away < FAR + 3; shape.instanceCount = (away < 12 ? count : count >> 1) >> (winter ? 1 : 0); } } };
 }
