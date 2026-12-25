@@ -68,6 +68,7 @@ import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { motion, AnimatePresence } from 'framer-motion';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { CardHeader } from './CardHeader';
+import { useGlideOpen } from '@/lib/glide-height';
 import { FeedCaptionExpander, squeezeBlankLines } from './FeedCaptionExpander';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { useBoostedPost } from './boosted-post';
@@ -766,6 +767,8 @@ function FeedDescription({
 }) {
   const { t: _copy } = _useCopy();
   const [expanded, setExpanded] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const glideOpen = useGlideOpen(textRef, setExpanded);
   // Text opens immediately. Media retains multi-tap reactions; links and
   // "See more" keep their own actions.
   const tapGestures = useTapGestures({
@@ -867,15 +870,15 @@ function FeedDescription({
         </FeedCaptionExpander>
       ) : shownDescription && (
         <div>
-          <p className="text-zinc-300 text-[14px] leading-relaxed whitespace-pre-wrap break-words">
+          <p ref={textRef} className="text-zinc-300 text-[14px] leading-relaxed whitespace-pre-wrap break-words">
             {renderTextWithLinks(shownDescription)}
             {stage && hasLongDescription && !expanded && (
-              <button type="button" data-stage-more onClick={() => setExpanded(true)} className="ml-1 font-bold">{_copy("copy.187897ce0afc", { defaultValue: "more" })}</button>
+              <button type="button" data-stage-more onClick={() => glideOpen(true)} className="ml-1 font-bold">{_copy("copy.187897ce0afc", { defaultValue: "more" })}</button>
             )}
           </p>
           {hasLongDescription && !(stage && !expanded) && (
             <button
-              onClick={() => setExpanded(!expanded)}
+              onClick={() => glideOpen(!expanded)}
               className="text-zinc-500 text-xs flex items-center gap-0.5 mt-1 hover:text-zinc-400 transition-colors"
             >
               {expanded ? (

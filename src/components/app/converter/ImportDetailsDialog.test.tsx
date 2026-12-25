@@ -23,7 +23,7 @@ describe('reviewing an import', () => {
     fireEvent.change(nameBox(), { target: { value: 'My own title' } });
     fireEvent.change(wordsBox(), { target: { value: 'My own words' } });
     fireEvent.click(screen.getByText('converter.reviewConfirm'));
-    expect(onConfirm).toHaveBeenCalledWith({ name: 'My own title', description: 'My own words', rotation: 0 });
+    expect(onConfirm).toHaveBeenCalledWith({ name: 'My own title', description: 'My own words', rotation: 0, removeAudio: false });
 
     view.rerender(dialog(null));
     view.rerender(dialog('two'));
@@ -34,6 +34,21 @@ describe('reviewing an import', () => {
     view.rerender(dialog(null));
     view.rerender(dialog('one'));
     await waitFor(() => expect(nameBox().value).toBe('Title of one'));
+  });
+
+  it('leaves the sound out when asked, for that link only', async () => {
+    const onConfirm = vi.fn();
+    const dialog = (url: string | null) => (
+      <ImportDetailsDialog open={!!url} url={url} mediaKind="video" onCancel={() => {}} onConfirm={onConfirm} />
+    );
+    const view = render(dialog('one'));
+    fireEvent.click(screen.getByText('converter.removeSound'));
+    fireEvent.click(screen.getByText('converter.reviewConfirm'));
+    expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ removeAudio: true }));
+    view.rerender(dialog(null));
+    view.rerender(dialog('two'));
+    fireEvent.click(screen.getByText('converter.reviewConfirm'));
+    expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ removeAudio: false }));
   });
 
   it('keeps edits to a link that was closed without importing', async () => {

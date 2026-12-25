@@ -4630,6 +4630,8 @@ const GRID_CARD_ENTRIES = [
   }),
   pillText('9106', 'Meetup Friday, rooftop, bring a camera https://riftn.com/app/events/12'),
   pillText('9107', 'The best breakdown of the new lens I have seen https://www.youtube.com/watch?v=gallery'),
+  pillText('9118', 'Six years in https://x.com/maldoteth/status/21'),
+  pillText('9119', 'Worth a read this weekend https://example.com/night-lenses'),
   pillImage('gc-photo', pillArtF),
   pillText('9109', 'Join the crew, we post every night https://riftn.com/communities/night-shooters'),
   pillImage('gc-comic', pillArtA, { layout: 'comic', imageUrls: [pillArtA, pillArtB, pillArtC] }),
@@ -4656,6 +4658,8 @@ function seedGridCards(qc: ReturnType<typeof useQueryClient>) {
   qc.setQueryData(['stage-by-id', 'short:2'], { id: 'gallery-stage-2', short_id: 2, title: 'Late night radio', status: 'live', started_at: pillAgo(1), host_username: 'marco_v', speaker_count: 3, listener_count: 35, cover_image_url: null });
   qc.setQueryData(['polls', 9103], { _id: 'p', tokenId: 9103, address: '0x', question: 'Which theme should we drop next?', options: [{ index: 0, text: 'Neon', voteCount: 58 }, { index: 1, text: 'Paper', voteCount: 27 }, { index: 2, text: 'Forest', voteCount: 15 }], totalVotes: 100, isActive: true, isMultipleChoice: false, createdAt: pillAgo(5) });
   qc.setQueryData(['event-by-number', 12], { title: 'Rooftop photo walk', starts_at: new Date(Date.now() + 3 * 86_400_000).toISOString(), cover_image_url: pillAbs(pillArtD) });
+  qc.setQueryData(['grid-link-preview', 'https://x.com/maldoteth/status/21'], { url: 'https://x.com/maldoteth/status/21', title: 'Grateful for everyone still here. Approaching 6 years now. I said from the start we are here for life.', description: 'mal (@maldoteth)', image: null, siteName: '@maldoteth · X' });
+  qc.setQueryData(['grid-link-preview', 'https://example.com/night-lenses'], { url: 'https://example.com/night-lenses', title: 'Five lenses that make night streets look like day', description: '', image: null, siteName: 'example.com' });
   qc.setQueryData(['grid-link-preview', 'https://www.youtube.com/watch?v=gallery'], { url: 'https://www.youtube.com/watch?v=gallery', title: 'Full review: the 35mm that does it all', description: '', image: 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/feed-images/7389-article-1.jpg', siteName: 'YouTube' });
   qc.setQueryData(['communities', 'slug', 'night-shooters'], { id: 'c1', slug: 'night-shooters', name: 'Night Shooters', banner_url: pillAbs(galleryCommunityArt), avatar_url: null, member_count: 1240 });
   qc.setQueryData(['store-listing', PILL_LISTING], { id: PILL_LISTING, store_id: PILL_STORE, title: 'A3 print: Rain City', price: 25, images: [pillAbs(pillArtB)], stores: { name: 'Marco prints' } });

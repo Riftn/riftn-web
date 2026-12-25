@@ -8,14 +8,19 @@
  * into the feed, so nobody gets stuck. "Show less" closes it and keeps the post
  * where it was on screen, so the feed never jumps.
  *
+ * Both ways the box glides to its new height and the feed below moves with it.
+ * There is no scroll bar: a deep fade at the bottom says there is more to read.
+ *
  * Used for photo, text and video posts in the feed. Post pages (`stage`) keep
  * their own inline "more".
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { flushSync } from 'react-dom';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
+import { glideHeight, heightOf } from '@/lib/glide-height';
 
 const CLAMP_LINES = 3;
 const BOX_MAX_DESKTOP = 'min(40vh, 300px)';
@@ -85,7 +90,9 @@ interface FeedCaptionExpanderProps {
 export function FeedCaptionExpander({ children, preview, textKey, className, lines = CLAMP_LINES }: FeedCaptionExpanderProps) {
   const { t: _copy } = _useCopy();
   const isPhone = useIsMobile();
-  const [open, setOpen] = useState(false);
+  // Both texts are drawn while the box moves: the short one over the long one.
+  const [phase, setPhase] = useState<'closed' | 'opening' | 'open' | 'closing'>('closed');
+  const open = phase !== 'closed';
   const verdictKey = textKey ? `${lines}|${isPhone ? 'p' : 'd'}|${textKey}` : null;
   // null until measured, so an unmeasured caption is not mistaken for one that fits.
   const [overflows, setOverflows] = useState<boolean | null>(() => (verdictKey ? overflowVerdicts.get(verdictKey) ?? null : null));
@@ -141,7 +148,8 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
 
   // A new text (translation) closes the box again and is measured afresh.
   useEffect(() => {
-    setOpen(false);
+    used.current = false;
+    setPhase('closed');
     // A translation is about as long as the words it replaces. Keep the button
     // until the new text is measured, or the feed hops up a line and back.
     setOverflows(before => (verdictKey ? overflowVerdicts.get(verdictKey) : undefined) ?? (before || null));
@@ -153,66 +161,90 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
     setFadeTop(el.scrollTop > 4);
     setFadeBottom(el.scrollTop + el.clientHeight < el.scrollHeight - 4);
   }, []);
-  useLayoutEffect(() => { if (open) updateFades(); }, [open, updateFades]);
 
-  const close = (event: React.MouseEvent) => {
-    event.stopPropagation();
-    const before = rootRef.current?.getBoundingClientRect().top ?? 0;
-    setOpen(false);
-    // The post's top scrolled above the screen: keep it in the same place, so
-    // closing never throws the reader further down the feed.
-    if (before < 0) {
-      requestAnimationFrame(() => {
-        const after = rootRef.current?.getBoundingClientRect().top ?? 0;
-        if (after !== before) window.scrollBy(0, after - before);
-      });
-    }
+  // Where the box starts from when it is asked to open or close.
+  const startHeight = useRef(0);
+  const used = useRef(false);
+  const move = (next: 'opening' | 'closing') => {
+    startHeight.current = heightOf(open ? boxRef.current : clampRef.current);
+    used.current = true;
+    setPhase(next);
   };
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    if (phase === 'opening') {
+      updateFades();
+      return glideHeight(box, startHeight.current, heightOf(box), { done: () => { updateFades(); setPhase('open'); } }).stop;
+    }
+    if (phase !== 'closing') return;
+    setFadeTop(false);
+    setFadeBottom(false);
+    const scrolled = box.scrollTop;
+    const top = rootRef.current?.getBoundingClientRect().top ?? 0;
+    let gliding = false;
+    const glide = glideHeight(box, startHeight.current, heightOf(clampRef.current), {
+      closing: true,
+      onStep: (progress) => {
+        box.scrollTop = scrolled * (1 - progress);
+        // The post's top scrolled above the screen: keep it in the same place, so
+        // closing never throws the reader further down the feed.
+        const now = rootRef.current?.getBoundingClientRect().top ?? 0;
+        if (top < 0 && Math.abs(now - top) >= 1) window.scrollBy(0, now - top);
+      },
+      // Drawn at once, before the box lets go of its last height.
+      done: () => { if (gliding) flushSync(() => setPhase('closed')); else setPhase('closed'); },
+    });
+    gliding = true;
+    return glide.stop;
+  }, [phase, updateFades]);
 
-  const mask = `linear-gradient(to bottom, ${fadeTop ? 'transparent 0, #000 24px' : '#000 0'}, ${fadeBottom ? '#000 calc(100% - 32px), transparent 100%' : '#000 100%'})`;
   const showMoreLabel = _copy('copy.d7cb0dc5c172', { defaultValue: 'Show more ' }).trim();
   const showLessLabel = _copy('copy.c0aab98fd372', { defaultValue: 'Show less ' }).trim();
 
-  if (open) {
-    return (
-      <div ref={rootRef} className={className} data-caption-open>
+  const moving = phase === 'opening' || phase === 'closing';
+  const headingOpen = phase === 'opening' || phase === 'open';
+
+  return (
+    <div ref={rootRef} className={cn(className, 'relative')} data-caption-open={open || undefined} data-caption-used={used.current || undefined}>
+      {open && (
         <div
+          key="box"
           ref={boxRef}
-          onScroll={updateFades}
+          onScroll={phase === 'closing' ? undefined : updateFades}
           data-caption-scroll
-          className="overflow-y-auto pr-2 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.25)_transparent]"
-          style={{ maxHeight: isPhone ? BOX_MAX_PHONE : BOX_MAX_DESKTOP, WebkitMaskImage: mask, maskImage: mask }}
+          data-fade-top={fadeTop || undefined}
+          data-fade-bottom={fadeBottom || undefined}
+          // The short text has its blank lines squeezed, so its lines sit elsewhere: blend the two.
+          data-caption-blend={preview != null && moving ? phase : undefined}
+          className="overflow-y-auto"
+          style={{ maxHeight: isPhone ? BOX_MAX_PHONE : BOX_MAX_DESKTOP }}
         >
           {children}
         </div>
-        <button
-          type="button"
-          onClick={close}
-          className="mt-1.5 inline-flex items-center gap-0.5 text-[13px] font-semibold text-zinc-300 hover:text-white transition-colors"
+      )}
+      {phase !== 'open' && (
+        <div
+          key="clamp"
+          ref={clampRef}
+          aria-hidden={moving || undefined}
+          data-caption-short={moving ? (preview != null ? phase : 'same') : undefined}
+          className={cn('overflow-hidden', moving && 'pointer-events-none absolute inset-x-0 top-0')}
+          style={showFull ? undefined : { display: '-webkit-box', WebkitLineClamp: lines, WebkitBoxOrient: 'vertical' }}
         >
-          {showLessLabel} <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <div ref={rootRef} className={className}>
-      <div
-        ref={clampRef}
-        className="overflow-hidden"
-        style={showFull ? undefined : { display: '-webkit-box', WebkitLineClamp: lines, WebkitBoxOrient: 'vertical' }}
-      >
-        {showFull ? children : preview ?? children}
-      </div>
-      {overflows && (
+          {showFull ? children : preview ?? children}
+        </div>
+      )}
+      {(open || overflows) && (
         <button
           type="button"
-          data-caption-more
-          onClick={(event) => { event.stopPropagation(); setOpen(true); }}
+          data-caption-more={headingOpen ? undefined : ''}
+          aria-expanded={headingOpen}
+          onClick={(event) => { event.stopPropagation(); move(headingOpen ? 'closing' : 'opening'); }}
           className="mt-1 inline-flex items-center gap-0.5 text-[13px] font-semibold text-zinc-300 hover:text-white transition-colors"
         >
-          {showMoreLabel} <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+          {headingOpen ? showLessLabel : showMoreLabel}{' '}
+          <ChevronDown className={cn('w-3.5 h-3.5 transition-transform duration-300 motion-reduce:transition-none', headingOpen && 'rotate-180')} aria-hidden="true" />
         </button>
       )}
     </div>
