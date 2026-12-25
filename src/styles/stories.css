@@ -286,7 +286,7 @@ html [data-story-shelf][data-faces-loading] [data-story-tile][data-activity] [da
 [data-story-tile][data-st-loading] [data-st-avatar] { border-color: transparent; }
 [data-story-tile][data-st-loading] [data-st-text] { gap: 6px; }
 [data-story-tile][data-st-loading] [data-st-text] > span { display: block; height: 8px; border-radius: 4px; background: rgb(127 127 135 / 0.2); width: 64px; }
-[data-story-tile][data-st-loading] [data-st-text] > span + span { width: 44px; }
+[data-story-tile][data-st-loading] [data-st-text] > span:nth-child(n+2) { width: 44px; }
 /* Drawing the row in, once per visit: a brush goes round each ring, the face
    comes up inside it, the word tag lands last. --st-i is the tile's place; the moving values are
    registered in index.css. */
@@ -1957,7 +1957,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page][data
 
 [data-year-rows] { width: 100%; padding: 0 12px; background: rgb(0 0 0 / 0.78); }
 [data-year-rows] > div { display: flex; align-items: center; gap: 12px; min-height: 58px; animation: year-rise 420ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
-[data-year-rows] > div + div { border-top: 1px solid rgb(255 255 255 / 0.16); }
+[data-year-rows] > div:nth-child(n+2) { border-top: 1px solid rgb(255 255 255 / 0.16); }
 [data-year-rows] em { width: 12px; font-style: normal; font-size: 14px; font-weight: 700; color: var(--year, #fff); }
 [data-year-rows] :is(img, div > i) { width: 44px; height: 44px; border-radius: 20%; object-fit: cover; flex: none; background: #1c1c20; }
 [data-year-rows] svg { flex: none; }

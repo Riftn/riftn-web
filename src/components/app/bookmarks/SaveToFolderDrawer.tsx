@@ -245,7 +245,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
                   className="h-12 rounded-xl border-white/10 bg-white/[0.06] text-white placeholder:text-zinc-500 focus-visible:ring-white/30"
                 />
               </label>
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5">
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2 py-2">
                 <span className="flex min-w-0 items-center gap-2.5">
                   <Globe className="size-4 shrink-0 text-zinc-300" />
                   <span className="min-w-0">

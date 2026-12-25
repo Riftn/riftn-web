@@ -183,7 +183,7 @@
 .dash-leaders { padding: 14px 20px; background: #061a30c7; border-radius: 16px; border: 1px solid #b0eaff4d; }
 .dash-leaders h3 { color: #cbe8ff; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
 .dash-leaders li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; min-height: 31px; text-align: start; font-size: 15px; }
-.dash-leaders li + li { border-top: 1px solid #b0eaff1a; }
+.dash-leaders li:nth-child(n+2) { border-top: 1px solid #b0eaff1a; }
 .dash-leaders bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dash-leaders strong { color: #a5c7e1; }
 .dash-leaders li:nth-child(-n+3) strong, .dash-leaders li[data-me="true"] { color: #ffe294; }

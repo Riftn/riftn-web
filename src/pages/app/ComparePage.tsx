@@ -64,7 +64,7 @@ const FeatureRow = memo(function FeatureRow({ feature, name, labels, onOpen, sub
   const immersive = useImmersivePage();
   return (
     <tr className="group cursor-pointer" onClick={() => onOpen(feature)}>
-      <th scope="row" className="sticky left-0 z-10 border-b border-r border-white/10 bg-zinc-950 p-0 text-left font-normal group-hover:bg-zinc-900">
+      <th scope="row" className="sticky left-0 z-10 border-b border-r border-white/10 bg-background p-0 text-left font-normal group-hover:bg-zinc-900">
         <button type="button" className="block w-[136px] break-words px-3 py-2 text-left text-[12.5px] leading-snug text-white sm:w-[190px] sm:text-[13px]">
           {name}
           {subtitle && <span className="mt-1 block text-[11px] text-zinc-400">{subtitle}</span>}
@@ -265,29 +265,29 @@ export default function ComparePage() {
             <label className="flex min-w-0 items-center gap-2 text-zinc-400">
               <span className="shrink-0">{copy('sortBy', 'Sort by')}</span>
               <select value={sort} onChange={event => setSort(event.target.value)}
-                className="min-h-11 min-w-0 rounded-lg border border-white/15 bg-zinc-950 px-3 text-white">
+                className="min-h-11 min-w-0 rounded-lg border border-white/15 bg-background px-3 text-white">
                 {sortOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
               </select>
             </label>
             {sort === 'category' && <select aria-label={copy('jumpCategory', 'Jump to category')} value="" onChange={event => jumpTo(event.target.value)}
-              className="min-h-11 min-w-0 max-w-full rounded-lg border border-white/15 bg-zinc-950 px-3 text-white">
+              className="min-h-11 min-w-0 max-w-full rounded-lg border border-white/15 bg-background px-3 text-white">
               <option value="" disabled>{copy('jumpCategory', 'Jump to category')}</option>
               {groups.map(group => <option key={group.category} value={group.category}>{categoryName(group.category)} ({group.rows.length})</option>)}
             </select>}
             <span aria-live="polite" className="sr-only">{filtered.length} {copy('features', 'features')}</span>
           </div>
-          <div ref={matrix} data-compare-matrix data-kit-flat-skip className="relative max-h-[calc(100dvh-9.5rem)] overflow-auto overscroll-x-contain rounded-xl border border-white/10 bg-zinc-950 lg:max-h-[calc(100dvh-7rem)]">
+          <div ref={matrix} data-compare-matrix data-kit-flat-skip className="relative max-h-[calc(100dvh-9.5rem)] overflow-auto overscroll-x-contain rounded-xl border border-white/10 bg-background lg:max-h-[calc(100dvh-7rem)]">
             <table className="relative w-max min-w-full border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>
-                  <th scope="col" className="sticky left-0 top-0 z-30 w-[136px] min-w-[136px] border-b border-r border-white/10 bg-zinc-950 px-3 py-2 text-left align-bottom text-[11px] font-medium text-zinc-400 sm:w-[190px] sm:min-w-[190px]">
+                  <th scope="col" className="sticky left-0 top-0 z-30 w-[136px] min-w-[136px] border-b border-r border-white/10 bg-background px-3 py-2 text-left align-bottom text-[11px] font-medium text-zinc-400 sm:w-[190px] sm:min-w-[190px]">
                     {filtered.length} {copy('features', 'features')}
                   </th>
                   {COLUMNS.map(col => {
                     const total = totals[col.id];
                     const dehub = col.id === 'dehub';
                     return (
-                      <th key={col.id} scope="col" title={col.name} className={cn('sticky top-0 z-20 w-[58px] min-w-[58px] border-b border-white/10 px-1 pb-2 pt-2.5 align-bottom font-normal', 'bg-zinc-950')} style={dehub ? DEHUB_TINT : undefined}>
+                      <th key={col.id} scope="col" title={col.name} className={cn('sticky top-0 z-20 w-[58px] min-w-[58px] border-b border-white/10 px-1 pb-2 pt-2.5 align-bottom font-normal', 'bg-background')} style={dehub ? DEHUB_TINT : undefined}>
                         <div className="flex flex-col items-center gap-1">
                           <span className={cn('grid h-7 w-7 place-items-center rounded-full', dehub ? 'bg-white text-black' : 'bg-white/[0.08] text-white')}>
                             <BrandMark id={col.id} className={dehub ? 'h-[18px] w-[18px]' : 'h-4 w-4'} />

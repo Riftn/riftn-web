@@ -485,7 +485,6 @@ export function AudioSpacesModalBody() {
                   <div className="text-center py-8 text-white/50">
                     <BrandIcon src={stagesMicIcon} alt="" className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p className="text-white">{t('stages.noStages')}</p>
-                    <p className="text-sm text-white/50">{t('stages.beTheFirst')}</p>
                   </div>
                 ) : (
                   <div className="space-y-2">

@@ -18,7 +18,7 @@ const WIDTHS: Record<string, ScrollerPageWidth> = {
   wallet: 'wide', stake: 'wide', earnings: 'wide', 'fraction-earnings': 'wide', affiliate: 'wide', superpowers: 'wide',
   playcoins: 'wide', stats: 'full', week: 'wide', dao: 'wide', governance: 'wide', moderation: 'wide', ads: 'wide',
   // One list or form.
-  buy: 'list', bridge: 'list', settings: 'wide', friends: 'wide', notifications: 'list', feedback: 'list', planned: 'wide',
+  buy: 'list', settings: 'wide', friends: 'wide', notifications: 'list', feedback: 'list', planned: 'wide',
   converter: 'list', 'migrate-youtube': 'list', link: 'list', upload: 'list', compare: 'wide', glossary: 'read',
   jobs: 'wide', bounty: 'wide', work: 'full', podcasters: 'wide', christmasjackpot: 'wide', post: 'full', video: 'full', posts: 'full',
 };

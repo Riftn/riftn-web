@@ -47,7 +47,7 @@
 .advertise small.ap-row { margin-bottom: 1.6em }
 .advertise .ap-controls a { font-size: .9em; color: #c6cedd }
 .advertise .ap-result { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 2em; padding: 1.5em 2em; margin-bottom: 1em; border-radius: 1.25em; background: linear-gradient(110deg,#16171c,#1c1e24); border: 1px solid var(--line) }
-.advertise .ap-result div+div { border-left: 1px solid var(--line); padding-left: 2em }
+.advertise .ap-result div:nth-child(n+2) { border-left: 1px solid var(--line); padding-left: 2em }
 .advertise output,.advertise .ap-result b { display: block; font-size: clamp(32px,4.4vw,58px); letter-spacing: -.06em; font-weight: 700; line-height: 1.2; margin-top: .1em; font-variant-numeric: tabular-nums }
 .advertise .ap-result b { font-size: clamp(26px,3.8vw,46px) }
 .advertise .ap-action { padding: .95em 1.25em; border-radius: .7em; background: #f7f8fa; color: #101113; font-weight: 800; white-space: nowrap }
@@ -56,7 +56,7 @@
 .advertise .ap-presets { justify-content: flex-start; gap: .5em; font-size: .95em }
 .advertise dl { display: grid; grid-template-columns: repeat(3,1fr); margin: 2em 0 1.5em }
 .advertise dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end }
-.advertise dl div+div { padding-left: 13%; border-left: 1px solid var(--line) }
+.advertise dl div:nth-child(n+2) { padding-left: 13%; border-left: 1px solid var(--line) }
 .advertise dt { color: var(--muted) }
 .advertise dd { font-size: clamp(34px,5vw,64px); letter-spacing: -.06em; font-weight: 700; margin: 0 }
 .advertise #example,.advertise #questions { border-top: 1px solid var(--line) }
@@ -85,14 +85,14 @@
   .advertise .ap-amount { font-size: 13.5vw }
   .advertise input[type=range] { margin-top: 5vw; height: 44px }
   .advertise .ap-result { grid-template-columns: 1.1fr 1fr; gap: 1em; padding: 1.2em }
-  .advertise .ap-result div+div { padding-left: 1em }
+  .advertise .ap-result div:nth-child(n+2) { padding-left: 1em }
   .advertise output { font-size: 8vw }
   .advertise .ap-result b { font-size: 7vw }
   .advertise .ap-action { width: 100%; grid-column: 1/-1 }
   .advertise .ap-split { grid-template-columns: 1fr; gap: 1.6em }
   .advertise .ap-stats h2 { font-size: 6.7vw }
   .advertise .ap-stats a { font-size: 3.45vw }
-  .advertise dl div+div { padding-left: 10% }
+  .advertise dl div:nth-child(n+2) { padding-left: 10% }
   .advertise dt { font-size: 3.65vw }
   .advertise dd { font-size: 8vw }
   .advertise .ap-art { font-size: 10.1vw }

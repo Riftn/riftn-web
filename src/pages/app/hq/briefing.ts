@@ -5,10 +5,11 @@ const focus = [
   /\bmobile\b/i,
   /\btv\b|xbox/i,
   /./,
+  /./,
 ];
 const filler = new Set(('what whats s did does is the a an can could you we me i are was were has have been there to for about with of in on our my ' +
   'show tell give update updates status any latest recently recent new changed changes happening going yet please how which work working team today ' +
-  'echo mira kai juno atlas at and do it this that right everyone everybody').split(' '));
+  'echo mira kai juno atlas legal at and do it this that right everyone everybody').split(' '));
 
 const tokens = (line: string) => line.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
@@ -23,7 +24,7 @@ export function briefing(desk: number, question: string, evidence: Evidence[]) {
     else if (/^(live|now|progress|building|testing|merged|commits?|git|code)$/.test(word)) wanted.add(3);
     else if (!filler.has(word)) terms.add(word);
   }
-  const preferred = [0,3,3,3,3][desk];
+  const preferred = [0,3,3,3,3,3][desk];
   const matches = evidence.flatMap(item => {
     if (wanted.size && !wanted.has(item.feed)) return [];
     const text = item.title + ' ' + (item.details ?? '');
@@ -34,7 +35,7 @@ export function briefing(desk: number, question: string, evidence: Evidence[]) {
     return [{item,score}];
   });
   const sorted = matches.sort((a,b) => b.score-a.score).map(entry => entry.item);
-  if (desk === 4 && !wanted.size && !terms.size) {
+  if (desk >= 4 && !wanted.size && !terms.size) {
     return [3,1,2,0].flatMap(feed => sorted.filter(row => row.feed === feed).slice(0,1));
   }
   return sorted.slice(0,3);

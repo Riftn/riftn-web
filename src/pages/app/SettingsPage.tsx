@@ -130,7 +130,6 @@ import { UsernameVault } from '@/components/app/usernames/UsernameVault';
 import { DataPortability } from '@/components/app/settings/DataPortability';
 import { normaliseAdLoad, useAdLoad, writeAdLoad } from '@/lib/ad-load';
 import { useSkipSegments, writeSkipSegments } from '@/lib/skip-segments';
-import { API_ORIGIN } from '@/lib/api/api-origin';
 import { useVideoGlitch, writeVideoGlitch } from '@/lib/video-glitch';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { getCreatorPlaybackRateCount, clearCreatorPlaybackRates } from '@/lib/video-preferences';
@@ -1980,7 +1979,6 @@ function PrivacySettings() {
   const { t } = useTranslation();
   const { showFollowersList, showFollowingList, hideFollowerCounts, isPrivate, hideBadgeAndBalance, defaultPostVisibility, defaultLicense, aiScraping, showOnline, showLastSeen, showListening, tvTips, showDislikes, showLikes, showVisits, showReplies, showTipName, showCollected, showStreamerLevel, showBooks, autoChapters, updateSettings, isUpdating, isLoading } = usePrivacySettings();
   const { option: walletUnlockInterval, setOption: setWalletUnlockInterval } = useWalletUnlockInterval();
-  const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
   const { user } = useAuthContext();
   const [followRequestsOpen, setFollowRequestsOpen] = useState(false);
   const [goPublicModalOpen, setGoPublicModalOpen] = useState(false);
@@ -2050,47 +2048,13 @@ function PrivacySettings() {
     }
   }, [updateSettings, _copy]);
   
-  const handlePostVisibilityChange = async (newVisibility: 'public' | 'private') => {
+  // Only new posts start with this. A post's audience is fixed once it is out.
+  const handlePostVisibilityChange = (newVisibility: 'public' | 'private') => {
     if (!user?.address) {
       toast.error(t('settings.connectWalletFirst'));
       return;
     }
-    
-    setIsUpdatingVisibility(true);
-    
-    try {
-      updateSettings({ default_post_visibility: newVisibility });
-      
-      const { getAuthToken } = await import('@/lib/api/dehub');
-      const token = getAuthToken();
-      if (token) {
-        const response = await fetch(`${API_ORIGIN}/api/batch_token_visibility`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            visibility: newVisibility === 'private' ? 'private' : 'public',
-          }),
-        });
-        
-        if (!response.ok) {
-          console.warn('Batch visibility update not supported, posts will use new default going forward');
-        }
-      }
-      
-      toast.success(
-        newVisibility === 'private' 
-          ? t('settings.allPostsPrivate')
-          : t('settings.allPostsPublic')
-      );
-    } catch (error) {
-      console.error('Failed to update visibility:', error);
-      toast.error(t('settings.failedUpdateVisibility'));
-    } finally {
-      setIsUpdatingVisibility(false);
-    }
+    updateSettings({ default_post_visibility: newVisibility });
   };
   
   return (
@@ -2124,11 +2088,11 @@ function PrivacySettings() {
           />
           <ActivityPrivacyToggle />
           {hideBadgeAndBalance && !isLoading && (
-            <div role="status" className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs font-medium leading-relaxed text-zinc-200">
+            <div role="status" className="px-3 text-xs leading-relaxed text-red-400">
               {t('settings.tipsOffNote', 'Tips and sends to you are off while this is on. Turn it off to get tipped again.')}
             </div>
           )}
-          <div className="rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-xs leading-relaxed text-zinc-300">{_copy("copy.660711e7d4af", { defaultValue: "On-chain transactions are public. Sending tokens or tips can reveal your wallet address, including transactions made before private balance mode was enabled." })}</div>
+          <div className="px-3 text-xs leading-relaxed text-zinc-400">{_copy("copy.660711e7d4af", { defaultValue: "On-chain transactions are public. Sending tokens or tips can reveal your wallet address, including transactions made before private balance mode was enabled." })}</div>
           {isPrivate && (
             <div className="pl-8">
               <Button
@@ -2303,11 +2267,11 @@ function PrivacySettings() {
             action={<SettingDrawerSelect
               value={defaultPostVisibility}
               onValueChange={(value) => handlePostVisibilityChange(value as 'public' | 'private')}
-              disabled={isUpdating || isLoading || isUpdatingVisibility}
+              disabled={isUpdating || isLoading}
               title={t('settings.defaultPostVisibility')}
               options={[
                 { value: 'public', label: t('settings.public') },
-                { value: 'private', label: t('settings.private') },
+                { value: 'private', label: t('postVisibility.followers') },
               ]}
             />}
           />
@@ -2327,9 +2291,6 @@ function PrivacySettings() {
               }))}
             />}
           />
-          <div className="rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-4 text-sm text-zinc-400">
-            <p><strong className="text-white">{t('settings.note')}:</strong> {t('settings.postVisibilityNote')}</p>
-          </div>
         </div>
       </div>
 
@@ -2518,7 +2479,7 @@ function BlockedUsersSection() {
               <div className="flex items-center gap-3 min-w-0">
                 <ProfileFaceLink person={user} name={personName(user)}>
                   <Avatar className="size-9">
-                    <AvatarImage src={user.avatarImageUrl} />
+                    <AvatarImage src={buildAvatarUrl(user.address, user.avatarImageUrl)} />
                     <AvatarFallback className="bg-zinc-700 text-white text-xs">
                       {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
                     </AvatarFallback>

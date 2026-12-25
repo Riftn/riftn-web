@@ -714,7 +714,7 @@ describe('AI crawlers', () => {
   });
   it('may read what Riftn publishes about itself, as robots.txt says', async () => {
     for (const path of ['/', '/llms.txt', '/docs', '/docs/faq', '/guides/what-is-dehub', '/rss.xml',
-      '/compare', '/glossary', '/pricing', '/premium', '/bridge', '/connect', '/connect/claude', '/creator']) {
+      '/compare', '/glossary', '/pricing', '/premium', '/connect', '/connect/claude', '/creator']) {
       expect((await get(path, BYTESPIDER)).status, path).not.toBe(403);
     }
     const robots = readFileSync(resolve(ROOT, 'public/robots.txt'), 'utf8');

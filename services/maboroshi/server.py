@@ -115,7 +115,7 @@ async def lifespan(app):
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=['https://dehub.io'],
+app.add_middleware(CORSMiddleware, allow_origins=['https://riftn.com', 'https://dehub.io'],
                    allow_methods=['GET', 'POST'], allow_headers=['x-dehub-token', 'content-type'])
 
 
@@ -125,7 +125,7 @@ async def headers(request: Request, call_next):
     response.headers['Cache-Control'] = 'no-store'
     response.headers['Referrer-Policy'] = 'no-referrer'
     response.headers['X-Content-Type-Options'] = 'nosniff'
-    response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://dehub.io; frame-ancestors https://dehub.io; base-uri 'none'; form-action 'self'"
+    response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self' https://riftn.com; frame-ancestors https://riftn.com https://dehub.io; base-uri 'none'; form-action 'self'"
     return response
 
 
@@ -136,7 +136,7 @@ def index():
 
 @app.get('/setup')
 def setup():
-    return RedirectResponse('https://dehub.io/creator/maboroshi', status_code=308)
+    return RedirectResponse('https://riftn.com/creator/maboroshi', status_code=308)
 
 
 @app.get('/health')

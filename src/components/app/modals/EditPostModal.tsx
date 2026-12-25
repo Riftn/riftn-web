@@ -52,6 +52,7 @@ import { normalizeCategoryName } from '@/lib/category-names';
 import { CONTENT_WARNING_MAX } from '@/components/app/cards/ContentWarningGate';
 import type { PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
 import { CC_LICENSE_NAMES, POST_LICENSES, parsePostLicense, type PostLicense } from '@/lib/post-license';
+import { Switch } from '@/components/ui/switch';
 import { PostAllowReactions } from '@/components/app/remix/AllowReactionsSwitch';
 
 export interface EditPostResult {
@@ -98,6 +99,27 @@ interface EditPostModalProps {
   /** The post has a video file to swap. False for text and image posts, which have none. */
   canReplaceVideo?: boolean;
   onSuccess?: (edited: EditPostResult) => void;
+}
+
+/** One setting per row: tap anywhere on it. The name never changes with the state, the switch says that. */
+function EditSwitch({ label, hint, checked, disabled, onChange }: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <div data-ep-switch>
+      <label className={cn('flex w-full items-center justify-between gap-3 py-1', disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer')}>
+        <span className="min-w-0">
+          <span className="block text-sm font-medium text-white">{label}</span>
+          {hint && <span className="mt-0.5 block text-xs text-zinc-500">{hint}</span>}
+        </span>
+        <Switch checked={checked} disabled={disabled} onCheckedChange={onChange} aria-label={label} />
+      </label>
+    </div>
+  );
 }
 
 export function EditPostModal({
@@ -561,133 +583,48 @@ export function EditPostModal({
 
     </>
   );
+  const kidsHint = isMature
+    ? t('drawers.madeForKidsBlockedByMature', 'A post marked mature cannot also be published for children.')
+    : isForKids
+      ? t('drawers.madeForKidsOnDesc', 'Shown to children in Kids Mode, and off the ordinary feeds. Only Kids Mode can comment.')
+      : t('drawers.madeForKidsOffDesc', 'Shows this post to children using Kids Mode, and takes it off the ordinary feeds.');
   const kidsPiece = (
     <>
       {/* Made for kids — under the categories, and three sections clear of
           the mature switch at the bottom. Same separation as the composer,
           for the same reason: the two switches are opposites and a mis-tap
           between them is expensive in both directions. */}
-      <div data-ep-switch>
-        <label className="text-zinc-400 text-sm mb-2 block">{t('drawers.audience', 'Audience')}</label>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isForKids}
-          disabled={isMature}
-          onClick={() => setIsForKids((v) => !v)}
-          className={cn(
-            'w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 transition-colors text-left',
-            isMature ? 'opacity-40 cursor-not-allowed' : 'hover:bg-white/[0.06]',
-          )}
-        >
-          <span className="min-w-0">
-            <span className="block text-white text-sm font-medium">
-              {isForKids ? t('drawers.madeForKids', 'Made for kids') : t('drawers.markMadeForKids', 'Mark as made for kids')}
-            </span>
-            <span className="block text-zinc-500 text-xs mt-0.5">
-              {isMature
-                ? t('drawers.madeForKidsBlockedByMature', 'A post marked mature cannot also be published for children.')
-                : isForKids
-                  ? t('drawers.madeForKidsOnDesc', 'Shown to children in Kids Mode, and off the ordinary feeds. Only Kids Mode can comment.')
-                  : t('drawers.madeForKidsOffDesc', 'Shows this post to children using Kids Mode, and takes it off the ordinary feeds.')}
-            </span>
-          </span>
-          <span
-            className={cn(
-              'relative shrink-0 w-11 h-6 rounded-full transition-colors',
-              isForKids ? 'bg-emerald-500/80' : 'bg-zinc-700',
-            )}
-          >
-            <span
-              data-keep-white
-              className={cn(
-                'absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform',
-                isForKids ? 'translate-x-[22px]' : 'translate-x-0.5',
-              )}
-            />
-          </span>
-        </button>
-      </div>
+      <EditSwitch
+        label={t('drawers.madeForKids', 'Made for kids')}
+        hint={kidsHint}
+        checked={isForKids}
+        disabled={isMature}
+        onChange={setIsForKids}
+      />
 
     </>
   );
   const commentsPiece = (
     <>
       {/* Comments */}
-      <div data-ep-switch>
-        <label className="text-zinc-400 text-sm mb-2 block">{_copy("copy.355f79f29d7d", { defaultValue: "Comments" })}</label>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={!commentsDisabled}
-          onClick={() => setCommentsDisabled((v) => !v)}
-          className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors text-left"
-        >
-          <span className="min-w-0">
-            <span className="block text-white text-sm font-medium">
-              {commentsDisabled ? _copy("copy.8a1b3113df1a", { defaultValue: "Comments are off" }) : _copy("copy.ad3aa40a2679", { defaultValue: "Allow comments" })}
-            </span>
-            
-          </span>
-          <span
-            className={cn(
-              'relative shrink-0 w-11 h-6 rounded-full transition-colors',
-              commentsDisabled ? 'bg-zinc-700' : 'bg-emerald-500/80'
-            )}
-          >
-            <span
-              /* A knob, not a white badge — War's plain-white-surface net
-                 dimmed it to 16% HUD cyan and it vanished into the track. */
-              data-keep-white
-              className={cn(
-                'absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform',
-                commentsDisabled ? 'translate-x-0.5' : 'translate-x-[22px]'
-              )}
-            />
-          </span>
-        </button>
-      </div>
+      <EditSwitch
+        label={_copy("copy.ad3aa40a2679", { defaultValue: "Allow comments" })}
+        checked={!commentsDisabled}
+        onChange={(on) => setCommentsDisabled(!on)}
+      />
 
     </>
   );
   const commonGroundPiece = (
     <>
       {/* Common Ground mode — readers reflect before their first reply */}
-      <div data-ep-switch>
-        <label className="text-zinc-400 text-sm mb-2 block">{t('conversation.commonGround.sectionLabel')}</label>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={commonGroundOn}
-          data-common-ground-toggle
-          disabled={discussion.isLoading}
-          onClick={() => setCommonGround(!commonGroundOn)}
-          className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors text-left disabled:opacity-60"
-        >
-          <span className="min-w-0">
-            <span className="block text-white text-sm font-medium">
-              {t('conversation.commonGround.toggleLabel')}
-            </span>
-            <span className="block text-zinc-500 text-xs mt-0.5">
-              {t('conversation.commonGround.toggleHint')}
-            </span>
-          </span>
-          <span
-            className={cn(
-              'relative shrink-0 w-11 h-6 rounded-full transition-colors',
-              commonGroundOn ? 'bg-emerald-500/80' : 'bg-zinc-700'
-            )}
-          >
-            <span
-              data-keep-white
-              className={cn(
-                'absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform',
-                commonGroundOn ? 'translate-x-[22px]' : 'translate-x-0.5'
-              )}
-            />
-          </span>
-        </button>
-      </div>
+      <EditSwitch
+        label={t('conversation.commonGround.toggleLabel')}
+        hint={t('conversation.commonGround.toggleHint')}
+        checked={commonGroundOn}
+        disabled={discussion.isLoading}
+        onChange={setCommonGround}
+      />
 
     </>
   );
@@ -695,11 +632,10 @@ export function EditPostModal({
     <>
       {/* Shop board — the creator's own listings and affiliate links */}
       <div data-ep-switch>
-        <label className="text-zinc-400 text-sm mb-2 block">{_copy("copy.d00aae6b7fbf", { defaultValue: "Shop" })}</label>
         <button
           type="button"
           onClick={() => setShopSheetOpen(true)}
-          className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors text-left"
+          className="w-full flex items-center justify-between gap-3 py-1 text-left"
         >
           <span className="min-w-0">
             <span className="block text-white text-sm font-medium">
@@ -716,52 +652,24 @@ export function EditPostModal({
 
     </>
   );
+  const matureHint = isMature
+    ? _copy("copy.9302b6a47b34", { defaultValue: "Kept off the public feed. Followers, your profile and the link still work." })
+    : _copy("copy.c8c4a3a895f2", { defaultValue: "For adult or graphic posts. Turning this on takes it off the public feed." });
   const maturePiece = (
     <>
       {/* Mature content */}
-      <div data-ep-switch>
-        <label className="text-zinc-400 text-sm mb-2 block">{_copy("copy.8c76be60512c", { defaultValue: "Content rating" })}</label>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isMature}
-          onClick={() => {
-            // Marking a post mature clears the kids marking, rather than
-            // letting the creator send a contradiction the server refuses
-            // with an error they cannot act on.
-            setIsMature((v) => {
-              if (!v) setIsForKids(false);
-              return !v;
-            });
-          }}
-          className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors text-left"
-        >
-          <span className="min-w-0">
-            <span className="block text-white text-sm font-medium">
-              {isMature ? _copy("copy.5d6958f97e31", { defaultValue: "Marked mature" }) : _copy("copy.95d00e2ce0a8", { defaultValue: "Mark as mature" })}
-            </span>
-            <span className="block text-zinc-500 text-xs mt-0.5">
-              {isMature
-                ? _copy("copy.9302b6a47b34", { defaultValue: "Kept off the public feed. Followers, your profile and the link still work." })
-                : _copy("copy.c8c4a3a895f2", { defaultValue: "For adult or graphic posts. Turning this on takes it off the public feed." })}
-            </span>
-          </span>
-          <span
-            className={cn(
-              'relative shrink-0 w-11 h-6 rounded-full transition-colors',
-              isMature ? 'bg-amber-500/80' : 'bg-zinc-700'
-            )}
-          >
-            <span
-              data-keep-white
-              className={cn(
-                'absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform',
-                isMature ? 'translate-x-[22px]' : 'translate-x-0.5'
-              )}
-            />
-          </span>
-        </button>
-      </div>
+      <EditSwitch
+        label={_copy("copy.95d00e2ce0a8", { defaultValue: "Mark as mature" })}
+        hint={matureHint}
+        checked={isMature}
+        onChange={(on) => {
+          // Marking a post mature clears the kids marking, rather than
+          // letting the creator send a contradiction the server refuses
+          // with an error they cannot act on.
+          if (on) setIsForKids(false);
+          setIsMature(on);
+        }}
+      />
 
     </>
   );
@@ -787,7 +695,7 @@ export function EditPostModal({
             type="button"
             disabled={isReplacing || isSubmitting}
             onClick={() => videoInputRef.current?.click()}
-            className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] border border-white/10 hover:bg-white/[0.06] transition-colors text-left disabled:opacity-60"
+            className="w-full flex items-center justify-between gap-3 py-1 text-left disabled:opacity-60"
           >
             <span className="min-w-0">
               <span className="block text-white text-sm font-medium">

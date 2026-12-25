@@ -840,7 +840,7 @@ export default function GovernancePage() {
             <PageEmpty
               icon="governance"
               title={passedCount + rejectedCount > 0 ? t('governance.noOpenProposals', 'No open proposals right now') : t('governance.noProposalsYet')}
-              body={passedCount + rejectedCount > 0 ? t('governance.decidedInTabs', 'Decided proposals are in the Passed and Rejected tabs.') : t('governance.beFirstToSubmit')}
+              body={passedCount + rejectedCount > 0 ? t('governance.decidedInTabs', 'Decided proposals are in the Passed and Rejected tabs.') : undefined}
               action={
                 <KitButton onClick={handleSubmitClick}>
                   <Plus className="w-4 h-4" />
@@ -875,7 +875,7 @@ export default function GovernancePage() {
               ))}
             </div>
           ) : (
-            <PageEmpty icon="governance" title={t('governance.noPassedYet')} body={t('governance.passedAppearHere')} />
+            <PageEmpty icon="governance" title={t('governance.noPassedYet')} />
           )}
         </>
       )}
@@ -903,7 +903,7 @@ export default function GovernancePage() {
               ))}
             </div>
           ) : (
-            <PageEmpty icon="governance" title={t('governance.noRejectedYet')} body={t('governance.rejectedAppearHere')} />
+            <PageEmpty icon="governance" title={t('governance.noRejectedYet')} />
           )}
         </>
       )}

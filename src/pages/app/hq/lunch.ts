@@ -3,7 +3,7 @@ import { table } from './floor';
 import { airy, at, bake, block, matte, put } from './kit';
 
 /** Where each of them stands, and the way there from the middle of the room. Two can eat at once. */
-export const places = [0, 1, 0, 1, 0].map(side => side
+export const places = [0, 1, 0, 1, 0, 0].map(side => side
   ? { spot: at(table.x - 0.62, 0, table.z + 0.42), by: [at(0.1, 0, 7.3), at(2.7, 0, 7.6)] }
   : { spot: at(table.x + 0.5, 0, table.z - 0.6), by: [at(0.1, 0, 6.1), at(3.6, 0, 5.9)] });
 

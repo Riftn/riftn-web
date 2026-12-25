@@ -822,9 +822,9 @@ const Dapp = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                <a href="https://riftn.com/dpay" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-4 bg-muted rounded-lg border hover:bg-muted/80 transition-colors cursor-pointer">
+                <a href="https://riftn.com/buy" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-4 bg-muted rounded-lg border hover:bg-muted/80 transition-colors cursor-pointer">
                   <div>
-                    <h4 className="font-semibold text-foreground font-exo">riftn.com/dpay</h4>
+                    <h4 className="font-semibold text-foreground font-exo">riftn.com/buy</h4>
                     <p className="text-muted-foreground font-exo">{t('dapp.dpayDesc')}</p>
                   </div>
                   <ExternalLink className="w-5 h-5 text-muted-foreground" />
@@ -903,7 +903,6 @@ const Dapp = () => {
           <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-6 font-exo">
             <li>{t('dapp.badgeUnlock1')}</li>
             <li>{t('dapp.badgeUnlock2')}</li>
-            <li>{t('dapp.badgeUnlock3')}</li>
             <li>{t('dapp.badgeUnlock4')}</li>
             <li>{t('dapp.badgeUnlock5')}</li>
           </ul>
@@ -1240,7 +1239,6 @@ const Dapp = () => {
                 <CardContent>
                   <ul className="text-sm text-muted-foreground space-y-2 font-exo">
                     <li>• {t('dapp.nft1')}</li>
-                    <li>• {t('dapp.nft2')}</li>
                     <li>• {t('dapp.nft3')}</li>
                   </ul>
                 </CardContent>
@@ -1926,7 +1924,6 @@ const Dapp = () => {
           bullets={[
             ['dapp.stablePaymentsB1', 'dapp.stablePaymentsB1Desc'],
             ['dapp.stablePaymentsB2', 'dapp.stablePaymentsB2Desc'],
-            ['dapp.stablePaymentsB3', 'dapp.stablePaymentsB3Desc'],
             ['dapp.stablePaymentsB4', 'dapp.stablePaymentsB4Desc']
           ]}
         />
@@ -1934,8 +1931,7 @@ const Dapp = () => {
 <GuideSection
           id="exchange"
           title="dapp.exchangeTitle"
-          paras={['dapp.exchangePaused', 'dapp.exchangeDesc']}
-          bullets={[['dapp.exchangeB1', 'dapp.exchangeB1Desc'], ['dapp.exchangeB2', 'dapp.exchangeB2Desc'], ['dapp.exchangeB3', 'dapp.exchangeB3Desc']]}
+          paras={['dapp.exchangePaused']}
         />
 
         <GuideSection

@@ -139,6 +139,7 @@ const BlogPost = () => {
           description: post.seoDescription || post.excerpt,
           image: shareImage,
           datePublished: post.publishedAt,
+          dateModified: post.updatedAt || post.publishedAt,
           author: {
             '@type': 'Person',
             name: post.author.name,

@@ -5,8 +5,8 @@
       "section": "DEVELOPERS",
       "title": "Build on Riftn",
       "seoTitle": "Riftn Developers — Build Apps on Riftn",
-      "description": "Everything you need to build on Riftn: mini apps for the Riftn app store, Sign in with Riftn, payments in DHB, notifications, the REST and Mastodon APIs, and MCP for AI agents.",
-      "intro": "Riftn is an open platform. Ship a mini app to the Riftn app store, let people sign in with Riftn on your own site, take payments in DHB, or read and write Riftn from your server or your AI agent. Pick the path that fits what you are building.",
+      "description": "Everything you need to build on Riftn: mini apps for the Riftn app store, Sign in with Riftn, payments in Riftn tokens, notifications, the REST and Mastodon APIs, and MCP for AI agents.",
+      "intro": "Riftn is an open platform. Ship a mini app to the Riftn app store, let people sign in with Riftn on your own site, take payments in Riftn tokens, or read and write Riftn from your server or your AI agent. Pick the path that fits what you are building.",
       "sections": [
         {
           "id": "paths",
@@ -31,7 +31,7 @@
             { "list": [
               "Put any web page online over https.",
               "Add `<script src=\"https://riftn.com/sdk/miniapp.js\"></script>` and call `dehub.ready()` once your first screen is on.",
-              "Open [dehub.io/apps/dev](/apps/dev), paste your link and press **Launch**. It runs inside the real Riftn host, localhost included.",
+              "Open [riftn.com/apps/dev](/apps/dev), paste your link and press **Launch**. It runs inside the real Riftn host, localhost included.",
               "Add a `/.well-known/dehub.json` manifest. The developer page checks it field by field and signs the ownership block with your wallet.",
               "Press **Submit**. Your app gets a share link right away and goes into review for the store."
             ] },
@@ -47,9 +47,9 @@
               "rows": [
                 ["Distribution", "A listing in the Riftn app store on web and phone, rich link cards in the feed, and a share link for every app."],
                 ["Identity", "A signed token that proves who the user is, checked on your server with public keys. No passwords to store."],
-                ["Payments", "Ask for DHB in one call. The money goes straight to your wallet. No fee on your first $10,000 a year."],
+                ["Payments", "Ask for Riftn tokens in one call. The money goes straight to your wallet. No fee on your first $10,000 a year."],
                 ["Notifications", "Reach people who added your app on web and phone, with one HTTP call from your server."],
-                ["Rewards", "The top apps each week share a monthly DHB pool, ranked by real use."]
+                ["Rewards", "The top apps each week share a monthly token pool, ranked by real use."]
               ]
             } }
           ]
@@ -82,8 +82,8 @@
       "section": "DEVELOPERS",
       "title": "Mini apps",
       "seoTitle": "Build a Riftn Mini App — SDK and Manifest",
-      "description": "Build a mini app for the Riftn app store: the one-line SDK, every SDK method, the dehub.json manifest, ownership signing, payments in DHB and how review works.",
-      "intro": "A mini app is a normal website that runs inside Riftn. Riftn draws the header with your app's name and real domain, and your app talks to Riftn through a small SDK. The same app runs on dehub.io and in the Riftn phone app with no changes.",
+      "description": "Build a mini app for the Riftn app store: the one-line SDK, every SDK method, the dehub.json manifest, ownership signing, payments in Riftn tokens and how review works.",
+      "intro": "A mini app is a normal website that runs inside Riftn. Riftn draws the header with your app's name and real domain, and your app talks to Riftn through a small SDK. The same app runs on riftn.com and in the Riftn phone app with no changes.",
       "sections": [
         {
           "id": "sdk",
@@ -110,7 +110,7 @@
                 ["`dehub.actions.viewPost({ id })`", "Opens a Riftn post by its numeric id."],
                 ["`dehub.actions.openUrl(url)`", "Opens an https link outside your app."],
                 ["`dehub.actions.addApp()`", "Asks the user to add your app, which also allows notifications."],
-                ["`dehub.actions.pay({ amount, memo })`", "Asks the user to pay you in DHB. See [Payments](#payments)."],
+                ["`dehub.actions.pay({ amount, memo })`", "Asks the user to pay you in Riftn tokens. See [Payments](#payments)."],
                 ["`dehub.haptics.impact(style)`", "A short vibration on phones: `light`, `medium` or `heavy`."],
                 ["`dehub.on(event, fn)`", "Listen for host events. Returns a function that stops listening."]
               ]
@@ -123,7 +123,7 @@
           "heading": "The manifest: dehub.json",
           "blocks": [
             { "p": "Serve this file at `https://your-domain/.well-known/dehub.json`. It tells the store what your app is called, which icon to show and who owns it." },
-            { "code": "{\n  \"app\": {\n    \"name\": \"Tip Jar\",\n    \"homeUrl\": \"https://tipjar.example.com/\",\n    \"iconUrl\": \"https://tipjar.example.com/icon-1024.png\",\n    \"subtitle\": \"Say thanks in DHB\",\n    \"description\": \"A tip jar for creators. One tap, paid straight to the creator's wallet.\",\n    \"category\": \"finance\",\n    \"tags\": [\"tips\", \"creators\"],\n    \"splashBackgroundColor\": \"#0B0B0B\",\n    \"screenshotUrls\": [\"https://tipjar.example.com/shot-1.png\"],\n    \"webhookUrl\": \"https://tipjar.example.com/api/dehub-webhook\",\n    \"permissions\": [\"wallet\", \"notifications\"]\n  },\n  \"ownership\": {\n    \"address\": \"0xYourDehubWallet\",\n    \"domain\": \"tipjar.example.com\",\n    \"signature\": \"0x…\"\n  }\n}", "lang": "json" },
+            { "code": "{\n  \"app\": {\n    \"name\": \"Tip Jar\",\n    \"homeUrl\": \"https://tipjar.example.com/\",\n    \"iconUrl\": \"https://tipjar.example.com/icon-1024.png\",\n    \"subtitle\": \"Say thanks in tokens\",\n    \"description\": \"A tip jar for creators. One tap, paid straight to the creator's wallet.\",\n    \"category\": \"finance\",\n    \"tags\": [\"tips\", \"creators\"],\n    \"splashBackgroundColor\": \"#0B0B0B\",\n    \"screenshotUrls\": [\"https://tipjar.example.com/shot-1.png\"],\n    \"webhookUrl\": \"https://tipjar.example.com/api/dehub-webhook\",\n    \"permissions\": [\"wallet\", \"notifications\"]\n  },\n  \"ownership\": {\n    \"address\": \"0xYourDehubWallet\",\n    \"domain\": \"tipjar.example.com\",\n    \"signature\": \"0x…\"\n  }\n}", "lang": "json" },
             { "table": {
               "head": ["Field", "Rules"],
               "rows": [
@@ -149,7 +149,7 @@
           "blocks": [
             { "p": "The `ownership` block is your Riftn wallet's signature of this exact message, where the second line is your domain:" },
             { "code": "dehub mini app ownership\ntipjar.example.com", "lang": "text" },
-            { "p": "You do not have to sign it by hand. On [dehub.io/apps/dev](/apps/dev), check your link and press **Sign** to get a ready-made block to paste. Payments go to the wallet that signed, and only that wallet can update the listing or create a notification key." }
+            { "p": "You do not have to sign it by hand. On [riftn.com/apps/dev](/apps/dev), check your link and press **Sign** to get a ready-made block to paste. Payments go to the wallet that signed, and only that wallet can update the listing or create a notification key." }
           ]
         },
         {
@@ -162,9 +162,9 @@
         },
         {
           "id": "payments",
-          "heading": "Payments in DHB",
+          "heading": "Payments in Riftn tokens",
           "blocks": [
-            { "code": "const { txHash, chainId, amount, receipt } = await dehub.actions.pay({\n  amount: 50,          // DHB, whole numbers, up to 1,000,000\n  memo: 'Order #1042', // optional, 140 characters\n});\n\n// Send `receipt` to your server and verify it there.\nawait fetch('/api/orders/1042/paid', { method: 'POST', body: receipt });", "lang": "js" },
+            { "code": "const { txHash, chainId, amount, receipt } = await dehub.actions.pay({\n  amount: 50,          // Riftn tokens, whole numbers, up to 1,000,000\n  memo: 'Order #1042', // optional, 140 characters\n});\n\n// Send `receipt` to your server and verify it there.\nawait fetch('/api/orders/1042/paid', { method: 'POST', body: receipt });", "lang": "js" },
             { "p": "Riftn shows the amount, your app and your wallet, the user confirms in their wallet, and Riftn checks the transfer on chain (Base or BNB Chain) before answering. The `receipt` is a signed token with `typ: \"payment\"`, `sub` (the payer's wallet), `aud` (your domain), `amount`, `token`, `chainId`, `txHash` and `memo`. Verify it exactly like a sign-in token. Only registered apps with a signed manifest can take payments." },
             { "p": "**Test mode.** When you open your own app on Riftn with the wallet that owns it, payments are simulated: nothing moves on chain, and the receipt and `payment` webhook carry `test: true`, `chainId: 0` and a `txHash` starting with `test_`. Never deliver paid goods for a test receipt in production." }
           ]
@@ -174,7 +174,7 @@
           "heading": "Submitting and review",
           "blocks": [
             { "list": [
-              "**Unlisted**: right after you submit. Your app has a share link (`dehub.io/apps/your-slug`) and runs for anyone who opens it, with an Unreviewed badge.",
+              "**Unlisted**: right after you submit. Your app has a share link (`riftn.com/apps/your-slug`) and runs for anyone who opens it, with an Unreviewed badge.",
               "**Listed**: after review. Your app appears in the Riftn app store.",
               "**Verified**: trusted apps get a check mark and can be featured."
             ] },
@@ -185,7 +185,7 @@
           "id": "rewards",
           "heading": "Weekly rewards",
           "blocks": [
-            { "p": "Every night Riftn ranks listed apps by real use: signed-in people who come back (55%), weekly users (35%), plus a boost in an app's first 14 days. Every Monday the week's share of the monthly DHB reward pool is split by score. To qualify, an app needs a verified owner wallet and at least 3 returning users. The ranking and past rewards are on [dehub.io/apps/dev](/apps/dev)." }
+            { "p": "Every night Riftn ranks listed apps by real use: signed-in people who come back (55%), weekly users (35%), plus a boost in an app's first 14 days. Every Monday the week's share of the monthly token reward pool is split by score. To qualify, an app needs a verified owner wallet and at least 3 returning users. The ranking and past rewards are on [riftn.com/apps/dev](/apps/dev)." }
           ]
         }
       ]
@@ -273,19 +273,19 @@
                 ["`tip`", "Opt-in. The owner wallet was tipped. Adds `actor`, `amount`, `currency` and `postId` when the tip was on a post."],
                 ["`follow`", "Opt-in. Someone followed the owner wallet. Adds `actor`."],
                 ["`mention`", "Opt-in. Someone mentioned the owner wallet. Adds `actor` and `postId`."],
-                ["`ping`", "A test sent from the Webhook button on [dehub.io/apps/dev](/apps/dev)."]
+                ["`ping`", "A test sent from the Webhook button on [riftn.com/apps/dev](/apps/dev)."]
               ]
             } },
             { "p": "`tip`, `follow` and `mention` are about the wallet that owns your app, so `sub` is that wallet. List the ones you want in your manifest, then submit it again:" },
             { "code": "\"webhookUrl\": \"https://tipjar.example.com/api/dehub-webhook\",\n\"webhookEvents\": [\"tip\", \"follow\", \"mention\"]", "lang": "json" },
-            { "p": "`token` is a signed JWT with `typ: \"event\"`, the `event` name, `sub` (the user's wallet) and `aud` (your domain). Verify it with the same public keys as [sign-in tokens](/docs/auth#mini-app-token), and ignore any body whose token does not verify. Answer within 5 seconds with a 2xx. A network error or 5xx is retried once after 3 seconds. Every attempt is listed under Webhook on [dehub.io/apps/dev](/apps/dev). Still treat `dehub.context`'s `client.added` as the source of truth when someone opens your app." }
+            { "p": "`token` is a signed JWT with `typ: \"event\"`, the `event` name, `sub` (the user's wallet) and `aud` (your domain). Verify it with the same public keys as [sign-in tokens](/docs/auth#mini-app-token), and ignore any body whose token does not verify. Answer within 5 seconds with a 2xx. A network error or 5xx is retried once after 3 seconds. Every attempt is listed under Webhook on [riftn.com/apps/dev](/apps/dev). Still treat `dehub.context`'s `client.added` as the source of truth when someone opens your app." }
           ]
         },
         {
           "id": "notify",
           "heading": "Sending notifications",
           "blocks": [
-            { "p": "Create a notification key on [dehub.io/apps/dev](/apps/dev). It is shown once; Riftn keeps only a hash, so a lost key is replaced, not recovered." },
+            { "p": "Create a notification key on [riftn.com/apps/dev](/apps/dev). It is shown once; Riftn keeps only a hash, so a lost key is replaced, not recovered." },
             { "code": "curl -X POST https://aigxuutjaqsywioxjefr.supabase.co/functions/v1/miniapp-notify \\\n  -H 'Authorization: Bearer dhmk_YOUR_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"notificationId\": \"turn-42\",\n    \"title\": \"Your turn\",\n    \"body\": \"Sam played a move. Tap to answer.\",\n    \"targetUrl\": \"https://chess.example.com/game/42\",\n    \"wallets\": [\"0xabc…\"]\n  }'", "lang": "bash" },
             { "table": {
               "head": ["Field", "Rules"],
@@ -315,7 +315,7 @@
       "title": "API reference",
       "seoTitle": "Riftn API Reference — REST and Mastodon APIs",
       "description": "The Riftn REST API and Mastodon-compatible API: base URLs, the interactive reference, authentication, rate limits, errors and the public endpoints most apps start with.",
-      "intro": "Riftn has two HTTP APIs. The Mastodon-compatible API is the stable one for third-party apps. The Riftn REST API powers dehub.io and the phone app and covers every feature.",
+      "intro": "Riftn has two HTTP APIs. The Mastodon-compatible API is the stable one for third-party apps. The Riftn REST API powers riftn.com and the phone app and covers every feature.",
       "sections": [
         {
           "id": "base-urls",
@@ -337,14 +337,14 @@
           "heading": "Public endpoints to start with",
           "blocks": [
             { "p": "These need no sign-in:" },
-            { "code": "# A profile, by handle or wallet\ncurl https://api.dehub.io/api/account_info/dehub\n\n# The public feed\ncurl 'https://api.dehub.io/api/feed?limit=10'\n\n# Search people and posts\ncurl 'https://api.dehub.io/api/search?q=music'\n\n# The DHB leaderboard\ncurl https://api.dehub.io/api/leaderboard\n\n# Public timeline, Mastodon format\ncurl 'https://riftn.com/api/v1/timelines/public?limit=20'", "lang": "bash" }
+            { "code": "# A profile, by handle or wallet\ncurl https://api.dehub.io/api/account_info/dehub\n\n# The public feed\ncurl 'https://api.dehub.io/api/feed?limit=10'\n\n# Search people and posts\ncurl 'https://api.dehub.io/api/search?q=music'\n\n# The token leaderboard\ncurl https://api.dehub.io/api/leaderboard\n\n# Public timeline, Mastodon format\ncurl 'https://riftn.com/api/v1/timelines/public?limit=20'", "lang": "bash" }
           ]
         },
         {
           "id": "auth",
           "heading": "Authentication",
           "blocks": [
-            { "p": "For the Mastodon-compatible API, get a user token with [OAuth](/docs/auth#oauth) and send it as `Authorization: Bearer TOKEN`. The REST API uses the short-lived session tokens that dehub.io and the phone app get when someone signs in; third-party apps should act for users through the Mastodon-compatible API." }
+            { "p": "For the Mastodon-compatible API, get a user token with [OAuth](/docs/auth#oauth) and send it as `Authorization: Bearer TOKEN`. The REST API uses the short-lived session tokens that riftn.com and the phone app get when someone signs in; third-party apps should act for users through the Mastodon-compatible API." }
           ]
         },
         {
@@ -369,7 +369,7 @@
           "id": "ids",
           "heading": "Ids",
           "blocks": [
-            { "p": "People are identified by their wallet address in lowercase (`0x…`), and also by their handle. Posts have a numeric id, shown in their link: `dehub.io/app/post/7180`." }
+            { "p": "People are identified by their wallet address in lowercase (`0x…`), and also by their handle. Posts have a numeric id, shown in their link: `riftn.com/app/post/7180`." }
           ]
         }
       ]
@@ -379,7 +379,7 @@
       "section": "DEVELOPERS",
       "title": "Examples",
       "seoTitle": "Riftn Developer Examples — Copy and Paste Code",
-      "description": "Copy and paste examples for Riftn apps: a complete mini app page, server-side sign-in, a tip button paid in DHB, sharing to the feed, notifications and a Sign in with Riftn button.",
+      "description": "Copy and paste examples for Riftn apps: a complete mini app page, server-side sign-in, a tip button paid in Riftn tokens, sharing to the feed, notifications and a Sign in with Riftn button.",
       "intro": "Small, complete examples for the things most apps need first. Each one works as it is.",
       "sections": [
         {
@@ -418,10 +418,10 @@
         },
         {
           "id": "tip",
-          "heading": "A tip button paid in DHB",
+          "heading": "A tip button paid in Riftn tokens",
           "blocks": [
             { "code": "document.getElementById('tip').onclick = async () => {\n  try {\n    const { receipt } = await dehub.actions.pay({ amount: 100, memo: 'Thanks!' });\n    await fetch('/api/tips', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: receipt });\n    dehub.haptics.impact('heavy');\n  } catch (error) {\n    if (error.code !== 'rejected') alert(error.message);\n  }\n};", "lang": "js" },
-            { "code": "// Server: verify the receipt before you record the tip\nconst { payload } = await jwtVerify(receipt, JWKS, { issuer: 'https://riftn.com', audience: 'tipjar.example.com' });\nif (payload.typ !== 'payment') throw new Error('Not a payment receipt');\n// payload.sub paid payload.amount DHB in payload.txHash on chain payload.chainId", "lang": "js" }
+            { "code": "// Server: verify the receipt before you record the tip\nconst { payload } = await jwtVerify(receipt, JWKS, { issuer: 'https://riftn.com', audience: 'tipjar.example.com' });\nif (payload.typ !== 'payment') throw new Error('Not a payment receipt');\n// payload.sub paid payload.amount tokens in payload.txHash on chain payload.chainId", "lang": "js" }
           ]
         },
         {
@@ -453,7 +453,7 @@
       "title": "Troubleshooting",
       "seoTitle": "Riftn Developer Troubleshooting",
       "description": "Fixes for the most common problems building Riftn mini apps: manifest not found, ownership errors, a splash screen that never hides, sign-in and payment errors.",
-      "intro": "The most common problems, and how to fix them. The checker on dehub.io/apps/dev tells you which field is wrong in plain words, so start there.",
+      "intro": "The most common problems, and how to fix them. The checker on riftn.com/apps/dev tells you which field is wrong in plain words, so start there.",
       "sections": [
         {
           "id": "manifest",

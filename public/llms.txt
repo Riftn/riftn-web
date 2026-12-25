@@ -41,11 +41,11 @@ Every link below is a public page that renders without an account. The app's sig
 - [Become a creator](https://riftn.com/creators): Apply to the creator program and see how creators earn on Riftn.
 - [Creator Studio](https://riftn.com/creator): AI image, video, audio and 3D generation.
 - [Bounties](https://riftn.com/work): Paid tasks with an escrowed budget, open to anyone.
-- [Import a video](https://riftn.com/converter): Publish a video from YouTube, TikTok, Instagram, X and 17 other platforms.
+- [Import a video](https://riftn.com/converter): Publish a video from YouTube, TikTok, Instagram, X and 20 other platforms.
 - [Migrate a whole profile](https://riftn.com/migrate-youtube): Bulk-import a channel or profile to Riftn.
 - [Builder](https://riftn.com/builder): Build and host a mini app by messaging the Riftn assistant.
 - [Riftn Extra](https://riftn.com/premium): Premium membership perks and pricing.
-- [Pricing](https://riftn.com/pricing): Optional Creator Studio plans in USD with monthly and annual billing.
+- [Pricing](https://riftn.com/pricing): Creator Studio prices. Pay as you go with Tokens, no plan needed.
 
 ## Token, trading and governance
 
@@ -54,8 +54,6 @@ Every link below is a public page that renders without an account. The app's sig
 - [Where to buy tokens](https://riftn.com/docs/token/where-to-buy): Official on-chain launch status and the launch list.
 - [Staking tokens](https://riftn.com/docs/token/stake): How staking works and what badges it unlocks.
 - [Governance](https://riftn.com/docs/token/governance): How proposals work and how to vote for free.
-- [DEX](https://riftn.com/dex): Trade tokens with limit orders on Base or BNB Chain.
-- [Bridge](https://riftn.com/bridge): Move tokens between Base and BNB Chain.
 
 ## Guides
 

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { rateLimitByIp } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -49,9 +50,12 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const limited = await rateLimitByIp(req, "sync-staking-deposits", { limit: 60, windowMs: 60 * 60 * 1000 });
+  if (limited) return limited;
+
   try {
     const { wallet } = await req.json();
-    if (!wallet || typeof wallet !== "string") {
+    if (typeof wallet !== "string" || !/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
       return new Response(
         JSON.stringify({ error: "wallet address required" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 },

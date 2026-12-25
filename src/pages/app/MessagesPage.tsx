@@ -1963,7 +1963,6 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
               <AppState
                 icon="messages"
                 title={t('messages.noConversationsYet', 'No conversations yet')}
-                description={_copy("copy.31dfdb14602d", { defaultValue: "Start a conversation and it will appear here." })}
                 size="drawer"
               />
             )}

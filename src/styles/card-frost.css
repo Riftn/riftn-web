@@ -16,6 +16,10 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
   overflow: clip;
   border-radius: inherit;
   pointer-events: none;
+  /* Holding the reader's place, the browser looks for something on screen to
+     hold. This stands still however far the page has moved, so holding it would
+     let the posts jump. It must hold the post instead. */
+  overflow-anchor: none;
   view-timeline: --card-frost block;
   view-timeline-inset: 0px;
 }

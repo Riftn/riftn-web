@@ -8,6 +8,7 @@ const computers = [
   { hum: 87, air: 380, loud: 0.072, key: 0.9 },
   { hum: 74, air: 620, loud: 0.17, key: 1.05, turbine: true },
   { hum: 104, air: 460, loud: 0.066, key: 0.82 },
+  { hum: 92, air: 400, loud: 0.05, key: 0.88 },
 ];
 
 const softly = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
@@ -49,7 +50,7 @@ export function voiceFrom(from: { x: number; z: number; turn: number }, spot: { 
 }
 export type Voice = ReturnType<typeof voiceFrom>;
 
-/** The five computers and their keyboards, quiet until you walk up to them. */
+/** The computers and their keyboards, quiet until you walk up to them. */
 export function deskSounds(speaker: BaseAudioContext, to: AudioNode) {
   const all = new GainNode(speaker, { gain: 1 }), air = rushing(speaker), keys = Array.from({ length: 9 }, (_, i) => key(speaker, i > 6 ? 0.62 : 1)), running: AudioScheduledSourceNode[] = [];
   all.connect(to);

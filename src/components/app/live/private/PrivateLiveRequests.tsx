@@ -117,7 +117,7 @@ export function PrivateLiveList({ streamId, data, failed, onRetry }: { streamId:
           ) : <p>{t('common.loading', { defaultValue: 'Loading…' })}</p>
         ) : people.length ? <ul>{people.map((person) => row(person, tab))}</ul> : (
           <p>{tab === 'waiting'
-            ? t('privateLive.nobodyWaiting', { defaultValue: 'Nobody is waiting. People who ask to join show up here.' })
+            ? t('privateLive.nobodyWaiting', { defaultValue: 'Nobody is waiting.' })
             : t('privateLive.nobodyWatching', { defaultValue: 'Nobody is in yet. Let someone in from Waiting.' })}</p>
         )}
         {declined.length > 0 && (
@@ -163,7 +163,7 @@ export function PrivateLiveRequestsButton({ streamId, className }: { streamId: s
           <DrawerContent column glass hideClose data-keep-dark data-on-media className="private-sheet h-[min(62dvh,34rem)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-white/25" />
             <DrawerTitle className="sr-only">{title}</DrawerTitle>
-            <DrawerDescription className="sr-only">{t('privateLive.nobodyWaiting', { defaultValue: 'Nobody is waiting. People who ask to join show up here.' })}</DrawerDescription>
+            <DrawerDescription className="sr-only">{t('privateLive.nobodyWaiting', { defaultValue: 'Nobody is waiting.' })}</DrawerDescription>
             {list}
           </DrawerContent>
         </Drawer>

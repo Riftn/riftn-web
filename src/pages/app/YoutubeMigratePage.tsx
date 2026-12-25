@@ -517,13 +517,6 @@ export default function YoutubeMigratePage() {
 
         {(stage === 'idle' || stage === 'fetching') && (
           <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
-            <div className="flex flex-col gap-0.5">
-              <h2 className="text-sm font-semibold text-white">{t('migrate.yourChannel')}</h2>
-              <p className="text-sm text-zinc-400">
-                {t('migrate.yourChannelHint')}
-              </p>
-            </div>
-
             {/* Same input treatment as the single-video importer on
                 /converter, because it is the same action at a different
                 scale — a creator moving between the two pages should not

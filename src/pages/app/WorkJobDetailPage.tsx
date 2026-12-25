@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
 import { isWorkAdmin } from '@/constants/app.constants';
@@ -318,7 +319,7 @@ export default function WorkJobDetailPage() {
                 total_budget: job.total_budget,
                 recovery_hash: recoveryHash,
               })}
-              onRelease={()=>{if(window.confirm(t('work.integrity.releaseConfirm'))) releaseMutation.mutate(s.id);}}
+              onRelease={async () => { if (await askConfirm(t('work.integrity.releaseSignature'), { body: t('work.integrity.releaseConfirm'), action: t('common.continue') })) releaseMutation.mutate(s.id); }}
               onReject={(reason) => rejectMutation.mutateAsync({ submission_id: s.id, job_id: job.id, reason })}
               budgetLeft={budgetLeft}
               busy={approveMutation.isPending || payMutation.isPending || rejectMutation.isPending || releaseMutation.isPending}
@@ -382,13 +383,14 @@ export default function WorkJobDetailPage() {
       <div className="mt-6 flex flex-wrap gap-2">
         {isPoster && ['open','in_progress','expired'].includes(job.status) && (
           <button
-            onClick={() => {
+            onClick={async () => {
               // Closing a job over unpaid accepted work is how the current
               // backlog was created — the status said completed and the worker
               // was never paid. Make the poster say it out loud.
-              if (unpaid.length > 0 && !window.confirm(
-                t('work.markCompleteConfirm', { count: unpaid.length, amount: amount(owed, job.currency) })
-              )) return;
+              if (unpaid.length > 0 && !(await askConfirm(
+                t('work.markComplete'),
+                { body: t('work.markCompleteConfirm', { count: unpaid.length, amount: amount(owed, job.currency) }), action: t('work.markComplete'), danger: true },
+              ))) return;
               completeMutation.mutate(job.id);
             }}
             disabled={completeMutation.isPending || unpaid.length>0 || submissions.some(s=>s.approval_status==='pending') || (!!job.fund_tx_hash && !!job.deadline && Date.parse(job.deadline)>Date.now())}

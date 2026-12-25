@@ -7602,6 +7602,11 @@ html:is([data-theme='system'], [data-theme='minimal']):not([data-system-tone='li
     bottom: -4.125rem;
   }
 }
+/* Resting at the end of a short thread, it is part of the page: a shade there
+   would cover the next post. */
+[data-comment-composer-pin][data-released]::before {
+  content: none;
+}
 
 /* Your own 👍 / 👎 (ThumbIcon): a small nod once every 5 seconds. It tips up
    from the wrist, settles and rests; the 👎 is the same hand turned over, so

@@ -1,3 +1,4 @@
+import { askConfirm, askText } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Folders over the generation library.
@@ -33,7 +34,7 @@ export function FolderBar() {
   const countFor = (id: string) => Object.values(itemFolderMap).filter((ids) => ids.includes(id)).length;
 
   const create = async () => {
-    const name = window.prompt(t('creatorFlow.foldersNewPrompt'))?.trim();
+    const name = await askText(t('creatorFlow.foldersNew'), { placeholder: t('creatorFlow.foldersNewPrompt'), action: t('nav.create') });
     if (!name) return;
     const f = await createFolder(name);
     selectFolder(f.id);
@@ -84,7 +85,7 @@ export function FolderBar() {
             <DropdownMenuContent align="start" className="border-white/10 bg-zinc-950/95 text-white backdrop-blur-xl">
               <DropdownMenuItem onSelect={() => { setRenaming(f.id); setDraft(f.name); }}><Pencil size={13} className="mr-2" /> {t('creatorFlow.foldersRename')}</DropdownMenuItem>
               <DropdownMenuSeparator className="bg-white/10" />
-              <DropdownMenuItem onSelect={() => { if (window.confirm(t('creatorFlow.foldersDeleteConfirm', { name: f.name }))) void deleteFolder(f.id); }}><Trash2 size={13} className="mr-2" /> {t('creatorFlow.foldersDelete')}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={async () => { if (await askConfirm(t('creatorFlow.foldersDeleteConfirm', { name: f.name }), { action: t('common.delete'), danger: true })) void deleteFolder(f.id); }}><Trash2 size={13} className="mr-2" /> {t('creatorFlow.foldersDelete')}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -111,7 +112,7 @@ export function FolderPicker({ itemId }: { itemId: string }) {
   const createFolder = useCreatorFolderStore((s) => s.createFolder);
 
   const createAndFile = async () => {
-    const name = window.prompt(t('creatorFlow.foldersNewPrompt'))?.trim();
+    const name = await askText(t('creatorFlow.foldersNew'), { placeholder: t('creatorFlow.foldersNewPrompt'), action: t('nav.create') });
     if (!name) return;
     const f = await createFolder(name);
     await assign([itemId], f.id);

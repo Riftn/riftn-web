@@ -8,7 +8,7 @@ export const CACHED = {
   'command-centre': '/command-centre', wallet: '/app/wallet', music: '/music', stages: '/stages', tv: '/tv',
   buy: '/buy', agents: '/agents', features: '/build', governance: '/governance', dao: '/dao', careers: '/jobs',
   glossary: '/glossary', stats: '/stats', 'live-studio': '/live-studio', planned: '/planned', feedback: '/feedback',
-  stake: '/stake', bridge: '/bridge', 'top-100': '/top-100', communities: '/communities', events: '/events',
+  stake: '/stake', 'top-100': '/top-100', communities: '/communities', events: '/events',
   stores: '/stores', fractions: '/fractions', usernames: '/usernames', accounts: '/accounts', work: '/work',
   affiliate: '/affiliate', ads: '/ads', arcade: '/arcade',
 };

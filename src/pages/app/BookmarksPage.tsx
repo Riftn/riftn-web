@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
 import { useImmersiveDesktop, useListColumns } from '@/lib/feed-view-mode';
@@ -275,8 +276,8 @@ export default function BookmarksPage() {
             {activeTab === 'history' && (
               <IslandAction
                 label={_copy("copy.496121494e4a", { defaultValue: "Clear history" })}
-                onClick={() => {
-                  if (confirm(_copy("copy.7312b2b203d9", { defaultValue: "Clear all watch history?" }))) clearHistory.mutate();
+                onClick={async () => {
+                  if (await askConfirm(_copy("copy.7312b2b203d9", { defaultValue: "Clear all watch history?" }), { action: _copy("copy.496121494e4a", { defaultValue: "Clear history" }), danger: true })) clearHistory.mutate();
                 }}
                 disabled={clearHistory.isPending}
               >

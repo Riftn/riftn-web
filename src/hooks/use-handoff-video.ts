@@ -99,6 +99,8 @@ export function useHandoffVideo({
       const active = isHandoffVideoActive(handoffKey, slotRef.current);
       videoRef.current = active ? elRef.current : null;
       if (active && elRef.current) handlersRef.current.onAdopt?.(elRef.current);
+      // With the claim, not in the render after it: that drew the card twice.
+      setIsActive(active);
       setClaimVersion((v) => v + 1);
     }),
     [handoffKey],

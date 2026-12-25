@@ -56,11 +56,10 @@ function usePopularPacks(kind: PackKind) {
 
 function PackCard({ pack, action }: { pack: CreatorPack; action?: ReactNode }) {
   const { t } = useTranslation();
-  const material = 'rounded-xl border border-white/[0.12] bg-white/[0.03] p-3';
   const details = (
     <Link
       to={`/packs/${pack.slug}`}
-      className={cn('flex items-center gap-3', action ? 'min-w-0 flex-1' : `${material} hover:bg-white/[0.07] transition-colors`)}
+      className={cn('flex items-center gap-3', action ? 'min-w-0 flex-1' : `-mx-3 rounded-xl p-3 [@media(hover:hover)]:hover:bg-white/[0.07] transition-colors`)}
     >
       <div className="w-12 h-12 rounded-lg bg-white/5 overflow-hidden flex-shrink-0 p-1">
         <PackCover pack={pack} className="w-full h-full" />
@@ -74,7 +73,7 @@ function PackCard({ pack, action }: { pack: CreatorPack; action?: ReactNode }) {
     </Link>
   );
   if (!action) return details;
-  return <div className={cn(material, 'flex flex-wrap items-center gap-2')}>{details}{action}</div>;
+  return <div className={"flex flex-wrap items-center gap-2 py-3"}>{details}{action}</div>;
 }
 
 function TierTable() {
@@ -245,7 +244,7 @@ export default function PacksPage() {
             <div className="grid sm:grid-cols-2 gap-2">
               {mine.map((p) => <PackCard key={p.id} pack={p} />)}
               {canCreate && (
-                <div className="flex items-center gap-2 rounded-xl border border-dashed border-white/20 p-3">
+                <div className="flex items-center gap-2 py-3">
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value.slice(0, 64))}

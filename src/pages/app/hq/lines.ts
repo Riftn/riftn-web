@@ -1,4 +1,4 @@
-/** Everything the team can say. Each line is a recording in /sounds/hq/<name>/<moment>-<place in the list>.mp3, so keep the order. */
+/** Everything the team can say. Each line is a recording in /sounds/hq/<name>/<moment>-<place in the list>.mp3, so keep the order. Legal's come from the server. */
 export type Moment = 'hello' | 'tap' | 'work' | 'idle' | 'live' | 'party' | 'report' | 'wait' | 'lost' | 'down' | 'snap' | 'back' | 'close';
 
 export const lines: Record<Moment, string[]>[] = [
@@ -446,6 +446,69 @@ export const lines: Record<Moment, string[]>[] = [
       'Do you feel that? That is the silence. I made it myself.',
       'Kai practises asking Mira to dance. In the reflection of my visor.',
       'Lean in. I have waited a long time to say this. Hello.',
+    ],
+  },
+  // Legal. These have no recordings on the page: the server reads them out as they are first heard.
+  {
+    hello: [
+      'Good day. Mind the papers.',
+      'Welcome. I read everything before it goes out.',
+      'Ah, a visitor. Do sit. Oh. I have the only chair.',
+      'Good day. The hat stays on.',
+    ],
+    tap: [
+      'Yes? I was mid-clause.',
+      'You have my full attention.',
+      'Careful. The scales are level.',
+      'A tap. Noted, and initialled.',
+    ],
+    work: [
+      'Reading. Then reading it again.',
+      'Page two. The small print.',
+      'Checking this one before it ships.',
+    ],
+    idle: [
+      'The scales are still level. Good.',
+      'I have a spare hat. For the hat.',
+      'I do like a tidy pile.',
+    ],
+    live: [
+      'It is out. I read it first.',
+      'Shipped. And well read.',
+    ],
+    party: [
+      'I shall celebrate from here.',
+      'Hats off. Not mine.',
+    ],
+    report: [
+      'Here is what is in the pile.',
+      'For the record, this is it.',
+    ],
+    wait: [
+      'One moment. Reading.',
+      'Let me turn the page.',
+      'I shall look that up.',
+    ],
+    lost: [
+      'I have no record of that.',
+      'My voice needs a rest. It is all in writing.',
+    ],
+    down: [
+      'Everyone, stay calm. Read the instructions.',
+      'I did have a page for this.',
+    ],
+    snap: [
+      'Not now, please. We are down.',
+      'One emergency at a time.',
+    ],
+    back: [
+      'We are back. Let the record show it.',
+      'Order is restored.',
+    ],
+    close: [
+      'You are leaning on my small print.',
+      'That is a very close reading of me.',
+      'Under the hat? Another, smaller hat.',
     ],
   },
 ];

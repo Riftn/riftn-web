@@ -138,7 +138,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
         {rows === null ? (
           <div className="py-6 grid place-items-center"><Loader2 className="w-5 h-5 animate-spin opacity-70" /></div>
         ) : rows.length === 0 ? (
-          <p className="py-4 text-[14px] opacity-70">{t('stories.noCommentsYet', { defaultValue: 'No comments yet. Say something everyone can see.' })}</p>
+          <p className="py-4 text-[14px] opacity-70">{t('stories.noCommentsYet', { defaultValue: 'No comments yet.' })}</p>
         ) : (
           <div className="flex flex-col">
             {rows.map(c => (

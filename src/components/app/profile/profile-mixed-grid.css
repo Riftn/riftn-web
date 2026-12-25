@@ -436,7 +436,7 @@ html[data-theme='osaka'] [data-profile-mixed-grid] .pmg-adrop-cap { color: #ff6f
 [data-profile-mixed-grid] .pmg-mini-quoted img { width: 100%; flex: 1; min-height: 0; object-fit: cover; border-radius: 0.4em; }
 [data-profile-mixed-grid] .pmg-mini-quoted b { flex: none; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-profile-mixed-grid] .pmg-mini-quoted span { color: var(--pmg-sub); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-[data-profile-mixed-grid] .pmg-mini-quoted img ~ span { -webkit-line-clamp: 1; }
+[data-profile-mixed-grid] .pmg-mini-quoted[data-pictured] span { -webkit-line-clamp: 1; }
 @media (prefers-reduced-motion: reduce) { [data-profile-mixed-grid] .pmg-fmt-dot { animation: none; } }
 /* ── Soft Light: a plain text post with no chosen backdrop ───────────────
    A gentle glow in the theme's colours, a fine grain and a faded quote mark.

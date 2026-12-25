@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { crowd, hangCrowd, loadCrowd } from './crowd';
-import { taken } from './files';
-import { heading, nearest, settle } from './ground';
+import { breath, taken } from './files';
+import { ground, heading, nearest, settle } from './ground';
 import { looks, pace } from './pace';
 import { evening } from './sound';
 import { hangWorld, loadWorld, world, type Quality } from './world';
@@ -56,12 +56,12 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   // One thing after the other, so that the loading picture keeps moving and nothing stands still once you are in.
   let laid = 0; const bar = (part: number) => tell(share = FETCHED + (1 - FETCHED) * part), one = () => bar(++laid / (stuff.stones.length + crowdData.pictures.length) * 0.6);
   const hung = await hangWorld(renderer, stuff, strong ? 8 : 4, one), dressed = await hangCrowd(renderer, crowdData, one);
-  const place = world(scene, renderer, corners, quality, words, hung); await taken(renderer);
-  const people = crowd(scene, dressed, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 });
+  const place = await world(scene, renderer, corners, quality, words, hung); await taken(renderer);
+  const people = await crowd(scene, dressed, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 });
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
-  const sound = evening(); let company = 0, counted = 0;
+  await breath(); const sound = evening(); let company = 0, counted = 0;
   place.hear((at, crackles, after) => sound?.shell(at.x, at.y, at.z, crackles, after));
 
   addEventListener('keydown', event => {
@@ -71,43 +71,65 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   }, on);
   addEventListener('keyup', event => keys.delete(event.code), on);
   addEventListener('blur', () => keys.clear(), on);
-  let px = 0, py = 0;
-  canvas.addEventListener('pointerdown', event => { canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; }, on);
+  let px = 0, py = 0, apart = 0;
+  const touches = new Map<number, { x: number; y: number }>(), spread = () => { const [a, b] = touches.values(); return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
+  /** How far the camera hangs back, as a share of the usual. The wheel and two fingers change it. */
+  let zoom = 1, zoomed = 1;
+  const draw = (by: number) => { zoomed = T.MathUtils.clamp(zoomed * by, 0.55, 2.4); };
+  canvas.addEventListener('wheel', event => { event.preventDefault(); if (!paused) draw(Math.exp(T.MathUtils.clamp(event.deltaY * (event.deltaMode ? 30 : 1), -120, 120) * (event.ctrlKey ? 0.008 : 0.0015))); }, { ...on, passive: false });
+  canvas.addEventListener('pointerdown', event => { canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); }, on);
+  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
   canvas.addEventListener('pointermove', event => {
-    if (!canvas.hasPointerCapture(event.pointerId)) return;
+    const touch = touches.get(event.pointerId);
+    if (!touch) return;
+    touch.x = event.clientX; touch.y = event.clientY;
+    if (touches.size > 1) { const now = spread(); if (apart > 0 && now > 0) draw(apart / now); apart = now; return; }
     look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
     px = event.clientX; py = event.clientY;
   }, on);
   canvas.addEventListener('webglcontextlost', () => report.failed(), on);
 
   const held = (...codes: string[]) => codes.some(code => keys.has(code)) ? 1 : 0;
+  const going = new T.Vector2();
   const step = (dt: number) => {
     let ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') - wish.y, side = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + wish.x;
     const push = Math.min(1, Math.hypot(ahead, side));
-    if (stage >= 0 || paused || push < 0.12) { spot.move = 0; return; }
+    if (stage >= 0) { spot.move = 0; going.set(0, 0); return; }
+    if (paused || push < 0.12) {
+      // Nobody stops dead.
+      spot.move = 0; going.multiplyScalar(Math.exp(-13 * dt));
+      if (going.lengthSq() < 0.01) going.set(0, 0); else [spot.x, spot.z] = settle(spot.x + going.x * dt, spot.z + going.y * dt, corners);
+      return;
+    }
     const long = Math.hypot(ahead, side); ahead /= long; side /= long;
     const run = held('ShiftLeft', 'ShiftRight') || Math.hypot(wish.x, wish.y) > 0.93, speed = (run ? 5.6 : 3.2) * Math.max(0.45, push);
     // Ahead is away from the camera, which looks along -z when yaw is nought.
     const dx = -Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * side, dz = -Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * side;
-    [spot.x, spot.z] = settle(spot.x + dx * speed * dt, spot.z + dz * speed * dt, corners);
+    const catching = 1 - Math.exp(-9 * dt); going.x += (dx * speed - going.x) * catching; going.y += (dz * speed - going.y) * catching;
+    [spot.x, spot.z] = settle(spot.x + going.x * dt, spot.z + going.y * dt, corners);
     spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
   };
   let glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, left = new T.Vector3(), way = new T.Quaternion(), next = new T.Quaternion(), facing = new T.Matrix4();
   /** The camera crosses the square in one arc instead of jumping to where you are next. */
   const fly = () => { left.copy(camera.position); way.copy(camera.quaternion); flight = calm ? 1 : 0; glide = 0; length = 0; };
+  /** Keeps the camera out of the trees, which stand in a ring round the stones. */
+  const clear = (at: T.Vector3, room: number) => {
+    const out = Math.hypot(at.x / ground.rx, (at.z - ground.z) / ground.rz) / room;
+    if (out > 1) { at.x /= out; at.z = ground.z + (at.z - ground.z) / out; }
+  };
   const film = (dt: number) => {
-    const portrait = camera.aspect < 1;
+    const portrait = camera.aspect < 1; zoom += (zoomed - zoom) * (1 - Math.exp(-9 * dt));
     if (stage >= 0) {
       // A host looks out over their crowd from beside their own giant, and can turn right round to see it from the front.
       const { x, z, s } = corners[stage]; wanted += (showing * Math.PI - wanted) * (1 - Math.exp(-4.5 * dt)); turned += (wanted - turned) * (1 - Math.exp(-4.5 * dt));
       const turn = heading(corners[stage]) + look.yaw + turned, front = 0.5 - 0.5 * Math.cos(look.yaw + turned), sin = Math.sin(turn), cos = Math.cos(turn);
-      const back = T.MathUtils.lerp(portrait ? 9 : 8, portrait ? 13 : 10, front) * s, over = T.MathUtils.lerp(portrait ? 0.7 : 3.7, 0, front) * s;
+      const back = T.MathUtils.lerp(portrait ? 9 : 8, portrait ? 13 : 10, front) * s * zoom, over = T.MathUtils.lerp(portrait ? 0.7 : 3.7, 0, front) * s;
       eye.set(x - sin * back + cos * over, (T.MathUtils.lerp(3.9, 2.7, front) + look.pitch * 3) * s, z - cos * back - sin * over);
       aim.set(x + sin * 9 * (1 - front), T.MathUtils.lerp(2.2, 3.9 * s, front) - look.pitch * 2, z + cos * 9 * (1 - front));
     } else {
-      const back = portrait ? 4.6 : 4.2, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
-      eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 2.15 + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over);
+      const back = (portrait ? 4.6 : 4.2) * zoom, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
+      eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 1.45 + 0.7 * zoom + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over); clear(eye, 1.14);
       aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, 2.75 - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
     }
     if (flight < 1) {
@@ -121,7 +143,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (glide > 0) {
       // The first look is from above the lamps. It comes down behind you, and hurries if you are already off.
       glide = Math.max(0, glide - dt * (spot.move || stage >= 0 ? 0.9 : 0.24)); const high = glide * glide * (3 - 2 * glide), out = high ** 1.6;
-      camera.position.set(eye.x + Math.sin(look.yaw) * 7 * out, eye.y + 11 * high, eye.z + Math.cos(look.yaw) * 7 * out);
+      camera.position.set(eye.x + Math.sin(look.yaw) * 7 * out, eye.y + 11 * high, eye.z + Math.cos(look.yaw) * 7 * out); clear(camera.position, 1.14 - 0.16 * high);
       gaze.set(T.MathUtils.lerp(aim.x, 0, high), aim.y + 4.5 * high, T.MathUtils.lerp(aim.z, -44, high)); camera.lookAt(gaze); return;
     }
     camera.position.lerp(eye, 1 - Math.exp(-10 * dt)); gaze.lerp(aim, 1 - Math.exp(-12 * dt)); camera.lookAt(gaze);
@@ -130,18 +152,19 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   /** Names float over the people closest to you, except guests, who have none worth reading. */
   const names = () => {
     const { clientWidth: w, clientHeight: h } = host, tags: (Tag & { away: number })[] = [];
-    for (const [n, { x, z, hidden }] of people.people) {
+    for (const [n, { x: x_, z: z_, asideX, asideZ, hidden }] of people.people) {
+      const x = x_ + asideX, z = z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
       if (hidden || away > 16 || away < 1.6 || n === me || !report.named(n)) continue;
       head.set(x, 2.16, z).project(camera);
       if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * w, y: (1 - head.y) / 2 * h, size: T.MathUtils.clamp(8 / away, 0.62, 1), away });
     }
     // The nearest name wins where two would sit on top of each other.
-    const clear: Tag[] = [];
+    const shown: Tag[] = [];
     for (const tag of tags.sort((a, b) => a.away - b.away)) {
-      if (clear.length < (finger ? 8 : 14) && clear.every(({ x, y, size }) => Math.abs(x - tag.x) > 76 * size || Math.abs(y - tag.y) > 18)) clear.push(tag);
+      if (shown.length < (finger ? 8 : 14) && shown.every(({ x, y, size }) => Math.abs(x - tag.x) > 76 * size || Math.abs(y - tag.y) > 18)) shown.push(tag);
     }
-    report.tags(clear);
+    report.tags(shown);
   };
 
   const react = (n: number, emote: number) => {
@@ -222,10 +245,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       if (corner >= 0) { spot.x = corners[corner].x; spot.z = corners[corner].z; spot.move = 0; spot.face = heading(corners[corner]); look.yaw = look.pitch = 0; }
       stage = corner; showing = wanted = turned = 0;
     },
-    /** Turns a host round to face their own giant, or back to the crowd. */
     /** The sound of the evening, off or on, and in the background while someone speaks. */
     quiet: (yes: boolean) => sound?.quiet(yes),
     voice: (yes: boolean) => sound?.voice(yes),
+    /** Turns a host round to face their own giant, or back to the crowd. */
     face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },
     pause: (next: boolean) => { paused = next; if (next) keys.clear(); },
     /** One picture at a time, for tests that step the clock themselves. */

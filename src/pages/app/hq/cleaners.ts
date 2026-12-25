@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { annex } from './floor';
 import { at, ease, matte } from './kit';
 import { mark } from './mark';
 
@@ -61,7 +62,7 @@ export function cleaners(scene: T.Scene, desks: readonly { x: number; z: number 
         root.rotation.y += T.MathUtils.clamp(off, -4.2 * dt, 4.2 * dt);
         one.speed += ((goal && Math.abs(off) < 0.9 ? pace * Math.min(1, 0.25 + gap) * Math.cos(off) : 0) - one.speed) * ease(7, dt);
         if (parking) { if (Math.abs(off) < 0.08) here.z -= Math.min(gap, pace * dt); here.x += (home.x - here.x) * ease(6, dt); }
-        else { here.x = T.MathUtils.clamp(here.x + Math.sin(root.rotation.y) * one.speed * dt, -5.75, 5.75); here.z = T.MathUtils.clamp(here.z + Math.cos(root.rotation.y) * one.speed * dt, -8.7, 8.7); }
+        else { here.x = T.MathUtils.clamp(here.x + Math.sin(root.rotation.y) * one.speed * dt, -5.75, 5.75); here.z = T.MathUtils.clamp(here.z + Math.cos(root.rotation.y) * one.speed * dt, -8.7 - annex, 8.7); }
         // Colleagues make room for each other.
         if (one.state === 'sweeping') for (const other of crew) { const dx = here.x - other.root.position.x, dz = here.z - other.root.position.z, near = Math.hypot(dx, dz); if (other !== one && near > 0.001 && near < 0.42) { here.x += dx / near * (0.42 - near) * 0.5; here.z += dz / near * (0.42 - near) * 0.5; } }
         brushes.forEach((brush, k) => { brush.rotation.y += (k ? -1 : 1) * 13 * dt; });

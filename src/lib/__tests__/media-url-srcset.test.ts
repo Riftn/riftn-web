@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cdnImage, cdnImageSource, cdnImageSrcSet, isImageCopyUrl } from '../media-url';
 
 const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
@@ -34,10 +34,37 @@ describe('cdnImage picks a ready-made copy', () => {
   });
 });
 
-describe('cdnImageSrcSet', () => {
-  it('lists each copy once, then the original', () => {
-    expect(cdnImageSrcSet(RAW, [360, 480, 736, 1100])).toBe(`${copy(400)} 360w, ${copy(800)} 736w, ${RAW} 1100w`);
+describe('picture sizes by screen width', () => {
+  const load = async (wide: boolean, dpr: number) => {
+    vi.resetModules();
+    vi.stubGlobal('devicePixelRatio', dpr);
+    vi.stubGlobal('matchMedia', () => ({ matches: wide, addEventListener() {} }));
+    return import('../media-url');
+  };
+  beforeEach(() => vi.resetModules());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('offers the original after the copies on wide screens', async () => {
+    const m = await load(true, 2);
+    expect(m.cdnImageSrcSet(RAW, [360, 480, 736, 1100])).toBe(`${copy(400)} 360w, ${copy(800)} 736w, ${RAW} 1100w`);
+    expect(m.cdnImage(RAW, { width: m.deviceWidth(680) })).toBe(RAW);
   });
+
+  it('never sends a phone the original for a photo in the feed', async () => {
+    const m = await load(false, 3);
+    expect(m.cdnImageSrcSet(RAW, [400, 800, 1440])).toBe(`${copy(400)} 400w, ${copy(800)} 800w`);
+    expect(m.cdnImage(RAW, { width: m.deviceWidth(360) })).toBe(copy(800));
+    expect(m.cdnImage(RAW, { width: m.deviceWidth(120) })).toBe(copy(400));
+    expect(m.cdnImage(RAW, { width: m.deviceWidth(40) })).toBe(copy(160));
+  });
+
+  it('keeps the original in a list that has no copy to offer', async () => {
+    const m = await load(false, 3);
+    expect(m.cdnImageSrcSet(RAW, [1080, 1440])).toBe(`${RAW} 1440w`);
+  });
+});
+
+describe('cdnImageSrcSet', () => {
 
   it('starts from the original whatever it is handed', () => {
     expect(cdnImageSrcSet(copy(160), [480])).toBe(`${copy(800)} 480w`);

@@ -150,7 +150,7 @@ class HostedTests(unittest.TestCase):
     def test_no_customer_key_setup_or_configuration(self):
         result = self.client.get('/setup', follow_redirects=False)
         self.assertEqual(result.status_code, 308)
-        self.assertEqual(result.headers['location'], 'https://dehub.io/creator/maboroshi')
+        self.assertEqual(result.headers['location'], 'https://riftn.com/creator/maboroshi')
         self.assertEqual(self.client.post('/configure', data={'replicate': 'test'}).status_code, 404)
         self.assertEqual(self.client.get('/static/setup.html').status_code, 404)
 
@@ -194,8 +194,8 @@ class HostedTests(unittest.TestCase):
 
     def test_only_production_web_origin_can_read_checkout_with_session_header(self):
         allowed = self.client.options(f'/jobs/{IDENT}/checkout/prepare', headers={
-            'Origin': 'https://dehub.io', 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'x-dehub-token'})
-        self.assertEqual(allowed.headers.get('access-control-allow-origin'), 'https://dehub.io')
+            'Origin': 'https://riftn.com', 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'x-dehub-token'})
+        self.assertEqual(allowed.headers.get('access-control-allow-origin'), 'https://riftn.com')
         denied = self.client.options(f'/jobs/{IDENT}/checkout/prepare', headers={
             'Origin': 'https://evil.test', 'Access-Control-Request-Method': 'GET'})
         self.assertNotIn('access-control-allow-origin', denied.headers)

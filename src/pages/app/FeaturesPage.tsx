@@ -1954,7 +1954,6 @@ function BuildBoard() {
                 <BrandIcon src={featuresLightbulb} alt={_copy("copy.c46c50e9cf58", { defaultValue: "No features yet" })} className="w-16 h-16 object-contain opacity-40" />
               </div>
               <h3 className="text-white font-semibold mb-1">{isFiltering ? t('filters.noMatches') : t('features.noRequestsYet')}</h3>
-              {!isFiltering && <p className="text-zinc-500 text-sm mb-4">{t('features.beFirstIdea')}</p>}
               {/* A filtered prompt that moved to Queued or Shipped is one tap away. */}
               {isFiltering && (inProgressCount > 0 || shippedCount > 0) && (
                 <div className="flex flex-wrap justify-center gap-2 mb-4">
@@ -2013,7 +2012,6 @@ function BuildBoard() {
                   ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
                   : t('features.optionsEmptyTitle')}
               </h3>
-              {!isFiltering && <p className="text-zinc-500 text-sm">{t('features.optionsEmptyBody')}</p>}
             </div>
           )}
         </>
@@ -2048,7 +2046,6 @@ function BuildBoard() {
                   ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
                   : t('features.noShippingYet', 'Nothing in progress')}
               </h3>
-              {!isFiltering && <p className="text-zinc-500 text-sm">{t('features.shippingAppearHere', 'Requests being built will appear here.')}</p>}
             </div>
           )}
         </>
@@ -2089,7 +2086,6 @@ function BuildBoard() {
                   ? (search.trim() ? t('follow.noMatches', { query: search.trim() }) : t('filters.noMatches'))
                   : t('features.noShippedYet')}
               </h3>
-              {!isFiltering && <p className="text-zinc-500 text-sm">{t('features.shippedAppearHere')}</p>}
             </div>
           )}
         </>

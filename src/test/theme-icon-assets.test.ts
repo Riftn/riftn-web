@@ -246,7 +246,6 @@ describe('theme icon assets', () => {
       'src/pages/app/SuperPowersPage.tsx',
       'src/pages/app/DaoPage.tsx',
       'src/pages/app/StakingPage.tsx',
-      'src/pages/app/BridgePage.tsx',
       'src/pages/app/BuyCoinsPage.tsx',
       'src/pages/app/Top100CryptosPage.tsx',
       'src/pages/app/AgentsPage.tsx',
@@ -293,7 +292,6 @@ describe('theme icon assets', () => {
     const identities = {
       'src/pages/app/DaoPage.tsx': 'dao',
       'src/pages/app/StakingPage.tsx': 'staking',
-      'src/pages/app/BridgePage.tsx': 'bridge',
       'src/pages/app/BuyCoinsPage.tsx': 'buy',
       'src/pages/app/Top100CryptosPage.tsx': 'stats',
       'src/pages/app/AgentsPage.tsx': 'assistant',
@@ -305,7 +303,7 @@ describe('theme icon assets', () => {
       expect(source, file).toMatch(new RegExp(`<(ThemedIcon|PageIsland)\\b[\\s\\S]{0,200}?\\bicon="${icon}"`));
     }
 
-    for (const file of ['src/pages/app/StakingPage.tsx', 'src/pages/app/BridgePage.tsx']) {
+    for (const file of ['src/pages/app/StakingPage.tsx']) {
       const imports = readFileSync(resolve(__dirname, '../..', file), 'utf8')
         .split('\n')
         .filter((line) => line.startsWith('import '))

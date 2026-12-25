@@ -151,11 +151,6 @@ export default function BuilderPage() {
 
         <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-5 pt-6 sm:pt-12 pb-16">
           <div className="max-w-xl mx-auto">
-          <p className="flex justify-center mb-5">
-            <span className={cn('rounded-lg border px-3 py-1.5 text-[13px] backdrop-blur-md', stroke, isLight ? 'bg-[rgba(255,255,255,0.7)] text-[#3b2a8a]' : 'bg-[rgba(10,10,12,0.55)] text-[#c7b8ff]')}>
-              {t('builder.liveChip')}
-            </span>
-          </p>
           <h1 className={cn('text-center text-[34px] sm:text-[44px] font-extrabold tracking-tight leading-[1.08]', ink)}>
             {t('builder.landerTitle')}
           </h1>
@@ -189,7 +184,7 @@ export default function BuilderPage() {
               <div
                 role="radiogroup"
                 aria-label={t('builder.modelLabel')}
-                className={cn('inline-flex rounded-full border p-[3px]', stroke, isLight ? 'bg-[rgba(0,0,0,0.04)]' : 'bg-[rgba(255,255,255,0.04)]')}
+                className={cn('inline-flex rounded-xl border p-[3px]', stroke, isLight ? 'bg-[rgba(0,0,0,0.04)]' : 'bg-[rgba(255,255,255,0.04)]')}
               >
                 {TIERS.map(({ key, model }) => (
                   <button
@@ -200,7 +195,7 @@ export default function BuilderPage() {
                     onClick={() => setTier(model)}
                     className={cn(
                       'rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors',
-                      tier === model ? 'bg-[#7c5cff] text-[#fff]' : dim,
+                      tier === model ? (isLight ? 'bg-[#1a1a1a] text-[#fff]' : 'bg-white text-black') : dim,
                     )}
                   >
                     {t(key)}
@@ -267,7 +262,7 @@ export default function BuilderPage() {
                   >
                     <div
                       className="aspect-[16/10] flex items-center justify-center"
-                      style={{ background: app.splash_background_color ?? 'linear-gradient(135deg,#3b2a8a,#0f5f6b)' }}
+                      style={{ background: app.splash_background_color ?? 'rgba(128,128,128,0.2)' }}
                     >
                       {app.icon_url && <img src={app.icon_url} alt="" loading="lazy" className="w-14 h-14 rounded-2xl object-cover" />}
                     </div>

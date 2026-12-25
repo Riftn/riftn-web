@@ -11,6 +11,7 @@ import {
   jsonResponse,
   serviceClient,
 } from "../_shared/auth.ts";
+import { proveVote } from "../_shared/vote-signature.ts";
 
 const DAO_TREASURY = "0xb6fcacda06676b775188dfc9c4d7c4aeb564d3c4";
 const DHB_BASE = "0xd20ab1015f6a2de4a6fddebab270113f689c2f7c";
@@ -271,13 +272,10 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!eligible) return jsonResponse({ error: "Only contributors in this proposal's snapshot can vote." }, 403);
 
-    const { data: current } = await db
-      .from("dao_proposal_votes")
-      .select("vote_type")
-      .eq("proposal_id", proposalId)
-      .eq("wallet_address", wallet)
-      .maybeSingle();
-    const withdrawing = voteType === 0 || current?.vote_type === voteType;
+    // Signed with the voter's wallet. What is signed is exactly what happens.
+    const proven = await proveVote(body, { board: "dao", proposalId, voteType, wallet });
+    if (!proven.ok) return jsonResponse({ error: proven.error, code: proven.code }, proven.status);
+    const withdrawing = voteType === 0;
     const mutation = withdrawing
       ? db.from("dao_proposal_votes").delete().eq("proposal_id", proposalId).eq("wallet_address", wallet)
       : db.from("dao_proposal_votes").upsert({
@@ -285,6 +283,7 @@ Deno.serve(async (req) => {
           wallet_address: wallet,
           vote_type: voteType,
           vote_weight: eligible.vote_weight,
+          ...proven.proof,
           updated_at: new Date().toISOString(),
         }, { onConflict: "proposal_id,wallet_address" });
     const { error } = await mutation;

@@ -16,7 +16,6 @@ import type { TFunction } from 'i18next';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
-import { FractionPostNumber } from '@/components/app/fractions/FractionPostNumber';
 import { FractionThumb } from '@/components/app/fractions/FractionThumb';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
@@ -89,7 +88,6 @@ function EarningRow({ item, role, locale }: { item: FractionEarning; role: Fract
         <Link to={`/app/post/${item.tokenId}`} className="block truncate text-[14px] font-semibold leading-5 text-white">
           {title}
         </Link>
-        {!item.post?.deleted && <FractionPostNumber title={item.post?.name} tokenId={item.tokenId} />}
         <p className="truncate text-[12px] leading-[18px] text-zinc-400">
           {sourceLabel(t, item.source)} ·{' '}
           <Link to={profilePath(item.counterparty.username || item.counterparty.address)} className="text-zinc-300">
@@ -118,8 +116,7 @@ function Total({ label, value, unit }: { label: string; value: string; unit?: st
   return (
     <div className="min-w-0 flex-1">
       <p className="truncate text-[12px] font-semibold text-zinc-400">{label}</p>
-      <p className="truncate text-[20px] font-bold leading-[28px] tabular-nums text-white">{value}</p>
-      {unit ? <p className="truncate text-[12px] leading-[16px] text-zinc-400">{unit}</p> : null}
+      <p className="truncate text-[20px] font-bold leading-[28px] tabular-nums text-white">{value}{unit ? <span className="text-[12px] font-medium text-zinc-400"> {unit}</span> : null}</p>
     </div>
   );
 }
@@ -217,9 +214,6 @@ export default function FractionEarningsPage() {
                         title={role === 'holder'
                           ? t('fractionEarnings.emptyHolderTitle', { defaultValue: 'No fraction earnings yet' })
                           : t('fractionEarnings.emptyCreatorTitle', { defaultValue: 'Nothing paid out yet' })}
-                        body={role === 'holder'
-                          ? t('fractionEarnings.emptyHolderBody', { defaultValue: 'When a post you hold fractions of earns a tip, your share shows up here.' })
-                          : t('fractionEarnings.emptyCreatorBody', { defaultValue: 'When people hold fractions of your post, their share of its tips shows up here.' })}
                         action={<KitButton variant="quiet" onClick={() => navigate('/guide#fraction-ownership')}>{t('fractionEarnings.howItWorks', { defaultValue: 'How fractions work' })}</KitButton>}
                       />
                     ) : (

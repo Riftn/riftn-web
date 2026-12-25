@@ -81,4 +81,9 @@ describe('Winter post cards on phones', () => {
     expect(css).toContain('view-timeline-inset: 0px;');
     expect(css.match(/backdrop-filter:(?! none)/)).toBeNull();
   });
+
+  it('are never what the browser holds on to when something above them changes height', () => {
+    const shape = css.slice(css.indexOf('\n[data-card-frost] {'), css.indexOf("[data-card-frost='flush']"));
+    expect(shape).toContain('overflow-anchor: none;');
+  });
 });

@@ -336,7 +336,6 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
           title={own
             ? t('collected.emptyOwn', { defaultValue: 'No NFTs in your wallet yet' })
             : t('collected.empty', { defaultValue: 'No NFTs yet' })}
-          body={t('collected.emptyBody', { defaultValue: 'NFTs on BNB, Base, Ethereum, Polygon and Robinhood show up here.' })}
         />
       ) : (
         <div data-nft-grid className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">

@@ -120,7 +120,7 @@ export default function LaunchpadPage() {
                 </div>
               : filtered.length === 0
                 ? <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 p-10 text-center text-white/60">
-                    {t('launchpad.noCoins')} <Link to={`${base}/create`} className="text-white underline">{t('launchpad.beTheFirst')}</Link>
+                    {t('launchpad.noCoins')}
                   </div>
                 : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {filtered.map(t => <CoinCard key={t.id} token={t} />)}

@@ -1,5 +1,5 @@
 {
-  "version": "75c54bdc7372ef43",
+  "version": "bda55be68291cdf9",
   "routes": {
     "/": [
       "ar",
@@ -191,13 +191,6 @@
       "tr"
     ],
     "/assistant": [
-      "ar",
-      "es",
-      "fr",
-      "nl",
-      "tr"
-    ],
-    "/bridge": [
       "ar",
       "es",
       "fr",
@@ -609,13 +602,6 @@
       "tr"
     ],
     "/docs/terms-of-service": [
-      "ar",
-      "es",
-      "fr",
-      "nl",
-      "tr"
-    ],
-    "/docs/token/bridge": [
       "ar",
       "es",
       "fr",
@@ -1247,6 +1233,13 @@
       "tr"
     ],
     "/guides/first-livestream-tip-token-reward-and-bank-payout": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/first-user-built-social-network": [
       "ar",
       "es",
       "fr",
