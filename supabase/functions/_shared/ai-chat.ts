@@ -15,7 +15,8 @@
 // answering 200 the day the gateway started returning 402.
 
 import { tryFree } from './free-models.ts';
-import { createUsageMeter, type UsageMeter } from './ai-usage.ts';
+import { createUsageMeter, meteredCompletionFetch, type UsageMeter } from './ai-usage.ts';
+import { openAiKey, openAiMessages } from './openai-chat.ts';
 
 const GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
 
@@ -58,10 +59,67 @@ const DIRECT_MODELS: Record<string, string[]> = {
   'google/gemini-2.5-flash-lite': ['gemini-2.5-flash-lite', ...KNOWN_GOOD],
   'google/gemini-2.5-pro': ['gemini-2.5-pro'],
   'google/gemini-3-flash-preview': ['gemini-3-flash-preview', ...KNOWN_GOOD],
+  // The assistant picker's Gemini choices. The gateway may not know these
+  // ids yet, so the ladder ends on models this key is known to serve.
+  'google/gemini-4-hydrogen': ['gemini-4-hydrogen', 'gemini-3.8-flash', ...KNOWN_GOOD],
+  'google/gemini-4-neon': ['gemini-4-neon', 'gemini-3.8-flash', ...KNOWN_GOOD],
+  'google/gemini-4-carbon': ['gemini-4-carbon', 'gemini-4-neon', 'gemini-3.8-flash', ...KNOWN_GOOD],
   // KNOWN_GOOD's own head, asked for by name. Direct-only: the gateway has no
   // such id, so there is nothing to fall back to beyond the ladder.
   'google/gemini-3.5-flash-lite': [...KNOWN_GOOD],
 };
+
+/**
+ * Ids the gateway retired on 2026-10-20. It still accepts them, but answers
+ * and bills them as Gemini 3.8 Flash (about 3x the price, and Google doubles
+ * it on 2027-01-01). These go to Luna on Riftn's OpenAI account first, which
+ * is already the cheap paid tier for translation; the gateway stays as the
+ * last resort only.
+ */
+const GATEWAY_RETIRED = new Set([
+  'google/gemini-2.5-flash',
+  'google/gemini-2.5-flash-lite',
+]);
+const STAND_IN_MODEL = 'gpt-6-luna';
+
+/**
+ * One call to Luna. Effort "none" is the only setting it accepts together
+ * with tools and temperature, so it is always sent. Any failure returns null
+ * and the gateway answers as before; nothing is remembered between calls.
+ */
+async function tryStandIn(body: Record<string, unknown>, opts: AiChatOptions): Promise<Response | null> {
+  const key = await openAiKey();
+  if (!key) return null;
+  const payload: Record<string, unknown> = {
+    ...body,
+    model: STAND_IN_MODEL,
+    messages: openAiMessages(body.messages),
+    reasoning_effort: 'none',
+    ...(body.stream === true ? { stream_options: { include_usage: true } } : {}),
+  };
+  if (payload.max_tokens !== undefined && payload.max_completion_tokens === undefined) {
+    payload.max_completion_tokens = payload.max_tokens;
+  }
+  delete payload.max_tokens;
+  try {
+    const res = await meteredCompletionFetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: opts.signal,
+    }, { feature: opts.label ?? 'chat', model: STAND_IN_MODEL, provider: 'openai', stream: body.stream === true });
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return null;
+    }
+    if (body.stream === true || !opts.expectToolCall) return res;
+    const text = await res.text();
+    return hasToolCall(text, opts.expectToolCall) ? jsonResponse(text, res.status) : null;
+  } catch (e) {
+    if (opts.signal?.aborted) throw e;
+    return null;
+  }
+}
 
 /** Ids Google has 404'd in this isolate — not worth asking twice. */
 const deadDirectModels = new Set<string>();
@@ -237,6 +295,11 @@ export async function aiChat(
 
     if (opts.skipGateway) {
       return jsonResponse(JSON.stringify({ error: { message: 'Gateway skipped by caller' } }), 503);
+    }
+
+    if (typeof body.model === 'string' && GATEWAY_RETIRED.has(body.model)) {
+      const standIn = await tryStandIn(body, opts);
+      if (standIn) return standIn;
     }
 
     const gatewayKey = opts.gatewayKey ?? Deno.env.get('LOVABLE_API_KEY');

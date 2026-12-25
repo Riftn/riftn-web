@@ -24,6 +24,7 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   provider = async (_url, request) => completed(request.model);
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+    if (url.endsWith('/rpc/builder_openai_key')) return Response.json(null);
     if (url.endsWith('/rpc/claim_provider_attempt')) return Response.json({ allowed: true, probe: false });
     if (url.endsWith('/rpc/finish_provider_attempt') || url.endsWith('/rpc/release_translation_work')) return new Response(null, { status: 204 });
     if (url.endsWith('/rpc/claim_translation_work') || url.endsWith('/rpc/reserve_translation_attempt')) return Response.json(true);
@@ -67,6 +68,15 @@ it('keeps private content off the training tier', async () => {
   await aiChat({ ...body, model: 'google/gemini-2.5-flash' });
   expect(requests).toHaveLength(1);
   expect(requests[0].url).toContain('ai.gateway.lovable.dev');
+});
+
+it('answers a retired gateway model from the paid account before the gateway', async () => {
+  env.OPENAI_API_KEY = 'fixture-openai-key';
+  const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
+  await aiChat({ ...body, model: 'google/gemini-2.5-flash' });
+  expect(requests).toHaveLength(1);
+  expect(requests[0].url).toContain('api.openai.com');
+  expect(requests[0].headers.get('authorization')).toBe('Bearer fixture-openai-key');
 });
 
 it('passes streamed bytes unchanged and records split final usage without content', async () => {
