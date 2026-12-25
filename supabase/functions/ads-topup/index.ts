@@ -179,7 +179,7 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
 
-    if (body.action === 'app-check' || body.action === 'app-credit') return await appTopUp(req, supabase, body);
+    if (['app-check', 'app-credit', 'notices'].includes(body.action)) return await appTopUp(req, supabase, body);
 
     // ---- quote mode --------------------------------------------------------
     // The client used to size a top-up off get-dhb-price, which pins DHB at

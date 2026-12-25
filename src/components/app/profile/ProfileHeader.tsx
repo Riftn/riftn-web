@@ -616,7 +616,7 @@ export function ProfileHeader({
                   data-keep-dark
                   data-pull-through
                   data-own-avatar={isViewingOwnProfile ? '' : undefined}
-                  className="relative size-[var(--profile-avatar-size)] rounded-[var(--profile-avatar-radius)] bg-[linear-gradient(to_bottom,#18181b_50%,transparent_50%)] p-0.5 cursor-pointer disabled:cursor-default"
+                  className="relative size-[var(--profile-avatar-size)] rounded-[var(--profile-avatar-radius)] p-0 cursor-pointer disabled:cursor-default"
                   aria-label={lobby ? t('arcade.viewLobby', { defaultValue: 'View Chartopia lobby' }) : undefined}
                   onClick={() => lobby ? select(lobby.code) : profile.avatarUrl && setFullscreenImage(profile.avatarUrl)}
                   // Kept clickable for the owner with no picture yet, so the
@@ -628,7 +628,7 @@ export function ProfileHeader({
                     <img
                       src={avatarFailed ? cdnFallbackUrl : profile.avatarUrl}
                       alt={profile.name}
-                      className="profile-avatar-face block w-full h-full rounded-[calc(var(--profile-avatar-radius)-2px)] object-cover"
+                      className="profile-avatar-face block w-full h-full rounded-[inherit] object-cover"
                       onError={() => avatarFailed ? setAvatarCdnFailed(true) : setAvatarFailed(true)}
                     />
                   ) : (
@@ -636,10 +636,10 @@ export function ProfileHeader({
                       name={profile.name}
                       handle={profile.handle}
                       size="lg"
-                      className="profile-avatar-face w-full h-full rounded-[calc(var(--profile-avatar-radius)-2px)]"
+                      className="profile-avatar-face w-full h-full rounded-[inherit]"
                     />
                   )}
-                  {savingImage === 'avatar' && <span className="contents [&>span]:rounded-[calc(var(--profile-avatar-radius)-2px)]">{savingSpinner}</span>}
+                  {savingImage === 'avatar' && <span className="contents [&>span]:rounded-[inherit]">{savingSpinner}</span>}
                 </button>
                 </LiveRipple>
                 </span>

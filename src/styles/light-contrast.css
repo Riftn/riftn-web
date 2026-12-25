@@ -142,6 +142,15 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
   color: #b91c1c !important;
 }
 
+/* A red key in an "Are you sure?" box: the light pass swapped its red for pale
+   glass but kept the label white. It keeps the red it asks for, so it reads. */
+html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [role='alertdialog'] button:is(.bg-red-500, .bg-red-600, .bg-red-700) {
+  background: #dc2626 !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+
 /* System Light: menu rows that only light up on focus (`focus:bg-white/10`)
    were caught by the repaint of every `bg-white/` class, so every row sat
    grey and the list read as one block. Rows stay clear; only the hovered or
