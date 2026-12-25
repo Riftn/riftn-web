@@ -1,6 +1,6 @@
 import * as T from 'three';
 import type { Look, Pose } from './wire';
-import { lay, open, picture, pile, unpacker, unzip, type Count } from './files';
+import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { FROM, haze, nowhere, thin, type Lights } from './light';
 import { glows, phones, raise } from './phones';
 
@@ -139,7 +139,7 @@ const shadow = (shared: Record<string, T.IUniform>) => new T.ShaderMaterial({
   fragmentShader: 'varying float vDark; void main() { gl_FragColor = vec4(0., 0., .01, vDark); }',
 });
 
-export function crowd(scene: T.Scene, { data, distant, wear, reader }: Awaited<ReturnType<typeof hangCrowd>>, light: Lights, { reach, shadows }: { reach: [number, number, number]; shadows: number }) {
+export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awaited<ReturnType<typeof hangCrowd>>, light: Lights, { reach, shadows }: { reach: [number, number, number]; shadows: number }) {
   const { head: pack, part } = open<Pack>(data);
 
   // Joint by joint in the file, pose by pose on the graphics card.
@@ -147,6 +147,7 @@ export function crowd(scene: T.Scene, { data, distant, wear, reader }: Awaited<R
   const told = new Int16Array(pack.rows * pack.joints * 8), poses = new Float32Array(lines * pack.joints * 8), half = new Uint16Array(poses.length);
   reader.decodeVertexBuffer(new Uint8Array(told.buffer), pack.rows * pack.joints, 16, part(pack.moves));
   for (let j = 0; j < pack.joints; j++) for (let r = 0; r < pack.rows; r++) for (let k = 0; k < 8; k++) poses[(r * pack.joints + j) * 8 + k] = told[(j * pack.rows + r) * 8 + k] / 32760 * (k < 4 ? 1 : pack.wide / pack.tall);
+  await breath();
   pack.spans.forEach((spans, sex) => { spans.film = raise(poses, pack.joints, pack.tall, sex as 0 | 1, spans.stand, spans.phone, pack.rows + (sex ? pack.spans[0].stand[1] : 0)); });
   for (let i = 0; i < half.length; i++) half[i] = T.DataUtils.toHalfFloat(poses[i]);
   const moves = new T.DataTexture(half, pack.joints * 2, lines, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
@@ -173,13 +174,16 @@ export function crowd(scene: T.Scene, { data, distant, wear, reader }: Awaited<R
     const indexes = levels.map(([at, long, size]) => { const index = new Uint32Array(size); reader.decodeIndexBuffer(new Uint8Array(index.buffer), size, 4, part([at, long])); return new T.BufferAttribute(new Uint16Array(index), 1); });
     return { geometry, indexes };
   };
-  const bodies = pack.bodies.map(({ sex, far, ...close }) => {
+  const born = ({ sex, far, ...close }: Body) => {
     const { geometry, indexes } = shaped(close), whole = shaped(far);
     const made = [...indexes.map(index => drawn(geometry, index, near)), ...whole.indexes.map(index => drawn(whole.geometry, index, away))];
     const flat = drawn(whole.geometry, whole.indexes[0], cast, 2), twin = drawn(whole.geometry, whole.indexes[1], away);
     twin.mesh.layers.set(MIRROR);
     return { sex, made, flat, twin };
-  });
+  };
+  await breath();
+  const bodies: ReturnType<typeof born>[] = [];
+  for (const [i, body] of pack.bodies.entries()) { bodies.push(born(body)); if (i % 4 === 3) await breath(); }
   const screens = phones(scene, shared, 256); screens.mesh.layers.enable(MIRROR);
   const every = bodies.flatMap(({ made, flat, twin }) => [...made, flat, twin]);
 

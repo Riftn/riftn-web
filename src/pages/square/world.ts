@@ -4,7 +4,7 @@ import { birds, drifting } from './birds';
 import { lanterns } from './lanterns';
 import { bursts } from './bursts';
 import { MIRROR } from './crowd';
-import { lay, open, picture, pile, unpacker, unzip, type Count } from './files';
+import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
 import { ground, heading } from './ground';
@@ -46,7 +46,7 @@ export async function hangWorld(renderer: T.WebGLRenderer, { stones, light, sky,
 
 const LAMP = new T.Color(1, 0.6, 0.29), TALL = 3.95;
 
-export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner[], quality: Quality, words: Words, { reader, data, stones, leans, fallen, sky, leaves }: Awaited<ReturnType<typeof hangWorld>>) {
+export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner[], quality: Quality, words: Words, { reader, data, stones, leans, fallen, sky, leaves }: Awaited<ReturnType<typeof hangWorld>>) {
   const { fine } = quality, { head: plan, part } = open<Plan>(data), twice = <O extends T.Object3D>(object: O) => { object.traverse(each => each.layers.enable(MIRROR)); return object; };
   const shared = { stones: { value: stones as T.Texture }, leans: { value: leans as T.Texture }, time: { value: 0 }, clock: { value: new T.Vector2() } };
   const lamps: Lamp[] = plan.lamps.map(([x, z]) => ({ x, y: TALL, z, color: LAMP.clone().multiplyScalar(2.1), reach: 5 }));
@@ -92,9 +92,11 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     for (const [each, [from, long, size]] of [[geometry, index], [rough, few]] as const) { const faces = new Uint32Array(size); reader.decodeIndexBuffer(new Uint8Array(faces.buffer), size, 4, part([from, long])); each.setIndex(new T.BufferAttribute(count < 65536 ? new Uint16Array(faces) : faces, 1)); }
     return [geometry, rough];
   };
+  await breath();
   const marble = stone('hall', shared, light);
-  shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; if (i) hall.layers.set(MIRROR); scene.add(hall); });
+  shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 8, plan.hall), 60); if (i) hall.layers.set(MIRROR); scene.add(hall); });
   const where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, rest: quality.rest }); scene.add(floor.mesh);
+  await breath();
   scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, fine }));
   const rise = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) > 1.03 ? 0.16 : 0, lit = nowhere();
   const spread = (name: 'lamp' | 'bench', places: number[][], own: number) => {
@@ -108,9 +110,12 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     });
     return (x: number, z: number) => { const near = (i: number) => Math.hypot(stand[i * 4] - x, stand[i * 4 + 2] - z) < (fine ? 17 : 11), all = places.map((_, i) => i); close(all.filter(near)); rough(all.filter(i => !near(i))); };
   };
+  await breath();
   const props = stone('prop', shared, light); const sorts = [spread('lamp', plan.lamps, 0.25), spread('bench', plan.benches, 0)], sorted = new T.Vector2(1e6, 0);
+  await breath();
   const wood = trees(scene, shared, light, { kinds: plan.kinds, wood: plan.trees, leaves, fine });
 
+  await breath();
   const lawn = grass(scene, shared, light, { fallen, field: where, fine });
 
   // ---------------------------------------------------------------- light in the air
@@ -130,9 +135,11 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   }
   const bulbs = strings(plan.lamps, rise, shared.time); bulbs.forEach(each => scene.add(twice(each)));
   scene.add(twice(flags(shared.time, plan.hall + 12.4)));
+  await breath();
   const flights = birds(scene, corners, light, { fine, hall: plan.hall }); scene.add(drifting(shared.time, fine ? 90 : 45));
   scene.add(twice(lanterns(shared.time, halo.uniforms.high, fine ? 150 : 90)));
   const show = fireworks(shared.time, halo.uniforms.high, light, { fine, hall: plan.hall }); scene.add(twice(show.points));
+  await breath();
   const cheers = bursts(scene, shared.time, halo.uniforms.high);
   // Fireflies over the grass, and dust that catches the lamps.
   const sparks = new Float32Array((fine ? 260 : 110) * 4); for (let i = 0; i < sparks.length; i += 4) { const a = Math.random() * 6.283, far = i % 12 ? 1.05 + Math.random() * 0.4 : Math.sqrt(Math.random()); sparks.set([Math.sin(a) * ground.rx * far, 0.4 + Math.random() * 3, ground.z + Math.cos(a) * ground.rz * far, Math.random() * 100], i); }
@@ -167,7 +174,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   };
   const sheets = new T.PlaneGeometry(4.9, 1.05);
   const steps: T.BufferGeometry[] = [], beams = signals(corners.map(corner => corner.tint)); scene.add(twice(beams.ray.mesh), twice(beams.mic.mesh));
-  const stages = corners.map((corner, i) => {
+  const raise = (corner: Corner, i: number) => {
     const stage = new T.Group(); stage.position.set(corner.x, 0, corner.z); stage.rotation.y = heading(corner); stage.scale.setScalar(corner.s); scene.add(stage);
     stage.updateMatrixWorld(); steps.push(dais(light.tints[i]).applyMatrix4(stage.matrixWorld));
     const art = document.createElement('canvas'); art.width = fine ? 1400 : 1000; art.height = art.width * 3 / 14; const map = new T.CanvasTexture(art); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
@@ -175,7 +182,9 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     board.renderOrder = 9; board.scale.setScalar(corner.s); scene.add(twice(board));
     const holo = hologram(stage, corner.tint, fine, beams, i); twice(holo.root); twice(holo.ring);
     return { stage, board, map, art, holo, hall: null as Hall | null, open: 1, drawn: '', lamp: light.places[i], corner };
-  });
+  };
+  const stages: ReturnType<typeof raise>[] = [];
+  for (const [i, corner] of corners.entries()) { stages.push(raise(corner, i)); await breath(); }
   const daises = new T.Mesh(mergeGeometries(steps), daisStone); daises.frustumCulled = false; scene.add(twice(daises)); steps.forEach(step => step.dispose());
   const write = (index: number) => {
     const { map, art, hall: here, corner, drawn } = stages[index], top = here ? here.title : words.free, below = here ? `${here.name}   ${words.here(here.here)}` : words.host;
@@ -189,6 +198,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   };
   stages.forEach((_, i) => write(i));
   void document.fonts?.load('800 104px Manrope').then(() => stages.forEach((stage, i) => { stage.drawn = ''; write(i); })).catch(() => undefined);
+  await breath();
   const film = finish(renderer, quality), eye = new T.Vector3(); let met = false;
 
   return {
