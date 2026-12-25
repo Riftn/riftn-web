@@ -23,6 +23,10 @@ const out = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) /
 /** The lawn lies a kerb higher than the stones. */
 export const lawn = (x: number, z: number) => 0.16 * Math.min(1, Math.max(0, (out(x, z) - 1.005) / 0.025));
 
+const smooth = (a: number, b: number, t: number) => { const q = Math.min(1, Math.max(0, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
+/** How high the grass lies, as tools/square-world/grounds.py laid it. */
+export const hill = (x: number, z: number) => { const far = out(x, z); return 0.16 + 1.5 * smooth(1.1, 1.9, far) + (0.28 * Math.sin(x * 0.21 + 1) * Math.sin(z * 0.17) + 0.16 * Math.sin(x * 0.47 + z * 0.39)) * smooth(1.08, 1.4, far); };
+
 /** Somewhere to sit: where your feet are, which way you look, and the spot on the stones that stands for it. */
 export type Seat = { x: number; z: number; face: number; spot: [number, number] };
 /**

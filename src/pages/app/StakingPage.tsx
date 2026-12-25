@@ -12,8 +12,7 @@ import { motion } from 'framer-motion';
 import { formatUnits, parseUnits } from 'ethers';
 import { useQueryClient } from '@tanstack/react-query';
 import { apiCall } from '@/lib/api/dehub/core';
-import { TrendingUp, DollarSign, ArrowDownToLine, ArrowUpFromLine, Loader2, Clock, AlertTriangle } from "lucide-react";
-import Lock from "@/components/ui/cut-icons/privacy";
+import { ArrowDownToLine, ArrowUpFromLine, Loader2, Clock, AlertTriangle } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Copy from "@/components/ui/cut-icons/copy";
@@ -23,7 +22,7 @@ import X from "@/components/ui/cut-icons/close";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { IslandAction, PageBody, PageBusy, PageIsland } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageBusy, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { Link } from 'react-router-dom';
 import { BadgeProgress } from '@/components/app/BadgeProgress';
 import { useStakingStats, useUnstakeQueue, useStakingTVL, useUserStakingData, useIsStakeRouteActive, getUserDHBBalance } from '@/hooks/use-staking-data';
@@ -134,33 +133,6 @@ function getExplorerUrl(txHash: string, chain: 'BNB' | 'Base'): string {
 
 const ESTIMATED_APY = 0;
 
-function StatCard({ 
-  icon: Icon, label, value, subtitle, accent, delay = 0 
-}: { 
-  icon: any; label: string; value: string; subtitle?: string; accent: string; delay?: number;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.4 }}
-      className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl p-3 sm:p-4 lg:p-3"
-    >
-      <div className="absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl opacity-10 bg-white" />
-      <div className="flex items-start gap-3 lg:gap-0">
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex-shrink-0 flex items-center justify-center bg-white/5 border border-white/10 lg:hidden">
-          <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white/70" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-xs text-white/50 mb-1 truncate">{label}</p>
-          <p className="text-lg sm:text-xl lg:text-base font-bold text-white break-all leading-tight">{value}</p>
-          {subtitle && <p className="text-[10px] sm:text-xs lg:text-[10px] text-white/40 mt-0.5 truncate">{subtitle}</p>}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
 export default function StakingPage() {
   const { t } = useTranslation();
   const config = useAppTokensConfig();
@@ -184,8 +156,8 @@ export default function StakingPage() {
         <div className="flex flex-col gap-4 sm:gap-5">
           <AppStakingStats />
           <AppTokenStaking />
-          <FanBadgeEntry />
-          <div data-kit-section><AppStakingBadgeProgress /></div>
+          <PageSection as="div" flush className="empty:hidden"><FanBadgeEntry className="rounded-none border-0 bg-transparent px-4 py-3" /></PageSection>
+          <PageSection as="div"><AppStakingBadgeProgress /></PageSection>
           <WhyStake />
         </div>
       </PageBody>
@@ -213,12 +185,12 @@ function AppStakingStats() {
   const price = prices?.DHB ?? 0;
   const empty = !stats.data;
   return (
-    <div data-kit-section className="grid grid-cols-3 divide-x divide-white/10 border border-white/10 bg-white/[0.03] rounded-2xl">
+    <PageSection as="div" flush className="grid grid-cols-3 divide-x divide-white/10">
       <StatTile label={t('staking.totalStaked')} value={empty ? '—' : formatNumber(total)}
         sub={empty ? '' : `${((total / DHB_TOTAL_SUPPLY) * 100).toFixed(1)}% ${t('staking.ofSupply')}`} />
       <StatTile label={t('staking.stakers', 'Stakers')} value={empty ? '—' : formatCount(stats.data?.stakers ?? 0)} />
       <StatTile label={t('staking.totalValueLocked')} value={empty || price <= 0 ? '—' : formatUSD(total * price)} />
-    </div>
+    </PageSection>
   );
 }
 
@@ -237,9 +209,8 @@ function WhyStake() {
   const { t } = useTranslation();
   const perks = ['profitShareDesc', 'trendingBoosts', 'increasedLimitsDesc', 'earlyAccessDesc', 'enhancedExperienceDesc', 'airdropsDesc'] as const;
   return (
-    <section data-kit-section>
-      <h2 className="text-[15px] font-semibold text-white">{t('staking.unlockBenefits')}</h2>
-      <ul className="mt-3 space-y-2.5 text-sm text-white/75">
+    <PageSection title={t('staking.unlockBenefits')}>
+      <ul className="space-y-2.5 text-sm text-white/75">
         {perks.map((perk) => (
           <li key={perk} className="flex gap-2.5"><Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />{t(`staking.${perk}`)}</li>
         ))}
@@ -249,7 +220,7 @@ function WhyStake() {
         <span className="flex-1">{t('staking.superPowers')}</span>
         <ChevronRight className="h-4 w-4 text-white/55" />
       </Link>
-    </section>
+    </PageSection>
   );
 }
 
@@ -259,6 +230,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
   const queryClient = useQueryClient();
   const isStakeRouteActive = useIsStakeRouteActive();
   const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useStakingStats();
+  const noStats = statsLoading || (statsError && !stats);
   const { data: unstakeQueue, isLoading: queueLoading, refetch: refetchQueue } = useUnstakeQueue();
   const { data: userData, refetch: refetchUser } = useUserStakingData();
   const { tvl, dhbPrice } = useStakingTVL();
@@ -826,30 +798,26 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
       )}
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <StatCard icon={Lock} label={t('staking.totalStaked')} value={statsLoading || (statsError && !stats) ? '—' : formatNumber(stats?.totalStaked ?? '0')} subtitle={statsLoading || (statsError && !stats) ? '' : `${((Number(stats?.totalStaked ?? 0) / DHB_TOTAL_SUPPLY) * 100).toFixed(2)}% ${t('staking.ofSupply')}`} accent="bg-white/20" delay={0} />
-        <StatCard icon={DollarSign} label={t('staking.totalValueLocked')} value={statsLoading || (statsError && !stats) ? '—' : formatUSD(tvl)} subtitle={t('staking.pricePerToken', { price: dhbPrice.toFixed(6) })} accent="bg-white/20" delay={0.05} />
-        <StatCard icon={TrendingUp} label={t('staking.estApy')} value={`${ESTIMATED_APY}%`} subtitle={t('staking.variableRate')} accent="bg-white/20" delay={0.1} />
-      </div>
+      <PageSection as="div" flush className="grid grid-cols-3 divide-x divide-white/10">
+        <StatTile label={t('staking.totalStaked')} value={noStats ? '—' : formatNumber(stats?.totalStaked ?? '0')} sub={noStats ? '' : `${((Number(stats?.totalStaked ?? 0) / DHB_TOTAL_SUPPLY) * 100).toFixed(1)}% ${t('staking.ofSupply')}`} />
+        <StatTile label={t('staking.totalValueLocked')} value={noStats ? '—' : formatUSD(tvl)} sub={t('staking.pricePerToken', { price: dhbPrice.toFixed(6) })} />
+        <StatTile label={t('staking.estApy')} value={`${ESTIMATED_APY}%`} sub={t('staking.variableRate')} />
+      </PageSection>
 
       {/* Badge ladder — the reason most people are on this page. Sits above the
           stake box so the number they are about to type has a target. */}
-      <div data-kit-section>
+      <PageSection as="div">
         <BadgeProgress />
-      </div>
+      </PageSection>
 
       {/* Multi-chain notice */}
       {!withdrawalsOnly && userData?.hasBothChains && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="flex items-start gap-2.5 p-3 rounded-xl border border-white/10 bg-white/5"
-        >
+        <PageSection as="div" className="flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 text-white/60 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-white/60">
             {t('staking.multiChainNotice')}
           </p>
-        </motion.div>
+        </PageSection>
       )}
 
       {/* Stake / Unstake Actions */}
@@ -861,7 +829,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
           data-kit-section
-          className="border border-white/10 bg-white/[0.03] backdrop-blur-xl p-5"
+          className="bg-zinc-900 p-4"
         >
           <div className="flex items-center gap-2 mb-4">
             <ArrowDownToLine className="w-4 h-4 text-white" />
@@ -945,7 +913,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
             data-kit-section
-            className="border border-white/10 bg-white/[0.03] backdrop-blur-xl p-5"
+            className="bg-zinc-900 p-4"
           >
             <div className="flex items-center gap-2 mb-4">
               <ArrowUpFromLine className="w-4 h-4 text-white" />
@@ -1010,24 +978,28 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+          data-kit-section
+          className="grid grid-cols-2 gap-x-3 gap-y-4 bg-zinc-900 p-4 sm:grid-cols-4"
         >
-          <div
-            className="rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:p-4 cursor-pointer hover:bg-white/[0.06] transition-colors relative"
+          <button
+            type="button"
+            aria-expanded={showDeposits}
+            className="min-w-0 text-left"
             onClick={() => { setShowDeposits(!showDeposits); if (!showDeposits) fetchDeposits(); }}
           >
             <p className="text-xs text-white/55">{_copy("copy.1b34932b1eb9", { defaultValue: "Deposits" })}</p>
             <p className="text-sm font-bold text-white truncate">{formatNumber(userStaked)}</p>
-            
-          </div>
-          <div
-            className="rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:p-4 cursor-pointer hover:bg-white/[0.06] transition-colors"
+          </button>
+          <button
+            type="button"
+            aria-expanded={showWithdrawals}
+            className="min-w-0 text-left"
             onClick={() => { setShowWithdrawals(!showWithdrawals); if (!showWithdrawals) fetchWithdrawals(); }}
           >
             <p className="text-xs text-white/55">{_copy("copy.9a88b49480e7", { defaultValue: "Withdrawals" })}</p>
             <p className="text-sm font-bold text-white truncate">{formatNumber(userData?.totalUnstakeQueued ?? 0)}</p>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:p-4">
+          </button>
+          <div className="min-w-0">
             <p className="text-xs text-white/55">{t('staking.rewards')}</p>
             <p className="text-sm font-bold text-white truncate">{formatNumber(userEarned, 2)}</p>
           </div>
@@ -1055,7 +1027,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
           data-kit-section
-          className="border border-white/10 bg-white/[0.03] backdrop-blur-xl overflow-hidden"
+          className="overflow-hidden bg-zinc-900"
         >
           <div className="p-4 border-b border-white/5 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -1141,7 +1113,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           animate={{ opacity: 1, height: 'auto' }}
           exit={{ opacity: 0, height: 0 }}
           data-kit-section
-          className="border border-white/10 bg-white/[0.03] backdrop-blur-xl overflow-hidden"
+          className="overflow-hidden bg-zinc-900"
         >
           <div className="p-4 border-b border-white/5 flex items-center justify-between">
             <div>

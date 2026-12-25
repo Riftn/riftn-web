@@ -20,7 +20,8 @@ import { personMenu } from '@/lib/item-menu';
  * @module components/app/NewMembersList
  */
 
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { AppState } from '@/components/app/AppState';
 import { useNavigate } from 'react-router-dom';
 import { Star } from 'lucide-react';
@@ -47,7 +48,6 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
   const { handleApiError } = useReauthHandler();
   const followOverrides = useFollowOverrides();
   const queryClient = useQueryClient();
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useNewMembers(walletAddress);
@@ -65,19 +65,7 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
   const isRequested = (member: NewMember) => followOverrides.get(member.address.toLowerCase()) === undefined && !!relationships[member.address.toLowerCase()]?.isFollowRequestPending;
   const isUnresolved = (member: NewMember) => !!walletAddress && !relationships[member.address.toLowerCase()];
 
-  const handleScroll = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el || isFetchingNextPage || !hasNextPage) return;
-    const { scrollTop, scrollHeight, clientHeight } = el;
-    if (scrollHeight - scrollTop - clientHeight < 200) fetchNextPage();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.addEventListener('scroll', handleScroll);
-    return () => el.removeEventListener('scroll', handleScroll);
-  }, [handleScroll]);
+  const endRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 200 });
 
   /**
    * Open by address, never by the username on the row.
@@ -136,7 +124,6 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
     <div className="flex flex-col h-full">
       <div
         data-fade-mask-bottom
-        ref={scrollRef}
         className={cn(
           'flex-1 overflow-y-auto overflow-x-hidden space-y-1 pr-1 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent',
           listClassName,
@@ -176,9 +163,9 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
             </button>
           </div>
         ))}
-        {isFetchingNextPage && (
-          <PageRowsLoading rows={3} round className="py-3" />
-        )}
+        <div ref={endRef} aria-hidden="true">
+          {isFetchingNextPage && <PageRowsLoading rows={3} round className="py-3" />}
+        </div>
       </div>
 
       <div className="relative">

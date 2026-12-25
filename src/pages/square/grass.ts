@@ -1,16 +1,13 @@
 import * as T from 'three';
-import { ground } from './ground';
+import { ground, hill } from './ground';
 import { haze, type Lights } from './light';
 import { shine, type Stones } from './stone';
-
-const smooth = (a: number, b: number, t: number) => { const q = Math.min(1, Math.max(0, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
-/** How high the lawn lies, as tools/square-world/grounds.py laid it. */
-const rise = (x: number, z: number) => { const out = Math.hypot(x / ground.rx, (z - ground.z) / ground.rz); return 0.16 + 1.5 * smooth(1.1, 1.9, out) + (0.28 * Math.sin(x * 0.21 + 1) * Math.sin(z * 0.17) + 0.16 * Math.sin(x * 0.47 + z * 0.39)) * smooth(1.08, 1.4, out); };
+import type { Tree } from './trees';
 
 const FAR = 21, BLADES = 5;
 
-/** Blades of grass along the kerb, for whoever comes near it. From the middle of the square none of this is drawn. */
-export function grass(scene: T.Scene, shared: Stones, light: Lights, { fallen, field, fine }: { fallen: T.Texture; field: { value: T.Vector4 }; fine: boolean }) {
+/** Blades of grass along the kerb and longer ones round the trees, where no mower gets, for whoever comes near it. From the middle of the square none of this is drawn. */
+export function grass(scene: T.Scene, shared: Stones, light: Lights, { fallen, field, wood, fine }: { fallen: T.Texture; field: { value: T.Vector4 }; wood: Tree[]; fine: boolean }) {
   const many = light.places.length, parts = 40, each = fine ? 760 : 300, spots: number[] = [], blades: number[] = [], index: number[] = [];
   for (let i = 0; i < BLADES; i++) {
     const a = i * 2.4 + Math.random(), r = 0.03 + Math.random() * 0.09, base = spots.length / 3;
@@ -23,7 +20,7 @@ export function grass(scene: T.Scene, shared: Stones, light: Lights, { fallen, f
       uniform sampler2D fallen; uniform vec4 field; uniform float time; uniform vec3 flash; uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}];
       attribute vec4 spot, blade; varying vec3 c; ${haze} ${shine}
       void main() {
-        float a = spot.w * 40. + blade.z, up = position.y, away = distance(cameraPosition, spot.xyz), tall = blade.w * (.65 + .7 * fract(spot.w * 7.3)) * smoothstep(${FAR}., 12., away);
+        float a = spot.w * 40. + blade.z, up = position.y, away = distance(cameraPosition, spot.xyz), tall = blade.w * (.65 + .7 * fract(spot.w * 7.3)) * (spot.w > 1. ? 2.1 : 1.) * smoothstep(${FAR}., 12., away);
         vec2 way = vec2(cos(a), sin(a)), wind = vec2(sin(time * 1.3 + spot.x * .6 + spot.z * .4), .5 * sin(time * 2.3 + spot.w * 30.));
         vec3 at = spot.xyz + vec3(blade.x, 0., blade.y); at.y += tall * up * (1. - .2 * up); at.xz += up * up * tall * (way * .55 + vec2(.22, .1) * (wind.x + wind.y));
         // A blade is never thinner than a dot, or it would twinkle.
@@ -38,19 +35,29 @@ export function grass(scene: T.Scene, shared: Stones, light: Lights, { fallen, f
       #include <colorspace_fragment>
     }`,
   });
-  const patches: { mesh: T.Mesh; shape: T.InstancedBufferGeometry; x: number; z: number }[] = [];
+  const patches: { mesh: T.Mesh; shape: T.InstancedBufferGeometry; x: number; z: number; count: number }[] = [];
+  const sow = (own: number[], x: number, z: number, wide: number) => {
+    const shape = new T.InstancedBufferGeometry(), count = own.length / 4;
+    shape.setAttribute('position', position); shape.setAttribute('blade', blade); shape.setAttribute('spot', new T.InstancedBufferAttribute(new Float32Array(own), 4)); shape.setIndex(index); shape.instanceCount = count;
+    shape.boundingSphere = new T.Sphere(new T.Vector3(x, 0.2, z), wide);
+    const mesh = new T.Mesh(shape, material); mesh.visible = false; scene.add(mesh); patches.push({ mesh, shape, x, z, count });
+  };
   for (let i = 0; i < parts; i++) {
     const own: number[] = [];
     while (own.length < each * 4) {
       const a = (i + Math.random()) / parts * Math.PI * 2, out = 1.036 + Math.random() ** 1.5 * 0.137, x = Math.sin(a) * ground.rx * out, z = ground.z + Math.cos(a) * ground.rz * out;
       if (Math.abs(x) < 13.7 && z < -38) { if (Math.random() < 0.002) break; continue; }
-      own.push(x, rise(x, z) - 0.012, z, Math.random());
+      own.push(x, hill(x, z) - 0.012, z, Math.random());
     }
     if (own.length < each * 4) continue;
-    const shape = new T.InstancedBufferGeometry(), middle = (i + 0.5) / parts * Math.PI * 2, x = Math.sin(middle) * ground.rx * 1.09, z = ground.z + Math.cos(middle) * ground.rz * 1.09;
-    shape.setAttribute('position', position); shape.setAttribute('blade', blade); shape.setAttribute('spot', new T.InstancedBufferAttribute(new Float32Array(own), 4)); shape.setIndex(index); shape.instanceCount = each;
-    shape.boundingSphere = new T.Sphere(new T.Vector3(x, 0.2, z), 4.6);
-    const mesh = new T.Mesh(shape, material); mesh.visible = false; scene.add(mesh); patches.push({ mesh, shape, x, z });
+    const middle = (i + 0.5) / parts * Math.PI * 2; sow(own, Math.sin(middle) * ground.rx * 1.09, ground.z + Math.cos(middle) * ground.rz * 1.09, 4.6);
   }
-  return { see(eye: T.Vector3) { for (const { mesh, shape, x, z } of patches) { const away = Math.hypot(eye.x - x, eye.z - z); mesh.visible = away < FAR + 3; shape.instanceCount = away < 12 ? each : each >> 1; } } };
+  // Trees that stand side by side share a patch.
+  const near = wood.filter(tree => tree[5]), way = ([x, , z]: Tree) => Math.floor((Math.atan2(x / ground.rx, (z - ground.z) / ground.rz) / Math.PI + 1) * 12);
+  for (let part = 0; part < 24; part++) {
+    const mine = near.filter(tree => way(tree) === part), own: number[] = []; if (!mine.length) continue;
+    for (const [tx, , tz, size] of mine) for (let k = 0; k < (fine ? 64 : 24); k++) { const a = Math.random() * 6.283, r = size * (0.34 + Math.random() ** 2 * 0.5), x = tx + Math.sin(a) * r, z = tz + Math.cos(a) * r; own.push(x, hill(x, z) - 0.012, z, 1 + Math.random()); }
+    const x = mine.reduce((sum, tree) => sum + tree[0], 0) / mine.length, z = mine.reduce((sum, tree) => sum + tree[2], 0) / mine.length; sow(own, x, z, 1.5 + Math.max(...mine.map(tree => Math.hypot(tree[0] - x, tree[2] - z))));
+  }
+  return { see(eye: T.Vector3) { for (const { mesh, shape, x, z, count } of patches) { const away = Math.hypot(eye.x - x, eye.z - z); mesh.visible = away < FAR + 3; shape.instanceCount = away < 12 ? count : count >> 1; } } };
 }

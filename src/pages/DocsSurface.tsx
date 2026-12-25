@@ -37,7 +37,6 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { SearchProvider } from "@/components/search/SearchProvider";
 import { DocsChatBot } from "@/components/chat/DocsChatBot";
 import { DocsLayout } from "@/components/DocsLayout";
-import ComingSoonPage from "@/components/ComingSoonPage";
 import { useAppTheme } from "@/contexts/ThemeContext";
 import { getDocsForcedTheme } from "@/lib/docs-theme";
 import { badgeLightArtworkCss } from "@/lib/badge-light-artwork";
@@ -72,6 +71,7 @@ const BlogPost = lazy(() => import("./docs/BlogPost"));
 const FAQ = lazy(() => import("./docs/FAQ"));
 const Donate = lazy(() => import("./docs/Donate"));
 const DeveloperDoc = lazy(() => import("./docs/DeveloperDoc"));
+const DocsNotFound = lazy(() => import("./docs/DocsNotFound"));
 
 const wrap = (El: React.ComponentType, article = false) => (
   <Suspense fallback={<DocsContentSkeleton article={article} />}>
@@ -194,12 +194,14 @@ export default function DocsSurface() {
             <Route path="/guides/:slug" element={wrap(BlogPost, true)} />
             <Route path="/docs/faq" element={wrap(FAQ)} />
             <Route path="/docs/donate" element={wrap(Donate)} />
-            <Route path="/docs/website" element={<ComingSoonPage title={_copy("copy.b048526ff7d1", { defaultValue: "Website documentation" })} description={_copy("copy.88324d21e07e", { defaultValue: "Learn about our website features and capabilities." })} />} />
-            <Route path="/docs/app" element={<ComingSoonPage title={_copy("copy.f569d8ad4ccc", { defaultValue: "App documentation" })} description={_copy("copy.2785ac1adc62", { defaultValue: "Mobile and desktop application guides and features." })} />} />
-            <Route path="/docs/dehub" element={<ComingSoonPage title={_copy("copy.e5e1e25f7f1d", { defaultValue: "Riftn platform" })} description={_copy("copy.87acb1194366", { defaultValue: "Complete guide to using the Riftn decentralized platform." })} />} />
-            <Route path="/docs/x" element={<ComingSoonPage title={_copy("copy.deace4186d0f", { defaultValue: "X integration" })} description={_copy("copy.6f5fcdf9e99b", { defaultValue: "Social media integration and X platform features." })} />} />
-            <Route path="/docs/instagram" element={<ComingSoonPage title={_copy("copy.4d10e3879b66", { defaultValue: "Instagram integration" })} description={_copy("copy.4036f800a55f", { defaultValue: "Instagram connectivity and social features." })} />} />
-            <Route path="/docs/architecture" element={<ComingSoonPage title={_copy("copy.cd74053c5481", { defaultValue: "Architecture" })} description={_copy("copy.b12f30287c18", { defaultValue: "System architecture and technical infrastructure details." })} />} />
+            <Route path="/docs/website" element={<Navigate to="/docs/dapps" replace />} />
+            <Route path="/docs/app" element={<Navigate to="/docs/dapps#get-the-app" replace />} />
+            <Route path="/docs/dehub" element={<Navigate to="/docs/overview" replace />} />
+            <Route path="/docs/x" element={<Navigate to="/docs/dapps#multi-posting" replace />} />
+            <Route path="/docs/instagram" element={<Navigate to="/docs/dapps#multi-posting" replace />} />
+            <Route path="/docs/architecture" element={<Navigate to="/docs/dapps#depin" replace />} />
+            {/* An address no page has: without this the whole screen stayed empty. */}
+            <Route path="*" element={wrap(DocsNotFound)} />
           </Route>
         </Routes>
       </SearchProvider>

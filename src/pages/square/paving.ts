@@ -3,6 +3,7 @@ import { ground } from './ground';
 import { haze, type Lights } from './light';
 import { shine, type Stones } from './stone';
 import { MIRROR } from './crowd';
+import { planted } from './beds';
 import { wave } from './voice';
 
 /** Which way the lamps lie from every couple of paces, for the glints and the shape of each stone. */
@@ -21,13 +22,13 @@ function ways({ lamps }: Lights, [west, east, far, near]: number[]) {
  * The ground: old cobbles with bands of granite, wet from the rain, and the
  * lawn beyond the kerb. The light on it is one picture made ahead of time.
  */
-export function paving(shared: Stones, light: Lights, { shape, fallen, field, mirror, rest, voice }: {
-  shape: { points: number[]; index: number[] }; fallen: T.Texture; field: number[]; mirror: number; rest: boolean; voice: Record<string, T.IUniform>;
+export function paving(shared: Stones, light: Lights, { shape, fallen, field, carpet, mirror, rest, voice }: {
+  shape: { points: number[]; index: number[] }; fallen: T.Texture; field: number[]; carpet: T.Texture; mirror: number; rest: boolean; voice: Record<string, T.IUniform>;
 }) {
   const [west, east, far, near] = field, many = light.places.length;
   const target = mirror ? new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, samples: 2, resolveDepthBuffer: false }) : null;
   const uniforms = {
-    ...shared, fallen: { value: fallen }, field: { value: new T.Vector4(west, far, east - west, near - far) }, ways: { value: ways(light, field) }, flash: light.flash,
+    ...shared, fallen: { value: fallen }, carpet: { value: carpet }, field: { value: new T.Vector4(west, far, east - west, near - far) }, ways: { value: ways(light, field) }, flash: light.flash,
     seen: { value: target?.texture ?? null }, onto: { value: new T.Matrix4() }, mirrored: { value: mirror ? 1 : 0 },
     places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches }, ...voice,
   };
@@ -36,7 +37,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
     vertexShader: 'uniform mat4 onto; varying vec3 vAt; varying vec4 vSeen; void main() { vAt = position; vSeen = onto * vec4(position, 1.); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
     fragmentShader: `
       precision highp sampler2DArray; uniform sampler2DArray stones, leans; uniform sampler2D fallen, ways, seen; uniform vec3 flash; uniform vec4 field; uniform float mirrored, time;
-      uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; varying vec3 vAt; varying vec4 vSeen; ${haze} ${shine} ${wave}
+      uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; varying vec3 vAt; varying vec4 vSeen; ${haze} ${shine} ${wave} ${planted}
       void main() {
         vec2 p = vAt.xz, px_ = dFdx(p), py_ = dFdy(p), q = (p - vec2(0., ${ground.z.toFixed(1)})) / vec2(${ground.rx.toFixed(1)}, ${ground.rz.toFixed(1)}); float out_ = length(q), away = distance(cameraPosition, vAt), edge = abs(px_.x) + abs(py_.x) + abs(px_.y) + abs(py_.y) + .004; // measured up here, because a branch that measures is run for every dot, needed or not
         vec3 v = normalize(cameraPosition - vAt), lamp = texture2D(ways, (p - field.xy) / field.zw).rgb, light = texture2D(fallen, (p - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light += flash * .55;
@@ -45,6 +46,19 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
         if (lawn) {
           vec3 a = textureGrad(stones, vec3(p / 3.1, 5.), px_ / 3.1, py_ / 3.1).rgb, b = textureGrad(stones, vec3(p.yx / 7.7 + .3, 5.), px_.yx / 7.7, py_.yx / 7.7).rgb, lean = textureGrad(leans, vec3(p / 3.1, 5.), px_ / 3.1, py_ / 3.1).rgb;
           float g = dot(a, vec3(.3, .6, .1)) * .6 + dot(b, vec3(.3, .6, .1)) * .4; c = vec3(.17, .3, .07) * pow(g * 3.4, 1.5) * (.6 + .7 * cloudy(p * .35)); n = normalize(vec3(lean.x - .5, 1.1, lean.y - .5));
+          // Leaves lie round every tree, thickest at its foot. From further off they run together into one colour.
+          vec4 under = textureLod(carpet, (p - field.xy) / field.zw, 0.);
+          if (under.a > .03) {
+            float broken = min(under.a * (.75 + 1.1 * cloudy(p * .8 + 3.)), 1.), soft = clamp(edge * 4., .03, .5), blur = smoothstep(.03, .16, edge); vec3 low = flake(mat2(.8, .6, -.6, .8) * p * 8.3, soft, .4), top = flake(mat2(.4, -.917, .917, .4) * p * 9.7 + 4.4, soft, .42);
+            c = mix(c, c * .55, broken * .6); light += beneath(out_) * under.a * (.55 + .9 * cloudy(p * .5));
+            c = mix(c, under.rgb * (.26 + .56 * low.z), mix(low.x * step(low.y, broken), broken * .62, blur)); c = mix(c, mix(under.rgb, vec3(.5, .2, .06), step(.8, top.z) * .7) * (.42 + .62 * top.z), mix(top.x * step(top.y, broken * .85), broken * .5, blur));
+          }
+          vec3 plot = bed(p, q, out_); light *= 1. - .62 * plot.z;
+          if (plot.x > -.2) {
+            float in_ = smoothstep(-edge * .6, edge * .6, plot.x), rim = smoothstep(.09 + edge, .09, abs(plot.x + .02)); vec3 low = flake(p * 6.5, clamp(edge * 3.2, .03, .5), .4), petals = bloom(plot.y);
+            vec3 soil = mix(vec3(.035, .024, .017) * (.6 + g * 2.5), vec3(.05, .1, .03), .6); soil = mix(soil, petals * (.25 + .5 * low.z), mix(low.x, .45, smoothstep(.04, .2, edge)) * smoothstep(12., 22., away));
+            c = mix(c, soil, in_); c = mix(c, vec3(.3, .27, .25) * (.6 + g * 1.6), rim);
+          }
           light *= .75 + .6 * dot(n.xz, from) + .25 * cloudy(p * 9.);
           sum = c * light; for (int i = 0; i < ${many}; i++) { float r = distance(places[i].xyz, vAt) / reaches[i]; if (r < 4.5 && places[i].w > .01) sum += c * tints[i] * places[i].w * .8 / (1. + r * r * 3.) * (1. - r / 4.5); }
         } else {
@@ -114,6 +128,6 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
       const before = renderer.getRenderTarget(); mesh.visible = false; renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, twin); renderer.setRenderTarget(before); mesh.visible = true;
     },
     shine(yes: boolean) { uniforms.mirrored.value = yes && target ? 1 : 0; },
-    dispose() { target?.dispose(); uniforms.ways.value.dispose(); },
+    dispose() { target?.dispose(); uniforms.ways.value.dispose(); carpet.dispose(); },
   };
 }

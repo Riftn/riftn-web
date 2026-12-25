@@ -26,6 +26,7 @@ const PAGE_URL = 'https://riftn.com/app/books';
 type Tab = 'foryou' | 'library' | 'serials' | 'classics';
 const TABS: Tab[] = ['foryou', 'library', 'serials', 'classics'];
 const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
+const BAR = { background: 'var(--kit-chip-bg)' } as const;
 
 function priceText(tx: ReturnType<typeof useBooksCopy>, b: Book): string {
   if (b.classic || b.mode === 'free') return b.classic ? tx('freeClassic') : tx('free');
@@ -44,7 +45,10 @@ export default function BooksPage() {
   const tab = (TABS.includes(params.get('tab') as Tab) ? params.get('tab') : 'foryou') as Tab;
   const genre = params.get('genre') || '';
   const [home, setHome] = useState<BooksHome | null>(null);
-  const [list, setList] = useState<ShelfItem[] | null>(null);
+  // Kept per shelf, so going back to one shows its books at once.
+  const shelf = `${tab}:${genre}`;
+  const [lists, setLists] = useState<Record<string, ShelfItem[]>>({});
+  const list = lists[shelf] ?? null;
   const [feed, setFeed] = useState<FeedChapter[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
@@ -65,15 +69,17 @@ export default function BooksPage() {
     return () => { live = false; };
   }, [isAuthenticated]);
 
+  // My library belongs to the person signed in.
+  useEffect(() => { setLists({}); }, [isAuthenticated]);
+
   useEffect(() => {
     let live = true;
-    setList(null);
     if (tab === 'foryou' && !genre) return;
     const apiTab = tab === 'foryou' ? undefined : tab;
-    booksApi.list({ tab: apiTab, genre: genre || undefined, limit: 48 }).then((r) => live && setList(r.items)).catch(() => live && setList([]));
+    booksApi.list({ tab: apiTab, genre: genre || undefined, limit: 48 }).then((r) => live && setLists((all) => ({ ...all, [shelf]: r.items }))).catch(() => live && setLists((all) => ({ ...all, [shelf]: all[shelf] ?? [] })));
     if (tab === 'serials') booksApi.feed().then((r) => live && setFeed(r.items)).catch(() => live && setFeed([]));
     return () => { live = false; };
-  }, [tab, genre, isAuthenticated]);
+  }, [tab, genre, shelf, isAuthenticated]);
 
   useEffect(() => {
     const q = query.trim();
@@ -206,7 +212,7 @@ export default function BooksPage() {
     </section>
   ) : null;
 
-  const listBlock = list === null ? <ShelfSkeleton /> : list.length ? (
+  const listBlock = list === null ? <RowsSkeleton /> : list.length ? (
     <div className="mt-2">
       {list.map(({ book: b, progress }) => bookRow(
         b,
@@ -239,9 +245,12 @@ export default function BooksPage() {
         {coverRow(tx('freshBooks'), home.fresh.filter((b) => !b.classic))}
       </div>
     ) : <ShelfSkeleton />
+  ) : tab === 'serials' && (!feed || !list) ? (
+    // New chapters sit above the list, so both land together.
+    <ChaptersSkeleton />
   ) : tab === 'serials' ? (
     <div data-books-shelf>
-      {feed && feed.length ? (
+      {feed?.length ? (
         <section className="-mx-3 mt-2">
           {feed.map((item) => <ChapterCard key={`${item.book.id}-${item.chapter.no}`} item={item} />)}
         </section>
@@ -316,16 +325,58 @@ export default function BooksPage() {
 function ShelfSkeleton() {
   return (
     <div className="mt-4 animate-pulse" aria-hidden>
-      <div className="flex gap-4">
-        <div className="h-[150px] w-[100px] rounded-lg" style={{ background: 'var(--kit-chip-bg)' }} />
-        <div className="flex-1 space-y-2 pt-6">
-          <div className="h-4 w-2/3 rounded" style={{ background: 'var(--kit-chip-bg)' }} />
-          <div className="h-3 w-1/2 rounded" style={{ background: 'var(--kit-chip-bg)' }} />
+      <div className="mb-3 h-3.5 w-24 rounded" style={BAR} />
+      <div className="flex gap-4 lg:gap-5">
+        <div className="h-[150px] w-[100px] rounded-lg lg:h-[198px] lg:w-[132px]" style={BAR} />
+        <div className="flex flex-1 flex-col justify-center gap-2">
+          <div className="h-4 w-2/3 rounded" style={BAR} />
+          <div className="h-3 w-1/2 rounded" style={BAR} />
+          <div className="mt-3 h-9 w-40 rounded-[10px]" style={BAR} />
         </div>
       </div>
-      <div className="mt-6 flex gap-3">
-        {[0, 1, 2, 3].map((i) => <div key={i} className="h-[126px] w-[84px] rounded-lg" style={{ background: 'var(--kit-chip-bg)' }} />)}
+      <div className="mb-3 mt-6 h-3.5 w-24 rounded" style={BAR} />
+      <div className="flex gap-3 overflow-hidden">
+        {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="h-[126px] w-[84px] shrink-0 rounded-lg lg:h-[138px] lg:w-[92px]" style={BAR} />)}
       </div>
+    </div>
+  );
+}
+
+/** My library, Free classics and a genre: one line per book. */
+function RowsSkeleton() {
+  return (
+    <div className="mt-2 animate-pulse" aria-hidden>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="flex items-center gap-3 border-b py-3 last:border-b-0" style={HAIRLINE}>
+          <div className="h-[66px] w-11 shrink-0 rounded-md" style={BAR} />
+          <div className="flex-1 space-y-2">
+            <div className="h-3.5 w-3/5 rounded" style={BAR} />
+            <div className="h-3 w-2/5 rounded" style={BAR} />
+          </div>
+          <div className="h-8 w-[68px] shrink-0 rounded-lg" style={BAR} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Serials: new chapters, each with its writer, cover and first lines. */
+function ChaptersSkeleton() {
+  return (
+    <div className="mt-2 animate-pulse" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="border-b py-3 last:border-b-0" style={HAIRLINE}>
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 shrink-0 rounded-full" style={BAR} />
+            <div className="flex-1 space-y-1.5"><div className="h-3 w-1/3 rounded" style={BAR} /><div className="h-2.5 w-1/2 rounded" style={BAR} /></div>
+          </div>
+          <div className="mt-3 flex gap-3">
+            <div className="h-[87px] w-[58px] shrink-0 rounded-md" style={BAR} />
+            <div className="flex-1 space-y-2.5 pt-1"><div className="h-2.5 w-3/5 rounded" style={BAR} /><div className="h-4 w-11/12 rounded" style={BAR} /><div className="h-2.5 w-2/5 rounded" style={BAR} /></div>
+          </div>
+          <div className="mt-4 space-y-2.5"><div className="h-3 w-full rounded" style={BAR} /><div className="h-3 w-11/12 rounded" style={BAR} /><div className="h-3 w-2/3 rounded" style={BAR} /></div>
+        </div>
+      ))}
     </div>
   );
 }

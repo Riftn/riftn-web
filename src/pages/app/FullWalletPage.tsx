@@ -30,7 +30,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { BackupReminderBanner } from '@/components/app/wallet/BackupReminderBanner';
 import { AuthGate } from '@/components/app/AuthGate';
-import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
 import { Input } from '@/components/ui/input';
@@ -435,30 +435,29 @@ export default function FullWalletPage() {
         </Button>
       )}
 
+      <PageSection flush>
       {/* Search */}
-      <div className="relative">
+      <div className="relative m-3">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
         <Input
           aria-label={t('wallet.searchTokens')}
           placeholder={t('wallet.searchTokens')}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          className="pl-10 bg-zinc-900 border-zinc-800 text-white rounded-xl h-11"
+          className="h-11 rounded-xl border-white/10 bg-white/[0.05] pl-10 text-white"
         />
       </div>
 
       {/* Token list */}
-      <div className="space-y-1">
+      <div className="px-1 pb-1">
         {failedChains.length > 0 && (
-          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-3 text-sm text-zinc-400">
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 p-3 text-sm text-zinc-400">
             <span>{t('common.failedToLoad', 'Failed to load')}: {failedChains.join(', ')}</span>
             <Button variant="glass" size="sm" onClick={() => { void refetch(); }}>{t('common.retry', 'Retry')}</Button>
           </div>
         )}
         {isLoading && allTokens.length === 0 ? (
-          <div className="flex items-center justify-center py-16">
-            <Loader2 className="w-6 h-6 animate-spin text-zinc-500" />
-          </div>
+          <PageRowsLoading rows={5} className="px-3 py-2" />
         ) : (
           <>
             {showAppTokens && <AppTokensRow onSend={() => setAppSendOpen(true)} />}
@@ -476,22 +475,20 @@ export default function FullWalletPage() {
       {/* Import Token button */}
       <button
         onClick={() => setImportDialogOpen(true)}
-        className="w-full h-11 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-sm text-sm font-medium text-zinc-300 hover:text-white transition-colors flex items-center justify-center gap-2"
+        className="flex h-12 w-full items-center gap-3 border-t border-white/10 px-4 text-left text-sm font-medium text-white transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
       >
-        <Plus className="w-4 h-4" />
+        <span className="grid w-9 place-items-center"><Plus className="h-4 w-4" /></span>
         {t('wallet.importCustomToken')}
       </button>
+      </PageSection>
 
       {/* NFTs held on every chain, Polygon included (Requests b4faaa3c). */}
       {walletAddress ? (
-        <section data-wallet-nfts aria-labelledby="wallet-nfts-title" className="space-y-2 pt-2">
-          <h2 id="wallet-nfts-title" className="px-1 text-[15px] font-semibold text-white">
-            {_copy("collected.walletTitle", { defaultValue: "NFTs" })}
-          </h2>
+        <PageSection data-wallet-nfts title={_copy("collected.walletTitle", { defaultValue: "NFTs" })}>
           <Suspense fallback={null}>
             <CollectedNfts address={walletAddress} own showSwitch={!isBanned} quickRemove={!isBanned} />
           </Suspense>
-        </section>
+        </PageSection>
       ) : null}
         {/* Moved from the old Command page so nothing is lost. */}
         {isBanned ? <WalletRecoveryTools /> : (
@@ -808,7 +805,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
                       setBuyMethodOpen(false);
                       onOpenChange(false);
                     }}
-                    className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] backdrop-blur-sm border border-white/10 transition-colors"
+                    className="w-full flex items-center gap-3 rounded-lg py-3 transition-colors active:bg-white/10 [@media(hover:hover)]:hover:bg-white/[0.06]"
                   >
                     <CreditCard className="w-5 h-5 text-white/70" />
                     <div className="text-left">
@@ -825,7 +822,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
                       onBuyCrypto(grouped.symbol);
                     }
                   }}
-                  className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] backdrop-blur-sm border border-white/10 transition-colors"
+                  className="w-full flex items-center gap-3 rounded-lg py-3 transition-colors active:bg-white/10 [@media(hover:hover)]:hover:bg-white/[0.06]"
                 >
                   <Wallet className="w-5 h-5 text-white/70" />
                   <div className="text-left">
@@ -971,7 +968,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
               </Button>
             ) : (
               <>
-                <div className="bg-white/5 border border-white/10 rounded-xl p-4 space-y-2">
+                <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-zinc-400">{t('wallet.name')}</span>
                     <span className="text-sm text-white font-medium">{tokenInfo.name}</span>

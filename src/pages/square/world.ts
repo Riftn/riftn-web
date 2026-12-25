@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { beds, carpet } from './beds';
 import { birds, drifting } from './birds';
 import { lanterns } from './lanterns';
 import { bursts } from './bursts';
@@ -97,9 +98,9 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   await breath();
   const marble = stone('hall', shared, light);
   shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 8, plan.hall), 60); if (i) hall.layers.set(MIRROR); scene.add(hall); });
-  const voice = speaking(corners, light.tints), where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, rest: quality.rest, voice: voice.uniforms }); scene.add(floor.mesh);
+  const voice = speaking(corners, light.tints), where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, carpet: carpet(plan.kinds, plan.trees, plan.field), mirror: quality.mirror, rest: quality.rest, voice: voice.uniforms }); scene.add(floor.mesh);
   await breath();
-  scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, fine }));
+  scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, kinds: plan.kinds, wood: plan.trees, fine }));
   const rise = lawn, lit = nowhere();
   const spread = (name: 'lamp' | 'bench', places: number[][], own: number) => {
     const stand = new Float32Array(places.length * 4), warm = new Float32Array(places.length * 3);
@@ -118,7 +119,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const wood = trees(scene, shared, light, { kinds: plan.kinds, wood: plan.trees, leaves, fine });
 
   await breath();
-  const blades = grass(scene, shared, light, { fallen, field: where, fine });
+  const blades = grass(scene, shared, light, { fallen, field: where, wood: plan.trees, fine }), flowers = beds(scene, light, plan.benches, { fallen, field: where, fine });
 
   // ---------------------------------------------------------------- light in the air
   const glows: number[] = [], colors: number[] = [], add = (x: number, y: number, z: number, size: number, color: T.Color, power: number) => { glows.push(x, y, z, size); colors.push(color.r * power, color.g * power, color.b * power); };
@@ -212,7 +213,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
       shared.time.value = time; voice.step(dt); const now = new Date(); show.step(now.getTime()); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
-      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye);
+      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye); flowers.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
       for (const stage of stages) {
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));

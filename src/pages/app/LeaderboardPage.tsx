@@ -10,7 +10,9 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
-import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect, type ReactNode } from 'react';
+import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect, type ReactElement, type ReactNode } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
+import { keepRows } from '@/lib/kept-rows';
 import { Link } from 'react-router-dom';
 import { useRouteVisible } from '@/hooks/use-route-visible';
 import { useTranslation } from 'react-i18next';
@@ -159,9 +161,11 @@ export default function LeaderboardPage() {
   const [shimmerKey, setShimmerKey] = useState(0);
   const [sortDirection, setSortDirection] = useState<'desc' | 'asc'>('desc');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // Showing 25 more used to draw every row again, in the middle of the flick
+  // that asked for them.
+  const [keepRow] = useState(() => keepRows<ReactElement>());
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshCooldown, setRefreshCooldown] = useState(false);
-  const sentinelRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { isAuthenticated, walletAddress } = useAuth();
   const { theme, themeChoice } = useAppTheme();
@@ -319,24 +323,12 @@ export default function LeaderboardPage() {
   const hasMore = visibleCount < entries.length;
   const total = entries.length;
 
-  // Infinite scroll observer — the sentinel only exists while there is more
-  // to show, and the count never grows past the list.
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel || !hasMore) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisibleCount(prev => (prev < total ? Math.min(prev + PAGE_SIZE, total) : prev));
-        }
-      },
-      { rootMargin: '200px' }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMore, total]);
+  // The end marker only exists while there is more to show, and the count never
+  // grows past the list.
+  const sentinelRef = useNextPageAhead({
+    hasNextPage: hasMore, isFetchingNextPage: false, near: 1200, shown: visibleCount,
+    fetchNextPage: () => setVisibleCount(prev => (prev < total ? Math.min(prev + PAGE_SIZE, total) : prev)),
+  });
 
   const visibleEntries = useMemo(() => entries.slice(0, visibleCount), [entries, visibleCount]);
 
@@ -478,6 +470,8 @@ export default function LeaderboardPage() {
   // Phones get the app's layout: the categories as labelled chips under the
   // pill (lit one first), the periods, a "Highest first" line, then flat rows.
   const phone = usePhonePill();
+  // Everything a row reads besides its own entry. Something new it uses goes in here too.
+  const rowsDrawnFrom = [category, metric, liveMetric, timePeriod, showLinkViews, phone, isLightTheme, shimmerKey, t, i18n.language];
   const pickCategory = (key: CategoryType) => {
     setCategory(key);
     setSortDirection('desc');
@@ -639,7 +633,7 @@ export default function LeaderboardPage() {
           </div>
         )}
         {isOgChallenge && (
-          <div data-og-challenge-note className={cn('mb-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300', phone && 'mx-3')}>
+          <div data-og-challenge-note data-kit-section className={cn('mb-3 bg-zinc-900 px-4 py-3 text-sm text-zinc-300', phone && 'mx-3')}>
             <p className="font-semibold text-white">{t('leaderboard.ogChallengeTitle', 'Bring back the OG holders')}</p>
             <p className="mt-1">{t('leaderboard.ogChallengeBody', 'Invite people who still hold tokens. When they join with your invite link and keep their tokens in their Riftn wallet, they count for you here.')}</p>
             <Link to="/app/affiliate" className={cn('mt-2 inline-block font-semibold text-white underline underline-offset-4', FOCUS_RING)}>
@@ -682,7 +676,7 @@ export default function LeaderboardPage() {
               </div>
             </div>
             <div role="rowgroup">
-            {visibleEntries.map((entry) => {
+            {visibleEntries.map((entry) => keepRow(entry.streamId || entry.account, [entry, ...rowsDrawnFrom], entries.length * 2 + 20, () => {
               const rank = entry.rank;
               if (category === 'likes') {
                 const target = entry.streamId && entry.tokenId != null ? '/app/post/' + entry.tokenId
@@ -823,7 +817,7 @@ export default function LeaderboardPage() {
                   {rowContent}
                 </div>
               );
-            })}
+            }))}
             </div>
           </div>
         )}

@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { Bot, DollarSign, TrendingUp, Globe } from "lucide-react";
 import MessageSquare from "@/components/ui/cut-icons/messages";
 import Search from "@/components/ui/cut-icons/search";
@@ -20,11 +20,10 @@ const AIToolkits = () => {
         <p className="text-lg text-muted-foreground leading-relaxed">{t('aiToolkits.subtitle')}</p>
       </div>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground flex items-center space-x-2">
-            <Bot className="w-5 h-5 text-foreground" />
-            <span>{t('aiToolkits.assistantTitle')}</span>
+          <CardTitle>
+            {t('aiToolkits.assistantTitle')}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -44,7 +43,7 @@ const AIToolkits = () => {
         ].map((item, i) => (
           <Card key={i}>
             <CardHeader>
-              <CardTitle className="text-lg flex items-center space-x-2">
+              <CardTitle className="flex items-center space-x-2">
                 <item.icon className={`w-5 h-5 ${item.iconColor}`} />
                 <span>{item.title}</span>
               </CardTitle>
@@ -56,9 +55,9 @@ const AIToolkits = () => {
         ))}
       </div>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground">{t('aiToolkits.comingSoon')}</CardTitle>
+          <CardTitle>{t('aiToolkits.comingSoon')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground leading-relaxed">{t('aiToolkits.comingSoonDesc')}</p>

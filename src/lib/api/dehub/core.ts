@@ -5,6 +5,7 @@ import { noteImageSizes } from '@/lib/image-size-hints';
 import { noteCoAuthors } from '@/lib/co-author-store';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { API_ORIGIN, backupRelayBase } from '@/lib/api/api-origin';
+import { isServerBusyText } from '@/lib/network-error';
 import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 
 // Riftn CDN base URL for media assets
@@ -73,12 +74,21 @@ export class AuthenticationError extends Error {
 export class RequestTimeoutError extends Error {
   readonly isTimeout = true;
   readonly url: string;
+  readonly ms: number;
 
   constructor(url: string, ms: number) {
-    super(_translateCopy("copy.9c59f9638ba5", { defaultValue: "Request timed out after {{value1}}ms", value1: ms }));
+    super(_translateCopy("copy.481859b689b0", { defaultValue: "Check your connection and try again." }));
     this.name = 'RequestTimeoutError';
     this.url = url;
+    this.ms = ms;
   }
+}
+
+/** The server's reason, unless it is overloaded or down: then a line a person can read. */
+function refusalText(status: number, message: string | undefined): string | undefined {
+  const down = status === 429 || (status >= 500 && status <= 504);
+  if (message ? !isServerBusyText(message) : !down) return message;
+  return _translateCopy("errors.serverBusy", { defaultValue: "Riftn is busy right now. Try again in a moment." });
 }
 
 /**
@@ -654,7 +664,7 @@ export async function apiCall<T>(
     // Carry the HTTP status so callers that must branch on it (the account
     // marketplace claim treats a 409 as "retry to resume", not as failure)
     // can, without pattern-matching the message text.
-    const apiError = new Error(errorData.message || errorData.error || _translateCopy("copy.99061eb5c49c", { defaultValue: "API error: {{value1}}", value1: response.status })) as Error & {
+    const apiError = new Error(refusalText(response.status, errorData.message || errorData.error) || _translateCopy("copy.99061eb5c49c", { defaultValue: "API error: {{value1}}", value1: response.status })) as Error & {
       httpStatus?: number;
       errorCode?: string;
     };
@@ -751,7 +761,7 @@ function sendAuthedXhr<T>(
       resolve({
         ok: false,
         status: xhr.status,
-        message: errorData.message || errorData.error || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }),
+        message: refusalText(xhr.status, errorData.message || errorData.error) || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }),
         code: errorData.code,
       });
     };

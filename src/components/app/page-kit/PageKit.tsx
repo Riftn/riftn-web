@@ -731,6 +731,7 @@ export function PageSection({
   className,
   flush,
   as: Tag = 'section',
+  ...rest
 }: {
   title?: ReactNode;
   eyebrow?: ReactNode;
@@ -740,10 +741,10 @@ export function PageSection({
   /** No inner padding (lists that draw their own rows edge to edge). */
   flush?: boolean;
   as?: 'section' | 'div';
-}) {
+} & Omit<HTMLAttributes<HTMLElement>, 'title'>) {
   if (useImmersivePage()) {
     return (
-      <Tag data-im-section data-flush={flush || undefined} className={className}>
+      <Tag {...rest} data-im-section data-flush={flush || undefined} className={className}>
         {(title || eyebrow || action) && (
           <header>
             <div className="min-w-0">
@@ -758,7 +759,7 @@ export function PageSection({
     );
   }
   return (
-    <Tag data-page-bento data-kit-section className={cn('rounded-xl bg-zinc-900', !flush && 'p-4', className)}>
+    <Tag {...rest} data-page-bento data-kit-section data-flush={flush || undefined} className={cn('rounded-xl bg-zinc-900', !flush && 'p-4', className)}>
       {title || eyebrow || action ? (
         <header className={cn('mb-3 flex items-end justify-between gap-3', flush && 'px-4 pt-4')}>
           <div className="min-w-0">

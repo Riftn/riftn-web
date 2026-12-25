@@ -6,7 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Lock from "@/components/ui/cut-icons/privacy";
 
-import { PageIsland } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 
 import { useWorkJob, useUpdateJob, isJobEditable, isBudgetEditable } from '@/features/work/hooks/use-work';
 import type { WorkJob, WorkCurrency, WorkJobType, WorkPlatform } from '@/features/work/types';
@@ -101,16 +101,9 @@ export default function WorkEditPage() {
         </p>
         <div className="flex gap-2">
           {!walletAddress && (
-            <button onClick={() => openLoginModal()} className="px-4 py-2 rounded-xl bg-white text-black text-sm font-semibold">
-              {t('work.signIn')}
-            </button>
+            <KitButton onClick={() => openLoginModal()}>{t('work.signIn')}</KitButton>
           )}
-          <button
-            onClick={() => navigate(bountyPath(job))}
-            className="px-4 py-2 rounded-xl bg-white/10 text-white text-sm"
-          >
-            {t('work.backToBounty')}
-          </button>
+          <KitButton variant="quiet" onClick={() => navigate(bountyPath(job))}>{t('work.backToBounty')}</KitButton>
         </div>
       </div>
     );
@@ -157,17 +150,9 @@ export default function WorkEditPage() {
         noindex
       />
       <PageIsland back icon="bounties" onBack={() => navigate(bountyPath(job))} title={t('work.editTitle')} />
-      <div className="px-3 pt-3">
-
-      <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6">
-        <div className="mb-6 flex items-center gap-3">
-          <ThemedIcon icon="bounties" alt="" className="w-12 h-12 shrink-0 object-contain" />
-          <div>
-            <p className="text-sm text-white/60">
-              {t('work.typeLockedNote', { type: t(TYPE_KEYS[job.job_type]) })}
-            </p>
-          </div>
-        </div>
+      <PageBody measure>
+      <PageSection as="div">
+        <p className="mb-4 text-sm text-white/60">{t('work.typeLockedNote', { type: t(TYPE_KEYS[job.job_type]) })}</p>
 
         <div className="space-y-4">
           <Field label={t('work.fieldTitle')}>
@@ -214,17 +199,15 @@ export default function WorkEditPage() {
                   <input type="number" min="1" step="1" value={maxUnits} onChange={(e) => setMaxUnits(e.target.value)} placeholder={t('work.maxUnitsPlaceholder')} className={inputCls} />
                 </Field>
               )}
-              <div className="rounded-xl bg-white/5 border border-white/10 p-4">
-                <div className="flex items-center justify-between text-sm text-white/70">
-                  <span>{t('work.totalToEscrow')}</span>
-                  <span className="text-white font-semibold tabular-nums">
-                    {total.toLocaleString(undefined, { maximumFractionDigits: 4 })} {tokenLabel(currency)}
-                  </span>
-                </div>
+              <div className="flex items-center justify-between border-t border-white/10 pt-3 text-sm text-white/70">
+                <span>{t('work.totalToEscrow')}</span>
+                <span className="text-white font-semibold tabular-nums">
+                  {total.toLocaleString(undefined, { maximumFractionDigits: 4 })} {tokenLabel(currency)}
+                </span>
               </div>
             </>
           ) : (
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div className="border-t border-white/10 pt-3">
               <div className="flex items-center justify-between text-sm text-white/70 mb-1">
                 <span className="inline-flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> {t('work.lockedTotal')}</span>
                 <span className="text-white font-semibold tabular-nums">
@@ -240,20 +223,14 @@ export default function WorkEditPage() {
           </Field>
 
           <div className="flex gap-2 pt-1">
-            <button onClick={() => navigate(bountyPath(job))} className="flex-1 px-4 py-3 rounded-xl bg-white/10 text-white">
-              {t('work.cancel')}
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={!canSave}
-              className="flex-1 px-4 py-3 rounded-2xl bg-white text-black font-semibold disabled:opacity-40"
-            >
+            <KitButton variant="quiet" onClick={() => navigate(bountyPath(job))} className="flex-1">{t('work.cancel')}</KitButton>
+            <KitButton onClick={handleSave} disabled={!canSave} className="flex-1">
               {updateJob.isPending ? t('work.saving') : t('work.saveChanges')}
-            </button>
+            </KitButton>
           </div>
         </div>
-      </div>
-      </div>
+      </PageSection>
+      </PageBody>
     </div>
   );
 }

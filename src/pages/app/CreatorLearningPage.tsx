@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useAuth } from '@/contexts/AuthContext';
 import { SEOHead } from '@/components/SEOHead';
-import { KitButton } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
 import { CreatorStudio } from '@/components/app/creator/studio/CreatorStudio';
 import { CREATOR_LESSONS, gradeLearningAnswer, learningExerciseDraft, learningProgress, lessonKey } from '@/lib/creator/learning';
 
@@ -20,12 +20,12 @@ export default function CreatorLearningPage() {
   return <main data-glass-page className="mx-auto min-h-screen max-w-5xl bg-black px-4 py-8 text-white sm:px-6">
     <SEOHead title={t('creator.learn.title')} description={t('creator.learn.intro')} />
     <Link to="/creator" className="text-sm underline">{t('creator.learn.back')}</Link>
-    <h1 className="mt-5 text-3xl font-bold">{t('creator.learn.title')}</h1>
-    <p className="mt-2 text-sm opacity-60">{t('creator.learn.progress', { completed: progress.length, total: CREATOR_LESSONS.length })}</p>
+    <h1 data-on-scene className="mt-5 text-3xl font-bold">{t('creator.learn.title')}</h1>
+    <p data-on-scene className="mt-2 text-sm opacity-60">{t('creator.learn.progress', { completed: progress.length, total: CREATOR_LESSONS.length })}</p>
     <nav className="my-6 flex flex-wrap gap-2" aria-label={t('creator.learn.lessons')}>
       {CREATOR_LESSONS.map((item, index) => <button type="button" key={item.id} data-kit-chip data-active={item.id === lesson.id || undefined} aria-pressed={item.id === lesson.id} onClick={() => setSelection(item.id)}>{index + 1}. {t(lessonKey(item.id, 'title'))}{progress.includes(item.id) ? ' ✓' : ''}</button>)}
     </nav>
-    <article className="max-w-3xl">
+    <PageSection as="section" className="max-w-3xl">
       <h2 className="text-xl font-semibold">{t(lessonKey(lesson.id, 'title'))}</h2>
       {[1, 2, 3].map(index => <p key={index} className="mt-4 leading-relaxed opacity-80">{t(lessonKey(lesson.id, `body${index}`))}</p>)}
       <fieldset className="mt-8">
@@ -38,7 +38,7 @@ export default function CreatorLearningPage() {
       <p className="mb-4 mt-2 text-sm opacity-80">{t(lessonKey(lesson.id, 'exercise'))}</p>
       <KitButton variant="quiet" onClick={() => setExercise(lesson.id)}>{t('creator.learn.openExercise')}</KitButton>
       <p className="mt-2 text-xs opacity-60">{t('creator.learn.exerciseHint')}</p>
-    </article>
+    </PageSection>
     {draft && <section className="mt-7" aria-label={t('creator.learn.exerciseTitle')}>
       <KitButton variant="quiet" onClick={() => setExercise(null)}>{t('creator.learn.closeExercise')}</KitButton>
       <CreatorStudio embedded snapshotScope={draft.workspaceId} generationDraft={draft} generationDraftId={draft.draftId} onOpenEditor={() => navigate('/editor')} />

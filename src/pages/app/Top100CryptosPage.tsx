@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useCmcTop100, type CmcCoin } from '@/hooks/use-cmc-top-100';
 import { useTopAssets, type TopAsset } from '@/hooks/use-top-assets';
 import { useNavigate } from 'react-router-dom';
@@ -170,7 +171,6 @@ export default function Top100CryptosPage() {
   const { data: assets, isLoading: assetsLoading, error: assetsError, refetch: refetchAssets } = useTopAssets();
   const navigate = useNavigate();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const sentinelRef = useRef<HTMLDivElement>(null);
 
   const allAssets = useMemo(() => {
     const unified: UnifiedAsset[] = [];
@@ -226,18 +226,9 @@ export default function Top100CryptosPage() {
     }
   }, [hasMore, allAssets.length]);
 
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => { if (entries[0].isIntersecting) loadMore(); },
-      { rootMargin: '400px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [loadMore]);
-
   const isLoading = cryptoLoading || assetsLoading;
+  // Not before the rows are drawn: until then the end sits right under the title.
+  const sentinelRef = useNextPageAhead({ hasNextPage: hasMore && !isLoading, isFetchingNextPage: false, fetchNextPage: loadMore, near: 1200, shown: visibleCount });
 
   return (
     <div className="min-h-screen">

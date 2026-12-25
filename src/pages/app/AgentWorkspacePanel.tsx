@@ -1,6 +1,6 @@
 import { AgentModerationPanel } from './AgentModerationPanel';
 import { askConfirm } from '@/lib/ask';
-import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { useState, type SelectHTMLAttributes } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -65,7 +65,7 @@ export function AgentWorkspacePanel({ wallet }: { wallet: string }) {
     retry: false,
     staleTime: 60_000,
   });
-  if (capability.isPending) return <PageRowsLoading className="min-h-screen" />;
+  if (capability.isPending) return <PageSection flush><PageRowsLoading rows={4} className="px-4 py-3" /></PageSection>;
   return workspaceAvailable(capability.data) ? <AgentWorkspaceContent wallet={wallet} /> : null;
 }
 
@@ -94,7 +94,7 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
   const reverse = useMutation({ mutationFn: ({ id, agent }: { id: string; agent: string }) => agentTaskRequest(wallet, { operation: 'workspace_reverse', agent_id: agent, receipt_id: id }), onSettled: refresh });
   const changePrompt = (text: string) => { setPrompt(text); setTemplateId(null); setRequestId(crypto.randomUUID()); preview.reset(); run.reset(); template.reset(); };
   const receipts = overview.data?.receipts.filter(receipt => (filter === 'all' || receipt.status === filter) && (!selected || receipt.agent_id === selected)) ?? [];
-  if (overview.isPending) return <PageRowsLoading className="min-h-screen" />;
+  if (overview.isPending) return <PageSection flush><PageRowsLoading rows={4} className="px-4 py-3" /></PageSection>;
   return <section data-kit-section className="space-y-5 rounded-2xl border border-white/20 bg-black/35 p-5 text-white">
     <h2 className="text-lg font-semibold">{t('agents.workspace.title', 'Agent workspace')}</h2>
     {facts.length > 0 && <p className="text-sm text-white/70">{facts.map(([key, count]) => `${t(`agents.workspace.count.${key}`, key)}: ${formatCount(count)}`).join(' · ')}</p>}

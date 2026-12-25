@@ -7,6 +7,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useEffect, useRef, useCallback, type TouchEvent } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { ChevronDown, Loader2 } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -182,7 +183,6 @@ export default function BookmarksPage() {
   } = useBookmarks(activeTab, searchQuery, order === 'saved' ? undefined : order);
 
   // Infinite scroll observer
-  const loadMoreRef = useRef<HTMLDivElement>(null);
   const isFetchingRef = useRef(false);
 
   const handleLoadMore = useCallback(() => {
@@ -201,22 +201,7 @@ export default function BookmarksPage() {
     if (searchingMore) handleLoadMore();
   }, [searchingMore, handleLoadMore]);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          handleLoadMore();
-        }
-      },
-      { threshold: 0.1, rootMargin: '200px' }
-    );
-
-    if (loadMoreRef.current) {
-      observer.observe(loadMoreRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, [handleLoadMore]);
+  const loadMoreRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage: handleLoadMore, near: 200 });
 
   const handleSwipeStart = (event: TouchEvent<HTMLDivElement>) => {
     swipeStart.current = null;

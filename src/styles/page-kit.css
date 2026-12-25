@@ -218,6 +218,15 @@ html[data-theme] [data-post-shot-actions] > [data-kit-button='primary']:not(#_):
   }
 }
 
+/* Flat themes: the section is already inset, so rows that draw their own side
+   padding would start 16px further in than the title above them. */
+html:is([data-theme='system'], [data-theme='immersive']) [data-kit-section][data-flush] :is(header, .px-3, .px-4, .p-3, .p-4):not([class*='rounded'], input, textarea, select) { padding-inline: 0 !important; }
+html:is([data-theme='system'], [data-theme='immersive']) [data-kit-section][data-flush] > header { padding-top: 0 !important; }
+@media (max-width: 639px) {
+  html:is([data-theme='minimal'], [data-theme='light']) [data-kit-section][data-flush] :is(header, .px-3, .px-4, .p-3, .p-4):not([class*='rounded'], input, textarea, select) { padding-inline: 0 !important; }
+  html:is([data-theme='minimal'], [data-theme='light']) [data-kit-section][data-flush] > header { padding-top: 0 !important; }
+}
+
 /* Minimal Light: the picked filter chip is ink, as on System Light. */
 html[data-theme='light'] [data-market-chip][aria-pressed='true']:not(#_):not(#_) { background: #111114 !important; color: #fff !important; border-color: transparent !important; }
 

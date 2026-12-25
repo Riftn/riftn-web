@@ -128,14 +128,14 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
             <DrawerTitle className="text-white">{tokensWord()}</DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div>
               <p className="text-2xl font-bold text-white"><TokenAmount amount={fmt(data?.balance ?? 0)} coinClassName="h-6 w-6" /></p>
               {Number(data?.staked) > 0 && (
                 <p className="mt-2 text-sm text-zinc-400">{t('appTokens.stakedBalance', { amount: fmt(data?.staked ?? 0), defaultValue: '{{amount}} staked' })}</p>
               )}
             </div>
             {credits && (credits.balance > 0 || credits.received > 0) && (
-              <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+              <div className="border-t border-white/10 pt-4">
                 <p className="font-medium text-white">{t('riftTipCredits.title', { defaultValue: 'Tip credits' })}</p>
                 <p className="mt-2 text-sm text-zinc-400">
                   {t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: fmt(credits.balance) })}
@@ -357,7 +357,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
 
       {step === 'review' && recipient && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
+          <div className="py-2 text-center">
             {recipient.avatarImageUrl && <img src={buildAvatarUrl(recipient.address, recipient.avatarImageUrl)} alt="" className="mx-auto mb-2 h-10 w-10 rounded-full object-cover" />}
             <p className="text-3xl font-semibold tabular-nums text-white"><TokenAmount amount={fmt(amount)} coinClassName="h-6 w-6" /></p>
             <p className="mt-1 break-words text-sm text-zinc-400">{recipient.displayName || personName(recipient)}{recipient.displayName && recipient.username ? ' · ' + personName(recipient) : ''}</p>

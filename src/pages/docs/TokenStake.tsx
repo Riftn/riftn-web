@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Zap, Shield, ArrowRight } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
+import {   ArrowRight } from "lucide-react";
 
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -26,9 +26,8 @@ const TokenStake = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Zap className="w-5 h-5 text-primary" />
-            <span>{t('tokenStake.technicals')}</span>
+          <CardTitle>
+            {t('tokenStake.technicals')}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -36,11 +35,10 @@ const TokenStake = () => {
         </CardContent>
       </Card>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2 text-foreground">
-            <Shield className="w-5 h-5" />
-            <span>{t('tokenStake.disclaimer')}</span>
+          <CardTitle>
+            {t('tokenStake.disclaimer')}
           </CardTitle>
         </CardHeader>
         <CardContent>

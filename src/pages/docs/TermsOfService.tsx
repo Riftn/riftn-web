@@ -1,17 +1,12 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Zap, Globe, CreditCard } from "lucide-react";
-import Users from "@/components/ui/cut-icons/communities";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 
 import { useLanguage } from '@/contexts/LanguageContext';
 
-const Section = ({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) => (
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <Card>
     <CardHeader>
-      <CardTitle className="text-xl font-exo flex items-center gap-2">
-        {icon}
-        {title}
-      </CardTitle>
+      <CardTitle className="font-exo">{title}</CardTitle>
     </CardHeader>
     <CardContent className="space-y-4 text-muted-foreground leading-relaxed font-exo">
       {children}
@@ -45,7 +40,7 @@ const TermsOfService = () => {
         </div>
       </div>
 
-      <Section title={t('termsOfService.welcomeTitle')} icon={<Globe className="w-6 h-6" />}>
+      <Section title={t('termsOfService.welcomeTitle')}>
         <p>{t('termsOfService.welcomeText')}</p>
       </Section>
 
@@ -79,12 +74,12 @@ const TermsOfService = () => {
         <ItemList items={[t('termsOfService.walletItem1'), t('termsOfService.walletItem2'), t('termsOfService.walletItem3')]} />
       </Section>
 
-      <Section title={t('termsOfService.appTokensTitle')} icon={<CreditCard className="w-5 h-5" />}>
+      <Section title={t('termsOfService.appTokensTitle')}>
         <p>{t('termsOfService.appTokensBalanceText')}</p>
         <p>{t('termsOfService.appTokensLaunchText')}</p>
       </Section>
 
-      <Section title={t('termsOfService.blockchainTokenPurchases')} icon={<CreditCard className="w-5 h-5" />}>
+      <Section title={t('termsOfService.blockchainTokenPurchases')}>
         <p>{t('termsOfService.blockchainPurchaseScope')}</p>
         <SubSection title={t('termsOfService.tokenUsage')}>
           <p>{t('termsOfService.tokenUsageText')}</p>
@@ -100,7 +95,7 @@ const TermsOfService = () => {
         </SubSection>
       </Section>
 
-      <Section title={t('termsOfService.tokenProtection')} icon={<Shield className="w-5 h-5" />}>
+      <Section title={t('termsOfService.tokenProtection')}>
         <SubSection title={t('termsOfService.burnMint')}>
           <p>{t('termsOfService.burnMintText')}</p>
         </SubSection>
@@ -113,14 +108,14 @@ const TermsOfService = () => {
         </SubSection>
       </Section>
 
-      <Section title={t('termsOfService.monetizationRights')} icon={<Zap className="w-5 h-5" />}>
+      <Section title={t('termsOfService.monetizationRights')}>
         <p className="font-semibold text-foreground">{t('termsOfService.monetizationPrinciple')}</p>
         <p>{t('termsOfService.monetizationText')}</p>
         <ItemList items={[t('termsOfService.monetizationItem1'), t('termsOfService.monetizationItem2'), t('termsOfService.monetizationItem3')]} />
         <p>{t('termsOfService.monetizationOwnership')}</p>
       </Section>
 
-      <Section title={t('termsOfService.communityGovernance')} icon={<Users className="w-5 h-5" />}>
+      <Section title={t('termsOfService.communityGovernance')}>
         <SubSection title={t('termsOfService.decentralizedModeration')}>
           <p>{t('termsOfService.decentralizedModerationText')}</p>
           <ItemList items={Array.from({ length: 4 }, (_, i) => t(`termsOfService.decentralizedModerationItem${i + 1}`))} />
