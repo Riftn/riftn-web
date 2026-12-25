@@ -131,6 +131,7 @@ export const figureSizes: Record<string, [number, number]> = {
   "/media/fig-crypto-riftn-rank.jpg": [2400, 1260],
   "/media/fig-crypto-top10-riftn.jpg": [2400, 1260],
   "/media/fig-decentralization-spectrum-control-riftn.jpg": [1200, 630],
+  "/media/fig-decentralized-social-media-types.jpg": [2400, 1260],
   "/media/fig-desoc-chat-riftn.jpg": [1200, 630],
   "/media/fig-desoc-commits-v2-riftn.jpg": [2400, 1260],
   "/media/fig-desoc-dehub-riftn.jpg": [1200, 630],

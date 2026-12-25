@@ -777,28 +777,28 @@ export const blogPostsMetadata: BlogPost[] = [
   {
     "id": "decentralised-social-media-explained",
     "slug": "decentralised-social-media-explained-uk",
-    "title": "Decentralised Social Media Explained: A British Guide (2026)",
-    "seoTitle": "Decentralised Social Media Explained (2026) | Riftn",
-    "seoDescription": "What is decentralised social media, how does it work, and why it matters for UK creators in 2026. A plain-English guide to user-owned, Web3 social media.",
-    "excerpt": "A plain-English British guide to decentralised social media in 2026: what it is, how it works, the federated versus Web3 models, the honest trade-offs, and where Riftn fits.",
+    "title": "What Is Decentralized Social Media? How It Works in 2026",
+    "seoTitle": "What Is Decentralized Social Media? How It Works (2026)",
+    "seoDescription": "Decentralized social media spreads accounts, posts and rules across many servers or a blockchain. How it works, the three types, pros, cons and how to start.",
+    "excerpt": "What decentralized social media means, how it works, the three main types, the honest pros and cons, and how to pick your first network.",
     "content": "",
-    "bannerImage": "/media/decentralised-social-media-explained-uk-card.jpg",
-    "bannerImageAlt": "Illustration of a decentralised social media network with user-owned nodes connected across an open protocol",
+    "bannerImage": "/media/what-is-decentralized-social-media-card.jpg",
+    "bannerImageAlt": "What is decentralized social media, a Riftn guide",
     "author": {
       "name": "Mal Jan"
     },
     "publishedAt": "2026-03-16T09:30:00.000Z",
-    "updatedAt": "2026-03-16T09:30:00.000Z",
+    "updatedAt": "2026-12-25T14:00:00.000Z",
     "tags": [
-      "decentralised social media",
+      "decentralized social media",
+      "what is decentralized social media",
+      "fediverse",
+      "AT Protocol",
+      "Nostr",
       "web3 social media",
-      "user owned social media",
-      "decentralised social media uk",
-      "Riftn",
-      "creator economy",
-      "censorship resistance"
+      "Riftn"
     ],
-    "readingTime": 12,
+    "readingTime": 6,
     "featured": false,
     "status": "published"
   },
