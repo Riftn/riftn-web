@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "description": "__MSG_extDescription__",
+  "version": "1.0.0",
+  "default_locale": "en",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": { "default_popup": "src/popup.html", "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" } },
+  "background": { "service_worker": "src/background.js", "type": "module" },
+  "permissions": ["contextMenus", "storage", "alarms", "activeTab"],
+  "host_permissions": ["https://riftn.com/*", "https://api.dehub.io/*"],
+  "content_scripts": [
+    { "matches": ["https://riftn.com/*"], "js": ["src/riftn-bridge.js"], "run_at": "document_start" },
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*", "https://www.youtube.com/*", "https://www.reddit.com/*"],
+      "js": ["src/rift-button.js"],
+      "css": ["src/rift-button.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
