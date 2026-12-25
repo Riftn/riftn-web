@@ -1,0 +1,60 @@
+/** The small pieces every Careers page shares. */
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { BadgeCheck, Video } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { PageSection } from '@/components/app/page-kit/PageKit';
+import { companyCover } from '@/lib/careers-links';
+import { buildAvatarUrl } from '@/lib/media-url';
+import type { Company } from '@/lib/api/dehub/careers';
+import './careers.css';
+
+/** Riftn sits first in the list, with its own page. */
+export const RIFTN_SLUG = 'riftn';
+
+export function CompanyLogo({ company }: { company: Pick<Company, 'name' | 'address' | 'avatarImageUrl'> | 'riftn' }) {
+  const ours = company === 'riftn';
+  const src = ours ? '/apple-touch-icon.png' : company.address ? buildAvatarUrl(company.address, company.avatarImageUrl) : undefined;
+  return (
+    <Avatar className="careers-logo">
+      <AvatarImage src={src} alt="" className="object-cover" />
+      <AvatarFallback className="careers-logo-letter">{(ours ? 'R' : company.name)[0]?.toUpperCase()}</AvatarFallback>
+    </Avatar>
+  );
+}
+
+/** Artwork behind a company, always the same one for the same company. */
+export function CompanyCover({ slug }: { slug: string }) {
+  const { art, tint } = companyCover(slug);
+  return <span className="careers-cover" style={{ backgroundImage: `url(${art})`, backgroundColor: tint }} aria-hidden />;
+}
+
+export function VerifiedTick() {
+  const { t } = useTranslation();
+  const label = t('careers.verified', 'Work email confirmed');
+  return <BadgeCheck className="careers-tick" role="img" aria-label={label} />;
+}
+
+/** Said on every Careers page, because job scams start with a fee or another app. */
+export function InterviewNote({ anywhere = false }: { anywhere?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <PageSection className="careers-note text-white">
+      <Video className="size-5 shrink-0" aria-hidden />
+      <div>
+        <p className="careers-note-title">{anywhere ? t('careers.interviewAnywhere', 'Stay safe') : t('careers.interviewTitle', 'Interview on Riftn video')}</p>
+        <p className="careers-muted">{t('careers.interviewBody', 'Verified companies only. Never pay to apply.')}</p>
+      </div>
+    </PageSection>
+  );
+}
+
+export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <label className="careers-field">
+      <span className="careers-field-label">{label}</span>
+      {children}
+      {hint && <span className="careers-muted">{hint}</span>}
+    </label>
+  );
+}
