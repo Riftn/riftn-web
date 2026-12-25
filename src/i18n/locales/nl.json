@@ -29331,5 +29331,29 @@
     "pill": "Privé",
     "switchHint": "Mensen wachten tot je ze binnenlaat",
     "noteSwitch": "Vraag om een kort bericht"
+  },
+  "livingFaq": {
+    "intro": "Duidelijke antwoorden. Bij elk antwoord staat wanneer het voor het laatst is bijgewerkt.",
+    "all": "Alles",
+    "project": "Projectnieuws",
+    "using": "Riftn gebruiken",
+    "tokens": "Tokens en stemmen",
+    "answered": "Beantwoord",
+    "undecided": "Nog niet besloten",
+    "waiting": "Wacht op het team",
+    "updated": "Laatst bijgewerkt: {{date}}",
+    "asked": "{{formatted}} mensen vroegen dit deze week",
+    "waitingNote": "Het team heeft dit nog niet beantwoord. Het antwoord verschijnt hier.",
+    "edit": "Antwoord bewerken",
+    "status": "Status",
+    "answer": "Antwoord",
+    "answerHint": "Twee of drie eenvoudige zinnen",
+    "listing": "Wanneer wordt de token genoteerd?",
+    "listingTerms": "Wat moet er gebeuren vóór de notering?",
+    "bnb": "Hoe staat het met de 876 BNB?",
+    "bnbPlan": "Wat gebeurt er als de BNB niet terugkomt?",
+    "lcs": "Hoe staat het met Last Chad Standing?",
+    "adult": "Hoe staat het met de site voor volwassenen?",
+    "marketing": "Wat zijn de plannen voor marketing en nieuwe gebruikers?"
   }
 }
