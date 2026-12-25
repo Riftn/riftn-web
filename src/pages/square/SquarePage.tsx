@@ -1,0 +1,175 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { SEOHead } from '@/components/SEOHead';
+import Back from '@/components/ui/cut-icons/back';
+import Mute from '@/components/ui/cut-icons/mute';
+import Share from '@/components/ui/cut-icons/share';
+import Volume from '@/components/ui/cut-icons/volume';
+import { useAuth } from '@/contexts/AuthContext';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { API_ORIGIN } from '@/lib/api/api-origin';
+import { formatCount } from '@/lib/format-count';
+import { listen } from './air';
+import { loudness, REACH } from './ground';
+import { HostPanel } from './HostPanel';
+import { randomLook, wear } from './look';
+import { SquareChat } from './SquareChat';
+import { stillUrl, useSquare, type Refusal } from './useSquare';
+import type { Tag, Walk } from './walk';
+import type { Corner } from './wire';
+import './square.css';
+
+type Now = { people: number; halls: { name: string; title: string; here: number }[] };
+type Bridge = { postMessage: (message: string) => void };
+const reactions = [['wave', '👋'], ['clap', '👏'], ['heart', '❤️'], ['laugh', '😂'], ['fire', '🔥'], ['dance', '💃']] as const;
+/** Two lines of someone's words stay over their head this long. */
+const BUBBLE_MS = 7000;
+
+export default function SquarePage() {
+  const { t } = useTranslation(), go = useNavigate();
+  const [params] = useSearchParams();
+  const bridge = (window as Window & { ReactNativeWebView?: Bridge }).ReactNativeWebView, embedded = params.has('app') && !!bridge;
+  const { walletAddress, isAuthenticated, openLoginModal } = useAuth(), kids = useKidsModeLock();
+  const [inside, setInside] = useState(embedded);
+  const [near, setNear] = useState({ corner: -1, close: false, reach: false });
+  const [hosting, setHosting] = useState(-1);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [bubbles, setBubbles] = useState<Record<number, string>>({});
+  const [copied, setCopied] = useState(false);
+  const [lost, setLost] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+  // How much of the square has been fetched, from nought to one. Two means it is up.
+  const [arrived, setArrived] = useState(0);
+  const place = useRef<HTMLDivElement>(null), ear = useRef<HTMLVideoElement>(null), hush = useRef(quiet), away = useRef(Infinity);
+
+  hush.current = quiet;
+
+  const words = { free: t('square.free', 'Free corner'), host: t('square.stepUp', 'Step up and host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
+  const build = useCallback(async (corners: Corner[]): Promise<Walk> => {
+    const { walkIn, loadSquare } = await import('./walk');
+    const made = await walkIn(place.current!, {
+      corners, words, load: loadSquare(setArrived),
+      report: {
+        near: (corner, distance) => {
+          away.current = distance;
+          const next = { corner, close: distance < 8, reach: distance < REACH };
+          setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach ? old : next);
+        },
+        tags: setTags, failed: () => setLost(true), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
+      },
+    });
+    setArrived(2);
+    return made;
+    // The signs are painted once, in the language the page opened in.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const square = useSquare({ on: inside && !kids, embedded, account: isAuthenticated ? walletAddress ?? '' : '', code: params.get('in'), build });
+  const { state, halls, corners, walk, lines, pass, watch, unwatch, names, me } = square;
+  const now = useQuery({ queryKey: ['square-now'], enabled: !inside, refetchInterval: 20_000, queryFn: async (): Promise<Now> => (await fetch(`${API_ORIGIN}/api/square`)).json() });
+  const hall = near.corner >= 0 ? halls[near.corner] : null, broken = lost || square.failed;
+
+  // Someone reading the door for a moment is probably coming in, so the square starts loading behind it.
+  useEffect(() => {
+    if (inside || kids || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const timer = setTimeout(() => void import('./walk').then(({ loadSquare }) => loadSquare()).catch(() => undefined), 1200);
+    return () => clearTimeout(timer);
+  }, [inside, kids]);
+  // Everyone's giants, as stills, wherever you stand.
+  useEffect(() => { halls.forEach((one, i) => { if (one?.still) void walk.current?.stages[i]?.holo.still(stillUrl(one.still)); }); }, [halls, walk]);
+  // Close to a corner its host moves and speaks.
+  const tuned = near.reach && hall && hosting < 0 ? near.corner : -1, since = hall?.since;
+  useEffect(() => {
+    const element = ear.current, world = walk.current;
+    if (tuned < 0 || !element || !world || state !== 'in') return;
+    let off = () => {}, gone = false;
+    void watch(tuned).then(reply => {
+      if (gone || !('path' in reply) || !reply.path) return;
+      off = listen(reply.path, !!reply.picture, element, up => world.stages[tuned].holo.video(up && reply.picture ? element : null));
+    });
+    const timer = setInterval(() => { element.volume = loudness(away.current, corners[tuned]?.s); element.muted = hush.current || element.volume === 0; }, 200);
+    return () => { gone = true; clearInterval(timer); off(); world.stages[tuned].holo.video(null); unwatch(); };
+  }, [tuned, since, state, corners, watch, unwatch, walk]);
+  // A host stands with their giant; anyone else walks.
+  const seat = pass?.corner ?? -1;
+  useEffect(() => { walk.current?.host(seat); if (seat >= 0) setHosting(seat); }, [seat, walk, me.n]);
+  const last = lines[lines.length - 1];
+  useEffect(() => {
+    if (!last) return;
+    setBubbles(old => ({ ...old, [last.n]: last.text }));
+    const timer = setTimeout(() => setBubbles(old => { const { [last.n]: said, ...rest } = old; return said === last.text ? rest : old; }), BUBBLE_MS);
+    return () => clearTimeout(timer);
+  }, [last]);
+
+  const refused = (why: Refusal) => ({
+    slow: t('square.slow', 'Give it a second, then try again'), refused: t('square.refused', 'That can’t be used here'), banned: t('square.banned', 'You can’t do that right now'),
+    signin: t('square.signIn', 'Sign in to talk'), away: t('square.reconnecting', 'Reconnecting'), empty: t('square.empty', 'Write something first'),
+    taken: t('square.taken', 'Someone else just took this corner'), full: t('square.full', 'The square is full right now'),
+  })[why];
+  const signIn = () => { if (embedded) bridge!.postMessage('hq:signin'); else openLoginModal(); };
+  const leave = () => { if (embedded) bridge!.postMessage('hq:exit'); else if (inside) setInside(false); else if (history.length > 1) go(-1); else go('/app'); };
+  const share = async () => {
+    const url = `https://riftn.com/square${me.code && me.code !== '1' ? `?in=${me.code}` : ''}`;
+    // The app has its own share sheet, and its web view has none.
+    if (embedded) { bridge!.postMessage(`square:share:${url}`); return; }
+    try {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: t('square.title', 'Town Hall Square'), url });
+      else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(setCopied, 1800, false); }
+    } catch { /* they closed the share sheet */ }
+  };
+  const push = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const pad = event.currentTarget, box = pad.getBoundingClientRect();
+    if (event.type === 'pointerdown') pad.setPointerCapture(event.pointerId); else if (!pad.hasPointerCapture(event.pointerId)) return;
+    const x = event.clientX - box.left - box.width / 2, y = event.clientY - box.top - box.height / 2, long = Math.max(38, Math.hypot(x, y));
+    walk.current?.stick(x / long, y / long); pad.style.setProperty('--dx', `${34 * x / long}px`); pad.style.setProperty('--dy', `${34 * y / long}px`);
+  };
+  const rest = (event: React.PointerEvent<HTMLButtonElement>) => { walk.current?.stick(0, 0); event.currentTarget.style.removeProperty('--dx'); event.currentTarget.style.removeProperty('--dy'); };
+  const title = t('square.title', 'Town Hall Square');
+
+  return <div className="square" data-keep-dark="">
+    <SEOHead title={t('square.seoTitle', 'Town Hall Square: Walk In and Host in Live 3D | Riftn')}
+      description={t('square.seoDescription', 'Walk into a live 3D square with up to 1,000 people. Step up to a corner, turn your camera on and host a town hall as a giant hologram.')}
+      url="https://riftn.com/square" image="https://riftn.com/og/square.jpg" />
+    <div className="square-world" ref={place} aria-hidden="true" />
+    {inside && !kids && <div className="square-door" data-up={arrived === 2 && state === 'in' || undefined} aria-hidden="true"><b><i style={{ transform: `scaleX(${Math.min(1, arrived)})` }} /></b></div>}
+    <video ref={ear} playsInline autoPlay hidden />
+    {!inside || kids ? <main className="square-gate">
+      <button className="square-icon square-back" aria-label={t('common.back', 'Back')} onClick={leave}><Back /></button>
+      <div>
+        <h1>{title}</h1>
+        <p>{kids ? t('square.kids', 'The square is closed in Kids Mode.') : t('square.intro', 'Walk in, stand with other people, and listen to whoever is talking. Any free corner is yours to host.')}</p>
+        {!kids && <button className="square-main" onClick={() => setInside(true)} onPointerEnter={() => void import('./walk')}>{t('square.enter', 'Walk in')}</button>}
+        {!!now.data?.halls.length && !kids && <ul>{now.data.halls.slice(0, 4).map(one => <li key={one.name + one.title}><b>{one.title}</b><span>{one.name} · {words.here(one.here)}</span></li>)}</ul>}
+      </div>
+    </main> : <>
+      <div className="square-tags" aria-hidden="true">{state === 'in' && tags.map(({ n, x, y, size }) => <span key={n} style={{ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%) scale(${size.toFixed(2)})` }}>
+        {bubbles[n] && <em dir="auto">{bubbles[n]}</em>}<b>{names.current.get(n)}</b></span>)}</div>
+      <header className="square-top">
+        <button className="square-icon" aria-label={t('square.leave', 'Leave the square')} onClick={leave}><Back /></button>
+        <p role="status">{broken ? t('square.no3d', 'This device can’t show the square') : state === 'moved' ? t('square.moved', 'You’re in the square on another screen')
+          : state === 'full' ? refused('full') : state !== 'in' ? (walk.current ? refused('away') : t('square.loading', 'Walking in…')) : <><b>{title}</b>{words.here(square.count)}</>}</p>
+        <button className="square-icon" aria-label={t('square.share', 'Share')} onClick={() => void share()}><Share /></button>
+        {copied && <span role="status" className="square-copied">{t('square.copied', 'Link copied')}</span>}
+      </header>
+      {state === 'in' && !broken && hosting < 0 && halls.some(Boolean) && <nav className="square-halls" aria-label={t('square.now', 'Town halls on now')}>
+        {halls.map((one, i) => one && <button key={i} aria-current={hall === one && near.reach} onClick={() => walk.current?.visit(i)}>
+          <i style={{ background: corners[i]?.tint }} /><b dir="auto">{one.title}</b><span>{formatCount(one.here)}</span></button>)}
+        {hall && near.reach && <button className="square-icon" aria-pressed={quiet} aria-label={quiet ? t('square.soundOn', 'Sound on') : t('square.soundOff', 'Sound off')} onClick={() => setQuiet(!quiet)}>{quiet ? <Mute /> : <Volume />}</button>}
+        {hall && near.close && me.staff && <button className="square-stop" onClick={() => void square.end(near.corner)}>{t('square.end', 'End')}</button>}
+      </nav>}
+      {state === 'in' && !broken && <>
+        {hosting >= 0 ? <HostPanel key={hosting} corner={hosting} square={square} refused={refused} close={() => setHosting(-1)} />
+          : near.close && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
+            : null}
+        <SquareChat square={square} refused={refused} signIn={signIn} />
+        <div className="square-feel" role="group" aria-label={t('square.react', 'React')}>
+          {reactions.map(([name, face]) => <button key={name} aria-label={name} onClick={() => square.emote(name)}>{face}</button>)}
+          <button className="square-dress" onClick={() => square.dress(wear(randomLook()))}>{t('square.dress', 'New look')}</button>
+        </div>
+        {hosting < 0 && <button className="square-stick" aria-label={t('square.move', 'Drag to look. Move with this stick, arrows or WASD')}
+          onPointerDown={push} onPointerMove={push} onLostPointerCapture={rest}><span aria-hidden="true" /></button>}
+      </>}
+    </>}
+  </div>;
+}
