@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Bell, Check, Hand } from 'lucide-react';
@@ -16,9 +16,10 @@ import { useNotifyWhenLive } from '@/hooks/use-notify-when-live';
 import { useStageReminder } from '@/hooks/use-stage-reminders';
 import { postComment } from '@/lib/api/dehub/comments';
 import { streamChatRoomId, type LiveChatMessage } from '@/lib/api/dehub/livechat';
-import { voteOnPost } from '@/lib/api/dehub/social';
+import { getPostReactions, reactToPost, voteOnPost } from '@/lib/api/dehub/social';
+import { TRAY_POSITIVE_REACTIONS, type PostReaction } from '@/lib/reactions';
+import { ReactionEmoji } from '@/components/app/cards/ReactionEmoji';
 import type { StoryAuthor } from '@/lib/api/dehub/stories';
-import { formatReplayTime } from '@/lib/live-replay';
 import { personName } from '@/lib/person-name';
 import { tagWord } from './activity';
 import { openWord, type ActivityPlay, type ActivityShow, type ActivityToggle } from './activity-play';
@@ -39,8 +40,6 @@ interface Props {
   face: string | null;
   own: boolean;
   following: boolean;
-  /** The replay playing in the page, for its scrubber. */
-  video: HTMLVideoElement | null;
   onFocus: (focus: ActivityFocus) => void;
 }
 
@@ -50,13 +49,13 @@ interface Props {
  * opens the real page.
  */
 export function ActivityControls(props: Props) {
-  const { play, author, face, own, following, video, onFocus } = props;
+  const { play, author, face, own, following, onFocus } = props;
   const show = play.show;
   if (play.live?.tokenId && play.kind === 'stream') return <LiveControl play={play} live={play.live} tokenId={play.live.tokenId} author={author} own={own} onFocus={onFocus} />;
   switch (show?.type) {
     case 'stage': return <StageControl spaceId={show.spaceId} play={play} onFocus={onFocus} />;
     case 'lobby': return <LobbyControl show={show} play={play} face={face} />;
-    case 'replay': return <ReplayControl play={play} video={video} onFocus={onFocus} />;
+    case 'replay': if (play.heart) return <PostControl play={play} tokenId={play.heart} giftTo={own ? undefined : author} onFocus={onFocus} />; break;
     case 'mint': return <MintControl show={show} play={play} onFocus={onFocus} />;
     case 'jackpot': return <Suspense fallback={<span className="flex-1" />}><JackpotControl onPress={play.main.run} label={play.main.label} /></Suspense>;
     case 'post': if (play.heart) return <PostControl play={play} tokenId={play.heart} onFocus={onFocus} />;
@@ -94,6 +93,53 @@ export function HeartKey({ tokenId }: { tokenId: string }) {
   return (
     <button type="button" data-sv-key data-on={on ? 'true' : 'false'} onClick={press} aria-label={t('stories.like', { defaultValue: 'Like' })} aria-pressed={on}>
       <MomentHeart className="w-[22px] h-[22px]" filled={on} />
+    </button>
+  );
+}
+
+/** One tap on a face reacts to the post behind the page, a second tap takes it back. */
+function QuickReactions({ tokenId }: { tokenId: string }) {
+  const { t } = useTranslation();
+  const { isAuthenticated, openLoginModal } = useAuth();
+  // What you hold already: the server takes a reaction off when it is sent twice.
+  const mine = useQuery({ queryKey: ['story-my-reaction', tokenId], queryFn: () => getPostReactions(tokenId), enabled: isAuthenticated, staleTime: 30_000, retry: false });
+  const [picked, setPicked] = useState<PostReaction | null | undefined>(undefined);
+  const busy = useRef(false);
+  const held = picked === undefined ? mine.data?.myReaction ?? null : picked;
+  const pick = async (reaction: PostReaction) => {
+    if (!isAuthenticated) return openLoginModal();
+    if (busy.current) return;
+    busy.current = true;
+    const before = picked;
+    setPicked(held === reaction ? null : reaction);
+    try {
+      const answer = await reactToPost({ tokenId: Number(tokenId), reaction });
+      if (answer?.currentReaction !== undefined) setPicked(answer.currentReaction);
+    } catch {
+      setPicked(before);
+      toast.error(t('network.actionFailed', { defaultValue: "That didn't work. Try again." }));
+    } finally {
+      busy.current = false;
+    }
+  };
+  return (
+    <div data-sv-reactions role="group" aria-label={t('reactionInfo.title', { defaultValue: 'Reactions' })}>
+      {TRAY_POSITIVE_REACTIONS.map(({ key, label }) => (
+        <button key={key} type="button" aria-pressed={held === key} aria-label={t(`reactionInfo.labels.${key}`, { defaultValue: label })} onClick={() => void pick(key)}>
+          <span aria-hidden><ReactionEmoji reaction={key} animate={held === key} /></span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Opens the gifts for whoever made it. */
+function GiftKey({ onOpen }: { onOpen: () => void }) {
+  const { t } = useTranslation();
+  const { isAuthenticated, openLoginModal } = useAuth();
+  return (
+    <button type="button" data-sv-key aria-label={t('stories.do.gift', { defaultValue: 'Send a gift' })} onClick={() => (isAuthenticated ? onOpen() : openLoginModal())}>
+      <Gift className="w-[22px] h-[22px]" />
     </button>
   );
 }
@@ -182,7 +228,7 @@ function ChatRoom({ tokenId, onReady }: { tokenId: number; onReady: (send: SendL
 
 function LiveControl({ play, live, tokenId, author, own, onFocus }: { play: ActivityPlay; live: NonNullable<ActivityPlay['live']>; tokenId: number; author: StoryAuthor; own: boolean; onFocus: Props['onFocus'] }) {
   const { t } = useTranslation();
-  const { user, walletAddress, isAuthenticated, openLoginModal } = useAuth();
+  const { user, walletAddress } = useAuth();
   const queryClient = useQueryClient();
   const [inRoom, setInRoom] = useState(false);
   const [tipping, setTipping] = useState(false);
@@ -210,12 +256,7 @@ function LiveControl({ play, live, tokenId, author, own, onFocus }: { play: Acti
         onTyping={typing => { if (typing) setInRoom(true); onFocus(typing ? 'typing' : null); }}
         onSend={say}
       >
-        {!own && (
-          <button type="button" data-sv-key aria-label={t('stories.do.gift', { defaultValue: 'Send a gift' })}
-            onClick={() => { if (!isAuthenticated) return openLoginModal(); setTipping(true); onFocus('sheet'); }}>
-            <Gift className="w-[22px] h-[22px]" />
-          </button>
-        )}
+        {!own && <GiftKey onOpen={() => { setTipping(true); onFocus('sheet'); }} />}
         {play.heart && <HeartKey tokenId={play.heart} />}
       </SayField>
       <OverViewer>
@@ -292,55 +333,6 @@ function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type
         ))}
       </div>
       <OpenKey play={play} disabled={full} onClick={show.seat} />
-    </>
-  );
-}
-
-/** The replay's own timeline: slide to any moment of it. */
-function ReplayControl({ play, video, onFocus }: { play: ActivityPlay; video: HTMLVideoElement | null; onFocus: Props['onFocus'] }) {
-  const { t } = useTranslation();
-  const [pos, setPos] = useState({ at: 0, of: 0 });
-  const focus = useRef(onFocus);
-  focus.current = onFocus;
-  useEffect(() => {
-    if (!video) return;
-    const read = () => setPos({ at: video.currentTime, of: Number.isFinite(video.duration) ? video.duration : 0 });
-    const ended = () => focus.current(null);
-    read();
-    const events = ['timeupdate', 'loadedmetadata', 'durationchange', 'seeking'] as const;
-    events.forEach(name => video.addEventListener(name, read));
-    video.addEventListener('ended', ended);
-    return () => {
-      events.forEach(name => video.removeEventListener(name, read));
-      video.removeEventListener('ended', ended);
-    };
-  }, [video]);
-  const at = pos.of ? Math.min(1, pos.at / pos.of) : 0;
-  return (
-    <>
-      <div data-sv-bar data-scrub>
-        <small aria-hidden>{formatReplayTime(pos.at)}</small>
-        <div data-sv-scrub-track style={{ '--at': at } as React.CSSProperties}>
-          <span aria-hidden><i /></span>
-          <em aria-hidden />
-          <input
-            type="range" min={0} max={Math.max(1, Math.floor(pos.of))} step={1} value={Math.floor(pos.at)} disabled={!pos.of}
-            aria-label={t('stories.do.slideMoment', { defaultValue: 'Slide to any moment' })}
-            aria-valuetext={formatReplayTime(pos.at)}
-            onChange={e => {
-              if (!video) return;
-              const to = Number(e.target.value);
-              // Whoever picks a moment is watching: the page stays until it ends.
-              onFocus('hold');
-              setPos(p => ({ ...p, at: to }));
-              video.currentTime = to;
-              void video.play().catch(() => {});
-            }}
-          />
-        </div>
-        <small aria-hidden>{pos.of ? formatReplayTime(pos.of) : ''}</small>
-      </div>
-      <OpenKey play={play} />
     </>
   );
 }
@@ -439,8 +431,10 @@ function LiveReminder({ play, toggle, following }: { play: ActivityPlay; toggle:
     onClick={() => { if (!isAuthenticated) return openLoginModal(); void notify(toggle.creator, toggle.name).then(() => setAsked(true)); }} />;
 }
 
-function PostControl({ play, tokenId, onFocus }: { play: ActivityPlay; tokenId: string; onFocus: Props['onFocus'] }) {
+/** Quick reactions, a reply and a gift for the post behind the page: a post, or the replay of a live. */
+function PostControl({ play, tokenId, giftTo, onFocus }: { play: ActivityPlay; tokenId: string; giftTo?: StoryAuthor; onFocus: Props['onFocus'] }) {
   const { t } = useTranslation();
+  const [tipping, setTipping] = useState(false);
   const say = async (content: string) => {
     try {
       await postComment(tokenId, content);
@@ -451,9 +445,18 @@ function PostControl({ play, tokenId, onFocus }: { play: ActivityPlay; tokenId: 
     }
   };
   return (
-    <SayField placeholder={t('stories.do.comment', { defaultValue: 'Add a comment' })} maxLength={500} open={<OpenKey play={play} />}
-      onTyping={typing => onFocus(typing ? 'typing' : null)} onSend={say}>
-      <HeartKey tokenId={tokenId} />
-    </SayField>
+    <>
+      <QuickReactions tokenId={tokenId} />
+      <SayField placeholder={t('stories.do.comment', { defaultValue: 'Add a comment' })} maxLength={500} open={<OpenKey play={play} />}
+        onTyping={typing => onFocus(typing ? 'typing' : null)} onSend={say}>
+        {giftTo && <GiftKey onOpen={() => { setTipping(true); onFocus('sheet'); }} />}
+      </SayField>
+      {giftTo && (
+        <OverViewer>
+          <TipModalLazy open={tipping} onOpenChange={open => { setTipping(open); onFocus(open ? 'sheet' : null); }}
+            creatorAddress={giftTo.address} creatorName={personName(giftTo)} tokenId={tokenId} />
+        </OverViewer>
+      )}
+    </>
   );
 }

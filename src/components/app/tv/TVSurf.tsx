@@ -3,8 +3,12 @@
  *
  * Phones: the player sits at the top and a sideways swipe changes channel,
  * with a strip of channel logos under it and the chat below.
- * Wide screens: the channel fills a stage, the wheel, the arrow keys or the
- * two chevrons move to the next one, and the chat sits beside it.
+ * Wide screens: the picture starts right under the top row with its name and
+ * controls in one line below it; the wheel, the arrow keys or the two chevrons
+ * move to the next one, and the chat sits beside it (under it on tablets).
+ *
+ * The same layout is drawn while the channels load, so nothing moves when
+ * they arrive.
  *
  * A row at the top holds back, channel search and the filter chip; the
  * controls on the video are bare icons like the feed's.
@@ -28,6 +32,7 @@ import { LiveDot } from '@/components/app/live/LiveDot';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { usePiP } from '@/contexts/PiPContext';
+import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import {
   getTVChannelsByCountry,
   getCountryFlag,
@@ -92,6 +97,7 @@ export function TVSurf() {
   const navigate = useNavigate();
   const location = useLocation();
   const phone = useIsMobile();
+  const immersive = useImmersivePage();
   const [params] = useSearchParams();
   const { addPiP, removePiP, isPiP } = usePiP();
   const starredIds = useStarredChannelIds();
@@ -138,7 +144,9 @@ export function TVSurf() {
     }
   }, [channels, pendingId]);
 
-  const channel = channels[index] ?? null;
+  // Until the asked-for channel is found, no other one starts in its place.
+  const waiting = isLoading || (!!pendingId && channels.length > 0);
+  const channel = waiting ? null : channels[index] ?? null;
   const previous = index > 0 ? channels[index - 1] : null;
   const next = index < channels.length - 1 ? channels[index + 1] : null;
 
@@ -318,7 +326,11 @@ export function TVSurf() {
   );
 
   /** The picture: the playing channel, or its poster until the first frame. */
-  const picture = channel && (
+  const picture = !channel ? (
+    <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-br from-zinc-800 to-zinc-950 pb-4">
+      <Loader2 className={cn('h-5 w-5 animate-spin text-white/80', ON_PICTURE)} />
+    </div>
+  ) : (
     <>
       <ChannelPoster channel={channel} />
       <video
@@ -352,7 +364,17 @@ export function TVSurf() {
     </>
   );
 
-  const meta = channel && (
+  const name = !channel ? (
+    <>
+      <span data-skeleton className="h-10 w-10 flex-shrink-0 rounded-[10px] bg-white/10" />
+      <div className="min-w-0 flex-1 space-y-2">
+        <span className="block h-3.5 w-28 rounded bg-white/10" />
+        <span className="block h-3 w-20 rounded bg-white/10" />
+      </div>
+    </>
+  ) : (
+    <>
+    <ChannelLogo channel={channel} size={40} eager />
     <div className="min-w-0 flex-1">
       <h2 className="truncate text-[15px] font-bold leading-tight text-white">{channel.name}</h2>
       <p className={cn('mt-0.5 flex items-center gap-1.5 truncate text-xs', phone ? 'text-zinc-400' : 'text-white/80')}>
@@ -362,8 +384,10 @@ export function TVSurf() {
         <span className="truncate">{channel.country}</span>
       </p>
     </div>
+    </>
   );
 
+  // Immersive's own toolbar has the back button on wide screens.
   // Search covers every channel: one outside the current filter switches to All.
   const filterBar = (
     <TVFilterBar
@@ -371,7 +395,7 @@ export function TVSurf() {
       onFilterChange={(value) => { setActiveFilter(value); setIndex(0); }}
       currentId={channel?.id ?? null}
       onActiveChange={setFinderOpen}
-      leading={<button type="button" onClick={back} aria-label={t('common.back')} title={t('common.back')} className={ICON_BUTTON}><ArrowLeft className="h-5 w-5" /></button>}
+      leading={<button type="button" onClick={back} aria-label={t('common.back')} title={t('common.back')} className={cn(ICON_BUTTON, immersive && 'lg:hidden')}><ArrowLeft className="h-5 w-5" /></button>}
       onPick={(id) => {
         if (channels.some((ch) => ch.id === id)) select(id);
         else { setPendingId(id); setActiveFilter('all'); }
@@ -404,22 +428,16 @@ export function TVSurf() {
     setFirstRow(Math.floor(el.scrollTop / 48));
   }, [phone, index, channels.length]);
 
-  if (!channel) {
+  if (!channel && !waiting) {
     return (
       <div className="flex flex-col">
-      <div className="px-3 pb-2 pt-[max(12px,env(safe-area-inset-top))]">{filterBar}</div>
+      <div className="px-3 pb-2 pt-[max(8px,env(safe-area-inset-top))] md:pt-3">{filterBar}</div>
       <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 px-6 text-center">
-        {isLoading ? (
-          <Loader2 className="h-6 w-6 animate-spin text-zinc-500" />
-        ) : (
-          <>
-            <ThemedIcon icon="live" alt="" className="h-16 w-16 object-contain opacity-70" />
-            <h3 className="font-semibold text-white">{t(error ? 'tv.loadFailed' : 'tv.noChannelsAvailable')}</h3>
-            <p className="max-w-[280px] text-sm text-zinc-500">{t(error ? 'tv.loadFailedHint' : 'tv.tryDifferentCountry')}</p>
-            {!error && filter !== 'all' && (
-              <button type="button" onClick={() => setActiveFilter('all')} className="h-9 rounded-[10px] bg-white/10 px-3 text-sm font-semibold text-white">{t('tv.filterAll')}</button>
-            )}
-          </>
+        <ThemedIcon icon="live" alt="" className="h-16 w-16 object-contain opacity-70" />
+        <h3 className="font-semibold text-white">{t(error ? 'tv.loadFailed' : 'tv.noChannelsAvailable')}</h3>
+        <p className="max-w-[280px] text-sm text-zinc-500">{t(error ? 'tv.loadFailedHint' : 'tv.tryDifferentCountry')}</p>
+        {!error && filter !== 'all' && (
+          <button type="button" onClick={() => setActiveFilter('all')} className="h-9 rounded-[10px] bg-white/10 px-3 text-sm font-semibold text-white">{t('tv.filterAll')}</button>
         )}
       </div>
       </div>
@@ -434,7 +452,7 @@ export function TVSurf() {
         <div
           ref={stageRef}
           data-on-media
-          className="sticky top-0 z-10 w-full overflow-hidden bg-[#000] pt-[env(safe-area-inset-top)]"
+          className="sticky top-[env(safe-area-inset-top)] z-10 w-full overflow-hidden bg-[#000]"
         >
           <div
             className="relative aspect-video w-full touch-pan-y select-none overflow-hidden"
@@ -454,13 +472,12 @@ export function TVSurf() {
         </div>
 
         <div className="flex items-center gap-3 px-3 pt-3">
-          <ChannelLogo channel={channel} size={36} eager />
-          {meta}
+          {name}
           {starButton}
-          {shareButton}
+          {channel && shareButton}
         </div>
 
-        <div ref={stripRef} className="relative mt-3 flex gap-2 overflow-x-auto px-3 scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
+        <div ref={stripRef} className="relative mt-3 flex min-h-[68px] gap-2 overflow-x-auto px-3 scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
           {stripWindow.map(({ ch, at }) => (
             <button
               key={ch.id}
@@ -481,74 +498,64 @@ export function TVSurf() {
         </div>
 
         <div className="px-3 pt-4">
-          <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[30dvh]" className="border-0 bg-transparent p-0" />
+          {channel && <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[30dvh]" className="border-0 bg-transparent p-0" />}
         </div>
       </div>
     );
   }
 
-  // ── Wide screens: one channel fills the stage ──────────────────────────
+  // ── Wide screens: the picture under the top row, its controls under it ──
   return (
-    <div className="flex h-[calc(100dvh-1.5rem)] min-h-[420px] w-full flex-col gap-3 p-3">
+    <div className="flex w-full flex-col gap-3 p-3 lg:h-[calc(100dvh-1.5rem-var(--im-height,0px))] lg:min-h-[420px]">
       {filterBar}
-      <div className="flex min-h-0 w-full flex-1 gap-3">
+      <div className="flex min-h-0 w-full flex-1 flex-col gap-3 lg:flex-row lg:items-start">
       <div
         ref={stageRef}
         data-on-media
         data-tv-stage
         onWheel={onWheel}
-        className="relative min-w-0 flex-1 overflow-hidden rounded-2xl bg-[#000]"
+        className="flex max-h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl bg-[#000] lg:flex-1"
       >
-        <div ref={trackRef} className="absolute inset-0 will-change-transform">
-          {previous && (
-            <div className="absolute inset-x-0 bottom-full flex h-full items-center justify-center px-14 py-16">
-              <div className="relative aspect-video max-h-full w-full max-w-[calc((100dvh-11rem)*16/9)] overflow-hidden rounded-2xl"><ChannelPoster channel={previous} /></div>
-            </div>
-          )}
-          <div className="absolute inset-0 flex items-center justify-center px-14 py-16">
-            <div className="relative aspect-video max-h-full w-full max-w-[calc((100dvh-11rem)*16/9)] overflow-hidden rounded-2xl" onClick={() => { resume(); if (muted) setSound(false); }}>
-              {picture}
-            </div>
+        <div
+          className={cn('relative w-full overflow-hidden', fullscreen ? 'min-h-0 flex-1' : 'aspect-video min-h-0 shrink')}
+          onClick={() => { resume(); if (muted) setSound(false); }}
+        >
+          <div ref={trackRef} className="absolute inset-0 will-change-transform">
+            {previous && <div className="absolute inset-x-0 bottom-full h-full"><ChannelPoster channel={previous} /></div>}
+            <div className="absolute inset-0">{picture}</div>
+            {next && <div className="absolute inset-x-0 top-full h-full"><ChannelPoster channel={next} /></div>}
           </div>
-          {next && (
-            <div className="absolute inset-x-0 top-full flex h-full items-center justify-center px-14 py-16">
-              <div className="relative aspect-video max-h-full w-full max-w-[calc((100dvh-11rem)*16/9)] overflow-hidden rounded-2xl"><ChannelPoster channel={next} /></div>
-            </div>
-          )}
         </div>
 
-        <div className="absolute bottom-4 left-5 right-20 flex items-center gap-3">
-          <ChannelLogo channel={channel} size={40} eager />
-          {meta}
-        </div>
-
-        <div data-keep-dark className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col items-center">
-          <button type="button" onClick={() => go(-1)} disabled={!previous} aria-label={t('common.previous')} title={t('common.previous')} className={cn(ICON_BUTTON, ON_PICTURE, 'disabled:opacity-30')}>
-            <ChevronUp className="h-6 w-6" />
-          </button>
-          <button type="button" onClick={() => go(1)} disabled={!next} aria-label={t('common.next')} title={t('common.next')} className={cn(ICON_BUTTON, ON_PICTURE, 'disabled:opacity-30')}>
-            <ChevronDown className="h-6 w-6" />
-          </button>
-        </div>
-        <div data-keep-dark className="absolute bottom-3 right-3 flex flex-col items-center">
-          {starButton}
-          {shareButton}
-          {muteButton}
-          {pipButton}
-          {fullscreenButton}
+        <div data-keep-dark className="flex min-h-16 shrink-0 items-center gap-3 px-3 py-3">
+          {name}
+          <div className={cn('flex flex-shrink-0 items-center', !channel && 'invisible')}>
+            <button type="button" onClick={() => go(-1)} disabled={!previous} aria-label={t('common.previous')} title={t('common.previous')} className={cn(ICON_BUTTON, 'disabled:opacity-30')}>
+              <ChevronUp className="h-6 w-6" />
+            </button>
+            <button type="button" onClick={() => go(1)} disabled={!next} aria-label={t('common.next')} title={t('common.next')} className={cn(ICON_BUTTON, 'disabled:opacity-30')}>
+              <ChevronDown className="h-6 w-6" />
+            </button>
+            {starButton}
+            {shareButton}
+            {muteButton}
+            {pipButton}
+            {fullscreenButton}
+          </div>
         </div>
       </div>
 
-      <div className="hidden w-[340px] flex-shrink-0 flex-col gap-3 lg:flex">
-        <TvPairPanel />
-        <nav ref={guide} onScroll={e => setFirstRow(Math.floor(e.currentTarget.scrollTop / 48))} aria-label={t('tv.srHeading')} className="h-[36dvh] min-h-24 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 p-2">
+      <div className="flex w-full flex-shrink-0 flex-col gap-3 lg:w-[340px]">
+        <div className="hidden lg:block"><TvPairPanel /></div>
+        <nav ref={guide} onScroll={e => setFirstRow(Math.floor(e.currentTarget.scrollTop / 48))} aria-label={t('tv.srHeading')} className="hidden h-[36dvh] min-h-24 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 p-2 lg:block">
           <div style={{ height: channels.length * 48, paddingTop: start * 48 }}>
           {channels.slice(start, start + 48).map((ch, offset) => {
             const at = start + offset;
+            const on = !!channel && at === index;
             return (
-            <button type="button" key={ch.id} aria-current={at === index ? 'true' : undefined}
+            <button type="button" key={ch.id} aria-current={on ? 'true' : undefined}
               onClick={() => setIndex(at)}
-              className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm text-white', at === index && 'bg-white/10 font-semibold')}>
+              className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm text-white', on && 'bg-white/10 font-semibold')}>
               <ChannelLogo channel={ch} size={32} />
               <span className="min-w-0 flex-1 truncate">{ch.name}</span>
               {starredIds.includes(ch.id) && <Star aria-hidden className="h-4 w-4 fill-current" />}
@@ -556,7 +563,7 @@ export function TVSurf() {
           ); })}
           </div>
         </nav>
-        <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[calc(64dvh-17.25rem)] min-h-[100px]" className="rounded-2xl" />
+        {channel && <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[30dvh] lg:h-[calc(64dvh-17.25rem-var(--im-height,0px))] min-h-[100px]" className="rounded-2xl" />}
       </div>
       </div>
     </div>

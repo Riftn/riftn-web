@@ -3,6 +3,8 @@ import { activityItem, groupFor, type ActivityPlay } from './activity-play';
 import { useExtraActivity } from './useExtraActivity';
 import { JACKPOT_FACE, JACKPOT_KEY, JACKPOT_PATH, JACKPOT_SCENE } from '@/lib/jackpot-shelf';
 import { TV_FACE, TV_SCENE, tvKey, tvPath } from '@/lib/shelf-tv';
+import { tvSound } from '@/lib/tv-sound';
+import { openedVideoMuted } from '@/lib/video-preferences';
 import { tokenLabel } from '@/lib/token-label';
 import { roomPlace, useGameLobbies, useGameLobbiesLoading } from '@/hooks/use-game-lobbies';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
@@ -313,7 +315,12 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   // The TV channel most people are watching, with the number it shows itself.
   const tvId = tv ? tvKey(tv.id) : '';
   const tvLine = tv?.watching ? t('stories.spot.watching', { n: formatCount(tv.watching), defaultValue: '{{n}} watching' }) : onNow;
-  const openTv = () => { leaveTo('/tv'); goTv(); };
+  const openTv = () => {
+    // Heard in the preview, heard on the TV page.
+    if (useStoriesStore.getState().viewer) tvSound.off = openedVideoMuted();
+    leaveTo('/tv');
+    goTv();
+  };
   const tvEntry = (channel: NonNullable<typeof tv>): ShelfEntry => {
     const author: StoryAuthor = { address: tvId, username: null, displayName: channel.name, avatarImageUrl: null };
     return { author, own: false, following: false, seen: false, latestAt: null, items: [activityItem(author, tvId, null, TV_SCENE, {

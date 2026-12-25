@@ -17,6 +17,7 @@ import type Hls from 'hls.js';
 import { reportBrokenChannel, type TVChannel } from '@/lib/api/live-tv';
 import { catchUpToLiveEdge, onReturnToTab } from '@/lib/live-background';
 import { isVideoInPictureInPicture } from '@/lib/picture-in-picture';
+import { tvSound } from '@/lib/tv-sound';
 import { visualActivity } from '@/lib/visual-activity';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -34,11 +35,9 @@ const STUCK_AFTER_MS = 5000;
 /** Further behind live than this is worth a reload where the player can't tell us the live edge. */
 const MAX_BEHIND_S = 8;
 
-let soundOff = true;
-
 export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVChannel | null, enabled: boolean) {
   const [status, setStatus] = useState<TvPlayerStatus>('idle');
-  const [muted, setMuted] = useState(soundOff);
+  const [muted, setMuted] = useState(tvSound.off);
   const [attempt, setAttempt] = useState(0);
   // Reopened without the viewer asking, so it never counts as a failed retry.
   const [reopened, setReopened] = useState(0);
@@ -73,10 +72,12 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
     let firstPicture = { at: 0, time: 0 };
 
     setStatus('loading');
-    video.muted = soundOff;
+    // May have been turned on in the activity bar since this page last played.
+    setMuted(tvSound.off);
+    video.muted = tvSound.off;
     videoPlaybackManager.register(PLAYER_ID, () => video.pause(), undefined, undefined, () => video, true);
     videoPlaybackManager.play(PLAYER_ID);
-    if (!soundOff) videoPlaybackManager.claimAudio(PLAYER_ID);
+    if (!tvSound.off) videoPlaybackManager.claimAudio(PLAYER_ID);
 
     const fail = (detail: string) => {
       if (disposed || failed) return;
@@ -92,7 +93,7 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
         // Sound was on from an earlier channel and this start was not a tap.
         if (disposed || video.muted) return;
         video.muted = true;
-        soundOff = true;
+        tvSound.off = true;
         setMuted(true);
         video.play().catch(() => {});
       });
@@ -103,7 +104,7 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
       if (!played) return;
       if (failed) { setReopened((n) => n + 1); return; }
       videoPlaybackManager.play(PLAYER_ID);
-      if (!soundOff) videoPlaybackManager.claimAudio(PLAYER_ID);
+      if (!tvSound.off) videoPlaybackManager.claimAudio(PLAYER_ID);
       // Chrome's own HLS player has no seekable range, so go by the clock.
       const behind = (performance.now() - firstPicture.at) / 1000 - (video.currentTime - firstPicture.time);
       if (!hls && !video.seekable.length && behind > MAX_BEHIND_S) { setReopened((n) => n + 1); return; }
@@ -204,7 +205,7 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
   useEffect(() => { if (pageShown) resumeRef.current(); }, [pageShown]);
 
   const setSound = useCallback((off: boolean) => {
-    soundOff = off;
+    tvSound.off = off;
     setMuted(off);
     const video = videoRef.current;
     if (video) {
@@ -217,7 +218,7 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
     }
   }, [videoRef]);
 
-  const toggleMute = useCallback(() => setSound(!soundOff), [setSound]);
+  const toggleMute = useCallback(() => setSound(!tvSound.off), [setSound]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   /** A tap on a stopped picture (headphones or a media key paused it). */

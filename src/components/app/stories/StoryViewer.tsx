@@ -161,7 +161,6 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [typing, setTyping] = useState(false);
   // What the reader is doing with an activity's own controls at the foot.
   const [focus, setFocus] = useState<ActivityFocus>(null);
-  const [replayVideo, setReplayVideo] = useState<HTMLVideoElement | null>(null);
   const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate' | 'tip' | 'year'>(openComments ? 'comments' : null);
   const { language } = useUserLanguage();
   const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: MomentTranslation | null } | null>(null);
@@ -177,6 +176,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     setAutoMuted(false);
     setMediaMuted(!muted);
   };
+  const refuseSound = useCallback(() => setAutoMuted(true), []);
   const toggleMutedRef = useRef(toggleMuted);
   toggleMutedRef.current = toggleMuted;
   // Which moment has its picture in, by id: a cached image can report in before
@@ -967,7 +967,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               </SharedMomentCard>
             </>
           ) : item.activity ? (
-            <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted || (own && !!item.activity.live)} onReady={setLoaded} onVideo={setReplayVideo} />
+            <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted || (own && !!item.activity.live)} covered={covered} onReady={setLoaded} onSoundRefused={refuseSound} />
           ) : media}
           {item.overlayUrl && <img data-sv-media src={item.overlayUrl} alt="" draggable={false} style={{ pointerEvents: 'none' }} />}
           {item.song && (
@@ -1140,7 +1140,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               </>
             ) : (
               <ActivityControls key={item.id} play={item.activity} author={a} face={face ?? null} own={own}
-                following={following} video={replayVideo} onFocus={setFocus} />
+                following={following} onFocus={setFocus} />
             )}
           </div>
         ) : (
