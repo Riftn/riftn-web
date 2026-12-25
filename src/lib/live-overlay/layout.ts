@@ -49,6 +49,11 @@ export function placeWidget(rect: OverlayRect, picture: PictureRect): PictureRec
   };
 }
 
+/** A gift celebration plays over the whole picture, so its box must not clip it. A banner stays inside its box. */
+export function spillsOverPicture(widget: OverlayWidget): boolean {
+  return widget.kind === 'tip_alert' && widget.settings?.style !== 'banner';
+}
+
 /** Draw order: by z, then by position in the list so ties are stable. */
 export function drawOrder(widgets: OverlayWidget[]): OverlayWidget[] {
   return widgets

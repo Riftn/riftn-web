@@ -45,6 +45,12 @@
   --ow-muted: rgb(255 255 255 / 0.62);
 }
 
+/* A gift celebration plays over the whole picture, not inside its box, and over every other widget. */
+[data-overlay-widget][data-ow-spill] {
+  overflow: visible;
+  z-index: 1;
+}
+
 /* Small caps label over a name or a figure. */
 [data-ow-eyebrow] {
   font-size: calc(var(--ow-h) * 0.15);

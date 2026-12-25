@@ -445,7 +445,8 @@ describe('proxied pages', () => {
       ] } }),
     });
     const { body } = await crawl('/app/post/6126');
-    const [post] = jsonLd(body);
+    // The video leads, as its own item: nested in the post it was an attachment.
+    const [video, post] = jsonLd(body)[0]['@graph'] as Ld[];
     expect(post['@type']).toBe('SocialMediaPosting');
     expect(post.author).toEqual({ '@type': 'Person', name: 'Jesse Cochran', url: 'https://riftn.com/jesse' });
     expect(post.text).toBe('Monopoly night with the crew');
@@ -458,8 +459,11 @@ describe('proxied pages', () => {
     expect(body).toContain('?replies=1');
     expect(body).not.toContain('Hidden draft');
     expect(post.commentCount).toBe(2);
-    expect((post.video as Ld)['@type']).toBe('VideoObject');
-    expect((post.video as Ld).contentUrl).toBe(`${CDN}/videos/6126.mp4`);
+    expect(video['@type']).toBe('VideoObject');
+    expect(video.contentUrl).toBe(`${CDN}/videos/6126.mp4`);
+    expect(video.mainEntityOfPage).toMatch(/^https:\/\/riftn\.com\/app\/post\//);
+    expect(post.video).toEqual({ '@id': video['@id'] });
+    expect(post.mainEntity).toEqual({ '@id': video['@id'] });
     expect(types(body)).not.toContain('Article');
 
     expect(body).not.toContain('twitter:player');

@@ -2,8 +2,8 @@
  * Chat Inbox Dock
  * ===============
  * The desktop Messages window. Same floating panel as a docked DM, opened on
- * the inbox: Public Chat pinned at the top, then your groups and every direct
- * message, with the Messages page's own rows. A row opens that chat inside the
+ * the inbox: Public Chat, your groups and every direct message in one list,
+ * pinned first and then newest first, with the Messages page's own rows. A row opens that chat inside the
  * window and the back arrow returns to the list, so moving between chats never
  * closes it. Loaded only once the window is opened.
  */
@@ -28,6 +28,7 @@ import { usePublicChatLastLine, useRoomChatSummaries } from '@/hooks/use-room-ch
 import { CHAT_INBOX_DOCK_ID, closeChatInbox, registerChatInboxMinimize } from '@/hooks/use-chat-inbox-dock';
 import { chatsFromMemberships } from '@/lib/community-kinds';
 import { roomChatId } from '@/lib/api/dehub/chat-prefs';
+import { chatTime, chatTimes, publicChatAt, sortChats } from '@/lib/chat-list-order';
 import { roomPreviewLine } from '@/lib/room-chat-read';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { conversationIdentity } from '@/lib/conversation-identity';
@@ -98,8 +99,7 @@ function ChatInboxPanel() {
   const roomSummaries = useRoomChatSummaries(groups.map(c => c.id), walletAddress);
   const pendingDeletes = usePendingDeletes();
   const dms = useMemo(() => (conversations || [])
-    .filter(c => !pendingDeletes.has(c.id) && !c.isRequest && (searching || !isArchived(chatPrefs.get(c.id), c.lastMessage?.createdAt)))
-    .sort((a, b) => new Date(lastActivity(b)).getTime() - new Date(lastActivity(a)).getTime()),
+    .filter(c => !pendingDeletes.has(c.id) && !c.isRequest && (searching || !isArchived(chatPrefs.get(c.id), c.lastMessage?.createdAt))),
   [conversations, pendingDeletes, chatPrefs, searching]);
 
   const publicUnread = usePublicChatUnreadCount();
@@ -136,6 +136,66 @@ function ChatInboxPanel() {
       </Suspense>
     );
   } else {
+    // Pinned first, then newest message first, whatever kind of chat it is.
+    // The first load shows only the spinner, so rows never shuffle into place.
+    const publicRow = () => (
+      <button
+        key="public"
+        type="button"
+        onClick={() => setView({ kind: 'public' })}
+        data-chat-list-row
+        className="flex w-full items-center gap-3 border-t border-white/[0.07] text-left transition-colors hover:bg-white/[0.04]"
+      >
+        <span data-keep-dark className="flex h-12 w-12 shrink-0 items-center justify-center rounded-avatar bg-black">
+          <img src={dehubLogo} alt="" className="h-8 w-8 object-contain" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5">
+            <span className="truncate font-semibold text-white">{t('publicChat.title')}</span>
+            {publicLastLine && <span className="ml-auto shrink-0 text-sm tabular-nums text-zinc-500">{formatTimeAgo(publicLastLine.created_at)}</span>}
+            {publicUnread > 0 && <UnreadCountChip count={publicUnread} className={publicLastLine ? 'ml-0.5' : 'ml-auto'} />}
+          </span>
+          {publicPreview
+            ? <span className={`block truncate text-sm text-white ${publicUnread > 0 ? 'font-bold' : 'font-normal'}`}>{publicPreview}</span>
+            : <span className="block truncate text-sm text-zinc-500">{t('publicChat.subtitle')}</span>}
+        </span>
+      </button>
+    );
+    const rows = isLoading && !searching ? [] : sortChats([
+      ...(showPublic ? [{ pinnedAt: 0, lastAt: publicChatAt(publicLastLine?.created_at), render: publicRow }] : []),
+      ...groups.map(chat => ({
+        pinnedAt: chatTime(chatPrefs.get(roomChatId(chat.id))?.pinnedAt),
+        lastAt: chatTime(roomSummaries[chat.id]?.last?.created_at) || chatTimes.get(walletAddress, chat.id) || chatTime(chat.joined_at, chat.created_at),
+        render: () => (
+          <GroupChatRow
+            key={chat.id}
+            community={chat}
+            pref={chatPrefs.get(roomChatId(chat.id))}
+            summary={roomSummaries[chat.id]}
+            me={walletAddress || ''}
+            reactions={chatPrefs.get(roomChatId(chat.id))?.reactions}
+            onClick={() => setView({ kind: 'room', community: chat })}
+          />
+        ),
+      })),
+      ...dms.map(conversation => ({
+        pinnedAt: chatTime(chatPrefs.get(conversation.id)?.pinnedAt),
+        lastAt: chatTime(lastActivity(conversation)),
+        render: () => (
+          <ConversationItem
+            key={conversation.id}
+            conversation={conversation}
+            isSelected={false}
+            compactTime
+            pref={chatPrefs.get(conversation.id)}
+            reactions={chatPrefs.get(conversation.id)?.reactions}
+            onClick={() => setView({ kind: 'dm', conversation })}
+            onDelete={() => setView({ kind: 'dm', conversation })}
+            onBlock={() => setView({ kind: 'dm', conversation })}
+          />
+        ),
+      })),
+    ]);
     body = (
       <div data-chat-inbox-dock className="flex h-full min-h-0 flex-col text-white">
         <div data-chat-header className="flex items-center gap-2 border-b border-white/[0.07] px-3 py-2">
@@ -156,52 +216,7 @@ function ChatInboxPanel() {
           </label>
         </div>
         <div data-chat-list-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain [&_[data-chat-list-row]]:px-3 [&_[data-chat-list-row]]:py-2.5">
-          {showPublic && (
-            <button
-              type="button"
-              onClick={() => setView({ kind: 'public' })}
-              data-chat-list-row
-              className="flex w-full items-center gap-3 border-t border-white/[0.07] text-left transition-colors hover:bg-white/[0.04]"
-            >
-              <span data-keep-dark className="flex h-12 w-12 shrink-0 items-center justify-center rounded-avatar bg-black">
-                <img src={dehubLogo} alt="" className="h-8 w-8 object-contain" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5">
-                  <span className="truncate font-semibold text-white">{t('publicChat.title')}</span>
-                  {publicLastLine && <span className="ml-auto shrink-0 text-sm tabular-nums text-zinc-500">{formatTimeAgo(publicLastLine.created_at)}</span>}
-                  {publicUnread > 0 && <UnreadCountChip count={publicUnread} className={publicLastLine ? 'ml-0.5' : 'ml-auto'} />}
-                </span>
-                {publicPreview
-                  ? <span className={`block truncate text-sm text-white ${publicUnread > 0 ? 'font-bold' : 'font-normal'}`}>{publicPreview}</span>
-                  : <span className="block truncate text-sm text-zinc-500">{t('publicChat.subtitle')}</span>}
-              </span>
-            </button>
-          )}
-          {groups.map(chat => (
-            <GroupChatRow
-              key={chat.id}
-              community={chat}
-              pref={chatPrefs.get(roomChatId(chat.id))}
-              summary={roomSummaries[chat.id]}
-              me={walletAddress || ''}
-              reactions={chatPrefs.get(roomChatId(chat.id))?.reactions}
-              onClick={() => setView({ kind: 'room', community: chat })}
-            />
-          ))}
-          {dms.map(conversation => (
-            <ConversationItem
-              key={conversation.id}
-              conversation={conversation}
-              isSelected={false}
-              compactTime
-              pref={chatPrefs.get(conversation.id)}
-              reactions={chatPrefs.get(conversation.id)?.reactions}
-              onClick={() => setView({ kind: 'dm', conversation })}
-              onDelete={() => setView({ kind: 'dm', conversation })}
-              onBlock={() => setView({ kind: 'dm', conversation })}
-            />
-          ))}
+          {rows.map(row => row.render())}
           {isLoading && dms.length === 0 && <div className="h-24"><Spinner /></div>}
           {!isLoading && dms.length === 0 && groups.length === 0 && (
             <p className="px-4 py-8 text-center text-sm text-zinc-500">{t('messages.noConversationsYet')}</p>

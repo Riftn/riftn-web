@@ -133,7 +133,7 @@ import { holdPostLanding, isPostLandingWaiting, onPostLandingBegin, releasePostL
 import { usePersistedFeedFilter, usePersistedContentFilters, clearPersistedFeedFilters } from '@/hooks/use-persisted-feed-filter';
 import { getMediaUrl, getNFTInfo, getCategories } from '@/lib/api/dehub';
 import { useBoostQueue } from '@/hooks/use-superpowers';
-import { useBoostHold } from '@/hooks/use-boost-hold';
+import { useBoostCheck, useBoostHold, useSteadyBoost } from '@/hooks/use-boost-hold';
 import type { DeHubCategory } from '@/lib/api/dehub';
 import { getCuratedCarouselStations, type RadioStation } from '@/lib/api/radio-browser';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls } from '@/lib/media-url';
@@ -1526,7 +1526,10 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // oldest ends everything moves up. A newer boost never pushes an older one out.
   const { data: boostQueue = [], isLoading: isBoostQueueLoading } = useBoostQueue(isDefaultHomeView);
   const liveBoosts = useMemo(() => (isDefaultHomeView ? boostQueue : []), [isDefaultHomeView, boostQueue]);
-  const boostSlot = liveBoosts[0];
+  const boostCheckPending = useBoostCheck(isDefaultHomeView && !pinnedPostId);
+  // Once posts are on screen the top slot stays as it was until a refresh.
+  const postsShown = useRef(false);
+  const boostSlot = useSteadyBoost(liveBoosts, isDefaultHomeView, `${shuffleKey}:${shortsVisit}`, postsShown);
 
   // An explicit ?post= link always wins. Somebody following a shared link came
   // for that post, and quietly showing them an advert instead would be the
@@ -1554,8 +1557,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
 
   // The rest of the queue, placed down the feed three posts apart.
   const queuedBoostIds = useMemo(
-    () => liveBoosts.slice(1).map(b => String(b.tokenId)).filter(id => id !== String(pinnedPostId ?? '')),
-    [liveBoosts, pinnedPostId],
+    () => liveBoosts.map(b => String(b.tokenId)).filter(id => id !== String(boostSlot?.tokenId) && id !== String(pinnedPostId ?? '')),
+    [liveBoosts, boostSlot, pinnedPostId],
   );
   const queuedBoostPosts = useQueries({
     queries: queuedBoostIds.map(id => ({
@@ -2330,7 +2333,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const isLoadingState = !hasQueryData && (isLoading || (pinnedPostId && isPinnedLoading));
   // The first posts wait a moment for the boosted one, so it is there with them
   // instead of dropping in on top and pushing the feed down.
-  const holdForBoost = useBoostHold(!!hasQueryData, !pinnedPostId && (isBoostQueueLoading || (isBoosted && isPinnedLoading)));
+  const holdForBoost = useBoostHold(!!hasQueryData, !pinnedPostId && (boostCheckPending || isBoostQueueLoading || (isBoosted && isPinnedLoading)));
+  useEffect(() => { postsShown.current = !!hasQueryData && !holdForBoost; });
   /** A filter switch owns the column: cold boot still gets card skeletons. */
   const showFilterLoader = filterTransition.active && !isLoadingState;
 

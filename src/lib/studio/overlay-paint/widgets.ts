@@ -135,6 +135,8 @@ export interface Widget {
   onEvent?(event: LiveRoomEvent, now: number): void;
   onRule?(fired: RuleFired, now: number): void;
   paint(box: Box): void;
+  /** What the widget plays over the whole picture, outside its box and over every other widget. */
+  paintOver?(width: number, height: number): void;
 }
 
 const nameOf = (sh: Shared, user: StreamJoinUser | undefined) => user?.displayName || user?.username || sh.t('liveOverlay.someone');
@@ -325,9 +327,18 @@ interface TipItem {
 /** An unconfirmed tip waits this long for its payment when only paid tips are shown, then is dropped. */
 const CONFIRM_WAIT_MS = 120_000;
 
+/** The most gifts waiting their turn over the whole picture. Older ones give way in a flood. */
+const MAX_STAGE_WAITING = 3;
+
 class TipAlert implements Widget {
   private banner = new AlertQueue<CardContent & { durationMs: number }>((item) => item.durationMs);
+  /** The small flying gifts, which stay in the alert's box. */
   private celebrations: Celebration[] = [];
+  /** Every other gift plays over the whole picture, one at a time, as on a viewer's player. */
+  private onStage: Celebration | null = null;
+  private stageWaiting: Celebration[] = [];
+  /** When the gift before the next one ends. */
+  private stageFreeAt = 0;
   private held = new Map<string, { item: TipItem; at: number }>();
   private seq = 0;
   private pose = newPose();
@@ -374,7 +385,7 @@ class TipAlert implements Widget {
     if (amount <= 0) return;
     this.seq += 1;
     const username = item.user.displayName || item.user.username;
-    this.celebrations.push({
+    const celebration: Celebration = {
       id: this.seq,
       tier,
       amount,
@@ -384,7 +395,13 @@ class TipAlert implements Widget {
       message,
       start: now,
       end: now + celebrationLife(tier),
-    });
+    };
+    if (!tier.small) {
+      this.stageWaiting.push(celebration);
+      if (this.stageWaiting.length > MAX_STAGE_WAITING) this.stageWaiting.shift();
+      return;
+    }
+    this.celebrations.push(celebration);
     // The newest plays on top; past two, the oldest goes.
     while (this.celebrations.length > MAX_CELEBRATIONS) this.celebrations.shift();
   }
@@ -401,6 +418,22 @@ class TipAlert implements Widget {
     }
     const slot = this.banner.at(sh.now);
     if (slot) paintCard(sh, box, slot.item, alertPose(slot, sh.now, this.pose));
+  }
+
+  /** A gift plays over the whole picture, not squeezed into the alert's box. */
+  paintOver(width: number, height: number) {
+    const { sh } = this;
+    if (this.onStage && this.onStage.end <= sh.now) this.onStage = null;
+    while (!this.onStage) {
+      const next = this.stageWaiting.shift();
+      if (!next) return;
+      // Its turn starts when it landed, or when the gift ahead of it ends: it plays its full time either way.
+      next.start = Math.max(next.start, this.stageFreeAt);
+      next.end = next.start + celebrationLife(next.tier);
+      this.stageFreeAt = next.end;
+      if (next.end > sh.now) this.onStage = next;
+    }
+    paintCelebration(sh.ctx, this.onStage, 0, 0, width, height, sh.now, sh.unit * 1.5, sh.sprites, sh.images, sh.text, true);
   }
 }
 

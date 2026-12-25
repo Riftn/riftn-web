@@ -17,7 +17,7 @@ import '@/styles/live-overlay.css';
 import { apiCall } from '@/lib/api/dehub/core';
 import type { LiveRoomEvent } from '@/lib/api/dehub/stream-presence';
 import { useVideoPictureRect } from '@/hooks/use-video-picture-rect';
-import { drawOrder, placeWidget, rectFor } from '@/lib/live-overlay/layout';
+import { drawOrder, placeWidget, rectFor, spillsOverPicture } from '@/lib/live-overlay/layout';
 import { isKnownKind, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { OverlayWidget, PublicOverlay } from '@/lib/live-overlay/types';
 import { createOverlayEventBus, OverlayEventContext } from './overlay-events';
@@ -141,8 +141,8 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoRef }: Prop
       <div ref={layerRef} data-live-overlay data-overlay-layer aria-hidden>
         {picture.width > 0 &&
           visible.map((widget) => (
-            <div key={widget.id} data-overlay-widget={widget.kind} style={boxStyle(widget, picture)}>
-              <OverlayWidgetView kind={widget.kind as OverlayKind} settings={widget.settings || {}} streamId={streamId} stats={stats} initialViewers={0} />
+            <div key={widget.id} data-overlay-widget={widget.kind} data-ow-spill={spillsOverPicture(widget) || undefined} style={boxStyle(widget, picture)}>
+              <OverlayWidgetView kind={widget.kind as OverlayKind} settings={widget.settings || {}} streamId={streamId} stats={stats} initialViewers={0} rect={rectFor(widget, picture.portrait)} />
             </div>
           ))}
       </div>
