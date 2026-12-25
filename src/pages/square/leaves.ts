@@ -1,0 +1,43 @@
+import * as T from 'three';
+import { ground } from './ground';
+import { haze, type Lights } from './light';
+import { shine } from './stone';
+import type { Corner } from './wire';
+
+/**
+ * Leaves that came down before you did: thin in the middle of the square, thick
+ * along the kerb and under the trees. Each is a small folded shape of its own,
+ * which costs a graphics card far less than painting them into the stones.
+ */
+export function fallenLeaves(light: Lights, corners: Corner[], { fallen, field, fine }: { fallen: { value: T.Texture }; field: { value: T.Vector4 }; fine: boolean }) {
+  let seed = 7; const roll = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const wanted = fine ? 15000 : 5000, spots: number[] = [], kinds: number[] = [], clump = (x: number, z: number) => 0.5 + 0.5 * Math.sin(x * 0.61 + Math.sin(z * 0.43) * 2) * Math.sin(z * 0.53 + Math.sin(x * 0.37) * 2.2);
+  for (let i = 0; i < wanted * 60 && spots.length < wanted * 4; i++) {
+    const a = roll() * Math.PI * 2, out = Math.sqrt(roll()) * 1.3, x = Math.sin(a) * ground.rx * out, z = ground.z + Math.cos(a) * ground.rz * out, edge = T.MathUtils.smoothstep(out, 0.5, 1.02);
+    if (roll() > (0.035 + edge ** 4 * (out > 1.02 ? Math.max(0.12, 0.55 - (out - 1.02) * 2) : 0.95)) * (0.15 + 0.85 * clump(x, z) ** 2) || z < -42 && Math.abs(x) < 26 || corners.some(corner => Math.hypot(corner.x - x, corner.z - z) < 3.1 * corner.s)) continue;
+    spots.push(x, out > 1.03 ? 0.17 : 0.008, z, roll() * Math.PI * 2); kinds.push(0.05 + roll() * 0.045, roll(), roll());
+  }
+  const shape = new T.InstancedBufferGeometry(), many = light.places.length, count = spots.length / 4;
+  // Along the rib from tip to stalk, then the two sides, which have curled up as they dried.
+  shape.setAttribute('position', new T.Float32BufferAttribute([0, 0.34, 1, 0, 0.02, 0.3, 0, 0, -0.45, 0, 0.12, -1.15, 0.44, 0.2, 0.32, 0.36, 0.24, -0.42, -0.44, 0.2, 0.32, -0.36, 0.24, -0.42], 3));
+  shape.setIndex([0, 4, 1, 4, 5, 1, 1, 5, 2, 5, 3, 2, 0, 1, 6, 6, 1, 7, 1, 2, 7, 7, 2, 3]);
+  shape.setAttribute('spot', new T.InstancedBufferAttribute(new Float32Array(spots), 4)); shape.setAttribute('kind', new T.InstancedBufferAttribute(new Float32Array(kinds), 3)); shape.instanceCount = count;
+  const mesh = new T.Mesh(shape, new T.ShaderMaterial({
+    uniforms: { fallen, field, places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches } }, side: T.DoubleSide,
+    vertexShader: `
+      uniform sampler2D fallen; uniform vec4 field; uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; attribute vec4 spot; attribute vec3 kind; varying vec3 vTone; varying float vRib; ${haze} ${shine}
+      void main() {
+        float away = distance(cameraPosition, spot.xyz); if (away > ${fine ? '46.' : '30.'}) { gl_Position = vec4(2., 2., 2., 1.); return; }
+        float c = cos(spot.w), s = sin(spot.w), size = kind.x * smoothstep(${fine ? '46., 30.' : '30., 18.'}, away); vec3 p = position * vec3(1., .25 + 1.3 * kind.y, 1.); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
+        vec3 at = turn * p * size + spot.xyz, n = normalize(turn * vec3(-position.x * 1.9, 1., -position.z * .35)), light = texture2D(fallen, (spot.xz - field.xy) / field.zw).rgb; light *= light * 2.2; light *= .75 + .5 * n.y;
+        for (int i = 0; i < ${many}; i++) { vec3 to = places[i].xyz - at; float d = length(to), r = d / reaches[i]; if (r < 4.5 && places[i].w > .01) light += tints[i] * places[i].w * 1.9 / (1. + r * r * 3.) * (1. - r / 4.5) * max(dot(n, to / d), 0.); }
+        vTone = hazy(mix(mix(vec3(.4, .15, .03), vec3(.5, .33, .06), kind.z), vec3(.2, .09, .03), step(.78, kind.y)) * (.55 + .7 * fract(kind.z * 7.)) * (light + vec3(.018, .02, .035)), away); vRib = position.x; gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
+      }`,
+    fragmentShader: `varying vec3 vTone; varying float vRib;
+      void main() { gl_FragColor = vec4(vTone * (1. - .4 * smoothstep(.07, .02, abs(vRib))), 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+  mesh.frustumCulled = false; return mesh;
+}
