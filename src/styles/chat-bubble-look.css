@@ -1,0 +1,39 @@
+/* Private and community chat bubbles in Public Chat's look: your own lines on
+   a soft filled card with a hairline edge, theirs on the hairline alone, the
+   same 14px corners. Left/right placement stays. Colourful keeps its own
+   chat dress (colourful-chat.css). A per-chat Bubble colour
+   (lib/chat-bubble-color) arrives as --chat-bubble-me / --chat-bubble-me-ink
+   on the chat and recolours only your own bubbles. Phones' list rules
+   (messages-phone-list.css) sit one step below these. */
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble] {
+  border: 0 !important;
+  border-radius: 14px !important;
+}
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='me'] {
+  background: var(--chat-bubble-me, rgb(255 255 255 / 0.08)) !important;
+  box-shadow: inset 0 0 0 1px var(--chat-bubble-me, rgb(255 255 255 / 0.08));
+  color: var(--chat-bubble-me-ink, #fff) !important;
+}
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='them'] {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  color: #f4f4f5 !important;
+}
+html:is([data-theme='light'], [data-system-tone='light']):not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='me'] {
+  background: var(--chat-bubble-me, rgb(9 9 11 / 0.05)) !important;
+  box-shadow: inset 0 0 0 1px var(--chat-bubble-me, rgb(9 9 11 / 0.06));
+  color: var(--chat-bubble-me-ink, #0b0b0c) !important;
+}
+html:is([data-theme='light'], [data-system-tone='light']):not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='them'] {
+  box-shadow: inset 0 0 0 1px rgb(9 9 11 / 0.12);
+  color: #0b0b0c !important;
+}
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble] :is(p, span, div):not([data-dm-bubble-keep]) { color: inherit !important; }
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble] a { color: inherit !important; text-decoration: underline; }
+/* Back-to-back bubbles from one side hug; the last of a run keeps a small tail corner. */
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='me']:not([data-dm-bubble-first]) { border-top-right-radius: 6px !important; }
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='me']:not([data-dm-bubble-last]) { border-bottom-right-radius: 6px !important; }
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='them']:not([data-dm-bubble-first]) { border-top-left-radius: 6px !important; }
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='them']:not([data-dm-bubble-last]) { border-bottom-left-radius: 6px !important; }
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='me'][data-dm-bubble-last] { border-bottom-right-radius: 4px !important; }
+html:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dm-bubble='them'][data-dm-bubble-last] { border-bottom-left-radius: 4px !important; }
