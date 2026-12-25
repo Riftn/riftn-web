@@ -22,13 +22,23 @@ export function BuyIcon({ method }: { method: BuyMethod }) {
   </span>;
 }
 
-export function BuyShortcuts({ onCrypto, onPeer }: { onCrypto?: () => void; onPeer: (method: PeerRoute) => void }) {
+/** A method's name as its button says it. */
+export function useBuyMethodName() {
+  const { t } = useTranslation();
+  return (method: BuyMethod) => method === 'crypto' ? t('peerBuy.crypto') :
+    method === 'EUR' ? t('peerBuy.euro') : isFiat(method) ? method : platforms[method];
+}
+
+export function BuyShortcuts({ onCrypto, onPeer, onBack }: { onCrypto?: () => void; onPeer: (method: PeerRoute) => void; onBack?: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const { t } = useTranslation();
+  const name = useBuyMethodName();
   const heading = onCrypto ? t('tokenPacks.payWith') : t('peerBuy.title');
   return <div className="buy-shortcuts pt-1">
     <div className="flex min-h-11 items-center justify-between gap-3">
-      <h2 className="font-semibold">{heading}</h2>
+      {onBack ? <button type="button" onClick={onBack} className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+        <ArrowLeft size={17} className="rtl:rotate-180" />{heading}
+      </button> : <h2 className="font-semibold">{heading}</h2>}
       <button type="button" aria-expanded={expanded} className="flex min-h-11 items-center gap-1 text-sm opacity-80 hover:opacity-100"
         onClick={() => setExpanded(!expanded)}>
         {expanded ? <><ArrowLeft size={15} />{t('peerBuy.back')}</> : <>{t('peerBuy.all')}<ChevronRight size={15} /></>}
@@ -40,7 +50,7 @@ export function BuyShortcuts({ onCrypto, onPeer }: { onCrypto?: () => void; onPe
           onClick={() => method === 'crypto' ? onCrypto?.() : onPeer(method)}
           className="flex min-w-0 flex-col items-center gap-2 rounded-xl py-2 text-center text-[13px] font-semibold hover:bg-white/10 active:bg-white/15">
           <span className="block size-11"><BuyIcon method={method} /></span>
-          <span className="max-w-full break-words">{method === 'crypto' ? t('peerBuy.crypto') : method === 'EUR' ? t('peerBuy.euro') : isFiat(method) ? method : platforms[method]}</span>
+          <span className="max-w-full break-words">{name(method)}</span>
         </button>
       )}
     </div>

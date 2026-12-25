@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BuyIcon, BuyShortcuts } from './BuyShortcuts';
+import { BuyIcon, BuyShortcuts, useBuyMethodName } from './BuyShortcuts';
+import { lastBuyMethod, rememberBuyMethod, type BuyMethod } from './buyMethods';
 import { PackCurrency } from './PackCurrency';
 import { PeerCheckout } from './PeerCheckout';
 import { platforms } from './peerIdentityApi';
@@ -18,11 +19,42 @@ function localCurrency() {
   } catch { return 'USD'; }
 }
 
-export function PeerEstimate({ onCrypto, usd, children }: { onCrypto?: () => void; usd?: number; children?: ReactNode }) {
+/** What the pack picker needs to hand over to payment. */
+export type PackPay = {
+  /** The method used last time, already worded, or null on a first purchase. */
+  method: string | null;
+  /** Open the list of ways to pay. */
+  choose: () => void;
+  /** Go to payment: the last method, or the list when there is none. */
+  buy: () => void;
+};
+
+type Props = {
+  onCrypto?: () => void;
+  usd?: number;
+  children?: ReactNode;
+  /** The pack picker, shown first. Payment then takes its place. */
+  packs?: (pay: PackPay) => ReactNode;
+  /** Open on the list of ways to pay, for a buyer coming back from one. */
+  startOnMethods?: boolean;
+  /** Called when the buyer is back on the pack picker. */
+  onPacks?: () => void;
+};
+
+export function PeerEstimate({ onCrypto, usd, children, packs, startOnMethods = false, onPacks }: Props) {
   const { t, i18n } = useTranslation();
   const tokens = Math.round((usd ?? 5) * 1000);
   const rates = usePackRates(localCurrency(), tokens);
   const checkout = usePackCheckout(tokens);
+  const [choosing, setChoosing] = useState(startOnMethods);
+  const name = useBuyMethodName();
+  const last = lastBuyMethod();
+  function pick(method: BuyMethod) {
+    rememberBuyMethod(method);
+    setChoosing(true);
+    if (method === 'crypto') onCrypto?.();
+    else rates.open(method);
+  }
   const { state, chosen, currency, other, showOther } = rates;
   const { options, busy, start, status } = checkout;
   const card = usd && options?.packs.includes(tokens) ? options.card : null;
@@ -62,8 +94,13 @@ export function PeerEstimate({ onCrypto, usd, children }: { onCrypto?: () => voi
       {status.data?.state !== 'credited' && status.data?.state !== 'cancelled' &&
         <button className="pack-submit" type="button" disabled={status.isFetching} onClick={() => void status.refetch()}>{t('packPay.check')}</button>}
       <button type="button" className="block min-h-11" onClick={checkout.dismiss}>{t('peerBuy.back')}</button>
-    </div> : !rates.active ? <>
-      <BuyShortcuts onCrypto={onCrypto} onPeer={rates.open} />
+    </div> : packs && !choosing && !rates.active ? packs({
+      method: last && name(last),
+      choose: () => setChoosing(true),
+      buy: () => last ? pick(last) : setChoosing(true),
+    }) : !rates.active ? <>
+      <BuyShortcuts onCrypto={onCrypto && (() => pick('crypto'))} onPeer={pick}
+        onBack={packs && (() => { setChoosing(false); onPacks?.(); })} />
       {cardButton}{children}
     </> : <fieldset disabled={busy} className="min-w-0 space-y-3">
       <div className="flex items-center justify-between gap-3">

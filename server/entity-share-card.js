@@ -1,6 +1,7 @@
 /**
  * Monolith share cards for the pages that had no picture of their own: an
- * event with no cover, a community with no avatar or banner, a clip with no
+ * event with no cover, a community (drawn with its own avatar or banner when
+ * it has one), a clip with no
  * poster, a DEX token with no logo, and a co-stream guest invite. Each one
  * used to unfurl as the plain brand card.
  *
@@ -12,7 +13,7 @@
 import { buildEventCover } from '../src/lib/event-cover.ts';
 import { M, ctaPill, monolithFrame, statRow, textLines, textWidth, wrapBold, wrapPostText } from './post-share-card.js';
 
-export const ENTITY_CARD_VERSION = 'v2';
+export const ENTITY_CARD_VERSION = 'v3';
 export const ENTITY_KINDS = ['event', 'community', 'clip', 'dex', 'costream'];
 const ORIGIN = 'https://riftn.com';
 
@@ -46,6 +47,16 @@ export function entityCardAssets(kind, row) {
     art: `/brand-kit/icons/${event?.hero || ENTITY_ART[kind]}.png`,
     backdrop: `/brand-kit/bg/${event?.background || 'bg-12'}.jpg`,
   };
+}
+
+const COMMUNITY_MEDIA = 'https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/public/community-media/';
+
+/** The uploaded picture a community's card shows: its avatar, otherwise its banner. */
+export function entityCardPicture(kind, row) {
+  if (kind !== 'community' || !row || row.is_private) return null;
+  const own = (url) => String(url || '').startsWith(COMMUNITY_MEDIA) && !/\.\.|%2e|[\\\s]/i.test(url) ? String(url) : '';
+  const avatar = own(row.avatar_url), url = avatar || own(row.banner_url);
+  return url ? { url, wide: !avatar } : null;
 }
 
 /** What a row says on its card; null when the row cannot have one. */
@@ -98,7 +109,7 @@ export function entityCardProps(kind, row) {
 /** The anon-readable row each kind is drawn from. */
 export function entityQuery(kind, id) {
   if (kind === 'event' && /^\d{1,9}$/.test(id)) return `community_events?event_number=eq.${id}&select=*&limit=1`;
-  if (kind === 'community' && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(id)) return `communities?slug=eq.${encodeURIComponent(id)}&select=name,slug,description,member_count,is_private&limit=1`;
+  if (kind === 'community' && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(id)) return `communities?slug=eq.${encodeURIComponent(id)}&select=name,slug,description,member_count,is_private,avatar_url,banner_url&limit=1`;
   if (kind === 'clip' && /^\d{1,15}$/.test(id)) return `live_clips?short_id=eq.${id}&status=eq.posted&select=short_id,title,stream_title,streamer_username,clipper_username,kind&limit=1`;
   if (kind === 'costream' && /^[0-9a-f-]{36}$/i.test(id)) return `live_costreams?id=eq.${id}&select=id,host_username,status&limit=1`;
   const dex = kind === 'dex' && id.match(/^(base|ethereum|robinhood|solana)~(0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$/);
@@ -106,25 +117,36 @@ export function entityQuery(kind, id) {
   return null;
 }
 
-/** The card itself. `images` holds data URIs: logo, backdrop and art (any may be missing). */
+/** An uploaded picture in its frame, clear of the button under it. */
+function picturePlate(picture, wide) {
+  const box = wide ? { x: 676, y: 150, w: 460, h: 259 } : { x: 736, y: 72, w: 400, h: 400 };
+  const rect = `x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="36"`;
+  return `<g data-picture=""><defs><clipPath id="plate"><rect ${rect}/></clipPath></defs><rect ${rect} fill="#25262c"/><image xlink:href="${picture}" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#plate)"/><rect ${rect} fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"/></g>`;
+}
+
+/** The card itself. `images` holds data URIs: logo, backdrop, art and picture (any may be missing). */
 export function renderEntityCardSvg(props, images = {}) {
-  const size = props.title.length > 40 ? 60 : props.title.length > 20 ? 76 : 96;
-  const lines = wrapBold(props.title, size, 620, 3);
+  const copy = images.picture ? 560 : 620;
+  const wanted = props.title.length > 40 ? 60 : props.title.length > 20 ? 76 : 96;
+  // A long word is drawn smaller before it is broken in two.
+  const words = props.title.split(' ').filter(Boolean);
+  const size = [wanted, 84, 76, 68, 60, 52].find((s) => s <= wanted && words.every((word) => wrapBold(word, s, copy, 2).length < 2)) || 52;
+  const lines = wrapBold(props.title, size, copy, 3);
   const step = Math.ceil(size * 1.02);
-  const sub = props.sub ? wrapPostText(props.sub, 30, 620, 2) : [];
+  const sub = props.sub ? wrapPostText(props.sub, 30, copy, 2) : [];
   const subTop = M.bottom - (sub.length ? (sub.length - 1) * 38 : 0);
   const titleBottom = sub.length ? subTop - 54 : M.bottom;
   const titleY = titleBottom - (lines.length - 1) * step;
   const back = `${images.backdrop ? `<image xlink:href="${images.backdrop}" width="1200" height="630" preserveAspectRatio="xMidYMid slice" opacity=".6"/>` : ''}
-  ${images.art ? `<image data-art="" xlink:href="${images.art}" x="700" y="44" width="450" height="450" preserveAspectRatio="xMidYMid meet"/>` : ''}`;
+  ${images.picture ? picturePlate(images.picture, images.wide) : images.art ? `<image data-art="" xlink:href="${images.art}" x="700" y="44" width="450" height="450" preserveAspectRatio="xMidYMid meet"/>` : ''}`;
   const stats = props.stats.filter(([value]) => count(value) > 0);
   const path = wrapBold(props.path, 22, 500, 1)[0] || '';
   const row = statRow(stats, M.x + Math.ceil(textWidth(path, 22) * 1.07) + 36, M.footY);
   const label = stats.length && props.statLabel ? `<text x="${row.end + 10}" y="${M.footY + 4}" font-size="22" fill="#d2d3da">${escape(props.statLabel)}</text>` : '';
   return `${monolithFrame({ backdrop: back, scrim: false, logo: images.logo, tag: props.live ? 'LIVE' : '', live: !!props.live })}
   <g font-family="Manrope" font-weight="500" data-entity="">
-    ${textLines(lines, M.x, titleY, size, step, '#f6f6f8', 700, ' letter-spacing="-2"')}
-    ${sub.length ? textLines(sub, M.x, subTop, 30, 38, '#d2d3da') : ''}
+    ${textLines(lines, M.x, titleY, size, step, '#ffffff', 700, ' letter-spacing="-2"', copy)}
+    ${sub.length ? textLines(sub, M.x, subTop, 30, 38, '#d2d3da', 500, '', copy) : ''}
     <text x="${M.x}" y="${M.footY + 4}" font-size="22" font-weight="700" fill="#ffffff">${escape(path)}</text>
     ${row.svg}${label}
     ${ctaPill(props.cta, M.footY)}

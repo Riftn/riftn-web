@@ -23,7 +23,7 @@ export async function loadAssets(env) {
 
 let arabicFonts;
 /** The Arabic letters, read only for a card that needs them. */
-async function loadArabicFonts(env, ...texts) {
+export async function loadArabicFonts(env, ...texts) {
   if (!needsArabicFont(...texts)) return [];
   if (!arabicFonts) arabicFonts = Promise.all(['500', '700'].map(async (weight) => {
     const response = await env.ASSETS.fetch(new Request(`https://riftn.com/brand-kit/font/noto-arabic-${weight}.ttf`));
@@ -53,7 +53,7 @@ export async function loadCdnImage(url, { folder, limit, timeout, resize }) {
   } catch { return ''; }
 }
 
-async function readImage(href, { limit, timeout, cf }) {
+export async function readImage(href, { limit, timeout, cf }) {
   try {
     // Workers supports manual/follow, not redirect:error. Reject redirects
     // through response.ok so an avatar cannot move the request to another host.

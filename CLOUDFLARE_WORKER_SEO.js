@@ -145,6 +145,40 @@ async function noindexShell(resp) {
   return out;
 }
 
+/**
+ * What a search engine gets in place of the app shell on a screen that is
+ * under a noindex anyway (messages, wallet, settings). Bing keeps the shell and
+ * renders it hours later, when the release it came from is gone, so every
+ * script it names answers 404: most of the crawl errors it listed for the site.
+ * This page loads nothing.
+ */
+function appScreenHtml(pathname) {
+  const segment = pathname.replace(/^\/app(?=\/|$)/, '').split('/')[1] || '';
+  // Only a plain word: an id or a wallet address is nobody's page title.
+  const name = /^[a-z]+(?:-[a-z]+)*$/.test(segment) && segment.length <= 30
+    ? segment.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())
+    : 'Home';
+  const canonicalUrl = `${APP_URL}${pathname.replace(/\/+$/, '') || '/'}`;
+  const title = `${name}: a screen inside the Riftn app`;
+  const description = `${name} opens inside the Riftn app, on the web and on your phone. To look around without an account, start with Explore, the guides or the docs.`;
+  return entityHtml({
+    canonicalUrl,
+    title,
+    description,
+    image: shareImage('fallback'),
+    noindex: true,
+    heading: title,
+    breadcrumb: `<a href="${APP_URL}">Riftn</a>`,
+    bodyHtml: `<p>${escHtml(description)}</p>
+<ul>
+<li><a href="${APP_URL}/explore">Explore</a></li>
+<li><a href="${APP_URL}/guides">Guides</a></li>
+<li><a href="${APP_URL}/docs">Docs</a></li>
+</ul>`,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonicalUrl },
+  });
+}
+
 const SUPABASE_FN_BASE = 'https://aigxuutjaqsywioxjefr.supabase.co/functions/v1';
 const SUPABASE_FUNCTION_URL = `${SUPABASE_FN_BASE}/ssr-seo`;
 const APP_URL = 'https://riftn.com';
@@ -5982,6 +6016,23 @@ export function appHref(url) {
   return `${url}${url.includes('?') ? '&' : '?'}${APP_ESCAPE_PARAM}=1`;
 }
 
+/**
+ * The same links without the escape, for search engines. robots.txt keeps them
+ * out of every `?app=1` address, so each "Open on Riftn" button was one more
+ * page Bing listed as blocked. Nobody is reading these copies to press it.
+ */
+export function withoutAppEscape(html) {
+  return html.replace(/(\shref=")([^"]*)"/gi, (whole, attr, href) => {
+    const at = href.search(/[?#]/);
+    if (at < 0 || href[at] === '#') return whole;
+    const [, query, hash] = href.slice(at + 1).match(/^([^#]*)(.*)$/s);
+    const parts = query.split(/&amp;|&/);
+    const kept = parts.filter((part) => part !== `${APP_ESCAPE_PARAM}=1`);
+    if (kept.length === parts.length) return whole;
+    return `${attr}${href.slice(0, at)}${kept.length ? `?${kept.join('&amp;')}` : ''}${hash}"`;
+  });
+}
+
 // Static marketing/app routes that need per-route OG meta (bots only).
 // Kept in sync with the STATIC_ROUTES map inside supabase/functions/ssr-seo.
 const SSR_STATIC_ROUTES = new Set([
@@ -9162,7 +9213,7 @@ async function handleRequest(request, env, ctx) {
   }
   // Monolith cards for events, communities, clips, DEX tokens and co-stream
   // invites that have no picture of their own (server/entity-share-card.js).
-  const entityCard = pathname.match(/^\/_og\/(event|community|clip|dex|costream)\/v[12]\/([A-Za-z0-9_~%-]{1,120})\.png$/);
+  const entityCard = pathname.match(/^\/_og\/(event|community|clip|dex|costream)\/v[1-3]\/([A-Za-z0-9_~%-]{1,120})\.png$/);
   if (entityCard) {
     const { handleEntityShareImage } = await import('./server/entity-share-image.js');
     let id = entityCard[2];
@@ -9240,9 +9291,25 @@ async function handleRequest(request, env, ctx) {
     }));
   }
 
-  if (!shouldServeSSR(pathname)) {
-    return noindexShell(await guardNext());
-  }
+  const appScreen = async () => {
+    const shell = await noindexShell(await guardNext());
+    const isPage = shell.status === 200 && (shell.headers.get('Content-Type') || '').toLowerCase().startsWith('text/html');
+    if (!isPage) return shell;
+    if (!isSearchBotUa(request.headers.get('User-Agent') || '')) {
+      shell.headers.append('Vary', 'User-Agent');
+      return shell;
+    }
+    return guard(new Response(appScreenHtml(pathname), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'Vary': 'User-Agent',
+        'X-Robots-Tag': 'noindex, follow',
+      },
+    }));
+  };
+  if (!shouldServeSSR(pathname)) return appScreen();
 
   // A profile deep path, /<user>/<anything>. The SPA has no such route (it
   // renders Not Found) and crawlers were served the profile under a canonical,
@@ -9550,9 +9617,7 @@ async function handleRequest(request, env, ctx) {
         headers: blogHeaders,
       }));
     }
-    if (DOCS_COMING_SOON.has(route)) {
-      return noindexShell(await guardNext());
-    }
+    if (DOCS_COMING_SOON.has(route)) return appScreen();
     // Unknown docs subpage: previously fell through to the SPA shell, which
     // answered 200 with homepage meta — a soft-404 that let any typo'd URL mint
     // another homepage duplicate (Google indexed /docs/quick-start this way).
@@ -10380,6 +10445,7 @@ async function handleRequest(request, env, ctx) {
     // and test or empty ones are thin — the same gate as stores and events.
     // The fn's HTML says neither, so one row read decides. A failed read
     // leaves the page as it was.
+    let communityRow = null;
     const communitySlug = (ssrPath.match(/^\/app\/communities\/([^/?#]+)/) || [])[1];
     if (communitySlug) {
       html = fixCommunityPossessive(html);
@@ -10388,6 +10454,7 @@ async function handleRequest(request, env, ctx) {
       const community = await supabaseRow(
         `communities?slug=eq.${encodeURIComponent(slug)}&select=name,description,avatar_url,banner_url,is_private&limit=1`,
       );
+      communityRow = community;
       if (
         community &&
         (community.is_private ||
@@ -10422,13 +10489,15 @@ async function handleRequest(request, env, ctx) {
       const verifiedLinks = [verifiedGithubUrl(profileShareAccount)].filter(Boolean);
       html = rewriteJsonLd(html, (ld) => profilePageLd(ld, proxiedHandle, verifiedLinks));
     } else if (proxiedCommunity) {
-      html = cardProxiedImage(rewriteJsonLd(html, communityPageLd));
-      // No avatar or banner: the community's own Monolith card, not the brand one.
-      const ownSlug = (ssrPath.match(/^\/app\/communities\/([^/?#]+)/) || [])[1];
-      if (ownSlug && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(ownSlug)) {
+      // A public community shares its own card: name, size and picture. The bare
+      // avatar sat between two black bars, and with none only the logo showed.
+      // A private one, or a failed read, keeps the page's own picture.
+      const ownSlug = communitySlug || '';
+      if (communityRow && !communityRow.is_private && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(ownSlug)) {
         const card = entityShareImageUrl('community', ownSlug);
-        html = html.replace(/(<meta (?:property="og:image(?::secure_url)?"|name="twitter:image") content=")https:\/\/riftn\.com\/og\/riftn-share\.png(")/g, (_, a, b) => `${a}${card}${b}`);
+        html = html.replace(/(<meta (?:property="og:image(?::secure_url)?"|name="twitter:image") content=")[^"]*(">)/g, (_, a, b) => `${a}${card}${b}`);
       }
+      html = cardProxiedImage(rewriteJsonLd(html, communityPageLd));
     }
 
 
@@ -10703,12 +10772,14 @@ export default {
       headers.set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
       if (!headers.has('X-Frame-Options')) headers.set('X-Frame-Options', 'SAMEORIGIN');
     }
-    if (twitter && request.method === 'GET' && response.status === 200 && !/^\/(?:api|_api|_sb|auth)\//.test(url.pathname)) {
+    const searchBot = isSearchBotUa(request.headers.get('User-Agent') || '');
+    if ((twitter || searchBot) && request.method === 'GET' && response.status === 200 && !/^\/(?:api|_api|_sb|auth)\//.test(url.pathname)) {
       headers.delete('content-length');
       headers.delete('content-encoding');
       headers.delete('etag');
       if (!/user-agent/i.test(headers.get('vary') || '')) headers.append('Vary', 'User-Agent');
-      return new Response(xCardHead(await response.text(), url), { headers });
+      const html = await response.text();
+      return new Response(twitter ? xCardHead(html, url) : withoutAppEscape(html), { headers });
     }
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },

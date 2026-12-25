@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
-import { entityCardAssets, entityCardProps, entityQuery, entityShareImageUrl, renderEntityCardSvg } from './entity-share-card.js';
+import { entityCardAssets, entityCardPicture, entityCardProps, entityQuery, entityShareImageUrl, renderEntityCardSvg } from './entity-share-card.js';
 
 
 const rows = {
@@ -28,7 +28,7 @@ test('ids are checked before any query is built', () => {
   for (const [kind, id] of [['event', '1;drop'], ['community', '../x'], ['clip', 'abc'], ['costream', 'not-a-uuid'], ['dex', 'base~0x12'], ['other', '1']]) {
     assert.equal(entityQuery(kind, id), null, `${kind}/${id}`);
   }
-  assert.equal(entityShareImageUrl('dex', 'base~0xab'), 'https://riftn.com/_og/dex/v2/base~0xab.png');
+  assert.equal(entityShareImageUrl('dex', 'base~0xab'), 'https://riftn.com/_og/dex/v3/base~0xab.png');
 });
 
 test('renders every kind as a 1200 by 630 PNG with escaped text', async () => {
@@ -55,4 +55,21 @@ test('renders every kind as a 1200 by 630 PNG with escaped text', async () => {
 test('emoji the card fonts cannot draw are left out', async () => {
   const { wrapPostText } = await import('./post-share-card.js');
   assert.deepEqual(wrapPostText('fight like real men 🥊🇬🇧 now 👍🏽 ©', 26, 720, 2), ['fight like real men now ©']);
+});
+
+test('a community card shows its own avatar, then its banner, and never a private or outside picture', () => {
+  const media = 'https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/public/community-media/synth-lab/';
+  const row = { ...rows.community, avatar_url: `${media}avatar.png`, banner_url: `${media}banner.png` };
+  assert.deepEqual(entityCardPicture('community', row), { url: `${media}avatar.png`, wide: false });
+  assert.deepEqual(entityCardPicture('community', { ...row, avatar_url: '' }), { url: `${media}banner.png`, wide: true });
+  assert.equal(entityCardPicture('community', { ...row, is_private: true }), null);
+  assert.equal(entityCardPicture('community', { avatar_url: 'https://example.com/a.png' }), null);
+  assert.equal(entityCardPicture('community', { avatar_url: `${media}../../private/a.png` }), null);
+  const svg = renderEntityCardSvg(entityCardProps('community', row), { art: 'data:art', picture: 'data:own' });
+  assert.ok(svg.includes('data:own') && !svg.includes('data:art'));
+});
+
+test('a long one-word name is drawn smaller, not broken in two', () => {
+  const svg = renderEntityCardSvg(entityCardProps('community', { ...rows.community, name: 'MOTIVACION' }), { picture: 'data:own' });
+  assert.ok(svg.includes('MOTIVACION'));
 });
