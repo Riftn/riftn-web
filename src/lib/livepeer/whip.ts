@@ -26,6 +26,7 @@ import { paceDisplayFrames, type DisplayFramePacer } from './display-frame-pacer
 import { displaySurfaceOf } from './display-capture';
 import { encodingForTrack } from './capture-card';
 import { ICE_SERVERS, waitForIceGathering, resolveSessionResource } from './ice';
+import { voiceLevel } from './voice-level';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 const logger = createLogger('WHIP');
@@ -93,6 +94,8 @@ export interface WhipSession {
    * capture it is fed from. Null when the video is not a screen share.
    */
   pacedVideo?: () => { source: MediaStreamTrack; track: MediaStreamTrack } | null;
+  /** How loud the microphone on it is right now, from nought to one. */
+  loudness?: () => Promise<number>;
 }
 
 /**
@@ -583,7 +586,7 @@ export async function publishToWhip({
     logger.info('WHIP negotiation complete', { hasResource: !!resourceUrl });
     await tuneVideoSender(transceivers.video?.sender, videoTrack, videoEncoding);
 
-    return { stop, replaceTrack, syncVideoEnabled, pacedVideo };
+    return { stop, replaceTrack, syncVideoEnabled, pacedVideo, loudness: () => voiceLevel(transceivers.audio?.sender) };
   } catch (error) {
     // Never leak a half-open peer connection or a live server-side session.
     await stop();

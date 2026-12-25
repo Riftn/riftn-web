@@ -15,7 +15,7 @@ const TALL = 6.3, WIDE = TALL * 2 / 3, BASE = 0.55;
 const person = (tint: string) => new T.ShaderMaterial({
   transparent: true, depthWrite: false, side: T.DoubleSide, premultipliedAlpha: true,
   blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendEquation: T.AddEquation,
-  uniforms: { map: { value: null }, tint: { value: new T.Color(tint) }, time: { value: 0 }, power: { value: 0 }, relief: { value: 0 }, film: { value: 0 } },
+  uniforms: { map: { value: null }, tint: { value: new T.Color(tint) }, time: { value: 0 }, power: { value: 0 }, relief: { value: 0 }, film: { value: 0 }, loud: { value: 0 } },
   vertexShader: `
     uniform sampler2D map; uniform float relief; varying vec2 u; varying vec3 n, v;
     float solid(vec2 p) { return texture2D(map, vec2(.5 + clamp(p.x, .004, .996) * .5, clamp(p.y, .004, .996))).r; }
@@ -27,7 +27,7 @@ const person = (tint: string) => new T.ShaderMaterial({
       vec4 q = modelViewMatrix * vec4(p, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q;
     }`,
   fragmentShader: `
-    uniform sampler2D map; uniform vec3 tint; uniform float time, power, film; varying vec2 u; varying vec3 n, v; ${noise} ${near}
+    uniform sampler2D map; uniform vec3 tint; uniform float time, power, film, loud; varying vec2 u; varying vec3 n, v; ${noise} ${near}
     // A still is turned into light values as it is read. A video is not, so that is done here.
     vec3 light(vec2 p) { vec3 c = texture2D(map, p).rgb; return film > .5 ? pow(max(c, 0.), vec3(2.2)) : c; }
     float who(vec2 p) { return p.x < .004 || p.x > .996 || p.y < 0. || p.y > .999 ? 0. : pow(max(light(vec2(.5 + p.x * .5, p.y)).r, 0.), .4545); }
@@ -45,13 +45,13 @@ const person = (tint: string) => new T.ShaderMaterial({
       float fineness = 1. / (1. + sq(fwidth(u.y) * 330.)), scan = 1. - .16 * fineness * (.5 - .5 * sin(u.y * 900. - time * 9.)), sweep = exp(-sq((fract(time * .16) * 1.4 - .2 - u.y) * 16.));
       vec2 r = vec2(.012, .008); float around = (who(p + vec2(r.x, 0.)) + who(p - vec2(r.x, 0.)) + who(p + vec2(0., r.y)) + who(p - vec2(0., r.y))) * .25, rim = m * smoothstep(.02, .6, 1. - around);
       c = pow(c, vec3(.82)); l = pow(max(l, 0.), .82);
-      vec3 col = mix(c, tint * (l * 1.2 + .03), .2) * 1.22 * scan + tint * (rim * 1.1 + sweep * .14 + .045);
+      vec3 col = mix(c, tint * (l * 1.2 + .03), .2) * 1.22 * scan + tint * (rim * (1.1 + loud * .9) + sweep * .14 + .045);
       // From behind there is no face to see: a body of light in the corner's own colour, brightest at the edge.
       if (!gl_FrontFacing) col = tint * (pow(l, .7) * .42 + .1 + rim * 1.5 + sweep * .3) * scan;
       float a = m * on; col += tint * (1. - on) * on * 3.;
       // The air beside them glows a little.
       float air = 0.; for (int i = 0; i < 8; i++) { float t = float(i) * .785 + .3; air += who(p + vec2(cos(t) * .05, sin(t) * .034) * (i % 2 == 0 ? 1. : .5)); }
-      vec3 glow = tint * air * .125 * (1. - m) * .5 * smoothstep(0., .3, u.y) * smoothstep(0., .08, min(min(u.x, 1. - u.x), 1. - u.y)) * power;
+      vec3 glow = tint * air * .125 * (1. - m) * (.5 + loud * .55) * smoothstep(0., .3, u.y) * smoothstep(0., .08, min(min(u.x, 1. - u.x), 1. - u.y)) * power;
       gl_FragColor = vec4(min(col, 2.4) * a + glow, (gl_FrontFacing ? .97 : .62) * a) * near();
       #include <colorspace_fragment>
     }`,
@@ -170,14 +170,15 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean, { ray, 
       show();
     },
     /** free: how much of the corner is still waiting for a host. Its light stands there either way. */
-    tick(time: number, dt: number, pixels: number, free: number) {
+    tick(time: number, dt: number, pixels: number, free: number, loud: number) {
       power += ((on ? 1 : 0) - power) * (1 - Math.exp(-2.4 * dt));
       mic.material.uniforms.time.value = ray.material.uniforms.time.value = time; mic.set(index, stage, at.compose(place.set(0, 2.95 + Math.sin(time * 0.8) * 0.07, 0), turn.setFromAxisAngle(UP, time * 0.5), grow.setScalar(1.36)), free > 0.02 ? free : 0);
       root.visible = power > 0.01; since += dt;
-      const flash = Math.exp(-since * 1.7) * T.MathUtils.smoothstep(since, 0, 0.12); const tall = 1 + flash * 2.2; ray.set(index, stage, at.compose(place.set(0, BASE + 2.85 * tall, 0), turn.identity(), grow.set(1, tall, 1)), Math.max(power, free * 0.42) + flash * 5);
+      const flash = Math.exp(-since * 1.7) * T.MathUtils.smoothstep(since, 0, 0.12); const tall = 1 + flash * 2.2; ray.set(index, stage, at.compose(place.set(0, BASE + 2.85 * tall, 0), turn.identity(), grow.set(1, tall, 1)), Math.max(power, free * 0.42) * (1 + loud * 0.4) + flash * 5);
       ring.visible = since < 2.4; ring.scale.setScalar(26); ring.material.uniforms.far.value = 1 - (1 - Math.min(1, since / 2.4)) ** 2.4; ring.material.uniforms.time.value = time;
       if (video && own && time - drawn > 0.04) { drawn = time; video.needsUpdate = true; }
       if (!root.visible) { if (still && !on) { still.dispose(); still = null; show(); } return; }
+      light.uniforms.loud.value = loud;
       for (const { uniforms } of parts) { uniforms.time.value = time; uniforms.power.value = power; }
       (dust.material as T.ShaderMaterial).uniforms.size.value = pixels * 0.016;
     },

@@ -4,6 +4,7 @@ import type { Look, Pose } from './wire';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { FROM, haze, nowhere, thin, type Lights } from './light';
 import { glows, phones, raise } from './phones';
+import { wave, type Speaking } from './voice';
 
 /**
  * Up to a thousand people in a few dozen draw calls. Their moves are recorded
@@ -85,17 +86,19 @@ const stood = (few: boolean) => `
 function cloth(shared: Record<string, T.IUniform>, few: boolean) {
   return new T.ShaderMaterial({
     uniforms: shared, side: T.FrontSide, alphaToCoverage: !few,
-    vertexShader: `${stood(few)} attribute vec2 face;
-      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow;
+    vertexShader: `${stood(few)} ${wave} attribute vec2 face;
+      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside, vSaid; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow;
       void main() {
         vec3 at = standing(); vGlow = glow; vec4 l0 = cell(4), l1 = cell(5), l2 = cell(6);
         vUv = vec3(face, layer); vAt = at; vFacing = facing; vHigh = inside.y; vDye = cell(3);
         vWarm = l0.rgb; vHolo = l1.rgb; vFrom = vec3(l0.w, l2.w, l1.w); vBeside = l2.xyz;
+        // A voice runs over the stones and lights whoever it passes, from below.
+        float said_ = wave(distance(at.xz, speaker.xy) / speaker.z).x; vSaid = spoken.rgb * said_ * sqrt(said_) * exp(-inside.y * 1.5);
         float packed = spot.w * 32767.; vKind = floor(packed / 10000. + .00005); vOpen = (packed - vKind * 10000.) / 9999.;
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform vec3 flash;
-      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow; ${haze} ${few ? '' : thin}
+      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside, vSaid; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow; ${haze} ${few ? '' : thin}
       vec3 turned(vec3 c, float a) { const vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c * o + cross(k, c) * s + k * dot(k, c) * (1. - o), 0.); }
       void main() {
         ${few ? '' : 'if (thin(vAt, .75, 1.2)) discard;'}
@@ -119,7 +122,7 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         vec3 wrap = mix(vec3(.14), vec3(.5, .28, .2), skin); float a = dot(n, vFrom), b = dot(n, vBeside);
         light += vWarm * max((a + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.25 + vHolo * max((b + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.35;
         light += vec3(.11, .15, .27) * max(dot(n, vec3(-.38, .5, -.78)), 0.) * vOpen;
-        light += vec3(.62, .78, 1.15) * vGlow * vOpen;
+        light += vec3(.62, .78, 1.15) * vGlow * vOpen; light += vSaid * (.9 - .6 * n.y);
         light += flash * (.25 + max(dot(n, ${FROM}), 0.)) * vOpen;
         vec3 sum = c * light;
         float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin), edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
@@ -146,7 +149,7 @@ const shadow = (shared: Record<string, T.IUniform>) => new T.ShaderMaterial({
   fragmentShader: 'varying float vDark; void main() { gl_FragColor = vec4(0., 0., .01, vDark); }',
 });
 
-export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awaited<ReturnType<typeof hangCrowd>>, light: Lights, { reach, shadows, seats }: { reach: [number, number, number]; shadows: number; seats: Seat[] }) {
+export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awaited<ReturnType<typeof hangCrowd>>, light: Lights, { reach, shadows, seats, voice }: { reach: [number, number, number]; shadows: number; seats: Seat[]; voice: Speaking['uniforms'] }) {
   const { head: pack, part } = open<Pack>(data);
 
   // Joint by joint in the file, pose by pose on the graphics card.
@@ -160,7 +163,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   const moves = new T.DataTexture(half, pack.joints * 2, lines, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
 
   const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
-  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, flash: light.flash, glows: { value: glows(pack.spans) } };
+  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, flash: light.flash, glows: { value: glows(pack.spans) }, ...voice };
   const near = cloth(shared, false), away = cloth(shared, true), cast = shadow(shared);
   const drawn = (geometry: T.BufferGeometry, index: T.BufferAttribute, material: T.Material, order = 0) => {
     const each = new T.InstancedBufferGeometry(); each.setIndex(index);

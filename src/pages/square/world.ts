@@ -15,6 +15,7 @@ import { fallenLeaves } from './leaves';
 import { paving } from './paving';
 import { LAYERS, stone } from './stone';
 import { flags, strings } from './trimmings';
+import { speaking } from './voice';
 import { trees, type Kind, type Tree } from './trees';
 import type { Corner, Hall } from './wire';
 
@@ -96,7 +97,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   await breath();
   const marble = stone('hall', shared, light);
   shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 8, plan.hall), 60); if (i) hall.layers.set(MIRROR); scene.add(hall); });
-  const where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, rest: quality.rest }); scene.add(floor.mesh);
+  const voice = speaking(corners, light.tints), where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, rest: quality.rest, voice: voice.uniforms }); scene.add(floor.mesh);
   await breath();
   scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, fine }));
   const rise = lawn, lit = nowhere();
@@ -153,7 +154,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const swarm = new T.Points(flies, fly); swarm.frustumCulled = false; swarm.renderOrder = 8; scene.add(swarm);
 
   // ---------------------------------------------------------------- the corners
-  const daisStone = stone('corner', shared, light, { fallen: { value: fallen }, field: where });
+  const daisStone = stone('corner', shared, light, { fallen: { value: fallen }, field: where, ...voice.uniforms });
   /** Three round steps with light under each lip, and the ring the hologram rises from. */
   const dais = (tint: T.Color) => {
     const p: number[] = [], n: number[] = [], uv: number[] = [], mat: number[] = [], lamp: number[] = [], index: number[] = [], seg = fine ? 96 : 56;
@@ -203,13 +204,13 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const film = finish(renderer, quality), eye = new T.Vector3(); let met = false;
 
   return {
-    light, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear,
+    light, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms,
     /** Who is hosting where. */
     halls(halls: (Hall | null)[]) {
       stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
     },
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
-      shared.time.value = time; const now = new Date(); show.step(now.getTime()); const minutes = now.getMinutes() + now.getSeconds() / 60;
+      shared.time.value = time; voice.step(dt); const now = new Date(); show.step(now.getTime()); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
       wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
@@ -218,7 +219,8 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
         const { open: free, corner, board } = stage;
         board.position.set(corner.x, T.MathUtils.lerp(7.9, 5.5 + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
         board.material.opacity = T.MathUtils.smoothstep(eye.distanceTo(board.position), 4, 9) * (1 - 0.85 * free * T.MathUtils.smoothstep(Math.hypot(eye.x - corner.x, eye.z - corner.z), 16, 34));
-        stage.lamp.w = T.MathUtils.lerp(1, 0.16, free); stage.holo.tick(time, dt, pixels, free);
+        const loud = stage.corner === corners[voice.corner] ? voice.loud : 0;
+        stage.lamp.w = T.MathUtils.lerp(1, 0.16, free) * (1 + 0.18 * loud); stage.holo.tick(time, dt, pixels, free, loud);
       }
     },
     draw(camera: T.PerspectiveCamera, time: number) { floor.reflect(renderer, scene, camera); film.render(scene, camera, time); },

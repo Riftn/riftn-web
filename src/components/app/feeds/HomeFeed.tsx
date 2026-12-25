@@ -9,6 +9,7 @@ import { topicLabel } from '@/lib/topic-label';
 import { BoostedPostContext } from '@/components/app/cards/boosted-post';
 import { FeedRepostedLine } from '@/components/app/cards/FeedRepostedLine';
 import { shouldSkipInlineAutoplay } from '@/lib/embedded-browser';
+import { keepRows } from '@/lib/kept-rows';
 import { renamedCategory } from '@/lib/category-names';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
@@ -2079,10 +2080,33 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   useFeedAhead(listedItems, (desktopFeed || isPhoneFeed()) && isHomeActive && railsEnabled);
   const feedRootRef = useRef<HTMLDivElement>(null);
   useScrollParkedPointer(feedRootRef);
+  // A row asked for again with nothing new for it is handed back as it was, so
+  // React skips it: a page landing used to draw every post on Home again.
+  const [keepRow] = useState(() => keepRows<ReactElement | null>());
   const renderFeedItem = (item: FeedItemType, index: number, section: 'optimistic' | 'pinned' | 'feed' = 'feed', beforeShorts = false, afterShorts = false) => {
     const firstFeedPost = isFirstVisibleFeedCard(section, index, visibleOptimisticPosts.length, !!pinnedItem);
     // The card and its media share one priority budget, including pinned posts.
     const eager = desktopFeed ? index < 3 : firstFeedPost;
+    if (item.type !== 'post' && item.type !== 'video' && item.type !== 'image') return drawFeedItem(item, index, section, firstFeedPost, eager, beforeShorts, afterShorts);
+    // Everything drawFeedItem reads. Something new it uses goes in here too.
+    const from = [item.data, firstFeedPost, eager, beforeShorts, afterShorts, isBoostedRow(item, index, section), index >= 3,
+      viewMode, colCount, rowEstimate(item), shouldSkipInlineAutoplay()];
+    return keepRow(`${section}-${item.type}-${item.data.id}`, from, listedItems.length * 2 + 20,
+      () => drawFeedItem(item, index, section, firstFeedPost, eager, beforeShorts, afterShorts));
+  };
+  /** A boosted card marks itself (lit corner bolt, "Boosted" in the time row). */
+  const isBoostedRow = (item: FeedItemType, index: number, section: 'optimistic' | 'pinned' | 'feed') => (section === 'pinned' && isBoosted)
+    || (index >= 0 && queuedBoostIds.includes(String((item.data as { id?: string })?.id)));
+  // `auto <length>` fallback only applies before a card's first render; once
+  // rendered, the browser remembers the card's real size and reuses it as the
+  // skipped-state placeholder, so scrolling a card off and back never snaps it
+  // to a wrong fixed height and shifts everything below it.
+  const rowEstimate = (item: FeedItemType) => {
+    const intrinsic = item.type === 'video' ? 520 : item.type === 'image' ? 640 : item.type === 'ad' ? 420 : 320;
+    return colCount > 1 || item.type === 'ad' || item.type === 'shorts' ? intrinsic
+      : desktopFeed ? estimateDesktopRow(item) : isPhoneFeed() ? estimatePhoneRow(item) : intrinsic;
+  };
+  const drawFeedItem = (item: FeedItemType, index: number, section: 'optimistic' | 'pinned' | 'feed', firstFeedPost: boolean, eager: boolean, beforeShorts: boolean, afterShorts: boolean) => {
     const card = (() => {
       switch (item.type) {
         case 'post':
@@ -2109,11 +2133,6 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
               : item.type === 'ad' ? `bento-ad-${(item.data as ServedAd).serveId}`
               : `bento-image-${(item.data as ImagePost).id}`;
 
-    // `auto <length>` fallback only applies before a card's first render; once
-    // rendered, the browser remembers the card's real size and reuses it as the
-    // skipped-state placeholder, so scrolling a card off and back never snaps it
-    // to a wrong fixed height and shifts everything below it.
-    const intrinsicH = item.type === 'video' ? '520px' : item.type === 'image' ? '640px' : item.type === 'ad' ? '420px' : '320px';
     // Text, image and audio posts open on their own page by moving this very
     // card there (no reload); video keeps its own viewer.
     const retained = item.type === 'post' || item.type === 'image' || (item.type === 'video' && !!(item.data as VideoItem).isAudio);
@@ -2126,9 +2145,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       'data-cinematic-first': firstFeedPost ? '' : undefined,
       className: 'rounded-2xl border border-white/[0.12] bg-white/[0.03] p-3',
     };
-    // A boosted card marks itself (lit corner bolt, "Boosted" in the time row).
-    const boosted = (section === 'pinned' && isBoosted)
-      || (index >= 0 && queuedBoostIds.includes(String((item.data as any)?.id)));
+    const boosted = isBoostedRow(item, index, section);
     // List view: a video-site cell (thumbnail, title, one meta line). No post
     // frame: canvas themes give it a thin pane in feed-view.css, the rest none.
     if (viewMode === 'list' && item.type !== 'ad') {
@@ -2150,8 +2167,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     return (
       <WindowedFeedItem
         key={key}
-        eager={eager} estimatedHeight={colCount > 1 || item.type === 'ad' ? parseInt(intrinsicH, 10)
-          : desktopFeed ? estimateDesktopRow(item) : isPhoneFeed() ? estimatePhoneRow(item) : parseInt(intrinsicH, 10)}
+        eager={eager} estimatedHeight={rowEstimate(item)}
         // A card arriving with a new page eases in once (the slot outlives
         // windowing, so scrolling back never replays it). Single column only:
         // masonry re-packs columns and would replay it.

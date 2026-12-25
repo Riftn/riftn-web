@@ -3,6 +3,7 @@ import { ground } from './ground';
 import { haze, type Lights } from './light';
 import { shine, type Stones } from './stone';
 import { MIRROR } from './crowd';
+import { wave } from './voice';
 
 /** Which way the lamps lie from every couple of paces, for the glints and the shape of each stone. */
 function ways({ lamps }: Lights, [west, east, far, near]: number[]) {
@@ -20,22 +21,22 @@ function ways({ lamps }: Lights, [west, east, far, near]: number[]) {
  * The ground: old cobbles with bands of granite, wet from the rain, and the
  * lawn beyond the kerb. The light on it is one picture made ahead of time.
  */
-export function paving(shared: Stones, light: Lights, { shape, fallen, field, mirror, rest }: {
-  shape: { points: number[]; index: number[] }; fallen: T.Texture; field: number[]; mirror: number; rest: boolean;
+export function paving(shared: Stones, light: Lights, { shape, fallen, field, mirror, rest, voice }: {
+  shape: { points: number[]; index: number[] }; fallen: T.Texture; field: number[]; mirror: number; rest: boolean; voice: Record<string, T.IUniform>;
 }) {
   const [west, east, far, near] = field, many = light.places.length;
   const target = mirror ? new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, samples: 2, resolveDepthBuffer: false }) : null;
   const uniforms = {
     ...shared, fallen: { value: fallen }, field: { value: new T.Vector4(west, far, east - west, near - far) }, ways: { value: ways(light, field) }, flash: light.flash,
     seen: { value: target?.texture ?? null }, onto: { value: new T.Matrix4() }, mirrored: { value: mirror ? 1 : 0 },
-    places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches },
+    places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches }, ...voice,
   };
   const material = new T.ShaderMaterial({
     uniforms,
     vertexShader: 'uniform mat4 onto; varying vec3 vAt; varying vec4 vSeen; void main() { vAt = position; vSeen = onto * vec4(position, 1.); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
     fragmentShader: `
       precision highp sampler2DArray; uniform sampler2DArray stones, leans; uniform sampler2D fallen, ways, seen; uniform vec3 flash; uniform vec4 field; uniform float mirrored, time;
-      uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; varying vec3 vAt; varying vec4 vSeen; ${haze} ${shine}
+      uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; varying vec3 vAt; varying vec4 vSeen; ${haze} ${shine} ${wave}
       void main() {
         vec2 p = vAt.xz, px_ = dFdx(p), py_ = dFdy(p), q = (p - vec2(0., ${ground.z.toFixed(1)})) / vec2(${ground.rx.toFixed(1)}, ${ground.rz.toFixed(1)}); float out_ = length(q), away = distance(cameraPosition, vAt), edge = abs(px_.x) + abs(py_.x) + abs(px_.y) + abs(py_.y) + .004; // measured up here, because a branch that measures is run for every dot, needed or not
         vec3 v = normalize(cameraPosition - vAt), lamp = texture2D(ways, (p - field.xy) / field.zw).rgb, light = texture2D(fallen, (p - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light += flash * .55;
@@ -67,6 +68,9 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
           // Rain gathers in the joints first, then in the low places.
           float pool = smoothstep(.5, .66, broad + (1. - high) * .16 - slab * .035); wet = max(pool, .3 * smoothstep(.62, .3, high));
           c *= mix(.9, .5, wet); vec2 tip = (lean.xy - .502) * mix(1.5, .05, pool) / (1. + away * .03); n = normalize(vec3(tip.x, 1., -tip.y)); if (!way) n = normalize(vec3(tip.x, 1., tip.y));
+          // What a host says runs out over the stones, and the water on them stirs.
+          vec2 gone = p - speaker.xy; float run = length(gone) / speaker.z; vec2 said_ = run < 15. ? wave(run) : vec2(0.); float rise = (run - spoken.w / 6.) * speaker.z * 15. - time * 60., thin_ = smoothstep(.16, .03, edge) * said_.x;
+          n = normalize(n + vec3(gone.x, 0., gone.y) / max(run * speaker.z, .1) * (said_.y * .1 + cos(rise) * thin_ * .07));
           float open = mix(1., smoothstep(.12, .62, high), .75 * (1. - pool)); light *= open * (1. + 1.7 * dot(n.xz, from));
           float sheen = mix(30., 260., pool), much = mix(.05, .5, wet); vec3 glint = vec3(0.);
           vec3 way_ = normalize(vec3(from.x, .42, from.y)), h = normalize(way_ + v); glint += light * pow(max(dot(n, h), 0.), sheen) * much * 5.;
@@ -84,7 +88,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
             for (int i = 0; i < 4; i++) { float k = float(i); back += min(textureLod(seen, at + vec2(0., (k * k * .5 + k * .5) * mix(.03, .006, pool)), max(soft + k * .45, 0.)).rgb, vec3(9.)) * (.4 - .1 * k); }
             sum = mix(sum, back, clamp(graze * 1.25 + wet * .04 + pool * .085, 0., .85));
           } else sum = mix(sum, vec3(.09, .075, .13) + light * .12, clamp(graze, 0., .6));
-          sum += glint;
+          sum += glint + spoken.rgb * said_.x * sqrt(said_.x) * (.075 + c * 3.3 + wet * .24) * (1. + .5 * sin(rise) * thin_);
         }
         gl_FragColor = vec4(hazy(sum, vAt), 1.);
         #include <tonemapping_fragment>

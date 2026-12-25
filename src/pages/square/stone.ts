@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { FROM, haze, thin, type Lights } from './light';
+import { wave } from './voice';
 
 /**
  * Everything made of stone, metal, wood or glass: the town hall, the kerbs, the
@@ -21,7 +22,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
     side: kind === 'prop' ? T.DoubleSide : T.FrontSide,
     vertexShader: `
       uniform vec3 flash; uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}];
-      attribute float mat; attribute vec2 face; attribute vec4 lit; ${kind === 'prop' ? 'attribute vec4 stand; attribute vec3 warm;' : ''}
+      attribute float mat; attribute vec2 face; attribute vec4 lit; ${kind === 'prop' ? 'attribute vec4 stand; attribute vec3 warm;' : ''} ${kind === 'corner' ? wave : ''}
       varying vec3 vAt, vN, vLight; varying vec2 vUv; flat varying int vMat;
       void main() {
         vec3 light = lit.rgb * lit.a * lit.a * 8., n = normal;
@@ -29,6 +30,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
         ${kind === 'prop' ? 'float c = cos(stand.w), s = sin(stand.w); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); vec3 at = turn * position * 65.534 + stand.xyz; n = turn * normal; light *= warm;' : ''}
         ${kind === 'corner' ? 'vec3 at = (modelMatrix * vec4(position, 1.)).xyz; n = normalize(mat3(modelMatrix) * normal);' : ''}
         ${kind === 'corner' ? '// From across the square a strip of light would be thinner than a dot and break up, so its lower edge comes down a little.\n        if (mat > 20.5) at.y -= clamp(distance(cameraPosition, at) * .0017 - .03, 0., .07);' : ''}
+        ${kind === 'corner' ? '// The strips under the steps light up with a voice, from the top one down.\n        if (mat > 19.5) { float run = distance(at.xz, speaker.xy) / speaker.z; if (run < 3.2) light *= 1. + 1.6 * wave(run).x; }' : ''}
         // The holograms and the fireworks are the only light that comes and goes.
         if (mat < 19.5) light += flash * (.2 + max(dot(n, ${kind === 'hall' ? 'vec3(0., .8, .6)' : FROM}), 0.));
         for (int i = 0; i < ${many}; i++) if (places[i].w > .01) {
