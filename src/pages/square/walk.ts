@@ -1,0 +1,195 @@
+import * as T from 'three';
+import { crowd, loadCrowd } from './crowd';
+import { heading, nearest, settle } from './ground';
+import { loadWorld, world, type Quality } from './world';
+import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
+
+type Report = { near: (corner: number, away: number) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
+export type Tag = { n: number; x: number; y: number; size: number };
+type Words = Parameters<typeof world>[4];
+const touch = () => matchMedia('(pointer: coarse)').matches;
+type Files = [Awaited<ReturnType<typeof loadWorld>>, Awaited<ReturnType<typeof loadCrowd>>];
+let files: Promise<Files> | null = null, tell: (share: number) => void = () => {}, share = 0;
+/** Fetches the square once, ahead of time if there is a chance to. told hears how much has arrived. Phones get the smaller pictures. */
+export function loadSquare(told = tell) {
+  tell = told;
+  if (files) tell(share);
+  else {
+    const small = touch() || innerWidth < 900; let got = 0, all = 0; share = 0;
+    const count = <P,>(file: Promise<P>) => { all++; return file.then(value => { tell(share = ++got / all); return value; }); };
+    files = Promise.all([loadWorld(small, count), loadCrowd(small, count)]);
+    files.catch(() => { files = null; });
+  }
+  return files;
+}
+
+/** The square on screen, and you walking about in it. */
+export async function walkIn(host: HTMLElement, { corners, words, report, load = loadSquare() }: { corners: Corner[]; words: Words; report: Report; load?: ReturnType<typeof loadSquare> }) {
+  const [stuff, crowdData] = await load; files = null; // the pictures can only be handed over once
+  const finger = touch(), fine = !finger && innerWidth > 900 && (navigator.hardwareConcurrency ?? 4) > 4;
+  // The picture is smoothed where it is drawn, so the canvas itself needs no help.
+  const renderer = new T.WebGLRenderer({ antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  renderer.toneMapping = T.NoToneMapping; renderer.info.autoReset = false;
+  const canvas = renderer.domElement; canvas.tabIndex = -1; host.append(canvas);
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(58, 1, 0.1, 900);
+  const quality: Quality = { fine, mirror: fine ? 0.5 : 0.34, samples: 4, bloom: fine ? 6 : 5 };
+  const place = world(scene, renderer, corners, quality, words, stuff), people = crowd(scene, renderer, crowdData, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : { reach: [5, 13, 30], shadows: 16 });
+  let ratio = Math.min(devicePixelRatio, fine ? 1.75 : 1.6), me = 0, stage = -1, close = -1, dead = false, paused = false;
+  const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
+  const stop = new AbortController(), on = { signal: stop.signal };
+
+  const size = () => {
+    const { clientWidth: w, clientHeight: h } = host;
+    if (!w || !h) return;
+    renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.fov = w < h ? 70 : 58; camera.updateProjectionMatrix();
+  };
+  const watch = new ResizeObserver(size); watch.observe(host); size();
+
+  addEventListener('keydown', event => {
+    if (paused || event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement)?.closest?.('input,textarea,[role=dialog]')) return;
+    if (event.code.startsWith('Arrow')) event.preventDefault();
+    keys.add(event.code);
+  }, on);
+  addEventListener('keyup', event => keys.delete(event.code), on);
+  addEventListener('blur', () => keys.clear(), on);
+  let px = 0, py = 0;
+  canvas.addEventListener('pointerdown', event => { canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; }, on);
+  canvas.addEventListener('pointermove', event => {
+    if (!canvas.hasPointerCapture(event.pointerId)) return;
+    look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
+    px = event.clientX; py = event.clientY;
+  }, on);
+  canvas.addEventListener('webglcontextlost', () => report.failed(), on);
+
+  const held = (...codes: string[]) => codes.some(code => keys.has(code)) ? 1 : 0;
+  const step = (dt: number) => {
+    let ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') - wish.y, side = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + wish.x;
+    const push = Math.min(1, Math.hypot(ahead, side));
+    if (stage >= 0 || paused || push < 0.12) { spot.move = 0; return; }
+    const long = Math.hypot(ahead, side); ahead /= long; side /= long;
+    const run = held('ShiftLeft', 'ShiftRight') || Math.hypot(wish.x, wish.y) > 0.93, speed = (run ? 5.6 : 3.2) * Math.max(0.45, push);
+    // Ahead is away from the camera, which looks along -z when yaw is nought.
+    const dx = -Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * side, dz = -Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * side;
+    [spot.x, spot.z] = settle(spot.x + dx * speed * dt, spot.z + dz * speed * dt, corners);
+    spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
+  };
+  const film = (dt: number) => {
+    const portrait = camera.aspect < 1;
+    if (stage >= 0) {
+      // A host looks out over their crowd from beside their own giant.
+      const { x, z, s } = corners[stage], turn = heading(corners[stage]), right = turn + Math.PI / 2;
+      eye.set(x - Math.sin(turn) * 5 * s + Math.sin(right) * 3.4 * s, 5.4 * s, z - Math.cos(turn) * 5 * s + Math.cos(right) * 3.4 * s);
+      aim.set(x + Math.sin(turn + look.yaw * 0.3) * 9, 0.6 + look.pitch, z + Math.cos(turn + look.yaw * 0.3) * 9);
+    } else {
+      const back = portrait ? 4.6 : 4.2, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
+      eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 2.15 + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over);
+      aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, 2.75 - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
+    }
+    camera.position.lerp(eye, 1 - Math.exp(-10 * dt)); gaze.lerp(aim, 1 - Math.exp(-12 * dt)); camera.lookAt(gaze);
+  };
+  const gaze = new T.Vector3(0, 2.5, 0), head = new T.Vector3();
+  /** Names float over the people closest to you, except guests, who have none worth reading. */
+  const names = () => {
+    const { clientWidth: w, clientHeight: h } = host, tags: (Tag & { away: number })[] = [];
+    for (const [n, { x, z, hidden }] of people.people) {
+      const away = Math.hypot(x - camera.position.x, z - camera.position.z);
+      if (hidden || away > 16 || away < 1.6 || n === me || !report.named(n)) continue;
+      head.set(x, 2.16, z).project(camera);
+      if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * w, y: (1 - head.y) / 2 * h, size: T.MathUtils.clamp(8 / away, 0.62, 1), away });
+    }
+    // The nearest name wins where two would sit on top of each other.
+    const clear: Tag[] = [];
+    for (const tag of tags.sort((a, b) => a.away - b.away)) {
+      if (clear.length < (finger ? 8 : 14) && clear.every(({ x, y, size }) => Math.abs(x - tag.x) > 76 * size || Math.abs(y - tag.y) > 18)) clear.push(tag);
+    }
+    report.tags(clear);
+  };
+
+  let before = 0, clock = 0, slow = 0, frames = 0;
+  const frame = (dt: number) => {
+    clock += dt; step(dt); film(dt);
+    if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true);
+    people.step(clock, dt, camera, me);
+    place.tick(clock, dt, camera, canvas.height);
+    renderer.info.reset(); place.draw(camera, clock); names();
+    const { index, away } = nearest(spot.x, spot.z, corners);
+    report.near(index, away);
+    if (index !== close) close = index;
+  };
+  /** Gives up sharpness, then reflections, then glow, before it gives up smoothness. */
+  const pace = (ms: number) => {
+    slow = slow * 0.96 + ms * 0.04;
+    if (++frames < 90 || slow < 27) return;
+    frames = 0; slow = 16;
+    if (ratio > 1.3) { ratio = Math.max(1.25, ratio * 0.8); size(); } else if (quality.mirror) { quality.mirror = 0; place.dull(); } else if (quality.bloom) { quality.bloom = 0; place.plain(); } else if (ratio > 0.7) { ratio *= 0.85; size(); }
+  };
+  const loop = (now: number) => {
+    const ms = Math.min(100, now - (before || now)); before = now;
+    if (document.hidden) return;
+    frame(ms / 1000);
+    if (ms < 100) pace(ms);
+  };
+  renderer.setAnimationLoop(loop);
+
+  return {
+    /** Puts you where you came in. */
+    arrive(n: number, look_: Look, others: Card[]) {
+      people.clear(); me = n;
+      people.add(n, look_, [spot.x, spot.z, spot.face, 0]);
+      for (const [id, , wears, pose] of others) people.add(id, wears, pose);
+    },
+    start(x: number, z: number) {
+      Object.assign(spot, { x, z, face: Math.PI });
+      look.yaw = Math.atan2(x - corners[0].x, z - corners[0].z) * 0.8; spot.face = look.yaw + Math.PI;
+      film(10); camera.position.copy(eye); gaze.copy(aim);
+    },
+    where: (): Pose => [spot.x, spot.z, spot.face, spot.move],
+    joined: (cards: Card[]) => { for (const [n, , wears, pose] of cards) people.add(n, wears, pose); },
+    dress: (wears: Look) => people.add(me, wears, [0, 0, 0, 0]),
+    left: (gone: number[]) => gone.forEach(people.remove),
+    near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) people.emote(n, emote); } },
+    far: (rough: { n: number; x: number; z: number }[]) => { for (const { n, x, z } of rough) if (n !== me) people.drift(n, x, z); },
+    emote: (emote: number) => people.emote(me, emote),
+    halls(halls: (Hall | null)[]) {
+      const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : []));
+      for (const n of people.people.keys()) people.hide(n, hosts.has(n));
+      place.halls(halls);
+    },
+    stages: place.stages,
+    /** Takes you to the crowd at a corner. */
+    visit(corner: number) {
+      if (stage >= 0) return;
+      const { x, z, s } = corners[corner], turn = heading(corners[corner]) + (Math.random() - 0.5) * 0.7, away = (5.5 + Math.random() * 2) * s;
+      [spot.x, spot.z] = settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
+      look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI;
+      film(10); camera.position.copy(eye); gaze.copy(aim);
+    },
+    stick: (x: number, y: number) => wish.set(x, y),
+    /** Stand at a corner as its host, or step down again. */
+    host(corner: number) {
+      if (corner < 0 && stage >= 0) {
+        const { x, z, s } = corners[stage], turn = heading(corners[stage]);
+        [spot.x, spot.z] = settle(x + Math.sin(turn) * 4.4 * s, z + Math.cos(turn) * 4.4 * s, corners);
+        look.yaw = turn; spot.face = turn + Math.PI;
+      }
+      if (corner >= 0) { spot.x = corners[corner].x; spot.z = corners[corner].z; spot.move = 0; spot.face = heading(corners[corner]); look.yaw = look.pitch = 0; }
+      stage = corner;
+    },
+    pause: (next: boolean) => { paused = next; if (next) keys.clear(); },
+    /** One picture at a time, for tests that step the clock themselves. */
+    film: { frame, camera, renderer, scene, spot, look, hold: () => renderer.setAnimationLoop(null) },
+    get dead() { return dead; },
+    dispose() {
+      dead = true; stop.abort(); watch.disconnect(); renderer.setAnimationLoop(null);
+      place.dispose(); people.dispose();
+      scene.traverse(object => {
+        const { geometry, material } = object as T.Mesh;
+        geometry?.dispose?.();
+        for (const each of [material ?? []].flat()) { for (const value of Object.values(each)) if (value instanceof T.Texture) value.dispose(); each.dispose(); }
+      });
+      renderer.dispose(); renderer.forceContextLoss(); canvas.remove();
+    },
+  };
+}
+export type Walk = Awaited<ReturnType<typeof walkIn>>;
