@@ -129,6 +129,16 @@ const LINK_GAMES = [
     blurbKey: 'games.spend.cardBlurb',
     blurb: 'Roll the die and dream up a purchase. Play by correspondence, at a live table, or against the computer.',
   },
+  {
+    href: 'https://frostline-tatry.onrender.com/',
+    listingSlug: 'frostline',
+    creator: { username: 'mimiking' },
+    art: '/arcade/frostline.jpg',
+    titleKey: 'games.frostline.title',
+    title: 'Frostline',
+    blurbKey: 'games.frostline.cardBlurb',
+    blurb: 'Race the train and outrun an avalanche on a snowboard, solo or with a friend. Opens in a new tab.',
+  },
 ] as const;
 
 /** The town hall square: a page of its own, first on the Originals shelf. */
@@ -265,9 +275,12 @@ function SquareCard() {
 
 function LinkGameCard({ game }: { game: typeof LINK_GAMES[number] }) {
   const { t } = useTranslation();
+  const external = game.href.startsWith('https://');
   return (
     <Link
       to={game.href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
       data-feed-item
       data-arcade-card
       className="group flex flex-1 flex-col overflow-hidden rounded-2xl bg-zinc-900 ring-1 ring-white/[0.06] transition-colors hover:ring-white/[0.14]"
