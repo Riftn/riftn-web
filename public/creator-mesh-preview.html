@@ -1,11 +1,18 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D preview</title>
 <style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18181b}canvas{display:block;width:100%;height:100%}</style></head><body>
+<script type="importmap">{"imports":{"three":"/trenchstar-game/vendor/three/build/three.module.js"}}</script>
 <script type="module">
-import * as THREE from 'https://esm.sh/three@0.180.0';
-import { GLTFLoader } from 'https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'https://esm.sh/three@0.180.0/examples/jsm/loaders/DRACOLoader.js';
-import { RoomEnvironment } from 'https://esm.sh/three@0.180.0/examples/jsm/environments/RoomEnvironment.js';
+(async () => {
+// Our own copy of three. It asks for "three" by name, which an older phone without import maps can't look up.
+const own = Boolean(HTMLScriptElement.supports?.('importmap'));
+const addons = own ? '/trenchstar-game/vendor/three/examples/jsm' : 'https://esm.sh/three@0.180.0/examples/jsm';
+const [THREE, { GLTFLoader }, { DRACOLoader }, { RoomEnvironment }] = await Promise.all([
+  import(own ? 'three' : 'https://esm.sh/three@0.180.0'),
+  import(`${addons}/loaders/GLTFLoader.js`),
+  import(`${addons}/loaders/DRACOLoader.js`),
+  import(`${addons}/environments/RoomEnvironment.js`),
+]);
 
 function reply(payload) {
   const message = { type: 'creator-mesh-preview', ...payload };
@@ -160,4 +167,5 @@ window.addEventListener('message', (event) => {
 reply({ ready: true });
 const requested = new URLSearchParams(location.search).get('url');
 if (requested) void window.renderMesh({ id: 'preview', url: requested });
+})();
 </script></body></html>

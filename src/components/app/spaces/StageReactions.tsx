@@ -14,18 +14,7 @@ import { Button } from '@/components/ui/button';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useAuth } from '@/contexts/AuthContext';
 import { noteCrowdReaction, readCrowdEnergy } from '@/lib/stage-crowd-energy';
-
-const REACTIONS = [
-  { id: 'heart', emoji: '❤️' },
-  { id: 'fire', emoji: '🔥' },
-  { id: 'clap', emoji: '👏' },
-  { id: 'party', emoji: '🎉' },
-  { id: 'rocket', emoji: '🚀' },
-  { id: 'cold', emoji: '🥶' },
-  { id: 'thumbsup', emoji: '👍' },
-  { id: 'thumbsdown', emoji: '👎' },
-  { id: 'poop', emoji: '💩' },
-];
+import { MAX_FLOATING_REACTIONS, readReaction, STAGE_REACTIONS } from '@/lib/stage-room-messages';
 
 interface FloatingReaction {
   id: number;
@@ -78,7 +67,7 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
     const scale = (0.8 + Math.random() * 0.6) * (1 + readCrowdEnergy(spaceId).score / 160);
     // Slight speed variation
     const duration = 1.8 + Math.random() * 0.8;
-    setFloating(prev => [...prev, { id, emoji, x, scale, duration }]);
+    setFloating(prev => [...prev.slice(1 - MAX_FLOATING_REACTIONS), { id, emoji, x, scale, duration }]);
     setTimeout(() => {
       setFloating(prev => prev.filter(r => r.id !== id));
     }, duration * 1000);
@@ -91,13 +80,11 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
     const channel = supabase
       .channel(`stage-reactions:${spaceId}`)
       .on('broadcast', { event: 'reaction' }, ({ payload }) => {
-        if (payload?.emoji) {
-          noteCrowdReaction(spaceId, payload.emoji);
-          spawnFloating(payload.emoji);
-          if (payload.wallet) {
-            setAvatarReaction(payload.wallet, payload.emoji);
-          }
-        }
+        const reaction = readReaction(payload);
+        if (!reaction) return;
+        noteCrowdReaction(spaceId, reaction.emoji);
+        spawnFloating(reaction.emoji);
+        if (reaction.wallet) setAvatarReaction(reaction.wallet, reaction.emoji);
       })
       .subscribe();
 
@@ -164,7 +151,7 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
       {open && (
         <div className="absolute bottom-full inset-x-0 z-10 px-3 pb-2">
           <div data-stage-reaction-strip className="mx-auto flex max-w-2xl items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-black/90 p-2 backdrop-blur-[24px] [scrollbar-width:none]">
-            {REACTIONS.map(r => (
+            {STAGE_REACTIONS.map(r => (
               <button
                 key={r.id}
                 type="button"

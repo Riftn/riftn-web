@@ -420,6 +420,8 @@ describe('video post', () => {
     expect(html).toContain('<a href="https://riftn.com/c0chraniz3r">Jesse Cochran (@c0chraniz3r)</a>');
     // …and the structured data points at the same profile.
     expect(postOf(html).author.url).toBe('https://riftn.com/c0chraniz3r');
+    // A name keeps its `$&`, which a plain replacement reads as "the text that was found".
+    expect(await serve({ ...RECORD, minterDisplayName: '$& Club' })).toContain('">$&amp; Club (@c0chraniz3r)</a>');
   });
 
   it('keeps the upload date the fn had when the record is unreachable, and links no author', async () => {

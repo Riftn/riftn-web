@@ -1670,6 +1670,7 @@
     "authTitle": "تسجيل الدخول باستخدام Riftn",
     "authWants": "يريد {{app}} استخدام حسابك على Riftn",
     "authSignedInAs": "مسجّل الدخول باسم {{name}}",
+    "authSendsTo": "سيتم توجيهك إلى {{place}}",
     "authSignIn": "سجّل الدخول للمتابعة",
     "allow": "السماح",
     "cancel": "إلغاء",

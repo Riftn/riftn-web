@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { StageRadioLabel } from '@/lib/stage-radio';
+import { readRadioLabel } from '@/lib/stage-room-messages';
 
 /** Three missed heartbeats. */
 const STALE_MS = 35_000;
@@ -37,7 +38,9 @@ export function useStageRadioNowPlaying(
     const channel = supabase
       .channel(`stage-radio:${spaceId}`)
       .on('broadcast', { event: 'now-playing' }, ({ payload }) => {
-        const next = (payload?.station as StageRadioLabel | null) ?? null;
+        // No station is the host switching the radio off. One that can't be read is not.
+        const next = payload?.station ? readRadioLabel(payload.station) : null;
+        if (payload?.station && !next) return;
         setStation(next);
 
         if (staleTimerRef.current) clearTimeout(staleTimerRef.current);

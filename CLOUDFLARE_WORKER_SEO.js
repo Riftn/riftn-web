@@ -3597,7 +3597,8 @@ function injectPostByline(html, record, isProfile) {
   const name = String((record && (record.minterDisplayName || record.displayName)) || '').replace(/\s+/g, ' ').trim();
   const label = name && name.toLowerCase() !== username.toLowerCase() ? `${name} (@${username})` : `@${username}`;
   const byline = `<p class="dh-byline">By <a href="${APP_URL}/${encodeURIComponent(username)}">${escHtml(label)}</a></p>`;
-  return html.replace(/<\/h1>/i, `</h1>\n    ${byline}`);
+  // A function, so a `$&` in somebody's name stays the text it is.
+  return html.replace(/<\/h1>/i, () => `</h1>\n    ${byline}`);
 }
 
 /** Seconds as an ISO 8601 duration (`PT1H1M18S`), or '' when unknown. */
@@ -9900,7 +9901,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       );
       if (rows && rows.length) {
         const items = rows.map((j) => `<li style="margin:6px 0"><a href="${APP_URL}/bounty/${j.job_number}">${escHtml(truncate(j.title || `Bounty #${j.job_number}`, 90))}</a>, ${escHtml(Number(j.total_budget).toLocaleString('en-US', { maximumFractionDigits: 4 }))} ${escHtml(j.currency || '')}</li>`).join('');
-        html = html.replace('</body>', `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Open bounties</h2><ul style="list-style:none;padding:0">${items}</ul></section></body>`);
+        html = html.replace('</body>', () => `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Open bounties</h2><ul style="list-style:none;padding:0">${items}</ul></section></body>`);
       }
     }
     // The TV page's bot HTML described the guide without naming one channel,
@@ -10784,7 +10785,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
               const authorUser = couldBeProfileSegment(authorUserRaw.toLowerCase(), SYSTEM_ROUTES) ? authorUserRaw : '';
               return `<li style="margin:6px 0"><a href="${APP_URL}/app/post/${postLinkSegment(p)}">${t}</a>${authorUser ? ` by <a href="${APP_URL}/${authorUser}">${authorName}</a>` : ''}</li>`;
             }).join('');
-            html = html.replace('</body>', `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Latest on Riftn</h2><ul style="list-style:none;padding:0">${links}</ul></section></body>`);
+            html = html.replace('</body>', () => `<section style="max-width:600px;margin:24px auto;text-align:left"><h2 style="font-size:16px">Latest on Riftn</h2><ul style="list-style:none;padding:0">${links}</ul></section></body>`);
           }
         }
       } catch (e) {

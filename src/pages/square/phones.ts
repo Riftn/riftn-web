@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { haze } from './light';
+import { haze, thin } from './light';
 
 /**
  * Phones, held low to read a message or held up to film whoever is speaking.
@@ -76,17 +76,19 @@ export function phones(scene: T.Scene, shared: Record<string, T.IUniform>, most:
         ivec2 a = ivec2(${HAND * 2}, int(pose.x)), b = ivec2(${HAND * 2}, int(pose.y)), next = ivec2(1, 0); vec4 q = texelFetch(moves, a, 0), r = texelFetch(moves, b, 0);
         q = normalize(mix(q, dot(q, r) < 0. ? -r : r, pose.z)); return from + 2. * cross(q.xyz, cross(q.xyz, from) + q.w * from) + mix(texelFetch(moves, a + next, 0).xyz, texelFetch(moves, b + next, 0).xyz, pose.z) * tall;
       }
-      varying vec2 vUv; varying vec3 vAt, vHolo; varying float vFace, vKind, vSeed;
+      varying vec2 vUv; varying vec3 vAt, vHolo, vOwner; varying float vFace, vKind, vSeed;
       void main() {
         int own = int(hold.y + .5), kind = own / 2, sex = own - kind * 2; mat3 way = ways[sex]; vec4 stand = cell(0);
         vec3 at = grip(cell(1).xyz, spots[sex] + way * position * hold.z);
         float c = cos(stand.z), s = sin(stand.z); at = mat3(c, 0., -s, 0., 1., 0., s, 0., c) * at * stand.w + vec3(stand.x, 0., stand.y);
-        vUv = uv; vAt = at; vFace = normal.z; vKind = float(kind); vHolo = cell(5).rgb; vSeed = fract(hold.x * .618);
+        vUv = uv; vAt = at; vFace = normal.z; vKind = float(kind); vHolo = cell(5).rgb; vSeed = fract(hold.x * .618); vOwner = vec3(stand.x, clamp(cameraPosition.y, 0., 1.7), stand.y);
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
-    fragmentShader: `varying vec2 vUv; varying vec3 vAt, vHolo; varying float vFace, vKind, vSeed; ${haze}
+    fragmentShader: `varying vec2 vUv; varying vec3 vAt, vHolo, vOwner; varying float vFace, vKind, vSeed; ${haze} ${thin}
       float box(vec2 p, vec2 size, float round_) { vec2 d = abs(p) - size + round_; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - round_; }
       void main() {
+        // Whoever stands right in front of the camera is let through, and so is what they hold.
+        if (thin(vOwner, .8, 1.5) || thin(vAt, .75, 1.2)) discard;
         vec2 p = (vUv - .5) * vec2(.076, .156); vec3 c = vec3(.012, .013, .018);
         if (abs(vFace) > .5 && box(p, vec2(.038, .078), .011) > 0.) discard;
         float soft = max(fwidth(p.y), .0004);
