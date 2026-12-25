@@ -21,6 +21,7 @@ import {
   type PointsGiving,
 } from '@/lib/api/dehub/live-rewards';
 import { PointsIcon } from './PointsIcon';
+import { useRewardNames } from './useRewardNames';
 import { GivePointsSheet } from './GivePointsSheet';
 
 import { formatCount } from '@/lib/format-count';
@@ -50,6 +51,7 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
     }
   }, [open]);
 
+  const nameOf = useRewardNames(rewards);
   const reward = rewards.find((r) => r.id === picked) ?? null;
   const redeem = useMutation({
     mutationFn: () => redeemReward(streamId, reward!.id, reward!.needsText ? text.trim() : undefined),
@@ -58,7 +60,7 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
         prev ? { ...prev, balance: res.balance, spent: prev.spent + (reward?.cost ?? 0) } : prev,
       );
       void qc.invalidateQueries({ queryKey: ['live-points', streamId] });
-      toast.success(t('livePoints.redeemed', { title: reward?.title ?? '' }));
+      toast.success(t('livePoints.redeemed', { title: reward ? nameOf(reward.title) : '' }));
       onOpenChange(false);
     },
     onError: (err) => toast.error(t(redeemErrorKey(err))),
@@ -120,7 +122,7 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
                           selected ? 'opacity-100' : 'opacity-0',
                         )}
                       />
-                      <span className="line-clamp-2 text-sm font-medium text-white">{r.title}</span>
+                      <span className="line-clamp-2 text-sm font-medium text-white">{nameOf(r.title)}</span>
                       <span className="inline-flex items-center gap-1 text-xs tabular-nums text-zinc-300">
                         <PointsIcon className="h-3.5 w-3.5" />
                         {fmt(r.cost)}

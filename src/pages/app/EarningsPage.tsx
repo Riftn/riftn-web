@@ -15,7 +15,6 @@
  */
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { EarningsComparison } from '@/components/app/command-centre/EarningsComparison';
 import { EngagementChart } from '@/components/app/command-centre/EngagementChart';
 import { StatsBar } from '@/components/app/command-centre/StatsBar';
@@ -770,11 +769,12 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
         <p className="px-4 py-8 text-center text-[13px] text-zinc-400">{t('earnings.txEmpty', 'No payments match.')}</p>
       )}
       {list.hasNextPage ? (
-        <LoadsAhead className="px-4 pb-4 pt-2" onReach={list.fetchNextPage} busy={list.isFetchingNextPage || list.isFetchNextPageError}>
+        // Pressed by hand: the CSV button is under this list and has to stay in reach.
+        <div className="px-4 pb-4 pt-2">
           <KitButton variant="quiet" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>
             {t('earnings.loadMore', 'Load more')}
           </KitButton>
-        </LoadsAhead>
+        </div>
       ) : <div className="h-2" />}
     </PageSection>
   );

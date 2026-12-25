@@ -435,7 +435,7 @@ export default function LeaderboardPage() {
   };
 
   const currentCategory = categories.find(c => c.id === category);
-  const valueHeading = category === 'likes' ? metrics[metric] : category === 'live'
+  const valueHeading = category === 'likes' ? t(metrics[metric]) : category === 'live'
     ? (liveMetric === 'longest' ? t('leaderboard.liveLongest', { defaultValue: 'Longest stream' }) : t('leaderboard.liveTotal', { defaultValue: 'Total hours' })) : showLinkViews
     ? t('leaderboard.linkViews', { defaultValue: 'Link views' })
     : currentCategory ? t(currentCategory.labelKey) : t('leaderboard.value');
@@ -488,7 +488,7 @@ export default function LeaderboardPage() {
     setTimePeriod(key); setShimmerKey(k => k + 1); setSortDirection('desc');
   };
   const mine = walletAddress && category === 'likes'
-    ? personal(rankedEntries.filter(row => row.account.toLowerCase() === walletAddress.toLowerCase()), metric) : '';
+    ? personal(rankedEntries.filter(row => row.account.toLowerCase() === walletAddress.toLowerCase()), metric, t) : '';
 
   return (
     <div className="min-h-screen">
@@ -627,9 +627,9 @@ export default function LeaderboardPage() {
               <PageTabs<Metric> value={metric} onChange={(next) => {
                 setMetric(next); setSearchQuery(''); setSortDirection('desc');
                 if (next === 'rising') setTimePeriod('week');
-              }} tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: metrics[id] }))} />
+              }} tabs={(Object.keys(metrics) as Metric[]).map(id => ({ id, label: t(metrics[id]) }))} />
             </ScrollableTabs>
-            <p className="text-xs text-zinc-400">{explain(metric)}</p>
+            <p className="text-xs text-zinc-400">{t(explain(metric))}</p>
             {mine && <p className="text-sm font-semibold tabular-nums">{mine}</p>}
           </div>
         )}
