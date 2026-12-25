@@ -136,6 +136,12 @@ function readStoredHues(): Record<string, number> {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
+/**
+ * Settling the sign-in sends every look setting again. A new but equal object
+ * here redraws the whole app, so the one already in use stays.
+ */
+const sameSetting = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
+
 export function ThemeProvider({ children, preview }: { children: ReactNode; preview?: 'scroller' | 'immersive' }) {
   const [savedTheme, setThemeState] = useState<string>(() =>
     typeof window === 'undefined' ? 'system' : startingTheme());
@@ -232,7 +238,7 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
         if (typeof val === 'number' && Number.isFinite(val)) out[k] = normaliseThemeColor(val);
       }
     }
-    setHueOverrides(out);
+    setHueOverrides(prev => (sameSetting(prev, out) ? prev : out));
     try { window.localStorage.setItem(THEME_HUES_STORAGE_KEY, JSON.stringify(out)); } catch { /* ignore */ }
   }, []);
   const { push: pushThemeHues } = useSyncedPreference('themeHues', hueOverrides, applyThemeHues, {}, { resetOnLogout: true });
@@ -241,7 +247,7 @@ export function ThemeProvider({ children, preview }: { children: ReactNode; prev
     const clean = Array.isArray(v)
       ? v.filter((c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)).slice(0, 3)
       : [];
-    setBrandColorsState(clean);
+    setBrandColorsState(prev => (sameSetting(prev, clean) ? prev : clean));
     try { window.localStorage.setItem(BRAND_COLORS_STORAGE_KEY, JSON.stringify(clean)); } catch { /* ignore */ }
   }, []);
   const { push: pushBrandColors } = useSyncedPreference('brandColors', brandColors, applyBrandColors, [], { resetOnLogout: true });

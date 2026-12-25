@@ -15,6 +15,9 @@
 .show-words, .show-dots, .show-slide::after { transition: opacity 200ms ease-out; }
 .show-hero[data-waiting] { background: var(--skeleton-fill); }
 .show-hero[data-waiting] :is(.show-words, .show-dots), .show-hero[data-waiting] .show-slide::after { opacity: 0; pointer-events: none; }
+.show-empty { transition: background-color 240ms ease-out, backdrop-filter 240ms ease-out; }
+.show-empty .show-slide { transition: opacity 240ms ease-out; }
+.show-empty[data-waiting] .show-slide { opacity: 0; }
 .show-words p { font-size: 14px; line-height: 1.4; color: rgb(255 255 255 / 0.9); }
 .show-words h2 { font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -1.2px; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 2px; }
 .show-words .show-price { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 700; color: #fff; }

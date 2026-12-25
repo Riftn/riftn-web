@@ -5,7 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Displays timestamp, view count, and optional translate control below post content.
  */
 
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type MouseEvent } from 'react';
 import { watchedLabel } from '@/i18n/watched-label';
 import Stats from "@/components/ui/cut-icons/stats";
 import { Headphones, RotateCcw, Loader2 } from "lucide-react";
@@ -69,7 +69,10 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
 
   const date = parsePostTimestamp(timestamp);
   const formattedTimestamp = date ? formatPostAge(date, i18n.language, t) : timestamp;
-  const exactTimestamp = date ? formatPostDate(date, i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : undefined;
+  // The exact time is only read by a mouse resting on the age, so it is written then.
+  const showExactTime = (event: MouseEvent<HTMLTimeElement>) => {
+    if (date) event.currentTarget.title = formatPostDate(date, i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  };
 
   const displayedCount = typeof viewCount === 'string' ? viewCount.replace(/\s+views?$/i, '') : viewCount;
   const hasViews = viewCount !== undefined && viewCount !== null;
@@ -144,7 +147,7 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
       {formattedTimestamp && (
         <span className="flex items-center gap-1">
           <Clock className="w-3 h-3" />
-          {date ? <time dateTime={date.toISOString()} title={exactTimestamp}>{formattedTimestamp}</time> : <span>{formattedTimestamp}</span>}
+          {date ? <time dateTime={date.toISOString()} onMouseEnter={showExactTime}>{formattedTimestamp}</time> : <span>{formattedTimestamp}</span>}
         </span>
       )}
       {boosted && (

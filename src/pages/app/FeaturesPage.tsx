@@ -76,7 +76,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import { buildAvatarUrl, storageImage } from '@/lib/media-url';
 import { dehubLinkFor } from '@/lib/dehub-links';
-import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
+import { useWalletProfilesState } from '@/hooks/use-wallet-profiles';
+import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { useProfileAvatar } from '@/hooks/use-profile-avatar-cache';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useFeatureRequests, useFeatureRequest, useShippedFeatures, useInProgressFeatures, useOptionFeatures, useNotFeasibleFeatures, useUserVotes, useFeatureCounts, useSubmitFeatureRequest, useVoteFeatureRequest, useEditFeatureRequest, useDeleteFeatureRequest, useSetFeatureStatus, useSetFeaturePrivate, usePrivateFeatureRequests, useFeatureDeviceInfoIds, isFeatureStatusEditor, CATEGORY_LABELS, type FeatureCategory, type FeatureSort, type FeatureRequest, useFeatureRequestsByIds } from '@/hooks/use-feature-requests';
@@ -306,6 +307,7 @@ function SaveRequestButton({ id }: { id: string }) {
 const FeatureCard = walledRow(function FeatureCard({
   feature,
   authorDisplayName,
+  nameLoading = false,
   currentVote,
   onVote,
   voteDisabled,
@@ -316,6 +318,7 @@ const FeatureCard = walledRow(function FeatureCard({
 }: {
   feature: FeatureRequest;
   authorDisplayName?: string | null;
+  nameLoading?: boolean;
   currentVote: number | undefined;
   onVote: (featureId: string, voteType: 1 | -1, currentVote: number | undefined) => void;
   voteDisabled: boolean;
@@ -333,7 +336,7 @@ const FeatureCard = walledRow(function FeatureCard({
   const [showComments, setShowComments] = useState(defaultCommentsOpen);
   const [showMenu, setShowMenu] = useState(false);
   const [tipOpen, setTipOpen] = useState(false);
-  const { tips, addTip } = useRequestTips(feature.id);
+  const { tips, waiting: tipsWaiting, addTip } = useRequestTips(feature.id, feature.author_wallet_address);
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useSurfaceDraft("src/pages/app/FeaturesPage.tsx:editTitle", feature.title, feature.id);
   const [editDescription, setEditDescription] = useSurfaceDraft("src/pages/app/FeaturesPage.tsx:editDescription", feature.description, feature.id);
@@ -502,7 +505,8 @@ const FeatureCard = walledRow(function FeatureCard({
       <div className="flex items-start">
         <CardHeader
           username={displayName || handle}
-          handle={displayName && feature.author_username ? handle : undefined}
+          nameLoading={!displayName && nameLoading}
+          handle={(displayName || nameLoading) && feature.author_username ? handle : undefined}
           avatarSeed={avatarUrl || ''}
           verified={false}
           contentType="post"
@@ -801,7 +805,8 @@ const FeatureCard = walledRow(function FeatureCard({
           </p>
         )}
 
-        <div className="pt-1">
+        {/* The tip button comes first, so the row waits until it is known. */}
+        <div className={cn('pt-1', tipsWaiting && 'invisible')}>
           <ActionBar
             postId={feature.id}
             onTip={tips?.open ? handleTip : undefined}
@@ -1119,74 +1124,12 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     </section>
   );
 }
-function FeatureSkeletons() {
+
+/** Requests on their way, in the shape of the cards that replace them. */
+function FeatureSkeletons({ count = 4 }: { count?: number }) {
   return (
     <div className="space-y-3">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div data-skeleton-group key={i} className="bg-zinc-900 rounded-2xl p-4 flex gap-3 animate-pulse">
-          <div className="flex flex-col items-center gap-1 min-w-[40px]">
-            <div className="w-8 h-8 rounded-lg bg-zinc-800" />
-            <div className="w-5 h-4 rounded bg-zinc-800" />
-            <div className="w-8 h-8 rounded-lg bg-zinc-800" />
-          </div>
-          <div className="flex-1 space-y-2">
-            <div className="h-4 w-3/4 rounded bg-zinc-800" />
-            <div className="h-3 w-full rounded bg-zinc-800" />
-            <div className="h-3 w-1/2 rounded bg-zinc-800" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// ──────────────────────────────────────────────────
-// Shipped Feature Card (simpler, no voting)
-// ──────────────────────────────────────────────────
-function ShippedCard({ feature }: { feature: FeatureRequest }) {
-  const { t } = useI18n();
-  const { isTranslated: isShippedTranslated, isLoading: isShippedTranslateLoading, error: shippedTranslateError, handleTranslate: handleShippedTranslate, handleShowOriginal: handleShippedShowOriginal } = useSharedTranslationControl();
-  const [expanded, setExpanded] = useState(false);
-
-  return (
-    <div
-      className="rounded-xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] p-3 flex gap-3 cursor-pointer hover:bg-white/[0.05] transition-colors"
-      onClick={() => setExpanded(!expanded)}
-    >
-      <div className="flex flex-col items-center justify-center min-w-[40px]">
-        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
-          <CheckCircle2 className="w-4 h-4 text-white/70" />
-        </div>
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start gap-2 mb-1.5">
-          <TranslatableText publicContent text={feature.title} className="text-white font-semibold text-sm leading-tight flex-1 min-w-0" as="h3" hideControls />
-          <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg whitespace-nowrap shrink-0 bg-white/10 text-white/70">
-            {t('features.shippedBadge')}
-          </span>
-        </div>
-
-        <TranslatableText publicContent text={feature.description} className={`text-zinc-400 text-xs leading-relaxed mb-2 ${expanded ? '' : 'line-clamp-2'}`} as="p" />
-
-        {/* Translate control */}
-        <PostMetadata
-          timestamp={feature.created_at}
-          translateControl={{
-            isTranslated: isShippedTranslated,
-            isLoading: isShippedTranslateLoading,
-            error: shippedTranslateError,
-            onTranslate: handleShippedTranslate,
-            onShowOriginal: handleShippedShowOriginal,
-          }}
-        />
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded-lg text-[10px] font-medium">
-            {CATEGORY_LABELS[feature.category]}
-          </span>
-        </div>
-      </div>
+      {Array.from({ length: count }, (_, i) => <FeedCardSkeleton key={i} variant="text" className="rounded-xl pb-3" />)}
     </div>
   );
 }
@@ -1199,7 +1142,7 @@ function InfiniteScrollSentinel({ onIntersect, isFetching }: { onIntersect: () =
 
   return (
     <div ref={ref} className="flex justify-center py-4">
-      {isFetching && <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />}
+      {isFetching && <div className="w-full text-left"><FeatureSkeletons count={1} /></div>}
     </div>
   );
 }
@@ -1511,7 +1454,7 @@ function BuildBoard() {
   authorWallets.push(...privateRequests.map(row => row.author_wallet_address));
   if (focusedId && focusedRequest) authorWallets.push(focusedRequest.author_wallet_address);
   if (savedOnly) authorWallets.push(...visibleSaved.map(row => row.author_wallet_address));
-  const authorProfiles = useWalletProfiles(authorWallets);
+  const { profiles: authorProfiles, waiting: nameWaiting } = useWalletProfilesState(authorWallets);
   const showMoreShipped = useCallback(() => setShippedLimit((limit) => limit + SHIPPED_PAGE_SIZE), []);
 
   // Bring the pinned card into view once it has actually rendered. Scrolling on
@@ -1836,6 +1779,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -1858,6 +1802,7 @@ function BuildBoard() {
               <FeatureCard
                 feature={feature}
                 authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                nameLoading={nameWaiting(feature.author_wallet_address)}
                 currentVote={userVotes?.[feature.id]}
                 onVote={handleVote}
                 voteDisabled={voteMutation.isPending}
@@ -1875,6 +1820,7 @@ function BuildBoard() {
             <FeatureCard
               feature={focusedRequest}
               authorDisplayName={authorProfiles[focusedRequest.author_wallet_address]?.displayName}
+              nameLoading={nameWaiting(focusedRequest.author_wallet_address)}
               currentVote={userVotes?.[focusedRequest.id]}
               onVote={handleVote}
               voteDisabled={voteMutation.isPending}
@@ -1900,6 +1846,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -1934,6 +1881,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -1996,6 +1944,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -2031,6 +1980,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}
@@ -2066,6 +2016,7 @@ function BuildBoard() {
                   <FeatureCard
                     feature={feature}
                     authorDisplayName={authorProfiles[feature.author_wallet_address]?.displayName}
+                    nameLoading={nameWaiting(feature.author_wallet_address)}
                     currentVote={userVotes?.[feature.id]}
                     onVote={handleVote}
                     voteDisabled={voteMutation.isPending}

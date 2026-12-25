@@ -1,4 +1,6 @@
-import { defineChain } from 'viem';
+// Types only: taking `defineChain` from viem put all of it (200+ files) in the
+// code every page starts with. The object below is all that it returns.
+import type { Chain } from 'viem';
 
 /**
  * Arc — Circle's L1, with USDC as the gas token.
@@ -18,7 +20,7 @@ export const ARC_EXPLORER_URL = 'https://explorer.arc.io';
 
 export const ARC_PUBLIC_RPC = 'https://rpc.mainnet.arc.io';
 
-export const arc = defineChain({
+export const arc = {
   id: ARC_CHAIN_ID,
   name: 'Arc',
   nativeCurrency: { name: 'USD Coin', symbol: 'USDC', decimals: 18 },
@@ -31,4 +33,4 @@ export const arc = defineChain({
   contracts: {
     multicall3: { address: '0xcA11bde05977b3631167028862bE2a173976CA11' },
   },
-});
+} as const satisfies Chain;

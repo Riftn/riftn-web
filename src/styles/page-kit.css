@@ -266,8 +266,9 @@ html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data
   background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(max(var(--tint-bento, .46), .5) * 100%), transparent);
   border-radius: 16px;
   box-shadow: inset 0 0 0 1px rgb(225 240 255 / .12), inset 0 1px 1px rgb(255 255 255 / .18);
+  backdrop-filter: var(--tint-glass-blur);
 }
-html[data-theme='glass'] :is([data-kit-body]:has([data-kit-section], [data-page-bento]), .show-page .show-body) :is([data-kit-empty], [data-app-state]:not([data-app-state-size='compact'])):not(:is([data-kit-section], [data-page-bento], [data-scene-pane], .store-grid, [role='dialog']) *) { background: var(--glass-pane); border-radius: 16px; box-shadow: var(--glass-edge-flat); }
+html[data-theme='glass'] :is([data-kit-body]:has([data-kit-section], [data-page-bento]), .show-page .show-body) :is([data-kit-empty], [data-app-state]:not([data-app-state-size='compact'])):not(:is([data-kit-section], [data-page-bento], [data-scene-pane], .store-grid, [role='dialog']) *) { background: var(--glass-pane); border-radius: 16px; box-shadow: var(--glass-edge-flat); backdrop-filter: var(--tint-glass-blur); }
 html[data-theme='war'] :is([data-kit-body]:has([data-kit-section], [data-page-bento]), .show-page .show-body) :is([data-kit-empty], [data-app-state]:not([data-app-state-size='compact'])):not(:is([data-kit-section], [data-page-bento], [data-scene-pane], .store-grid, [role='dialog']) *) { border-radius: 2px; }
 
 /* Stores and Careers on the scene themes: the large picture is a rounded card
@@ -276,11 +277,12 @@ html[data-theme='war'] :is([data-kit-body]:has([data-kit-section], [data-page-be
    row is a card too. */
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page .show-hero { margin-inline: 0; border-radius: 16px; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page { padding-top: 8px; }
-html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane]) {
+html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane], .show-page .show-hero[data-waiting]) {
   background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(max(var(--tint-bento, .46), .5) * 100%), transparent);
   box-shadow: inset 0 0 0 1px rgb(225 240 255 / .12), inset 0 1px 1px rgb(255 255 255 / .18);
+  backdrop-filter: var(--tint-glass-blur);
 }
-html[data-theme='glass'] :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane]) { background: var(--glass-pane); box-shadow: var(--glass-edge-flat); }
+html[data-theme='glass'] :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane], .show-page .show-hero[data-waiting]) { background: var(--glass-pane); box-shadow: var(--glass-edge-flat); backdrop-filter: var(--tint-glass-blur); }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane]) { border-radius: 16px; padding: 12px; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) .show-page .show-body > .show-line { border-bottom: 0; }
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-chat-list-row]:first-child { border-top: 0; margin: 8px 12px; width: calc(100% - 24px); }
@@ -291,7 +293,6 @@ html[data-theme='war'] :is(.show-page .show-hero, :is(.show-page .show-body > :i
   html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is(.show-page .show-body > :is(section:not(.show-hero), .store-grid, .show-line), [data-chat-list-row]:first-child, [data-scene-pane]) {
     background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(var(--tint-bento, .46) * 100%), transparent);
     box-shadow: var(--glass-edge-flat);
-    backdrop-filter: var(--tint-glass-blur);
   }
 }
 

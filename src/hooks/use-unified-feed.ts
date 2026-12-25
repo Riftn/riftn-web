@@ -25,6 +25,7 @@ import type { ContentRating } from '@/lib/api/dehub/types';
 import { BLOCKED_POST_IDS } from '@/constants/post.constants';
 import { isHiddenCreatorName } from '@/lib/hidden-creators';
 import { useAuth } from '@/contexts/AuthContext';
+import { growingPage } from '@/lib/growing-page';
 import { memoizeFeedRow } from '@/lib/memoize-feed-row';
 import { displayPostTitle } from '@/lib/post-caption';
 import { isAnonymousFeedResponse } from '@/lib/feed-response-auth';
@@ -795,6 +796,8 @@ interface UseUnifiedFeedOptions extends Omit<UnifiedFeedParams, 'page'> {
    * feed being read, not for a list nobody has scrolled.
    */
   sideRow?: boolean;
+  /** For small tiles: later pages grow up to this many rows, so a flick can't outrun them. */
+  mostPerPage?: number;
 }
 
 /**
@@ -927,7 +930,7 @@ export function prefetchUnifiedFeed(queryClient: QueryClient, options: UseUnifie
  */
 export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
   const queryClient = useQueryClient();
-  const { enabled = true, recoverHome = false, refreshWeekly = false, sideRow = false, limit = 20, ...params } = options;
+  const { enabled = true, recoverHome = false, refreshWeekly = false, sideRow = false, limit = 20, mostPerPage = limit, ...params } = options;
   const { isAuthenticated, walletAddress } = useAuth();
   
   // Fetch dynamic block list for authenticated users
@@ -976,11 +979,12 @@ export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
   const viewer = walletAddress?.toLowerCase() || null;
 
   return useInfiniteQuery({
-    queryKey: ['unified-feed', params, limit, viewer],
+    queryKey: ['unified-feed', params, limit, viewer, ...(mostPerPage > limit ? [mostPerPage] : [])],
     queryFn: async ({ pageParam = 1 }) => {
-      const page = await loadUnifiedFeedPage({ params, limit, pageParam, viewer, blockedAddresses, shuffleSeedRef, sideRow });
+      const asked = growingPage(pageParam, limit, mostPerPage);
+      const page = await loadUnifiedFeedPage({ params, limit: asked.limit, pageParam: asked.page, viewer, blockedAddresses, shuffleSeedRef, sideRow });
       mergeLiveCounts(queryClient, page.items);
-      return page;
+      return { ...page, page: pageParam };
     },
     getNextPageParam: (lastPage) => {
       if (lastPage.pagination?.hasMore === true) {
@@ -990,7 +994,7 @@ export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
         return undefined;
       }
       const itemCount = lastPage.items?.length || 0;
-      return itemCount >= limit ? lastPage.page + 1 : undefined;
+      return itemCount >= growingPage(lastPage.page, limit, mostPerPage).limit ? lastPage.page + 1 : undefined;
     },
     initialPageParam: 1,
     enabled,

@@ -61,9 +61,9 @@ import {
   extractUniqueCreators,
   mapAccountToCreator,
   flattenSearchAccounts,
-  flattenSearchVideos,
   type SearchCreator 
 } from '@/hooks/use-dehub-search';
+import { layPages, searchPage, MOST_CARDS, MOST_TILES } from '@/lib/search-results';
 import { useSearchHistory } from '@/hooks/use-search-history';
 import { useStagedCount } from '@/hooks/use-staged-count';
 import { useDeHubUserSearch } from '@/hooks/use-dehub-user-search';
@@ -78,6 +78,7 @@ const OFFSCREEN_RESULT_STYLE: CSSProperties = {
 const PENDING_RESULT_STYLE: CSSProperties = { minHeight: 320 };
 /** Cards drawn with the results themselves; the rest follow without holding the page. */
 const FIRST_RESULT_CARDS = 3;
+const FIRST_PEOPLE_CARDS = 15;
 import { buildAvatarUrl } from '@/lib/media-url';
 import { getMediaUrl, getCategories, searchNFTs, type DeHubNFT, type DeHubCategory } from '@/lib/api/dehub';
 import { VideoCard } from '@/components/app/cards/VideoCard';
@@ -197,7 +198,10 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
   );
 });
 
-const SEARCH_PAGE_SIZE = 15;
+const peoplePage = (n: number) => searchPage(n, MOST_TILES);
+const postKeys = (post: DeHubNFT) => [String(post?.tokenId ?? post?.id ?? '')].filter(Boolean);
+// One person can come back under another id, with the same handle.
+const personKeys = (person: SearchCreator) => [person.id, person.handle.toLowerCase()];
 
 export default function ExplorePage() {
   const { t: _copy } = _useCopy();
@@ -233,12 +237,16 @@ export default function ExplorePage() {
   // discovery lists sit part of the way down it.
   const scrollerWall = theme === 'scroller';
   const wallHead = mobileViewport ? 8 : 21;
+  // Tiles are light and small, so a flick covers many more of them than cards.
+  const mostPosts = scrollerWall ? MOST_TILES : MOST_CARDS;
+  const postPage = useCallback((n: number) => searchPage(n, mostPosts), [mostPosts]);
   const categoryBrowseFeed = useInfiniteQuery({
-    queryKey: ['explore-category-feed', exploreCategoryId],
+    queryKey: ['explore-category-feed', exploreCategoryId, mostPosts],
     queryFn: async ({ pageParam = 0 }) => {
+      const asked = postPage(pageParam + 1);
       const result = await searchNFTs({
-        page: pageParam,
-        unit: 15,
+        page: asked.page - 1,
+        unit: asked.limit,
         category: exploreCategoryId || undefined,
         sortMode: scrollerWall && !exploreCategoryId ? 'hot' : 'new',
         status: 'minted',
@@ -258,7 +266,11 @@ export default function ExplorePage() {
   const categoryFeedItems = useMemo(() => {
     if (!categoryBrowseFeed.data?.pages) return [];
     // One busy creator should not fill whole rows of the wall.
-    const allNfts = categoryBrowseFeed.data.pages.flatMap(p => scrollerWall ? spreadCreators(p.items || [], nft => nft.minter) : p.items || []);
+    const allNfts = layPages(
+      categoryBrowseFeed.data.pages.map(p => p.items),
+      postKeys,
+      items => scrollerWall ? spreadCreators(items, nft => nft.minter) : items,
+    );
     return allNfts.map((nft, index) => {
       const contentType = getContentType(nft);
       if (contentType === 'video' || contentType === 'audio') {
@@ -498,7 +510,7 @@ export default function ExplorePage() {
     isEnabled: isSearchEnabled,
   } = useDeHubSearch({
     query: searchTerm,
-    limit: SEARCH_PAGE_SIZE,
+    pageOf: effectiveSearchType === 'accounts' ? peoplePage : postPage,
     type: effectiveSearchType ?? 'videos',
     postType: isShortSearch ? undefined : getPostTypeForTab(activeTab),
     address: walletAddress || undefined,
@@ -537,16 +549,21 @@ export default function ExplorePage() {
     ? JSON.stringify([trimmedQuery, effectiveQuery, walletAddress, isAuthenticated, filters])
     : null;
   const lastPage = searchData?.pages.at(-1);
-  const loadedVideos = useMemo(() => flattenSearchVideos(searchData), [searchData]);
+  const loadedVideos = useMemo(() => layPages(
+    searchData?.pages.map(page => authorSearch ? byAuthor(page.videos, authorSearch.author) : page.videos) ?? [],
+    postKeys,
+    filterPosts,
+  ), [searchData, authorSearch, filterPosts]);
   const video = useVideoRefresh<DeHubNFT>(videoScope, {
     page: (lastPage?.page ?? 0) + 1,
     hasMore: !!hasSearchPage,
     items: loadedVideos,
   }, async page => {
+    const asked = postPage(page);
     const response = await universalSearch({
       q: searchTerm.trim(),
       type: 'videos', postType: 'video', address: walletAddress || undefined,
-      page: page - 1, unit: SEARCH_PAGE_SIZE,
+      page: asked.page - 1, unit: asked.limit,
     });
     const items = response.videos ?? [];
     return { page, hasMore: !!response.has_more, items: authorSearch ? byAuthor(items, authorSearch.author) : items };
@@ -618,78 +635,29 @@ export default function ExplorePage() {
 
   // Process search results from the new universal search API
   const searchResults = useMemo(() => {
-    // Get accounts directly from universal search (People tab or when type=accounts)
-    const accounts = flattenSearchAccounts(searchData) || [];
-    
-    // Get accounts from the dedicated All-tab account search
-    const allTabAccounts = isAllTabAccountPlaceholder ? [] : (flattenSearchAccounts(allTabAccountData) || []);
-    
-    // For short search, don't include video results
-    const pagePosts = isShortSearch ? [] : video.results?.items ?? loadedVideos;
-    const videos = authorSearch ? byAuthor(pagePosts, authorSearch.author) : pagePosts;
-    
-    // Map both account sources to SearchCreator format
-    const accountCreators = accounts.map(mapAccountToCreator);
-    const allTabAccountCreators = allTabAccounts.map(mapAccountToCreator);
-    
-    // Also extract creators from video results for backwards compatibility (not for short search)
-    const videoCreators = isShortSearch ? [] : extractUniqueCreators(videos) || [];
-    
-    // Combine and dedupe users by ID AND handle (same user may have different IDs from different sources)
-    const userMap = new Map<string, SearchCreator>();
-    const seenHandles = new Set<string>();
-    
-    const addUser = (u: SearchCreator) => {
-      if (!u || !u.id) return;
-      const handleLower = u.handle.toLowerCase();
-      // Skip if we already have this user by ID or handle
-      if (userMap.has(u.id) || seenHandles.has(handleLower)) return;
-      userMap.set(u.id, u);
-      seenHandles.add(handleLower);
-    };
-    
-    accountCreators.forEach(addUser);
-    allTabAccountCreators.forEach(addUser);
-    videoCreators.forEach(addUser);
-    
-    // Add exact user match if found
-    if (exactUser) {
-      addUser(exactUser);
-    }
-    
-    // Check if this is a brand-related search
+    const [firstPage, ...laterPages] = searchData?.pages ?? [];
     const queryLower = effectiveQuery.trim().toLowerCase();
     const preferredAddress = queryLower.replace(/^@+/, '') === 'mal'
       ? '0xec4e2c7417f781b35d830671f013b3b91f29ba64'
       : null;
-    const isBrandQueryLocal = BRAND_QUERIES.includes(queryLower);
-    
-    // For brand queries, ensure the real @d (from brandUser lookup) is in the map
-    if (isBrandQueryLocal && brandUser && brandUser.id) {
-      const handleLower = brandUser.handle.toLowerCase();
-      // Remove any existing entry with the same handle but different ID
-      if (seenHandles.has(handleLower) && !userMap.has(brandUser.id)) {
-        for (const [id, u] of userMap) {
-          if (u.handle.toLowerCase() === handleLower) {
-            userMap.delete(id);
-            break;
-          }
-        }
-      }
-      userMap.set(brandUser.id, brandUser);
-      seenHandles.add(handleLower);
-    }
-    
-    // Convert to array and sort
-    let peopleResults = Array.from(userMap.values());
-    
-    // For brand queries, pin @d at the top
-    if (isBrandQueryLocal && brandUser && brandUser.id) {
-      peopleResults = peopleResults.filter(u => u.id !== brandUser.id);
-      peopleResults = [brandUser, ...peopleResults];
-    } else {
-      // Normal sorting: exact username match first
-      peopleResults.sort((a, b) => {
+
+    // The account searches, whoever wrote the first page of posts, and the
+    // exact name. Authors of later pages stay out: the people sit above the
+    // posts, and a new one there moves the post somebody is reading.
+    const found = [
+      ...(firstPage?.accounts ?? []).map(mapAccountToCreator),
+      ...(isAllTabAccountPlaceholder ? [] : flattenSearchAccounts(allTabAccountData)).map(mapAccountToCreator),
+      ...(isShortSearch ? [] : extractUniqueCreators(firstPage?.videos ?? [])),
+      ...(exactUser ? [exactUser] : []),
+    ];
+    const pages = [found, ...laterPages.map(page => page.accounts.map(mapAccountToCreator))]
+      .map(page => page.filter(person => person?.id));
+
+    // For brand queries, pin the real @d (from the brandUser lookup) at the top.
+    const pinned = BRAND_QUERIES.includes(queryLower) && brandUser?.id ? brandUser : null;
+    const people = pinned
+      ? layPages([[pinned], ...pages], personKeys, page => page)
+      : layPages(pages, personKeys, page => page.sort((a, b) => {
         const preferred = Number(b.id.toLowerCase() === preferredAddress) - Number(a.id.toLowerCase() === preferredAddress);
         if (preferred) return preferred;
         const aHandle = a.handle.replace('@', '').toLowerCase();
@@ -701,17 +669,16 @@ export default function ExplorePage() {
         if (aHandle.startsWith(queryLower) && !bHandle.startsWith(queryLower)) return -1;
         if (bHandle.startsWith(queryLower) && !aHandle.startsWith(queryLower)) return 1;
         return 0;
-      });
-    }
-    
-    const filteredPosts = filterPosts(videos);
+      }));
+
+    const posts = isShortSearch ? [] : video.results?.items ?? loadedVideos;
 
     return {
-      users: authorSearch ? [] : peopleResults.filter(u => u && u.id),
-      posts: filteredPosts,
-      total: authorSearch ? filteredPosts.length : searchData?.pages?.[0]?.total || 0,
+      users: authorSearch ? [] : people,
+      posts,
+      total: authorSearch ? posts.length : firstPage?.total || 0,
     };
-  }, [authorSearch, searchData, allTabAccountData, isAllTabAccountPlaceholder, exactUser, brandUser, isShortSearch, effectiveQuery, filterPosts, video.results, loadedVideos]);
+  }, [authorSearch, searchData, allTabAccountData, isAllTabAccountPlaceholder, exactUser, brandUser, isShortSearch, effectiveQuery, video.results, loadedVideos]);
 
   const handlePeopleCardClick = useCallback((handle: string) => addToHistory(`@${handle}`, 'user'), [addToHistory]);
 
@@ -723,7 +690,7 @@ export default function ExplorePage() {
   const showLoading = isDebouncingSearch || isSearchLoading || isSearchPlaceholder || isUserLoading;
 
   const loadMoreRef = useNextPageAhead({
-    hasNextPage: isSearching && !showLoading && !authorSearch && activeTab !== 'people' && !video.pending && !video.notice && hasNextPage,
+    hasNextPage: isSearching && !showLoading && !authorSearch && !video.pending && !video.notice && hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
     near: 100,
@@ -744,6 +711,11 @@ export default function ExplorePage() {
   // The first cards come up with the results; the rest are drawn right after
   // in slices, so a page of fifteen cards no longer freezes the screen.
   const resultCardsDrawn = useStagedCount(mappedFeedItems.length, FIRST_RESULT_CARDS, `${effectiveQuery}|${activeTab}`);
+  const peopleDrawn = useStagedCount(searchResults.users.length, FIRST_PEOPLE_CARDS, `${effectiveQuery}|${activeTab}`);
+  const peopleShown = useMemo(
+    () => searchResults.users.slice(0, activeTab === 'people' ? peopleDrawn : 10),
+    [searchResults.users, activeTab, peopleDrawn],
+  );
 
   const showResults = isSearching && !showLoading && (searchResults.users.length > 0 || searchResults.posts.length > 0);
   const hasPriceResult = !!stockData?.found || dexPairs.length > 0;
@@ -1055,10 +1027,10 @@ export default function ExplorePage() {
                 {showResults && (activeTab === 'all' || activeTab === 'people') && searchResults.users.length > 0 && (
                   <div className="mb-6">
                     <h3 className={scrollerWall ? 'text-lg font-bold mb-3' : 'text-sm text-zinc-400 mb-3'}>
-                      {t('explorePage.people')} ({searchResults.users.length})
+                      {t('explorePage.people')} ({searchResults.users.length}{activeTab === 'people' && hasNextPage ? '+' : ''})
                     </h3>
                     <SearchPeopleCards
-                      users={activeTab === 'people' ? searchResults.users : searchResults.users.slice(0, 10)}
+                      users={peopleShown}
                       layout={activeTab === 'people' ? 'grid' : 'row'}
                       onProfileClick={handlePeopleCardClick}
                     />
@@ -1069,6 +1041,16 @@ export default function ExplorePage() {
                       >
                         {t('explorePage.viewAllPeople', { count: searchResults.users.length })}
                       </button>
+                    )}
+                    {activeTab === 'people' && (
+                      <div ref={loadMoreRef} className="h-10 flex items-center justify-center">
+                        {isFetchingNextPage && (
+                          <div className="flex items-center gap-2 text-zinc-400">
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <span className="text-sm">{t('explorePage.loadingMore')}</span>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
                 )}

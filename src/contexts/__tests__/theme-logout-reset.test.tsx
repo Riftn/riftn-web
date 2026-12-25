@@ -158,4 +158,20 @@ describe('appearance reset on sign-out', () => {
     await waitFor(() => expect(screen.getByTestId('theme').textContent).toBe('winter'));
     expect(localStorage.getItem('user-preferred-language')).toBe('es');
   });
+
+  it('draws nothing again when a visitor turns out to be signed out with the usual look', async () => {
+    let draws = 0;
+    const Count = () => { useAppTheme(); draws++; return null; };
+    authState.walletAddress = null;
+    authState.isAuthenticated = false;
+    authState.isLoading = true;
+    const page = () => <UserPreferencesProvider><ThemeProvider><Count /></ThemeProvider></UserPreferencesProvider>;
+    const view = render(page());
+    const child = draws;
+    authState.isLoading = false;
+    // Its parent draws again here, which is one draw; the reset must not add another.
+    view.rerender(page());
+    await waitFor(() => expect(localStorage.getItem('dehub:theme-hues') ?? '{}').toBe('{}'));
+    expect(draws - child).toBe(1);
+  });
 });
