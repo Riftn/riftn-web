@@ -3,7 +3,7 @@ import { textRuler } from './resvg-tools.js';
 import { passStyle, backgroundId } from '../src/lib/guestPass.ts';
 import { bytesToUri, loadArabicFonts, loadAssets, loadCdnImage, renderPng, shareBadgeAsset } from './post-share-image.js';
 import { profileShareDetails } from './post-share-details.js';
-import { resolveInviteProfile } from './invite-share-card.js';
+import { INVITE_EDITION, resolveInviteProfile } from './invite-share-card.js';
 import { renderInviteSvg } from './invite-pass.js';
 
 async function backgroundArtwork(env, id) {
@@ -33,7 +33,7 @@ export async function handleInviteImage(request, env, ctx, code, layout, rows, f
     const params = new URL(request.url).searchParams;
     const design = passStyle(layout === 'welcome' ? null : params.get('pass'));
     const background = backgroundId(params.get('bg'));
-    const key = new Request(`https://riftn.com/_og/invite/v1/${code}/${layout}.png?edition=6&pass=${design}&bg=${background}&profile=${fingerprint}`);
+    const key = new Request(`https://riftn.com/_og/invite/v1/${code}/${layout}.png?edition=${INVITE_EDITION}&pass=${design}&bg=${background}&profile=${fingerprint}`);
     const cache = globalThis.caches?.default;
     let response = await cache?.match(key);
     if (!response) {

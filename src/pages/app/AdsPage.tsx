@@ -5,7 +5,7 @@
  * campaigns, ad sets, ads, A/B tests, feedback and billing.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { budgetUsd } from '@/lib/ads/plan';
 import { useTranslation } from 'react-i18next';
@@ -41,6 +41,8 @@ export default function AdsPage() {
   const [campaign, select] = useState<string | null>(null);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  // An ad opened from far down the list starts at its top.
+  useLayoutEffect(() => { if (openId) window.scrollTo({ top: 0, behavior: 'instant' }); }, [openId]);
   const [promoting, setPromoting] = useState<PromoteDraft | boolean>(false);
   const [mode, setMode] = useAdsMode();
   const advanced = mode === 'advanced';

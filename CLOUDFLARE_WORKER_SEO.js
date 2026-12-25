@@ -6,7 +6,7 @@ import { serveBroadcastDashboard } from './server/broadcast-dashboard.mjs';
 import { localizePublicChrome, localizeStructuredData } from './server/public-page-locales.js';
 import { handleWorkReceipt } from './server/work-receipts.ts';
 import { handleEditorPresence } from './server/editor-presence.ts';
-import { inviteImageUrl, resolveInviteProfile } from './server/invite-share-card.js';
+import { INVITE_EDITION, inviteImageUrl, resolveInviteProfile } from './server/invite-share-card.js';
 import { passStyle, backgroundId, withPass } from './src/lib/guestPass.ts';
 import { stageShareImageUrl } from './server/stage-share-card.js';
 import { entityShareImageUrl } from './server/entity-share-card.js';
@@ -3362,7 +3362,7 @@ export async function refreshReferralCard(html, pathname, requestUrl) {
   const design = passStyle(requestedPass);
   const styled = requestedPass || background !== 'cover';
   const baseImage = profile ? inviteImageUrl(code, inviteCardTag(JSON.stringify([
-    profile.id, profile.name, profile.username, profile.avatar, profile.banner, design, background,
+    profile.id, profile.name, profile.username, profile.avatar, profile.banner, design, background, INVITE_EDITION,
   ]))) : shareImage('invite');
   const image = profile && styled ? withPass(baseImage, design, background) : baseImage;
   let out = html.replace(/https:\/\/[^"'<\s]+\/functions\/v1\/affiliate-share-image\?[^"'<\s]+/g, () => image);

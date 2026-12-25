@@ -181,10 +181,14 @@ export function renderInviteSvg(profile, layout, { logo, avatar, banner, badges 
   const headline = wide ? `<g letter-spacing="-6">${text('You’re', 34, 271, 148)}${text('invited.', 34, 423, 148)}</g>` : welcome ? '' :
     `<g letter-spacing="-8">${text('You’re', 56, story ? 862 : 360, story ? 179 : 152)}
       ${text('invited.', 56, story ? 1032 : 510, story ? 179 : 152)}</g>`;
+  // A member's cover can hold faces and words of its own, so it goes darker behind the headline.
+  const onCover = banner && style.background === 'cover' && !welcome;
+  const shade = (onCover ? [[0, .93], [.55, .8], [1, 0]] : [[0, .75], [.77, 0]])
+    .map(([offset, opacity]) => `<stop offset="${offset}" stop-color="#000" stop-opacity="${opacity}"/>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
     <defs>
       ${foil}
-      <linearGradient id="side"><stop stop-color="#000" stop-opacity=".75"/><stop offset=".77" stop-color="#000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="side">${shade}</linearGradient>
       <linearGradient id="base" x2="0" y2="1"><stop offset=".52" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".87"/></linearGradient>
       <radialGradient id="blank" cx=".8" cy=".23" r=".85"><stop stop-color="#484848"/><stop offset="1" stop-color="${ink}"/></radialGradient>
     </defs>
