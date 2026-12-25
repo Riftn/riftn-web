@@ -1,0 +1,83 @@
+/* Showroom pages (Stores, Ads, Careers). Ink comes from the page's text colour,
+   so light themes carry through; only the large picture keeps white words. */
+.show-page { max-width: 80rem; margin-inline: auto; padding: 0 12px 7rem; }
+.show-muted { font-size: 13px; line-height: 1.4; opacity: 0.78; }
+.show-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+
+.show-hero { position: relative; height: min(430px, 62svh); min-height: 340px; margin-inline: -12px; overflow: hidden; color: #fff; background: #16181d; isolation: isolate; touch-action: pan-y; }
+.show-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 500ms ease-out, visibility 500ms; }
+.show-slide[data-on] { opacity: 1; visibility: visible; }
+.show-cover, .show-cover > *, .show-glow { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.show-glow { filter: blur(48px) brightness(0.6) saturate(1.1); transform: scale(1.35); }
+.show-picture { position: absolute; inset: 0 0 auto; width: 100%; height: 92%; object-fit: cover; object-position: 50% 35%; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.show-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 34%, rgb(0 0 0 / 0.55) 62%, rgb(0 0 0 / 0.84)); }
+.show-words { position: absolute; z-index: 1; inset: auto 16px 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.show-words, .show-dots, .show-slide::after { transition: opacity 200ms ease-out; }
+.show-hero[data-waiting] { background: var(--skeleton-fill); }
+.show-hero[data-waiting] :is(.show-words, .show-dots), .show-hero[data-waiting] .show-slide::after { opacity: 0; pointer-events: none; }
+.show-empty { transition: background-color 240ms ease-out, backdrop-filter 240ms ease-out; }
+.show-empty .show-slide { transition: opacity 240ms ease-out; }
+.show-empty[data-waiting] .show-slide { opacity: 0; }
+.show-words p { font-size: 14px; line-height: 1.4; color: rgb(255 255 255 / 0.9); }
+.show-words h2 { font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -1.2px; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 2px; }
+.show-words .show-price { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 700; color: #fff; }
+.show-words > button { margin-top: 6px; }
+.show-dots { position: absolute; z-index: 2; right: 10px; bottom: 14px; display: flex; }
+.show-dots button { display: flex; align-items: center; height: 32px; padding: 0 3px; }
+.show-dots i { display: block; width: 6px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.5); transition: width 240ms ease-out, background-color 240ms ease-out; }
+.show-dots [aria-current='true'] i { width: 20px; background: #fff; }
+
+.show-object { position: absolute; top: 6%; right: 50%; width: 46%; max-width: 220px; height: 42%; object-fit: contain; transform: translateX(50%) rotate(-8deg); filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.55)); }
+.show-empty[data-small] { height: 340px; min-height: 0; }
+.show-empty[data-small] h2 { font-size: 26px; letter-spacing: -0.8px; }
+
+.show-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.show-heading h2, .show-head { min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -0.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.show-heading a { flex: none; font-size: 13px; font-weight: 600; opacity: 0.8; }
+.show-shelf { display: grid; grid-auto-flow: column; grid-auto-columns: 158px; gap: 12px; margin-inline: -12px; padding-inline: 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 12px; scrollbar-width: none; }
+.show-shelf::-webkit-scrollbar { display: none; }
+.show-shelf > * { scroll-snap-align: start; }
+.show-shelf[data-wide] { grid-auto-columns: 250px; }
+.show-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, currentColor 13%, transparent); font-size: 15px; font-weight: 600; }
+.show-line > :last-child { flex: none; }
+
+.show-tile { display: block; min-width: 0; width: 100%; text-align: start; color: inherit; }
+.show-tile:active .show-art { transform: scale(0.98); }
+.show-art { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: color-mix(in srgb, currentColor 8%, transparent); transition: transform 200ms ease-out; }
+.show-art[data-wide] { aspect-ratio: 16 / 10; }
+.show-art > img { width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .show-art > img { transition: transform 500ms ease-out; } .show-tile:hover .show-art > img { transform: scale(1.04); } }
+.show-tile-words { display: grid; gap: 1px; padding-top: 9px; }
+.show-name { font-size: 14px; font-weight: 700; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.show-tile .show-muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (min-width: 1024px) {
+  .show-page { padding-inline: 16px; }
+  .show-body { gap: 26px; }
+  .show-hero { height: 440px; margin-inline: 0; border-radius: 16px; }
+  .show-picture { inset: 0 0 0 auto; width: 56%; height: 100%; object-position: 50% 40%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+  .show-slide::after { background: linear-gradient(90deg, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.3) 45%, transparent 66%); }
+  .show-words { inset: auto auto 40px 36px; width: min(46%, 480px); gap: 10px; }
+  .show-words h2 { font-size: 52px; letter-spacing: -1.8px; line-height: 1.06; }
+  .show-words p { font-size: 15px; }
+  .show-object { top: 50%; right: 7%; width: 34%; max-width: 360px; height: 74%; transform: translateY(-50%) rotate(-8deg); }
+  .show-empty[data-small] { height: 300px; }
+  .show-empty[data-small] h2 { font-size: 34px; letter-spacing: -1.1px; }
+  .show-dots { right: 18px; bottom: 16px; }
+  .show-heading h2, .show-head { font-size: 20px; }
+  .show-shelf { grid-auto-columns: calc((100% - 36px) / 4); margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+  .show-shelf[data-wide] { grid-auto-columns: calc((100% - 24px) / 3); }
+}
+/* Scroller and Immersive give the page its own side margins. */
+:is([data-kit-body], [data-im-body]) .show-hero { margin-inline: 0; border-radius: 12px; }
+:is([data-kit-body], [data-im-body]) .show-shelf { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+
+/* The picture is dark in every theme, so its button is always the bright one. */
+html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero :is([data-kit-button='primary'], [data-im-button='primary']) { background: #fff !important; color: #111114 !important; border-color: transparent !important; box-shadow: none !important; }
+html[data-theme='hazy']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero [data-kit-button='primary'] { background: linear-gradient(90deg, #a391fc, #f39bff) !important; color: #160c2b !important; }
+/* Dark System turns page buttons into plain words (legacy-open.css). On a picture they stay solid. */
+html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero [data-kit-button='primary'] { padding-inline: 18px; background: #fff !important; color: #111114 !important; }
+@media (prefers-reduced-motion: reduce) { .show-slide, .show-slide::after, .show-words, .show-dots, .show-dots i, .show-art, .show-art > img { transition: none; } }
+html[data-theme]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-hero :is([data-kit-button='primary'], [data-im-button='primary']) :is(svg, svg *) { color: inherit !important; }
+/* The flat themes have no boxes, so sections line up with the picture. */
+html:is([data-theme='system'], [data-theme='minimal'], [data-theme='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .show-page [data-kit-section] { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
