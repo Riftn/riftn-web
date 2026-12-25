@@ -16,6 +16,7 @@ import RefreshCw from '@/components/ui/cut-icons/refresh';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
 import { FeedPostBgSlot } from '@/components/app/feeds/FeedPostBgSlot';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
@@ -93,7 +94,7 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
         <WindowedFeedItem
           key={`text-${post.id}`}
           eager={index < 3}
-          estimatedHeight={320}
+          estimatedHeight={isPhoneFeed() ? estimatePhoneRow({ type: 'post', data: post }) : 320}
           vanishOnDislike={post.id}
           bones={<FeedCardSkeleton variant="text" />}
         >

@@ -1,6 +1,7 @@
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, useWidthColumns, wideImagesColumnsFor } from '@/lib/feed-view-mode';
 import { RetainedPostSurface } from '@/components/app/feeds/RetainedPostSurface';
@@ -444,7 +445,7 @@ function EndlessScrollView({
       {visiblePosts.map((post, index) => (
         <Fragment key={post.id}>
           <WindowedFeedItem
-            eager={index < 3} estimatedHeight={640}
+            eager={index < 3} estimatedHeight={isPhoneFeed() ? estimatePhoneRow({ type: 'image', data: post }) : 640}
             vanishOnDislike={post.id}
           >
             <RetainedPostSurface id={String(post.id)} frameProps={{

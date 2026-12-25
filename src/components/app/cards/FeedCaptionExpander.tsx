@@ -13,6 +13,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { flushSync } from 'react-dom';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -99,7 +100,9 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
 
   // Does the closed caption run past three lines? ResizeObserver rather than
   // reading scrollHeight on every render keeps the feed free of forced layout.
-  useEffect(() => {
+  // A layout effect, so the first report comes in the frame that draws the post.
+  const remeasure = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
     if (open || showFull) return;
     const el = clampRef.current;
     if (!el) return;
@@ -109,30 +112,39 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
         if (overflowVerdicts.size >= VERDICT_CACHE_MAX) overflowVerdicts.clear();
         overflowVerdicts.set(verdictKey, next);
       }
-      setOverflows(next);
+      return next;
     };
-    if (typeof ResizeObserver === 'undefined') { measure(); return; }
+    if (typeof ResizeObserver === 'undefined') { setOverflows(measure()); return; }
     // No first read here: an observer reports every element once right after
     // layout, where reading sizes is free. Reading in the effect forced an
     // extra layout of the whole feed for every caption as cards mounted.
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(() => {
+      // Drawn in this same frame: a moment later the button pushed the rest of
+      // the feed down by a line, under a finger that was already reading it.
+      const next = measure();
+      flushSync(() => setOverflows(next));
+    });
     ro.observe(el);
-    // A web font landing can rewrap the text without changing the clamped
-    // box's size, so the observer never hears of it: the caption then fits
-    // but kept the "Show more" it was given in the fallback font.
-    // A font promise can resolve in the middle of a React commit. Re-arm
-    // the observer so even an unchanged clamp is checked after layout.
-    const stopFonts = onFontsSettled(() => {
+    remeasure.current = () => {
       ro.unobserve(el);
       ro.observe(el);
-    });
-    return () => { ro.disconnect(); stopFonts(); };
+    };
+    return () => { ro.disconnect(); remeasure.current = null; };
   }, [open, showFull, textKey, verdictKey]);
+
+  // A web font landing can rewrap the text without changing the clamped
+  // box's size, so the observer never hears of it: the caption then fits
+  // but kept the "Show more" it was given in the fallback font.
+  // A font promise can resolve in the middle of a React commit. Re-arm
+  // the observer so even an unchanged clamp is checked after layout.
+  useEffect(() => onFontsSettled(() => remeasure.current?.()), []);
 
   // A new text (translation) closes the box again and is measured afresh.
   useEffect(() => {
     setOpen(false);
-    setOverflows(verdictKey ? overflowVerdicts.get(verdictKey) ?? null : null);
+    // A translation is about as long as the words it replaces. Keep the button
+    // until the new text is measured, or the feed hops up a line and back.
+    setOverflows(before => (verdictKey ? overflowVerdicts.get(verdictKey) : undefined) ?? (before || null));
   }, [textKey, verdictKey]);
 
   const updateFades = useCallback(() => {
