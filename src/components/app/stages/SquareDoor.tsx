@@ -1,22 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { KitButton } from '@/components/app/page-kit/PageKit';
-import { useKidsModeLock } from '@/hooks/use-kids-mode';
-import { API_ORIGIN } from '@/lib/api/api-origin';
+import { useSquareNow } from '@/hooks/use-square-now';
 import { formatCount } from '@/lib/format-count';
 
 /** The way into the town hall square, with how many people are in it now. */
 export function SquareDoor() {
-  const { t } = useTranslation(), navigate = useNavigate(), kids = useKidsModeLock();
-  const { data } = useQuery({
-    queryKey: ['square-now'], refetchInterval: 30_000, enabled: !kids,
-    queryFn: async (): Promise<{ people: number; halls: { title: string }[] }> => {
-      const reply = await fetch(`${API_ORIGIN}/api/square`);
-      if (!reply.ok) throw new Error(`square ${reply.status}`);
-      return reply.json();
-    },
-  });
+  const { t } = useTranslation(), navigate = useNavigate(), { kids, now: data } = useSquareNow();
   if (kids) return null;
   const on = data?.halls[0]?.title;
   return (

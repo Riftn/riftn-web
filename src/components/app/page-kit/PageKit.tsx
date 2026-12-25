@@ -21,7 +21,7 @@ import { useImmersivePage } from '../navigation/ImmersiveSearch';
  * attributes below, so a page never paints itself per theme.
  */
 
-import { Fragment, createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { Fragment, createContext, isValidElement, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -439,6 +439,12 @@ interface PageTabsProps<T extends string> {
   variant?: 'chip' | 'underline' | 'glass';
 }
 
+/** False when the tab's word is only read out, so its icon has to stay. */
+function hasVisibleWord(label: ReactNode) {
+  if (isValidElement<{ className?: string }>(label)) return !/\bsr-only\b/.test(label.props.className ?? '');
+  return label != null && label !== '' && typeof label !== 'boolean';
+}
+
 export function PageTabs<T extends string>(props: PageTabsProps<T>) {
   const immersive = useImmersivePage();
   return immersive ? <ImmersiveTabs {...props} /> : <DefaultTabs {...props} />;
@@ -639,6 +645,7 @@ function DefaultTabs<T extends string>({
               role="tab"
               aria-selected={active}
               data-kit-chip={variant === 'glass' ? undefined : true}
+              data-kit-worded={hasVisibleWord(tab.label) ? '' : undefined}
               title={tab.hint}
               data-size={size}
               data-active={active ? 'true' : undefined}

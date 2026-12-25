@@ -2553,6 +2553,7 @@ function AssistantPageForAccount() {
             setMessages([]);
                     setAttachedImage(null);
           }}
+          data-assistant-home
           className={phonePill ? 'flex min-w-0 items-center gap-2 pl-3' : 'flex items-center gap-3 group'}
         >
           {phonePill ? (

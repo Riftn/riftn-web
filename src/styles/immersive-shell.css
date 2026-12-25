@@ -196,7 +196,7 @@
     [data-im-layout=community] [data-community-directory] > * {
       margin: 0 !important; grid-column: auto !important; min-width: 0; width: 100%;
     }
-    [data-im-layout=community] [data-community-directory]:has([data-group-row]) > :not([data-group-row]) { grid-column: 1 / -1 !important; }
+    [data-im-layout=community] [data-community-directory][data-has-groups] > :not([data-group-row]) { grid-column: 1 / -1 !important; }
     [data-im-layout=community] [data-im-heading] > .flex { margin-top: 10px !important; }
     [data-im-layout=channel] [data-profile-pull-body] { padding-inline: 0 !important; }
     [data-im-layout]:is([data-im-layout=gallery],[data-im-layout=game],[data-im-layout=grid],[data-im-layout=music]) [data-im-body] > .grid:not([role]) {

@@ -1535,6 +1535,7 @@ const MARKETING_PAGES = {
     heading: 'Riftn Arcade',
     bodyHtml: `<p>A collection of Riftn built and open sourced games, worlds or experiences. They run in the browser tab, nothing to install, nothing to buy, all served from Riftn itself.</p>
 <ul>
+<li><a href="${APP_URL}/square">Town Hall Square</a>, a live 3D square where anyone can host a town hall as a giant hologram.</li>
 <li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
 <li><a href="${APP_URL}/arcade/tide-crown">Tide Crown</a>, an island kingdom strategy game for one to four players, by @arnoud.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>

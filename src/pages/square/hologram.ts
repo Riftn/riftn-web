@@ -83,8 +83,8 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean) {
   body.position.y = BASE + 0.05 + TALL / 2; body.renderOrder = 4; body.frustumCulled = false;
   const ray = new T.Mesh(new T.CylinderGeometry(2.4, 1.45, 5.6, 48, 1, true), beam(tint)); ray.position.y = BASE + 2.85; ray.renderOrder = 3;
   const dust = specks(tint, fine ? 220 : 90);
-  root.add(body, ray, dust);
-  const parts = [light, ray.material, dust.material as T.ShaderMaterial];
+  root.add(body, dust); stage.add(ray);
+  const parts = [light, dust.material as T.ShaderMaterial];
   let still: T.Texture | null = null, stillId = '', video: T.VideoTexture | null = null, on = false, power = 0;
   const show = () => {
     const map = video ?? still;
@@ -93,7 +93,7 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean) {
     body.visible = !!map;
   };
   return {
-    root,
+    root, ray,
     /** Someone is hosting here. The light comes on before their picture does. */
     set on(next: boolean) { on = next; if (!next) { stillId = ''; } },
     /** The latest still, for anyone without the moving picture. */
@@ -112,9 +112,10 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean) {
       if (element) { video = new T.VideoTexture(element); video.colorSpace = T.SRGBColorSpace; video.generateMipmaps = false; }
       show();
     },
-    tick(time: number, dt: number, pixels: number) {
+    /** free: how much of the corner is still waiting for a host. Its light stands there either way. */
+    tick(time: number, dt: number, pixels: number, free: number) {
       power += ((on ? 1 : 0) - power) * (1 - Math.exp(-2.4 * dt));
-      root.visible = power > 0.01;
+      root.visible = power > 0.01; ray.material.uniforms.time.value = time; ray.material.uniforms.power.value = Math.max(power, free * 0.42);
       if (!root.visible) { if (still && !on) { still.dispose(); still = null; show(); } return; }
       for (const { uniforms } of parts) { uniforms.time.value = time; uniforms.power.value = power; }
       (dust.material as T.ShaderMaterial).uniforms.size.value = pixels * 0.016;

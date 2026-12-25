@@ -43,6 +43,9 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { profilePath } from '@/lib/profile-path';
 import { fetchArcadeBuilds } from '@/lib/builder/arcade';
 import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { useSquareNow } from '@/hooks/use-square-now';
+import { formatCount } from '@/lib/format-count';
 
 /** Arcade entries with their own routes outside the embedded-game registry. */
 const LINK_GAMES = [
@@ -128,13 +131,20 @@ const LINK_GAMES = [
   },
 ] as const;
 
-const CREATOR_GROUPS = groupArcadeGames([...LINK_GAMES, ...ARCADE_GAMES]);
+/** The town hall square: a page of its own, first on the Originals shelf. */
+const SQUARE = { slug: 'square', creator: 'riftn' } as const;
+
+const CREATOR_GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...ARCADE_GAMES]);
 const CREATOR_USERNAMES = CREATOR_GROUPS.flatMap((group) => group.username ? [group.username] : []);
 
 /** The games that are a competition, in registry order. */
 const RANKED_GAMES = ARCADE_GAMES.filter((game) => game.leaderboard);
 
-function GameCard({ game }: { game: ArcadeGame }) {
+type CardGame = Pick<ArcadeGame, 'slug' | 'title' | 'description' | 'action' | 'art' | 'artAlt'>
+  & Partial<Pick<ArcadeGame, 'artTitled' | 'artVideo' | 'brand' | 'manual' | 'onlineHref' | 'slowHref'>>;
+
+/** `now` is one live line under the title, for a place with people in it. */
+function GameCard({ game, href = `/arcade/${game.slug}`, now }: { game: CardGame; href?: string; now?: string }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   // Reduced motion gets the clip's poster as a plain image, never the loop.
@@ -145,7 +155,7 @@ function GameCard({ game }: { game: ArcadeGame }) {
       data-arcade-card
       className="group flex flex-1 flex-col overflow-hidden rounded-2xl bg-zinc-900 ring-1 ring-white/[0.06] transition-colors hover:ring-white/[0.14]"
     >
-      <Link to={`/arcade/${game.slug}`} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
+      <Link to={href} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
         <div data-arcade-art data-keep-dark={game.brand ? "" : undefined} data-media-scrim={!game.brand || undefined} className="relative aspect-video overflow-hidden bg-black">
           {!game.brand && game.artVideo && !reduceMotion ? (
             <video
@@ -176,6 +186,7 @@ function GameCard({ game }: { game: ArcadeGame }) {
           {!game.brand && !game.artTitled && <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />}
           <div className={game.brand || game.artTitled ? 'sr-only' : 'pointer-events-none absolute inset-x-0 bottom-0 p-4'}>
             <h3 className="text-lg font-semibold leading-tight text-white">{game.title}</h3>
+            {now && <p dir="auto" className="mt-0.5 truncate text-[13px] font-medium text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.9)]">{now}</p>}
           </div>
         </div>
       </Link>
@@ -185,7 +196,7 @@ function GameCard({ game }: { game: ArcadeGame }) {
 
         <div className="mt-auto flex flex-col gap-2">
           <Link
-            to={`/arcade/${game.slug}`}
+            to={href}
             className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-black transition-opacity hover:opacity-90"
           >
             <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -228,6 +239,30 @@ function GameCard({ game }: { game: ArcadeGame }) {
   );
 }
 
+/** Walking in from here leaves the Arcade one step back, so Back returns to it. */
+function SquareCard() {
+  const { t } = useTranslation();
+  const { now } = useSquareNow();
+  const hall = now?.halls[0];
+  return (
+    <GameCard
+      href="/square"
+      now={now?.people ? [
+        t('square.here', { defaultValue: '{{people}} here', people: formatCount(now.people) }),
+        hall && `${hall.name}: ${hall.title}`,
+      ].filter(Boolean).join(' · ') : undefined}
+      game={{
+        slug: SQUARE.slug,
+        title: t('square.title', 'Town Hall Square'),
+        description: t('square.entryHint', 'A live 3D place. Listen in, or host from your camera as a giant hologram.'),
+        action: t('square.enter', 'Walk in'),
+        art: '/arcade/town-hall-square.webp',
+        artAlt: '',
+      }}
+    />
+  );
+}
+
 function LinkGameCard({ game }: { game: typeof LINK_GAMES[number] }) {
   const { t } = useTranslation();
   return (
@@ -251,6 +286,7 @@ function LinkGameCard({ game }: { game: typeof LINK_GAMES[number] }) {
 function CreatorShelves({ wallet }: { wallet: string | null }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const kids = useKidsModeLock();
   const listingQueryKey = ['arcade-listings'];
   const listings = useQuery({
     queryKey: [...listingQueryKey, wallet],
@@ -283,7 +319,7 @@ function CreatorShelves({ wallet }: { wallet: string | null }) {
         <p role="status" className="text-sm text-muted-foreground">{t('arcade.listingsLoadError')}</p>
       )}
       {CREATOR_GROUPS.map((group) => {
-        const games = group.games.filter((game) => !('listingSlug' in game) || (
+        const games = group.games.filter((game) => game === SQUARE ? !kids : !('listingSlug' in game) || (
           listings.data && (!listings.data.hidden.includes(game.listingSlug) || listings.data.editable.includes(game.listingSlug))
         ));
         if (!games.length) return null;
@@ -337,14 +373,14 @@ function CreatorShelves({ wallet }: { wallet: string | null }) {
                     key={'slug' in game ? game.slug : game.href}
                     className="flex min-w-0 shrink-0 basis-[84%] flex-col items-stretch gap-2 snap-start sm:basis-[calc(50%_-_0.375rem)] lg:basis-[calc(33.333%_-_0.5rem)]"
                   >
-                    {'slug' in game ? <GameCard game={game} /> : <LinkGameCard game={game} />}
+                    {'href' in game ? <LinkGameCard game={game} /> : 'title' in game ? <GameCard game={game} /> : <SquareCard />}
                     {canEdit && slug && <ArcadePricing slug={slug} />}
                     {canEdit && (
                       <Button
                         type="button"
                         variant="secondary"
                         className="min-h-11 max-w-full self-start whitespace-normal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                        aria-label={t('arcade.listingActionLabel', { action, game: 'titleKey' in game ? t(game.titleKey) : game.title })}
+                        aria-label={t('arcade.listingActionLabel', { action, game: 'titleKey' in game ? t(game.titleKey) : game.slug })}
                         disabled={changeListing.isPending && !loading}
                         loading={loading}
                         onClick={() => changeListing.mutate({ slug, hidden: !hidden })}

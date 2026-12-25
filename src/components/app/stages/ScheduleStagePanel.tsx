@@ -242,6 +242,7 @@ export function ScheduleStagePanel({
         <button
           type="button"
           data-kit-chip
+          data-kit-worded
           onClick={() => setPickerOpen(true)}
           className="!h-11 w-full !justify-between !rounded-xl !px-3 text-left"
         >

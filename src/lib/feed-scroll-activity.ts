@@ -5,6 +5,8 @@ let touching = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let detach: (() => void) | undefined;
 export const isFeedScrolling = () => scrolling;
+/** A finger is on the page. A glide after it lifted does not count. */
+export const isFeedTouched = () => touching;
 
 function scheduleSettled() {
   clearTimeout(timer);

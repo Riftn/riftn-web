@@ -817,6 +817,7 @@ export const ChatMessage = memo(function ChatMessage({
           <button
             type="button"
             data-kit-chip
+            data-kit-worded
             data-size="sm"
             className="mt-1 max-w-full"
             onClick={() => navigate(`/debates?debate=${encodeURIComponent(message.movedToDebate!.id)}`)}

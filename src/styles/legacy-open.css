@@ -29,7 +29,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   @media (min-width: 1024px) {
     & [data-assistant-page] > div:first-of-type:has(h1[data-kit-title]) { padding: 14px 12px 0; }
     & [data-assistant-page] > div:first-of-type button > h1[data-kit-title] { margin-top: 0; }
-    & [data-assistant-page] > div:first-of-type button:has(> h1[data-kit-title]) > :first-child { width: 32px; height: 32px; }
+    & [data-assistant-page] > div:first-of-type [data-assistant-home] > :first-child { width: 32px; height: 32px; }
   }
   & [data-kit-island] [data-kit-title] { font-size: 30px; line-height: 38px; letter-spacing: -0.02em; }
   /* The arrow and the buttons stay level with the title when a line sits under it. */
@@ -74,8 +74,10 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     border-radius: 2px;
     background: #fff;
   }
-  /* The word is the tab; a glyph stays only where there is no visible word. */
-  & [data-kit-chip]:not(:has(.sr-only)):has(> span:not([data-kit-chip-count]):not(:empty)) > :is(svg, img) { display: none; }
+  /* The word is the tab; a glyph stays only where there is no visible word.
+     A mark on the chip, not :has() with a tag after it: that made the browser
+     redo every icon and picture on the page each time a post was added. */
+  & [data-kit-chip][data-kit-worded] > :is(svg, img) { display: none; }
   @media (hover: hover) {
     & [data-kit-chip]:hover { color: #fff !important; }
   }
