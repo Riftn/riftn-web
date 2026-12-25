@@ -9,7 +9,7 @@
  * Our own CDN and big picture hosts that nobody can log from (Giphy, Tenor,
  * Google favicons, YouTube thumbnails) load directly.
  */
-import { DEHUB_API_BASE } from '@/lib/api/dehub/core';
+import { API_ORIGIN } from '@/lib/api/api-origin';
 
 const DIRECT_HOSTS = [
   'dehubcdn.ams3.digitaloceanspaces.com',
@@ -28,7 +28,7 @@ const DIRECT_HOSTS = [
   'spotifycdn.com',
 ];
 
-const PROXY_PREFIX = `${DEHUB_API_BASE}/api/image-proxy?url=`;
+const PROXY_PREFIX = `${API_ORIGIN}/api/image-proxy?url=`;
 
 function isDirectHost(host: string): boolean {
   const h = host.toLowerCase();

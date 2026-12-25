@@ -1110,6 +1110,7 @@
          on a phone, so nothing moves when the app draws them. */
       .bfirst { padding-bottom: 14px; color: var(--boot-fg, #fff); cursor: pointer; -webkit-tap-highlight-color: transparent; }
       .bfirst-tapped { opacity: .7; }
+      .bfirst-reposted { margin-top: 34px; }
       .bfirst .bskel-header { height: 48px; }
       .bfirst-face { overflow: hidden; }
       .bfirst img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1155,6 +1156,21 @@
       .bfirst-words-text .bfirst-body { -webkit-line-clamp: 6; opacity: .9; }
       .bfirst-words-text .bfirst-title { line-height: 1.375; }
       .bfirst-words-text .bfirst-title + .bfirst-body { margin-top: 8px; }
+      /* A link in the words, and the card of what it leads to (PostLinkGlyph, LinkPreviewContent). */
+      .bfirst-sign { display: inline-block; width: 1.05em; height: 1.05em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12 10L16 6Q22 0 27 5Q32 10 26 16L22 20M10 12L6 16Q0 22 5 27Q10 32 16 26L20 22' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.8 20.9L21.8 11.8L21.1 11.1Q20.2 10.2 19.2 11.1L10.2 20.2L10.9 20.9Q11.8 21.8 12.8 20.9Z'/%3E%3C/svg%3E"); }
+      .bfirst-link { margin-top: 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.05); overflow: hidden; }
+      .bfirst .bfirst-link-media { aspect-ratio: 1.91; max-height: none; border-radius: 0; }
+      .bfirst-link-text { display: flex; align-items: center; gap: 12px; padding: 14px 12px 12px; }
+      .bfirst-link-text > :last-child { min-width: 0; flex: 1; }
+      .bfirst-link-tile { display: flex; align-items: center; justify-content: center; flex: none; width: 56px; height: 56px; border-radius: 12px; background: rgba(255,255,255,.06); }
+      .bfirst .bfirst-link-tile img { width: 32px; height: 32px; object-fit: contain; }
+      .bfirst-link-site { position: relative; margin-bottom: 4px; padding-left: 18px; font-size: 12px; line-height: 16px; opacity: .5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .bfirst-link-site::before { content: ""; position: absolute; left: 0; top: calc(50% - 6px); width: 12px; height: 12px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M18.4 6.2H25.8V15H26.8Q28.2 15 28.2 13.6V3.8H17V4.8Q17 6.2 18.4 6.2ZM15.8 17.9L27.8 5.8L27.1 5.1Q26.2 4.2 25.2 5.1L13.2 17.2L13.9 17.9Q14.8 18.8 15.8 17.9ZM5 9H13V11.4H7.4V24.6H19Q24.6 24.6 24.6 19V18H27V19Q27 27 19 27H5Z'/%3E%3C/svg%3E"); }
+      .bfirst-link-bare .bfirst-link-site { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; opacity: 1; }
+      .bfirst-link-title, .bfirst-link-about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
+      .bfirst-link-title { margin-bottom: 2px; font-size: 14px; line-height: 20px; font-weight: 500; }
+      .bfirst-link-media + * .bfirst-link-title { -webkit-line-clamp: 1; }
+      .bfirst-link-about { font-size: 12px; line-height: 16px; opacity: .6; }
       .bfirst-post { margin: 0 8px 12px; cursor: auto; }
       .bfirst-post .bfirst-video { max-height: 75svh; }
       .bfirst-post .bfirst-several { margin-bottom: 0; }
@@ -1385,6 +1401,7 @@
         .bfirst .bfirst-video.bfirst-edge img { position: relative; object-fit: contain; }
         .bfirst .bfirst-video.bfirst-edge img:not(:last-child) { position: absolute; top: -140px; left: -140px; width: calc(100% + 280px); height: calc(100% + 280px); max-width: none; object-fit: cover; filter: blur(40px) saturate(150%) brightness(.55); }
         .bfirst-words-text .bfirst-title { font-size: 17px; }
+        .bfirst-link-text { padding-top: 16px; }
         .bcomic { width: min(84%, 440px); }
         .bcomic-wide { width: min(92%, 600px); }
         html:is([data-theme="light"],[data-theme="minimal"]) .bfirst .bfirst-image:not(.bfirst-several) { width: 100%; margin-left: 0; margin-right: 0; }

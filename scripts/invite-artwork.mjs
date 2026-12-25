@@ -9,7 +9,8 @@ const artwork = {
 };
 
 // The file host answers 503 for a few seconds now and then. One such answer
-// used to stop a whole release, so each try waits longer: 3, 6, 12 and 24 seconds.
+// used to stop a whole release, so each try waits longer:
+// 3, 6, 12, 24, 48 and 60 seconds.
 async function read(url, path) {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -17,8 +18,8 @@ async function read(url, path) {
       if (!response.ok) throw new Error('Cannot fetch ' + path + ' (' + response.status + ')');
       return Buffer.from(await response.arrayBuffer());
     } catch (error) {
-      if (attempt === 4) throw error;
-      await new Promise(done => setTimeout(done, 3000 * 2 ** attempt));
+      if (attempt === 6) throw error;
+      await new Promise(done => setTimeout(done, Math.min(60_000, 3000 * 2 ** attempt)));
     }
   }
 }

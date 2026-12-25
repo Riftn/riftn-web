@@ -27,6 +27,16 @@ const smooth = (a: number, b: number, t: number) => { const q = Math.min(1, Math
 /** How high the grass lies, as tools/square-world/grounds.py laid it. */
 export const hill = (x: number, z: number) => { const far = out(x, z); return 0.16 + 1.5 * smooth(1.1, 1.9, far) + (0.28 * Math.sin(x * 0.21 + 1) * Math.sin(z * 0.17) + 0.16 * Math.sin(x * 0.47 + z * 0.39)) * smooth(1.08, 1.4, far); };
 
+/** How high the ground is as it is drawn. It is laid in large pieces, which cut off the tops and fill the hollows. */
+export const drawn = ({ points, index }: { points: number[]; index: number[] }) => (x: number, z: number) => {
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [index[i] * 3, index[i + 1] * 3, index[i + 2] * 3], ax = points[a] - points[c], az = points[a + 2] - points[c + 2], bx = points[b] - points[c], bz = points[b + 2] - points[c + 2], px = x - points[c], pz = z - points[c + 2];
+    const whole = ax * bz - bx * az, u = (px * bz - bx * pz) / whole, v = (ax * pz - px * az) / whole;
+    if (u >= 0 && v >= 0 && u + v <= 1) return u * points[a + 1] + v * points[b + 1] + (1 - u - v) * points[c + 1];
+  }
+  return hill(x, z);
+};
+
 /** Somewhere to sit: where your feet are, which way you look, and the spot on the stones that stands for it. */
 export type Seat = { x: number; z: number; face: number; spot: [number, number] };
 /**

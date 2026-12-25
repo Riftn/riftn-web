@@ -1,5 +1,5 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Quaternion, SphereGeometry, Vector3 } from 'three';
-import { raise } from './phones';
+import { mouths, raise, sip } from './arms';
 import { describe, expect, it, vi } from 'vitest';
 import { carols } from './carols';
 import { coated, dyed, HOODED } from './coats';
@@ -102,6 +102,27 @@ describe('holding a phone up', () => {
     // The forearm ends where the hand begins.
     expect(at(19, -0.5244, 1.063, 0.0306).distanceTo(wrist)).toBeLessThan(0.002);
     expect(at(9, 0.5, 1, 0).toArray()).toEqual([0.5, 1, 0]);
+  });
+});
+
+describe('a hot drink', () => {
+  it('is held in both hands, and gets to the mouth once every time round', () => {
+    const joints = 28, tall = 2, count = 100, first = 42, all = new Float32Array((first + count) * joints * 8).map((_, i) => i % 8 === 3 ? 1 : 0);
+    for (let i = 0; i < count; i++) all.copyWithin((first + i) * joints * 8, 0, joints * 8);
+    const long = new Float32Array((first + count * 2) * joints * 8); long.set(all);
+    expect(sip(long, joints, tall, 1, [first, count, 8, 0], [0, 41, 8, 0], first + count)).toEqual([first + count, count, 8, 0]);
+    const at = (row: number, joint: number, x: number, y: number, z: number) => {
+      const o = ((first + count + row) * joints + joint) * 8;
+      return new Vector3(x, y, z).applyQuaternion(new Quaternion().fromArray(long, o)).add(new Vector3().fromArray(long, o + 4).multiplyScalar(tall));
+    };
+    let high = 0;
+    for (let row = 0; row < count; row++) {
+      const right = at(row, 20, -0.5876, 1.0456, 0.0809), left = at(row, 9, 0.5876, 1.0456, 0.0809); if (right.y > mouths[1].y - 0.16) high++;
+      expect(right.x).toBeLessThan(-0.05); expect(left.x).toBeGreaterThan(0.05); expect(right.distanceTo(left)).toBeLessThan(0.3); expect(right.z).toBeGreaterThan(0.12);
+      // Each forearm ends where its hand begins.
+      expect(at(row, 19, -0.5876, 1.0456, 0.0809).distanceTo(right)).toBeLessThan(0.002); expect(at(row, 8, 0.5876, 1.0456, 0.0809).distanceTo(left)).toBeLessThan(0.002);
+    }
+    expect(high).toBeGreaterThan(8); expect(high).toBeLessThan(35);
   });
 });
 

@@ -12,9 +12,11 @@
  * Built into index.html by src/build/first-posts-plugin.ts. Nothing here may
  * stop the page from starting: any surprise leaves the grey boxes as they are.
  */
-import { WIDE_FROM, firstPostCard, firstPostCards, FEED_IMAGE_SIZES, type FeedRow, type FirstPostCard } from './first-post-card';
+import { LINK_SIGN, WIDE_FROM, firstPostCard, firstPostCards, FEED_IMAGE_SIZES, type FeedRow, type FirstLinks, type FirstPostCard } from './first-post-card';
 import { homePostVisible } from '@/lib/home-post-visibility';
+import { compactPreview, getLinkPreviewFavicon, type LinkCard } from '@/lib/link-card';
 import { cdnImageSource } from '@/lib/media-url';
+import { outsideImage } from '@/lib/outside-image';
 import { squeezeBlankLines } from '@/lib/post-caption';
 import { readFirstPosts } from './first-posts-record';
 import { askProfile, startProfile } from './first-profile';
@@ -58,6 +60,8 @@ interface BootWindow extends Window {
   __firstPhoto?: Promise<void>;
   /** Resolves once the first cards are on the screen, or won't come. The full styles go after it (vite.config.ts). */
   __firstCards?: Promise<void>;
+  /** What the first posts' links are about, sent along like the answers above. */
+  __firstLinks?: FirstLinks;
   /** The post a post link is about (index.html, src/lib/post-prefetch.ts). */
   __postPrefetch?: { p: Promise<unknown> };
   /** The post someone tapped before the app was there to open it. */
@@ -71,6 +75,16 @@ function text(className: string, value: string, tag = 'div'): HTMLElement {
   el.className = className;
   el.dir = 'auto';
   el.textContent = value;
+  return el;
+}
+
+/** Words with the app's sign in the place of each link. */
+function wordsOf(className: string, value: string, tag?: string): HTMLElement {
+  const el = text(className, '', tag);
+  value.split(LINK_SIGN).forEach((part, i) => {
+    if (i) el.append(text('bfirst-sign', '', 'i'));
+    el.append(part);
+  });
   return el;
 }
 
@@ -114,11 +128,37 @@ function comicCard(comic: NonNullable<FirstPostCard['comic']>, photo: HTMLImageE
   return card;
 }
 
+/** The card of a post's link, as LinkPreviewContent lays it out. */
+function linkBox(link: LinkCard, first: boolean): HTMLElement {
+  const box = text('bfirst-link', '');
+  const domain = compactPreview(link.url).siteName;
+  const about = text('', '');
+  if (link.image) {
+    const media = text('bfirst-link-media bskel-media', '');
+    media.append(picture(outsideImage(link.image), first, undefined, !first));
+    box.append(media);
+  }
+  about.append(text('bfirst-link-site', link.image ? link.siteName || domain : domain));
+  if (link.title && link.title !== domain) about.append(text('bfirst-link-title', link.title));
+  else about.classList.add('bfirst-link-bare');
+  if (link.description) about.append(text('bfirst-link-about', link.description));
+  const foot = text('bfirst-link-text', '');
+  if (!link.image) {
+    const tile = text('bfirst-link-tile', '');
+    tile.append(picture(getLinkPreviewFavicon(link.url)!, false));
+    foot.append(tile);
+  }
+  foot.append(about);
+  box.append(foot);
+  return box;
+}
+
 /** Puts a card where `slot` is. A new element, so the browser doesn't count a grey card as moved. */
 function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): Element {
   const el = document.createElement('div');
   el.className = 'bskel-feed-card bfirst' + more;
   el.dataset.firstPost = card.id;
+  if (card.reposted) el.classList.add('bfirst-reposted');
 
   const head = document.createElement('div');
   head.className = 'bskel-header';
@@ -153,8 +193,8 @@ function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): El
 
   const words = document.createElement('div');
   words.className = 'bfirst-words bfirst-words-' + card.kind;
-  if (card.title) words.append(text('bfirst-title', card.title));
-  if (card.body) words.append(text('bfirst-body', card.body, 'p'));
+  if (card.title) words.append(wordsOf('bfirst-title', card.title));
+  if (card.body) words.append(wordsOf('bfirst-body', card.body, 'p'));
   if (card.body === null) words.append(text('bskel-wash bfirst-line', ''));
   el.append(words, text('bskel-wash bfirst-meta', ''));
 
@@ -169,13 +209,15 @@ function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): El
   const body = words.querySelector<HTMLElement>('.bfirst-body');
   const runsOn = () => !!body && body.scrollHeight > body.clientHeight + 1;
   if (body && card.body && runsOn()) {
-    if (card.kind !== 'text') body.textContent = squeezeBlankLines(card.body);
+    const say = (value: string) => body.replaceChildren(...wordsOf('', value).childNodes);
+    if (card.kind !== 'text') say(squeezeBlankLines(card.body));
     if (runsOn()) words.append(text('bfirst-more', ''));
     else {
-      body.textContent = card.body;
+      say(card.body);
       body.style.display = 'block';
     }
   }
+  if (card.link) words.append(linkBox(card.link, first));
   return el;
 }
 
@@ -316,7 +358,7 @@ function startPost(w: BootWindow, viewer: string | null): void {
     const row = ((answer as { result?: FeedRow } | null)?.result || answer) as FeedRow | null;
     const hidden = readFirstPosts(viewer)?.hidden || [];
     const card = row && row.postType !== 'live' && row.status !== 'pending' && homePostVisible(row, false)
-      && !hidden.includes(String(row.minter).toLowerCase()) ? firstPostCard(row, true) : null;
+      && !hidden.includes(String(row.minter).toLowerCase()) ? firstPostCard(row, true, w.__firstLinks) : null;
     if (!card || !slot.isConnected) return queue.release();
     drawn(w, [fill(slot, card, true, ' bfirst-post')], queue);
   }).catch(queue.release).finally(stylesNext);
@@ -367,7 +409,7 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
     if (!key || key === shown || touched || !slots[0].isConnected) return;
     shown = key;
     // Under a post of only words, the next one's photo is the first photo.
-    const lead = cards.findIndex(card => card.media);
+    const lead = cards.findIndex(card => card.media || card.link?.image);
     cards.forEach((card, i) => { slots[i] = fill(slots[i], card, i === lead); });
     drawn(w, slots, queue);
     stylesNext();
@@ -389,7 +431,7 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   const queue = saved ? NO_QUEUE : queueCode(w);
   const stylesNext = holdStyles(w);
   const showSaved = () => {
-    if (!shown && saved) draw(firstPostCards(saved.rows, hidden, null, CARDS));
+    if (!shown && saved) draw(firstPostCards(saved.rows, hidden, null, CARDS, w.__firstLinks));
     if (shown) return;
     queue.release();
     stylesNext();
@@ -402,6 +444,6 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   Promise.all([w.__DEHUB_FEED__, w.__DEHUB_BOOST__]).then(([feed, boost]) => {
     if (!feed?.result?.length || feed.signInRequired || !boost) return showSaved();
     clearTimeout(wait);
-    draw(firstPostCards(feed.result, hidden, boost.post, CARDS));
+    draw(firstPostCards(feed.result, hidden, boost.post, CARDS, w.__firstLinks));
   }).catch(showSaved);
 }

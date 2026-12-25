@@ -1,63 +1,9 @@
 import * as T from 'three';
+import { HAND, held } from './arms';
 import { haze, thin } from './light';
 
-/**
- * Phones, held low to read a message or held up to film whoever is speaking.
- * Nobody recorded the second one, so `raise` works it out once while the page
- * loads: the standing move, with the right arm bent to hold a phone up.
- */
-type Three = [number, number, number];
-/** The right shoulder, elbow, wrist, thumb and first finger of a woman and a man before they move. */
-const arms: Three[][] = [
-  [[-0.1721, 1.38, -0.0605], [-0.3589, 1.2098, -0.0628], [-0.5244, 1.063, 0.0306], [-0.5256, 1.044, 0.0704], [-0.5771, 0.994, 0.0661]],
-  [[-0.2104, 1.4281, -0.0254], [-0.4161, 1.2299, -0.0192], [-0.5876, 1.0456, 0.0809], [-0.5886, 1.0267, 0.1186], [-0.6464, 0.9765, 0.1112]],
-];
-const HEAD = 5, UPPER = 18, LOWER = 19, HAND = 20, FINGERS = [21, 22, 23];
-const vec = (from: Three) => new T.Vector3(...from), minus = (a: T.Vector3, b: T.Vector3) => a.clone().sub(b);
-/** Three directions square to each other: along the first, and as near to the second as that leaves room for. */
-const square = (along: T.Vector3, near: T.Vector3) => {
-  const x = along.clone().normalize(), y = near.clone().addScaledVector(x, -near.dot(x)).normalize();
-  return new T.Matrix4().makeBasis(x, y, x.clone().cross(y));
-};
-const turn = (from: T.Matrix4, to: T.Matrix4) => new T.Quaternion().setFromRotationMatrix(to.clone().multiply(from.clone().transpose()));
-const held = arms.map(arm => {
-  const [, , wrist, thumb, finger] = arm.map(vec), along = minus(finger, wrist).normalize(), palm = minus(thumb, wrist).cross(along).normalize();
-  return { wrist, along, palm, side: along.clone().cross(palm) };
-});
-
+/** Phones, held low to read a message or held up to film whoever is speaking. */
 type Span = [from: number, count: number, rate: number, speed: number];
-/** Writes the poses of someone filming into `poses` from row `at` on, and says where they are. */
-export function raise(poses: Float32Array, joints: number, tall: number, sex: 0 | 1, stand: Span, reading: Span, at: number): Span {
-  const [upper, lower, wrist] = arms[sex].map(vec), { along, palm } = held[sex], [first, count, rate] = stand;
-  const spot = (row: number, joint: number) => (row * joints + joint) * 8;
-  const take = (row: number, joint: number) => { const o = spot(row, joint); return { q: new T.Quaternion().fromArray(poses, o), t: new T.Vector3().fromArray(poses, o + 4).multiplyScalar(tall) }; };
-  /** A joint turned by `q` that carries the point `from` to `to`. */
-  const put = (row: number, joint: number, q: T.Quaternion, from: T.Vector3, to: T.Vector3) => {
-    const o = spot(row, joint); q.toArray(poses, o); minus(to, from.clone().applyQuaternion(q)).divideScalar(tall).toArray(poses, o + 4);
-  };
-  const long = [upper.distanceTo(lower), lower.distanceTo(wrist)], hinge = minus(lower, upper).cross(minus(wrist, lower));
-  const grip = take(reading[0] + 40, HAND), loose = FINGERS.map(joint => take(reading[0] + 40, joint)), back = grip.q.clone().invert();
-  for (let i = 0; i < count; i++) {
-    const row = at + i, beat = i / count * Math.PI * 2;
-    poses.copyWithin(spot(row, 0), spot(first + i, 0), spot(first + i + 1, 0));
-    const body = take(row, UPPER), shoulder = upper.clone().applyQuaternion(body.q).add(body.t), head = take(row, HEAD), eyes = new T.Vector3(0, arms[sex][0][1] + 0.24, 0.05).applyQuaternion(head.q).add(head.t);
-    // Up and forward, a little higher and lower as they find the picture.
-    const reach = new T.Vector3(0.04 + 0.05 * Math.sin(beat), 0.7 + 0.1 * Math.sin(beat + 1) + 0.03 * Math.sin(beat * 3), 0.72).normalize(), far = (long[0] + long[1]) * (0.9 + 0.03 * Math.sin(beat * 2));
-    const hand = shoulder.clone().addScaledVector(reach, far), bent = (long[0] ** 2 - long[1] ** 2 + far * far) / (2 * far);
-    const pole = new T.Vector3(-0.55, -0.8, 0.15); pole.addScaledVector(reach, -pole.dot(reach)).normalize();
-    const elbow = shoulder.clone().addScaledVector(reach, bent).addScaledVector(pole, Math.sqrt(Math.max(long[0] ** 2 - bent * bent, 0)));
-    const bend = minus(elbow, shoulder).cross(minus(hand, elbow)), towards = minus(eyes, hand).normalize(), up = new T.Vector3(0.12, 1, 0);
-    up.addScaledVector(towards, -up.dot(towards)).normalize();
-    const q = turn(square(along, palm), square(up, towards)), fore = minus(hand, elbow), was = minus(wrist, lower);
-    // Half of the wrist's twist belongs to the forearm.
-    const twist = turn(square(was, hinge), square(fore, bend)).slerp(turn(square(was, palm), square(fore, towards)), 0.5);
-    put(row, UPPER, turn(square(minus(lower, upper), hinge), square(minus(elbow, shoulder), bend)), upper, shoulder);
-    put(row, LOWER, twist, lower, elbow); put(row, HAND, q, wrist, hand);
-    // The fingers hold on the way they do round a phone that is being read.
-    FINGERS.forEach((joint, k) => { const o = spot(row, joint), turned = q.clone().multiply(back), t = loose[k].t.clone().sub(grip.t).applyQuaternion(turned).add(take(row, HAND).t); turned.multiply(loose[k].q).toArray(poses, o); t.divideScalar(tall).toArray(poses, o + 4); });
-  }
-  return [at, count, rate, 0];
-}
 
 /** For a vertex shader that knows the `time`: which two recorded poses a move is between right now, and how far. */
 export const pose = `vec3 pose(vec4 move) { float f = mod((time - move.w) * move.z, move.y), f0 = floor(f); return vec3(move.x + f0, move.x + mod(f0 + 1., move.y), f - f0); }`;

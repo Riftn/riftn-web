@@ -54,12 +54,12 @@ export function turned(x: number, z: number): [number, number, number, number] {
 export function beds(scene: T.Scene, light: Lights, benches: number[][], { fallen, field, fine }: { fallen: T.Texture; field: { value: T.Vector4 }; fine: boolean }) {
   const FAR = 24, many = light.places.length, spots: number[] = [], ways: number[] = [], parts: number[] = [], close: number[] = [], rough: number[] = [];
   // One plant: a cushion of leaves with a head on every side of it. parts: how far out on a petal, and which head.
-  const heads = fine ? 11 : 7, points = fine ? 10 : 6;
+  const heads = fine ? 11 : 7, points = fine ? 15 : 6; // five broad petals with a notch between them, or something round
   for (let i = 0; i < heads; i++) {
     const up = 1 - (i + 0.4) / heads * 0.86, flat = Math.sqrt(1 - up * up), a = i * 2.4, n = new T.Vector3(Math.sin(a) * flat, up, Math.cos(a) * flat), side = new T.Vector3(0.3, 1, 0.1).cross(n).normalize(), over = side.clone().cross(n), base = spots.length / 3, size = 0.047 + 0.011 * Math.sin(i * 5);
     const at = n.clone().multiply(new T.Vector3(0.16, 0.17, 0.16)).add(new T.Vector3(0, 0.1, 0)), put = (p: T.Vector3, r: number) => { spots.push(p.x, p.y, p.z); ways.push(n.x, n.y, n.z); parts.push(r, i / heads); };
     put(at.clone().addScaledVector(n, -0.008), 0);
-    for (let j = 0; j < points; j++) { const b = j / points * Math.PI * 2, r = fine && j % 2 ? 0.7 : 1; put(at.clone().addScaledVector(side, Math.cos(b) * size * r).addScaledVector(over, Math.sin(b) * size * r).addScaledVector(n, 0.012 * r), r); close.push(base, base + 1 + j, base + 1 + (j + 1) % points); if (j % 2 === 0) rough.push(base, base + 1 + j, base + 1 + (j + 2) % points); }
+    for (let j = 0; j < points; j++) { const b = j / points * Math.PI * 2, r = fine ? [0.62, 1, 1][j % 3] : 1; put(at.clone().addScaledVector(side, Math.cos(b) * size * r).addScaledVector(over, Math.sin(b) * size * r).addScaledVector(n, 0.012 * r), r); close.push(base, base + 1 + j, base + 1 + (j + 1) % points); if (fine ? j % 3 : !(j % 2)) rough.push(base, base + 1 + j, base + 1 + (j + (fine ? j % 3 : 2)) % points); }
   }
   for (let i = 0; i < 9; i++) {
     const a = i * 0.7 + 0.3, base = spots.length / 3, lean = 0.13 + 0.09 * (i % 3) / 2, tall = 0.24 - 0.05 * (i % 3);
@@ -74,9 +74,9 @@ export function beds(scene: T.Scene, light: Lights, benches: number[][], { falle
       attribute vec3 way; attribute vec2 part; attribute vec4 spot; attribute vec3 tint; varying vec3 c; ${haze} ${shine}
       void main() {
         float away = distance(cameraPosition, spot.xyz), turn = spot.w * 40., s = sin(turn), k = cos(turn), size = (.8 + .5 * fract(spot.w * 9.7)) * smoothstep(${FAR}., 15., away); mat3 round_ = mat3(k, 0., -s, 0., 1., 0., s, 0., k);
-        vec3 own_ = position;${seasonal(' if (part.x >= 0. && tint.r > tint.g * 4.) own_ = mix(way * vec3(.17, .19, .17) + vec3(0., .1, 0.), position, .4);')} vec3 at = round_ * own_ * size + spot.xyz, n = round_ * way, light = texture2D(fallen, (spot.xz - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light *= .62 + .5 * n.y; light += flash * .55 + vec3(.02, .024, .04);
+        vec3 own_ = position;${seasonal(' vec3 heart = way * vec3(.17, .19, .17) + vec3(0., .1, 0.); float lid = part.x >= 0. ? step(.62, way.y) * step(.3, fract(spot.w * 23.1 + part.y * 5.)) : 0.; if (part.x >= 0.) own_ = heart + (position - heart) * (lid > .5 ? 1.75 : tint.r > tint.g * 4. ? .4 : .74) + vec3(0., .012 * lid, 0.);')} vec3 at = round_ * own_ * size + spot.xyz, n = round_ * way, light = texture2D(fallen, (spot.xz - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light *= .62 + .5 * n.y; light += flash * .55 + vec3(.02, .024, .04);
         for (int i = 0; i < ${many}; i++) { vec3 to = places[i].xyz - at; float d = length(to), r = d / reaches[i]; if (r < 4.5 && places[i].w > .01) light += tints[i] * places[i].w * 1.1 / (1. + r * r * 3.) * (1. - r / 4.5) * (.35 + .65 * max(dot(n, to / d), 0.)); }
-        float own = fract(spot.w * 17.3 + part.y * 7.); vec3 petal = tint * mix(.42, 1.12, part.x) * (.78 + .4 * own) + vec3(.1, .07, 0.) * step(part.x, .1);${seasonal(' petal = mix(petal, vec3(.55, .61, .72), smoothstep(.45, .95, n.y) * step(.45, own));')}
+        float own = fract(spot.w * 17.3 + part.y * 7.); vec3 petal = tint * mix(.42, 1.12, part.x) * (.78 + .4 * own) + vec3(.1, .07, 0.) * step(part.x, .1);${seasonal(' petal = mix(petal, vec3(.6, .67, .8) * (.86 + .14 * part.x), max(lid, smoothstep(.45, .95, n.y) * step(.7, own)));')}
         c = hazy((part.x < 0. ? ${seasonal('vec3(.03, .1, .045)', 'vec3(.06, .125, .035)')} * (-part.x - .45) : petal) * light * 1.15, at); gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `varying vec3 c; void main() { gl_FragColor = vec4(c, 1.);
