@@ -90,7 +90,10 @@ function bannerTop(canvas: HTMLElement): number {
 /** The drawing file, with one more try if it did not arrive: a dropped connection must not cost a gift. */
 const fetchEngine = () => loadGiftEngine().then(mod => mod ?? new Promise<void>(r => setTimeout(r, 1200)).then(loadGiftEngine));
 
-export function GiftShow({ items, lift = 0, boxed = false, named = false, bannerScale = 1, className }: {
+/** Asked for with the first gift that may be heard, never with the page. */
+const giftSound = () => import('@/lib/live/gift-sound').catch(() => null);
+
+export function GiftShow({ items, lift = 0, boxed = false, named = false, bannerScale = 1, sound, className }: {
   items: GiftCelebration[];
   /** px covered at the foot of the player, which the small gifts clear. */
   lift?: number;
@@ -100,6 +103,8 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, banner
   named?: boolean;
   /** How much bigger the banner is drawn: for a picture far larger than a player (a creator's whole broadcast frame). */
   bannerScale?: number;
+  /** How loud the player is right now, 0 to 1. Without it gifts play in silence. */
+  sound?: () => number;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -114,6 +119,24 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, banner
   const alive = useRef(true);
   const liftRef = useRef(lift);
   liftRef.current = lift;
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  const audible = !!sound;
+  // The tap that opens sound for the page has to be heard before the first gift lands.
+  useEffect(() => { if (audible) void giftSound().then(mod => mod?.armGiftSound()); }, [audible]);
+
+  /** Fetches the gift's sound now; `play` starts it with the first frame, if the player can be heard then. The small gifts have none. */
+  const voice = (key: string, silent = false) => {
+    let stop = () => {};
+    let over = false;
+    const level = () => soundRef.current?.() ?? 0;
+    const file = !silent && level() > 0 ? giftSound() : null;
+    void file?.then(mod => mod?.prepareGiftSound(key));
+    return {
+      play() { void file?.then(mod => { if (mod && alive.current && !over) stop = mod.playGiftSound(key, level()); }); },
+      stop() { over = true; stop(); },
+    };
+  };
 
   useEffect(() => {
     alive.current = true;
@@ -158,13 +181,14 @@ export function GiftShow({ items, lift = 0, boxed = false, named = false, banner
       // Held from here, so a second gift landing while the file loads waits its turn.
       const slot = { stop() {} };
       playing.current = slot;
+      const heard = voice(job.tier.key, job.tier.small);
       void fetchEngine().then(mod => {
         if (!alive.current || playing.current !== slot) return;
         const key = job.tier.key;
         if (!mod || !mod.GIFT_SECONDS[key]) { playing.current = null; return next(); }
         const stage = boxed || named || wideStage(el);
-        const run = mod.playGift(el, key, { name: job.username, target: boxed ? undefined : streamerPoint(el), lift: liftRef.current, boxed });
-        slot.stop = run.stop;
+        const run = mod.playGift(el, key, { name: job.username, target: boxed ? undefined : streamerPoint(el), lift: liftRef.current, boxed, onStart: heard.play });
+        slot.stop = () => { heard.stop(); run.stop(); };
         if (stage) setShown(job);
         // The banner leaves with the last half second of the gift.
         const leave = stage ? setTimeout(() => {

@@ -22,20 +22,21 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 // A gift to a post goes through window.riftnGiftInto(key, { target, light }) instead,
 // where target is the box of the post's diamond; riftnGiftTarget(box) follows a scroll,
 // and a null box ends the flight. The page answers 'landed' once.
-import { playGift, flySmall, flyInto, loadGiftArt, GIFT_SECONDS } from './engine.js?v=15';
-import { SMALL_SECONDS } from './small.js?v=3';
+import { playGift, flySmall, flyInto, loadGiftArt, GIFT_SECONDS } from './engine.js?v=16';
+import { SMALL_SECONDS } from './small.js?v=4';
 const stage = document.getElementById('stage');
 const small = document.getElementById('small');
 const waiting = [];
 let playing = false;
 let flying = 0;
-const tell = (type) => { try { window.ReactNativeWebView?.postMessage(JSON.stringify({ source: 'gift-show', type })); } catch { /* not in the app */ } };
+// 'start' names a big gift the moment its first frame is drawn: the app plays its sound then.
+const tell = (type, key) => { try { window.ReactNativeWebView?.postMessage(JSON.stringify({ source: 'gift-show', type, key })); } catch { /* not in the app */ } };
 function next() {
   if (playing) return;
   const job = waiting.shift();
   if (!job) return flying ? undefined : tell('idle');
   playing = true;
-  playGift(stage, job.key, job.opts).done.then(() => { playing = false; next(); });
+  playGift(stage, job.key, { ...job.opts, onStart: () => tell('start', job.key) }).done.then(() => { playing = false; next(); });
 }
 window.riftnGift = (key, opts = {}) => {
   if (!GIFT_SECONDS[key]) return;

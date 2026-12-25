@@ -12,6 +12,9 @@ import { openSentGiftStage } from '@/lib/live/sent-gifts';
 import { GiftShow } from './GiftShow';
 import { TipCoinFlight } from './TipCoinFlight';
 
+/** Your own gift, sent with a tap a moment ago. */
+const fullVolume = () => 1;
+
 export default function SentGiftStage() {
   const { items, enqueue } = useGiftAnimations({ durationMs: (sent) => coinFlightPlan(sent).totalMs });
   useEffect(() => {
@@ -20,7 +23,7 @@ export default function SentGiftStage() {
   }, [enqueue]);
   return createPortal(
     <div data-sent-gift className="pointer-events-none fixed inset-0 z-[2147483000]">
-      <GiftShow items={items} />
+      <GiftShow items={items} sound={fullVolume} />
       <TipCoinFlight items={items} lift="calc(5.5rem + env(safe-area-inset-bottom))" />
     </div>,
     document.body,

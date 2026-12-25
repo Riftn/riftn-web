@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 
 /** Bump when public/gift-show/engine.js changes, so nobody plays a stale copy. */
-export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=15';
+export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=16';
 
 export interface GiftDrawOptions {
   name?: string;
@@ -15,6 +15,8 @@ export interface GiftDrawOptions {
   boxed?: boolean;
   /** One still picture that fades in and out, instead of the gift playing in full. */
   calm?: boolean;
+  /** Called with the first frame that is drawn: the moment the gift's sound starts. */
+  onStart?: () => void;
 }
 
 export interface GiftShowEngine {
