@@ -27,6 +27,7 @@ import { useOpenedOnce } from '@/hooks/use-opened-once';
 import { useTranslation } from 'react-i18next';
 import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from '@/lib/live/tip-voice';
 import { useQueryClient } from '@tanstack/react-query';
+import { addPostTip, refreshPostTips } from '@/hooks/use-post-tip-count';
 
 import dehubCoin from '@/assets/dehub-coin.png';
 import { TipFace, TipPanelLoading, TipSent } from '@/components/app/tips/TipSheetParts';
@@ -217,7 +218,7 @@ function TipModalBody({
       flyGiftToPost(resolvedTokenId, key, () => {
         flying.current = false;
         countTip(paid);
-        queryClient.invalidateQueries({ queryKey: ['post-tip-count', resolvedTokenId] });
+        refreshPostTips(queryClient, resolvedTokenId);
       });
       finishTip();
       onOpenChange(false);
@@ -233,11 +234,7 @@ function TipModalBody({
   const countTip = (paid: number) => {
     // Comment tips pay the comment's author, not the post — the post's
     // counter must not move for them.
-    if (!commentId && resolvedTokenId && paid > 0) {
-      queryClient.cancelQueries({ queryKey: ['post-tip-count', resolvedTokenId] });
-      queryClient.setQueryData(['post-tip-count', resolvedTokenId], (old: number | undefined) => (old || 0) + paid);
-      queryClient.invalidateQueries({ queryKey: ['post-tip-count', resolvedTokenId], refetchType: 'none' });
-    }
+    if (!commentId && resolvedTokenId && paid > 0) addPostTip(queryClient, resolvedTokenId, paid);
     if (commentId) emitPostTipped(commentTipKey(commentId));
     else if (requestId || resolvedTokenId) emitPostTipped((requestId || resolvedTokenId)!);
     if (!directToken && paid > 0) onTipped?.(paid);
@@ -263,7 +260,7 @@ function TipModalBody({
     if (commentId && resolvedTokenId) {
       queryClient.invalidateQueries({ queryKey: ['comment-tips', resolvedTokenId] });
     } else if (resolvedTokenId && !flying.current) {
-      queryClient.invalidateQueries({ queryKey: ['post-tip-count', resolvedTokenId] });
+      refreshPostTips(queryClient, resolvedTokenId);
     }
   };
 
