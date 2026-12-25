@@ -4,13 +4,13 @@ Builds the town hall, the ground, the trees, the lamps and the sky for `riftn.co
 
 Doing the light here is what keeps the page light: a phone only looks it up.
 
-1. Get the sources from [Poly Haven](https://polyhaven.com) (CC0) into one folder: the sky `the_sky_is_on_fire` (4k exr), the textures `patterned_cobblestone`, `granite_tile`, `marble_01`, `beige_wall_002`, `roof_slates_03`, `leafy_grass`, `bark_platanus` (`Diffuse`, `nor_gl`, `Rough`, `Displacement`, `AO` as 1k or 2k jpg), and the models `jacaranda_tree`, `street_lamp_01`, `modular_street_seating` (1k gltf).
+1. Get the sources from [Poly Haven](https://polyhaven.com) (CC0) into one folder: the sky `the_sky_is_on_fire` (4k exr), the textures `patterned_cobblestone`, `granite_tile`, `marble_01`, `beige_wall_002`, `roof_slates_03`, `leafy_grass`, `bark_platanus` (`Diffuse`, `nor_gl`, `Rough`, `Displacement`, `AO` as 1k or 2k jpg), and the models `street_lamp_01`, `modular_street_seating` (1k gltf).
 2. `pip install bpy numpy pillow` (Blender as a Python module, no window needed).
 3. Run, with `src` for the sources and `out` for the results in between:
 
 ```
 python3 sky.py src/the_sky_is_on_fire_4k.exr out
-python3 trees.py src out
+python3 trees.py out
 python3 props.py src out
 python3 bake.py out out ground     # a few minutes; WIDE=900 for a quick look
 python3 bake.py out out hall

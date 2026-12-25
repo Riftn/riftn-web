@@ -14,13 +14,16 @@ from scipy import ndimage as nd
 SOURCE, OUT = sys.argv[1], sys.argv[2]
 WOMEN = 'Female_Adult_01 Female_Adult_03 Female_Adult_04 Female_Adult_05 Female_Adult_06 Female_Adult_08 Female_Adult_12 Female_Adult_13 Female_Adult_15 Female_Adult_17 Female_Party_02 Business_Female_01'.split()
 MEN = 'Male_Adult_01 Male_Adult_04 Male_Adult_05 Male_Adult_06 Male_Adult_09 Male_Adult_10 Male_Adult_12 Male_Adult_13 Male_Adult_16 Male_Adult_17 Male_Adult_18 Delivery_Male_01'.split()
-# name: women's take, men's take, seconds to keep (nought for all of it), poses a second.
+# name: women's take, men's take, poses a second. A take is a file, and for a part of one the second it starts at and how long it lasts.
 MOVES = {
-    'stand': ('f_idle_neutral_01', 'm_idle_neutral_01', 0, 8), 'listen': ('f_gestic_listen_neutral_03', 'm_gestic_listen_neutral_02', 18, 9),
-    'phone': ('f_cell_phone_textmessage', 'm_cell_phone_textmessage', 16, 8), 'wave': ('f_wave_01', 'm_wave_01', 0, 15),
-    'clap': ('f_claphands_01', 'm_claphands_01', 7, 20), 'cheer': ('f_cheer_04', 'm_cheer_04', 0, 15), 'jump': ('f_cheer_05', 'm_cheer_05', 0, 15),
-    'laugh': ('f_gestic_laugh_low', 'm_gestic_laugh_low', 0, 12), 'dance': ('f_dancing_cool', 'm_dancing_cool', 12, 15),
-    'walk': ('f_walk_neutral', 'm_walk_neutral', 0, 30), 'run': ('f_run_slow_01', 'm_run_slow_01', 0, 30),
+    'stand': (['f_idle_neutral_01'], ['m_idle_neutral_01'], 8), 'listen': (['f_gestic_listen_neutral_03', 0, 18], ['m_gestic_listen_neutral_02', 0, 18], 9),
+    # A hand on the hip or both in the pockets, folded arms or a hand at the chin, both hands on the hips.
+    'ease': (['f_gestic_listen_self-assured_01', 4.8, 12], ['m_idle_neutral_08', 33.4, 9], 8), 'fold': (['f_gestic_thoughtful_01', 2.6, 3.6], ['m_idle_neutral_08', 22.6, 4.6], 8),
+    'hips': (['f_idle_waiting_01', 19, 7], ['m_gestic_thoughtful_01', 3.2, 5], 8), 'talk': (['f_gestic_talk_excited_01', 1, 9], ['m_gestic_talk_excited_01', 3, 9], 12),
+    'phone': (['f_cell_phone_textmessage', 0, 16], ['m_cell_phone_textmessage', 0, 16], 8), 'wave': (['f_wave_01'], ['m_wave_01'], 15),
+    'clap': (['f_claphands_01', 0, 7], ['m_claphands_01', 0, 7], 20), 'cheer': (['f_cheer_04'], ['m_cheer_04'], 15), 'jump': (['f_cheer_05'], ['m_cheer_05'], 15),
+    'laugh': (['f_gestic_laugh_low'], ['m_gestic_laugh_low'], 12), 'dance': (['f_dancing_cool', 0, 12], ['m_dancing_cool', 0, 12], 15),
+    'walk': (['f_walk_neutral'], ['m_walk_neutral'], 30), 'run': (['f_run_slow_01'], ['m_run_slow_01'], 30),
 }
 SOFT = 24  # frames over which a take that was cut short is eased back into its start
 KEEP = ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'] + [f'{side} {part}' for side in 'LR' for part in
@@ -66,10 +69,10 @@ def moves(women):
     order = [n for n in bones]
     rows, span = [], {}
     for name, takes in MOVES.items():
-        rig = load(f'{SOURCE}/{takes[0 if women else 1]}.max.fbx'); scene = bpy.context.scene
+        file, begin, long = (takes[0 if women else 1] + [0, 0])[:3]; fps = takes[2]; rig = load(f'{SOURCE}/{file}.max.fbx'); scene = bpy.context.scene
         take = max(bpy.data.actions, key=lambda a: a.frame_range[1]); rig.animation_data.action = take
-        first, last, fps = 2, int(take.frame_range[1]), takes[3]; cut = takes[2] and last - first - SOFT > takes[2] * 30
-        if cut: first += SOFT; last = first + int(takes[2] * 30)
+        first, last = 2, int(take.frame_range[1]); cut = long and last - first - SOFT > long * 30
+        if cut: first = max(first + SOFT, int(begin * 30)); last = first + int(long * 30)
         count = max(2, round((last - first) / 30 * fps)); frames = [first + (last - first) * i / count for i in range(count)]
         own, _ = rest(rig); tall = bones['Pelvis'].translation.z / own['Pelvis'].translation.z
         def seen(f):
@@ -167,7 +170,7 @@ def body(name, women, bones):
 
 # Clothes as pale as skin: where on the picture skin can be at all, as rows from and to and how far in from the side.
 BARE = {'Male_Adult_05': [], 'Female_Adult_05': [(0, 296, 325)], 'Male_Adult_01': [(262, 452, 512), (612, 1024, 512)]}
-def bare(clothes, face, name):
+def bareness(clothes, face, name):
     """1 where the picture shows skin, 0 where it shows clothes. Shade, knees, nails and tattoos count as skin when they join on to it."""
     y, x = np.mgrid[0:1024, 0:1024]; side = np.minimum(x, 1023 - x); tone = lambda c: c[..., :2] / (c.sum(-1, keepdims=True) + 1)
     skin = np.median(face[70:130, 100:156].reshape(-1, 3), axis=0); apart = np.linalg.norm(tone(clothes) - tone(skin), axis=-1); lum = clothes.mean(-1) / max(skin.mean(), 1)
@@ -189,7 +192,7 @@ def picture(name, code):
     got = lambda part: Image.open(f'{SOURCE}/{code}_{part}_color.tga')
     clothes = np.asarray(got('body').convert('RGB').resize((size, size), Image.LANCZOS)).astype(np.float32)
     face = np.asarray(got('head').convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32)
-    mask = Image.fromarray((bare(clothes, face, name) * 255).astype(np.uint8)).filter(__import__('PIL.ImageFilter', fromlist=['x']).GaussianBlur(2))
+    mask = Image.fromarray((bareness(clothes, face, name) * 255).astype(np.uint8)).filter(__import__('PIL.ImageFilter', fromlist=['x']).GaussianBlur(2))
     top = Image.fromarray(clothes.astype(np.uint8)).convert('RGBA'); top.putalpha(mask); page.paste(top, (0, 0))
     low = size // 2; wide = 640
     page.paste(got('head').convert('RGBA').resize((wide, low), Image.LANCZOS), (0, size)); page.paste(Image.new('L', (wide, low), 255), (0, size)) if False else None

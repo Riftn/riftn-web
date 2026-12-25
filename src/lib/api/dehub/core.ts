@@ -5,9 +5,10 @@ import { noteImageSizes } from '@/lib/image-size-hints';
 import { noteCoAuthors } from '@/lib/co-author-store';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { API_ORIGIN, backupRelayBase } from '@/lib/api/api-origin';
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 
 // Riftn CDN base URL for media assets
-export const DEHUB_CDN_BASE = "https://dehubcdn.ams3.cdn.digitaloceanspaces.com/";
+export { DEHUB_CDN_BASE };
 
 // Riftn API base URL
 export const DEHUB_API_BASE = API_ORIGIN;

@@ -7245,6 +7245,16 @@ async function handleTrafficSources(request, env) {
 const API_RELAY_PREFIX = '/_api';
 
 /**
+ * What the two relays pass on is read by fetch() and by image, video and audio
+ * tags, which take no notice of these headers. Opened as a page of its own, a
+ * file keeps its look but runs nothing, the same rule /_og/storage has.
+ */
+function relayedAsData(headers) {
+  headers.set('Content-Security-Policy', "default-src 'none'; img-src data:; media-src 'self'; style-src 'unsafe-inline'; sandbox");
+  headers.set('X-Content-Type-Options', 'nosniff');
+}
+
+/**
  * Carry ordinary API traffic over the apex hostname visitors have already
  * reached. The upstream remains private to this hop, so a device whose route
  * to api.dehub.io is stalled can still load and authenticate through dehub.io.
@@ -7280,6 +7290,7 @@ export async function proxyApiRequest(request) {
       redirect: 'manual',
     });
     const response = new Response(upstream.body, upstream);
+    relayedAsData(response.headers);
     response.headers.set('X-DeHub-Relay', 'dehub.io');
     return response;
   } catch {
@@ -7398,6 +7409,7 @@ export async function proxySupabaseRequest(request) {
     if (upstream.status === 101) return upstream;
     const response = new Response(upstream.body, upstream);
     for (const header of HOP_BY_HOP_HEADERS) response.headers.delete(header);
+    relayedAsData(response.headers);
     response.headers.set('Cache-Control', 'no-store');
     response.headers.set('X-Robots-Tag', 'noindex');
     response.headers.set('X-DeHub-Relay', 'dehub.io');

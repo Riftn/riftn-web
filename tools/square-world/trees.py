@@ -1,35 +1,67 @@
-"""Grows the trees: a trunk with limbs, and clumps of leaves painted from photographed ones.
+"""Grows the trees: a trunk with limbs, and sprays of maple leaves, each drawn with its ribs, its fold and the shade it gives.
 
-    python3 trees.py <folder with the downloads> <folder to write to>
+    python3 trees.py <folder to write to>
 """
 import json, math, sys
 import numpy as np
-from PIL import Image, ImageEnhance
+from PIL import Image, ImageDraw, ImageFilter
 from shapes import V, Y
 
-SOURCE, OUT = sys.argv[1:3]
-rng = np.random.default_rng(12)
+OUT = sys.argv[1]
+rng = np.random.default_rng(5)
 
-# ---------------------------------------------------------------- four clumps of leaves on one sheet
-leaf = Image.open(f'{SOURCE}/jacaranda_tree/textures/jacaranda_tree_leaves_diff_1k.jpg').convert('RGB')
-raw = np.asarray(leaf).astype(float); mask = np.clip((raw.max(-1) - 34) / 46, 0, 1); leaf.putalpha(Image.fromarray((mask * 255).astype('uint8')))
-k = 1024 / 330; fronds = [leaf.crop(tuple(int(v * k) for v in b)) for b in ((52, 4, 330, 158), (78, 192, 330, 330))]; fronds[1] = fronds[1].transpose(Image.FLIP_LEFT_RIGHT)
-side = 1024; sheet = Image.new('RGBA', (side * 2, side * 2), (44, 58, 26, 0))
+# ---------------------------------------------------------------- four sprays of maple leaves on one sheet
+# Half a leaf from the tip to the stalk; the other half is its mirror. Then where the ribs run to.
+HALF = ((0, 1), (.075, .8), (.19, .83), (.15, .63), (.2, .5), (.42, .66), (.44, .56), (.7, .62), (.6, .45), (.68, .36), (.44, .22), (.36, .12), (.52, .06), (.42, -.02), (.2, -.08), (.05, -.03))
+RIBS = ((0, .96), (.62, .56), (-.62, .56), (.44, .03), (-.44, .03))
+S = 256
+
+def leaf(tone, own, curl):
+    """One leaf seen from the front. Red and green carry its colour, blue carries how far it has turned, for the page to colour in."""
+    at = lambda x, y: (S * (.5 + x * .46), S * (.66 - y * .6))
+    wob = rng.normal(0, .022, (len(HALF) * 2, 2)); line = [at(x + a, y + b) for (x, y), (a, b) in zip(HALF + tuple((-x, y) for x, y in reversed(HALF)), wob)]
+    shape = Image.new('L', (S, S), 0); ImageDraw.Draw(shape).polygon(line, fill=255); shape = shape.filter(ImageFilter.GaussianBlur(3)).point(lambda v: min(255, max(0, (v - 104) * 6)))
+    ribs = Image.new('L', (S, S), 0); pen = ImageDraw.Draw(ribs)
+    for x, y in RIBS:
+        pen.line([at(0, 0), at(x, y)], fill=255, width=5)
+        for t in (.35, .55, .75):
+            for side in (-1, 1): a = math.atan2(y, x) + side * .7; pen.line([at(x * t, y * t), at(x * t + math.cos(a) * .2 * (1.1 - t), y * t + math.sin(a) * .2 * (1.1 - t))], fill=130, width=2)
+    pen.line([at(0, 0), at(.03, -.42)], fill=255, width=6); stalk = Image.new('L', (S, S), 0); ImageDraw.Draw(stalk).line([at(0, .02), at(.03, -.42)], fill=255, width=6)
+    r = np.asarray(ribs.filter(ImageFilter.GaussianBlur(1)), float) / 255; m = np.maximum(np.asarray(shape, float), np.asarray(stalk, float)) / 255
+    x = (np.arange(S) / S - .5)[None]; y = (np.arange(S) / S - .5)[:, None]
+    # One half leans to the light and the other away from it.
+    light = tone * (1 + curl * np.tanh(x * 14)) * (1 - .28 * y) * (.93 + .14 * np.sin(x * 21 + own * 9) * np.sin(y * 17 + own * 5)) * (1 + .5 * r)
+    rgb = np.stack([light * .50, light * .62, np.full_like(light, own)], -1); return Image.fromarray((np.dstack([rgb, m]).clip(0, 1) * 255).astype('uint8'), 'RGBA')
+
+side = 1024; sheet = Image.new('RGBA', (side * 2, side * 2), (60, 74, 128, 0))
 for c in range(4):
-    clump = Image.new('RGBA', (side, side), (44, 58, 26, 0)); waves = rng.uniform(0, math.tau, 3)
-    # One loose spray: full in the middle, thinner towards a ragged rim, so that one clump runs into the next without an outline.
-    for light, many, reach in ((.4, 120, .43), (.68, 110, .41), (1.02, 85, .37)):
-        for way, far in zip(rng.uniform(0, math.tau, many), rng.uniform(.0, 1, many) ** .62):
-            far *= side * reach * (.8 + .12 * math.sin(way * 2 + waves[0]) + .1 * math.sin(way * 5 + waves[1]) + .06 * math.sin(way * 11 + waves[2])); x, y = side / 2 + math.cos(way) * far, side / 2 + math.sin(way) * far
-            f = fronds[rng.integers(2)]; long = int(side * rng.uniform(.075, .135)); f = f.resize((long, max(4, long * f.height // f.width)), Image.LANCZOS)
-            f = ImageEnhance.Brightness(f).enhance(light * rng.uniform(.75, 1.2)); a = way + rng.normal(0, .8)
-            # Leaves hang outward, and a little down.
-            f = f.rotate(math.degrees(math.atan2(-math.sin(a) - .25, math.cos(a))) + rng.uniform(-30, 30), expand=True, resample=Image.BICUBIC)
-            x, y = min(max(x - f.width / 2, 8), side - f.width - 8), min(max(y - f.height / 2, 8), side - f.height - 8); clump.alpha_composite(f, (int(x), int(y)))
-    sheet.paste(clump, (c % 2 * side, c // 2 * side))
-small = sheet.resize((1024, 1024), Image.LANCZOS); a = np.asarray(small).astype(float)
-# Spread the green under the clear parts, or every leaf gets a dark edge from far away.
-solid = a[..., 3:] / 255; mean = (a[..., :3] * solid).sum((0, 1)) / solid.sum(); a[..., :3] = a[..., :3] * np.clip(solid * 3, 0, 1) + mean * (1 - np.clip(solid * 3, 0, 1)); Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGBA').save(f'{OUT}/leaves.png')
+    rgb = np.zeros((side, side, 3), np.float32); rgb[:] = (.2, .25, .5); full = np.zeros((side, side), np.float32); waves = rng.uniform(0, math.tau, 3)
+    # Twigs first, so the gaps between the leaves have something in them.
+    twigs = Image.new('L', (side, side), 0); pen = ImageDraw.Draw(twigs)
+    for i in range(6):
+        a = i / 6 * math.tau + rng.normal(0, .3); p = np.array([side / 2, side / 2]); 
+        for k in range(7): q = p + side * .052 * np.array([math.cos(a), math.sin(a)]); pen.line([tuple(p), tuple(q)], fill=255, width=10 - k); p = q; a += rng.normal(0, .25)
+    t = np.asarray(twigs, np.float32) / 255; rgb[t > .5] = (.10, .085, .5); full = np.maximum(full, t)
+    for tone, many, reach in ((.42, 62, .42), (.72, 56, .41), (1.05, 46, .38)):
+        for way, far in zip(rng.uniform(0, math.tau, many), rng.uniform(0, 1, many) ** .6):
+            far *= side * reach * (.84 + .1 * math.sin(way * 2 + waves[0]) + .1 * math.sin(way * 5 + waves[1])); long = int(side * rng.uniform(.13, .2))
+            f = leaf(tone * rng.uniform(.72, 1.25), rng.uniform(.1, .95), rng.uniform(-.3, .3)); f = f.resize((max(8, int(long * rng.uniform(.45, 1))), long), Image.LANCZOS)
+            # Tips hang outward, and a little down.
+            a = way + rng.normal(0, .7); f = f.rotate(math.degrees(math.atan2(-math.sin(a) - .3, math.cos(a))) - 90, expand=True, resample=Image.BICUBIC)
+            x = int(min(max(side / 2 + math.cos(way) * far - f.width / 2, 10), side - f.width - 34)); y = int(min(max(side / 2 + math.sin(way) * far - f.height / 2, 10), side - f.height - 34)); f = np.asarray(f, np.float32) / 255
+            # Each lies in front of those before it and takes some of their light.
+            shade = np.asarray(Image.fromarray((np.pad(f[..., 3], 24) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(9)), np.float32) / 255; px, py = max(x - 24, 0), max(y - 10, 0); shade = shade[py - (y - 10):, px - (x - 24):]; h, w = min(shade.shape[0], side - py), min(shade.shape[1], side - px)
+            rgb[py:py + h, px:px + w, :2] *= 1 - .5 * shade[:h, :w, None]
+            h, w = f.shape[:2]; m = f[..., 3:]; box = rgb[y:y + h, x:x + w]; box += (f[..., :3] - box) * m; old = full[y:y + h, x:x + w]; full[y:y + h, x:x + w] = old + (1 - old) * f[..., 3]
+    sheet.paste(Image.fromarray((np.dstack([rgb, full]).clip(0, 1) * 255).astype('uint8'), 'RGBA'), (c % 2 * side, c // 2 * side))
+a = np.asarray(sheet).astype(np.float32); solid = a[..., 3:] / 255
+# Spread the leaves under the clear parts, or every leaf gets a dark edge from far away.
+def halve(v): return (v[::2, ::2] + v[1::2, ::2] + v[::2, 1::2] + v[1::2, 1::2]) / 4
+s = halve(solid); c = halve(a[..., :3] * solid) / np.maximum(s, 1e-3); mean = (a[..., :3] * solid).sum((0, 1)) / solid.sum(); k = np.clip(s * 4, 0, 1); c = c * k + mean * (1 - k)
+Image.fromarray(np.dstack([c, s * 255]).clip(0, 255).astype('uint8'), 'RGBA').save(f'{OUT}/leaves.png')
+
+
+rng = np.random.default_rng(12)
 
 
 def tube(out, line, radii, seg):
@@ -69,6 +101,10 @@ for variant in range(2):
     for t, head in zip(tips, mine):
         for _ in range(10):
             c = t + rng.normal(0, .55, 3); n = c - heads[head]; far = np.linalg.norm(n); n = n / far; c = heads[head] + n * size[head] * np.clip(far / size[head], .5, 1) * (1, .82, 1)
+            # The crown as a whole is an egg standing on its flat end. What sticks out of it is drawn in, but for a few loose sprays.
+            whole = c - middle; out_by = np.linalg.norm(whole / (1, 1.12 if whole[1] > 0 else .7, 1)) / reach; loose = rng.random() < .07
+            if out_by > .82 and not loose: c = middle + whole * (.82 + (out_by - .82) * .3) / out_by
+            if loose: c = heads[head] + (c - heads[head]) * rng.uniform(1.1, 1.4)
             whole = c - middle; whole = whole / np.linalg.norm(whole); n = n * .7 + whole * .4 + Y * .1; spots.append(c); ways.append(n / np.linalg.norm(n))
     spots, ways = np.array(spots), np.array(ways)
     for c, n in zip(spots, ways):

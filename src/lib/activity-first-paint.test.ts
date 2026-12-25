@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { expectedRowLook, GIVE_UP_MS, LATE_MS, rememberRowLook, savedActivityRow, saveActivityRow, useSteadyRow, type ActivityRow } from './activity-first-paint';
+import { expectedRowLook, GIVE_UP_MS, LATE_MS, rememberRowLook, savedActivityRow, saveActivityRow, useSteadyLook, useSteadyRow, type ActivityRow } from './activity-first-paint';
 
 const row = (...names: string[]): ActivityRow => ({
   live: [], rooms: [], tv: null, storiesEnabled: true,
@@ -67,4 +67,16 @@ it('draws as many empty seats as the last row had', () => {
   expect(expectedRowLook(true)).toEqual({ faces: false, count: 4, create: false });
   rememberRowLook({ faces: true, count: 11, create: true });
   expect(expectedRowLook(true)).toEqual({ faces: true, count: 11, create: true });
+});
+
+it('keeps faces or pills while someone looks, and counts again out of sight', () => {
+  const { result, rerender } = renderHook(({ place }) => useSteadyLook(place), { initialProps: { place: 'a' } });
+  expect(result.current(true)).toBe(true);
+  expect(result.current(false)).toBe(true);
+  const sight = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  sight.mockRestore();
+  expect(result.current(false)).toBe(false);
+  rerender({ place: 'b' });
+  expect(result.current(true)).toBe(true);
 });

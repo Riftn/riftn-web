@@ -1,5 +1,6 @@
 import { forgetHold, holdFieldFor } from '@/lib/username-hold';
-import { apiCall, authedUpload } from './core';
+import { takeFirstProfile } from '@/boot/first-profile';
+import { apiCall, authedUpload, getAuthToken } from './core';
 import { isReservedUsername } from '@/lib/reserved-usernames';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import type { DeHubUser, PaginatedResponse } from './types';
@@ -80,7 +81,8 @@ export async function getAccountByUsername(username: string, address?: string): 
   }
 
   // 1. Try exact input
-  const response = await apiCall<{ result: DeHubUser } | DeHubUser>(`/api/account_info/${encodeURIComponent(cleanUsername)}`, { params });
+  const response = (await takeFirstProfile(cleanUsername, address, !!getAuthToken()) as DeHubUser | null)
+    ?? await apiCall<{ result: DeHubUser } | DeHubUser>(`/api/account_info/${encodeURIComponent(cleanUsername)}`, { params });
   const user = (response && typeof response === "object" && "result" in response)
     ? response.result
     : (response as DeHubUser);

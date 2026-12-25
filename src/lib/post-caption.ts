@@ -7,3 +7,8 @@ export function displayPostTitle(title: string | null | undefined, description: 
   const start = flat(trimmedTitle.replace(/\s*(?:…|\.{3})$/, '')) || trimmedTitle;
   return flat(description ?? '').startsWith(start) ? '' : trimmedTitle;
 }
+
+/** Blank lines squeezed to one break, so three preview lines carry text. */
+export function squeezeBlankLines(text: string): string {
+  return text.replace(/\r\n/g, '\n').replace(/\n[ \t]*\n+/g, '\n');
+}

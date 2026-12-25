@@ -49,7 +49,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(ratio, Math.sqrt(most / (w * h)))); renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.fov = w < h ? 70 : 58; camera.updateProjectionMatrix();
+    camera.aspect = w / h; camera.fov = w < h ? 70 : 62; camera.updateProjectionMatrix();
   };
   const watch = new ResizeObserver(size); watch.observe(host); size();
 
@@ -128,9 +128,9 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       eye.set(x - sin * back + cos * over, (T.MathUtils.lerp(3.9, 2.7, front) + look.pitch * 3) * s, z - cos * back - sin * over);
       aim.set(x + sin * 9 * (1 - front), T.MathUtils.lerp(2.2, 3.9 * s, front) - look.pitch * 2, z + cos * 9 * (1 - front));
     } else {
-      const back = (portrait ? 4.6 : 4.2) * zoom, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
+      const back = (portrait ? 4.6 : 5.2) * zoom, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
       eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 1.45 + 0.7 * zoom + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over); clear(eye, 1.14);
-      aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, 2.75 - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
+      aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, (portrait ? 2.75 : 2.5) - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
     }
     if (flight < 1) {
       if (!length) length = 1 + Math.min(1.1, left.distanceTo(eye) * 0.028);
@@ -220,6 +220,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) react(n, emote); } },
     far: (rough: { n: number; x: number; z: number }[]) => { for (const { n, x, z } of rough) if (n !== me) people.drift(n, x, z); },
     emote: (emote: number) => react(me, emote),
+    talk: people.talk,
     halls(halls: (Hall | null)[]) {
       const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : []));
       for (const n of people.people.keys()) people.hide(n, hosts.has(n));
