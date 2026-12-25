@@ -1,6 +1,7 @@
 import { articleRestrictions } from '@/lib/article-translation';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceHomeAuthors } from "./spaceHomeAuthors";
+import { placeQueuedBoosts } from "./placeQueuedBoosts";
 import { isReelVideo } from '@/lib/profile-reel';
 import { isDesktopPointer } from '@/lib/desktop-pointer';
 import { namedFeedLabel } from '@/i18n/named-feed-label';
@@ -153,6 +154,7 @@ import { PromptFlowModalLazy as PromptFlowModal } from '@/components/app/feeds/P
 import type { VideoItem, ImagePost, TextPost, ShortVideo } from '@/types/feed.types';
 import type { ServedAd } from '@/lib/ads/povr';
 import { useServedAds } from '@/hooks/use-ad-serving';
+import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import { toStoryboard } from '@/lib/storyboard';
 import { storedPostAspect, storedVideoAspect } from '@/lib/video-aspect';
@@ -213,7 +215,7 @@ function insertEstimate(key: string): number {
   // A tile is 120px wide on phones and 180px from tablets up, 9:16, plus the
   // strip's 4px foot. A wrong guess here moves the posts under the row.
   if (key.startsWith('shorts-') || key === 'live-now') return (typeof window !== 'undefined' && window.innerWidth >= 768 ? 180 : 120) * 16 / 9 + 4;
-  if (key === 'radio') return 166;
+  if (key === 'radio') return typeof window !== 'undefined' && window.innerWidth >= 640 ? 166 : 154;
   if (key === 'leaderboard') return 156;
   if (key === 'new-members' || key === 'who-to-follow') return 328;
   return 220;
@@ -489,7 +491,7 @@ function RadioCarouselSection({ stations, loading }: { stations: RadioStation[];
       </div>
       <SwipeableCarousel className="flex gap-3 overflow-x-auto scrollbar-hide pr-8">
         {stations.length === 0 && [0, 1, 2].map(seat => (
-          <div key={seat} aria-hidden="true" className="flex-shrink-0 w-[280px] h-[104px] rounded-2xl bg-white/5 border border-white/10" />
+          <div key={seat} aria-hidden="true" className="flex-shrink-0 w-[280px] h-[92px] sm:h-[104px] rounded-2xl bg-white/5 border border-white/10" />
         ))}
         {stations.slice(0, 10).map((station) => (
           <div key={station.stationuuid} className="flex-shrink-0 w-[280px]">
@@ -504,7 +506,7 @@ function RadioCarouselSection({ stations, loading }: { stations: RadioStation[];
 function EmptyState({ isFollowing, failed, onRetry }: { isFollowing: boolean; failed: boolean; onRetry: () => void }) {
   const { t } = useI18n();
   let title = failed ? t('common.failedToLoad') : t('feed.emptyTitle');
-  let description = failed ? t('feed.loadFailed') : t('feed.emptyDescription');
+  let description: string | undefined = failed ? t('feed.loadFailed') : undefined;
 
   // Custom message for Following feed
   if (isFollowing && !failed) {
@@ -1374,6 +1376,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // A gesture starts warming it even before it reaches the observer margin.
   const interacted = useFirstInteraction();
   const [reelNear, setReelNear] = useState(false);
+  const holdPlace = useHoldFeedPlace();
   const onReelNear = useCallback(() => startTransition(() => setReelNear(true)), []);
   const reelsWanted = interacted || reelNear || viewMode !== 'posts' ||
     typeof IntersectionObserver === 'undefined' || window.innerWidth >= 768;
@@ -1743,14 +1746,25 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     });
   }, [tierCappedItems, selectedCategories, isGroupFiltered, followGroupMembers]);
 
+  // Which loaded page each post came with, so spreading authors never moves a
+  // post the reader already has.
+  const pageOfPost = useMemo(() => {
+    const pages = new Map<string, number>();
+    singleFeed.data?.pages.forEach((page, index) => page.items?.forEach(row => {
+      const id = String(row.tokenId);
+      if (!pages.has(id)) pages.set(id, index);
+    }));
+    return pages;
+  }, [singleFeed.data]);
+
   const organicItems = useMemo(() => {
     if (isGroupFiltered || (deferredSort.value !== 'latest' && deferredSort.value !== 'for-you')) return eligibleItems;
     return spaceHomeAuthors(eligibleItems, item => {
       if (item.type === 'post') return item.data.author?.id;
       if (item.type === 'video' || item.type === 'image') return item.data.creatorId;
       return undefined;
-    });
-  }, [eligibleItems, deferredSort.value, isGroupFiltered]);
+    }, item => pageOfPost.get(String((item.data as { id?: string | number } | undefined)?.id)));
+  }, [eligibleItems, deferredSort.value, isGroupFiltered, pageOfPost]);
 
   // Served POVR ads spliced in after every `adInterval` organic items — eight
   // by default, sixteen for a reader who asked for fewer (Settings → Content).
@@ -1778,29 +1792,23 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   }, [organicItems, servedAds, adInterval]);
 
   // Boost N (after the top one) goes after N×3 posts.
-  const BOOST_SPACING = 3;
+  const morePosts = !useInterleavedFeed && !!singleFeed.hasNextPage;
   const items = useMemo((): FeedItemType[] => {
     const organic = boostedIds.size
       ? itemsWithAds.filter(item => !boostedIds.has(String((item.data as any)?.id)))
       : itemsWithAds;
-    if (!queuedBoostItems.length) return organic;
-    const out: FeedItemType[] = [];
-    let next = 0;
-    organic.forEach((item, i) => {
-      out.push(item);
-      if ((i + 1) % BOOST_SPACING === 0 && next < queuedBoostItems.length) out.push(queuedBoostItems[next++]);
-    });
-    while (next < queuedBoostItems.length) out.push(queuedBoostItems[next++]);
-    return out;
-  }, [itemsWithAds, boostedIds, queuedBoostItems]);
+    return placeQueuedBoosts(organic, queuedBoostItems, morePosts);
+  }, [itemsWithAds, boostedIds, queuedBoostItems, morePosts]);
 
   const shortsCount = shortsEnabled && !isKidsMode
     ? shortsBatchCount(items.filter(item => item.type !== 'ad').length) : 0;
+  const shortsExhausted = (!scrollFeed.hasNextPage || scrollFeed.isError)
+    && (!shortsPhotosOn || !scrollPhotosFeed.hasNextPage || scrollPhotosFeed.isError);
   const shortsRotation = useShortsRotation(
     shortsCandidates, shortsCount, `${walletAddress ?? 'guest'}:${shuffleKey}:${shortsVisit}`,
     `home-shorts-recent:${walletAddress ?? 'guest'}`, shortsHistoryStore,
     isHomeActive && (!!scrollFeed.data || scrollFeed.isError) && (!shortsPhotosOn || !!scrollPhotosFeed.data || scrollPhotosFeed.isError),
-    (!scrollFeed.hasNextPage || scrollFeed.isError) && (!shortsPhotosOn || !scrollPhotosFeed.hasNextPage || scrollPhotosFeed.isError),
+    shortsExhausted,
   );
   const shortsBatches = useMemo(() => shortsRotation.batches.map(batch => batch.map(mapCarouselItem)),
     [shortsRotation.batches, mapCarouselItem]);
@@ -2262,9 +2270,16 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         else if (batchIndex === 0 && shortsCount > 0 && shortsRotation.pending && colCount <= 1 && viewMode !== 'list') inserts.push(
           <div key="shorts-pending" data-shorts-after-post={posts}><OpeningReelPlaceholder onNear={onReelNear} /></div>,
         );
+        // The rows further down fill from pages asked for after the first touch,
+        // by when a flick can have carried the reader past them.
+        else if (batchIndex > 0 && batchIndex < shortsCount && !shortsExhausted && colCount <= 1 && viewMode !== 'list') inserts.push(
+          <div key={`shorts-${shortsRotation.generation}-${batchIndex}`} data-shorts-after-post={posts}><ShortsReelPlaceholder /></div>,
+        );
         // Keep other inserts at least two posts away from a Shorts boundary.
         if (slot === homeSuggestedAfter(colCount) && isAuthenticated) inserts.push(<MobileWhoToFollowCarousel key="who-to-follow" />);
-        if (slot === RADIO_INSERT_AFTER && (radioStations.length || (wideFeed && !radioFetched && !radioFailed))) inserts.push(
+        // Its place is held from the start: the stations are only asked for once
+        // the reader scrolls, and landed as a new row above them.
+        if (slot === RADIO_INSERT_AFTER && (radioStations.length || (!radioFetched && !radioFailed))) inserts.push(
           <RadioCarouselSection key="radio" stations={radioStations} loading={!radioFetched} />,
         );
         if (slot === LIVE_INSERT_AFTER && liveNowStreams.length) inserts.push(
@@ -2298,7 +2313,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       return (
         // List view: one flowing grid, one video a row on phones and up to
         // four on desktop, like a video site (feed-view.css).
-        <div data-feed-view-list-grid={viewMode === 'list' ? '' : undefined}
+        <div ref={colCount <= 1 ? holdPlace : undefined} data-feed-view-list-grid={viewMode === 'list' ? '' : undefined}
           style={viewMode === 'list' ? { gridTemplateColumns: `repeat(${listCols}, minmax(0, 1fr))` } : undefined}
           className={viewMode === 'list' ? 'mb-3' : 'mb-3 space-y-3'}>
           {pinnedInList && renderFeedItem(pinnedItem!, 0, 'pinned')}

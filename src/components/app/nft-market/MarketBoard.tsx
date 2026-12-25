@@ -174,10 +174,11 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
                   <button type="button" aria-pressed={pick ? selected : undefined} onClick={() => pick ? toggle(o) : onOpen(o)} className="block w-full text-left">
                     <NftArt src={o.nftImage} postTokenId={listingPostTokenId(o)} alt="" className="aspect-square w-full" />
                     <span className="block truncate px-2.5 pt-2 text-sm font-semibold">{nameOf(o)}</span>
+                    <span className="block truncate px-2.5 text-xs text-zinc-400">{CHAIN_LABEL[o.chainId]}</span>
                     <span className="flex flex-wrap items-center justify-between gap-1 p-2.5 pt-1 text-sm font-bold tabular-nums">{price(o)}
                       {!cartMode && !own && <span data-kit-chip data-size="sm" data-static>{t('nftMarket.buy', { defaultValue: 'Buy' })}</span>}
                     </span>
-                    <span data-on-media data-keep-dark className="absolute left-2 top-2 rounded-md px-1.5 py-1 text-[10px] font-semibold" style={{ color: '#fff', background: 'rgba(0,0,0,0.62)' }}>{CHAIN_LABEL[o.chainId]} {badge}</span>
+                    {badge ? <span data-on-media data-keep-dark className="absolute left-2 top-2 rounded-md px-1.5 py-1 text-[10px] font-semibold" style={{ color: '#fff', background: 'rgba(0,0,0,0.62)' }}>{badge}</span> : null}
                   </button>
                   {cartMode ? selected && <Check className="absolute right-2 top-2 rounded-md bg-white p-0.5 text-black" data-keep-white /> :
                     <button type="button" onClick={() => save(id)} aria-label={t('market.watch', { defaultValue: 'Watchlist' })} aria-pressed={saved.includes(id)} className="absolute right-1 top-1 p-2" style={{ color: '#fff', filter: 'drop-shadow(0 1px 2px #111)' }}><Heart size={19} fill={saved.includes(id) ? 'currentColor' : 'none'} /></button>}

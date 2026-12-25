@@ -77,8 +77,6 @@ const PRELOADERS: Record<string, Preloader | Preloader[]> = {
   '/app/planned': () => import('@/pages/app/PlannedPage'),
   '/app/stake': () => import('@/pages/app/StakingPage'),
   '/stake': () => import('@/pages/app/StakingPage'),
-  '/app/bridge': () => import('@/pages/app/BridgePage'),
-  '/bridge': () => import('@/pages/app/BridgePage'),
   '/app/communities': [
     () => import('@/pages/app/CommunitiesPage'),
     () => import('@/pages/app/CommunityPage'),

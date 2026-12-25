@@ -205,7 +205,7 @@ export function FractionEarnings() {
         {ledger.rows.length ? (
           <ul>{ledger.rows.map((row) => <LedgerLine key={row.id} row={row} locale={locale} />)}</ul>
         ) : ledger.next.length ? null : (
-          <p className="border-t border-white/10 py-6 text-[13px] text-zinc-400">{t('fractions.earnNone', { defaultValue: 'Nothing yet. Shares of tips and unlocks, and your sales, show up here.' })}</p>
+          <p className="border-t border-white/10 py-6 text-[13px] text-zinc-400">{t('fractions.earnNone', { defaultValue: 'Nothing yet.' })}</p>
         )}
         {ledger.next.length ? (
           <div className="flex justify-center pt-3">

@@ -1099,7 +1099,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           {depositsLoading ? (
             <PageRowsLoading rows={3} label={_copy("copy.d5f1653b59aa", { defaultValue: "Loading deposits…" })} className="p-4" />
           ) : !depositRecords.length ? (
-            <AppState icon="command" title={_copy("copy.4574472bb474", { defaultValue: "No deposits yet" })} description={_copy("copy.cbfc01a6c13a", { defaultValue: "Completed staking deposits will appear here." })} size="drawer" />
+            <AppState icon="command" title={_copy("copy.4574472bb474", { defaultValue: "No deposits yet" })} size="drawer" />
           ) : (
             <div className="divide-y divide-white/5">
               <div className="hidden sm:grid grid-cols-4 gap-2 px-5 py-2 text-xs text-white/55">
@@ -1155,7 +1155,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           {withdrawalsLoading ? (
             <PageRowsLoading rows={3} label={_copy("copy.45c8ed5e9de7", { defaultValue: "Loading withdrawals…" })} className="p-4" />
           ) : !withdrawalRecords.length ? (
-            <AppState icon="command" title={_copy("copy.1fdecb2c9a54", { defaultValue: "No withdrawals yet" })} description={_copy("copy.50b2bdd7a1e5", { defaultValue: "Completed staking withdrawals will appear here." })} size="drawer" />
+            <AppState icon="command" title={_copy("copy.1fdecb2c9a54", { defaultValue: "No withdrawals yet" })} size="drawer" />
           ) : (
             <div className="divide-y divide-white/5">
               <div className="hidden sm:grid grid-cols-4 gap-2 px-5 py-2 text-xs text-white/55">

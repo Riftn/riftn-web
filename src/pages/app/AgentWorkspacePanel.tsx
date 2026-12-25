@@ -1,6 +1,7 @@
 import { AgentModerationPanel } from './AgentModerationPanel';
+import { askConfirm } from '@/lib/ask';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
-import { useState, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useState, type SelectHTMLAttributes } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -23,11 +24,6 @@ function FieldSelect({ wrapperClassName = '', className = '', ...props }: Select
   </div>;
 }
 
-/** Collapsible header with a chevron instead of the browser's default triangle. Parent <details> needs the group class. */
-function Summary({ children }: { children: ReactNode }) {
-  return <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium text-white [&::-webkit-details-marker]:hidden"><span>{children}</span><ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-white/60 transition-transform group-open:rotate-180" /></summary>;
-}
-
 function Settings({ wallet, agentId }: { wallet: string; agentId: string }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<AgentSettings | null>(null);
@@ -36,8 +32,8 @@ function Settings({ wallet, agentId }: { wallet: string; agentId: string }) {
   const save = useMutation({ mutationFn: () => agentTaskRequest<{ settings: AgentSettings }>(wallet, { operation: 'workspace_save_settings', agent_id: agentId, settings: value }), onSuccess: () => { void settings.refetch(); } });
   const change = (patch: Partial<AgentSettings>) => { if (value) setDraft({ ...value, ...patch }); save.reset(); };
   if (!value) return <p role="status">{settings.error?.message ?? t('common.loading', 'Loading…')}</p>;
-  return <details className="group space-y-4 border-t border-white/10 pt-4">
-    <Summary>{t('agents.workspace.controls', 'Voice, permissions and news')}</Summary>
+  return <details className="space-y-4 border-t border-white/10 pt-4">
+    <summary className="cursor-pointer py-3 font-medium text-white">{t('agents.workspace.controls', 'Voice, permissions and news')}</summary>
     <div className="flex flex-wrap gap-2">{(['autonomous', 'approval', 'draft'] as const).map(mode => <Button key={mode} size="sm" variant={value.mode === mode ? 'default' : 'outline'} aria-pressed={value.mode === mode} onClick={() => change({ mode })}>{t(`agents.workspace.${mode}`, { defaultValue: mode === 'autonomous' ? 'Autonomous' : mode === 'approval' ? 'Approve first' : 'Draft only' })}</Button>)}</div>
     <div className="grid gap-2 sm:grid-cols-2">{PERMISSIONS.map(([tool, label]) => <label key={tool} className="flex items-center gap-2.5 text-sm text-white/85"><input type="checkbox" className="h-4 w-4 shrink-0 accent-white" checked={value.permissions.includes(tool)} onChange={event => change({ permissions: event.target.checked ? [...value.permissions, tool] : value.permissions.filter(item => item !== tool) })} />{t(`agents.workspace.${tool}`, label)}</label>)}</div>
     <label className={labelClass}>{t('agents.workspace.voice', 'Voice and tone')}<Textarea data-theme-control-surface className={fieldClass} value={value.voice} maxLength={1000} onChange={event => change({ voice: event.target.value })} /></label>
@@ -100,16 +96,16 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
   const receipts = overview.data?.receipts.filter(receipt => (filter === 'all' || receipt.status === filter) && (!selected || receipt.agent_id === selected)) ?? [];
   if (overview.isPending) return <PageRowsLoading className="min-h-screen" />;
   return <section data-kit-section className="space-y-5 rounded-2xl border border-white/20 bg-black/35 p-5 text-white">
-    <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">{t('agents.workspace.title', 'Agent workspace')}</h2><Button size="sm" variant="ghost" disabled={overview.isFetching} onClick={refresh}>{t('common.refresh', 'Refresh')}</Button></div>
+    <h2 className="text-lg font-semibold">{t('agents.workspace.title', 'Agent workspace')}</h2>
     {facts.length > 0 && <p className="text-sm text-white/70">{facts.map(([key, count]) => `${t(`agents.workspace.count.${key}`, key)}: ${formatCount(count)}`).join(' · ')}</p>}
-    {overview.data?.alerts.length ? <details open className="group space-y-2 border-t border-white/10 pt-4"><Summary>{t('agents.workspace.alerts', 'Needs attention')} ({overview.data.alerts.length})</Summary>{overview.data.alerts.map(alert => <p key={alert.id} role="alert" className="py-1 text-sm">{alert.message}</p>)}</details> : null}
+    {overview.data?.alerts.length ? <details open className="space-y-2 border-t border-white/10 pt-1"><summary className="cursor-pointer py-3 font-medium text-white">{t('agents.workspace.alerts', 'Needs attention')} ({overview.data.alerts.length})</summary>{overview.data.alerts.map(alert => <p key={alert.id} role="alert" className="py-1 text-sm">{alert.message}</p>)}</details> : null}
     <label className={labelClass}>{t('agents.workspace.agent', 'Agent')}<FieldSelect disabled={!overview.data?.agents.length} value={agentId ?? ''} onChange={event => { setSelected(event.target.value); preview.reset(); run.reset(); report.reset(); setRequestId(crypto.randomUUID()); }}>{overview.data?.agents.map(agent => <option key={agent.id} value={agent.id}>@{agent.name}</option>)}{!overview.data?.agents.length && <option value="">{t('agents.tasks.createFirst')}</option>}</FieldSelect></label>
     {agentId && <Settings key={agentId} wallet={wallet} agentId={agentId} />}
     {agentId && <AgentModerationPanel key={`moderate-${agentId}`} wallet={wallet} agentId={agentId} refresh={refresh} />}
     <Button variant="outline" size="sm" disabled={!agentId || report.isPending} onClick={() => report.mutate()}>{t('agents.workspace.growth', 'Check follower growth')}</Button>
     {report.data && <p className="text-sm">{t('agents.workspace.growthResult', { defaultValue: '{{followers}} followers · {{following}} following', ...report.data })} · {report.data.follower_change === null ? t('agents.workspace.baseline', 'Check again later to see the change.') : t('agents.workspace.growthChange', { defaultValue: 'Follower change: {{count}} since {{time}}', count: report.data.follower_change, time: new Date(report.data.previous_at!).toLocaleString() })}</p>}
     {report.error && <p role="alert">{report.error.message}</p>}
-    <details className="group space-y-4 border-t border-white/10 pt-4"><Summary>{t('agents.workspace.library', 'New task from a template')}</Summary>
+    <details className="space-y-4 border-t border-white/10 pt-1"><summary className="cursor-pointer py-3 font-medium text-white">{t('agents.workspace.library', 'New task from a template')}</summary>
       <div className="flex flex-wrap gap-2">{overview.data?.templates.filter(item => item.id !== 'growth').map(item => <Button key={item.id} size="sm" variant={templateId === item.id ? 'default' : 'outline'} aria-pressed={templateId === item.id} onClick={() => { changePrompt(item.prompt); setTemplateId(item.id); }}>{item.name}{item.published ? ' · ' + t('agents.workspace.shared', 'Shared') : ''}</Button>)}</div>
       <div className="grid gap-4 sm:grid-cols-3">
         <label className={labelClass}>{t('agents.workspace.action', 'Action')}<FieldSelect value={action} onChange={event => setAction(event.target.value as BuilderAction)}>{BUILDER_ACTIONS.map(item => <option key={item} value={item}>{t(`agents.workspace.builder.${item}`, { defaultValue: item === 'news' ? 'React to news' : item === 'reply' ? 'Reply to recent posts' : item === 'curate' ? 'Like relevant posts' : 'Write a post' })}</option>)}</FieldSelect></label>
@@ -129,11 +125,11 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
       </>}
       {template.isSuccess && <p role="status">{t('agents.workspace.templateSaved', 'Template saved.')}</p>}
     </details>
-    <details className="group space-y-4 border-t border-white/10 pt-4"><Summary>{t('agents.workspace.history', 'Drafts and history')}</Summary>
+    <details className="space-y-4 border-t border-white/10 pt-1"><summary className="cursor-pointer py-3 font-medium text-white">{t('agents.workspace.history', 'Drafts and history')}</summary>
       <FieldSelect wrapperClassName="w-full sm:w-56" aria-label={t('agents.workspace.filter', 'Filter activity')} value={filter} onChange={event => setFilter(event.target.value)}>{['all', 'draft', 'approval', 'succeeded', 'failed', 'uncertain', 'blocked', 'rejected'].map(status => <option key={status} value={status}>{t(`agents.workspace.status.${status}`, status)}</option>)}</FieldSelect>
       {receipts.some(receipt => receipt.reversal) && <p className="text-sm text-white/70">{t('agents.workspace.reversalHelp', "Undo hides posts, deletes comments for good, and takes back likes and follows. Views, sent notifications and mints can't be undone.")}</p>}
       {!receipts.length && <p className="text-sm">{t('agents.workspace.empty', 'No matching activity yet.')}</p>}
-      {receipts.map(receipt => <article key={receipt.id} className="space-y-2 border-t border-white/10 pt-3 text-sm"><p>{t(`agents.workspace.${receipt.tool}`, receipt.tool)} · {t(`agents.workspace.status.${receipt.status}`, receipt.status)} · {new Date(receipt.created_at).toLocaleString()}</p><p className="whitespace-pre-wrap break-words text-white/80">{receiptText(receipt.arguments)}</p>{receipt.result?.error && <p>{receipt.result.error}</p>}{receipt.reversal && <Button size="sm" variant="outline" disabled={reverse.isPending} onClick={() => { if (window.confirm(receipt.reversal + '? ' + t('agents.workspace.confirmCorrection', 'This changes the published activity. Comment deletion cannot be undone.'))) reverse.mutate({ id: receipt.id, agent: receipt.agent_id }); }}>{receipt.reversal}</Button>}{receipt.rollback_status && <p>{t('agents.workspace.correction', 'Correction')}: {receipt.rollback_status}</p>}{receipt.alert_delivery && <p>{t('agents.workspace.alert', 'Alert')}: {receipt.alert_delivery}</p>}{['draft', 'approval'].includes(receipt.status) && <div className="flex gap-2"><Button size="sm" disabled={review.isPending} onClick={() => review.mutate({ id: receipt.id, agent: receipt.agent_id, approve: true })}>{t('agents.workspace.approve', 'Approve')}</Button><Button size="sm" variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: receipt.id, agent: receipt.agent_id, approve: false })}>{t('agents.workspace.reject', 'Reject')}</Button></div>}</article>)}
+      {receipts.map(receipt => <article key={receipt.id} className="space-y-2 border-t border-white/10 pt-3 text-sm"><p>{t(`agents.workspace.${receipt.tool}`, receipt.tool)} · {t(`agents.workspace.status.${receipt.status}`, receipt.status)} · {new Date(receipt.created_at).toLocaleString()}</p><p className="whitespace-pre-wrap break-words text-white/80">{receiptText(receipt.arguments)}</p>{receipt.result?.error && <p>{receipt.result.error}</p>}{receipt.reversal && <Button size="sm" variant="outline" disabled={reverse.isPending} onClick={async () => { if (await askConfirm(receipt.reversal + '?', { body: t('agents.workspace.confirmCorrection', 'This changes the published activity. Comment deletion cannot be undone.'), action: receipt.reversal, danger: true })) reverse.mutate({ id: receipt.id, agent: receipt.agent_id }); }}>{receipt.reversal}</Button>}{receipt.rollback_status && <p>{t('agents.workspace.correction', 'Correction')}: {receipt.rollback_status}</p>}{receipt.alert_delivery && <p>{t('agents.workspace.alert', 'Alert')}: {receipt.alert_delivery}</p>}{['draft', 'approval'].includes(receipt.status) && <div className="flex gap-2"><Button size="sm" disabled={review.isPending} onClick={() => review.mutate({ id: receipt.id, agent: receipt.agent_id, approve: true })}>{t('agents.workspace.approve', 'Approve')}</Button><Button size="sm" variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: receipt.id, agent: receipt.agent_id, approve: false })}>{t('agents.workspace.reject', 'Reject')}</Button></div>}</article>)}
     </details>
     {[overview.error, preview.error, run.error, template.error, review.error, reverse.error].filter(Boolean).map((error, index) => <p key={index} role="alert">{error?.message}</p>)}
   </section>;

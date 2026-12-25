@@ -19,7 +19,7 @@ import { readShape, writeShape } from '@/lib/remembered-shape';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import Play from '@/components/ui/cut-icons/play';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import { AppState } from '@/components/app/AppState';
 import '@/components/app/audio/audio-studio.css';
 
@@ -86,6 +86,8 @@ export function ChartDesk<S extends string>({
   const [ownSearch, setOwnSearch] = useState('');
   const search = onSearchChange ? searchProp ?? '' : ownSearch;
   const setSearch = onSearchChange ?? setOwnSearch;
+  const [searching, setSearching] = useState(!!search);
+  const searchName = searchHint ?? `${t('common.search', { defaultValue: 'Search' })}: ${sortLabel}`;
   const query = search.trim().toLocaleLowerCase();
   const matches = rows.filter(row => !query || `${row.title} ${row.subtitle ?? ''}`.toLocaleLowerCase().includes(query));
   // Keep rows in score order for rank labels, and unranked search hits last.
@@ -154,15 +156,28 @@ export function ChartDesk<S extends string>({
 
   return (
     <div data-listening-desk>
-      {header}
-      <Input
+      <div className="relative">
+        {header}
+        <button
+          type="button"
+          aria-label={searchName}
+          aria-expanded={searching}
+          title={t('common.search', { defaultValue: 'Search' })}
+          onClick={() => { setSearching(!searching); setSearch(''); }}
+          className="absolute -right-2 -top-1.5 grid size-10 place-items-center rounded-lg text-white/70 hover:text-white"
+        >
+          <Search className="size-[18px]" aria-hidden />
+        </button>
+      </div>
+      {searching && <Input
+        autoFocus
         type="search"
         value={search}
         onChange={event => setSearch(event.target.value)}
-        aria-label={searchHint ?? `${t('common.search', { defaultValue: 'Search' })}: ${sortLabel}`}
+        aria-label={searchName}
         placeholder={searchHint ?? t('common.search', { defaultValue: 'Search' })}
         className="mb-3"
-      />
+      />}
       <div data-audio-chart-sort role="group" aria-label={sortLabel}>
         {sorts.map(option => <button key={option.value} type="button" aria-pressed={sort === option.value} onClick={() => onSort(option.value)}>{option.label}</button>)}
       </div>

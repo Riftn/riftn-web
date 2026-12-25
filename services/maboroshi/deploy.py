@@ -97,7 +97,7 @@ def install(revision):
     run('systemctl', 'enable', '--now', 'dehub-maboroshi')
     run('systemctl', 'restart', 'dehub-maboroshi')
     run('systemctl', 'reload', 'nginx')
-    print(json.dumps({'release': revision, 'studio': 'https://dehub.io/creator/maboroshi', 'service': 'dehub-maboroshi'}))
+    print(json.dumps({'release': revision, 'studio': 'https://riftn.com/creator/maboroshi', 'service': 'dehub-maboroshi'}))
 
 
 if __name__ == '__main__':

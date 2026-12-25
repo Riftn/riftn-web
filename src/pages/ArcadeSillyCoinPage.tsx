@@ -41,6 +41,7 @@ import {
 } from '@/lib/api/dehub/games';
 import { personName, personHandle } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { buildAvatarUrl } from '@/lib/media-url';
 
 const PAGE_URL = 'https://riftn.com/arcade/sillycoin';
 const OG_IMAGE = 'https://riftn.com/og/arcade-sillycoin.jpg';
@@ -187,7 +188,7 @@ function PlayerAvatar({ player }: { player: GamePlayer }) {
   const name = nameOf(player);
   return (
     <Avatar className="h-7 w-7 shrink-0">
-      {player.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
+      {player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
       <AvatarFallback className="text-[11px]" style={{ background: '#3b1466', color: SW.lilac }}>{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
   );
@@ -587,7 +588,7 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
               ))}
             </ol>
           ) : (
-            <p className="text-xs" style={{ color: SW.faint }}>{t('games.sillycoin.boardEmpty', { defaultValue: 'Nobody has mined yet. Be the first.' })}</p>
+            <p className="text-xs" style={{ color: SW.faint }}>{t('games.sillycoin.boardEmpty', { defaultValue: 'Nobody has mined yet.' })}</p>
           )}
         </Section>
       </div>
@@ -649,7 +650,7 @@ export default function ArcadeSillyCoinPage() {
           <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} />
         )}
 
-        <p data-keep-dark className="mt-4 rounded-xl px-4 py-3 text-center text-xs leading-relaxed ring-1 ring-[#9d00ff]/40" style={{ background: 'rgba(157,0,255,0.12)', color: SW.lilac }}>
+        <p data-keep-dark className="mt-4 rounded-xl px-4 py-3 text-center text-xs leading-relaxed ring-1 ring-[#9d00ff]/40" style={{ background: SW.panel, color: SW.lilac }}>
           {t('games.sillycoin.disclaimer', { defaultValue: 'SillyCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.' })}
         </p>
       </div>

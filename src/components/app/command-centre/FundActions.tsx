@@ -90,33 +90,31 @@ export function FundActions() {
         <DrawerContent column glass hideHandle={false}>
           {pickingNetwork ? (
             <div className="p-5 pb-8">
-              <h3 className="text-white font-semibold text-base mb-4">{t('commandCentre.transferToMe')}</h3>
+              <h3 className="text-white font-semibold text-base mb-4">{t('commandCentre.copyWalletAddress')}</h3>
               <CopyAddressRows
                 onBack={() => setPickingNetwork(false)}
                 onCopied={() => { setAddFundsOpen(false); setPickingNetwork(false); }}
               />
             </div>
           ) : (
-          <div className="p-5 pb-8 space-y-2">
+          <div className="p-5 pb-8 space-y-0.5">
             <h3 className="text-white font-semibold text-base mb-4">{t('commandCentre.addFunds')}</h3>
             <button
               onClick={handleBuy}
-              className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] backdrop-blur-sm border border-white/10 transition-colors"
+              className="w-full flex items-center gap-3 hover:bg-white/[0.10] transition-colors rounded-[10px] px-2 py-2"
             >
               <CreditCard className="w-5 h-5 text-white/70" />
               <div className="text-left">
                 <span className="text-sm font-medium text-white">{t('commandCentre.buyWithCard')}</span>
-                <p className="text-xs text-white/40">{t('commandCentre.purchaseWithCard')}</p>
               </div>
             </button>
             <button
               onClick={() => { setAddFundsOpen(false); setTimeout(() => setCrossChainOpen(true), 200); }}
-              className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] backdrop-blur-sm border border-white/10 transition-colors"
+              className="w-full flex items-center gap-3 hover:bg-white/[0.10] transition-colors rounded-[10px] px-2 py-2"
             >
               <Wallet className="w-5 h-5 text-white/70" />
               <div className="text-left">
                 <span className="text-sm font-medium text-white">{t('commandCentre.buyWithCrypto')}</span>
-                <p className="text-xs text-white/40">{t('commandCentre.crossChainDesc')}</p>
               </div>
             </button>
             <button
@@ -125,14 +123,11 @@ export function FundActions() {
                 handleCopyAddress();
                 setAddFundsOpen(false);
               }}
-              className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] backdrop-blur-sm border border-white/10 transition-colors"
+              className="w-full flex items-center gap-3 hover:bg-white/[0.10] transition-colors rounded-[10px] px-2 py-2"
             >
               {copied ? <Check className="w-5 h-5 text-emerald-400" /> : <Copy className="w-5 h-5 text-white/70" />}
               <div className="text-left">
-                <span className="text-sm font-medium text-white">{t('commandCentre.transferToMe')}</span>
-                <p className="text-xs text-white/40">
-                  {hasAddressChoice ? t('wallet.chooseAddressNetwork') : t('commandCentre.copyWalletAddress')}
-                </p>
+                <span className="text-sm font-medium text-white">{t('commandCentre.copyWalletAddress')}</span>
               </div>
             </button>
           </div>
@@ -143,30 +138,26 @@ export function FundActions() {
       {/* Withdraw Drawer */}
       <Drawer open={withdrawOpen} onOpenChange={setWithdrawOpen}>
         <DrawerContent column glass hideHandle={false}>
-          <div className="p-5 pb-8 space-y-2">
+          <div className="p-5 pb-8 space-y-0.5">
             <h3 className="text-white font-semibold text-base mb-4">{t('commandCentre.withdraw')}</h3>
             <button
               onClick={() => { setWithdrawOpen(false); setTimeout(() => setTransferOpen(true), 200); }}
-              className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] backdrop-blur-sm border border-white/10 transition-colors"
+              className="w-full flex items-center gap-3 hover:bg-white/[0.10] transition-colors rounded-[10px] px-2 py-2"
             >
               <Send className="w-5 h-5 text-white/70" />
               <div className="text-left">
-                <span className="text-sm font-medium text-white">{t('commandCentre.transfer')}</span>
-                <p className="text-xs text-white/40">{t('commandCentre.sendToWalletOrUsername')}</p>
+                <span className="text-sm font-medium text-white">{t('commandCentre.sendToWalletOrUsername')}</span>
               </div>
             </button>
-            <button
-              disabled={!cashout}
+            {cashout && <button
               onClick={() => { setWithdrawOpen(false); setTimeout(() => setCashOutOpen(true), 200); }}
-              className={`w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] border border-white/10 transition-colors ${cashout ? 'hover:bg-white/[0.10] backdrop-blur-sm' : 'opacity-50 cursor-not-allowed'}`}
+              className="w-full flex items-center gap-3 transition-colors hover:bg-white/[0.10] rounded-[10px] px-2 py-2"
             >
               <Landmark className="w-5 h-5 text-white/70" />
               <div className="text-left flex-1">
-                <span className="text-sm font-medium text-white">{t('commandCentre.bankCard')}</span>
-                <p className="text-xs text-white/40">{t('commandCentre.withdrawToBank')}</p>
+                <span className="text-sm font-medium text-white">{t('commandCentre.withdrawToBank')}</span>
               </div>
-              {!cashout && <span className="text-[10px] text-white/30 font-medium bg-white/[0.06] px-2 py-0.5 rounded">{t('commandCentre.soon')}</span>}
-            </button>
+            </button>}
           </div>
         </DrawerContent>
       </Drawer>

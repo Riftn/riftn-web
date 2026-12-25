@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { ground } from './ground';
-import { haze, nowhere, type Lights } from './light';
+import { haze, nowhere, thin, type Lights } from './light';
 import { MIRROR } from './crowd';
 import type { Corner } from './wire';
 
@@ -67,8 +67,8 @@ export function birds(scene: T.Scene, corners: Corner[], light: Lights, { fine, 
         c = cos(stand.w); s = sin(stand.w); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
         vAt = turn * p * lamp.w + stand.xyz; vN = turn * n; vTone = tone; vLight = lamp.rgb; gl_Position = projectionMatrix * viewMatrix * vec4(vAt, 1.);
       }`,
-    fragmentShader: `varying vec3 vTone, vN, vAt, vLight; ${haze}
-      void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float up = n.y * .5 + .5; vec3 v = normalize(cameraPosition - vAt);
+    fragmentShader: `varying vec3 vTone, vN, vAt, vLight; ${haze} ${thin}
+      void main() { if (thin(vAt, 1.8, 3.4)) discard; vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float up = n.y * .5 + .5; vec3 v = normalize(cameraPosition - vAt);
         vec3 light = mix(vec3(.12, .09, .1) + vLight * .3, vec3(.2, .24, .38) + vLight, up) + vec3(.3, .15, .12) * pow(max(1. - abs(dot(n, v)), 0.), 3.);
         gl_FragColor = vec4(hazy(vTone * light * 1.35, vAt), 1.); }`,
   });

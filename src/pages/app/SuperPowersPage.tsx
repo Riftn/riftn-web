@@ -240,7 +240,7 @@ export default function SuperPowersPage() {
                 ? (status?.signalsLeft ?? status?.boostsLeft)
                 : status?.boostsLeft;
             return (
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 py-1">
                 <SuperPowerIcon
                   power={power.key}
                   alt=""
@@ -359,8 +359,8 @@ export default function SuperPowersPage() {
                     key={tier.name}
                     title={`${label}: ${tier.boostsPerCycle} × ${tier.minutesPerBoost}m`}
                     className={cn(
-                      'flex min-w-[76px] flex-1 flex-col items-center gap-1 rounded-xl border px-1.5 py-2.5 text-center',
-                      isMine ? 'border-white bg-white/[0.06] text-white' : 'border-white/10 text-zinc-400',
+                      'flex min-w-[76px] flex-1 flex-col items-center gap-1 rounded-xl px-1.5 py-2.5 text-center',
+                      isMine ? 'bg-white/[0.1] text-white' : 'text-zinc-400',
                     )}
                   >
                     {badge && (
@@ -411,9 +411,9 @@ export default function SuperPowersPage() {
             </button>
           </DrawerHeader>
 
-          <div className="max-h-[62vh] overflow-y-auto flex flex-col gap-2">
+          <div className="max-h-[62vh] overflow-y-auto flex flex-col">
             {historyBookings.length === 0 ? (
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] px-5 py-8 flex flex-col items-center text-center gap-2">
+              <div className="px-5 py-8 flex flex-col items-center text-center gap-2">
                 <History className="w-6 h-6 text-zinc-500" aria-hidden="true" />
                 <p className="text-sm text-zinc-300">{_copy("copy.a7a3e94141c9", { defaultValue: "No past usage for this power yet." })}</p>
               </div>
@@ -437,7 +437,7 @@ export default function SuperPowersPage() {
                 return (
                   <div
                     key={booking.id}
-                    className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 flex items-center gap-3"
+                    className="border-b border-white/10 py-3 flex items-center gap-3 last:border-b-0"
                   >
                     <Clock className="w-4 h-4 text-zinc-500 shrink-0" aria-hidden="true" />
                     <div className="min-w-0 flex-1">

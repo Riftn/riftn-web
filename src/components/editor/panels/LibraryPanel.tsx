@@ -9,6 +9,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { askConfirm } from '@/lib/ask';
 import { loadCloudGenerationPage } from '@/lib/creator/cloudLibrary';
 import { AlertCircle, Box, Film, ImageIcon, Loader2 } from "lucide-react";
 import Music2 from "@/components/ui/cut-icons/music";
@@ -127,12 +128,10 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
             refund a render that has already been paid for. */}
         <button
           type="button"
-          onClick={() => {
+          onClick={async () => {
             const ok =
               (job.kind !== 'video' && job.kind !== 'model3d') ||
-              window.confirm(
-                'Stop waiting for this render? It has already been paid for and will keep rendering, but the result will not come back to you.',
-              );
+              await askConfirm(_copy('creator.stopWaitingConfirm'), { action: _copy("copy.d4af24be4049", { defaultValue: "Stop waiting" }), danger: true });
             if (ok) onCancel();
           }}
           className="rounded-lg border border-white/15 px-2 py-0.5 text-[9px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"

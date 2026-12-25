@@ -149,13 +149,9 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
         {isOwnProfile && <div className="mb-6 text-left"><CardTradesList preview={preview?.trades} /></div>}
         <img src={fractions3dIcon} alt={t('fractions.title')} className="w-16 h-16 mx-auto mb-3 opacity-60" />
         <p className="text-white/60 text-sm font-medium">{t('cards.emptyTitle', { defaultValue: 'No cards yet' })}</p>
-        <p className="text-white/50 text-xs mt-1 max-w-xs mx-auto">
-          {t(isOwnProfile ? 'cards.emptyOwn' : 'cards.emptyOther', {
-            defaultValue: isOwnProfile
-              ? 'Every fraction you hold becomes a trading card. Buy one on the market to start your collection.'
-              : 'Cards show up here when they hold fractions of a post.',
-          })}
-        </p>
+        {isOwnProfile && (
+          <p className="text-white/50 text-xs mt-1 max-w-xs mx-auto">{t('cards.emptyOwn', { defaultValue: 'Every fraction you hold becomes a trading card. Buy one on the market to start your collection.' })}</p>
+        )}
         {isOwnProfile && (
           <Button onClick={() => navigate('/app/fractions')} variant="secondary" className="mt-4">
             {t('fractions.browseTheMarket')}

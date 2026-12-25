@@ -1,12 +1,12 @@
 import * as T from 'three';
-import { desks } from './floor';
+import { annex, desks, LEGAL } from './floor';
 import { skyline } from './skyline';
 import { belongings } from './belongings';
 import { station } from './station';
 import { turned } from './screens';
 import { airy, bake, block, matte, painted, polish as reflect, put, surface } from './kit';
 
-export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
+export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean, snowy=false) {
   sky.anisotropy=16;
   const iron=0x202841, chrome=0xc4cad3, white=0xf6f8ff;
   // Just over white: a clean tube with a thin halo, not a wash of light.
@@ -39,32 +39,32 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
       blending:T.AdditiveBlending,depthWrite:false}));
     airy(sprite);sprite.position.set(x,y,z);sprite.scale.set(w,h,1);scene.add(sprite);
   }
-  const polish=surface(1280,1536);
+  const polish=surface(1280,1740);
   const c=polish.ctx;
-  c.fillStyle='#10132c';c.fillRect(0,0,1280,1536);
+  c.fillStyle='#10132c';c.fillRect(0,0,1280,1740);
   function pool(x:number,z:number,r:number,color:string) {
     const gradient=c.createRadialGradient(x,z,0,x,z,r);
     gradient.addColorStop(0,color);gradient.addColorStop(1,color.slice(0,7)+'00');
     c.fillStyle=gradient;c.fillRect(x-r,z-r,r*2,r*2);
   }
   for(const d of desks) {
-    const x=640+d.x*85,z=768+d.z*85;
+    const x=640+d.x*85,z=768+(annex+d.z)*85;
     pool(x,z+61,175,'#4c5674');
     pool(x,z,144,'#03060a');
     c.fillStyle='#070d15';c.fillRect(x-114,z-54,228,108);
   }
-  for(let i=0;i<18;i++) {
-    c.fillStyle='#060b12aa';c.fillRect(i*1280/15,0,1.3,1536);c.fillRect(0,i*1536/18,1280,1.3);
-    c.fillStyle='#b9def410';c.fillRect(i*1280/15+1,0,1,1536);c.fillRect(0,i*1536/18+1,1280,1);
+  for(let i=0;i<21;i++) {
+    c.fillStyle='#060b12aa';c.fillRect(i*1280/15,0,1.3,1740);c.fillRect(0,i*1536/18,1280,1.3);
+    c.fillStyle='#b9def410';c.fillRect(i*1280/15+1,0,1,1740);c.fillRect(0,i*1536/18+1,1280,1);
   }
   for(let i=0;i<15000;i++){
-    c.fillStyle=i%2?'#ffffff08':'#00000012';c.fillRect(Math.random()*1280,Math.random()*1536,Math.random()*6,1);
+    c.fillStyle=i%2?'#ffffff08':'#00000012';c.fillRect(Math.random()*1280,Math.random()*1740,Math.random()*6,1);
   }
-  const plane=new T.PlaneGeometry(15,18);
+  const plane=new T.PlaneGeometry(15,18+annex);
   const ground=new T.Mesh(plane,new T.MeshStandardMaterial({map:polish.map,metalness:.2,roughness:.62,emissiveMap:polish.map,emissive:0x888888}));
-  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-  const gloss=reflect(15,18,.55,compact);scene.add(gloss.layer);
-  const view=skyline(scene,sky,compact);
+  ground.rotation.x=-Math.PI/2;ground.position.z=-annex/2;ground.receiveShadow=true;scene.add(ground);
+  const gloss=reflect(15,18+annex,.55,compact);gloss.layer.position.z=-annex/2;scene.add(gloss.layer);
+  const view=skyline(scene,sky,compact,snowy);
   const fittings=new T.Group();scene.add(fittings);
   station(fittings,{part,glow});
   const top=matte(0x1b2440,.3,.35), brew=matte(0x2a170d,.25);
@@ -77,8 +77,10 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     put(fittings,block(2.74,.087,1.09,.028),top,x,.86,z);
     put(fittings,block(2.78,.026,1.13,.013),trim,x,.856,z);
     part(x,.81,z,2.68,.016,1.04,accent,true);
-    part(x,.415,z,1.76,.76,.83,iron);
-    part(x,.15,z,2.48,.14,.95,0x101426);
+    // Legal sits, so there is room for his knees.
+    const sits=desks.indexOf(d)===LEGAL;
+    part(x,.415,sits?z+.33:z,1.76,.76,sits?.17:.83,iron);
+    part(x,.15,sits?z+.3:z,2.48,.14,sits?.35:.95,0x101426);
     for(const side of [-1,1]){
       part(x+side*1.04,.49,z,.13,.83,.88,iron,false,'box',0,0,-side*.47);
       part(x+side*1.04,.49,z+.45,.027,.75,.03,accent,true,'box',0,0,-side*.47);
@@ -91,7 +93,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
     p.font='500 34px system-ui';p.fillStyle='#c9d2e6';p.fillText(d.role.toUpperCase(),beside,110,540-beside);
     p.font='300 112px system-ui';p.fillText('0'+(desks.indexOf(d)+1),560,128);
     sign(x,.498,z+.418,1.74,.47,panel.map);
-    part(x,.094,z,2.42,.022,.92,accent,true);
+    part(x,.094,sits?z+.3:z,2.42,.022,sits?.32:.92,accent,true);
     const mx=x+s*.54;
     part(mx,.96,z,.06,.12,.05,chrome);part(mx,.916,z,.46,.022,.26,chrome);
     // A pane of dark glass in a thin metal frame. What it says is drawn in screens.ts.

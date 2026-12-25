@@ -24,7 +24,7 @@ function TaskHistory({ task, wallet }: { task: AgentTask; wallet: string }) {
   const history = useQuery({ queryKey: ['agent-task-history', wallet, task.id], enabled: open,
     queryFn: () => agentTaskRequest<{ actions: AgentTaskAction[] }>(wallet, { operation: 'history', task_id: task.id }) });
   return <details onToggle={event => setOpen(event.currentTarget.open)} className="text-sm">
-    <summary className="cursor-pointer text-white/80 hover:text-white">{t('agents.tasks.activity')}</summary>
+    <summary className="cursor-pointer py-3 font-medium text-white">{t('agents.tasks.activity')}</summary>
     {history.isLoading && <p>{t('agents.tasks.loadingActivity')}</p>}
     {history.error && <p role="alert">{history.error.message}</p>}
     <ul className="mt-2">{history.data?.actions.map(action => <li key={action.id} className="border-t border-white/10 py-3 break-words">
@@ -160,14 +160,14 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
     </> : <p className="text-sm text-white/60">{t('agents.tasks.createFirst')}</p>}
     {create.error && <p role="alert" className="text-sm break-words">{create.error.message}</p>}
     {control.error && <p role="alert" className="text-sm break-words">{control.error.message}</p>}
-    <div className="flex items-center justify-between border-t border-white/15 pt-4"><h3 className="font-semibold">{t('agents.tasks.list')}</h3><Button variant="ghost" size="sm" disabled={tasks.isFetching} onClick={refresh}>{t('agents.tasks.refresh')}</Button></div>
+    {currentTasks.length > 0 && <h3 className="border-t border-white/15 pt-4 font-semibold">{t('agents.tasks.list')}</h3>}
     {tasks.error && <p role="alert">{tasks.error.message}</p>}
     {tasks.isLoading && <p>{t('agents.tasks.loading')}</p>}
     {swarmGroups.map(id => {
       const members = tasks.data!.tasks.filter(task => task.swarm_id === id);
       const has = (statuses: string[]) => members.some(task => statuses.includes(task.status));
-      return <details key={id} className="border-t border-white/10 pt-4">
-        <summary className="cursor-pointer font-medium">{t('agents.tasks.swarm')} · {members.length} · {members[0].plan.summary}</summary>
+      return <details key={id} className="border-t border-white/10 pt-1">
+        <summary className="cursor-pointer py-3 font-medium text-white">{t('agents.tasks.swarm')} · {members.length} · {members[0].plan.summary}</summary>
         <p className="mt-2 text-sm text-white/75">{t(members[0].swarm_mode === 'each' ? 'agents.tasks.eachMode' : 'agents.tasks.sharedMode')} · {members.reduce((sum, task) => sum + task.completed_actions, 0)} {t('agents.tasks.actionsProcessed')}</p>
         <div className="my-3 flex flex-wrap gap-2">
           {has(['queued', 'running']) && <Button size="sm" variant="outline" disabled={control.isPending} onClick={() => control.mutate({ id, operation: 'pause', group: true })}>{t('agents.tasks.pauseSwarm')}</Button>}
@@ -179,8 +179,8 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
       </details>;
     })}
     {currentTasks.filter(task => !task.swarm_id).map(renderTask)}
-    {pastTasks.some(task => !task.swarm_id) && <details className="group border-t border-white/10 pt-4">
-      <summary className="cursor-pointer font-medium text-white">{t('agents.tasks.list')} · {pastTasks.filter(task => !task.swarm_id).length}</summary>
+    {pastTasks.some(task => !task.swarm_id) && <details className="border-t border-white/10 pt-1">
+      <summary className="cursor-pointer py-3 font-medium text-white">{t('agents.tasks.past', 'Finished tasks')} · {pastTasks.filter(task => !task.swarm_id).length}</summary>
       <div className="mt-4 space-y-3">{pastTasks.filter(task => !task.swarm_id).map(renderTask)}</div>
     </details>}
   </section>;

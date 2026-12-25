@@ -11,8 +11,8 @@ export function AgentModerationPanel({ wallet, agentId, refresh }: { wallet: str
   const [target, setTarget] = useState('');
   const [seconds, setSeconds] = useState('300');
   const action = useMutation({ mutationFn: () => agentTaskRequest<{ message?: string }>(wallet, { operation: 'workspace_moderate', agent_id: agentId, arguments: { token_id: post, target_wallet: target, seconds: Number(seconds) } }), onSettled: refresh });
-  return <details className="space-y-3 border-t border-white/10 pt-4">
-    <summary className="font-medium text-white">{t('agents.workspace.moderation', "Stream moderation")}</summary>
+  return <details className="space-y-3 border-t border-white/10 pt-1">
+    <summary className="cursor-pointer py-3 font-medium text-white">{t('agents.workspace.moderation', "Stream moderation")}</summary>
     <p className="text-sm text-white/70">{t('agents.workspace.moderationHelp', "Turn on moderation first. The account must run the stream or be one of its moderators.")}</p>
     <Input aria-label={t('agents.workspace.streamId', "Stream post ID")} placeholder={t('agents.workspace.streamId', "Stream post ID")} value={post} onChange={e => setPost(e.target.value)} />
     <Input aria-label={t('agents.workspace.participant', "Participant wallet")} placeholder={t('agents.workspace.participantHint', "Participant wallet (0x…)")} value={target} onChange={e => setTarget(e.target.value)} />

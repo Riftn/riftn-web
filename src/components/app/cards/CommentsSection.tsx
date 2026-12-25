@@ -1377,6 +1377,8 @@ function useFloatingPin(
       // keyboard on iPhones), and a saved draft kept it there after a reload.
       if (top > stickTop && (bar.contains(document.activeElement) || bar.querySelector('[data-expanded]'))) top = stickTop;
       bar.style.transform = top === stickTop ? '' : `translate3d(0,${Math.round(top - stickTop)}px,0)`;
+      // Let go of the screen's edge, it stands in the page: no shade behind it.
+      bar.toggleAttribute('data-released', top < stickTop);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(place); };
     // A page that slides in moves the section without a scroll or resize.
@@ -3537,7 +3539,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                 {repliesWithActivity.length > 0 ? (
                   renderReplies()
                 ) : hideEmptyInline || tipWallCards.length ? null : (
-                  <AppState icon="posts" title={t('comments.emptyRepliesTitle')} description={t('comments.emptyRepliesBody')} size={emptySize} />
+                  <AppState icon="posts" title={t('comments.emptyRepliesTitle')} size={emptySize} />
                 )}
               </AnimatePresence>
               </>
@@ -3575,7 +3577,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     <button
                       key={post.tokenId}
                       onClick={() => navigate(`/app/post/${post.tokenId}`)}
-                      className="w-full flex items-start gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
+                      className="w-full flex items-start gap-3 hover:bg-white/10 transition-colors text-left rounded-[10px] px-2 py-2"
                     >
                       <Avatar className="w-9 h-9 flex-shrink-0">
                         {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}
@@ -3627,7 +3629,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                           navigate(`/app/profile?id=${user.address}`);
                         }
                       }}
-                      className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left"
+                      className="w-full flex items-center gap-3 hover:bg-white/10 transition-colors text-left rounded-[10px] px-2 py-2"
                     >
                       <Avatar className="w-10 h-10">
                         {avatarUrl ? <AvatarImage src={avatarUrl} alt={displayName} /> : null}

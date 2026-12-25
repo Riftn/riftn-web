@@ -9,7 +9,7 @@ export function PhotoBackgroundControls() {
   const ids = useEditorStore(store => store.selectedClipIds), clips = useEditorStore(store => store.clips);
   const photo = clips.find(clip => ids.length === 1 && clip.id === ids[0] && clip.kind === "image");
   const [error, setError] = useState("");
-  return <div className="space-y-2 rounded-lg border border-white/10 p-3">
+  return <div className="space-y-2 border-t border-white/10 py-3">
     <p className="text-xs text-white/60">{t("editor.photoBackground.hint", { defaultValue: "Select a photo to put behind this page." })}</p>
     <button type="button" disabled={!photo || photo.locked} onClick={() => {
       const store = useEditorStore.getState(), before = store.toSnapshot(), current = before.clips.find(clip => clip.id === photo?.id);

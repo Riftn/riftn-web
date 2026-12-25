@@ -1,3 +1,4 @@
+import { askText } from '@/lib/ask';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BuildActivity } from './BuildActivity';
@@ -15,7 +16,7 @@ export function ClientSource({ close }: { close: () => void }) {
       setCopied(true);
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return;
-      window.prompt(t('buildActivity.copyLink'), url);
+      void askText(t('buildActivity.copyLink'), { value: url, readOnly: true, action: t('common.done') });
     }
   }
   const [people, setPeople] = useState(false);

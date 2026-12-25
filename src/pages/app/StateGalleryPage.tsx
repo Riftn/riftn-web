@@ -3816,7 +3816,6 @@ export default function StateGalleryPage() {
             <AppState
               icon="communities"
               title={_copy("copy.46ff381b91e6", { defaultValue: "No communities yet" })}
-              description={_copy("copy.f88ed969d454", { defaultValue: "Communities you join will appear here." })}
               size="section"
               primaryAction={{ label: _copy("copy.9ee9a4e1de2e", { defaultValue: "Explore communities" }), onClick: () => undefined }}
             />
@@ -5172,7 +5171,7 @@ function PageKitGallery() {
           <KitButton>{_copy("copy.efe10c80ec8a", { defaultValue: "Primary" })}</KitButton>
           <KitButton variant="quiet">{_copy("copy.c0ebb7d6b693", { defaultValue: "Quiet" })}</KitButton>
         </div>
-        <PageEmpty icon="stores" title={_copy("copy.38975ad4e835", { defaultValue: "No listings yet" })} body="Be the first to sell something." />
+        <PageEmpty icon="stores" title={_copy("copy.38975ad4e835", { defaultValue: "No listings yet" })} />
       </div>
     </section>
   );

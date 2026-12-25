@@ -24,7 +24,7 @@ function AudienceStats() {
     <div className="ap-row"><h2>Who’s on Riftn?</h2><a href="/stats">Platform stats <OutArrow /></a></div>
     {ready && <dl>{metrics.map(([label, count]) =>
       <div key={label}><dt>{label}</dt><dd>{formatCount(count)}</dd></div>)}</dl>}
-    {ready && <small>{new Date(data.fetchedAt).toLocaleString()} · Distinct accounts with recorded activity. Ad eligibility varies.</small>}
+    {ready && <small>{new Date(data.fetchedAt).toLocaleDateString()} · Distinct accounts with recorded activity. Ad eligibility varies.</small>}
     {isError || (data && !ready) ? <button onClick={() => void refetch()}>Activity unavailable · Retry</button>
       : !ready && <p role="status">Loading account activity…</p>}
   </section>;

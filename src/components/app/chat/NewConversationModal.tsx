@@ -303,7 +303,7 @@ function FeePaymentStep({
         <ArrowLeft className="w-4 h-4" />{_copy("copy.22252a139c6a", { defaultValue: "Back to search" })}</button>
 
       {/* User info */}
-      <div className="flex items-center gap-3 p-3 rounded-xl bg-zinc-800/50">
+      <div className="flex items-center gap-3">
         <Avatar className="w-12 h-12">
           {avatarUrl && <AvatarImage src={avatarUrl} />}
           <AvatarFallback className="bg-zinc-700 text-white font-medium">
@@ -317,7 +317,7 @@ function FeePaymentStep({
       </div>
 
       {/* Fee info */}
-      <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+      <div className="flex items-center gap-3 rounded-[10px] px-2 py-2">
         <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0">
           <BrandIcon src={padlockImg} alt={_copy("copy.db44b8db4f05", { defaultValue: "Lock" })} className="w-8 h-8 object-contain" />
         </div>

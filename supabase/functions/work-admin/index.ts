@@ -185,6 +185,15 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'resolution_tx_hash must be a 0x-prefixed 32-byte transaction hash' }, 400);
       }
 
+      // The dispute has to belong to the job named with it, or resolving one
+      // would close another job.
+      const { data: dispute, error: disputeErr } = await supabase
+        .from('work_disputes').select('job_id').eq('id', body.dispute_id).maybeSingle();
+      if (disputeErr) throw disputeErr;
+      if (!dispute || dispute.job_id !== body.job_id) {
+        return jsonResponse({ error: 'That dispute is not part of this job.' }, 404);
+      }
+
       // Same derivation web uses, so a dispute resolved here and one resolved
       // from /work/disputes land on the same status.
       const status =

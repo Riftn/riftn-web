@@ -77,11 +77,6 @@ export const DOCS_SEO: Record<string, DocsSeoEntry> = {
     description:
       "Stake tokens to earn rewards, unlock badges and access premium Riftn features.",
   },
-  "token/bridge": {
-    title: "Token Bridge | Riftn Docs",
-    description:
-      "How to move tokens between BNB Chain and Base with the manual Riftn bridge, and what to expect while it processes.",
-  },
   // depin / e2e-encryption / ai-toolkits now redirect into /docs/dapps, so their
   // metadata is folded into the dapps entry above rather than duplicated here.
   advertising: {

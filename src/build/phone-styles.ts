@@ -48,9 +48,13 @@ export function phoneStyleLoader(files: string[]) {
 }
 
 // Always restore the normal cascade, including if early theme setup fails.
+// The inlined first-frame rules are a copy of rules in these sheets, so once
+// every sheet applies they only double the matching work of each restyle.
 export const activateStyles = [
+  'function retire(links){var c=document.querySelector("style[data-critical]");',
+  'if(c&&links.length&&links.every(function(l){return l.sheet;}))c.media="not all";}',
   'function activate(links,prepare){',
-  'function show(){links.forEach(function(l){l.media="all";});}',
+  'function show(){links.forEach(function(l){l.media="all";});retire(links);}',
   'if(!prepare)return show();',
   'return Promise.resolve().then(function(){return prepare(links);}).then(show,show);}',
 ].join('');

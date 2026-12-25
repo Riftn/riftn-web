@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 export function PasteDataImportControls({ onPrepare, bulk = false }: { bulk?: boolean; onPrepare: (source: string) => void }) {
   const { t } = useTranslation();
   const [source, setSource] = useState("");
-  return <details className="rounded-lg border border-white/10 p-3">
+  return <details className="border-t border-white/10 py-2">
     <summary className="min-h-9 cursor-pointer text-xs font-semibold text-white/75">{t("editor.dataImport.paste", { defaultValue: "Paste spreadsheet data" })}</summary>
     <div className="space-y-3 pt-2">
       <textarea value={source} onChange={event => setSource(event.target.value)} maxLength={500000} rows={5} spellCheck={false} aria-label={t("editor.dataImport.pastedSource", { defaultValue: "Spreadsheet data to import" })} placeholder={[`${t("editor.dataImport.sampleCategory", { defaultValue: "Category" })}\t${t("editor.dataImport.sampleValue", { defaultValue: "Value" })}`, `${t("editor.dataImport.sampleNorth", { defaultValue: "North" })}\t42`, `${t("editor.dataImport.sampleSouth", { defaultValue: "South" })}\t58`].join("\n")} className="w-full rounded-lg border border-white/20 bg-white/5 p-3 font-mono text-xs text-white outline-none" />

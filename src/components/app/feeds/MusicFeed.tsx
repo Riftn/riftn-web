@@ -3,6 +3,7 @@ import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceMusicArtists } from './spaceMusicArtists';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
 import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import '@/components/app/audio/audio-studio.css';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -346,6 +347,7 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
     );
   }, [data, publicPost]);
 
+  const holdPlace = useHoldFeedPlace();
   const loadMoreRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 200 });
 
   if (isLoading) {
@@ -403,7 +405,7 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
   }
 
   return (
-    <div data-feed-root className="space-y-3 pb-32">
+    <div ref={holdPlace} data-feed-root className="space-y-3 pb-32">
       {videos.map((video, index) => (
         <WindowedFeedItem
           key={video.id}

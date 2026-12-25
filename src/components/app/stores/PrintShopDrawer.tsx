@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Check, ChevronRight, Copy } from 'lucide-react';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -321,8 +322,8 @@ function Disconnect({ provider }: { provider: ShopProvider }) {
   return (
     <Button
       variant="secondary" className="w-full" loading={disconnect.isPending}
-      onClick={() => {
-        if (!window.confirm(t(shopText(provider, 'disconnectAsk'), { shop }))) return;
+      onClick={async () => {
+        if (!(await askConfirm(t(shopText(provider, 'disconnectAsk'), { shop }), { action: t('printShop.disconnect'), danger: true }))) return;
         disconnect.mutate(undefined, {
           onSuccess: () => toast.success(t(shopText(provider, 'disconnected'), { shop })),
           onError: (err) => toast.error(err.message),

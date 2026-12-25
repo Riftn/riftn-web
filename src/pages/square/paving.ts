@@ -65,7 +65,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
           float broad = cloudy(p * .11 + 4.) * .55 + cloudy(p * .31) * .3 + cloudy(p * 1.1) * .15;
           c = mix(cobble * vec3(2.3, 2.1, 2.) * (.75 + .5 * cloudy(p * 1.7 + 9.)) * tone_, granite * vec3(2.6, 2.5, 2.4) * mix(1., .55, line), slab) * (.72 + .5 * broad);
           // Rain gathers in the joints first, then in the low places.
-          float pool = smoothstep(.55, .7, broad + (1. - high) * .16 - slab * .035); wet = max(pool, .3 * smoothstep(.62, .3, high));
+          float pool = smoothstep(.5, .66, broad + (1. - high) * .16 - slab * .035); wet = max(pool, .3 * smoothstep(.62, .3, high));
           c *= mix(.9, .5, wet); vec2 tip = (lean.xy - .502) * mix(1.5, .05, pool) / (1. + away * .03); n = normalize(vec3(tip.x, 1., -tip.y)); if (!way) n = normalize(vec3(tip.x, 1., tip.y));
           float open = mix(1., smoothstep(.12, .62, high), .75 * (1. - pool)); light *= open * (1. + 1.7 * dot(n.xz, from));
           float sheen = mix(30., 260., pool), much = mix(.05, .5, wet); vec3 glint = vec3(0.);
@@ -76,10 +76,13 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
             to /= d; float fall = places[i].w * 1.9 / (1. + r * r * 3.) * (1. - r / 4.5);
             sum += c * tints[i] * fall * max(dot(n, to), 0.) * open * 1.5; glint += tints[i] * fall * pow(max(dot(n, normalize(to + v)), 0.), sheen * .6) * much * 1.4;
           }
-          float graze = .025 + .975 * pow(1. - clamp(v.y, 0., 1.), 5.); graze = mix(graze * .42, graze, wet) * mix(.6, 1., open);
+          float graze = .025 + .975 * pow(1. - clamp(v.y, 0., 1.), 5.); graze = mix(graze * .62, graze, wet) * mix(.6, 1., open);
           if (mirrored > .5) {
-            vec2 at = vSeen.xy / vSeen.w + vec2(n.x, n.z * 2.2) * mix(.075, .03, pool) / (1. + away * .06); float soft = mix(4.4, .5, pool) - log2(1. + away * .05);
-            vec3 back = textureLod(seen, at, max(soft, 0.)).rgb * .6 + textureLod(seen, at + vec2(0., .012), max(soft + 1.2, 0.)).rgb * .4; sum = mix(sum, min(back, vec3(6.)), clamp(graze * 1.25 + wet * .04 + pool * .085, 0., .85));
+            vec2 at = vSeen.xy / vSeen.w + vec2(n.x, n.z * 2.2) * mix(.075, .03, pool) / (1. + away * .06); float soft = mix(3.4, .4, pool) - log2(1. + away * .05);
+            vec3 back = vec3(0.);
+            // Wet stone pulls every light into a long streak that runs towards you.
+            for (int i = 0; i < 4; i++) { float k = float(i); back += min(textureLod(seen, at + vec2(0., (k * k * .5 + k * .5) * mix(.03, .006, pool)), max(soft + k * .45, 0.)).rgb, vec3(9.)) * (.4 - .1 * k); }
+            sum = mix(sum, back, clamp(graze * 1.25 + wet * .04 + pool * .085, 0., .85));
           } else sum = mix(sum, vec3(.09, .075, .13) + light * .12, clamp(graze, 0., .6));
           sum += glint;
         }

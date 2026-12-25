@@ -26,11 +26,9 @@ export function MaintenanceScreen({ checking = false, failed = false, onRetry }:
     <div className="maintenance-frame">
       <header className="maintenance-header">
         <img src="/brand-kit/brand/mark-white.png" alt="Riftn" width="40" height="40" />
-        <span>{t('maintenance.mode')}</span>
       </header>
       <main className="maintenance-main">
         <div className="maintenance-copy">
-          <p className="maintenance-eyebrow">{t('maintenance.intermission')}</p>
           <h1>{t('maintenance.title')}</h1>
           <p className="maintenance-description">{t('maintenance.description')}</p>
           <div className="maintenance-actions">
@@ -40,7 +38,7 @@ export function MaintenanceScreen({ checking = false, failed = false, onRetry }:
         </div>
         <img className="maintenance-clock" src="/brand-kit/icons/clock.png" alt="" aria-hidden="true" width="480" height="504" />
       </main>
-      <footer className="maintenance-bottomline"><span>{t('maintenance.ownership')}</span><span>riftn.com</span></footer>
+      <footer className="maintenance-bottomline"><span>riftn.com</span></footer>
     </div>
   </div></ThemePreviewProvider>;
 }

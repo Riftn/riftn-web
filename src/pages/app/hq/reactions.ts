@@ -261,11 +261,50 @@ const said = {
 } satisfies Record<string, [string, string, string, string, string]>;
 
 export type Mood = keyof typeof said;
+
+/** And how Legal takes it. */
+const legal: Record<Mood, string> = {
+  added: 'System is what system does.|It is on the list. In writing.|Entered on the list, and dated.',
+  same: 'That one is already on the list. Do lend it your vote.|We have that in writing already.',
+  dodge: 'System is what system does.|I did read that. The answer is no.|A creative reading. Still no.',
+  vague: 'Could you be more specific? I am fond of specifics.|Which part, and where? Take your time.',
+  unlisted: 'That did not reach the list. Try once more, please.|The list would not take it. Again in a moment.',
+  lunch: 'Lunch at my desk. Echo can help you meanwhile.|A quick bite. Atlas knows the way.',
+  smoke: 'Not near the papers, thank you.|I never do. Paper burns.',
+  greet: 'Good day to you.|How do you do.|Welcome. Please mind the pile.',
+  bye: 'Good day. Mind the step.|Until next time. I shall be sitting here.',
+  thanks: 'My pleasure entirely.|You are most welcome.',
+  praise: 'Too kind. I shall frame that.|I tip my hat. Slightly.',
+  love: 'How kind. I am blushing under the brim.|Noted, with warmth.',
+  laugh: 'Ha. Let the record show I laughed.|Very good. Very good indeed.',
+  sad: 'I am sorry to hear it. Stay a while.|There, there. The pile can wait.',
+  angry: 'I hear you. Tell me what happened.|Understood. Let us take it line by line.',
+  rude: 'I have read worse. Not by much.|Let us keep it civil, shall we.',
+  confused: 'Let us read it again, slowly.|Which line lost you?',
+  bored: 'I have four hundred pages, if you like.|May I interest you in a footnote?',
+  excited: 'Splendid. I nearly stood up.|Marvellous. Steady the scales.',
+  agree: 'Agreed.|Then we are of one mind.',
+  disagree: 'Your view is noted.|We may differ. Politely.',
+  sorry: 'No harm done.|Think nothing of it.',
+  help: 'Of course. What is it about?|Tell me, from the beginning.',
+  who: 'I am Legal. I check what we ship. I am a robot, not a lawyer.|Legal. I read things before they go out.',
+  food: 'Nothing with crumbs, please.|Tea, perhaps. Far from the papers.',
+  tired: 'Do rest. The chair is taken, I fear.|A pause is always in order.',
+  music: 'I tap one foot. That is my dance.|Something with strings, perhaps.',
+  money: 'I would not say a word about that.|That is not for me to advise on.',
+  weather: 'Dark, with a chance of paperwork.|A hat is right in any weather.',
+  festive: 'Season\'s greetings, to all parties.|I put a ribbon on the pile.',
+  birthday: 'Many happy returns. Signed, Legal.|A birthday. I shall wear the good hat.',
+  space: 'The moon has no small print. Suspicious.|Nothing in my papers about aliens.',
+  test: 'Received and read.|All in order.',
+  brag: 'Well earned. I would sign that.|Hats off to you. Figuratively.',
+  other: 'I see. Do go on.|Noted.|An interesting clause.|I shall read that twice.',
+};
 export const moods = Object.keys(said) as Mood[];
 
 /** Every line, by robot and then by mood. */
-export const reactions = Array.from({ length: 5 }, (_, who) =>
-  Object.fromEntries(moods.map(mood => [mood, said[mood][who].split('|')])) as Record<Mood, string[]>);
+export const reactions = Array.from({ length: 6 }, (_, who) =>
+  Object.fromEntries(moods.map(mood => [mood, (said[mood][who] ?? legal[mood]).split('|')])) as Record<Mood, string[]>);
 
 /** What they do with it. Any of these goes with any of the lines, so it is rarely the same twice. */
 export const gestures: Record<Mood, Move[]> = {

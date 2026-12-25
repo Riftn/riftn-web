@@ -179,7 +179,7 @@ export function ExperienceList({
             type="button"
             disabled={disabled}
             onClick={() => onOpen(index)}
-            className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.07]"
+            className="flex min-w-0 flex-1 items-center gap-3 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.07] rounded-[10px] px-2 py-2"
           >
             <ExperienceLogo logo={entry.logo} company={entry.company} className="h-10 w-10 rounded-[8px]" />
             <span className="flex min-w-0 flex-1 flex-col">

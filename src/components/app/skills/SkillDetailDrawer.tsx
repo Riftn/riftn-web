@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { askConfirm } from '@/lib/ask';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
@@ -31,7 +32,7 @@ export function SkillDetailDrawer({ skill, open, onOpenChange, onEdit }: Props) 
   const isOwner = walletAddress?.toLowerCase() === skill.creator_wallet_address.toLowerCase();
 
   const handleDelete = async () => {
-    if (!confirm(t('skills.deleteConfirm', { name: skill.name }))) return;
+    if (!(await askConfirm(t('skills.deleteConfirm', { name: skill.name }), { action: t('common.delete'), danger: true }))) return;
     try {
       await del.mutateAsync(skill.id);
       toast.success(t('skills.skillDeleted'));

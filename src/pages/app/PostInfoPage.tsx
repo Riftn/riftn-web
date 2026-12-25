@@ -11,7 +11,7 @@ import { tokenLabel } from '@/lib/token-label';
  * - Engagement stats
  */
 
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Link, useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { Loader2, Hash, Globe, Ticket, CreativeCommons, Network } from "lucide-react";
@@ -24,7 +24,6 @@ import Lock from "@/components/ui/cut-icons/privacy";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Trash from "@/components/ui/cut-icons/delete";
 import Radio from "@/components/ui/cut-icons/live";
-import Coins from "@/components/ui/cut-icons/coins";
 
 import { PageIsland } from '@/components/app/page-kit/PageKit';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
@@ -95,6 +94,7 @@ import { resolveViewCount } from '@/lib/engagement';
 
 
 import { formatCount } from '@/lib/format-count';
+import { stripSoundtrackTag } from '@/lib/soundtrack';
 // Chain configuration
 const PostStatsPanel = lazy(() => import('@/components/app/post-stats/PostStatsPanel'));
 
@@ -153,6 +153,17 @@ function FractionOwnerRows({ holders, editionSupply, onCopy }: {
   );
 }
 
+/** One figure: what it is, then the number at the end of the line. */
+function Fact({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-11 items-center gap-3">
+      {icon}
+      <span className="min-w-0 flex-1 truncate text-sm text-white/80">{label}</span>
+      <span className="text-[15px] font-semibold text-white">{children}</span>
+    </div>
+  );
+}
+
 export default function PostInfoPage() {
   const { t: _copy } = _useCopy();
   const { postId } = useParams<{ postId: string }>();
@@ -202,6 +213,8 @@ export default function PostInfoPage() {
   // A post published off-chain: it lives at status 'signed' for good, so there
   // is no NFT behind it — every on-chain section below renders a placeholder
   // instead, and the holders read is skipped (there is nothing to hold).
+  // A photo post's song travels in its text as a tag; people should only see the words.
+  const caption = stripSoundtrackTag(nftInfo?.description || '');
   const isUnminted = nftInfo?.status === 'signed';
   const { data: edition } = useEdition(nftInfo?.status === 'minted' ? nftInfo.tokenId : null);
   const ownership = ownershipKind(nftInfo as Parameters<typeof ownershipKind>[0], edition);
@@ -538,19 +551,13 @@ export default function PostInfoPage() {
                   <h2 className="text-sm font-medium text-white/60 mb-2">{t('postInfo.tokenId')}</h2>
                   <p className="text-xl font-bold text-white">#{nftInfo.tokenId}</p>
                 </div>
-                <span className="px-2.5 py-1 text-xs font-medium rounded-lg bg-white/10 text-white/60">
+                <span className="text-sm text-white/60">
                   {t('postInfo.notMinted')}
                 </span>
               </div>
               <div className="border-t border-white/10 mt-4 pt-4 flex flex-col items-center text-center py-6">
-                <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mb-3">
-                  <Coins className="w-6 h-6 text-white/40" />
-                </div>
                 <p className="text-white/60 text-sm leading-relaxed max-w-xs">
                   {t('postInfo.mintToGenerate')}
-                </p>
-                <p className="text-white/40 text-xs mt-1.5 max-w-xs">
-                  {t('postInfo.mintDetailsLater')}
                 </p>
                 {isOwner && (
                   <button
@@ -848,14 +855,14 @@ export default function PostInfoPage() {
           {onTab('earnings') && !showStatsPanel && (
           <section className="bg-white/5 rounded-xl p-4 border border-white/10">
             <h2 className="text-sm font-medium text-white/60 mb-3">{showStatsPanel ? t('postStats.tipsAllTime', 'Tips, all time') : t('postInfo.engagement')}</h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div>
               {!showStatsPanel && (
                 <>
               {/* Like/Dislike Ratio */}
-              <div className="col-span-2 bg-white/5 rounded-lg p-3">
+              <div className="pb-2">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-white/60">{t('postInfo.likeRatio')}</span>
-                  <span className="text-lg font-bold text-white">{likeRatio}%</span>
+                  <span className="text-sm text-white/80">{t('postInfo.likeRatio')}</span>
+                  <span className="text-[15px] font-semibold text-white">{likeRatio}%</span>
                 </div>
                 <div className="h-2 bg-white/10 rounded-full overflow-hidden">
                   <div 
@@ -866,54 +873,24 @@ export default function PostInfoPage() {
               </div>
               
               {/* Likes */}
-              <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                <PostLikeIcon className="w-5 h-5 text-white" />
-                <div>
-                  <p className="text-lg font-bold text-white">{formatCount(likes)}</p>
-                  <p className="text-xs text-white/60">{t('postInfo.likes')}</p>
-                </div>
-              </div>
+              <Fact icon={<PostLikeIcon className="w-5 h-5 text-white" />} label={t('postInfo.likes')}>{formatCount(likes)}</Fact>
               
               {/* Dislikes */}
-              <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                <ThumbsDown className="w-5 h-5 text-white" />
-                <div>
-                  <p className="text-lg font-bold text-white">{formatCount(dislikes)}</p>
-                  <p className="text-xs text-white/60">{t('postInfo.dislikes')}</p>
-                </div>
-              </div>
+              <Fact icon={<ThumbsDown className="w-5 h-5 text-white" />} label={t('postInfo.dislikes')}>{formatCount(dislikes)}</Fact>
               
               {/* Views */}
-              <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                <Eye className="w-5 h-5 text-white" />
-                <div>
-                  <p className="text-lg font-bold text-white">{formatCount(views)}</p>
-                  <p className="text-xs text-white/60">{t('postInfo.views')}</p>
-                </div>
-              </div>
+              <Fact icon={<Eye className="w-5 h-5 text-white" />} label={t('postInfo.views')}>{formatCount(views)}</Fact>
               
               {/* Comments */}
-              <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                <MessageSquare className="w-5 h-5 text-white" />
-                <div>
-                  <p className="text-lg font-bold text-white">{formatCount(comments)}</p>
-                  <p className="text-xs text-white/60">{t('postInfo.comments')}</p>
-                </div>
-              </div>
+              <Fact icon={<MessageSquare className="w-5 h-5 text-white" />} label={t('postInfo.comments')}>{formatCount(comments)}</Fact>
                 </>
               )}
 
               {/* Tips on this Post */}
-              <div className="col-span-2 bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                <img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />
-                <div>
-                  <p className="text-lg font-bold text-white">{postTipTotal.toLocaleString()}</p>
-                  <p className="text-xs text-white/60">{t('postInfo.tipsOnPost')}</p>
-                  {tipNames.length > 0 && (
-                    <p className="mt-1 break-words text-sm text-white/80">{t('tip.wallLabel')} · {tipNames.join(', ')}</p>
-                  )}
-                </div>
-              </div>
+              <Fact icon={<img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />} label={t('postInfo.tipsOnPost')}>{postTipTotal.toLocaleString()}</Fact>
+              {tipNames.length > 0 && (
+                <p className="break-words text-sm text-white/80">{t('tip.wallLabel')} · {tipNames.join(', ')}</p>
+              )}
             </div>
           </section>
           )}
@@ -935,46 +912,26 @@ export default function PostInfoPage() {
           {isPPV && onTab('earnings') && (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
               <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.payPerView')}</h2>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                  <Ticket className="w-5 h-5 text-white" />
-                  <div>
-                    <p className="text-lg font-bold text-white">{formatCount(ppvPurchaseCount ?? 0)}</p>
-                    <p className="text-xs text-white/60">{t('postInfo.ppvSales')}</p>
-                  </div>
-                </div>
+              <div>
+                <Fact icon={<Ticket className="w-5 h-5 text-white" />} label={t('postInfo.ppvSales')}>{formatCount(ppvPurchaseCount ?? 0)}</Fact>
                 {ppvPrice && (
-                  <div className="bg-white/5 rounded-lg p-3 flex items-center gap-3">
-                    <Lock className="w-5 h-5 text-white" />
-                    <div>
-                      <p className="text-lg font-bold text-white"><DhbAmount amount={ppvPrice} currency={ppvCurrency} /></p>
-                      <p className="text-xs text-white/60">{t('postInfo.price')}</p>
-                    </div>
-                  </div>
+                  <Fact icon={<Lock className="w-5 h-5 text-white" />} label={t('postInfo.price')}><DhbAmount amount={ppvPrice} currency={ppvCurrency} /></Fact>
                 )}
                 {ppvPrice && (
-                  <div className="col-span-2 bg-primary/10 rounded-lg p-3 flex items-center gap-3 border border-primary/20">
-                    <img src={dehubCoin} alt={tokenLabel()} className="w-6 h-6" />
-                    <div>
-                      <p className="text-lg font-bold text-white">
-                        <DhbAmount amount={((ppvPurchaseCount ?? 0) * Number(ppvPrice)).toLocaleString()} currency={ppvCurrency} />
-                      </p>
-                      <p className="text-xs text-white/60">{t('postInfo.totalRevenue')}</p>
-                    </div>
-                  </div>
+                  <Fact icon={<img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />} label={t('postInfo.totalRevenue')}><DhbAmount amount={((ppvPurchaseCount ?? 0) * Number(ppvPrice)).toLocaleString()} currency={ppvCurrency} /></Fact>
                 )}
               </div>
             </section>
           )}
 
-          {onTab('overview') && (nftInfo.name || nftInfo.description) && (
+          {onTab('overview') && (nftInfo.name || caption) && (
             <section className="bg-white/5 rounded-xl p-4 border border-white/10">
               <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.content')}</h2>
               {nftInfo.name && (
                 <p className="text-white font-medium mb-2">{nftInfo.name}</p>
               )}
-              {nftInfo.description && (
-                <p className="text-sm text-white/70">{nftInfo.description}</p>
+              {caption && (
+                <p className="text-sm text-white/70">{caption}</p>
               )}
               {nftInfo.tokenId != null && <PostEditHistoryLine tokenId={nftInfo.tokenId} />}
             </section>

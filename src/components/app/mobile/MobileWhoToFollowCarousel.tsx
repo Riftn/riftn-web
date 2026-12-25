@@ -247,7 +247,6 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
         <AppState
           icon="subscriptions"
           title={_copy("copy.f45e06965f93", { defaultValue: "No follow suggestions yet" })}
-          description={_copy("copy.34f5da2599fa", { defaultValue: "New account suggestions will appear here." })}
           size="compact"
           primaryAction={{ label: _copy("copy.0e9161011702", { defaultValue: "Refresh" }), onClick: () => refetch(), disabled: isFetching, loading: isFetching }}
         />

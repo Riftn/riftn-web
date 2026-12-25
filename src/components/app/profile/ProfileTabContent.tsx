@@ -14,7 +14,6 @@ import type { ProfileContentItem } from '@/hooks/use-profile-page';
 
 import { Loader2, Heart, ArrowUpRight, Pin, ListVideo, ChevronLeft, X } from "lucide-react";
 import Info from "@/components/ui/cut-icons/information";
-import Image from "@/components/ui/cut-icons/images";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
@@ -350,7 +349,7 @@ export function ProfileTabContent({
         {showLoading ? null : PROFILE_IMAGES.length === 0 ? (
           isContentFiltered
             ? <ProfileEmptyState iconSrc={imageFrame3dIcon} iconAlt={_copy("copy.be7e2f201293", { defaultValue: "Images" })} {...NO_MATCHES_COPY} />
-            : <ProfileEmptyState iconSrc={imageFrame3dIcon} iconAlt={_copy("copy.be7e2f201293", { defaultValue: "Images" })} title={_copy("copy.0318e75932f9", { defaultValue: "No images yet" })} subtitle={_copy("copy.a3d5fe6a4d9f", { defaultValue: "Image posts will appear here" })} />
+            : <ProfileEmptyState iconSrc={imageFrame3dIcon} iconAlt={_copy("copy.be7e2f201293", { defaultValue: "Images" })} title={_copy("copy.0318e75932f9", { defaultValue: "No images yet" })} />
         ) : viewMode === 'grid' ? (
           <ProfileImageGrid images={PROFILE_IMAGES} />
         ) : (
@@ -370,7 +369,7 @@ export function ProfileTabContent({
         {showLoading ? null : ALL_PROFILE_VIDEOS.length === 0 ? (
           isContentFiltered
             ? <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} {...NO_MATCHES_COPY} />
-            : <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} title={_copy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })} subtitle={_copy("copy.e4cea00e921f", { defaultValue: "Video posts will appear here" })} />
+            : <ProfileEmptyState iconSrc={filmstrip3dIcon} iconAlt={_copy("copy.c9a9639463c2", { defaultValue: "Videos" })} title={_copy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })} />
         ) : viewMode === 'grid' ? (
           <ProfileMixedGrid editor={gridEditor} tallVideos={isPhone} entries={ALL_PROFILE_VIDEOS.map(data => ({ key: data.id, type: 'video', data }))} />
         ) : (
@@ -432,7 +431,7 @@ export function ProfileTabContent({
         {showLoading ? null : ALL_PROFILE_VIDEOS.length === 0 ? (
           isContentFiltered
             ? <ProfileEmptyState iconSrc={audio3dIcon} iconAlt={_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })} {...NO_MATCHES_COPY} />
-            : <ProfileEmptyState iconSrc={audio3dIcon} iconAlt={_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })} title={_copy("copy.f9a83d6ac749", { defaultValue: "No audio yet" })} subtitle={_copy("copy.0ff0f3e32eca", { defaultValue: "Audio tracks will appear here" })} />
+            : <ProfileEmptyState iconSrc={audio3dIcon} iconAlt={_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })} title={_copy("copy.f9a83d6ac749", { defaultValue: "No audio yet" })} />
         ) : (
           <div className="space-y-3">
             {ALL_PROFILE_VIDEOS.map((track, index) => (
@@ -448,7 +447,7 @@ export function ProfileTabContent({
       {/* LIVE TAB */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="live">
         {showLoading ? null : PROFILE_LIVE.length === 0 ? (
-          <ProfileEmptyState iconSrc={live3dIcon} iconAlt={_copy("copy.b64ac05f17e6", { defaultValue: "Live" })} title={_copy("copy.25d36bfae913", { defaultValue: "No live streams yet" })} subtitle={_copy("copy.b713cad3fece", { defaultValue: "Live content will appear here" })} />
+          <ProfileEmptyState iconSrc={live3dIcon} iconAlt={_copy("copy.b64ac05f17e6", { defaultValue: "Live" })} title={_copy("copy.25d36bfae913", { defaultValue: "No live streams yet" })} />
         ) : (
           <div className="space-y-3">
             {PROFILE_LIVE.map((stream, index) => (
@@ -560,7 +559,7 @@ function HomeTabPanel({
     if (isLoading) return null;
     return isContentFiltered
       ? <ProfileEmptyState iconSrc={home3dIcon} iconAlt={_copy("copy.a52ace420f21", { defaultValue: "All" })} iconClassName="opacity-90" {...NO_MATCHES_COPY} />
-      : <ProfileEmptyState iconSrc={home3dIcon} iconAlt={_copy("copy.a52ace420f21", { defaultValue: "All" })} iconClassName="opacity-90" title={_copy("copy.f2bd677095e4", { defaultValue: "No posts yet" })} subtitle={_copy("copy.9d35e0e6ebe0", { defaultValue: "Content will appear here when posted" })} />;
+      : <ProfileEmptyState iconSrc={home3dIcon} iconAlt={_copy("copy.a52ace420f21", { defaultValue: "All" })} iconClassName="opacity-90" title={_copy("copy.f2bd677095e4", { defaultValue: "No posts yet" })} />;
   }
   
   const filteredOptimisticPosts = isViewingOwnProfile 
@@ -741,7 +740,7 @@ function PostsTabPanel({
   if (mergedItems.length === 0 && !isLoadingAll && !isLoadingContent) {
     return isContentFiltered
       ? <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("copy.a80811cf6889", { defaultValue: "Posts" })} iconClassName="opacity-90" {...NO_MATCHES_COPY} />
-      : <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("copy.a80811cf6889", { defaultValue: "Posts" })} iconClassName="opacity-90" title={_copy("copy.06c31e423138", { defaultValue: "No posts, comments, or replies yet" })} subtitle={_copy("copy.18cbb7d6aa86", { defaultValue: "They will appear here" })} />;
+      : <ProfileEmptyState iconSrc={comment3dIcon} iconAlt={_copy("copy.a80811cf6889", { defaultValue: "Posts" })} iconClassName="opacity-90" title={_copy("copy.06c31e423138", { defaultValue: "No posts, comments, or replies yet" })} />;
   }
 
   return (
@@ -1348,7 +1347,7 @@ function PinnedTabPanel({ profileAddress }: { profileAddress: string }) {
 
   if (pins.length === 0) {
     return (
-      <AppState icon="pinned" title={_copy("copy.cb88754c2411", { defaultValue: "No pinned posts" })} description={_copy("copy.85c9eb4c8378", { defaultValue: "Pinned posts will appear here." })} size="section" />
+      <AppState icon="pinned" title={_copy("copy.cb88754c2411", { defaultValue: "No pinned posts" })} size="section" />
     );
   }
 

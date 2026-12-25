@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -441,7 +442,7 @@ export default function AgentsPage() {
                   <AgentProfilePanel wallet={walletAddress} agentId={agent.id} agentName={agent.name} />
                   {team && <AgentLifePanel wallet={walletAddress} agentId={agent.id} />}
                   <AgentWelcomePanel agentName={agent.name} />
-                  <details open={openConnections.has(agent.id)} className="mt-4 rounded-xl border border-white/15 bg-black/20 p-3">
+                  <details open={openConnections.has(agent.id)} className="mt-4 border-t border-white/10 pt-3">
                     <summary onClick={event => {
                       event.preventDefault();
                       setOpenConnections(previous => {
@@ -583,8 +584,8 @@ export default function AgentsPage() {
                       size="sm"
                       variant="ghost"
                       className="h-6 text-red-400 hover:text-red-300 hover:bg-red-500/10 p-2"
-                      onClick={() => {
-                        if (confirm(t('agents.deleteConfirm'))) {
+                      onClick={async () => {
+                        if (await askConfirm(t('agents.deleteConfirm'), { action: t('agents.delete'), danger: true })) {
                           deleteAgentMutation.mutate(agent.id);
                         }
                       }}

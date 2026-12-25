@@ -118,7 +118,7 @@ function ListingRow({
     <button
       type="button"
       onClick={onBuy}
-      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-left"
+      className="w-full flex items-center gap-3 hover:bg-white/10 transition-colors text-left rounded-[10px] px-2 py-2"
     >
       <div className="w-10 h-10 rounded-lg bg-white/5 overflow-hidden shrink-0 flex items-center justify-center">
         {image ? (
@@ -246,7 +246,7 @@ export function ShopBoard({
                       href={link.url}
                       target="_blank"
                       rel="sponsored nofollow noopener noreferrer"
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
+                      className="flex items-center gap-3 hover:bg-white/10 transition-colors rounded-[10px] px-2 py-2"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-white truncate">{link.label}</p>

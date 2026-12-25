@@ -311,7 +311,8 @@ export function usePPVPayment({
     onSuccess,
     queryClient,
     appTokens,
-  , _copy]);
+    _copy,
+  ]);
 
   return { pay, isPaying, shortfall, clearShortfall };
 }

@@ -140,9 +140,9 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
           ) : (
             <div className="space-y-5">
               {anonymousCount > 0 ? (
-                <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-zinc-300">
+                <p className="px-2 py-2 text-sm text-zinc-300">
                   {t("reactionInfo.privateLikes", { total: formatCount(anonymousCount) })}
-                </div>
+                </p>
               ) : null}
               {groups.map(({ meta, total, people }) => (
                 <section key={meta.key}>
@@ -151,7 +151,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                     <span className="font-medium text-white">{t(`reactionInfo.labels.${meta.key}`, meta.label)}</span>
                     <span className="text-white/40">{total}</span>
                   </h3>
-                  <div className="space-y-2">
+                  <div className="space-y-0.5">
                     {people.map((person) => {
                       const displayName =
                         personName(person);
@@ -167,7 +167,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                           to={profileHref(person)}
                           data-item-menu={profileHref(person)}
                           onClick={() => onOpenChange(false)}
-                          className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 transition-colors text-left no-underline"
+                          className="w-full flex items-center gap-3 hover:bg-white/10 transition-colors text-left no-underline rounded-[10px] px-2 py-2"
                         >
                           <Avatar className="w-10 h-10">
                             <SocialAvatarImage address={person.address} fallback={avatarUrl} alt={displayName} />
@@ -202,7 +202,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                 <button
                   onClick={() => fetchNextPage()}
                   disabled={isFetchingNextPage}
-                  className="w-full py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-50"
+                  className="w-full rounded-[10px] py-3 text-sm text-white/70 transition-colors hover:text-white disabled:opacity-50"
                 >
                   {isFetchingNextPage ? t("common.loading") : t("common.loadMore")}
                 </button>

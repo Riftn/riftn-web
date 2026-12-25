@@ -57,13 +57,13 @@ function Reveal({
   );
 }
 
-function SectionHeading({ title, body }: { title: string; body: string }) {
+function SectionHeading({ title, body }: { title: string; body?: string }) {
   return (
     <div className="max-w-3xl">
       <h2 className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
         {title}
       </h2>
-      <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">{body}</p>
+      {body && <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">{body}</p>}
     </div>
   );
 }
@@ -275,13 +275,12 @@ export default function RafflePage() {
               <Reveal>
                 <SectionHeading
                   title={_copy("copy.f7c0e941ca42", { defaultValue: "How a draw works" })}
-                  body={_copy("copy.b08a32d9eda9", { defaultValue: "Four steps, in the same order, every time. The parts that decide who wins happen in public." })}
                 />
               </Reveal>
-              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                 {steps.map((step, i) => (
                   <Reveal key={step.title} delay={i * 0.06}>
-                    <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                    <div className="h-full border-t border-white/10 pt-6">
                       <step.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
                       <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
                         {step.title}
@@ -302,10 +301,10 @@ export default function RafflePage() {
                   body={_copy("copy.e2c592b3cd95", { defaultValue: "Draws are weighted towards people who use Riftn. Each announcement names the routes that count for it. These are the ones draws are usually built from." })}
                 />
               </Reveal>
-              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {entryRoutes.map((route, i) => (
                   <Reveal key={route.title} delay={i * 0.05}>
-                    <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                    <div className="h-full border-t border-white/10 pt-6">
                       <route.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
                       <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
                         {route.titleKey ? t(route.titleKey) : route.title}
@@ -333,10 +332,10 @@ export default function RafflePage() {
                   body={_copy("copy.afa0226bfe44", { defaultValue: "A raffle is only worth entering if the operator cannot quietly pick the winner. Three things make that true here." })}
                 />
               </Reveal>
-              <div className="mt-12 grid gap-5 lg:grid-cols-3">
+              <div className="mt-12 grid gap-x-8 gap-y-10 lg:grid-cols-3">
                 {fairness.map((item, i) => (
                   <Reveal key={item.title} delay={i * 0.06}>
-                    <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                    <div className="h-full border-t border-white/10 pt-6">
                       <item.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
                       <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
                         {item.title}
@@ -347,7 +346,7 @@ export default function RafflePage() {
                 ))}
               </div>
               <Reveal delay={0.1}>
-                <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+                <div className="mt-10 border-t border-white/10 pt-6">
                   <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">{_copy("copy.8d0cd01995e2", { defaultValue: "Riftn will never ask you to pay to release a prize" })}</h3>
                   <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400">{_copy("copy.5ab00110ad6b", { defaultValue: "Winners are named in the app and in the public result post. Nobody from Riftn will contact you for a fee, a seed phrase, a private key or a wallet signature to hand over a prize. Any message that does is an impersonation. Report it and delete it." })}</p>
                 </div>
@@ -360,13 +359,12 @@ export default function RafflePage() {
               <Reveal>
                 <SectionHeading
                   title={_copy("copy.9a72221a2747", { defaultValue: "Questions" })}
-                  body={_copy("copy.8f1b3a38a34c", { defaultValue: "The ones we get asked most often about draws, entries and prizes." })}
                 />
               </Reveal>
-              <div className="mt-12 grid gap-5 lg:grid-cols-2">
+              <div className="mt-12 grid gap-x-8 gap-y-10 lg:grid-cols-2">
                 {faqItems.map((item, i) => (
                   <Reveal key={item.question} delay={i * 0.05}>
-                    <div className="h-full rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+                    <div className="h-full border-t border-white/10 pt-6">
                       <h3 className="text-base font-semibold tracking-[-0.02em] text-white">
                         {item.question}
                       </h3>

@@ -251,7 +251,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                 ))}
               </div>
             ) : messages.length === 0 ? (
-              <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} description={_copy("copy.c26c60eb4a6c", { defaultValue: "Be the first to chat." })} size="section" className="h-full" />
+              <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} size="section" className="h-full" />
             ) : (
               messages.map((msg) => {
                 const avatarUrl = buildAvatarUrl(msg.wallet_address, msg.avatar_url);

@@ -1,3 +1,4 @@
+import { askConfirm, askText } from '@/lib/ask';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Event Gate Payment Hook
@@ -126,13 +127,17 @@ export function useEventGatePayment({
       }
       if (!quote.paid) {
         if (!pending) {
-          const hash = window.prompt(_copy('events.recoverPayment', {
-            defaultValue: 'A payment has already been started. Enter its Base transaction hash to check the receipt.',
-          }))?.trim();
+          const hash = await askText(_copy('events.recoverTitle', { defaultValue: 'Check your payment' }), {
+            body: _copy('events.recoverPayment', { defaultValue: 'A payment has already been started. Enter its Base transaction hash to check the receipt.' }),
+            placeholder: _copy('events.transactionHash', { defaultValue: 'Transaction hash' }),
+            action: _copy('common.continue', { defaultValue: 'Continue' }),
+          });
           if (!hash) {
-            if (quote.staleClaim && window.confirm(_copy('events.clearUnusedPayment', {
-              defaultValue: 'Only clear this attempt if you closed the original wallet request and your wallet shows no pending or completed entry payment. Clear the unused attempt?',
-            }))) {
+            if (quote.staleClaim && await askConfirm(_copy('events.clearUnusedTitle', { defaultValue: 'Clear the unused attempt?' }), {
+              body: _copy('events.clearUnusedWhen', { defaultValue: 'Only do this if you closed the wallet request and your wallet shows no pending or completed entry payment.' }),
+              action: _copy('common.clear', { defaultValue: 'Clear' }),
+              danger: true,
+            })) {
               await request('release', undefined, quote.staleClaim);
               toast.info(_copy('events.paymentCleared', { defaultValue: 'Unused attempt cleared. You can now start a payment.' }));
             }
@@ -146,9 +151,11 @@ export function useEventGatePayment({
           result = await request('confirm', pending.hash);
         }
         if (result.mismatch) {
-          const corrected = window.prompt(_copy('events.correctReceipt', {
-            defaultValue: 'This receipt does not match the entry fee. Enter the Base transaction hash from your wallet.',
-          }))?.trim();
+          const corrected = await askText(_copy('events.recoverTitle', { defaultValue: 'Check your payment' }), {
+            body: _copy('events.correctReceipt', { defaultValue: 'This receipt does not match the entry fee. Enter the Base transaction hash from your wallet.' }),
+            placeholder: _copy('events.transactionHash', { defaultValue: 'Transaction hash' }),
+            action: _copy('common.continue', { defaultValue: 'Continue' }),
+          });
           if (corrected && /^0x[0-9a-f]{64}$/i.test(corrected)) {
             localStorage.setItem(key, JSON.stringify({ hash: corrected, claim }));
             throw new Error('Receipt saved. Select the entry button to verify it.');

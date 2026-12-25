@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { annex } from './floor';
 import { airy, ease, surface, wrap } from './kit';
 
 export type Line = { id: string; text: string; note: string; color: string };
@@ -7,7 +8,7 @@ export type Section = { name: string; count: string; lines: Line[]; idle: string
 /** The pages are drawn at this size, then made larger. */
 const pages = { width: 8.4, height: 3.3 }, size = 1.66;
 /** The glass at the back of the room. Four columns of thirteen show at once: fifty pieces of work and room to spare. */
-export const glass = { width: pages.width * size, height: pages.height * size, y: 3.12, z: -8.75, size };
+export const glass = { width: pages.width * size, height: pages.height * size, y: 3.12, z: -8.75 - annex, size };
 /** The glass curves round you: this far forward, for the square of the distance from the glass.y. */
 const bend = 0.042;
 const rows = 13, columnWidth = 2.1, shown = pages.width / columnWidth, wide = 672, tall = 1056;
