@@ -316,8 +316,8 @@ export default function TvAppPage() {
 
         <PageSection title={tx('faqTitle')}>
           <div className="space-y-3">
-            {faq.map(({ q, a }) => (
-              <div key={q}>
+            {faq.map(({ q, a }, i) => (
+              <div key={i}>
                 <h3 className="text-[14px] font-semibold leading-snug text-white">{q}</h3>
                 <p className="mt-0.5 text-[13px] leading-snug opacity-80">{a}</p>
               </div>

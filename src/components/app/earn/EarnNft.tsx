@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import Check from '@/components/ui/cut-icons/check';
 import { AuthContext } from '@/contexts/AuthContext';
-import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import {
   claimEarnNft,
   endEarnNft,
@@ -233,23 +233,24 @@ export function EarnTab({ onMake, preview }: { onMake: () => void; preview?: { o
   };
 
   const box = (title: string, rows: JSX.Element[], id: string) => (
-    <section data-earn-section={id} className="mb-4">
-      <h3 className="px-1 pb-2 text-[13px] font-semibold text-white/60">{title}</h3>
-      <div className="overflow-hidden rounded-2xl border border-white/[0.09] bg-white/[0.05]">{rows}</div>
-    </section>
+    <PageSection key={id} data-earn-section={id} title={title} flush className="mb-4">
+      {rows}
+    </PageSection>
   );
 
   const loading = !preview && open.isLoading;
   return (
     <div data-earn-tab className="mx-auto w-full max-w-[640px]">
-      <div className="mb-4 flex items-center gap-3 px-1">
-        <p className="min-w-0 flex-1 text-[13px] leading-snug text-white/60">
-          {t('earnNft.intro', { defaultValue: 'Join a group, like a post or buy a product, then claim the NFT free. We pay the fee.' })}
-        </p>
-        <KitButton variant="quiet" onClick={onMake}>{t('earnNft.make', { defaultValue: 'Make one' })}</KitButton>
-      </div>
+      {openItems.length ? (
+        <div data-on-scene className="mb-4 flex items-center gap-3 px-1">
+          <p className="min-w-0 flex-1 text-[13px] leading-snug text-white/60">
+            {t('earnNft.intro', { defaultValue: 'Join a group, like a post or buy a product, then claim the NFT free. We pay the fee.' })}
+          </p>
+          <KitButton variant="quiet" onClick={onMake}>{t('earnNft.make', { defaultValue: 'Make one' })}</KitButton>
+        </div>
+      ) : null}
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+        <PageRowsLoading rows={4} />
       ) : openItems.length ? (
         box(t('earnNft.toEarn', { defaultValue: 'To earn' }), openItems.map((e) => <EarnNftRow key={e.id} item={e} eligible={eligible[e.id] ?? null} onChanged={refresh} />), 'open')
       ) : (

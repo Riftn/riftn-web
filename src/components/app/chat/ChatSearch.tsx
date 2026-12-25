@@ -13,7 +13,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { searchLiveChat, type LiveChatMessage, type LiveChatSearchPerson } from '@/lib/api/dehub';
 
 import { formatCount } from '@/lib/format-count';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 /*
  * Search inside one chat room, in one box.
  *
@@ -159,7 +159,7 @@ function Face({ person, className = 'h-8 w-8' }: { person: Pick<ChatSearchPerson
   return (
     <Avatar className={`${className} flex-shrink-0 rounded-lg`}>
       <AvatarImage src={buildAvatarUrl(person.address, person.avatarUrl) || undefined} className="object-cover" />
-      <AvatarFallback className="bg-zinc-700 text-xs font-semibold text-white">{person.name.slice(0, 1).toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="bg-zinc-700 text-xs font-semibold text-white">{initialOf(person.name)}</AvatarFallback>
     </Avatar>
   );
 }

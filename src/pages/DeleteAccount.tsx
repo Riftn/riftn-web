@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import ArrowLeft from '@/components/ui/cut-icons/back';
 import Trash2 from '@/components/ui/cut-icons/delete';
 import Pause from '@/components/ui/cut-icons/pause';
 import { SEOHead } from '@/components/SEOHead';
@@ -93,7 +94,8 @@ export default function DeleteAccount() {
           without its own head the tab kept the previous route's title. */}
       <SEOHead title={`${t('accountDeletion.title')} | Riftn`} description={t('accountDeletion.warning')} noindex />
       <div className="mx-auto max-w-xl space-y-4 px-4 py-8 sm:py-14">
-        <Link to={isBanned ? '/app/wallet' : '/app/settings'} className="inline-block text-sm text-zinc-400 underline underline-offset-4 hover:text-white">
+        <Link to={isBanned ? '/app/wallet' : '/app/settings'} data-on-scene="" className="inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80">
+          <ArrowLeft className="size-4" />
           {isBanned ? t('wallet.title') : t('accountDeletion.back')}
         </Link>
 

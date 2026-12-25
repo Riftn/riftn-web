@@ -77,7 +77,12 @@ export function ImmersiveGridSkeleton() {
   );
 }
 
-export function FeedCardSkeletonList({ count = 6, columns }: { count?: number; columns?: number }) {
+export function FeedCardSkeletonList({ count = 6, columns, words = false }: {
+  count?: number;
+  columns?: number;
+  /** The feed of written posts: no picture in any of its cards. */
+  words?: boolean;
+}) {
   const { isCollapsed } = useSidebarCollapse();
   if (useImmersiveDesktop()?.mode === 'list') return <ImmersiveGridSkeleton />;
   const cols = columns ?? (isCollapsed ? 3 : 1);
@@ -85,7 +90,7 @@ export function FeedCardSkeletonList({ count = 6, columns }: { count?: number; c
   return (
     <div data-home-skeleton-list aria-hidden="true" style={{ columnCount: cols, columnGap: '0.75rem' }}>
       {Array.from({ length: count }, (_, i) => (
-        <FeedCardSkeleton key={i} first={i === 0} variant={pattern[i % pattern.length]} className="mb-3 break-inside-avoid" />
+        <FeedCardSkeleton key={i} first={i === 0} variant={words ? 'text' : pattern[i % pattern.length]} className="mb-3 break-inside-avoid" />
       ))}
     </div>
   );

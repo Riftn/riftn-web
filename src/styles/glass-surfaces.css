@@ -388,6 +388,13 @@ html {
     background-color: color-mix(in srgb, var(--tint-mix) calc(var(--tint-bento) * 100%), transparent) !important;
     backdrop-filter: var(--tint-glass-blur) !important;
   }
+  /* The same rim as a page bento. Winter's glass has no tint of its own, so
+     without the edge these sections were bare words on the mountains. */
+  html[data-theme][data-theme]:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror'])
+    :is([data-kit-section]:not([data-page-bento]):is(.bg-zinc-900, .bg-zinc-950, [class*="bg-black/"], [class*="bg-white/"]:not([data-kit-section] *)), [data-tv-stage]):not([data-page-bento] *):not(#_):not(#_) {
+    border-color: transparent !important;
+    box-shadow: var(--glass-edge-flat) !important;
+  }
 }
 
 /* Horror is a dungeon: cards are black iron with only a breath of crimson,

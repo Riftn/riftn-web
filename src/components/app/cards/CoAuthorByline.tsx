@@ -4,6 +4,7 @@
  * API fills (lib/co-author-store), so any card with a tokenId gets it.
  */
 import { useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -24,7 +25,7 @@ export function CoAuthorFace({ user, className }: { user: CoAuthorUser; classNam
   return (
     <Avatar className={cn(className)}>
       {src && <AvatarImage src={src} onError={() => setFailed(true)} className="object-cover" />}
-      <AvatarFallback className="bg-zinc-700 text-white text-[9px] font-semibold">{name[0]?.toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="bg-zinc-700 text-white text-[9px] font-semibold">{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }

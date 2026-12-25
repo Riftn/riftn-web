@@ -15,7 +15,7 @@ import { openDmDock } from '@/hooks/use-dm-dock';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { personName, personUsername, someone } from '@/lib/person-name';
+import { personName, personUsername, someone, initialOf } from '@/lib/person-name';
 import { profilePath } from '@/lib/profile-path';
 import { faceSize, wallOrder } from '@/lib/earnings-insights';
 import { getSupporters, type SupportersRange, type TipPerson, type TipRow, type Tipper } from '@/lib/api/dehub/earnings';
@@ -54,7 +54,7 @@ function Face({ person, size }: { person: TipPerson | null; size: number }) {
   return (
     <Avatar style={{ width: size, height: size }}>
       {src ? <AvatarImage src={src} alt="" /> : null}
-      <AvatarFallback style={{ fontSize: size * 0.4 }}>{nameOf(person).slice(0, 1).toUpperCase()}</AvatarFallback>
+      <AvatarFallback style={{ fontSize: size * 0.4 }}>{initialOf(nameOf(person))}</AvatarFallback>
     </Avatar>
   );
 }

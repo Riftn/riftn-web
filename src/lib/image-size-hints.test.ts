@@ -10,6 +10,8 @@ describe('image size hints', () => {
     noteImageSizes({ result: { imageSizes: [{ f: '3-1.jpg', w: 100, h: 100 }, { f: 'bad.jpg', w: 0, h: 5 }] } });
 
     expect(hintedImageRatio('https://riftn.com/cdn-cgi/image/format=auto,width=1080/https://cdn.test/feed-images/1-1.jpg')).toBe(1.5);
+    // The smaller copies a card really loads: same picture, longer name.
+    expect(hintedImageRatio('https://cdn.test/feed-images/1-1.jpg.w800.webp')).toBe(1.5);
     expect(hintedImageRatio('https://cdn.test/feed-images/9-1.webp?X-Amz-Signature=abc')).toBe(0.5);
     expect(hintedImageRatio('https://api.dehub.io/api/nfts/images/3-1.jpg')).toBe(1);
     expect(hintedImageRatio('https://cdn.test/feed-images/bad.jpg')).toBeUndefined();

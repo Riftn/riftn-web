@@ -6,6 +6,7 @@
  * so nothing here pays out, sells or moves anything.
  */
 import { useEffect, useState } from 'react';
+import { personName } from '@/lib/person-name';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Loader2, Trash2, Undo2 } from 'lucide-react';
@@ -160,7 +161,7 @@ export function RewardsPanel() {
       ) : (
         <ul className="space-y-2" data-redemption-queue>
           {[...pending, ...handled].map((r) => {
-            const name = r.viewer.displayName || r.viewer.username || `${r.viewer.address.slice(0, 6)}…`;
+            const name = personName(r.viewer);
             return (
               <li key={r.id} className={`flex items-start gap-3 rounded-xl border border-zinc-800 p-2.5 ${r.status === 'pending' ? '' : 'opacity-60'}`}>
                 <img src={buildAvatarUrl(r.viewer.address, r.viewer.avatarImageUrl)} alt="" className="h-8 w-8 flex-none rounded-avatar object-cover" loading="lazy" />

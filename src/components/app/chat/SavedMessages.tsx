@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { ArrowLeft, ArrowUp, Bookmark, ChevronDown, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -344,7 +345,7 @@ function GroupHead({ name, count, open, onToggle, photo, icon }: { name: string;
         className="flex min-h-11 w-full items-center gap-2.5 border-b border-white/[0.1] px-1 py-1.5 text-start">
         <Avatar className="h-7 w-7 shrink-0">
           {photo && <AvatarImage src={photo} alt="" />}
-          <AvatarFallback className="bg-white/[0.1] text-[12px] font-semibold text-white">{icon ?? name.charAt(0).toUpperCase()}</AvatarFallback>
+          <AvatarFallback className="bg-white/[0.1] text-[12px] font-semibold text-white">{icon ?? initialOf(name)}</AvatarFallback>
         </Avatar>
         <span className="min-w-0 truncate text-[16px] font-bold text-white">{name}</span>
         <span className="text-[13px] text-zinc-400">{formatCount(count)}</span>

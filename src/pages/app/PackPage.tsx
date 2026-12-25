@@ -50,7 +50,7 @@ import { normaliseShortcode, parseEmojiSource, probeImage } from '@/lib/emoji/cu
 import { PackCover } from '@/components/app/packs/PackPickerParts';
 import { packErrorMessage } from '@/components/app/packs/PackGate';
 import { Skeleton } from '@/components/ui/skeleton';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { usePersonName } from '@/hooks/use-person-name';
@@ -272,8 +272,8 @@ export default function PackPage() {
         ) : null}
       </PageIsland>
 
-      <PageBody measure className="mx-auto">
-      <div data-kit-section className="flex flex-wrap gap-2">
+      <PageBody measure className="mx-auto space-y-3">
+      <div className="flex flex-wrap gap-2">
         {!isOwner && (
           <KitButton variant={isSaved ? 'quiet' : 'primary'} disabled={busy} onClick={toggleSave}>
             {isAuthenticated
@@ -306,7 +306,7 @@ export default function PackPage() {
       </div>
 
       {isOwner && (
-        <div data-kit-section className="flex flex-col gap-2">
+        <PageSection className="flex flex-col gap-2">
           <p className="text-sm font-medium text-white">
             {t('creatorPacks.addItems')}
             {cap !== undefined && <span className="text-zinc-500 font-normal"> · {list.length}/{cap}</span>}
@@ -335,7 +335,7 @@ export default function PackPage() {
                   disabled={busy || !link.trim()}
                   onClick={onLink}
                   aria-label={t('creatorPacks.addFromLink')}
-                  className="h-9 px-3 rounded-md bg-white text-black text-sm disabled:opacity-40"
+                  className="h-9 px-3 rounded-md bg-white/10 text-white text-sm disabled:opacity-45"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -355,25 +355,26 @@ export default function PackPage() {
                   e.target.value = '';
                 }}
               />
-              <p className="text-[11px] text-zinc-500 leading-snug">
+              <p className="text-xs text-zinc-400 leading-snug">
                 {t(pack.kind === 'gif' ? 'creatorPacks.uploadHintGif' : 'creatorPacks.uploadHint')}
               </p>
             </>
           )}
-        </div>
+        </PageSection>
       )}
 
+      <PageSection className="p-3">
       {items.isLoading ? (
-        <div data-kit-section aria-busy className={cn('grid gap-2', pack.kind === 'gif' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-4 sm:grid-cols-6')}>
+        <div aria-busy className={cn('grid gap-2', pack.kind === 'gif' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-4 sm:grid-cols-6')}>
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} className={cn('w-full rounded-lg', pack.kind === 'gif' ? 'aspect-video' : 'aspect-square')} />
           ))}
         </div>
       ) : list.length ? (
-        <div data-kit-section className={cn('grid gap-2', pack.kind === 'gif' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-4 sm:grid-cols-6')}>
+        <div className={cn('grid gap-2', pack.kind === 'gif' ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-4 sm:grid-cols-6')}>
           {list.map((it) => (
             <div key={it.id} className="group relative flex flex-col items-center gap-1">
-              <div className={cn('w-full rounded-lg bg-white/[0.04] overflow-hidden', pack.kind === 'gif' ? 'aspect-video' : 'aspect-square p-1.5')}>
+              <div className={cn('w-full rounded-lg overflow-hidden', pack.kind === 'gif' ? 'aspect-video' : 'aspect-square p-1.5')}>
                 <img
                   src={it.image_url}
                   alt={it.shortcode ? `:${it.shortcode}:` : it.emoji ?? ''}
@@ -383,7 +384,7 @@ export default function PackPage() {
                 />
               </div>
               {(it.shortcode || it.emoji) && (
-                <span className="text-[10px] text-zinc-400 truncate max-w-full">{it.shortcode ? `:${it.shortcode}:` : it.emoji}</span>
+                <span className="text-xs text-zinc-400 truncate max-w-full">{it.shortcode ? `:${it.shortcode}:` : it.emoji}</span>
               )}
               {isOwner && (
                 <button
@@ -405,8 +406,9 @@ export default function PackPage() {
           ))}
         </div>
       ) : (
-        <p data-kit-section className="text-xs text-zinc-500 text-center py-6">{t('creatorPacks.packEmpty')}</p>
+        <PageEmpty title={t('creatorPacks.packEmpty')} />
       )}
+      </PageSection>
       </PageBody>
     </div>
   );

@@ -51,10 +51,10 @@ export default function FiltersPage() {
       />
       <PageBody measure className="mx-auto">
         <PageSection>
-          <p className="text-[14px] leading-snug opacity-80 mb-3">
-            {t('madeFilters.listIntro', { defaultValue: 'To make one, start a Story, tap Effects, then Make a filter. Every filter gets its own link to share.' })}
-          </p>
           <KitButton onClick={make}>{t('madeFilters.make', { defaultValue: 'Make a filter' })}</KitButton>
+          <p className="mt-2 text-[13px] leading-snug opacity-80">
+            {t('madeFilters.listHow', { defaultValue: 'In your Story, tap Effects, then Make a filter.' })}
+          </p>
         </PageSection>
         <PageSection>
           <div className="flex flex-col gap-3">
@@ -78,7 +78,7 @@ export default function FiltersPage() {
         {query.isSuccess && !items.length ? (
           <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} />
         ) : (
-          <div className="grid grid-cols-2 gap-3 px-3 pb-6 sm:grid-cols-3">
+          <PageSection as="div" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {items.map(filter => (
               <Link key={filter.id} to={`/filter/${filter.id}`} className="flex min-w-0 flex-col gap-1.5">
                 <FilterPreviewCard filter={filter} />
@@ -88,7 +88,7 @@ export default function FiltersPage() {
                 </span>
               </Link>
             ))}
-          </div>
+          </PageSection>
         )}
         {query.hasNextPage && (
           <div className="flex justify-center pb-8">

@@ -15,6 +15,7 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { walledRow } from '@/components/ErrorBoundary';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
@@ -262,7 +263,7 @@ const ThreadEntry = walledRow(function ThreadEntry({
               className="object-cover"
             />
           )}
-          <AvatarFallback className="bg-zinc-700">{entry.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+          <AvatarFallback className="bg-zinc-700">{initialOf(entry.username)}</AvatarFallback>
         </Avatar>
       </button>
       <div className="flex-1 min-w-0">

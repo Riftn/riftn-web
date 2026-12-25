@@ -6601,7 +6601,6 @@
       "payOnApproval": "Piştî pejirandinê rasterast tê dayîn",
       "publish": "Xelatê biweşîne",
       "posted": "Xelat hat weşandin",
-      "draftReady": "Reşnivîs hat tomarkirin. Dema amade bû biweşîne.",
       "ratingSummary": "{{rating}}/5 ji {{count}} nirxandinên xelatê",
       "newReputation": "Hîn nirxandinên xelatê tune ne",
       "reviewWorker": "Karkerê ku were nirxandin",
@@ -6747,11 +6746,9 @@
     "untitledBounty": "Xelata bê sernav",
     "payoutTx": "Danûstendina dayînê",
     "acceptedNotSent": "Hat pejirandin — dravdan hîn nehatiye şandin.",
-    "jobNotFound": "Kar nehat dîtin.",
     "edit": "Biguherîne",
     "statTotal": "Tevahî",
     "statPerUnit": "Ji bo her yekîneyê",
-    "statType": "Cure",
     "statSlots": "Cih",
     "postedBy": "Weşandî ji aliyê",
     "escrowFunded": "Emanet hat fînansekirin",
@@ -20508,7 +20505,6 @@
     "e68ee04dff59": "Mînak",
     "0a862da14a3b": "Mînakên kodê û nimûneyên bicîhanînê.",
     "6bee3b1fbad1": "Bûyer nehat dîtin",
-    "c739354bc06d": "Dibe ku ev bûyer hatibe rakirin, an girêdan nederbasdar e.",
     "8d71009f1092": "Li bûyeran bigere",
     "7adc6b571ae2": "Rêbera Riftn: Gera dîtbarî ya sepanê",
     "be9b0ab3584d": "Gerokeke dîtbarî ya Riftn: herik, peyamşandin, berîk, staking, rêvebirin û bêtir. Her ekranê bibîne û fêr bibe ka platforma civakî ya nenavendî çawa dixebite.",
@@ -25766,7 +25762,6 @@
       "empty": "Hêj lîstik tune. Ji hevala xwe ya jor re dawetê bişîne.",
       "seoTitle": "Şetrencê peyaman bi hevalan re | Riftn Arcade",
       "seoDescription": "Hevalekî xwe ji bo şetrencê dawet bike û ji bo her hereketê heta hefteyekê dem bigire. Dema nîbeta te be, agahdariyekê werdigire. Li Riftn belaş e.",
-      "intro": "Bi leza xwe bi hevalekî re bilîze. Ji bo her hereketê çend roj, û dema nîbeta te be agahdarî distînî.",
       "boardLabel": "Panoya şetrencê",
       "cardBlurb": "Hevalekî xwe dawet bike û ji bo her hereketê çend roj dem bigire. Dema nîbeta te be agahdariyekê werdigire.",
       "end": {
@@ -25954,7 +25949,6 @@
     "sillycoin": {
       "title": "SillyCoin",
       "cardBlurb": "Bitikîne da kan bikole, nûvekirinan bikire, pereyan ji hevalan re bişîne. Tenê ji bo kêfê ye, nirx tune.",
-      "intro": "Bitikîne da kan bikole, nûvekirinê bike, pereyan ji hevalan re bişîne.",
       "seoTitle": "Simulatordema kan-kirina SillyCoin | Riftn Arcade",
       "seoDescription": "Bitikîne da SillyCoinan bikolî, kolana mezintir û kan-kolerên otomatîk bikirî, û pereyan ji hevalan re bişînî. Tenê ji bo kêfê: SillyCoinan nirx tune. Li ser Riftn belaş e.",
       "balanceLabel": "SillyCoinên te",
@@ -26095,7 +26089,6 @@
       "empty": "Hêj lîstik tune. Li jor hevalekî dawet bike.",
       "seoTitle": "Hevalên qelemê yên spasdariyê: lîstikeke dor-dorê ji bo du kesan | Riftn Arcade",
       "seoDescription": "Bi hevalekî re dor bi dor bêje tu ji bo çi spasdar î. Dubare tune, û yê ku berî ku dema dora wî/ê biqede ramanên wî/wê xilas bibin, winda dike. Li Riftn belaş e.",
-      "intro": "Dor bi dor bêje tu ji bo çi spasdar î. Dubare tune. Dema xwe winda bike û ew bi ser dikeve.",
       "cardBlurb": "Dor bi dor bêje tu ji bo çi spasdar î. Dubare tune. Dema xwe winda bike û ew bi ser dikeve."
     },
     "splurge": {
@@ -26121,7 +26114,6 @@
     "chestard": {
       "title": "Sîng",
       "cardBlurb": "Zarê bavêje, pêçeyê bavêje xwarê, rêza jêrîn paqij bike. Lîstika arkadê ya retro bi 10 yên herî baş.",
-      "intro": "Bigerin, bavêjin, rêza jêrîn paqij bikin. Xwe negihînin jorê.",
       "seoTitle": "Lîstika avêtina zaran a Chestard | Riftn Arcade",
       "seoDescription": "Zarê bivilîne, damê bavêje, rêza jêrîn paqij bike. Lîstikeke arkeyda ya retro a belaş li ser Riftn, bi top 10.",
       "lineBonus": "XÊZ! +{{bonus}}",
@@ -26155,7 +26147,6 @@
     "streamwich": {
       "title": "StreamWich",
       "cardBlurb": "Her çirkeyekê ku tu weşanê dikî pereyekê bi dest dixe. Boost bikire, cilkan bikire, heywana xwe têr bike, ji hevalan re bişîne. Bê nirx e.",
-      "intro": "Weşanê bike da ku pere bistînî, boost bikî û ji hevalan re bişînî.",
       "seoTitle": "StreamWich: pere ji bo weşanê | Riftn Arcade",
       "seoDescription": "Her çirkeyekê ku tu li Riftn weşanê dikî pereyekê bi dest dixe. Ji bo heywana xwe ya weşanê boost, cilk û xwarinên biçûk bikire, û ji hevalan re pere bişîne. Tenê ji bo kêfê ye: pereyan nirx tune. Li Riftn belaş e.",
       "balanceLabel": "Pereyên te yên StreamWich",

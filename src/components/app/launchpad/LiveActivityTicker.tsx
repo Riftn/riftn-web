@@ -10,7 +10,7 @@ export function LiveActivityTicker() {
   // Nothing traded yet: the page already says there are no coins.
   if (!trades.length) return null;
   return (
-    <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden">
+    <div className="overflow-hidden lg:w-80 lg:shrink-0">
       <div className="px-4 py-2.5 border-b border-white/10 flex items-center gap-2">
         <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
         <span className="text-white/80 text-xs font-semibold">{t('launchpad.liveActivity')}</span>

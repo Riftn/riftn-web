@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { personName } from '@/lib/person-name';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import Repeat2 from '@/components/ui/cut-icons/repost';
@@ -53,7 +54,7 @@ export function FeedRepostedLine({ tokenId, repostCount, isReposted }: FeedRepos
 
   const to = !pick ? '/app/profile' : pick.username ? profilePath(pick.username) : `/app/profile?id=${pick.address}`;
   const label = pick
-    ? t('feed.repostedBy', { name: pick.displayName || pick.username || `${pick.address.slice(0, 6)}…${pick.address.slice(-4)}` })
+    ? t('feed.repostedBy', { name: personName(pick) })
     : t('feed.youReposted', { defaultValue: 'You reposted' });
 
   return (

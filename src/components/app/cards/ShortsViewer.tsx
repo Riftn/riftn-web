@@ -1,4 +1,5 @@
 import { isReel, reelPlayerStyle, useImmersiveViewer } from '@/lib/immersive-viewer';
+import { initialOf } from '@/lib/person-name';
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { canShareToMoment } from '@/lib/moment-share';
 import { canScreenshotPost, openPostShot } from '@/lib/post-shot';
@@ -2277,7 +2278,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
           <button className="block" aria-label={currentShort.creatorUsername || currentShort.username} onClick={handleNavigateToProfile}>
             <Avatar className="h-10 w-10 border-2 border-white">
               <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} />
-              <AvatarFallback>{currentShort.username?.[0]}</AvatarFallback>
+              <AvatarFallback>{initialOf(currentShort.username)}</AvatarFallback>
             </Avatar>
           </button>
           {followBadge}
@@ -2433,7 +2434,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     >
                       <Avatar className="w-12 h-12" key={currentShort.avatar || currentShort.id}>
                         <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} />
-                        <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
+                        <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{initialOf(currentShort.creatorUsername || currentShort.username)}</AvatarFallback>
                       </Avatar>
                     </button>
                     </div>}
@@ -3044,7 +3045,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       {(!desktopFeed || immersiveReel) && <button onClick={() => handleNavigateToProfile()} className="flex-shrink-0">
                         <Avatar className="w-11 h-11 border-2 border-white/20" key={currentShort.avatar || currentShort.id}>
                           <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} />
-                          <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
+                          <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{initialOf(currentShort.creatorUsername || currentShort.username)}</AvatarFallback>
                         </Avatar>
                       </button>}
                       <button onClick={() => handleNavigateToProfile()} className="flex flex-col items-start text-left min-w-0">
@@ -3428,7 +3429,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
               >
                 <Avatar className="w-10 h-10 lg:w-12 lg:h-12 border-2 border-white/20 flex-shrink-0" key={currentShort.avatar || currentShort.id}>
                   <AvatarImage src={currentShort.avatar} alt={currentShort.creatorUsername || currentShort.username} />
-                  <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{(currentShort.creatorUsername || currentShort.username)[0]?.toUpperCase()}</AvatarFallback>
+                  <AvatarFallback data-keep-dark className="bg-zinc-700 text-white font-medium">{initialOf(currentShort.creatorUsername || currentShort.username)}</AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col flex-1 min-w-0">
                   {currentShort.displayName && (

@@ -102,6 +102,8 @@ import { ExploreRadioShows } from '@/components/app/explore/ExploreRadioShows';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 
 import { formatCount } from '@/lib/format-count';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 // Brand-related search terms where @d should be pinned first
 const BRAND_QUERIES = ['d', 'de', 'deh', 'dehu', 'dehub'];
 
@@ -1022,12 +1024,7 @@ export default function ExplorePage() {
 
                 {/* Loading State */}
                 {(showLoading || (canShowEmptySearch && isWaitingForSearch)) && (
-                  <div className="flex items-center justify-center py-12">
-                    <div className="flex items-center gap-3 text-zinc-400">
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      <span>{t('explorePage.searching')}</span>
-                    </div>
-                  </div>
+                  <PageRowsLoading rows={6} label={t('explorePage.searching')} className="px-3 py-3" />
                 )}
 
                 {video.notice && (
@@ -1263,12 +1260,7 @@ export default function ExplorePage() {
                   )}
                   
                   {categoryBrowseFeed.isLoading ? (
-                    <div className="flex items-center justify-center py-12">
-                      <div className="flex items-center gap-3 text-zinc-400">
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                        <span>{t('explorePage.searching')}</span>
-                      </div>
-                    </div>
+                    <FeedCardSkeletonList count={3} />
                   ) : categoryBrowseFeed.isError && categoryFeedItems.length === 0 ? (
                     <AppState
                       kind="error"

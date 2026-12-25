@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { SERVICES, useLatestRelease, useServiceStatus, useShippedRequests, type EcosystemPerson } from '@/hooks/use-dev-ecosystem';
 import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { personHandle, someone } from '@/lib/person-name';
+import { personHandle, someone, initialOf } from '@/lib/person-name';
 import { profilePath } from '@/lib/profile-path';
 import { cn } from '@/lib/utils';
 
@@ -139,7 +139,7 @@ function Face({ person }: { person: EcosystemPerson }) {
   return (
     <Avatar className="h-8 w-8 shrink-0">
       <AvatarImage src={buildAvatarUrl(person.wallet, person.avatar || undefined) || undefined} alt="" className="object-cover" />
-      <AvatarFallback>{name.replace('@', '').charAt(0).toUpperCase()}</AvatarFallback>
+      <AvatarFallback>{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }

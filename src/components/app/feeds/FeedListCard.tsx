@@ -12,6 +12,7 @@
  */
 
 import { memo, type MouseEvent as ReactMouseEvent } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { EllipsisVertical, Lock } from 'lucide-react';
@@ -244,7 +245,7 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
         <button type="button" className="fvl-avatar" onClick={openProfile} aria-label={face.channel} tabIndex={face.handle ? 0 : -1}>
           <Avatar className="h-9 w-9">
             {avatar && <AvatarImage src={avatar} alt="" />}
-            <AvatarFallback className="text-xs">{(face.channel || '?').slice(0, 1).toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="text-xs">{initialOf(face.channel || '?')}</AvatarFallback>
           </Avatar>
         </button>
         {immersive ? (

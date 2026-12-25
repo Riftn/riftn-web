@@ -1,8 +1,7 @@
 /**
  * The Activity tab's numbers: six plain questions about real fraction sales
  * (see lib/market-pulse), for a period you pick, with the change against the
- * period just before. Every card opens a one-line explanation, so nobody has
- * to guess what a number means.
+ * period just before.
  */
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -47,12 +46,12 @@ export function MarketPulse() {
     () => (data ? marketPulse(data.trades, data.listings, period) : null),
     [data, period],
   );
-  // The six tiles sit on top of the feed: hold their space while they load.
+  // The six numbers sit on top of the feed: hold their space while they load.
   if (!stats) return isLoading ? (
     <div className="space-y-2.5" aria-hidden="true">
       <div className="theme-skeleton h-7 w-64 max-w-full rounded-full" />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {PULSE_PERIODS.map((p) => <div key={p} className="theme-skeleton h-[73px] rounded-xl" />)}
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 pt-1 sm:grid-cols-3">
+        {PULSE_PERIODS.map((p) => <div key={p} className="flex h-12 flex-col justify-between"><div className="theme-skeleton h-3 w-20 rounded" /><div className="theme-skeleton h-6 w-14 rounded" /></div>)}
       </div>
     </div>
   ) : null;
@@ -77,10 +76,10 @@ export function MarketPulse() {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 pt-1 sm:grid-cols-3">
         {stats.map((s) => (
-          <div key={s.key} className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <span className="block truncate text-xs text-white/55">{t(`fractions.pulse.${s.key}`)}</span>
+          <div key={s.key} className="min-w-0">
+            <span className="block truncate text-xs text-white/70">{t(`fractions.pulse.${s.key}`)}</span>
             <span className="mt-1 flex items-baseline gap-2">
               <span className="text-lg font-semibold text-white tabular-nums">{formatCount(s.value)}</span>
               {s.change?.kind === 'new' ? (

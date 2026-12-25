@@ -3,6 +3,8 @@
  * photo, and a "From Public Chat" tag that opens the original line.
  */
 import { useNavigate } from 'react-router-dom';
+import { personName } from '@/lib/person-name';
+import { initialOf } from '@/lib/person-name';
 import { useTranslation } from 'react-i18next';
 import MessageCircle from '@/components/ui/cut-icons/messages';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -14,7 +16,7 @@ import type { PublicChatQuote } from '@/lib/api/dehub';
 export function PublicChatQuoteCard({ quote, text }: { quote: PublicChatQuote; text: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const name = quote.authorName || quote.authorUsername || (quote.authorAddress ? `${quote.authorAddress.slice(0, 6)}…${quote.authorAddress.slice(-4)}` : '');
+  const name = personName({ displayName: quote.authorName, username: quote.authorUsername });
   const avatar = buildAvatarUrl(quote.authorAddress, quote.authorAvatar || undefined);
   const path = publicChatMentionPath({ mentionContext: 'public_chat', chatMessageId: quote.liveMessageId, roomId: quote.room });
   const placeholder = text === 'Photo' || text === 'GIF';
@@ -23,7 +25,7 @@ export function PublicChatQuoteCard({ quote, text }: { quote: PublicChatQuote; t
       <div className="flex items-center gap-2">
         <Avatar className="h-5 w-5 shrink-0">
           {avatar && <AvatarImage src={avatar} alt="" className="object-cover" />}
-          <AvatarFallback className="bg-zinc-700 text-[10px] font-semibold text-white">{name.charAt(0).toUpperCase()}</AvatarFallback>
+          <AvatarFallback className="bg-zinc-700 text-[10px] font-semibold text-white">{initialOf(name)}</AvatarFallback>
         </Avatar>
         <span className="min-w-0 truncate text-[13px] font-semibold text-white">{name}</span>
       </div>

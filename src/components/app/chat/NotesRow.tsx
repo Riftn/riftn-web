@@ -32,7 +32,7 @@ import {
 import { BoldText, stripBold } from '@/lib/bold-markup';
 import { activityMenuEvents, useActivityMenu } from '@/hooks/use-activity-menu';
 import { getActivityShelfPreferences, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 import { useLateArrival } from '@/hooks/use-late-arrival';
 
 const StatusMenu = lazy(() => import('../stories/ActivityShelfMenu').then(module => ({ default: module.ActivityShelfMenu })));
@@ -192,7 +192,7 @@ export function NoteTile({ author, note, label, own, onClick, inCard }: { author
         ) : (
           <Avatar className="h-14 w-14">
             {avatar && <AvatarImage src={avatar} />}
-            <AvatarFallback className="bg-zinc-700 text-white">{nameOf(author).charAt(0).toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-zinc-700 text-white">{initialOf(nameOf(author))}</AvatarFallback>
           </Avatar>
         )}
         {note && <NoteRing left={left} />}
@@ -308,7 +308,7 @@ function StageHead({ author, title, sub, onClose }: { author: StoryAuthor; title
     <div className="mt-3 flex items-center gap-2.5">
       <Avatar style={{ borderRadius: 11 }} className="h-9 w-9 shrink-0">
         {avatar && <AvatarImage src={avatar} style={{ borderRadius: 11 }} className="object-cover" />}
-        <AvatarFallback style={{ borderRadius: 11 }} className="bg-zinc-700 text-white">{nameOf(author).charAt(0).toUpperCase()}</AvatarFallback>
+        <AvatarFallback style={{ borderRadius: 11 }} className="bg-zinc-700 text-white">{initialOf(nameOf(author))}</AvatarFallback>
       </Avatar>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block truncate text-[15px] font-bold text-white">{title}</span>
@@ -824,7 +824,7 @@ function StatusTile({ author, note, own, label, onClick, onMenu }: {
         ) : (
           <Avatar style={{ borderRadius: 17 }} className="h-[60px] w-[60px]">
             {avatar && <AvatarImage src={avatar} style={{ borderRadius: 17 }} className="object-cover" />}
-            <AvatarFallback style={{ borderRadius: 17 }} className="bg-zinc-700 text-white">{nameOf(author).charAt(0).toUpperCase()}</AvatarFallback>
+            <AvatarFallback style={{ borderRadius: 17 }} className="bg-zinc-700 text-white">{initialOf(nameOf(author))}</AvatarFallback>
           </Avatar>
         )}
         {note && <NoteRing left={left} size={68} radius={19} />}

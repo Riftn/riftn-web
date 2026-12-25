@@ -1427,7 +1427,7 @@ export default function HomePage() {
         {shouldMountFeed('text') && (
           <div style={{ display: deferredTab === 'text' && !searchQuery ? 'block' : 'none' }}>
             <CachedPageActiveContext.Provider value={pageActive && deferredTab === 'text'}>
-            <Suspense fallback={<FeedBodySkeleton />}>
+            <Suspense fallback={<FeedBodySkeleton words />}>
               <MemoTextFeed refreshKey={refreshKey} />
             </Suspense>
             </CachedPageActiveContext.Provider>

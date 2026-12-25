@@ -4,6 +4,7 @@
  * On phones the wide picture opens the swipe viewer (ScrollerLive).
  */
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -37,7 +38,7 @@ function Room({ stream, onOpen }: { stream: LiveStream; onOpen: (stream: LiveStr
       </span>
       <strong>{stream.title || name}</strong>
       <small>
-        <Avatar><AvatarImage src={stream.avatar || undefined} alt="" className="object-cover" /><AvatarFallback>{name.charAt(0).toUpperCase()}</AvatarFallback></Avatar>
+        <Avatar><AvatarImage src={stream.avatar || undefined} alt="" className="object-cover" /><AvatarFallback>{initialOf(name)}</AvatarFallback></Avatar>
         {name}
       </small>
     </button>

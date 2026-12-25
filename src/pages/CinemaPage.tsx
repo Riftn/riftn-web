@@ -3,13 +3,12 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Loader2, Clapperboard } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
-import { PageIsland, usePhonePill } from '@/components/app/page-kit/PageKit';
-import { useAppTheme } from '@/contexts/ThemeContext';
+import { PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { SEOHead } from '@/components/SEOHead';
 import {
   Select,
@@ -54,8 +53,6 @@ function useDebounced<T>(value: T, delay: number): T {
 export default function CinemaPage() {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
-  const phone = usePhonePill();
-  const immersivePhone = useAppTheme().theme === 'immersive' && phone;
   // The open title lives in the URL, not in state. It has to: a film with no
   // address of its own cannot be shared, linked, carded or indexed, and every
   // one of those is the point of the share button below.
@@ -147,29 +144,16 @@ export default function CinemaPage() {
         jsonLd={jsonLd}
       />
 
-      {/* No min-h-screen and no background of its own: this renders inside
-          AppLayout, which owns the page frame, the scroller and the themed
-          backdrop. Painting black here would punch a hole through every
-          non-default theme. */}
-      {immersivePhone && <PageIsland back backFallback={filmId ? '/cinema' : '/app/explore'}
-        title={<span className="flex items-center gap-2"><Clapperboard className="size-5" aria-hidden="true" />
-          {_copy("copy.89ec0bb81771", { defaultValue: "Cinema" })}</span>} />}
-      <main className="px-4 pb-24 pt-6 sm:px-6 lg:px-10">
-        <div className="mx-auto max-w-6xl">
-          {immersivePhone ? <p className="text-sm text-zinc-400">
-            {_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}
-          </p> : <header className="max-w-3xl">
-            <h1 className="text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">{_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}</h1>
-          </header>}
+      <PageIsland back backFallback={filmId ? '/cinema' : '/app/explore'} icon="videos" title={_copy("copy.89ec0bb81771", { defaultValue: "Cinema" })} />
+      <PageBody>
+        <PageSection as="div">
+          <h1 className="text-lg font-semibold text-white">{_copy("copy.e85c840c1a0e", { defaultValue: "Where to watch anything" })}</h1>
 
           {notConfigured ? (
-            <div className="mt-8 max-w-2xl">
-              <h2 className="text-lg font-semibold text-white">{_copy("copy.5bbcc826384b", { defaultValue: "Opening soon" })}</h2>
-              <p className="mt-3 text-sm leading-6 text-zinc-400">{_copy("copy.cinemaOpeningSoon", { defaultValue: "Soon you can look up any film or series here and see where to watch it and what it costs." })}</p>
-            </div>
+            <p className="mt-1 text-sm leading-6 text-zinc-400">{_copy("copy.cinemaOpeningSoon", { defaultValue: "Soon you can look up any film or series here and see where to watch it and what it costs." })}</p>
           ) : (
             <>
-              <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <div className="relative flex-1">
                   <Search
                     className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600"
@@ -240,7 +224,7 @@ export default function CinemaPage() {
 
               <p className="mt-3 text-xs text-zinc-600">{_copy("copy.cb945f30b273", { defaultValue: "Prices and availability are for " })}{current.country}{_copy("copy.5975ee0ebdc2", { defaultValue: ". Streaming rights differ by country, so the same film can cost more, less, or nothing elsewhere." })}</p>
 
-              <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+              <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
                 <section aria-label={_copy("copy.e978b00de465", { defaultValue: "Search results" })}>
                   {search.isFetching && (
                     <div className="flex items-center gap-2 text-sm text-zinc-500">
@@ -318,17 +302,14 @@ export default function CinemaPage() {
                       />
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-white/10 p-6">
-                      <p className="text-sm text-zinc-500">{_copy("copy.835a3ae0e78e", { defaultValue: "Pick a title to see every way to watch it in " })}{current.country}.
-                      </p>
-                    </div>
+                    <p className="text-sm text-zinc-500">{_copy("copy.835a3ae0e78e", { defaultValue: "Pick a title to see every way to watch it in " })}{current.country}.</p>
                   )}
                 </aside>
               </div>
             </>
           )}
-        </div>
-      </main>
+        </PageSection>
+      </PageBody>
 
       {filmId && (
         <ShareEntityDrawer

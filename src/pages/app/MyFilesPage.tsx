@@ -687,7 +687,8 @@ export default function MyFilesPage() {
       <Seo tx={tx} />
       {hiddenInputs}
       {header}
-      <div className="mx-auto flex w-full gap-6 px-4 pb-24 pt-4">
+      <div className="px-3 pb-24 pt-3">
+      <div data-scene-pane className="mx-auto flex w-full gap-6">
         <aside data-files-rail className="flex w-[240px] shrink-0 flex-col gap-4">
           <button type="button" data-kit-button="primary" className="flex items-center justify-center gap-2" onClick={() => (full ? setFullOpen(true) : fileInput.current?.click())}><Upload className="h-4 w-4" />{tx('upload')}</button>
           <button type="button" data-kit-button="quiet" className="flex items-center justify-center gap-2" onClick={() => setFolderOpen(true)}><FolderPlus className="h-4 w-4" />{tx('newFolder')}</button>
@@ -767,6 +768,7 @@ export default function MyFilesPage() {
             </div>
         </aside>
         ) : null}
+      </div>
       </div>
 
       {dragging ? (

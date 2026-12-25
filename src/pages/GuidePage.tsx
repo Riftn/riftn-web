@@ -379,7 +379,7 @@ const GuidePage: React.FC = () => {
                   <X className="w-3 h-3" />
                 </button>
               ) : (
-                <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 text-[10px] text-white/20 font-mono">
+                <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 text-xs text-white/60 font-mono">
                   <span className="px-1 py-0.5 rounded bg-white/5 border border-white/10">⌘K</span>
                 </kbd>
               )}
@@ -407,7 +407,7 @@ const GuidePage: React.FC = () => {
                   key={s.id}
                   onClick={() => scrollTo(s.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left transition-colors ${
-                    activeId === s.id ? "bg-white/10 text-white" : "text-white/50 hover:text-white/80"
+                    activeId === s.id ? "bg-white/10 text-white" : "text-white/70 hover:text-white"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -421,22 +421,22 @@ const GuidePage: React.FC = () => {
 
       <div className="max-w-7xl mx-auto flex gap-8 px-4 md:px-8 py-8">
         {/* Desktop TOC sidebar */}
-        <aside className="hidden md:block w-60 shrink-0">
-          <nav className="sticky top-24 space-y-0.5 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2 scrollbar-thin">
+        <aside className="hidden md:block w-64 shrink-0">
+          <nav data-scene-pane="" className="sticky top-24 space-y-0.5 max-h-[calc(100vh-8rem)] overflow-y-auto p-2 scrollbar-thin">
             {filteredSections.map(s => {
               const Icon = s.icon;
               return (
                 <button
                   key={s.id}
                   onClick={() => scrollTo(s.id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-left transition-all ${
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left transition-colors ${
                     activeId === s.id
                       ? "bg-white/10 text-white font-medium"
-                      : "text-white/40 hover:text-white/70 hover:bg-white/5"
+                      : "text-white/70 hover:text-white hover:bg-white/5"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{s.title}</span>
+                  <span>{s.title}</span>
                 </button>
               );
             })}
@@ -461,7 +461,7 @@ const GuidePage: React.FC = () => {
 
           {/* Search results count */}
           {isSearching && (
-            <div className="flex items-center gap-2 text-sm text-white/40 px-1">
+            <div className="flex items-center gap-2 text-sm text-white/70 px-1">
               <Search className="w-3.5 h-3.5" />
               <span>
                 {filteredSections.length === 0
@@ -471,7 +471,7 @@ const GuidePage: React.FC = () => {
               </span>
               <button
                 onClick={() => setSearchQuery.complete(searchQuery, "")}
-                className="ml-auto text-white/30 hover:text-white/60 underline underline-offset-2 text-xs"
+                className="ml-auto text-xs text-white/70 hover:text-white"
               >
                 {t("guide.clearSearch")}
               </button>
@@ -482,8 +482,7 @@ const GuidePage: React.FC = () => {
           {isSearching && filteredSections.length === 0 && (
             <div className="p-10 text-center">
               <ThemedIcon icon="search" alt="" className="w-14 h-14 object-contain mx-auto mb-4 opacity-55" />
-              <p className="text-white/40 text-sm mb-2">{t("guide.noMatchingSections")}</p>
-              <p className="text-white/20 text-xs">{t("guide.tryDifferentKeywords")}</p>
+              <p className="text-white/70 text-sm">{t("guide.noMatchingSections")}</p>
             </div>
           )}
 

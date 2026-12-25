@@ -381,11 +381,20 @@ export const MAX_ASSET_CARDS_PER_MESSAGE = 2;
  * make the whole post clickable, and without it opening a token chart also opens
  * the post behind it.
  */
+/**
+ * $RIFT, $RIFTN, $DHB and $DEHUB are one token: a post naming two of them
+ * showed the same card twice.
+ */
+function onceForOwnToken(refs: AssetRef[]): AssetRef[] {
+  const first = refs.findIndex(isOwnTokenRef);
+  return refs.filter((ref, i) => i === first || !isOwnTokenRef(ref));
+}
+
 export function AssetRefCards({ refs, className }: { refs: AssetRef[]; className?: string }) {
   if (refs.length === 0) return null;
   return (
     <div className={cn('mt-2 space-y-2', className)} data-no-navigate>
-      {refs.map((ref) => (
+      {onceForOwnToken(refs).map((ref) => (
         <AssetRefCard key={`${ref.kind}:${ref.value}`} assetRef={ref} />
       ))}
     </div>

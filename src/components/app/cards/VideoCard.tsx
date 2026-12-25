@@ -1,4 +1,5 @@
 import { TokenAmount } from '@/components/app/DhbAmount';
+import { initialOf } from '@/lib/person-name';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
 import { canShareToMoment, getStreamMomentTokenId } from '@/lib/moment-share';
@@ -3822,7 +3823,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           >
             <Avatar className="w-7 h-7">
               {video.channelAvatar && <AvatarImage src={video.channelAvatar} />}
-              <AvatarFallback className="bg-zinc-700 text-white font-medium text-xs">{video.channel?.[0]?.toUpperCase()}</AvatarFallback>
+              <AvatarFallback className="bg-zinc-700 text-white font-medium text-xs">{initialOf(video.channel)}</AvatarFallback>
             </Avatar>
           </button>
           <div className="flex items-center gap-1">

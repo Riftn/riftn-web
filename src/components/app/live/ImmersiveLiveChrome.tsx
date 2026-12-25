@@ -23,6 +23,7 @@
  * are bare icons with no box, so no blur is needed anywhere; see CIRCLE.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import Next from '@/components/ui/cut-icons/next';
@@ -427,7 +428,7 @@ export function ImmersiveLiveChrome({
                 {faces.map((f, i) => (
                   <Avatar key={f.address} className={cn('!rounded-full h-[18px] w-[18px] border-[1.5px] border-black/55', i > 0 && '-ml-1.5')}>
                     <AvatarImage src={audienceAvatar(f)} alt="" />
-                    <AvatarFallback className="bg-zinc-700 text-[8px] text-white">{audienceName(f)[0]?.toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="bg-zinc-700 text-[8px] text-white">{initialOf(audienceName(f))}</AvatarFallback>
                   </Avatar>
                 ))}
               </span>

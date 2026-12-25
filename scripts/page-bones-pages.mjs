@@ -36,8 +36,12 @@ export const ROUTES = {
   jackpot: '/christmasjackpot', 'binary-metal': '/music/binary-metal', wrapup: '/maldoteth/2026wrapup',
 };
 
-/** Pages that are a different page once signed in: measured twice. */
+/**
+ * Pages that are a different page once signed in, or that send a visitor
+ * away: measured with an account, under "<key>@in".
+ */
 export const SIGNED_IN = [
   'stake', 'ads', 'correspondence-chess', 'streamwich', 'sillycoin', 'books-new', 'packs', 'playcoins',
-  'friends', 'work-history', 'link-tv',
+  'friends', 'work-history', 'link-tv', 'settings', 'assistant', 'wallet', 'buy', 'affiliate', 'agents',
+  'earnings', 'fraction-earnings', 'files',
 ];

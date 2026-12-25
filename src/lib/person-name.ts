@@ -82,3 +82,11 @@ export function shortWallet(address: string | null | undefined): string {
   if (!address) return '';
   return address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
 }
+
+/** The letter a face without a picture shows: never the "@" of a handle, never half an emoji. */
+export function initialOf(name: string | null | undefined): string {
+  // A name still on its way (use-person-name) has no letter yet.
+  if (name === '\u00A0') return '';
+  const bare = (name ?? '').trim().replace(/^@+/, '').replace(/^0x(?=[0-9a-f]{4,})/i, '');
+  return (Array.from(bare)[0] ?? '?').toUpperCase();
+}

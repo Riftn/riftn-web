@@ -3,6 +3,7 @@
  * let people in, turn them down, or take someone out again.
  */
 import { useRef, useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -57,7 +58,7 @@ export function PrivateLiveList({ streamId, data, failed, onRetry }: { streamId:
       <li key={person.address} data-busy={busy || undefined}>
         <Avatar className="h-9 w-9 shrink-0 rounded-[10px]">
           <AvatarImage src={audienceAvatar(person)} alt="" />
-          <AvatarFallback className="bg-zinc-700 text-sm font-semibold text-white">{name[0]?.toUpperCase()}</AvatarFallback>
+          <AvatarFallback className="bg-zinc-700 text-sm font-semibold text-white">{initialOf(name)}</AvatarFallback>
         </Avatar>
         <span className="private-list__who">
           <b>{name}</b>

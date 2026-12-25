@@ -121,7 +121,7 @@ import { reactionMeta, type PostReaction } from '@/lib/reactions';
 import { getNotificationFilterLabel, type NotificationTypeFilter } from '@/lib/notification-filter-labels';
 import { orderNotificationTabKeys } from '@/lib/notification-tab-order';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 
 const InviteCodeClaimCard = lazy(() => import('@/components/app/affiliate/InviteCodeClaimCard').then(m => ({ default: m.InviteCodeClaimCard })));
 
@@ -2251,7 +2251,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
                 >
                   <Avatar className="w-10 h-10">
                     {actorAvatar && <AvatarImage src={actorAvatar} />}
-                    <AvatarFallback className="bg-zinc-700 text-white font-medium">{actor.display.charAt(0).toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="bg-zinc-700 text-white font-medium">{initialOf(actor.display)}</AvatarFallback>
                   </Avatar>
                   <span className="text-white text-sm font-medium">@{actorHandle}</span>
                 </Link>

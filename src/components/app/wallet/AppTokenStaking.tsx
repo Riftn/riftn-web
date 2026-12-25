@@ -166,7 +166,7 @@ function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: b
 
   return (
     <form onSubmit={submit} data-kit-section className="flex flex-col gap-5 bg-zinc-900 p-5 sm:p-6">
-      {!unstakeOnly && <p className="text-sm leading-relaxed text-white/65">{t('staking.inAppDescription', 'Stake from your Riftn wallet. Unstake at any time to make your tokens available again.')}</p>}
+      {!unstakeOnly && <p className="text-sm leading-relaxed text-white/80">{t('staking.inAppDescription', 'Stake from your Riftn wallet. Unstake at any time to make your tokens available again.')}</p>}
 
       <div className="grid grid-cols-2 divide-x divide-white/10">
         <div className="min-w-0 pr-4">

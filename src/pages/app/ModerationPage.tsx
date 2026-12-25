@@ -164,10 +164,8 @@ export default function ModerationPage() {
         }
       />
       <PageBody measure className="mx-auto">
-        <PageSection>
-          <h1 className="sr-only">{tx('heading')}</h1>
-          <p className="text-[14px] leading-snug opacity-80">{tx('intro')}</p>
-        </PageSection>
+        <h1 className="sr-only">{tx('heading')}</h1>
+        <p className="sr-only">{tx('intro')}</p>
 
         {overview.data?.me?.isBanned ? <YourBan overview={overview.data} /> : null}
 

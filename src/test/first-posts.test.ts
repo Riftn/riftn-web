@@ -194,13 +194,32 @@ describe('the page', () => {
     ['Immersive', () => { document.documentElement.dataset.theme = 'immersive'; }],
     ['another feed tab', () => localStorage.setItem('dehub:defaultFeedTab', 'following')],
     ['kids mode', () => localStorage.setItem('dhb_kids_mode', '1')],
-    ['a computer', () => phone(false)],
+    ['a computer with the welcome above the posts', () => phone(false)],
+    ['a computer with several columns', () => { phone(false); document.documentElement.dataset.homeIntro = 'off'; document.documentElement.dataset.sidebarCollapsed = 'true'; }],
+    ['a computer with another film frame', () => { phone(false); document.documentElement.dataset.homeIntro = 'off'; localStorage.setItem('dehub.wideVideoMode.v2', 'standard'); }],
   ])('keeps the grey cards on %s', async (_, set) => {
     page();
     set();
     start([row({}), row({})]);
     await new Promise(done => setTimeout(done, 20));
     expect(drawn()).toEqual([]);
+  });
+
+  it('runs whole films and photos that are not wide to the edges of the card on a computer', async () => {
+    const frame = async (first: FeedRow) => {
+      page();
+      phone(false);
+      document.documentElement.dataset.homeIntro = 'off';
+      start([first, row({})]);
+      await vi.waitFor(() => expect(drawn()).toHaveLength(2));
+      const media = document.querySelector('.bskel-media')!;
+      return [media.classList.contains('bfirst-edge'), media.querySelectorAll('img').length];
+    };
+    expect(await frame(video())).toEqual([true, 2]);
+    expect(await frame(photo({ imageSizes: [{ f: 'a.jpg', w: 1200, h: 1000 }] }))).toEqual([true, 2]);
+    expect(await frame(photo())).toEqual([false, 1]);
+    localStorage.setItem('feed-video-shape', 'square');
+    expect(await frame(video())).toEqual([false, 1]);
   });
 
   it('leaves room for "Show more" under words that run on', async () => {

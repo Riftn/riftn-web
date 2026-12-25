@@ -34,7 +34,7 @@ import { Button } from '@/components/ui/button';
 import Music from '@/components/ui/cut-icons/music';
 import { useAuth } from '@/contexts/AuthContext';
 import { isContentModerator } from '@/lib/content-moderator';
-import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
+import { buildAvatarUrl, buildAvatarCdnFallbackUrl, deviceWidth } from '@/lib/media-url';
 import { formatCount } from '@/lib/format-count';
 import { useStoriesStore } from '@/store/storiesStore';
 import {
@@ -75,7 +75,7 @@ import { setActivityBarHidden, setActivityItemsHidden } from '@/lib/activity-she
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import '@/styles/stories.css';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
 import { useYearSong } from './year/year-song';
 import { YearShareSheet } from './year/YearShareSheet';
@@ -945,6 +945,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         style={drag ? { transform: `${window.innerWidth >= 768 && !item.activity?.year ? 'translate(-50%, -50%) ' : ''}translate(${drag.x * 0.4}px, ${drag.y}px) scale(${1 - Math.min(0.15, drag.y / 1600)})`, transition: 'none' } : undefined}
       >
         <div data-sv-media-frame ref={frameRef} data-fit={fit} style={{ '--sv-edge': `${edge}px` } as React.CSSProperties}>
+          {/* Their face, already here from the row, until the picture is: never a black page. */}
+          {face && <img data-sv-face src={!house && a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl, deviceWidth(52)) : face} alt="" draggable={false} />}
           {/* Whatever the picture leaves free is its own blur, never a black bar. */}
           {words && (boxed || fit === 'contain') && item.posterUrl && <img data-sv-around src={item.posterUrl} alt="" draggable={false} />}
           {linkedPostId != null ? (
@@ -992,10 +994,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           {words && (
             <>
               {!boxed && <CardMelt src={item.posterUrl} soft={linkedPostId == null} />}
-              <CardWords kind="moment"
+              {/* All of them at once: a title that came later pushed the label up. */}
+              {(item.caption || linkedPostId == null || !linkedPost.isPending) && <CardWords kind="moment"
                 title={item.caption
                   ? <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />
-                  : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description || (linkedPost.isPending ? undefined : linkedPost.data?.authorName || item.postAuthorName) : nameOf(a)}
+                  : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description || linkedPost.data?.authorName || item.postAuthorName : nameOf(a)}
                 size={!item.caption || item.caption.length <= 40 ? undefined : item.caption.length <= 90 ? 'medium' : 'long'}
                 faces={[linkedPostId != null ? linkedPost.data?.avatarUrl : face]}
                 line={linkedPostId != null
@@ -1003,7 +1006,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                     ? t('stories.spot.views', { count: linkedPost.data.views, n: formatCount(linkedPost.data.views), defaultValue: '{{n}} views' }) : null].filter(Boolean).join(', ')
                   : item.caption ? nameOf(a) : a.username ? `@${a.username}` : null}>
                 {credits}
-              </CardWords>
+              </CardWords>}
             </>
           )}
         </div>
@@ -1436,7 +1439,7 @@ function ViewersList({
               <Button key={v.address} type="button" variant="ghost" className="grid h-auto min-h-11 w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] justify-items-start gap-3 px-2 py-2 text-start focus-visible:ring-inset focus-visible:ring-white focus-visible:ring-offset-0" onClick={() => onOpen(v.address)}>
                 <Avatar className="size-9">
                   {face && <AvatarImage src={face} alt="" className="object-cover" />}
-                  <AvatarFallback className="bg-white/15 text-[13px] text-white">{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-white/15 text-[13px] text-white">{initialOf(name)}</AvatarFallback>
                 </Avatar>
                 <span className="w-full min-w-0 overflow-hidden">
                   <span className="block text-[14px] font-medium truncate">{name}</span>

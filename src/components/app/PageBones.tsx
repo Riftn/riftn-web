@@ -11,12 +11,13 @@
 import { useContext, useEffect, useLayoutEffect, useReducer, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { isCanvasTheme } from '@/lib/canvas-themes';
 import { isFullScreenPlay, routeBonesKey } from '@/lib/page-bones-routes';
 import { PhonePillSkeleton } from './PageSkeletons';
 import '@/styles/skeleton.css';
 
 type Size = 'phone' | 'tablet' | 'desktop' | 'wide';
-type Look = Size | `immersive-${Size}`;
+type Look = Size | `scene-${Size}` | `immersive-${Size}`;
 /** [measured width, height, has phone pill, "x,y,w,h,radius,kind;…"] — x and w in tenths of a percent. */
 type Entry = [number, number, number, string];
 type PageShapes = Record<string, Entry>;
@@ -26,6 +27,10 @@ const FILES: Record<Look, () => Promise<{ default: unknown }>> = {
   tablet: () => import('@/data/page-bones/tablet.json'),
   desktop: () => import('@/data/page-bones/desktop.json'),
   wide: () => import('@/data/page-bones/wide.json'),
+  'scene-phone': () => import('@/data/page-bones/scene-phone.json'),
+  'scene-tablet': () => import('@/data/page-bones/scene-tablet.json'),
+  'scene-desktop': () => import('@/data/page-bones/scene-desktop.json'),
+  'scene-wide': () => import('@/data/page-bones/scene-wide.json'),
   'immersive-phone': () => import('@/data/page-bones/immersive-phone.json'),
   'immersive-tablet': () => import('@/data/page-bones/immersive-tablet.json'),
   'immersive-desktop': () => import('@/data/page-bones/immersive-desktop.json'),
@@ -49,10 +54,14 @@ function subscribeSize(cb: () => void) {
   return () => lists.forEach((l) => l.removeEventListener('change', cb));
 }
 
-/** Immersive lays its pages out its own way; every other theme shares one layout. */
-const lookFor = (size: Size, immersive: boolean): Look => (immersive ? `immersive-${size}` : size);
+/**
+ * Immersive lays its pages out its own way, and a theme with a picture behind
+ * the page sets each section in a glass pane. Every other theme shares one layout.
+ */
+const lookFor = (size: Size, theme: string | undefined): Look =>
+  theme === 'immersive' ? `immersive-${size}` : isCanvasTheme(theme) ? `scene-${size}` : size;
 
-export async function loadBones(look: Look = lookFor(currentSize(), document.documentElement.dataset.theme === 'immersive')): Promise<void> {
+export async function loadBones(look: Look = lookFor(currentSize(), document.documentElement.dataset.theme)): Promise<void> {
   if (loaded.has(look)) return;
   loaded.set(look, (await FILES[look]()).default as PageShapes);
 }
@@ -87,14 +96,15 @@ function Shapes({ page, height, maxWidth, children }: { page: string; height: nu
   return <div data-page-bones={page} aria-hidden="true" className="page-bones" style={{ height, maxWidth, animationDelay }}>{children}</div>;
 }
 
-/** Pages that are a sign-in prompt to a visitor and a different page to a member, where the member's page is not measured. */
-const VISITOR_ONLY = new Set<string>([
-  'agents', 'earnings', 'fraction-earnings', 'week', 'wrapup', 'files', 'live-studio', 'planned', 'command-centre',
-]);
+/**
+ * Pages that are a sign-in prompt to a visitor and, to a member, depend on
+ * what they have made so far: nothing measured once stands for them.
+ */
+const VISITOR_ONLY = new Set<string>(['week', 'wrapup', 'live-studio', 'planned', 'command-centre']);
 
 export function PageBones({ page, fallback: Fallback }: { page: string | null; fallback: ComponentType }) {
   const size = useSyncExternalStore(subscribeSize, currentSize, () => 'desktop' as Size);
-  const look = lookFor(size, useAppTheme().theme === 'immersive');
+  const look = lookFor(size, useAppTheme().theme);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const signedIn = !!useContext(AuthContext)?.isAuthenticated;
   const data = loaded.get(look);
@@ -104,7 +114,8 @@ export function PageBones({ page, fallback: Fallback }: { page: string | null; f
   }, [data, look]);
   if (!page) return <Fallback />;
   if (!data) return null;
-  const entry = (signedIn && data[`${page}@in`]) || (signedIn && VISITOR_ONLY.has(page) ? undefined : data[page]);
+  // A page only members can open has just the one shape.
+  const entry = signedIn && VISITOR_ONLY.has(page) ? undefined : (signedIn && data[`${page}@in`]) || data[page] || data[`${page}@in`];
   if (!entry) return <Fallback />;
   const [width, height, pill, raw] = entry;
   // A page without the side panels centres its content on a screen wider than

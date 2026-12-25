@@ -1,5 +1,6 @@
 /** The small pieces every Careers page shares. */
 import type { ReactNode } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Video } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -18,7 +19,7 @@ export function CompanyLogo({ company }: { company: Pick<Company, 'name' | 'addr
   return (
     <Avatar className="careers-logo">
       <AvatarImage src={src} alt="" className="object-cover" />
-      <AvatarFallback className="careers-logo-letter">{(ours ? 'R' : company.name)[0]?.toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="careers-logo-letter">{initialOf(ours ? 'R' : company.name)}</AvatarFallback>
     </Avatar>
   );
 }

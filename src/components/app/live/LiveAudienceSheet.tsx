@@ -30,7 +30,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import type { LiveAudience, LiveAudienceAccount } from '@/lib/api/dehub/livestream';
 import { profilePath } from '@/lib/profile-path';
 import { LiveAudienceProfileContext } from './live-audience-profile';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 
 const compact = (n: number) => {
   try {
@@ -83,7 +83,7 @@ function Row({ account, meta, right, large, onOpen }: RowProps) {
     >
       <Avatar className={large ? 'h-9 w-9' : 'h-8 w-8'}>
         <AvatarImage src={audienceAvatar(account)} alt={name} />
-        <AvatarFallback className="bg-zinc-700 text-xs font-semibold text-white">{name[0]?.toUpperCase()}</AvatarFallback>
+        <AvatarFallback className="bg-zinc-700 text-xs font-semibold text-white">{initialOf(name)}</AvatarFallback>
       </Avatar>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-baseline gap-1 text-[14px] font-bold" data-live-audience-ink>

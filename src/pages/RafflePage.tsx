@@ -59,7 +59,7 @@ function Reveal({
 
 function SectionHeading({ title, body }: { title: string; body?: string }) {
   return (
-    <div className="max-w-3xl">
+    <div data-scene-pane className="max-w-3xl">
       <h2 className="text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl lg:text-5xl">
         {title}
       </h2>
@@ -219,9 +219,10 @@ export default function RafflePage() {
                 initial={reduceMotion ? false : { opacity: 0, x: -28 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                data-scene-pane
                 className="relative z-10 max-w-2xl"
               >
-                <h1 className="max-w-3xl text-5xl font-semibold leading-[0.96] tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">{_copy("copy.f45afe59e4d8", { defaultValue: "Every draw, settled on-chain." })}</h1>
+                <h1 className="max-w-3xl text-[2.5rem] font-semibold leading-none tracking-[-0.055em] text-white sm:text-6xl lg:text-7xl">{_copy("copy.f45afe59e4d8", { defaultValue: "Every draw, settled on-chain." })}</h1>
                 <p className="mt-6 max-w-xl text-base leading-7 text-zinc-300 sm:text-lg">
                   {t('raffle.heroBody')}
                 </p>
@@ -279,7 +280,7 @@ export default function RafflePage() {
               </Reveal>
               <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                 {steps.map((step, i) => (
-                  <Reveal key={step.title} delay={i * 0.06}>
+                  <Reveal key={i} delay={i * 0.06}>
                     <div className="h-full border-t border-white/10 pt-6">
                       <step.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
                       <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
@@ -334,7 +335,7 @@ export default function RafflePage() {
               </Reveal>
               <div className="mt-12 grid gap-x-8 gap-y-10 lg:grid-cols-3">
                 {fairness.map((item, i) => (
-                  <Reveal key={item.title} delay={i * 0.06}>
+                  <Reveal key={i} delay={i * 0.06}>
                     <div className="h-full border-t border-white/10 pt-6">
                       <item.icon aria-hidden="true" className="h-6 w-6 text-white" strokeWidth={1.6} />
                       <h3 className="mt-5 text-lg font-semibold tracking-[-0.02em] text-white">
@@ -363,7 +364,7 @@ export default function RafflePage() {
               </Reveal>
               <div className="mt-12 grid gap-x-8 gap-y-10 lg:grid-cols-2">
                 {faqItems.map((item, i) => (
-                  <Reveal key={item.question} delay={i * 0.05}>
+                  <Reveal key={i} delay={i * 0.05}>
                     <div className="h-full border-t border-white/10 pt-6">
                       <h3 className="text-base font-semibold tracking-[-0.02em] text-white">
                         {item.question}

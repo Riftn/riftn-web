@@ -28,6 +28,7 @@ import {
   type StreamModerationSettings,
 } from '@/lib/api/dehub/livechat';
 import { getAccountByUsername } from '@/lib/api/dehub/users';
+import { personName, shortWallet } from '@/lib/person-name';
 
 export const myModerationKey = ['my-stream-moderation'] as const;
 
@@ -62,7 +63,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
   );
 }
 
-const nameOf = (p: StreamModerationPerson) => p.displayName || p.username || `${p.address.slice(0, 6)}…${p.address.slice(-4)}`;
+const nameOf = (p: StreamModerationPerson) => personName(p, shortWallet(p.address));
 
 export function ModerationPanel() {
   const { t } = useTranslation();
@@ -164,7 +165,7 @@ export function ModerationPanel() {
   const people = new Map([...data.moderators, ...data.banned].map((p) => [p.address, p]));
   const who = (address: string) => {
     const p = people.get(address);
-    return p ? nameOf(p) : `${address.slice(0, 6)}…${address.slice(-4)}`;
+    return p ? nameOf(p) : shortWallet(address);
   };
 
   return (

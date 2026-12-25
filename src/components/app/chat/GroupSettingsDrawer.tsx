@@ -43,6 +43,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ButtonLoader } from '@/components/app/DeHubLoader';
 import { usePendingAction } from '@/hooks/use-pending-action';
 import { BadgedName } from '@/components/app/BadgedName';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface GroupSettingsDrawerProps {
   open: boolean;
@@ -205,9 +206,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
           </DrawerHeader>
 
           {isLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
-            </div>
+            <PageRowsLoading rows={6} round className="py-3" />
           ) : info ? (
             <div className="space-y-5 overflow-y-auto">
               {/* Group Info / Edit */}

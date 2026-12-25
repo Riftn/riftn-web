@@ -120,8 +120,8 @@ export default function DehubAppPage() {
 
         <h2 className="mt-14 text-xl font-bold">{t("dehubAppPage.faqTitle")}</h2>
         <div className="mt-2 divide-y divide-white/10">
-          {faq.map(({ q, a }) => (
-            <div key={q} className="py-5">
+          {faq.map(({ q, a }, i) => (
+            <div key={i} className="py-5">
               <h3 className="font-semibold">{q}</h3>
               <p className="mt-2 text-sm leading-relaxed text-white/65">{a}</p>
             </div>

@@ -181,7 +181,7 @@ import { trackShare } from '@/lib/analytics';
 import type { ReplyPolicy } from '@/lib/api/dehub/types';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 import { usePostActivity } from '@/hooks/use-post-activity';
 import { PostActivityLine } from '@/components/app/post-activity/PostActivityLine';
 import type { PostActivityLine as PostActivityLineData } from '@/lib/api/dehub/post-activity';
@@ -804,7 +804,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
       >
         <Avatar className="w-8 h-8 cursor-pointer hover:opacity-80 transition-opacity">
           {avatarUrl && <AvatarImage src={avatarUrl} className="object-cover" />}
-          <AvatarFallback className="bg-zinc-700">{comment.username?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+          <AvatarFallback className="bg-zinc-700">{initialOf(comment.username)}</AvatarFallback>
         </Avatar>
       </button>
       <div className="flex-1 min-w-0">

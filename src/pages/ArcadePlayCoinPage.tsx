@@ -29,7 +29,7 @@ import {
   SILLY_UPGRADES, playCoinArtUrl, playCoinMine, playCoinSend, playCoinState, playCoinUpgrade,
   type GamePlayer, type PlayCoinState, type SillyMe, type SillyUpgradeKind,
 } from '@/lib/api/dehub/games';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { buildAvatarUrl } from '@/lib/media-url';
 
@@ -87,7 +87,7 @@ function PlayerAvatar({ player }: { player: GamePlayer }) {
   return (
     <Avatar className="h-7 w-7 shrink-0">
       {player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
-      <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-200">{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-200">{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }

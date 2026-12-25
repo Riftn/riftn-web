@@ -1,4 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { initialOf } from '@/lib/person-name';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { useChatReactors, type ReactorsSource } from './ChatReactorsList';
 
@@ -20,7 +21,7 @@ export function ReactorFaces({ source, size = 20, max = 3 }: { source: ReactorsS
             style={{ width: size, height: size, marginLeft: i ? -size * 0.3 : 0, zIndex: max - i }}
           >
             {src ? <AvatarImage src={src} alt="" /> : null}
-            <AvatarFallback className="bg-zinc-700 text-[9px] font-semibold text-white">{name.replace(/^0x/, '')[0]?.toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-zinc-700 text-[9px] font-semibold text-white">{initialOf(name.replace(/^0x/, ''))}</AvatarFallback>
           </Avatar>
         );
       })}

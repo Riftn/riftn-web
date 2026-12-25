@@ -66,6 +66,7 @@ import {
 } from '@/lib/api/dehub/superpowers';
 
 import { formatCount } from '@/lib/format-count';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 interface SpendPowerDrawerProps {
   /** The power being spent. Null closes the drawer. */
   power: SuperPowerInfo | null;
@@ -351,9 +352,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
 
               <div className="flex flex-col gap-1">
                 {loadingPosts && (
-                  <div className="flex justify-center py-6">
-                    <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-                  </div>
+                  <PageRowsLoading rows={4} className="py-2" />
                 )}
 
                 {!loadingPosts && posts.length === 0 && (
@@ -446,9 +445,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                 })}
               </p>
               {loadingComments && (
-                <div className="flex justify-center py-6">
-                  <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-                </div>
+                <PageRowsLoading rows={4} round className="py-2" />
               )}
               {!loadingComments && (comments?.data ?? []).length === 0 && (
                 <p className="text-[12px] text-zinc-500 px-1 py-4">
@@ -483,9 +480,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
           {home === 'stage' && (
             <div className="flex flex-col gap-1">
               {loadingStages && (
-                <div className="flex justify-center py-6">
-                  <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-                </div>
+                <PageRowsLoading rows={4} className="py-2" />
               )}
               {!loadingStages && (stages ?? []).length === 0 && (
                 <p className="text-[12px] text-zinc-500 px-1 py-4">

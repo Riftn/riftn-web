@@ -104,8 +104,8 @@ export default function LaunchpadPage() {
       </div>
 
       {/* Grid + ticker */}
-      <div data-kit-section className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5">
-        <div>
+      <div data-scene-pane className="flex flex-col gap-5 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1">
           {isLoading
             ? placeholderCoins === 0
               ? <Skeleton className="h-[92px] rounded-2xl border border-white/10" />

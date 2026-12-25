@@ -25,7 +25,7 @@ import { openDmDock } from '@/hooks/use-dm-dock';
 import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { profilePath } from '@/lib/profile-path';
-import { personName, personUsername } from '@/lib/person-name';
+import { personName, personUsername, initialOf } from '@/lib/person-name';
 import { kindMultiples, timesText, type PostKind } from '@/lib/earnings-insights';
 import { getEarningsInsights, setEarningsAlerts, type EarningsInsights, type InsightsPerson, type InsightsSwing } from '@/lib/api/dehub/earnings';
 import { cn } from '@/lib/utils';
@@ -227,7 +227,7 @@ function People({ people }: { people: InsightsPerson[] }) {
                 lead={(
                   <Avatar className="h-10 w-10 shrink-0">
                     {avatar ? <AvatarImage src={avatar} alt="" /> : null}
-                    <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+                    <AvatarFallback>{initialOf(name)}</AvatarFallback>
                   </Avatar>
                 )}
                 title={username ? <Link to={profilePath(username)} className="block truncate text-white">{name}</Link> : <span className="block truncate">{name}</span>}

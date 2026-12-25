@@ -1347,6 +1347,29 @@
       html[data-theme="light"] .bfirst { color: #1a1a1a; }
       html[data-theme="light"] .bfirst-handle { color: #444; }
       html[data-theme="light"] .bfirst-body { color: #2e2e2e; }
+      /* Computers (desktop-kit.css, media-controls.css): films and photos that
+         aren't wide run to the card's edges, up to three quarters of the window
+         high. The card's line is drawn inside it, on glass in most themes. */
+      @media (min-width: 1024px) {
+        .bfirst .bskel-media { max-height: 75svh; }
+        .bfirst .bfirst-image { --cap: 75svh; }
+        .bfirst .bfirst-several { margin-bottom: 0; }
+        .bfirst .bfirst-image:not(.bfirst-edge, .bfirst-several) { justify-content: flex-start; }
+        .bfirst .bfirst-video.bfirst-edge { position: relative; }
+        .bfirst .bfirst-video.bfirst-edge img { position: relative; object-fit: contain; }
+        .bfirst .bfirst-video.bfirst-edge img:not(:last-child) { position: absolute; top: -140px; left: -140px; width: calc(100% + 280px); height: calc(100% + 280px); max-width: none; object-fit: cover; filter: blur(40px) saturate(150%) brightness(.55); }
+        .bfirst-words-text .bfirst-title { font-size: 17px; }
+        .bcomic { width: min(84%, 440px); }
+        .bcomic-wide { width: min(92%, 600px); }
+        html:is([data-theme="light"],[data-theme="minimal"]) .bfirst .bfirst-image:not(.bfirst-several) { width: 100%; margin-left: 0; margin-right: 0; }
+        html[data-theme] .bfirst .bskel-media.bfirst-edge:not(.bfirst-several) { width: calc(100% + 22px); margin-left: -11px; border-radius: 0; }
+        html:is([data-theme="glass"],[data-theme="cosmic"],[data-theme="hazy"],[data-theme="swarms"],[data-theme="lavalamp"],[data-theme="winter"],[data-theme="osaka"],[data-theme="island"],[data-theme="hacker"],[data-theme="horror"]) .bfirst { background: var(--g-pane); border-color: transparent; border-radius: 16px; box-shadow: var(--g-pane-edge); }
+        html:is([data-theme="winter"],[data-theme="system"]:not([data-colourful])) .bfirst { border: 0; }
+        html[data-theme="system"]:not([data-colourful]) .bfirst { box-shadow: inset 0 0 0 1px var(--g-post-line); }
+        html[data-theme="war"] .bfirst { border-color: rgba(79,227,224,.32); }
+        html[data-theme="war"] .bfirst .bskel-media { border-radius: 0; }
+        html[data-theme="jungle"] .bfirst { border-radius: 11px; }
+      }
     </style>
   
   

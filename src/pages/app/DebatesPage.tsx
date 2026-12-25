@@ -361,16 +361,11 @@ export default function DebatesPage() {
               {t('debates.allDebates', { defaultValue: 'All debates' })}
             </button>
           </PageSection>
-        ) : (
+        ) : !empty && !formOpen && !query.isLoading ? (
           <PageSection>
-            <p className="text-[14px] leading-snug opacity-80">
-              {t('debates.intro', { defaultValue: 'Pick a side, or tap someone on the other side to challenge them.' })}
-            </p>
-            {!empty && !formOpen && !query.isLoading ? (
-              <KitButton className="mt-3" onClick={() => openForm()}>{t('debates.startTitle', { defaultValue: 'Start a debate' })}</KitButton>
-            ) : null}
+            <KitButton onClick={() => openForm()}>{t('debates.startTitle', { defaultValue: 'Start a debate' })}</KitButton>
           </PageSection>
-        )}
+        ) : null}
 
         {!single && !empty && formOpen ? form : null}
 

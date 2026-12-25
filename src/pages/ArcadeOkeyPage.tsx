@@ -26,6 +26,7 @@ import {
 } from '@/lib/api/dehub/games';
 import { personHandle } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const PAGE_URL = 'https://riftn.com/arcade/okey';
 const OPEN_POINTS = 101;
@@ -513,10 +514,10 @@ function Lobby({ wallet }: { wallet: string | null }) {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium text-zinc-400">{t('games.okey.rooms', { defaultValue: 'Tables' })}</h2>
-        {isLoading ? <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div> : null}
+        <h2 data-on-scene className="text-sm font-medium text-zinc-400">{t('games.okey.rooms', { defaultValue: 'Tables' })}</h2>
+        {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
         {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => setSearchParams({ table: r.id })} />)}
-        {!isLoading && !tables.length ? <p className="py-4 text-center text-sm text-zinc-500">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
+        {!isLoading && !tables.length ? <p data-scene-pane className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
       </section>
 
       <details className="rounded-2xl bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-400 ring-1 ring-white/[0.06]">

@@ -1,4 +1,5 @@
 import { reportPostEvent } from '@/lib/api/dehub/post-stats';
+import { initialOf } from '@/lib/person-name';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { LiveRipple } from '@/components/app/LiveRipple';
 import { MomentFace } from '@/components/app/stories/MomentFace';
@@ -195,7 +196,7 @@ export function CardHeader({
     <span className="relative flex">
       <Avatar className="w-9 h-9">
         {avatarSrc && <AvatarImage src={avatarSrc} onError={() => setFailedAvatar(picture)} />}
-        <AvatarFallback className="bg-zinc-700 text-white font-medium">{username[0]?.toUpperCase()}</AvatarFallback>
+        <AvatarFallback className="bg-zinc-700 text-white font-medium">{initialOf(username)}</AvatarFallback>
       </Avatar>
       <CoAuthorAvatarBadge users={coAuthors} />
     </span>

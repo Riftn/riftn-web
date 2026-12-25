@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { initialOf } from '@/lib/person-name';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import type { NewPostAuthor } from '@/hooks/use-unified-feed';
@@ -80,7 +81,7 @@ export function NewPostsBead({ count, authors, onShow, filters }: {
                     style={{ width: FACE, height: FACE, marginLeft: i ? -FACE_OVERLAP : 0, zIndex: 3 - i }}
                   >
                     <AvatarImage src={author.avatarUrl} alt="" className="h-full w-full object-cover" />
-                    <AvatarFallback className="text-[10px] font-bold uppercase">{author.name.slice(0, 1)}</AvatarFallback>
+                    <AvatarFallback className="text-[10px] font-bold uppercase">{initialOf(author.name)}</AvatarFallback>
                   </Avatar>
                 ))}
               </span>
