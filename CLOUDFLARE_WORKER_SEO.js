@@ -119,8 +119,8 @@ export function isFilePath(pathname) {
   return FILE_EXTENSION.test(segments[segments.length - 1]);
 }
 
-/** Someone's year, riftn.com/<link>/2026wrapup. Private to them, so never indexed. */
-const YEAR_PAGE = /^\/(?:@|%40)?([a-z0-9_.-]{1,40})\/(2026)wrapup\/?$/i;
+/** Someone's year, riftn.com/<link>/2026wrapup. Private to them, so never indexed. A wallet (42 characters) counts too: the app opens it that way. */
+const YEAR_PAGE = /^\/(?:@|%40)?([a-z0-9_.-]{1,42})\/(2026)wrapup\/?$/i;
 
 /**
  * The SPA shell under a noindex, saying so in both places. index.html carries

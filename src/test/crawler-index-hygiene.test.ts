@@ -768,6 +768,11 @@ describe("someone's year, /<link>/2026wrapup", () => {
     expect(page.robots).toContain('noindex');
     expect(page.body).toContain('<div id="root">');
   });
+  it('opens for a wallet address too, which is how the app asks for it', async () => {
+    const page = await get(`/0x${'a'.repeat(40)}/2026wrapup`, CHROME);
+    expect(page.status).toBe(200);
+    expect(page.body).toContain('<div id="root">');
+  });
   const link = 'Kq7ZtB2mXw9RfHdN4s';
   const shared = (u: URL) => (u.pathname === `/api/post-stats/year/link/${link}` ? Response.json({ result: { address: `0x${'a'.repeat(40)}`, username: 'ada' } }) : undefined);
   it('names nobody for a username, or for a link that is not shared', async () => {
