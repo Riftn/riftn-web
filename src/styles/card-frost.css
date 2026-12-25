@@ -1,0 +1,60 @@
+/* Winter post cards on phones: a ready-made blur of the painting instead of a
+   live one. See lib/card-frost for why. */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='winter'] [data-feed-item][data-frosted] {
+  position: relative;
+  isolation: isolate;
+  background: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* The card's own shape. Out to its border edge, under everything in it. */
+[data-card-frost] {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+  /* Holding the reader's place, the browser looks for something on screen to
+     hold. This stands still however far the page has moved, so holding it would
+     let the posts jump. It must hold the post instead. */
+  overflow-anchor: none;
+  view-timeline: --card-frost block;
+  view-timeline-inset: 0px;
+}
+[data-card-frost='flush'] { inset: 0; }
+/* Moves against the scroll by exactly as much as the card moves with it, so the
+   painting stays where it is on the glass of the phone: a screen above the card
+   as the card comes in at the bottom, a card below as it leaves at the top.
+   Percentages, not container units: the browser follows a card that grows. */
+[data-card-frost] > i {
+  position: absolute;
+  inset: 0;
+  animation: card-frost linear both;
+  animation-timeline: --card-frost;
+  will-change: transform;
+}
+[data-card-frost] > i::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 100lvh;
+  margin-left: -50vw;
+  background: center / cover no-repeat;
+}
+/* The card's tint, sheen and rim, as the live glass wears them. */
+[data-card-frost]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-highlight), color-mix(in srgb, var(--tint-mix) calc(var(--tint-card) * 100%), transparent);
+  box-shadow: var(--glass-edge-flat);
+}
+@keyframes card-frost {
+  from { transform: translateY(-100svh); }
+  to { transform: translateY(100%); }
+}
