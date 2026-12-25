@@ -279,7 +279,7 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   background: linear-gradient(90deg, var(--st-key) var(--st-upload-progress), rgb(127 127 135 / 0.3) var(--st-upload-progress));
 }
 /* The row's first pictures are on their way: every tile is still an empty seat,
-   in its final place, so they all appear at once. */
+   in its final place, so nothing moves when they are drawn in. */
 html [data-story-shelf][data-faces-loading] [data-story-tile][data-activity] [data-st-avatar] { border-color: transparent; object-position: -200px 0; mask: none; }
 [data-story-shelf][data-faces-loading] [data-story-tile][data-activity] :is([data-st-face-tag], [data-st-text]) { visibility: hidden; }
 /* Loading pill: a face and two bars, as wide as the real one. */
@@ -287,6 +287,97 @@ html [data-story-shelf][data-faces-loading] [data-story-tile][data-activity] [da
 [data-story-tile][data-st-loading] [data-st-text] { gap: 6px; }
 [data-story-tile][data-st-loading] [data-st-text] > span { display: block; height: 8px; border-radius: 4px; background: rgb(127 127 135 / 0.2); width: 64px; }
 [data-story-tile][data-st-loading] [data-st-text] > span + span { width: 44px; }
+/* Drawing the row in, once per visit: a brush goes round each ring, the face
+   comes up inside it, the word tag lands last. --st-i is the tile's place; the moving values are
+   registered in index.css. */
+[data-story-tile][data-paint] {
+  --st-at: calc(var(--st-i, 0) * 60ms);
+  --st-face-x: 25px;
+  --st-ringed: calc(var(--st-avatar-size) + 2 * var(--st-ring-spread));
+}
+html [data-story-shelf][data-avatars-only] > [data-story-tile][data-paint] { --st-face-x: 50%; }
+html [data-story-shelf] > [data-story-tile][data-activity][data-paint]:not([data-kind='create']) {
+  background-image: radial-gradient(circle at var(--st-face-x) 50%, var(--st-seat) calc(var(--st-avatar-size) / 2 - 0.5px), transparent calc(var(--st-avatar-size) / 2));
+  animation: st-seat-out 290ms linear calc(var(--st-at) + 170ms) both, st-notch 280ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 470ms) both;
+}
+[data-story-tile][data-paint]::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--st-face-x) - var(--st-ringed) / 2);
+  top: calc(50% - var(--st-ringed) / 2);
+  box-sizing: border-box;
+  width: var(--st-ringed);
+  height: var(--st-ringed);
+  border: var(--st-ring-width) solid var(--tag, var(--st-ring));
+  border-radius: 50%;
+  pointer-events: none;
+  mask: conic-gradient(#000 var(--st-draw), #0000 calc(var(--st-draw) + 1.5deg));
+  animation: st-draw 640ms cubic-bezier(0.45, 0, 0.1, 1) var(--st-at) both;
+}
+[data-story-tile][data-paint]::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--st-face-x) - 1.75px);
+  top: calc(50% - var(--st-ringed) / 2 + var(--st-ring-width) / 2 - 1.75px);
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--tag, var(--st-ring));
+  box-shadow: 0 0 3px var(--tag, var(--st-ring));
+  transform-origin: 50% calc(var(--st-ringed) / 2 - var(--st-ring-width) / 2 + 1.75px);
+  pointer-events: none;
+  animation: st-brush 640ms cubic-bezier(0.45, 0, 0.1, 1) var(--st-at) both, st-brush-ink 640ms linear var(--st-at) both;
+}
+[data-story-tile][data-paint][data-close-friends][data-seen='false']::before { border-color: #22c55e; }
+[data-story-tile][data-paint][data-close-friends][data-seen='false']::after { background: #22c55e; box-shadow: 0 0 3px #22c55e; }
+[data-story-tile][data-paint][data-seen='true']::before,
+[data-story-tile][data-paint][data-seen='true']::after { display: none; }
+html [data-story-shelf] [data-story-tile][data-activity][data-paint][data-paint] [data-st-avatar] {
+  border-color: transparent;
+  animation: st-face 460ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 170ms) both;
+}
+/* The room cut out for the word tag opens as the tag lands. */
+html:not([data-theme='war']) [data-story-shelf][data-avatars-only]:not([data-tags-hidden]) > [data-story-tile][data-activity][data-paint] {
+  --st-cut-half: calc((var(--tag-width, 40px) / 2 - 8px) * var(--st-notch));
+  --st-cut:
+    linear-gradient(#000 0 0) 50% calc(100% - 9px + 9px * var(--st-notch)) / calc(2 * var(--st-cut-half)) calc(18px * var(--st-notch)) no-repeat,
+    radial-gradient(circle at calc(50% - var(--st-cut-half)) calc(100% - 8px), #000 calc(9.5px * var(--st-notch)), #0000 calc(10px * var(--st-notch))),
+    radial-gradient(circle at calc(50% + var(--st-cut-half)) calc(100% - 8px), #000 calc(9.5px * var(--st-notch)), #0000 calc(10px * var(--st-notch)));
+  & [data-st-avatar] { mask: linear-gradient(#000 0 0), var(--st-cut); mask-composite: exclude, add, add; }
+  &::before { mask: conic-gradient(#000 var(--st-draw), #0000 calc(var(--st-draw) + 1.5deg)), var(--st-cut); mask-composite: subtract, add, add; }
+}
+html[data-theme='war'] [data-story-shelf][data-avatars-only]:not([data-tags-hidden]) > [data-story-tile][data-activity][data-paint]::before {
+  mask: conic-gradient(#000 var(--st-draw), #0000 calc(var(--st-draw) + 1.5deg)), linear-gradient(#000 0 0) 50% 100% / calc(var(--tag-width, 40px) + 4px) 18px no-repeat;
+  mask-composite: subtract;
+}
+[data-story-tile][data-paint] [data-st-face-tag] { animation: st-tag 280ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 470ms) both; }
+/* Full pills: the two bars of the empty seat give way to the words. */
+[data-story-tile][data-paint] [data-st-text] > * { animation: st-words 380ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 300ms) both; }
+:is([data-story-shelf][data-faces-loading] [data-story-tile][data-activity], [data-story-tile][data-paint]) [data-st-text] { position: relative; }
+:is([data-story-shelf][data-faces-loading] [data-story-tile][data-activity], [data-story-tile][data-paint]) [data-st-text]::before,
+:is([data-story-shelf][data-faces-loading] [data-story-tile][data-activity], [data-story-tile][data-paint]) [data-st-text]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(50% - 11px);
+  width: 64px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(127 127 135 / 0.2);
+  visibility: visible;
+}
+:is([data-story-shelf][data-faces-loading] [data-story-tile][data-activity], [data-story-tile][data-paint]) [data-st-text]::after { top: calc(50% + 3px); width: 44px; }
+[data-story-tile][data-paint] [data-st-text]::before,
+[data-story-tile][data-paint] [data-st-text]::after { animation: st-bars-out 240ms linear calc(var(--st-at) + 300ms) both; }
+@keyframes st-draw { from { --st-draw: -1.5deg; } to { --st-draw: 360deg; } }
+@keyframes st-seat-out { from { --st-seat: rgb(127 127 135 / 0.25); } to { --st-seat: transparent; } }
+@keyframes st-notch { from { --st-notch: 0; } to { --st-notch: 1; } }
+@keyframes st-brush { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes st-brush-ink { 0%, 100% { opacity: 0; } 9%, 78% { opacity: 1; } }
+@keyframes st-face { from { opacity: 0; transform: scale(0.82); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes st-tag { from { opacity: 0; transform: translateX(-50%) translateY(3px) scale(0.55); } 55% { opacity: 1; } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes st-words { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes st-bars-out { to { opacity: 0; } }
 
 [data-st-glass] {
   background: var(--st-glass);

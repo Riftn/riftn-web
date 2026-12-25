@@ -481,24 +481,60 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   );
 }
 
+/** Tiles drawn in one by one; the rest of a long row is past the edge. */
+const PAINTED_TILES = 12;
+const PAINT_STEP_MS = 60;
+const PAINT_MS = 750;
+let painted = false;
+
+/** The first row of a visit is drawn in: ring, face, then word tag (stories.css). */
+function paintRow(row: HTMLElement) {
+  if (painted) return undefined;
+  painted = true;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+  const tiles = [...row.querySelectorAll<HTMLElement>('[data-story-tile][data-activity]')].slice(0, PAINTED_TILES);
+  tiles.forEach((tile, index) => {
+    tile.style.setProperty('--st-i', String(index));
+    tile.dataset.paint = '';
+  });
+  const done = () => tiles.forEach(tile => {
+    tile.style.removeProperty('--st-i');
+    delete tile.dataset.paint;
+  });
+  const id = window.setTimeout(done, PAINT_MS + PAINT_STEP_MS * tiles.length);
+  return () => { window.clearTimeout(id); done(); };
+}
+
 /**
- * The first faces show in one go. Until the pictures at the front of the row
+ * The first faces start together. Until the pictures at the front of the row
  * are here (or a slow one has had its time) the tiles look like empty seats.
  */
 function useFacesTogether(rowRef: RefObject<HTMLDivElement>, holding: boolean) {
   useLayoutEffect(() => {
     const row = rowRef.current;
     if (holding || !row) return;
-    const waiting = [...row.querySelectorAll<HTMLImageElement>('img[data-st-avatar]')].slice(0, 12).filter(img => !img.complete);
-    if (!waiting.length) return;
+    const waiting = [...row.querySelectorAll<HTMLImageElement>('img[data-st-avatar]')].slice(0, PAINTED_TILES).filter(img => !img.complete);
+    if (!waiting.length) return paintRow(row);
     row.dataset.facesLoading = '';
-    const show = () => { delete row.dataset.facesLoading; };
+    let stopPaint: (() => void) | undefined;
+    let shown = false;
+    const show = () => {
+      if (shown) return;
+      shown = true;
+      delete row.dataset.facesLoading;
+      stopPaint = paintRow(row);
+    };
     const id = window.setTimeout(show, 1200);
     void Promise.all(waiting.map(img => new Promise(done => {
       img.addEventListener('load', done, { once: true });
       img.addEventListener('error', done, { once: true });
     }))).then(show);
-    return () => { window.clearTimeout(id); show(); };
+    return () => {
+      window.clearTimeout(id);
+      shown = true;
+      delete row.dataset.facesLoading;
+      stopPaint?.();
+    };
   }, [rowRef, holding]);
 }
 
