@@ -24,7 +24,10 @@ MOVES = {
     'clap': (['f_claphands_01', 0, 7], ['m_claphands_01', 0, 7], 20), 'cheer': (['f_cheer_04'], ['m_cheer_04'], 15), 'jump': (['f_cheer_05'], ['m_cheer_05'], 15),
     'laugh': (['f_gestic_laugh_low'], ['m_gestic_laugh_low'], 12), 'dance': (['f_dancing_cool', 0, 12], ['m_dancing_cool', 0, 12], 15),
     'walk': (['f_walk_neutral'], ['m_walk_neutral'], 30), 'run': (['f_run_slow_01'], ['m_run_slow_01'], 30),
+    # On a bench: hands in the lap, and leaning back.
+    'sit': (['f_sit_chair_idle_neutral_01', 17, 14], ['m_sit_chair_idle_neutral_01', 11, 14], 8), 'lean': (['f_sit_chair_idle_relaxed_01', 1.5, 14], ['m_sit_chair_idle_relaxed_01', 1.5, 9], 8),
 }
+SEAT = .42  # how far behind their own feet someone sits
 SOFT = 24  # frames over which a take that was cut short is eased back into its start
 KEEP = ['Pelvis', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head'] + [f'{side} {part}' for side in 'LR' for part in
         ('Clavicle', 'UpperArm', 'Forearm', 'Hand', 'Finger0', 'Finger2', 'Finger21', 'Thigh', 'Calf', 'Foot', 'Toe0')]
@@ -74,7 +77,8 @@ def moves(women):
         first, last = 2, int(take.frame_range[1]); cut = long and last - first - SOFT > long * 30
         if cut: first = max(first + SOFT, int(begin * 30)); last = first + int(long * 30)
         count = max(2, round((last - first) / 30 * fps)); frames = [first + (last - first) * i / count for i in range(count)]
-        own, _ = rest(rig); tall = bones['Pelvis'].translation.z / own['Pelvis'].translation.z
+        own, _ = rest(rig)
+        if name not in ('sit', 'lean'): tall = bones['Pelvis'].translation.z / own['Pelvis'].translation.z  # those two rest sitting down
         def seen(f):
             scene.frame_set(int(f), subframe=f % 1); return pose(rig)
         got = [seen(f) for f in frames + [last]]
@@ -87,6 +91,7 @@ def moves(women):
         for i, p in enumerate(got[:-1]):
             root = p['Pelvis'].translation * tall - drift * tall * (i / count)
             if name in ('walk', 'run'): root = Vector((root.x, root.y - (a.y * tall), root.z))
+            if name in ('sit', 'lean'): root.y += SEAT
             # Both skeletons call the same way "along the bone", so a bone points where theirs did.
             turns = {n: rot(p[n]) if n in p else None for n in order}
             for n in order:
@@ -186,11 +191,23 @@ def bareness(clothes, face, name):
     holes, n = nd.label(~like); small = nd.sum(~like, holes, np.arange(n + 1)) < 2500; small[0] = False
     return like | small[holes]
 
+def printed(clothes):
+    """One shirt came with somebody else's cartoon on it. The back of the same shirt covers it, and our own name goes on top."""
+    for left, top, right, low, back in ((446, 536, 608, 700, 170), (546, 780, 628, 868, 330)):
+        cover = np.zeros(clothes.shape[:2], np.float32); cover[top + 9:low - 9, left + 9:right - 9] = 1; cover = nd.gaussian_filter(cover, 4)[top:low, left:right, None]
+        here, other = clothes[top:low, left:right].copy(), clothes[back:back + low - top, left:right]; rim = cover[..., 0] < .3
+        clothes[top:low, left:right] = here * (1 - cover) + (other - np.median(other, axis=(0, 1)) + np.median(here[rim], axis=0)).clip(0, 255) * cover
+    logo = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../public/brand-kit/brand/riftn-logo-white.png')).convert('RGBA'); wide = 136; logo = logo.resize((wide, wide * logo.height // logo.width), Image.LANCZOS)
+    ink = np.asarray(logo).astype(np.float32)[..., 3:] / 255 * .86; y, x = 596, 512 - wide // 2; under = clothes[y:y + logo.height, x:x + wide]
+    clothes[y:y + logo.height, x:x + wide] = under * (1 - ink) + (178 + under * .6) * ink
+    return clothes
+
 def picture(name, code):
     """One tall picture: clothes on top, the head and loose hair below. Where alpha is low on the clothes, they can be dyed."""
     size = 1024; page = Image.new('RGBA', (size, size * 3 // 2), (0, 0, 0, 255))
     got = lambda part: Image.open(f'{SOURCE}/{code}_{part}_color.tga')
     clothes = np.asarray(got('body').convert('RGB').resize((size, size), Image.LANCZOS)).astype(np.float32)
+    if name == 'Male_Adult_09': clothes = printed(clothes)
     face = np.asarray(got('head').convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32)
     mask = Image.fromarray((bareness(clothes, face, name) * 255).astype(np.uint8)).filter(__import__('PIL.ImageFilter', fromlist=['x']).GaussianBlur(2))
     top = Image.fromarray(clothes.astype(np.uint8)).convert('RGBA'); top.putalpha(mask); page.paste(top, (0, 0))

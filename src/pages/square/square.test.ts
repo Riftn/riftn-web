@@ -1,7 +1,7 @@
 import { Quaternion, Vector3 } from 'three';
 import { raise } from './phones';
 import { describe, expect, it } from 'vitest';
-import { ground, heading, loudness, nearest, REACH, settle } from './ground';
+import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { looks, pace, type Way } from './pace';
 import { far, near } from './wire';
@@ -33,6 +33,17 @@ describe('the ground', () => {
     expect(nearest(14, -8, corners).index).toBe(1);
     expect(loudness(2)).toBe(1); expect(loudness(REACH + 3)).toBe(0);
     expect(loudness(12)).toBeGreaterThan(loudness(15));
+  });
+  it('tells a seat on a bench as one spot that everyone is allowed on, and reads it back', () => {
+    const all = seats([[0.752, 17.244, 3.162], [37.617, -15.645, 4.732], [-35.042, -26.743, 7.481]], [...corners, { x: -31, z: -27, s: 1, tint: '#fff' }]), byte = (value: number) => [value & 255, value >> 8];
+    expect(all).toHaveLength(6); // a bench behind a stage is no use
+    for (const seat of all) {
+      const [x, z] = seat.spot, [toX, toZ] = settle(x, z, corners); expect(Math.hypot(toX - x, toZ - z)).toBeLessThan(1e-9);
+      expect(lawn(seat.x, seat.z)).toBeCloseTo(0.16); expect(lawn(x, z)).toBe(0);
+      const [{ pose }] = near(pack(1, 0, ...byte(Math.round((x + 64) * 50)), ...byte(Math.round((z + 64) * 50)), Math.round(seat.face / Math.PI / 2 * 255), 0));
+      expect(seated(all, pose[0], pose[1], pose[2])).toBe(seat);
+    }
+    expect(seated(all, 0, 9, Math.PI)).toBeNull();
   });
   it('turns every corner to the middle', () => { expect(heading({ x: 2.5, z: 0 })).toBe(0); });
 });
