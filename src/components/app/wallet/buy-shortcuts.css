@@ -1,0 +1,27 @@
+.buy-shortcuts {
+  container-type: inline-size;
+}
+
+.buy-shortcuts-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 0.5rem;
+}
+
+.buy-shortcuts-list[data-expanded="true"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@container (min-width: 34rem) {
+  .buy-shortcuts-list {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .buy-shortcuts-list[data-crypto="false"] {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .buy-shortcuts-list[data-expanded="true"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
