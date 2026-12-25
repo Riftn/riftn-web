@@ -1,0 +1,301 @@
+import * as T from 'three';
+import type { Look, Pose } from './wire';
+import { open, picture, pile, unpacker, unzip, type Count } from './files';
+import { FROM, haze, nowhere, thin, type Lights } from './light';
+import { glows, phones, raise } from './phones';
+
+/**
+ * Up to a thousand people in a few dozen draw calls. Their moves are recorded
+ * ahead of time and stored in one small texture, so a person is only a handful
+ * of numbers and the graphics card does the rest.
+ *
+ * public/square/people.bin.gz holds twenty four bodies at four levels of
+ * detail and the moves, public/square/people their clothes and faces, and
+ * far.webp in there everyone from the front and the back for the far levels.
+ * tools/square-people makes both.
+ */
+type Move = 'stand' | 'listen' | 'phone' | 'film' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run';
+/** Where a move starts, how many poses it has, how many a second, and how fast it travels. */
+type Span = [from: number, count: number, rate: number, speed: number];
+type Shaped = { points: [number, number, number]; levels: [number, number, number][] };
+/** Up close the whole body in its clothes, further off one closed skin with its picture painted on. */
+type Body = Shaped & { sex: 0 | 1; far: Shaped };
+/** `wide` is the furthest a joint moves, in metres, and `tall` the same for a corner of a body. */
+type Pack = { joints: number; rows: number; tall: number; wide: number; spans: Record<Move, Span>[]; moves: [number, number]; bodies: Body[] };
+type Someone = {
+  row: number; body: number; x: number; z: number; face: number; toX: number; toZ: number; toFace: number; move: number; speed: number;
+  now: Move; at: number; was: Move; wasAt: number; ease: number; act: Move | null; until: number; roll: number; size: number; hidden: boolean;
+  /** Someone is speaking right in front of them. */
+  watching: boolean;
+};
+
+const MOST = 1024, CELLS = 8, EASE = 0.28;
+const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
+/** What only the reflections look at. */
+export const MIRROR = 2;
+const hash = (n: number) => { n = Math.imul(n ^ n >>> 15, 2246822519); n = Math.imul(n ^ n >>> 13, 3266489917); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+
+export async function loadCrowd(small: boolean, count: Count) {
+  const [reader, data, distant, ...pictures] = await Promise.all([
+    unpacker(), count(unzip('/square/people.bin.gz')), count(picture('/square/people/far.webp')),
+    ...Array.from({ length: 24 }, (_, i) => count(picture(`/square/people/${small ? 's/' : ''}${i < 12 ? 'f' : 'm'}${String(i % 12 + 1).padStart(2, '0')}.webp`))),
+  ]);
+  return { data, distant, pictures, reader };
+}
+
+const stood = (few: boolean) => `
+  uniform sampler2D moves, rows; uniform float tall; attribute vec4 spot, joint, weight; attribute float person;
+  vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(person)), 0); }
+  vec3 spun(vec4 q, vec3 p) { return p + 2. * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
+  void posed(vec2 poses, float part, float share, inout vec3 p, inout vec3 n) {
+    vec3 at = vec3(0.), way = vec3(0.); vec3 from = spot.xyz * tall;
+    for (int i = 0; i < ${few ? 2 : 4}; i++) {
+      float w = weight[i]; if (w <= 0.) continue;
+      int x = int(joint[i]) * 2; vec4 q = texelFetch(moves, ivec2(x, int(poses.x)), 0); vec3 t = texelFetch(moves, ivec2(x + 1, int(poses.x)), 0).xyz;
+      ${few ? '' : `vec4 r = texelFetch(moves, ivec2(x, int(poses.y)), 0); q = mix(q, dot(q, r) < 0. ? -r : r, part); t = mix(t, texelFetch(moves, ivec2(x + 1, int(poses.y)), 0).xyz, part);`}
+      q = normalize(q); at += w * (spun(q, from) + t * tall); way += w * spun(q, normal);
+    }
+    ${few ? 'at /= weight.x + weight.y;' : ''} p += at * share; n += way * share;
+  }
+  vec3 inside = vec3(0.), facing = vec3(0.); float layer = 0., glow = 0.;
+  ${few ? '' : 'uniform vec4 glows[4];'}
+  vec3 standing() {
+    vec4 stand = cell(0), a = cell(1), b = cell(2); layer = b.w;
+    posed(a.xy, a.z, 1. - a.w, inside, facing); ${few ? '' : 'if (a.w > .001) posed(b.xy, b.z, a.w, inside, facing);'}
+    float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); facing = normalize(facing);
+    ${few ? '' : `// The screen in someone's hand lights their face.
+    for (int i = 0; i < 4; i++) if (a.x >= glows[i].x && a.x < glows[i].y) { vec3 to = vec3(-.07, glows[i].zw) - inside; float near = dot(to, to); glow = (1. - a.w) * max(dot(facing, to) / sqrt(near) + .15, 0.) * .042 / (near + .03); }`}
+    facing = turn * facing; return turn * inside * stand.w + vec3(stand.x, 0., stand.y);
+  }`;
+
+function cloth(shared: Record<string, T.IUniform>, few: boolean) {
+  return new T.ShaderMaterial({
+    uniforms: shared, side: T.FrontSide, alphaToCoverage: !few,
+    vertexShader: `${stood(few)} attribute vec2 face;
+      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow;
+      void main() {
+        vec3 at = standing(); vGlow = glow; vec4 l0 = cell(4), l1 = cell(5), l2 = cell(6);
+        vUv = vec3(face, layer); vAt = at; vFacing = facing; vHigh = inside.y; vDye = cell(3);
+        vWarm = l0.rgb; vHolo = l1.rgb; vFrom = vec3(l0.w, l2.w, l1.w); vBeside = l2.xyz;
+        float packed = spot.w * 32767.; vKind = floor(packed / 10000. + .00005); vOpen = (packed - vKind * 10000.) / 9999.;
+        gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
+      }`,
+    fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform vec3 flash;
+      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow; ${haze} ${few ? '' : thin}
+      vec3 turned(vec3 c, float a) { const vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c * o + cross(k, c) * s + k * dot(k, c) * (1. - o), 0.); }
+      void main() {
+        ${few ? '' : 'if (thin(vAt, .75, 1.2)) discard;'}
+        ${few ? `// From further off everyone is one closed skin, painted from two sides.
+        vec4 seen = texture2D(distant, vUv.xy); float known = clamp(seen.a * 2. - 1., 0., 1.); const bool strands = false, body = true; const float solid = 1.;` : `vec4 seen = texture(wear, vUv); float known = clamp(seen.a * 2. - 1., 0., 1.); bool strands = vKind > 1.5, body = vKind < .5;
+        float solid = strands ? clamp((known - .35) / max(fwidth(known), .08) + .5, 0., 1.) : 1.; if (solid < .05) discard;`}
+        float skin = body ? known : strands ? 0. : smoothstep(.06, .2, seen.r - seen.b * .72) * smoothstep(.12, .3, seen.r);
+        vec3 c = body ? mix(turned(seen.rgb, vDye.w) * vDye.rgb, seen.rgb, known) : seen.rgb;
+        // White cloth is never quite white.
+        c *= 1. - .42 * smoothstep(.35, 1., dot(c, vec3(.3, .6, .1)));
+        vec3 n = normalize(vFacing), v = normalize(cameraPosition - vAt); 
+        ${few ? '' : `// Up close the folds painted on the cloth catch the light too.
+        float fold = dot(texture(wear, vUv, 1.6).rgb, vec3(.35, .5, .15)), close = smoothstep(9., 2.5, distance(cameraPosition, vAt)) * (strands ? .5 : mix(1., .3, skin)); vec3 px = dFdx(vAt), py = dFdy(vAt), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1);
+        vec3 slope = sign(det) * (dFdx(fold) * r1 + dFdy(fold) * r2); n = normalize(abs(det) * n - slope * .02 * close);`}
+        float open = mix(.25, 1., vOpen) * mix(.55, 1., smoothstep(0., .9, vHigh)), up = n.y * .5 + .5;
+        // Evening sky from above, warm stone from below.
+        vec3 light = mix(vec3(.13, .1, .1) + vWarm * .13 + vHolo * .12, vec3(.17, .21, .36), up) * open;
+        // Whatever faces you catches a little of the square behind you.
+        light += vec3(.1, .085, .1) * max(dot(n, v), 0.) * open;
+        // Skin lets light creep round and through it, cloth much less.
+        vec3 wrap = mix(vec3(.14), vec3(.5, .28, .2), skin); float a = dot(n, vFrom), b = dot(n, vBeside);
+        light += vWarm * max((a + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.25 + vHolo * max((b + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.35;
+        light += vec3(.11, .15, .27) * max(dot(n, vec3(-.38, .5, -.78)), 0.) * vOpen;
+        light += vec3(.62, .78, 1.15) * vGlow * vOpen;
+        light += flash * (.25 + max(dot(n, ${FROM}), 0.)) * vOpen;
+        vec3 sum = c * light;
+        float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin), edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
+        sum += (vWarm * pow(max(dot(n, normalize(vFrom + v)), 0.), tight) + vHolo * pow(max(dot(n, normalize(vBeside + v)), 0.), tight)) * much * vOpen * (strands ? c * 5. + .25 : vec3(1.));
+        // Light catches the edge of someone standing in front of it.
+        sum += edge * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.)) * (.35 + c);
+        gl_FragColor = vec4(hazy(sum, vAt), solid);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+/** The shape of a person, laid flat on the ground away from the light. The stencil keeps two parts of one shadow from adding up. */
+const shadow = (shared: Record<string, T.IUniform>) => new T.ShaderMaterial({
+  uniforms: shared, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  stencilWrite: true, stencilRef: 1, stencilFunc: T.NotEqualStencilFunc, stencilZPass: T.ReplaceStencilOp,
+  vertexShader: `${stood(true)} varying float vDark;
+    void main() {
+      vec3 at = standing(); vec4 sun = cell(7); float high = max(at.y, 0.), stretch = min(high / max(sun.y - high, .35), 2.6);
+      vDark = sun.w * (1. - .72 * smoothstep(.2, 2.6, high * (1. + stretch * .5))); vec3 flat_ = vec3(at.x + (at.x - sun.x) * stretch, .014, at.z + (at.z - sun.z) * stretch);
+      gl_Position = projectionMatrix * viewMatrix * vec4(flat_, 1.);
+    }`,
+  fragmentShader: 'varying float vDark; void main() { gl_FragColor = vec4(0., 0., .01, vDark); }',
+});
+
+export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant, pictures, reader }: Awaited<ReturnType<typeof loadCrowd>>, light: Lights, { reach, shadows }: { reach: [number, number, number]; shadows: number }) {
+  const { head: pack, part } = open<Pack>(data);
+
+  // Joint by joint in the file, pose by pose on the graphics card.
+  const lines = pack.rows + pack.spans.reduce((sum, { stand }) => sum + stand[1], 0);
+  const told = new Int16Array(pack.rows * pack.joints * 8), poses = new Float32Array(lines * pack.joints * 8), half = new Uint16Array(poses.length);
+  reader.decodeVertexBuffer(new Uint8Array(told.buffer), pack.rows * pack.joints, 16, part(pack.moves));
+  for (let j = 0; j < pack.joints; j++) for (let r = 0; r < pack.rows; r++) for (let k = 0; k < 8; k++) poses[(r * pack.joints + j) * 8 + k] = told[(j * pack.rows + r) * 8 + k] / 32760 * (k < 4 ? 1 : pack.wide / pack.tall);
+  pack.spans.forEach((spans, sex) => { spans.film = raise(poses, pack.joints, pack.tall, sex as 0 | 1, spans.stand, spans.phone, pack.rows + (sex ? pack.spans[0].stand[1] : 0)); });
+  for (let i = 0; i < half.length; i++) half[i] = T.DataUtils.toHalfFloat(poses[i]);
+  const moves = new T.DataTexture(half, pack.joints * 2, lines, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
+
+  const wear = pile(renderer, pictures, { color: true });
+  const drawing = new T.Texture(distant as unknown as HTMLImageElement); Object.assign(drawing, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: 2, needsUpdate: true });
+  const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
+  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: drawing }, tall: { value: pack.tall }, flash: light.flash, glows: { value: glows(pack.spans) } };
+  const near = cloth(shared, false), away = cloth(shared, true), cast = shadow(shared);
+  const drawn = (geometry: T.BufferGeometry, index: T.BufferAttribute, material: T.Material, order = 0) => {
+    const each = new T.InstancedBufferGeometry(); each.setIndex(index);
+    for (const [name, attribute] of Object.entries(geometry.attributes)) each.setAttribute(name, attribute);
+    const person = new T.InstancedBufferAttribute(new Float32Array(MOST), 1).setUsage(T.DynamicDrawUsage) as T.InstancedBufferAttribute;
+    each.setAttribute('person', person); each.instanceCount = 0;
+    const mesh = new T.Mesh(each, material); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = order; scene.add(mesh);
+    return { mesh, each, person, count: 0 };
+  };
+  const shaped = ({ points: [offset, length, count], levels }: Shaped) => {
+    const raw = new ArrayBuffer(count * 24); reader.decodeVertexBuffer(new Uint8Array(raw), count, 24, part([offset, length]));
+    const page = <A extends T.TypedArray>(array: A, stride: number) => new T.InterleavedBuffer(array, stride);
+    const shorts = page(new Int16Array(raw), 12), signed = page(new Int8Array(raw), 24), plain = page(new Uint8Array(raw), 24), wide = page(new Uint16Array(raw), 12), geometry = new T.BufferGeometry();
+    const spot = new T.InterleavedBufferAttribute(shorts, 4, 0, true);
+    geometry.setAttribute('position', spot); geometry.setAttribute('spot', spot); geometry.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 8, true));
+    geometry.setAttribute('joint', new T.InterleavedBufferAttribute(plain, 4, 12)); geometry.setAttribute('weight', new T.InterleavedBufferAttribute(plain, 4, 16, true));
+    geometry.setAttribute('face', new T.InterleavedBufferAttribute(wide, 2, 10, true));
+    const indexes = levels.map(([at, long, size]) => { const index = new Uint32Array(size); reader.decodeIndexBuffer(new Uint8Array(index.buffer), size, 4, part([at, long])); return new T.BufferAttribute(new Uint16Array(index), 1); });
+    return { geometry, indexes };
+  };
+  const bodies = pack.bodies.map(({ sex, far, ...close }) => {
+    const { geometry, indexes } = shaped(close), whole = shaped(far);
+    const made = [...indexes.map(index => drawn(geometry, index, near)), ...whole.indexes.map(index => drawn(whole.geometry, index, away))];
+    const flat = drawn(whole.geometry, whole.indexes[0], cast, 2), twin = drawn(whole.geometry, whole.indexes[1], away);
+    twin.mesh.layers.set(MIRROR);
+    return { sex, made, flat, twin };
+  });
+  const screens = phones(scene, shared, 256); screens.mesh.layers.enable(MIRROR);
+  const every = bodies.flatMap(({ made, flat, twin }) => [...made, flat, twin]);
+
+  // The dark patch right under someone's feet, whatever the light.
+  const blot = document.createElement('canvas'); blot.width = blot.height = 64;
+  const ink = blot.getContext('2d')!, fade = ink.createRadialGradient(32, 32, 2, 32, 32, 32);
+  fade.addColorStop(0, '#000f'); fade.addColorStop(0.45, '#0009'); fade.addColorStop(1, '#0000'); ink.fillStyle = fade; ink.fillRect(0, 0, 64, 64);
+  const shade = new T.InstancedMesh(new T.PlaneGeometry(0.95, 0.95).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(blot), transparent: true, depthWrite: false, fog: false }), MOST);
+  shade.frustumCulled = false; shade.renderOrder = 1; shade.count = 0; shade.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(shade);
+
+  const people = new Map<number, Someone>(), free = Array.from({ length: MOST }, (_, i) => MOST - 1 - i);
+  const color = new T.Color();
+  const dress = (someone: Someone, look: Look) => {
+    someone.body = (look[0] * 16 + look[1]) % bodies.length;
+    // The same clothes come in many colours, so two people in one coat still differ.
+    const seed = look.reduce((sum, value) => Math.imul(sum, 31) + value | 0, 7), kind = hash(seed), pale = 0.72 + hash(seed + 1) * 0.4;
+    color.setHSL(hash(seed + 2), 0.22 * hash(seed + 3), 0.5).multiplyScalar(pale * 1.9);
+    cells.set(kind < 0.4 ? [pale, pale, pale, 0] : [color.r, color.g, color.b, (hash(seed + 4) - 0.5) * (kind < 0.7 ? 1.2 : 6.2)], (someone.row * CELLS + 3) * 4);
+  };
+  const camera = new T.Vector3(), frustum = new T.Frustum(), lens = new T.Matrix4(), ball = new T.Sphere(new T.Vector3(), 1.2), place = new T.Matrix4(), lit = nowhere();
+  /** The two poses a move is between, and how far. */
+  const poseAt = (o: number, [from, count, rate]: Span, at: number) => {
+    const f = at * rate % count, f0 = Math.floor(f);
+    cells[o] = from + f0; cells[o + 1] = from + (f0 + 1) % count; cells[o + 2] = f - f0;
+  };
+
+  return {
+    people,
+    add(n: number, look: Look, [x, z, face, move]: Pose) {
+      const known = people.get(n);
+      if (known) { dress(known, look); return; }
+      const row = free.pop();
+      if (row === undefined) return;
+      const roll = hash(n + 11);
+      const someone: Someone = {
+        row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, now: 'stand', at: roll * 60, was: 'stand', wasAt: 0, ease: 1,
+        act: null, until: 0, roll, size: 0.95 + hash(n + 5) * 0.1, hidden: false, watching: false,
+      };
+      people.set(n, someone); dress(someone, look);
+    },
+    remove(n: number) {
+      const someone = people.get(n);
+      if (someone) { free.push(someone.row); people.delete(n); }
+    },
+    clear() { for (const { row } of people.values()) free.push(row); people.clear(); },
+    /** Where they are heading. They walk there rather than jump, unless it is far. */
+    move(n: number, [x, z, face, move]: Pose, now = false) {
+      const someone = people.get(n);
+      if (!someone) return;
+      Object.assign(someone, { toX: x, toZ: z, toFace: face, move });
+      if (!now && Math.hypot(x - someone.x, z - someone.z) > 14) Object.assign(someone, { x, z, face });
+    },
+    /** A rough place, for someone too far away to be told exactly. */
+    drift(n: number, x: number, z: number) {
+      const someone = people.get(n);
+      if (!someone || Math.hypot(x - someone.toX, z - someone.toZ) < 0.6) return;
+      someone.toFace = Math.atan2(x - someone.x, z - someone.z);
+      someone.toX = x; someone.toZ = z; someone.move = 0;
+    },
+    emote(n: number, emote: number) {
+      const someone = people.get(n);
+      if (!someone) return;
+      someone.act = acts[emote - 1] ?? 'wave';
+      const [, count, rate] = pack.spans[bodies[someone.body].sex][someone.act]; someone.until = Math.min(count / rate - EASE, 6.5);
+      if (someone.now === someone.act) someone.at = 0;
+    },
+    hide(n: number, hidden: boolean) {
+      const someone = people.get(n);
+      if (someone) someone.hidden = hidden;
+    },
+    /** Moves everyone on, and picks who is drawn and how finely from where you stand. */
+    step(clock: number, dt: number, eye: T.PerspectiveCamera, me: number) {
+      eye.updateMatrixWorld(); camera.setFromMatrixPosition(eye.matrixWorld);
+      frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
+      for (const mesh of every) mesh.count = 0;
+      shade.count = 0; screens.clear();
+      const follow = 1 - Math.exp(-9 * dt), zoom = eye.projectionMatrix.elements[5] / 1.8;
+      for (const [n, someone] of people) {
+        const dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
+        const quick = away / Math.max(dt, 0.001) * follow, most = 7, share = n === me ? 1 : quick > most ? most * dt / away : follow;
+        someone.x += dx * share; someone.z += dz * share;
+        someone.speed += (away * share / Math.max(dt, 0.001) - someone.speed) * (1 - Math.exp(-8 * dt));
+        const turn = Math.atan2(Math.sin(someone.toFace - someone.face), Math.cos(someone.toFace - someone.face));
+        someone.face += turn * (1 - Math.exp(-11 * dt));
+
+        const { sex, made, flat, twin } = bodies[someone.body], spans = pack.spans[sex], mood = hash(Math.floor(clock / 23 + someone.roll * 9) * 7919 + someone.row);
+        const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (n === me ? 'stand' : mood < 0.4 ? 'stand' : mood < 0.72 ? 'listen' : mood < 0.92 ? (someone.watching ? 'film' : 'listen') : 'phone');
+        if (moving) someone.act = null;
+        if (next !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.now = next; someone.at = next === someone.act ? 0 : next === 'walk' || next === 'run' ? 0 : someone.roll * 40; someone.ease = 0; }
+        const pace = moving ? Math.max(0.7, someone.speed / spans[next][3] / someone.size) : 0.92 + someone.roll * 0.16;
+        someone.at += dt * pace; someone.wasAt += dt; someone.ease = Math.min(1, someone.ease + dt / EASE);
+        if (someone.act && someone.now === someone.act && someone.at > someone.until) someone.act = null;
+        if (someone.hidden) continue;
+        ball.center.set(someone.x, 0.9, someone.z);
+        const distance = ball.center.distanceTo(camera), far = distance / zoom, seen = frustum.intersectsSphere(ball);
+        // Nobody stands inside the camera. Someone just out of view can still throw a shadow into it.
+        if (distance < 0.8 || !seen && distance > 9) continue;
+        const o = someone.row * CELLS * 4, smooth = 1 - (1 - someone.ease) ** 2 * (1 + 2 * someone.ease);
+        cells[o] = someone.x; cells[o + 1] = someone.z; cells[o + 2] = someone.face; cells[o + 3] = someone.size;
+        poseAt(o + 4, spans[someone.now], someone.at); cells[o + 7] = 1 - smooth;
+        if (smooth < 1) poseAt(o + 8, spans[someone.was], someone.wasAt);
+        cells[o + 11] = someone.body;
+        light.at(someone.x, someone.z, lit);
+        someone.watching = lit.holo.r + lit.holo.g + lit.holo.b > 0.5 && lit.beside.x * Math.sin(someone.face) + lit.beside.z * Math.cos(someone.face) > 0.5;
+        cells[o + 16] = lit.warm.r; cells[o + 17] = lit.warm.g; cells[o + 18] = lit.warm.b; cells[o + 19] = lit.from.x;
+        cells[o + 20] = lit.holo.r; cells[o + 21] = lit.holo.g; cells[o + 22] = lit.holo.b; cells[o + 23] = lit.from.z;
+        cells[o + 24] = lit.beside.x; cells[o + 25] = lit.beside.y; cells[o + 26] = lit.beside.z; cells[o + 27] = lit.from.y;
+        cells[o + 28] = lit.caster.x; cells[o + 29] = lit.caster.y; cells[o + 30] = lit.caster.z; cells[o + 31] = lit.dark * Math.min(1, Math.max(0, (shadows - far) / 6));
+        const show = (level: { person: T.InstancedBufferAttribute; count: number }) => { level.person.array[level.count++] = someone.row; };
+        if (seen) show(made[n === me || far < reach[0] ? 0 : far < reach[1] ? 1 : far < reach[2] ? 2 : 3]);
+        if (far < shadows) { show(flat); show(twin); }
+        if (seen && far < 45 && (someone.now === 'film' || someone.now === 'phone')) screens.show(someone.row, sex, someone.now === 'film', smooth);
+        if (seen) { place.makeTranslation(someone.x, 0.012, someone.z); shade.setMatrixAt(shade.count++, place); }
+      }
+      for (const { mesh, each, person, count } of every) {
+        mesh.visible = count > 0; each.instanceCount = count;
+        if (count) { person.clearUpdateRanges(); person.addUpdateRange(0, count); person.needsUpdate = true; }
+      }
+      rows.needsUpdate = true; screens.done();
+      shade.instanceMatrix.clearUpdateRanges(); shade.instanceMatrix.addUpdateRange(0, shade.count * 16); shade.instanceMatrix.needsUpdate = true;
+    },
+    dispose() { for (const texture of [moves, wear, drawing, rows]) texture.dispose(); },
+  };
+}

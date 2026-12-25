@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Riftn post screenshot</title>
+</head>
+<body>
+<script type="module">
+// The app draws a post's picture with this page, out of sight. It asks with
+// window.riftnShot({ id, tokenId, commentId, theme, showPost, labels }) and
+// gets the finished PNG back as text.
+import { loadShot, drawShot } from './engine.js?v=1';
+const tell = (message) => { try { window.ReactNativeWebView?.postMessage(JSON.stringify({ source: 'post-shot', ...message })); } catch { /* not in the app */ } };
+const loaded = new Map();
+window.riftnShot = async (ask) => {
+  const key = `${ask.tokenId}:${ask.commentId || ''}`;
+  try {
+    if (!loaded.has(key)) loaded.set(key, loadShot(ask.tokenId, ask.commentId).catch((error) => { loaded.delete(key); throw error; }));
+    const canvas = await drawShot(await loaded.get(key), ask);
+    const png = canvas.toDataURL('image/png');
+    if (png.length < 200) throw Object.assign(new Error('Empty picture'), { reason: 'long' });
+    tell({ type: 'done', id: ask.id, png, width: canvas.width, height: canvas.height });
+  } catch (error) {
+    tell({ type: 'failed', id: ask.id, reason: error?.reason || 'unavailable' });
+  }
+};
+tell({ type: 'ready' });
+</script>
+</body>
+</html>
