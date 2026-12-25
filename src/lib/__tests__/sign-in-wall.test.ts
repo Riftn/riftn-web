@@ -19,4 +19,21 @@ describe('sign-in wall', () => {
     window.removeEventListener(SIGN_IN_WALL_EVENT, seen);
     expect(seen).toHaveBeenCalledTimes(1);
   });
+
+  it('waits for the reader to reach the end of the page', () => {
+    const seen = vi.fn();
+    const height = vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(9000);
+    window.addEventListener(SIGN_IN_WALL_EVENT, seen);
+    window.scrollY = 2000;
+    noteSignInWall({ result: [], signInRequired: true });
+    window.dispatchEvent(new Event('scroll'));
+    expect(seen).not.toHaveBeenCalled();
+    window.scrollY = 9000 - window.innerHeight;
+    window.dispatchEvent(new Event('scroll'));
+    window.dispatchEvent(new Event('scroll'));
+    window.removeEventListener(SIGN_IN_WALL_EVENT, seen);
+    window.scrollY = 0;
+    height.mockRestore();
+    expect(seen).toHaveBeenCalledTimes(1);
+  });
 });

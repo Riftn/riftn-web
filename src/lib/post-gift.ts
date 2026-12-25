@@ -16,7 +16,7 @@ const PIECE: Partial<Record<GiftTierKey, string>> = {
 };
 
 /** A gift on its own, on a clear background. */
-export const giftPicture = (key: GiftTierKey): string => (PIECE[key] ? `/gift-show/art/${PIECE[key]}.webp?v=2` : `/gift-show/small/${key}.webp?v=2`);
+export const giftPicture = (key: GiftTierKey): string => (PIECE[key] ? `/gift-show/art/${PIECE[key]}.webp?v=3` : `/gift-show/small/${key}.webp?v=3`);
 
 const STORE = 'riftn.postGifts';
 const MOST_KEPT = 300;

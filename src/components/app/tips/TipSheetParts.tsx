@@ -18,10 +18,11 @@ import { KitButton } from '@/components/app/page-kit/PageKit';
 import { ButtonLoader } from '@/components/app/DeHubLoader';
 import type { GiftTier } from '@/lib/live/gift-tiers';
 import { tipKeyPlace } from './tip-key-place';
+import { GiftAlive } from './GiftAlive';
 
 /** Each gift cut out whole on nothing, drawn from the same art the gift plays with. */
 /** Bump when a picture in /gift-show/clear changes, so nobody keeps the old one. */
-const giftArt = (key: string) => `/gift-show/clear/${key}.webp?v=2`;
+const giftArt = (key: string) => `/gift-show/clear/${key}.webp?v=3`;
 
 /** Their picture, or the letter tile every list of people draws for them. */
 export function TipFace({ name, address, avatarUrl, className }: { name?: string; address?: string; avatarUrl?: string | null; className?: string }) {
@@ -250,18 +251,20 @@ export function TipAmountShown({ value, unit, note, warn }: { value: ReactNode; 
 }
 
 /** One gift, whole and on a clear background, with what it costs under it. */
-export function TipGiftPicture({ tierKey, amount, coin, size = 'tile', className }: {
+export function TipGiftPicture({ tierKey, amount, coin, size = 'tile', order, className }: {
   tierKey: string;
   amount: ReactNode;
   /** The picture of what is paid. */
   coin: string;
   size?: 'tile' | 'large';
+  /** Where it sits among the others. */
+  order?: number;
   className?: string;
 }) {
   const large = size === 'large';
   return (
     <span className={cn('flex flex-col items-center', className)}>
-      <img src={giftArt(tierKey)} alt="" draggable={false} className="aspect-square w-full object-contain" />
+      <GiftAlive tierKey={tierKey} src={giftArt(tierKey)} order={order} large={large} />
       <span
         data-gift-cost
         className={cn(
@@ -306,7 +309,7 @@ export function TipGiftGrid({ tiers, selected, onPick, nameOf, priceOf, coin, la
               on ? 'bg-white/[0.12]' : '[@media(hover:hover)]:hover:bg-white/[0.06]',
             )}
           >
-            <TipGiftPicture tierKey={tier.key} amount={price} coin={coin} />
+            <TipGiftPicture tierKey={tier.key} amount={price} coin={coin} order={i} />
           </button>
         );
       })}

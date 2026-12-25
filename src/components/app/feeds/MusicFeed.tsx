@@ -1,3 +1,4 @@
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceMusicArtists } from './spaceMusicArtists';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
@@ -307,8 +308,6 @@ function AllSection({
 
 // Music Videos Section - Full list with infinite scroll
 function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddress: string | null; viewMode?: FeedViewMode }) {
-  const loadMoreRef = useRef<HTMLDivElement>(null);
-  const isFetchingRef = useRef(false);
   
   const {
     data,
@@ -347,27 +346,7 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
     );
   }, [data, publicPost]);
 
-  // Infinite scroll observer
-  useEffect(() => {
-    const el = loadMoreRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry.isIntersecting && hasNextPage && !isFetchingRef.current) {
-          isFetchingRef.current = true;
-          fetchNextPage().finally(() => {
-            isFetchingRef.current = false;
-          });
-        }
-      },
-      { rootMargin: '200px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, fetchNextPage]);
+  const loadMoreRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 200 });
 
   if (isLoading) {
     return (

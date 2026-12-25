@@ -13,7 +13,7 @@
  */
 
 /** Bump when a picture in ./small changes. */
-const ART_V = 2;
+const ART_V = 3;
 const COLOUR = {
   rose: '#ff2f55', wave: '#39b2ff', star: '#ffc93a', maple: '#ff6a22', earth: '#45b0ff',
   planet: '#b07bff', clover: '#35e07a', posy: '#ff6ba4', rocket: '#ff9a3c',
@@ -27,7 +27,7 @@ const BIG = {
 };
 const colourOf = (key) => COLOUR[key] ?? BIG[key]?.[1];
 /** The picture of a gift on its own, on a clear background, from this folder. */
-export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=2` : null);
+export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=3` : null);
 /** How far each one swings on the way up, how often, and the rocket's quick climb. */
 const PATH = { rocket: { sway: 5, swings: 0.8, fast: true }, maple: { sway: 24, swings: 1.3 }, wave: { sway: 15, swings: 1.5 }, posy: { sway: 20, swings: 1.7 } };
 /**

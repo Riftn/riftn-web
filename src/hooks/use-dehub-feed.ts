@@ -9,6 +9,7 @@
 
 import { useMemo } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
+import { grownPage } from '@/lib/grown-page';
 import { mergeLiveCounts } from '@/lib/live-counts';
 import { displayPostTitle } from '@/lib/post-caption';
 import {
@@ -524,11 +525,12 @@ export function useDeHubFeed(options: UseDeHubFeedOptions = {}) {
     // previous account) is served to the next signer-in for up to gcTime.
     queryKey: ['dehub-feed', { ...searchParams, status }, getFeedViewer()],
     queryFn: async ({ pageParam = 0 }) => {
+      const asked = grownPage(pageParam + 1, searchParams.unit || 15);
       const response = await searchNFTs({
         ...searchParams,
         status,
-        page: pageParam,
-        unit: searchParams.unit || 15,
+        page: asked.page - 1,
+        unit: asked.limit,
       });
 
       // Handle both response formats: { result: [...] } or { data: [...] }
@@ -538,14 +540,12 @@ export function useDeHubFeed(options: UseDeHubFeedOptions = {}) {
       // Filter out blocked creators and blocked posts
       const data = rawData.filter((nft: DeHubNFT) => !isBlockedCreator(nft, blockedAddresses) && !isBlockedPost(nft));
 
-      const unit = searchParams.unit || 15;
-
       return {
         data,
         page: pageParam,
-        has_more: rawData.length >= unit, // Use raw length to determine pagination
+        has_more: rawData.length >= asked.limit, // Use raw length to determine pagination
         total: response.total || data.length,
-        unit,
+        unit: asked.limit,
       };
     },
     getNextPageParam: (lastPage) => {

@@ -1,4 +1,5 @@
 import { CardFrost } from '@/components/app/feeds/CardFrost';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
@@ -64,65 +65,6 @@ const RANDOM_PREFETCH_PAGES = 5;
 // the user is already looking at what they asked for.
 const MOUNT_INITIAL = 3;
 const MOUNT_STEP = 4;
-
-/**
- * Infinite-scroll sentinel observer, one per caller.
- *
- * The collage and the scroll view are both mounted once the feed has been
- * opened, so they cannot share an observer — the second sentinel to render
- * would take it and leave the first view unable to page.
- */
-function useInfiniteLoaderRef(
-  hasNextPage: boolean | undefined,
-  fetchNextPage: () => Promise<unknown>,
-  isFetchingRef: React.MutableRefObject<boolean>,
-  pageCount: number,
-): React.RefCallback<HTMLDivElement> {
-  // Read through refs so the callback identity never changes: a new identity
-  // would detach and re-attach the observer on every render of the feed.
-  const hasNextPageRef = useRef(hasNextPage);
-  hasNextPageRef.current = hasNextPage;
-  const fetchNextPageRef = useRef(fetchNextPage);
-  fetchNextPageRef.current = fetchNextPage;
-
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const nodeRef = useRef<HTMLDivElement | null>(null);
-
-  // The observer only reports changes. When a page lands and the grid is still
-  // too short to push the sentinel out of view (twelve tiles on a phone), it
-  // never leaves and so never "enters" again, and paging stops for good.
-  // Re-observing after each page makes it report where the sentinel is now.
-  useEffect(() => {
-    const observer = observerRef.current;
-    const node = nodeRef.current;
-    if (!observer || !node || !hasNextPage) return;
-    observer.unobserve(node);
-    observer.observe(node);
-  }, [pageCount, hasNextPage]);
-
-  return useCallback((node: HTMLDivElement | null) => {
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-      observerRef.current = null;
-    }
-    nodeRef.current = node;
-    if (!node) return;
-
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && hasNextPageRef.current && !isFetchingRef.current) {
-          isFetchingRef.current = true;
-          fetchNextPageRef.current().finally(() => {
-            isFetchingRef.current = false;
-          });
-        }
-      },
-      { threshold: 0.1, rootMargin: '400px' },
-    );
-
-    observerRef.current.observe(node);
-  }, [isFetchingRef]);
-}
 
 // ============================================================================
 // TYPES
@@ -629,9 +571,11 @@ export function ImagesFeed({
     onPostSelected?.(postId);
   };
 
-  const pageCount = (useUnifiedSource ? unifiedData?.pages.length : apiData?.pages.length) ?? 0;
-  const collageLoaderRef = useInfiniteLoaderRef(hasNextPage, fetchNextPage, isFetchingRef, pageCount);
-  const feedLoaderRef = useInfiniteLoaderRef(hasNextPage, fetchNextPage, isFetchingRef, pageCount);
+  // One each: the collage and the scroll view both stay mounted once the feed
+  // has been opened, so one shared ref would leave the first unable to page.
+  const nextPage = { hasNextPage, isFetchingNextPage, fetchNextPage, near: 400, busyRef: isFetchingRef };
+  const collageLoaderRef = useNextPageAhead(nextPage);
+  const feedLoaderRef = useNextPageAhead(nextPage);
 
   // Only animate after first render (when switching views)
   const shouldAnimate = hasAnimated.current;

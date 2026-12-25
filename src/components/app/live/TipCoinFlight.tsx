@@ -163,7 +163,7 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
           {small ? (
             <p className="flex h-7 items-center gap-1.5 text-[13px] leading-4">
               <span className="min-w-0 truncate font-semibold">{item.username ? `${item.username} · ` : ''}{gift}</span>
-              <img src={`/gift-show/small/${item.tier.key}.webp?v=2`} alt="" className="h-7 w-7 shrink-0" />
+              <img src={`/gift-show/small/${item.tier.key}.webp?v=3`} alt="" className="h-7 w-7 shrink-0" />
               <span className="shrink-0 font-extrabold tabular-nums">{item.amount.toLocaleString()}</span>
             </p>
           ) : (
