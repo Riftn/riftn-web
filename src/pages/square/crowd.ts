@@ -37,7 +37,9 @@ type Someone = {
   toward: number; heed: number;
 };
 
-const MOST = 1024, CELLS = 8, EASE = 0.28, SETTLE = 0.8;
+/** As they are, washed out, black, charcoal, grey, sand, brown, navy, olive: a tint, and how much of their own colour goes first. */
+const LEGS: [number[], number][] = [[[1, 1, 1], 0], [[1, 1, 1], 0], [[1.3, 1.3, 1.3], 0.35], [[0.32, 0.32, 0.35], 0.9], [[0.5, 0.5, 0.54], 0.9], [[1.05, 1.05, 1.08], 0.9], [[1.7, 1.36, 0.95], 0.95], [[0.85, 0.58, 0.4], 0.9], [[0.4, 0.5, 0.85], 0.8], [[0.72, 0.76, 0.5], 0.9]];
+const MOST = 1024, CELLS = 9, EASE = 0.28, SETTLE = 0.8;
 /** The ways people stand about, each up to its share of the crowd. Whoever is left films or reads their phone. */
 const REST: [Move, number][] = [['stand', 0.2], ['listen', 0.4], ['ease', 0.56], ['fold', 0.68], ['hips', 0.77]];
 const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
@@ -87,28 +89,30 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
   return new T.ShaderMaterial({
     uniforms: shared, side: T.FrontSide, alphaToCoverage: !few,
     vertexShader: `${stood(few)} ${wave} attribute vec2 face;
-      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside, vSaid; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow;
+      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside, vSaid; varying vec4 vDye, vLegs; varying float vKind, vOpen, vHigh, vGlow;
       void main() {
         vec3 at = standing(); vGlow = glow; vec4 l0 = cell(4), l1 = cell(5), l2 = cell(6);
-        vUv = vec3(face, layer); vAt = at; vFacing = facing; vHigh = inside.y; vDye = cell(3);
+        vUv = vec3(face, layer); vAt = at; vFacing = facing; vHigh = inside.y; vDye = cell(3); vLegs = cell(8);
         vWarm = l0.rgb; vHolo = l1.rgb; vFrom = vec3(l0.w, l2.w, l1.w); vBeside = l2.xyz;
         // A voice runs over the stones and lights whoever it passes, from below.
         float said_ = wave(distance(at.xz, speaker.xy) / speaker.z).x; vSaid = spoken.rgb * said_ * sqrt(said_) * exp(-inside.y * 1.5);
-        float packed = spot.w * 32767.; vKind = floor(packed / 10000. + .00005); vOpen = (packed - vKind * 10000.) / 9999.;
+        float packed = spot.w * 32767.; vKind = floor(packed / 6000. + .00005); vOpen = (packed - vKind * 6000.) / 5999.;
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform vec3 flash;
-      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside, vSaid; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow; ${haze} ${few ? '' : thin}
+      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside, vSaid; varying vec4 vDye, vLegs; varying float vKind, vOpen, vHigh, vGlow; ${haze} ${few ? '' : thin}
       vec3 turned(vec3 c, float a) { const vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c * o + cross(k, c) * s + k * dot(k, c) * (1. - o), 0.); }
       void main() {
         ${few ? '' : 'if (thin(vAt, .75, 1.2)) discard;'}
         ${few ? `// From further off everyone is one closed skin, painted from two sides.
-        vec4 seen = texture2D(distant, vUv.xy); float known = clamp(seen.a * 2. - 1., 0., 1.); const bool strands = false, body = true; const float solid = 1.;` : `vec4 seen = texture(wear, vUv); float known = clamp(seen.a * 2. - 1., 0., 1.); bool strands = vKind > 1.5, body = vKind < .5;
+        vec4 seen = texture2D(distant, vUv.xy); float known = clamp(seen.a * 4. - 3., 0., 1.), below = clamp(3. - seen.a * 4., 0., 1.); const bool strands = false, body = true; const float solid = 1.;` : `vec4 seen = texture(wear, vUv); float known = clamp(seen.a * 2. - 1., 0., 1.); float below = step(2.5, vKind); bool strands = vKind > 1.5 && below < .5, body = vKind < .5 || below > .5;
         float solid = strands ? clamp((known - .35) / max(fwidth(known), .08) + .5, 0., 1.) : 1.; if (solid < .05) discard;`}
         float skin = body ? known : strands ? 0. : smoothstep(.06, .2, seen.r - seen.b * .72) * smoothstep(.12, .3, seen.r);
-        vec3 worn = turned(seen.rgb, vDye.w); worn = mix(worn, vec3(dot(worn, vec3(.3, .6, .1))), .24 * min(abs(vDye.w), 1.)); vec3 c = body ? mix(worn * vDye.rgb, seen.rgb, known) : seen.rgb;
+        vec3 worn = turned(seen.rgb, vDye.w); worn = mix(worn, vec3(dot(worn, vec3(.3, .6, .1))), .24 * min(abs(vDye.w), 1.)); worn = mix(worn * vDye.rgb, mix(seen.rgb, vec3(dot(seen.rgb, vec3(.3, .6, .1))), vLegs.w) * (vKind > 3.5 ? vec3(1.) : vLegs.rgb), below); vec3 c = body ? mix(worn, seen.rgb, known) : seen.rgb;
         // White cloth is never quite white.
         c *= 1. - .42 * smoothstep(.35, 1., dot(c, vec3(.3, .6, .1)));
+        // Dark skin is lit for, as a camera crew would: a little more light goes in, and more of it shines back.
+        float deep = skin * smoothstep(.2, .02, dot(c, vec3(.3, .6, .1))); c *= 1. + .75 * deep;
         vec3 n = normalize(vFacing), v = normalize(cameraPosition - vAt); 
         ${few ? '' : `// Up close the folds painted on the cloth catch the light too.
         float fold = dot(texture(wear, vUv, 1.6).rgb, vec3(.35, .5, .15)), close = smoothstep(9., 2.5, distance(cameraPosition, vAt)) * (strands ? .5 : mix(1., .3, skin)); vec3 px = dFdx(vAt), py = dFdy(vAt), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1);
@@ -125,10 +129,10 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         light += vec3(.62, .78, 1.15) * vGlow * vOpen; light += vSaid * (.9 - .6 * n.y);
         light += flash * (.25 + max(dot(n, ${FROM}), 0.)) * vOpen;
         vec3 sum = c * light;
-        float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin), edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
+        float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin) + .07 * deep, edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
         sum += (vWarm * pow(max(dot(n, normalize(vFrom + v)), 0.), tight) + vHolo * pow(max(dot(n, normalize(vBeside + v)), 0.), tight)) * much * vOpen * (strands ? c * 5. + .25 : vec3(1.));
         // Light catches the edge of someone standing in front of it.
-        sum += edge * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.)) * (.35 + c);
+        sum += edge * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.)) * (.35 + c + .35 * deep);
         gl_FragColor = vec4(hazy(sum, vAt), solid);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -212,6 +216,9 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     const seed = look.reduce((sum, value) => Math.imul(sum, 31) + value | 0, n + 7), kind = hash(seed), pale = 0.66 + hash(seed + 1) * 0.5;
     color.setHSL(hash(seed + 2), 0.3 * hash(seed + 3), 0.5).multiplyScalar(pale * 1.9);
     cells.set(kind < 0.16 ? [pale, pale, pale, 0] : [color.r, color.g, color.b, (hash(seed + 4) - 0.5) * (kind < 0.55 ? 1.8 : 6.2)], (someone.row * CELLS + 3) * 4);
+    // Trousers keep to the colours trousers come in.
+    const [tint, grey] = LEGS[Math.floor(hash(seed + 5) * LEGS.length)], worn = 0.8 + hash(seed + 6) * 0.45;
+    cells.set([tint[0] * worn, tint[1] * worn, tint[2] * worn, grey], (someone.row * CELLS + 8) * 4);
   };
   // Two people can be told to stand on the same stone. A coarse grid finds who is that close, and each takes half a step back.
   const WIDE = 0.52, TILE = 0.6, TILES = 160, first = new Int16Array(TILES * TILES), after = new Int16Array(MOST), close: (Someone | undefined)[] = Array(MOST);
@@ -246,8 +253,14 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     cells[o] = from + f0; cells[o + 1] = from + (f0 + 1) % count; cells[o + 2] = f - f0;
   };
 
+  /** Whoever stands near someone turns to them for a while, but not everyone who is listening to a host. */
+  const notice = (n: number, reach: number, long: number) => {
+    const someone = people.get(n);
+    if (someone && !someone.hidden) for (const other of people.values()) if (other !== someone && Math.hypot(other.x - someone.x, other.z - someone.z) < reach && other.roll < (other.watching ? 0.3 : 0.9)) { other.toward = n; other.heed = now + long + other.roll; }
+  };
+
   return {
-    people,
+    people, notice,
     add(n: number, look: Look, [x, z, face, move]: Pose) {
       const known = people.get(n);
       if (known) { dress(known, n, look); return; }
@@ -289,14 +302,14 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       someone.act = acts[emote - 1] ?? 'wave';
       const [, count, rate] = pack.spans[bodies[someone.body].sex][someone.act]; someone.until = Math.min(count / rate - EASE, 6.5);
       if (someone.now === someone.act) someone.at = 0;
+      if (someone.act === 'wave') notice(n, 9, 3.5);
     },
     /** Someone who writes in the chat uses their hands, for about as long as it would take to say it. */
     talk(n: number, letters: number) {
       const someone = people.get(n), long = Math.min(7, 2 + letters * 0.06);
       if (!someone) return;
       if (!someone.act && !someone.seat) Object.assign(someone, { act: 'talk', until: long });
-      // Whoever stands near turns to them, but not everyone who is listening to a host.
-      for (const other of people.values()) if (other !== someone && Math.hypot(other.x - someone.x, other.z - someone.z) < 6 && other.roll < (other.watching ? 0.3 : 0.9)) { other.toward = n; other.heed = now + long + other.roll; }
+      notice(n, 6, long);
     },
     /** Who sits there already. */
     on(seat: Seat, but: number) { for (const [n, someone] of people) if (someone.seat === seat && n !== but) return n; return 0; },
@@ -313,6 +326,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       if (light.flash.value.b > 0.02) burst = clock;
       const festive = clock - burst < 5;
       spread(dt, me);
+      const own = people.get(me), met = own && !own.hidden && own.speed < 0.35 ? own : null;
       const follow = 1 - Math.exp(-9 * dt), zoom = eye.projectionMatrix.elements[5] / 1.8;
       for (const [n, someone] of people) {
         const dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
@@ -320,7 +334,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
         someone.x += dx * share; someone.z += dz * share;
         someone.speed += (away * share / Math.max(dt, 0.001) - someone.speed) * (1 - Math.exp(-8 * dt));
         // Fireworks go up over the town hall, and most people who stand about turn to look, each in their own time.
-        const idle = n !== me && someone.speed < 0.35 && !someone.seat, heard = idle && someone.heed > clock ? people.get(someone.toward) : null, look = festive && idle && !heard && !someone.watching && someone.roll < 0.85;
+        const idle = n !== me && someone.speed < 0.35 && !someone.seat, heard = idle && someone.heed > clock ? people.get(someone.toward) : idle && met && someone.roll < (someone.watching ? 0.2 : 0.8) && Math.hypot(met.x - someone.x, met.z - someone.z) < 2.4 ? met : null, look = festive && idle && !heard && !someone.watching && someone.roll < 0.85;
         const face = someone.seat && away > 0.2 ? Math.atan2(dx, dz) : heard ? Math.atan2(heard.x - someone.x, heard.z - someone.z) : look ? Math.atan2(-someone.x, -60 - someone.z) + (someone.roll - 0.42) * 0.6 : someone.toFace;
         const turn = Math.atan2(Math.sin(face - someone.face), Math.cos(face - someone.face));
         someone.face += turn * (1 - Math.exp(-(idle ? 1.5 + someone.roll * 3 : 11) * dt));

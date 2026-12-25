@@ -7,7 +7,7 @@ const settle = () => new Promise(done => setTimeout(done, 10));
 let request: ReturnType<typeof vi.fn>;
 
 function open(answer: unknown = { result: person }, viewer: string | null = null) {
-  document.body.innerHTML = '<div id="root"><div class="bprof"><div class="bprof-card"><i class="bprof-cover"></i><i class="bprof-avatar"></i><i class="bprof-name"></i><i class="bprof-handle"></i></div></div></div>';
+  document.body.innerHTML = '<div id="root"><div class="bprof"><div class="bprof-card"><i class="bprof-cover"></i><i class="bprof-avatar"></i><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i></div></div></div>';
   request = vi.fn(async () => ({ ok: true, json: async () => answer }));
   vi.stubGlobal('fetch', request);
   const drawn = vi.fn();
@@ -31,6 +31,14 @@ it('shows the cover, photo and name, and hands the same to the app', async () =>
   expect(firstProfileSeed()).toMatchObject({ name: 'Sandy', handle: '@sandy' });
   history.replaceState(null, '', '/someone-else');
   expect(firstProfileSeed()).toBeUndefined();
+});
+
+it('shows what the person wrote about themselves in full', async () => {
+  open({ result: { ...person, aboutMe: ' Sailor.\nLighthouses, mostly. ' } });
+  await settle();
+  const lines = document.querySelectorAll('.bprof-line');
+  expect([...lines].map(line => line.textContent)).toEqual(['Sailor.\nLighthouses, mostly.']);
+  expect(firstProfileSeed()?.bio).toContain('Sailor.');
 });
 
 it('answers the app once, and only for the same person and sign-in', async () => {

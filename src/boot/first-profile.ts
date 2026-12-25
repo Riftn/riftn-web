@@ -11,6 +11,7 @@ export interface FirstProfile {
   handle?: string;
   avatarUrl?: string;
   coverUrl?: string;
+  bio?: string;
 }
 
 interface FirstProfileState {
@@ -74,6 +75,7 @@ function seedFrom(answer: unknown): FirstProfile | undefined {
     handle: '@' + user.username.replace('@', ''),
     avatarUrl: buildAvatarUrl(address, user.avatarImageUrl || user.avatarUrl, deviceWidth(112)),
     coverUrl: buildCoverUrl(address, user.coverImageUrl || user.coverUrl),
+    bio: user.bio || user.aboutMe,
   };
 }
 
@@ -106,6 +108,10 @@ function draw(card: Element, seed: FirstProfile): HTMLImageElement | undefined {
   if (face) put('avatar', face);
   words('name', seed.name);
   words('handle', seed.handle);
+  if (seed.bio?.trim()) {
+    words('line', seed.bio.trim());
+    card.querySelector('i.bprof-line')?.remove();
+  }
   return cover || face;
 }
 

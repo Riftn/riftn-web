@@ -12,6 +12,7 @@ import i18n, { type FormatterModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import en from './core-en.json';
+import { onBuiltInWords } from './built-in-words';
 import { humanizeTranslationKey } from './missing-key-fallback';
 import { fillMissingPluralForms } from './plural-fallback';
 import { shortenCounterPlaceholder } from './counter-placeholders';
@@ -344,6 +345,8 @@ const trackCopy = (lang: string, group: string, trigger: string) => {
   void pending.finally(() => pendingCopy.delete(pending));
 };
 const requestedGroups = new Set<string>(['core']);
+/** Keys whose English came with the code that shows them (see built-in-words). */
+const builtInKeys = new Set<string>();
 const groupForKey = (key: string) => (manifest.groups as Record<string, string>)[key.split('.')[0]];
 i18n.use({
   type: 'postProcessor', name: 'featurePacks',
@@ -355,8 +358,9 @@ i18n.use({
       // Inline English is already the fallback. Fetching its entire optional
       // dictionary duplicates that copy and interrupts the first feed render.
       const inlineEnglish = typeof options.defaultValue === 'string' && options.defaultValue.length > 0;
-      if (lang !== 'en' || !inlineEnglish) trackCopy(lang, group, keys[0]);
-      if (lang !== 'en' && !inlineEnglish) trackCopy('en', group, keys[0]);
+      const hasEnglish = inlineEnglish || builtInKeys.has(keys[0]);
+      if (lang !== 'en' || !hasEnglish) trackCopy(lang, group, keys[0]);
+      if (lang !== 'en' && !hasEnglish) trackCopy('en', group, keys[0]);
     }
     return value;
   },
@@ -413,6 +417,14 @@ i18n.use(counterFormatter).use(initReactI18next).init({
     // not 1200, the same as everywhere else on the site.
     alwaysFormat: true,
   },
+});
+
+onBuiltInWords(words => {
+  // Quietly: the screen these belong to has not been drawn yet.
+  for (const [key, value] of Object.entries(words)) {
+    i18n.addResource('en', 'translation', key, value as string, { silent: true });
+    builtInKeys.add(key).add(key.replace(/_(?:zero|one|two|few|many|other)$/, ''));
+  }
 });
 
 applyDateLocale(i18n.language || 'en');

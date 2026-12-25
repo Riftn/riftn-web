@@ -298,6 +298,7 @@ export interface ProfileSkeletonSeed {
   handle?: string;
   avatarUrl?: string;
   coverUrl?: string;
+  bio?: string;
 }
 
 export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | null } = {}) {
@@ -368,10 +369,14 @@ export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | 
               <Skeleton className={`h-4 w-28 ${SK}`} />
             </div>
           )}
-          <div className="mt-3 space-y-1.5">
-            <Skeleton className={`h-4 w-full ${SK}`} />
-            <Skeleton className={`h-4 w-3/4 ${SK}`} />
-          </div>
+          {seed?.bio?.trim() ? (
+            <p data-profile-seed-bio dir="auto" className="mt-3 text-white/90 text-base leading-6 whitespace-pre-wrap break-words">{seed.bio.trim()}</p>
+          ) : (
+            <div className="mt-3 space-y-1.5">
+              <Skeleton className={`h-4 w-full ${SK}`} />
+              <Skeleton className={`h-4 w-3/4 ${SK}`} />
+            </div>
+          )}
           <div className="flex gap-4 mt-3">
             <Skeleton className={`h-4 w-24 ${SK}`} />
             <Skeleton className={`h-4 w-24 ${SK}`} />

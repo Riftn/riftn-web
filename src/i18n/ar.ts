@@ -2605,6 +2605,7 @@ export const ar = {
     clearFilters: "مسح المرشحات",
     featuredPost: "مقال مميز",
     minRead: "دقيقة قراءة",
+    updated: "حُدّث في {{date}}",
     postNotFound: "المقال غير موجود",
     postNotFoundDesc: "المقال الذي تبحث عنه غير موجود.",
     backToBlog: "العودة إلى المدونة",

@@ -50,15 +50,28 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
         vec3 t = vec3((sign(d.x) * size.x - from.x) / d.x, ((d.y > 0. ? size.y : 0.) - from.y) / d.y, size.z / max(d.z, .001)); float first = min(t.x, min(t.y, t.z));
         hit = from + d * first; return first == t.x ? 0. : first == t.y ? 1. : 2.;
       }
-      /** The open doors: marble squares and a red carpet down a long hall, up to the great stairs. */
+      /** The open doors: down a long hall with columns, up the great stairs, to a tall window with the evening in it. */
       vec3 entrance(vec2 p, vec3 d) {
-        vec3 from = vec3((p.x - .5) * 2.5, p.y * 3.1, 0.), hit; float wall = inside(from, d, vec3(3.4, 6.4, 13.), hit); vec3 c;
-        if (wall > 1.5) { float stair = hit.y < 3. ? floor(hit.y * 5.) / 5. : 3., lip = smoothstep(.0, .06, fract(hit.y * 5.) / 5.); c = hit.y < 3. ? (abs(hit.x) < 1.05 ? vec3(.3, .035, .035) : abs(hit.x) < 1.15 ? vec3(.7, .45, .16) : abs(hit.x) > 2.5 ? vec3(.3, .17, .09) : vec3(.6, .5, .38)) * mix(.35, 1., lip) * (.55 + stair * .16) : vec3(.95, .78, .55) * (abs(hit.x) < 1.2 && length(max(vec2(abs(hit.x), hit.y - 4.6), 0.)) < 1.2 ? 1.9 : .75); }
-        else if (wall > .5) { vec2 q = floor(hit.xz * 1.15); c = hit.y > 1. ? vec3(.95, .8, .6) * (.65 + .35 * step(.14, fract(hit.z * .4))) : abs(hit.x) < .95 ? (abs(hit.x) > .84 ? vec3(.7, .45, .16) : vec3(.3, .035, .035)) : mix(vec3(.16, .12, .1), vec3(.86, .78, .66), mod(q.x + q.y, 2.)); }
-        else { float post = abs(fract(hit.z * .4) - .5); c = vec3(.92, .72, .48) * (post < .13 ? 1.15 : .7) * (hit.y > 4.8 && hit.y < 5.05 ? .6 : 1.); }
+        vec3 from = vec3((p.x - .5) * 2.5, p.y * 3.1, 0.), hit; float wall = inside(from, d, vec3(3.3, 6.4, 14.), hit), best = distance(from, hit), side, k; vec3 c;
+        if (wall > 1.5) {
+          vec2 q = vec2(abs(hit.x), hit.y - 3.4); float arch = q.y < 1.4 ? q.x - 1.25 : length(vec2(q.x, q.y - 1.4)) - 1.25; float bars = min(abs(fract(q.x / .84 + .5) - .5) * .84, abs(fract(q.y / .8) - .5) * .8);
+          c = q.y > 0. && arch < 0. ? mix(vec3(.95, .3, .34), vec3(.12, .13, .42), smoothstep(0., 2.3, q.y)) * 1.15 * smoothstep(.02, .05, bars) : arch < .2 && q.y > -.2 ? vec3(.8, .56, .3) : vec3(.46, .3, .18) * (.7 + .3 * step(.5, fract(hit.x * .45 + .25)));
+        } else if (wall > .5) { vec2 q = floor(hit.xz * 1.15); c = hit.y > 1. ? vec3(.62, .46, .3) * (.6 + .4 * step(.14, fract(hit.z * .4))) : abs(hit.x) < .68 ? (abs(hit.x) > .6 ? vec3(.7, .45, .16) : vec3(.2, .015, .02)) : mix(vec3(.1, .07, .06), vec3(.7, .6, .48), mod(q.x + q.y, 2.)); }
+        else c = vec3(.6, .42, .26) * mix(.55, 1., smoothstep(.0, .5, abs(fract(hit.z * .4) - .5))) * (abs(hit.y - 4.9) < .12 ? .5 : 1.) * (hit.y < 1. ? .5 : 1.);
+        // The stairs are one slope, and every step on it has a dark front and a bright lip.
+        k = (from.y + 3.9) / max(d.z * .6 - d.y, .001); vec3 at = from + d * k; side = abs(at.x);
+        if (k < best && at.z > 6.5 && at.z < 11.7 && side < 2.3) {
+          best = k; hit = at; float f = fract((at.z - 6.5) * 2.7), lip = smoothstep(.72, .86, f);
+          c = side > 2.08 ? vec3(.2, .1, .05) : mix(side < .6 ? vec3(.24, .015, .02) : side < .68 ? vec3(.75, .48, .16) : vec3(.62, .5, .36), side < .6 ? vec3(.36, .03, .035) : vec3(.8, .65, .46), lip) * mix(.35 + .4 * f, 1.15, lip); if (side < .6 && f < .1) c = vec3(.9, .6, .2);
+        }
+        // Two rows of columns.
+        for (int i = 0; i < 6; i++) {
+          vec2 post = vec2(i < 3 ? -2.55 : 2.55, 2.2 + 3.6 * mod(float(i), 3.)), gap = post - from.xz; float a = dot(d.xz, d.xz), along = dot(gap, d.xz) / a, off = (gap.x * d.z - gap.y * d.x) / sqrt(a);
+          if (abs(off) < .3 && along > 0. && along < best) { best = along; hit = from + d * along; c = vec3(.95, .78, .56) * (.35 + .65 * sqrt(1. - off * off / .09)) * (hit.y > 4.5 ? .75 : 1.) * (.9 + .1 * sin(off * 90.)); }
+        }
         vec3 lit = vec3(0.), glow = vec3(0.);
-        for (int i = 0; i < 2; i++) { vec3 lamp = vec3(0., 4.5, 3.4 + float(i) * 5.4), gap = hit - lamp, to = lamp - from; float near = length(to - d * dot(to, d)); lit += 2.6 / (1. + dot(gap, gap) * .16); glow += exp(-near * near * 9.) * 2.6 + exp(-near * near * .8) * .3; }
-        return c * vec3(1.25, .86, .5) * (.2 + lit) * .42 + vec3(1.6, 1.05, .5) * glow;
+        for (int i = 0; i < 2; i++) { vec3 lamp = vec3(0., 4.6, 3.4 + float(i) * 5.4), gap = hit - lamp, to = lamp - from; float near = length(to - d * dot(to, d)); lit += 2.6 / (1. + dot(gap, gap) * .2); glow += exp(-near * near * 14.) * 2.2 + exp(-near * near * 1.2) * .16; }
+        return c * vec3(1.3, .84, .46) * (.16 + lit) * .55 + vec3(1.6, 1.0, .45) * glow;
       }
       /** Rooms with their lamps on, seen through old glass. d is the look into the wall: along it, up, and in. */
       vec3 pane(vec2 uv, vec3 d, float dots) {

@@ -44,6 +44,20 @@ it.each(['/app/post/123', '/app/post/abcdef1234567890abcdef12'])('opens a live r
   expect(document.querySelector('.app-route-loading-shell')).toBeNull();
 });
 
+it('leaves a post alone when its number becomes its full address, but covers the next post', () => {
+  const number = location('/post/1', 'number');
+  const full = location('/app/post/harbour-at-dawn', 'full');
+  const { result, rerender } = renderHook(({ route }) => useAppRouteMotion(route, false), { initialProps: { route: number } });
+  rerender({ route: full });
+  expect(result.current).toBe(full);
+  expect(document.querySelector('.app-route-loading-shell')).toBeNull();
+  history.replaceState({ idx: 2 }, '');
+  rerender({ route: location('/app/post/2', 'next') });
+  rerender({ route: location('/app/post/2', 'next') });
+  expect(result.current).toBe(full);
+  expect(document.querySelector('.app-route-loading-shell')).not.toBeNull();
+});
+
 it('shows the destination cover, with no Back of its own, before scheduling post content', () => {
   const from = location('/app', 'feed');
   const to = location('/app/post/1', 'post');
