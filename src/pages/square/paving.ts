@@ -1,0 +1,112 @@
+import * as T from 'three';
+import { ground } from './ground';
+import { haze, type Lights } from './light';
+import { shine, type Stones } from './stone';
+import { MIRROR } from './crowd';
+
+/** Which way the lamps lie from every couple of paces, for the glints and the shape of each stone. */
+function ways({ lamps }: Lights, [west, east, far, near]: number[]) {
+  const w = 120, h = 96, data = new Uint8Array(w * h * 4);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const x = west + (i + 0.5) / w * (east - west), z = far + (j + 0.5) / h * (near - far); let sx = 0, sz = 0, sum = 0.02;
+    for (const lamp of lamps) { const dx = lamp.x - x, dz = lamp.z - z, d = Math.sqrt(dx * dx + dz * dz + lamp.y * lamp.y), k = 1 / (d * d); sx += dx / d * k; sz += dz / d * k; sum += k; }
+    data.set([sx / sum * 127 + 128, sz / sum * 127 + 128, Math.min(255, sum * 1400), 255], (j * w + i) * 4);
+  }
+  const map = new T.DataTexture(data, w, h); map.minFilter = map.magFilter = T.LinearFilter; map.needsUpdate = true;
+  return map;
+}
+
+/**
+ * The ground: old cobbles with bands of granite, wet from the rain, and the
+ * lawn beyond the kerb. The light on it is one picture made ahead of time.
+ */
+export function paving(shared: Stones, light: Lights, { shape, fallen, field, mirror, rest }: {
+  shape: { points: number[]; index: number[] }; fallen: T.Texture; field: number[]; mirror: number; rest: boolean;
+}) {
+  const [west, east, far, near] = field, many = light.places.length;
+  const target = mirror ? new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, samples: 2, resolveDepthBuffer: false }) : null;
+  const uniforms = {
+    ...shared, fallen: { value: fallen }, field: { value: new T.Vector4(west, far, east - west, near - far) }, ways: { value: ways(light, field) }, flash: light.flash,
+    seen: { value: target?.texture ?? null }, onto: { value: new T.Matrix4() }, mirrored: { value: mirror ? 1 : 0 },
+    places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches },
+  };
+  const material = new T.ShaderMaterial({
+    uniforms,
+    vertexShader: 'uniform mat4 onto; varying vec3 vAt; varying vec4 vSeen; void main() { vAt = position; vSeen = onto * vec4(position, 1.); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
+    fragmentShader: `
+      precision highp sampler2DArray; uniform sampler2DArray stones, leans; uniform sampler2D fallen, ways, seen; uniform vec3 flash; uniform vec4 field; uniform float mirrored, time;
+      uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; varying vec3 vAt; varying vec4 vSeen; ${haze} ${shine}
+      void main() {
+        vec2 p = vAt.xz, px_ = dFdx(p), py_ = dFdy(p), q = (p - vec2(0., ${ground.z.toFixed(1)})) / vec2(${ground.rx.toFixed(1)}, ${ground.rz.toFixed(1)}); float out_ = length(q), away = distance(cameraPosition, vAt), edge = abs(px_.x) + abs(py_.x) + abs(px_.y) + abs(py_.y) + .004; // measured up here, because a branch that measures is run for every dot, needed or not
+        vec3 v = normalize(cameraPosition - vAt), lamp = texture2D(ways, (p - field.xy) / field.zw).rgb, light = texture2D(fallen, (p - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light += flash * .55;
+        vec2 from = (lamp.xy - .502) * 2.; bool front = abs(p.x) < 13.4 && p.y < -38., lawn = out_ > 1.036 && !front;
+        vec3 c, n = vec3(0., 1., 0.), sum; float wet = 0., gloss = .5;
+        if (lawn) {
+          vec3 a = textureGrad(stones, vec3(p / 3.1, 5.), px_ / 3.1, py_ / 3.1).rgb, b = textureGrad(stones, vec3(p.yx / 7.7 + .3, 5.), px_.yx / 7.7, py_.yx / 7.7).rgb, lean = textureGrad(leans, vec3(p / 3.1, 5.), px_ / 3.1, py_ / 3.1).rgb;
+          float g = dot(a, vec3(.3, .6, .1)) * .6 + dot(b, vec3(.3, .6, .1)) * .4; c = vec3(.17, .3, .07) * pow(g * 3.4, 1.5) * (.6 + .7 * cloudy(p * .35)); n = normalize(vec3(lean.x - .5, 1.1, lean.y - .5));
+          light *= .75 + .6 * dot(n.xz, from) + .25 * cloudy(p * 9.);
+          sum = c * light; for (int i = 0; i < ${many}; i++) { float r = distance(places[i].xyz, vAt) / reaches[i]; if (r < 4.5 && places[i].w > .01) sum += c * tints[i] * places[i].w * .8 / (1. + r * r * 3.) * (1. - r / 4.5); }
+        } else {
+          // Granite runs in rings, in spokes between them, round every corner, and down the middle to the stairs. Cobbles fill the rest.
+          float ring = min(min(abs(out_ - .34), abs(out_ - .7)), abs(out_ - 1.012)) * 31., path = abs(p.x) - 2.7;
+          bool way = path < 0. && p.y < 11.; float slab = max(smoothstep(.36 + edge, .36, ring), max(way ? 1. : 0., front ? 1. : 0.)), line = way || front ? smoothstep(.17 + edge, .17, abs(path + .17)) : 0.;
+          float turn = atan(q.x, q.y) * 3.8197 + .5, spoke = abs(fract(turn) - .5) * length(p - vec2(0., ${ground.z.toFixed(1)})) / 3.8197, tone_ = 1.;
+          if (!way && !front && out_ < 1.012) {
+            if (out_ > .34) slab = max(slab, smoothstep(.2 + edge, .2, spoke));
+            // Every other field is laid in a darker stone.
+            tone_ = mod(floor(turn - .5) + (out_ > .7 ? 1. : 0.), 2.) < .5 || out_ < .34 ? 1.12 : .74;
+          }
+          for (int i = 0; i < ${many}; i++) { float size = reaches[i] / 7.5, d = length(p - places[i].xz) / size; if (d < 4.6) { slab = max(slab, smoothstep(4.35 + edge, 4.35, d)); line = max(line, smoothstep(.13 + edge, .13, abs(d - 4.2))); if (d < 4.2) line = min(line, smoothstep(.13 + edge, .13, abs(d - 4.2))); } }
+          vec2 flat_ = p / 2.9, set = p / 3.3; vec3 lean = vec3(.502, .502, .5), cobble = vec3(0.), granite = vec3(0.), lean1 = lean;
+          // Most places are one or the other, and only that one is looked up.
+          if (slab < .996) { cobble = textureGrad(stones, vec3(set, 0.), px_ / 3.3, py_ / 3.3).rgb; lean = textureGrad(leans, vec3(set, 0.), px_ / 3.3, py_ / 3.3).rgb; }
+          if (slab > .004) { granite = textureGrad(stones, vec3(flat_, 1.), px_ / 2.9, py_ / 2.9).rgb; lean1 = textureGrad(leans, vec3(flat_, 1.), px_ / 2.9, py_ / 2.9).rgb; }
+          lean = mix(lean, lean1, slab); float high = lean.z;
+          float broad = cloudy(p * .11 + 4.) * .55 + cloudy(p * .31) * .3 + cloudy(p * 1.1) * .15;
+          c = mix(cobble * vec3(2.3, 2.1, 2.) * (.75 + .5 * cloudy(p * 1.7 + 9.)) * tone_, granite * vec3(2.6, 2.5, 2.4) * mix(1., .55, line), slab) * (.72 + .5 * broad);
+          // Rain gathers in the joints first, then in the low places.
+          float pool = smoothstep(.55, .7, broad + (1. - high) * .16 - slab * .035); wet = max(pool, .3 * smoothstep(.62, .3, high));
+          c *= mix(.9, .5, wet); vec2 tip = (lean.xy - .502) * mix(1.5, .05, pool) / (1. + away * .03); n = normalize(vec3(tip.x, 1., -tip.y)); if (!way) n = normalize(vec3(tip.x, 1., tip.y));
+          float open = mix(1., smoothstep(.12, .62, high), .75 * (1. - pool)); light *= open * (1. + 1.7 * dot(n.xz, from));
+          float sheen = mix(30., 260., pool), much = mix(.05, .5, wet); vec3 glint = vec3(0.);
+          vec3 way_ = normalize(vec3(from.x, .42, from.y)), h = normalize(way_ + v); glint += light * pow(max(dot(n, h), 0.), sheen) * much * 5.;
+          sum = c * light;
+          for (int i = 0; i < ${many}; i++) {
+            vec3 to = places[i].xyz - vAt; float d = length(to), r = d / reaches[i]; if (r > 4.5 || places[i].w < .01) continue;
+            to /= d; float fall = places[i].w * 1.9 / (1. + r * r * 3.) * (1. - r / 4.5);
+            sum += c * tints[i] * fall * max(dot(n, to), 0.) * open * 1.5; glint += tints[i] * fall * pow(max(dot(n, normalize(to + v)), 0.), sheen * .6) * much * 1.4;
+          }
+          float graze = .025 + .975 * pow(1. - clamp(v.y, 0., 1.), 5.); graze = mix(graze * .42, graze, wet) * mix(.6, 1., open);
+          if (mirrored > .5) {
+            vec2 at = vSeen.xy / vSeen.w + vec2(n.x, n.z * 2.2) * mix(.075, .03, pool) / (1. + away * .06); float soft = mix(4.4, .5, pool) - log2(1. + away * .05);
+            vec3 back = textureLod(seen, at, max(soft, 0.)).rgb * .6 + textureLod(seen, at + vec2(0., .012), max(soft + 1.2, 0.)).rgb * .4; sum = mix(sum, min(back, vec3(6.)), clamp(graze * 1.25 + wet * .04 + pool * .085, 0., .85));
+          } else sum = mix(sum, vec3(.09, .075, .13) + light * .12, clamp(graze, 0., .6));
+          sum += glint;
+        }
+        gl_FragColor = vec4(hazy(sum, vAt), 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const geometry = new T.BufferGeometry(); geometry.setAttribute('position', new T.Float32BufferAttribute(shape.points, 3)); geometry.setIndex(shape.index);
+  const mesh = new T.Mesh(geometry, material); mesh.frustumCulled = false; mesh.renderOrder = 4; // after all that stands on it
+  const twin = new T.PerspectiveCamera(), size = new T.Vector2(); let turn = 0;
+  twin.matrixAutoUpdate = false; twin.layers.set(MIRROR);
+  return {
+    mesh,
+    /** Draws the square upside down, the way a puddle sees it. */
+    reflect(renderer: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera) {
+      if (!target || !uniforms.mirrored.value) return;
+      renderer.getDrawingBufferSize(size); const w = Math.max(64, Math.round(size.x * mirror)), h = Math.max(64, Math.round(size.y * mirror));
+      // The picture from a moment ago still lies in the right place on the ground.
+      if (target.width !== w || target.height !== h) target.setSize(w, h); else if (rest && ++turn % 2) return;
+      // A flipped world turns every face inside out, so the picture is flipped back left to right instead.
+      eye.updateMatrixWorld(); const { elements } = eye.matrixWorld, at = new T.Vector3(elements[12], -elements[13], elements[14]), ahead = new T.Vector3(-elements[8], elements[9], -elements[10]), up = new T.Vector3(elements[4], -elements[5], elements[6]);
+      twin.position.copy(at); twin.up.copy(up); twin.lookAt(ahead.add(at)); twin.updateMatrix(); twin.updateMatrixWorld(true); twin.projectionMatrix.copy(eye.projectionMatrix); twin.projectionMatrixInverse.copy(eye.projectionMatrixInverse);
+      uniforms.onto.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(twin.projectionMatrix).multiply(twin.matrixWorldInverse);
+      const before = renderer.getRenderTarget(); mesh.visible = false; renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, twin); renderer.setRenderTarget(before); mesh.visible = true;
+    },
+    dull() { uniforms.mirrored.value = 0; },
+    dispose() { target?.dispose(); uniforms.ways.value.dispose(); },
+  };
+}
