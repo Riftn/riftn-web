@@ -119,6 +119,7 @@ import { useAIConversation } from '@/hooks/use-ai-conversation';
 import { streamChat } from '@/lib/stream-chat';
 import { useVoiceAssistant } from '@/hooks/use-voice-assistant';
 import { AiToolProcessingSkeleton } from '@/components/app/assistant/AiToolProcessingSkeleton';
+import { useAssistantAsk } from '@/hooks/use-assistant-ask';
 import { useAssistantUserContext } from '@/hooks/use-assistant-user-context';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { speechText } from '@/lib/speech-text';
@@ -518,13 +519,20 @@ function AssistantPageForAccount() {
     model: ImageModelKey;
     sourceImage?: string;
   } | null>(null);
-  // Prompt handed over by a link (#preset=chat&send=1&prompt=…), sent once ready.
+  // Prompt one of our own buttons handed over (lib/assistant-ask), sent once ready.
   const [autoSendPrompt, setAutoSendPrompt] = useState<string | null>(null);
   // Riftn poster config drawer
   const [posterConfigOpen, setPosterConfigOpen] = useState(false);
   const [pendingPosterPrompt, setPendingPosterPrompt] = useState<string>('');
   // Skills hub modal
   const [skillsHubOpen, setSkillsHubOpen] = useState(false);
+
+  // A fresh chat, asked straight away, so its confirm cards are the first thing seen.
+  useAssistantAsk((prompt) => {
+    startNewConversation();
+    setMessages([]);
+    setAutoSendPrompt(prompt);
+  });
 
   // Handle preset hash (?/# from /creator tiles): e.g. #preset=image | poster | skills | video | song | edit | chat
   // Assistant stays mounted between visits. Router pushes skip hashchange,
@@ -542,17 +550,6 @@ function AssistantPageForAccount() {
       // Optional ?prompt=... pre-fill from /creator composer
       const promptMatch = hash.match(/prompt=([^&]+)/i);
       const prefill = promptMatch ? decodeURIComponent(promptMatch[1]) : '';
-      // &send=1 (the profile menu's Ask AI): start a fresh chat and send the
-      // prompt straight away, so its confirm cards are the first thing seen.
-      if (prefill && /(?:^|[#&])send=1(?:&|$)/.test(hash)) {
-        if (typeof window !== 'undefined' && window.history.replaceState) {
-          window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        }
-        startNewConversation();
-        setMessages([]);
-        setAutoSendPrompt(prefill);
-        return;
-      }
       // Clear hash so re-navigation re-triggers cleanly
       if (typeof window !== 'undefined' && window.history.replaceState) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
