@@ -44,7 +44,7 @@ export function GenerationMosaic({ preview = false, hideHeading = false }: { pre
       <h2>{t('creator.madeOnDehub')}</h2>
       {preview && <Link data-gallery-pill to="/creator/gallery">{t('creator.gallery.browse', { defaultValue: 'Browse generations' })}<ArrowRight /></Link>}
     </div>}
-    {query.isError && <div data-gallery-empty><ImageOff size={28} /><button data-gallery-pill onClick={() => void query.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</button></div>}
+    {query.isError && <div data-gallery-empty><ImageOff size={28} /><p>{t('creator.gallery.loadFailed', { defaultValue: "Couldn't load this. Check your connection." })}</p><button data-gallery-pill onClick={() => void query.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</button></div>}
     {!query.isLoading && !query.isError && !items.length && <div data-gallery-empty><ImageOff size={28} /><p>{t('creator.noCreationsYet')}</p></div>}
     <div className="columns-2 gap-3 md:columns-3 xl:columns-4 2xl:columns-5" aria-busy={query.isLoading || isFetchingNextPage}>
       {query.isLoading && SKELETONS.map((height, i) => <div key={i} data-gallery-skeleton style={{ height }} aria-hidden />)}

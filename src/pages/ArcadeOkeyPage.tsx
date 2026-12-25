@@ -25,6 +25,7 @@ import {
   sortTiles, type OkeyAction, type OkeyLobbyRow, type OkeySeatView, type OkeyTable,
 } from '@/lib/api/dehub/games';
 import { personHandle } from '@/lib/person-name';
+import { buildAvatarUrl } from '@/lib/media-url';
 
 const PAGE_URL = 'https://riftn.com/arcade/okey';
 const OPEN_POINTS = 101;
@@ -59,7 +60,7 @@ function SeatBadge({ seat, active, endsAt, offset, compact }: { seat: OkeySeatVi
   return (
     <div className={`flex min-w-0 items-center gap-2 rounded-xl px-2.5 py-1.5 ${active ? 'bg-amber-400/15 ring-1 ring-amber-400/60' : 'bg-black/25'}`}>
       <Avatar className="h-7 w-7 shrink-0">
-        {seat.avatarImageUrl ? <AvatarImage src={seat.avatarImageUrl} alt="" /> : null}
+        {seat.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(seat.address ?? '', seat.avatarImageUrl)} alt="" /> : null}
         <AvatarFallback className="bg-zinc-800 text-[10px] text-white">{seat.bot ? <Bot className="h-3.5 w-3.5" /> : name.replace('@', '').charAt(0).toUpperCase()}</AvatarFallback>
       </Avatar>
       <div className="min-w-0">
@@ -437,6 +438,9 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
 // ------------------------------------------------------------------ lobby
 
+/** Lobby seats carry a picture path (avatars/<wallet>.jpg) but no wallet of their own. */
+const walletInPath = (path: string) => /0x[0-9a-f]{40}/i.exec(path)?.[0] ?? '';
+
 function LobbyRow({ row, onOpen }: { row: OkeyLobbyRow; onOpen: (row: OkeyLobbyRow) => void }) {
   const { t } = useTranslation();
   return (
@@ -453,7 +457,7 @@ function LobbyRow({ row, onOpen }: { row: OkeyLobbyRow; onOpen: (row: OkeyLobbyR
       <div className="flex shrink-0 -space-x-1.5">
         {row.seats.map((s) => (
           <span key={s.seat} className={`flex h-7 w-7 items-center justify-center overflow-hidden rounded-full ring-2 ring-zinc-900 ${s.empty ? 'border border-dashed border-zinc-600 bg-zinc-900' : 'bg-zinc-700'}`}>
-            {s.avatarImageUrl ? <img src={s.avatarImageUrl} alt="" className="h-full w-full object-cover" /> : s.bot ? <Bot className="h-3.5 w-3.5 text-zinc-300" /> : s.empty ? null : <span className="text-[10px] text-white">{(s.name ?? '?').charAt(0).toUpperCase()}</span>}
+            {s.avatarImageUrl ? <img src={buildAvatarUrl(walletInPath(s.avatarImageUrl), s.avatarImageUrl)} alt="" className="h-full w-full object-cover" /> : s.bot ? <Bot className="h-3.5 w-3.5 text-zinc-300" /> : s.empty ? null : <span className="text-[10px] text-white">{(s.name ?? '?').charAt(0).toUpperCase()}</span>}
           </span>
         ))}
       </div>
@@ -512,7 +516,7 @@ function Lobby({ wallet }: { wallet: string | null }) {
         <h2 className="text-sm font-medium text-zinc-400">{t('games.okey.rooms', { defaultValue: 'Tables' })}</h2>
         {isLoading ? <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div> : null}
         {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => setSearchParams({ table: r.id })} />)}
-        {!isLoading && !tables.length ? <p className="py-4 text-center text-sm text-zinc-500">{t('games.okey.noRooms', { defaultValue: 'No tables open right now. Start one!' })}</p> : null}
+        {!isLoading && !tables.length ? <p className="py-4 text-center text-sm text-zinc-500">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
       </section>
 
       <details className="rounded-2xl bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-400 ring-1 ring-white/[0.06]">

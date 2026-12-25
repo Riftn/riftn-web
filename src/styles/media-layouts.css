@@ -133,7 +133,7 @@ html[data-theme] [data-media-profile] [data-profile-actions] button {
   min-height: 44px;
 }
 [data-media-profile] [data-profile-counts] > :is(button, div) > span:first-child { font-size: 17px; }
-[data-media-profile] [data-profile-counts] > :is(button, div) > span + span {
+[data-media-profile] [data-profile-counts] > :is(button, div) > span:nth-child(n+2) {
   margin-left: 0;
   font-size: 13px;
 }
@@ -187,7 +187,7 @@ html [data-media-tabs] {
   margin-top: 0;
 }
 [data-media-profile="scroller"] [data-profile-counts] > :is(button, div) { align-items: flex-start; }
-[data-media-profile="scroller"] [data-profile-counts] > :is(button, div) > span + span {
+[data-media-profile="scroller"] [data-profile-counts] > :is(button, div) > span:nth-child(n+2) {
   font-size: 12px;
   overflow-wrap: anywhere;
 }

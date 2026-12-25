@@ -557,7 +557,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
           {isLoading ? (
             <ChatLinesLoading size="side" />
           ) : mergedItems.length === 0 ? (
-            <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} description={_copy("copy.937510f750fd", { defaultValue: "Be the first to say hello." })} size="compact" className="h-full" />
+            <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} size="compact" className="h-full" />
           ) : (
             visibleItems.map((item, index) => {
               if (item.type === 'buy_alert') {

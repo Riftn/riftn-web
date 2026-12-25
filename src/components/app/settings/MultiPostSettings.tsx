@@ -79,7 +79,7 @@ export function useMultipostSetup({ inPost = false }: { inPost?: boolean } = {})
     staleTime: 30_000,
     refetchOnWindowFocus: true,
     // Farcaster approval happens in another app, so keep checking while it's pending.
-    refetchInterval: (query) => (query.state.data?.accounts.some((a) => a.pending) ? 5000 : false),
+    refetchInterval: (query) => (query.state.data?.accounts?.some((a) => a.pending) ? 5000 : false),
   });
   const refresh = useCallback(() => qc.invalidateQueries({ queryKey: MULTIPOST_QUERY_KEY }), [qc]);
 

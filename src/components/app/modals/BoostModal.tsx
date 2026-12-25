@@ -270,7 +270,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                   return (
                     <div
                       key={booking.id}
-                      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5"
+                      className="flex items-center gap-3 rounded-[10px] px-2 py-2"
                     >
                       <SuperPowerIcon power={booking.power} alt="" className="w-6 h-6 shrink-0 object-contain" />
                       <p className="min-w-0 flex-1 text-[13px] text-white leading-snug">{line}</p>

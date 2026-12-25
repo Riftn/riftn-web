@@ -219,14 +219,15 @@ function PollFace({ tokenId, words, chip, fallback }: FaceProps & { tokenId: num
 function PostInPost({ kind, post, words, chip }: { kind: GridCardKind; post: DeHubNFT; words: string; chip?: ReactNode }) {
   const { thumbnailUrl, gated, rating } = resolveQuotedPostMedia(post);
   const covered = useMatureCover()(rating);
+  const picture = gated || covered ? undefined : thumbnailUrl;
   const name = post.minterDisplayName || post.mintername || post.minterUsername || '';
   const text = (post.name || post.description || '').replace(/\s+/g, ' ').trim();
   return (
     <span className={`pmg-mini pmg-mini--${kind}`}>
       <span className="pmg-mini-quote">
         {words && <span className="pmg-mini-own">{words}</span>}
-        <span className="pmg-mini-quoted">
-          {thumbnailUrl && !gated && !covered && <img src={thumb(thumbnailUrl)} alt="" loading="lazy" decoding="async" />}
+        <span className="pmg-mini-quoted" data-pictured={picture ? '' : undefined}>
+          {picture && <img src={thumb(picture)} alt="" loading="lazy" decoding="async" />}
           {name && <b>{name}</b>}
           {text && <span>{text}</span>}
         </span>

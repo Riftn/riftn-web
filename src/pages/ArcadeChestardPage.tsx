@@ -32,6 +32,7 @@ import { formatCount } from '@/lib/format-count';
 import { COLS, ROWS, drop, emptyBoard, perDrop, type ChestardBoard } from '@/lib/chestard';
 import { chestardRoll, chestardStart, chestardState, type ChestardState, type GamePlayer } from '@/lib/api/dehub/games';
 import { personName, personHandle } from '@/lib/person-name';
+import { buildAvatarUrl } from '@/lib/media-url';
 
 const PAGE_URL = 'https://riftn.com/arcade/chestard';
 const OG_IMAGE = 'https://riftn.com/og/arcade-chestard.jpg';
@@ -492,7 +493,7 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
                 <li key={row.player.address} className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${row.player.address === wallet ? 'bg-fuchsia-400/10 ring-1 ring-fuchsia-400/40' : ''}`}>
                   <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums text-zinc-500">{row.rank}</span>
                   <Avatar className="h-7 w-7 shrink-0">
-                    {row.player.avatarImageUrl ? <AvatarImage src={row.player.avatarImageUrl} alt="" /> : null}
+                    {row.player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(row.player.address, row.player.avatarImageUrl)} alt="" /> : null}
                     <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-300">{nameOf(row.player).replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
                   </Avatar>
                   {row.player.username ? (
@@ -506,7 +507,7 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
               ))}
             </ol>
           ) : (
-            <p className="text-xs text-zinc-500">{t('games.chestard.boardEmpty', { defaultValue: 'No scores yet. Be the first.' })}</p>
+            <p className="text-xs text-zinc-500">{t('games.chestard.boardEmpty', { defaultValue: 'No scores yet.' })}</p>
           )}
         </section>
       ))}

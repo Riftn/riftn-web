@@ -179,7 +179,7 @@
 .private-list__body > p { padding: 20px 0; font-size: 13px; line-height: 1.45; color: rgb(255 255 255 / 0.76); }
 .private-list h4 { margin: 14px 0 2px; font-size: 12px; font-weight: 600; color: rgb(255 255 255 / 0.72); }
 .private-list li { display: flex; min-height: 56px; align-items: center; gap: 8px; padding: 6px 0; transition: opacity 160ms; }
-.private-list li + li { border-top: 1px solid rgb(255 255 255 / 0.08); }
+.private-list li:nth-child(n+2) { border-top: 1px solid rgb(255 255 255 / 0.08); }
 .private-list li[data-busy] { opacity: 0.45; }
 .private-list__who { min-width: 0; flex: 1; padding-left: 4px; }
 .private-list__who b, .private-list__who i { display: block; overflow: hidden; text-overflow: ellipsis; font-style: normal; line-height: 1.35; }

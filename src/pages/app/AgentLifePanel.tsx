@@ -54,7 +54,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
   const state = data?.sentient && data.home
     ? t(data.status === 'asleep' ? 'agents.life.asleep' : 'agents.life.awake', { home: data.home })
     : null;
-  return <section className="mb-4 space-y-2 rounded-xl border border-white/10 p-3" aria-labelledby={`life-${agentId}`}>
+  return <section className="mb-4 space-y-2 border-t border-white/10 pt-3" aria-labelledby={`life-${agentId}`}>
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-1.5">
         <h3 id={`life-${agentId}`} className="font-medium">{t('agents.life.title')}</h3>

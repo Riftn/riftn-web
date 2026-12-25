@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -336,7 +337,7 @@ function CloudAppRow({ app }: { app: CloudAppSummary }) {
     }
   };
   const remove = async () => {
-    if (!window.confirm(t('miniApps.dev.cloud.deleteConfirm', { name: app.name }))) return;
+    if (!(await askConfirm(t('miniApps.dev.cloud.deleteConfirm', { name: app.name }), { action: t('common.delete'), danger: true }))) return;
     try {
       await deleteCloudApp(app.slug);
       void queryClient.invalidateQueries({ queryKey: ['cloud-apps'] });
@@ -539,7 +540,7 @@ function SignInApps({ signedIn }: { signedIn: boolean }) {
     }
   };
   const rotate = async (app: DeveloperSignInApp) => {
-    if (!window.confirm(t('miniApps.dev.signin.rotateConfirm', { name: app.name }))) return;
+    if (!(await askConfirm(t('miniApps.dev.signin.rotateConfirm', { name: app.name }), { action: t('miniApps.dev.signin.rotate'), danger: true }))) return;
     try {
       const out = await rotateDeveloperSecret(app.clientId);
       setSecret({ name: app.name, clientId: out.clientId, clientSecret: out.clientSecret });
@@ -548,7 +549,7 @@ function SignInApps({ signedIn }: { signedIn: boolean }) {
     }
   };
   const remove = async (app: DeveloperSignInApp) => {
-    if (!window.confirm(t('miniApps.dev.signin.deleteConfirm', { name: app.name }))) return;
+    if (!(await askConfirm(t('miniApps.dev.signin.deleteConfirm', { name: app.name }), { action: t('miniApps.dev.signin.delete'), danger: true }))) return;
     try {
       await deleteDeveloperApp(app.clientId);
       if (secret?.clientId === app.clientId) setSecret(null);

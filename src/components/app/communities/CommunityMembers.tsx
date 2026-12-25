@@ -132,7 +132,7 @@ export function CommunityMembers({ members, community, membership, onManage, sho
   return (
     <div className="space-y-3">
       {abilities.canManage && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+        <div className="flex items-center justify-between gap-3 rounded-[10px] px-2 py-2">
           <div className="min-w-0">
             <div className="text-white text-sm font-medium">
               {t('communities.manageMembers', { defaultValue: 'Manage members' })}
@@ -183,7 +183,7 @@ export function CommunityMembers({ members, community, membership, onManage, sho
         <AppState
           icon={query ? 'search' : 'subscriptions'}
           title={t('communities.noMembersFound', { defaultValue: 'No members found' })}
-          description={query ? _copy("copy.d9be081cbe4e", { defaultValue: "Try a different wallet address." }) : _copy("copy.03745f37dded", { defaultValue: "Members will appear here after they join." })}
+          description={query ? _copy("copy.d9be081cbe4e", { defaultValue: "Try a different wallet address." }) : undefined}
           kind={query ? 'search-empty' : 'empty'}
           size="compact"
         />

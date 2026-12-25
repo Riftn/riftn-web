@@ -72,18 +72,15 @@ export function PastStagesList({
   spaces,
   isLoading: isLoadingProp,
   emptyTitle,
-  emptyHint,
 }: {
   spaces?: AudioSpace[];
   isLoading?: boolean;
   emptyTitle?: string;
-  emptyHint?: string;
 } = {}) {
   const { t } = useTranslation();
   // Defaulted here rather than in the signature: a default parameter cannot
   // call the hook that translates it.
   const emptyTitleText = emptyTitle ?? t('stages.noRecordedStages');
-  const emptyHintText = emptyHint ?? t('stages.noRecordedStagesHint');
   const { walletAddress } = useAuth();
   const { theme, themeChoice } = useAppTheme();
   const navigate = useNavigate();
@@ -218,7 +215,6 @@ export function PastStagesList({
       <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">
         <BrandIcon src={stagesMicIcon} alt="" className="w-12 h-12 mx-auto mb-3 opacity-50 object-contain" />
         <p className="text-white font-medium">{emptyTitleText}</p>
-        <p className="text-zinc-500 text-sm mt-1">{emptyHintText}</p>
       </div>
     );
   }

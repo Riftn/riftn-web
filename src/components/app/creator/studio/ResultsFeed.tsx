@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askConfirm } from '@/lib/ask';
 import { buildAvatarUrl } from "@/lib/media-url";
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { LibraryManager } from './LibraryManager';
@@ -137,13 +138,15 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
         <h2 data-cr-heading>
           {t('creator.yourGenerations')}
         </h2>
+        <span className="flex-1" />
+        <LibraryManager wallet={wallet} />
         {finishedCount > 0 && (
           <button
             type="button"
             aria-label={t('creator.clearLibraryAria', { count: finishedCount })}
-            onClick={() => {
+            onClick={async () => {
               // Destructive and not undoable: it rewrites the stored library.
-              const ok = window.confirm(t('creator.clearLibraryConfirm', { count: finishedCount }));
+              const ok = await askConfirm(t('creator.clearLibraryConfirm', { count: finishedCount }), { action: t('creator.clearLibrary'), danger: true });
               if (ok) clearFinished();
             }}
             className="min-h-8 rounded-lg px-2 text-[13px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
@@ -154,7 +157,6 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
       </div>
 
       <FolderBar />
-      <LibraryManager wallet={wallet} />
 
       {/* Jobs settle in the store with no toast, so without this a screen
           reader never learns a render finished. */}
@@ -167,20 +169,14 @@ export const ResultsFeed = memo(function ResultsFeed({ wallet, onAnimate, onMode
       </p>
 
       {jobs.length === 0 && selectedFolderId && allJobs.length > 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/12 px-6 py-10 text-center">
+        <div className="px-6 py-10 text-center">
           <Clapperboard className="mx-auto h-6 w-6 text-white/60" />
           <p className="mt-3 text-sm font-medium text-white/70">{t('creatorFlow.foldersNoItems')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/65">
-            {t('creatorFlow.foldersNoItemsHint')}
-          </p>
         </div>
       ) : jobs.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/12 px-6 py-10 text-center">
+        <div className="px-6 py-10 text-center">
           <Clapperboard className="mx-auto h-6 w-6 text-white/60" />
           <p className="mt-3 text-sm font-medium text-white/70">{t('creator.nothingGeneratedYet')}</p>
-          <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/65">
-            {t('creator.nothingGeneratedHint')}
-          </p>
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -224,12 +220,12 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
             DHB already spent, so say so before throwing the result away. */}
         <button
           type="button"
-          onClick={() => {
+          onClick={async () => {
             // Video and 3D both queue upstream and are already paid for, so
             // walking away throws away a result that will still be produced.
             const ok =
               (job.kind !== 'video' && job.kind !== 'model3d') ||
-              window.confirm(t('creator.stopWaitingConfirm'));
+              await askConfirm(t('creator.stopWaitingConfirm'), { action: t('creator.stopWaiting'), danger: true });
             if (ok) cancel(job.id);
           }}
           className="relative mt-0.5 rounded-lg border border-white/15 px-2 py-0.5 text-[10px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { desks } from './floor';
+import { desks, LEGAL } from './floor';
 import { lines, news, talks } from './lines';
 import type { Work } from './live';
 import { draw, heardIt, heardOf, pickFrom, pickNew, wasHeard } from './bag';
@@ -32,10 +32,10 @@ describe('the HQ team talking', () => {
     expect(wasHeard('lunch', 1)).toBe(false);
   });
 
-  it('has a recording for every line', () => {
+  it('has a recording for every line, but Legal\'s, which the server reads out', () => {
     expect(lines).toHaveLength(desks.length);
     const missing = [
-      ...lines.flatMap((moments, who) => Object.entries(moments).flatMap(([moment, said]) =>
+      ...lines.slice(0, LEGAL).flatMap((moments, who) => Object.entries(moments).flatMap(([moment, said]) =>
         said.map((_, i) => desks[who].name.toLowerCase() + '/' + moment + '-' + i))),
       ...talks.flatMap((talk, i) => talk.map((_, turn) => 'talk-' + i + '-' + turn)),
       ...news.flatMap(({ said }, i) => said.map((_, turn) => 'news-' + i + '-' + turn)),

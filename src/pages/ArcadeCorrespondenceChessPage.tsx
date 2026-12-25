@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, Cpu, Crown, Flag, Handshake, ListChecks, Loader2, Share2, Swords } from 'lucide-react';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import { SEOHead } from '@/components/SEOHead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Switch } from '@/components/ui/switch';
@@ -24,6 +25,7 @@ import {
   type ChessGame, type ChessLevel, type ChessPickReveal, type GamePlayer,
 } from '@/lib/api/dehub/games';
 import { personName } from '@/lib/person-name';
+import { buildAvatarUrl } from '@/lib/media-url';
 
 const PAGE_URL = 'https://riftn.com/arcade/correspondence-chess';
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -53,7 +55,7 @@ function PlayerChip({ player, active, clock }: { player: GamePlayer | null; acti
   return (
     <div className={`flex items-center gap-2 rounded-xl px-3 py-2 ${active ? 'bg-white/10 ring-1 ring-white/25' : ''}`}>
       <Avatar className="h-8 w-8 shrink-0">
-        {player?.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
+        {player?.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
         <AvatarFallback className="bg-zinc-800 text-xs text-white">
           {player?.address === COMPUTER ? <Cpu className="h-4 w-4" /> : name.replace('@', '').charAt(0).toUpperCase() || '?'}
         </AvatarFallback>
@@ -312,8 +314,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => {
-                    if (window.confirm(t('games.chess.resignConfirm', { defaultValue: 'Resign this game?' }))) void run(() => chessAction(id, 'resign'));
+                  onClick={async () => {
+                    if (await askConfirm(t('games.chess.resignConfirm', { defaultValue: 'Resign this game?' }), { action: t('games.chess.resign', { defaultValue: 'Resign' }), danger: true })) void run(() => chessAction(id, 'resign'));
                   }}
                   className="flex items-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-2 text-xs font-semibold text-red-300 disabled:opacity-50"
                 >
@@ -379,7 +381,7 @@ function GameRow({ game, wallet }: { game: ChessGame; wallet: string | null }) {
   return (
     <Link to={`/arcade/correspondence-chess?game=${game.id}`} className="flex items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 ring-1 ring-white/[0.06] transition-colors hover:ring-white/20">
       <Avatar className="h-9 w-9 shrink-0">
-        {opponent?.avatarImageUrl ? <AvatarImage src={opponent.avatarImageUrl} alt="" /> : null}
+        {opponent?.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(opponent.address, opponent.avatarImageUrl)} alt="" /> : null}
         <AvatarFallback className="bg-zinc-800 text-xs text-white">
           {opponent?.address === COMPUTER ? <Cpu className="h-4 w-4" /> : nameOf(opponent).replace('@', '').charAt(0).toUpperCase() || '?'}
         </AvatarFallback>

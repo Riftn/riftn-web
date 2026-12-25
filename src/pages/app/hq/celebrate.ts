@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { annex } from './floor';
 import { airy, at, ease } from './kit';
 import { fireworks } from './fireworks';
 import { BEAT, FIRST, LENGTH, lightShow, palettes, type Fixtures } from './lightshow';
@@ -104,7 +105,7 @@ export function celebration(scene: T.Scene, fittings: Fixtures, compact: boolean
     get mood() { return { party, pulse: pulse() }; },
     get time() { return time; },
     /** Paper on the floor, and a sweep that pulls it in. */
-    left: () => bits.filter(bit => bit.landed && bit.life >= 1 && Math.abs(bit.p.x) < 5.75 && Math.abs(bit.p.z) < 8.7).map(bit => bit.p),
+    left: () => bits.filter(bit => bit.landed && bit.life >= 1 && Math.abs(bit.p.x) < 5.75 && bit.p.z < 8.7 && bit.p.z > -8.7 - annex).map(bit => bit.p),
     sweep(from: T.Vector3, reach: number) {
       for (const bit of bits) {
         if (!bit.landed || bit.life <= 0) continue;

@@ -7,7 +7,7 @@ import { gestures, moodOf, moods, reactions, wantsAnswer } from './reactions';
 
 describe('how the team reacts to what you type', () => {
   it('has something for everyone to say and do in every mood, and nobody says the same thing twice', () => {
-    expect(reactions).toHaveLength(5);
+    expect(reactions).toHaveLength(desks.length);
     // Whoever is at lunch keeps eating.
     for (const mood of moods) expect(gestures[mood].length, mood).toBeGreaterThan(mood === 'lunch' ? 0 : 1);
     for (const lines of reactions) {
@@ -52,7 +52,7 @@ it('has twenty ways for Kai to get his television', () => {
 
 it('hands the server the same lines and many more, since it reads them out', () => {
   const every: Record<string, string[]>[] = JSON.parse(readFileSync('public/hq/reactions.json', 'utf8'));
-  expect(every).toHaveLength(5);
+  expect(every).toHaveLength(desks.length);
   every.forEach((all, who) => {
     // The ones that come with the page are first, in the same order.
     for (const [mood, own] of Object.entries({ ...lines[who], ...reactions[who] })) expect(all[mood].slice(0, own.length), mood).toEqual(own);

@@ -233,7 +233,6 @@ export function DropsTab({ preview }: { preview?: { drop: Drop; stats: MarketSta
           <PageEmpty
             icon={<Sparkles className="h-10 w-10 text-zinc-500" />}
             title={t('collect.emptyDrop', { defaultValue: 'Nothing in this drop yet' })}
-            body={t('collect.emptyDropBody', { defaultValue: 'Minted posts with the most love this week land here.' })}
           />
         )}
       </PageSection>

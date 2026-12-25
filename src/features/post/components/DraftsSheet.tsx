@@ -129,7 +129,6 @@ export function DraftsSheet({
             <AppState
               icon="posts"
               title={t('drafts.emptyTitle')}
-              description={t('drafts.emptyDescription')}
               size="drawer"
             />
           ) : (

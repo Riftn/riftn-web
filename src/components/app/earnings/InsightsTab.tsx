@@ -215,7 +215,7 @@ function People({ people }: { people: InsightsPerson[] }) {
   const { t, i18n } = useTranslation();
   return (
     <PageSection title={t('earningsInsights.people', 'Your top people')} action={<span className={SUB}>{t('earningsInsights.peopleSub', 'Last 30 days')}</span>}>
-      {!people.length ? <p className="text-[13px] text-zinc-400">{t('earningsInsights.peopleEmpty', 'People who tip, comment and repost show up here.')}</p> : (
+      {!people.length ? <p className="text-[13px] text-zinc-400">{t('earningsInsights.peopleEmpty', 'Nothing yet')}</p> : (
         <ul data-top-people>
           {people.map((p) => {
             const name = personName(p);

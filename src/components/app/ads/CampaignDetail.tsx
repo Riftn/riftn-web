@@ -23,6 +23,7 @@ import Play from "@/components/ui/cut-icons/play";
 import Plus from "@/components/ui/cut-icons/add";
 
 import { toast } from 'sonner';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -102,11 +103,9 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
 
   if (isLoading || !campaign) {
     return (
-      <div className="py-16 text-center">
-        {isLoading ? <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto" /> : (
-          <p className="text-sm text-muted-foreground">{t('ads.campaignNotFound')}</p>
-        )}
-      </div>
+      isLoading
+        ? <PageRowsLoading rows={5} className="py-3" />
+        : <p className="py-16 text-center text-sm text-muted-foreground">{t('ads.campaignNotFound')}</p>
     );
   }
 

@@ -106,7 +106,7 @@ function PersonLine({ person, meta }: { person: ModerationPerson; meta?: ReactNo
 
 function Row({ children, className, ...rest }: { children: ReactNode; className?: string } & Record<string, unknown>) {
   return (
-    <div data-moderation-row data-kit-section data-kit-tile className={cn('rounded-xl border border-white/10 p-3', className)} {...rest}>
+    <div data-moderation-row className={cn('border-b border-white/10 pb-3 last:border-b-0', className)} {...rest}>
       {children}
     </div>
   );
@@ -301,7 +301,7 @@ export function DownvotedPostsList() {
   const q = useDownvotedPosts();
   const items = (q.data?.pages ?? []).flatMap((p) => p.items).map(mapNFTToFeedItem);
   if (q.isLoading || q.isError) return <ListState loading={q.isLoading} error={q.isError} onRetry={() => q.refetch()} />;
-  if (!items.length) return <PageEmpty icon="moderation" title={tx('noPostsTitle')} body={tx('noPostsBody')} />;
+  if (!items.length) return <PageEmpty icon="moderation" title={tx('noPostsTitle')} />;
   return (
     <div className="space-y-3" data-moderation-list="posts">
       {items.map((item) => (
@@ -309,7 +309,7 @@ export function DownvotedPostsList() {
           key={`downvoted-${item.id}`}
           data-feed-item
           data-cinematic={item.type === 'video' ? 'video' : item.type === 'image' ? 'image' : 'post'}
-          className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3"
+          className="border-b border-white/10 pb-3 last:border-b-0"
         >
           {item.type === 'video' ? (
             <VideoCard video={item as VideoItem} />
@@ -332,7 +332,7 @@ function ChatLinesList() {
   const q = useHiddenChatLines();
   const items = (q.data?.pages ?? []).flatMap((p) => p.items);
   if (q.isLoading || q.isError) return <ListState loading={q.isLoading} error={q.isError} onRetry={() => q.refetch()} />;
-  if (!items.length) return <PageEmpty icon="messages" title={tx('noChatTitle')} body={tx('noChatBody')} />;
+  if (!items.length) return <PageEmpty icon="messages" title={tx('noChatTitle')} />;
   return (
     <div className="space-y-3" data-moderation-list="chat">
       {items.map((line) => (
@@ -390,9 +390,9 @@ export function ModerationTabs({ value, onChange, counts }: { value: ModerationT
       onChange={onChange}
       tabs={[
         { id: 'appeals', label: tx('tabAppeals'), count: counts?.openAppeals || undefined },
-        { id: 'posts', label: tx('tabPosts') },
-        { id: 'chat', label: tx('tabChat') },
-        { id: 'banned', label: tx('tabBanned') },
+        { id: 'posts', label: tx('tabPosts'), count: counts?.posts || undefined },
+        { id: 'chat', label: tx('tabChat'), count: counts?.chat || undefined },
+        { id: 'banned', label: tx('tabBanned'), count: counts?.banned || undefined },
       ]}
     />
   );

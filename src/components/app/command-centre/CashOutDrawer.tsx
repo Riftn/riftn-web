@@ -100,7 +100,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
           <button
             type="button"
             onClick={() => { onOpenChange(false); navigate('/dex'); }}
-            className="w-full flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-left transition-colors"
+            className="w-full flex items-center gap-3 hover:bg-white/[0.08] text-left transition-colors rounded-[10px] px-2 py-2"
           >
             <ArrowDownUp className="w-4 h-4 text-white/60 shrink-0" />
             <div className="flex-1">

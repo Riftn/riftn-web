@@ -211,12 +211,12 @@ const BrandAssets = () => {
           <CardDescription>{t('brandAssets.typographyDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="font-exo grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
+          <div className="font-sans grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
             {[
-              { weight: 'font-black', label: "Exo Black", value: '900' },
-              { weight: 'font-semibold', label: "Exo Semi-bold", value: '600' },
-              { weight: 'font-medium', label: "Exo Medium", value: '500' },
-              { weight: 'font-light', label: "Exo Light", value: '300' },
+              { weight: 'font-extrabold', label: "Manrope Extra Bold", value: '800' },
+              { weight: 'font-semibold', label: "Manrope Semi-bold", value: '600' },
+              { weight: 'font-medium', label: "Manrope Medium", value: '500' },
+              { weight: 'font-light', label: "Manrope Light", value: '300' },
             ].map((f) => (
               <div
                 key={f.value}
@@ -231,7 +231,7 @@ const BrandAssets = () => {
           <div className="mt-6 text-center">
             <Button variant="outline" asChild>
               <a
-                href="https://fonts.google.com/specimen/Exo"
+                href="https://fonts.google.com/specimen/Manrope"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2"

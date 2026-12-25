@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { LEGAL } from './floor';
 import { at, block, matte as coat, put, surface } from './kit';
 import { mark } from './mark';
 import { screenSize } from './screens';
@@ -11,6 +12,7 @@ export const kits: Kit[] = [
   { body: 0x24324f, keys: 0x0c111c, phone: 0xc85a24, other: 0x6f6a9c, cable: 0x5ad1ff, wire: 0x23262e },
   { body: 0xc79a86, keys: 0x241a1a, phone: 0xe9e6df, other: 0x2f5a4c, cable: 0xf2f3f6, wire: 0xffd24a },
   { body: 0x17191f, keys: 0x07080b, phone: 0x55585f, other: 0x9fc3dd, cable: 0xb38bff, wire: 0xf2f3f6 },
+  { body: 0xb9bec8, keys: 0x101217, phone: 0x1b1d22, other: 0xe6e8ec, cable: 0xf2f3f6, wire: 0x23262e },
 ];
 
 /** What the phones have open: a feed, a video, a profile, a chat, a live and a wallet, so no two desks test the same thing. */
@@ -74,7 +76,8 @@ export function gear(root: T.Group, seat: number, z: number, which: number, page
   put(root, block(0.205, 0.007, 0.0265, 0.0028), dark, seat, top + 0.021, hinge - 0.1725);
   put(root, new T.CylinderGeometry(0.0075, 0.0075, 0.54, 14), black, seat, top + 0.018, hinge, 0, 0, Math.PI / 2);
 
-  const lid = new T.Group(); lid.position.set(seat, top + 0.018, hinge); lid.rotation.x = 0.26; root.add(lid);
+  // Opened wide on the desk of the one who sits, so he can be seen behind it.
+  const lid = new T.Group(); lid.position.set(seat, top + 0.018, hinge); lid.rotation.x = which === LEGAL ? 0.98 : 0.26; root.add(lid);
   put(lid, block(0.62, 0.352, 0.011, 0.005), shell, 0, 0.178, 0.002);
   put(lid, block(0.606, 0.338, 0.002, 0.001), black, 0, 0.178, -0.0042);
   const view = new T.Mesh(new T.PlaneGeometry(0.586, 0.586 * screenSize), new T.MeshBasicMaterial({ map: page })); view.position.set(0, 0.181, -0.0056); view.rotation.y = Math.PI; lid.add(view);

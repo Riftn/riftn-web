@@ -2,13 +2,14 @@
 
     python3 people.py <folder with the downloads> <folder to write to>
 
-Runs inside Blender's own Python module (pip install bpy numpy pillow).
+Runs inside Blender's own Python module (pip install bpy numpy pillow scipy).
 """
 import json, math, os, sys
 import bpy, numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from PIL import Image
+from scipy import ndimage as nd
 
 SOURCE, OUT = sys.argv[1], sys.argv[2]
 WOMEN = 'Female_Adult_01 Female_Adult_03 Female_Adult_04 Female_Adult_05 Female_Adult_06 Female_Adult_08 Female_Adult_12 Female_Adult_13 Female_Adult_15 Female_Adult_17 Female_Party_02 Business_Female_01'.split()
@@ -164,16 +165,31 @@ def body(name, women, bones):
     json.dump(out, open(f'{OUT}/{name}.json', 'w'), default=float)
     return {m.name.split('_')[0] for m in data.materials}.pop(), len(index) // 3
 
+# Clothes as pale as skin: where on the picture skin can be at all, as rows from and to and how far in from the side.
+BARE = {'Male_Adult_05': [], 'Female_Adult_05': [(0, 296, 325)], 'Male_Adult_01': [(262, 452, 512), (612, 1024, 512)]}
+def bare(clothes, face, name):
+    """1 where the picture shows skin, 0 where it shows clothes. Shade, knees, nails and tattoos count as skin when they join on to it."""
+    y, x = np.mgrid[0:1024, 0:1024]; side = np.minimum(x, 1023 - x); tone = lambda c: c[..., :2] / (c.sum(-1, keepdims=True) + 1)
+    skin = np.median(face[70:130, 100:156].reshape(-1, 3), axis=0); apart = np.linalg.norm(tone(clothes) - tone(skin), axis=-1); lum = clothes.mean(-1) / max(skin.mean(), 1)
+    can = np.ones(side.shape, bool) if name not in BARE else sum([(y >= a) & (y < b) & (side < c) for a, b, c in BARE[name]], np.zeros(side.shape, bool))
+    sure = can & nd.binary_opening((apart < .036) & (lum > .55) & (lum < 1.6), iterations=3)
+    near = can & nd.binary_opening((apart < .075) & (lum > .25) & (lum < 1.7) & (clothes[..., 0] - clothes[..., 2] > 14))
+    parts, n = nd.label(near); ids = np.arange(n + 1)
+    keep = (nd.mean(sure, parts, ids) > .35) & (nd.sum(near, parts, ids) > 7000); keep[0] = False
+    # The hands are always in the same corners.
+    hands = (side < 176) & (y < 264 - np.maximum(0, side - 90) * .6) if 'Female' in name else (side < 214) & (y > 866)
+    like = sure | keep[parts] | hands & (clothes.max(-1) > 8)
+    like = nd.binary_closing(np.pad(like, 20, mode='edge'), iterations=9)[20:-20, 20:-20]
+    holes, n = nd.label(~like); small = nd.sum(~like, holes, np.arange(n + 1)) < 2500; small[0] = False
+    return like | small[holes]
+
 def picture(name, code):
     """One tall picture: clothes on top, the head and loose hair below. Where alpha is low on the clothes, they can be dyed."""
     size = 1024; page = Image.new('RGBA', (size, size * 3 // 2), (0, 0, 0, 255))
     got = lambda part: Image.open(f'{SOURCE}/{code}_{part}_color.tga')
     clothes = np.asarray(got('body').convert('RGB').resize((size, size), Image.LANCZOS)).astype(np.float32)
     face = np.asarray(got('head').convert('RGB').resize((256, 256), Image.LANCZOS)).astype(np.float32)
-    skin = np.median(face[70:130, 100:156].reshape(-1, 3), axis=0); tone = lambda c: np.stack([c[..., 0] / (c.sum(-1) + 1), c[..., 1] / (c.sum(-1) + 1)], -1)
-    apart = np.linalg.norm(tone(clothes) - tone(skin), axis=-1); lum = clothes.mean(-1) / max(skin.mean(), 1)
-    like = np.clip(1 - (apart - .025) / .03, 0, 1) * ((lum > .55) & (lum < 1.6))
-    mask = Image.fromarray((like * 255).astype(np.uint8)).filter(__import__('PIL.ImageFilter', fromlist=['x']).GaussianBlur(2))
+    mask = Image.fromarray((bare(clothes, face, name) * 255).astype(np.uint8)).filter(__import__('PIL.ImageFilter', fromlist=['x']).GaussianBlur(2))
     top = Image.fromarray(clothes.astype(np.uint8)).convert('RGBA'); top.putalpha(mask); page.paste(top, (0, 0))
     low = size // 2; wide = 640
     page.paste(got('head').convert('RGBA').resize((wide, low), Image.LANCZOS), (0, size)); page.paste(Image.new('L', (wide, low), 255), (0, size)) if False else None

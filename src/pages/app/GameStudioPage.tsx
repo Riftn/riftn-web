@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import { useAuth } from '@/contexts/AuthContext';
 import { builderApi, builderPricingApi, formatMicrosUsd } from '@/lib/builder/api';
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from '@/lib/builder/arcade';
@@ -105,18 +106,18 @@ function Workspace({ wallet }: { wallet: string }) {
           <p className="text-xs text-muted-foreground">{p.listed ? 'On Arcade' : p.status_detail || p.status} · v{p.version}</p>
         </div>
         {!!p.version && <Link className="p-2 text-sm underline" to={'/builder/preview/' + p.id}>Preview</Link>}
-        <Button size="sm" variant="ghost" disabled={pending || busy.has(p.status)} onClick={() => {
-          if (target !== p.id && prompt && !window.confirm('Discard your current draft?')) return;
+        <Button size="sm" variant="ghost" disabled={pending || busy.has(p.status)} onClick={async () => {
+          if (target !== p.id && prompt && !(await askConfirm('Discard your current draft?', { action: 'Discard', danger: true }))) return;
           if (target !== p.id) setPrompt('');
           setTarget(p.id);
           document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Game prompt"]')?.focus();
         }}>Edit</Button>
-        <Button size="sm" variant="secondary" disabled={pending || !p.version || busy.has(p.status)} onClick={() => {
+        <Button size="sm" variant="secondary" disabled={pending || !p.version || busy.has(p.status)} onClick={async () => {
           if (p.listed) void run(() => setBuildOnArcade(p.id, wallet, false));
-          else if (window.confirm('Make “' + p.name + '” public and publish it to Arcade?')) void run(() => publishToArcade(p.id, wallet));
+          else if (await askConfirm('Make “' + p.name + '” public and publish it to Arcade?', { action: 'Publish' })) void run(() => publishToArcade(p.id, wallet));
         }}>{p.listed ? 'Unlist' : 'Publish'}</Button>
-        <Button size="sm" variant="ghost" className="text-red-500" disabled={pending || busy.has(p.status)} onClick={() => {
-          if (!window.confirm('Permanently delete “' + (p.name || 'New game') + '”, all versions, play counts and scores? This cannot be undone.')) return;
+        <Button size="sm" variant="ghost" className="text-red-500" disabled={pending || busy.has(p.status)} onClick={async () => {
+          if (!(await askConfirm('Permanently delete “' + (p.name || 'New game') + '”, all versions, play counts and scores? This cannot be undone.', { action: 'Delete', danger: true }))) return;
           void run(async () => {
             const result = await builderApi.remove(p.id);
             if (!result.ok || (await builderApi.list()).projects.some(row => row.id === p.id)) throw new Error('Deletion could not be verified.');

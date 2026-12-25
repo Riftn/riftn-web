@@ -633,7 +633,7 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
     <AppState
       icon={isError ? 'notifications' : 'videos'}
       title={isError ? _translateCopy("copy.5cd6047c4b96", { defaultValue: "Shorts could not load" }) : _translateCopy("copy.1a67b14aa38a", { defaultValue: "No shorts yet" })}
-      description={isError ? _translateCopy("copy.0b4e78022a4a", { defaultValue: "Try loading the shorts feed again." }) : _translateCopy("copy.30349ad97e62", { defaultValue: "Short videos will appear here." })}
+      description={isError ? _translateCopy("copy.0b4e78022a4a", { defaultValue: "Try loading the shorts feed again." }) : undefined}
       kind={isError ? 'error' : 'empty'}
       size="page"
       primaryAction={isError ? { get label() { return _translateCopy("copy.d8b8392e2c54", { defaultValue: "Try again" }); }, onClick: () => refetch(), icon: <RefreshCw /> } : undefined}

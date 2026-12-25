@@ -19,6 +19,15 @@ export function usesLoadingCover(pathname: string): boolean {
   return COVERED_ROUTE.test(pathname);
 }
 
+/**
+ * This trip moves an already-mounted card. A painted loading cover would hide
+ * the very content the reader just selected, including on Back.
+ */
+function retainedTrip(from: string, to: string): boolean {
+  return Boolean((isHomeFeedRoute(from) && getRetainedPost(retainedPostId(to)))
+    || (isHomeFeedRoute(to) && getRetainedPost(retainedPostId(from))));
+}
+
 function historyIndex(): number {
   return typeof history.state?.idx === 'number' ? history.state.idx : 0;
 }
@@ -34,7 +43,14 @@ export function useAppRouteMotion(location: Location, reducedMotion: boolean | n
   destinationKey.current = location.key;
   const readyKey = useRef<string | null>(null);
   const pendingKey = useRef<string | null>(null);
-  const appNavigation = getSurface(displayed.pathname) === 'app' && getSurface(location.pathname) === 'app';
+  const surface = getSurface(location.pathname);
+  const sameSurface = getSurface(displayed.pathname) === surface;
+  const appNavigation = surface === 'app' && sameSurface;
+  const covered = appNavigation && displayed.key !== location.key && usesLoadingCover(location.pathname)
+    && displayed.pathname !== location.pathname && !opensLiveRoom(location.pathname, location.state)
+    && !retainedTrip(displayed.pathname, location.pathname);
+  // Docs and guides keep the page being read until the next one has loaded.
+  const held = surface !== 'app' && sameSurface;
 
   useLayoutEffect(() => {
     const index = historyIndex();
@@ -56,15 +72,12 @@ export function useAppRouteMotion(location: Location, reducedMotion: boolean | n
     const commit = () => {
       setDisplayed(previous => generation.current === token ? location : previous);
     };
-    // This trip moves an already-mounted card. A painted loading cover would
-    // hide the very content the reader just selected, including on Back.
-    const retainedTrip = (isHomeFeedRoute(displayed.pathname) && getRetainedPost(retainedPostId(location.pathname)))
-      || (isHomeFeedRoute(location.pathname) && getRetainedPost(retainedPostId(displayed.pathname)));
-    if (retainedTrip || opensLiveRoom(location.pathname, location.state)) {
-      commit();
+    if (held) {
+      startTransition(commit);
       return;
     }
-    if (!appNavigation || !usesLoadingCover(location.pathname) || displayed.pathname === location.pathname) {
+    // Already on screen: this only catches `displayed` up.
+    if (!covered) {
       commit();
       return;
     }
@@ -89,7 +102,7 @@ export function useAppRouteMotion(location: Location, reducedMotion: boolean | n
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [location, displayed, appNavigation, reducedMotion, t]);
+  }, [location, displayed, covered, held, reducedMotion, t]);
 
   useLayoutEffect(() => {
     const ready = (event: Event) => {
@@ -106,5 +119,7 @@ export function useAppRouteMotion(location: Location, reducedMotion: boolean | n
     };
   }, []);
 
-  return appNavigation ? displayed : location;
+  // Everything else shows its page in the same render as the new address. Doing
+  // it in a second one drew the whole app twice for every tap and every Back.
+  return covered || held ? displayed : location;
 }

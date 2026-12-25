@@ -13,7 +13,7 @@ export function DocumentFonts({ project, apply }: { project: ProjectSnapshot; ap
   const source = fonts.find(font => font.family === from) ?? fonts[0];
   const target = GOOGLE_FONTS.find(font => font.family === to);
   if (!fonts.length) return null;
-  return <details className="rounded-lg border border-white/15 p-3">
+  return <details className="border-t border-white/10 py-2">
     <summary className="cursor-pointer text-xs font-medium text-white/80">{t("editor.fonts.replaceDesign", { defaultValue: "Replace a font throughout this design" })}</summary>
     <div className="mt-3 flex flex-wrap items-center gap-2">
       <select value={source?.family ?? ""} onChange={e => setFrom(e.target.value)} aria-label={t("editor.fonts.source", { defaultValue: "Font to replace" })} className="min-h-9 max-w-full rounded-lg border border-white/20 bg-neutral-900 px-2 text-xs">{fonts.map(font => <option key={font.family} value={font.family}>{font.family} · {formatCount(font.count)}</option>)}</select>

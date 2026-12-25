@@ -90,14 +90,8 @@ const TermsOfService = () => {
           <p>{t('termsOfService.tokenUsageText')}</p>
           <ItemList items={[t('termsOfService.tokenUsageItem1'), t('termsOfService.tokenUsageItem2'), t('termsOfService.tokenUsageItem3'), t('termsOfService.tokenUsageItem4')]} />
         </SubSection>
-        <SubSection title={t('termsOfService.purchaseLimits')}>
-          <p>{t('termsOfService.purchaseLimitsText')}</p>
-        </SubSection>
         <SubSection title={t('termsOfService.refundsPolicy')}>
           <p>{t('termsOfService.refundsPolicyText')}</p>
-        </SubSection>
-        <SubSection title={t('termsOfService.feesAndGas')}>
-          <p>{t('termsOfService.feesAndGasText')}</p>
         </SubSection>
         <SubSection title={t('termsOfService.fiatOnRamp')}>
           <p>{t('termsOfService.fiatOnRampText')}</p>

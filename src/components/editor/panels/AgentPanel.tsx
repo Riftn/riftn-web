@@ -257,7 +257,7 @@ export function AgentPanel() {
       <div ref={logRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
         {entries.length === 0 && (
           <div className="space-y-3">
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+            <div className="border-t border-white/10 py-3">
               <div className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-white">
                 <Sparkles className="h-3.5 w-3.5" /> {t('editor.agent.introTitle')}
               </div>

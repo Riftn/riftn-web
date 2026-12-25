@@ -37,6 +37,7 @@ import {
 import { getMyPet } from '@/lib/api/dehub/stream-pet';
 import { personName, personHandle } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { buildAvatarUrl } from '@/lib/media-url';
 
 const PAGE_URL = 'https://riftn.com/arcade/streamwich';
 const OG_IMAGE = 'https://riftn.com/og/arcade-streamwich.jpg';
@@ -93,7 +94,7 @@ function PlayerAvatar({ player, skin }: { player: GamePlayer; skin: SwSkin }) {
   const name = nameOf(player);
   return (
     <Avatar className="h-7 w-7 shrink-0">
-      {player.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
+      {player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
       <AvatarFallback className="text-[11px]" style={{ background: skin.field, color: skin.ink }}>{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
   );
@@ -420,7 +421,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
             ))}
           </ol>
         ) : (
-          <p className="text-xs" style={{ color: skin.faint }}>{t('games.streamwich.boardEmpty', { defaultValue: 'Nobody has earned yet. Go live and be the first.' })}</p>
+          <p className="text-xs" style={{ color: skin.faint }}>{t('games.streamwich.boardEmpty', { defaultValue: 'Nobody has earned yet.' })}</p>
         )}
       </Panel>
 

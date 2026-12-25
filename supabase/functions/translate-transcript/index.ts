@@ -268,8 +268,8 @@ Deno.serve(async (req) => {
     // Translations are readable by whoever can read the transcript, and this
     // function runs as service role with no way to tell an owner from anyone
     // else. Refusing keeps a private transcript from being republished in
-    // another language. The video path never had this check.
-    if (row.visibility === 'private') return json({ error: 'transcript is private' }, 403);
+    // another language, and a members-only one from being read signed out.
+    if (row.visibility !== 'public') return json({ error: 'transcript is not public' }, 403);
 
     const segments: Segment[] = Array.isArray(row.segments) ? row.segments : [];
     const summary: string | null = row.summary ?? null;

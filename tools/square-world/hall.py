@@ -148,7 +148,7 @@ def hall():
     for s in (-1, 1):
         for i in range(9):  # long leaves lying out to the corners
             t = i / 9; x = s * (1.5 + t * 4.6); h = .5 * (1 - t) + .16; k.add([(x, foot + .22, Z - .08), (x + s * .5, foot + .22 + h * .3, Z + .1), (x + s * .75, foot + .22 + h, Z - .02), (x + s * .12, foot + .22 + h * .7, Z + .08)], [(0, 1, 2, 3)[::s]], TRIM)
-    for x, y in ((0, peak + .3), (-E + .3, foot + .1), (E - .3, foot + .1)): k.box((x, y + .2, Z + .4), (.9, .5, .9), TRIM, 1); urn(k, x, y + .42, Z + .4, 1.2)
+    for x, y in ((0, peak + .3), (-E + .3, foot + .1), (E - .3, foot + .1)): k.box((x, y + .2, Z + .4), (.9, .5, .9), TRIM, 1); x and urn(k, x, y + .42, Z + .4, 1.2)  # none in the middle, it would stand before the clock
 
     wide, steps, tread = 10.6, 14, .37; deep = Z + 1.0
     k.patch((-wide, BASE, deep), (2 * wide, 0, 0), (0, 0, -deep), GRANITE, .5)

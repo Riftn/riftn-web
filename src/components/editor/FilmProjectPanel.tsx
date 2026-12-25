@@ -64,7 +64,7 @@ export function FilmProjectPanel() {
         const id = crypto.randomUUID(); update({ ...film, shots: [...film.shots, { id, title: '', prompt: '', seconds: 5, referenceMediaIds: [] }] }); setSelected(id);
       }}>{t('editor.film.addShot')}</button>
     </div>
-    {shot && <div className="rounded-xl border border-white/15 p-3">
+    {shot && <div className="border-t border-white/10 py-3">
       <label className="block text-xs">{t('editor.film.shotName')}<input className={`${input} mt-1`} value={shot.title} maxLength={200} onChange={event => changeShot({ title: event.target.value })} /></label>
       <label className="mt-3 block text-xs">{t('editor.film.action')}<textarea className={`${input} mt-1`} rows={3} value={shot.prompt} maxLength={2000} onChange={event => changeShot({ prompt: event.target.value })} /></label>
       <label className="mt-3 block text-xs">{t('editor.film.seconds')}<input className={`${input} mt-1`} type="number" min={1} max={30} value={shot.seconds} onChange={event => { const seconds = Number(event.target.value); if (seconds >= 1 && seconds <= 30) changeShot({ seconds }); }} /></label>

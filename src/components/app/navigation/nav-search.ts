@@ -436,7 +436,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Stores: 'stores', Fractions: 'fractions', Usernames: 'usernames', Accounts: 'accounts', Apps: 'apps',
   Arcade: 'arcade', PlayCoins: 'playcoins', Glossary: 'glossary', 'Compare Riftn': 'compare', Guide: 'guide', Stats: 'stats',
   Docs: 'docs', Blog: 'blog', Videos: 'videos', Shorts: 'shorts', Music: 'music', 'Live TV': 'liveTv',
-  'Buy Tokens': 'buyTokens', Bridge: 'bridge', 'Top 100': 'top100', 'AI Agents': 'agents',
+  'Buy Tokens': 'buyTokens', 'Top 100': 'top100', 'AI Agents': 'agents',
   'Advertise on Riftn': 'advertising', Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
   'Get the App': 'getTheApp', 'TV App': 'tvApp', Podcasters: 'podcasters', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
@@ -464,7 +464,7 @@ function translatedFindWords(label: string, t: TranslateFn): string[] {
 /**
  * Real, public, linked pages that have no row in the rail — either because the
  * rail is already 28 rows long, or because they are reached from inside another
- * page (Bridge from the wallet, Top 100 from the leaderboard, a game from the
+ * page (Top 100 from the leaderboard, a game from the
  * Arcade grid).
  *
  * They are invisible until something is typed, so the resting menu is exactly

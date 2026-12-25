@@ -24,6 +24,7 @@ import dehubCoin from '@/assets/dehub-coin.png';
 import { BankTopupDialog, useBankTopupPacks } from './BankTopup';
 import { CryptoTokenBuyDialog, useCryptoTopupEnabled } from './CryptoTokenBuy';
 import { personHandle as nameHandle, personName as nameOf, someone } from '@/lib/person-name';
+import { buildAvatarUrl } from '@/lib/media-url';
 
 /**
  * App tokens in the wallet: DHB held on Riftn, not on a chain. The row opens
@@ -305,7 +306,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
             ) : recipient ? (
               <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
                 {recipient.avatarImageUrl
-                  ? <img src={recipient.avatarImageUrl} alt="" className="w-6 h-6 rounded" />
+                  ? <img src={buildAvatarUrl(recipient.address, recipient.avatarImageUrl)} alt="" className="w-6 h-6 rounded" />
                   : <div className="w-6 h-6 rounded bg-white/10 flex items-center justify-center"><User className="w-3 h-3 text-zinc-400" /></div>}
                 <span className="text-sm text-white truncate">{recipient.displayName || personName(recipient)}</span>
                 {recipient.displayName && <span className="text-xs text-zinc-500 truncate">{personName(recipient)}</span>}
@@ -357,7 +358,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
       {step === 'review' && recipient && (
         <div className="space-y-4">
           <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
-            {recipient.avatarImageUrl && <img src={recipient.avatarImageUrl} alt="" className="mx-auto mb-2 h-10 w-10 rounded-full object-cover" />}
+            {recipient.avatarImageUrl && <img src={buildAvatarUrl(recipient.address, recipient.avatarImageUrl)} alt="" className="mx-auto mb-2 h-10 w-10 rounded-full object-cover" />}
             <p className="text-3xl font-semibold tabular-nums text-white"><TokenAmount amount={fmt(amount)} coinClassName="h-6 w-6" /></p>
             <p className="mt-1 break-words text-sm text-zinc-400">{recipient.displayName || personName(recipient)}{recipient.displayName && recipient.username ? ' · ' + personName(recipient) : ''}</p>
           </div>

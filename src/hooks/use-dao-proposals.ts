@@ -248,8 +248,16 @@ export function useVoteDaoProposal() {
   const wallet = walletAddress?.toLowerCase() ?? null;
   const votesKey = ['dao-proposal-votes', wallet];
   return useMutation({
-    mutationFn: ({ proposalId, voteType }: { proposalId: string; voteType: 1 | -1 | 0 }) =>
-      callDao<{ action: 'voted' | 'removed'; weight: number }>({ action: 'vote', proposalId, voteType }),
+    mutationFn: async ({ proposalId, voteType: tapped }: { proposalId: string; voteType: 1 | -1 | 0 }) => {
+      if (!wallet) throw new Error('Not authenticated');
+      // The voter signs exactly what happens. `onMutate` has settled the tap
+      // against the cache: votes loaded and none left means it took one back.
+      const votes = queryClient.getQueryData<OwnDaoVotes>(votesKey);
+      const voteType = votes && !votes[proposalId] ? 0 : tapped;
+      const { signVote } = await import('@/lib/vote-signature');
+      const signed = await signVote({ board: 'dao', proposalId, voteType, wallet });
+      return callDao<{ action: 'voted' | 'removed'; weight: number }>({ action: 'vote', proposalId, voteType, ...signed });
+    },
     // The side and the bar move on the tap. The weight is only for drawing: the server counts its own.
     onMutate: async ({ proposalId, voteType }) => {
       await Promise.all([

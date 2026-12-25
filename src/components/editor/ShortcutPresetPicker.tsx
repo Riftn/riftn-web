@@ -9,7 +9,7 @@ export function ShortcutPresetPicker() {
   const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const list = shortcutList(preset, mac);
   return (
-    <section className="space-y-2 rounded-lg border border-white/15 p-3">
+    <section className="space-y-2 border-t border-white/10 py-3">
       <label className="block text-xs font-medium text-white/85">
         {t("editor.shortcuts.preset")}
         <select value={preset} onChange={event => { const next = event.target.value as ShortcutPreset; setPreset(next); saveShortcutPreset(next); }}

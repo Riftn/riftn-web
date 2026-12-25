@@ -58,7 +58,7 @@ export function LibraryManager({ wallet }: { wallet: string | null }) {
   if (!wallet) return null;
   const button = 'min-h-11 rounded-lg border border-white/15 px-3 py-2 text-sm disabled:opacity-40';
   return <>
-    <button type="button" className={button} onClick={() => setOpen(true)}>{t('multiPost.manage')}</button>
+    <button type="button" className="min-h-8 rounded-lg px-2 text-[13px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white" onClick={() => setOpen(true)}>{t('multiPost.manage')}</button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{t('creator.referenceLibrary')}</DialogTitle></DialogHeader>

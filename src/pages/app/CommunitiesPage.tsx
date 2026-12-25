@@ -285,7 +285,6 @@ export default function CommunitiesPage() {
           <AppState
             icon="notifications"
             title={t('communities.activityEmpty', 'No activity yet')}
-            description={t('communities.activityEmptyDesc', 'Joins, mentions and announcements from your communities show up here.')}
             size="section"
           />
         )

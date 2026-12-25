@@ -4,15 +4,25 @@ export const desks = [
   { name: 'Kai', role: 'Mobile', x: -3, z: 0 },
   { name: 'Juno', role: 'TV + Xbox', x: 3, z: -2 },
   { name: 'Atlas', role: 'All work', x: -2, z: -5 },
+  { name: 'Legal', role: 'Ship checks', x: 2, z: -7 },
 ] as const;
+
+/** Legal keeps to his chair and speaks when spoken to. The five before him walk, chat, dance and go for lunch. */
+export const LEGAL = 5;
+/** How much further back the room goes than it goes forward. */
+export const annex = 2.4;
 
 /** The high table by the door where the team has lunch. */
 export const table = { x: 4, z: 7.1, reach: 0.98 };
 
+/** Things that stand here for a while, and how close you can get to them. */
+export const standing: { x: number; z: number; reach: number }[] = [];
+
 export function walkable(x: number, z: number) {
-  return Math.abs(x) < 6.25 && Math.abs(z) < 8.6 &&
+  return Math.abs(x) < 6.25 && z < 8.6 && z > -8.6 - annex &&
     !(Math.abs(x)>5.98 && [-7.95,-.22,5.05].some(plant=>Math.abs(z-plant)<.59)) &&
     Math.hypot(x - table.x, z - table.z) > table.reach &&
+    standing.every(one => Math.hypot(x - one.x, z - one.z) > one.reach) &&
     desks.every(d => z > d.z + 1.02 || z < d.z - 1.16 || Math.abs(x - d.x) > 1.68);
 }
 

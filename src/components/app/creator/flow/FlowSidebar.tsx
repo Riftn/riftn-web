@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Creator Flow — the flows list.
@@ -61,10 +62,10 @@ export default function FlowSidebar({ syncStatus, lastSyncedAt, signedIn, onSign
     setRenaming(null);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     const flow = flows.find((f) => f.id === id);
     if (!flow) return;
-    if (flow.nodes.length > 0 && !window.confirm(t('creatorFlow.deleteFlowConfirm', { name: flow.name }))) return;
+    if (flow.nodes.length > 0 && !(await askConfirm(t('creatorFlow.deleteFlowConfirm', { name: flow.name }), { action: t('creatorFlow.delete'), danger: true }))) return;
     deleteFlow(id);
     if (signedIn) removeFlow(id).catch(() => undefined);
   };

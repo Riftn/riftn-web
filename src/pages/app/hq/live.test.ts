@@ -13,7 +13,7 @@ it('names the step a change has really reached', () => {
 });
 it('gives each desk only its own apps', () => {
   const items = [work({}), work({ app: 'mobile' }), work({ app: 'xbox' })];
-  expect(beats.map(chosen => covering(items, chosen).length)).toEqual([3, 1, 1, 1, 3]);
+  expect(beats.map(chosen => covering(items, chosen).length)).toEqual([3, 1, 1, 1, 3, 3]);
 });
 it('finds the latest change and says how old it is', () => {
   const late = work({ id: '2', at: '2026-01-01T02:00:00Z' });

@@ -50,7 +50,7 @@ function ActionRow({
       type="button"
       onClick={onClick}
       {...rest}
-      className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-3.5 py-3 text-left transition-[background-color,transform] active:scale-[0.98] [@media(hover:hover)]:hover:bg-white/10"
+      className="flex w-full items-center gap-3 text-left transition-[background-color,transform] active:scale-[0.98] [@media(hover:hover)]:hover:bg-white/10 rounded-[10px] px-2 py-2"
     >
       <span
         className={

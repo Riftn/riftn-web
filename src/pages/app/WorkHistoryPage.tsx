@@ -127,7 +127,6 @@ export default function WorkHistoryPage() {
         <PageEmpty
           icon="lock"
           title={t('work.historySignInTitle')}
-          body={t('work.historySignInBody')}
           action={<KitButton variant="primary" onClick={() => openLoginModal()}>{t('work.signIn')}</KitButton>}
         />
       ) : (

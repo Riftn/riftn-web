@@ -105,7 +105,7 @@ export default function PostReactionsPage() {
       {reactions.isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-white/60" /></div>
       ) : rows.length === 0 ? (
-        <p className="py-12 text-center text-sm text-white/60">{t('reactions.empty', 'No reactions yet. Open the video’s Remix menu and choose React to be the first.')}</p>
+        <p className="py-12 text-center text-sm text-white/60">{t('reactions.empty', 'No reactions yet.')}</p>
       ) : (
         <ul className="mt-4 space-y-1">
           {rows.map((link) => <ReactionRow key={link.id} link={link} />)}

@@ -1473,7 +1473,6 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             title={isOffline
               ? t('live.chatEmptyReplay', { defaultValue: 'No one chatted in this stream' })
               : _copy('copy.f42e0f66017d', { defaultValue: 'No messages yet' })}
-            description={isOffline ? undefined : _copy('copy.39e31bf6b245', { defaultValue: 'Be the first to say something.' })}
             className={isOffline ? 'h-full' : 'h-[calc(100%-2.5rem)]'}
           />
         ) : (
