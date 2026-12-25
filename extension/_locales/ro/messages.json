@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Distribuie postări, videoclipuri, linkuri și citate de oriunde pe Riftn și vezi notificările."
+  },
+  "riftIt": {
+    "message": "Pe Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Distribuie pe Riftn"
+  },
+  "riftThisPage": {
+    "message": "Distribuie pagina"
+  },
+  "openRiftn": {
+    "message": "Deschide Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ notificări necitite",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Conectează-te pe riftn.com ca să vezi notificările."
+  }
+}

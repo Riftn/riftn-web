@@ -1,0 +1,66 @@
+import type { Corner } from './wire';
+
+/** The walkable ground is an ellipse around (0, z). The server holds everyone to the same one. */
+export const ground = { z: -15, rx: 35, rz: 30 };
+/** How close to a corner you have to be to see its host move and hear them well. */
+export const REACH = 17;
+
+/** The way a corner faces: the middle of the square, where people come in. */
+export const heading = ({ x, z }: { x: number; z: number }) => Math.atan2(2.5 - x, 13 - z);
+
+/** Where a step ends once the stages and the edge of the square have had their say. */
+export function settle(x: number, z: number, corners: Corner[]): [number, number] {
+  for (const corner of corners) {
+    const dx = x - corner.x, dz = z - corner.z, away = Math.hypot(dx, dz) || 0.001, clear = 3.5 * corner.s;
+    if (away < clear) { x = corner.x + dx / away * clear; z = corner.z + dz / away * clear; }
+  }
+  const over = out(x, z) / 0.985;
+  return over > 1 ? [x / over, ground.z + (z - ground.z) / over] : [x, z];
+}
+
+/** How far out a place is: 1 on the rim. */
+const out = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz);
+/** The lawn lies a kerb higher than the stones. */
+export const lawn = (x: number, z: number) => 0.16 * Math.min(1, Math.max(0, (out(x, z) - 1.005) / 0.025));
+
+const smooth = (a: number, b: number, t: number) => { const q = Math.min(1, Math.max(0, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
+/** How high the grass lies, as tools/square-world/grounds.py laid it. */
+export const hill = (x: number, z: number) => { const far = out(x, z); return 0.16 + 1.5 * smooth(1.1, 1.9, far) + (0.28 * Math.sin(x * 0.21 + 1) * Math.sin(z * 0.17) + 0.16 * Math.sin(x * 0.47 + z * 0.39)) * smooth(1.08, 1.4, far); };
+
+/** How high the ground is as it is drawn. It is laid in large pieces, which cut off the tops and fill the hollows. */
+export const drawn = ({ points, index }: { points: number[]; index: number[] }) => (x: number, z: number) => {
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [index[i] * 3, index[i + 1] * 3, index[i + 2] * 3], ax = points[a] - points[c], az = points[a + 2] - points[c + 2], bx = points[b] - points[c], bz = points[b + 2] - points[c + 2], px = x - points[c], pz = z - points[c + 2];
+    const whole = ax * bz - bx * az, u = (px * bz - bx * pz) / whole, v = (ax * pz - px * az) / whole;
+    if (u >= 0 && v >= 0 && u + v <= 1) return u * points[a + 1] + v * points[b + 1] + (1 - u - v) * points[c + 1];
+  }
+  return hill(x, z);
+};
+
+/** Somewhere to sit: where your feet are, which way you look, and the spot on the stones that stands for it. */
+export type Seat = { x: number; z: number; face: number; spot: [number, number] };
+/**
+ * Three places on every bench. They stand on the lawn, where the server lets
+ * nobody go, so whoever sits there is sent as standing on one exact spot in
+ * front of it, looking one exact way.
+ */
+export const seats = (benches: number[][], corners: Corner[]): Seat[] => benches.flatMap(([bx, bz, turn]) => [-0.74, 0, 0.74].map(side => {
+  const x = bx + Math.sin(turn) * 0.3 + Math.cos(turn) * side, z = bz + Math.cos(turn) * 0.3 - Math.sin(turn) * side, inward = 0.955 / out(x, z);
+  return { x, z, face: turn, spot: [x * inward, ground.z + (z - ground.z) * inward] as [number, number] };
+})).filter(({ spot }) => corners.every(({ x, z, s }) => Math.hypot(x - spot[0], z - spot[1]) > 3.6 * s));
+/** The seat a spot stands for, give or take what is lost on the way here. */
+export const seated = (all: Seat[], x: number, z: number, face: number) =>
+  all.find(({ spot, face: way }) => Math.abs(spot[0] - x) < 0.03 && Math.abs(spot[1] - z) < 0.03 && Math.abs(Math.sin((way - face) / 2)) < 0.02) ?? null;
+
+/** The corner nearest to a place, and how far it is. */
+export function nearest(x: number, z: number, corners: Corner[]) {
+  let index = -1, away = Infinity;
+  corners.forEach((corner, i) => {
+    const distance = Math.hypot(corner.x - x, corner.z - z);
+    if (distance < away) { away = distance; index = i; }
+  });
+  return { index, away };
+}
+
+/** How loud a host is from a distance: full up close, gone by the edge of the corner's reach. */
+export const loudness = (away: number, size = 1) => Math.min(1, Math.max(0, 1 - (away - 7 * size) / (REACH + 3 - 7 * size)));
