@@ -2052,6 +2052,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // The speaker's own level (the same saved level every video uses). Hover the
   // speaker on a desktop and a slider comes up; click still mutes.
   const volume = useMediaVolume();
+  // Gifts are heard as loud as the stream, and not at all while it is muted.
+  const giftVolumeRef = useRef(0);
+  giftVolumeRef.current = isMuted ? 0 : volume;
+  const giftVolume = useCallback(() => giftVolumeRef.current, []);
   const [volumeOpen, setVolumeOpen] = useState(false);
   useEffect(() => {
     for (const el of [videoRef.current, replayRef.current]) if (el) el.volume = volume;
@@ -3198,7 +3202,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             stream the viewer has not unlocked (they can see the room tipping)
             and INSIDE the fullscreen container so it follows the player into
             fullscreen. */}
-        <GiftShow items={giftCelebrations} />
+        <GiftShow items={giftCelebrations} sound={giftVolume} />
         <TipCoinFlight items={giftCelebrations} lift={immersive ? 'calc(45% + 0.75rem)' : '3.5rem'} />
         {/* Only once the creator has saved an overlay (version > 0). */}
         {streamOverlay && streamOverlay.version > 0 && stream.streamId && stream.isLive && !streamEnded && (

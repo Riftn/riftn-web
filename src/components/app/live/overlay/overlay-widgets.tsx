@@ -44,6 +44,8 @@ export interface WidgetProps {
   rect?: OverlayRect;
   /** Drawn into the creator's video, which reaches viewers seconds after their own player has the same event. */
   inVideo?: boolean;
+  /** How loud the player is, 0 to 1, where its gifts are heard. */
+  sound?: () => number;
 }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -90,7 +92,7 @@ function pictureFrom(rect: OverlayRect): CSSProperties {
 const BANNER_PICTURE_WIDTH = 960;
 const BANNER_UPRIGHT_WIDTH = 420;
 
-function TipAlert({ settings, rect, inVideo }: WidgetProps) {
+function TipAlert({ settings, rect, inVideo, sound }: WidgetProps) {
   const style = setting(settings, 'style', 'celebration');
   const minAmount = setting(settings, 'minAmount', 0);
   const showMessage = setting(settings, 'showMessage', true);
@@ -149,12 +151,12 @@ function TipAlert({ settings, rect, inVideo }: WidgetProps) {
   if (style !== 'banner') {
     // The emoji version only while the gift art has not arrived.
     if (!drawn) return <GiftAnimationOverlay items={celebrations} className="inset-0 h-full w-full" />;
-    if (!rect) return <GiftShow items={celebrations} boxed />;
+    if (!rect) return <GiftShow items={celebrations} boxed sound={sound} />;
     return (
       <>
-        <GiftShow items={small} boxed />
+        <GiftShow items={small} boxed sound={sound} />
         <div ref={stage} data-ow-gift-stage style={pictureFrom(rect)}>
-          <GiftShow items={big} named bannerScale={grow} />
+          <GiftShow items={big} named bannerScale={grow} sound={sound} />
         </div>
       </>
     );

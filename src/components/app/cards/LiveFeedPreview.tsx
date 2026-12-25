@@ -591,7 +591,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
       />
       {giftsWanted && streamId && (
         <Suspense fallback={null}>
-          <LiveVideoGifts streamId={streamId} creatorId={creatorId} watching={visible && !postOpen} onTop={!postOpen} />
+          <LiveVideoGifts streamId={streamId} creatorId={creatorId} watching={visible && !postOpen} onTop={!postOpen} muted={muted} />
         </Suspense>
       )}
       {liveBadge}

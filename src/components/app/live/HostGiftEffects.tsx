@@ -6,6 +6,9 @@ import { warmGiftEngine } from '@/lib/live/gift-engine';
 import { GiftShow } from './GiftShow';
 import { TipCoinFlight } from './TipCoinFlight';
 
+/** Quieter for the host: their microphone is open, and viewers already hear the gift on their own player. */
+const hostVolume = () => 0.5;
+
 /** The host sees the same gift animation without joining as a viewer. */
 export function HostGiftEffects({ streamId, lift }: { streamId: string; lift: string }) {
   const { items, enqueue } = useGiftAnimations({ durationMs: amount => coinFlightPlan(amount).totalMs });
@@ -29,7 +32,7 @@ export function HostGiftEffects({ streamId, lift }: { streamId: string; lift: st
   });
   return (
     <>
-      <GiftShow items={items} />
+      <GiftShow items={items} sound={hostVolume} />
       <TipCoinFlight items={items} lift={lift} />
     </>
   );

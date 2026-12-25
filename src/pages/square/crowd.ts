@@ -1,6 +1,6 @@
 import * as T from 'three';
 import type { Look, Pose } from './wire';
-import { open, picture, pile, unpacker, unzip, type Count } from './files';
+import { lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { FROM, haze, nowhere, thin, type Lights } from './light';
 import { glows, phones, raise } from './phones';
 
@@ -41,6 +41,11 @@ export async function loadCrowd(small: boolean, count: Count) {
     ...Array.from({ length: 24 }, (_, i) => count(picture(`/square/people/${small ? 's/' : ''}${i < 12 ? 'f' : 'm'}${String(i % 12 + 1).padStart(2, '0')}.webp`))),
   ]);
   return { data, distant, pictures, reader };
+}
+
+/** Hands everyone's clothes to the graphics card, one at a time. */
+export async function hangCrowd(renderer: T.WebGLRenderer, { pictures, distant, ...rest }: Awaited<ReturnType<typeof loadCrowd>>, next: () => void) {
+  return { ...rest, wear: await pile(renderer, pictures, { color: true, next }), distant: await lay(renderer, distant, true, { anisotropy: 2 }) };
 }
 
 const stood = (few: boolean) => `
@@ -132,7 +137,7 @@ const shadow = (shared: Record<string, T.IUniform>) => new T.ShaderMaterial({
   fragmentShader: 'varying float vDark; void main() { gl_FragColor = vec4(0., 0., .01, vDark); }',
 });
 
-export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant, pictures, reader }: Awaited<ReturnType<typeof loadCrowd>>, light: Lights, { reach, shadows }: { reach: [number, number, number]; shadows: number }) {
+export function crowd(scene: T.Scene, { data, distant, wear, reader }: Awaited<ReturnType<typeof hangCrowd>>, light: Lights, { reach, shadows }: { reach: [number, number, number]; shadows: number }) {
   const { head: pack, part } = open<Pack>(data);
 
   // Joint by joint in the file, pose by pose on the graphics card.
@@ -144,10 +149,8 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
   for (let i = 0; i < half.length; i++) half[i] = T.DataUtils.toHalfFloat(poses[i]);
   const moves = new T.DataTexture(half, pack.joints * 2, lines, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
 
-  const wear = pile(renderer, pictures, { color: true });
-  const drawing = new T.Texture(distant as unknown as HTMLImageElement); Object.assign(drawing, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: 2, needsUpdate: true });
   const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
-  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: drawing }, tall: { value: pack.tall }, flash: light.flash, glows: { value: glows(pack.spans) } };
+  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, flash: light.flash, glows: { value: glows(pack.spans) } };
   const near = cloth(shared, false), away = cloth(shared, true), cast = shadow(shared);
   const drawn = (geometry: T.BufferGeometry, index: T.BufferAttribute, material: T.Material, order = 0) => {
     const each = new T.InstancedBufferGeometry(); each.setIndex(index);
@@ -195,6 +198,8 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
     cells.set(kind < 0.4 ? [pale, pale, pale, 0] : [color.r, color.g, color.b, (hash(seed + 4) - 0.5) * (kind < 0.7 ? 1.2 : 6.2)], (someone.row * CELLS + 3) * 4);
   };
   const camera = new T.Vector3(), frustum = new T.Frustum(), lens = new T.Matrix4(), ball = new T.Sphere(new T.Vector3(), 1.2), place = new T.Matrix4(), lit = nowhere();
+  /** When a firework last lit the square. */
+  let burst = -99;
   /** The two poses a move is between, and how far. */
   const poseAt = (o: number, [from, count, rate]: Span, at: number) => {
     const f = at * rate % count, f0 = Math.floor(f);
@@ -251,17 +256,21 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
       frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
       for (const mesh of every) mesh.count = 0;
       shade.count = 0; screens.clear();
+      if (light.flash.value.b > 0.02) burst = clock;
+      const festive = clock - burst < 5;
       const follow = 1 - Math.exp(-9 * dt), zoom = eye.projectionMatrix.elements[5] / 1.8;
       for (const [n, someone] of people) {
         const dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
         const quick = away / Math.max(dt, 0.001) * follow, most = 7, share = n === me ? 1 : quick > most ? most * dt / away : follow;
         someone.x += dx * share; someone.z += dz * share;
         someone.speed += (away * share / Math.max(dt, 0.001) - someone.speed) * (1 - Math.exp(-8 * dt));
-        const turn = Math.atan2(Math.sin(someone.toFace - someone.face), Math.cos(someone.toFace - someone.face));
-        someone.face += turn * (1 - Math.exp(-11 * dt));
+        // Fireworks go up over the town hall, and most people who stand about turn to look, each in their own time.
+        const idle = n !== me && someone.speed < 0.35, look = festive && idle && !someone.watching && someone.roll < 0.85, face = look ? Math.atan2(-someone.x, -60 - someone.z) + (someone.roll - 0.42) * 0.6 : someone.toFace;
+        const turn = Math.atan2(Math.sin(face - someone.face), Math.cos(face - someone.face));
+        someone.face += turn * (1 - Math.exp(-(idle ? 1.5 + someone.roll * 3 : 11) * dt));
 
         const { sex, made, flat, twin } = bodies[someone.body], spans = pack.spans[sex], mood = hash(Math.floor(clock / 23 + someone.roll * 9) * 7919 + someone.row);
-        const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (n === me ? 'stand' : mood < 0.4 ? 'stand' : mood < 0.72 ? 'listen' : mood < 0.92 ? (someone.watching ? 'film' : 'listen') : 'phone');
+        const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (n === me ? 'stand' : mood < 0.4 ? 'stand' : mood < 0.72 ? 'listen' : mood < 0.92 ? (someone.watching || look ? 'film' : 'listen') : 'phone');
         if (moving) someone.act = null;
         if (next !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.now = next; someone.at = next === someone.act ? 0 : next === 'walk' || next === 'run' ? 0 : someone.roll * 40; someone.ease = 0; }
         const pace = moving ? Math.max(0.7, someone.speed / spans[next][3] / someone.size) : 0.92 + someone.roll * 0.16;
@@ -278,7 +287,7 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
         if (smooth < 1) poseAt(o + 8, spans[someone.was], someone.wasAt);
         cells[o + 11] = someone.body;
         light.at(someone.x, someone.z, lit);
-        someone.watching = lit.holo.r + lit.holo.g + lit.holo.b > 0.5 && lit.beside.x * Math.sin(someone.face) + lit.beside.z * Math.cos(someone.face) > 0.5;
+        someone.watching = lit.holo.r + lit.holo.g + lit.holo.b > 0.5 && lit.beside.x * Math.sin(someone.toFace) + lit.beside.z * Math.cos(someone.toFace) > 0.5;
         cells[o + 16] = lit.warm.r; cells[o + 17] = lit.warm.g; cells[o + 18] = lit.warm.b; cells[o + 19] = lit.from.x;
         cells[o + 20] = lit.holo.r; cells[o + 21] = lit.holo.g; cells[o + 22] = lit.holo.b; cells[o + 23] = lit.from.z;
         cells[o + 24] = lit.beside.x; cells[o + 25] = lit.beside.y; cells[o + 26] = lit.beside.z; cells[o + 27] = lit.from.y;
@@ -296,6 +305,6 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
       rows.needsUpdate = true; screens.done();
       shade.instanceMatrix.clearUpdateRanges(); shade.instanceMatrix.addUpdateRange(0, shade.count * 16); shade.instanceMatrix.needsUpdate = true;
     },
-    dispose() { for (const texture of [moves, wear, drawing, rows]) texture.dispose(); },
+    dispose() { for (const texture of [moves, wear, distant, rows]) texture.dispose(); },
   };
 }
