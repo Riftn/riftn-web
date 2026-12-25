@@ -1,0 +1,154 @@
+/**
+ * What a feed row shows in the first posts of Home, before the app is there.
+ *
+ * index.html draws these cards itself (see first-posts.ts), so everything here
+ * is built into the page. It uses the app's own helpers for picture addresses,
+ * titles and shapes: the app then finds the very same files in the cache and
+ * draws them in the same place.
+ */
+import { BLOCKED_POST_IDS } from '@/constants/post.constants';
+import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth, extractAvatarPath } from '@/lib/media-url';
+import { replaceEmoticons } from '@/lib/emoji/tokens';
+import { hintedImageRatio } from '@/lib/image-size-hints';
+import { COMIC_WIDTH, comicFoil, comicRatio } from '@/lib/comic-look';
+import { FEED_VIDEO_MIN_ASPECT, readFeedVideoShape } from '@/lib/feed-video-shape';
+import { isHiddenCreatorName } from '@/lib/hidden-creators';
+import { homePostVisible } from '@/lib/home-post-visibility';
+import { displayPostTitle } from '@/lib/post-caption';
+import { storedPostAspect } from '@/lib/video-aspect';
+
+/** On a computer a photo less wide than this runs to its card's edges over a blurred copy (WIDE_RAILS_MAX_ASPECT). */
+export const WIDE_FROM = 1.25;
+const isComputer = () => window.matchMedia('(min-width: 1024px)').matches;
+/** Same widths and sizes as the feed's photo card. */
+export const FEED_IMAGE_WIDTHS = [400, 800, 1440];
+export const FEED_IMAGE_SIZES = '(max-width: 767px) 100vw, 640px';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type FeedRow = Record<string, any>;
+
+export interface FirstPostCard {
+  id: string;
+  kind: 'video' | 'image' | 'text';
+  name: string;
+  handle: string;
+  avatar?: string;
+  /** Left out when the post hides its media, or its shape is not known yet. */
+  media?: {
+    src: string;
+    srcset?: string;
+    /** Width over height of the frame, and of the photo in it. */
+    ratio: number;
+    photo?: number;
+    /** The blurred copy behind a picture that leaves room in its frame. */
+    glow?: string;
+    several?: boolean;
+  };
+  /** The top card of a comic: its strip of foil, and what stands above and under the page. */
+  comic?: { foil: string; face: string; name: string; pages: number; caption: string };
+  title: string;
+  /** Null when the app draws more than plain words here (link cards, coin cards). */
+  body: string | null;
+  /** Where the real card ends is not known: it hides its media, or has a quoted post, an article or a link card in it. */
+  openEnd: boolean;
+}
+
+/** Everything that puts something else than the plain picture and words on a card. */
+function isPlain(row: FeedRow): boolean {
+  const gate = row.streamInfo || {};
+  return !(gate.isLockContent || gate.isPayPerView || gate.isAddBounty || row.is_w2e || row.plansDetails?.length
+    || row.spoilerText || row.isHidden || (row.visibility && row.visibility !== 'public'));
+}
+
+/** The words the way the app shows them: smileys as emoji, no marks around links and bold. */
+function readable(words: string): string {
+  return replaceEmoticons(words.replace(/<([^\s<>]+\.[^\s<>]+)>/g, '$1').replace(/\*\*(\S(?:.*?\S)?)\*\*/g, '$1'));
+}
+
+/** `whole` is for the post's own page, which shows all of its words, links included. */
+export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null {
+  // The first videos were posted before posts had a kind: their file is what marks them (isReelVideo).
+  const type = row.postType || (row.videoUrl || row.videoExt ? 'video' : undefined);
+  const kind = type === 'feed-images' ? 'image' : type === 'feed-simple' ? 'text' : type === 'video' || type === 'live' ? 'video' : null;
+  if (!kind || !row.tokenId || !row.minter) return null;
+  const path = extractAvatarPath(row);
+  const card: FirstPostCard = {
+    id: String(row.tokenId),
+    kind,
+    name: row.minterUser?.displayName || row.minterDisplayName || row.minterUsername || row.mintername || '',
+    handle: row.minterUsername || row.mintername || '',
+    avatar: path ? buildAvatarUrl(row.minter, path) : undefined,
+    title: '',
+    body: null,
+    openEnd: true,
+  };
+  if (!card.name || !isPlain(row)) return card;
+
+  if (type === 'video') {
+    const poster = buildImageUrl(row.tokenId, row.imageUrl);
+    const { storedAspect } = storedPostAspect(row);
+    if (poster && storedAspect) {
+      const src = cdnImage(poster, { width: deviceWidth(window.matchMedia('(min-width: 768px)').matches ? 680 : 360) });
+      const shape = readFeedVideoShape();
+      // A computer shows the whole film over a blurred copy of itself (WideAmbientFill).
+      card.media = { src, ratio: Math.max(storedAspect, FEED_VIDEO_MIN_ASPECT[shape]), glow: isComputer() && shape === 'original' ? src : undefined };
+    }
+  } else if (row.layout === 'comic') {
+    const pages = buildFeedImageUrls(row.imageUrls, undefined, row.imageSizes) || [];
+    const ratio = comicRatio(hintedImageRatio(pages[0]));
+    if (pages[0] && ratio) {
+      card.media = { src: cdnImage(pages[0], { width: COMIC_WIDTH }), ratio };
+      card.comic = { ...comicFoil(row.comicBorder, document.documentElement.dataset.theme), name: row.name || 'Comic', pages: pages.length, caption: row.mediaCaptions?.[0]?.trim() || '' };
+    }
+  } else if (kind === 'image' && !row.layout) {
+    const photos = buildFeedImageUrls(row.imageUrls, undefined, row.imageSizes) || [];
+    const shapes = photos.map(photo => hintedImageRatio(photo) || 0);
+    // Several photos share a frame as tall as the tallest one (ImageCarousel).
+    const ratio = Math.min(...shapes);
+    const several = photos.length > 1;
+    if (photos[0] && ratio) {
+      card.media = {
+        src: photos[0], srcset: cdnImageSrcSet(photos[0], FEED_IMAGE_WIDTHS), ratio, photo: shapes[0], several,
+        glow: several || ratio < (isComputer() ? WIDE_FROM : 0.95) ? cdnImage(photos[0], { width: 160 }) : undefined,
+      };
+    }
+  }
+
+  const words = String(row.description || '').replace(/\[soundtrack:[^\]]*\]/g, '').replace(/\r\n/g, '\n').trim();
+  card.title = displayPostTitle(row.name, words);
+  if (!row.articleBody && (whole || !/https?:|riftn\.com|dehub\.io|\$[a-z]|0x[\da-f]{8}/i.test(card.title + ' ' + words))) card.body = readable(words);
+  else card.title = '';
+  card.title = readable(card.title);
+  card.openEnd = card.body === null || !!row.isQuotePost || (kind !== 'text' && !card.media);
+  return card;
+}
+
+/**
+ * The first cards of the default Home feed, in the order Home puts them: a
+ * boosted post on top, then the newest, never two in a row by one person
+ * (spaceHomeAuthors). It stops at a post it cannot draw, and after one
+ * whose end it does not know: the next post would land in the wrong place.
+ */
+export function firstPostCards(rows: FeedRow[], hidden: string[], boosted: FeedRow | null | undefined, count: number): FirstPostCard[] {
+  const seen = (row: FeedRow) => homePostVisible(row, false) && !hidden.includes(String(row.minter).toLowerCase())
+    && !hidden.includes(String(row.tokenId)) && !BLOCKED_POST_IDS.includes(row.tokenId) && !isHiddenCreatorName(row.minterDisplayName, row.minterUsername)
+    && !(row.postType === 'live' && !row.stream?.startedAt);
+  const picked: FeedRow[] = [];
+  const authors: string[] = [];
+  for (const row of rows) {
+    const author = String(row.minter).toLowerCase();
+    if (!seen(row) || authors.includes(author) || row.tokenId === boosted?.tokenId) continue;
+    picked.push(row);
+    authors.push(author);
+    if (picked.length === count) break;
+  }
+  if (boosted && seen(boosted)) picked.unshift(boosted);
+  const cards: FirstPostCard[] = [];
+  for (const row of picked.slice(0, count)) {
+    const card = firstPostCard(row);
+    if (!card) break;
+    cards.push(card);
+    if (card.openEnd) break;
+  }
+  return cards;
+}

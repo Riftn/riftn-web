@@ -1,0 +1,185 @@
+import { BufferGeometry, Color, Float32BufferAttribute, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { raise } from './phones';
+import { describe, expect, it, vi } from 'vitest';
+import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
+import { BODIES, FACES, myLook, randomLook, wear } from './look';
+import type { Lights } from './light';
+import { lightshow } from './lightshow';
+import { looks, pace, type Way } from './pace';
+import { overheads } from './tags';
+import { HATS, hats } from './hats';
+import { drifts, tracks } from './snow';
+import { speaking } from './voice';
+import { far, near } from './wire';
+
+const corners = [{ x: -2.6, z: -6, s: 1.3, tint: '#fff' }, { x: 15, z: -11, s: 1, tint: '#fff' }];
+const pack = (...numbers: number[]) => btoa(String.fromCharCode(...numbers));
+
+describe('the square on the wire', () => {
+  it('reads a step: who, where, which way, how fast, and an emote', () => {
+    // Person 258 at (0, 1) facing half way round, running, with the third emote.
+    const [step] = near(pack(2, 1, 3200 & 255, 3200 >> 8, 3250 & 255, 3250 >> 8, 128, 3 << 2 | 2));
+    expect(step).toMatchObject({ n: 258, emote: 3 });
+    expect(step.pose.map(value => Math.round(value * 10) / 10)).toEqual([0, 1, 3.2, 2]);
+  });
+  it('reads rough places, and nothing from an empty packet', () => {
+    expect(far(pack(7, 0, 128, 98))).toEqual([{ n: 7, x: 0, z: -15 }]);
+    expect(near('')).toEqual([]);
+  });
+});
+
+describe('the ground', () => {
+  it('keeps people off the stages and inside the square', () => {
+    const [x, z] = settle(-2.6, -5.5, corners);
+    expect(Math.hypot(x + 2.6, z + 6)).toBeCloseTo(3.5 * 1.3);
+    const [ox, oz] = settle(90, ground.z, corners);
+    expect(ox).toBeLessThan(ground.rx); expect(oz).toBe(ground.z);
+  });
+  it('knows the nearest corner and how loud it is', () => {
+    expect(nearest(14, -8, corners).index).toBe(1);
+    expect(loudness(2)).toBe(1); expect(loudness(REACH + 3)).toBe(0);
+    expect(loudness(12)).toBeGreaterThan(loudness(15));
+  });
+  it('tells a seat on a bench as one spot that everyone is allowed on, and reads it back', () => {
+    const all = seats([[0.752, 17.244, 3.162], [37.617, -15.645, 4.732], [-35.042, -26.743, 7.481]], [...corners, { x: -31, z: -27, s: 1, tint: '#fff' }]), byte = (value: number) => [value & 255, value >> 8];
+    expect(all).toHaveLength(6); // a bench behind a stage is no use
+    for (const seat of all) {
+      const [x, z] = seat.spot, [toX, toZ] = settle(x, z, corners); expect(Math.hypot(toX - x, toZ - z)).toBeLessThan(1e-9);
+      expect(lawn(seat.x, seat.z)).toBeCloseTo(0.16); expect(lawn(x, z)).toBe(0);
+      const [{ pose }] = near(pack(1, 0, ...byte(Math.round((x + 64) * 50)), ...byte(Math.round((z + 64) * 50)), Math.round(seat.face / Math.PI / 2 * 255), 0));
+      expect(seated(all, pose[0], pose[1], pose[2])).toBe(seat);
+    }
+    expect(seated(all, 0, 9, Math.PI)).toBeNull();
+  });
+  it('turns every corner to the middle', () => { expect(heading({ x: 2.5, z: 0 })).toBe(0); });
+});
+
+describe('what you wear', () => {
+  it('is always a body and a face we have, and is remembered', () => {
+    for (let i = 0; i < 50; i++) {
+      const look = randomLook();
+      expect(look).toHaveLength(11); expect(look[0]).toBeLessThan(BODIES); expect(look[1]).toBeLessThan(FACES);
+    }
+    const mine = wear(randomLook());
+    expect(myLook()).toEqual(mine);
+  });
+});
+
+describe('keeping it smooth', () => {
+  /** Runs two minutes on a pretend device and says where it ends up. */
+  const end = (cost: (way: Way, t: number) => number, finger = false) => {
+    const all = looks(finger ? 1.6 : 1.25, finger); let now = all[0], t = 0; const step = pace(all, 0, way => { now = way; }, finger);
+    while (t < 120) { const ms = Math.max(16.7, cost(now, t)); step(ms); t += ms / 1000; }
+    return now;
+  };
+  const card = (way: Way, slow: number) => slow * (way.ratio ** 2 * 9 + (way.mirror ? 2 : 0) + (way.glow ? 1.2 : 0)) + 4;
+  it('leaves a quick computer alone', () => { expect(end(way => card(way, 0.5))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
+  it('gives up sharpness before the reflections, and the reflections only when it must', () => {
+    expect(end(way => card(way, 2))).toMatchObject({ mirror: true, glow: true });
+    expect(end(way => card(way, 2)).ratio).toBeLessThan(1);
+    expect(end(way => card(way, 5)).mirror).toBe(false);
+  });
+  it('takes nothing away when that would not help', () => { expect(end(() => 27)).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); expect(end(() => 33.4, true)).toMatchObject({ ratio: 1.6, mirror: true, glow: true }); });
+  it('comes back after a busy moment', () => { expect(end((way, t) => t > 5 && t < 25 ? 34 : card(way, 0.7))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
+});
+
+describe('holding a phone up', () => {
+  it('lifts the hand over the head and leaves the rest of the body alone', () => {
+    // Nobody is turned to begin with, so every joint is where it rests.
+    const joints = 28, tall = 2, all = new Float32Array(43 * joints * 8).map((_, i) => i % 8 === 3 ? 1 : 0);
+    const span = raise(all, joints, tall, 0, [0, 2, 8, 0], [0, 41, 8, 0], 41), at = (joint: number, x: number, y: number, z: number) => {
+      const o = (41 * joints + joint) * 8;
+      return new Vector3(x, y, z).applyQuaternion(new Quaternion().fromArray(all, o)).add(new Vector3().fromArray(all, o + 4).multiplyScalar(tall));
+    };
+    expect(span).toEqual([41, 2, 8, 0]);
+    const elbow = at(19, -0.3589, 1.2098, -0.0628), wrist = at(20, -0.5244, 1.063, 0.0306);
+    expect(wrist.y).toBeGreaterThan(1.6); expect(wrist.z).toBeGreaterThan(0.2);
+    expect(elbow.distanceTo(wrist)).toBeCloseTo(0.2403, 2);
+    // The forearm ends where the hand begins.
+    expect(at(19, -0.5244, 1.063, 0.0306).distanceTo(wrist)).toBeLessThan(0.002);
+    expect(at(9, 0.5, 1, 0).toArray()).toEqual([0.5, 1, 0]);
+  });
+});
+
+describe('the light show', () => {
+  const run = () => {
+    const light = { flash: { value: new Color(0, 0, 0) } } as unknown as Lights, show = lightshow(light, -56);
+    return { show, light, at: (seconds: number, hosting = false) => { for (let i = 30; i >= 0; i--) { light.flash.value.setRGB(0, 0, 0); show.step((seconds - i / 10) * 1000, 0.1, hosting); } } };
+  };
+  it('is on for the same 47 seconds for everybody, every three minutes', () => {
+    const { show, light, at } = run(); at(180 * 7 + 20); expect(show.on).toBe(true); expect(show.into).toBeCloseTo(20, 3); expect(light.flash.value.r).toBeGreaterThan(0.02);
+    at(180 * 7 + 48); at(180 * 7 + 60); expect(show.on).toBe(false); expect(show.into).toBeNull(); expect(show.beams.visible).toBe(false); expect(light.flash.value.r).toBe(0);
+  });
+  it('leaves whoever is speaking alone but for the quarters, and then without a tune', () => {
+    const { show, at } = run(); at(180 * 7 + 20, true); expect(show.on).toBe(false);
+    at(900 * 3 + 20, true); expect(show.on).toBe(true); expect(show.into).toBeNull();
+  });
+});
+
+describe('names over people', () => {
+  it('follow them about, say what was just said, and leave with them', () => {
+    const over = document.createElement('div'), words = new Map([[1, 'Hello there']]), label = overheads(n => ['', 'Ava', 'Noor'][n], n => words.get(n) ?? '');
+    const ava = { n: 1, x: 10, y: 20, size: 1 }, noor = { n: 2, x: 60, y: 20, size: 0.8 };
+    label(over, [ava, noor]);
+    expect([...over.children].map(({ textContent }) => textContent)).toEqual(['Hello thereAva', 'Noor']);
+    const first = over.firstElementChild as HTMLElement; words.clear();
+    label(over, [{ ...ava, x: 14 }]);
+    expect(over.children).toHaveLength(1); expect(over.firstElementChild).toBe(first);
+    expect(first.textContent).toBe('Ava'); expect(first.style.transform).toContain('translate(14.0px, 20.0px)');
+    label(over, []); expect(over.children).toHaveLength(0);
+  });
+});
+
+describe('a voice as light', () => {
+  const evening = () => { vi.stubGlobal('matchMedia', () => ({ matches: false })); return speaking(corners, [new Color('#0ff'), new Color('#fa0')]); };
+  const run = async (voice: ReturnType<typeof speaking>, seconds: number) => { for (let t = 0; t < seconds; t += 0.02) { voice.step(0.02); await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); } };
+  it('runs outwards, a quiet microphone as bright as a loud one', async () => {
+    const shown = async (level: number) => { const voice = evening(); voice.hear(1, async () => level); await run(voice, 1); return voice; };
+    const quiet = await shown(0.08), loud = await shown(0.8);
+    expect(loud.loud).toBeGreaterThan(0.9); expect(quiet.loud).toBeCloseTo(loud.loud, 1);
+    expect(loud.uniforms.said.value[5]).toBeGreaterThan(0.9); expect(loud.uniforms.said.value[60]).toBe(0);
+    expect(loud.uniforms.speaker.value.toArray().slice(0, 3)).toEqual([15, -11, 1]);
+  });
+  it('dies away when nobody speaks, and starts clean at another corner', async () => {
+    const voice = evening(); voice.hear(1, async () => 0.5); await run(voice, 1); voice.hear(1, null); await run(voice, 1);
+    expect(voice.loud).toBeLessThan(0.01); expect(voice.uniforms.said.value[30]).toBeGreaterThan(0.5);
+    voice.hear(0, async () => 0); expect(Math.max(...voice.uniforms.said.value)).toBe(0); expect(voice.corner).toBe(0);
+  });
+});
+
+describe('the snow', () => {
+  const light = { places: [], reaches: [], tints: [] } as unknown as Lights;
+  it('keeps a print for every step, left and right, and none of whoever stands or sits', () => {
+    const { mesh, step } = tracks({ value: 1 }, light, 8), shape = mesh.geometry as unknown as { instanceCount: number; attributes: { print: { array: Float32Array } } };
+    const one = { x: 0, z: 0, asideX: 0, asideZ: 0, face: 0, speed: 1.4, hidden: false }, still = { ...one, speed: 0 }, seated = { ...one, seat: {} }, people = new Map([[1, one], [2, still], [3, seated]]);
+    for (let i = 0; i < 30; i++) { one.z = still.x = seated.x = i * 0.1; step(people, new Vector3()); }
+    expect(shape.instanceCount).toBe(4);
+    const sides = [0, 1, 2, 3].map(i => Math.sign(shape.attributes.print.array[i * 4])); expect(sides).toEqual([-1, 1, -1, 1]);
+    // The oldest makes way, and nobody who is put somewhere else leaves a trail across the square.
+    for (let i = 0; i < 90; i++) { one.z += 0.1; step(people, new Vector3()); } expect(shape.instanceCount).toBe(8);
+    const before = shape.attributes.print.array.slice(); one.x = 20; step(people, new Vector3()); expect(shape.attributes.print.array).toEqual(before);
+  });
+  it('lies on a ledge from one end to the other, over its edge and no further', () => {
+    const line = new DataView(new ArrayBuffer(20)); [-2, 5, -40, 2, 5, -40].forEach((v, i) => line.setInt16(i * 2, v * 400, true)); line.setInt8(13, 127); for (let i = 14; i < 20; i++) line.setUint8(i, 200);
+    const shape = drifts(line.buffer), at = shape.attributes.position, xs = Array.from({ length: at.count }, (_, i) => at.getX(i) * 65.534), zs = Array.from({ length: at.count }, (_, i) => at.getZ(i) * 65.534 - 15);
+    expect(Math.min(...xs)).toBeCloseTo(-2); expect(Math.max(...xs)).toBeCloseTo(2); expect(Math.max(...zs)).toBeLessThan(-39.85); expect(Math.min(...zs)).toBeGreaterThan(-40.5);
+  });
+});
+
+describe('a woolly hat', () => {
+  /** A ball of a head with two eyes in front, `wide` metres across the hair. */
+  const head = (wide: number) => {
+    const ball = new SphereGeometry(wide, 24, 18).translate(0, 1.6, -0.008), at = ball.attributes.position, spots: number[] = [], joints: number[] = [], weights: number[] = [];
+    const add = (x: number, y: number, z: number, kind: number) => { spots.push(x / 2, y / 2, z / 2, (kind * 5400 + 100) / 32767); joints.push(5, 0, 0, 0); weights.push(1, 0, 0, 0); };
+    for (let i = 0; i < at.count; i++) add(at.getX(i), at.getY(i), at.getZ(i), 2);
+    add(-0.03, 1.588, 0.08, 5); add(0.03, 1.588, 0.08, 5);
+    return new BufferGeometry().setAttribute('spot', new Float32BufferAttribute(spots, 4)).setAttribute('joint', new Float32BufferAttribute(joints, 4)).setAttribute('weight', new Float32BufferAttribute(weights, 4));
+  };
+  it('goes round the head it is made for, above the eyes, and never through it', () => {
+    const shape = head(0.105), { geometry, starts, sizes, fits } = hats(shape, [shape.attributes.spot.count], 2), at = geometry.attributes.lay;
+    expect(fits).toEqual([true]); expect(starts).toHaveLength(HATS); expect(starts[1]).toBe(sizes[0]);
+    let front = 9, inside = 0; for (let i = 0; i < at.count; i++) { if (Math.hypot(at.getX(i), at.getY(i) - 1.6, at.getZ(i) + 0.008) < 0.1) inside++; if (at.getZ(i) > 0.07) front = Math.min(front, at.getY(i)); }
+    expect(inside).toBe(0); expect(front).toBeGreaterThan(1.6);
+  });
+  it('stays off big hair', () => { const shape = head(0.17); expect(hats(shape, [shape.attributes.spot.count], 2).fits).toEqual([false]); });
+});
