@@ -393,7 +393,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   ) : row && (
     <button key={row.kind + ':' + row.id} type="button" data-story-tile data-kind="person" {...activityTag(row.kind)} data-seen={viewed.has(row.kind + ':' + row.id)} aria-label={avatarsOnly ? `${personName({ displayName: row.name })}, ${tagWord(row.kind, t)}` : undefined} onClick={e => openPlaylist(row.wallet, e.currentTarget, viewing(row.kind + ':' + row.id, row.open))}
       {...menuEvents(event => openMenu(event, { kind: 'activity', ids: [row.kind + ':' + row.id], open: viewing(row.kind + ':' + row.id, row.open), creator: { address: row.wallet, name: row.name } }))}>
-      <ShelfAvatar src={row.avatar ? buildAvatarUrl(row.wallet, row.avatar, deviceWidth(36)) : buildAvatarCdnFallbackUrl(row.wallet, undefined)} />
+      <ShelfAvatar src={row.avatar ? buildAvatarUrl(row.wallet, row.avatar, deviceWidth(52)) : buildAvatarCdnFallbackUrl(row.wallet, undefined)} />
       {avatarsOnly && <FaceTag kind={row.kind} />}
       {!avatarsOnly && <span data-st-text>
         <TileIdentity address={row.wallet} username={null} displayName={row.name && row.name.toLowerCase() !== row.wallet.toLowerCase() ? row.name : null} />
@@ -455,7 +455,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
         )}
         {beforeTv.map(restTile)}
         {tv && (
-          <button type="button" data-story-tile data-kind="person" {...activityTag('tv')} data-seen={viewed.has(tvId)} aria-label={`${tv.name}, ${tagWord('tv', t)}, ${tvLine}`}
+          <button type="button" data-story-tile data-kind="person" {...activityTag('tv')} data-seen={false} aria-label={`${tv.name}, ${tagWord('tv', t)}, ${tvLine}`}
             onClick={e => openPlaylist(tvId, e.currentTarget, openTv)}
             {...menuEvents(event => openMenu(event, { kind: 'activity', ids: [tvId], open: viewing(tvId, openTv) }))}>
             <ShelfAvatar src={TV_FACE} />
@@ -586,7 +586,7 @@ function MeTile({ address, handle, avatar, entry, seen, processing, pending, onA
   onMenu?: OpenActivityMenu;
 }) {
   const { t } = useTranslation();
-  const face = avatar ? buildAvatarUrl(address, avatar, deviceWidth(36)) : buildAvatarCdnFallbackUrl(address, undefined);
+  const face = avatar ? buildAvatarUrl(address, avatar, deviceWidth(52)) : buildAvatarCdnFallbackUrl(address, undefined);
   const busy = pending && pending.state !== 'failed';
   const failed = pending?.state === 'failed';
   const fill = busy ? `${Math.max(6, pending.state === 'processing' ? 100 : pending.progress)}%` : undefined;
@@ -678,7 +678,7 @@ function LiveTile({ item, seen, avatarsOnly, onOpen, onMenu }: { item: LiveNowIt
 function PersonTile({ entry, seen, avatarsOnly, onOpen, onMenu }: { entry: ShelfEntry; seen: boolean; avatarsOnly: boolean; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu }) {
   const a = entry.author;
   const name = personHandle(a) || nameOf(a);
-  const face = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl, deviceWidth(36)) : buildAvatarCdnFallbackUrl(a.address, undefined);
+  const face = a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl, deviceWidth(52)) : buildAvatarCdnFallbackUrl(a.address, undefined);
   return (
     <button
       type="button"

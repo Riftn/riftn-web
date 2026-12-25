@@ -188,8 +188,9 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   object-fit: cover;
   background: rgb(127 127 135 / 0.25) content-box;
 }
-/* Already viewed: only the ring goes, for every kind. The word tag and the size stay. */
-[data-story-tile][data-seen='true'] [data-st-avatar] { border-color: transparent; }
+/* Already viewed: the ring goes and the picture grows into its place, so every
+   tile keeps the same outer size. The word tag stays. */
+[data-story-tile][data-seen='true'] [data-st-avatar] { padding: 0; border-width: 0; }
 /* Close Friends: a green ring until it's watched. */
 [data-story-tile][data-close-friends][data-seen='false'] [data-st-avatar] { border-color: #22c55e; }
 [data-st-text] { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
