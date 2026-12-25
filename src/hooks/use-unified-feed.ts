@@ -789,7 +789,6 @@ async function fetchUnifiedFeedFromAPI(
     if (fresh && fresh !== token) return requestFeed(fresh);
   }
 
-  noteSignInWall(result);
   return result;
 }
 
@@ -801,6 +800,12 @@ interface UseUnifiedFeedOptions extends Omit<UnifiedFeedParams, 'page'> {
   enabled?: boolean;
   recoverHome?: boolean;
   refreshWeekly?: boolean;
+  /**
+   * A row beside the feed (the Shorts row). It reads on by itself, so when it
+   * runs into the signed-out limit it just ends: the sign-in sheet is for the
+   * feed being read, not for a list nobody has scrolled.
+   */
+  sideRow?: boolean;
 }
 
 /**
@@ -814,8 +819,9 @@ async function loadUnifiedFeedPage(args: {
   viewer?: string | null;
   blockedAddresses?: Set<string>;
   shuffleSeedRef?: { current: string };
+  sideRow?: boolean;
 }) {
-  const { params, limit, pageParam, viewer = getFeedViewer(), blockedAddresses, shuffleSeedRef } = args;
+  const { params, limit, pageParam, viewer = getFeedViewer(), blockedAddresses, shuffleSeedRef, sideRow = false } = args;
 
   // For random sort: reuse the seed from the first page response for stable pagination
   const queryParams = { ...params };
@@ -828,6 +834,7 @@ async function loadUnifiedFeedPage(args: {
     page: pageParam,
     limit,
   }, viewer);
+  if (!sideRow) noteSignInWall(response);
   noteCoAuthors(response);
 
   // Store the shuffleSeed from the first page for subsequent pages
@@ -909,14 +916,14 @@ export function findCachedFeedPost(
  * hook, so the mounted hook adopts the prefetched page instead of refetching.
  */
 export function prefetchUnifiedFeed(queryClient: QueryClient, options: UseUnifiedFeedOptions = {}) {
-  const { enabled: _enabled = true, recoverHome: _recoverHome, refreshWeekly: _refreshWeekly, limit = 20, ...params } = options;
+  const { enabled: _enabled = true, recoverHome: _recoverHome, refreshWeekly: _refreshWeekly, sideRow = false, limit = 20, ...params } = options;
   // AuthProvider seeds walletAddress from this same localStorage key, so the
   // key computed here matches the one the mounted hook computes.
   const viewer = getFeedViewer();
   return queryClient.prefetchInfiniteQuery({
     queryKey: ['unified-feed', params, limit, viewer],
     queryFn: async ({ pageParam = 1 }) => {
-      const page = await loadUnifiedFeedPage({ params, limit, pageParam, viewer });
+      const page = await loadUnifiedFeedPage({ params, limit, pageParam, viewer, sideRow });
       mergeLiveCounts(queryClient, page.items);
       return page;
     },
@@ -931,7 +938,7 @@ export function prefetchUnifiedFeed(queryClient: QueryClient, options: UseUnifie
  */
 export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
   const queryClient = useQueryClient();
-  const { enabled = true, recoverHome = false, refreshWeekly = false, limit = 20, ...params } = options;
+  const { enabled = true, recoverHome = false, refreshWeekly = false, sideRow = false, limit = 20, ...params } = options;
   const { isAuthenticated, walletAddress } = useAuth();
   
   // Fetch dynamic block list for authenticated users
@@ -982,7 +989,7 @@ export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
   return useInfiniteQuery({
     queryKey: ['unified-feed', params, limit, viewer],
     queryFn: async ({ pageParam = 1 }) => {
-      const page = await loadUnifiedFeedPage({ params, limit, pageParam, viewer, blockedAddresses, shuffleSeedRef });
+      const page = await loadUnifiedFeedPage({ params, limit, pageParam, viewer, blockedAddresses, shuffleSeedRef, sideRow });
       mergeLiveCounts(queryClient, page.items);
       return page;
     },

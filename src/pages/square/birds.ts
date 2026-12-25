@@ -69,7 +69,7 @@ export function birds(scene: T.Scene, corners: Corner[], light: Lights, { fine, 
       }`,
     fragmentShader: `varying vec3 vTone, vN, vAt, vLight; ${haze}
       void main() { vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; float up = n.y * .5 + .5; vec3 v = normalize(cameraPosition - vAt);
-        vec3 light = mix(vec3(.12, .09, .1) + vLight * .3, vec3(.2, .24, .38) + vLight, up) + vec3(.3, .15, .12) * pow(1. - abs(dot(n, v)), 3.);
+        vec3 light = mix(vec3(.12, .09, .1) + vLight * .3, vec3(.2, .24, .38) + vLight, up) + vec3(.3, .15, .12) * pow(max(1. - abs(dot(n, v)), 0.), 3.);
         gl_FragColor = vec4(hazy(vTone * light * 1.35, distance(cameraPosition, vAt)), 1.); }`,
   });
   const flying = new T.Mesh(shape, feather); flying.frustumCulled = false; flying.layers.enable(MIRROR); scene.add(flying);

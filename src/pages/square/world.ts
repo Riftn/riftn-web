@@ -8,6 +8,7 @@ import { finish } from './finish';
 import { ground, heading } from './ground';
 import { hologram } from './hologram';
 import { HAZE, lights, nowhere, type Lamp } from './light';
+import { fallenLeaves } from './leaves';
 import { paving } from './paving';
 import { LAYERS, stone } from './stone';
 import { flags, strings } from './trimmings';
@@ -37,23 +38,25 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   const still = (art: ImageBitmap, color: boolean, more: Partial<T.Texture> = {}) => {
     const map = new T.Texture(art as unknown as HTMLImageElement); map.flipY = false; map.colorSpace = color ? T.SRGBColorSpace : T.NoColorSpace; map.generateMipmaps = true; map.minFilter = T.LinearMipmapLinearFilter; Object.assign(map, more); map.needsUpdate = true; return map;
   };
-  const shared = { stones: { value: pile(renderer, stoneArt.slice(0, LAYERS.length), { color: true, repeat: true, sharp: fine ? 8 : 4 }) as T.Texture }, leans: { value: pile(renderer, stoneArt.slice(LAYERS.length), { color: false, repeat: true, sharp: fine ? 8 : 4 }) as T.Texture }, time: { value: 0 }, clock: { value: new T.Vector2() } };
+  const shared = { stones: { value: pile(renderer, stoneArt.slice(0, LAYERS.length), { color: true, repeat: true, sharp: quality.samples > 2 ? 8 : 4 }) as T.Texture }, leans: { value: pile(renderer, stoneArt.slice(LAYERS.length), { color: false, repeat: true, sharp: quality.samples > 2 ? 8 : 4 }) as T.Texture }, time: { value: 0 }, clock: { value: new T.Vector2() } };
   const lamps: Lamp[] = plan.lamps.map(([x, z]) => ({ x, y: TALL, z, color: LAMP.clone().multiplyScalar(2.1), reach: 5 }));
   // The lit front of the town hall reaches a good way out over the square.
   lamps.push({ x: 0, y: 8, z: plan.hall + 4, color: LAMP.clone().multiplyScalar(1.8), reach: 14 });
   const light = lights(lamps, corners); scene.background = HAZE;
 
   // ---------------------------------------------------------------- sky
-  const sky = new T.Mesh(new T.SphereGeometry(400, 48, 24), new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, uniforms: { sky: { value: still(skyArt, false, { wrapS: T.RepeatWrapping, generateMipmaps: false, minFilter: T.LinearFilter }) }, time: shared.time },
+  const art = { sky: { value: still(skyArt, false, { wrapS: T.RepeatWrapping, generateMipmaps: false, minFilter: T.LinearFilter }) }, time: shared.time };
+  /** rough: for the wet ground, which shows it blurred anyway. */
+  const above = (rough: boolean) => new T.Mesh(new T.SphereGeometry(400, 48, 24), new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, uniforms: art,
     vertexShader: 'varying vec3 p; void main() { p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `uniform sampler2D sky; uniform float time; varying vec3 p; float h(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x * q.y); }
       void main() {
         vec3 d = normalize(p); float up = asin(clamp(d.y, -1., 1.)) / 1.5708; vec2 uv = vec2(atan(d.x, -d.z) / 6.28319 + .5, 1. - max(up, .004)); vec3 c = textureLod(sky, uv, 0.).rgb;
-        // Dark sky comes out of a picture file in squares, so it is smoothed there. Bright cloud keeps its edges.
-        float soft = 9. * smoothstep(.34, .1, max(c.r, c.g)) + .8, spin = h(gl_FragCoord.xy * .0137) * 1.571; vec3 sum = c;
-        for (int i = 0; i < 8; i++) { float a = spin + float(i) * .7854, r = i % 2 == 0 ? soft : soft * .5; sum += textureLod(sky, uv + vec2(cos(a) / 4096., sin(a) / 1024.) * r, 0.).rgb; }
-        c = sum / 9. + (h(gl_FragCoord.xy * .0071 + 3.) - .5) / 200.; c *= c * 2.;
+        ${rough ? '' : `// Dark sky comes out of a picture file in squares, so it is smoothed there. Bright cloud keeps its edges.
+        float soft = 9. * smoothstep(.34, .1, max(c.r, c.g)); if (soft > 0.) { soft += .8; float spin = h(gl_FragCoord.xy * .0137) * 1.571; vec3 sum = c;
+        for (int i = 0; i < 8; i++) { float a = spin + float(i) * .7854, r = i % 2 == 0 ? soft : soft * .5; sum += textureLod(sky, uv + vec2(cos(a) / 4096., sin(a) / 1024.) * r, 0.).rgb; } c = sum / 9.; }
+        c += (h(gl_FragCoord.xy * .0071 + 3.) - .5) / 200.;`} c *= c * 2.;
         // More trees behind the ones that are really there, so no bright sky shows between their trunks.
         float round_ = atan(d.x, -d.z), hills = .034 + .009 * sin(round_ * 7. + 1.) + .006 * sin(round_ * 17.), tops = abs(sin(round_ * 61.)) * .006 + abs(sin(round_ * 143. + 2.)) * .003;
         float near_ = smoothstep(.0016, -.0016, up - hills - tops), far_ = smoothstep(.002, -.002, up - hills * 1.35 - tops * .7);
@@ -65,7 +68,8 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
         #include <colorspace_fragment>
       }`,
   }));
-  sky.renderOrder = -1; scene.add(twice(sky));
+  // Last of all that is solid, so it is only worked out where it shows.
+  [above(false), above(true)].forEach((sky, i) => { sky.renderOrder = 5; sky.layers.set(i ? MIRROR : 0); scene.add(sky); });
 
   // ---------------------------------------------------------------- the town hall, the ground, the lamps
   const shape = <G extends T.BufferGeometry>({ points: [at, length, count], index, few }: Shape, geometry: G, rough: G) => {
@@ -79,7 +83,8 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   };
   const marble = stone('hall', shared, light);
   shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; if (i) hall.layers.set(MIRROR); scene.add(hall); });
-  const fallen = still(fallenArt, false), floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, fine }); scene.add(floor.mesh);
+  const where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, fallen = still(fallenArt, false), floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror }); scene.add(floor.mesh);
+  scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, fine }));
   const rise = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) > 1.03 ? 0.16 : 0, lit = nowhere();
   const spread = (name: 'lamp' | 'bench', places: number[][], own: number) => {
     const stand = new Float32Array(places.length * 4), warm = new Float32Array(places.length * 3);
@@ -100,13 +105,16 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   for (const [x, z] of plan.lamps) { add(x, TALL + rise(x, z) + 0.1, z, 1.5, LAMP, 0.55); add(x, TALL + rise(x, z) - 0.6, z, 6, LAMP, 0.055); }
   for (const [x, y, z, size, turn, near] of plan.trees) if (near) add(x + Math.cos(turn) * 0.5 * size + Math.sin(turn) * 0.5 * size, y + 0.22, z - Math.sin(turn) * 0.5 * size + Math.cos(turn) * 0.5 * size, 1.1, LAMP, 0.4);
   add(0, 7, plan.hall + 7, 44, LAMP, 0.05); add(0, 27, plan.hall - 5, 20, LAMP, 0.07); add(0, 4.4, plan.hall + 2, 9, LAMP, 0.16);
-  const air = new T.BufferGeometry(); air.setAttribute('position', new T.Float32BufferAttribute(glows.filter((_, i) => i % 4 < 3), 3)); air.setAttribute('size', new T.Float32BufferAttribute(glows.filter((_, i) => i % 4 === 3), 1)); air.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   const halo = new T.ShaderMaterial({
     uniforms: { high: { value: 700 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     vertexShader: 'uniform float high; attribute float size; attribute vec3 color; varying vec3 c; void main() { vec4 q = viewMatrix * vec4(position, 1.); q.z += min(size * .35, -q.z * .3); gl_Position = projectionMatrix * q; float r = high * size * projectionMatrix[1][1] * .5 / -q.z; gl_PointSize = min(r, 900.); c = color * smoothstep(1., 4., -q.z); }',
     fragmentShader: 'varying vec3 c; void main() { float d = length(gl_PointCoord - .5) * 2., f = max(0., 1. - d); gl_FragColor = vec4(c * (f * f * f + .5 * exp(-d * d * 22.) * f), 1.); }',
   });
-  const haloes = new T.Points(air, halo); haloes.frustumCulled = false; haloes.renderOrder = 8; scene.add(twice(haloes));
+  // The wet ground only shows the small ones. The wide, faint ones would be lost in it.
+  for (const wide of [false, true]) {
+    const some = colors.flatMap((_, i) => i % 3 || glows[i / 3 * 4 + 3] > 5 !== wide ? [] : [i / 3]), air = new T.BufferGeometry(); air.setAttribute('position', new T.Float32BufferAttribute(some.flatMap(i => glows.slice(i * 4, i * 4 + 3)), 3)); air.setAttribute('size', new T.Float32BufferAttribute(some.map(i => glows[i * 4 + 3]), 1)); air.setAttribute('color', new T.Float32BufferAttribute(some.flatMap(i => colors.slice(i * 3, i * 3 + 3)), 3));
+    const haloes = new T.Points(air, halo); haloes.frustumCulled = false; haloes.renderOrder = 8; scene.add(wide ? haloes : twice(haloes));
+  }
   const bulbs = strings(plan.lamps, rise, shared.time); bulbs.forEach(each => scene.add(twice(each)));
   scene.add(twice(flags(shared.time, plan.hall + 12.4)));
   const flights = birds(scene, corners, light, { fine, hall: plan.hall }); scene.add(drifting(shared.time, fine ? 90 : 45));
@@ -117,13 +125,13 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   const flies = new T.BufferGeometry(); flies.setAttribute('position', new T.BufferAttribute(sparks.filter((_, i) => i % 4 < 3), 3)); flies.setAttribute('seed', new T.BufferAttribute(sparks.filter((_, i) => i % 4 === 3), 1));
   const fly = new T.ShaderMaterial({
     uniforms: { high: halo.uniforms.high, time: shared.time }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    vertexShader: 'uniform float high, time; attribute float seed; varying float a; void main() { vec3 p = position + vec3(sin(time * .31 + seed), sin(time * .47 + seed * 2.) * .5, cos(time * .27 + seed * 3.)) * 1.6; vec4 q = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q; float r = high * .05 / -q.z; gl_PointSize = clamp(r, 1.5, 16.); a = pow(.5 + .5 * sin(time * (.6 + fract(seed) * .7) + seed * 9.), 4.) * min(1., r); }',
+    vertexShader: 'uniform float high, time; attribute float seed; varying float a; void main() { vec3 p = position + vec3(sin(time * .31 + seed), sin(time * .47 + seed * 2.) * .5, cos(time * .27 + seed * 3.)) * 1.6; vec4 q = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q; float r = high * .05 / -q.z; gl_PointSize = clamp(r, 1.5, 16.); a = pow(max(.5 + .5 * sin(time * (.6 + fract(seed) * .7) + seed * 9.), 0.), 4.) * min(1., r); }',
     fragmentShader: 'varying float a; void main() { float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vec3(1.5, 1.25, .4) * 2. * a * exp(-d * d * 7.), 1.); }',
   });
   const swarm = new T.Points(flies, fly); swarm.frustumCulled = false; swarm.renderOrder = 8; scene.add(swarm);
 
   // ---------------------------------------------------------------- the corners
-  const daisStone = stone('corner', shared, light, { fallen: { value: fallen }, field: { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) } });
+  const daisStone = stone('corner', shared, light, { fallen: { value: fallen }, field: where });
   /** Three round steps with light under each lip, and the ring the hologram rises from. */
   const dais = (tint: T.Color) => {
     const p: number[] = [], n: number[] = [], uv: number[] = [], mat: number[] = [], lamp: number[] = [], index: number[] = [], seg = fine ? 96 : 56;

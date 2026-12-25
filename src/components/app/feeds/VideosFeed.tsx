@@ -618,6 +618,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
     sortBy: 'createdAt',
     sortOrder: 'desc',
     status: 'all',
+    sideRow: true,
   });
 
   useEffect(() => {

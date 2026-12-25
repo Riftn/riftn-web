@@ -1386,11 +1386,12 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     range: 'month',
     status: 'all',
     enabled: fetchReels,
+    sideRow: true,
   });
 
   const scrollPhotosFeed = useUnifiedFeed({
     limit: 20, postType: 'feed-images', search: 'soundtrack',
-    sortBy: 'views', sortOrder: 'desc', range: 'month', status: 'all', enabled: fetchReels && shortsPhotosOn,
+    sortBy: 'views', sortOrder: 'desc', range: 'month', status: 'all', enabled: fetchReels && shortsPhotosOn, sideRow: true,
   });
 
   // Flip the rails gate once the primary feed's first page settles (data or error).
