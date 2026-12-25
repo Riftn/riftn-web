@@ -29087,5 +29087,29 @@
     "pill": "Privé",
     "switchHint": "On attend que vous laissiez entrer",
     "noteSwitch": "Demander un petit mot"
+  },
+  "livingFaq": {
+    "intro": "Des réponses claires. Chacune indique le jour de sa dernière mise à jour.",
+    "all": "Toutes",
+    "project": "Nouvelles du projet",
+    "using": "Utiliser Riftn",
+    "tokens": "Tokens et votes",
+    "answered": "Répondu",
+    "undecided": "Pas encore décidé",
+    "waiting": "En attente de l'équipe",
+    "updated": "Dernière mise à jour : {{date}}",
+    "asked": "{{formatted}} personnes ont posé la question cette semaine",
+    "waitingNote": "L'équipe n'a pas encore répondu. La réponse apparaîtra ici.",
+    "edit": "Modifier la réponse",
+    "status": "Statut",
+    "answer": "Réponse",
+    "answerHint": "Deux ou trois phrases simples",
+    "listing": "Quand le token sera-t-il listé ?",
+    "listingTerms": "Que faut-il avant le listing ?",
+    "bnb": "Où en sont les 876 BNB ?",
+    "bnbPlan": "Que se passe-t-il si les BNB ne sont pas rendus ?",
+    "lcs": "Où en est Last Chad Standing ?",
+    "adult": "Où en est le site pour adultes ?",
+    "marketing": "Quels sont les plans pour le marketing et les nouveaux utilisateurs ?"
   }
 }

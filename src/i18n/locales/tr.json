@@ -29090,5 +29090,29 @@
     "pill": "Özel",
     "switchHint": "Sen içeri alana kadar beklerler",
     "noteSwitch": "Kısa bir not iste"
+  },
+  "livingFaq": {
+    "intro": "Net yanıtlar. Her birinde son güncellendiği gün yazar.",
+    "all": "Tümü",
+    "project": "Proje haberleri",
+    "using": "Riftn kullanımı",
+    "tokens": "Token ve oylama",
+    "answered": "Yanıtlandı",
+    "undecided": "Henüz karar verilmedi",
+    "waiting": "Ekip bekleniyor",
+    "updated": "Son güncelleme: {{date}}",
+    "asked": "Bu hafta {{formatted}} kişi sordu",
+    "waitingNote": "Ekip bunu henüz yanıtlamadı. Yanıt burada görünecek.",
+    "edit": "Yanıtı düzenle",
+    "status": "Durum",
+    "answer": "Yanıt",
+    "answerHint": "İki üç sade cümle",
+    "listing": "Token ne zaman listelenecek?",
+    "listingTerms": "Listelemeden önce ne olması gerekiyor?",
+    "bnb": "876 BNB konusunda son durum ne?",
+    "bnbPlan": "BNB geri verilmezse ne olacak?",
+    "lcs": "Last Chad Standing'de son durum ne?",
+    "adult": "Yetişkin sitesinde son durum ne?",
+    "marketing": "Pazarlama ve yeni kullanıcılar için planlar neler?"
   }
 }
