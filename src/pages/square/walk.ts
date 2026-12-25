@@ -57,7 +57,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let laid = 0; const bar = (part: number) => tell(share = FETCHED + (1 - FETCHED) * part), one = () => bar(++laid / (stuff.stones.length + crowdData.pictures.length) * 0.6);
   const hung = await hangWorld(renderer, stuff, strong ? 8 : 4, one), dressed = await hangCrowd(renderer, crowdData, one);
   const place = await world(scene, renderer, corners, quality, words, hung); await taken(renderer);
-  const people = await crowd(scene, dressed, place.light, { seats: place.seats, ...fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 } });
+  const people = await crowd(scene, dressed, place.light, { seats: place.seats, voice: place.said, ...fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 } });
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
@@ -159,12 +159,12 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const film = (dt: number) => {
     const portrait = camera.aspect < 1; zoom += (zoomed - zoom) * (1 - Math.exp(-9 * dt));
     if (stage >= 0) {
-      // A host looks out over their crowd from beside their own giant, and can turn right round to see it from the front.
+      // A host sees what their giant sees, a square full of faces, and can turn right round to see the giant from the front.
       const { x, z, s } = corners[stage]; wanted += (showing * Math.PI - wanted) * (1 - Math.exp(-4.5 * dt)); turned += (wanted - turned) * (1 - Math.exp(-4.5 * dt));
-      const turn = heading(corners[stage]) + look.yaw + turned, front = 0.5 - 0.5 * Math.cos(look.yaw + turned), sin = Math.sin(turn), cos = Math.cos(turn);
-      const back = T.MathUtils.lerp(portrait ? 9 : 8, portrait ? 13 : 10, front) * s * zoom, over = T.MathUtils.lerp(portrait ? 0.7 : 3.7, 0, front) * s;
-      eye.set(x - sin * back + cos * over, (T.MathUtils.lerp(3.9, 2.7, front) + look.pitch * 3) * s, z - cos * back - sin * over);
-      aim.set(x + sin * 9 * (1 - front), T.MathUtils.lerp(2.2, 3.9 * s, front) - look.pitch * 2, z + cos * 9 * (1 - front));
+      const out = heading(corners[stage]), turn = out + look.yaw + turned, front = T.MathUtils.smoothstep(0.5 - 0.5 * Math.cos(look.yaw + turned), 0.12, 1), sin = Math.sin(turn), cos = Math.cos(turn);
+      const back = (portrait ? 13 : 10) * s * zoom, ahead = (1.1 + 12 * front * (1 - front)) * s, high = (portrait ? 3.9 : 3.1) * s * (0.5 + 0.5 * zoom);
+      eye.set(x + T.MathUtils.lerp(Math.sin(out) * ahead, -sin * back, front), T.MathUtils.lerp(high, 2.7 * s, front) + look.pitch * 3 * s * front, z + T.MathUtils.lerp(Math.cos(out) * ahead, -cos * back, front));
+      aim.set(x + T.MathUtils.lerp(Math.sin(out) * ahead + sin * 12, 0, front), T.MathUtils.lerp(portrait ? 1.1 : 1.7, 3.9 * s, front) - look.pitch * T.MathUtils.lerp(9, 2, front), z + T.MathUtils.lerp(Math.cos(out) * ahead + cos * 12, 0, front));
     } else {
       // Down a little with whoever sits down.
       low += ((there ? 1 : 0) - low) * (1 - Math.exp(-2 * dt));
@@ -291,6 +291,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     /** The sound of the evening, off or on, and in the background while someone speaks. */
     quiet: (yes: boolean) => sound?.quiet(yes),
     voice: (yes: boolean) => sound?.voice(yes),
+    /** Shows the voice of a corner as light. level says how loud it is, null when nobody speaks there any more. */
+    hear: place.voice,
     /** Turns a host round to face their own giant, or back to the crowd. */
     face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },
     pause: (next: boolean) => { paused = next; if (next) keys.clear(); },

@@ -1,9 +1,10 @@
-import { Quaternion, Vector3 } from 'three';
+import { Color, Quaternion, Vector3 } from 'three';
 import { raise } from './phones';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { looks, pace, type Way } from './pace';
+import { speaking } from './voice';
 import { far, near } from './wire';
 
 const corners = [{ x: -2.6, z: -6, s: 1.3, tint: '#fff' }, { x: 15, z: -11, s: 1, tint: '#fff' }];
@@ -92,5 +93,22 @@ describe('holding a phone up', () => {
     // The forearm ends where the hand begins.
     expect(at(19, -0.5244, 1.063, 0.0306).distanceTo(wrist)).toBeLessThan(0.002);
     expect(at(9, 0.5, 1, 0).toArray()).toEqual([0.5, 1, 0]);
+  });
+});
+
+describe('a voice as light', () => {
+  const evening = () => { vi.stubGlobal('matchMedia', () => ({ matches: false })); return speaking(corners, [new Color('#0ff'), new Color('#fa0')]); };
+  const run = async (voice: ReturnType<typeof speaking>, seconds: number) => { for (let t = 0; t < seconds; t += 0.02) { voice.step(0.02); await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); } };
+  it('runs outwards, a quiet microphone as bright as a loud one', async () => {
+    const shown = async (level: number) => { const voice = evening(); voice.hear(1, async () => level); await run(voice, 1); return voice; };
+    const quiet = await shown(0.08), loud = await shown(0.8);
+    expect(loud.loud).toBeGreaterThan(0.9); expect(quiet.loud).toBeCloseTo(loud.loud, 1);
+    expect(loud.uniforms.said.value[5]).toBeGreaterThan(0.9); expect(loud.uniforms.said.value[60]).toBe(0);
+    expect(loud.uniforms.speaker.value.toArray().slice(0, 3)).toEqual([15, -11, 1]);
+  });
+  it('dies away when nobody speaks, and starts clean at another corner', async () => {
+    const voice = evening(); voice.hear(1, async () => 0.5); await run(voice, 1); voice.hear(1, null); await run(voice, 1);
+    expect(voice.loud).toBeLessThan(0.01); expect(voice.uniforms.said.value[30]).toBeGreaterThan(0.5);
+    voice.hear(0, async () => 0); expect(Math.max(...voice.uniforms.said.value)).toBe(0); expect(voice.corner).toBe(0);
   });
 });

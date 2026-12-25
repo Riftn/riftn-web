@@ -22,7 +22,8 @@ function useSummary(tokenId: string | number | undefined) {
   useEffect(() => {
     let live = true;
     setSummary(null);
-    if (tokenId) void reactionSummary(tokenId).then((s) => { if (live) setSummary(s); });
+    // Nearly every post answers "none", which draws the same nothing.
+    if (tokenId) void reactionSummary(tokenId).then((s) => { if (live && (s.reactionOf || s.reactions)) setSummary(s); });
     return () => { live = false; };
   }, [tokenId]);
   return summary;

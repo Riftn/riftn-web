@@ -17,6 +17,7 @@ import UserPlus from "@/components/ui/cut-icons/add-account";
 import { CheckCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from '@/components/ui/hover-card';
+import { nothingHovers } from '@/lib/nothing-hovers';
 import { NameBadge } from '@/components/app/NameBadge';
 import { VerifiedBadge } from '@/components/app/VerifiedBadge';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
@@ -80,7 +81,13 @@ function OnPageChange({ run }: { run: () => void }) {
   return null;
 }
 
-export function ProfileHoverCard({
+export function ProfileHoverCard(props: ProfileHoverCardProps) {
+  // On a phone nothing can bring the card up, and every post in a feed has one.
+  const [phone] = useState(nothingHovers);
+  return phone ? <>{props.children}</> : <HoveredProfileCard {...props} />;
+}
+
+function HoveredProfileCard({
   creatorId,
   creatorUsername,
   displayName,

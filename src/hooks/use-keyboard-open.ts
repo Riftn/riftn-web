@@ -67,6 +67,8 @@ export function dismissKeyboard() {
   }
 }
 
+const NO_BOX: { height: number | null; offsetTop: number } = { height: null, offsetTop: 0 };
+
 /**
  * Live box of the visual viewport — the area actually visible above the
  * on-screen keyboard — while `enabled`. Android resizes the layout viewport
@@ -78,14 +80,11 @@ export function dismissKeyboard() {
  * scrolls off-screen. Returns { height: null } until a measurement exists.
  */
 export function useVisualViewportBox(enabled: boolean, { keepPageScroll = false }: { keepPageScroll?: boolean } = {}) {
-  const [box, setBox] = useState<{ height: number | null; offsetTop: number }>({
-    height: null,
-    offsetTop: 0,
-  });
+  const [box, setBox] = useState(NO_BOX);
 
   useEffect(() => {
     if (!enabled) {
-      setBox({ height: null, offsetTop: 0 });
+      setBox(NO_BOX);
       return;
     }
     const vv = window.visualViewport;

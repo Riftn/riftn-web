@@ -2002,6 +2002,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const { attachSlot: attachVideoSlot, isActive: ownsVideoElement, takeOver: takeVideoElement } = useHandoffVideo({
     videoRef,
     handoffKey: video.id,
+    startsHeld: !!video.videoUrl && !isVideoNotReady && !(video.isLivePost && video.isLiveNow),
     watchTokenId: video.isAd ? undefined : video.id,
     src: mediaAttached && !isVideoNotReady ? playableVideoUrl : undefined,
     hlsSrc: ladderUrl,
