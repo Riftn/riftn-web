@@ -2,6 +2,7 @@ import * as T from 'three';
 import type { Look, Pose } from './wire';
 import { open, picture, pile, unpacker, unzip, type Count } from './files';
 import { FROM, haze, nowhere, thin, type Lights } from './light';
+import { glows, phones, raise } from './phones';
 
 /**
  * Up to a thousand people in a few dozen draw calls. Their moves are recorded
@@ -13,16 +14,19 @@ import { FROM, haze, nowhere, thin, type Lights } from './light';
  * far.webp in there everyone from the front and the back for the far levels.
  * tools/square-people makes both.
  */
-type Move = 'stand' | 'listen' | 'phone' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run';
+type Move = 'stand' | 'listen' | 'phone' | 'film' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run';
 /** Where a move starts, how many poses it has, how many a second, and how fast it travels. */
 type Span = [from: number, count: number, rate: number, speed: number];
 type Shaped = { points: [number, number, number]; levels: [number, number, number][] };
 /** Up close the whole body in its clothes, further off one closed skin with its picture painted on. */
 type Body = Shaped & { sex: 0 | 1; far: Shaped };
-type Pack = { joints: number; rows: number; tall: number; spans: Record<Move, Span>[]; moves: [number, number]; bodies: Body[] };
+/** `wide` is the furthest a joint moves, in metres, and `tall` the same for a corner of a body. */
+type Pack = { joints: number; rows: number; tall: number; wide: number; spans: Record<Move, Span>[]; moves: [number, number]; bodies: Body[] };
 type Someone = {
   row: number; body: number; x: number; z: number; face: number; toX: number; toZ: number; toFace: number; move: number; speed: number;
   now: Move; at: number; was: Move; wasAt: number; ease: number; act: Move | null; until: number; roll: number; size: number; hidden: boolean;
+  /** Someone is speaking right in front of them. */
+  watching: boolean;
 };
 
 const MOST = 1024, CELLS = 8, EASE = 0.28;
@@ -53,28 +57,31 @@ const stood = (few: boolean) => `
     }
     ${few ? 'at /= weight.x + weight.y;' : ''} p += at * share; n += way * share;
   }
-  vec3 inside = vec3(0.), facing = vec3(0.); float layer = 0., bright = 0.;
+  vec3 inside = vec3(0.), facing = vec3(0.); float layer = 0., glow = 0.;
+  ${few ? '' : 'uniform vec4 glows[4];'}
   vec3 standing() {
     vec4 stand = cell(0), a = cell(1), b = cell(2); layer = b.w;
     posed(a.xy, a.z, 1. - a.w, inside, facing); ${few ? '' : 'if (a.w > .001) posed(b.xy, b.z, a.w, inside, facing);'}
-    float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
-    facing = turn * normalize(facing); return turn * inside * stand.w + vec3(stand.x, 0., stand.y);
+    float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); facing = normalize(facing);
+    ${few ? '' : `// The screen in someone's hand lights their face.
+    for (int i = 0; i < 4; i++) if (a.x >= glows[i].x && a.x < glows[i].y) { vec3 to = vec3(-.07, glows[i].zw) - inside; float near = dot(to, to); glow = (1. - a.w) * max(dot(facing, to) / sqrt(near) + .15, 0.) * .042 / (near + .03); }`}
+    facing = turn * facing; return turn * inside * stand.w + vec3(stand.x, 0., stand.y);
   }`;
 
 function cloth(shared: Record<string, T.IUniform>, few: boolean) {
   return new T.ShaderMaterial({
     uniforms: shared, side: T.FrontSide, alphaToCoverage: !few,
     vertexShader: `${stood(few)} attribute vec2 face;
-      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh;
+      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow;
       void main() {
-        vec3 at = standing(); vec4 l0 = cell(4), l1 = cell(5), l2 = cell(6);
+        vec3 at = standing(); vGlow = glow; vec4 l0 = cell(4), l1 = cell(5), l2 = cell(6);
         vUv = vec3(face, layer); vAt = at; vFacing = facing; vHigh = inside.y; vDye = cell(3);
         vWarm = l0.rgb; vHolo = l1.rgb; vFrom = vec3(l0.w, l2.w, l1.w); vBeside = l2.xyz;
         float packed = spot.w * 32767.; vKind = floor(packed / 10000. + .00005); vOpen = (packed - vKind * 10000.) / 9999.;
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform vec3 flash;
-      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh; ${haze} ${few ? '' : thin}
+      varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh, vGlow; ${haze} ${few ? '' : thin}
       vec3 turned(vec3 c, float a) { const vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c * o + cross(k, c) * s + k * dot(k, c) * (1. - o), 0.); }
       void main() {
         ${few ? '' : 'if (thin(vAt, .75, 1.2)) discard;'}
@@ -98,6 +105,7 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         vec3 wrap = mix(vec3(.14), vec3(.5, .28, .2), skin); float a = dot(n, vFrom), b = dot(n, vBeside);
         light += vWarm * max((a + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.25 + vHolo * max((b + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.35;
         light += vec3(.11, .15, .27) * max(dot(n, vec3(-.38, .5, -.78)), 0.) * vOpen;
+        light += vec3(.62, .78, 1.15) * vGlow * vOpen;
         light += flash * (.25 + max(dot(n, ${FROM}), 0.)) * vOpen;
         vec3 sum = c * light;
         float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin), edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
@@ -128,16 +136,18 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
   const { head: pack, part } = open<Pack>(data);
 
   // Joint by joint in the file, pose by pose on the graphics card.
-  const told = new Int16Array(pack.rows * pack.joints * 8), poses = new Float32Array(told.length), half = new Uint16Array(told.length);
+  const lines = pack.rows + pack.spans.reduce((sum, { stand }) => sum + stand[1], 0);
+  const told = new Int16Array(pack.rows * pack.joints * 8), poses = new Float32Array(lines * pack.joints * 8), half = new Uint16Array(poses.length);
   reader.decodeVertexBuffer(new Uint8Array(told.buffer), pack.rows * pack.joints, 16, part(pack.moves));
-  for (let j = 0; j < pack.joints; j++) for (let r = 0; r < pack.rows; r++) for (let k = 0; k < 8; k++) poses[(r * pack.joints + j) * 8 + k] = told[(j * pack.rows + r) * 8 + k] / 32760;
+  for (let j = 0; j < pack.joints; j++) for (let r = 0; r < pack.rows; r++) for (let k = 0; k < 8; k++) poses[(r * pack.joints + j) * 8 + k] = told[(j * pack.rows + r) * 8 + k] / 32760 * (k < 4 ? 1 : pack.wide / pack.tall);
+  pack.spans.forEach((spans, sex) => { spans.film = raise(poses, pack.joints, pack.tall, sex as 0 | 1, spans.stand, spans.phone, pack.rows + (sex ? pack.spans[0].stand[1] : 0)); });
   for (let i = 0; i < half.length; i++) half[i] = T.DataUtils.toHalfFloat(poses[i]);
-  const moves = new T.DataTexture(half, pack.joints * 2, pack.rows, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
+  const moves = new T.DataTexture(half, pack.joints * 2, lines, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
 
   const wear = pile(renderer, pictures, { color: true });
   const drawing = new T.Texture(distant as unknown as HTMLImageElement); Object.assign(drawing, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: 2, needsUpdate: true });
   const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
-  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: drawing }, tall: { value: pack.tall }, flash: light.flash };
+  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: drawing }, tall: { value: pack.tall }, flash: light.flash, glows: { value: glows(pack.spans) } };
   const near = cloth(shared, false), away = cloth(shared, true), cast = shadow(shared);
   const drawn = (geometry: T.BufferGeometry, index: T.BufferAttribute, material: T.Material, order = 0) => {
     const each = new T.InstancedBufferGeometry(); each.setIndex(index);
@@ -165,6 +175,7 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
     twin.mesh.layers.set(MIRROR);
     return { sex, made, flat, twin };
   });
+  const screens = phones(scene, shared, 256); screens.mesh.layers.enable(MIRROR);
   const every = bodies.flatMap(({ made, flat, twin }) => [...made, flat, twin]);
 
   // The dark patch right under someone's feet, whatever the light.
@@ -200,7 +211,7 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
       const roll = hash(n + 11);
       const someone: Someone = {
         row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, now: 'stand', at: roll * 60, was: 'stand', wasAt: 0, ease: 1,
-        act: null, until: 0, roll, size: 0.95 + hash(n + 5) * 0.1, hidden: false,
+        act: null, until: 0, roll, size: 0.95 + hash(n + 5) * 0.1, hidden: false, watching: false,
       };
       people.set(n, someone); dress(someone, look);
     },
@@ -239,7 +250,7 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
       eye.updateMatrixWorld(); camera.setFromMatrixPosition(eye.matrixWorld);
       frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
       for (const mesh of every) mesh.count = 0;
-      shade.count = 0;
+      shade.count = 0; screens.clear();
       const follow = 1 - Math.exp(-9 * dt), zoom = eye.projectionMatrix.elements[5] / 1.8;
       for (const [n, someone] of people) {
         const dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
@@ -250,7 +261,7 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
         someone.face += turn * (1 - Math.exp(-11 * dt));
 
         const { sex, made, flat, twin } = bodies[someone.body], spans = pack.spans[sex], mood = hash(Math.floor(clock / 23 + someone.roll * 9) * 7919 + someone.row);
-        const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (n === me ? 'stand' : mood < 0.45 ? 'stand' : mood < 0.9 ? 'listen' : 'phone');
+        const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (n === me ? 'stand' : mood < 0.4 ? 'stand' : mood < 0.72 ? 'listen' : mood < 0.92 ? (someone.watching ? 'film' : 'listen') : 'phone');
         if (moving) someone.act = null;
         if (next !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.now = next; someone.at = next === someone.act ? 0 : next === 'walk' || next === 'run' ? 0 : someone.roll * 40; someone.ease = 0; }
         const pace = moving ? Math.max(0.7, someone.speed / spans[next][3] / someone.size) : 0.92 + someone.roll * 0.16;
@@ -267,6 +278,7 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
         if (smooth < 1) poseAt(o + 8, spans[someone.was], someone.wasAt);
         cells[o + 11] = someone.body;
         light.at(someone.x, someone.z, lit);
+        someone.watching = lit.holo.r + lit.holo.g + lit.holo.b > 0.5 && lit.beside.x * Math.sin(someone.face) + lit.beside.z * Math.cos(someone.face) > 0.5;
         cells[o + 16] = lit.warm.r; cells[o + 17] = lit.warm.g; cells[o + 18] = lit.warm.b; cells[o + 19] = lit.from.x;
         cells[o + 20] = lit.holo.r; cells[o + 21] = lit.holo.g; cells[o + 22] = lit.holo.b; cells[o + 23] = lit.from.z;
         cells[o + 24] = lit.beside.x; cells[o + 25] = lit.beside.y; cells[o + 26] = lit.beside.z; cells[o + 27] = lit.from.y;
@@ -274,13 +286,14 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant
         const show = (level: { person: T.InstancedBufferAttribute; count: number }) => { level.person.array[level.count++] = someone.row; };
         if (seen) show(made[n === me || far < reach[0] ? 0 : far < reach[1] ? 1 : far < reach[2] ? 2 : 3]);
         if (far < shadows) { show(flat); show(twin); }
+        if (seen && far < 45 && (someone.now === 'film' || someone.now === 'phone')) screens.show(someone.row, sex, someone.now === 'film', smooth);
         if (seen) { place.makeTranslation(someone.x, 0.012, someone.z); shade.setMatrixAt(shade.count++, place); }
       }
       for (const { mesh, each, person, count } of every) {
         mesh.visible = count > 0; each.instanceCount = count;
         if (count) { person.clearUpdateRanges(); person.addUpdateRange(0, count); person.needsUpdate = true; }
       }
-      rows.needsUpdate = true;
+      rows.needsUpdate = true; screens.done();
       shade.instanceMatrix.clearUpdateRanges(); shade.instanceMatrix.addUpdateRange(0, shade.count * 16); shade.instanceMatrix.needsUpdate = true;
     },
     dispose() { for (const texture of [moves, wear, drawing, rows]) texture.dispose(); },

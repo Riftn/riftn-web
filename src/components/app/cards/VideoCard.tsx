@@ -128,6 +128,7 @@ import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { VerifyUnlockButton } from './VerifyUnlockButton';
 import { TranslatableText, SharedTranslationProvider, useTranslation, splitTranslatedTitleAndBody } from '../TranslatableText';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
+import { useGlideOpen } from '@/lib/glide-height';
 import { FeedCaptionExpander, isClamped, onFontsSettled, squeezeBlankLines } from './FeedCaptionExpander';
 import { FeedLinkPreviews } from '@/components/app/cards/FeedLinkPreviews';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
@@ -724,6 +725,8 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
   const [needsExpansion, setNeedsExpansion] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const glideOpen = useGlideOpen(containerRef, setIsExpanded);
+
   // Check overflow via ResizeObserver to avoid forced reflow from direct scrollHeight reads
   useEffect(() => {
     if (!isImmersive || !containerRef.current) return;
@@ -796,7 +799,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
       <AssetRefCards refs={assetRefs} />
       {needsExpansion && !isExpanded && (
         <button
-          onClick={() => setIsExpanded(true)}
+          onClick={() => glideOpen(true)}
           data-stage-more={clampLines < 4 || undefined}
           className={clampLines < 4 ? 'mt-0.5 text-sm font-bold' : 'text-zinc-300 text-sm font-medium mt-1 hover:text-white transition-colors'}
         >
@@ -805,7 +808,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
       )}
       {isExpanded && (
         <button
-          onClick={() => setIsExpanded(false)}
+          onClick={() => glideOpen(false)}
           className="text-zinc-300 text-sm font-medium mt-1 hover:text-white transition-colors"
         >{_copy("copy.94ea9b1d33a0", { defaultValue: "Show less" })}</button>
       )}

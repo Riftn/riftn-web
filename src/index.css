@@ -1156,6 +1156,29 @@ body:has([id^="w3a-"]) {
 /* The paid unlock reveal (unlock-reveal.css). Registering a property restyles
    every element on the page, and that file arrives long after the page does:
    it landed in the middle of the first swipe. So these come with the page. */
+@property --caption-top { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --caption-bottom { syntax: '<length>'; inherits: false; initial-value: 0px; }
+/* An opened feed caption (FeedCaptionExpander): deep fades where more text waits,
+   easing in and out, instead of a scroll bar. */
+[data-caption-scroll] {
+  --caption-mask: linear-gradient(to bottom, transparent, #000 var(--caption-top),
+    #000 calc(100% - var(--caption-bottom)), rgb(0 0 0 / 0.42) calc(100% - var(--caption-bottom) * 0.45), transparent calc(100% + 1px - min(1px, var(--caption-bottom))));
+  -webkit-mask-image: var(--caption-mask);
+  mask-image: var(--caption-mask);
+  transition: --caption-top 200ms ease-out, --caption-bottom 200ms ease-out;
+}
+[data-caption-scroll][data-fade-top] { --caption-top: 28px; }
+[data-caption-scroll][data-fade-bottom] { --caption-bottom: 96px; }
+[data-caption-short='same'] { opacity: 0; }
+/* The words were already on screen: they must not fade in again when the box opens or closes. */
+[data-caption-used] .animate-in { animation: none; }
+[data-caption-short='opening'], [data-caption-blend='closing'] { animation: caption-out 180ms ease-out both; }
+[data-caption-blend='opening'], [data-caption-short='closing'] { animation: caption-in 180ms ease-out both; }
+@keyframes caption-in { from { opacity: 0; } }
+@keyframes caption-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-caption-scroll], [data-caption-short], [data-caption-blend] { transition: none; animation: none !important; }
+}
 @property --ur-r { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
 @property --ur-p { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
 

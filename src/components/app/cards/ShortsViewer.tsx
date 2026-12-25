@@ -15,6 +15,7 @@ import { useMatureGate } from "./MatureContentGate";
  */
 
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useId, lazy, Suspense } from 'react';
+import { useGlideOpen } from '@/lib/glide-height';
 import { isClamped, onFontsSettled } from './FeedCaptionExpander';
 import {
   claimMediaSession,
@@ -206,6 +207,8 @@ function ExpandableDescription({ text }: { text: string }) {
   const { t: _copy } = _useCopy();
   const [expanded, setExpanded] = useState(false);
   const ref = useRef<HTMLParagraphElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const glideOpen = useGlideOpen(boxRef, setExpanded);
   const [clamped, setClamped] = useState(false);
 
   useEffect(() => {
@@ -227,7 +230,7 @@ function ExpandableDescription({ text }: { text: string }) {
     // Spacing above belongs to ShortCaption, which may be drawing a title
     // immediately over this.
     <div className="flex-shrink-0">
-      <div data-shorts-scrollable={expanded || undefined} className={cn(expanded && "max-h-[7.5rem] overflow-y-auto") }>
+      <div ref={boxRef} data-shorts-scrollable={expanded || undefined} className={cn(expanded && "max-h-[7.5rem] overflow-y-auto") }>
         <p
           ref={ref}
           className={cn("text-white/80 text-xs lg:text-sm", !expanded && "line-clamp-2")}
@@ -237,7 +240,7 @@ function ExpandableDescription({ text }: { text: string }) {
       </div>
       {(clamped || expanded) && (
         <button
-          onClick={() => setExpanded(p => !p)}
+          onClick={() => glideOpen(!expanded)}
           className="text-white/50 hover:text-white text-[11px] mt-0.5 transition-colors"
         >
           {expanded ? _copy("copy.94ea9b1d33a0", { defaultValue: "Show less" }) : _copy("copy.f5c9bd131486", { defaultValue: "Show more" })}
@@ -279,7 +282,7 @@ function ShortCaption({
   variant: 'stacked' | 'tap';
   /** 'tap' only — the open state lives in the viewer, which holds the chrome open while it is. */
   expanded?: boolean;
-  onToggleExpanded?: () => void;
+  onToggleExpanded?: (open: boolean) => void;
 }) {
   const { t: _copy } = _useCopy();
   const { t } = useI18n();
@@ -308,6 +311,7 @@ function ShortCaption({
   // "more" only when the clamped lines are actually hiding text, measured on
   // screen rather than guessed from the character count.
   const textBoxRef = useRef<HTMLDivElement>(null);
+  const glideOpen = useGlideOpen(textBoxRef, open => onToggleExpanded?.(open));
   const [clamped, setClamped] = useState(false);
   useEffect(() => {
     const box = textBoxRef.current;
@@ -351,7 +355,7 @@ function ShortCaption({
     return (
       <div>
         <button
-          onClick={onToggleExpanded}
+          onClick={() => glideOpen(!expanded)}
           className="text-left w-full"
         >
           {/* Collapsed height comes from the line clamps below, not a fixed
@@ -362,7 +366,7 @@ function ShortCaption({
             ref={textBoxRef}
             data-shorts-scrollable={expanded || undefined}
             style={expanded ? { touchAction: 'pan-y' } : undefined}
-            className={`overflow-y-auto scrollbar-hide transition-all duration-200 ${
+            className={`overflow-y-auto scrollbar-hide ${
               expanded ? 'max-h-[55svh]' : ''
             }`}
           >
@@ -2477,7 +2481,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     short={currentShort}
                     variant="tap"
                     expanded={isDescriptionExpanded}
-                    onToggleExpanded={() => setIsDescriptionExpanded(!isDescriptionExpanded)}
+                    onToggleExpanded={setIsDescriptionExpanded}
                   />
                   </div>
                   <StitchAttribution key={`stitch-${currentShort.id}`} tokenId={currentShort.id} onNavigate={onClose} className="mt-2" />

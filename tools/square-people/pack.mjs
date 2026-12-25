@@ -9,15 +9,17 @@ import { ACROSS, distant, TILE } from './far.mjs';
 
 const [from, out = 'public/square', quick] = process.argv.slice(2);
 await pen.ready; await knife.ready;
-const LEVELS = [5200, 1700], FAR = [900, 320], HAIR = [1, .6], TALL = 2;
+const LEVELS = [5200, 1700], FAR = [900, 320], HAIR = [1, .6], TALL = 2, WIDE = 3;
 const { joints, rows, spans, people } = JSON.parse(fs.readFileSync(path.join(from, 'moves.json'), 'utf8'));
 const bytes = array => new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
 const blocks = []; let length = 0;
 const add = data => { const at = length; blocks.push(data); length += data.length; return [at, data.length]; };
 
 // Every joint's whole story in one run, so that neighbours in the file are neighbours in time. The last three bits are noise.
+// A joint moves by as much as WIDE metres, more than anyone is tall: a turn about the floor under them comes with it.
 const poses = new Float32Array(new Uint8Array(fs.readFileSync(path.join(from, 'moves.f32'))).buffer), told = new Int16Array(rows * joints * 8);
-for (let j = 0; j < joints; j++) for (let r = 0; r < rows; r++) for (let k = 0; k < 8; k++) told[(j * rows + r) * 8 + k] = Math.round(Math.max(-1, Math.min(1, poses[(r * joints + j) * 8 + k] / (k < 4 ? 1 : TALL))) * 4095) * 8;
+if (poses.some((v, i) => i % 8 > 3 && Math.abs(v) > WIDE)) throw new Error('A joint moves further than WIDE');
+for (let j = 0; j < joints; j++) for (let r = 0; r < rows; r++) for (let k = 0; k < 8; k++) told[(j * rows + r) * 8 + k] = Math.round(Math.max(-1, Math.min(1, poses[(r * joints + j) * 8 + k] / (k < 4 ? 1 : WIDE))) * 4095) * 8;
 const moves = add(pen.encodeGltfBuffer(bytes(told), rows * joints, 16, 'ATTRIBUTES', 0));
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
@@ -97,7 +99,7 @@ for (const [name, sex] of people) {
 const sheet = { width: ACROSS * TILE[0], height: Math.ceil(painted.length / ACROSS) * TILE[1], channels: 4 }, all = Buffer.alloc(sheet.width * sheet.height * 4);
 painted.forEach((side, i) => { for (let y = 0; y < TILE[1]; y++) side.copy(all, ((Math.floor(i / ACROSS) * TILE[1] + y) * sheet.width + i % ACROSS * TILE[0]) * 4, y * TILE[0] * 4, (y + 1) * TILE[0] * 4); });
 await sharp(all, { raw: sheet }).webp({ quality: 80, alphaQuality: 60, effort: 6, exact: true }).toFile(path.join(out, 'people', 'far.webp'));
-const head = Buffer.from(JSON.stringify({ joints, rows, tall: TALL, spans, moves, bodies })), lead = Buffer.alloc(4); lead.writeUInt32LE(head.length);
+const head = Buffer.from(JSON.stringify({ joints, rows, tall: TALL, wide: WIDE, spans, moves, bodies })), lead = Buffer.alloc(4); lead.writeUInt32LE(head.length);
 const pad = Buffer.alloc((4 - (head.length + 4) % 4) % 4), file = gzipSync(Buffer.concat([lead, head, pad, ...blocks]), { level: 9 });
 fs.writeFileSync(path.join(out, 'people.bin.gz'), file);
 console.log(`moves ${moves[1]}, all ${length}, zipped ${file.length}`); console.table(count);
