@@ -7,14 +7,19 @@ import ShareIcon from '@/components/ui/cut-icons/feedshare';
 import { Switch } from '@/components/ui/switch';
 import { shareYearCard } from './year-card';
 import type { YearShare } from './year';
+import { YearFilmPicker } from './YearFilmPicker';
 
 /**
  * Sharing one page of a year. The year itself stays private: this shows the
  * exact picture first, then hands it to the composer or the story maker, where
  * nothing goes out until they press Post or Share there.
  */
-export function YearShareSheet({ slide, page, year, actions, onClose }: YearShare & { onClose: () => void }) {
+export function YearShareSheet({ onClose, ...share }: YearShare & { onClose: () => void }) {
+  const { slide, page, year, actions } = share;
   const { t } = useTranslation();
+  const { film } = actions;
+  const [asVideo, setAsVideo] = useState(false);
+  const title = asVideo ? t('year.shareVideoTitle', { defaultValue: 'Share your year' }) : t('year.shareTitle', { defaultValue: 'Share this page' });
   const [file, setFile] = useState<File | null>(null);
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(actions.linkShown);
@@ -56,11 +61,18 @@ export function YearShareSheet({ slide, page, year, actions, onClose }: YearShar
   };
 
   return (
-    <div data-year-share role="dialog" aria-label={t('year.shareTitle', { defaultValue: 'Share this page' })}>
+    <div data-year-share role="dialog" aria-label={title}>
       <header>
-        <h2>{t('year.shareTitle', { defaultValue: 'Share this page' })}</h2>
+        <h2>{title}</h2>
         <button type="button" data-ys-close onClick={onClose} aria-label={t('common.close', { defaultValue: 'Close' })}><Close className="w-5 h-5" /></button>
       </header>
+      {film && (
+        <div data-ys-kind role="radiogroup" aria-label={title} data-video={asVideo || undefined}>
+          <button type="button" role="radio" aria-checked={!asVideo} onClick={() => setAsVideo(false)}>{t('year.asPhoto', { defaultValue: 'Photo' })}</button>
+          <button type="button" role="radio" aria-checked={asVideo} onClick={() => setAsVideo(true)}>{t('year.asVideo', { defaultValue: 'Video' })}</button>
+        </div>
+      )}
+      {asVideo && film ? <YearFilmPicker {...share} film={film} /> : <>
       <div data-ys-main>
         <div data-ys-picture aria-busy={!file && !failed}>
           {preview && <img src={preview} alt={t('year.sharePreview', { defaultValue: 'The picture that goes out' })} />}
@@ -89,6 +101,7 @@ export function YearShareSheet({ slide, page, year, actions, onClose }: YearShar
         </span>
         <Switch checked={shown} disabled={saving} onCheckedChange={next => void showLink(next)} />
       </label>
+      </>}
     </div>
   );
 }

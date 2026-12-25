@@ -1,4 +1,4 @@
-import { prepareYearSlide } from '@/components/app/stories/year/year-card';
+import { prepareYearSlide, saveYearCard, yearThumb } from '@/components/app/stories/year/year-card';
 import { yearEntry, type YearSlide } from '@/components/app/stories/year/year';
 import { SAMPLE_YEAR, SAMPLE_YEAR_AUTHOR, SAMPLE_YEAR_BADGE } from '@/components/app/stories/year/year-sample';
 import { SoundPicker, type SoundCandidate } from '@/features/post/components/SoundPicker';
@@ -3469,9 +3469,11 @@ function YearGallery({ start }: { start: number }) {
   const [open, setOpen] = useState(true);
   const entry = useMemo(() => {
     let shown = false;
-    const picture = (slide: YearSlide) => prepareYearSlide(slide, { t, locale: 'en', year: '2026', name: SAMPLE_YEAR_AUTHOR.displayName || '', badge: SAMPLE_YEAR_BADGE, face: null, tier: tier => tier });
+    const frame = { t, locale: 'en', year: '2026', name: SAMPLE_YEAR_AUTHOR.displayName || '', badge: SAMPLE_YEAR_BADGE, face: null, tier: (tier: string) => tier };
+    const picture = (slide: YearSlide) => prepareYearSlide(slide, frame);
     return yearEntry(SAMPLE_YEAR_AUTHOR, 2026, SAMPLE_YEAR, {
       picture, post: () => {}, story: () => {}, save: () => {}, open: () => {},
+      film: { thumb: slide => yearThumb(slide, frame), make: async (chosen, options) => (await import('@/components/app/stories/year/year-film')).makeYearFilm(chosen, frame, options), save: saveYearCard },
       link: 'https://riftn.com', linkShown: () => shown, showLink: async next => (shown = next),
     }, t, SAMPLE_YEAR_BADGE);
   }, [t]);

@@ -4,7 +4,7 @@
  * Only its owner can open it: the hours and people in it are nobody else's
  * business. The link is a random code, so it can't be worked out from a name;
  * your own username still opens it and turns into the code. Anybody else sees a
- * page that names nobody, whether the link exists or not. A page leaves only as a picture they looked at
+ * page that names nobody, whether the link exists or not. A page leaves only as a picture or in a video they looked at
  * first, in a post or a story they send themselves. Closing it lands on their
  * profile.
  */
@@ -13,10 +13,11 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { flushSync } from 'react-dom';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
-import { prepareYearSlide, saveYearCard } from '@/components/app/stories/year/year-card';
+import { prepareYearSlide, saveYearCard, yearThumb } from '@/components/app/stories/year/year-card';
 import { yearEntry, yearFaces, yearSlides, type YearSlide } from '@/components/app/stories/year/year';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { badgeUrls } from '@/hooks/use-badge-balance';
@@ -28,7 +29,8 @@ import { buildAvatarCdnFallbackUrl, buildAvatarUrl } from '@/lib/media-url';
 import { personName } from '@/lib/person-name';
 import { getBadgeName } from '@/lib/staking-badges';
 import { isWrapUpCode, WRAP_YEAR, wrapUpPath } from '@/lib/year-wrap';
-import { pictureToApp, tellApp, yearInApp } from '@/components/app/stories/year/year-app';
+import { canFilm } from '@/components/app/stories/year/year-film-picks';
+import { appTakesFilms, filmToApp, pictureToApp, tellApp, yearInApp } from '@/components/app/stories/year/year-app';
 import { useStoriesStore } from '@/store/storiesStore';
 
 const PostModal = lazy(() => import('@/features/post').then(m => ({ default: m.PostModal })));
@@ -95,7 +97,9 @@ export default function YourYearPage() {
 
   useEffect(() => {
     if (!slides || opened || sending || !me || moving) return;
-    const picture = (slide: YearSlide) => prepareYearSlide(slide, { t, locale: i18n.language || 'en', year: String(YEAR), name, badge, face, tier: tierLabel });
+    const frame = { t, locale: i18n.language || 'en', year: String(YEAR), name, badge, face, tier: tierLabel };
+    const picture = (slide: YearSlide) => prepareYearSlide(slide, frame);
+    const toApp = (what: 'post' | 'story' | 'save', file: File, seconds?: number) => (file.type.startsWith('video/') ? filmToApp(what, file, seconds) : pictureToApp(what, file));
     const save = async (slide: YearSlide) => {
       const ready = await picture(slide);
       if (!ready) return void toast.error(t('year.shareFailed', { defaultValue: "Couldn't make your picture. Try again." }));
@@ -103,17 +107,17 @@ export default function YourYearPage() {
       saveYearCard(ready);
       toast.success(t('year.saved', { defaultValue: 'Your picture is saved' }));
     };
-    const post = (file: File, page: number) => {
-      if (yearInApp()) return void pictureToApp('post', file);
+    // In one go: a viewer that closes before this page knows why would look like leaving.
+    const hand = (next: NonNullable<typeof sending>, open: () => void) => flushSync(() => { setSending(next); open(); });
+    const post = (file: File, page: number, seconds?: number) => {
+      if (yearInApp()) return void toApp('post', file, seconds);
       const held = new DataTransfer();
       held.items.add(file);
-      setSending({ page, files: held.files });
-      closeViewer();
+      hand({ page, files: held.files }, closeViewer);
     };
-    const story = (file: File, page: number) => {
-      if (yearInApp()) return void pictureToApp('story', file);
-      setSending({ page, files: null });
-      openPhotoMoment(file);
+    const story = (file: File, page: number, seconds?: number) => {
+      if (yearInApp()) return void toApp('story', file, seconds);
+      hand({ page, files: null }, () => openPhotoMoment(file, seconds));
     };
     const open = (path: string) => {
       if (yearInApp()) return tellApp({ do: 'open', path });
@@ -129,7 +133,17 @@ export default function YourYearPage() {
     };
     const author = { address: me, username: user?.username ?? null, displayName: user?.displayName ?? null, avatarImageUrl: user?.avatarImageUrl ?? null };
     openViewer([yearEntry(author, YEAR, slides, {
-      picture, post, story, save: slide => void save(slide), open, showLink,
+      picture, post, story,
+      film: canFilm() && (!yearInApp() || appTakesFilms()) ? {
+        thumb: slide => yearThumb(slide, frame),
+        make: async (chosen, options) => (await import('@/components/app/stories/year/year-film')).makeYearFilm(chosen, frame, options),
+        save: async file => {
+          if (yearInApp()) return toApp('save', file);
+          saveYearCard(file);
+          toast.success(t('year.videoSaved', { defaultValue: 'Your video is saved' }));
+        },
+      } : undefined,
+      save: slide => void save(slide), open, showLink,
       ...(yearInApp() && { elsewhere: (file: File) => pictureToApp('share', file), copy: async (text: string) => tellApp({ do: 'copy', text }) }),
       link: `https://riftn.com${wrapUpPath(link ?? (user?.username || me))}`, linkShown: () => linkShown.current,
     }, t, badge)], 0, { item: startAt.current });
