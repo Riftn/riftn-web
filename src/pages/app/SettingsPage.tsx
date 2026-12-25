@@ -121,11 +121,12 @@ import { useStoriesEnabled } from '@/hooks/use-stories-enabled';
 import { setTodayBarHidden, useTodayBarHidden } from '@/lib/today-bar';
 import { useAuth as useAuthContext } from '@/contexts/AuthContext';
 import { useMatureContent } from '@/hooks/use-mature-content';
+import { useMatureWarning } from '@/lib/mature-warning-pref';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { CallAccessSetting } from '@/components/app/settings/CallAccessSetting';
 import { RingtoneSetting } from '@/components/app/settings/RingtoneSetting';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
-import { Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing } from 'lucide-react';
+import { ShieldAlert, Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
 import { useShortsWhole } from '@/lib/shorts-whole-pref';
@@ -3638,8 +3639,10 @@ function MatureContentToggle() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuthContext();
   const { showMatureContent, setShowMatureContent, isSaving } = useMatureContent();
+  const [warnFirst, setWarnFirst] = useMatureWarning();
 
   return (
+    <>
     <SettingToggle
       icon={EyeOff}
       anchor="mature-content"
@@ -3652,6 +3655,18 @@ function MatureContentToggle() {
       onCheckedChange={setShowMatureContent}
       disabled={!isAuthenticated || isSaving}
     />
+    {/* Only means something once mature posts are let in. */}
+    {isAuthenticated && showMatureContent && (
+      <SettingToggle
+        icon={ShieldAlert}
+        anchor="mature-warning"
+        title={t('settings.matureWarning', 'Warn me before mature posts')}
+        description={t('settings.matureWarningDesc', 'Keep mature posts in your feeds, but cover each one until you tap to see it.')}
+        defaultChecked={warnFirst}
+        onCheckedChange={setWarnFirst}
+      />
+    )}
+    </>
   );
 }
 

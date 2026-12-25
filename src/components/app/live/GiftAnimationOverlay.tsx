@@ -766,6 +766,8 @@ const Ultimate = memo(({ durationMs }: { durationMs: number }) => {
 Ultimate.displayName = 'Ultimate';
 
 function TierEffect({ tier }: { tier: GiftTier }) {
+  // A small gift is its own icon going up, nothing over the picture.
+  if (tier.small) return null;
   const d = tier.durationMs;
   switch (tier.key) {
     case 'ultimate':

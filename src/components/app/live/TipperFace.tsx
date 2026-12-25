@@ -18,7 +18,7 @@ export function TipperFace({ item, className }: { item: GiftCelebration; classNa
       <span
         aria-hidden
         data-tipper-face="letter"
-        className={cn('flex shrink-0 items-center justify-center rounded-[20%] bg-zinc-800 text-[15px] font-semibold leading-none text-zinc-300', className)}
+        className={cn('flex shrink-0 items-center justify-center rounded-[20%] bg-[#27272a] text-[15px] font-semibold leading-none text-zinc-300', className)}
       >
         {letter}
       </span>

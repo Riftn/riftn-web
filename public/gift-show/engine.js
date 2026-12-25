@@ -9,6 +9,8 @@
  *
  * Sizes are written for a 390 wide phone and scaled to the canvas.
  */
+import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt} from './small.js?v=1';
+export {flySmall,flyInto,giftPicture} from './small.js?v=1';
 let W=390,H=844,B=563,x=null,NAME='',TARGET={x:34,y:40},PADX=0,BOXED=false;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),u=(t,a,b)=>cl((t-a)/(b-a));
 const out=p=>1-Math.pow(1-cl(p),3),inn=p=>cl(p)**3,io=p=>{p=cl(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2};
@@ -87,7 +89,7 @@ const knock=q=>q<0?0:q<.1?io(q/.1):1-out(u(q,.1,.6));
 /** A hit's shudder, `q` seconds after it: starts and ends at rest, slow enough for every frame to follow. */
 const shudder=(q,d)=>q<=0||q>=d?0:Math.sin(q*34)*(1-q/d)**2;
 /** Decodes the art once. Resolves when every picture is ready to draw. */
-export function loadGiftArt(){return loading||(loading=Promise.all(Object.entries(ART).map(([k,s])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;copy(k,0);r()};i.onerror=()=>r();i.src=s}))).then(fetchCuts))}
+export function loadGiftArt(){return loading||(loading=Promise.all(Object.entries(ART).map(([k,s])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;copy(k,0);r()};i.onerror=()=>r();i.src=s}))).then(()=>{fetchCuts();loadSmallArt()}))}
 // ---- drawing kit
 function im(k,cx,cy,w,o=1,rot=0,sx=1,sy=1){if(o<=0||!IM[k])return;const i=art(k,w*Math.max(1,Math.abs(sx),Math.abs(sy))),h=w*IM[k].height/IM[k].width;x.save();x.globalAlpha*=cl(o);x.translate(cx,cy);if(rot)x.rotate(rot*Math.PI/180);x.scale(sx,sy);x.drawImage(i,-w/2,-h/2,w,h);x.restore()}
 function glow(cx,cy,r,col,o=1){if(o<=0||r<=0)return;x.save();x.globalCompositeOperation='lighter';x.globalAlpha=cl(o);x.drawImage(light(col,[[0,col],[1,'rgba(0,0,0,0)']]),cx-r,cy-r,r*2,r*2);x.restore()}
@@ -397,6 +399,9 @@ function iceOut(t,o){const cx=W/2,cy=H*.4,TS=6.7,gone=1-u(t,TS,TS+.3),grow=out(u
   const a=cl(1-u(q,.55,1.1))*o;if(a>0){x.save();x.globalAlpha=a;x.lineJoin='round';for(let i=0;i<26;i++){const px=rnd(i,70)*W+(rnd(i,71)-.5)*60*q,py=rnd(i,72)*H+(180+rnd(i,73)*240)*q+1100*q*q*(.6+rnd(i,74)*.6),ss=(22+rnd(i,75)*46)*big,ra=rnd(i,76)*6+q*(rnd(i,77)-.5)*8;x.beginPath();x.moveTo(px+Math.cos(ra)*ss,py+Math.sin(ra)*ss);x.lineTo(px+Math.cos(ra+1.9)*ss*.75,py+Math.sin(ra+1.9)*ss*.75);x.lineTo(px+Math.cos(ra+3.6)*ss*.9,py+Math.sin(ra+3.6)*ss*.9);x.lineTo(px+Math.cos(ra+5)*ss*.6,py+Math.sin(ra+5)*ss*.6);x.closePath();x.fillStyle='rgba(190,230,255,.42)';x.fill();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=1.2;x.stroke()}x.restore()}}
  x.restore()}
 
+/* The small gifts fly from the heart button (flySmall). Asked for here, one rises up the middle of its box: a stream overlay has no button. */
+for(const k of SMALL_KEYS)G[k]={D:SMALL_SECONDS[k],small:true};
+
 /** Seconds each gift plays for. */
 export const GIFT_SECONDS=Object.fromEntries(Object.entries(G).map(([k,g])=>[k,g.D]));
 export const GIFT_KEYS=Object.keys(G);
@@ -436,7 +441,7 @@ function feather(w,h){x.save();x.globalAlpha=1;x.globalCompositeOperation='desti
 const FADE_OUT=.4;
 function fadeOut(p,w,h){if(p>=1)return;x.save();x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.fillStyle=`rgba(0,0,0,${cl(p)})`;x.fillRect(0,0,w,h);x.restore()}
 
-export function drawGift(ctx,key,t,w,h,opts={}){key=OLD_KEYS[key]||key;const g=G[key];if(!g)return;x=ctx;drew=now();BOXED=!!opts.boxed;try{if(g.full)drawFull(g,key,t,w,h,opts);else if(BOXED||w>h)drawStage(g,key,t,w,h,opts);else drawHalf(g,key,t,w,h,opts);fadeOut((g.D-.02-t)/FADE_OUT,w,h);if(BOXED)feather(w,h)}finally{BOXED=false}}
+export function drawGift(ctx,key,t,w,h,opts={}){key=OLD_KEYS[key]||key;const g=G[key];if(!g)return;x=ctx;if(g.small){x.clearRect(0,0,w,h);const size=Math.min(w,h)*.26;drawSmall(x,key,t,{from:{x:w/2+size*.25,y:h-size*.7},rise:h-size*2,size});return}drew=now();BOXED=!!opts.boxed;try{if(g.full)drawFull(g,key,t,w,h,opts);else if(BOXED||w>h)drawStage(g,key,t,w,h,opts);else drawHalf(g,key,t,w,h,opts);fadeOut((g.D-.02-t)/FADE_OUT,w,h);if(BOXED)feather(w,h)}finally{BOXED=false}}
 
 /** Clear floor under a small gift, in design units: a chat box or button row fits there. */
 const FLOOR=62;

@@ -7,6 +7,8 @@
  * looping but skips the swirl. Reduced motion, or a failed file, gets a filled
  * static gem. `quiet` (the strip under a post) keeps it in the strip's grey:
  * a tipped gem fills in, the way a liked thumb does, and still swirls.
+ * With `gift`, the gift this viewer sent sits in the diamond's place and takes a
+ * small bounce as it lands.
  */
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -14,6 +16,8 @@ import { Sparkle } from "lucide-react";
 import Gem from "@/components/ui/cut-icons/diamond";
 
 import { cn } from '@/lib/utils';
+import { giftPicture } from '@/lib/post-gift';
+import type { GiftTierKey } from '@/lib/live/gift-tiers';
 
 const SPARKLES = [0, 60, 120, 180, 240, 300].map((angle, i) => {
   const r = (angle * Math.PI) / 180;
@@ -32,16 +36,33 @@ interface TipGemIconProps {
   quiet?: boolean;
   /** Keep the burst clear of the count beside the gem. */
   counted?: boolean;
+  /** The gift this viewer sent here, shown instead of the gem. */
+  gift?: GiftTierKey;
 }
 
-export function TipGemIcon({ tipped, burstKey = 0, className = 'w-[17px] h-[17px]', plainClassName = 'text-white', quiet = false, counted = false }: TipGemIconProps) {
+export function TipGemIcon({ tipped, burstKey = 0, className = 'w-[17px] h-[17px]', plainClassName = 'text-white', quiet = false, counted = false, gift }: TipGemIconProps) {
   const reduceMotion = useReducedMotion();
   const [failed, setFailed] = useState(false);
-  if (!tipped) return <Gem className={cn(className, plainClassName)} />;
+  if (gift) {
+    return (
+      <motion.span
+        key={`${gift}-${burstKey}`}
+        data-tip-gem
+        data-tip-gift={gift}
+        className={cn('relative inline-flex shrink-0', className)}
+        initial={false}
+        animate={burstKey > 0 && !reduceMotion ? { scale: [1, 1.28, 1] } : {}}
+        transition={{ duration: 0.36, ease: [0.25, 0.8, 0.25, 1] }}
+      >
+        <img src={giftPicture(gift)} alt="" aria-hidden="true" draggable={false} decoding="async" className="pointer-events-none h-full w-full scale-[1.3] select-none object-contain" />
+      </motion.span>
+    );
+  }
+  if (!tipped) return <Gem data-tip-gem className={cn(className, plainClassName)} />;
 
   const play = burstKey > 0 && !reduceMotion;
   return (
-    <span className={cn(
+    <span data-tip-gem className={cn(
       'relative inline-flex shrink-0',
       counted && '[clip-path:inset(-24px_-2px_-24px_-24px)] rtl:[clip-path:inset(-24px_-24px_-24px_-2px)]',
       className,

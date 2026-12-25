@@ -114,6 +114,8 @@ import { ReportModal } from '../modals/ReportModal';
 import { DeletePostModal } from '../modals/DeletePostModal';
 import { ModeratorDeleteRow } from '@/components/app/post-menu/ModeratorDeleteRow';
 import { usePostTipCount } from '@/hooks/use-post-tip-count';
+import { usePostGift } from '@/lib/post-gift';
+import { TipGemIcon } from './TipGemIcon';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import Quote from "@/components/ui/cut-icons/quote";
 import Link from "@/components/ui/cut-icons/link";
@@ -1013,6 +1015,8 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   };
   const [showTipModal, setShowTipModal] = useState(false);
   const { data: tipCount = 0 } = usePostTipCount(postId, currentShort?.totalTips);
+  const shortPostId = currentShort?.id != null ? String(currentShort.id) : undefined;
+  const postGift = usePostGift(shortPostId);
 
   // Share counter = reposts + link copies.
   //
@@ -2278,11 +2282,12 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       {/* Tip */}
       <button
         data-scroller-tip
+        data-tip-post={shortPostId}
         onClick={() => setShowTipModal(true)}
         className={cn("flex min-w-10 items-center justify-center gap-1", !side && !desktop && "order-1")}
         aria-label={_copy("copy.a4245a3c4f56", { defaultValue: "Tip" })}
       >
-        <Gem className="w-5 h-5 text-white drop-shadow-lg" />
+        <TipGemIcon tipped={false} gift={postGift} className="w-5 h-5 drop-shadow-lg" />
         <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(tipCount)}</span>
       </button>
 
@@ -3062,11 +3067,12 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
 
                   {/* Tip */}
                   <button
+                    data-tip-post={shortPostId}
                     onClick={() => leaveFullscreenThen(() => setShowTipModal(true))}
                     className="flex items-center gap-1"
                     aria-label={_copy("copy.a4245a3c4f56", { defaultValue: "Tip" })}
                   >
-                    <Gem className="w-5 h-5 text-white drop-shadow-lg" />
+                    <TipGemIcon tipped={false} gift={postGift} className="w-5 h-5 drop-shadow-lg" />
                     <span className="text-xs font-medium text-white/70 [text-shadow:0_10px_8px_rgb(0_0_0/0.04),0_4px_3px_rgb(0_0_0/0.1)]">{formatCount(tipCount)}</span>
                   </button>
 

@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 
 /** Bump when public/gift-show/engine.js changes, so nobody plays a stale copy. */
-export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=12';
+export const GIFT_SHOW_ENGINE = '/gift-show/engine.js?v=13';
 
 export interface GiftDrawOptions {
   name?: string;
@@ -23,6 +23,10 @@ export interface GiftShowEngine {
   drawGift(ctx: CanvasRenderingContext2D, key: string, seconds: number, w: number, h: number, opts?: GiftDrawOptions): void;
   /** `seconds` is how long this one plays: the gift's own length, or the shorter still picture. */
   playGift(canvas: HTMLCanvasElement, key: string, opts?: GiftDrawOptions): { done: Promise<void>; stop(): void; seconds: number };
+  /** Sends a small gift (100 to 900) up from the heart button, beside any already in the air. */
+  flySmall(canvas: HTMLCanvasElement, key: string, opts?: { from?: { x: number; y: number } }): { done: Promise<void>; stop(): void; seconds: number };
+  /** Sends any gift up from a post's tip button and down into its diamond's place. */
+  flyInto(canvas: HTMLCanvasElement, key: string, opts: { target: () => DOMRect | null; light?: boolean; onLand?: () => void }): { done: Promise<void>; stop(): void };
 }
 
 let engine: Promise<GiftShowEngine | null> | null = null;

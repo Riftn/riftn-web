@@ -111,7 +111,7 @@ const CHOCOLATES = ['🍫', '🍬', '🍪', '🟤'];
 const PETALS = ['🌸', '🌹', '💐', '🌷', '🌺'];
 const SPARKS = ['✨', '💫', '⭐', '🌟'];
 
-const FLOAT_COUNT: Record<GiftTierKey, number> = {
+const FLOAT_COUNT: Partial<Record<GiftTierKey, number>> = {
   heart: 8,
   chocolate: 9,
   bouquet: 8,
@@ -270,6 +270,11 @@ const empty = (): Effect => ({
 function buildEffect(tier: GiftTier): Effect {
   const d = tier.durationMs;
   const fx = empty();
+  // A small gift is its own icon going up, nothing over the picture.
+  if (tier.small) {
+    fx.particles.push(...cornerFloat(tier));
+    return fx;
+  }
   switch (tier.key) {
     case 'ultimate': {
       fx.washes.push({ dir: 'b', stops: ['rgba(252,211,77,0.5)', 'rgba(250,204,21,0.25)', 'rgba(245,158,11,0.5)'], screen: true });

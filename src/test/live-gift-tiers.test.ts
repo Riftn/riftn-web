@@ -29,6 +29,15 @@ const MOBILE_LADDER: Array<[string, number, string]> = [
   ['bouquet', 25_000, 'Bouquet of Flowers'],
   ['chocolate', 10_000, 'Box of Chocolate'],
   ['heart', 1_000, 'Love Heart'],
+  ['rocket', 900, 'Rockets'],
+  ['posy', 800, 'Bouquet'],
+  ['clover', 700, 'Clovers'],
+  ['planet', 600, 'Planets'],
+  ['earth', 500, 'Earth'],
+  ['maple', 400, 'Maple Leaves'],
+  ['star', 300, 'Stars'],
+  ['wave', 200, 'Waves'],
+  ['rose', 100, 'Roses'],
 ];
 
 describe('live gift tiers', () => {
@@ -37,6 +46,9 @@ describe('live gift tiers', () => {
   });
 
   it('puts an amount on the rung it bought, not the one above it', () => {
+    expect(tierFromAmount(100).key).toBe('rose');
+    expect(tierFromAmount(299).key).toBe('wave');
+    expect(tierFromAmount(999).key).toBe('rocket');
     expect(tierFromAmount(1_000).key).toBe('heart');
     expect(tierFromAmount(9_999).key).toBe('heart');
     expect(tierFromAmount(10_000).key).toBe('chocolate');
@@ -53,10 +65,10 @@ describe('live gift tiers', () => {
   });
 
   it('still celebrates a gift below the bottom rung', () => {
-    // Stream minimums can sit under 1,000 DHB, and a paid gift that plays
+    // Any amount can be typed, and a paid gift that plays
     // nothing reads as a broken app rather than a cheap tip.
-    expect(tierFromAmount(1).key).toBe('heart');
-    expect(tierFromAmount(0).key).toBe('heart');
+    expect(tierFromAmount(1).key).toBe('rose');
+    expect(tierFromAmount(0).key).toBe('rose');
   });
 
   it('trusts the tier the sender paid for over the amount', () => {
@@ -75,6 +87,15 @@ describe('live gift tiers', () => {
     // Every gift web sent before this existed, and mobile's older records.
     expect(tierFromGift({ amount: 300_000 }).key).toBe('party');
     expect(tierFromGift({ amount: 60_000, selectedTier: 'Something Else' }).key).toBe('crown');
+  });
+
+  it('keeps the small bouquet apart from the big one', () => {
+    expect(tierFromGift({ amount: 800, selectedTier: 'Bouquet' }).key).toBe('posy');
+    expect(tierFromGift({ amount: 25_000, selectedTier: 'Bouquet of Flowers' }).key).toBe('bouquet');
+  });
+
+  it('marks everything under 1,000 as small, and nothing else', () => {
+    for (const tier of GIFT_TIERS) expect(!!tier.small, tier.key).toBe(tier.min < 1_000);
   });
 
   it('gives every tier an emoji and a non-zero duration', () => {
