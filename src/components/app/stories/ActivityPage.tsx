@@ -21,7 +21,6 @@ import { useShelfTv } from '@/lib/shelf-tv';
 import { warmLiveRoom } from '@/lib/preload-post-page';
 
 const YearPage = lazy(() => import('./year/YearPage').then(m => ({ default: m.YearPage })));
-const JackpotSlide = lazy(() => import('@/components/app/jackpot/JackpotSlide').then(m => ({ default: m.JackpotSlide })));
 const LiveFeedPreview = lazy(() => import('@/components/app/cards/LiveFeedPreview').then(m => ({ default: m.LiveFeedPreview })));
 
 const chainName = (id: number) => (id === 56 ? 'BNB Chain' : CHAIN_LABEL[id]);
@@ -160,7 +159,6 @@ function ShowSlide({ show, play, cover, author, face, muted, covered, onReady, o
     case 'replay': return <ReplaySlide url={show.url} views={show.views} play={play} cover={cover} muted={muted} covered={covered} onReady={onReady} onSoundRefused={onSoundRefused} />;
     case 'mint': return <MintSlide postId={show.postId} chain={show.nft && chainName(show.nft.chainId)} play={play} cover={cover} onReady={onReady} />;
     case 'event': return <EventSlide eventId={show.eventId} at={show.at} place={show.place} going={show.going} play={play} cover={cover} onReady={onReady} />;
-    case 'jackpot': return <Suspense fallback={null}><JackpotSlide onReady={onReady} /></Suspense>;
     case 'tv': return <TvSlide url={show.url} play={play} cover={cover} muted={muted} covered={covered} onReady={onReady} onSoundRefused={onSoundRefused} />;
     case 'post': return <PostSlide text={show.text} video={show.video} views={show.views} play={play} cover={cover} face={face} muted={muted} covered={covered} onReady={onReady} onSoundRefused={onSoundRefused} />;
   }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { expectedRowLook, GIVE_UP_MS, LATE_MS, rememberRowLook, savedActivityRow, saveActivityRow, useSteadyRow, type ActivityRow } from './activity-first-paint';
 
 const row = (...names: string[]): ActivityRow => ({
-  live: [], rooms: [], jackpot: null, tv: null, storiesEnabled: true,
+  live: [], rooms: [], tv: null, storiesEnabled: true,
   extras: names.map(id => ({ kind: 'mint', id, wallet: id, name: id, at: '2026-12-24T10:00:00Z', open: () => {} })),
 });
 const names = (shown: ActivityRow | null) => shown?.extras.map(one => one.id) ?? null;

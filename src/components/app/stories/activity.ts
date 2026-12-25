@@ -1,13 +1,13 @@
 import type { TFunction } from "i18next";
 
 export const RIFTN_ACCOUNT = "0x06da979225262715ed57449d0573329a1e685140";
-export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "year" | "jackpot" | "tv";
+export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "year" | "tv";
 /** Words and rings per kind, [on dark, on light]: Stage and Lobby sit far apart. */
 export const colors = {
   moment: ["#7db4ff", "#1254b8"], stage: ["#b79bff", "#5b21b6"], stream: ["#ff7385", "#b3142c"],
   lobby: ["#4ade80", "#126b32"], scheduledStage: ["#b79bff", "#5b21b6"], scheduledLive: ["#ff7385", "#b3142c"],
   replay: ["#c9ced8", "#4a505b"], mint: ["#ffd15c", "#7a5200"], event: ["#ffa24d", "#a34508"], post: ["#ffffff", "#111114"], year: ["#ffffff", "#0e0e12"],
-  jackpot: ["#f6dc9a", "#8f1024"], tv: ["#2fd9ec", "#0b6375"],
+  tv: ["#2fd9ec", "#0b6375"],
 };
 
 /** The tag's fill and its ink: [fill on dark, ink on dark, fill on light, ink on light]. */
@@ -18,7 +18,7 @@ export const tagFills = {
   lobby: ["#1fc55b", "#0c0c10", "#127a37", "#ffffff"], scheduledStage: STAGE, scheduledLive: LIVE,
   replay: ["#c9ced8", "#0c0c10", "#565c68", "#ffffff"], mint: ["#ffc21a", "#0c0c10", "#ffc21a", "#0c0c10"],
   event: ["#ff8a1f", "#0c0c10", "#c2540a", "#ffffff"], post: ["#ffffff", "#0c0c10", "#111114", "#ffffff"], year: ["#ffffff", "#0c0c10", "#111114", "#ffffff"],
-  jackpot: ["#f6dc9a", "#5a0d18", "#8f1024", "#ffe7b0"], tv: ["#19cbe0", "#0c0c10", "#0b6e82", "#ffffff"],
+  tv: ["#19cbe0", "#0c0c10", "#0b6e82", "#ffffff"],
 };
 
 /** Later or already over: a soft tag instead of a solid one. */
@@ -48,7 +48,6 @@ export function activityLabel(kind: ActivityKind, t: TFunction) {
     case "mint": return t("nftPro.kindMint", { defaultValue: "Mint" });
     case "event": return t("profile.gridCard.event", { defaultValue: "Event" });
     case "year": return t("year.label", { defaultValue: "Your year" });
-    case "jackpot": return t("nav.jackpot", { defaultValue: "Jackpot" });
     case "tv": return t("tv.title", { defaultValue: "TV" });
     case "post": return t("welcome.topic.news", { defaultValue: "News" });
   }
@@ -81,7 +80,7 @@ export function elapsed(at?: string | null) {
 }
 
 export interface Extra {
-  kind: Exclude<ActivityKind, "moment" | "stage" | "stream" | "lobby" | "jackpot" | "tv">;
+  kind: Exclude<ActivityKind, "moment" | "stage" | "stream" | "lobby" | "tv">;
   id: string;
   wallet: string;
   name: string;

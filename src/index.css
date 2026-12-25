@@ -1181,6 +1181,10 @@ body:has([id^="w3a-"]) {
 }
 @property --ur-r { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
 @property --ur-p { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
+/* The Home stories row being drawn in (stories.css) */
+@property --st-draw { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+@property --st-seat { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --st-notch { syntax: '<number>'; inherits: true; initial-value: 1; }
 
 /* The same cost from Radix's `body { pointer-events: none }`, which every modal
    sheet, dialog, menu and select sets while it is open. pointer-events is
