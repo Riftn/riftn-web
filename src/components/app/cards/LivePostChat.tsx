@@ -19,6 +19,7 @@ import { memo, useState, useRef, useEffect, useLayoutEffect, useCallback, useMem
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { PremiumMark } from '@/components/premium/PremiumMark';
 import { Loader2, RotateCcw, Pin, CornerDownRight, ArrowUp } from "lucide-react";
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import { placeMessageMenu } from '@/components/app/chat/message-menu-position';
@@ -1236,6 +1237,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                           </span>
                         )}
                         <LiveChatBadge badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
+                        <PremiumMark address={msg.sender_address} size={14} />
                         <CreatorBadges badges={msg.sender_creator_badges} />
                       </span>
                       {isPinned && <Pin className="w-2.5 h-2.5 text-blue-400 fill-current shrink-0" />}

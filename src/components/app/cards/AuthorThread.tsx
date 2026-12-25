@@ -271,6 +271,7 @@ function ThreadEntry({
             className="inline-flex items-center gap-1 hover:underline"
           >
             <BadgedName
+              address={entry.address}
               badgeBalance={entry.badgeBalance}
               badgeLock={entry.badgeLock}
               username={entry.username}

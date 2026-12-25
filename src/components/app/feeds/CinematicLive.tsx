@@ -122,7 +122,7 @@ function StreamTile({ stream, onClick }: { stream: LiveStream; onClick: () => vo
         <Avatar src={stream.avatar} name={stream.streamer} className="h-[22px] w-[22px] shrink-0" />
         <span className="min-w-0">
           <span className="block truncate text-[13px] font-semibold text-white">{stream.title || _copy("copy.558192c9f69f", { defaultValue: "{{value1}} is live", value1: stream.streamer })}</span>
-          <BadgedName lookupId={stream.creatorUsername || stream.creatorId || stream.streamer} username={stream.creatorUsername || stream.streamer}
+          <BadgedName address={stream.creatorId} lookupId={stream.creatorUsername || stream.creatorId || stream.streamer} username={stream.creatorUsername || stream.streamer}
             wrapperClassName="flex text-[11px]" className="text-zinc-400">{stream.streamer}</BadgedName>
         </span>
       </span>

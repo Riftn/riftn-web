@@ -122,6 +122,7 @@ const NewConversationModal = lazyWithRetry(() =>
 function ConversationName({ user, verified, children }: { user?: DeHubUser; verified?: boolean; children: React.ReactNode }) {
   return (
     <BadgedName
+      address={user?.address || user?.wallet_address}
       verified={verified}
       badgeBalance={user?.badgeBalance}
       badgeLock={user?.badgeLock}

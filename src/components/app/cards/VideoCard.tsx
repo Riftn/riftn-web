@@ -489,6 +489,7 @@ function MobileCreatorInfo({
           <div className="flex flex-col items-start min-w-0">
             <div className="flex items-center gap-1.5">
               <BadgedName
+                address={creatorId}
                 verified={verified}
                 badgeBalance={badgeBalance}
                 username={creatorUsername || channel}

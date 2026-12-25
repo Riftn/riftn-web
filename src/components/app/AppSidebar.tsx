@@ -326,7 +326,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="flex min-w-0 text-[15px] font-semibold text-white">
-              <BadgedName badgeBalance={user.badgeBalance} username={user.username} lookupId={user.username || user.address}>
+              <BadgedName address={user.address} badgeBalance={user.badgeBalance} username={user.username} lookupId={user.username || user.address}>
                 {user.displayName || user.username}
               </BadgedName>
             </p>

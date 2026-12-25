@@ -71,6 +71,7 @@ function OwnerRow({ member, identity }: { member: CommunityMember; identity?: Ca
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <BadgedName
+            address={member.wallet_address}
             badgeBalance={profile?.badgeBalance}
             username={profile?.handle}
             className="text-white font-medium text-sm"
@@ -112,6 +113,7 @@ function AdminRow({
       <div className="flex-1 min-w-0 text-left">
         <div className="flex items-center gap-1.5">
           <BadgedName
+            address={member.wallet_address}
             badgeBalance={profile?.badgeBalance}
             username={profile?.handle}
             className="text-white font-medium text-sm"

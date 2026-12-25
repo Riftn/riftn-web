@@ -324,7 +324,7 @@ export function PastStagesList({
                             {(space.host_username || 'A').charAt(0).toUpperCase()}
                           </span>
                         )}
-                        <BadgedName lookupId={space.host_username || space.host_wallet_address}>
+                        <BadgedName address={space.host_wallet_address} lookupId={space.host_username || space.host_wallet_address}>
                           @{space.host_username || t('stages.anonymous')}
                         </BadgedName>
                       </button>

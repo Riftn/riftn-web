@@ -181,6 +181,7 @@ function ScheduledStageCard({
             <div className="min-w-0 flex-1">
               <p className="text-zinc-500 text-[10px]">{t('stages.hostedBy')}</p>
               <BadgedName
+                address={space.host_wallet_address}
                 lookupId={space.host_username || space.host_wallet_address}
                 className="text-white text-xs font-medium group-hover/host:underline"
               >
@@ -371,7 +372,7 @@ function LiveStageCard({
         <StageHostLink space={space} avatarUrl={buildAvatarUrl(space.host_wallet_address, space.host_avatar) || undefined} className="mt-1 flex w-fit max-w-full items-center gap-1.5 text-xs text-muted-foreground hover:underline">
           <StageAvatar address={space.host_wallet_address} avatar={space.host_avatar} name={host} size={20}
             className="h-5 w-5 shrink-0 rounded-full text-[9px]" />
-          <BadgedName lookupId={space.host_username || space.host_wallet_address} className="truncate">@{host}</BadgedName>
+          <BadgedName address={space.host_wallet_address} lookupId={space.host_username || space.host_wallet_address} className="truncate">@{host}</BadgedName>
         </StageHostLink>
         {space.description && <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">{space.description}</p>}
       </div>

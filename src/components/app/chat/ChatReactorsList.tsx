@@ -215,6 +215,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
                   </Avatar>
                   <div className="flex-1 min-w-0">
                     <BadgedName
+                      address={person.address}
                       badgeBalance={person.badgeBalance}
                       username={person.username}
                       className="font-semibold text-sm"

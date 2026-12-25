@@ -218,6 +218,7 @@ export function DesktopPeopleSearch({ compact }: { compact?: boolean }) {
                 </Avatar>
                 <span className="flex-1 min-w-0 flex flex-col leading-tight">
                   <BadgedName
+                    address={p.address}
                     badgeBalance={p.badgeBalance}
                     badgeLock={p.badgeLock}
                     username={p.username}

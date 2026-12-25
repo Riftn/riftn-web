@@ -261,6 +261,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                       <div className="flex items-center gap-1.5">
                         <BadgedName
+                          address={user.id}
                           verified={user.isVerified}
                           badgeBalance={user.badgeBalance}
                           badgeLock={user.badgeLock}

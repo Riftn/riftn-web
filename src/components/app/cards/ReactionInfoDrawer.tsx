@@ -36,6 +36,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { SocialAvatarImage } from '@/components/app/cards/SocialAvatarImage';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
+import { PremiumMark } from '@/components/premium/PremiumMark';
 import { getPostLikers, type PostLiker } from '@/lib/api/dehub';
 import { NEGATIVE_REACTIONS, REACTION_LIST, type PostReaction } from '@/lib/reactions';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
@@ -190,6 +191,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                           {hasBadge && (
                             <div className="flex items-center gap-1 shrink-0">
                               <BadgeIcon badgeBalance={person.badgeBalance} username={person.username} className="w-[1em] h-[1em]" />
+                              <PremiumMark address={person.address} size={15} />
                               <span className="font-mono text-xs text-white/60">{formatEngagementWeight(weight)}</span>
                             </div>
                           )}

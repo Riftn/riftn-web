@@ -559,7 +559,7 @@ export function AudioSpacesModalBody() {
                                   size={16}
                                   className="w-4 h-4 rounded-md text-[8px]"
                                 />
-                                <BadgedName lookupId={space.host_username || space.host_wallet_address}>
+                                <BadgedName address={space.host_wallet_address} lookupId={space.host_username || space.host_wallet_address}>
                                   @{space.host_username || t('stages.anonymous')}
                                 </BadgedName>
                               </span>
@@ -1332,7 +1332,7 @@ function StageCard({
             size={16}
             className="w-4 h-4 rounded-md text-[8px]"
           />
-          <BadgedName lookupId={space.host_username || space.host_wallet_address}>
+          <BadgedName address={space.host_wallet_address} lookupId={space.host_username || space.host_wallet_address}>
             @{space.host_username || t('stages.anonymous')}
           </BadgedName>
         </span>

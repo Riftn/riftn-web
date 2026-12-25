@@ -241,6 +241,7 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
         </Avatar>
         <span className="min-w-0 flex-1">
           <BadgedName
+            address={user.address}
             verified={user.isVerified}
             badgeBalance={user.badgeBalance}
             badgeLock={user.badgeLock}

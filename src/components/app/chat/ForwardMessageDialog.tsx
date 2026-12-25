@@ -145,6 +145,7 @@ export function ForwardMessageDialog({
                     </span>
                   ) : (
                     <BadgedName
+                      address={other?.address}
                       badgeBalance={(other as { badgeBalance?: number } | undefined)?.badgeBalance}
                       lookupId={other?.username || other?.address}
                       username={other?.username}

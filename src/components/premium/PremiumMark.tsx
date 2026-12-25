@@ -1,6 +1,9 @@
-import type { SVGProps } from 'react';
+import { lazy, Suspense, useRef, useState, type SVGProps, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useIsPremium } from '@/hooks/use-premium-status';
 import { cn } from '@/lib/utils';
+
+const PremiumNote = lazy(() => import('./PremiumNote'));
 
 /** The blue tick itself. Its colours are fixed, so it reads the same in every theme. */
 export function PremiumTick(props: SVGProps<SVGSVGElement>) {
@@ -12,13 +15,42 @@ export function PremiumTick(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** The blue tick beside a Premium member's name. */
-export function PremiumMark({ size = 16, className }: { size?: number; className?: string }) {
+/** The blue tick beside a Premium member's name; a tap says what it is. Draws nothing for everyone else. */
+export function PremiumMark({ address, size = 16, className }: { address?: string | null; size?: number; className?: string }) {
   const { t } = useTranslation();
+  const premium = useIsPremium(address);
+  const anchor = useRef<HTMLSpanElement>(null);
+  // The note only mounts once the tick has been tapped: a chat draws hundreds of these.
+  const [open, setOpen] = useState<boolean | null>(null);
+  if (!premium) return null;
   const label = t('premiumPlan.member', 'Premium member');
+  // Most names sit inside a row or link of their own, which must not open too.
+  const toggle = (event: SyntheticEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen((now) => !now);
+  };
   return (
-    <span role="img" aria-label={label} title={label} data-premium-mark className={cn('inline-flex shrink-0 self-center', className)}>
-      <PremiumTick style={{ width: size, height: size }} />
-    </span>
+    <>
+      <span
+        ref={anchor}
+        role="button"
+        tabIndex={0}
+        aria-label={label}
+        aria-expanded={!!open}
+        title={label}
+        data-premium-mark
+        onClick={toggle}
+        onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') toggle(event); }}
+        className={cn('relative inline-flex shrink-0 cursor-pointer self-center before:absolute before:-inset-1.5', className)}
+      >
+        <PremiumTick style={{ width: size, height: size }} />
+      </span>
+      {open !== null && (
+        <Suspense fallback={null}>
+          <PremiumNote open={open} onOpenChange={setOpen} anchor={anchor} />
+        </Suspense>
+      )}
+    </>
   );
 }

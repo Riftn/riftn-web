@@ -11687,6 +11687,8 @@
   },
   "premiumPlan": {
     "member": "Premium member",
+    "tickAbout": "The blue tick comes with Riftn Premium.",
+    "tickMore": "See what Premium includes",
     "failed": "That did not work. Try again.",
     "current": "Your plan",
     "soon": "Opening soon",

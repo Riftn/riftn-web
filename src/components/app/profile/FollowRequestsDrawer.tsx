@@ -236,6 +236,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
                       {/* A request row carries no balance, so the badge is looked up by
                           name — the same path stage hosts and community owners use. */}
                       <BadgedName
+                        address={request.address}
                         lookupId={request.username || request.address}
                         username={request.username}
                         className="text-white font-medium text-sm truncate"

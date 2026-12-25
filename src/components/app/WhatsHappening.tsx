@@ -353,7 +353,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
                       {stream.title || stream.streamer}
                     </p>
                     <div className="flex items-center gap-2 text-[11px] text-zinc-500">
-                      <BadgedName lookupId={stream.creatorUsername || stream.creatorId}>
+                      <BadgedName address={stream.creatorId} lookupId={stream.creatorUsername || stream.creatorId}>
                         @{stream.creatorUsername || stream.creatorId?.slice(0, 6) || stream.streamer}
                       </BadgedName>
                       <span className="flex items-center gap-0.5">
@@ -376,7 +376,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
                       {stage.title}
                     </p>
                     <div className="flex items-center gap-2 text-[11px] text-zinc-500">
-                      <BadgedName lookupId={stage.host_username || stage.host_wallet_address}>
+                      <BadgedName address={stage.host_wallet_address} lookupId={stage.host_username || stage.host_wallet_address}>
                         <PersonName handle address={stage.host_wallet_address} person={{ username: stage.host_username }} />
                       </BadgedName>
                       <span className="flex items-center gap-0.5">

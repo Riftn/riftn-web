@@ -362,6 +362,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
           <div className="flex min-w-0 flex-col">
             <div className="flex min-w-0 items-center gap-1.5">
               <BadgedName
+                address={avatarAddress}
                 badgeBalance={quotedPost.minterUser?.hideBadgeAndBalance ? 0 : quotedPost.minterUser?.badgeBalance}
                 username={handle}
                 className="text-[15px] leading-5 font-semibold text-white"

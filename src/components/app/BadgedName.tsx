@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils';
 import { VERIFIED_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { VerifiedBadge } from './VerifiedBadge';
 import { PremiumMark } from '@/components/premium/PremiumMark';
-import { useIsPremium } from '@/hooks/use-premium-status';
 import { BadgeIcon } from '@/components/app/BadgeIcon';
 import type { BadgeLock } from '@/lib/staking-badges';
 
@@ -24,6 +23,8 @@ interface BadgedNameProps {
   badgeBalance?: number | string | null;
   /** Username or address to resolve the balance from, when none was passed. */
   lookupId?: string | null;
+  /** The person's wallet address, for the Premium tick. Defaults to `lookupId`. */
+  address?: string | null;
   /** Username for the badge override table. */
   username?: string | null;
   /**
@@ -43,12 +44,12 @@ export function BadgedName({
   verified,
   badgeBalance,
   lookupId,
+  address,
   username,
   badgeLock,
   className,
   wrapperClassName,
 }: BadgedNameProps) {
-  const premium = useIsPremium(lookupId);
   return (
     <span
       className={cn(
@@ -67,7 +68,7 @@ export function BadgedName({
         badgeLock={badgeLock}
         className="w-[1em] h-[1em]"
       />
-      {premium && <PremiumMark />}
+      <PremiumMark address={address ?? lookupId} />
       {verified && <VerifiedBadge />}
     </span>
   );
