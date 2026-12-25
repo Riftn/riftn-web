@@ -1,4 +1,5 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { walledRow } from '@/components/ErrorBoundary';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -1600,7 +1601,7 @@ function resolveCommentMediaUrl(url?: string | null): string | undefined {
 
 // memo: the tab re-renders as each post behind a reply loads; unchanged
 // cards skip that.
-const CommentCard = React.memo(function CommentCard({ comment, parentPost, parentPostFailed, isOwnComment, onOpen }: {
+const CommentCard = React.memo(walledRow(function CommentCard({ comment, parentPost, parentPostFailed, isOwnComment, onOpen }: {
   comment: UserCommentItem;
   parentPost?: DeHubNFT;
   /** The post could not be loaded (deleted, hidden, or the request failed). */
@@ -1777,4 +1778,4 @@ const CommentCard = React.memo(function CommentCard({ comment, parentPost, paren
       </ThreadRow>
     </div>
   );
-});
+}, (props) => props.comment, 'CommentCard'));

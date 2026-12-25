@@ -12,7 +12,7 @@ type Row = { element: Element; top: number; bottom: number };
 
 const canHold = () => typeof ResizeObserver === 'function' && typeof CSS !== 'undefined' && !!CSS.supports;
 /** On iPhones moving the page ends the glide, and the browser never holds a place itself. */
-const glideStops = () => !CSS.supports('overflow-anchor', 'auto') || CSS.supports('-webkit-touch-callout', 'none');
+export const glideStops = () => !CSS.supports('overflow-anchor', 'auto') || CSS.supports('-webkit-touch-callout', 'none');
 
 /**
  * Keeps the post on screen where it is when a post above it changes height or

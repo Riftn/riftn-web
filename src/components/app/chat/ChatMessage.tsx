@@ -17,6 +17,7 @@ import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from './ChatHoldSheet';
 import { MessageMenu, type MessageMenuAction } from './MessageMenu';
 import { PUBLIC_CHAT_BUBBLE_ID, openBubblePicker } from '@/lib/chat-bubble-color';
+import { ASSISTANT_CHAT_COLOUR, personChatColour, personColourProps, useMyChatColourPick } from '@/lib/chat-people-colours';
 import { copyLinkLabel } from '@/lib/chat-message-link';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from './message-menu-kit';
 import { copyableMediaUrl } from '@/lib/copy-media';
@@ -104,6 +105,8 @@ export interface Message {
   badgeBalance?: number | null;
   /** Grandfathered tier, when the payload carries one. */
   badgeLock?: BadgeLock | null;
+  /** The Public Chat colour they picked, when the payload carries one. */
+  chatColor?: string | null;
   content: string;
   timestamp: Date;
   type: 'text' | 'image' | 'gif' | 'audio';
@@ -352,6 +355,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
   const isMine = !!currentUserAddress && message.userId.toLowerCase() === currentUserAddress.toLowerCase();
   // Only the words are editable. A caption swap under an image or a voice note
   // changes what people think they are looking at, so those are delete-only.
+  const myColour = useMyChatColourPick();
   const canEdit = isMine && !!onEdit && message.type === 'text';
   const canDelete = isMine && !!onDelete;
 
@@ -630,6 +634,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
       data-msg-menu-open={menuPoint.point ? '' : undefined}
       id={`chat-msg-${message.id}`}
       data-chat-row
+      {...personColourProps(assistant ? ASSISTANT_CHAT_COLOUR : personChatColour(message.userId, message.chatColor, isMine ? { pick: myColour } : null))}
       data-chat-own={isMine || undefined}
       data-chat-replying={replying || undefined}
       // Your own lines sit on a soft filled card, as in group chats, so they
@@ -650,7 +655,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
         />
       </button>
       
-      <div className="flex-1 min-w-0" {...doubleTap} style={canDoubleTap ? { touchAction: 'manipulation' } : undefined}>
+      <div data-chat-bubble className="flex-1 min-w-0" {...doubleTap} style={canDoubleTap ? { touchAction: 'manipulation' } : undefined}>
         {/* Reply indicator */}
         {message.replyTo && (
           <button
@@ -681,6 +686,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
             <button
               onClick={handleProfileClick}
               disabled={!isClickable}
+              data-chat-name
               className={`font-semibold text-white text-sm truncate ${isClickable ? 'hover:underline cursor-pointer' : 'cursor-default'}`}
             >
               {senderName}

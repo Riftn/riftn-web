@@ -56,7 +56,14 @@ const firstSlot = (minAhead: number) => {
  * choose a day from the strip and step the time. Kit chips and buttons, so
  * every theme styles it like the rest of the app.
  */
-export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titleProp, minimumMinutes = 0, kind = 'post', moving = false, onWhenOnline, dripCount = 0, dripGap = null, onDripChange }: ScheduleSheetProps) {
+export function ScheduleSheet(props: ScheduleSheetProps) {
+  // Nothing to draw until it is first opened: chats and composers keep it at hand all the time.
+  const opened = useRef(props.isOpen);
+  opened.current ||= props.isOpen;
+  return opened.current ? <WhenSheet {...props} /> : null;
+}
+
+function WhenSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titleProp, minimumMinutes = 0, kind = 'post', moving = false, onWhenOnline, dripCount = 0, dripGap = null, onDripChange }: ScheduleSheetProps) {
   const { t, i18n } = useTranslation();
   const title = titleProp ?? t('whenSheet.title', { defaultValue: 'When?' });
   const locale = i18n.language || undefined;

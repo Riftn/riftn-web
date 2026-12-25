@@ -1,4 +1,5 @@
 import { tokenLabel } from '@/lib/token-label';
+import { walledRow } from '@/components/ErrorBoundary';
 /**
  * Store Listing Card
  * ===================
@@ -22,7 +23,7 @@ interface StoreListingCardProps {
   onClick: () => void;
 }
 
-export const StoreListingCard = memo(function StoreListingCard({ listing, onClick }: StoreListingCardProps) {
+export const StoreListingCard = memo(walledRow(function StoreListingCard({ listing, onClick }: StoreListingCardProps) {
   const { t } = useTranslation();
   const images = (listing.images as string[]) || [];
   const firstImage = images[0];
@@ -64,4 +65,4 @@ export const StoreListingCard = memo(function StoreListingCard({ listing, onClic
       </div>
     </button>
   );
-});
+}, (props) => props.listing, 'StoreListingCard'));

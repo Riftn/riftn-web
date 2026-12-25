@@ -45,6 +45,8 @@ export interface SupabaseLiveChatMessage {
    * draws no badge at all.
    */
   sender_badge_lock?: BadgeLock | null;
+  /** The Public Chat colour they picked (lib/chat-people-colours). */
+  sender_chat_color?: string | null;
   /** Badges earned from the stream's creator, in a stream's chat. */
   sender_creator_badges?: ChatCreatorBadge[];
   content: string;
@@ -189,6 +191,7 @@ function apiMsgToLocal(msg: LiveChatMessage & { gif?: { url?: string } }, roomId
     sender_avatar_url: (sender?.avatarUrl ?? sender?.avatarImageUrl ?? sender?.avatar_url ?? sender?.avatar_image_url ?? raw.senderAvatarUrl ?? raw.sender_avatar_url ?? null) as string | null,
     sender_badge_balance: Number(sender?.badgeBalance ?? sender?.badge_balance ?? raw.senderBadgeBalance ?? raw.sender_badge_balance ?? 0) || null,
     sender_badge_lock: parseBadgeLock(sender?.badgeLock ?? sender?.badge_lock ?? raw.senderBadgeLock ?? raw.sender_badge_lock),
+    sender_chat_color: typeof sender?.chatColor === 'string' ? sender.chatColor : null,
     sender_creator_badges: parseChatBadges(sender?.creatorBadges),
     content: msg.content || (typeof gifUrl === 'string' ? gifUrl : ''),
     message_type: normalizeMsgType(msg.type || msg.messageType),
@@ -407,6 +410,7 @@ export function socketMsgToLocal(msg: unknown, roomId: string): SupabaseLiveChat
     sender_avatar_url: (sender?.avatarUrl ?? sender?.avatarImageUrl ?? sender?.avatar_url ?? sender?.avatar_image_url ?? m.senderAvatarUrl ?? m.sender_avatar_url ?? null) as string | null,
     sender_badge_balance: Number(sender?.badgeBalance ?? sender?.badge_balance ?? m.senderBadgeBalance ?? m.sender_badge_balance ?? 0) || null,
     sender_badge_lock: parseBadgeLock(sender?.badgeLock ?? sender?.badge_lock ?? m.senderBadgeLock ?? m.sender_badge_lock),
+    sender_chat_color: typeof sender?.chatColor === 'string' ? sender.chatColor : null,
     sender_creator_badges: parseChatBadges(sender?.creatorBadges),
     content: (m.content ?? '') as string,
     message_type: normalizeMsgType((m.type ?? m.messageType ?? m.message_type) as string | undefined),
@@ -570,7 +574,9 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     loadingOlderRef.current = true;
     setLoadingOlder(true);
     try {
-      const page = await getLiveChatMessagePage(roomId, { limit: pageSize, before: oldest.id, signedIn: authRef.current });
+      // Reading back takes more at a time than opening the room does; a guest's one older page keeps its size.
+      const limit = authRef.current ? Math.round(pageSize * 1.5) : pageSize;
+      const page = await getLiveChatMessagePage(roomId, { limit, before: oldest.id, signedIn: authRef.current });
       if (page.signInRequired) {
         setSignInWall(true);
         setHasOlder(false);

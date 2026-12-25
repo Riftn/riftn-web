@@ -1,4 +1,5 @@
 import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { walledRow } from '@/components/ErrorBoundary';
 import { CharCount } from '@/components/ui/CharCount';
 import { followSelection } from '@/lib/immersive-rail';
 import { PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
@@ -302,7 +303,7 @@ function SaveRequestButton({ id }: { id: string }) {
   );
 }
 
-function FeatureCard({
+const FeatureCard = walledRow(function FeatureCard({
   feature,
   authorDisplayName,
   currentVote,
@@ -860,7 +861,7 @@ function FeatureCard({
       </div>
     </div>
   );
-}
+}, (props) => props.feature, 'FeatureCard');
 
 // ──────────────────────────────────────────────────
 // Submit Feature Drawer

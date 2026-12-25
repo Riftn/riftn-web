@@ -67,6 +67,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { chatMessageDomId } from '@/hooks/use-focus-chat-message';
 import { bringIntoViewAndFlash } from '@/lib/focus-scroll';
 import { canLinkMessage, copyChatMessageLink, peekPendingChatLink, useLinkedMessage } from '@/lib/chat-message-link';
+import { useOlderLines } from '@/hooks/use-older-lines';
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { GroupCallButtons } from './calls/GroupCallButtons';
 import { PUBLIC_CHAT_CALL_ID } from '@/lib/group-call';
@@ -79,7 +80,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Code, Phone } from 'lucide-react';
+import { Code, Palette, Phone } from 'lucide-react';
+import { PUBLIC_CHAT_BUBBLE_ID, openBubblePicker } from '@/lib/chat-bubble-color';
 import Video from '@/components/ui/cut-icons/video';
 import { CallContext } from '@/contexts/CallContext';
 import Plus from '@/components/ui/cut-icons/add';
@@ -130,6 +132,7 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
     userAvatar: buildAvatarUrl(msg.sender_address || '', msg.sender_avatar_url) || undefined,
     badgeBalance: msg.sender_badge_balance,
     badgeLock: msg.sender_badge_lock,
+    chatColor: msg.sender_chat_color,
     content: msg.content || '',
     timestamp: new Date(msg.created_at),
     type: (msg.message_type as Message['type']) || 'text',
@@ -177,7 +180,7 @@ const ROOM_MANAGEMENT_ENABLED = false;
  * past the opening one, then the sign-in wall.
  */
 /** How close to the top (px) the next older page is fetched. */
-const LOAD_OLDER_AT = 240;
+const LOAD_MORE_AT = 240;
 
 /** Older pages (20 lines each) the room may pull in at open to reach where you left off. */
 const MAX_READ_SPOT_PAGES = 10;
@@ -382,6 +385,8 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   // the server, same on every device) under an "Unread messages" line.
   const readSpot = useChatReadPosition(isAuthenticated && selectedRoomId && /^[a-z0-9_-]{1,40}$/i.test(selectedRoomId) ? `live:${selectedRoomId}` : null);
   const [unreadAnchor, setUnreadAnchor] = useState<UnreadAnchor | null>(null);
+  const hasUnreadMarker = useRef(false);
+  hasUnreadMarker.current = !!unreadAnchor;
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadBelow, setUnreadBelow] = useState(0);
@@ -534,32 +539,23 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     }
   }, [isAllTranslated]);
 
-  /**
-   * Where the reader was when an older page was asked for, so the page lands
-   * above them without moving what they were reading.
-   */
-  const olderAnchor = useRef<{ height: number; top: number } | null>(null);
-  const requestOlder = useCallback(() => {
-    const el = scrollContainerRef.current;
-    if (!el || !hasOlder || loadingOlder || signInWall) return;
-    olderAnchor.current = { height: el.scrollHeight, top: el.scrollTop };
-    void loadOlder();
-  }, [hasOlder, loadingOlder, signInWall, loadOlder]);
-  useLayoutEffect(() => {
-    const el = scrollContainerRef.current;
-    const anchor = olderAnchor.current;
-    if (!el || !anchor || loadingOlder) return;
-    olderAnchor.current = null;
-    if (Math.abs(el.scrollTop - anchor.top) > 4) return;
-    el.scrollTop = el.scrollHeight - anchor.height + anchor.top;
-  }, [filteredMessages.length, loadingOlder, signInWall]);
+  const older = useOlderLines(scrollContainerRef, {
+    chat: selectedRoomId,
+    line: '[id^="chat-msg-"]',
+    oldest: filteredMessages[0]?.id,
+    hasOlder: hasOlder && !signInWall,
+    loadingOlder,
+    loadOlder,
+    near: LOAD_MORE_AT,
+  });
+  const requestOlder = older.ask;
   // A first page too short to scroll can never be scrolled up from: keep
   // reading back until the list fills the panel or the history runs out.
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el || messagesLoading || !filteredMessages.length) return;
     if (el.scrollHeight <= el.clientHeight + 8) requestOlder();
-  }, [filteredMessages.length, messagesLoading, requestOlder]);
+  }, [filteredMessages.length, messagesLoading, hasOlder, loadingOlder, signInWall, requestOlder]);
 
   const followedRoom = useRef<string | null>(null);
   const followLatest = useRef(true);
@@ -575,7 +571,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   }, [filteredMessages.length, selectedRoomId]);
   // Rows keep growing after they land (images, replies, reactions), so stay
   // pinned to the very bottom through those too, not just on new rows.
-  useStickToBottom(scrollContainerRef, () => followLatest.current && !olderAnchor.current);
+  useStickToBottom(scrollContainerRef, () => followLatest.current);
 
   // Decide once per room where it opens: on the "Unread messages" line, or at
   // the newest line as before.
@@ -633,7 +629,8 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     }
     setUnreadBelow(lineIds.length - low);
     setScrolledUp(distance > 40);
-    const marker = container.querySelector<HTMLElement>('[data-chat-unread-marker]');
+    // Looking for a marker that isn't there reads the whole chat, on every frame of a scroll.
+    const marker = hasUnreadMarker.current ? container.querySelector<HTMLElement>('[data-chat-unread-marker]') : null;
     if (!marker) { setUnreadMarkerAbove(false); return; }
     const r = marker.getBoundingClientRect();
     const above = r.bottom < box.top;
@@ -1091,6 +1088,9 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
                 {isAllTranslated ? <RotateCcw /> : <Languages />}
                 {isAllTranslated ? _copy("copy.16194a69c43d", { defaultValue: "Show original" }) : _copy("copy.29a7e1c24c92", { defaultValue: "Translate all" })}
               </DropdownMenuItem>
+              <DropdownMenuItem className={PC_ROW} onSelect={() => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID)}>
+                <Palette />{t('chatBubble.publicTitle')}
+              </DropdownMenuItem>
               <DropdownMenuItem className={PC_ROW} onSelect={() => void copyChatEmbedCode(t)}>
                 <Code />{t('postOptions.copyEmbedCode')}
               </DropdownMenuItem>
@@ -1115,6 +1115,15 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           {selectedRoomId && <LiveChatOnlineCount count={onlineCount} />}
           <WhaleChatButton whale={whale} />
           <ChatTextSizeButton />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 hover:bg-transparent" data-chat-colours-open
+                aria-label={t('chatBubble.publicTitle')} onClick={() => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID)}>
+                <Palette className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{t('chatBubble.publicTitle')}</TooltipContent>
+          </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 text-zinc-400 hover:bg-transparent"
@@ -1237,17 +1246,19 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             // In old history the end of the list is not the newest line yet.
               followLatest.current = !hasNewer && fromEnd <= 4;
             scheduleScrollWork();
-            if (el.scrollTop < LOAD_OLDER_AT) requestOlder();
-            if (hasNewer && fromEnd < LOAD_OLDER_AT) void loadNewer();
+            older.onScroll();
+            if (hasNewer && fromEnd < LOAD_MORE_AT) void loadNewer();
           }}
             onPointerDown={dismissKeyboard}
             onTouchMove={() => {
               readDecidedRoom.current = selectedRoomId;
               readTrackingRef.current = true;
+              older.onReader();
             }}
             onWheel={() => {
               readDecidedRoom.current = selectedRoomId;
               readTrackingRef.current = true;
+              older.onReader();
             }}
           className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 ${showSearchList ? 'invisible' : ''}`}
         >
@@ -1278,6 +1289,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             <AppState icon="messages" title={_copy("copy.f42e0f66017d", { defaultValue: "No messages yet" })} size="section" className="h-full" />
           ) : (
             <>
+            {older.shift}
             {signInWall ? (
               <div data-chat-sign-in-wall className="mx-4 my-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 px-4 py-4 text-center">
                 <p className="text-sm font-semibold text-white">{_copy("copy.27c26a5a38b3", { defaultValue: "Sign in to see older messages" })}</p>
@@ -1356,7 +1368,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             <ChevronsDown className="h-4 w-4" />
           </button>
         )}
-        {loadingOlder && !showSearchList && (
+        {older.waiting && !showSearchList && (
           <div data-chat-loading-older className="pointer-events-none absolute inset-x-0 top-2 flex justify-center">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/50 backdrop-blur">
               <Loader2 className="h-4 w-4 animate-spin text-white/80" />

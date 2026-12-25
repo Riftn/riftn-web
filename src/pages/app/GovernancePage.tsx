@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { walledRow } from '@/components/ErrorBoundary';
 import { CharCount } from '@/components/ui/CharCount';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -85,7 +86,7 @@ function formatTimeAgo(dateStr: string, t: (key: string, opts?: any) => string):
 // ──────────────────────────────────────────────────
 // Governance Card
 // ──────────────────────────────────────────────────
-function GovernanceCard({
+const GovernanceCard = walledRow(function GovernanceCard({
   proposal,
   currentVote,
   currentOption,
@@ -299,7 +300,7 @@ function GovernanceCard({
       </SharedTranslationProvider>
     </div>
   );
-}
+}, (props) => props.proposal, 'GovernanceCard');
 
 // ──────────────────────────────────────────────────
 // Submit Proposal Drawer

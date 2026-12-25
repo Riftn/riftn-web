@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { crowd, hangCrowd, loadCrowd } from './crowd';
+import { director, IDLE } from './director';
 import { breath, taken } from './files';
 import { ground, heading, nearest, settle, type Seat } from './ground';
 import { looks, pace } from './pace';
@@ -7,7 +8,9 @@ import { evening } from './sound';
 import { hangWorld, loadWorld, world, type Quality } from './world';
 import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
-type Report = { near: (corner: number, away: number) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
+/** How well the square ran for a visit: pictures a second, how sharp, with everything on or not. */
+export type Speed = { fps: number; sharp: number; full: boolean; touch: boolean; people: number };
+type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
 export type Tag = { n: number; x: number; y: number; size: number };
 type Words = Parameters<typeof world>[4];
 const touch = () => matchMedia('(pointer: coarse)').matches;
@@ -48,11 +51,13 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const quality: Quality = { fine, mirror: strong ? 0.5 : fine ? 0.42 : weak ? 0.22 : 0.34, rest: !strong, samples: strong ? 4 : 2, bloom: fine ? 6 : 5 }, most = strong ? 5.5e6 : 2.3e6;
   let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6);
   let across = 1, down = 1;
+  /** Seconds since you last did something, and whether the camera has gone its own way meanwhile. */
+  let idle = 0, filming = false, filmed = 0, patience = IDLE;
   const size = () => {
     const { clientWidth: w, clientHeight: h } = host; across = w; down = h;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(ratio, Math.sqrt(most / (w * h)))); renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.fov = w < h ? 70 : 62; camera.updateProjectionMatrix();
+    camera.aspect = w / h; if (!filming) camera.fov = w < h ? 70 : 62; camera.updateProjectionMatrix();
   };
   const watch = new ResizeObserver(size); watch.observe(host); size();
 
@@ -70,7 +75,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   addEventListener('keydown', event => {
     if (paused || event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement)?.closest?.('input,textarea,[role=dialog]')) return;
     if (event.code.startsWith('Arrow')) event.preventDefault();
-    keys.add(event.code);
+    keys.add(event.code); idle = 0;
   }, on);
   addEventListener('keyup', event => keys.delete(event.code), on);
   addEventListener('blur', () => keys.clear(), on);
@@ -78,14 +83,14 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const touches = new Map<number, { x: number; y: number }>(), spread = () => { const [a, b] = touches.values(); return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   /** How far the camera hangs back, as a share of the usual. The wheel and two fingers change it. */
   let zoom = 1, zoomed = 1;
-  const draw = (by: number) => { zoomed = T.MathUtils.clamp(zoomed * by, 0.55, 2.4); };
+  const draw = (by: number) => { idle = 0; zoomed = T.MathUtils.clamp(zoomed * by, 0.55, 2.4); };
   canvas.addEventListener('wheel', event => { event.preventDefault(); if (!paused) draw(Math.exp(T.MathUtils.clamp(event.deltaY * (event.deltaMode ? 30 : 1), -120, 120) * (event.ctrlKey ? 0.008 : 0.0015))); }, { ...on, passive: false });
-  canvas.addEventListener('pointerdown', event => { canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); }, on);
+  canvas.addEventListener('pointerdown', event => { idle = 0; canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); }, on);
   for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
   canvas.addEventListener('pointermove', event => {
     const touch = touches.get(event.pointerId);
     if (!touch) return;
-    touch.x = event.clientX; touch.y = event.clientY;
+    idle = 0; touch.x = event.clientX; touch.y = event.clientY;
     if (touches.size > 1) { const now = spread(); if (apart > 0 && now > 0) draw(apart / now); apart = now; return; }
     swing = null; look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
     px = event.clientX; py = event.clientY;
@@ -150,7 +155,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     leaning = tread(dt) > speed * dt * 0.6 && !up ? leaning + dt : 0; spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
     if (leaning > 0.2 && (seat = bench(dx, dz))) { kept = true; there = false; leaning = 0; }
   };
-  let low = 0, glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1;
+  let low = 0, glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1, live: number[] = [];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, left = new T.Vector3(), way = new T.Quaternion(), next = new T.Quaternion(), facing = new T.Matrix4();
   /** The camera crosses the square in one arc instead of jumping to where you are next. */
   const fly = () => { left.copy(camera.position); way.copy(camera.quaternion); flight = calm ? 1 : 0; glide = 0; length = 0; };
@@ -159,7 +164,14 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     const out = Math.hypot(at.x / ground.rx, (at.z - ground.z) / ground.rz) / room;
     if (out > 1) { at.x /= out; at.z = ground.z + (at.z - ground.z) / out; }
   };
+  const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, portrait: camera.aspect < 1 }), clear);
   const film = (dt: number) => {
+    // Whoever stands and watches gets to see it filmed. Anything they do brings their own view back.
+    idle = stage >= 0 || paused || spot.move || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience && !calm, usual = camera.aspect < 1 ? 70 : 62;
+    const shot = rolling ? crew.step(dt) : null;
+    if (rolling) filmed += dt;
+    if (rolling !== filming) { filming = rolling; fly(); if (rolling) filmed = 0; else { crew.stop(); length = 0.8; if (filmed < 6) patience *= 4; } } else if (shot?.cut) { camera.position.copy(crew.eye); gaze.copy(crew.aim); camera.fov = shot.fov; camera.updateProjectionMatrix(); }
+    const fov = shot?.fov ?? usual; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-(rolling ? 2.5 : 7) * dt)); camera.updateProjectionMatrix(); }
     const portrait = camera.aspect < 1; zoom += (zoomed - zoom) * (1 - Math.exp(-9 * dt));
     if (stage >= 0) {
       // A host sees what their giant sees, a square full of faces, and can turn right round to see the giant from the front.
@@ -175,6 +187,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 1.45 + 0.7 * zoom - 0.2 * low + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over); clear(eye, 1.14);
       aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, (portrait ? 2.75 : 2.5) - 0.9 * low - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
     }
+    if (rolling) { eye.copy(crew.eye); aim.copy(crew.aim); }
     if (flight < 1) {
       if (!length) length = 1 + Math.min(1.1, left.distanceTo(eye) * 0.028);
       flight = Math.min(1, flight + dt / length); const part = flight * flight * flight * (flight * (flight * 6 - 15) + 10);
@@ -230,8 +243,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     report.near(index, away);
     if (index !== close) close = index;
   };
-  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), 0, way => { ratio = way.ratio; size(); place.shine(way.mirror, way.glow); }, finger);
-  let stuck = 0;
+  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), 0, way => { ratio = way.ratio; full = way.mirror && way.glow; size(); place.shine(way.mirror, way.glow); }, finger);
+  let stuck = 0, full = true, shown = 0, seen = 0;
   const loop = (now: number) => {
     const ms = Math.min(100, now - (before || now)); before = now;
     if (document.hidden) return;
@@ -239,6 +252,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     // One long wait is a hiccup. Several in a row is a device that cannot keep up.
     // The first moments are spent handing over pictures and say nothing about the rest.
     stuck = ms < 100 ? 0 : stuck + 1; if (clock > 2 && (!stuck || stuck > 3)) keep(ms);
+    // Told once, after twenty seconds of walking about.
+    if (clock > 6 && seen < 20) { shown++; seen += ms / 1000; if (seen >= 20) report.speed?.({ fps: Math.round(shown / seen), sharp: Math.round(ratio * 100) / 100, full, touch: finger, people: people.people.size }); }
   };
   await taken(renderer); await place.ready(camera, part => bar(0.6 + 0.4 * part));
   frame(0); await taken(renderer);
@@ -263,10 +278,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     left: (gone: number[]) => gone.forEach(people.remove),
     near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) react(n, emote); } },
     far: (rough: { n: number; x: number; z: number }[]) => { for (const { n, x, z } of rough) if (n !== me) people.drift(n, x, z); },
-    emote: (emote: number) => react(me, emote),
+    emote: (emote: number) => { idle = 0; react(me, emote); },
     talk: people.talk,
     halls(halls: (Hall | null)[]) {
-      const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : []));
+      const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : [])); live = halls.flatMap((hall, i) => hall ? [i] : []);
       for (const n of people.people.keys()) people.hide(n, hosts.has(n));
       place.halls(halls);
     },
@@ -274,7 +289,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     /** Takes you to the crowd at a corner. */
     visit(corner: number) {
       if (stage >= 0) return;
-      rise(); up = false;
+      idle = 0; rise(); up = false;
       const { x, z, s } = corners[corner], turn = heading(corners[corner]) + (Math.random() - 0.5) * 0.7, away = (5.5 + Math.random() * 2) * s;
       [spot.x, spot.z] = settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
       look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; fly();
