@@ -59,7 +59,7 @@ export const getPremiumOnSale = () => apiCall<{ onSale: boolean }>('/api/premium
 export const getMyPremium = () => apiCall<PremiumMe>('/api/premium/me', { requiresAuth: true });
 export const getPremiumInsights = () => apiCall<PremiumInsights>('/api/premium/insights', { requiresAuth: true });
 export const getPremiumAmong = (wallets: string[]) =>
-  apiCall<{ premium: string[] }>(`/api/premium/status?wallets=${wallets.join(',')}`).then((r) => r.premium ?? []);
+  apiCall<{ tick?: string[] }>(`/api/premium/status?wallets=${wallets.join(',')}`).then((r) => r.tick ?? []);
 
 export const subscribePremium = (plan: PremiumPlanId) => post<PremiumMe>('subscribe', { plan });
 export const cancelPremium = () => post<PremiumMe>('cancel');

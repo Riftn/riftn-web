@@ -1,6 +1,7 @@
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { touchedHere } from '@/lib/portal-touch';
 
 export interface SwipeRowAction {
   key: string;
@@ -164,6 +165,7 @@ export function SwipeableRow({ actions, children, className }: SwipeableRowProps
   }, [close, paint]);
 
   const onTouchStart = useCallback((e: React.TouchEvent) => {
+    if (!touchedHere(e)) return;
     const touch = e.touches[0];
     gesture.current = {
       x: touch.clientX,

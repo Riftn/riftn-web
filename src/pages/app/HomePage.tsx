@@ -71,6 +71,7 @@ import { closeCommentsSplit } from '@/lib/comments-split';
 import { FeedSearchBar } from '@/components/app/navigation/FeedSearchBar';
 import { FeedSearchLens, useFeedSearchLens } from '@/components/app/navigation/FeedSearchLens';
 import { activeFeedSearchQuery, closeFeedSearch, getFeedSearchState, isFeedSearchTab, openFeedSearch, useFeedSearch } from '@/lib/feed-search';
+import { touchedHere } from '@/lib/portal-touch';
 
 const loadVideosFeed = () => import('@/components/app/feeds/VideosFeed').then(m => ({ default: m.VideosFeed }));
 const loadImagesFeed = () => import('@/components/app/feeds/ImagesFeed').then(m => ({ default: m.ImagesFeed }));
@@ -964,7 +965,8 @@ export default function HomePage() {
     touchEndX.current = null;
     touchEndY.current = null;
     const target = e.target as HTMLElement;
-    touchInsideNoSwipe.current = !!target.closest('[data-no-swipe], input[type="range"], [role="slider"]');
+    // A drawer over the feed (tips, comments, menus) keeps its own sideways scroll.
+    touchInsideNoSwipe.current = !touchedHere(e) || !!target.closest('[data-no-swipe], input[type="range"], [role="slider"]');
     if (touchInsideNoSwipe.current || e.touches.length !== 1) return;
 
     touchStartX.current = e.touches[0].clientX;
@@ -1052,7 +1054,7 @@ export default function HomePage() {
     
     // Skip if wheel originated inside a no-swipe zone (filter panel)
     const target = e.target as HTMLElement;
-    if (target.closest('[data-no-swipe]')) return;
+    if (!touchedHere(e) || target.closest('[data-no-swipe]')) return;
     
     const absDeltaX = Math.abs(e.deltaX);
     const absDeltaY = Math.abs(e.deltaY);
