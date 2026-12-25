@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -103,6 +104,20 @@ describe('the tip sheet, a step at a time', () => {
     tap('[data-tip-back]');
     expect(stage()).toBe('pick');
     expect(document.querySelector('[data-tip-back]')).toBeNull();
+  });
+
+  it('shows every gift whole with its cost and coin on it, on this step and the next', () => {
+    render(<Sheet gifts />);
+    const tile = document.querySelector('[data-gift-tier="chocolate"]')!;
+    expect(tile.querySelector('img')!.getAttribute('src')).toBe('/gift-show/clear/chocolate.webp');
+    expect(tile.querySelector('[data-gift-cost]')!.textContent).toBe('10K');
+    expect(tile.querySelector('[data-gift-cost] img')).toBeTruthy();
+    tap('[data-gift-tier="chocolate"]');
+    expect(document.querySelector('[data-tip-picked] [data-gift-cost]')!.textContent).toBe('10,000');
+  });
+
+  it('has a clear picture for every gift', () => {
+    for (const tier of GIFT_TIERS) expect(existsSync(`public/gift-show/clear/${tier.key}.webp`), tier.key).toBe(true);
   });
 
   it('picks a gift of a live by its picture and says what it plays', () => {

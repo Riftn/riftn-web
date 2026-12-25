@@ -45,6 +45,7 @@ import { useNavigate } from 'react-router-dom';
 import { adoptWatchAudio, dockVideoForRestore, dockWatch } from '@/lib/watch-dock';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useHandoffVideo } from '@/hooks/use-handoff-video';
+import { useVideoFrameShown } from '@/hooks/use-video-frame-shown';
 import { useVideoCardOpen } from '@/hooks/use-video-card-open';
 import { handoffVideoHolder } from '@/lib/video-handoff';
 import { useBootSettled, useFirstInteraction } from '@/hooks/use-boot-settled';
@@ -2052,6 +2053,13 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
     },
   });
 
+  // With room beside the picture, a cover left behind the playing clip shows as
+  // a thin line down each side of it. Where the clip fills its frame the cover
+  // stays: nothing of it can show there.
+  const videoFrameShown = useVideoFrameShown(videoRef, ownsVideoElement);
+  const hideCover = ownsVideoElement
+    && (isFullscreen || (videoFrameShown && !hasError && posterFit !== 'object-cover'));
+
   const kidsMode = useKidsModeLock();
   const canDock = theme === 'immersive' && isDesktopViewport && postPage && !!onPostPlayback &&
     !kidsMode && !video.forKids && !video.isShort && !video.isAd && !video.isLivePost && !video.isAudio &&
@@ -3303,7 +3311,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                     // player: a cover of another shape used to spill out behind
                     // a tall clip, filling the screen on both sides of it. A cover that is not the clip's shape
                     // fills the inline frame instead of sitting in it with bars.
-                    className={`absolute inset-0 w-full h-full ${posterFit} ${isFullscreen && ownsVideoElement ? 'opacity-0' : ''}`}
+                    className={`absolute inset-0 w-full h-full ${posterFit} ${hideCover ? 'opacity-0' : ''}`}
                     loading={aboveFold ? 'eager' : 'lazy'}
                     fetchPriority={aboveFold ? 'high' : 'auto'}
                   />
