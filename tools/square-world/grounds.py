@@ -7,7 +7,7 @@ MIDDLE, RX, RZ = -15, 35, 30
 HALL = -56.6  # how far away the front wall stands
 FIELD = (-60, 60, -68, 28)  # west, east, far, near: what the baked light of the ground covers
 CORNERS = [(-2.6, -6, 1.42), (15, -11, 1.05), (-18.5, -13, 1.05), (7, -26, 1), (-10.5, -29, 1), (27, -25, 1), (-31, -27, 1), (21, 5, .95)]
-LAMPS = [(-7.6, 6.2), (8.8, 2.4), (-13.2, -4.5), (9.6, -17.2), (-5.2, -19.4), (20.5, -18.6), (-25, -19.5), (15.6, -34.4), (-20.6, -36), (28.6, -14), (-28.6, -8), (13.2, 9.4), (2.2, -36.6), (-16.6, 7.6)]
+LAMPS = [(-7.6, 6.2), (8.8, 2.4), (-13.2, -4.5), (9.6, -17.2), (-5.2, -19.4), (20.5, -18.6), (-25, -19.5), (15.6, -34.4), (-20.6, -36), (28.6, -14), (-28.6, -8), (13.2, 9.4), (-6.4, -41.6), (6.4, -41.6), (-16.6, 7.6)]
 ring = lambda f, a: (math.sin(a) * RX * f, MIDDLE + math.cos(a) * RZ * f)
 before = lambda x, z, spare=0: abs(x) < 13.6 + spare and z < -38  # the paved way up to the stairs
 LAMPS += [ring(1.07, a) for a in np.arange(16) / 16 * math.tau + .196 if not before(*ring(1.07, a), 1)]
@@ -34,6 +34,10 @@ def trees(roll):
         for i in range(many):
             a = i / many * math.tau + roll() * .1; x, z = ring(f * (1 + (roll() - .5) * .07), a); s = size * (.8 + roll() * .4)
             if not (abs(x) < 28 and z < -44): out.append((round(x, 2), round(float(rise(np.array(x), np.array(z))) - 3.3 * s, 2), round(z, 2), round(s, 3), round(roll() * 6.283, 2), 0))
+    # A clipped row along the foot of each wing.
+    for s in (-1, 1):
+        for i in range(8):
+            x, z, size = s * (16.3 + i * 1.28), HALL - 1.0 + (roll() - .5) * .15, .3 + roll() * .05; out.append((round(x, 2), round(float(rise(np.array(x), np.array(z))) - 3.3 * size, 2), round(z, 2), round(size, 3), round(roll() * 6.283, 2), 0))
     return out
 
 

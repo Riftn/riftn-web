@@ -209,7 +209,10 @@ def door(k, frame, c, y, w, h):
         k.box(at(c + s * (r - .34), y + high / 2, -.55), (.12, high, .74), WOOD, 1, 'u')
         for t in (.2, .5, .8): k.box(at(c + s * (r - .42), y + high * t, -.55), (.06, high * .22, .5), WOOD, 1)
     k.box(at(c, y + high, -.72), (w, .2, .2), TRIM, 1); k.rim(outline, [(0, 0), (0, .16), (-.16, .2), (-.42, .2), (-.52, .08), (-.52, 0)], frame, TRIM); k.box(at(c, y + h + .22, .18), (.5, .95, .42), TRIM, 1, 'b')
-    for t in np.linspace(.3, math.pi - .3, 5): k.box(at(c + math.cos(t) * r * .5, y + high + math.sin(t) * r * .5, -.74), (.06, .06, .06), IRON, 1)
+    # A fan of bars in the round window over the doors.
+    fan_ = lambda t, q, side=0: at(c + math.cos(t) * q - math.sin(t) * side, y + high + math.sin(t) * q + math.cos(t) * side, -.76)
+    for t in np.linspace(0, math.pi, 8)[1:-1]: k.add([fan_(t, r * .34, -.022), fan_(t, r, -.022), fan_(t, r, .022), fan_(t, r * .34, .022)], [(0, 1, 2, 3)], IRON)
+    for a, b in zip(np.linspace(0, math.pi, 13), np.linspace(0, math.pi, 13)[1:]): k.add([fan_(a, r * .31), fan_(a, r * .36), fan_(b, r * .36), fan_(b, r * .31)], [(0, 1, 2, 3)], IRON)
 
 
 def dial(k, frame, c, y, r):

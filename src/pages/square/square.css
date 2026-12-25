@@ -88,6 +88,7 @@ html:has(.square){scrollbar-gutter:auto}
   .square-stick span{width:46px;height:46px;border-radius:50%;background:#ffffff4d;border:1px solid #ffffff80;transform:translate(var(--dx,0),var(--dy,0))}
 }
 @media(max-width:700px){
+  .square-gate,.square-door{background-position:0 0,27% 0}
   .square-feel{width:calc(100% - 24px);justify-content:space-between}
   .square-feel button{flex:1;min-width:0}
   .square .square-dress{flex:none;padding:0 10px;font-size:13px}

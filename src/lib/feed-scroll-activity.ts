@@ -8,6 +8,9 @@ export const isFeedScrolling = () => scrolling;
 /** A finger is on the page. A glide after it lifted does not count. */
 export const isFeedTouched = () => touching;
 
+/** How long the page has to be still to count as at rest. */
+const REST_MS = 500;
+
 function scheduleSettled() {
   clearTimeout(timer);
   timer = setTimeout(() => {
@@ -15,7 +18,7 @@ function scheduleSettled() {
     if (touching) return;
     scrolling = false;
     settledListeners.forEach(listener => listener());
-  }, 500);
+  }, REST_MS);
 }
 
 /** One passive listener set; dimension corrections wait for the gesture and momentum. */
@@ -62,4 +65,31 @@ export function subscribeFeedScrollSettled(listener: () => void, onStart?: () =>
     if (onStart) startListeners.delete(onStart);
     if (!settledListeners.size) { detach?.(); detach = undefined; }
   };
+}
+
+/** Runs `work` once: when the page has been still for a moment, in a gap the browser has to spare. */
+export function afterFeedRests(work: () => void): () => void {
+  let idle: number | undefined;
+  let done = false;
+  const hasIdle = typeof requestIdleCallback === 'function';
+  const run = () => {
+    if (done) return;
+    // A new swipe may have begun while waiting for the gap.
+    if (scrolling) { idle = undefined; return; }
+    cancel();
+    work();
+  };
+  const ready = () => {
+    if (idle === undefined) idle = hasIdle ? requestIdleCallback(run, { timeout: 1000 }) : window.setTimeout(run, 16);
+  };
+  const off = subscribeFeedScrollSettled(ready, () => clearTimeout(still));
+  // Nothing moves yet: no end of a scroll will come to say so.
+  const still = scrolling ? undefined : setTimeout(ready, REST_MS);
+  const cancel = () => {
+    done = true;
+    off();
+    clearTimeout(still);
+    if (idle !== undefined) { if (hasIdle) cancelIdleCallback(idle); else clearTimeout(idle); }
+  };
+  return cancel;
 }

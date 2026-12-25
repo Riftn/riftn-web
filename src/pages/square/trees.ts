@@ -42,6 +42,8 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
         // One lamp in the grass shines up into each tree.
         vec3 up = vec3(.5, .3, .5) - p; float far = length(up); vec3 light = vec3(1., .56, .24) * step(.01, warm.x) * (17. / (1. + far * far * .42)) * (.3 + .7 * max(dot(normal, up / far), 0.));
         light += warm.rgb * (.55 + .45 * -n.y) * .7 + vec3(.1, .135, .24) * (.5 + .5 * n.y) + vec3(.42, .2, .15) * max(dot(n, vec3(0., .3, -.95)), 0.) * .5;
+        // The last of the sun comes through the thin leaves at the rim.
+        light += vec3(.62, .27, .2) * pow(1. - abs(dot(n, normalize(cameraPosition - at))), 2.) * (kind.x > .5 ? .55 : .1) * smoothstep(-20., -60., at.z - abs(at.x) * .35);
         for (int i = 0; i < ${many}; i++) if (places[i].w > .01) { vec3 to = places[i].xyz - at; float d = length(to); light += tints[i] * places[i].w * 1.5 / (1. + pow(d / reaches[i], 2.) * 3.) * max(0., 1. - d / (reaches[i] * 5.)) * (.4 + .6 * max(dot(n, to / d), 0.)); }
         vThin = kind.x > .5 ? smoothstep(.12, .42, abs(dot(turn * across, normalize(cameraPosition - at)))) : 1.; vAt = at; vN = n; vLight = light; vUv = uv; vKind = vec4(kind, fract(stand.x * 7.13 + stand.z * 3.7), p.y); gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
@@ -53,7 +55,10 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
         else {
           vec4 leaf = texture2D(leaves, vUv); solid = clamp((leaf.a * vThin - .4) / max(fwidth(leaf.a), .1) + .5, 0., 1.); // a clump seen from its edge would be a blade
           if (solid < .06) discard;
-          c = leaf.rgb * mix(vec3(1.05, 1., .8), vec3(.72, .95, .8), vKind.z) * mix(.16, 1.15, vKind.y);
+          // Autumn: some trees are still green, some have turned gold, a few are nearly red, and none of them evenly.
+          float turned = smoothstep(.38, .62, vKind.z + .28 * (cloudy(vAt.xz * .9 + vAt.y * .7) - .5)), red = smoothstep(.8, .95, vKind.z + .2 * (cloudy(vAt.zy * 1.1) - .5)), bright = dot(leaf.rgb, vec3(.3, .6, .1));
+          vec3 green = leaf.rgb * mix(vec3(1.05, 1., .8), vec3(.72, .95, .8), fract(vKind.z * 5.)), gold = mix(vec3(1.75, .92, .16), vec3(1.7, .5, .13), red) * bright;
+          c = mix(green, gold, turned) * mix(.13, 1.2, vKind.y);
         }
         gl_FragColor = vec4(hazy(c * vLight, away), solid);
         #include <tonemapping_fragment>
@@ -64,7 +69,7 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
     uniforms: { time: shared.time, size: { value: 700 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     vertexShader: `uniform float time, size; attribute vec4 stand; attribute float turn; varying vec3 c;
       void main() { float a = cos(turn), s = sin(turn); vec3 at = mat3(a, 0., -s, 0., 1., 0., s, 0., a) * position * stand.w + stand.xyz; vec4 q = viewMatrix * vec4(at, 1.); gl_Position = projectionMatrix * q;
-        float r = size * .15 / -q.z, blink = .72 + .28 * sin(time * 1.4 + position.x * 40. + position.y * 23.); gl_PointSize = clamp(r, 2.5, 40.); c = vec3(1., .62, .27) * 6. * blink * min(1., r / 4.); }`,
+        float r = size * .21 / -q.z, blink = .72 + .28 * sin(time * 1.4 + position.x * 40. + position.y * 23.); gl_PointSize = clamp(r, 2.5, 40.); c = vec3(1., .62, .27) * 9. * blink * min(1., r / 4.); }`,
     fragmentShader: 'varying vec3 c; void main() { float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(c * (exp(-d * d * 14.) + .06 * max(0., 1. - d)), 1.); }',
   });
   const lit = nowhere();

@@ -34,15 +34,18 @@ const person = (tint: string) => new T.ShaderMaterial({
       vec2 p = u + vec2(slip * .012, 0.); float m = smoothstep(.35, .75, who(p));
       vec3 c = light(vec2(clamp(p.x, .004, .996) * .5, clamp(p.y, .003, .997))); float l = dot(c, vec3(.25, .6, .15));
       // Feet and sides break into blocks of light, and so does the whole picture as it arrives.
-      float e = clamp(min(min(u.x, 1. - u.x) / .06, u.y / .26), 0., 1.) * smoothstep(0., 1., power * 1.6 - u.y * .6);
-      vec2 cell = floor(vec2(u.x * .667, u.y) * 64.); float bit = h1(cell + floor(time * 3. + h1(cell) * 3.) * .37), on = smoothstep(bit * .75, bit * .75 + .25, e);
-      float scan = .86 + .14 * sin(u.y * 760. - time * 9.), sweep = exp(-pow((fract(time * .16) * 1.4 - .2 - u.y) * 16., 2.));
+      float e = clamp(min(min(u.x, 1. - u.x) / .045, u.y / .3), 0., 1.) * smoothstep(0., 1., power * 1.6 - u.y * .6);
+      vec2 cell = floor(vec2(u.x * .667, u.y) * 104.); float bit = h1(cell + floor(time * 3. + h1(cell) * 3.) * .37), on = smoothstep(bit * .75, bit * .75 + .25, e);
+      float fineness = 1. / (1. + pow(fwidth(u.y) * 330., 2.)), scan = 1. - .16 * fineness * (.5 - .5 * sin(u.y * 900. - time * 9.)), sweep = exp(-pow((fract(time * .16) * 1.4 - .2 - u.y) * 16., 2.));
       vec2 r = vec2(.012, .008); float around = (who(p + vec2(r.x, 0.)) + who(p - vec2(r.x, 0.)) + who(p + vec2(0., r.y)) + who(p - vec2(0., r.y))) * .25, rim = m * smoothstep(.02, .6, 1. - around);
       c = pow(c, vec3(.82)); l = pow(l, .82);
-      vec3 col = mix(c, tint * (l * 1.2 + .03), .2) * 1.45 * scan + tint * (rim * 1.1 + sweep * .14 + .045);
+      vec3 col = mix(c, tint * (l * 1.2 + .03), .2) * 1.22 * scan + tint * (rim * 1.1 + sweep * .14 + .045);
       if (!gl_FrontFacing) col = tint * (l * .5 + .05) * .5;
       float a = m * on; col += tint * (1. - on) * on * 3.;
-      gl_FragColor = vec4(min(col, 2.4) * a, (gl_FrontFacing ? .97 : .4) * a);
+      // The air beside them glows a little.
+      float air = 0.; for (int i = 0; i < 8; i++) { float t = float(i) * .785 + .3; air += who(p + vec2(cos(t) * .05, sin(t) * .034) * (i % 2 == 0 ? 1. : .5)); }
+      vec3 glow = tint * air * .125 * (1. - m) * .5 * smoothstep(0., .3, u.y) * smoothstep(0., .08, min(min(u.x, 1. - u.x), 1. - u.y)) * power;
+      gl_FragColor = vec4(min(col, 2.4) * a + glow, (gl_FrontFacing ? .97 : .4) * a);
       #include <colorspace_fragment>
     }`,
 });
@@ -54,6 +57,27 @@ const beam = (tint: string) => new T.ShaderMaterial({
   fragmentShader: `uniform vec3 tint; uniform float time, power; varying vec2 u; varying vec3 n, v; ${noise}
     void main() { float f = pow(abs(dot(normalize(n), v)), 1.6), ray = .45 + .85 * pow(n1(vec2(u.x * 90., time * .5)), 2.); gl_FragColor = vec4(tint * .3 * power * f * ray * pow(1. - u.y, 1.5), 1.); }`,
 });
+
+/** What waits at a free corner: a microphone, turning slowly, for whoever wants it. */
+const waiting = (tint: string) => new T.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+  uniforms: { tint: { value: new T.Color(tint) }, time: { value: 0 }, power: { value: 0 } },
+  vertexShader: 'varying vec2 u; varying vec3 n, v; varying float y; void main() { u = uv; y = position.y; vec4 q = modelViewMatrix * vec4(position, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q; }',
+  fragmentShader: `uniform vec3 tint; uniform float time, power; varying vec2 u; varying vec3 n, v; varying float y; ${noise}
+    void main() {
+      float edge = pow(1. - abs(dot(normalize(n), normalize(v))), 2.2), head = step(.62, y), px = fwidth(y) * 60. + .001;
+      // The head is a mesh of wires, the grip a few bright rings.
+      vec2 g = abs(fract(vec2(u.x * 22. + y * 7., u.x * 22. - y * 7.)) - .5), w = fwidth(vec2(u.x * 22. + y * 7., u.x * 22. - y * 7.)); float wires = max(smoothstep(.1 + w.x, .1, g.x), smoothstep(.1 + w.y, .1, g.y)) / (1. + max(w.x, w.y) * 3.);
+      float ring = smoothstep(.03, .0, abs(y - .56)) + smoothstep(.02, .0, abs(y + .1)) * .8 + smoothstep(.02, .0, abs(y + .95)) * .8;
+      float scan = .8 + .2 * sin(y * 60. - time * 5.) / (1. + px), sweep = exp(-pow((fract(time * .13) * 3.4 - 1.7 - y) * 6., 2.)), flick = .93 + .07 * h1(vec2(floor(time * 14.), 2.));
+      gl_FragColor = vec4((tint * (edge * 1.25 + head * wires * .5 + ring * .9 + sweep * .35 + .05) + vec3(.35) * edge * edge) * scan * flick * power, 1.);
+    }`,
+});
+const microphone = (() => {
+  const line: T.Vector2[] = [new T.Vector2(0.001, -1.3), new T.Vector2(0.13, -1.28), new T.Vector2(0.16, -1.2), new T.Vector2(0.17, -0.95), new T.Vector2(0.25, 0.36), new T.Vector2(0.27, 0.46), new T.Vector2(0.4, 0.52), new T.Vector2(0.44, 0.56), new T.Vector2(0.44, 0.62)];
+  for (let i = 1; i <= 14; i++) { const a = -0.42 + i / 14 * (Math.PI / 2 + 0.42); line.push(new T.Vector2(Math.max(0.001, Math.cos(a) * 0.5), 0.84 + Math.sin(a) * 0.5)); }
+  return () => new T.LatheGeometry(line, 40);
+})();
 
 const specks = (tint: string, many: number) => {
   const spots = new Float32Array(many * 3), kinds = new Float32Array(many * 2);
@@ -83,6 +107,7 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean) {
   body.position.y = BASE + 0.05 + TALL / 2; body.renderOrder = 4; body.frustumCulled = false;
   const ray = new T.Mesh(new T.CylinderGeometry(2.4, 1.45, 5.6, 48, 1, true), beam(tint)); ray.position.y = BASE + 2.85; ray.renderOrder = 3;
   const dust = specks(tint, fine ? 220 : 90);
+  const mic = new T.Mesh(microphone(), waiting(tint)), lean = new T.Group(); mic.rotation.z = -0.32; lean.add(mic); mic.renderOrder = 3; stage.add(lean);
   root.add(body, dust); stage.add(ray);
   const parts = [light, dust.material as T.ShaderMaterial];
   let still: T.Texture | null = null, stillId = '', video: T.VideoTexture | null = null, on = false, power = 0;
@@ -93,7 +118,7 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean) {
     body.visible = !!map;
   };
   return {
-    root, ray,
+    root, ray, lean,
     /** Someone is hosting here. The light comes on before their picture does. */
     set on(next: boolean) { on = next; if (!next) { stillId = ''; } },
     /** The latest still, for anyone without the moving picture. */
@@ -115,11 +140,12 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean) {
     /** free: how much of the corner is still waiting for a host. Its light stands there either way. */
     tick(time: number, dt: number, pixels: number, free: number) {
       power += ((on ? 1 : 0) - power) * (1 - Math.exp(-2.4 * dt));
+      lean.visible = free > 0.02; lean.rotation.y = time * 0.5; lean.position.y = 2.35 + Math.sin(time * 0.8) * 0.07; mic.material.uniforms.time.value = time; mic.material.uniforms.power.value = free;
       root.visible = power > 0.01; ray.material.uniforms.time.value = time; ray.material.uniforms.power.value = Math.max(power, free * 0.42);
       if (!root.visible) { if (still && !on) { still.dispose(); still = null; show(); } return; }
       for (const { uniforms } of parts) { uniforms.time.value = time; uniforms.power.value = power; }
       (dust.material as T.ShaderMaterial).uniforms.size.value = pixels * 0.016;
     },
-    dispose() { still?.dispose(); video?.dispose(); flat.dispose(); deep.dispose(); },
+    dispose() { still?.dispose(); video?.dispose(); flat.dispose(); deep.dispose(); mic.geometry.dispose(); },
   };
 }

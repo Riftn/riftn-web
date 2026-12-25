@@ -3,10 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { MeshoptEncoder as pen } from 'meshoptimizer';
+import { MeshoptEncoder as pen, MeshoptSimplifier as thin } from 'meshoptimizer';
 import sharp from 'sharp';
 
-const [source, from, out = 'public/square', only = ''] = process.argv.slice(2); await pen.ready;
+const [source, from, out = 'public/square', only = ''] = process.argv.slice(2); await pen.ready; await thin.ready; thin.useExperimentalFeatures = true;
 const numbers = (name, Kind = Float32Array) => new Kind(new Uint8Array(fs.readFileSync(path.join(from, name))).buffer), words = name => JSON.parse(fs.readFileSync(path.join(from, name), 'utf8'));
 const bytes = array => new Uint8Array(array.buffer, array.byteOffset, array.byteLength), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
 const blocks = []; let length = 0;
@@ -14,9 +14,10 @@ const add = data => { const at = length; blocks.push(data); length += data.lengt
 fs.mkdirSync(path.join(out, 'world', 's'), { recursive: true });
 
 if (!only || only === 'shapes') {
-  /** Points and triangles of something made of stone, with its light. */
-  const shape = (p, n, u, m, l, f, shift) => {
-    const many = p.length / 3, [order, used] = pen.reorderMesh(f, true, false), page = Buffer.alloc(used * 20);
+  /** Points and triangles of something made of stone, with its light. few: the same with this share of the triangles, moved no more than so many metres, for far away and for reflections. */
+  const shape = (p, n, u, m, l, f, shift, [share, slip]) => {
+    const [less] = thin.simplifyWithAttributes(f, Float32Array.from(p), 3, Float32Array.from(n), 3, [slip, slip, slip], null, Math.round(f.length * share / 3) * 3, slip, ['ErrorAbsolute', 'Prune']);
+    const many = p.length / 3, [order, used] = pen.reorderMesh(f, true, false), page = Buffer.alloc(used * 20), few = less.map(i => order[i]); console.log('triangles', f.length / 3, 'few', few.length / 3);
     for (let i = 0; i < many; i++) {
       const to = order[i]; if (!(to < used)) continue; const o = to * 20;
       // Two millimetres a step.
@@ -27,10 +28,11 @@ if (!only || only === 'shapes') {
       const rgb = [0, 1, 2].map(k => Math.max(0, l[i * 3 + k])), most = Math.min(8, Math.max(...rgb, 1e-4)), power = Math.ceil(Math.sqrt(most / 8) * 255);
       rgb.forEach((v, k) => page.writeUInt8(clamp(v / ((power / 255) ** 2 * 8) * 255, 0, 255), o + 16 + k)); page.writeUInt8(power, o + 19);
     }
-    return { points: [...add(pen.encodeVertexBuffer(page, used, 20)), used], index: [...add(pen.encodeIndexBuffer(bytes(f), f.length, 4)), f.length] };
+    const pack = faces => [...add(pen.encodeIndexBuffer(bytes(faces), faces.length, 4)), faces.length];
+    return { points: [...add(pen.encodeVertexBuffer(page, used, 20)), used], index: pack(f), few: pack(few) };
   };
-  const stone = shape(...['p', 'n', 'u', 'm', 'l'].map(name => numbers(`stone.${name}`)), numbers('stone.f', Uint32Array), 15);
-  const props = Object.fromEntries(Object.entries(words('props.json')).map(([name, { p, n, u, m, o, f }]) => [name, shape(p.flat(), n.flat(), u.flat(), m, o.flatMap(v => [v, v, v]), Uint32Array.from(f.flat()), 0)]));
+  const stone = shape(...['p', 'n', 'u', 'm', 'l'].map(name => numbers(`stone.${name}`)), numbers('stone.f', Uint32Array), 15, [.3, .07]);
+  const props = Object.fromEntries(Object.entries(words('props.json')).map(([name, { p, n, u, m, o, f }]) => [name, shape(p.flat(), n.flat(), u.flat(), m, o.flatMap(v => [v, v, v]), Uint32Array.from(f.flat()), 0, [.16, .03])]));
   const fp = numbers('floor.p'), ff = numbers('floor.f', Uint32Array);
   const head = {
     ...words('plan.json'), stone, props,

@@ -43,8 +43,10 @@ export interface YearActions {
   /** The page as the file that would go out. */
   picture: (slide: YearSlide) => Promise<File | null>;
   /** Open the composer, or the story maker, with that file in it. Nothing is sent from here. */
-  post: (file: File, page: number) => void;
-  story: (file: File, page: number) => void;
+  post: (file: File, page: number, seconds?: number) => void;
+  story: (file: File, page: number, seconds?: number) => void;
+  /** Missing where no video can be made. */
+  film?: YearFilm;
   save: (slide: YearSlide) => void;
   open: (path: string) => void;
   /** Set in the phone app, where the web's own share sheet and clipboard are missing. */
@@ -57,8 +59,17 @@ export interface YearActions {
   showLink: (shown: boolean) => Promise<boolean>;
 }
 
+/** Pages of the year as a video. */
+export interface YearFilm {
+  /** A small picture of a page to choose it by. */
+  thumb: (slide: YearSlide) => Promise<string | null>;
+  /** The pages in this order as one file. Null when it was called off. */
+  make: (slides: YearSlide[], options: { music: boolean; onProgress: (done: number) => void; signal: AbortSignal }) => Promise<File | null>;
+  save: (file: File) => void | Promise<void>;
+}
+
 /** What the share sheet of one page works with. */
-export interface YearShare { slide: YearSlide; page: number; year: number; actions: YearActions }
+export interface YearShare { slide: YearSlide; slides: YearSlide[]; page: number; year: number; actions: YearActions }
 
 /** Someone's year as one entry for the story viewer, a page per slide. */
 export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[], actions: YearActions, t: TFunction, badge?: string | null): ShelfEntry {
@@ -82,7 +93,7 @@ export function yearEntry(author: StoryAuthor, year: number, slides: YearSlide[]
         icon: 'share',
         run: () => {},
       },
-      yearShare: { slide, page: i, year, actions },
+      yearShare: { slide, slides, page: i, year, actions },
       save: { label: t('common.download', { defaultValue: 'Download' }), icon: 'save', run: () => actions.save(slide) },
       second: extra(slide),
     }), ...(slide.type === 'wishes' && { durationMs: 16_000 }) })),

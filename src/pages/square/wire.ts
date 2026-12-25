@@ -10,6 +10,8 @@ export type Step = { n: number; pose: Pose; emote: number };
 
 const ORIGIN = 64;
 export const emotes = ['wave', 'clap', 'heart', 'laugh', 'fire', 'dance'] as const;
+/** The same, as people see them. */
+export const reactions = [['wave', '👋'], ['clap', '👏'], ['heart', '❤️'], ['laugh', '😂'], ['fire', '🔥'], ['dance', '💃']] as const;
 
 const bytes = (packed: string) => {
   const raw = Uint8Array.from(atob(packed), letter => letter.charCodeAt(0));

@@ -11,9 +11,11 @@ export interface YearTurn {
   way: 1 | -1 | null;
   /** The scene is drawing, so a page can be held halfway. */
   live: boolean;
+  /** A video is being drawn: the page behind the sheet stands still, so the video gets the whole machine. */
+  asleep: boolean;
 }
 
-export const yearTurn: YearTurn = { pull: null, undo: null, way: null, live: false };
+export const yearTurn: YearTurn = { pull: null, undo: null, way: null, live: false, asleep: false };
 
 /** How far across the page a hand goes for a whole turn. */
 const REACH = 0.7;

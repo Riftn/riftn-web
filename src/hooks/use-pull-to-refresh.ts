@@ -13,6 +13,13 @@ interface UsePullToRefreshOptions {
   onMotion?: (distance: number, pulling: boolean) => void;
 }
 
+/**
+ * Chrome can be told which way is the page's: a finger moving up scrolls at
+ * once, a finger moving down is left to the pull. Nothing has to be asked, so
+ * the first swipe on a page starts even while the page is busy.
+ */
+const browserSharesPull = () => typeof CSS !== 'undefined' && !!CSS.supports?.('touch-action', 'pan-x pan-down pinch-zoom');
+
 export function usePullToRefresh({ enabled = false, pullThreshold = 80, onRefresh, isRefreshing, containerRef, motionRef, onMotion }: UsePullToRefreshOptions) {
   const [pullDistance, setPullDistance] = useState(0);
   const [isPulling, setIsPulling] = useState(false);
@@ -158,6 +165,7 @@ export function usePullToRefresh({ enabled = false, pullThreshold = 80, onRefres
     const claim = (on: boolean) => {
       if (on === claimed) return;
       claimed = on;
+      if (browserSharesPull()) { container.style.touchAction = on ? 'pan-x pan-down pinch-zoom' : ''; return; }
       if (on) container.addEventListener('touchmove', claimPull, { passive: false, capture: true });
       else container.removeEventListener('touchmove', claimPull, true);
     };
@@ -171,8 +179,9 @@ export function usePullToRefresh({ enabled = false, pullThreshold = 80, onRefres
       if (scroller instanceof Element && !scroller.contains(container)) return;
       claim(atTop());
     };
-    // While the page is still being built the first swipe matters more than a
-    // pull, so the claim waits for the first quiet moment.
+    // Where the claim is a listener, the browser waits for the page on every
+    // touch. While the page is still being built the first swipe matters more
+    // than a pull, so it goes on in the first quiet moment.
     const idle = typeof requestIdleCallback === 'function';
     const arm = idle ? requestIdleCallback(() => claim(atTop())) : window.setTimeout(() => claim(atTop()), 0);
     window.addEventListener('scroll', onScroll, { passive: true, capture: true });

@@ -37,6 +37,7 @@ import type { PostVisibility } from '@/lib/api/dehub/types';
 import { useCoAuthors } from '@/lib/co-author-store';
 import { CoAuthorAvatarBadge, CoAuthorNames } from './CoAuthorByline';
 import { profilePath } from '@/lib/profile-path';
+import { whenPressed } from '@/lib/press-or-swipe';
 
 // Opened posts only: its profile read stays out of the feed's code.
 const PostFollowButton = lazy(() => import('./PostFollowButton').then(m => ({ default: m.PostFollowButton })));
@@ -177,13 +178,15 @@ export function CardHeader({
       .catch(() => {});
   };
   const onWarmEnter = (e: React.PointerEvent) => {
+    // A finger "enters" as it lands, so the press below answers for it.
+    if (e.pointerType === 'touch') return;
     warmProfilePage();
     if (e.pointerType !== 'mouse' || !isDesktopPointer()) return;
     window.clearTimeout(warmTimer.current);
     warmTimer.current = window.setTimeout(warmProfileData, PROFILE_HOVER_WARM_MS);
   };
   const onWarmDown = (e: React.PointerEvent) => {
-    warmProfilePage();
+    whenPressed(e.pointerType, warmProfilePage);
     if (e.pointerType === 'mouse' && isDesktopPointer()) { window.clearTimeout(warmTimer.current); warmProfileData(); }
   };
   const onWarmLeave = () => window.clearTimeout(warmTimer.current);

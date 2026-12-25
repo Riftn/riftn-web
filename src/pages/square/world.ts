@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { birds, drifting } from './birds';
+import { bursts } from './bursts';
 import { MIRROR } from './crowd';
 import { open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
@@ -7,12 +9,14 @@ import { hologram } from './hologram';
 import { HAZE, lights, nowhere, type Lamp } from './light';
 import { paving } from './paving';
 import { LAYERS, stone } from './stone';
+import { flags, strings } from './trimmings';
 import { trees, type Kind, type Tree } from './trees';
 import type { Corner, Hall } from './wire';
 
 export type Quality = { fine: boolean; mirror: number; samples: number; bloom: number };
 type Words = { free: string; host: string; here: (count: number) => string };
-type Shape = { points: [number, number, number]; index: [number, number, number] };
+/** few: the same thing in far fewer triangles. */
+type Shape = Record<'points' | 'index' | 'few', [number, number, number]>;
 type Plan = {
   trees: Tree[]; lamps: [number, number][]; benches: [number, number, number][]; field: [number, number, number, number]; hall: number;
   stone: Shape; props: Record<'lamp' | 'bench', Shape>; floor: { points: number[]; index: number[] }; kinds: Kind[];
@@ -59,23 +63,31 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   sky.renderOrder = -1; scene.add(twice(sky));
 
   // ---------------------------------------------------------------- the town hall, the ground, the lamps
-  const shape = <G extends T.BufferGeometry>({ points: [at, length, count], index: [from, long, size] }: Shape, geometry: G) => {
-    const raw = new ArrayBuffer(count * 20), faces = new Uint32Array(size); reader.decodeVertexBuffer(new Uint8Array(raw), count, 20, part([at, length])); reader.decodeIndexBuffer(new Uint8Array(faces.buffer), size, 4, part([from, long]));
+  const shape = <G extends T.BufferGeometry>({ points: [at, length, count], index, few }: Shape, geometry: G, rough: G) => {
+    const raw = new ArrayBuffer(count * 20); reader.decodeVertexBuffer(new Uint8Array(raw), count, 20, part([at, length]));
     const shorts = new T.InterleavedBuffer(new Int16Array(raw), 10), plain = new T.InterleavedBuffer(new Uint8Array(raw), 20), signed = new T.InterleavedBuffer(new Int8Array(raw), 20);
     geometry.setAttribute('position', new T.InterleavedBufferAttribute(shorts, 3, 0, true)); geometry.setAttribute('mat', new T.InterleavedBufferAttribute(plain, 1, 6)); geometry.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 8, true));
-    geometry.setAttribute('face', new T.InterleavedBufferAttribute(shorts, 2, 6, true)); geometry.setAttribute('lit', new T.InterleavedBufferAttribute(plain, 4, 16, true)); geometry.setIndex(new T.BufferAttribute(count < 65536 ? new Uint16Array(faces) : faces, 1));
-    return geometry;
+    geometry.setAttribute('face', new T.InterleavedBufferAttribute(shorts, 2, 6, true)); geometry.setAttribute('lit', new T.InterleavedBufferAttribute(plain, 4, 16, true));
+    for (const [name, attribute] of Object.entries(geometry.attributes)) rough.setAttribute(name, attribute);
+    for (const [each, [from, long, size]] of [[geometry, index], [rough, few]] as const) { const faces = new Uint32Array(size); reader.decodeIndexBuffer(new Uint8Array(faces.buffer), size, 4, part([from, long])); each.setIndex(new T.BufferAttribute(count < 65536 ? new Uint16Array(faces) : faces, 1)); }
+    return [geometry, rough];
   };
-  const hall = new T.Mesh(shape(plan.stone, new T.BufferGeometry()), stone('hall', shared, light)); hall.frustumCulled = false; scene.add(twice(hall));
+  const marble = stone('hall', shared, light);
+  shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; if (i) hall.layers.set(MIRROR); scene.add(hall); });
   const fallen = still(fallenArt, false), floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, fine }); scene.add(floor.mesh);
   const rise = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) > 1.03 ? 0.16 : 0, lit = nowhere();
   const spread = (name: 'lamp' | 'bench', places: number[][], own: number) => {
-    const geometry = shape(plan.props[name], new T.InstancedBufferGeometry()), stand = new Float32Array(places.length * 4), warm = new Float32Array(places.length * 3);
+    const stand = new Float32Array(places.length * 4), warm = new Float32Array(places.length * 3);
     places.forEach(([x, z, turn = Math.atan2(-x, ground.z - z)], i) => { stand.set([x, rise(x, z) + (name === 'lamp' ? 0.14 : 0), z, turn], i * 4); light.at(x, z, lit); warm.set([0.05 + lit.warm.r * 0.8 + own, 0.06 + lit.warm.g * 0.8 + own * 0.6, 0.12 + lit.warm.b * 0.8 + own * 0.3], i * 3); });
-    geometry.setAttribute('stand', new T.InstancedBufferAttribute(stand, 4)); geometry.setAttribute('warm', new T.InstancedBufferAttribute(warm, 3)); geometry.instanceCount = places.length;
-    const mesh = new T.Mesh(geometry, props); mesh.frustumCulled = false; scene.add(twice(mesh));
+    // Up close in full, from afar and in the wet ground in few triangles.
+    const [close, rough] = shape(plan.props[name], new T.InstancedBufferGeometry(), new T.InstancedBufferGeometry()).map(geometry => {
+      const at = new T.InstancedBufferAttribute(stand.slice(), 4), glow = new T.InstancedBufferAttribute(warm.slice(), 3); geometry.setAttribute('stand', at); geometry.setAttribute('warm', glow);
+      const mesh = new T.Mesh(geometry, props); mesh.frustumCulled = false; scene.add(twice(mesh));
+      return (wanted: number[]) => { wanted.forEach((from, to) => { at.array.set(stand.subarray(from * 4, from * 4 + 4), to * 4); glow.array.set(warm.subarray(from * 3, from * 3 + 3), to * 3); }); at.needsUpdate = glow.needsUpdate = true; geometry.instanceCount = wanted.length; mesh.visible = wanted.length > 0; };
+    });
+    return (x: number, z: number) => { const near = (i: number) => Math.hypot(stand[i * 4] - x, stand[i * 4 + 2] - z) < (fine ? 17 : 11), all = places.map((_, i) => i); close(all.filter(near)); rough(all.filter(i => !near(i))); };
   };
-  const props = stone('prop', shared, light); spread('lamp', plan.lamps, 0.25); spread('bench', plan.benches, 0);
+  const props = stone('prop', shared, light); const sorts = [spread('lamp', plan.lamps, 0.25), spread('bench', plan.benches, 0)], sorted = new T.Vector2(1e6, 0);
   const wood = trees(scene, shared, light, { kinds: plan.kinds, wood: plan.trees, leaves: still(leafArt, true, { anisotropy: 4 }), fine });
 
   // ---------------------------------------------------------------- light in the air
@@ -89,6 +101,10 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     fragmentShader: 'varying vec3 c; void main() { float d = length(gl_PointCoord - .5) * 2., f = max(0., 1. - d); gl_FragColor = vec4(c * (f * f * f + .5 * exp(-d * d * 22.) * f), 1.); }',
   });
   const haloes = new T.Points(air, halo); haloes.frustumCulled = false; haloes.renderOrder = 8; scene.add(twice(haloes));
+  const bulbs = strings(plan.lamps, rise, shared.time); bulbs.forEach(each => scene.add(twice(each)));
+  scene.add(twice(flags(shared.time, plan.hall + 12.4)));
+  const flights = birds(scene, corners, light, { fine, hall: plan.hall }); scene.add(drifting(shared.time, fine ? 90 : 45));
+  const cheers = bursts(scene, shared.time, halo.uniforms.high);
   // Fireflies over the grass, and dust that catches the lamps.
   const sparks = new Float32Array((fine ? 260 : 110) * 4); for (let i = 0; i < sparks.length; i += 4) { const a = Math.random() * 6.283, far = i % 12 ? 1.05 + Math.random() * 0.4 : Math.sqrt(Math.random()); sparks.set([Math.sin(a) * ground.rx * far, 0.4 + Math.random() * 3, ground.z + Math.cos(a) * ground.rz * far, Math.random() * 100], i); }
   const flies = new T.BufferGeometry(); flies.setAttribute('position', new T.BufferAttribute(sparks.filter((_, i) => i % 4 < 3), 3)); flies.setAttribute('seed', new T.BufferAttribute(sparks.filter((_, i) => i % 4 === 3), 1));
@@ -127,7 +143,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     const art = document.createElement('canvas'); art.width = fine ? 1400 : 1000; art.height = art.width * 3 / 14; const map = new T.CanvasTexture(art); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
     const board = new T.Mesh(sheets, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, side: T.DoubleSide, color: new T.Color(1.35, 1.4, 1.5) }));
     board.renderOrder = 9; board.scale.setScalar(corner.s); scene.add(twice(board));
-    const holo = hologram(stage, corner.tint, fine); twice(holo.root); twice(holo.ray);
+    const holo = hologram(stage, corner.tint, fine); twice(holo.root); twice(holo.ray); twice(holo.lean);
     return { stage, board, map, art, holo, hall: null as Hall | null, open: 1, drawn: '', lamp: light.places[i], corner };
   });
   const write = (index: number) => {
@@ -145,7 +161,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   const film = finish(renderer, quality), eye = new T.Vector3();
 
   return {
-    light, stages,
+    light, stages, birds: flights, burst: cheers.send,
     /** Who is hosting where. */
     halls(halls: (Hall | null)[]) {
       stages.forEach((stage, i) => { stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); });
@@ -154,10 +170,11 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
       shared.time.value = time; const now = new Date(), minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
       wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld);
+      if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
       for (const stage of stages) {
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));
         const { open: free, corner, board } = stage;
-        board.position.set(corner.x, T.MathUtils.lerp(7.9, 2.9 + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
+        board.position.set(corner.x, T.MathUtils.lerp(7.9, 4.5 + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
         board.material.opacity = 1 - 0.85 * free * T.MathUtils.smoothstep(Math.hypot(eye.x - corner.x, eye.z - corner.z), 16, 34);
         stage.lamp.w = T.MathUtils.lerp(1, 0.16, free); stage.holo.tick(time, dt, pixels, free);
       }

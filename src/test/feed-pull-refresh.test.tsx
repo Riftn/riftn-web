@@ -150,6 +150,28 @@ it('takes its claim off the page away from the top, and puts it back there', () 
     expect(claims.size).toBe(1);
   } finally { spyAdd.mockRestore(); spyRemove.mockRestore(); }
 });
+it('tells a browser that can share the gesture instead of listening in on it', () => {
+  function BrowserHarness() {
+    const containerRef = React.useRef<HTMLDivElement>(null);
+    hook = usePullToRefresh({ enabled: true, isRefreshing: false, onRefresh: refresh, containerRef });
+    return <div ref={containerRef} data-browser-surface><div data-content /></div>;
+  }
+  vi.stubGlobal('CSS', { supports: () => true });
+  const listen = vi.spyOn(HTMLElement.prototype, 'addEventListener');
+  try {
+    act(() => root.render(<BrowserHarness />));
+    act(() => vi.advanceTimersByTime(1));
+    const surface = node.querySelector<HTMLElement>('[data-browser-surface]')!;
+    expect(surface.style.touchAction).toBe('pan-x pan-down pinch-zoom');
+    expect(listen.mock.calls.some(([type]) => type === 'touchmove')).toBe(false);
+    node.scrollTop = 400;
+    act(() => { node.dispatchEvent(new Event('scroll')); });
+    expect(surface.style.touchAction).toBe('');
+    node.scrollTop = 0;
+    act(() => { node.dispatchEvent(new Event('scroll')); });
+    expect(surface.style.touchAction).toBe('pan-x pan-down pinch-zoom');
+  } finally { listen.mockRestore(); vi.unstubAllGlobals(); }
+});
 it('leaves player controls and scrolled nested panels alone', () => {
   pull(0, 180, node.querySelector('button')!); act(() => hook.handlers.onTouchEnd());
   const panel = node.querySelector('[data-panel]')!; panel.scrollTop = 20;
