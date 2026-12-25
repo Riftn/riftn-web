@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -113,7 +114,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
   const handleUse = (s: UserSkill) => { onUseSkill(s); onOpenChange(false); };
 
   const handleDelete = async (s: UserSkill) => {
-    if (!confirm(t('skills.deleteConfirm', { name: s.name }))) return;
+    if (!(await askConfirm(t('skills.deleteConfirm', { name: s.name }), { action: t('common.delete'), danger: true }))) return;
     try { await deleteSkill.mutateAsync(s.id); toast.success(t('skills.deleted')); }
     catch (e: any) { toast.error(e?.message || t('skills.failed')); }
   };

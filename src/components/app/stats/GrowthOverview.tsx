@@ -53,7 +53,7 @@ function useSeen<T extends Element>() {
 }
 
 /**
- * One open mission as its own raised card: theme icon tile, title, the
+ * One open mission: theme icon, title, the
  * percent, and the bar to the next rung. The whole ladder sits under it.
  * The figures always show their real value; only the bar moves.
  */
@@ -67,7 +67,6 @@ function MissionCard({ mission, order, label, period, formatDate }: {
   const { t } = useTranslation();
   const [card, seen] = useSeen<HTMLElement>();
   const title = t('statsGrowth.roadTo', { target: formatCount(mission.target), label });
-  const complete = mission.done || (mission.value != null && mission.value >= mission.target);
   const percent = Math.min(100, mission.percent ?? 0);
   const stage = mission.done
     ? t('statsGrowth.allDone')
@@ -76,55 +75,46 @@ function MissionCard({ mission, order, label, period, formatDate }: {
   const ink = '[html[data-theme=light]_&]:text-[#111114] [html[data-system-tone=light]_&]:text-[#111114]';
   return (
     <article ref={card} data-page-bento data-kit-section className="min-w-0 bg-zinc-900 border border-zinc-800 p-4">
-      <div data-mission-card className={cn(
-        'rounded-2xl border p-3',
-        'border-[color-mix(in_srgb,currentColor_12%,transparent)] bg-[color-mix(in_srgb,currentColor_6%,transparent)]',
-        complete && 'border-[color-mix(in_srgb,var(--tint-accent)_45%,transparent)]',
-      )}>
-        <div className="flex items-center gap-3">
-          <span aria-hidden className={cn(
-            'grid h-12 w-12 shrink-0 place-items-center rounded-xl',
-            'bg-[color-mix(in_srgb,currentColor_8%,transparent)]',
-          )}>
-            <ThemedIcon icon={MISSION_ICONS[mission.key] ?? 'stats'} alt="" className="h-7 w-7 object-contain" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-[15px] font-semibold leading-snug text-white">{title}</h3>
-            <p className="mt-0.5 text-xs leading-snug text-zinc-400 tabular-nums">{period} · {stage}</p>
-          </div>
-          {mission.value != null && (
-            <span className={cn('shrink-0 text-xl font-semibold tabular-nums text-[var(--tint-accent)]', ink)}>{percent}%</span>
-          )}
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center">
+          <ThemedIcon icon={MISSION_ICONS[mission.key] ?? 'stats'} alt="" className="h-8 w-8 object-contain" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[15px] font-semibold leading-snug text-white">{title}</h3>
+          <p className="mt-0.5 text-xs leading-snug text-zinc-400 tabular-nums">{period} · {stage}</p>
         </div>
-
-        {mission.value == null ? (
-          <p className="mt-3 text-sm text-zinc-400">{t('statsGrowth.unavailable')}</p>
-        ) : (
-          <>
-            <div role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={mission.target}
-              aria-valuenow={Math.min(mission.target, mission.value)} data-mission-bar
-              className={cn(
-                'mt-3 h-2 rounded-full text-[var(--tint-accent)] bg-[color-mix(in_srgb,currentColor_16%,transparent)]',
-                ink,
-              )}>
-              <div data-mission-fill className={cn(
-                'h-full rounded-full bg-current shadow-[0_0_10px_currentColor,0_0_2px_currentColor]',
-                '[html[data-theme=light]_&]:shadow-none [html[data-system-tone=light]_&]:shadow-none',
-              )} style={{ width: `${seen ? percent : 0}%`, '--mission-delay': `${order * 120}ms` } as CSSProperties}>
-                {/* Keyed on the count, so a live change glides and sweeps again. */}
-                {seen && percent > 0 && <span key={mission.value} aria-hidden data-mission-sweep />}
-              </div>
-            </div>
-            <div className="mt-2 flex items-baseline justify-between gap-3 text-xs tabular-nums">
-              <span className="text-zinc-300">
-                {mission.remaining ? t('statsGrowth.toGo', { remaining: formatCount(mission.remaining) }) : t('statsGrowth.targetMet')}
-              </span>
-              <span className="shrink-0 font-semibold text-white">{formatCount(mission.value)} / {formatCount(mission.target)}</span>
-            </div>
-            {!mission.done && <MissionCountdown mission={mission.key} />}
-          </>
+        {mission.value != null && (
+          <span className={cn('shrink-0 text-xl font-semibold tabular-nums text-[var(--tint-accent)]', ink)}>{percent}%</span>
         )}
       </div>
+
+      {mission.value == null ? (
+        <p className="mt-3 text-sm text-zinc-400">{t('statsGrowth.unavailable')}</p>
+      ) : (
+        <>
+          <div role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={mission.target}
+            aria-valuenow={Math.min(mission.target, mission.value)} data-mission-bar
+            className={cn(
+              'mt-3 h-2 rounded-full text-[var(--tint-accent)] bg-[color-mix(in_srgb,currentColor_16%,transparent)]',
+              ink,
+            )}>
+            <div data-mission-fill className={cn(
+              'h-full rounded-full bg-current shadow-[0_0_10px_currentColor,0_0_2px_currentColor]',
+              '[html[data-theme=light]_&]:shadow-none [html[data-system-tone=light]_&]:shadow-none',
+            )} style={{ width: `${seen ? percent : 0}%`, '--mission-delay': `${order * 120}ms` } as CSSProperties}>
+              {/* Keyed on the count, so a live change glides and sweeps again. */}
+              {seen && percent > 0 && <span key={mission.value} aria-hidden data-mission-sweep />}
+            </div>
+          </div>
+          <div className="mt-2 flex items-baseline justify-between gap-3 text-xs tabular-nums">
+            <span className="text-zinc-300">
+              {mission.remaining ? t('statsGrowth.toGo', { remaining: formatCount(mission.remaining) }) : t('statsGrowth.targetMet')}
+            </span>
+            <span className="shrink-0 font-semibold text-white">{formatCount(mission.value)} / {formatCount(mission.target)}</span>
+          </div>
+          {!mission.done && <MissionCountdown mission={mission.key} />}
+        </>
+      )}
 
       {mission.best && (
         <p className="mt-2 text-[11px] text-zinc-500">

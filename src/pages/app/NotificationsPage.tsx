@@ -2696,6 +2696,8 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     }
   };
 
+  const creatorTips = useCreatorTipPrefs(pageWalletAddress);
+
   // Hooks must run unconditionally on every render. This page stays mounted in
   // the background even while signed out (PersistentPageCache never unmounts
   // it), so an early return before this point used to skip the two hooks above
@@ -2754,7 +2756,6 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       <Settings className="size-5 text-white" />
     </button>
   );
-  const creatorTips = useCreatorTipPrefs(pageWalletAddress);
   // The same rows as Settings > Notifications.
   const settingsBody = (
     <div className="space-y-4">

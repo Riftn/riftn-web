@@ -200,7 +200,6 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
             <AppState
               icon="accounts"
               title={_copy("copy.883a9f47c79e", { defaultValue: "No pending requests" })}
-              description={_copy("copy.64554f876be0", { defaultValue: "Follow requests will appear here." })}
               size="drawer"
             />
           ) : (
@@ -213,7 +212,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               return (
                 <div
                   key={requestId}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-white/5 backdrop-blur-md border border-white/10"
+                  className="flex items-center gap-3 rounded-[10px] px-2 py-2"
                 >
                   <button
                     {...personMenu(request.username, request.address)} onClick={() => handleNavigateToProfile(request)}

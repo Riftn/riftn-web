@@ -13,6 +13,7 @@ vi.mock('react-i18next', async (original) => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: ME }) }));
 vi.mock('@/lib/api/dehub', () => ({ apiCall: vi.fn(), getAccountInfo: vi.fn() }));
+vi.mock('@/lib/vote-signature', () => ({ signVote: async () => ({ signature: '0x1', signedAt: 'now' }) }));
 vi.mock('@/lib/ai-invoke', () => ({ dehubAuthHeaders: () => ({}) }));
 vi.mock('@/hooks/use-dehub-profile', () => ({ mapUserToProfile: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => {

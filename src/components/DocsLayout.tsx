@@ -231,9 +231,6 @@ const getMenuItems = (t: (key: string) => string) => [{
     }, {
       title: t('nav.tokenStake'),
       path: '/docs/token/stake'
-    }, {
-      title: t('nav.tokenBridge'),
-      path: '/docs/token/bridge'
     }]
   }, {
     title: t('nav.advertising'),

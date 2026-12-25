@@ -63,10 +63,12 @@ export function RadioStage({ station, onNext }: { station: RadioStation; onNext?
             {logo ? <img src={logo} alt={station.name} onError={() => setLogoFailed(true)} /> : <Radio className="h-12 w-12 text-white/70" />}
           </div>
           <div data-radio-stage-title>
-            <span data-radio-stage-air data-live={onAir || undefined}>
-              <span aria-hidden="true" />
-              {onAir ? _copy('music.onAir', { defaultValue: 'On air' }) : _copy('music.liveRadio', { defaultValue: 'Live radio' })}
-            </span>
+            {onAir && (
+              <span data-radio-stage-air data-live>
+                <span aria-hidden="true" />
+                {_copy('music.onAir', { defaultValue: 'On air' })}
+              </span>
+            )}
             <h3>{station.name}</h3>
             {facts && <p data-radio-stage-facts>{facts}</p>}
           </div>

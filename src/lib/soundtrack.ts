@@ -23,6 +23,13 @@ export function parseSoundtrackTag(description?: string | null): { soundtrackUrl
   };
 }
 
+/** The words a post was written with, without its song tag ([soundtrack:…]). */
+export function stripSoundtrackTag(text: string): string {
+  // The API cuts long descriptions short, often inside the tag's song link,
+  // so an unclosed tag at the end goes too.
+  return text.replace(/\[soundtrack:[^\]]*(?:\]|$)/g, '').trim();
+}
+
 export function buildSoundtrackTag(sound: { tokenId: string; title: string; creator: string; url?: string }): string {
   const path = sound.url?.startsWith(CDN_BASE) ? sound.url.slice(CDN_BASE.length) : sound.url;
   // Encode delimiters in metadata, leaving the optional URL as a single tail field.

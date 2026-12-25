@@ -62,6 +62,13 @@ describe('height of a post before it is drawn on a phone', () => {
     expect(off(image('low.jpg', { description: 'One line', repostCount: 1 }), 433)).toBeLessThan(6);
   });
 
+  it('knows an article by its cover and its button, not by its words', () => {
+    const article = post('', { title: 'How the reef was mapped', articleBody: 'Long read', articleImageUrl: 'https://cdn/x/reef.jpg' });
+    expect(off(article, 425.5)).toBeLessThan(6);
+    vi.stubGlobal('innerWidth', 360);
+    expect(off(article, 405)).toBeLessThan(6);
+  });
+
   it('stops at the same line as the caption, and leaves room for its button', () => {
     expect(off(post('word '.repeat(200)), 320)).toBeLessThan(6);
     expect(estimatePhoneRow(post('word '.repeat(200)))).toBe(estimatePhoneRow(post('word '.repeat(900))));

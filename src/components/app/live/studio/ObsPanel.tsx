@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Check, Copy, RefreshCw } from 'lucide-react';
+import { askConfirm } from '@/lib/ask';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageSection } from '@/components/app/page-kit/PageKit';
@@ -69,8 +70,8 @@ export function ObsPanel({ token, renderIn, obsConnected, selectedWidgetId, onRe
     onError: () => toast.error(t('liveStudio.obs.rotateFailed')),
   });
 
-  const confirmRotate = () => {
-    if (window.confirm(t('liveStudio.obs.rotateConfirm'))) rotate.mutate();
+  const confirmRotate = async () => {
+    if (await askConfirm(t('liveStudio.obs.rotateConfirm'), { action: t('liveStudio.obs.rotate'), danger: true })) rotate.mutate();
   };
 
   return (

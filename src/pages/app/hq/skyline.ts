@@ -30,7 +30,7 @@ function plan(compact: boolean) {
 }
 
 const GROUND = -46;
-function towers(blocks: Block[]) {
+function towers(blocks: Block[], snowy: boolean) {
   const box = new T.BoxGeometry(1, 1, 1), look = new Float32Array(blocks.length * 4), pose = new T.Object3D();
   const material = new T.ShaderMaterial({
     uniforms: { party: show.party, beat: show.beat, swing: show.swing, one: show.one, two: show.two, act: show.act },
@@ -49,7 +49,7 @@ function towers(blocks: Block[]) {
         float kind = seeds.y, warm = step(.42, fract(seeds.x * 7.13));
         vec3 eye = normalize(cameraPosition - spot); float glance = pow(clamp(1. - abs(dot(eye, face)), 0., 1.), 3.);
         vec3 colour = vec3(.0035, .0085, .0125) + vec3(.012, .045, .06) * glance;
-        if (face.y > .5) { colour = vec3(.004, .009, .013); }
+        if (face.y > .5) { colour = ${snowy ? 'vec3(.15, .20, .27)' : 'vec3(.004, .009, .013)'}; }
         else {
           // Windows in rows. Offices light up in runs, and a floor here and there is dark.
           vec2 pane = vec2(mix(.46, .74, fract(seeds.x * 3.7)), mix(.78, 1.02, fract(seeds.x * 5.1))), grid = wall / pane, wide = max(fwidth(grid), vec2(1e-4)), cell = floor(grid), at = fract(grid);
@@ -186,8 +186,8 @@ function lights(blocks: Block[], compact: boolean) {
 }
 
 /** Everything outside the glass: the sky, the city to the horizon, real towers close by that move past each other as you walk, and lights between them. */
-export function skyline(scene: T.Scene, photo: T.Texture, compact: boolean) {
-  const night = heavens(compact), blocks = plan(compact), near = towers(blocks), moving = lights(blocks, compact);
+export function skyline(scene: T.Scene, photo: T.Texture, compact: boolean, snowy = false) {
+  const night = heavens(compact), blocks = plan(compact), near = towers(blocks, snowy), moving = lights(blocks, compact);
   photo.wrapS = T.MirroredRepeatWrapping; photo.repeat.set(4, 1); photo.offset.x = 0.5;
   const paper = new T.MeshBasicMaterial({ map: photo, side: T.BackSide, transparent: true, depthWrite: false, alphaMap: fade() });
   cityJoins(paper);

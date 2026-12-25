@@ -87,3 +87,13 @@ it('discards partial sheets and waits for the full stylesheet on a failed part',
   links()[0].dispatchEvent(new Event('load'));
   await done;
 });
+
+it('switches the first-frame copy off once every sheet applies, and keeps it when one is missing', () => {
+  const retire = new Function('document', activateStyles + 'return retire;');
+  for (const [sheets, media] of [[[{}, {}], 'not all'], [[{}, null], ''], [[], '']] as const) {
+    const doc = document.implementation.createHTMLDocument();
+    doc.head.innerHTML = '<style data-critical></style>';
+    retire(doc)(sheets.map(sheet => ({ sheet })));
+    expect(doc.querySelector<HTMLStyleElement>('[data-critical]')!.media).toBe(media);
+  }
+});

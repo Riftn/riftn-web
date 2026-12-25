@@ -66,7 +66,6 @@ const CommunityGuidelines = lazy(() => import("./docs/CommunityGuidelines"));
 const Contact = lazy(() => import("./docs/Contact"));
 const PrivacyPolicy = lazy(() => import("./docs/PrivacyPolicy"));
 const TokenStake = lazy(() => import("./docs/TokenStake"));
-const TokenBridge = lazy(() => import("./docs/TokenBridge"));
 const Roadmap = lazy(() => import("./docs/Roadmap"));
 const Blog = lazy(() => import("./docs/Blog"));
 const BlogPost = lazy(() => import("./docs/BlogPost"));
@@ -150,7 +149,7 @@ export default function DocsSurface() {
             <Route path="/docs/token/where-to-buy" element={wrap(TokenWhereToBuy)} />
             <Route path="/docs/token/governance" element={wrap(TokenGovernance)} />
             <Route path="/docs/token/stake" element={wrap(TokenStake)} />
-            <Route path="/docs/token/bridge" element={wrap(TokenBridge)} />
+            <Route path="/docs/token/bridge" element={<Navigate to="/docs/token/overview" replace />} />
             {/* Consolidated into the dApp guide. Slugs stay alive and land on
                 the matching section so existing links and search results work. */}
             <Route path="/docs/depin" element={<Navigate to="/docs/dapps#depin" replace />} />

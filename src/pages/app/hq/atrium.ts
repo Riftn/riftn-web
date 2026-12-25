@@ -6,7 +6,7 @@ import { station } from './station';
 import { turned } from './screens';
 import { airy, bake, block, matte, painted, polish as reflect, put, surface } from './kit';
 
-export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
+export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean, snowy=false) {
   sky.anisotropy=16;
   const iron=0x202841, chrome=0xc4cad3, white=0xf6f8ff;
   // Just over white: a clean tube with a thin halo, not a wash of light.
@@ -64,7 +64,7 @@ export function fitOut(scene:T.Scene, sky:T.Texture, compact:boolean) {
   const ground=new T.Mesh(plane,new T.MeshStandardMaterial({map:polish.map,metalness:.2,roughness:.62,emissiveMap:polish.map,emissive:0x888888}));
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   const gloss=reflect(15,18,.55,compact);scene.add(gloss.layer);
-  const view=skyline(scene,sky,compact);
+  const view=skyline(scene,sky,compact,snowy);
   const fittings=new T.Group();scene.add(fittings);
   station(fittings,{part,glow});
   const top=matte(0x1b2440,.3,.35), brew=matte(0x2a170d,.25);

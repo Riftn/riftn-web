@@ -82,6 +82,8 @@
  * frame names, or a game could farm profiles by asking.
  */
 
+import { translateCopy } from '@/i18n/copy';
+import { askConfirm } from '@/lib/ask';
 import { useEffect, useRef, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DEHUB_API_BASE } from '@/lib/api/dehub/core';
@@ -637,22 +639,22 @@ async function tradeSummary(side: string, token: string, amountIn: bigint, chain
   const symbol = await readContract<string>(token, erc20MetaInterface, 'symbol', [], chainId as ChainId)
     .then((v) => String(v).slice(0, 16))
     .catch(() => `${token.slice(0, 6)}…${token.slice(-4)}`);
-  if (side === 'buy') return `Buy ${symbol} with ${formatEther(amountIn)} ETH on ${where}?`;
+  if (side === 'buy') return translateCopy('games.spend.tradeBuyAsk', { defaultValue: 'Buy {{symbol}} with {{amount}} ETH on {{chain}}?', symbol, amount: formatEther(amountIn), chain: where });
   const decimals = await readContract<bigint>(token, erc20MetaInterface, 'decimals', [], chainId as ChainId)
     .then(Number)
     .catch(() => 18);
-  return `Sell ${formatUnits(amountIn, decimals)} ${symbol} for ETH on ${where}?`;
+  return translateCopy('games.spend.tradeSellAsk', { defaultValue: 'Sell {{amount}} {{symbol}} for ETH on {{chain}}?', amount: formatUnits(amountIn, decimals), symbol, chain: where });
 }
 
-const confirmInBrowser = (summary: string) =>
-  typeof window !== 'undefined' && typeof window.confirm === 'function' ? window.confirm(summary) : false;
+const askInHost = (summary: string) =>
+  askConfirm(summary, { action: translateCopy('common.confirm', { defaultValue: 'Confirm' }) });
 
 async function relayTrade(
   to: MessageEventSource | null,
   data: GameHostMessage,
   address: string | null | undefined,
   currentAddress: () => string | null | undefined,
-  confirm: (summary: string) => boolean | Promise<boolean> = confirmInBrowser,
+  confirm: (summary: string) => boolean | Promise<boolean> = askInHost,
 ): Promise<void> {
   const key = typeof data.key === 'string' ? data.key.slice(0, 64) : '';
   const say = (ok: boolean, extra: Record<string, unknown> = {}) => {

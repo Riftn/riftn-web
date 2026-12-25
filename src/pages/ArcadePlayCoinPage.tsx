@@ -31,6 +31,7 @@ import {
 } from '@/lib/api/dehub/games';
 import { personName, personHandle } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { buildAvatarUrl } from '@/lib/media-url';
 
 const MAX_TAPS_PER_SECOND = 15;
 const SYNC_MS = 3000;
@@ -85,7 +86,7 @@ function PlayerAvatar({ player }: { player: GamePlayer }) {
   const name = nameOf(player);
   return (
     <Avatar className="h-7 w-7 shrink-0">
-      {player.avatarImageUrl ? <AvatarImage src={player.avatarImageUrl} alt="" /> : null}
+      {player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
       <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-200">{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
   );
@@ -393,7 +394,7 @@ function CoinGame({ symbol, wallet, data, onSignIn }: { symbol: string; wallet: 
               ))}
             </ol>
           ) : (
-            <p className="text-xs text-zinc-400">{t('games.playcoins.holdersEmpty', { defaultValue: 'Nobody holds any yet. Be the first.' })}</p>
+            <p className="text-xs text-zinc-400">{t('games.playcoins.holdersEmpty', { defaultValue: 'Nobody holds any yet.' })}</p>
           )}
         </Section>
       </div>
@@ -460,7 +461,7 @@ export default function ArcadePlayCoinPage() {
           <CoinGame key={`${symbol}-${wallet ?? 'guest'}`} symbol={symbol} wallet={wallet} data={data} onSignIn={() => void connect()} />
         )}
 
-        <p data-keep-dark className="mt-4 rounded-xl bg-white/5 px-4 py-3 text-center text-xs leading-relaxed text-zinc-300 ring-1 ring-white/10">
+        <p className="mt-4 px-4 text-center text-xs leading-relaxed text-zinc-400">
           {t('games.playcoins.disclaimer', { defaultValue: 'PlayCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.' })}
         </p>
       </div>

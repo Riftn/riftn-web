@@ -636,6 +636,8 @@ function indexClassAttributeSelectorsPlugin() {
         const { collectClassNames, indexClassAttributeSelectors } = await import('./scripts/class-attr-selectors.mjs');
         // @ts-expect-error plain .mjs build script, no types
         const { wrapThemeGatedRules } = await import('./scripts/theme-gated-rules.mjs');
+        // @ts-expect-error plain .mjs build script, no types
+        const { indexIsSelectors } = await import('./scripts/index-is-selectors.mjs');
         const sheets = [];
         for (const asset of Object.values(bundle)) {
           if (asset.type !== 'asset' || !asset.fileName.endsWith('.css') || asset.source == null) continue;
@@ -647,12 +649,17 @@ function indexClassAttributeSelectorsPlugin() {
         let added = 0;
         let gated = 0;
         let wrappers = 0;
+        let listed = 0;
         for (const sheet of sheets) {
           const changed: { conditions: number } = indexClassAttributeSelectors(sheet.root, names);
           // Rules for a look that is not in use: src/lib/theme-gated-styles.ts
           // switches these wrappers off until <html> asks for that look.
           const wrapped: { rules: number; wrappers: number } = wrapThemeGatedRules(sheet.root, postcss);
-          if (!changed.conditions && !wrapped.rules) continue;
+          // `:is(.a, .b)` on the styled element, written out so it is only
+          // tried on elements that can match. See scripts/index-is-selectors.mjs.
+          const written: { rules: number } = indexIsSelectors(sheet.root);
+          listed += written.rules;
+          if (!changed.conditions && !wrapped.rules && !written.rules) continue;
           const out = sheet.root.toString();
           conditions += changed.conditions;
           gated += wrapped.rules;
@@ -660,7 +667,7 @@ function indexClassAttributeSelectorsPlugin() {
           added += out.length - sheet.css.length;
           sheet.asset.source = out;
         }
-        if (conditions || gated) console.log(`[index-class-attribute-selectors] ${conditions} conditions, ${gated} theme rules in ${wrappers} wrappers, ${Math.round(added / 1024)} KB`);
+        if (conditions || gated || listed) console.log(`[index-class-attribute-selectors] ${conditions} conditions, ${listed} lists, ${gated} theme rules in ${wrappers} wrappers, ${Math.round(added / 1024)} KB`);
       },
     },
   };
@@ -733,7 +740,7 @@ function inlineCriticalCssPlugin() {
             'if(s.feedLoading!=="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=h;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
             'window.__mainCss=function(prepare){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=h;l.setAttribute("data-main-css","");',
             'if(prepare){l.media="not all";l.fetchPriority="high";}',
-            'p=new Promise(function(r){l.onload=l.onerror=r;}).then(function(){if(prepare)return activate([l],prepare);});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);return p;};}',
+            'p=new Promise(function(r){l.onload=l.onerror=r;}).then(function(){if(prepare)return activate([l],prepare);retire([l]);});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);return p;};}',
             `else{d.write('<link rel="stylesheet" crossorigin href="'+h+'">');}})();</script>`,
             `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`,
           ].join('');

@@ -14,7 +14,6 @@ import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, KitButton, PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import Share from '@/components/ui/cut-icons/share';
 import { useAuth } from '@/contexts/AuthContext';
-import { formatCount } from '@/lib/format-count';
 import { DEFAULT_RULES, useFileAppeal, useModerationOverview, type ModerationOverview } from '@/lib/moderation';
 import {
   ModerationTabBody,
@@ -28,32 +27,6 @@ const OG_IMAGE = 'https://riftn.com/og/moderation.jpg';
 const TABS: ModerationTab[] = ['appeals', 'posts', 'chat', 'banned'];
 
 const CHIP_STYLE = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' };
-
-function Counts({ counts, onPick }: { counts?: ModerationOverview['counts']; onPick: (t: ModerationTab) => void }) {
-  const { tx } = useModerationCopy();
-  const cells: { tab: ModerationTab; label: string; value?: number }[] = [
-    { tab: 'appeals', label: tx('countAppeals'), value: counts?.openAppeals },
-    { tab: 'posts', label: tx('countPosts'), value: counts?.posts },
-    { tab: 'chat', label: tx('countChat'), value: counts?.chat },
-    { tab: 'banned', label: tx('countBanned'), value: counts?.banned },
-  ];
-  return (
-    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" data-moderation-counts>
-      {cells.map((c) => (
-        <button
-          key={c.tab}
-          type="button"
-          onClick={() => onPick(c.tab)}
-          className="rounded-[10px] px-3 py-2 text-left"
-          style={CHIP_STYLE}
-        >
-          <span className="block text-[18px] font-bold leading-tight text-white">{c.value == null ? '–' : formatCount(c.value)}</span>
-          <span className="mt-0.5 block truncate text-[12px] leading-tight opacity-75">{c.label}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
 
 /** Shown only to a banned visitor: their reason and the appeal box. */
 function YourBan({ overview }: { overview: ModerationOverview }) {
@@ -194,7 +167,6 @@ export default function ModerationPage() {
         <PageSection>
           <h1 className="sr-only">{tx('heading')}</h1>
           <p className="text-[14px] leading-snug opacity-80">{tx('intro')}</p>
-          <Counts counts={overview.data?.counts} onPick={setTab} />
         </PageSection>
 
         {overview.data?.me?.isBanned ? <YourBan overview={overview.data} /> : null}

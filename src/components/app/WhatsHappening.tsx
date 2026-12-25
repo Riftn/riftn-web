@@ -391,7 +391,7 @@ export const WhatsHappening = memo(function WhatsHappening({ showCountrySelector
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center flex-1 text-center">
-              <p className="text-zinc-400 text-xs mb-3">{_copy("copy.6b0a0a83ec5c", { defaultValue: "No one live right now. Be the first!" })}</p>
+              <p className="text-zinc-400 text-xs mb-3">{_copy("copy.6b0a0a83ec5c", { defaultValue: "No one live right now." })}</p>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => openStagesModal('create')}

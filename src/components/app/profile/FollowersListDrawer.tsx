@@ -1057,10 +1057,10 @@ export function FollowersListDrawer({
       return { icon: 'accounts' as const, kind: 'empty' as const, title: t('network.noFiltered', 'No one here'), description: tab === 'following' ? t('network.noNotFollowingBack', 'Everyone you follow follows you back.') : t('network.noNotFollowedBack', 'You follow back everyone who follows you.') };
     }
     if (tab === 'friends') {
-      return { icon: 'accounts' as const, kind: 'empty' as const, title: t('network.noFriends', 'No friends yet'), description: t('network.noFriendsDesc', 'When you and someone follow each other, they show up here.') };
+      return { icon: 'accounts' as const, kind: 'empty' as const, title: t('network.noFriends', 'No friends yet') };
     }
     return tab === 'followers'
-      ? { icon: 'accounts' as const, kind: 'empty' as const, title: t('follow.noFollowersYet'), description: t('follow.followersAppearHere') }
+      ? { icon: 'accounts' as const, kind: 'empty' as const, title: t('follow.noFollowersYet') }
       : { icon: 'accounts' as const, kind: 'empty' as const, title: t('follow.notFollowingAnyone'), description: t('follow.followToSeeThem') };
   };
 

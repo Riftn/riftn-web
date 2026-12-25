@@ -19,7 +19,7 @@ function add(scene: T.Object3D, shape: T.BufferGeometry, material: T.Material) {
   return mesh;
 }
 /** The right-hand half of the dome, from the floor up to the top. Wide enough that no frame reaches the glass at the back. */
-const dome: [x: number, y: number][] = [[7.2, 0], [8.1, 1.5], [8.1, 4.1], [7.35, 6.3], [5.3, 8.1], [2.1, 9]];
+export const dome: [x: number, y: number][] = [[7.2, 0], [8.1, 1.5], [8.1, 4.1], [7.35, 6.3], [5.3, 8.1], [2.1, 9]];
 const [[foot], [sill]] = dome, [crown, roof] = dome[dome.length - 1];
 /** Where the roof is above a point this far from the middle. */
 export const ceiling = (x: number) => {

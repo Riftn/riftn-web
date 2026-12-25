@@ -129,7 +129,7 @@ function GameBootReadout({ game, ready, fault }: { game: ArcadeGame; ready: bool
       {fault ? <p className="max-w-sm px-8 text-center text-xs text-amber-400">{fault}</p> : null}
       {game.controls?.length ? (
         <div data-game-controls className="max-w-sm px-8 text-center">
-          <p className="text-[11px] font-semibold tracking-[0.25em] text-zinc-500">{_copy("copy.799c26913574", { defaultValue: "Controls" })}</p>
+          <p className="text-xs font-semibold text-zinc-500">{_copy("copy.799c26913574", { defaultValue: "Controls" })}</p>
           <ul className="mt-2 space-y-1 text-xs leading-relaxed text-zinc-400">
             {game.controls.map((line) => <li key={line}>{line}</li>)}
           </ul>
@@ -429,7 +429,7 @@ export default function ArcadeGamePage() {
 
       {!cap.ok ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 px-8 text-center">
-          {cap.reason ? <p className="text-[11px] font-semibold tracking-[0.25em] text-amber-400">{cap.reason}</p> : null}
+          {cap.reason ? <p className="text-xs font-semibold text-amber-400">{cap.reason}</p> : null}
           <p className="text-lg font-semibold text-white">
             {cap.canTry
               ? _copy('arcade.slowTitle', { defaultValue: '{{game}} may run slowly here', game: game.title })
@@ -532,7 +532,7 @@ export default function ArcadeGamePage() {
       {run.result ? (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/80 p-4">
           <div className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
-            <p className="text-[11px] font-semibold tracking-[0.25em] text-zinc-500">{_copy("copy.469890fc30d7", { defaultValue: "RUN OVER" })}</p>
+            <p className="text-xs font-semibold text-zinc-500">{_copy('arcade.runOver', { defaultValue: 'Run over' })}</p>
             <p className="mt-1 text-lg font-semibold text-white">
               {formatProgress(run.result.progress)}{_copy("copy.b17b8cb7bcca", { defaultValue: " down the street" })}</p>
             <p className="mt-0.5 text-xs text-zinc-400">

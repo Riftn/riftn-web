@@ -11,7 +11,7 @@ import { useLaunchpadTrades } from '@/hooks/use-launchpad-trades';
 import { TradePanel } from '@/components/app/launchpad/TradePanel';
 import { BondingCurveProgress } from '@/components/app/launchpad/BondingCurveProgress';
 import { FeeBreakdown } from '@/components/app/launchpad/FeeBreakdown';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { PersonName } from '@/components/app/person/PersonName';
 import { usePersonName } from '@/hooks/use-person-name';
 
@@ -45,16 +45,10 @@ export default function LaunchpadCoinPage() {
 
   if (isLoading) return <div className="p-6 text-white/60">{t('launchpad.loading')}</div>;
   if (isError) return (
-    <div className="p-6 pt-16 text-center text-white/60">
-      <ThemedIcon icon="search" alt="" className="w-16 h-16 object-contain mx-auto mb-3 opacity-75" />
-      {t('launchpad.coinLoadFailed')} <button onClick={() => refetch()} className="text-white underline">{t('launchpad.retry')}</button>
-    </div>
+    <PageEmpty icon="search" title={t('launchpad.coinLoadFailed')} action={<KitButton onClick={() => refetch()}>{t('launchpad.retry')}</KitButton>} />
   );
   if (!token) return (
-    <div className="p-6 pt-16 text-center text-white/60">
-      <ThemedIcon icon="search" alt="" className="w-16 h-16 object-contain mx-auto mb-3 opacity-75" />
-      {t('launchpad.coinNotFound')}
-    </div>
+    <PageEmpty icon="search" title={t('launchpad.coinNotFound')} />
   );
 
   const target = Number(token.graduation_target_usd) || 42000;

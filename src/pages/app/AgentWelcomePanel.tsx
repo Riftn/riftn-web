@@ -40,7 +40,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
   const id = `welcome-${agent.address}`;
   const textChanged = text.trim() !== (agent.text || '').trim();
 
-  return <section className="mb-4 space-y-3 rounded-xl border border-white/10 p-3" aria-labelledby={id} data-agent-welcome>
+  return <section className="mb-4 space-y-3 border-t border-white/10 pt-3" aria-labelledby={id} data-agent-welcome>
     <h3 id={id} className="font-medium">{t('agents.welcome.title')}</h3>
     <label className="flex items-center justify-between gap-3 text-sm">
       <span>{t('agents.welcome.follow')}</span>
@@ -61,10 +61,10 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
     <div className="flex items-center justify-between gap-3 text-sm">
       <span>{t('agents.welcome.perDay')}</span>
       <div className="flex items-center gap-2" role="group" aria-label={t('agents.welcome.perDay')}>
-        <button type="button" className="h-8 w-8 rounded-full border border-white/20 disabled:opacity-40" aria-label={t('agents.welcome.fewer')}
+        <button type="button" className="h-8 w-8 rounded-lg border border-white/20 disabled:opacity-40" aria-label={t('agents.welcome.fewer')}
           disabled={save.isPending || perDay <= 1} onClick={() => save.mutate({ perDay: perDay - 1 })}>−</button>
         <span className="min-w-6 text-center tabular-nums" aria-live="polite">{perDay}</span>
-        <button type="button" className="h-8 w-8 rounded-full border border-white/20 disabled:opacity-40" aria-label={t('agents.welcome.more')}
+        <button type="button" className="h-8 w-8 rounded-lg border border-white/20 disabled:opacity-40" aria-label={t('agents.welcome.more')}
           disabled={save.isPending || perDay >= max} onClick={() => save.mutate({ perDay: perDay + 1 })}>+</button>
       </div>
     </div>

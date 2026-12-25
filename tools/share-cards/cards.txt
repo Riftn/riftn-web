@@ -12,7 +12,6 @@ apps | Apps inside Riftn | Games and tools anyone can build and open | apps | fo
 arcade | Free games. No download. | Shooters, chess, puzzles and more in your browser | arcade | gamepad
 assistant | Ask it anything | Chat, make pictures and get things done on Riftn | assistant | sparkle
 blog | News and guides | What we shipped, and how to use it | blog | megaphone
-bridge | Move tokens across chains | Between Base and BNB Chain | bridge | chain
 build | Build Riftn by talking to it | Post an idea. Vote on others. Watch it ship. | build | thumbs-up
 builder | Describe an app. Get an app. | Make it in chat and share the link | builder | pickaxe
 buy | Buy tokens | Pay with crypto, straight to your balance | buy | card
@@ -47,7 +46,6 @@ docs-security | Security at Riftn | Audits, and how to report a problem | docs/s
 docs-team | Meet the team | The people building Riftn | docs/team | handshake
 docs-terms-of-service | Terms of service | The rules for accounts and posting | docs/terms-of-service | shield
 docs-terms | Legal disclaimer | The risks and conditions to know about | docs/terms | shield
-docs-token-bridge | The legacy bridge | For older tokens on Base and BNB Chain | docs/token/bridge | chain
 docs-token-economics | Token supply | How many there are and who holds them | docs/token/economics | chart-pie
 docs-token-governance | How voting works | Proposals, vote weight and what passes | docs/token/governance | handshake
 docs-token-overview | Tokens, explained | What your balance can do on Riftn | docs/token/overview | vault

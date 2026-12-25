@@ -5,8 +5,9 @@ import { crest } from './mark';
 import recorded from './moves.json';
 import { CHEST, frame, HEAD, HIPS, joints, NECK, places, Pose, reach, set, sides, spin, SPINE } from './skeleton';
 import { made, type Made } from './routines';
+import { extras, garment, type Jumper } from './jumpers';
 
-type Look = { coat: string; trim: string; shoe: string; glow: string };
+type Look = { coat: string; trim: string; shoe: string; glow: string; jumper?: Jumper };
 type Recorded = keyof typeof recorded;
 export type Move = Recorded | Made;
 export const dances: Move[] = ['samba', 'patch', 'twist', 'macarena', 'charleston', 'spin', 'dive', 'pogo', 'floss', 'robot', 'wave', 'pump', 'shuffle', 'disco'];
@@ -100,7 +101,7 @@ function panic(pose: Pose, time: number, seed: number) {
 }
 
 /** A figure with a full skeleton, fingers included. It types, grooves, dances, walks and waves. */
-export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
+export function person({ coat, trim, shoe, glow, jumper }: Look, seed = 0) {
   const root = new T.Group();
   const bones = frame.map(([name, , x, y, z]) => { const bone = new T.Bone(); bone.name = name; bone.position.set(x, y, z); return bone; });
   bones.forEach((bone, i) => (i ? bones[frame[i][1]] : root).add(bone));
@@ -128,14 +129,16 @@ export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
     parts.set(material, [...parts.get(material) ?? [], flat]);
   };
   const turned = (profile: [number, number][], depth: number) => new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), 28).scale(1, 1, depth);
-  wear(bones[HIPS], turned([[0, -0.1], [0.12, -0.1], [0.172, -0.06], [0.18, 0], [0.168, 0.05], [0.13, 0.07], [0, 0.07]], 0.72), cloth);
+  wear(bones[HIPS], turned([[0, -0.1], [0.12, -0.1], [0.172, -0.06], [0.18, 0], [0.168, 0.05], [0.13, 0.07], [0, 0.07]], 0.72), jumper ? dark : cloth);
   // A ribbed waist lets the body bend.
   for (let i = 0; i < 4; i++) wear(bones[SPINE], new T.TorusGeometry(0.128 + i * 0.005, 0.021, 10, 28).rotateX(Math.PI / 2).scale(1, 1, 0.72), dark, 0, -0.005 + i * 0.033, 0);
   wear(bones[CHEST], turned([[0, -0.07], [0.13, -0.07], [0.163, -0.045], [0.176, 0.02], [0.198, 0.14], [0.194, 0.22], [0.15, 0.285], [0.075, 0.315], [0, 0.32]], 0.7), cloth);
-  wear(bones[CHEST], block(0.026, 0.2, 0.012, 0.005), dark, 0, 0.06, 0.13, -0.06);
+  if (!jumper) wear(bones[CHEST], block(0.026, 0.2, 0.012, 0.005), dark, 0, 0.06, 0.13, -0.06);
   // The Riftn mark on the left of the chest, where a uniform has it. Dark on a pale coat so it always shows.
   const { r, g, b } = new T.Color(coat);
-  wear(bones[CHEST], crest(), r * 0.21 + g * 0.72 + b * 0.07 > 0.4 ? dark : light, 0.084, 0.182, 0.1325, -0.02, 0.36);
+  // With a jumper on it moves to the sleeve, clear of the knitting.
+  if (jumper) wear(bones[sides[0].upper], crest().scale(0.9, 0.9, 1), light, 0.0725, -0.07, 0, 0, Math.PI / 2);
+  else wear(bones[CHEST], crest(), r * 0.21 + g * 0.72 + b * 0.07 > 0.4 ? dark : light, 0.084, 0.182, 0.1325, -0.02, 0.36);
   wear(bones[NECK], turned([[0, -0.01], [0.082, 0], [0.084, 0.05], [0.062, 0.085], [0, 0.09]], 0.95), dark);
   wear(bones[HEAD], new T.SphereGeometry(0.128, 48, 32).scale(0.92, 1.14, 1), head, 0, 0.13, 0.01);
   wear(bones[HEAD], new T.TorusGeometry(0.132, 0.013, 8, 32, Math.PI), dark, 0, 0.13, -0.005);
@@ -154,6 +157,11 @@ export function person({ coat, trim, shoe, glow }: Look, seed = 0) {
       wear(tip, new T.CapsuleGeometry(thick * 0.92, k === 4 ? 0.02 : 0.03, 4, 10), shell, 0, -0.015, 0);
     });
   });
+  if (jumper) {
+    const { shape, material } = garment(jumper);
+    parts.set(material, [shape]);
+    extras(jumper, (joint, own, finish, ...place) => wear(bones[joint], own, finish, ...place));
+  }
   const skeleton = new T.Skeleton(bones);
   for (const [material, shapes] of parts) {
     const mesh = new T.SkinnedMesh(mergeGeometries(shapes), material);

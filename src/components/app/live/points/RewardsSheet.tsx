@@ -9,6 +9,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import {
@@ -86,7 +87,9 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
           </div>
 
           {loadingRewards ? (
-            <Loader2 className="mx-auto h-5 w-5 animate-spin text-zinc-400" />
+            <div className="grid grid-cols-2 gap-2" aria-busy>
+              {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[84px] rounded-xl" />)}
+            </div>
           ) : rewards.length === 0 ? (
             <p className="py-4 text-center text-sm text-zinc-400">{t('livePoints.noRewards')}</p>
           ) : (

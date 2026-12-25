@@ -58,14 +58,6 @@ export function useVideoFullscreen(
   }, []);
   // Restore before React removes its children, including on route changes.
   useLayoutEffect(() => () => { cancelPending(); restoreInline(); }, [cancelPending, restoreInline]);
-  // A gated or loading stream can mount its video after the first render, so
-  // the element is re-read each render, but the listeners are only re-bound
-  // when it actually changes: rebinding five listeners on every render of a
-  // 4,000-line card (timeupdate, hover, progress) was steady churn while playing.
-  const [videoEl, setVideoEl] = useState<HTMLVideoElement | null>(null);
-  useLayoutEffect(() => {
-    if (videoRef.current !== videoEl) setVideoEl(videoRef.current);
-  });
   useEffect(() => {
     const onFullscreenChange = () => {
       const active = document.fullscreenElement || (document as any).webkitFullscreenElement;
@@ -74,9 +66,6 @@ export function useVideoFullscreen(
       if (!own) restoreInline();
       setIsFullscreen(own);
     };
-    const video = videoEl;
-    const onIOSFullscreen = () => { cancelPending(); setIsFullscreen(true); };
-    const onIOSExit = () => { cancelPending(); restoreInline(); setIsFullscreen(false); };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && simulated.current) {
         cancelPending(); restoreInline(); setIsFullscreen(false);
@@ -85,16 +74,32 @@ export function useVideoFullscreen(
     document.addEventListener('fullscreenchange', onFullscreenChange);
     document.addEventListener('webkitfullscreenchange', onFullscreenChange);
     document.addEventListener('keydown', onKeyDown);
-    video?.addEventListener('webkitbeginfullscreen', onIOSFullscreen);
-    video?.addEventListener('webkitendfullscreen', onIOSExit);
     return () => {
       document.removeEventListener('fullscreenchange', onFullscreenChange);
       document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
       document.removeEventListener('keydown', onKeyDown);
-      video?.removeEventListener('webkitbeginfullscreen', onIOSFullscreen);
-      video?.removeEventListener('webkitendfullscreen', onIOSExit);
     };
-  }, [videoEl, containerRef, videoRef, cancelPending, restoreInline]);
+  }, [containerRef, videoRef, cancelPending, restoreInline]);
+  // A gated or loading stream can mount its video after the first render, so
+  // the element is re-read each render, but its listeners only move when it
+  // actually changes. A ref holds it: state drew the 4,000-line card again.
+  const bound = useRef<{ video: HTMLVideoElement; release: () => void } | null>(null);
+  useLayoutEffect(() => {
+    const video = videoRef.current;
+    if (bound.current?.video === video || (!bound.current && !video)) return;
+    bound.current?.release();
+    bound.current = null;
+    if (!video) return;
+    const onIOSFullscreen = () => { cancelPending(); setIsFullscreen(true); };
+    const onIOSExit = () => { cancelPending(); restoreInline(); setIsFullscreen(false); };
+    video.addEventListener('webkitbeginfullscreen', onIOSFullscreen);
+    video.addEventListener('webkitendfullscreen', onIOSExit);
+    bound.current = { video, release: () => {
+      video.removeEventListener('webkitbeginfullscreen', onIOSFullscreen);
+      video.removeEventListener('webkitendfullscreen', onIOSExit);
+    } };
+  });
+  useLayoutEffect(() => () => { bound.current?.release(); bound.current = null; }, []);
   const toggleFullscreen = useCallback(() => {
     const video = videoRef.current as any;
     const container = containerRef.current as any;

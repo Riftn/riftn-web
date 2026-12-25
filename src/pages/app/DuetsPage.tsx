@@ -84,7 +84,7 @@ export default function DuetsPage() {
       {duets.isLoading ? <DeHubPageLoader /> : items.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-10 text-center text-zinc-400">
           <Columns2 className="h-8 w-8" />
-          <p>{t('duet.empty', 'No duets yet. Open the video’s options and choose Remix → Duet to make the first one.')}</p>
+          <p>{t('duet.empty', 'No duets yet.')}</p>
         </div>
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">

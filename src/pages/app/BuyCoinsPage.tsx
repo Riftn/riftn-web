@@ -22,14 +22,13 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { isLightChoice } from '@/lib/theme-light';
 import { cn } from '@/lib/utils';
 import { AuthGate } from '@/components/app/AuthGate';
-import { BadgeIcon } from '@/components/app/BadgeIcon';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { ShimmerHoverEffect } from '@/components/ui/shimmer-hover-effect';
 import { AppState } from '@/components/app/AppState';
 import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
 import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getDPayPrice, getDPayPriceByChain, getAvailableTokens, getAvailableGasTokens, getTokenAvailableSupply, createCheckoutSession, getDPaySessionStatus, getAllDPayTransactions, getDPayTotal, getBadgeDiscount, type DPayToken } from '@/lib/api/dpay';
+import { getDPayPrice, getDPayPriceByChain, getAvailableTokens, getAvailableGasTokens, getTokenAvailableSupply, createCheckoutSession, getDPaySessionStatus, getAllDPayTransactions, getDPayTotal, type DPayToken } from '@/lib/api/dpay';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { SEOHead } from '@/components/SEOHead';
 import { format } from 'date-fns';
@@ -44,7 +43,7 @@ import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 
 import { formatCount } from '@/lib/format-count';
 const PRESET_AMOUNTS = [0.5, 10, 25, 50, 100, 500];
-const MIN_DHB_PURCHASE_USD = 0.5;
+const MIN_DHB_PURCHASE_USD = 1;
 
 // BNB is off the gateway entirely — its float sits at zero, so buying there
 // only 406s. Base is the only chain with real supply and gas, so it's the
@@ -198,16 +197,6 @@ function BuyCoinsCheckout() {
     staleTime: 2 * 60 * 1000,
     refetchInterval: isBuyRouteActive ? 5 * 60 * 1000 : false,
   });
-
-  // The buyer's staking-badge discount, resolved server-side so the quote
-  // here and the price the sale settles at are the same number.
-  const { data: badgeDiscount } = useQuery({
-    queryKey: ['dpay', 'badge-discount'],
-    queryFn: getBadgeDiscount,
-    enabled: isAuthenticated,
-    staleTime: 60 * 1000,
-  });
-  const discountRate = badgeDiscount?.rate ?? 0;
 
   // Fetch chain-specific price
   const { data: chainPriceData, isLoading: priceLoading } = useQuery({
@@ -394,13 +383,8 @@ function BuyCoinsCheckout() {
   const effectiveAmount = customAmount ? Number(customAmount) : selectedAmount;
   const rawPrice = priceData?.price || 0;
   // Peg DHB price at $0.001 for fiat gateway
-  const listPrice = symbol === 'DHB' ? 0.001 : rawPrice;
-  // Badge holders buy below list, so the quote has to be struck at their
-  // price — the gateway prices the delivery the same way.
-  const tokenPrice = listPrice * (1 - discountRate);
+  const tokenPrice = symbol === 'DHB' ? 0.001 : rawPrice;
   const estimatedTokens = tokenPrice > 0 ? effectiveAmount / tokenPrice : 0;
-  const tokensWithoutDiscount = listPrice > 0 ? effectiveAmount / listPrice : 0;
-  const bonusTokens = estimatedTokens - tokensWithoutDiscount;
   const isPending = checkoutMutation.isPending;
   // The quote is the fallback for a session whose row was never seen.
   const shareAmount = purchasedTokens ?? Math.floor(estimatedTokens);
@@ -566,22 +550,6 @@ function BuyCoinsCheckout() {
               </p>
             )}
           </div>
-
-          {/* Badge holder discount */}
-          {discountRate > 0 && (
-            <div className="flex items-center justify-between border-t border-white/5 pt-3">
-              <span className="text-zinc-400 flex items-center gap-2">
-                <BadgeIcon badgeBalance={badgeDiscount?.badgeBalance} className="w-5 h-5" />
-                {t('buyCoins.badgeDiscount', {
-                  tier: badgeDiscount?.tier ?? '',
-                  percent: Math.round(discountRate * 100),
-                })}
-              </span>
-              <span className="text-emerald-400 font-semibold">
-                +{bonusTokens.toLocaleString(undefined, { maximumFractionDigits: 0 })} <DhbCoin label={t('buyCoins.tokensUnit')} />
-              </span>
-            </div>
-          )}
 
           {/* Available Supply */}
           {(DHB_SALES_PAUSED || (availableSupply !== undefined && availableSupply !== Infinity && availableSupply > 0)) && (
@@ -790,7 +758,7 @@ function BuyCoinsCheckout() {
               <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
             </div>
           ) : purchaseHistory.length === 0 ? (
-            <AppState icon="command" title={_copy("copy.1daf8129262e", { defaultValue: "No purchases yet" })} description={_copy("copy.750bc5e25631", { defaultValue: "Completed coin purchases will appear here." })} size="section" />
+            <AppState icon="command" title={_copy("copy.1daf8129262e", { defaultValue: "No purchases yet" })} size="section" />
           ) : (() => {
             const isSearching = txSearch.trim().length > 0;
             const filtered = isSearching

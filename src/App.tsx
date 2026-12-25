@@ -3,6 +3,7 @@ import MaintenanceGate from '@/components/MaintenanceGate';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { DownloadDockMount } from "@/components/app/downloads/DownloadDockMount";
+import { AskHost } from "@/components/app/ask/AskHost";
 import { PostReader } from '@/components/app/PostReader';
 import { OfflineConnectionToast } from "@/components/OfflineConnectionToast";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -1157,7 +1158,7 @@ function OpenApp() {
               <Route path="friends" element={<HeldPage><FriendsPage /></HeldPage>} />
               <Route path="earnings" element={<HeldPage><EarningsPage /></HeldPage>} />
               <Route path="fraction-earnings" element={<HeldPage><FractionEarningsPage /></HeldPage>} />
-              <Route path="bridge" element={null} />
+              <Route path="bridge" element={<Navigate to="/buy" replace />} />
               <Route path="top-100" element={null} />
               <Route path="jobs" element={null} />
               <Route path="glossary" element={null} />
@@ -1349,7 +1350,7 @@ function OpenApp() {
             {/* The Christmas Jackpot: one entry, one winner, provably fair draw. */}
             <Route path="/christmasjackpot" element={<HeldPage><JackpotPage /></HeldPage>} />
             <Route path="/music/binary-metal" element={<HeldPage><BinaryMetalPage /></HeldPage>} />
-            <Route path="/bridge" element={null} />
+            <Route path="/bridge" element={<Navigate to="/buy" replace />} />
             <Route path="/agents" element={null} />
             <Route path="/assistant" element={null} />
             <Route path="/top-100" element={null} />
@@ -1445,7 +1446,9 @@ const App = () => (
          * BrowserRouter is now OUTSIDE WalletProviders so the hero route (/)
          * can render immediately without waiting for the ~1.5 MB wallet chunk.
          */}
-        <BrowserRouter>
+        {/* No transitions: a page switch drawn in the background starts over on
+            every small update, which held Back up for seconds on busy phones. */}
+        <BrowserRouter useTransitions={false}>
           {/* Publishes the router's navigate() to lib/client-navigate, so post
               bodies can route without hand-rolling a history push. */}
           <ClientNavigateBridge />
@@ -1454,6 +1457,8 @@ const App = () => (
           <Sonner />
           {/* Video download progress; loads on the first download. */}
           <DownloadDockMount />
+          {/* Asks "are you sure" for the whole site; loads on the first question. */}
+          <AskHost />
           <OfflineConnectionToast />
           {/* Watches /version.json for a newer deploy; renders nothing itself. */}
           <Suspense fallback={null}><NewVersionToast /></Suspense>

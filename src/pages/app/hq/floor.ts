@@ -9,10 +9,14 @@ export const desks = [
 /** The high table by the door where the team has lunch. */
 export const table = { x: 4, z: 7.1, reach: 0.98 };
 
+/** Things that stand here for a while, and how close you can get to them. */
+export const standing: { x: number; z: number; reach: number }[] = [];
+
 export function walkable(x: number, z: number) {
   return Math.abs(x) < 6.25 && Math.abs(z) < 8.6 &&
     !(Math.abs(x)>5.98 && [-7.95,-.22,5.05].some(plant=>Math.abs(z-plant)<.59)) &&
     Math.hypot(x - table.x, z - table.z) > table.reach &&
+    standing.every(one => Math.hypot(x - one.x, z - one.z) > one.reach) &&
     desks.every(d => z > d.z + 1.02 || z < d.z - 1.16 || Math.abs(x - d.x) > 1.68);
 }
 

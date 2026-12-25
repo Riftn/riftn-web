@@ -1,5 +1,8 @@
 // Cast, change or withdraw a vote on a governance proposal.
 //
+// Every vote carries the voter's wallet signature over the proposal and the
+// side picked (`_shared/vote-signature.ts`), kept beside the vote.
+//
 // Two things used to be taken from the caller and are now taken from the
 // server: who is voting, and how much their vote is worth.
 //
@@ -17,10 +20,12 @@
 //
 // A multiple choice proposal (one with `options`) takes `optionIndex` instead
 // of a side: the answer picked, 0-based. It is stored as a vote_type 1 row
-// with that index, and picking the same answer again withdraws it.
+// with that index. `voteType` 0 takes a vote back. What is signed is exactly
+// what happens, so the server never turns a vote into a withdrawal.
 
 import { handleCorsPreflight, jsonResponse, guardPaidEndpoint, serviceClient } from "../_shared/auth.ts";
 import { resolveVoteWeight } from "../_shared/badge-weight.ts";
+import { proveVote } from "../_shared/vote-signature.ts";
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -34,7 +39,7 @@ Deno.serve(async (req) => {
   if (!auth.ok) return auth.response;
   const wallet = auth.wallet;
 
-  let body: { proposalId?: unknown; voteType?: unknown; optionIndex?: unknown };
+  let body: { proposalId?: unknown; voteType?: unknown; optionIndex?: unknown; signature?: unknown; signedAt?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -86,21 +91,15 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "This proposal is a yes or no vote." }, 400);
   }
 
-  // Clicking the side you already voted for withdraws the vote. That toggle is
-  // decided here, against the stored row, rather than from the client's idea
-  // of its own current vote — which is a render behind and, when it was wrong,
-  // turned a withdrawal into a re-vote.
-  const { data: existing } = await supabase
-    .from("governance_votes")
-    .select(options ? "vote_type, option_index" : "vote_type")
-    .eq("proposal_id", proposalId)
-    .eq("wallet_address", wallet)
-    .maybeSingle();
-
-  const withdrawing = options
-    ? voteType === 0 || optionIndex === null
-      || (existing as { option_index?: number | null } | null)?.option_index === optionIndex
-    : voteType === 0 || existing?.vote_type === voteType;
+  const withdrawing = voteType === 0;
+  const proven = await proveVote(body, {
+    board: "governance",
+    proposalId,
+    voteType: withdrawing ? 0 : options ? 1 : voteType as 1 | -1,
+    optionIndex: withdrawing ? null : optionIndex as number | null,
+    wallet,
+  });
+  if (!proven.ok) return jsonResponse({ error: proven.error, code: proven.code }, proven.status);
 
   if (withdrawing) {
     const { error } = await supabase
@@ -135,6 +134,7 @@ Deno.serve(async (req) => {
         vote_type: options ? 1 : voteType,
         vote_weight: weight,
         badge_name: badgeName,
+        ...proven.proof,
         // Only on multiple choice rows, so yes/no votes never touch the column.
         ...(options ? { option_index: optionIndex } : {}),
       },

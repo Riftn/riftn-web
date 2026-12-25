@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
-import { rateLimitByIp } from "../_shared/auth.ts";
+import { rateLimitByIp, requireDeHubAuth } from "../_shared/auth.ts";
 import { aiChat } from "../_shared/ai-chat.ts";
 
 const corsHeaders = {
@@ -21,6 +21,9 @@ serve(async (req) => {
 
   const limited = await rateLimitByIp(req, 'community-admin-chat', { limit: 20, windowMs: 60 * 60 * 1000 });
   if (limited) return limited;
+
+  const auth = await requireDeHubAuth(req);
+  if (!auth.ok) return auth.response;
 
   try {
     const { communityId, prompt, askerName } = await req.json();
@@ -52,10 +55,24 @@ serve(async (req) => {
       .eq("id", communityId)
       .maybeSingle();
 
+    // Only an active member gets an answer: it is written from the chat's own
+    // recent messages.
+    const { data: isMember, error: memberErr } = await admin.rpc("community_is_active_member", {
+      _community_id: communityId,
+      _wallet: auth.wallet,
+    });
+    if (memberErr) throw memberErr;
+    if (!isMember) {
+      return new Response(JSON.stringify({ error: "Join this community to ask the AI Admin." }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Fetch recent chat history for context
     const { data: recent } = await admin
       .from("community_chat_messages")
-      .select("display_name, username, content, message_type, created_at")
+      .select("wallet_address, display_name, username, content, message_type, created_at")
       .eq("community_id", communityId)
       .order("created_at", { ascending: false })
       .limit(15);
@@ -65,7 +82,7 @@ serve(async (req) => {
     // calls here second, so that line has to be there: recent, and not yet
     // answered. Without it this endpoint would post under the admin's name
     // for anyone who called it, in any community, with nothing in the chat
-    // to show who asked.
+    // to show who asked. It has to be the caller's own line.
     const wanted = prompt.trim();
     const cutoff = Date.now() - 3 * 60_000;
     let answeredSince = false;
@@ -76,6 +93,7 @@ serve(async (req) => {
       if (Date.parse(m.created_at) < cutoff) break;
       if (m.message_type === "admin_response") { answeredSince = true; continue; }
       if (m.message_type !== "text") continue;
+      if (String(m.wallet_address ?? "").toLowerCase() !== auth.wallet) continue;
       const asked = /^\/admin\b\s*(.*)$/is.exec(String(m.content ?? "").trim());
       if (!asked) continue;
       if (asked[1].trim() === wanted) { question = m; break; }

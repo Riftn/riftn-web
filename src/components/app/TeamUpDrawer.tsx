@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useDeferredValue, useEffect, useState } from 'react';
@@ -382,8 +383,8 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => {
-                          if (!window.confirm(t('superpowers.teamUp.removeBody', { name: accountName(member), team: team.name }))) return;
+                        onClick={async () => {
+                          if (!(await askConfirm(t('superpowers.teamUp.removeBody', { name: accountName(member), team: team.name }), { action: t('common.remove'), danger: true }))) return;
                           remove.mutate(
                             { teamId: team.id, address: member.address },
                             { onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.removeFailed'))) },
@@ -403,8 +404,8 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
               type="button"
               variant="outline"
               disabled={busy}
-              onClick={() => {
-                if (!window.confirm(t('superpowers.teamUp.leaveBody', { name: team.name }))) return;
+              onClick={async () => {
+                if (!(await askConfirm(t('superpowers.teamUp.leaveBody', { name: team.name }), { action: t('superpowers.teamUp.leave'), danger: true }))) return;
                 leave.mutate(undefined, {
                   onSuccess: () => toast.success(t('superpowers.teamUp.left')),
                   onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.leaveFailed'))),
@@ -420,8 +421,8 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                 variant="outline"
                 disabled={busy}
                 data-team-up-delete
-                onClick={() => {
-                  if (!window.confirm(t('superpowers.teamUp.deleteBody', { name: team.name }))) return;
+                onClick={async () => {
+                  if (!(await askConfirm(t('superpowers.teamUp.deleteBody', { name: team.name }), { action: t('superpowers.teamUp.deleteTeam'), danger: true }))) return;
                   disband.mutate(team.id, {
                     onSuccess: () => toast.success(t('superpowers.teamUp.deleted')),
                     onError: error => toast.error(errorMessage(error, t('superpowers.teamUp.deleteFailed'))),

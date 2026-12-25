@@ -13,8 +13,8 @@
     "File pickers, sliders, colours, booleans and internal diagnostic fixtures"
   ],
   "verificationLimit": "This is a source ownership inventory, not a claim that every field has been exercised on a physical device.",
-  "inputFileCount": 233,
-  "persistedFieldCount": 416,
+  "inputFileCount": 232,
+  "persistedFieldCount": 414,
   "inputs": [
     {
       "file": "src/components/LanguageSelector.tsx",
@@ -3304,22 +3304,6 @@
           "line": 163,
           "value": "searchQuery",
           "label": "{t('bookmarks.searchPlaceholder')}"
-        }
-      ],
-      "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
-    },
-    {
-      "file": "src/pages/app/BridgePage.tsx",
-      "inputs": [
-        {
-          "line": 261,
-          "value": "amount",
-          "label": "\"0\""
-        },
-        {
-          "line": 421,
-          "value": "search",
-          "label": "\"Search by address, tx hash, chain...\""
         }
       ],
       "owner": "Selected persisted fields below, controlled parent state, or existing composer/project store"
@@ -6800,22 +6784,6 @@
       "setter": "setSearchQuery",
       "owner": "useSurfaceDraft",
       "declaration": "const [searchQuery, setSearchQuery] = useSurfaceDraft(\"pages/app/BookmarksPage.tsx:searchQuery\", '');"
-    },
-    {
-      "file": "src/pages/app/BridgePage.tsx",
-      "line": 74,
-      "field": "amount",
-      "setter": "setAmount",
-      "owner": "useSurfaceDraft",
-      "declaration": "const [amount, setAmount] = useSurfaceDraft(\"pages/app/BridgePage.tsx:amount\", '');"
-    },
-    {
-      "file": "src/pages/app/BridgePage.tsx",
-      "line": 381,
-      "field": "search",
-      "setter": "setSearch",
-      "owner": "useSurfaceDraft",
-      "declaration": "const [search, setSearch] = useSurfaceDraft(\"pages/app/BridgePage.tsx:search\", '');"
     },
     {
       "file": "src/pages/app/BuilderPage.tsx",

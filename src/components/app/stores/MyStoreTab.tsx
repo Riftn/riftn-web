@@ -1,6 +1,7 @@
 import { StoreImport } from "./StoreImport";
 import { PrintShopEntry } from "./PrintShopDrawer";
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askConfirm } from '@/lib/ask';
 import { EntityCover } from '@/components/app/covers/EntityCover';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -239,8 +240,8 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
                     <DropdownMenuItem onClick={() => handleArchive(l.id)}>
                       <Archive className="w-4 h-4 mr-2" /> {t('stores.archive')}
                     </DropdownMenuItem>
-                    <DropdownMenuItem disabled={updateListing.isPending} onClick={() => {
-                      if (!window.confirm(t('stores.confirmRemoveListing', { defaultValue: 'Remove “{{title}}” from your store?', title: l.title }))) return;
+                    <DropdownMenuItem disabled={updateListing.isPending} onClick={async () => {
+                      if (!(await askConfirm(t('stores.confirmRemoveListing', { defaultValue: 'Remove “{{title}}” from your store?', title: l.title }), { action: t('common.remove'), danger: true }))) return;
                       updateListing.mutate({ id: l.id, status: 'deleted' }, {
                         onSuccess: () => toast.success(t('stores.listingRemoved', { defaultValue: 'Listing removed.' })),
                         onError: () => toast.error(t('common.tryAgain')),

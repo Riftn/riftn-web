@@ -309,41 +309,6 @@ export async function getTokenAvailableSupply(tokenSymbol: string, chainId?: num
   }
 }
 
-/**
- * The signed-in buyer's staking-badge discount on the gateway.
- *
- * Served rather than derived. The badge balance the UI renders from is
- * deliberately optimistic — `useSelfBadge` takes the higher of the server's
- * figure and a live wallet read, so it can promote a tier the gateway has
- * not seen yet — and quoting a discount the checkout would not honour is
- * worse than quoting none. A failure here means list price, never a blocked
- * purchase.
- */
-export async function getBadgeDiscount(): Promise<{ tier: string | null; rate: number; badgeBalance: number }> {
-  const none = { tier: null, rate: 0, badgeBalance: 0 };
-  const token = getAuthToken();
-  if (!token) return none;
-
-  try {
-    const response = await fetch(`${DEHUB_API_BASE}/api/dpay/discount`, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) return none;
-
-    const data = await response.json();
-    const rate = Number(data?.rate);
-    if (!Number.isFinite(rate) || rate <= 0) return none;
-
-    return {
-      tier: typeof data?.tier === 'string' ? data.tier : null,
-      rate: Math.min(rate, 0.3),
-      badgeBalance: Number(data?.badgeBalance) || 0,
-    };
-  } catch {
-    return none;
-  }
-}
 
 /**
  * The gateway refuses a checkout when its own gas float on the buying chain
