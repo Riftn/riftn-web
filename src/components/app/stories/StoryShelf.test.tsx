@@ -340,6 +340,9 @@ it('puts live TV after everything else and before the replays, with who is watch
     const tile = () => view.container.querySelector('[data-activity="tv"]');
     expect(tile()).toHaveTextContent('Botflix TV');
     expect(tile()).toHaveTextContent('1.2K watching');
+    // Always on, so watching it never takes its ring away.
+    act(() => markActivityViewed(['tv:ch-1']));
+    expect(tile()).toHaveAttribute('data-seen', 'false');
     prefs.tv = { id: 'ch-1', name: 'Botflix TV', streamUrl: 'https://x/tv.m3u8', watching: null };
     view.rerender(<StoryShelf />);
     expect(tile()).not.toHaveTextContent('watching');
