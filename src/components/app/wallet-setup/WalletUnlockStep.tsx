@@ -226,9 +226,9 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       setError(
         hasPasswordWrap
           ? willOfferEnrolHere
-            ? _copy("copy.4229e23cc94b", { defaultValue: "{{value1}} Unlock with your wallet password below — we'll offer to set biometrics up on this device right after.", value1: message })
+            ? _copy("copy.4229e23cc94b", { defaultValue: "{{value1}} Unlock with your wallet password below. We'll offer to set biometrics up on this device right after.", value1: message })
             : _copy("copy.9373bd6d5c3a", { defaultValue: "{{value1}} Use your wallet password instead.", value1: message })
-          : _copy("copy.8c8a27f7d316", { defaultValue: "{{value1}} This wallet has no password yet — sign in on a device where biometrics work and add one from Settings → Account Security.", value1: message }),
+          : _copy("copy.8c8a27f7d316", { defaultValue: "{{value1}} This wallet has no password yet. Sign in on a device where biometrics work and add one from Settings → Account Security.", value1: message }),
       );
     } finally {
       setBusy(false);
@@ -242,7 +242,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       const current = wallet ?? await loadWallet();
       if (!wallet) setWallet(current);
       if (!current.payload) {
-        throw new Error(_copy("copy.5c5ddf5f50cd", { defaultValue: "This wallet has no password — unlock it with biometrics instead." }));
+        throw new Error(_copy("copy.5c5ddf5f50cd", { defaultValue: "This wallet has no password. Unlock it with biometrics instead." }));
       }
       const secret = await decryptString(current.payload, password);
       const derived = deriveFromSecret(secret);
@@ -303,7 +303,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         return;
       }
       if (assessment.breached === true) {
-        reject(_copy("copy.200c70fe2782", { defaultValue: "This password has appeared in a data breach — choose a different one" }));
+        reject(_copy("copy.200c70fe2782", { defaultValue: "This password has appeared in a data breach. Choose a different one" }));
         return;
       }
       if (!assessment.acceptable) {
@@ -316,7 +316,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       await assertWalletAddress(derived.ethAddress, current.ethAddress);
       const encrypted = await encryptString(derived.secret, password);
       await saveWallet(userId, current.ethAddress, encrypted);
-      toast.success(_copy("copy.22f7e9ec9eec", { defaultValue: "Password backup saved — your wallet now opens on any device" }));
+      toast.success(_copy("copy.22f7e9ec9eec", { defaultValue: "Password backup saved. Your wallet now opens on any device" }));
     } catch (err) {
       reject(err instanceof Error ? err.message : _copy("copy.40e6805e54a0", { defaultValue: "Could not save the password backup" }));
       return;
@@ -377,7 +377,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         return;
       }
       if (assessment.breached === true) {
-        reject(_copy("copy.200c70fe2782", { defaultValue: "This password has appeared in a data breach — choose a different one" }));
+        reject(_copy("copy.200c70fe2782", { defaultValue: "This password has appeared in a data breach. Choose a different one" }));
         return;
       }
       if (!assessment.acceptable) {
@@ -409,7 +409,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     try {
       await enrollBiometricUnlock(userId, pendingSecret);
       clearBiometricOfferDecline(userId);
-      toast.success(_copy("copy.1df2dd1139a5", { defaultValue: "Biometric unlock is on — no password next time" }));
+      toast.success(_copy("copy.1df2dd1139a5", { defaultValue: "Biometric unlock is on. No password next time" }));
     } catch (err) {
       if (err instanceof PasskeyCancelledError) {
         setBusy(false);
@@ -563,7 +563,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         </div>
         <div className="space-y-2 text-center">
           <p className="text-white text-sm font-medium">{_copy("copy.4271bbbb4014", { defaultValue: "Skip the password next time?" })}</p>
-          <p className="text-white/50 text-xs leading-relaxed">{_copy("copy.3777e89c68c7", { defaultValue: "Unlock with your fingerprint or face on this device instead. Your wallet password keeps working — it stays your backup on devices that can’t do this. You can turn this on later from Settings → Account Security." })}</p>
+          <p className="text-white/50 text-xs leading-relaxed">{_copy("copy.3777e89c68c7", { defaultValue: "Unlock with your fingerprint or face on this device instead. Your wallet password keeps working. It stays your backup on devices that can’t do this. You can turn this on later from Settings → Account Security." })}</p>
         </div>
         <Button
           onClick={handleEnrollOffer}
@@ -655,7 +655,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
         </div>
         <div className="space-y-2 text-center">
           <p className="text-white text-sm font-medium">{_copy("copy.942e455132bc", { defaultValue: "Your wallet has no backup" })}</p>
-          <p className="text-white/50 text-xs leading-relaxed">{_copy("copy.0daefee695b7", { defaultValue: "It only opens with biometrics on this device — lose the device and nobody, including Riftn, can get you back in. A password fixes that and lets you sign in anywhere. Your fingerprint keeps working here." })}</p>
+          <p className="text-white/50 text-xs leading-relaxed">{_copy("copy.0daefee695b7", { defaultValue: "It only opens with biometrics on this device. Lose the device and nobody, including Riftn, can get you back in. A password fixes that and lets you sign in anywhere. Your fingerprint keeps working here." })}</p>
         </div>
         <form
           onSubmit={(e) => { e.preventDefault(); if (password && newConfirm && !busy) handleSetPassword(); }}
@@ -695,7 +695,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
           onClick={handleSkipSetPassword}
           disabled={busy}
           className="w-full text-center text-xs text-white/40 hover:text-white/70 transition-colors disabled:opacity-50"
-        >{_copy("copy.90946554ac0b", { defaultValue: "Not now — remind me later" })}</button>
+        >{_copy("copy.90946554ac0b", { defaultValue: "Not now, remind me later" })}</button>
       </div>
     );
   }
@@ -705,14 +705,14 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       <div className="space-y-4">
         <div className="flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-400/10 p-3 text-sm text-white">
           <AlertTriangle className="w-4 h-4 mt-0.5 text-red-400 shrink-0" />
-          <p>{_copy("copy.b1604c4aad7d", { defaultValue: "Your password was reset. This is your NEW recovery code — the old one no longer works. Save it somewhere safe." })}</p>
+          <p>{_copy("copy.b1604c4aad7d", { defaultValue: "Your password was reset. This is your NEW recovery code. The old one no longer works. Save it somewhere safe." })}</p>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white break-words select-all">
           {newRecoveryCode}
         </div>
         <Button
           variant="outline"
-          onClick={async () => { await copyThenClear(newRecoveryCode); toast.success(_copy("copy.941434ff423d", { defaultValue: "Recovery code copied — clipboard clears in 30s" })); }}
+          onClick={async () => { await copyThenClear(newRecoveryCode); toast.success(_copy("copy.941434ff423d", { defaultValue: "Recovery code copied. Clipboard clears in 30s" })); }}
           className="w-full h-12 bg-transparent hover:bg-white/5 text-white rounded-xl border-white/10"
         >
           <Copy className="w-4 h-4 mr-2" />{_copy("copy.335f0daa12b6", { defaultValue: " Copy recovery code" })}</Button>
@@ -803,7 +803,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       <div className="space-y-4">
         <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white">
           <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-          <p>{_copy("copy.02d29b369089", { defaultValue: "We couldn’t check how your wallet is protected on this device — the secure session here has expired, or the connection dropped. Your wallet is unaffected. Try again, or log out and sign back in on this device to refresh it." })}</p>
+          <p>{_copy("copy.02d29b369089", { defaultValue: "We couldn’t check how your wallet is protected on this device. The secure session here has expired, or the connection dropped. Your wallet is unaffected. Try again, or log out and sign back in on this device to refresh it." })}</p>
         </div>
         {error && <p className="text-sm text-red-400">{error}</p>}
         <Button
@@ -825,7 +825,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     if (isAuthenticated) {
       return (
         <div className="space-y-4">
-          <p className="text-white/60 text-sm leading-relaxed">{_copy("copy.f48e769ecbd8", { defaultValue: "You’re signed in to a wallet-based account via email — there’s no built-in wallet to unlock here. Connect the account’s wallet to use wallet features, or log out and sign back in with it." })}</p>
+          <p className="text-white/60 text-sm leading-relaxed">{_copy("copy.f48e769ecbd8", { defaultValue: "You’re signed in to a wallet-based account via email. There’s no built-in wallet to unlock here. Connect the account’s wallet to use wallet features, or log out and sign back in with it." })}</p>
           <Button
             onClick={() => { closeLoginModal(); requestSessionWalletConnect(); }}
             className="w-full h-12 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
@@ -838,7 +838,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     }
     return (
       <div className="space-y-4">
-        <p className="text-white/60 text-sm leading-relaxed">{_copy("copy.9175f4864d5e", { defaultValue: "This account signs in with its own wallet app — there’s no wallet password to enter. Go back and choose Connect Wallet to sign in." })}</p>
+        <p className="text-white/60 text-sm leading-relaxed">{_copy("copy.9175f4864d5e", { defaultValue: "This account signs in with its own wallet app. There’s no wallet password to enter. Go back and choose Connect Wallet to sign in." })}</p>
         {recoveryAndLogoutLinks}
       </div>
     );
@@ -854,9 +854,9 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
           <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
           <p>
             {seedIsPasskeyWrapped && wraps.length === 0
-              ? _copy("copy.2005886825d3", { defaultValue: "This wallet’s biometric unlock was set up in the Riftn mobile app. Open the app on that phone to use the wallet — or add a wallet password there, from its Settings, to unlock it here." })
+              ? _copy("copy.2005886825d3", { defaultValue: "This wallet’s biometric unlock was set up in the Riftn mobile app. Open the app on that phone to use the wallet, or add a wallet password there, from its Settings, to unlock it here." })
               : biometricEnrolledElsewhere
-                ? _copy("copy.dfc115c3ddca", { defaultValue: "This wallet unlocks with biometrics, which this browser doesn’t support. Open Riftn on the device you set it up on — or add a wallet password there, from Settings → Account Security." })
+                ? _copy("copy.dfc115c3ddca", { defaultValue: "This wallet unlocks with biometrics, which this browser doesn’t support. Open Riftn on the device you set it up on, or add a wallet password there, from Settings → Account Security." })
                 : _copy("copy.7a78d69bd927", { defaultValue: "This wallet unlocks with biometrics, but none are set up on this device. Open Riftn on the device you set it up on, or add a wallet password there from Settings → Account Security." })}
           </p>
         </div>
@@ -911,8 +911,8 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
           {someWrapReachableHere
             ? _copy("copy.392e06a714e1", { defaultValue: "Your passkey can answer from that device: when the passkey sheet opens, choose “use another device” and scan the QR code with it." })
             : allWrapsDeviceBound
-              ? _copy("copy.5f94fde59ced", { defaultValue: "That credential only works on the device it was made on — open Riftn there, or add a wallet password from its Settings → Account Security to unlock anywhere." })
-              : _copy("copy.ab55b7d985f8", { defaultValue: "On a different device, choose that device if your browser offers it — or open Settings → Account Security there to add a wallet password." })}
+              ? _copy("copy.5f94fde59ced", { defaultValue: "That credential only works on the device it was made on. Open Riftn there, or add a wallet password from its Settings → Account Security to unlock anywhere." })
+              : _copy("copy.ab55b7d985f8", { defaultValue: "On a different device, choose that device if your browser offers it, or open Settings → Account Security there to add a wallet password." })}
         </p>
       )}
 

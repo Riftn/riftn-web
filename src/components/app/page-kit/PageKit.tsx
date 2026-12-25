@@ -329,7 +329,7 @@ export function PageIsland({
     <div data-feed-nav-outer data-kit-island-outer className={cn('sticky top-11 lg:top-0 z-50', className)}>
       <div data-page-bento data-kit-island className="rounded-[22px] bg-zinc-900 px-3 pt-3 pb-2.5">
         <span data-nav-glass-backdrop aria-hidden="true" />
-        <div className="flex min-h-9 items-center gap-2.5">
+        <div data-kit-two-lines={subtitle ? '' : undefined} className="flex min-h-9 items-center gap-2.5">
           {showBack && (
             <button type="button" data-kit-square data-swipe-back onClick={handleBack} aria-label={_copy("copy.6aadac2f2b7a", { defaultValue: "Go back" })} className="-ml-0.5">
               <ArrowLeft className="h-[18px] w-[18px]" />

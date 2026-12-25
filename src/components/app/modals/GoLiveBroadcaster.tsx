@@ -416,7 +416,7 @@ const DROP_RECONNECT_EVERY_MS = 3_000;
 /** Turns the DOM's terse permission errors into something a creator can act on. */
 function describeMediaError(error: unknown): string {
   if (error instanceof WhipHttpError && isPathDeadError(error)) {
-    return 'Something on this network blocked the broadcast. Tap Go Live again — the retry takes a different route.';
+    return 'Something on this network blocked the broadcast. Tap Go Live again. The retry takes a different route.';
   }
   if (isNetworkShapedError(error)) {
     return 'Could not reach the streaming server. Check your connection or try again on another network (a VPN often helps).';
@@ -1890,7 +1890,7 @@ export function GoLiveBroadcaster({
                   setPhase('error');
                   setErrorMessage(
                     mediaDied
-                      ? 'This network blocked the video from leaving your device. Tap Go Live again — the retry takes a different route.'
+                      ? 'This network blocked the video from leaving your device. Tap Go Live again. The retry takes a different route.'
                       : detail || 'The broadcast connection failed.'
                   );
                   // Nothing left to try, so holding the camera, mic and wake
@@ -3200,8 +3200,8 @@ export function GoLiveBroadcaster({
           <SignalLow className="mt-px h-3.5 w-3.5 shrink-0" />
           <span>
             {health?.limitation === 'cpu'
-              ? _copy("copy.4315d2b20d81", { defaultValue: "This device cannot encode the video fast enough — viewers are seeing a frozen picture. Closing other apps will help." })
-              : _copy("copy.e39f372d587a", { defaultValue: "Your upload has dropped — viewers are seeing a frozen picture even though your preview looks fine. Moving closer to the router or switching networks will help." })}
+              ? _copy("copy.4315d2b20d81", { defaultValue: "This device cannot encode the video fast enough. Viewers are seeing a frozen picture. Closing other apps will help." })
+              : _copy("copy.e39f372d587a", { defaultValue: "Your upload has dropped. Viewers are seeing a frozen picture even though your preview looks fine. Moving closer to the router or switching networks will help." })}
             {health ? ` (${health.fps} fps · ${health.videoKbps} kbps)` : ''}
           </span>
         </div>
@@ -3386,7 +3386,7 @@ export function GoLiveBroadcaster({
         onClose={() => setTool(null)}
         playClip={playClip}
         stopClip={stopInjectedSound}
-        errorMessage="Could not play that — your microphone feed is not running"
+        errorMessage="Could not play that. Your microphone feed is not running"
       />
       </div>
       </div>

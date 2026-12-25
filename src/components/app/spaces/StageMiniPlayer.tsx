@@ -145,7 +145,7 @@ export function StageMiniPlayer() {
               title={
                 screenShare.isLocal
                   ? _copy("copy.f1513000c91e", { defaultValue: "You're sharing your screen" })
-                  : _copy("copy.3e7ecd406fb4", { defaultValue: "A screen is being shared — expand to watch" })
+                  : _copy("copy.3e7ecd406fb4", { defaultValue: "A screen is being shared. Expand to watch" })
               }
             >
               <ScreenShare className="w-3 h-3" />

@@ -101,6 +101,8 @@ export interface ArcadeGame {
   action: string;
   /** Card art: a real capture from the game, not marketing material. */
   art: string;
+  /** The art already carries the game's name, so the card does not print it again. */
+  artTitled?: boolean;
   /**
    * Optional looping clip for the card, with `art` as its poster. A video
    * rather than a GIF: the God's Eye capture was a 6.2 MB GIF, the same loop
@@ -570,6 +572,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     get description() { return _translateCopy("copy.7242e3ca17b3", { defaultValue: "A first-person shooter that ships no art at all: every mesh, texture, weapon and sound is generated in JavaScript on your machine while the level loads." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
     art: '/arcade/riftoff.webp',
+    artTitled: true,
     // Read off the engine's own default bindings, not written from memory.
     get controls() {
       return [
@@ -624,7 +627,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     slug: 'jungle-trail',
     get title() { return _translateCopy("copy.b4c84bb16148", { defaultValue: "Jungle Trail" }); },
     get tagline() { return _translateCopy("copy.31d619c4fc45", { defaultValue: "Walk a rainforest that is built the moment you arrive." }); },
-    get description() { return _translateCopy("copy.96b3207d2940", { defaultValue: "A first-person walk through a procedurally generated rainforest — a hundred thousand plants, weather and a day cycle, all grown on your machine as you arrive." }); },
+    get description() { return _translateCopy("copy.96b3207d2940", { defaultValue: "A first-person walk through a procedurally generated rainforest: a hundred thousand plants, weather and a day cycle, all grown on your machine as you arrive." }); },
     get action() { return _translateCopy("copy.9596e412512f", { defaultValue: "Walk in" }); },
     art: '/arcade/jungle-trail.webp',
     get artAlt() { return _translateCopy("copy.38d4c602d69c", { defaultValue: "A path through dense procedurally generated rainforest canopy in Jungle Trail" }); },

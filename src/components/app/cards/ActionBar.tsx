@@ -1390,8 +1390,8 @@ export function ActionBar({
           className={cn(THUMB_BUTTON_CLASS, compact && COMPACT_BUTTON_CLASS)}
           aria-label={
             myPositiveReaction || (reactionsEnabled && myNegativeReaction)
-              ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}} — hold to change your reaction", value1: reactionLabel((myPositiveReaction ?? myNegativeReaction)!) })
-              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}} — hold to react", value1: reactionLabel(showHeart ? "love" : resolveLeadReaction(localReactionCounts, myReaction) ?? "like") })
+              ? _copy("copy.a3156ed263d2", { defaultValue: "{{value1}}: hold to change your reaction", value1: reactionLabel((myPositiveReaction ?? myNegativeReaction)!) })
+              : _copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}}: hold to react", value1: reactionLabel(showHeart ? "love" : resolveLeadReaction(localReactionCounts, myReaction) ?? "like") })
           }
           aria-haspopup={reactionsEnabled ? 'menu' : undefined}
           aria-expanded={reactionsEnabled ? likeTray.open : undefined}

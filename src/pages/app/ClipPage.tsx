@@ -87,7 +87,7 @@ export default function ClipPage() {
         <video
           src={clip.video_url}
           poster={clip.poster_url ?? undefined}
-          className="mx-auto aspect-[9/16] max-h-[70vh] w-full rounded-xl bg-black object-contain"
+          className="mx-auto aspect-[9/16] max-h-[70vh] w-full rounded-xl bg-black object-cover"
           playsInline
           autoPlay
           muted

@@ -10,10 +10,12 @@ import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { FilesSheet } from '@/components/app/files/MyFilesParts';
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from '@/hooks/use-app-tokens';
 import { postFilesApi, type PostFile } from '@/lib/api/dehub/post-files';
+import { useSafetyCopy } from '@/lib/safety-copy';
 import { FileFace } from './FileFace';
 
 export function BuyFileSheet({ tokenId, file, onClose, onBought }: { tokenId: string; file: PostFile; onClose: () => void; onBought: () => void }) {
   const { t } = useTranslation();
+  const tx = useSafetyCopy();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { isAuthenticated, openLoginModal } = useAuth();
@@ -36,6 +38,8 @@ export function BuyFileSheet({ tokenId, file, onClose, onBought }: { tokenId: st
       const e = err as { httpStatus?: number; name?: string };
       if (e?.httpStatus === 402 || e?.name === 'PaymentRequiredError') setRefused(true);
       else if (e?.httpStatus === 410) toast.error(t('postFile.gone', { defaultValue: 'No longer available' }));
+      else if (e?.httpStatus === 423) toast.error(tx('fileBlocked'));
+      else if (e?.httpStatus === 425) toast.error(tx('fileStillChecking'));
       // An answer that got lost may still have paid; trying again is safe and says so.
       else toast.error(t('postFile.buyFailed', { defaultValue: "That didn't go through. Try again, you won't be charged twice." }));
     } finally {

@@ -694,7 +694,7 @@ async function relayTrade(
     return say(false, {
       reason: chainId === BASE_CHAIN_ID
         ? 'wallet not ready'
-        : 'the Riftn wallet cannot sign on this chain yet — connect a wallet to trade here',
+        : 'the Riftn wallet cannot sign on this chain yet. Connect a wallet to trade here',
     });
   }
 

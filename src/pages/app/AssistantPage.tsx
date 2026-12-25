@@ -729,7 +729,7 @@ function AssistantPageForAccount() {
     setIsAiToolProcessing(false);
     setMessages(prev => prev.map(m =>
       m.id === messageId
-        ? { ...m, isToolProcessing: false, content: _translateCopy("copy.b3bec679ec25", { defaultValue: "❌ Gave up waiting on this one. Nothing was charged twice — try again." }) }
+        ? { ...m, isToolProcessing: false, content: _translateCopy("copy.b3bec679ec25", { defaultValue: "❌ Gave up waiting on this one. Nothing was charged twice. Try again." }) }
         : m,
     ));
   }, [clearPendingTool]);
@@ -738,7 +738,7 @@ function AssistantPageForAccount() {
     clearPendingVideo();
     setMessages(prev => prev.map(m =>
       m.id === messageId
-        ? { ...m, isVideoGenerating: false, content: _translateCopy("copy.67872752c00c", { defaultValue: "❌ Gave up waiting on this video. Nothing was charged twice — try again." }) }
+        ? { ...m, isVideoGenerating: false, content: _translateCopy("copy.67872752c00c", { defaultValue: "❌ Gave up waiting on this video. Nothing was charged twice. Try again." }) }
         : m,
     ));
   }, [clearPendingVideo]);
@@ -797,7 +797,7 @@ function AssistantPageForAccount() {
       // The session is used up. Stop rather than let the mic keep listening
       // into a conversation that cannot answer.
       voiceStopRef.current?.();
-      toast.error(_copy("copy.cf69d7e172fd", { defaultValue: "Voice session used up — start voice mode again to buy another." }));
+      toast.error(_copy("copy.cf69d7e172fd", { defaultValue: "Voice session used up. Start voice mode again to buy another." }));
     },
     isChatLoading: isLoading,
   });
@@ -2510,7 +2510,7 @@ function AssistantPageForAccount() {
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <SEOHead title={_copy("copy.3a1695a9f5a0", { defaultValue: "AI Assistant: Chat, Generate Images & Video" })} description={_copy("copy.f5653f103a71", { defaultValue: "Chat with Riftn's AI assistant. Generate images, create videos, get web search results, and explore AI capabilities — all in one place." })} url="https://riftn.com/app/assistant" jsonLd={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Riftn AI Assistant', url: 'https://riftn.com/app/assistant', applicationCategory: 'UtilitiesApplication', description: _copy("copy.7798213b19b5", { defaultValue: "AI assistant for chat, image generation, video creation and web search." }), operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }} />
+      <SEOHead title={_copy("copy.3a1695a9f5a0", { defaultValue: "AI Assistant: Chat, Generate Images & Video" })} description={_copy("copy.f5653f103a71", { defaultValue: "Chat with Riftn's AI assistant. Generate images, create videos, get web search results, and explore AI capabilities, all in one place." })} url="https://riftn.com/app/assistant" jsonLd={{ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Riftn AI Assistant', url: 'https://riftn.com/app/assistant', applicationCategory: 'UtilitiesApplication', description: _copy("copy.7798213b19b5", { defaultValue: "AI assistant for chat, image generation, video creation and web search." }), operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }} />
       <h1 className="sr-only">{_copy("copy.5d34a491a342", { defaultValue: "Riftn AI Assistant — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       {/* Drag overlay */}
       <AnimatePresence>

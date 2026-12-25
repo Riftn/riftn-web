@@ -384,7 +384,7 @@ export async function resumableUpload<T>(
       }
       if (err instanceof SessionGoneError) {
         // Expired or swept: start a fresh session from byte zero.
-        if (++restarts > 2) throw new Error('Upload failed — please check your connection and try again');
+        if (++restarts > 2) throw new Error('Upload failed. Please check your connection and try again');
         sessionUrl = null;
         offset = 0;
         resync = false;
@@ -411,7 +411,7 @@ export async function resumableUpload<T>(
       chunk = Math.max(MIN_CHUNK_BYTES, Math.floor(chunk / 2 / MIN_CHUNK_BYTES) * MIN_CHUNK_BYTES);
       if (Date.now() - lastProgressAt > GIVE_UP_AFTER_MS) {
         cancel();
-        throw new Error('Upload failed — please check your connection and try again');
+        throw new Error('Upload failed. Please check your connection and try again');
       }
       await waitToRetry(failures, retryBaseMs, signal).catch((abort) => {
         cancel();

@@ -1,4 +1,5 @@
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
+import { CharCount } from '@/components/ui/CharCount';
 import { usePostMenuContext } from '@/lib/post-menu';
 import { externalPlaylist } from '@/lib/external-playlist';
 import { rewindEndedVideo } from '@/lib/browser-playback-recovery';
@@ -2363,7 +2364,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // the backend's own status only transitions once ingest stops and the
     // Livepeer idle webhook fires.
     if (!apiStreamId) {
-      toast.error(_copy("copy.7318cd73d9bd", { defaultValue: "Could not end the stream from here — use the Go Live panel" }));
+      toast.error(_copy("copy.7318cd73d9bd", { defaultValue: "Could not end the stream from here. Use the Go Live panel" }));
       return;
     }
     try {
@@ -2927,7 +2928,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               )}
               title={
                 stream.replayTruncated
-                  ? _copy("copy.da42fb903b0e", { defaultValue: "Only the start of this stream was kept — the replay hit the creator’s daily limit" })
+                  ? _copy("copy.da42fb903b0e", { defaultValue: "Only the start of this stream was kept. The replay hit the creator’s daily limit" })
                   : undefined
               }
             >
@@ -3601,9 +3602,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 hint: t('liveGift.ttsHint', 'Read aloud to everyone watching when your gift lands.'),
                 maxLength: MAX_TTS_CHARS,
                 voice: { clip: giftVoice, onClip: setGiftVoice, maxSeconds: TIP_VOICE_SECONDS },
-                trailing: giftMessage ? (
-                  <span className="text-xs tabular-nums text-white/45">{giftMessage.length}/{MAX_TTS_CHARS}</span>
-                ) : null,
+                trailing: giftMessage ? <CharCount length={giftMessage.length} max={MAX_TTS_CHARS} className="text-xs text-white/45" /> : null,
               }}
               pay={{
                 busyLabel: t('tip.sending', 'Sending...'),

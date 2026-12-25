@@ -62,7 +62,7 @@ export function TVScreen() {
           </div>
         </div>
         <div className="p-3 bg-white/[0.02]">
-          <h3 className="text-white text-sm font-semibold">{_copy("copy.194952e5d71d", { defaultValue: "CryptoTV Live — Market Analysis" })}</h3>
+          <h3 className="text-white text-sm font-semibold">{_copy("copy.194952e5d71d", { defaultValue: "CryptoTV Live: Market Analysis" })}</h3>
           <p className="text-zinc-500 text-xs mt-0.5">{_copy("copy.35d28d22dfa5", { defaultValue: "Live stream • Crypto" })}</p>
         </div>
       </div>

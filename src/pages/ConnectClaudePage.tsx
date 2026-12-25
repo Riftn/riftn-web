@@ -30,7 +30,7 @@ const steps = [
   },
   {
     get title() { return _translateCopy("copy.2f5962c2d543", { defaultValue: "Start a chat and prompt it" }); },
-    get body() { return _translateCopy("copy.2b235e67df53", { defaultValue: "Open a new conversation and mention Riftn in your message — Claude will call the connector automatically whenever it needs live Riftn context." }); },
+    get body() { return _translateCopy("copy.2b235e67df53", { defaultValue: "Open a new conversation and mention Riftn in your message. Claude will call the connector automatically whenever it needs live Riftn context." }); },
   },
 ];
 
@@ -57,7 +57,7 @@ const faqs: { q: string; a: string; aKey?: string }[] = [
   },
   {
     get q() { return _translateCopy("copy.0585927db9a9", { defaultValue: "Which Claude models work with the connector?" }); },
-    get a() { return _translateCopy("copy.629b8f0c31a1", { defaultValue: "Any Claude model that supports MCP connectors — including the current Claude Sonnet, Opus and Haiku families on Pro and Team plans." }); },
+    get a() { return _translateCopy("copy.629b8f0c31a1", { defaultValue: "Any Claude model that supports MCP connectors, including the current Claude Sonnet, Opus and Haiku families on Pro and Team plans." }); },
   },
 ];
 
@@ -128,7 +128,7 @@ export default function ConnectClaudePage() {
         </div>
 
         <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-5xl">{_copy("copy.88be8e79a171", { defaultValue: "Use Riftn inside Claude" })}</h1>
-        <p className="mt-3 text-base text-white/60 md:text-lg">{_copy("copy.2b005fde7045", { defaultValue: "Riftn is available as a native Claude connector. Turn it on once and Claude can browse Riftn posts, creators and trends live — right from your chat." })}</p>
+        <p className="mt-3 text-base text-white/60 md:text-lg">{_copy("copy.2b005fde7045", { defaultValue: "Riftn is available as a native Claude connector. Turn it on once and Claude can browse Riftn posts, creators and trends live, right from your chat." })}</p>
 
         <a
           href={APP_URL}

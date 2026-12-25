@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { CharCount } from '@/components/ui/CharCount';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEffect, useState } from 'react';
@@ -177,9 +178,7 @@ export function FilmReviews({
               />
 
               <div className="mt-3 flex items-center justify-between gap-3">
-                <span className="text-xs text-zinc-600">
-                  {body.length}/{MAX_BODY}
-                </span>
+                <CharCount length={body.length} max={MAX_BODY} className="text-xs text-zinc-400" />
                 <div className="flex items-center gap-2">
                   {mine && (
                     <button

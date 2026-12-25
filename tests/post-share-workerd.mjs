@@ -28,7 +28,7 @@ const mf = new Miniflare(convertV4MiniflareOptions({
   serviceBindings: { ASSETS: request => {
     const path = decodeURIComponent(new URL(request.url).pathname);
     if (artwork.has(path)) return new WorkerResponse(artwork.get(path), { headers: { 'Content-Type': 'image/jpeg' } });
-    assert.ok(['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/bg/bg-12.jpg', '/brand-kit/bg/bg-10.jpg', '/og/riftn-share.png',
+    assert.ok(['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/font/noto-arabic-500.ttf', '/brand-kit/font/noto-arabic-700.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/bg/bg-12.jpg', '/brand-kit/bg/bg-10.jpg', '/og/riftn-share.png',
       '/brand-kit/bg/many.jpg', '/brand-kit/bg/legion.jpg', '/brand-kit/bg/ascii.jpg'].includes(path) || /^\/brand\/share-badges\/[a-z-]+\.png$/.test(path));
     return new WorkerResponse(readFileSync(new URL(`../public${path}`, import.meta.url)), { headers: { 'Content-Type': path.endsWith('.png') ? 'image/png' : path.endsWith('.jpg') ? 'image/jpeg' : 'font/ttf' } });
   } },
@@ -76,7 +76,7 @@ async function dispatch(...args) {
 }
 
 try {
-  const url = 'https://dehub.io/_og/post/v8/6501.png';
+  const url = 'https://dehub.io/_og/post/v9/6501.png';
   const response = await dispatch(url);
   assert.equal(response.status, 200, await response.clone().text());
   assert.equal(response.headers.get('Content-Type'), 'image/png');
@@ -86,7 +86,7 @@ try {
   assert.equal(response.headers.get('X-DeHub-Post-Poll'), 'closed');
   assert.equal(response.headers.get('X-DeHub-Poll-Votes'), '123');
   assert.equal(response.headers.get('X-DeHub-Share-Artwork'), 'plain-background');
-  assert.equal(response.headers.get('X-DeHub-Share-Card'), 'v8');
+  assert.equal(response.headers.get('X-DeHub-Share-Card'), 'v9');
   const png = Buffer.from(await response.arrayBuffer());
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
@@ -165,6 +165,10 @@ try {
   assert.equal(blank.headers.get('X-DeHub-Share-Card'), 'brand');
   assert.equal(blank.headers.get('X-DeHub-Share-Fallback'), 'media');
   await blank.arrayBuffer();
+  post = { ...original, description: 'مرحبا بكم في ريفتن' };
+  const arabic = await dispatch(url);
+  assert.equal(arabic.headers.get('X-DeHub-Share-Card'), 'v9', 'an Arabic post is drawn with its own font');
+  writeFileSync('post-card-checks/worker-arabic-post.png', Buffer.from(await arabic.arrayBuffer()));
   post = { ...original, minterAvatarUrl: 'avatars/missing.jpg' };
   const missingAvatar = await dispatch(url);
   assert.equal(missingAvatar.status, 200);
@@ -209,17 +213,17 @@ try {
   assert.equal(noPoll.headers.get('X-DeHub-Post-Poll'), 'none');
   assert.ok(noPoll.headers.get('Cache-Control').startsWith('public,'), 'ordinary text posts remain cacheable when the poll endpoint returns its normal 404');
   await noPoll.arrayBuffer();
-  for (const version of ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7']) {
+  for (const version of ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8']) {
     const legacy = await mf.dispatchFetch(`https://dehub.io/_og/post/${version}/6501.png`);
     assert.equal(legacy.status, 200);
     assert.equal(legacy.headers.get('X-DeHub-Share-Artwork'), 'plain-background');
-    assert.equal(legacy.headers.get('X-DeHub-Share-Card'), 'v8');
+    assert.equal(legacy.headers.get('X-DeHub-Share-Card'), 'v9');
     await legacy.arrayBuffer();
   }
   profile = { ...profile, followers: 2048, avatarImageUrl: 'avatars/mal.jpg' };
-  const profileCard = await dispatch('https://dehub.io/_og/profile/v4/maldoteth.png');
+  const profileCard = await dispatch('https://dehub.io/_og/profile/v5/maldoteth.png');
   assert.equal(profileCard.status, 200);
-  assert.equal(profileCard.headers.get('X-DeHub-Share-Card'), 'profile-v4');
+  assert.equal(profileCard.headers.get('X-DeHub-Share-Card'), 'profile-v5');
   assert.equal(profileCard.headers.get('X-DeHub-Profile-Followers'), '2048');
   assert.equal(profileCard.headers.get('X-DeHub-Post-Avatar'), 'image');
   const profilePng = Buffer.from(await profileCard.arrayBuffer());
@@ -227,7 +231,7 @@ try {
   assert.equal(profilePng.readUInt32BE(20), 630);
   writeFileSync('post-card-checks/worker-profile.png', profilePng);
   failDetails = true;
-  const missingProfile = await dispatch('https://dehub.io/_og/profile/v4/maldoteth.png');
+  const missingProfile = await dispatch('https://dehub.io/_og/profile/v5/maldoteth.png');
   assert.equal(missingProfile.headers.get('X-DeHub-Share-Card'), 'brand');
   await missingProfile.arrayBuffer();
   const unavailable = await dispatch(url);

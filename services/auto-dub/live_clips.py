@@ -11,7 +11,7 @@ function's callback; the worker holds no database key and no state.
           sound and remux to one MP4 with no re-encode. That file is what the
           clipper trims in the editor.
   render  Cut [start, end] out of a source MP4 (a grabbed window or a whole
-          replay; ffmpeg seeks it over HTTP), fit it to 1080x1920 over a
+          replay; ffmpeg seeks it over HTTP), fit it whole to a 9:20 frame over a
           blurred copy of itself, burn in the overlay and end card, and write a
           poster frame and a 1200x630 share card next to it.
 
@@ -275,7 +275,7 @@ def render(job: dict, tmp: str) -> dict:
     out = os.path.join(tmp, "clip.mp4")
     audio = clips.sh("ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
                      "stream=codec_type", "-of", "csv=p=0", source).strip() == "audio"
-    clips.sh(*clips.render_cmd(source, start, clip_s, True, None, out, audio=audio), cwd=tmp)
+    clips.sh(*clips.render_cmd(source, start, clip_s, True, None, out, audio=audio, tall=True), cwd=tmp)
     poster = os.path.join(tmp, "poster.jpg")
     clips.sh("ffmpeg", "-y", "-v", "error", "-ss", f"{min(1.0, clip_s / 2):.3f}", "-i", out, "-frames:v", "1", "-q:v", "3", poster)
     card = os.path.join(tmp, "card.jpg")

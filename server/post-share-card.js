@@ -1,6 +1,6 @@
 import { liveShareState, saysOnlyLive } from './live-share-copy.js';
 
-export const POST_CARD_VERSION = 'v8';
+export const POST_CARD_VERSION = 'v9';
 export const POST_CARD_TTL = 300;
 const ORIGIN = 'https://riftn.com';
 const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
@@ -43,6 +43,14 @@ function cdnUrl(path) {
   } catch { return ''; }
 }
 
+/** Posts from before post types were stored are told apart by what they carry. */
+export function cardPostType(post) {
+  if (post?.postType) return post.postType;
+  if (post?.videoUrl) return 'video';
+  if (post?.imageUrls?.length || post?.imageUrl) return 'feed-images';
+  return undefined;
+}
+
 /** The picture the post itself shows: a video's poster, otherwise its first image or cover (see buildImageUrl in src/lib/media-url.ts). */
 export function postCardMedia(post) {
   const video = !!post.videoUrl || ['video', 'feed-video', 'live'].includes(post.postType);
@@ -83,12 +91,13 @@ export function publicThreadAllowed(post) {
 /** Only anonymous, unrestricted, safe-rated posts are eligible for a public raster. */
 export function postCardData(post) {
   if (!post || !/^[1-9]\d{0,14}$/.test(String(post.tokenId))) return null;
-  if (!CARD_POST_TYPES.includes(post.postType) || !hasSafeRating(post)) return null;
+  const type = cardPostType(post);
+  if (!CARD_POST_TYPES.includes(type) || !hasSafeRating(post)) return null;
   if (!publicThreadAllowed(post)) return null;
   const media = postCardMedia(post);
   // A video or photo post whose picture the record does not name keeps the page's own preview.
   // Audio posts may have no cover: their title on the brand backdrop is the card.
-  if (!media && !['feed-simple', 'text', ...AUDIO_POST_TYPES].includes(post.postType)) return null;
+  if (!media && !['feed-simple', 'text', ...AUDIO_POST_TYPES].includes(type)) return null;
   const title = plainPostText(post.title) || plainPostText(post.name);
   const body = plainPostText(post.description);
   if (!title && !body && !media) return null;
@@ -110,7 +119,7 @@ export function postCardData(post) {
     createdAt: post.createdAt || post.created_at || '',
     // Only a live post carries this, so every other card keeps its fingerprint.
     live: liveShareState(post) || undefined,
-    audio: AUDIO_POST_TYPES.includes(post.postType) || undefined,
+    audio: AUDIO_POST_TYPES.includes(type) || undefined,
   };
 }
 
@@ -178,10 +187,21 @@ export function textWidth(text, size) {
 // The card fonts have no emoji, which would draw as empty boxes.
 const EMOJI = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u{1F3FB}-\u{1F3FF}\u200d\ufe0f\u20e3]/gu;
 
+// Letters no card font can draw (they would come out as empty boxes).
+const UNDRAWN = /[^\p{sc=Latin}\p{sc=Cyrillic}\p{sc=Greek}\p{sc=Arabic}\p{Mn}\s\u0020-\u007e\u00a1-\u00bf×÷−\u2010-\u2027\u2030-\u203a\u20a0-\u20bf™]/gu;
+const ARABIC = /\p{sc=Arabic}/u;
+export const needsArabicFont = (...texts) => texts.some((text) => ARABIC.test(String(text || '')));
+
+/** The words as the card can draw them: no emoji, and lettered-up "𝗯𝗼𝗹𝗱" text as plain letters. */
+export function drawableText(text) {
+  return String(text ?? '').replace(/[\u{1d400}-\u{1d7ff}\uff01-\uff5e]/gu, (c) => c.normalize('NFKC'))
+    .replace(EMOJI, (c) => '©®™'.includes(c) ? c : '').replace(UNDRAWN, '').replace(/[ \t]{2,}/g, ' ');
+}
+
 export function wrapPostText(text, size, width, maxLines) {
   const lines = [];
   let line = '';
-  for (const word of String(text).replace(EMOJI, (c) => '©®™'.includes(c) ? c : '').replace(/[ \t]{2,}/g, ' ').split(/(\s+)/u)) {
+  for (const word of drawableText(text).split(/(\s+)/u)) {
     if (word.includes('\n')) { if (line.trim()) lines.push(line.trim()); line = ''; continue; }
     if (!word.trim()) { if (line) line += ' '; continue; }
     if (line && textWidth(line + word, size) > width) { lines.push(line.trim()); line = ''; }
@@ -200,18 +220,25 @@ export function wrapPostText(text, size, width, maxLines) {
   return lines;
 }
 
-export function textLines(lines, x, y, size, lineHeight, color, weight = 500, extra = '') {
-  return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}"${extra}>${lines.map((line, i) => `<tspan x="${x}" dy="${i ? lineHeight : 0}">${escape(line)}</tspan>`).join('')}</text>`;
+export function textLines(lines, x, y, size, lineHeight, color, weight = 500, extra = '', width = 0) {
+  const attributes = `font-size="${size}" font-weight="${weight}" fill="${color}"`;
+  // Arabic reads from the right edge of its column, joins its letters (so takes
+  // no letter spacing), and is drawn a line at a time to keep each in order.
+  if (lines.some((line) => ARABIC.test(line))) {
+    const spot = width ? `x="${x + width}" text-anchor="end"` : `x="${x}"`;
+    return lines.map((line, i) => `<text ${spot} y="${y + i * lineHeight}" font-family="Noto Sans Arabic" ${attributes}>\u202b${escape(line)}\u202c</text>`).join('');
+  }
+  return `<text x="${x}" y="${y}" ${attributes}${extra}>${lines.map((line, i) => `<tspan x="${x}" dy="${i ? lineHeight : 0}">${escape(line)}</tspan>`).join('')}</text>`;
 }
 
 /*
- * Monolith: the post's own picture fills the card, everything else sits in one
- * left column on a 64px grid. Logo top-left, a mono tag top-right, the words
- * anchored to the column's foot, then one footer row: author, counts, the way in.
+ * Monolith: the words sit in one left column on a 64px grid and the post's own
+ * picture stands to their right, so no letter is ever drawn over a photo. Logo
+ * top-left, a tag top-right for lives and polls, the words anchored to the
+ * column's foot, then one footer row: author, counts, the way in.
  */
 export const M = { x: 64, top: 128, bottom: 466, footY: 548, right: 1136 };
-const BOLD = 1.07; // Manrope 700 runs a little wider than the 500 advances textWidth models.
-const MONO = 'Consolas';
+const BOLD = 1.02; // Manrope 700 runs a little wider than the 500 advances textWidth models.
 
 /** Wrap at a bold weight by measuring against a narrower column. */
 export const wrapBold = (text, size, width, maxLines) => wrapPostText(text, size, width / BOLD, maxLines);
@@ -220,7 +247,7 @@ function pollLayout(poll, width, questionWidth = width) {
   if (!poll) return null;
   const question = wrapBold(poll.question, 34, questionWidth, poll.options.length >= 4 ? 1 : 2);
   const rowH = poll.options.length >= 4 ? 40 : 46;
-  const rows = poll.options.map(option => ({ ...option, lines: wrapPostText(option.text, 19, width - 110, 1), height: rowH }));
+  const rows = poll.options.map(option => ({ ...option, lines: wrapPostText(option.text, 22, width - 120, 1), height: rowH }));
   const height = (question.length ? question.length * 42 + 16 : 0) + rows.length * (rowH + 9) - 9 + 34;
   return { ...poll, question, rows, height, width };
 }
@@ -230,17 +257,22 @@ function pollLayout(poll, width, questionWidth = width) {
  * column's bottom line, so a short post reads as a headline over its footer
  * and a long one fills upward to the top line without crossing it.
  */
-export function layoutPostCardCopy(data, { width = 980 } = {}) {
+export function layoutPostCardCopy(data, { width = 980, large = false } = {}) {
   const gap = 20;
   const poll = pollLayout(data.poll, Math.min(width, 640), width);
   const space = M.bottom - M.top - (poll ? poll.height + gap : 0);
-  const titleSize = poll ? 34 : data.body ? (data.title.length > 70 ? 40 : 52) : data.title.length > 140 ? 40 : data.title.length > 60 ? 52 : 64;
-  const bodySize = poll ? 24 : data.title ? 26 : data.body.length > 260 ? 32 : data.body.length > 120 ? 38 : 46;
-  const titleStep = Math.ceil(titleSize * 1.08);
+  const wanted = poll ? 34 : data.body ? (data.title.length > 70 ? 40 : data.title.length > 36 ? 52 : 62) : data.title.length > 140 ? 40 : data.title.length > 60 ? 52 : data.title.length > 32 ? 64 : large ? 96 : 76;
+  const bodySize = poll ? 24 : data.title ? large ? 30 : 28 : data.body.length > 260 ? 32 : data.body.length > 120 ? 38 : 46;
   const bodyStep = Math.ceil(bodySize * 1.28);
   const bodyReserve = data.body ? bodyStep + gap : 0;
-  const titleFit = Math.min(data.body ? 2 : 5, Math.floor((space - bodyReserve + titleStep - titleSize) / titleStep));
-  const titleLines = titleFit > 0 ? wrapBold(data.title, titleSize, width, titleFit) : [];
+  // A headline that would lose its end is drawn smaller before it is cut.
+  let titleSize, titleStep, titleLines;
+  for (titleSize of [wanted, 52, 44, 40].filter((size, i) => !i || size < wanted)) {
+    titleStep = Math.ceil(titleSize * 1.08);
+    const fit = Math.min(data.body ? 3 : 6, Math.floor((space - bodyReserve + titleStep - titleSize) / titleStep));
+    titleLines = fit > 0 ? wrapBold(data.title, titleSize, width, fit) : [];
+    if (!titleLines.at(-1)?.endsWith('…')) break;
+  }
   const titleH = titleLines.length ? (titleLines.length - 1) * titleStep + titleSize : 0;
   const bodyRoom = space - (titleH ? titleH + gap : 0);
   const bodyFit = Math.floor((bodyRoom + bodyStep - bodySize) / bodyStep);
@@ -266,7 +298,7 @@ function renderPoll(poll) {
     y += row.height + 9;
     const barWidth = poll.ended ? Math.max(0, Math.min(poll.width, poll.width * row.percent / 100)) : 0;
     const check = row.winner ? `<path d="m0 5 4 4 8-8" transform="translate(${x + 16} ${top + row.height / 2 - 5})" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>` : '';
-    return `<g data-poll-option="${row.index}" data-winner="${row.winner}"><defs><clipPath id="poll-${index}"><rect x="${x}" y="${top}" width="${poll.width}" height="${row.height}" rx="10"/></clipPath></defs><rect x="${x}" y="${top}" width="${poll.width}" height="${row.height}" rx="10" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".16"/>${barWidth ? `<rect x="${x}" y="${top}" width="${barWidth}" height="${row.height}" fill="#fff" fill-opacity="${row.winner ? .24 : .11}" clip-path="url(#poll-${index})"/>` : ''}${check}${textLines(row.lines, row.winner ? x + 40 : x + 18, top + row.height / 2 + 7, 19, 22, '#ececf0')}${poll.ended ? `<text x="${x + poll.width - 16}" y="${top + row.height / 2 + 6}" text-anchor="end" font-family="${MONO}" font-size="17" fill="#d6d7dd">${row.percent}%</text>` : ''}</g>`;
+    return `<g data-poll-option="${row.index}" data-winner="${row.winner}"><defs><clipPath id="poll-${index}"><rect x="${x}" y="${top}" width="${poll.width}" height="${row.height}" rx="10"/></clipPath></defs><rect x="${x}" y="${top}" width="${poll.width}" height="${row.height}" rx="10" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-opacity=".16"/>${barWidth ? `<rect x="${x}" y="${top}" width="${barWidth}" height="${row.height}" fill="#fff" fill-opacity="${row.winner ? .24 : .11}" clip-path="url(#poll-${index})"/>` : ''}${check}${textLines(row.lines, row.winner ? x + 40 : x + 18, top + row.height / 2 + 8, 22, 26, '#ffffff')}${poll.ended ? `<text x="${x + poll.width - 16}" y="${top + row.height / 2 + 6}" text-anchor="end" font-weight="700" font-size="20" fill="#ffffff">${row.percent}%</text>` : ''}</g>`;
   }).join('');
   return `<g data-poll-state="${poll.ended ? 'closed' : 'open'}">${question}${rows}</g>`;
 }
@@ -284,8 +316,8 @@ export function statRow(stats, x, y) {
   let at = x;
   const svg = stats.map(([value, icon]) => {
     const text = formatPostCardCount(value);
-    const out = `<g data-stat="${icon}"><g transform="translate(${at} ${y - 15}) scale(.84)" fill="none" stroke="#e2e3e8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon]}</g><text x="${at + 28}" y="${y + 1}" font-family="${MONO}" font-size="19" fill="#e2e3e8">${escape(text)}</text></g>`;
-    at += 28 + text.length * 10.5 + 26;
+    const out = `<g data-stat="${icon}"><g transform="translate(${at} ${y - 15}) scale(.96)" fill="none" stroke="#e2e3e8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon]}</g><text x="${at + 31}" y="${y + 4}" font-weight="700" font-size="22" fill="#e2e3e8">${escape(text)}</text></g>`;
+    at += 31 + textWidth(text, 22) * BOLD + 26;
     return out;
   }).join('');
   return { svg, end: at - 26 };
@@ -300,9 +332,9 @@ export function ctaPill(label, y) {
 
 /** The mono tag top-right: red for a stream on air. */
 function cornerTag(label, live = false) {
-  const width = Math.ceil(label.length * 9.6) + (live ? 52 : 30);
+  const width = Math.ceil(textWidth(label, 17) * BOLD) + (live ? 54 : 32);
   const x = M.right - width;
-  return `<g data-tag="${escape(label)}"${live ? ' data-live-tag="live"' : ''}><rect x="${x}" y="50" width="${width}" height="36" rx="10" fill="${live ? '#e5243b' : '#000'}" fill-opacity="${live ? 1 : .38}" stroke="#fff" stroke-opacity="${live ? 0 : .28}"/>${live ? `<circle cx="${x + 21}" cy="68" r="5" fill="#fff"/>` : ''}<text x="${x + (live ? 36 : 15)}" y="74" font-family="${MONO}" font-size="16" letter-spacing="1" fill="#fff">${escape(label)}</text></g>`;
+  return `<g data-tag="${escape(label)}"${live ? ' data-live-tag="live"' : ''}><rect x="${x}" y="50" width="${width}" height="36" rx="10" fill="${live ? '#e5243b' : '#000'}" fill-opacity="${live ? 1 : .38}" stroke="#fff" stroke-opacity="${live ? 0 : .28}"/>${live ? `<circle cx="${x + 21}" cy="68" r="5" fill="#fff"/>` : ''}<text x="${x + (live ? 36 : 15)}" y="74" font-weight="700" font-size="17" fill="#fff">${escape(label)}</text></g>`;
 }
 
 /** Shared frame: background, scrim, wordmark, corner tag. */
@@ -311,27 +343,28 @@ export function monolithFrame({ backdrop, scrim = true, logo, tag, live }) {
   <defs>
     <linearGradient id="side" x2="1"><stop stop-color="#050506" stop-opacity=".93"/><stop offset=".55" stop-color="#050506" stop-opacity=".58"/><stop offset="1" stop-color="#050506" stop-opacity=".16"/></linearGradient>
     <linearGradient id="foot" x2="0" y2="1"><stop offset=".45" stop-color="#050506" stop-opacity="0"/><stop offset="1" stop-color="#050506" stop-opacity=".96"/></linearGradient>
-    <clipPath id="face"><rect x="${M.x}" y="${M.footY - 26}" width="52" height="52" rx="14"/></clipPath>
+    <clipPath id="face"><rect x="${M.x}" y="${M.footY - 32}" width="64" height="64" rx="16"/></clipPath>
   </defs>
   <rect width="1200" height="630" fill="#050506"/>
   ${backdrop}
   ${scrim ? '<rect width="1200" height="630" fill="url(#side)"/><rect width="1200" height="630" fill="url(#foot)"/>' : ''}
-  ${logo ? `<image data-brand="riftn-wordmark" x="${M.x}" y="56" width="88" height="26" xlink:href="${logo}"/>` : ''}
+  ${logo ? `<image data-brand="riftn-wordmark" x="${M.x}" y="48" width="142" height="42" xlink:href="${logo}"/>` : ''}
   ${tag ? cornerTag(tag, live) : ''}`;
 }
 
 /** Author chip: face, name with profile badges, handle. Returns svg and its right edge. */
-function authorChip(data, avatar, badges) {
+function authorChip(data, avatar, badges, room = 250) {
   const x = M.x, y = M.footY;
   const initials = Array.from(data.author).slice(0, 2).join('').toUpperCase();
-  const name = wrapBold(data.author, 20, 230, 1)[0] || '';
-  const { svg: badgeArt, end: at } = profileBadgeRow(badges, x + 66 + textWidth(name, 20) * BOLD + 6, y);
-  const handle = data.handle ? wrapPostText(`@${data.handle}`, 16, 230, 1)[0] : '';
+  const name = wrapBold(data.author, 24, room, 1)[0] || data.handle;
+  const { svg: badgeArt, end: at } = profileBadgeRow(badges, x + 78 + textWidth(name, 24) * BOLD + 6, y);
+  const handle = data.handle ? wrapPostText(`@${data.handle}`, 19, room, 1)[0] : '';
+  const script = ARABIC.test(name + initials) ? ' font-family="Noto Sans Arabic"' : '';
   const face = avatar
-    ? `<rect x="${x}" y="${y - 26}" width="52" height="52" rx="14" fill="#25262c"/><image x="${x}" y="${y - 26}" width="52" height="52" preserveAspectRatio="xMidYMid slice" clip-path="url(#face)" xlink:href="${avatar}"/>`
-    : `<rect x="${x}" y="${y - 26}" width="52" height="52" rx="14" fill="#25262c" stroke="#5d5f69"/><text x="${x + 26}" y="${y + 7}" text-anchor="middle" font-size="19" fill="#dedee3">${escape(initials)}</text>`;
-  const svg = `<g data-author="">${face}<text x="${x + 66}" y="${y - 6}" font-size="20" font-weight="700" fill="#f4f4f6">${escape(name)}</text>${badgeArt}${handle ? `<text x="${x + 66}" y="${y + 17}" font-size="16" fill="#a1a3ad">${escape(handle)}</text>` : ''}</g>`;
-  return { svg, end: Math.max(at, x + 66 + textWidth(handle, 16)) };
+    ? `<rect x="${x}" y="${y - 32}" width="64" height="64" rx="16" fill="#25262c"/><image x="${x}" y="${y - 32}" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#face)" xlink:href="${avatar}"/>`
+    : `<rect x="${x}" y="${y - 32}" width="64" height="64" rx="16" fill="#25262c" stroke="#5d5f69"/><text x="${x + 32}" y="${y + 8}" text-anchor="middle"${script} font-size="23" fill="#dedee3">${escape(initials)}</text>`;
+  const svg = `<g data-author="">${face}<text x="${x + 78}" y="${y - 5}"${script} font-size="24" font-weight="700" fill="#f4f4f6">${escape(name)}</text>${badgeArt}${handle ? `<text x="${x + 78}" y="${y + 22}" font-size="19" fill="#b4b6bf">${escape(handle)}</text>` : ''}</g>`;
+  return { svg, end: Math.max(at, x + 78 + textWidth(handle, 19)) };
 }
 
 export function profileBadgeRow(badges, at, y) {
@@ -350,9 +383,44 @@ export function profileBadgeRow(badges, at, y) {
   return { svg: badgeArt, end: at };
 }
 
+/** Width over height of a JPEG or PNG data URI; 0 when it cannot be read. */
+export function pictureRatio(uri) {
+  try {
+    const raw = atob(uri.slice(uri.indexOf(',') + 1));
+    const at = (i) => raw.charCodeAt(i);
+    const word = (i) => at(i) * 256 + at(i + 1);
+    if (at(0) === 137 && at(1) === 80) return word(18) / word(22) || 0;
+    for (let i = 2; at(0) === 255 && at(i) === 255; i += 2 + word(i + 2)) {
+      const marker = at(i + 1);
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return word(i + 7) / word(i + 5) || 0;
+    }
+  } catch { /* An unreadable header takes the landscape layout. */ }
+  return 0;
+}
+
 /**
- * A post's card. Pass `media` (the post's picture as a data URI) to fill the
- * card with it; without it a media post falls back to its words.
+ * Where the picture stands. An upright photo or video keeps its whole frame at
+ * full height, so nobody loses their head to the crop; a wide one fills the
+ * right of the card and melts into the black behind the words.
+ */
+export function pictureColumn(uri) {
+  const ratio = pictureRatio(uri);
+  const upright = ratio > 0 && ratio < 1.12;
+  const width = upright ? Math.round(Math.min(600, Math.max(354, 630 * ratio))) : 700;
+  return { x: 1200 - width, width, upright, copy: 1200 - width - M.x - (upright ? 44 : -10) };
+}
+
+function renderPicture(uri, column, video) {
+  const { x, width, upright } = column;
+  const cx = x + width / 2 + (upright ? 0 : 40);
+  const play = video ? `<g data-play=""><circle cx="${cx}" cy="315" r="50" fill="#050506" fill-opacity=".62" stroke="#fff" stroke-opacity=".9" stroke-width="3"/><path d="M${cx - 14} 291v48l40-24Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>` : '';
+  return `<g data-media="${video ? 'video-poster' : 'image'}"><defs><linearGradient id="melt" x2="1"><stop stop-color="#050506"/><stop offset="1" stop-color="#050506" stop-opacity="0"/></linearGradient></defs>
+  <image x="${x}" y="0" width="${width}" height="630" preserveAspectRatio="xMidYMid slice" xlink:href="${uri}"/>${upright ? '' : `<rect x="${x - 1}" width="260" height="630" fill="url(#melt)"/>`}${play}</g>`;
+}
+
+/**
+ * A post's card. Pass `media` (the post's picture as a data URI) to stand it
+ * beside the words; without it a media post falls back to its words.
  */
 export function renderPostCardSvg(data, { logo, avatar = '', badges = [], media = '', backdrop = '' }) {
   const showMedia = !!(media && data.media);
@@ -361,36 +429,46 @@ export function renderPostCardSvg(data, { logo, avatar = '', badges = [], media 
   const over = (live === 'replay' || live === 'ended') && saysOnlyLive(data.title);
   const words = over ? { title: live === 'replay' ? `${data.author}'s live replay` : `${data.author} was live`, body: '' }
     : showMedia ? { title: data.title || data.body, body: data.title ? data.body : '' } : { title: data.title, body: data.body };
-  const copy = layoutPostCardCopy({ ...words, poll: showMedia ? null : data.poll }, { width: showMedia ? 720 : 980 });
+  if (!drawableText(words.title).trim()) { words.title = ''; }
+  if (!drawableText(words.body).trim()) { words.body = ''; }
+  if (!words.title && !words.body && !data.poll) words.title = showMedia ? data.media.video ? 'Watch the video' : 'See the photo' : `A post by @${data.handle || 'riftn'}`;
+  // A short post is its own headline.
+  if (!words.title && words.body.length <= 140 && !data.poll) { words.title = words.body; words.body = ''; }
+  // A caption is often saved twice, the title being its first words: say it once.
+  if (words.body && words.title.length > 24 && words.body.startsWith(words.title.replace(/(?:…|\.{3})$/, ''))) {
+    words.title = words.body;
+    words.body = '';
+  }
+  const column = showMedia ? pictureColumn(media) : null;
+  const copyWidth = column?.copy ?? 1040;
+  const copy = layoutPostCardCopy({ ...words, poll: showMedia ? null : data.poll }, { width: copyWidth, large: !showMedia });
   const tag = live === 'live' ? 'LIVE' : live === 'replay' ? 'REPLAY' : live === 'upcoming' ? 'UPCOMING' : live === 'ended' ? 'STREAM ENDED'
-    : data.poll && !showMedia ? `POLL · ${data.poll.ended ? `${formatPostCardCount(data.poll.totalVotes)} VOTES` : 'OPEN'}`
-    : data.audio ? 'AUDIO' : showMedia ? data.media.video ? 'VIDEO' : 'PHOTO' : 'POST';
+    : data.poll && !showMedia ? `POLL · ${data.poll.ended ? `${formatPostCardCount(data.poll.totalVotes)} VOTES` : 'OPEN'}` : '';
   const cta = live === 'live' ? 'Watch live on Riftn' : live === 'replay' ? 'Watch the replay'
-    : live ? 'View on Riftn' : data.audio ? 'Listen on Riftn' : data.poll && !showMedia ? 'Vote on Riftn' : showMedia ? data.media.video ? 'Watch on Riftn' : 'View the post' : 'Read the post';
-  const picture = showMedia
-    ? `<g data-media="${data.media.video ? 'video-poster' : 'image'}"><image x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice" xlink:href="${media}"/></g>`
-    : backdrop ? `<image x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice" opacity=".5" xlink:href="${backdrop}"/>` : '';
+    : live ? 'View on Riftn' : data.audio ? 'Listen on Riftn' : data.poll ? 'Vote on Riftn' : 'Read the post';
+  const picture = showMedia ? renderPicture(media, column, data.media.video)
+    : backdrop ? `<image x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice" opacity=".7" xlink:href="${backdrop}"/>` : '';
   const replay = live === 'replay' ? '<g data-live-tag="replay"/>' : '';
-  const author = authorChip(data, avatar, badges);
-  const stats = [[data.likes, 'likes'], [data.comments, 'comments'], [data.views, 'views'], ...(data.tips ? [[data.tips, 'tips']] : [])];
-  const ctaWidth = Math.ceil(textWidth(cta, 19) * BOLD) + 70;
-  // Counts that would run into the button lose the last ones first.
-  let row = statRow(stats, author.end + 36, M.footY);
-  while (stats.length > 1 && row.end > M.right - ctaWidth - 28) { stats.pop(); row = statRow(stats, author.end + 36, M.footY); }
-  return `${monolithFrame({ backdrop: picture, logo, tag, live: live === 'live' })}
+  const stats = [[data.likes, 'likes'], [data.comments, 'comments'], [data.views, 'views'], ...(data.tips ? [[data.tips, 'tips']] : [])].filter(([value]) => value > 0);
+  // The footer ends where the picture (or the button) begins; counts that would cross it lose the last ones first.
+  const edge = showMedia ? M.x + column.copy : M.right - Math.ceil(textWidth(cta, 19) * BOLD) - 98;
+  const author = authorChip(data, avatar, badges, showMedia ? 210 : 250);
+  let row = statRow(stats, author.end + 32, M.footY);
+  while (stats.length && row.end > edge) { stats.pop(); row = statRow(stats, author.end + 32, M.footY); }
+  return `${monolithFrame({ backdrop: picture, scrim: !showMedia, logo, tag, live: live === 'live' })}
   ${replay}
   <g font-family="Manrope" font-weight="500">
-    ${textLines(copy.title.lines, M.x, copy.title.y, copy.title.size, copy.title.step, '#f6f6f8', 700, ' letter-spacing="-1"')}
-    ${textLines(copy.body.lines, M.x, copy.body.y, copy.body.size, copy.body.step, copy.title.lines.length ? '#c9cad1' : '#f2f2f5')}
+    ${textLines(copy.title.lines, M.x, copy.title.y, copy.title.size, copy.title.step, '#ffffff', 700, ' letter-spacing="-1"', copyWidth)}
+    ${textLines(copy.body.lines, M.x, copy.body.y, copy.body.size, copy.body.step, copy.title.lines.length ? '#d2d3da' : '#ffffff', 500, '', copyWidth)}
     ${renderPoll(copy.poll)}
     ${author.svg}
     ${row.svg}
-    ${ctaPill(cta, M.footY)}
+    ${showMedia && !live ? '' : ctaPill(cta, M.footY)}
   </g>
 </svg>`;
 }
 
-export const PROFILE_CARD_VERSION = 'v4';
+export const PROFILE_CARD_VERSION = 'v5';
 const PROFILE_HANDLE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/;
 
 export function profileShareImageUrl(handle) {
@@ -430,27 +508,26 @@ export function applyProfileShareImage(html, account) {
 }
 
 
-/** A profile card: the face fills the right half, name and handle on the left column. */
+/** A profile card: the face stands whole and bright on the right, name and handle on the left column. */
 export function renderProfileCardSvg(data, { logo, avatar = '', backdrop = '' }) {
-  const column = avatar ? 700 : 1040;
-  const size = wrapBold(data.name, 84, column, 1)[0] === data.name ? 84 : 72;
-  const lines = wrapBold(data.name, size, column, 2);
+  const column = avatar ? 550 : 1040;
+  const size = [96, 84, 72].find((s) => wrapBold(data.name, s, column, 1)[0] === data.name) || 64;
+  const lines = wrapBold(data.name, size, column, 3);
   const handleY = M.bottom;
-  const nameBottom = handleY - 48;
-  const nameY = nameBottom - (lines.length - 1) * Math.ceil(size * 1.02);
+  const nameY = handleY - 54 - (lines.length - 1) * Math.ceil(size * 1.02);
   const face = avatar
-    ? `<g data-face=""><defs><linearGradient id="fade" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff"/></linearGradient><mask id="facemask"><rect x="560" width="640" height="630" fill="url(#fade)"/></mask></defs><image x="560" y="0" width="640" height="630" preserveAspectRatio="xMidYMid slice" mask="url(#facemask)" xlink:href="${avatar}"/></g>`
+    ? `<g data-face=""><defs><clipPath id="portrait"><rect x="672" y="83" width="464" height="464" rx="40"/></clipPath></defs><rect x="672" y="83" width="464" height="464" rx="40" fill="#25262c"/><image x="672" y="83" width="464" height="464" preserveAspectRatio="xMidYMid slice" clip-path="url(#portrait)" xlink:href="${avatar}"/><rect x="673" y="84" width="462" height="462" rx="39" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"/></g>`
     : '';
-  const back = backdrop ? `<image x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice" opacity=".55" xlink:href="${backdrop}"/>` : '';
-  const stats = [...(data.followers === null ? [] : [[data.followers, 'people']]), ...(data.posts ? [[data.posts, 'comments']] : [])];
-  const row = statRow(stats, M.x + 150, M.footY);
-  return `${monolithFrame({ backdrop: back + face, logo, tag: 'PROFILE' })}
+  const back = backdrop ? `<image x="0" y="0" width="1200" height="630" preserveAspectRatio="xMidYMid slice" opacity=".6" xlink:href="${backdrop}"/>` : '';
+  const facts = [[data.followers, 'follower'], [data.posts, 'post']].filter(([value]) => value > 0)
+    .map(([value, word]) => `${formatPostCardCount(value)} ${word}${value === 1 ? '' : 's'}`).join('  ·  ');
+  return `${monolithFrame({ backdrop: back, scrim: false, logo })}
   <g font-family="Manrope" font-weight="500">
-    ${textLines(lines, M.x, nameY, size, Math.ceil(size * 1.02), '#f6f6f8', 700, ' letter-spacing="-2"')}
-    <text x="${M.x}" y="${handleY}" font-size="28" fill="#c9cad1">${escape(wrapPostText(`@${data.handle}`, 28, 700, 1)[0])}</text>
-    <text x="${M.x}" y="${M.footY + 7}" font-family="${MONO}" font-size="18" fill="#c9cad1">riftn.com</text>
-    ${row.svg}
-    ${ctaPill('Follow on Riftn', M.footY)}
+    ${face}
+    ${textLines(lines, M.x, nameY, size, Math.ceil(size * 1.02), '#ffffff', 700, ' letter-spacing="-2"')}
+    <text x="${M.x}" y="${handleY}" font-size="32" fill="#d2d3da">${escape(wrapPostText(`@${data.handle}`, 32, column, 1)[0])}</text>
+    <text x="${M.x}" y="${M.footY + 9}" font-size="26" font-weight="700" fill="#ffffff">${escape(facts || 'riftn.com')}</text>
+    ${avatar ? '' : ctaPill('Follow on Riftn', M.footY)}
   </g>
 </svg>`;
 }

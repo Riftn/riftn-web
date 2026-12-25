@@ -152,7 +152,7 @@ describe('share card for a live post', () => {
     const svg = render(replay);
     expect(svg).toContain('data-live-tag="replay"');
     expect(svg).toContain('Watch the replay');
-    expect(svg).toContain('pureglo&apos;s live replay');
+    expect(svg.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toContain('pureglo&apos;s live replay');
     expect(svg).not.toContain('glo is live');
   });
 

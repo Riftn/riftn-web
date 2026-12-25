@@ -428,10 +428,11 @@ function toImagePost(nft: DeHubNFT): ImagePost {
   const feedImages = buildFeedImageUrls(nft.imageUrls, undefined, (nft as { imageSizes?: unknown }).imageSizes);
   const imageUrls = feedImages && feedImages.length > 0 ? feedImages : [primaryImage];
   
-  const title = nft.title || nft.name;
-  const rawDescription = nft.description && nft.description !== title ? nft.description : undefined;
+  const storedTitle = nft.title || nft.name;
+  const rawDescription = nft.description && nft.description !== storedTitle ? nft.description : undefined;
   const soundtrack = parseSoundtrackTag(rawDescription);
   const description = rawDescription?.replace(/\[soundtrack:[^\]]*\]/, '').trim() || undefined;
+  const title = displayPostTitle(storedTitle, description);
   const rawTimestamp = nft.createdAt || nft.created_at || (nft as any).mintedAt || (nft as any).minted_at || (nft as any).updatedAt || (nft as any).updated_at;
   const timestamp = rawTimestamp && !/^(just now|\d+[smhdwy]|\d+mo)$/i.test(String(rawTimestamp).trim()) ? rawTimestamp : undefined;
   const streamInfo = nft.streamInfo;
@@ -535,9 +536,7 @@ function toTextPost(nft: DeHubNFT): TextPost {
   const rawDescription = (nft.description || '').replace(/\[soundtrack:[^\]]*\]/g, '').trim();
   const trimmedName = rawName.trim();
   const trimmedDesc = rawDescription.trim();
-  const hasMeaningfulTitle = trimmedName.length > 0 
-    && trimmedName !== trimmedDesc 
-    && !trimmedDesc.startsWith(trimmedName);
+  const hasMeaningfulTitle = !!displayPostTitle(rawName, trimmedDesc);
 
   return {
     id: String(nft.tokenId),

@@ -68,7 +68,7 @@ const PLATFORMS: Platform[] = [
     get label() { return _translateCopy("copy.a731a58c4cf3", { defaultValue: "Twitch" }); },
     defaultRpm: 3.0,
     range: '$2.00 – $4.00',
-    get note() { return _translateCopy("copy.cc1b7168f16e", { defaultValue: "Ad revenue only — excludes subs and bits, which are usually the larger share." }); },
+    get note() { return _translateCopy("copy.cc1b7168f16e", { defaultValue: "Ad revenue only, excludes subs and bits, which are usually the larger share." }); },
   },
   {
     key: 'tiktok',

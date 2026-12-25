@@ -1,4 +1,5 @@
 import { outsideImage } from '@/lib/outside-image';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -401,7 +402,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
       {isAuthenticated ? (
         <div className="px-2 py-2">
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 relative">
-            <span className="absolute top-2 right-3 text-[10px] text-zinc-600">{newMessage.length}/500</span>
+            <CharCount length={newMessage.length} max={500} className="absolute top-2 right-3 text-[10px] text-zinc-400" />
             {gifUrl && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
             <Textarea
               ref={textareaRef}

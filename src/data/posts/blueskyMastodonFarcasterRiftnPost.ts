@@ -125,7 +125,7 @@ No. It is built to be public: posts, likes, follows and wallet addresses are vis
 Riftn is an open source social media protocol. Its code is public, its handles work across the fediverse, and its token activity sits on public blockchains. For the wider field, see [the top 50 decentralized social apps of 2026](/guides/top-50-decentralized-social-apps-2026).
 
 [Join Riftn](https://riftn.com) and keep your private life private.`,
-  bannerImage: '/media/bluesky-vs-mastodon-vs-farcaster-vs-riftn-banner-r2.jpg',
+  bannerImage: '/media/bluesky-vs-mastodon-vs-farcaster-vs-riftn-card.jpg',
   bannerImageAlt: 'Bluesky vs Mastodon vs Farcaster vs Riftn: which decentralized social network is best for privacy in 2026',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T22:00:00.000Z',

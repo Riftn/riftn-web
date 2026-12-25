@@ -211,7 +211,7 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
           // Prompt waved away, or parked behind Chrome's quiet bell icon.
           // Nothing is blocked and the switch will work on the next try.
           toast.info(
-            t('settings.browserNotificationsDismissed', 'Notification request dismissed — try the switch again'),
+            t('settings.browserNotificationsDismissed', 'Notification request dismissed. Try the switch again'),
           );
         } else {
           toast.error(t('settings.browserNotificationsUnsupported', 'Browser notifications are not supported'));
@@ -258,7 +258,7 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
     ? isIOS()
       ? t(
           'settings.browserNotificationsIosHint',
-          'iPhone and iPad only allow this once Riftn is on your Home Screen — tap Share, then “Add to Home Screen”.',
+          'iPhone and iPad only allow this once Riftn is on your Home Screen. Tap Share, then “Add to Home Screen”.',
         )
       : t('settings.browserNotificationsUnsupported', 'Browser notifications are not supported')
     : blocked
@@ -313,11 +313,11 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
             {pendingEnable
               ? t(
                   'settings.browserNotificationsBlockedPending',
-                  'Your request is saved — this switches itself on the moment your browser allows it.',
+                  'Your request is saved. This switches itself on the moment your browser allows it.',
                 )
               : t(
                   'settings.browserNotificationsBlockedNote',
-                  'Only your browser can undo this — Riftn can’t ask again once it’s blocked.',
+                  'Only your browser can undo this. Riftn can’t ask again once it’s blocked.',
                 )}
           </p>
         </div>
@@ -365,7 +365,7 @@ export function BrowserNotificationsSetting({ variant = 'row' }: BrowserNotifica
           <p className="mt-1 text-xs text-zinc-400">
             {t(
               'settings.browserNotificationsDisplayFailedHint',
-              'Your system is allowing notifications and the subscription is live — the browser itself failed to show one, and it will keep failing until that clears. Nothing in Riftn or your system settings will change it.',
+              'Your system is allowing notifications and the subscription is live. The browser itself failed to show one, and it will keep failing until that clears. Nothing in Riftn or your system settings will change it.',
             )}
           </p>
           {/* Verbatim, and deliberately not translated: it is the browser's

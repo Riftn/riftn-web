@@ -1,3 +1,4 @@
+import { openOutside } from '@/lib/outside-links';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { ExtraVideosStrip } from './ExtraVideosStrip';
 import type { ExtraVideo } from '../lib/video-set';
@@ -205,12 +206,12 @@ function createLinkChip(url: string, mode: 'icon' | 'text' | 'label' | 'acronym'
       : 'inline mx-0.5 text-white underline underline-offset-2 decoration-white/40 cursor-pointer';
   if (mode === 'icon') chip.innerHTML = LINK_GLYPH_SVG;
   else chip.textContent = mode === 'label' ? label : url;
-  chip.title = mode === 'icon' ? _translateCopy("copy.42484309dc66", { defaultValue: "{{value1}} — Backspace to show the link", value1: url }) : url;
+  chip.title = mode === 'icon' ? _translateCopy("copy.42484309dc66", { defaultValue: "{{value1}}: Backspace to show the link", value1: url }) : url;
   chip.onclick = (e) => {
     e.preventDefault();
     e.stopPropagation();
     const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-    window.open(href, '_blank', 'noopener,noreferrer');
+    openOutside(href);
   };
   return chip;
 }

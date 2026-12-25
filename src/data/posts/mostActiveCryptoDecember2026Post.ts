@@ -316,7 +316,7 @@ March 2027, covering December to March.
 ## Build with Riftn
 
 Want a say in what gets built? Post a request on [riftn.com/build](https://riftn.com/build), or open [riftn.com](https://riftn.com) to watch, stream and post.`,
-  bannerImage: '/media/most-active-crypto-projects-github-december-2026-banner-r2.jpg',
+  bannerImage: '/media/most-active-crypto-projects-github-december-2026-card.jpg',
   bannerImageAlt: 'Most active in crypto: the December 2026 update of the crypto GitHub activity leaderboard, by Riftn',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-09T18:00:00.000Z',

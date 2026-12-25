@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { CharCount } from '@/components/ui/CharCount';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Governance Page
@@ -408,7 +409,7 @@ function SubmitProposalDrawer({
             />
             <div className="flex justify-between mt-1">
               {errors.title && <span className="text-red-400 text-[11px]">{errors.title}</span>}
-              <span className="text-zinc-500 text-[11px] ml-auto">{title.length}/100</span>
+              <CharCount length={title.length} max={100} className="text-zinc-500 text-[11px] ml-auto" />
             </div>
           </div>
 
@@ -424,7 +425,7 @@ function SubmitProposalDrawer({
             />
             <div className="flex justify-between mt-1">
               {errors.description && <span className="text-red-400 text-[11px]">{errors.description}</span>}
-              <span className="text-zinc-500 text-[11px] ml-auto">{description.length}/1000</span>
+              <CharCount length={description.length} max={1000} className="text-zinc-500 text-[11px] ml-auto" />
             </div>
           </div>
 

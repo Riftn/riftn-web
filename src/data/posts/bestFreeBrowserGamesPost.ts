@@ -114,7 +114,7 @@ Yes, in the phone's browser. The 2D games run on any phone. The 3D games need a 
 ### Can I play browser games at school or work?
 
 Browser games need no install, so they run on most computers. Your school or employer's network rules still apply.`,
-  bannerImage: '/media/best-free-browser-games-no-download-banner-r2.jpg',
+  bannerImage: '/media/best-free-browser-games-no-download-card.jpg',
   bannerImageAlt: 'Play in a tab: the best free browser games with no download, in the Riftn Arcade',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T17:00:00.000Z',

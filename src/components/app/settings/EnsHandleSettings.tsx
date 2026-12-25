@@ -145,7 +145,7 @@ function EnsHandleSettingsInner() {
       setChallenge(null);
       setPreview(null);
       setSignature('');
-      toast.success(t('settings.ensLinked', 'Linked — your profile is now at {{url}}', { url: result.url }));
+      toast.success(t('settings.ensLinked', 'Linked. Your profile is now at {{url}}', { url: result.url }));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
@@ -184,7 +184,7 @@ function EnsHandleSettingsInner() {
     try {
       await unlinkEnsName();
       setLink(null);
-      toast.success(t('settings.ensUnlinked', 'Removed — your username is unchanged'));
+      toast.success(t('settings.ensUnlinked', 'Removed. Your username is unchanged'));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
     } finally {
@@ -280,7 +280,7 @@ function EnsHandleSettingsInner() {
               <p className="text-sm text-zinc-400">
                 {t(
                   'settings.ensSignWith',
-                  'Sign this with the wallet {{address}} holds — not necessarily the one you are signed in with. It moves no funds.',
+                  'Sign this with the wallet {{address}} holds, not necessarily the one you are signed in with. It moves no funds.',
                   {
                     address: `${challenge.ensAddress.slice(0, 6)}…${challenge.ensAddress.slice(-4)}`,
                   },

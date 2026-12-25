@@ -21,7 +21,7 @@
  * now returns the caller's default when there is one, but a toast key is built
  * by stripping every character outside [a-z0-9\s], so an explicit check keeps
  * the original punctuation guaranteed rather than dependent on the handler:
- * "Reminder set — you'll be notified when it starts" must not come back as
+ * "Reminder set. You'll be notified when it starts" must not come back as
  * "Reminder set youll be notified when it starts".
  */
 

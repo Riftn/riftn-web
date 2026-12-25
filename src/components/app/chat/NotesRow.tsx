@@ -33,6 +33,7 @@ import { BoldText, stripBold } from '@/lib/bold-markup';
 import { activityMenuEvents, useActivityMenu } from '@/hooks/use-activity-menu';
 import { getActivityShelfPreferences, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { personName } from '@/lib/person-name';
+import { useLateArrival } from '@/hooks/use-late-arrival';
 
 const StatusMenu = lazy(() => import('../stories/ActivityShelfMenu').then(module => ({ default: module.ActivityShelfMenu })));
 const statusKey = (entry: NoteEntry) => `status:${entry.note.id}`;
@@ -839,6 +840,10 @@ function StatusTile({ author, note, own, label, onClick, onMenu }: {
 }
 
 /** The Status row at the top of Chat, for signed-in people. */
+/** Last height of the row on this device, so the chats below don't drop when it loads. */
+const STATUS_HEIGHT_KEY = 'riftn.statusRowHeight';
+const savedStatusHeight = () => { try { return Math.min(Number(localStorage.getItem(STATUS_HEIGHT_KEY)) || 0, 200); } catch { return 0; } };
+
 export function StatusRow({ me }: { me: StoryAuthor | null }) {
   const { t } = useTranslation();
   const data = useNotes();
@@ -847,6 +852,15 @@ export function StatusRow({ me }: { me: StoryAuthor | null }) {
   const self = mine?.author ?? me;
   const { statusesHidden } = useActivityShelfPreferences();
   const { request, open, close } = useActivityMenu();
+  const [heldHeight] = useState(savedStatusHeight);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const shown = !!self && (!!mine || notes.length > 0);
+  const waiting = heldHeight > 0 && (!data || !self);
+  useLateArrival(boxRef, shown || waiting);
+  useEffect(() => {
+    if (!data) return;
+    try { localStorage.setItem(STATUS_HEIGHT_KEY, String(shown ? boxRef.current?.scrollHeight ?? 0 : 0)); } catch { /* the row slides in next time */ }
+  }, [data, shown, statusesHidden]);
   const statusScrollCleanup = useRef<(() => void) | null>(null);
   const bindStatusScroll = useCallback((row: HTMLDivElement | null) => {
     statusScrollCleanup.current?.();
@@ -862,9 +876,10 @@ export function StatusRow({ me }: { me: StoryAuthor | null }) {
     row.addEventListener('wheel', scrollSideways, { passive: false });
     statusScrollCleanup.current = () => row.removeEventListener('wheel', scrollSideways);
   }, []);
-  if (!self || (!mine && notes.length === 0)) return null;
+  if (!shown) return waiting ? <div aria-hidden style={{ height: heldHeight }} /> : null;
   return (
     <>
+      <div ref={boxRef} className="flow-root">
       {statusesHidden ? (
         <div data-status-gap className="h-4 w-full" {...activityMenuEvents(open)} />
       ) : (
@@ -876,6 +891,7 @@ export function StatusRow({ me }: { me: StoryAuthor | null }) {
           ))}
         </div>
       )}
+      </div>
       {request !== undefined && <Suspense fallback={null}><StatusMenu request={request} onClose={close} bar="status" onModerated={refreshNotes} /></Suspense>}
     </>
   );

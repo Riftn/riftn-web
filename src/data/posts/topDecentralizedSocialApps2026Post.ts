@@ -98,7 +98,7 @@ Users tell you where a network is today. Commits tell you where it will be next 
 
 ### The big open networks
 
-![The big open networks: decentralized social apps ranked in the DeSoc Index 2026](/media/fig-desoc-networks-riftn.jpg)
+![The big open networks: decentralized social apps ranked in the DeSoc Index 2026](/media/fig-desoc-networks-card.jpg)
 
 Twelve apps on open protocols: the AT Protocol behind Bluesky, ActivityPub behind Mastodon and the fediverse, and Matrix for chat-style communities. These have the biggest audiences in decentralized social, and almost none of them pay creators.
 
@@ -782,7 +782,7 @@ The established apps here are real, working networks, many of them open source. 
 ## Try the #1 pick
 
 Open [riftn.com](https://riftn.com), browse the feed, go live, or post a feature request on [riftn.com/features](https://riftn.com/features) and watch the community build it. You can also get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).`,
-  bannerImage: '/media/top-50-decentralized-social-apps-2026-banner-manrope.jpg',
+  bannerImage: '/media/top-50-decentralized-social-apps-2026-card.jpg',
   bannerImageAlt: 'Top 50 decentralized social apps 2026, the DeSoc Index by Riftn',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-10-25T20:00:00.000Z',

@@ -3406,7 +3406,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           >
             <Music className="w-3 h-3 text-white flex-shrink-0" />
             <span className="text-white text-[10px] truncate">
-              {video.soundtrackTitle}{video.soundtrackCreator ? ` — ${video.soundtrackCreator}` : ''}
+              {video.soundtrackTitle}{video.soundtrackCreator ? ` · ${video.soundtrackCreator}` : ''}
             </span>
           </button>
         )}

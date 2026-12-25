@@ -47,7 +47,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
             ))}
           </div>
           <p className={`text-xs ${accepted ? "text-muted-foreground" : "text-red-400"}`}>
-            {accepted ? a.label : _copy("copy.5d5451da9c19", { defaultValue: "{{value1}} — not accepted yet", value1: a.label })}
+            {accepted ? a.label : _copy("copy.5d5451da9c19", { defaultValue: "{{value1}}, not accepted yet", value1: a.label })}
           </p>
         </>
       )}

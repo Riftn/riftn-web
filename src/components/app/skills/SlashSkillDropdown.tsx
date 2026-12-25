@@ -88,7 +88,7 @@ export function SlashSkillDropdown({
     >
       <div className="px-3 py-2 flex items-center justify-between border-b border-white/5">
         <div className="text-[11px] uppercase tracking-wider text-white/50 flex items-center gap-1.5">
-          <Sparkles className="w-3 h-3" /> {t('skills.skills')} {query && <span className="normal-case tracking-normal text-white/40">— "{query}"</span>}
+          <Sparkles className="w-3 h-3" /> {t('skills.skills')} {query && <span className="normal-case tracking-normal text-white/40">"{query}"</span>}
         </div>
         <button
           type="button"

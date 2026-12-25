@@ -61,7 +61,7 @@ describe('a post action bar with reactions on', () => {
         />,
       ),
     );
-    const thumb = screen.getByRole('button', { name: 'Dislike — hold to change your reaction' });
+    const thumb = screen.getByRole('button', { name: 'Dislike: hold to change your reaction' });
     expect(thumb).toHaveAttribute('data-engaged', 'dislike');
     // The plain thumbs-down icon, filled and nodding — not the emoji.
     expect(thumb.querySelector('[data-engaged-glyph]')).toBeNull();

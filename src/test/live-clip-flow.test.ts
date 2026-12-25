@@ -8,7 +8,7 @@ vi.mock('@/lib/api/dehub/core', () => ({ ensureFreshToken: vi.fn(async () => 'to
 vi.mock('@/lib/api/dehub/content', () => ({ mintPost: vi.fn() }));
 
 import { useQuietPage } from '@/hooks/use-quiet-page';
-import { captureLiveClip, resumeLiveClip } from '@/lib/api/live-clips';
+import { captureLiveClip, CLIP_WAIT_MS, resumeLiveClip, waitForClip } from '@/lib/api/live-clips';
 
 beforeEach(() => invoke.mockReset());
 const asked = () => invoke.mock.calls.map(([, { body }]) => body);
@@ -41,6 +41,23 @@ describe('retrying a cut', () => {
     invoke.mockResolvedValueOnce({ data: { error: 'Too many clips' }, error: null });
     invoke.mockResolvedValueOnce({ data: { clip: { id: 'c', status: 'draft' } }, error: null });
     await expect(resumeLiveClip('c', 0, 30, '')).rejects.toThrow('Too many clips');
+  });
+});
+
+describe('waiting on a cut', () => {
+  it('is patient with a slow one instead of calling it failed', async () => {
+    vi.useFakeTimers();
+    try {
+      const started = Date.now();
+      invoke.mockImplementation(async () => ({
+        data: { clip: { id: 'c', status: Date.now() - started < 200_000 ? 'rendering' : 'ready' } }, error: null,
+      }));
+      const done = waitForClip('c', 'rendering', { timeoutMs: CLIP_WAIT_MS.rendering });
+      await vi.advanceTimersByTimeAsync(210_000);
+      expect((await done).status).toBe('ready');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

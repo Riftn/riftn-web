@@ -3,12 +3,21 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Lightbulb, X } from 'lucide-react';
 import { apiCall } from '@/lib/api/dehub/core';
-import { TIP_GROUP, TIP_HEAD, TIP_TRY, pickCreatorTip, tipDue, type CreatorTip, type TipPost, type TipSide } from '@/lib/creator-tip';
+import { TIP_GROUP, TIP_HEAD, TIP_TRY, pickCreatorTip, tipDue, tipWeek, type CreatorTip, type TipPost, type TipSide } from '@/lib/creator-tip';
 import { useCreatorTipPrefs } from '@/lib/creator-tip-prefs';
 import { useLateArrival } from '@/hooks/use-late-arrival';
 import { formatCount } from '@/lib/format-count';
 
 const chip = 'inline-flex min-h-9 items-center rounded-[10px] border border-white/15 bg-white/[0.06] px-3 text-[13px] font-medium text-white transition-transform active:scale-[0.97]';
+
+/** The last tip is kept on the device, so the list below doesn't drop each time the page opens. */
+const savedKey = (wallet: string) => `riftn.creatorTip:${wallet.toLowerCase()}`;
+function savedTip(wallet: string): CreatorTip | undefined {
+  try {
+    const saved = JSON.parse(localStorage.getItem(savedKey(wallet)) ?? 'null') as { week: number; tip: CreatorTip } | null;
+    return saved?.week === tipWeek(Date.now()) ? saved.tip : undefined;
+  } catch { return undefined; }
+}
 
 /** One tip a week from the creator's own numbers, above their notifications (Requests 43928dc6). */
 export function CreatorTipCard({ wallet }: { wallet: string }) {
@@ -18,11 +27,14 @@ export function CreatorTipCard({ wallet }: { wallet: string }) {
     queryKey: ['creator-tip', wallet.toLowerCase()],
     enabled: due,
     staleTime: 6 * 60 * 60_000,
+    placeholderData: () => savedTip(wallet),
     queryFn: async () => {
       const res = await apiCall<{ result?: TipPost[] }>('/api/feed', {
         params: { minter: wallet.toLowerCase(), sortBy: 'createdAt', sortOrder: 'desc', page: 1, limit: 50 },
       });
-      return pickCreatorTip(res?.result ?? [], Date.now());
+      const tip = pickCreatorTip(res?.result ?? [], Date.now());
+      try { localStorage.setItem(savedKey(wallet), JSON.stringify({ week: tipWeek(Date.now()), tip })); } catch { /* it slides in next time */ }
+      return tip;
     },
   });
   const boxRef = useRef<HTMLDivElement>(null);

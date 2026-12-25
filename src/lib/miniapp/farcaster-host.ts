@@ -23,6 +23,7 @@
  * overlap (ours is namespaced, Comlink's is not), and both are held to the
  * app's origin.
  */
+import { openOutside } from '@/lib/outside-links';
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useEffect, useRef, type RefObject } from 'react';
 import { AddMiniApp, SignIn, exposeToIframe } from '@farcaster/miniapp-host';
@@ -111,7 +112,7 @@ export function useFarcasterHost(frame: RefObject<HTMLIFrameElement>, options: F
       close: () => opts.current.onClose(),
       openUrl: (url: string) => {
         const safe = cleanExternalUrl(url);
-        if (safe) window.open(safe, '_blank', 'noopener,noreferrer');
+        if (safe) openOutside(safe);
       },
       composeCast: async (o: { text?: string; embeds?: string[] }) => {
         const embed = (o.embeds ?? []).map((e) => cleanEmbedUrl(e, host)).find(Boolean);
@@ -126,7 +127,7 @@ export function useFarcasterHost(frame: RefObject<HTMLIFrameElement>, options: F
       },
       openMiniApp: async ({ url }: { url: string }) => {
         const safe = cleanExternalUrl(url);
-        if (safe) window.open(safe, '_blank', 'noopener,noreferrer');
+        if (safe) openOutside(safe);
       },
       signIn: async () => {
         throw new SignIn.RejectedByUser();

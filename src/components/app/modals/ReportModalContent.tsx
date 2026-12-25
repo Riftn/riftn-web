@@ -1,4 +1,5 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { CharCount } from '@/components/ui/CharCount';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -295,7 +296,7 @@ export function ReportModal({
               placeholder={reportType === 'comment' ? t('comments.reportReasonPlaceholder') : undefined}
             />
             <p className="text-xs text-zinc-500 text-right">
-              {description.length}/500
+              <CharCount length={description.length} max={500} />
             </p>
           </div>
 

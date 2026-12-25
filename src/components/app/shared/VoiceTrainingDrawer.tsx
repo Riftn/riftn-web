@@ -178,10 +178,10 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
                 </div>
                 <p className="text-sm text-white">{_copy("copy.7619c7f7c030", { defaultValue: "Recording... " })}{formatTime(recordingTime)}</p>
                 {recordingTime < 30 && (
-                  <p className="text-[10px] text-amber-400">{_copy("copy.3ef7b9fb19bc", { defaultValue: "Keep going — need at least " })}{30 - recordingTime}{_copy("copy.ebda9f3a43c5", { defaultValue: "s more" })}</p>
+                  <p className="text-[10px] text-amber-400">{_copy("copy.3ef7b9fb19bc", { defaultValue: "Keep going. Need at least " })}{30 - recordingTime}{_copy("copy.ebda9f3a43c5", { defaultValue: "s more" })}</p>
                 )}
                 {recordingTime >= 30 && recordingTime < 60 && (
-                  <p className="text-[10px] text-emerald-400">{_copy("copy.ffdfcf530d34", { defaultValue: "✓ Minimum reached — more is better!" })}</p>
+                  <p className="text-[10px] text-emerald-400">{_copy("copy.ffdfcf530d34", { defaultValue: "✓ Minimum reached. More is better!" })}</p>
                 )}
                 {recordingTime >= 60 && (
                   <p className="text-[10px] text-emerald-400">{_copy("copy.69df78e15d5c", { defaultValue: "✓ Great length for high quality cloning" })}</p>

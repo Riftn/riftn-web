@@ -14,6 +14,7 @@
  * running the same engine file.
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CharCount } from '@/components/ui/CharCount';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Download, Loader2, Minus, Pause, Play, Plus, Send, Share2 } from 'lucide-react';
@@ -398,7 +399,7 @@ export default function BinaryMetalPage() {
                 placeholder={t('binaryMetal.placeholder', { defaultValue: 'Your words, your riff' })}
                 className="mt-3 w-full resize-none rounded-xl border border-white/15 bg-black/30 px-3 py-3 text-[16px] font-semibold leading-snug text-white placeholder:text-zinc-500 focus:outline-none lg:text-[20px]"
               />
-              <p className="mt-2 text-right text-[12px] tabular-nums text-zinc-500">{chars}/{maxChars}</p>
+              <p className="mt-2 text-right text-[12px] tabular-nums text-zinc-500"><CharCount length={chars} max={maxChars} /></p>
             </PageSection>
 
             <PageSection eyebrow={t('binaryMetal.binaryEyebrow', { defaultValue: 'Binary · each letter is one bar of 8 notes' })}>

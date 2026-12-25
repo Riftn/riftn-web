@@ -203,7 +203,7 @@ export function usePublishPlan() {
     },
     onSuccess: () => {
       invalidate();
-      toast.success(_copy("copy.5d6661a4d994", { defaultValue: "Plan is live — people can subscribe now" }));
+      toast.success(_copy("copy.5d6661a4d994", { defaultValue: "Plan is live. People can subscribe now" }));
     },
     onError: (error: Error) => {
       setStage('idle');
@@ -239,7 +239,7 @@ export function useCreatePlan() {
       setStage('preparing');
       const plan = await createPlan(planData);
       if (!plan?.id && !plan?._id) {
-        throw new Error(_translateCopy("copy.801658c8e591", { defaultValue: "The plan was not created — please try again" }));
+        throw new Error(_translateCopy("copy.801658c8e591", { defaultValue: "The plan was not created. Please try again" }));
       }
       const planId = plan.id || plan._id;
       const target = planData.chains[0];
@@ -322,7 +322,7 @@ export function useUpdatePlan() {
         variables.data.duration !== undefined;
       toast.success(
         republishes
-          ? _translateCopy("copy.73502b515223", { defaultValue: "Plan updated — publish it again to make the new price live" })
+          ? _translateCopy("copy.73502b515223", { defaultValue: "Plan updated. Publish it again to make the new price live" })
           : _translateCopy("copy.670b64743d66", { defaultValue: "Plan updated" }),
       );
     },
@@ -356,7 +356,7 @@ export function useBuyPlan() {
       setStage('preparing');
       const intent = await buyPlan(String(planId), chainId);
       if (!intent?.id) {
-        throw new Error(_translateCopy("copy.c0a8bba560b1", { defaultValue: "Could not start the subscription — please try again" }));
+        throw new Error(_translateCopy("copy.c0a8bba560b1", { defaultValue: "Could not start the subscription. Please try again" }));
       }
 
       if (withTokens) {

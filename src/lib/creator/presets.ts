@@ -933,7 +933,7 @@ export const AUDIO_PRESETS: CreatorPreset[] = [
     audioTask: 'speech',
     group: 'Voiceover',
     template: '[excited] [upbeat] {subject}',
-    sample: 'Three days only — everything must go!',
+    sample: 'Three days only. Everything must go!',
     hintKey: 'creator.presetAdEnergeticHint',
   },
   {

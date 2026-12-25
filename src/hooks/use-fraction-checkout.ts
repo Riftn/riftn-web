@@ -140,8 +140,8 @@ async function confirmWithRetry<T>(
   }
   logger.error('confirm timed out', { hash: txHash });
   throw new Error(stranded === 'paid'
-    ? _translateCopy("copy.c683f074accd", { defaultValue: "{{value1}}. Your payment went through — send this transaction to the seller: {{value2}}", value1: lastError, value2: txHash })
-    : _translateCopy("copy.3d739114b158", { defaultValue: "{{value1}}. The fractions were sent — send this transaction to the buyer: {{value2}}", value1: lastError, value2: txHash }));
+    ? _translateCopy("copy.c683f074accd", { defaultValue: "{{value1}}. Your payment went through. Send this transaction to the seller: {{value2}}", value1: lastError, value2: txHash })
+    : _translateCopy("copy.3d739114b158", { defaultValue: "{{value1}}. The fractions were sent. Send this transaction to the buyer: {{value2}}", value1: lastError, value2: txHash }));
 }
 
 /**
@@ -250,7 +250,7 @@ export function useFractionPurchase() {
         toast.success(_copy('fractions.buyRequestSent'));
         return;
       }
-      toast.success(_copy("copy.ac7d69cdcaf6", { defaultValue: "Paid — the seller has been asked to send your fractions" }));
+      toast.success(_copy("copy.ac7d69cdcaf6", { defaultValue: "Paid. The seller has been asked to send your fractions" }));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -410,7 +410,7 @@ export function useSettleTrade() {
     onSuccess: (data) => {
       invalidateFractionQueries(queryClient, data.trade?.token_id);
       if (data.trade && isFreeClaim(data.trade)) toast.success(_copy('fractions.claimApproved'));
-      else toast.success(_copy("copy.2579be0056a3", { defaultValue: "Delivered — the trade is settled" }));
+      else toast.success(_copy("copy.2579be0056a3", { defaultValue: "Delivered. The trade is settled" }));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -449,7 +449,7 @@ export function useSettleTrade() {
         toast.success(_copy('fractions.tradePaidTokens'));
         return;
       }
-      toast.success(_copy("copy.8066dc7e1263", { defaultValue: "Paid — the trade is settled" }));
+      toast.success(_copy("copy.8066dc7e1263", { defaultValue: "Paid. The trade is settled" }));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -558,7 +558,7 @@ export function useOfferResponse() {
         toast.success(_copy('fractions.offerAcceptedPaid'));
         return;
       }
-      toast.success(_copy("copy.466d81c34cf4", { defaultValue: "Sent — the buyer has been asked to pay" }));
+      toast.success(_copy("copy.466d81c34cf4", { defaultValue: "Sent. The buyer has been asked to pay" }));
     },
     onError: (e: Error) => toast.error(e.message),
   });

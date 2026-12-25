@@ -1518,7 +1518,7 @@ function PreAudienceItem({ face }: { face: StageReminderFace }) {
   return (
     <div
       className="relative flex flex-col items-center gap-1 opacity-40"
-      title={_copy("copy.b287fad7b3cd", { defaultValue: "@{{value1}} said they're coming — not in the room yet", value1: face.username || _copy("copy.5430eeed859c", { defaultValue: "anon" }) })}
+      title={_copy("copy.b287fad7b3cd", { defaultValue: "@{{value1}} said they're coming, not in the room yet", value1: face.username || _copy("copy.5430eeed859c", { defaultValue: "anon" }) })}
     >
       <div className="relative">
         <Avatar className="w-8 h-8 rounded-full">

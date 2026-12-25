@@ -234,7 +234,7 @@ function FeePaymentStep({
       try {
         toast.loading(_copy("copy.aa3489b23c1c", { defaultValue: "Sending tip to unlock DMs..." }), { id: 'dm-fee-gate' });
         const receipt = await inApp.pay({ ref: startRef(user.address), to: user.address!, amount });
-        toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} DHB — opening chat! 🎉", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
+        toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} tokens. Opening chat! 🎉", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
         try {
           localStorage.setItem(DM_FEE_WARNING_SEEN_KEY, '1');
         } catch {
@@ -274,7 +274,7 @@ function FeePaymentStep({
       });
       const txHash = tipResult.hash;
 
-      toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} DHB — opening chat! 🎉", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
+      toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} tokens. Opening chat! 🎉", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
       // Paying to unlock DMs already makes the per-message cost explicit —
       // don't make them click through the same warning again in the thread.
       try {

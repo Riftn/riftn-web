@@ -69,7 +69,7 @@ export function useEventGatePayment({
 
     if (walletAddress.toLowerCase() === creatorAddress.toLowerCase()) {
       // Creator doesn't need to pay their own gate
-      toast.info(_copy("copy.66e4dac72b40", { defaultValue: "You're the event creator — no fee needed!" }));
+      toast.info(_copy("copy.66e4dac72b40", { defaultValue: "You're the event creator. No fee needed!" }));
       return;
     }
 

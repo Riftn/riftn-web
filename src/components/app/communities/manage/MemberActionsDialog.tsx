@@ -212,7 +212,7 @@ export function MemberActionsDialog({
                     <p className="text-red-400 text-xs mt-1">
                       {target.ban_reason
                         ? t('communities.manage.bannedWithReason', {
-                            defaultValue: 'Banned — {{reason}}',
+                            defaultValue: 'Banned: {{reason}}',
                             reason: target.ban_reason,
                           })
                         : t('communities.manage.banned', { defaultValue: 'Banned' })}

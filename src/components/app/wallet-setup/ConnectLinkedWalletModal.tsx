@@ -61,7 +61,7 @@ export function ConnectLinkedWalletModal() {
       setOpen(false);
     } catch (err) {
       console.error('Logout failed:', err);
-      toast.error(_copy("copy.a5c91991fef9", { defaultValue: "Could not log out — please try again." }));
+      toast.error(_copy("copy.a5c91991fef9", { defaultValue: "Could not log out. Please try again." }));
     } finally {
       setLoggingOut(false);
     }
@@ -94,7 +94,7 @@ export function ConnectLinkedWalletModal() {
           <DialogTitle className="text-xl text-white">{_copy("copy.5a05d2f89a04", { defaultValue: "Connect your wallet" })}</DialogTitle>
           <DialogDescription className="text-zinc-400">
             {viaEmail
-              ? _copy("copy.04841c235810", { defaultValue: "You’re signed in to a wallet-based account via email. To use wallet features, connect the account’s wallet below — we’ll check it’s the right one. Or log out and sign back in with your wallet." })
+              ? _copy("copy.04841c235810", { defaultValue: "You’re signed in to a wallet-based account via email. To use wallet features, connect the account’s wallet below. We’ll check it’s the right one. Or log out and sign back in with your wallet." })
               : _copy("copy.d165ffd6af77", { defaultValue: "This account signs with your own wallet, and no wallet is connected right now. Reconnect it below to continue." })}
           </DialogDescription>
         </DialogHeader>

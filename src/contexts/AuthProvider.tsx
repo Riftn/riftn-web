@@ -273,7 +273,7 @@ function reportWalletSignupBlocked(error: unknown): boolean {
   if (!(error instanceof WalletSignupBlockedError)) return false;
   toast.error(_translateCopy("copy.043e8d07a119", { defaultValue: "This wallet cannot open a new account" }), {
     id: 'wallet-signup-blocked',
-    description: authErrorText(error, _translateCopy("copy.0cb40ad83df4", { defaultValue: "To create an account with a wallet, that wallet needs some history on-chain — a balance, or a transaction it has sent before." })),
+    description: authErrorText(error, _translateCopy("copy.0cb40ad83df4", { defaultValue: "To create an account with a wallet, that wallet needs some history on-chain: a balance, or a transaction it has sent before." })),
     duration: 15000,
   });
   return true;
@@ -1970,7 +1970,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     toast.info(
       trigger === 'user'
         ? _translateCopy("copy.08a41a32cf73", { defaultValue: "Please sign the message in your wallet..." })
-        : _translateCopy("copy.ee59b75ed2c7", { defaultValue: "Your session expired — approve the signature in your wallet to stay signed in." }),
+        : _translateCopy("copy.ee59b75ed2c7", { defaultValue: "Your session expired. Approve the signature in your wallet to stay signed in." }),
     );
 
     // The wallet's connect approval popup takes a moment to close, and a
@@ -2056,7 +2056,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         toast.info(i18n.t('toasts.waiting_for_wallet', 'Waiting for your wallet'), {
           description: i18n.t(
             'toasts.waiting_for_wallet_desc',
-            'Open {{wallet}} and approve the signature — the request is waiting there.',
+            'Open {{wallet}} and approve the signature. The request is waiting there.',
             { wallet: connectorName || i18n.t('toasts.your_wallet', 'your wallet') },
           ),
         });
@@ -2250,7 +2250,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           connectorMatchesWallet(wagmiConnector, 'phantom');
         if (!canRetryWithSolana) throw firstError;
 
-        toast.info(_copy("copy.74dc16b0f1c2", { defaultValue: "One more signature — this proves your Solana wallet" }), {
+        toast.info(_copy("copy.74dc16b0f1c2", { defaultValue: "One more signature. This proves your Solana wallet" }), {
           description: _copy("copy.0fceecc879e5", { defaultValue: "Phantom’s Ethereum address is brand new, so we check your Solana side instead." }),
         });
 
@@ -2760,7 +2760,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // wallet. Let the user start it again after renewal completes.
       finishWalletUnlock(false);
       closeLoginModal();
-      toast.success(_copy("copy.ea29e65c1577", { defaultValue: "New wallet ready — your account came with it" }), { id: toastId });
+      toast.success(_copy("copy.ea29e65c1577", { defaultValue: "New wallet ready. Your account came with it" }), { id: toastId });
     } catch (err: any) {
       console.error('[Auth] Wallet replacement failed:', err);
       driftedLinkRef.current = null;
@@ -2836,7 +2836,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await signAndAuthenticateSmartWallet(toastId);
         pendingReplacementRef.current = null;
         setWalletPhase('none');
-        toast.success(_copy("copy.ea29e65c1577", { defaultValue: "New wallet ready — your account came with it" }), { id: toastId });
+        toast.success(_copy("copy.ea29e65c1577", { defaultValue: "New wallet ready. Your account came with it" }), { id: toastId });
       } catch (err) {
         driftedLinkRef.current = null;
         toast.dismiss(toastId);
@@ -3088,7 +3088,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch { /* ignore */ }
 
       await requestPhoneCode(phone, proof, channel);
-      if (!channel) toast.success(_copy("copy.d3ce02621d9c", { defaultValue: "Verification code sent — check your phone" }));
+      if (!channel) toast.success(_copy("copy.d3ce02621d9c", { defaultValue: "Verification code sent. Check your phone" }));
     } catch (error: any) {
       console.error('Phone login error:', error);
       authLogger.trace?.('identity-error', { reason: error?.message, code: error?.code });
@@ -3751,14 +3751,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (authRecoveryInFlight.current) return;
       authRecoveryInFlight.current = true;
 
-      const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired — restoring…" }));
+      const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired. Restoring…" }));
       try {
         // force: we are here because the server rejected a request, so the
         // local expiry arithmetic cannot be trusted to decide whether to try.
         const recovered = await stableCallbacks.refreshSession(true);
         toast.dismiss(toastId);
         if (recovered) {
-          toast.success(_copy("copy.c914f0483c5a", { defaultValue: "Session restored — please try again." }));
+          toast.success(_copy("copy.c914f0483c5a", { defaultValue: "Session restored. Please try again." }));
         } else {
           // Bring React in line with storage — but ONLY when the credentials
           // are genuinely gone. clearAuthSession runs down in the transport

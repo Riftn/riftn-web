@@ -1,4 +1,5 @@
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { CachedPageActiveContext } from "@/contexts/CachedPageActiveContext";
@@ -442,14 +443,14 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               </div>
               <div className="grid gap-5 lg:grid-cols-2">
                 <div className="space-y-4">
-                  <LabeledField label={t('affiliateLanding.headline')} count={`${landing.headline.length}/80`}>
+                  <LabeledField label={t('affiliateLanding.headline')} count={[landing.headline.length, 80]}>
                     <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.headline} maxLength={80} onChange={(e) => setLanding((v) => ({ ...v, headline: e.target.value }))} placeholder={DEFAULT_AFFILIATE_LANDING.headline} />
                   </LabeledField>
-                  <LabeledField label={t('affiliateLanding.message')} count={`${landing.message.length}/280`}>
+                  <LabeledField label={t('affiliateLanding.message')} count={[landing.message.length, 280]}>
                     <textarea className="flex min-h-28 w-full rounded-md border border-white/15 !bg-black/50 px-3 py-2 text-sm !text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40" value={landing.message} maxLength={280} onChange={(e) => setLanding((v) => ({ ...v, message: e.target.value }))} />
                   </LabeledField>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <LabeledField label={t('affiliateLanding.buttonText')} count={`${landing.ctaLabel.length}/32`}>
+                    <LabeledField label={t('affiliateLanding.buttonText')} count={[landing.ctaLabel.length, 32]}>
                       <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.ctaLabel} maxLength={32} onChange={(e) => setLanding((v) => ({ ...v, ctaLabel: e.target.value }))} />
                     </LabeledField>
                     <LabeledField label={t('affiliateLanding.destination')}>
@@ -551,10 +552,10 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
   );
 }
 
-function LabeledField({ label, count, children }: { label: string; count?: string; children: React.ReactNode }) {
+function LabeledField({ label, count, children }: { label: string; count?: [number, number]; children: React.ReactNode }) {
   return (
     <label className="block space-y-1.5">
-      <span className="flex items-center justify-between text-xs font-medium text-white/70"><span>{label}</span>{count ? <span className="text-white/35">{formatCount(count)}</span> : null}</span>
+      <span className="flex items-center justify-between text-xs font-medium text-white/70"><span>{label}</span>{count ? <CharCount length={count[0]} max={count[1]} className="text-white/60" /> : null}</span>
       {children}
     </label>
   );
@@ -579,7 +580,7 @@ function DeepLinkBuilder({ code, design, background, onCopy }: { code: string; d
     <div className="mt-5 pt-5 border-t border-white/10 space-y-3">
       <div>
         <h3 className="text-sm font-semibold text-white">{_copy("copy.fc036ea0e9f0", { defaultValue: "Link to a specific page" })}</h3>
-        <p className="text-xs text-white/60">{_copy("copy.ae4410aa9943", { defaultValue: "Paste any Riftn page — a docs section, a bounty, your profile. The link below still attributes the visit to you, then takes them straight there." })}</p>
+        <p className="text-xs text-white/60">{_copy("copy.ae4410aa9943", { defaultValue: "Paste any Riftn page: a docs section, a bounty, your profile. The link below still attributes the visit to you, then takes them straight there." })}</p>
       </div>
       <div className="flex flex-col sm:flex-row gap-2">
         <Input

@@ -77,7 +77,7 @@ It is an open source game, released under the MIT licence on [GitHub](https://gi
 The Riftn Arcade has ten free browser games, including King's Gambit chess and the Street Slayer brawler. See [the best free browser games with no download](/guides/best-free-browser-games-no-download-2026).
 
 Riftn is a social media protocol, and its Arcade is free for everyone. [Play Riftoff now](/arcade/claude-of-duty).`,
-  bannerImage: '/media/claude-of-duty-how-to-play-banner-r2.jpg',
+  bannerImage: '/media/claude-of-duty-how-to-play-card.jpg',
   bannerImageAlt: 'Riftoff: how to play the free browser shooter, with controls and tips',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T19:00:00.000Z',

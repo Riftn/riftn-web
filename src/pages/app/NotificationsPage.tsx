@@ -1,3 +1,4 @@
+import { openOutside } from '@/lib/outside-links';
 import './notification-tabs.css';
 import { fractionOfferPath } from '@/lib/fraction-post-path';
 import { ReplyThreadSettings } from '@/components/app/notifications/ReplyThreadSettings';
@@ -1698,7 +1699,7 @@ export const NotificationItem = memo(function NotificationItem({
     const announcement = announcementTarget(notification);
     if (announcement) {
       if (announcement.kind === 'external') {
-        window.open(announcement.url, '_blank', 'noopener,noreferrer');
+        openOutside(announcement.url);
       } else {
         if (announcement.path === '/app/wallet') {
           void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
@@ -3141,7 +3142,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             onOpenNotification={notification => {
               const announcement = announcementTarget(notification);
               if (announcement?.kind === 'external') {
-                window.open(announcement.url, '_blank', 'noopener,noreferrer');
+                openOutside(announcement.url);
                 return;
               }
               const path = announcement?.path ?? getNavigationLink(notification);

@@ -15,7 +15,7 @@ import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal
 import { useLiveSpacesUnordered, useScheduledSpaces } from '@/contexts/StageContext';
 import { buildTimeline, featuredEvent } from '@/lib/event-timeline';
 import { SEOHead } from '@/components/SEOHead';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading, IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 
 type Filter = 'upcoming' | 'past' | 'my';
 
@@ -139,8 +139,8 @@ function Upcoming({ events, planner, onOpen, onCreate }: {
   onCreate: () => void;
 }) {
   const { t } = useTranslation();
-  const { data: past = NO_EVENTS } = useEvents(null, 'past');
-  const { data: live } = useDeHubLive(DEFAULT_DEHUB_LIVE_QUERY_OPTIONS);
+  const { data: past = NO_EVENTS, isLoading: pastLoading } = useEvents(null, 'past');
+  const { data: live, isLoading: liveLoading } = useDeHubLive(DEFAULT_DEHUB_LIVE_QUERY_OPTIONS);
   const liveStages = useLiveSpacesUnordered();
   const plannedStages = useScheduledSpaces();
   // Events move from "coming" to "on" to "over" while the page is open.
@@ -172,9 +172,15 @@ function Upcoming({ events, planner, onOpen, onCreate }: {
   return (
     <>
       {next ? <NextEventHero key={next.id} event={next} onOpen={() => onOpen(next)} onStarted={() => setNow(Date.now())} /> : host}
-      {planner ? <div data-kit-flat-skip className="pt-2">{planner}</div> : null}
-      <EventTimeline groups={groups} now={now} onOpenEvent={onOpen} />
-      {next ? host : null}
+      {planner ? <div className="pt-2">{planner}</div> : null}
+      {pastLoading || liveLoading ? (
+        <PageRowsLoading className="min-h-screen py-4" />
+      ) : (
+        <>
+          <EventTimeline groups={groups} now={now} onOpenEvent={onOpen} />
+          {next ? host : null}
+        </>
+      )}
     </>
   );
 }

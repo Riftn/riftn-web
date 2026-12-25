@@ -50,7 +50,7 @@ export function SoundtrackControl({ title, creator, url, playing, loading, error
   const { t } = useTranslation();
   const action = error ? t('explorePage.retry') : loading ? t('common.cancel') : playing ? t('audioPost.pause') : t('audioPost.play');
   const name = title || t('feed.music');
-  const label = `${action}: ${name}${creator ? ` — ${creator}` : ''}`;
+  const label = `${action}: ${name}${creator ? `, ${creator}` : ''}`;
   const open = playing || loading;
   const corner = layout === 'corner';
   const { current, duration, read } = useProgress(audioRef, url, open && (corner || layout === 'bar'));

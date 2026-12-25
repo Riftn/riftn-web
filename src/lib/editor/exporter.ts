@@ -321,7 +321,7 @@ export async function exportProject(opts: ExportOptions): Promise<ExportResult> 
   const fullDuration = timelineDuration(settings, clips);
   const range = exportTimeRange(fullDuration, opts.range ?? (cutEndAt != null && cutEndAt > 0 ? { start: 0, end: Math.min(cutEndAt, fullDuration) } : undefined));
   const contentDuration = range.duration;
-  if (contentDuration <= 0) throw new EditorError("copy.ac649caf0b9f", "Nothing to export — the timeline is empty.");
+  if (contentDuration <= 0) throw new EditorError("copy.791617c1e1ac", "Nothing to export. The timeline is empty.");
   const duration = contentDuration + BRAND_OUTRO_DURATION;
   const username = outroUsername(opts.username);
 

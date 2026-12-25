@@ -166,7 +166,7 @@ export function ShippingAddressForm({ onChange }: Props) {
                     <span className="flex items-center gap-1.5 text-foreground">
                       {a.is_default && <MapPin className="w-3.5 h-3.5 text-foreground shrink-0" />}
                       <span className="font-medium text-foreground">{a.label}</span>
-                      <span className="text-foreground/70">— {a.full_name}, {a.address_line1}, {a.city}</span>
+                      <span className="text-foreground/70">{a.full_name}, {a.address_line1}, {a.city}</span>
                     </span>
                   </SelectItem>
                 ))}

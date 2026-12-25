@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -218,7 +219,7 @@ export function ListBroadcastSheet({ kind, audience, recipients, me, onClose }: 
                   aria-label={kind === 'message' ? t('network.broadcast.writeMessage') : t('network.broadcast.addNote')}
                   className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5 pb-5 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm"
                 />
-                {!!text && <span className="pointer-events-none absolute bottom-2 right-3 text-[10px] tabular-nums text-zinc-500">{text.length}/{LIST_MESSAGE_MAX}</span>}
+                <CharCount length={text.length} max={LIST_MESSAGE_MAX} className="pointer-events-none absolute bottom-2 right-3 text-[10px] text-zinc-500" />
               </div>
 
               <p className="text-[12px] text-zinc-400">

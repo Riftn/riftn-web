@@ -31,7 +31,7 @@ export default function PairTestPage() {
   const label: Record<typeof status, string> = {
     idle: _copy("copy.0303e1824670", { defaultValue: "Not connected" }),
     queued: _copy("copy.c1f50e66a0c3", { defaultValue: "Looking for someone…" }),
-    matched: _copy("copy.cf209bd1e1e0", { defaultValue: "Matched — negotiating connection…" }),
+    matched: _copy("copy.cf209bd1e1e0", { defaultValue: "Matched, negotiating connection…" }),
     connected: _copy("copy.22965568d22a", { defaultValue: "Connected" }),
     error: _copy("copy.54a0e8c17ebb", { defaultValue: "Error" }),
   };
@@ -39,7 +39,7 @@ export default function PairTestPage() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-4 p-6">
       <header className="space-y-1">
-        <h1 className="text-xl font-semibold">{_copy("copy.3f12630d94a7", { defaultValue: "Random pair — connection test" })}</h1>
+        <h1 className="text-xl font-semibold">{_copy("copy.3f12630d94a7", { defaultValue: "Random pair, connection test" })}</h1>
         <p className="text-sm text-muted-foreground">{_copy("copy.397b6c3605d1", { defaultValue: "Messages travel over a peer-to-peer data channel, not the server. If one arrives, the WebRTC path works." })}</p>
       </header>
 

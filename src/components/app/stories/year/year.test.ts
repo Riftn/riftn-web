@@ -2,6 +2,7 @@ import { pairCells } from './year-world';
 import { pullOf, turnsOver } from './year-turn';
 import { describe, expect, it } from 'vitest';
 import type { YearData } from '@/lib/api/dehub/your-year';
+import { pictureSources } from './year-card';
 import { badgeSteps, yearFaces, yearKind, yearSlides } from './year';
 import { badgeSpot, yearWishes } from './year-words';
 
@@ -107,5 +108,17 @@ describe('turning a page', () => {
     expect(turnsOver(0.1, 1.5)).toBe(true);
     expect(turnsOver(0.1, 0)).toBe(false);
     expect(turnsOver(0.5, -1)).toBe(false);
+  });
+});
+
+describe('photos on a shared picture', () => {
+  const file = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/avatars/0x1.jpg';
+
+  it('asks for the original, then storage itself, when the small copy does not come', () => {
+    expect(pictureSources(`${file}.w160.webp`)).toEqual([`${file}.w160.webp`, file, file.replace('.cdn.', '.')]);
+  });
+
+  it('asks twice for a picture that lives in one place', () => {
+    expect(pictureSources('/badge.png')).toEqual(['/badge.png', '/badge.png']);
   });
 });

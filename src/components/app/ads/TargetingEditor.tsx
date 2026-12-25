@@ -147,7 +147,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
           <p className="text-lg font-bold text-foreground leading-tight">
             {formatCompact(estimate?.audience ?? 0)} <span className="text-sm font-medium text-muted-foreground">{_copy("copy.3475a5f878fd", { defaultValue: "tracked wallets" })}</span>
           </p>
-          <p className="text-xs text-muted-foreground">{_copy("copy.f17e14bd5d26", { defaultValue: "Live estimate from on-chain holdings snapshots — No Badge & guest reach is additional" })}{value.followedCreators?.length ? _copy("copy.3edd69854997", { defaultValue: " · follower audiences resolve at approval" }) : ''}
+          <p className="text-xs text-muted-foreground">{_copy("copy.f17e14bd5d26", { defaultValue: "Live estimate from on-chain holdings snapshots. No Badge & guest reach is additional" })}{value.followedCreators?.length ? _copy("copy.3edd69854997", { defaultValue: " · follower audiences resolve at approval" }) : ''}
           </p>
         </div>
       </div>

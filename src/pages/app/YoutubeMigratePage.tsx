@@ -102,19 +102,6 @@ const CHECKBOX_CLASS =
  * video IDs instead of titles on a resumed view, nothing more. */
 const CHANNEL_URL_KEY = 'dehub:migrate:profile-url';
 
-/** The example grid shown before a batch exists. Deliberately covers all
- * three states and a real-sounding failure reason — the point is to show
- * that failures are surfaced per video and can be retried, not to fill
- * space. Titles are generic so it never looks like someone else's channel. */
-const SAMPLE_RESULTS: { key: string; status: 'imported' | 'failed' | 'pending'; reasonKey?: string }[] = [
-  { key: 'migrate.sampleTrailer', status: 'imported' },
-  { key: 'migrate.sampleBehindScenes', status: 'imported' },
-  { key: 'migrate.sampleQa', status: 'imported' },
-  { key: 'migrate.sampleStudioTour', status: 'pending' },
-  { key: 'migrate.sampleLiveReplay', status: 'failed', reasonKey: 'migrate.sampleLiveReplayReason' },
-  { key: 'migrate.sampleOldVlog', status: 'imported' },
-];
-
 /** Per-video state, worn the way a feed card wears its duration: a black pill
  * on the thumbnail rather than a line of body text. `data-keep-dark` holds it
  * black on the themes that repaint dark surfaces — it sits over an image, so
@@ -485,7 +472,7 @@ export default function YoutubeMigratePage() {
       // payFallback is 'listing', and the picker only renders when there is no
       // quote while the quote card only renders while quoting or paying — so
       // dropping to 'listing' with the quote still set hid both, leaving the
-      // page with nothing on it but the sample grid and no way back short of a
+      // page with nothing on it and no way back short of a
       // reload. 'quoting' is the state that shows the quote with a live Pay
       // button, which is what someone whose signature failed wants next.
       setStage(quote ? 'quoting' : payFallback);
@@ -807,7 +794,7 @@ export default function YoutubeMigratePage() {
             <p className="text-sm text-zinc-400">
               {t(quote.videoCount === 1 ? 'migrate.videoCountOne' : 'migrate.videoCountMany', { n: quote.videoCount })}
               {quote.creditAppliedDhb > 0 && (
-                <> — <DhbAmount value={quote.creditAppliedDhb} /> {t('migrate.creditApplied')}</>
+                <> · <DhbAmount value={quote.creditAppliedDhb} /> {t('migrate.creditApplied')}</>
               )}
             </p>
             <p className="text-lg font-semibold text-white">
@@ -828,12 +815,8 @@ export default function YoutubeMigratePage() {
           </section>
         )}
 
-        {/* Rendered at every stage, including before a channel is connected.
-            It is the part of this page a creator comes back to, and showing
-            its shape up front is what explains the feature — the sample grid
-            below says "each video gets a tile and you can retry the failures"
-            far faster than a paragraph would. */}
-        {stage !== 'loading' && (
+        {/* Appears once there is a batch to report on. */}
+        {stage !== 'loading' && (charge || stage === 'processing') && (
           <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-col gap-0.5">
@@ -841,11 +824,9 @@ export default function YoutubeMigratePage() {
                 <p className="text-sm text-zinc-400">
                   {stage === 'processing'
                     ? t('migrate.progressRunning')
-                    : charge
-                      ? failed
-                        ? t('migrate.progressDoneWithFailures', { imported, failed })
-                        : t('migrate.progressDone', { imported })
-                      : t('migrate.progressIdle')}
+                    : failed
+                      ? t('migrate.progressDoneWithFailures', { imported, failed })
+                      : t('migrate.progressDone', { imported })}
                 </p>
               </div>
               {stage === 'done' && failed > 0 && (
@@ -855,7 +836,7 @@ export default function YoutubeMigratePage() {
               )}
             </div>
 
-            {charge ? (
+            {charge && (
               <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 {charge.results.map(r => {
                   const key = r.youtubeVideoId;
@@ -910,36 +891,6 @@ export default function YoutubeMigratePage() {
                     </Tile>
                   );
                 })}
-              </div>
-            ) : (
-              /* A worked example rather than blank boxes: showing all three
-                 states, failure reason included, is what makes "and you can
-                 retry the ones that failed" land before anyone has paid.
-                 Same tile as a real result so the shape is the message, but
-                 dimmed with an empty media well instead of a fake thumbnail —
-                 a stock picture here would read as somebody's actual video.
-                 aria-hidden because the sentence above already says what this
-                 is; six fake tiles would just be noise to read out. */
-              /* Two-up on phones where the real grids go single-column: six
-                 post-sized placeholders is four screens of dimmed example
-                 before the explainers. Half-size still shows the shape. */
-              <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-3 opacity-50" aria-hidden="true">
-                {SAMPLE_RESULTS.map(sample => (
-                  <div
-                    key={sample.key}
-                    data-page-bento
-                    className="flex flex-col bg-zinc-900 rounded-2xl overflow-hidden"
-                  >
-                    <div className="relative aspect-video bg-zinc-800 flex items-center justify-center">
-                      <ImageIcon className="h-7 w-7 text-zinc-700" />
-                      <StatusBadge status={sample.status} />
-                    </div>
-                    <div className="flex flex-col gap-1 p-3">
-                      <span className="line-clamp-2 text-sm font-medium text-white leading-snug">{t(sample.key)}</span>
-                      {sample.reasonKey && <span className="text-xs text-zinc-400 line-clamp-2">{t(sample.reasonKey)}</span>}
-                    </div>
-                  </div>
-                ))}
               </div>
             )}
           </section>

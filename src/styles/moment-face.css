@@ -46,9 +46,11 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-moment-face] {
   background: conic-gradient(from 0deg, var(--moment-orbit-base) 0deg 268deg, var(--moment-orbit-silver), var(--moment-orbit-base) 360deg);
   animation: live-avatar-orbit 3s linear infinite;
 }
-/* Any ring on a profile picture touches the photo: its own edge steps aside. */
+/* Any ring on a profile picture touches the photo: its own edge steps aside.
+   Named by class, not "> *": after :has() a bare star makes the browser restyle
+   the whole page each time anything is added to it (every live chat line). */
 [data-profile-avatar]:has([data-moment-outline], [data-live-orbit-ring]) button[data-pull-through] { padding: 0 !important; }
-[data-profile-avatar]:has([data-moment-outline], [data-live-orbit-ring]) button[data-pull-through] > * { border-radius: inherit !important; }
+[data-profile-avatar]:has([data-moment-outline], [data-live-orbit-ring]) button[data-pull-through] > .profile-avatar-face { border-radius: inherit !important; }
 /* Live wins: its red ring already sits in this spot. */
 [data-moment-face]:has([data-live-orbit-ring]) > [data-moment-outline][data-moment-orbit] { display: none; }
 @media (prefers-reduced-motion: reduce) {

@@ -104,12 +104,12 @@ describe('Build board address', () => {
   it('puts a single public Build card early in the head for X even from an app link', async () => {
     const { body } = await get('/build?app=1&ref=ABC');
     expect(body.match(/name="twitter:image"/g)).toHaveLength(1);
-    expect(body.slice(0, 1024)).toContain('https://riftn.com/og/build.jpg?v=6');
+    expect(body.slice(0, 1024)).toContain('https://riftn.com/og/build.jpg?v=8');
     expect(body).toContain('summary_large_image');
   });
 
   it('rejects unrelated image sources without forwarding the request', async () => {
-    expect((await get('/_og/x-card/v1.jpg?image=https://example.org/foo')).status).toBe(404);
+    expect((await get('/_og/x-card/v2.jpg?image=https://example.org/foo')).status).toBe(404);
   });
 
   it('uses the packaged fallback when a card transform fails', async () => {
@@ -117,8 +117,26 @@ describe('Build board address', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 503 })));
     const env = makeEnv();
     env.ASSETS.fetch.mockResolvedValue(new Response('fallback', { headers: { 'Content-Type': 'image/jpeg' } }));
-    const res = await worker.fetch(new Request('https://riftn.com/_og/x-card/v1.jpg?image=' + encodeURIComponent(source)), env, { waitUntil() {} });
+    const res = await worker.fetch(new Request('https://riftn.com/_og/x-card/v2.jpg?image=' + encodeURIComponent(source)), env, { waitUntil() {} });
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.text()).toBe('fallback');
+  });
+
+  it.each([
+    ['a post picture', 'fit=cover,width=1200,height=630,format=jpeg,quality=80/https://dehubcdn.ams3.cdn.digitaloceanspaces.com/images/40.jpeg', 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/images/40.jpeg'],
+    ['a stored picture', 'fit=cover,width=1200,height=630,format=jpeg,quality=80/https://dehub.io/_og/storage/feature-media/a.jpg', 'https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/public/feature-media/a.jpg'],
+  ])('gives X %s itself, never the plain logo', async (_, transform, origin) => {
+    const calls: [string, RequestInit & { cf?: { image: { width: number } } }][] = [];
+    vi.stubGlobal('fetch', vi.fn(async (href: string, init: RequestInit) => {
+      calls.push([href, init]);
+      return new Response(new Uint8Array([255, 216, 255, 224]), { headers: { 'Content-Type': 'image/jpeg' } });
+    }));
+    const res = await worker.fetch(new Request('https://riftn.com/_og/x-card/v2.jpg?image=' + encodeURIComponent('https://dehub.io/cdn-cgi/image/' + transform)), makeEnv(), { waitUntil() {} });
+    expect(res.headers.get('content-type')).toBe('image/jpeg');
+    expect(res.headers.get('cache-control')).toContain('public');
+    // The worker cannot read its own zone's transform URL, and Workers throws on redirect: 'error'.
+    expect(calls[0][0]).toBe(origin);
+    expect(calls[0][1].redirect).toBe('manual');
+    expect(calls[0][1].cf?.image.width).toBe(1200);
   });
 });

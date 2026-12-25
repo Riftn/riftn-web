@@ -81,7 +81,7 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     name: 'Ultimate Celebration',
     labelKey: 'liveGift.tier.ultimate',
     descKey: 'liveGift.tierDesc.ultimate',
-    descFallback: 'Every celebration at once — gold, confetti, coins and a trophy.',
+    descFallback: 'Every celebration at once: gold, confetti, coins and a trophy.',
     emoji: '🏆',
     durationMs: 12000,
     accent: 'text-white',

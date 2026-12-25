@@ -543,7 +543,7 @@ export default function ArcadeGamePage() {
               run.result.improved ? (
                 <p className="mt-2 text-xs font-medium text-amber-300">{_copy("copy.5b7137d39643", { defaultValue: "A new personal best." })}</p>
               ) : (
-                <p className="mt-2 text-xs text-zinc-500">{_copy("copy.9a735b4d3068", { defaultValue: "Not past your own best — the board keeps that one." })}</p>
+                <p className="mt-2 text-xs text-zinc-500">{_copy("copy.9a735b4d3068", { defaultValue: "Not past your own best. The board keeps that one." })}</p>
               )
             ) : (
               <p className="mt-2 text-xs text-zinc-500">{run.result.reason}</p>

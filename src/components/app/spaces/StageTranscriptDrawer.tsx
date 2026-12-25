@@ -529,8 +529,8 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
   const handleQuoteAsPost = (seg: Segment, text: string) => {
     const attribution = space?.title
-      ? t("copy.c027c6ac47af", { defaultValue: "— {{value1}} on {{value2}}", value1: speakerName(seg.speaker), value2: space.title })
-      : t("copy.4e9aaa863ddf", { defaultValue: "— {{value1}} on a stage", value1: speakerName(seg.speaker) });
+      ? t("copy.c027c6ac47af", { defaultValue: ", {{value1}} on {{value2}}", value1: speakerName(seg.speaker), value2: space.title })
+      : t("copy.4e9aaa863ddf", { defaultValue: ", {{value1}} on a stage", value1: speakerName(seg.speaker) });
     const quoted = `> "${text}"\n${attribution}\n${stageDeepLink(seg.start)}`;
     sessionStorage.setItem('composer-prefill', quoted);
     toast.success(t('stages.openingComposer'));

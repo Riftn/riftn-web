@@ -152,7 +152,7 @@ None. Fans can tip you from your first post, and tips land in your own wallet.
 Yes. The YouTube migration tool at riftn.com/migrate-youtube imports your videos in bulk.
 
 Sources: Android Authority (November 2026, April 2026, July 2026), Dexerto (July 2026), Ubergizmo (October 2026), UNILAD Tech (March 2026, November 2025), PiunikaWeb (February 2026), Search Engine Journal and PPC Land (December 2025), and YouTube's August 2026 Partner Program announcement.`,
-  bannerImage: '/media/youtube-features-users-want-banner-r2.jpg',
+  bannerImage: '/media/youtube-features-users-want-card.jpg',
   bannerImageAlt: 'YouTube said no: 10 features YouTube users keep asking for that Riftn already built',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-20T20:00:00.000Z',

@@ -136,7 +136,7 @@ export const figureSizes: Record<string, [number, number]> = {
   "/media/fig-desoc-dehub-riftn.jpg": [1200, 630],
   "/media/fig-desoc-fallen-riftn.jpg": [1200, 630],
   "/media/fig-desoc-method-riftn.jpg": [1200, 630],
-  "/media/fig-desoc-networks-riftn.jpg": [1200, 630],
+  "/media/fig-desoc-networks-card.jpg": [1200, 630],
   "/media/fig-desoc-nostr-riftn.jpg": [1200, 630],
   "/media/fig-desoc-socialfi-riftn.jpg": [1200, 630],
   "/media/fig-gif-packs-limits.jpg": [2400, 1260],

@@ -82,7 +82,7 @@ const steps = [
   {
     icon: Dice5,
     get title() { return _translateCopy("copy.824aa76a3c5b", { defaultValue: "The draw is run" }); },
-    get body() { return _translateCopy("copy.aa706a587eeb", { defaultValue: "At the closing time the entry list is snapshotted and the winning index is drawn from an on-chain source of randomness — not from a spreadsheet." }); },
+    get body() { return _translateCopy("copy.aa706a587eeb", { defaultValue: "At the closing time the entry list is snapshotted and the winning index is drawn from an on-chain source of randomness, not from a spreadsheet." }); },
   },
   {
     icon: Trophy,
@@ -130,7 +130,7 @@ const faqItems = [
   },
   {
     get question() { return _translateCopy("copy.d9998563e1f1", { defaultValue: "How are winners notified?" }); },
-    get answer() { return _translateCopy("copy.1fe16b6365aa", { defaultValue: "Winners are notified in the app and named in the result post. There is no email asking for a payment, a seed phrase or a wallet signature — Riftn will never ask for any of those to release a prize." }); },
+    get answer() { return _translateCopy("copy.1fe16b6365aa", { defaultValue: "Winners are notified in the app and named in the result post. There is no email asking for a payment, a seed phrase or a wallet signature. Riftn will never ask for any of those to release a prize." }); },
   },
   {
     get question() { return _translateCopy("copy.fd85ca1f018e", { defaultValue: "How long do I have to claim?" }); },
@@ -300,7 +300,7 @@ export default function RafflePage() {
               <Reveal>
                 <SectionHeading
                   title={_copy("copy.05ed765615c5", { defaultValue: "Entries are earned, not bought" })}
-                  body={_copy("copy.e2c592b3cd95", { defaultValue: "Draws are weighted towards people who use Riftn. Each announcement names the routes that count for it — these are the ones draws are usually built from." })}
+                  body={_copy("copy.e2c592b3cd95", { defaultValue: "Draws are weighted towards people who use Riftn. Each announcement names the routes that count for it. These are the ones draws are usually built from." })}
                 />
               </Reveal>
               <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -350,7 +350,7 @@ export default function RafflePage() {
               <Reveal delay={0.1}>
                 <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
                   <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">{_copy("copy.8d0cd01995e2", { defaultValue: "Riftn will never ask you to pay to release a prize" })}</h3>
-                  <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400">{_copy("copy.5ab00110ad6b", { defaultValue: "Winners are named in the app and in the public result post. Nobody from Riftn will contact you for a fee, a seed phrase, a private key or a wallet signature to hand over a prize. Any message that does is an impersonation — report it and delete it." })}</p>
+                  <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-400">{_copy("copy.5ab00110ad6b", { defaultValue: "Winners are named in the app and in the public result post. Nobody from Riftn will contact you for a fee, a seed phrase, a private key or a wallet signature to hand over a prize. Any message that does is an impersonation. Report it and delete it." })}</p>
                 </div>
               </Reveal>
             </div>

@@ -65,7 +65,7 @@ function bodyFor(pushState: WebPushState): string {
   if (pushState === 'display-failed') {
     return i18n.t(
       'toasts.push_display_failed_body',
-      'This browser could not display a notification, so none of them are reaching you. Your system settings are not the cause — the browser reported the failure itself.',
+      'This browser could not display a notification, so none of them are reaching you. Your system settings are not the cause. The browser reported the failure itself.',
     );
   }
   if (pushState === 'unavailable') {

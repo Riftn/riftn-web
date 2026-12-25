@@ -138,7 +138,7 @@ export default function WorkPostPage() {
                     active ? 'bg-white/10 border-white/30' : 'bg-white/5 border-white/10 hover:bg-white/8'
                   }`}
                 >
-                  {active && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-current" />}
+                  {active && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-current [html[data-theme=system]_&]:hidden" />}
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
                       <ThemedIcon icon={opt.icon} alt="" className="w-8 h-8 object-contain" />

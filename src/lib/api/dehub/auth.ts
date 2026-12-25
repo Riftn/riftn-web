@@ -33,7 +33,7 @@ export const WALLET_SIGNUP_BLOCKED_CODE = 'WALLET_SIGNUP_REQUIRES_HISTORY';
  */
 export class WalletSignupBlockedError extends Error {
   constructor(message?: string) {
-    super(message ?? _translateCopy("copy.0cb40ad83df4", { defaultValue: "To create an account with a wallet, that wallet needs some history on-chain — a balance, or a transaction it has sent before." }));
+    super(message ?? _translateCopy("copy.0cb40ad83df4", { defaultValue: "To create an account with a wallet, that wallet needs some history on-chain: a balance, or a transaction it has sent before." }));
     this.name = 'WalletSignupBlockedError';
   }
 }

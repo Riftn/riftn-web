@@ -129,7 +129,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
     try {
       const assessment = await assessPassword(password);
       if (assessment.breached === true) {
-        setError(_copy("copy.200c70fe2782", { defaultValue: "This password has appeared in a data breach — choose a different one" }));
+        setError(_copy("copy.200c70fe2782", { defaultValue: "This password has appeared in a data breach. Choose a different one" }));
         return;
       }
       if (!assessment.acceptable) {
@@ -163,7 +163,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
     const existing = await fetchWallet(userId).catch(() => null);
     if (existing && existing.ethAddress.toLowerCase() !== ethAddress.toLowerCase()) {
       throw new Error(
-        _copy("copy.184b63d14517", { defaultValue: "This account already has a wallet — reload the page and sign in with it." }),
+        _copy("copy.184b63d14517", { defaultValue: "This account already has a wallet. Reload the page and sign in with it." }),
       );
     }
   };
@@ -305,7 +305,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
         <p className="text-white/60 text-sm">{_copy("copy.296ee8873ba8", { defaultValue: "To ensure only you can post or transact in the app using this account, set a password or biometrics." })}</p>
         <p className="text-white/40 text-xs">
           {protection === 'biometric'
-            ? _copy("copy.e37273e12fd4", { defaultValue: "Encrypted on this device before anything leaves it, and unlocked with your fingerprint or face — nothing to remember. You can back up your wallet any time from Settings." })
+            ? _copy("copy.e37273e12fd4", { defaultValue: "Encrypted on this device before anything leaves it, and unlocked with your fingerprint or face. Nothing to remember. You can back up your wallet any time from Settings." })
             : _copy("copy.ef33c9296dc4", { defaultValue: "Encrypted on this device before anything leaves it. You can back up your wallet any time from Settings." })}
         </p>
       </div>
@@ -320,7 +320,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
           <Fingerprint className="w-5 h-5 mt-0.5 text-white shrink-0" />
           <div className="space-y-1">
             <p className="text-white text-sm font-medium">{_copy("copy.cf3847db61fe", { defaultValue: "Unlock with your fingerprint or face" })}</p>
-            <p className="text-white/50 text-xs leading-relaxed">{_copy("copy.8fd82319e2ef", { defaultValue: "Your device holds the key that unlocks this account. Nothing to type now or later — and Riftn never sees it." })}</p>
+            <p className="text-white/50 text-xs leading-relaxed">{_copy("copy.8fd82319e2ef", { defaultValue: "Your device holds the key that unlocks this account. Nothing to type now or later, and Riftn never sees it." })}</p>
           </div>
         </div>
       )}

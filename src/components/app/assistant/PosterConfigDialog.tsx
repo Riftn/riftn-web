@@ -325,7 +325,7 @@ export function PosterConfigDialog({ open, onOpenChange, userPrompt, onConfirm }
       <DrawerContent column glass className="border-t border-white/10">
         <DrawerHeader className="border-b border-white/10 pb-3">
           <DrawerTitle className="text-white flex items-center gap-2 text-base" style={{ fontFamily: 'Manrope, sans-serif', letterSpacing: '0.02em' }}>{_copy("copy.6decaedff6c1", { defaultValue: "🎨 Riftn Poster Studio" })}</DrawerTitle>
-          <p className="text-white/40 text-xs mt-1">{_copy("copy.297102fe982b", { defaultValue: "Customize dimensions, style & content — Exo typography and Riftn branding stay locked in." })}</p>
+          <p className="text-white/40 text-xs mt-1">{_copy("copy.297102fe982b", { defaultValue: "Customize dimensions, style & content, Exo typography and Riftn branding stay locked in." })}</p>
         </DrawerHeader>
 
         <div className="p-4 space-y-5 max-h-[70vh] overflow-y-auto">

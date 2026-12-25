@@ -128,7 +128,7 @@ function ConnectLinkedWalletBodyInner({ expectedAddress, onConnected }: ConnectL
         setActiveProvider(null);
         if (err?.name === 'ConnectorAlreadyConnectedError') return; // address effect has it
         if (isUserRejection(err)) return; // closing the popup is a "not now", not a failure
-        setError(err instanceof Error ? err.message : _copy("copy.964564355dd6", { defaultValue: "Could not connect — please try again." }));
+        setError(err instanceof Error ? err.message : _copy("copy.964564355dd6", { defaultValue: "Could not connect. Please try again." }));
       } finally {
         setBusy(false);
       }
@@ -176,7 +176,7 @@ function ConnectLinkedWalletBodyInner({ expectedAddress, onConnected }: ConnectL
       </Button>
       </>}
       {error && <p className="text-sm text-red-400">{error}</p>}
-      <p className="text-white/40 text-xs text-center">{_copy("copy.8121de8a51c5", { defaultValue: "This account’s wallet: " })}{shortenAddress(expectedAddress)}{_copy("copy.df417b8a7c3a", { defaultValue: ". Connecting a different one won’t affect your session — we’ll just ask you to switch." })}</p>
+      <p className="text-white/40 text-xs text-center">{_copy("copy.8121de8a51c5", { defaultValue: "This account’s wallet: " })}{shortenAddress(expectedAddress)}{_copy("copy.df417b8a7c3a", { defaultValue: ". Connecting a different one won’t affect your session. We’ll just ask you to switch." })}</p>
     </div>
   );
 }

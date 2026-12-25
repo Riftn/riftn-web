@@ -182,9 +182,9 @@ function claimStateText(state: ClaimState): string {
 }
 
 function claimStrandedText(state: ClaimState, txHash: string): string {
-  if (state === 'confirming') return _translateCopy("copy.f57eccb1b137", { defaultValue: "The payment is still confirming on-chain. Your payment went through — reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
-  if (state === 'resuming') return _translateCopy("copy.f2b3859fbf7f", { defaultValue: "The transfer was interrupted and is being resumed. Your payment went through — reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
-  return _translateCopy("copy.ec07d1c5ae3b", { defaultValue: "Could not confirm the payment. Your payment went through — reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
+  if (state === 'confirming') return _translateCopy("copy.f57eccb1b137", { defaultValue: "The payment is still confirming on-chain. Your payment went through. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
+  if (state === 'resuming') return _translateCopy("copy.f2b3859fbf7f", { defaultValue: "The transfer was interrupted and is being resumed. Your payment went through. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
+  return _translateCopy("copy.ec07d1c5ae3b", { defaultValue: "Could not confirm the payment. Your payment went through. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
 }
 
 export type BuyAccountStage = 'idle' | 'quoting' | 'paying' | 'confirming' | 'done';
@@ -270,7 +270,7 @@ export function useBuyAccount(withTokens = false) {
     },
     onSuccess: async result => {
       setStage('done');
-      toast.success(_copy("copy.c98b19605efc", { defaultValue: "@{{value1}} is yours — delivered to {{value2}}", value1: result.username, value2: shortAddress(result.receiveAddress) }));
+      toast.success(_copy("copy.c98b19605efc", { defaultValue: "@{{value1}} is yours, delivered to {{value2}}", value1: result.username, value2: shortAddress(result.receiveAddress) }));
 
       // If delivery went to the wallet that is signed in here, this session's
       // identity just changed wholesale — refresh it and drop every

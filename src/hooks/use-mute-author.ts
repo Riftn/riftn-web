@@ -71,8 +71,8 @@ export function useMuteAuthor() {
         // not what a mute should be. unmuteUser has existed and been reachable
         // from nothing since it was written.
         toast.success(displayName
-          ? _copy("copy.6c0c22a155f4", { defaultValue: "Muted {{value1}} — they won't know", value1: displayName })
-          : _copy("copy.1585e999670b", { defaultValue: "Muted account — they won't know" }), {
+          ? _copy("copy.6c0c22a155f4", { defaultValue: "Muted {{value1}}. They won't know", value1: displayName })
+          : _copy("copy.1585e999670b", { defaultValue: "Muted account. They won't know" }), {
           action: {
             label: _copy("copy.a8283ade3185", { defaultValue: "Undo" }),
             onClick: () => {

@@ -29,7 +29,7 @@ export function EventPlanner({ events, language }: { events: readonly EventTime[
   const button = 'rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10 disabled:opacity-50';
   return (
     <section className="mb-3 text-sm text-zinc-100">
-      <button type="button" className={button} aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" data-on-scene className={button} aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? labels.close : labels.title}
       </button>
       {open && (

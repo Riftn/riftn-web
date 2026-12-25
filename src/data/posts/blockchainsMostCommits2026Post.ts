@@ -236,7 +236,7 @@ Every month. The next edition comes out in January 2027.
 ## Build with Riftn
 
 Riftn is a social media protocol where the community decides what gets built. Post a request on [riftn.com/build](https://riftn.com/build), or open [riftn.com](https://riftn.com) to watch, stream and post.`,
-  bannerImage: '/media/blockchains-most-github-commits-december-2026-banner-r2.jpg',
+  bannerImage: '/media/blockchains-most-github-commits-december-2026-card.jpg',
   bannerImageAlt: 'Most commits on chain: 67 blockchain projects ranked by GitHub commits from September to December 2026, by Riftn',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-09T21:30:00.000Z',

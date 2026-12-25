@@ -6,6 +6,7 @@
  * (weighted like proposals). A banned visitor can file their appeal here.
  * Rules come from the API (riftn-backend decentralized-moderation).
  */
+import { CharCount } from '@/components/ui/CharCount';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -101,9 +102,7 @@ function YourBan({ overview }: { overview: ModerationOverview }) {
             style={CHIP_STYLE}
           />
           <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="text-[12px] opacity-60">
-              {text.trim().length}/{rules.maxChars}
-            </span>
+            <CharCount className="text-[12px] opacity-60" length={text.trim().length} max={rules.maxChars} />
             <KitButton onClick={send} disabled={file.isPending || tooShort}>
               {tx('appealSend')}
             </KitButton>

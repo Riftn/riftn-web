@@ -22,7 +22,7 @@ const JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
   name: 'Riftn Account Marketplace',
-  get description() { return _translateCopy("copy.a0e52889552f", { defaultValue: "Buy and sell established Riftn accounts with tokens. Browse accounts by followers, uploads and age, or list your own — payment goes wallet-to-wallet." }); },
+  get description() { return _translateCopy("copy.a0e52889552f", { defaultValue: "Buy and sell established Riftn accounts with tokens. Browse accounts by followers, uploads and age, or list your own. Payment goes wallet-to-wallet." }); },
   url: 'https://riftn.com/accounts',
 };
 

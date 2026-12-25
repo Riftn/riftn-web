@@ -26,7 +26,7 @@ export function getBlogShareImageUrl(
   format: "png" | "svg" = "png",
 ): string {
   if (input.slug === 'riftn-vs-rift-chat' && width === 1200 && height === 630 && format === 'png') {
-    return 'https://riftn.com/_og/blog-card/riftn-vs-rift-chat.jpg';
+    return 'https://riftn.com/_og/blog-card/riftn-vs-rift-chat.jpg?v=2';
   }
   const params = new URLSearchParams();
   params.set("slug", input.slug);

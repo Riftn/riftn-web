@@ -349,7 +349,7 @@ export function RecentTransactions() {
         <div className="flex items-center justify-between py-3 border-b border-zinc-800">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-emerald-400" />
-            <p className="text-sm text-zinc-400 truncate">{_copy("copy.c0de1d71430c", { defaultValue: "🏆 Won " })}{formatPrizeAmount(giveawayPrize.amount)} {giveawayPrize.token} — {giveawayPrize.campaign}
+            <p className="text-sm text-zinc-400 truncate">{_copy("copy.c0de1d71430c", { defaultValue: "🏆 Won " })}{formatPrizeAmount(giveawayPrize.amount)} {giveawayPrize.token} · {giveawayPrize.campaign}
             </p>
           </div>
           <span className="text-zinc-500 text-sm whitespace-nowrap ml-4">{_copy("copy.0a2921332bd5", { defaultValue: "Credited" })}</span>
