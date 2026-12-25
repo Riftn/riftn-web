@@ -19,7 +19,8 @@ import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { prepareAdMedia } from '@/lib/ads/ad-media';
+import { measureAdMedia, prepareAdMedia } from '@/lib/ads/ad-media';
+import type { AdArt } from '@/lib/ads/manager';
 import type {
   AdAccount,
   AdCampaign,
@@ -296,6 +297,14 @@ export async function uploadAdMedia(wallet: string, file: File): Promise<string>
   return data.publicUrl;
 }
 
+/** Upload a picture or video, with its size and, for a video, a still to show before it plays. */
+export async function uploadAdArt(wallet: string, file: File): Promise<AdArt> {
+  const ready = await prepareAdMedia(file);
+  const { width, height, duration, poster } = await measureAdMedia(ready);
+  const [media_url, thumbnail_url] = await Promise.all([uploadAdMedia(wallet, ready), poster && uploadAdMedia(wallet, poster)]);
+  return { kind: ready.type.startsWith('video/') ? 'video' : 'image', media_url, thumbnail_url, width, height, duration_seconds: duration };
+}
+
 export interface CreativeDraft {
   campaign_id: string;
   kind: CreativeKind;
@@ -327,6 +336,20 @@ export function useCreateCreative() {
       );
       if (error) throw error;
       return data as AdCreative;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ads', 'creatives'] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useUpdateCreative() {
+  const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase() ?? null;
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...patch }: Partial<Omit<CreativeDraft, 'campaign_id'>> & { id: string }) => {
+      const { error } = await withWalletHeader(adsDb.from('ad_creatives').update(patch).eq('id', id), wallet);
+      if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['ads', 'creatives'] }),
     onError: (e: Error) => toast.error(e.message),

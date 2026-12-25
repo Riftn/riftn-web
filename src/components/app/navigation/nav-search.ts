@@ -391,7 +391,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   'Buy Tokens': ['buy tokens', 'buy dhb', 'buy rift', 'purchase', 'top up', 'card', 'fiat', 'on ramp', 'credit card', 'apple pay'],
   'Top 100': ['top 100', 'cryptos', 'cryptocurrencies', 'coins', 'market cap', 'prices', 'tickers'],
   'AI Agents': ['agents', 'ai agents', 'bots', 'automation', 'personas', 'autopilot'],
-  'Advertise on Riftn': ['ads', 'ad', 'advertiser', 'price', 'planner', 'campaign', 'budget', 'sponsored', 'CPM'],
+  'Advertise on Riftn': ['ads', 'ad', 'advertiser', 'price', 'planner', 'campaign', 'budget', 'sponsored'],
   Advertising: ['ads', 'ad', 'adverts', 'advertising', 'campaign', 'promote', 'boost post', 'sponsor', 'marketing', 'business'],
   Premium: ['premium', 'subscription', 'subscribe', 'upgrade', 'pro', 'membership', 'plans', 'no ads', 'ad free', 'background play', 'family plan'],
   Pricing: ['pricing', 'plans', 'cost', 'price', 'credits', 'subscription', 'how much', 'fees'],

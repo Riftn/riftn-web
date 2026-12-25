@@ -7,8 +7,10 @@
  * can't express "is admin" (headers are client-controlled), so moderation
  * lives here behind real admin auth.
  *
- * GET  ?action=queue                 → pending campaigns + creatives
+ * GET  ?action=queue → ads sent in for review, each with its pictures, who sent
+ *      it and what they have paid in; plus pictures changed on a running ad
  * POST {type:'campaign'|'creative', id, action:'approve'|'reject', note?}
+ *      → a campaign's waiting pictures go with it
  * POST {action:'refresh_audience', campaignId}
  *      → (re)materialize followers-of-creator audiences from the Riftn API
  *
@@ -70,6 +72,41 @@ async function fetchFollowers(creator: string): Promise<string[]> {
   return wallets;
 }
 
+const CREATIVE_FIELDS =
+  'id, campaign_id, wallet_address, kind, media_url, thumbnail_url, headline, body, cta_label, cta_url, width, height, status, created_at';
+
+interface Advertiser { name: string; username: string | null; avatar: string | null }
+
+/** Who sent each ad in, by wallet. One that can't be looked up is left out. */
+async function advertisers(wallets: string[]): Promise<Map<string, Advertiser>> {
+  const found = await Promise.all(wallets.map(async (wallet): Promise<[string, Advertiser] | null> => {
+    try {
+      const res = await fetch(`${DEHUB_API_BASE}/api/account_info/${wallet}`, { signal: AbortSignal.timeout(5_000) });
+      const body = await res.json();
+      const person = body?.result ?? body;
+      const name = person?.displayName || person?.username;
+      if (!res.ok || !name) return null;
+      return [wallet, { name, username: person.username ?? null, avatar: person.avatarImageUrl ?? null }];
+    } catch {
+      return null;
+    }
+  }));
+  return new Map(found.filter((row): row is [string, Advertiser] => !!row));
+}
+
+/**
+ * The days paid for start when the ad does. Waiting for review, or lying about
+ * as a draft, must not eat them.
+ */
+export function runFrom(now: number, startAt: string, endAt: string | null): { start_at?: string; end_at?: string } {
+  const start = Date.parse(startAt);
+  if (start > now) return {};
+  return {
+    start_at: new Date(now).toISOString(),
+    ...(endAt ? { end_at: new Date(now + Math.max(0, Date.parse(endAt) - start)).toISOString() } : {}),
+  };
+}
+
 // deno-lint-ignore no-explicit-any
 async function refreshAudience(supabase: any, campaignId: string): Promise<{ members: number; creators: number }> {
   const { data: campaign, error } = await supabase
@@ -125,33 +162,38 @@ Deno.serve(async (req) => {
       const action = url.searchParams.get('action') || 'queue';
       if (action !== 'queue') return jsonResponse({ error: 'unknown action' }, 400);
 
-      const [{ data: campaigns }, { data: creatives }] = await Promise.all([
+      const [{ data: campaigns, error: campaignsError }, { data: pending, error: pendingError }] = await Promise.all([
         supabase
           .from('ad_campaigns')
-          .select('id, wallet_address, name, objective, status, daily_budget_usd, total_budget_usd, start_at, end_at, targeting, frequency_cap, cta_url, created_at')
+          .select('id, wallet_address, name, objective, status, daily_budget_usd, total_budget_usd, start_at, end_at, targeting, frequency_cap, cta_url, created_at, updated_at')
           .eq('status', 'pending_review')
           .order('created_at', { ascending: true }),
         supabase
           .from('ad_creatives')
-          .select('id, campaign_id, wallet_address, kind, media_url, thumbnail_url, headline, body, cta_label, cta_url, status, created_at')
+          .select(`${CREATIVE_FIELDS}, campaign:ad_campaigns!inner(id, name, status)`)
           .eq('status', 'pending')
+          .in('campaign.status', ['active', 'paused'])
           .order('created_at', { ascending: true }),
       ]);
+      if (campaignsError || pendingError) throw campaignsError || pendingError;
 
-      // Attach campaign context to orphan-pending creatives (edited after approval).
-      const campaignIds = [...new Set((creatives || []).map((c) => c.campaign_id))];
-      let creativeCampaigns: Record<string, { id: string; name: string; status: string }> = {};
-      if (campaignIds.length) {
-        const { data } = await supabase
-          .from('ad_campaigns')
-          .select('id, name, status')
-          .in('id', campaignIds);
-        creativeCampaigns = Object.fromEntries((data || []).map((c) => [c.id, c]));
-      }
+      const ids = (campaigns || []).map((c) => c.id);
+      const wallets = [...new Set([...(campaigns || []), ...(pending || [])].map((row) => row.wallet_address))];
+      const [{ data: creatives }, { data: accounts }, people] = await Promise.all([
+        supabase.from('ad_creatives').select(CREATIVE_FIELDS).in('campaign_id', ids).order('created_at', { ascending: true }),
+        supabase.from('ad_accounts').select('wallet_address, balance_usd').in('wallet_address', wallets),
+        advertisers(wallets),
+      ]);
+      const balances = new Map((accounts || []).map((a) => [a.wallet_address, Number(a.balance_usd)]));
 
       return jsonResponse({
-        campaigns: campaigns || [],
-        creatives: (creatives || []).map((c) => ({ ...c, campaign: creativeCampaigns[c.campaign_id] || null })),
+        campaigns: (campaigns || []).map((c) => ({
+          ...c,
+          advertiser: people.get(c.wallet_address) ?? null,
+          balance_usd: balances.get(c.wallet_address) ?? 0,
+          creatives: (creatives || []).filter((creative) => creative.campaign_id === c.id),
+        })),
+        creatives: (pending || []).map((c) => ({ ...c, advertiser: people.get(c.wallet_address) ?? null })),
       });
     }
 
@@ -175,8 +217,30 @@ Deno.serve(async (req) => {
       }
 
       if (type === 'campaign') {
+        const { data: sent, error: sentError } = await supabase
+          .from('ad_campaigns').select('start_at, end_at').eq('id', id).eq('status', 'pending_review').maybeSingle();
+        if (sentError) throw sentError;
+        if (!sent) return jsonResponse({ error: 'campaign not in review queue' }, 404);
+
+        // Pictures go first: a live campaign with none approved shows nothing. A
+        // resubmitted ad still has the ones turned down last time, so take those too.
+        const { data: pictures, error: picturesError } = await supabase
+          .from('ad_creatives')
+          .update(action === 'approve'
+            ? { status: 'approved', review_note: null }
+            : { status: 'rejected', review_note: note || 'Rejected by moderation' })
+          .eq('campaign_id', id)
+          .in('status', action === 'approve' ? ['pending', 'rejected'] : ['pending'])
+          .select('id');
+        if (picturesError) throw picturesError;
+        if (action === 'approve' && !pictures?.length) {
+          const { count: ready } = await supabase
+            .from('ad_creatives').select('id', { count: 'exact', head: true }).eq('campaign_id', id).eq('status', 'approved');
+          if (!ready) return jsonResponse({ error: 'This ad has no picture or words to show yet.' }, 409);
+        }
+
         const update = action === 'approve'
-          ? { status: 'active', approved_at: new Date().toISOString(), review_note: note || null }
+          ? { status: 'active', approved_at: new Date().toISOString(), review_note: note || null, ...runFrom(Date.now(), sent.start_at, sent.end_at) }
           : { status: 'rejected', review_note: note || 'Rejected by moderation' };
         const { data, error } = await supabase
           .from('ad_campaigns')

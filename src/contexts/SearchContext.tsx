@@ -208,7 +208,7 @@ const createSearchIndex = (): SearchIndex[] => {
     {
       id: 'advertising',
       title: 'Advertising',
-      content: 'Advertising platform, ad campaigns, monetization, content creators, advertising revenue, CPM, impressions, badge-based targeting',
+      content: 'Advertising platform, ad campaigns, monetization, content creators, advertising revenue, pay per view, picture and video ads, targeting',
       path: '/docs/advertising',
       category: 'Main',
       type: 'page',
@@ -221,7 +221,7 @@ const createSearchIndex = (): SearchIndex[] => {
       path: '/advertise',
       category: 'Main',
       type: 'page',
-      keywords: ['advertise', 'sponsored', 'budget', 'CPM', 'audience', 'planner']
+      keywords: ['advertise', 'sponsored', 'budget', 'price', 'audience', 'planner']
     },
     {
       id: 'advertiser-dashboard',
@@ -434,7 +434,7 @@ const createSearchIndex = (): SearchIndex[] => {
     {
       id: 'ad-badge-targeting',
       title: 'Badge-Based Ad Targeting',
-      content: 'Target ads based on user badge tiers, CPM rates per badge, Crab Ghost Lobster Piranha Giant Tortoise King Cobra Octopus Crocodile Dolphin advertising costs',
+      content: 'Every ad costs $10 per 1,000 views, shown to any badge holders you pick',
       path: '/docs/advertising',
       category: 'Main',
       type: 'section',

@@ -20,6 +20,7 @@ let progress = { totalStreams: 0, selectedBadgeId: null, cards: [] };
 const initialPoll = structuredClone(poll);
 let newMember = false;
 let privateCommunity = false;
+let packItem = 'https://riftn.com/packs/pet-parade/cat.webp';
 let failDetails = false;
 const outboundUrls = [];
 const artwork = await inviteArtwork();
@@ -29,7 +30,7 @@ const mf = new Miniflare(convertV4MiniflareOptions({
   serviceBindings: { ASSETS: request => {
     const path = decodeURIComponent(new URL(request.url).pathname);
     if (artwork.has(path)) return new WorkerResponse(artwork.get(path), { headers: { 'Content-Type': 'image/jpeg' } });
-    assert.ok(['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/font/noto-arabic-500.ttf', '/brand-kit/font/noto-arabic-700.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/bg/bg-12.jpg', '/brand-kit/icons/globe.png', '/brand-kit/bg/bg-10.jpg', '/og/riftn-share.png',
+    assert.ok(['/brand-kit/font/manrope-500.ttf', '/brand-kit/font/manrope-700.ttf', '/brand-kit/font/mono.ttf', '/brand-kit/font/noto-arabic-500.ttf', '/brand-kit/font/noto-arabic-700.ttf', '/brand-kit/brand/riftn-logo-white.png', '/brand-kit/bg/bg-12.jpg', '/brand-kit/icons/globe.png', '/brand-kit/icons/thumbs-up.png', '/packs/pet-parade/card.png', '/brand-kit/bg/bg-10.jpg', '/og/riftn-share.png',
       '/brand-kit/bg/many.jpg', '/brand-kit/bg/legion.jpg', '/brand-kit/bg/ascii.jpg'].includes(path) || /^\/brand\/share-badges\/[a-z-]+\.png$/.test(path));
     return new WorkerResponse(readFileSync(new URL(`../public${path}`, import.meta.url)), { headers: { 'Content-Type': path.endsWith('.png') ? 'image/png' : path.endsWith('.jpg') ? 'image/jpeg' : 'font/ttf' } });
   } },
@@ -40,6 +41,7 @@ const mf = new Miniflare(convertV4MiniflareOptions({
     if (pathname === '/functions/v1/get-dhb-price') return json({ prices: { DHB: .001 } });
     if (pathname === '/rest/v1/affiliate_codes') return json([{ owner_address: profile.address }]);
     if (pathname === '/api/account_info/' + profile.address) return json({ result: profile });
+    if (pathname === '/rest/v1/creator_packs') return json([{ slug: 'pet-parade', name: 'Pet Parade', kind: 'sticker', item_count: 12, custom_emojis: [], creator_pack_items: [{ image_url: packItem }] }]);
     if (pathname === '/rest/v1/communities') return json([{ slug: 'synth-lab', name: 'Synth Lab', description: 'مرحبا بكم', member_count: 42, is_private: privateCommunity,
       avatar_url: 'https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/public/community-media/synth-lab/avatar.jpg' }]);
     if (pathname.startsWith('/storage/v1/object/public/community-media/')) return new WorkerResponse(readFileSync(new URL('../public/og/apps.jpg', import.meta.url)), { headers: { 'Content-Type': 'image/jpeg' } });
@@ -238,6 +240,15 @@ try {
   assert.equal(community.headers.get('X-DeHub-Share-Card'), 'community-v3');
   assert.ok(outboundUrls.some((u) => u.endsWith('/community-media/synth-lab/avatar.jpg')), 'the community card draws its own avatar');
   writeFileSync('post-card-checks/worker-community.png', Buffer.from(await community.arrayBuffer()));
+  const pack = await dispatch('https://dehub.io/_og/pack/v3/pet-parade.png');
+  assert.equal(pack.headers.get('X-DeHub-Share-Card'), 'pack-v3');
+  assert.ok(pack.headers.get('Cache-Control').startsWith('public,'), 'the pack still was found');
+  writeFileSync('post-card-checks/worker-pack.png', Buffer.from(await pack.arrayBuffer()));
+  packItem = 'https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/public/community-media/creator-packs/0xabc/1.png';
+  const ownPack = await dispatch('https://dehub.io/_og/pack/v3/own-pack.png');
+  assert.ok(ownPack.headers.get('Cache-Control').startsWith('public,'));
+  assert.ok(outboundUrls.includes(packItem), 'a member pack draws its own uploads');
+  await ownPack.arrayBuffer();
   privateCommunity = true;
   const closed = await dispatch('https://dehub.io/_og/community/v3/closed-lab.png', { redirect: 'manual' });
   assert.equal(closed.status, 302, 'a private community has no card of its own');

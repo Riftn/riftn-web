@@ -144,7 +144,7 @@ export function AdsAdvanced({ controlSlot, level, data, onOpen, onNew }: { /** W
                   <th scope="row">
                     <button type="button" className="ads-card-top" onClick={() => onOpen(creative.campaign_id)}>
                       <AdPicture creative={creative} />
-                      <span className="min-w-0"><span className="ads-cut ads-strong">{creative.headline}</span><span className="ads-muted ads-cut">{campaign?.name}</span></span>
+                      <span className="min-w-0"><span className="ads-cut ads-strong">{creative.headline || campaign?.name}</span><span className="ads-muted ads-cut">{campaign?.name}</span></span>
                     </button>
                   </th>
                   {numbers(adTotals(shown.filter((row) => row.creative_id === creative.id)))}

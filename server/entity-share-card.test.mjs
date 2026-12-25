@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
-import { entityCardAssets, entityCardPicture, entityCardProps, entityQuery, entityShareImageUrl, renderEntityCardSvg } from './entity-share-card.js';
+import { entityCardAssets, entityCardPicture, packCardArt, entityCardProps, entityQuery, entityShareImageUrl, renderEntityCardSvg } from './entity-share-card.js';
 
 
 const rows = {
@@ -10,6 +10,7 @@ const rows = {
   community: { slug: 'synth-lab', name: 'Synth Lab', description: 'Patch notes, gear talk and weekly jams.', member_count: 4200 },
   clip: { short_id: 77, title: '', stream_title: 'Ranked grind to Diamond', streamer_username: 'zeke', clipper_username: 'kai', kind: 'viewer' },
   dex: { chain: 'base', token_address: '0x' + 'a'.repeat(40), name: 'Synth Coin', symbol: 'synth' },
+  pack: { slug: 'pet-parade', name: 'Pet Parade', kind: 'sticker', item_count: 12 },
   costream: { id: '3f9a0c12-be47-4a2b-9d55-2f1e1c0a9b11', host_username: 'zeke', status: 'active' },
 };
 
@@ -72,4 +73,23 @@ test('a community card shows its own avatar, then its banner, and never a privat
 test('a long one-word name is drawn smaller, not broken in two', () => {
   const svg = renderEntityCardSvg(entityCardProps('community', { ...rows.community, name: 'MOTIVACION' }), { picture: 'data:own' });
   assert.ok(svg.includes('MOTIVACION'));
+});
+
+test('a pack shows its still or its first uploads, and an empty pack has no card', () => {
+  const item = (image_url) => ({ image_url });
+  const site = { ...rows.pack, creator_pack_items: [item('https://riftn.com/packs/pet-parade/cat.webp')], custom_emojis: [] };
+  assert.deepEqual(packCardArt(site), { still: '/packs/pet-parade/card.png' });
+  const upload = (n) => `https://aigxuutjaqsywioxjefr.supabase.co/storage/v1/object/public/community-media/creator-packs/0xabc/${n}.png`;
+  const own = { ...rows.pack, custom_emojis: [1, 2, 3, 4, 5].map((n) => item(upload(n))).concat(item('https://example.com/x.png')) };
+  assert.deepEqual(packCardArt(own).uploads, [1, 2, 3, 4].map(upload));
+  assert.deepEqual(packCardArt({ ...rows.pack, creator_pack_items: [item('https://example.com/x.png')] }), { uploads: [] });
+  assert.equal(entityCardProps('pack', { ...rows.pack, item_count: 0 }), null);
+  assert.match(entityCardProps('pack', rows.pack).sub, /^12 stickers /);
+  assert.equal(entityQuery('pack', '../x'), null);
+});
+
+test('every ready-made pack has its still', () => {
+  const dir = new URL('../public/packs/', import.meta.url);
+  const missing = readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory() && !existsSync(new URL(`${d.name}/card.png`, dir))).map((d) => d.name);
+  assert.deepEqual(missing, [], 'draw it with tools/share-cards/packs.py');
 });

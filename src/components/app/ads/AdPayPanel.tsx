@@ -1,9 +1,11 @@
 /**
- * Pay for ads: from the app balance, or by card.
+ * Pay for ads: from the app balance, or in dollars with every way the Buy
+ * Tokens page takes, for the exact amount.
  *
- * A card buys Tokens and those pay the ads balance, so both ways end in the
- * same place. The card shop sends the buyer back here with a receipt, and the
- * payment carries on by itself once the Tokens have landed.
+ * Dollars buy Tokens and those pay the ads balance, so both ways end in the
+ * same place. A payment app sends the buyer back here with a receipt and a
+ * crypto payment lands while this is open. Either way the ad is paid by itself
+ * once the Tokens are in.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -12,7 +14,10 @@ import { toast } from 'sonner';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { TokensSoonNote } from '@/components/app/stores/TokenCheckout';
+import { useCryptoTopupEnabled } from '@/components/app/wallet/CryptoTokenBuy';
+import { PeerEstimate } from '@/components/app/wallet/PeerEstimate';
 import { usePackCheckout } from '@/components/app/wallet/usePackCheckout';
+import { NearIntentBuy } from '@/components/app/NearIntentBuy';
 import { APP_TOKENS_QUERY_KEY, useAppTokens } from '@/hooks/use-app-tokens';
 import { topUpAdsWithAppTokens } from '@/lib/api/dehub/app-tokens';
 import { MIN_PAY_USD, TOKENS_PER_USD } from '@/lib/ads/manager';
@@ -28,13 +33,11 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [payWith, setPayWith] = useAdPayWith();
+  const card = usePackCheckout(MIN_PAY_USD * TOKENS_PER_USD, 'ads');
   const least = Math.max(MIN_PAY_USD, Math.ceil(suggestedUsd ?? 25));
   const options = suggestedUsd ? [...new Set([least, ...AMOUNTS.filter((amount) => amount > least)])] : AMOUNTS;
   const [usd, setUsd] = useState(least);
-  // A card buys a fixed pack, so only whole packs that cover the amount are offered.
-  const packs = AMOUNTS.filter((amount) => amount >= (suggestedUsd ? least : 0));
-  const cardUsd = packs.find((amount) => amount >= usd) ?? AMOUNTS[AMOUNTS.length - 1];
-  const card = usePackCheckout(cardUsd * TOKENS_PER_USD, 'ads');
+  const cryptoReady = useCryptoTopupEnabled();
   const { data: balance } = useAppTokens();
   const have = balance ? Number(balance.balance) : null;
   const need = usd * TOKENS_PER_USD;
@@ -64,7 +67,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
     mutate({ usd, key: key.current.key });
   };
 
-  const busy = isPending || card.busy;
+  const busy = isPending;
   useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
 
   // Back from the card shop with the Tokens in: finish what was started. The
@@ -81,6 +84,14 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
     finish();
   }, [landed, adsTopup, receipt, finish]);
 
+  // A coin payment opened here pays for the ads when it lands. One opened on
+  // the Buy page only ever tops up the balance.
+  const coin = useRef<{ id: string; usd: number } | null>(null);
+  const coinLanded = (id: string) => {
+    if (coin.current?.id !== id) return setPayWith('tokens');
+    mutate({ usd: coin.current.usd, key: `coin-${id}`.replace(/[^\w-]/g, '').slice(0, 80) }, { onError: () => setPayWith('tokens') });
+  };
+
   if (!adsTopup) {
     return (
       <div className="ads-form text-white">
@@ -95,7 +106,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
     return (
       <div className="ads-form text-white" role="status">
         <p className="ads-strong">
-          {landed ? t('ads.cardLanded', { defaultValue: 'Card paid. Adding {{amount}} to your ads...', amount: `$${landed / TOKENS_PER_USD}` })
+          {landed ? t('ads.paidLanded', { defaultValue: 'Paid. Adding {{amount}} to your ads...', amount: `$${landed / TOKENS_PER_USD}` })
             : waiting ? t('packPay.pending') : t('packPay.cancelled')}
         </p>
         {landed ? <KitButton disabled={isPending} onClick={finish}>{t('ads.retry')}</KitButton>
@@ -105,7 +116,6 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
     );
   }
 
-  const cardMethod = card.options?.card;
   return (
     <div className="ads-form text-white">
       <AdSegment value={payWith} onChange={setPayWith} disabled={busy} label={t('ads.payWith', 'Pay with')} options={[
@@ -113,8 +123,8 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
         { id: 'usd', label: t('ads.payUsd', 'Pay in $') },
       ]} />
       <div className="ads-chips" role="group" aria-label={t('ads.addToBalance', 'Add to your ads')}>
-        {(payWith === 'tokens' ? options : packs.length ? packs : [cardUsd]).map((amount) => (
-          <button key={amount} type="button" aria-pressed={(payWith === 'tokens' ? usd : cardUsd) === amount} disabled={busy} onClick={() => setUsd(amount)}>
+        {options.map((amount) => (
+          <button key={amount} type="button" aria-pressed={usd === amount} disabled={busy} onClick={() => setUsd(amount)}>
             {payWith === 'tokens' ? whole(amount * TOKENS_PER_USD) : `$${amount}`}
           </button>
         ))}
@@ -126,22 +136,19 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
             {have === null ? <span>...</span> : <TokenAmount amount={whole(have)} coinClassName="size-3.5" />}
           </div>
           {short > 0 && <p className="ads-muted">{t('stores.needMoreTokens', { defaultValue: 'You need {{amount}} more tokens', amount: whole(short) })}</p>}
-          <KitButton disabled={busy || have === null || short > 0} onClick={payTokens}>
-            {isPending ? t('ads.paying', 'Paying...') : t('ads.payAmountTokens', { defaultValue: 'Pay {{amount}} Tokens', amount: whole(need) })}
-          </KitButton>
-          {short > 0 && <KitButton variant="quiet" onClick={() => setPayWith('usd')}>{t('ads.payCardInstead', 'Pay by card instead')}</KitButton>}
+          {short > 0 ? <KitButton disabled={busy} onClick={() => setPayWith('usd')}>{t('ads.payAnotherWay', 'Pay another way')}</KitButton> : (
+            <KitButton disabled={busy || have === null} onClick={payTokens}>
+              {isPending ? t('ads.paying', 'Paying...') : t('ads.payAmountTokens', { defaultValue: 'Pay {{amount}} Tokens', amount: whole(need) })}
+            </KitButton>
+          )}
         </>
       ) : (
         <>
-          <p className="ads-muted">
-            {cardMethod || card.loading ? t('ads.cardNote', 'Your card buys Tokens, and they pay for your ads.')
-              : t('ads.cardOff', 'Card payments are off right now. Pay in Tokens instead.')}
-            {usd > cardUsd && ` ${t('ads.cardMost', { defaultValue: 'A card adds up to {{amount}} at a time.', amount: `$${cardUsd}` })}`}
-          </p>
-          <KitButton disabled={busy || !cardMethod} onClick={() => cardMethod && void card.start(cardMethod, 'USD')}>
-            {t('ads.payCard', { defaultValue: 'Pay {{amount}} by card', amount: `$${cardUsd}` })}
-          </KitButton>
-          {card.error && <p role="alert" className="ads-muted">{t('packPay.failed')}</p>}
+          <p className="ads-muted">{t('ads.payNote', 'This buys Tokens, and they pay for your ads by themselves.')}</p>
+          {cryptoReady
+            ? <NearIntentBuy key={usd} fixedAmount active from="ads" deliverAs="app_tokens" tokensToReceive={need}
+              onStarted={(id) => { coin.current = { id, usd }; }} onDelivered={coinLanded} />
+            : <PeerEstimate key={usd} usd={usd} from="ads" />}
         </>
       )}
       {onCancel && <KitButton variant="quiet" disabled={busy} onClick={onCancel}>{cancelLabel ?? t('ads.cancel')}</KitButton>}

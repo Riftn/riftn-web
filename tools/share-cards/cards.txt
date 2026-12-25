@@ -117,3 +117,4 @@ arcade-street-slayer | Street Slayer | Three fighters, one neon street, one boss
 home | Social media owned by its users | Posts, video, lives, music and chat | / | globe
 fallback |  | Social media owned by its users |  | 
 riftn-share |  | Social media owned by its users |  | 
+invite | You’re invited to Riftn | Posts, video, lives, music and chat, owned by the people who use it | / | handshake

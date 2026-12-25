@@ -1,10 +1,47 @@
 import { shrinkEventCover } from '@/components/app/events/event-cover';
+import { grabVideoFrameBlobs } from '@/features/post/lib/video-frames';
 import { translateCopy } from '@/i18n/copy';
 import type { CreativeKind } from '@/lib/ads/povr';
 
 export const AD_MEDIA_MAX_BYTES = 100 * 1024 * 1024;
 const PICTURES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const VIDEOS = ['video/mp4', 'video/webm', 'video/quicktime'];
+
+export interface MediaSize { width: number; height: number; duration: number | null; poster: File | null }
+
+/** A picture's or video's size, plus a still for a video to show before it plays. */
+export async function measureAdMedia(file: File): Promise<MediaSize> {
+  if (!file.type.startsWith('video/')) {
+    const bitmap = await createImageBitmap(file);
+    const { width, height } = bitmap;
+    bitmap.close();
+    return { width, height, duration: null, poster: null };
+  }
+  const url = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  const unreadable = () => new Error(translateCopy('ads.videoUnreadable', { defaultValue: 'Use an MP4, WebM or MOV video.' }));
+  try {
+    const size = await new Promise<Omit<MediaSize, 'poster'>>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(unreadable()), 15_000);
+      video.onloadedmetadata = () => {
+        window.clearTimeout(timer);
+        const { videoWidth: width, videoHeight: height, duration } = video;
+        if (width && height && Number.isFinite(duration) && duration > 0) resolve({ width, height, duration });
+        else reject(unreadable());
+      };
+      video.onerror = () => { window.clearTimeout(timer); reject(unreadable()); };
+      video.preload = 'metadata';
+      video.src = url;
+    });
+    // The very first frame is often black.
+    const [still] = await grabVideoFrameBlobs(url, [Math.min(1, size.duration! / 2)], null, { maxSide: 1280 });
+    return { ...size, poster: still && new File([still], 'poster.jpg', { type: 'image/jpeg' }) };
+  } finally {
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}
 
 const canOpen = async (file: File) => {
   try {

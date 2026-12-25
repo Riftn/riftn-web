@@ -56,6 +56,7 @@ function internalCaller(req: Request): boolean {
 async function appTopUp(req: Request, supabase: any, body: Record<string, unknown>): Promise<Response> {
   if (!internalCaller(req)) return jsonResponse({ error: 'Forbidden' }, 403);
   if (body.action === 'app-check') return jsonResponse({ ok: true });
+  if (body.action === 'notices') return jsonResponse({ ok: true, notices: await takeNotices(supabase) });
 
   const wallet = String(body.wallet || '').toLowerCase();
   const receipt = String(body.receipt || '');
@@ -84,6 +85,28 @@ async function appTopUp(req: Request, supabase: any, body: Record<string, unknow
     throw error;
   }
   return jsonResponse({ ok: true, balanceUsd: Number(balance) });
+}
+
+/** The review alerts nobody has been told about yet. Each is handed out once. */
+// deno-lint-ignore no-explicit-any
+async function takeNotices(supabase: any) {
+  const { data: rows, error } = await supabase
+    .from('ad_notices').update({ told_at: new Date().toISOString() }).is('told_at', null).select('id, campaign_id, kind');
+  if (error) throw error;
+  if (!rows?.length) return [];
+  const { data: campaigns } = await supabase
+    .from('ad_campaigns').select('id, wallet_address, name, total_budget_usd, review_note')
+    .in('id', rows.map((row: { campaign_id: string }) => row.campaign_id));
+  // deno-lint-ignore no-explicit-any
+  const byId = new Map((campaigns ?? []).map((campaign: any) => [campaign.id, campaign]));
+  return rows.flatMap((row: { id: string; campaign_id: string; kind: string }) => {
+    // deno-lint-ignore no-explicit-any
+    const campaign = byId.get(row.campaign_id) as any;
+    return campaign ? [{
+      id: row.id, kind: row.kind, wallet: campaign.wallet_address, name: campaign.name,
+      budgetUsd: Number(campaign.total_budget_usd), note: campaign.review_note,
+    }] : [];
+  });
 }
 
 interface AlchemyTransfer {
