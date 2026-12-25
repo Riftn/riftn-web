@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NameBadgePicker } from './NameBadgePicker';
 import { PersonName } from '@/components/app/person/PersonName';
 import { TokenAmount } from '@/components/app/subscriptions/TokenAmount';
 import { usePremium } from '@/hooks/use-premium';
@@ -68,6 +69,8 @@ export function PremiumMembership({ me }: { me: PremiumMe & { plan: NonNullable<
         ) : (
           <Button variant="secondary" onClick={() => setStopping(true)}>{t('premiumPlan.cancel', 'Cancel plan')}</Button>
         ))}
+
+        <NameBadgePicker className="border-t border-white/10 pt-4" />
 
         {me.seats.limit > 0 && (
           <div className="space-y-3 border-t border-white/10 pt-4" data-premium-seats>

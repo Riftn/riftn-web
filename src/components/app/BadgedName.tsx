@@ -60,15 +60,16 @@ export function BadgedName({
       {/* min-w-0 so the name can shrink below its content width and actually
           ellipsise — a flex child defaults to min-width:auto and would not. */}
       <span className={cn('truncate min-w-0', className)}>{children}</span>
-      <BadgeIcon
-        artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined}
-        badgeBalance={badgeBalance}
-        lookupId={lookupId}
-        username={username}
-        badgeLock={badgeLock}
-        className="w-[1em] h-[1em]"
-      />
-      <PremiumMark address={address ?? lookupId} />
+      <PremiumMark address={address ?? lookupId}>
+        <BadgeIcon
+          artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined}
+          badgeBalance={badgeBalance}
+          lookupId={lookupId}
+          username={username}
+          badgeLock={badgeLock}
+          className="w-[1em] h-[1em]"
+        />
+      </PremiumMark>
       {verified && <VerifiedBadge />}
     </span>
   );

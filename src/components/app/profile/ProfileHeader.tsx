@@ -314,7 +314,9 @@ export function ProfileHeader({
       case 'nft':
         return (
           <span key={id} ref={badgeSlotRef} className={cn('inline-flex items-center empty:ml-0', className)}>
-            <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} holder={profile.walletAddress} />
+            <PremiumMark address={profile.walletAddress} size={22}>
+              <BadgeIcon src={badgeUrl} artworkSize={`${PROFILE_BADGE_SIZE}px`} holder={profile.walletAddress} />
+            </PremiumMark>
           </span>
         );
       case 'streamer':
@@ -784,7 +786,6 @@ export function ProfileHeader({
                         into it, so it needs an element to measure. */}
                     <span data-inline-name-badges className="inline-flex shrink-0 items-center">
                       {gluedBadges.map((id, i) => nameBadge(id, i === 0 ? 'ml-1' : 'ml-1.5'))}
-                      <PremiumMark address={profile.walletAddress} size={22} className="ml-1.5" />
                     </span>
                   </span>
                 </h2>

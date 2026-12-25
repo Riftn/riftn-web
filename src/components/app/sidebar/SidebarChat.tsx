@@ -720,8 +720,9 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                       <span className={continued && !showSendState ? 'sr-only' : 'inline-flex items-baseline gap-1.5'}>
                         <span className="relative inline-flex items-baseline gap-1 shrink min-w-0 pr-3">
                           <button onClick={goToProfile} disabled={!handle} className={`text-xs font-semibold text-white truncate ${handle ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>{name}</button>
-                          <SidebarChatBadge badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
-                          <PremiumMark address={msg.sender_address} size={14} />
+                          <PremiumMark address={msg.sender_address} size={14}>
+                            <SidebarChatBadge badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
+                          </PremiumMark>
                         </span>
                         <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
                         {msg.client_key && (

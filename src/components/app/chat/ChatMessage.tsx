@@ -682,8 +682,9 @@ export const ChatMessage = memo(function ChatMessage({
               <BadgeIcon username={ASSISTANT_USERNAME} className="w-[1em] h-[1em]" />
             ) : (
               <>
-                <StakingBadgeInline badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
-                <PremiumMark address={message.userId} size={15} />
+                <PremiumMark address={message.userId} size={15}>
+                  <StakingBadgeInline badgeBalance={message.badgeBalance} badgeLock={message.badgeLock} username={message.userHandle} />
+                </PremiumMark>
                 <ChatPetBadge address={message.userId} fit />
               </>
             )}

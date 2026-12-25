@@ -1544,8 +1544,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                             <button onClick={goToProfile} disabled={!goToProfile} className={`text-xs font-semibold text-white truncate ${goToProfile ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>
                               {name}
                             </button>
-                            <BadgeIcon badgeBalance={(msg as any).badge_balance} username={msg.username} className="w-[1em] h-[1em]" />
-                            <PremiumMark address={msg.wallet_address} size={14} />
+                            <PremiumMark address={msg.wallet_address} size={14}>
+                              <BadgeIcon badgeBalance={(msg as any).badge_balance} username={msg.username} className="w-[1em] h-[1em]" />
+                            </PremiumMark>
                           </span>
                           <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                           {isMine && msg.client_key && (

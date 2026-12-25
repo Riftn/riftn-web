@@ -462,13 +462,14 @@ export function RealtimeChatPanel({
                                 messages that would otherwise show no badge at
                                 all. It also keeps an old message's badge
                                 current rather than frozen at send time. */}
-                            <BadgeIcon
-                              badgeBalance={msg.badge_balance}
-                              username={msg.username}
-                              lookupId={msg.username || msg.wallet_address}
-                              className="w-[1em] h-[1em]"
-                            />
-                            <PremiumMark address={msg.wallet_address} size={14} />
+                            <PremiumMark address={msg.wallet_address} size={14}>
+                              <BadgeIcon
+                                badgeBalance={msg.badge_balance}
+                                username={msg.username}
+                                lookupId={msg.username || msg.wallet_address}
+                                className="w-[1em] h-[1em]"
+                              />
+                            </PremiumMark>
                             <ChatPetBadge address={msg.wallet_address} fit />
                           </span>
                           <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>

@@ -1236,8 +1236,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
                             <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
                           </span>
                         )}
-                        <LiveChatBadge badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
-                        <PremiumMark address={msg.sender_address} size={14} />
+                        <PremiumMark address={msg.sender_address} size={14}>
+                          <LiveChatBadge badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
+                        </PremiumMark>
                         <CreatorBadges badges={msg.sender_creator_badges} />
                       </span>
                       {isPinned && <Pin className="w-2.5 h-2.5 text-blue-400 fill-current shrink-0" />}

@@ -45,6 +45,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { NameBadgePicker } from '@/components/premium/NameBadgePicker';
 import type { TFunction } from 'i18next';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { earnedByRarity, useMilestones, type Milestone, type Trophy as MilestoneTrophy } from '@/hooks/use-milestones';
@@ -394,7 +395,7 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
         <div className="overflow-y-auto scrollbar-hide px-4 pb-8">
           {/* The fan badge sits first (Requests c82c50aa). The owner can pick or change it here. */}
           {isOwner ? (
-            <div data-museum-fan-badge className="mx-auto mt-3 max-w-lg"><FanBadgeEntry /></div>
+            <div data-museum-fan-badge className="mx-auto mt-3 max-w-lg space-y-3"><NameBadgePicker /><FanBadgeEntry /></div>
           ) : fanBadge ? (
             <div data-museum-fan-badge className="flex flex-col items-center gap-1.5 pt-4">
               <FanBadgeArt badge={fanBadge} size={88} breathe />
