@@ -28,7 +28,7 @@ export function renderJobCardSvg(company, job, images = {}) {
   const pay = wrapBold(clean(job.salary), 28, width, 1);
   const factsY = pay.length ? M.bottom - 40 : M.bottom;
   const titleY = factsY - 54 - (lines.length - 1) * step;
-  const path = wrapPostText(`riftn.com/careers/${company.slug}`, 18, 560, 1)[0] || '';
+  const path = wrapPostText(`riftn.com/careers/${company.slug}`, 22, 640, 1)[0] || '';
   const { tint } = companyCover(company.slug);
   const backdrop = images.picture
     ? `<defs><linearGradient id="fade" x2="1"><stop stop-color="#050506"/><stop offset=".5" stop-color="#050506" stop-opacity="0"/></linearGradient></defs>
@@ -36,13 +36,13 @@ export function renderJobCardSvg(company, job, images = {}) {
   <rect x="499" width="702" height="630" fill="url(#fade)"/>
   <rect y="430" width="1200" height="200" fill="url(#foot)"/>`
     : `<rect width="1200" height="630" fill="${tint}"/>${images.artwork ? `<image xlink:href="${images.artwork}" width="1200" height="630" preserveAspectRatio="xMidYMid slice" style="mix-blend-mode:screen"/>` : ''}`;
-  return `${monolithFrame({ backdrop, scrim: !images.picture, logo: images.logo, tag: 'JOB' })}
+  return `${monolithFrame({ backdrop, scrim: !images.picture, logo: images.logo })}
   <g font-family="Manrope" font-weight="500">
     ${textLines(wrapBold(clean(company.name), 28, width, 1), M.x, 140, 28, 34, '#e2e3e8', 700)}
     ${textLines(lines, M.x, titleY, size, step, '#f6f6f8', 700, ' letter-spacing="-2"')}
     ${textLines(facts, M.x, factsY, 28, 34, '#d5d6dc')}
     ${pay.length ? textLines(pay, M.x, M.bottom, 28, 34, '#ffffff', 700) : ''}
-    <text x="${M.x}" y="${M.footY + 7}" font-family="Consolas" font-size="18" fill="#c9cad1">${escape(path)}</text>
+    <text x="${M.x}" y="${M.footY + 7}" font-size="22" font-weight="700" fill="#ffffff">${escape(path)}</text>
     ${ctaPill('Apply', M.footY)}
   </g>
 </svg>`;

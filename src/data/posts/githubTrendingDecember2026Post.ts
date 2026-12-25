@@ -124,7 +124,7 @@ GitHub Trending counts stars gained by any repository, including projects that a
 Early January 2027. It will cover repositories created after 8 December 2026.
 
 Data: GitHub search API and each project's public commit history, collected on 8 December 2026. Star counts change daily.`,
-  bannerImage: '/media/github-trending-open-source-december-2026-banner-r2.jpg',
+  bannerImage: '/media/github-trending-open-source-december-2026-card.jpg',
   bannerImageAlt: 'December risers: the 25 fastest-rising new open source projects on GitHub in December 2026',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-12-08T22:00:00.000Z',

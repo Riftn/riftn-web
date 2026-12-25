@@ -88,7 +88,7 @@ describe('blog share cards', () => {
     expect([post.bannerWidth, post.bannerHeight]).toEqual([1200, 630]);
     const response = await get('/guides/' + slug);
     expect(response.status).toBe(200);
-    const jpeg = 'https://riftn.com/_og/blog-card/' + slug + '.jpg';
+    const jpeg = 'https://riftn.com/_og/blog-card/' + slug + '.jpg?v=2';
     expect(getBlogShareImageUrl(post)).toBe(jpeg);
     expect(meta(response.body, 'og:image')).toBe(jpeg);
     expect(meta(response.body, 'twitter:image')).toBe(jpeg);
@@ -130,7 +130,7 @@ describe('blog share cards', () => {
     expect(res.status).toBe(200);
     const post = manifest.find((p) => p.slug === NEW_SLUG)!;
     const image = meta(res.body, 'og:image');
-    expect(image).toBe('https://riftn.com/_og/blog-card/' + NEW_SLUG + '.jpg');
+    expect(image).toBe('https://riftn.com/_og/blog-card/' + NEW_SLUG + '.jpg?v=2');
     expect(meta(res.body, 'twitter:image')).toBe(image);
     expect(meta(res.body, 'og:image:alt')).toBe(post.bannerImageAlt);
     expect(meta(res.body, 'twitter:card')).toBe('summary_large_image');
@@ -140,7 +140,7 @@ describe('blog share cards', () => {
     const odd = manifest.find((p) => p.bannerWidth! / p.bannerHeight! > 2.2)!;
     expect(odd).toBeTruthy();
     const res = await get(`/guides/${odd.slug}`);
-    expect(meta(res.body, 'og:image')).toBe('https://riftn.com/_og/blog-card/' + odd.slug + '.jpg');
+    expect(meta(res.body, 'og:image')).toBe('https://riftn.com/_og/blog-card/' + odd.slug + '.jpg?v=2');
     expect(meta(res.body, 'og:image:width')).toBe('1200');
     expect(meta(res.body, 'og:image:height')).toBe('630');
   });
@@ -331,7 +331,7 @@ describe('article share tags for browser-shaped previewers', () => {
   it("the app shell for an article carries the article's title and banner", async () => {
     const html = await shell(`/guides/${NEW_SLUG}?ref=ABC`);
     expect(html).toContain('<div id="root"');
-    expect(meta(html, 'og:image')).toBe('https://riftn.com/_og/blog-card/' + NEW_SLUG + '.jpg');
+    expect(meta(html, 'og:image')).toBe('https://riftn.com/_og/blog-card/' + NEW_SLUG + '.jpg?v=2');
     expect(meta(html, 'twitter:image')).toBe(meta(html, 'og:image'));
     expect(meta(html, 'og:title')).not.toBe('Riftn');
     expect(html).toContain('<meta property="og:type" content="article"');

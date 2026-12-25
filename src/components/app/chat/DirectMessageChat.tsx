@@ -176,6 +176,7 @@ import { SaveToFolderSheet } from '@/components/app/chat/SavedFolderPicker';
 import { ForwardMessageDialog } from './ForwardMessageDialog';
 import { PublicChatQuoteCard } from './PublicChatQuoteCard';
 import { DeleteMessageDialog, type DeleteScope } from './DeleteMessageDialog';
+import { isPlainFile, saveWithCare } from '@/lib/file-safety';
 import { ReportModal } from '@/components/app/modals/ReportModal';
 import { MessagePickTick, MessageSelectBar } from './MessageSelectBar';
 import { useRowLongPress } from '@/hooks/use-row-long-press';
@@ -403,6 +404,15 @@ function DmPhotoButton({ label, src, onClick }: { label: string; src: string; on
   );
 }
 
+/** A document from a chat, saved under its own name where the host allows it. */
+async function saveChatFile(url: string, name: string): Promise<void> {
+  try {
+    await downloadMedia(url, name);
+  } catch {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
+
 const photoGridClass = 'grid w-[20rem] max-w-full grid-cols-2 gap-1';
 
 function EncryptedMediaBody({
@@ -492,10 +502,16 @@ function EncryptedMediaBody({
       try {
         const objectUrl = url ?? (mediaUrl ? await loadDecryptedMedia(mediaUrl, media, messageId) : undefined);
         if (!objectUrl) return;
-        const a = document.createElement('a');
-        a.href = objectUrl;
-        a.download = media.name || 'file';
-        a.click();
+        const save = () => {
+          const a = document.createElement('a');
+          a.href = objectUrl;
+          a.download = media.name || 'file';
+          a.click();
+        };
+        const name = media.name || 'file';
+        // Nobody but the two of them can read this file, so the reader is told it was never checked.
+        if (isOwn || isPlainFile(name)) save();
+        else saveWithCare({ name, check: null, sealed: true, save });
       } catch (err) {
         console.warn('[DM] Could not open encrypted file:', err);
         setFileFailed(true);
@@ -847,7 +863,7 @@ const MessageBubble = memo(function MessageBubble({
         : messageImageDownloadName(url);
     return { url, name };
   }, [message.msgType, message.lock, message._id, ownPrivatePhoto, encMedia, isLockedMedia, primaryMediaUrl, isFileMedia, primaryMedia?.name, primaryMedia?.type, primaryMedia?.mimeType]);
-  const handleDownloadMedia = useCallback(async () => {
+  const saveDownload = useCallback(async () => {
     if (!downloadTarget) return;
     const toastId = `dm-download-${message._id}`;
     toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download..." }), { id: toastId });
@@ -860,6 +876,11 @@ const MessageBubble = memo(function MessageBubble({
       toast.dismiss(toastId);
     }
   }, [downloadTarget, message._id, _copy]);
+  const handleDownloadMedia = useCallback(() => {
+    if (!downloadTarget) return;
+    if (isOwnMessage || !isFileMedia) { void saveDownload(); return; }
+    saveWithCare({ ...downloadTarget, reportTarget: downloadTarget.url, save: () => void saveDownload() });
+  }, [downloadTarget, isOwnMessage, isFileMedia, saveDownload]);
 
   // A shared entity: a text message whose content contains a link to something
   // inside Riftn. Rendered as a rich, tappable card instead of a raw link.
@@ -1651,6 +1672,12 @@ const MessageBubble = memo(function MessageBubble({
                       download={primaryMedia?.name}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={isOwnMessage ? undefined : (e) => {
+                        e.preventDefault();
+                        const url = getMediaUrl(primaryMediaUrl)!;
+                        const name = primaryMedia?.name || 'file';
+                        saveWithCare({ name, url, reportTarget: url, save: () => void saveChatFile(url, name) });
+                      }}
                       className="group flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 transition-colors hover:bg-white/[0.08] max-w-[280px]"
                     >
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/10">

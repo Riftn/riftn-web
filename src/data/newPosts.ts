@@ -76,7 +76,7 @@ const countdownBeginsPost: BlogPostType = {
 
     The wait is almost over. Visit riftn.com to see the countdown and be part of this historic moment. The future starts now!
   `,
-  bannerImage: '/media/countdown-begins-dehub-app-store-launch-banner-r2.jpg',
+  bannerImage: '/media/countdown-begins-dehub-app-store-launch-card.jpg',
   bannerImageAlt: 'Countdown clock for Riftn app store launch',
   author: {
     name: 'Riftn Team',
@@ -166,7 +166,7 @@ const massiveWeekPost: BlogPostType = {
 
     We had no questions submitted, and nobody has raised their hand to speak for the open mic, so we'll wrap it up there everyone. **Have an amazing night, Riftn family. The best is yet to come.**
   `,
-  bannerImage: '/media/dehub-massive-week-bnb-recognition-first-class-partnership-app-store-launch-banner-r3.jpg',
+  bannerImage: '/media/dehub-massive-week-bnb-recognition-first-class-partnership-app-store-launch-card.jpg',
   bannerImageAlt: 'Riftn partnerships and app launch highlights',
   author: {
     name: 'Riftn Team',
@@ -283,7 +283,7 @@ const teamFirstClassAgencyPost: BlogPostType = {
 
     The journey from startup to market leader is never easy, but Team First Class Agency has proven that with the right vision, dedication, and creator-first approach, anything is possible. Here's to the next 1,000 streamers and beyond!
   `,
-  bannerImage: '/media/leading-the-way-dehub-founders-official-tiktok-partner-agency-becomes-uk-1-with-1000-streamers-banner-r3.jpg',
+  bannerImage: '/media/leading-the-way-dehub-founders-official-tiktok-partner-agency-becomes-uk-1-with-1000-streamers-card.jpg',
   bannerImageAlt: 'First Class live streaming agency on TikTok',
   author: {
     name: 'Riftn Team',
@@ -394,7 +394,7 @@ const interactiveStreamingPost: BlogPostType = {
 
     **The future of live streaming is decentralized, interactive, and built on principles of fairness and transparency. Join us as we reshape the digital content landscape, one stream at a time.**
   `,
-  bannerImage: '/media/interactive-streaming-on-chain-live-streams-with-animated-ti-banner-r2.jpg',
+  bannerImage: '/media/interactive-streaming-on-chain-live-streams-with-animated-ti-card.jpg',
   bannerImageAlt: 'Interactive live streaming with animated tips - Riftn\'s revolutionary approach to on-chain content creation',
   author: {
     name: 'Riftn Team',
@@ -573,7 +573,7 @@ const wrapUp2022Post: BlogPostType = {
     
     <p class="mt-8 font-bold text-royal-blue text-xl">Bring on 2023.</p>
   `,
-  bannerImage: '/media/2022-wrap-up-banner-r2.jpg',
+  bannerImage: '/media/2022-wrap-up-card.jpg',
   bannerImageAlt: '2022 Wrap Up - Riftn year in review with fireworks celebration',
   author: {
     name: 'Riftn Team',
@@ -612,7 +612,7 @@ const tokenisedUploadsPost: BlogPostType = {
     
     <p class="mt-8 font-semibold text-royal-blue">We believe Tokenised Uploads are the future of the creator economy. It's a system built on transparency, ownership, and shared success. Start exploring this new feature today and be a part of the revolution!</p>
   `,
-  bannerImage: '/media/tokenised-uploads-are-here-banner-r2.jpg',
+  bannerImage: '/media/tokenised-uploads-are-here-card.jpg',
   bannerImageAlt: 'A glowing Riftn token representing tokenized uploads.',
   author: {
     name: 'Riftn Team',
@@ -644,7 +644,7 @@ const awardWinningInnovationPost: BlogPostType = {
     
     <p class="mt-8 font-semibold text-royal-blue">The London awards ceremony is on the 27th of August, and we'd like to extend an invitation to whoever nominated us for this amazing prize. Please reach out to us via any social media, community group, or by direct email to <a href="mailto:marketing@dehub.net" class="text-middle-blue hover:underline">marketing@dehub.net</a>. A special thanks to you for making this journey more fruitful every day.</p>
   `,
-  bannerImage: '/media/award-winning-innovation-dehub-recognised-banner-r2.jpg',
+  bannerImage: '/media/award-winning-innovation-dehub-recognised-card.jpg',
   bannerImageAlt: 'Corporate LiveWire Innovation & Excellence Awards 2023 Winner badge.',
   author: {
     name: 'Riftn Team',
@@ -692,7 +692,7 @@ const dubaiEventPost: BlogPostType = {
 
     <p class="mt-8 font-semibold text-royal-blue">This was more than just a trip; it was a statement. Riftn is a global project, and our presence in Dubai has solidified our position in one of the world's most dynamic tech hubs. Thank you to everyone who connected with us. The future is bright, and we're just getting started!</p>
   `,
-  bannerImage: '/media/global-footprint-dehub-expands-middle-east-presence-via-duba-banner-r2.jpg',
+  bannerImage: '/media/global-footprint-dehub-expands-middle-east-presence-via-duba-card.jpg',
   bannerImageAlt: 'Riftn DeTour Dubai event banner',
   author: {
     name: 'Riftn Team',
@@ -740,7 +740,7 @@ const basePoolPost: BlogPostType = {
 
     <p class="mt-8 font-semibold text-royal-blue">This is just the beginning. Stay tuned for the official announcement when the Uniswap pool goes live. We're incredibly excited for this next chapter and couldn't have done it without our amazing community!</p>
   `,
-  bannerImage: '/media/base-pool-going-live-soon-banner-r2.jpg',
+  bannerImage: '/media/base-pool-going-live-soon-card.jpg',
   bannerImageAlt: 'Riftn launching on Base network announcement banner',
   author: {
     name: 'Riftn Team',
@@ -778,7 +778,7 @@ const dehubTakeoverPost: BlogPostType = {
     
     <p class="mt-8 font-semibold text-royal-blue">Furthermore, we will be kick-starting these campaigns with the private token gated groups launching this weekend, in preparation for the app upgrade. So stay tuned for more information and reach out to any of the team or hr@dehub.net for hiring opportunities as it's all kicking off soon here.</p>
   `,
-  bannerImage: '/media/dehub-takeover-banner-r2.jpg',
+  bannerImage: '/media/dehub-takeover-card.jpg',
   bannerImageAlt: 'Riftn Takeover announcement banner',
   author: {
     name: 'Riftn Team',
@@ -824,7 +824,7 @@ const crusadersSponsorshipPost: BlogPostType = {
 
     <p class="mt-8 font-semibold text-royal-blue">Stay tuned for more details on how we're reaching their 15,000 capacity stadium full of fans on a weekly basis!</p>
   `,
-  bannerImage: '/media/new-multi-year-sponsorship-crusaders-banner-r2.jpg',
+  bannerImage: '/media/new-multi-year-sponsorship-crusaders-card.jpg',
   bannerImageAlt: 'Riftn announces new multi-year sponsorship with North Wales Crusaders rugby team',
   author: {
     name: 'Riftn Team',
@@ -899,7 +899,7 @@ const publicBetaDappReportPost: BlogPostType = {
     <p class="mb-4 text-lg text-royal-blue/80">Now, how many of you would buy a token or use an app because your favourite influencer was now making content on that platform? Drastically more.</p>
     <p class="mb-4 text-lg text-royal-blue/80">Once this flywheel spins, it won't stop, and we're more confident than ever now we've seen our final core d'app working fully out in the wild.</p>
   `,
-  bannerImage: '/media/public-beta-dapp-report-banner-r2.jpg',
+  bannerImage: '/media/public-beta-dapp-report-card.jpg',
   bannerImageAlt: 'Riftn Beta Overview banner',
   author: {
     name: 'Riftn Team',
@@ -980,7 +980,7 @@ Your feedback drives this platform, so let us know what you love (or want improv
   publishedAt: '2025-05-03T00:00:00Z',
   readingTime: 6,
   tags: ['UI/UX', 'Product Update', 'Features', 'Interface', 'User Experience'],
-  bannerImage: '/media/fresh-experience-revamped-app-feed-with-audio-replies-live-t-banner-r2.jpg',
+  bannerImage: '/media/fresh-experience-revamped-app-feed-with-audio-replies-live-t-card.jpg',
   bannerImageAlt: 'Riftn\'s new revamped app interface showing dark theme, navigation sidebar, content feed, and trending sections',
   featured: false,
   seoTitle: 'Fresh Experience: Revamped App Feed with Audio Replies & Live Talk Spaces - Riftn',
@@ -1091,7 +1091,7 @@ const offRampServicePost: BlogPostType = {
 
     **Ready to skip the banks and spend crypto directly? The Riftn Card is coming soon. Stay tuned for more details and be among the first to experience the future of crypto spending.**
   `,
-  bannerImage: '/media/off-ramp-service-revealed-dehub-card-coming-soon-banner-r2.jpg',
+  bannerImage: '/media/off-ramp-service-revealed-dehub-card-coming-soon-card.jpg',
   bannerImageAlt: 'Riftn Cards in premium gold finish showcasing modern crypto payment solution',
   author: {
     name: 'Riftn Team',
@@ -1168,7 +1168,7 @@ const flagshipGameLaunchPost: BlogPostType = {
 
     Check your allocations here: https://lastchadstanding.com/docs#airdrop-calculator
   `,
-  bannerImage: '/media/dehub-flagship-game-launch-partner-airdrop-banner-r3.jpg',
+  bannerImage: '/media/dehub-flagship-game-launch-partner-airdrop-card.jpg',
   bannerImageAlt: 'Last Chad Standing partner airdrop announcement',
   author: {
     name: 'Riftn Team',
@@ -1194,7 +1194,7 @@ const coinbaseDHBPost: BlogPostType = {
 A DEX swap uses a self-custody wallet. Its transaction record shows the network, asset addresses and amounts exchanged. The name of the app used to sign tells you very little about the available liquidity or the price another user could get.
 
 [Coinbase on DEX trading](https://help.coinbase.com/en/coinbase/trading-and-funding/trade-on-dex/dex-intro)`,
-  bannerImage: '/media/dhb-now-trading-on-coinbase-banner-r3.jpg',
+  bannerImage: '/media/dhb-now-trading-on-coinbase-card.jpg',
   bannerImageAlt: 'Coinbase DEX access on Base',
   author: {
     name: 'Riftn Team',
@@ -1338,7 +1338,7 @@ const bnbPoolUpdatePost: BlogPostType = {
 
     The road to recovery may be complex, but our destination remains clear: building the best possible ecosystem for our community while contributing meaningfully to the broader landscape on BNB Chain.
   `,
-  bannerImage: '/media/bnb-pool-update-recovery-876-bnb-stuck-2022-pool-banner-r3.jpg',
+  bannerImage: '/media/bnb-pool-update-recovery-876-bnb-stuck-2022-pool-card.jpg',
   bannerImageAlt: 'Recovery efforts for the old BNB pool',
   author: {
     name: 'Riftn Team',

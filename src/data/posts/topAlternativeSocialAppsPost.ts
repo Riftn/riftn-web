@@ -218,7 +218,7 @@ That is why Riftn has the best shot at disrupting big tech: it aligns the networ
 - **Want to own the network, govern it, build it and share its profit?** Only Riftn does all of that.
 
 Ready to own your corner of social media? Join [riftn.com](https://riftn.com), request your first feature on [the features page](https://riftn.com/features), and build something for your friends in the [Builder](https://riftn.com/builder). New here? Start with [What is Riftn?](/guides/what-is-dehub) and see where every app sits on [the decentralization spectrum](/guides/decentralization-spectrum-social-media).`,
-  bannerImage: '/media/top-10-alternative-social-media-apps-banner-r2.jpg',
+  bannerImage: '/media/top-10-alternative-social-media-apps-card.jpg',
   bannerImageAlt: 'Top 10 alternative social media apps in 2026, ranked, with Riftn at number one',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-20T15:00:00.000Z',

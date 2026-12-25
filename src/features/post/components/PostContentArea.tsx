@@ -1,3 +1,4 @@
+import { openOutside } from '@/lib/outside-links';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { ExtraVideosStrip } from './ExtraVideosStrip';
 import type { ExtraVideo } from '../lib/video-set';
@@ -210,7 +211,7 @@ function createLinkChip(url: string, mode: 'icon' | 'text' | 'label' | 'acronym'
     e.preventDefault();
     e.stopPropagation();
     const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
-    window.open(href, '_blank', 'noopener,noreferrer');
+    openOutside(href);
   };
   return chip;
 }

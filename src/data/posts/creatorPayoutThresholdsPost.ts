@@ -120,7 +120,7 @@ Riftn has none. Among the big platforms, Twitch Affiliate asks for the least: 25
 Not yet. It needs 10,000 followers and 100,000 views a month. LIVE gifts open far earlier, at about 1,000 followers.
 
 Sources: YouTube's August 2026 Partner Program announcement (via Tubefilter and Music Business Worldwide), the Twitch blog (13 May 2026), Kick's payout help article, TikTok's Creator Rewards rules, and the platform rules collected in our monetization guide.`,
-  bannerImage: '/media/creator-payout-thresholds-compared-banner-r2.jpg',
+  bannerImage: '/media/creator-payout-thresholds-compared-card.jpg',
   bannerImageAlt: 'Who pays first: creator payout thresholds and schedules compared for 2026',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T14:00:00.000Z',

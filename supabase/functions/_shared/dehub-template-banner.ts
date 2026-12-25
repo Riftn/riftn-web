@@ -3,8 +3,7 @@
 // Instead of asking a diffusion model to imitate the brand, this renders the
 // official template system directly: silk background (with an opt-in dust/grid/
 // starfield overlay) + a chrome 3D icon hero standing inside the frame's own
-// safe box + a Manrope headline carrying a horizontal tone+alpha sweep and a lead
-// focus ramp + HUD chrome drawn as corner brackets (pill, //dehub.io, one-line
+// safe box + a solid white Manrope headline + HUD chrome drawn as corner brackets (pill, //dehub.io, one-line
 // type tag, QR) inside a bevelled card — as pure SVG rasterized with resvg-wasm.
 // The LLM only fills a small validated spec (headline / subtitle / icon choice);
 // the template itself enforces the brand, so output cannot drift off-style.
@@ -102,10 +101,8 @@ export interface BannerSpec {
   format: BannerFormat;
   layout: "hero" | "wordmark";
   /**
-   * 1-2 lines. `blurTail` is a v1 leftover: the focus ramp is now a LEAD ramp
-   * (first letters soft, sharpening rightward into the light), which is a
-   * property of the block rather than of a letter count. It is still parsed so
-   * an LLM reply that sets it stays valid, but it no longer moves any pixels.
+   * 1-2 lines. `blurTail` is a v1 leftover: it is still parsed so a reply that
+   * sets it stays valid, but it no longer moves any pixels.
    */
   headline: { text: string; blurTail: number }[];
   subtitle: string; // snake_case
@@ -204,7 +201,7 @@ export async function buildSpecFromPrompt(opts: {
   const manifest = await kitManifest();
   const inventory = manifest.icons.map((i) => `${i.key} (${i.tags.join(", ")})`).join("; ");
   const sys = `You fill a JSON spec for Riftn's official monochrome banner template. Rules:
-- headline: 1-2 lines, UPPERCASE, punchy marketing copy, max 12 chars per line (hard limit 14). blurTail = 1-3 trailing letters to motion-blur on the LAST line, 0 on the first.
+- headline: 1-2 lines, UPPERCASE, punchy marketing copy, max 12 chars per line (hard limit 14). blurTail is unused, always 0.
 - subtitle: short snake_case descriptor (e.g. get_paid_to_watch). extra: optional tiny snake_case fact (e.g. 2026, no_investment).
 - typeTag: one snake word categorizing it (guide, game, ranking, announcement, product, reward, brand, explainer...).
 - icon: the ONE key whose meaning best matches the CONTENT (never a money icon for non-money topics). icon2: usually leave EMPTY; set it only when a second object genuinely adds meaning (it clutters otherwise).
@@ -396,71 +393,19 @@ function dustLayer(seed: number, W: number, H: number): string {
 }
 
 /**
- * The v2 headline: a horizontal tone+alpha sweep with a LEAD focus ramp.
+ * The headline: solid white, every letter as sharp as the next.
  *
- * Two things changed from v1. The gradient runs left-to-right instead of
- * top-to-bottom, and it carries ALPHA as well as tone — the leading glyphs are
- * semi-transparent (~.34) so the silk reads straight through them before they
- * go opaque around 62%. Solid stops look flat and pasted on; the transparency
- * is what seats the type inside the image.
- *
- * The ramp blurs the FIRST letters, sharpening as they move right into the
- * light (v1 blurred the trailing letters). It is built as two full stacked
- * copies cross-faded with masks rather than by blurring part of the text: the
- * kit hit a silent failure doing the per-letter version in CSS, and the
- * equivalent here — blurring a sub-range of a gradient-filled <text> — has the
- * same problem, because the filter and the fill do not compose per-glyph.
- *
- * Both gradient and masks use userSpaceOnUse across the whole block, so every
- * line shares ONE sweep. Per-element bounding boxes would restart the ramp on
- * each line and the second line would read as a different colour.
+ * It used to fade in from the left with its first letters blurred. In a feed
+ * that read as a broken picture, one letter smudged and the rest fine.
  */
-function headlineBlock(lines: BannerSpec["headline"], x: number, topY: number, size: number, F: Frame, uid: string, defsOut: string[]): string {
-  const { s, W, H } = F;
+function headlineBlock(lines: BannerSpec["headline"], x: number, topY: number, size: number): string {
   const lh = size * 0.92;
-  const maxLen = Math.max(...lines.map((l) => l.text.length), 1);
-  const blockW = maxLen * size * CHARW;
   // Cancel Manrope's left side bearing, or the headline looks indented against the
   // pill and the sub row and the shared gutter stops reading as shared.
-  const tx = x - size * 0.091;
-  const x0 = n1(tx), x1 = n1(tx + blockW);
-  const common = `font-family="Manrope" font-weight="700" font-size="${size}" letter-spacing="${(-0.022 * size).toFixed(1)}"`;
-  const rows = lines
-    .map((l, i) => `<text x="${n1(tx)}" y="${n1(topY + size * 0.82 + i * lh)}" ${common} fill="url(#hg_${uid})">${esc(l.text)}</text>`)
+  const tx = n1(x - size * 0.091);
+  return lines
+    .map((l, i) => `<text x="${tx}" y="${n1(topY + size * 0.82 + i * lh)}" font-family="Manrope" font-weight="700" font-size="${size}" letter-spacing="${(-0.022 * size).toFixed(1)}" fill="#ffffff">${esc(l.text)}</text>`)
     .join("");
-
-  // Emitted into the document-level <defs> rather than inline beside the text:
-  // a mid-body <defs> is legal SVG but needless risk in a renderer whose parse
-  // failure now returns a hard 503 instead of degrading.
-  defsOut.push(`
-    <linearGradient id="hg_${uid}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0">
-      <stop offset="0" stop-color="#b2b2be" stop-opacity="0.34"/>
-      <stop offset="0.17" stop-color="#c4c4cf" stop-opacity="0.52"/>
-      <stop offset="0.38" stop-color="#dedee6" stop-opacity="0.78"/>
-      <stop offset="0.62" stop-color="#ffffff" stop-opacity="0.97"/>
-      <stop offset="0.82" stop-color="#fafafd" stop-opacity="0.93"/>
-      <stop offset="1" stop-color="#c6c6d0" stop-opacity="0.64"/>
-    </linearGradient>
-    <linearGradient id="hsoft_${uid}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
-      <stop offset="0.12" stop-color="#ffffff" stop-opacity="0.6"/>
-      <stop offset="0.28" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="hsharp_${uid}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0">
-      <stop offset="0.03" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="0.26" stop-color="#ffffff" stop-opacity="1"/>
-    </linearGradient>
-    <mask id="msoft_${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
-      <rect x="0" y="0" width="${W}" height="${H}" fill="url(#hsoft_${uid})"/>
-    </mask>
-    <mask id="msharp_${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
-      <rect x="0" y="0" width="${W}" height="${H}" fill="url(#hsharp_${uid})"/>
-    </mask>
-    <filter id="hramp_${uid}" x="-20%" y="-40%" width="140%" height="180%">
-      <feGaussianBlur stdDeviation="${(5.4 * s).toFixed(2)}"/>
-    </filter>`);
-  return `<g filter="url(#hramp_${uid})" mask="url(#msoft_${uid})">${rows}</g>
-  <g mask="url(#msharp_${uid})">${rows}</g>`;
 }
 
 // Width of one Manrope-700 uppercase glyph as a fraction of font-size (Exo's
@@ -695,9 +640,6 @@ export async function buildSvg(spec: BannerSpec): Promise<string> {
     </radialGradient>
   </defs>`;
 
-  // Geometry-dependent defs (the headline sweep + focus-ramp masks) are collected
-  // here and folded into the document-level <defs> at the end.
-  const headDefs: string[] = [];
   const body: string[] = [];
   body.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="#020203"/>`);
   // Nothing outside the card. There used to be four dim × marks in the canvas margin at the
@@ -726,7 +668,6 @@ export async function buildSvg(spec: BannerSpec): Promise<string> {
     `<image x="${x}" y="${y}" width="${box}" height="${box}" preserveAspectRatio="xMidYMid meet" href="${uri}"${e?.dark ? ' filter="url(#iconfxBright)"' : ""}/>`;
 
   const isWordmark = spec.layout === "wordmark";
-  const uid = `${spec.format[0]}${seed}`;
   const subSize = 30 * s;
   if (spec.format === "landscape") {
     if (isWordmark) {
@@ -744,7 +685,7 @@ export async function buildSvg(spec: BannerSpec): Promise<string> {
       const { lines, size } = fitHeadline(spec.headline, colW, H * 0.46, H * 0.215);
       const blockH = lines.length * size * 0.92;
       const topY = H * 0.455 - blockH / 2;
-      body.push(headlineBlock(lines, GUT, topY, size, F, uid, headDefs));
+      body.push(headlineBlock(lines, GUT, topY, size));
       body.push(subRow(spec, GUT, topY + blockH + H * 0.045, subSize, "start", colW));
     }
   } else {
@@ -764,7 +705,7 @@ export async function buildSvg(spec: BannerSpec): Promise<string> {
     // Keep the whole type block clear of the hero's top edge.
     const { lines, size } = fitHeadline(spec.headline, colW, heroTop - topY - H * 0.07, H * 0.20);
     const blockH = lines.length * size * 0.92;
-    body.push(headlineBlock(lines, GUT, topY, size, F, uid, headDefs));
+    body.push(headlineBlock(lines, GUT, topY, size));
     body.push(subRow(spec, GUT, topY + blockH + H * 0.028, subSize, "start", colW));
   }
 
@@ -778,8 +719,7 @@ export async function buildSvg(spec: BannerSpec): Promise<string> {
   body.push(`</g>`);
   body.push(`<rect x="${n1(inset)}" y="${n1(inset)}" width="${n1(CW)}" height="${n1(CH)}" rx="${n1(rx)}" fill="none" stroke="url(#bevel)" stroke-width="${n1(1.5 * s)}"/>`);
 
-  const extraDefs = headDefs.length ? `<defs>${headDefs.join("")}</defs>` : "";
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${extraDefs}${body.join("")}</svg>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}${body.join("")}</svg>`;
 }
 
 // ---------------------------------------------------------------- render ----

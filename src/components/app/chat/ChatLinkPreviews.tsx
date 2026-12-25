@@ -5,6 +5,7 @@
  * Shows only the first URL to keep chat lightweight.
  */
 
+import { openOutside } from '@/lib/outside-links';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { fetchLinkPreview, extractUrlsFromText, type LinkPreviewData } from '@/lib/api/link-preview';
@@ -75,7 +76,7 @@ export function ChatLinkPreviews({ content }: ChatLinkPreviewsProps) {
             // Our own pages open in place, never as a second copy of the site.
             const own = ownSitePath(preview.url);
             if (own) clientNavigate(own);
-            else window.open(preview.url, '_blank', 'noopener,noreferrer');
+            else openOutside(preview.url);
           }}
           onPointerDown={(e) => e.stopPropagation()}
         >

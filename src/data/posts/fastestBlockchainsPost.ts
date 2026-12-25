@@ -83,7 +83,7 @@ Ethereum makes a block every 12 seconds and reaches full finality in about 13 mi
 No. A chain also needs security, uptime and enough users. A quiet chain shows low real TPS even when it could handle far more.
 
 Figures come from the Chainspect dashboard as checked on 24 November 2026 and change every hour. [Try Riftn](https://riftn.com), no crypto needed to start.`,
-  bannerImage: '/media/fastest-blockchains-2026-banner-r2.jpg',
+  bannerImage: '/media/fastest-blockchains-2026-card.jpg',
   bannerImageAlt: 'Fastest blockchains in 2026: real TPS, block time and finality for 12 chains compared',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-25T00:00:00.000Z',

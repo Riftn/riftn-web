@@ -28,7 +28,7 @@ test('ids are checked before any query is built', () => {
   for (const [kind, id] of [['event', '1;drop'], ['community', '../x'], ['clip', 'abc'], ['costream', 'not-a-uuid'], ['dex', 'base~0x12'], ['other', '1']]) {
     assert.equal(entityQuery(kind, id), null, `${kind}/${id}`);
   }
-  assert.equal(entityShareImageUrl('dex', 'base~0xab'), 'https://riftn.com/_og/dex/v1/base~0xab.png');
+  assert.equal(entityShareImageUrl('dex', 'base~0xab'), 'https://riftn.com/_og/dex/v2/base~0xab.png');
 });
 
 test('renders every kind as a 1200 by 630 PNG with escaped text', async () => {

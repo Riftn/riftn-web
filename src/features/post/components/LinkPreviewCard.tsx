@@ -1,3 +1,4 @@
+import { openOutside } from '@/lib/outside-links';
 import X from "@/components/ui/cut-icons/close";
 
 import { motion } from 'framer-motion';
@@ -19,7 +20,7 @@ export function LinkPreviewCard({ preview, onRemove }: LinkPreviewCardProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       className="relative group bg-white/5 border border-white/10 rounded-xl overflow-hidden hover:bg-white/10 transition-colors cursor-pointer"
-      onClick={() => window.open(preview.url, '_blank', 'noopener,noreferrer')}
+      onClick={() => openOutside(preview.url)}
     >
       <LinkPreviewContent key={preview.url} preview={preview} composer />
 

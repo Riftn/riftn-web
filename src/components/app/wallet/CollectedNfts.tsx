@@ -3,6 +3,7 @@
  * Polygon, Robinhood) in one grid. Shown in the Wallet page NFT section and
  * as the profile Collected tab. The owner can hide it from visitors.
  */
+import { openOutside } from '@/lib/outside-links';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, Flame, Loader2, X } from 'lucide-react';
@@ -250,7 +251,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
         burn,
       });
     } else {
-      window.open(outsideNftUrl(n), '_blank', 'noopener,noreferrer');
+      openOutside(outsideNftUrl(n));
     }
   };
 

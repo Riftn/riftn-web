@@ -19,7 +19,7 @@ export const SHARE_IMAGE = `${SITE_URL}/og/riftn-share.png`;
  * image by its URL, so a card re-rendered under the same address keeps showing
  * the old art. Every /og/*.jpg card is shared with this version on it.
  */
-export const OG_CARD_REV = '5';
+export const OG_CARD_REV = '7';
 
 /** A /og/ route card with the current version on it; any other image as given. */
 export function versionedShareImage(image: string): string {

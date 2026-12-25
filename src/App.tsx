@@ -65,6 +65,8 @@ import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 
 import { CONSOLIDATED_GUIDES } from "@/lib/blog-redirects.js";
+// Asks before a tap leaves Riftn or saves a stranger's file; loads after first paint.
+const SafetyGate = React.lazy(() => import("@/components/app/safety/SafetyGate"));
 const DexPage = React.lazy(() => import("@/pages/app/DexPage"));
 // DM unread total for the nav badges; keeps the messaging stack out of the boot file.
 const DesktopNotificationPrompts = lazyWithRetry(() => import("@/components/app/DesktopNotificationPrompts"));
@@ -1429,6 +1431,7 @@ const App = () => (
               new visitor's first touch. */}
           <PageViewTracker />
           <ChatLinkCatcher />
+          <React.Suspense fallback={null}><SafetyGate /></React.Suspense>
           <Routes>
             <Route path="/maintenance" element={<Suspense fallback={null}><MaintenancePage /></Suspense>} />
             {/*

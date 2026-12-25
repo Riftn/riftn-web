@@ -318,3 +318,9 @@ html:is([data-theme='light'], [data-system-tone='light'])
 html:is([data-theme='light'], [data-system-tone='light']) :is([data-glass-mini-audio], [data-audio-now-playing]) svg rect {
   fill: #0b0b0d;
 }
+
+/* The mark beside each fact on the link and file sheets keeps its meaning on white. */
+html:is([data-theme='light'], [data-system-tone='light']) body [data-safety-line] > svg:not(#_):not(#_):not(#_):not(#_) { color: #52525b !important; }
+html:is([data-theme='light'], [data-system-tone='light']) body [data-safety-line='ok'] > svg:not(#_):not(#_):not(#_):not(#_) { color: #047857 !important; }
+html:is([data-theme='light'], [data-system-tone='light']) body [data-safety-line='care'] > svg:not(#_):not(#_):not(#_):not(#_) { color: #b45309 !important; }
+html:is([data-theme='light'], [data-system-tone='light']) body [data-safety-line='stop'] > svg:not(#_):not(#_):not(#_):not(#_) { color: #b91c1c !important; }

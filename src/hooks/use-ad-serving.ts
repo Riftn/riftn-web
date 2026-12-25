@@ -1,3 +1,4 @@
+import { openOutside } from '@/lib/outside-links';
 import { useDocumentVisible } from './use-route-visible';
 /**
  * use-ad-serving
@@ -157,7 +158,7 @@ export function useAdImpression(ad: ServedAd | null | undefined) {
     trackAdEvent(ad, 'click');
     const url = ad.ctaUrl;
     if (url) {
-      window.open(url.startsWith('http') ? url : `https://${url}`, '_blank', 'noopener,noreferrer');
+      openOutside(url.startsWith('http') ? url : `https://${url}`);
     }
   }, [ad]);
 
