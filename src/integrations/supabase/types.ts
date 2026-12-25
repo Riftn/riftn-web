@@ -4034,6 +4034,9 @@ export type Database = {
         Row: {
           created_at: string
           proposal_id: string
+          signature: string | null
+          signed_at: string | null
+          signed_message: string | null
           updated_at: string
           vote_type: number
           vote_weight: number
@@ -4043,6 +4046,9 @@ export type Database = {
         Insert: {
           created_at?: string
           proposal_id: string
+          signature?: string | null
+          signed_at?: string | null
+          signed_message?: string | null
           updated_at?: string
           vote_type: number
           vote_weight: number
@@ -4051,6 +4057,9 @@ export type Database = {
         Update: {
           created_at?: string
           proposal_id?: string
+          signature?: string | null
+          signed_at?: string | null
+          signed_message?: string | null
           updated_at?: string
           vote_type?: number
           vote_weight?: number
@@ -6081,6 +6090,9 @@ export type Database = {
           id: string
           option_index: number | null
           proposal_id: string
+          signature: string | null
+          signed_at: string | null
+          signed_message: string | null
           vote_type: number
           vote_weight: number
           wallet_address: string
@@ -6092,6 +6104,9 @@ export type Database = {
           id?: string
           option_index?: number | null
           proposal_id: string
+          signature?: string | null
+          signed_at?: string | null
+          signed_message?: string | null
           vote_type: number
           vote_weight?: number
           wallet_address: string
@@ -6102,6 +6117,9 @@ export type Database = {
           id?: string
           option_index?: number | null
           proposal_id?: string
+          signature?: string | null
+          signed_at?: string | null
+          signed_message?: string | null
           vote_type?: number
           vote_weight?: number
           wallet_address?: string
