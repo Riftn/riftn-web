@@ -336,9 +336,16 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-st-glass] {
   overflow: hidden;
   background: #000;
   container-type: size;
+  /* The room under the foot row. Everything above the row is measured from it. */
+  --sv-foot: max(28px, calc(24px + env(safe-area-inset-bottom)));
+}
+/* With the keyboard up the row sits just above it. */
+@media (max-width: 767.98px) {
+  [data-sv-page]:has([data-sv-reply] input:focus) { --sv-foot: 12px; }
 }
 @media (min-width: 768px) {
   [data-sv-page] {
+    --sv-foot: 16px;
     inset: auto;
     left: 50%;
     top: 50%;
@@ -418,7 +425,7 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-st-glass] {
   grid-column: 1;
   position: relative;
   min-width: 0;
-  margin: 8px 12px calc(12px + env(safe-area-inset-bottom));
+  margin: 8px 12px var(--sv-foot);
   display: flex;
   gap: 8px;
   align-items: center;
@@ -471,7 +478,7 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-st-glass] {
   position: absolute;
   left: 12px;
   right: 72px;
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  bottom: calc(68px + var(--sv-foot));
   font-weight: 600;
   font-size: 15px;
   color: #fff;
@@ -758,7 +765,7 @@ button[data-sv-field] { font-weight: 600; color: #fff; }
   position: absolute;
   left: 12px;
   right: 76px;
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  bottom: calc(60px + var(--sv-foot));
   max-height: 34%;
   display: flex;
   flex-direction: column;
@@ -794,7 +801,7 @@ button[data-sv-field] { font-weight: 600; color: #fff; }
 [data-sv-flow] {
   position: absolute;
   right: 112px;
-  bottom: calc(64px + env(safe-area-inset-bottom));
+  bottom: calc(48px + var(--sv-foot));
   width: 44px;
   height: 0;
   z-index: 4;
@@ -1519,7 +1526,7 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
   position: absolute;
   left: 16px;
   right: 16px;
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  bottom: calc(68px + var(--sv-foot) + var(--sv-reactions, 0px));
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -1669,7 +1676,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-jackpot] [data-jp-
 /* The foot of an activity page: what you would do there, done in place. */
 [data-story-viewer] { transition: z-index 0s linear 320ms; }
 [data-story-viewer][data-under-sheet] { z-index: 99; transition: none; }
-[data-sv-reply][data-row] { margin: 8px 16px calc(16px + env(safe-area-inset-bottom)); }
+[data-sv-reply][data-row] { margin: 8px 16px var(--sv-foot); }
 [data-sv-bar] {
   flex: 1;
   min-width: 0;
@@ -1721,18 +1728,19 @@ button[data-sv-bar]:disabled { opacity: 0.6; }
 [data-sv-bar] [data-sv-key] [data-sv-count] { top: 3px; right: -3px; }
 [data-sv-reply][data-row] > [data-sv-send] { width: 48px; height: 48px; }
 
+/* Quick reactions: a row of their own over the bar; the words move up by as much. */
+[data-sv-page]:has([data-sv-reactions]) { --sv-reactions: 44px; }
+[data-sv-reply]:has(> [data-sv-reactions]) { flex-wrap: wrap; row-gap: 6px; }
+[data-sv-reactions] { flex: 0 0 100%; display: flex; gap: 2px; }
+[data-sv-reactions] button { flex: 1; min-width: 0; height: 44px; display: grid; place-items: center; border-radius: 10px; font-size: 26px; line-height: 1; transition: transform 120ms cubic-bezier(0.25, 0.8, 0.25, 1), background-color 160ms ease; }
+[data-sv-reactions] button > span { width: 30px; height: 30px; display: grid; place-items: center; }
+[data-sv-reactions] button:active { transform: scale(0.9); }
+[data-sv-reactions] button[aria-pressed='true'] { background: rgb(255 255 255 / 0.2); }
+
 [data-sv-bar][data-seats] { justify-content: space-between; gap: 6px; }
 [data-sv-bar] > [data-seat] { flex: 0 1 30px; aspect-ratio: 1; border-radius: 20%; overflow: hidden; border: 1.5px dashed rgb(255 255 255 / 0.45); }
 [data-sv-bar] > [data-seat='taken'] { border: 0; background: radial-gradient(circle at 50% 38%, rgb(255 255 255 / 0.85) 0 19%, transparent 20%), radial-gradient(ellipse at 50% 100%, rgb(255 255 255 / 0.85) 0 38%, transparent 39%), rgb(255 255 255 / 0.22); }
 [data-seat] img { width: 100%; height: 100%; object-fit: cover; }
-
-[data-sv-bar][data-scrub] small { flex: none; font-size: 12px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
-[data-sv-scrub-track] { flex: 1; min-width: 0; position: relative; height: 46px; display: flex; align-items: center; }
-[data-sv-scrub-track] > span { flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: rgb(255 255 255 / 0.34); }
-[data-sv-scrub-track] > span i { display: block; height: 100%; width: calc(var(--at) * 100%); background: #fff; }
-[data-sv-scrub-track] > em { position: absolute; top: 16px; width: 14px; height: 14px; inset-inline-start: calc((100% - 14px) * var(--at)); border-radius: 50%; background: #fff; pointer-events: none; }
-[data-sv-reply] [data-sv-scrub-track] input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; touch-action: none; }
-[data-sv-scrub-track]:has(input:focus-visible) > em { outline: 2px solid #fff; outline-offset: 3px; }
 
 [data-sv-bar][data-answers] { padding: 3px; gap: 2px; }
 [data-sv-bar][data-answers] button { flex: 1; min-width: 0; height: 100%; padding: 0 4px; border-radius: 9px; overflow: hidden; text-overflow: ellipsis; color: #fff; font-size: 14px; font-weight: 600; transition: background-color 160ms ease; }
@@ -1793,7 +1801,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page]:has(
 [data-live] :is([data-mark='bar'], [data-mark='dial'], [data-mark='picture']) { background: none !important; }
 [data-live] [data-lit] { opacity: 0 !important; }
 
-[data-year-page] [data-sv-activity-body] { z-index: 2; inset: 72px 0 88px; padding: 0 20px; align-items: flex-start; justify-content: flex-end; gap: 18px; }
+[data-year-page] [data-sv-activity-body] { z-index: 2; inset: 72px 0 calc(72px + var(--sv-foot)); padding: 0 20px; align-items: flex-start; justify-content: flex-end; gap: 18px; }
 [data-year-said], [data-year-shown] { display: contents; }
 [data-year-words] { display: flex; flex-direction: column; align-items: flex-start; width: 100%; animation: year-rise 520ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
 [data-year-noise] { font-style: normal; color: var(--year, #fff); }

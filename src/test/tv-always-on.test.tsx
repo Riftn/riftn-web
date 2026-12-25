@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { TVChannel } from '@/lib/api/live-tv';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useTvPlayer } from '@/components/app/tv/use-tv-player';
+import { tvSound } from '@/lib/tv-sound';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { visualActivity } from '@/lib/visual-activity';
 
@@ -118,4 +119,12 @@ it('stays quiet behind another Riftn page and is live again when the viewer retu
   rerender(page(true));
   expect(paused).toBe(false);
   expect(loads).toBe(2);
+});
+
+it('opens with the sound the preview it was opened from had', () => {
+  tvSound.off = false;
+  expect(start().video.muted).toBe(false);
+  cleanup();
+  tvSound.off = true;
+  expect(start().video.muted).toBe(true);
 });

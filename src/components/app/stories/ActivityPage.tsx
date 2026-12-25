@@ -36,15 +36,17 @@ const faceOf = (address: string, avatar?: string | null) =>
  * card (the broadcast, the people on stage, the art, the poster, the time
  * left) and melts into its own dark colour under the words.
  */
-export function ActivityPage({ play, cover, author, face, muted, onReady, onVideo }: {
+export function ActivityPage({ play, cover, author, face, muted, covered = false, onReady, onSoundRefused }: {
   play: ActivityPlay;
   cover: string | null;
   author: StoryAuthor;
   face?: string | null;
   muted: boolean;
+  /** Another page is open over the viewer: its videos stop until Back. */
+  covered?: boolean;
   onReady: () => void;
-  /** Hands over a replay's own video, for the scrubber at the foot. */
-  onVideo?: (video: HTMLVideoElement | null) => void;
+  /** The browser would not start a video with sound, so it plays without. */
+  onSoundRefused?: () => void;
 }) {
   const show = play.show;
   const tint = colors[play.kind];
@@ -56,7 +58,7 @@ export function ActivityPage({ play, cover, author, face, muted, onReady, onVide
       {play.live ? (
         <LiveSlide play={play} cover={cover} author={author} muted={muted} onReady={onReady} />
       ) : show ? (
-        <ShowSlide show={show} play={play} cover={cover} author={author} face={face} muted={muted} onReady={onReady} onVideo={onVideo} />
+        <ShowSlide show={show} play={play} cover={cover} author={author} face={face} muted={muted} covered={covered} onReady={onReady} onSoundRefused={onSoundRefused} />
       ) : (
         <CoverSlide play={play} cover={cover} face={face} onReady={onReady} />
       )}
@@ -147,19 +149,19 @@ function CoverSlide({ play, cover, face, onReady }: { play: ActivityPlay; cover:
   );
 }
 
-function ShowSlide({ show, play, cover, author, face, muted, onReady, onVideo }: {
-  show: ActivityShow; play: ActivityPlay; cover: string | null; author: StoryAuthor; face?: string | null; muted: boolean; onReady: () => void; onVideo?: (video: HTMLVideoElement | null) => void;
+function ShowSlide({ show, play, cover, author, face, muted, covered, onReady, onSoundRefused }: {
+  show: ActivityShow; play: ActivityPlay; cover: string | null; author: StoryAuthor; face?: string | null; muted: boolean; covered: boolean; onReady: () => void; onSoundRefused?: () => void;
 }) {
   switch (show.type) {
     case 'stage': return <StageSlide spaceId={show.spaceId} play={play} author={author} face={face} onReady={onReady} />;
     case 'lobby': return <LobbySlide show={show} play={play} onReady={onReady} />;
     case 'countdown': return <CountdownSlide at={show.at} spaceId={show.spaceId} play={play} cover={cover} onReady={onReady} />;
-    case 'replay': return <ReplaySlide url={show.url} views={show.views} play={play} cover={cover} muted={muted} onReady={onReady} onVideo={onVideo} />;
+    case 'replay': return <ReplaySlide url={show.url} views={show.views} play={play} cover={cover} muted={muted} covered={covered} onReady={onReady} onSoundRefused={onSoundRefused} />;
     case 'mint': return <MintSlide postId={show.postId} chain={show.nft && chainName(show.nft.chainId)} play={play} cover={cover} onReady={onReady} />;
     case 'event': return <EventSlide eventId={show.eventId} at={show.at} place={show.place} going={show.going} play={play} cover={cover} onReady={onReady} />;
     case 'jackpot': return <Suspense fallback={null}><JackpotSlide onReady={onReady} /></Suspense>;
-    case 'tv': return <TvSlide url={show.url} play={play} cover={cover} muted={muted} onReady={onReady} />;
-    case 'post': return <PostSlide text={show.text} video={show.video} views={show.views} play={play} cover={cover} face={face} muted={muted} onReady={onReady} />;
+    case 'tv': return <TvSlide url={show.url} play={play} cover={cover} muted={muted} covered={covered} onReady={onReady} onSoundRefused={onSoundRefused} />;
+    case 'post': return <PostSlide text={show.text} video={show.video} views={show.views} play={play} cover={cover} face={face} muted={muted} covered={covered} onReady={onReady} onSoundRefused={onSoundRefused} />;
   }
 }
 
@@ -220,20 +222,43 @@ function CountdownSlide({ at, spaceId, play, cover, onReady }: { at: string; spa
   );
 }
 
-/** Plays an HLS or plain video address in the page. */
-function useVideoSource(url: string, onReady: () => void) {
+/**
+ * Stops a page's video while another page is open over the viewer (hiding an
+ * element does not silence it), and carries on, sound included, after Back.
+ */
+function useCoveredPause(ref: React.RefObject<HTMLVideoElement | null>, covered: boolean, onSoundRefused?: () => void) {
+  const wasCovered = useRef(covered);
+  useEffect(() => {
+    if (wasCovered.current === covered) return;
+    wasCovered.current = covered;
+    const video = ref.current;
+    if (!video) return;
+    if (covered) return video.pause();
+    video.play().catch((error: unknown) => {
+      if ((error as DOMException | null)?.name !== 'NotAllowedError' || video.muted) return;
+      video.muted = true;
+      onSoundRefused?.();
+      video.play().catch(() => undefined);
+    });
+  }, [ref, covered, onSoundRefused]);
+}
+
+/** Plays an HLS or plain video address in the page. `live`: opened again after Back, so it is never behind. */
+function useVideoSource(url: string, onReady: () => void, { covered, live = false, onSoundRefused }: { covered: boolean; live?: boolean; onSoundRefused?: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const off = live && covered;
   useEffect(() => {
     const id = window.setTimeout(onReady, 4000);
     return () => window.clearTimeout(id);
   }, [onReady]);
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
+    if (!video || off) return;
+    let gone = false;
     let hls: { destroy: () => void } | null = null;
     if (/\.m3u8(\?|$)/.test(url) && !video.canPlayType('application/vnd.apple.mpegurl')) {
       void import('hls.js').then(({ default: Hls }) => {
-        if (!Hls.isSupported() || !ref.current) return;
+        if (gone || !Hls.isSupported() || !ref.current) return;
         const h = new Hls({ startLevel: 0 });
         h.loadSource(url);
         h.attachMedia(ref.current);
@@ -242,19 +267,24 @@ function useVideoSource(url: string, onReady: () => void) {
     } else {
       video.src = url;
     }
-    return () => { hls?.destroy(); };
-  }, [url]);
+    return () => {
+      gone = true;
+      hls?.destroy();
+      if (!live) return;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [url, off, live]);
+  // After the source above, so Back plays the fresh one.
+  useCoveredPause(ref, covered, onSoundRefused);
   return ref;
 }
 
-/** The replay itself plays; its timeline is at the foot of the page. */
-function ReplaySlide({ url, views, play, cover, muted, onReady, onVideo }: { url: string; views?: number | null; play: ActivityPlay; cover: string | null; muted: boolean; onReady: () => void; onVideo?: (video: HTMLVideoElement | null) => void }) {
+/** A preview of the replay; Watch opens the whole of it. */
+function ReplaySlide({ url, views, play, cover, muted, covered, onReady, onSoundRefused }: { url: string; views?: number | null; play: ActivityPlay; cover: string | null; muted: boolean; covered: boolean; onReady: () => void; onSoundRefused?: () => void }) {
   const { t } = useTranslation();
-  const ref = useVideoSource(url, onReady);
-  useEffect(() => {
-    onVideo?.(ref.current);
-    return () => onVideo?.(null);
-  }, [onVideo, ref]);
+  const ref = useVideoSource(url, onReady, { covered, onSoundRefused });
   return (
     <>
       <video ref={ref} data-sv-media poster={cover ?? undefined} muted={muted} autoPlay playsInline onPlaying={onReady} />
@@ -265,9 +295,9 @@ function ReplaySlide({ url, views, play, cover, muted, onReady, onVideo }: { url
 }
 
 /** The channel itself plays, its whole wide picture over its own colours. */
-function TvSlide({ url, play, cover, muted, onReady }: { url: string; play: ActivityPlay; cover: string | null; muted: boolean; onReady: () => void }) {
+function TvSlide({ url, play, cover, muted, covered, onReady, onSoundRefused }: { url: string; play: ActivityPlay; cover: string | null; muted: boolean; covered: boolean; onReady: () => void; onSoundRefused?: () => void }) {
   const { t } = useTranslation();
-  const ref = useVideoSource(url, onReady);
+  const ref = useVideoSource(url, onReady, { covered, live: true, onSoundRefused });
   // The channel shows its own number in the picture, so this one keeps up with it.
   const tv = useShelfTv(true);
   const watching = tv?.streamUrl === url && tv.watching;
@@ -333,19 +363,21 @@ function EventSlide({ eventId, at, place, going, play, cover, onReady }: { event
 }
 
 /** The post: its picture or video, or its words over the sender's mark. */
-function PostSlide({ text, video, views, play, cover, face, muted, onReady }: {
-  text?: string | null; video?: string | null; views?: number | null; play: ActivityPlay; cover: string | null; face?: string | null; muted: boolean; onReady: () => void;
+function PostSlide({ text, video, views, play, cover, face, muted, covered, onReady, onSoundRefused }: {
+  text?: string | null; video?: string | null; views?: number | null; play: ActivityPlay; cover: string | null; face?: string | null; muted: boolean; covered: boolean; onReady: () => void; onSoundRefused?: () => void;
 }) {
   const { t } = useTranslation();
   useEffect(() => { const id = window.setTimeout(onReady, 2500); return () => window.clearTimeout(id); }, [onReady]);
   const [broken, setBroken] = useState(false);
   const [videoBroken, setVideoBroken] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  useCoveredPause(ref, covered, onSoundRefused);
   const picture = broken ? null : cover;
   const plays = !!video && !videoBroken;
   return (
     <>
       {plays ? (
-        <video data-sv-media src={video!} poster={cover ?? undefined} muted={muted} autoPlay loop playsInline onPlaying={onReady} onError={() => setVideoBroken(true)} />
+        <video ref={ref} data-sv-media src={video!} poster={cover ?? undefined} muted={muted} autoPlay loop playsInline onPlaying={onReady} onError={() => setVideoBroken(true)} />
       ) : picture ? (
         <img data-sv-activity-full src={picture} alt="" draggable={false} onLoad={onReady} onError={() => setBroken(true)} />
       ) : face ? <img data-sv-activity-mark src={face} alt="" draggable={false} onLoad={onReady} /> : null}

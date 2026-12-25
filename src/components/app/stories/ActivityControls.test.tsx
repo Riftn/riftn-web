@@ -5,7 +5,7 @@ import { ActivityControls } from './ActivityControls';
 import type { ActivityPlay } from './activity-play';
 
 const h = vi.hoisted(() => ({
-  signedIn: true, login: vi.fn(), send: vi.fn(), comment: vi.fn(), rsvp: vi.fn(), room: vi.fn(),
+  signedIn: true, login: vi.fn(), send: vi.fn(), comment: vi.fn(), react: vi.fn(), rsvp: vi.fn(), room: vi.fn(),
   stage: { currentSpace: null as null | { id: string }, myRole: null as null | string, hasRaisedHand: false, joinSpace: vi.fn(), raiseHand: vi.fn(), lowerHand: vi.fn() },
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_k: string, o: Record<string, string>) => String(o?.defaultValue ?? _k).replace(/\{\{(\w+)\}\}/g, (_m, k) => String(o[k])) }) }));
@@ -16,17 +16,17 @@ vi.mock('@/hooks/use-events', () => ({ useEventRsvp: () => ({ data: null }), use
 vi.mock('@/hooks/use-stage-reminders', () => ({ useStageReminder: () => ({ hasReminder: false, toggleReminder: vi.fn(), isToggling: false }) }));
 vi.mock('@/hooks/use-notify-when-live', () => ({ useNotifyWhenLive: () => vi.fn() }));
 vi.mock('@/lib/api/dehub/comments', () => ({ postComment: h.comment }));
-vi.mock('@/lib/api/dehub/social', () => ({ voteOnPost: vi.fn(async () => ({})) }));
+vi.mock('@/lib/api/dehub/social', () => ({ voteOnPost: vi.fn(async () => ({})), reactToPost: h.react, getPostReactions: async () => ({ myReaction: null }) }));
 vi.mock('@/components/app/modals/TipModalLazy', () => ({ TipModalLazy: () => null }));
 
 const run = vi.fn();
 const onFocus = vi.fn();
 const author = { address: '0xa', username: 'mira', displayName: 'Mira', avatarImageUrl: null };
-function draw(play: Partial<ActivityPlay>, video: HTMLVideoElement | null = null) {
+function draw(play: Partial<ActivityPlay>, own = false) {
   const ui = (
     <QueryClientProvider client={new QueryClient()}>
       <ActivityControls play={{ kind: 'post', hideIds: [], main: { label: 'Go', icon: 'go', run }, ...play } as ActivityPlay}
-        author={author} face={null} own={false} following={false} video={video} onFocus={onFocus} />
+        author={author} face={null} own={own} following={false} onFocus={onFocus} />
     </QueryClientProvider>
   );
   const view = render(ui);
@@ -89,7 +89,7 @@ describe('the foot of an activity page', () => {
 
   it('opens the full page from the same white key on every kind', () => {
     const kinds: [Partial<ActivityPlay>, string][] = [
-      [live, 'Join'], [{ kind: 'stage', show: { type: 'stage', spaceId: 's1' } }, 'Join'], [{ kind: 'replay', show: { type: 'replay', url: 'x' } }, 'Watch'],
+      [live, 'Join'], [{ kind: 'stage', show: { type: 'stage', spaceId: 's1' } }, 'Join'], [{ kind: 'replay', show: { type: 'replay', url: 'x' }, heart: '9' }, 'Watch'],
       [{ kind: 'mint', show: { type: 'mint', postId: '1', price: '0.02 ETH' } }, 'Collect'], [{ kind: 'event', toggle: { type: 'rsvp', eventId: 'e' } }, 'Open'],
       [{ show: { type: 'post' }, heart: '9' }, 'Open'], [{ kind: 'scheduledStage', toggle: { type: 'stageReminder', spaceId: 's1' } }, 'Open'],
       [{ kind: 'scheduledLive', toggle: { type: 'notifyLive', creator: '0xa' } }, 'Open'],
@@ -120,14 +120,24 @@ describe('the foot of an activity page', () => {
     expect(h.rsvp).toHaveBeenLastCalledWith({ eventId: 'e', status: 'remove' }, expect.anything());
   });
 
-  it('moves the replay to the moment picked', () => {
-    const video = document.createElement('video');
-    Object.defineProperty(video, 'duration', { value: 100 });
-    video.play = vi.fn(async () => {});
-    draw({ kind: 'replay', show: { type: 'replay', url: 'x' } }, video);
-    fireEvent.change(screen.getByRole('slider'), { target: { value: '40' } });
-    expect(video.currentTime).toBe(40);
-    expect(onFocus).toHaveBeenLastCalledWith('hold');
+  it('takes reactions, a reply and a gift on a replay, with no timeline', async () => {
+    h.comment.mockResolvedValue({});
+    const replay: Partial<ActivityPlay> = { kind: 'replay', show: { type: 'replay', url: 'x' }, heart: '9' };
+    const view = draw(replay);
+    expect(screen.queryByRole('slider')).toBeNull();
+    h.react.mockResolvedValue({ currentReaction: 'hot' });
+    fireEvent.click(screen.getByLabelText('Hot'));
+    await waitFor(() => expect(h.react).toHaveBeenCalledWith({ tokenId: 9, reaction: 'hot' }));
+    expect(screen.getByLabelText('Hot')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByLabelText('Send a gift'));
+    expect(onFocus).toHaveBeenLastCalledWith('sheet');
+    const field = screen.getByLabelText('Add a comment');
+    fireEvent.change(field, { target: { value: 'nice' } });
+    fireEvent.click(screen.getByLabelText('Send'));
+    await waitFor(() => expect(h.comment).toHaveBeenCalledWith('9', 'nice'));
+    view.unmount();
+    draw(replay, true);
+    expect(screen.queryByLabelText('Send a gift')).toBeNull();
   });
 
   it('takes the next seat, unless the lobby is full', () => {
