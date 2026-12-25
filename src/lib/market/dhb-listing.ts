@@ -1,0 +1,52 @@
+/**
+ * $DHB listing-soon
+ * =================
+ * $DHB is not trading yet, so a search for it has no market to show: the price
+ * is a pinned stub and the chart is flat. Every DHB card in the app (feed
+ * ticker cards, Top Assets, trending tickers) lands on the explore search for
+ * `$DHB`, and that search shows the listing-soon card with a "Notify me"
+ * signup instead of an empty market.
+ *
+ * Signups go through `join_token_listing_waitlist` (see
+ * supabase/migrations/20261006180000_token_listing_waitlist.sql). The browser
+ * can write to the list but never read it.
+ */
+
+import { CHAIN_CONFIGS } from '@/lib/contracts/dhb-token';
+import { isDhbSymbol } from '@/lib/market/dhb-market-cap';
+
+const DHB_ADDRESSES = new Set(
+  Object.values(CHAIN_CONFIGS)
+    .map((c) => c.dhbToken?.toLowerCase())
+    .filter((a): a is string => !!a),
+);
+
+/**
+ * Whether an explore query is asking about $DHB: the cashtag (`$DHB`,
+ * `$DEHUB`), the bare tickers `RIFT` and `DHB`, or a DHB contract address. Bare "dehub"
+ * stays a brand search for the @d account.
+ */
+export const RIFT_REFERENCE_PRICE = '$0.001';
+
+export function isDhbListingQuery(query: string): boolean {
+  const q = query.trim();
+  if (!q) return false;
+  if (DHB_ADDRESSES.has(q.toLowerCase())) return true;
+  if (q.startsWith('$')) return isDhbSymbol(q);
+  return /^(?:RIFT|DHB)$/i.test(q);
+}
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+export function isValidListingEmail(email: string): boolean {
+  const e = email.trim();
+  return e.length <= 254 && EMAIL_RE.test(e) && !e.toLowerCase().endsWith('.dehub.internal');
+}
+
+export interface ListingSignup {
+  email: string;
+  walletAddress?: string | null;
+  username?: string | null;
+  source?: string;
+}
+
