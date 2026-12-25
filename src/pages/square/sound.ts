@@ -1,4 +1,5 @@
 import type { Vector3 } from 'three';
+import { music } from './music';
 
 /** What the ears need to know, every frame. right: which way that is, across the ground. crowd: how many people stand close. pace: metres a second under your own feet. */
 export type Heard = { eye: Vector3; right: [x: number, z: number]; crowd: number; pace: number };
@@ -65,10 +66,11 @@ export function evening() {
   };
   const strike = (at: number, loud: number) => {
     for (const [ratio, much, long] of [[0.5, 0.5, 7], [1, 1, 5], [1.19, 0.55, 3.8], [1.5, 0.35, 3], [2, 0.6, 2.6], [2.52, 0.25, 1.6], [3.01, 0.2, 1.2], [4.17, 0.14, 0.7]]) {
-      const tone = air.createOscillator(), fade = gain(0); tone.frequency.value = 207 * ratio; fade.gain.setValueAtTime(0, at); fade.gain.linearRampToValueAtTime(loud * much, at + 0.006); fade.gain.exponentialRampToValueAtTime(0.0002, at + long);
+      const tone = air.createOscillator(), fade = gain(0); tone.frequency.value = 220 * ratio; fade.gain.setValueAtTime(0, at); fade.gain.linearRampToValueAtTime(loud * much, at + 0.006); fade.gain.exponentialRampToValueAtTime(0.0002, at + long);
       tone.connect(fade); fade.connect(all); fade.connect(room); tone.start(at); tone.stop(at + long + 0.05);
     }
   };
+  const tune = music(air, all, room, hiss);
   let ear: Heard | null = null; const live = () => ready && !quiet && air.state === 'running';
   level(); wake();
   return {
@@ -82,6 +84,8 @@ export function evening() {
       const thud = filter('lowpass', 420); thud.frequency.setValueAtTime(420, at); thud.frequency.exponentialRampToValueAtTime(70, at + 0.7); knock(at, 1.6, 4.2 * near, [thud], [side]);
       if (crackles) for (let i = 0; i < 26; i++) knock(at + 0.75 + Math.random() * 1.3, 0.03, 0.16 * near * Math.random() ** 2, [filter('highpass', 2600)], [side]);
     },
+    /** The tune of the light show, so many seconds in, or null while there is none. It keeps quiet when somebody speaks. */
+    show(into: number | null) { tune.play(live() && !voice ? into : null); },
     step(now: Heard, dt: number, clock: number) {
       ear = now; const quarter = Math.floor(clock / 900_000); if (hour < 0) hour = quarter;
       if (quarter !== hour) { hour = quarter; if (live()) { const strikes = quarter % 4 ? 1 : (new Date(clock).getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }

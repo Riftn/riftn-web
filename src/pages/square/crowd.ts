@@ -440,7 +440,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       eye.updateMatrixWorld(); camera.setFromMatrixPosition(eye.matrixWorld);
       frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
       now = shared.time.value = clock; turn++; shade.count = 0; screens.clear();
-      if (light.flash.value.b > 0.02) burst = clock;
+      if (Math.max(light.flash.value.r, light.flash.value.g, light.flash.value.b) > 0.02) burst = clock;
       const festive = clock - burst < 5;
       spread(dt, me);
       const own = people.get(me), met = own && !own.hidden && own.speed < 0.35 ? own : null;

@@ -3,6 +3,8 @@ import { raise } from './phones';
 import { describe, expect, it, vi } from 'vitest';
 import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
+import type { Lights } from './light';
+import { lightshow } from './lightshow';
 import { looks, pace, type Way } from './pace';
 import { overheads } from './tags';
 import { speaking } from './voice';
@@ -94,6 +96,21 @@ describe('holding a phone up', () => {
     // The forearm ends where the hand begins.
     expect(at(19, -0.5244, 1.063, 0.0306).distanceTo(wrist)).toBeLessThan(0.002);
     expect(at(9, 0.5, 1, 0).toArray()).toEqual([0.5, 1, 0]);
+  });
+});
+
+describe('the light show', () => {
+  const run = () => {
+    const light = { flash: { value: new Color(0, 0, 0) } } as unknown as Lights, show = lightshow(light, -56);
+    return { show, light, at: (seconds: number, hosting = false) => { for (let i = 30; i >= 0; i--) { light.flash.value.setRGB(0, 0, 0); show.step((seconds - i / 10) * 1000, 0.1, hosting); } } };
+  };
+  it('is on for the same 47 seconds for everybody, every three minutes', () => {
+    const { show, light, at } = run(); at(180 * 7 + 20); expect(show.on).toBe(true); expect(show.into).toBeCloseTo(20, 3); expect(light.flash.value.r).toBeGreaterThan(0.02);
+    at(180 * 7 + 48); at(180 * 7 + 60); expect(show.on).toBe(false); expect(show.into).toBeNull(); expect(show.beams.visible).toBe(false); expect(light.flash.value.r).toBe(0);
+  });
+  it('leaves whoever is speaking alone but for the quarters, and then without a tune', () => {
+    const { show, at } = run(); at(180 * 7 + 20, true); expect(show.on).toBe(false);
+    at(900 * 3 + 20, true); expect(show.on).toBe(true); expect(show.into).toBeNull();
   });
 });
 

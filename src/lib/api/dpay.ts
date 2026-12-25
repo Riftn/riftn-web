@@ -62,6 +62,11 @@ function isExpiredStripeSession(tx: { status_stripe?: string; stripe_hooks?: unk
   );
 }
 
+/** Card purchases end as "complete", crypto ones as "succeeded". */
+function isPaidPurchase(status?: string): boolean {
+  return status === 'complete' || status === 'completed' || status === 'succeeded';
+}
+
 export interface OnrampSessionRequest {
   amount: number;
   currency: string;
@@ -508,8 +513,7 @@ export async function getDPayTransactions(): Promise<DPayTransaction[]> {
     if (Array.isArray(transactions)) {
       return transactions
         .filter((tx: any) => {
-          const status = tx.status_stripe || tx.status || '';
-          return status === 'complete' || status === 'completed';
+          return isPaidPurchase(tx.status_stripe || tx.status);
         })
         .map((tx: any) => ({
           id: tx._id || tx.id,
@@ -561,7 +565,7 @@ export async function getAllDPayTransactions(params: { page?: number; limit?: nu
       const transactions = raw
         .map((tx: any) => {
           const stripeStatus = tx.status_stripe || tx.status || '';
-          const isComplete = stripeStatus === 'complete' || stripeStatus === 'completed';
+          const isComplete = isPaidPurchase(stripeStatus);
           const expired = stripeStatus === 'expired' || isExpiredStripeSession(tx);
           const isFailed = stripeStatus === 'failed' && !expired;
           // Extract failure reason from stripe_hooks

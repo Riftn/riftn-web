@@ -164,7 +164,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     const out = Math.hypot(at.x / ground.rx, (at.z - ground.z) / ground.rz) / room;
     if (out > 1) { at.x /= out; at.z = ground.z + (at.z - ground.z) / out; }
   };
-  const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, portrait: camera.aspect < 1 }), clear);
+  const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1 }), clear);
   const film = (dt: number) => {
     // Whoever stands and watches gets to see it filmed. Anything they do brings their own view back.
     idle = stage >= 0 || paused || spot.move || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience && !calm, usual = camera.aspect < 1 ? 70 : 62;
@@ -237,7 +237,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
       if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
-      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, pace: stage < 0 ? people.people.get(me)?.speed ?? 0 : 0 }, dt, Date.now());
+      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, pace: stage < 0 ? people.people.get(me)?.speed ?? 0 : 0 }, dt, Date.now()); sound.show(place.show.into);
     }
     const { index, away } = nearest(spot.x, spot.z, corners);
     report.near(index, away);

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { FROM, haze, thin, type Lights } from './light';
+import { played } from './lightshow';
 import { wave } from './voice';
 
 /**
@@ -42,7 +43,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
     fragmentShader: `
       precision highp sampler2DArray; uniform sampler2DArray stones, leans; uniform float time; uniform vec2 clock;
       varying vec3 vAt, vN, vLight; varying vec2 vUv; flat varying int vMat; ${haze} ${shine}
-      ${kind === 'corner' ? 'uniform sampler2D fallen; uniform vec4 field;' : ''}
+      ${kind === 'corner' ? 'uniform sampler2D fallen; uniform vec4 field;' : ''} ${kind === 'hall' ? played : ''}
       float hand(vec2 p, float turn, float reach, float wide) { vec2 d = vec2(sin(turn), cos(turn)); float along = dot(p, d); return step(-.12, along) * step(along, reach) * smoothstep(wide, wide * .5, abs(dot(p, vec2(d.y, -d.x)))); }
       /** The evening sky in the glass, more of it the flatter the look. */
       vec3 edgeOf(vec3 n, vec3 v) { return vec3(.5, .22, .3) * pow(max(1. - max(dot(n, v), 0.), 0.), 4.) * .8; }
@@ -103,10 +104,11 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
       void main() {${kind === 'prop' ? ' if (thin(vAt, 1., 3.2)) discard;' : ''}
         vec3 n = normalize(vN), v = normalize(cameraPosition - vAt), light = vLight, c; if (!gl_FrontFacing) n = -n; vec2 uv = vUv, lean = vec2(0.), gx = dFdx(uv), gy = dFdy(uv); float open = 1., gloss = .05, metal = 0.;
         ${kind === 'corner' ? 'vec3 round = texture2D(fallen, (vAt.xz - field.xy) / field.zw).rgb; light += round * round * 2. * (.4 + .6 * max(n.y, 0.)) * mix(.55, 1., smoothstep(0., .5, vAt.y));' : ''}
+        ${kind === 'hall' ? '// While there is a show on the front, the lamps of the house go down.\n        float house = 1. - .84 * show.z; vec3 thrown = vec3(0.); light *= house; if (show.y > .002) thrown = playing(vAt, n, distance(cameraPosition, vAt) * .0011, vMat == 1 || vMat == 8 ? 1. : 0.);' : ''}
         float stain = cloudy(vAt.xy * .55 + vAt.z * .3) * .6 + cloudy(vAt.xy * 2.3 + vAt.zz) * .4;
-        if (vMat == 6) { vec3 along = normalize(vec3(n.z, 0., -n.x) + 1e-5); gl_FragColor = vec4(hazy(pane(uv, vec3(-dot(v, along), -v.y, max(dot(v, n), .02)), abs(gx.x) + abs(gy.x)) + edgeOf(n, v), vAt), 1.); }
-        else if (vMat == 9) { gl_FragColor = vec4(vec3(5.2, 3.3, 1.55), 1.); }
-        else if (vMat == 11) { gl_FragColor = vec4(vec3(1.9, 1.15, .52), 1.); }
+        if (vMat == 6) { vec3 along = normalize(vec3(n.z, 0., -n.x) + 1e-5); gl_FragColor = vec4(hazy(pane(uv, vec3(-dot(v, along), -v.y, max(dot(v, n), .02)), abs(gx.x) + abs(gy.x))${kind === 'hall' ? ' * house + thrown * .12' : ''} + edgeOf(n, v), vAt), 1.); }
+        else if (vMat == 9) { gl_FragColor = vec4(vec3(5.2, 3.3, 1.55)${kind === 'hall' ? ' * house' : ''}, 1.); }
+        else if (vMat == 11) { gl_FragColor = vec4(vec3(1.9, 1.15, .52)${kind === 'hall' ? ' * house' : ''}, 1.); }
         else if (vMat > 19) { gl_FragColor = vec4(vLight, 1.); }
         else {
           int layer = vMat == 0 ? 2 : vMat == 2 ? 1 : vMat == 3 ? 4 : 3; float size = vMat == 0 ? 4.6 : vMat == 2 ? 3.2 : vMat == 3 ? 4. : 2.6;
@@ -120,6 +122,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
           else if (vMat == 7) { c = vec3(.17, .085, .04) * (.55 + .8 * cloudy(vec2(uv.x * 1.2, uv.y * 26.))); gloss = .14; }
           else { c = vec3(.4, .25, .09) * (.7 + .5 * stain); gloss = .6; metal = 1.; }
           // The light was caught point by point. Which way the stone leans puts the fine shading back.
+          ${kind === 'hall' ? 'light += thrown;' : ''}
           light *= 1. + dot(lean, vec2(.25, vMat == 2 ? .5 : -.8)) * .9;
           float edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.); vec3 sum = c * light;
           sum += light * gloss * (.1 + edge * .9) * mix(vec3(.35), c * 2.4, metal) + edge * gloss * vec3(.05, .055, .1);
