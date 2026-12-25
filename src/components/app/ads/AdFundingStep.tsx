@@ -51,7 +51,6 @@ import { DEFAULT_TOKENS, getERC20TokenBalance, getNativeBalance } from '@/lib/wa
 import {
   checkGatewayCanDeliver,
   createCheckoutSession,
-  getBadgeDiscount,
   getDPaySessionStatus,
   type GatewayReadiness,
 } from '@/lib/api/dpay';
@@ -163,13 +162,9 @@ export function AdFundingStep({ needDhb, haveDhb, onFunded, onCancel }: AdFundin
         if (cancelled) return;
         addressRef.current = address;
 
-        // Card leg is priced at the gateway's peg, less whatever badge
-        // discount the buyer's tier earns — the same arithmetic /app/buy does,
-        // so the quote here and the delivery match.
-        const discount = await getBadgeDiscount().catch(() => ({ rate: 0 }));
-        const unitPrice = GATEWAY_PEG_USD * (1 - (discount?.rate ?? 0));
-        const usd = Math.max(MIN_CARD_USD, Math.ceil(needDhb * unitPrice * CARD_HEADROOM));
-        const tokens = Math.floor(usd / unitPrice);
+        // Card leg is priced at the gateway's peg, the same as /app/buy.
+        const usd = Math.max(MIN_CARD_USD, Math.ceil(needDhb * GATEWAY_PEG_USD * CARD_HEADROOM));
+        const tokens = Math.floor(usd / GATEWAY_PEG_USD);
         if (cancelled) return;
         setCardUsd(usd);
         setCardTokens(tokens);
@@ -384,7 +379,7 @@ export function AdFundingStep({ needDhb, haveDhb, onFunded, onCancel }: AdFundin
                 type="button"
                 onClick={handleSwap}
                 disabled={phase === 'swapping'}
-                className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] border border-white/10 transition-colors disabled:opacity-60"
+                className="w-full flex items-center gap-3 hover:bg-white/[0.10] transition-colors disabled:opacity-60 rounded-[10px] px-2 py-2"
               >
                 {phase === 'swapping'
                   ? <Loader2 className="w-5 h-5 text-white/70 animate-spin" />
@@ -398,7 +393,7 @@ export function AdFundingStep({ needDhb, haveDhb, onFunded, onCancel }: AdFundin
                 {phase !== 'swapping' && <ArrowRight className="w-4 h-4 text-white/40" />}
               </button>
             ) : (
-              <div className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+              <div className="w-full flex items-center gap-3 rounded-[10px] px-2 py-2">
                 <Wallet className="w-5 h-5 text-white/30" />
                 <div className="text-left flex-1">
                   <span className="text-sm font-medium text-white/50">{t('ads.payFromWallet')}</span>
@@ -413,7 +408,7 @@ export function AdFundingStep({ needDhb, haveDhb, onFunded, onCancel }: AdFundin
                 type="button"
                 onClick={handleCard}
                 disabled={phase === 'swapping'}
-                className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] border border-white/10 transition-colors disabled:opacity-60"
+                className="w-full flex items-center gap-3 hover:bg-white/[0.10] transition-colors disabled:opacity-60 rounded-[10px] px-2 py-2"
               >
                 <CreditCard className="w-5 h-5 text-white/70" />
                 <div className="text-left flex-1">
@@ -423,7 +418,7 @@ export function AdFundingStep({ needDhb, haveDhb, onFunded, onCancel }: AdFundin
                 <ExternalLink className="w-4 h-4 text-white/40" />
               </button>
             ) : (
-              <div className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+              <div className="w-full flex items-center gap-3 rounded-[10px] px-2 py-2">
                 <CreditCard className="w-5 h-5 text-white/30" />
                 <div className="text-left flex-1">
                   <span className="text-sm font-medium text-white/50">{t('ads.payByCard')}</span>

@@ -31,7 +31,7 @@
 .shorts-audio-line > span::after { content: ''; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
 .shorts-audio-time { display: flex; justify-content: space-between; font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 1px 5px #000b; }
 .shorts-audio-time[data-one] { gap: 4px; }
-.shorts-audio-time[data-one] > span + span { opacity: .72; }
+.shorts-audio-time[data-one] > span:nth-child(n+2) { opacity: .72; }
 .shorts-audio-controls { display: flex; align-items: center; gap: 20px; }
 .shorts-audio-controls > button { position: relative; display: grid; place-items: center; width: 48px; height: 48px; color: #fff; filter: drop-shadow(0 1px 4px #0009); transition: transform 120ms ease-out; }
 .shorts-audio-controls > button:active { transform: scale(.94); }

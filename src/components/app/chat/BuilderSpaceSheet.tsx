@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { askConfirm } from '@/lib/ask';
 import ArcadeIcon from '@/components/ui/cut-icons/arcade';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -166,8 +167,8 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
                   )}
                   <Button size="sm" variant="ghost" className="text-red-500"
                     disabled={busyId !== null || state === 'building'}
-                    onClick={() => {
-                      if (!window.confirm(t('builderSpace.deleteWarning', 'Permanently delete “{{name}}”, all versions, play counts and scores? This cannot be undone.', { name: project.name || project.id }))) return;
+                    onClick={async () => {
+                      if (!(await askConfirm(t('builderSpace.deleteWarning', 'Permanently delete “{{name}}”, all versions, play counts and scores? This cannot be undone.', { name: project.name || project.id }), { action: t('common.delete', 'Delete'), danger: true }))) return;
                       void run(project.id, async () => {
                         const result = await builderApi.remove(project.id);
                         if (!result.ok || (await builderApi.list()).projects.some(row => row.id === project.id)) {

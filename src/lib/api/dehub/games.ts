@@ -8,6 +8,8 @@
  *
  * @module lib/api/dehub/games
  */
+import { translateCopy } from '@/i18n/copy';
+import { askConfirm } from '@/lib/ask';
 import { apiCall, apiRelayBase, DEHUB_API_BASE } from './core';
 import type { SpendAction, SpendCreate, SpendGame, SpendLobby } from '@/lib/spend';
 
@@ -33,9 +35,11 @@ export const savePlayPrice = (slug: string, rule: PlayRule) =>
 async function playTicket(slug: string) {
   const { due, ticket } = await playQuote(slug);
   if (due) {
-    const message = 'Spend ' + due + ' in-app RIFT to start one game of ' + slug + '? The creator gets 90% and Riftn gets 10%.';
-    const confirmed = window.confirm(message);
-    if (!confirmed) throw new Error('Game cancelled. No tokens spent.');
+    const confirmed = await askConfirm(
+      translateCopy('games.spend.playAsk', { defaultValue: 'Spend {{amount}} tokens to start one game? The creator gets 90% and Riftn gets 10%.', amount: due }),
+      { action: translateCopy('games.spend.startTable', { defaultValue: 'Start game' }) },
+    );
+    if (!confirmed) throw new Error(translateCopy('games.spend.playCancelled', { defaultValue: 'Game cancelled. No tokens spent.' }));
   }
   return { arcadeTicket: ticket };
 }

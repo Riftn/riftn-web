@@ -26,8 +26,8 @@ html[data-theme='immersive'] [data-kit-empty] > p:first-of-type {
   line-height: 23px;
 }
 html[data-theme='immersive'] [data-kit-eyebrow] { font-size: 12px; }
-html[data-theme='immersive'] [data-kit-empty] > p + p { font-size: 14px; line-height: 20px; }
-html[data-theme='immersive']:not([data-system-tone='light']) :is([data-kit-eyebrow], [data-kit-empty] > p + p) {
+html[data-theme='immersive'] [data-kit-empty] > p:nth-of-type(n+2) { font-size: 14px; line-height: 20px; }
+html[data-theme='immersive']:not([data-system-tone='light']) :is([data-kit-eyebrow], [data-kit-empty] > p:nth-of-type(n+2)) {
   color: #aaa;
 }
 

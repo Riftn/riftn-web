@@ -8,6 +8,8 @@ const noise = `
   float sq(float x) { return x * x; } // pow() of less than nothing is a black hole on some cards
   float h1(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n1(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }`;
+/** Light you walk into thins out, or it would cover the whole screen. */
+const near = 'float near() { return smoothstep(1., 3.2, 1. / gl_FragCoord.w); }';
 const TALL = 6.3, WIDE = TALL * 2 / 3, BASE = 0.55;
 
 const person = (tint: string) => new T.ShaderMaterial({
@@ -25,7 +27,7 @@ const person = (tint: string) => new T.ShaderMaterial({
       vec4 q = modelViewMatrix * vec4(p, 1.); v = normalize(-q.xyz); n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * q;
     }`,
   fragmentShader: `
-    uniform sampler2D map; uniform vec3 tint; uniform float time, power, film; varying vec2 u; varying vec3 n, v; ${noise}
+    uniform sampler2D map; uniform vec3 tint; uniform float time, power, film; varying vec2 u; varying vec3 n, v; ${noise} ${near}
     // A still is turned into light values as it is read. A video is not, so that is done here.
     vec3 light(vec2 p) { vec3 c = texture2D(map, p).rgb; return film > .5 ? pow(max(c, 0.), vec3(2.2)) : c; }
     float who(vec2 p) { return p.x < .004 || p.x > .996 || p.y < 0. || p.y > .999 ? 0. : pow(max(light(vec2(.5 + p.x * .5, p.y)).r, 0.), .4545); }
@@ -50,7 +52,7 @@ const person = (tint: string) => new T.ShaderMaterial({
       // The air beside them glows a little.
       float air = 0.; for (int i = 0; i < 8; i++) { float t = float(i) * .785 + .3; air += who(p + vec2(cos(t) * .05, sin(t) * .034) * (i % 2 == 0 ? 1. : .5)); }
       vec3 glow = tint * air * .125 * (1. - m) * .5 * smoothstep(0., .3, u.y) * smoothstep(0., .08, min(min(u.x, 1. - u.x), 1. - u.y)) * power;
-      gl_FragColor = vec4(min(col, 2.4) * a + glow, (gl_FrontFacing ? .97 : .62) * a);
+      gl_FragColor = vec4(min(col, 2.4) * a + glow, (gl_FrontFacing ? .97 : .62) * a) * near();
       #include <colorspace_fragment>
     }`,
 });
@@ -80,14 +82,14 @@ const arrival = (tint: string) => new T.ShaderMaterial({
 const waiting = () => new T.ShaderMaterial({
   transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { time: { value: 0 } },
   vertexShader: 'attribute vec4 ink; varying vec4 c; varying vec2 u; varying vec3 n, v; varying float y; void main() { u = uv; c = ink; y = position.y; mat4 at = modelViewMatrix * instanceMatrix; vec4 q = at * vec4(position, 1.); v = normalize(-q.xyz); n = normalize(mat3(at) * normal); gl_Position = projectionMatrix * q; }',
-  fragmentShader: `uniform float time; varying vec4 c; varying vec2 u; varying vec3 n, v; varying float y; ${noise}
+  fragmentShader: `uniform float time; varying vec4 c; varying vec2 u; varying vec3 n, v; varying float y; ${noise} ${near}
     void main() {
       float edge = pow(max(1. - abs(dot(normalize(n), normalize(v))), 0.), 2.2), head = step(.62, y), px = fwidth(y) * 60. + .001;
       // The head is a mesh of wires, the grip a few bright rings.
       vec2 g = abs(fract(vec2(u.x * 22. + y * 7., u.x * 22. - y * 7.)) - .5), w = fwidth(vec2(u.x * 22. + y * 7., u.x * 22. - y * 7.)); float wires = max(smoothstep(.1 + w.x, .1, g.x), smoothstep(.1 + w.y, .1, g.y)) / (1. + max(w.x, w.y) * 3.);
       float ring = smoothstep(.03, .0, abs(y - .56)) + smoothstep(.02, .0, abs(y + .1)) * .8 + smoothstep(.02, .0, abs(y + .95)) * .8;
       float scan = .8 + .2 * sin(y * 60. - time * 5.) / (1. + px), sweep = exp(-sq((fract(time * .13) * 3.4 - 1.7 - y) * 6.)), flick = .93 + .07 * h1(vec2(floor(time * 14.), 2.));
-      gl_FragColor = vec4((c.rgb * (edge * 1.25 + head * wires * .5 + ring * .9 + sweep * .35 + .05) + vec3(.35) * edge * edge) * scan * flick * c.a, 1.);
+      gl_FragColor = vec4((c.rgb * (edge * 1.25 + head * wires * .5 + ring * .9 + sweep * .35 + .05) + vec3(.35) * edge * edge) * scan * flick * c.a * near(), 1.);
     }`,
 });
 const microphone = () => {

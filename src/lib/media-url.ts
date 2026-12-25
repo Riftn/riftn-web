@@ -254,6 +254,8 @@ export function cdnImageSrcSet(url: string | undefined, widths: number[]): strin
   // listed once, at the largest width it stands for.
   const byUrl = new Map<string, number>();
   for (const width of [...widths].sort((x, y) => x - y)) byUrl.set(cdnImage(source, { width }), width);
+  // A phone's last choice is the largest copy, never the upload itself (see deviceWidth).
+  if (isPhoneWide() && byUrl.size > 1) byUrl.delete(source);
   return [...byUrl].map(([candidate, width]) => `${candidate} ${width}w`).join(', ');
 }
 
@@ -357,9 +359,17 @@ export function storageImage(url: string | null | undefined, width: number): str
 // 1.75x) and 1081 (412 at 2.625x) device px, one over the old rungs, and the
 // pick is the first rung >= needed, so those phones jumped a whole rung.
 const WIDTH_LADDER = [64, 96, 128, 192, 256, 360, 480, 736, 1100, 1440, 1920];
+/** The step that lands on the 800 px copy. */
+const PHONE_MAX_WIDTH = 736;
 
 /**
  * Device pixels needed to render `cssPx` crisply here, snapped up to the ladder.
+ *
+ * On phones the answer stops at the largest ready-made copy. A photo across a
+ * phone's whole width asks for about 1,100 px, and past 800 there is only the
+ * upload itself: 1.1 MB instead of 45 KB for one feed photo in Dec 2026, on
+ * the connections that can least afford it. 800 is still twice the width it is
+ * shown at. Opening a photo full screen loads the upload (cdnImageSource).
  *
  * DPR is capped at 3: past that the extra pixels are well beyond what the eye
  * resolves at phone viewing distance, and the byte cost is quadratic. Falls back
@@ -368,7 +378,7 @@ const WIDTH_LADDER = [64, 96, 128, 192, 256, 360, 480, 736, 1100, 1440, 1920];
  */
 export function deviceWidth(cssPx: number): number {
   const dpr = typeof window === 'undefined' ? 2 : Math.min(window.devicePixelRatio || 1, 3);
-  const needed = cssPx * dpr;
+  const needed = isPhoneWide() ? Math.min(cssPx * dpr, PHONE_MAX_WIDTH) : cssPx * dpr;
   return WIDTH_LADDER.find((w) => w >= needed) ?? WIDTH_LADDER[WIDTH_LADDER.length - 1];
 }
 
@@ -391,6 +401,11 @@ export function isMdUp(): boolean {
   // Feed cards call this while React commits DOM changes. Reading innerWidth
   // there synchronously lays out the growing feed for a breakpoint boolean.
   return mdMatches;
+}
+
+/** A phone-wide window. False on the server, which has no window to measure. */
+function isPhoneWide(): boolean {
+  return typeof window !== 'undefined' && !isMdUp();
 }
 
 // Defaults for callers that don't state a size. These are the COMMON case, not

@@ -8,7 +8,7 @@ it('keeps London time, summer and winter', () => {
 });
 
 it('gives everyone half an hour between eleven and one, and sends you to someone who is there', () => {
-  const eaten = [0, 0, 0, 0, 0];
+  const eaten = lunches.map(() => 0);
   for (let minute = 0; minute < 1440; minute++) {
     const plan = dayPlan(minute);
     plan.forEach(({ lunch }, who) => {
@@ -18,7 +18,7 @@ it('gives everyone half an hour between eleven and one, and sends you to someone
       for (const other of covers[who]) expect(plan[other].lunch).toBe(false);
     });
   }
-  expect(eaten).toEqual(lunches.map(() => 30));
+  expect(eaten).toEqual(lunches.map(start => start === null ? 0 : 30));
 });
 
 it('has Kai light one after his food and every few hours, and nobody else', () => {

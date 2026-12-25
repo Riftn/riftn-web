@@ -26,7 +26,7 @@ const platforms = [
     get monetization() { return _translateCopy("copy.8594d99a685c", { defaultValue: "Real-time tips, pay-per-view, subscriptions, token gating, 20% affiliate share" }); },
     get strengths() {
       return [
-        _translateCopy("copy.6552763aabe1", { defaultValue: "Tips land as they are sent — no payout threshold, no monthly cycle, yours to spend or cash out immediately" }),
+        _translateCopy("copy.6552763aabe1", { defaultValue: "Tips land as they are sent, with no payout threshold and no monthly cycle" }),
         _translateCopy("copy.6d090e0ffa44", { defaultValue: "Live production built in: voice changers, a sound-effects board, camera looks and screen share — no plugins" }),
         _translateCopy("copy.0726da879c2c", { defaultValue: "AI creator studio for image, video, music and poster generation" }),
         _translateCopy("copy.2bc8bdef22f0", { defaultValue: "Live, video-on-demand, audio rooms and shorts in one app" }),
@@ -162,7 +162,7 @@ const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     get q() { return _translateCopy("copy.1a7f6dcad752", { defaultValue: "How quickly do tips actually reach the creator?" }); },
-    get a() { return _translateCopy("copy.9bbf96f13cc8", { defaultValue: "On Riftn a tip settles on-chain to your own wallet as it is sent, during the stream. There is no payout threshold to clear, no monthly payout date and no holding period, so the balance is yours to spend, swap or cash out straight away. That is the practical difference from an ad-funded platform, where the same money reaches you weeks later and only once you have cleared a minimum." }); },
+    get a() { return _translateCopy("copy.9bbf96f13cc8", { defaultValue: "On Riftn a tip lands in your Riftn balance as it is sent, during the stream. There is no payout threshold to clear, no monthly payout date and no holding period, so the Tokens are yours to spend straight away. That is the practical difference from an ad-funded platform, where the money reaches you weeks later and only once you have cleared a minimum." }); },
   },
   {
     get q() { return _translateCopy("copy.0342e0eaa827", { defaultValue: "Do I need crypto to start streaming on Riftn?" }); },
@@ -348,7 +348,7 @@ export default function BestDecentralizedStreaming() {
 
           <Figure
             src="fig-streaming-paid-as-it-lands-riftn"
-            alt={_copy("copy.5b176be7069c", { defaultValue: "Tips settle on-chain as they are sent, with no payout cycle" })}
+            alt={_copy("copy.5b176be7069c", { defaultValue: "Tips arrive as they are sent, with no payout cycle" })}
           />
 
           <section className="mb-12">

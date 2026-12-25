@@ -91,7 +91,7 @@ html[data-theme="immersive"] [data-media-profile="immersive"]:not(#_):not(#_):no
     & > button::after { content: ""; position: absolute; inset: -12px -4px; }
     & > :not(:first-child)::before { content: "·"; margin-inline: 6px; }
     & > * > span:first-child { font-size: 14px; color: var(--ip-ink) !important; }
-    & > * > span + span { font-size: 14px; margin-inline-start: 4px; color: var(--ip-sub) !important; }
+    & > * > span:nth-child(n+2) { font-size: 14px; margin-inline-start: 4px; color: var(--ip-sub) !important; }
   }
   & .profile-summary-bio {
     margin: 0;
@@ -255,6 +255,6 @@ html[data-theme="immersive"] [data-profile-tabs][data-media-tabs]:not(#_) {
     & > * { display: block; border-radius: 6px; background: var(--ip-chip); }
     & > i { aspect-ratio: 16 / 9; border-radius: 12px; }
     & > b { height: 14px; width: 80%; margin-top: 12px; }
-    & > b + b { width: 45%; margin-top: 8px; }
+    & > b:nth-of-type(n+2) { width: 45%; margin-top: 8px; }
   }
 }

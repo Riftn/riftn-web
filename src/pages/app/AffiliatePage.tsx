@@ -705,9 +705,6 @@ function AffiliatesList({
           <AppState
             icon="subscriptions"
             title={tab === "direct" ? _copy("copy.5e7068385659", { defaultValue: "No affiliates yet" }) : _copy("copy.0013fee41d62", { defaultValue: "No secondary affiliates yet" })}
-            description={tab === "direct"
-              ? _copy("copy.2a869fe7a3a0", { defaultValue: "Share your invite link and new affiliates will appear here." })
-              : _copy("copy.47fb925824ba", { defaultValue: "Friends invited by your affiliates will appear here." })}
             size="section"
           />
         ) : (

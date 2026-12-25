@@ -20,7 +20,6 @@ const MIGRATED_SURFACES = [
   'src/components/app/mentions/UserMentionDropdown.tsx',
   'src/features/post/components/DraftsSheet.tsx',
   'src/pages/app/MessagesPage.tsx',
-  'src/pages/app/BridgePage.tsx',
   'src/pages/app/Top100CryptosPage.tsx',
 ];
 

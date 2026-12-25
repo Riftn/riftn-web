@@ -48,6 +48,9 @@ export function taken(renderer: T.WebGLRenderer) {
   });
 }
 
+/** Lets the page draw and listen for a moment. Building the square in one go would hold it up for a second. */
+export const breath = () => new Promise<void>(go => { setTimeout(go); });
+
 /** Hands over one picture. */
 export async function lay(renderer: T.WebGLRenderer, art: ImageBitmap, color: boolean, more: Partial<T.Texture> = {}) {
   const map = new T.Texture(art as unknown as HTMLImageElement);

@@ -47,6 +47,11 @@ const subscribers = new Set<() => void>();
 const stickyNavSubscribers = new Set<() => void>();
 let detach: (() => void) | null = null;
 
+/** The page is about to be moved by this much to keep a post in place: that is not the reader scrolling. */
+export function skipScrollForNav(by: number) {
+  if (!activeScroller) lastScrollY += by;
+}
+
 function setVisible(next: boolean) {
   if (visible === next) return;
   visible = next;

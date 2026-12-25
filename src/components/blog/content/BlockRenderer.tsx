@@ -142,6 +142,19 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block, index }) =>
     }
   }
 
+  // Quote. The ranking guides keep their disclosure in one, and it used to
+  // reach readers as a paragraph starting with a stray ">".
+  if (lines.every(line => line.trim().startsWith('>'))) {
+    const quote = processLineForHtml(lines.map(line => line.trim().replace(/^>\s?/, '')).join(' '));
+    return (
+      <blockquote
+        key={index}
+        className="border-s-4 border-royal-blue/40 ps-4 my-6 text-lg text-royal-blue leading-relaxed font-exo"
+        dangerouslySetInnerHTML={createSanitizedHtml(quote)}
+      />
+    );
+  }
+
   // Unordered List
   if (lines.every(line => line.trim().startsWith('- ') || line.trim().startsWith('• '))) {
     return (

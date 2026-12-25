@@ -222,7 +222,7 @@ const OG_CARD_ROUTES = new Set([
   'home', 'fallback', 'invite', 'blog', 'docs',
   'docs/overview', 'docs/dapps', 'docs/games', 'docs/token/overview',
   'docs/token/economics', 'docs/token/stake', 'docs/token/utility', 'docs/token/where-to-buy',
-  'docs/token/governance', 'docs/token/bridge', 'docs/roadmap', 'docs/faq',
+  'docs/token/governance', 'docs/roadmap', 'docs/faq',
   'docs/team', 'docs/contact', 'docs/privacy', 'docs/terms',
   'docs/developers',
   'docs/terms-of-service', 'docs/advertising', 'docs/security', 'docs/featured-in',
@@ -234,7 +234,7 @@ const OG_CARD_ROUTES = new Set([
   'builder', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'jackpot',
   'top-100', 'music', 'tv', 'cinema',
-  'glossary', 'bridge', 'agents', 'assistant',
+  'glossary', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'download', 'square', 'admin-manual',
   'raffle', 'stake', 'usernames', 'nfts',
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
@@ -494,7 +494,6 @@ const DOCS_PAGES = {
   'token/utility': { title: 'Token Utility & Holder Benefits | Riftn Docs', description: 'See how $RIFT is used in Riftn for tips, unlocks and rewards. The on-chain token has yet to launch, and governance voting is free.' },
   'token/where-to-buy': { title: '$RIFT On-Chain Launch Status | Riftn Docs', description: '$RIFT is available inside Riftn. The on-chain token has yet to launch and has no official contract address or exchange listing.' },
   'token/governance': { title: 'Riftn Governance: Voting & Proposals', description: 'Vote for free on Riftn governance proposals. See how staking badges affect vote weight, how quorum works and how proposals pass.' },
-  'token/bridge': { title: 'Legacy Token Bridge: Base & BNB | Riftn Docs', description: 'The Riftn bridge documentation covers legacy assets on Base and BNB Chain. There is no on-chain $RIFT to bridge yet.' },
   'featured-in': { title: 'Riftn in the Press: Featured In', description: 'Press and media coverage of Riftn, including US Weekly, Yahoo Finance, Entrepreneur and Investing.com.' },
   'brand-assets': { title: 'Riftn Brand Assets: Logos & Downloads', description: 'Official Riftn brand assets: logos, icons, graphics and marketing materials available to download.' },
   'brand-guidelines': { title: 'Riftn Brand Guidelines', description: 'How to use the Riftn brand: identity, logo usage, colour and design standards.' },
@@ -541,6 +540,7 @@ const DOCS_REDIRECTS = {
   'e2e-encryption': '/docs/dapps#encryption',
   'ai-toolkits': '/docs/dapps#ai-suite',
   'token': '/docs/token/overview',
+  'token/bridge': '/docs/token/overview',
   'installation': '/dehub-app',
   // Folded into the developer docs (src/data/developer-docs.json).
   'best-practices': '/docs/developers#best-practices',
@@ -1212,9 +1212,10 @@ const HOME_GUIDE_LINKS = [
   ['/guides/top-50-decentralized-social-apps-2026', 'Top 50 decentralized social apps, ranked'],
   ['/guides/decentralised-social-media-explained-uk', 'What is decentralized social media?'],
   ['/guides/what-is-a-social-media-protocol', 'What is a social media protocol?'],
+  ['/guides/first-user-built-social-network', 'The first user-built social network'],
   ['/guides/first-user-owned-social-network', 'The first user-owned social network'],
   ['/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy', 'Bluesky, Farcaster and Nostr compared for creators'],
-  ['/compare', 'Compare Riftn with other social networks'],
+  ['/compare', 'Social media platforms compared: 12 apps'],
   ['/guides/web3-live-streaming-decentralised-twitch-alternative', 'A decentralized Twitch alternative for live streaming'],
   ['/guides/what-is-watch-to-earn', 'What is watch-to-earn?'],
   ['/guides/best-watch-to-earn-platforms-2026', 'Best watch-to-earn platforms 2026'],
@@ -2195,12 +2196,6 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     description: 'Compare Riftn features with YouTube, X, Kick, Twitch, Facebook, Instagram, TikTok, Rumble, Mastodon, Bluesky and Farcaster. Sources and conditions included.',
     heading: 'Compare Riftn',
     bodyHtml: `<p>Compare publishing, live video and audio, creator income, communities, studio tools, ownership, automation, safety and entertainment across Riftn and eleven other platforms.</p><p>Choose a platform, search for a feature or browse every category. Each documented entry links to a first-party source. Conditional features and related products are distinguished from native capabilities. An unverified entry is a research gap, not a claim that a feature is absent.</p><p>Riftn web, Android and iOS capabilities differ. Crypto purchase and reward actions are unavailable in the iOS app. This growing research catalogue was reviewed on 27 October 2026.</p>`,
-  },
-  'bridge': {
-    title: 'Bridge: Transfer tokens Cross-Chain',
-    description: 'Bridge your tokens between Base and BNB Chain seamlessly on Riftn. Fast, secure cross-chain transfers with live transaction tracking.',
-    heading: 'Riftn Bridge',
-    bodyHtml: `<p>The Riftn Bridge moves tokens between BNB Chain and Base from inside the platform wallet, with live transaction tracking. Balances round down to two decimals to match on-chain settlement, and every transfer is verified before your balance updates.</p>`,
   },
   'agents': {
     title: 'AI Agents: Build & Manage Bots',
@@ -5666,6 +5661,9 @@ const SYSTEM_ROUTES = new Set([
 const SPA_REDIRECTS = {
   '/radio': '/music',
   '/app/radio': '/music',
+  // The bridge is gone (App.tsx redirects it the same way).
+  '/bridge': '/buy',
+  '/app/bridge': '/buy',
   '/mcp': '/connect',
   '/app/mcp': '/connect',
   // Short address for the developer hub (App.tsx redirects it the same way).
@@ -5738,7 +5736,7 @@ export function isAiTrainingBotUa(ua) {
  * know what Riftn is and that DeHub became Riftn. Nothing a member posted is
  * in here. public/robots.txt carries the same list as Allow lines.
  */
-const AI_TRAINING_OPEN_PATH = /^\/(?:$|robots\.txt$|llms(?:-full)?\.txt$|rss\.xml$|(?:docs|guides|blog|connect)(?:\/|$)|(?:compare|glossary|pricing|premium|bridge|creator|converter|migrate-youtube|dehub-app)$)/;
+const AI_TRAINING_OPEN_PATH = /^\/(?:$|robots\.txt$|llms(?:-full)?\.txt$|rss\.xml$|(?:docs|guides|blog|connect)(?:\/|$)|(?:compare|glossary|pricing|premium|creator|converter|migrate-youtube|dehub-app)$)/;
 
 export function aiTrainingBotRefusal(request) {
   if (!isAiTrainingBotUa(request.headers.get('User-Agent'))) return null;
@@ -6054,7 +6052,7 @@ const SSR_STATIC_ROUTES = new Set([
   'feedback',
   'build', 'pricing', 'depin', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'top-100', 'dao',
-  'music', 'radio', 'tv', 'bridge', 'agents',
+  'music', 'radio', 'tv', 'agents',
   'assistant', 'creators', 'jobs',
   // Same reason as 'arcade' below: /app/usernames and /usernames are the same
   // page, and without this the /app twin self-canonicalizes and indexes as a
@@ -8318,7 +8316,7 @@ async function handleRequest(request, env, ctx) {
     arcade: '/arcade',
     games: '/arcade',
     staking: '/stake',
-    bridge: '/bridge',
+    bridge: '/buy',
     stream: '/videos',
     'beta-stream': '/videos',
     dapps: '/build',
@@ -9386,7 +9384,7 @@ async function handleRequest(request, env, ctx) {
   // Search Console a pile of "alternate page with proper canonical" URLs.
   if (isCanonicalHost && !url.search && ['GET', 'HEAD'].includes(request.method) &&
       ['/app/music', '/app/explore', '/app/top-100', '/app/stages', '/app/jobs', '/app/agents',
-        '/app/governance', '/app/glossary', '/app/bridge', '/app/stake', '/app/communities',
+        '/app/governance', '/app/glossary', '/app/stake', '/app/communities',
         '/app/affiliate', '/app/migrate-youtube'].includes(pathname)) {
     return redirect301(APP_URL + pathname.replace(/^\/app/, ''));
   }

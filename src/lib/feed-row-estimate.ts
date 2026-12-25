@@ -136,6 +136,19 @@ function phoneQuoteHeight(quoted: ImagePost['quotedPost'], width: number): numbe
   return 74 + (text ? wrappedLines(text, 16, width - 26) * 24 : 0) + media;
 }
 
+/** The gap, then the "Read article" button. */
+const ARTICLE_FOOT = 45.5;
+
+/** An article: its cover 16:10, or a boxed headline without one, then the summary and the button. */
+function phoneArticle(data: TextPost, width: number): number {
+  const title = asShown(data.title);
+  const summary = asShown(data.content);
+  const head = data.articleImageUrl
+    ? (width * 10) / 16
+    : 34 + Math.max(44, 18 + (title ? wrappedLines(title, 21, width - 90) * 25 : 0));
+  return head + ARTICLE_FOOT + (summary && summary !== title ? 12 + wrappedLines(summary, 15.25, width) * 22.5 : 0);
+}
+
 function phoneRow({ type, data }: Row): number {
   const width = window.innerWidth - PHONE_EDGES;
   const title = asShown(data.title);
@@ -144,6 +157,7 @@ function phoneRow({ type, data }: Row): number {
   const reposts = type === 'post' ? data.stats?.reposts : data.repostCount;
   const around = (reposts ? PHONE_REPOSTED : 0) + (data.quotedPost ? 8 + phoneQuoteHeight(data.quotedPost, width) : 0)
     + linkCard((type === 'post' ? data.content : data.description) ?? '');
+  if (type === 'post' && data.articleBody) return PHONE_TEXT_FRAME + around + phoneArticle(data, width);
   if (type === 'post') {
     return PHONE_TEXT_FRAME + around + (title && body ? wrappedLines(title, 15.25, width) * 21 + 8 : 0)
       + (title || body ? captionHeight(body || title, 15.25, 22.5, 6, width) : 0);

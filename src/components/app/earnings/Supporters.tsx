@@ -212,7 +212,7 @@ export function SupportersTab() {
         {isLoading ? <PageRowsLoading rows={3} /> : isError || !data ? (
           <PageEmpty icon="stats" title={t('supporters.loadFailed', "Couldn't load your supporters")} action={<KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', 'Retry')}</KitButton>} />
         ) : !people.length ? (
-          <p className="pt-4 text-[13px] text-zinc-400">{t('supporters.empty', 'Nobody tipped in this time. People who tip you show up here.')}</p>
+          <p className="pt-4 text-[13px] text-zinc-400">{t('supporters.empty', 'Nobody tipped in this time.')}</p>
         ) : (
           <>
             <div className="mx-auto flex max-w-[440px] flex-wrap items-center justify-center gap-4 pb-3 pt-5">

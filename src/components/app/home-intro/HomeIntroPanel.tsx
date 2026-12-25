@@ -491,9 +491,8 @@ export function HomeIntroPanel({
                 setting is for. */}
             <div className="dehub-press">
               <span
-                className="text-[11px] uppercase tracking-[0.12em] text-zinc-500"
-                style={{ fontFamily: MONO }}
-              >{_copy("copy.fa9a1cd7ddb3", { defaultValue: "// featured_in" })}</span>
+                className="text-[13px] text-zinc-500"
+              >{_copy('common.featuredIn', { defaultValue: 'Featured in' })}</span>
               {/* <nav>, not a div: this is a labelled set of links, and aria-label
                   on a generic element is ignored by most screen readers. */}
               <nav className="dehub-press-viewport mt-2" aria-label={_copy("copy.f7a75b542419", { defaultValue: "Riftn in the press" })}>
@@ -512,7 +511,7 @@ export function HomeIntroPanel({
                           rel="noopener noreferrer nofollow"
                           title={`${p.outlet}: ${p.reach}`}
                           tabIndex={copy === 1 ? -1 : undefined}
-                          className="font-exo text-sm font-semibold uppercase tracking-[0.06em] text-white/50 transition-colors hover:text-white/85"
+                          className="font-exo text-sm font-semibold text-white/50 transition-colors hover:text-white/85"
                         >
                           {p.outlet}
                         </a>

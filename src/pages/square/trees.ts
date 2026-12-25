@@ -62,8 +62,8 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
       void main() {
         // Slopes are taken up here, because one taken inside a branch makes some cards run both sides of it for every dot.
         vec3 c; float solid = 1.; vec2 gx = dFdx(vLeaf.xy), gy = dFdy(vLeaf.xy);
+        if (thin(vAt, 1.6, vLeaf.z < .5 ? 2.9 : 4.2)) discard;
         if (vLeaf.z < .5) {
-          if (thin(vAt, 1.6, 2.9)) discard;
           // The lamp in the grass shines up the trunk, so whatever faces down catches it and the cracks stay dark.
           vec3 on = vec3(vLeaf.xy * 2., 6.), lean = textureGrad(leans, on, gx * 2., gy * 2.).xyz * 2. - 1.; float near = smoothstep(26., 6., distance(cameraPosition, vAt));
           c = textureGrad(stones, on, gx * 2., gy * 2.).rgb * vPlain * mix(1., clamp(.9 - lean.y * 1.3 + lean.x * .5, .25, 2.2), near);

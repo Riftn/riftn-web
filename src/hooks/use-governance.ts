@@ -444,18 +444,24 @@ export function useVoteGovernanceProposal() {
       if (!walletAddress) throw new Error('Not authenticated');
       if (voteWeight === 0) throw new Error('You must hold tokens to vote');
 
-      // Three things are deliberately not sent: the weight, the badge name and
-      // whether this click is a withdrawal. The function reads the badge
-      // balance for the wallet its token belongs to and decides the first two;
-      // it compares against the stored vote to decide the third. Deciding the
-      // toggle here meant reading `currentVote`, which is a render old — the
-      // old code read it from the props in the mutation and from the cache in
-      // the optimistic update, so the two could disagree and a withdrawal
-      // would land as a re-vote. `voteWeight` stays in the arguments only
-      // because the optimistic update needs a number to move the bar by.
+      // The weight and the badge name are deliberately not sent: the function
+      // reads the badge balance for the wallet its token belongs to.
+      // `voteWeight` stays in the arguments only because the optimistic update
+      // needs a number to move the bar by.
+      //
+      // The voter signs exactly what happens, so a withdrawal has to be named
+      // before the wallet opens. `onMutate` has just settled that against the
+      // cache: no vote left there means this tap took it back. `currentVote`
+      // is a render old and is not used.
+      const mine = queryClient.getQueryData<Record<string, GovernanceUserVote>>(['governance-votes', walletAddress])?.[proposalId];
+      const choice = mine
+        ? optionIndex === undefined ? { voteType } : { voteType: 1 as const, optionIndex }
+        : { voteType: 0 as const };
+      const { signVote } = await import('@/lib/vote-signature');
+      const signed = await signVote({ board: 'governance', proposalId, ...choice, wallet: walletAddress });
       return callGovernance<{ action: 'voted' | 'removed'; weight: number; badgeName: string | null }>(
         'governance-vote',
-        optionIndex === undefined ? { proposalId, voteType } : { proposalId, voteType: 1, optionIndex },
+        { proposalId, ...choice, ...signed },
       );
     },
     onMutate: async ({ proposalId, voteType, voteWeight, optionIndex }) => {

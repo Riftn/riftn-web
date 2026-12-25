@@ -175,7 +175,7 @@ export function WhoToFollow() {
       <AppState
         icon="subscriptions"
         title={error ? _copy("copy.30321743d913", { defaultValue: "Suggestions could not load" }) : _copy("copy.52f341e961cd", { defaultValue: "No suggestions yet" })}
-        description={error ? _copy("copy.b5e8c269e811", { defaultValue: "Try loading account suggestions again." }) : _copy("copy.34f5da2599fa", { defaultValue: "New account suggestions will appear here." })}
+        description={error ? _copy("copy.b5e8c269e811", { defaultValue: "Try loading account suggestions again." }) : undefined}
         kind={error ? 'error' : 'empty'}
         size="section"
         primaryAction={error ? {

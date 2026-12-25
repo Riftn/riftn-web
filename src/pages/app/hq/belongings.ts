@@ -62,6 +62,16 @@ export function belongings(room: T.Object3D) {
       const board = spot(-0.72, 0.42, 0.15); put(board, block(0.2, 0.15, 0.01, 0.003), black, 0, 0.076, 0, -0.25); put(board, cut(new T.PlaneGeometry(0.19, 0.14), 'clapper'), material, 0, 0.0775, 0.0058, -0.25);
       // Two player.
       const pad = spot(0.12, 0.47, 0.3), shell = matte(0x20242f, 0.45); put(pad, block(0.1, 0.022, 0.055, 0.01), shell, 0, 0.018); for (const e of [-1, 1]) { put(pad, ball(0.024), shell, e * 0.046, 0.016, 0.018).scale.set(0.8, 0.7, 1.3); put(pad, tube(0.0095, 0.012, undefined, 14), silver, e * 0.022, 0.032, 0.012); } [0x5dffa0, 0xff5560, 0x6f8bff, 0xffd24a].forEach((c, i) => put(pad, tube(0.0044, 0.006, undefined, 10), matte(c, 0.3), 0.038 + Math.cos(i * 1.57) * 0.009, 0.031, -0.008 + Math.sin(i * 1.57) * 0.009));
+    } else if (name === 'Legal') {
+      frame('team', 0.02, 0.38, 0.22, black, s * -0.06);
+      const brass = matte(0xc79a4b, 0.26, 1), paper = matte(0xe9e6dc, 0.85);
+      // The scales, dead level. He checks them every morning.
+      const scales = spot(-0.42, 0.36); put(scales, tube(0.055, 0.014, 0.062, 32), brass, 0, 0.007); put(scales, tube(0.006, 0.24, 0.009, 14), brass, 0, 0.13); put(scales, ball(0.013), brass, 0, 0.258); put(scales, tube(0.0045, 0.24, undefined, 10), brass, 0, 0.236, 0, 0, 0, Math.PI / 2);
+      for (const e of [-1, 1]) { for (const a of [-1, 1]) put(scales, tube(0.0014, 0.105, undefined, 6), brass, e * 0.118 + a * 0.02, 0.187, 0, 0, 0, a * 0.39); put(scales, new T.LatheGeometry([[0, 0], [0.024, 0.004], [0.042, 0.018], [0.04, 0.018], [0.022, 0.007], [0, 0.003]].map(([r, h]) => new T.Vector2(r, h)), 28), brass, e * 0.118, 0.122); }
+      const gavel = spot(0.32, 0.41, s * 0.5); put(gavel, tube(0.05, 0.018, 0.054, 32), wood, 0, 0.009); put(gavel, tube(0.024, 0.085, undefined, 24), wood, 0, 0.042, 0, 0, 0, Math.PI / 2); for (const e of [-1, 1]) put(gavel, tube(0.0252, 0.008, undefined, 24), brass, e * 0.03, 0.042, 0, 0, 0, Math.PI / 2); put(gavel, tube(0.0075, 0.17, 0.0095, 14), wood, 0, 0.034, 0.1, Math.PI / 2 + 0.1);
+      // Read twice, both piles. The small print goes in the smaller one.
+      const pile = spot(0.68, 0.38, 0.12); for (let i = 0; i < 9; i++) put(pile, block(0.15, 0.0055, 0.19, 0.001), i === 5 ? matte(0xc23b4a, 0.6) : paper, Math.sin(i * 5) * 0.004, 0.003 + i * 0.006, 0, 0, Math.sin(i * 3) * 0.06); put(pile, tube(0.004, 0.13, undefined, 10), black, 0.01, 0.06, 0, 0, 0.5, Math.PI / 2);
+      const spare = spot(-0.74, 0.4, -0.3); put(spare, tube(0.075, 0.006, undefined, 36), black, 0, 0.003); put(spare, tube(0.05, 0.075, 0.046, 32), black, 0, 0.042); put(spare, tube(0.0475, 0.014, undefined, 32), matte(0x3d414c, 0.3), 0, 0.014);
     } else {
       frame('atlases', -0.06, 0.4, 0.25, wood, s * -0.06); frame('team', -0.42, 0.38, 0.2, silver, s * -0.14);
       const sign = spot(0.86, 0.42, s * 0.1); put(sign, block(0.22, 0.085, 0.03, 0.006), wood, 0, 0.043, 0, -0.2); put(sign, cut(new T.PlaneGeometry(0.205, 0.075), 'plate'), material, 0, 0.0462, 0.0158, -0.2);

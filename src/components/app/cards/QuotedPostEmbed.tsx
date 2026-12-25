@@ -39,16 +39,9 @@ import type { DeHubNFT } from '@/lib/api/dehub/types';
 
 import { formatCount } from '@/lib/format-count';
 import { warmPostData } from '@/lib/post-warm';
-import { parseSoundtrackTag } from '@/lib/soundtrack';
+import { parseSoundtrackTag, stripSoundtrackTag } from '@/lib/soundtrack';
 import { useImageSoundtrack } from '@/hooks/use-image-soundtrack';
 import { SoundtrackControl } from './SoundtrackControl';
-
-/** Removes the post's song tag ([soundtrack:…]) so the quote shows the caption, not the tag. */
-function stripSoundtrackTag(text: string): string {
-  // The API cuts a quoted post's description short, often inside the tag's
-  // song link, so an unclosed tag at the end goes too.
-  return text.replace(/\[soundtrack:[^\]]*(?:\]|$)/g, '').trim();
-}
 
 /** Closes a song tag the API cut off, so the song can still be read from it. */
 function closeCutSoundtrackTag(text: string): string {

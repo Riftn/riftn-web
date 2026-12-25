@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { askConfirm, askText } from '@/lib/ask';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -223,7 +224,7 @@ export function BookmarkFoldersPanel() {
     } catch {
       // Clipboard access can be refused (no permission, insecure context);
       // the URL is still usable, so put it where the user can grab it.
-      window.prompt(t('bookmarks.playlist.copyLink'), url);
+      void askText(t('bookmarks.playlist.copyLink'), { value: url, readOnly: true, action: t('common.done') });
     }
   };
 
@@ -312,7 +313,7 @@ export function BookmarkFoldersPanel() {
             {folders.map((folder) => (
               <div
                 key={folder._id}
-                className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10"
+                className="flex items-center gap-3 rounded-[10px] px-2 py-2"
               >
                 <FolderOpen className="w-5 h-5 text-zinc-400 shrink-0" />
                 {renamingId === folder._id ? (
@@ -378,8 +379,8 @@ export function BookmarkFoldersPanel() {
                       <Pencil className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => {
-                        if (!confirm(_copy("copy.ee50e58f6326", { defaultValue: "Delete \"{{value1}}\"? The posts stay saved.", value1: folder.name }))) return;
+                      onClick={async () => {
+                        if (!(await askConfirm(_copy("copy.ee50e58f6326", { defaultValue: "Delete \"{{value1}}\"? The posts stay saved.", value1: folder.name }), { action: t('common.delete'), danger: true }))) return;
                         deleteFolder(folder._id);
                       }}
                       className="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10"

@@ -63,7 +63,7 @@ function DepinStatsStrip() {
         ['statStored', stats ? formatBytes(stats.totalStoredBytes) : null],
         ['statVerified', stats ? formatBytes(stats.totalVerifiedBytes) : null],
       ].map(([labelKey, value]) => (
-        <div key={labelKey} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+        <div key={labelKey} className="border-t border-white/10 pt-4">
           <p className="text-xs font-semibold text-zinc-500">{t(`depin.${labelKey}`)}</p>
           <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-white">
             {isLoading ? <Loader2 className="h-5 w-5 animate-spin text-zinc-500" /> : value ?? '—'}
@@ -161,7 +161,7 @@ function BecomeANodePanel() {
         <div>
           <div className="flex items-center justify-between gap-4">
             <h3 className="text-xl font-semibold text-white">{t('depin.yourNode')}</h3>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   node.status === 'online' ? 'bg-emerald-400' : 'bg-amber-400'
@@ -172,19 +172,19 @@ function BecomeANodePanel() {
           </div>
 
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <div className="border-t border-white/10 pt-3">
               <dt className="text-xs font-semibold text-zinc-500">
                 {t('depin.storedThisSession')}
               </dt>
               <dd className="mt-1 text-lg font-semibold text-white">{formatBytes(node.storedBytes)}</dd>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <div className="border-t border-white/10 pt-3">
               <dt className="text-xs font-semibold text-zinc-500">{t('depin.verifiedBytes')}</dt>
               <dd className="mt-1 text-lg font-semibold text-white">
                 {ledger(me ? formatBytes(me.verifiedBytes) : null)}
               </dd>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <div className="border-t border-white/10 pt-3">
               <dt className="text-xs font-semibold text-zinc-500">
                 {t('depin.totalStoredLedger')}
               </dt>
@@ -199,7 +199,7 @@ function BecomeANodePanel() {
                 ['tokensWaiting', me ? formatTokens(me.tokensWaiting ?? 0) : null],
               ] as const
             ).map(([key, value]) => (
-              <div key={key} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <div key={key} className="border-t border-white/10 pt-3">
                 <dt className="text-xs font-semibold text-zinc-500">{t(`depin.${key}`)}</dt>
                 <dd className="mt-1 text-lg font-semibold text-white">{ledger(value)}</dd>
               </div>
@@ -210,9 +210,9 @@ function BecomeANodePanel() {
             <h4 className="text-sm font-semibold text-white">{t('depin.payoutsTitle')}</h4>
             <p className="mt-1 text-xs leading-5 text-zinc-400">{t('depin.payoutsNote')}</p>
             {me?.payouts && me.payouts.length > 0 && (
-              <ul className="mt-3 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.03]">
+              <ul className="mt-3 divide-y divide-white/10">
                 {me.payouts.map((p) => (
-                  <li key={p.day} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <li key={p.day} className="flex items-center justify-between gap-3 py-3 text-sm">
                     <span className="text-zinc-300">{formatDay(p.day)}</span>
                     <span className="font-semibold text-emerald-400">+{formatTokens(p.tokens)}</span>
                   </li>
@@ -453,7 +453,7 @@ export default function DePinPage() {
 
           <section className="border-b border-white/10 bg-zinc-950">
             <div className="mx-auto grid max-w-7xl gap-5 px-4 py-8 sm:px-6 md:grid-cols-[auto_1fr] md:items-center md:gap-8 lg:px-8">
-              <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold text-white">
+              <div className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-white">
                 <Gauge aria-hidden="true" className="h-4 w-4" strokeWidth={1.8} />
                 {t('depin.earlyAccess')}
               </div>
@@ -511,7 +511,7 @@ export default function DePinPage() {
                   </div>
                 </Reveal>
 
-                <Reveal delay={0.08} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8 lg:col-span-5">
+                <Reveal delay={0.08} className="border-t border-white/10 pt-6 lg:col-span-5 lg:ps-5">
                   <HardDrive aria-hidden="true" className="h-7 w-7 text-white" strokeWidth={1.6} />
                   <h3 className="mt-8 text-2xl font-semibold tracking-[-0.03em]">{t('depin.host')}</h3>
                   <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
@@ -519,8 +519,7 @@ export default function DePinPage() {
                   </p>
                 </Reveal>
 
-                <Reveal delay={0.14} className="relative overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 p-6 sm:p-8 lg:col-span-5">
-                  <div className="pointer-events-none absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:32px_32px]" />
+                <Reveal delay={0.14} className="border-t border-white/10 pt-6 lg:col-span-5 lg:ps-5">
                   <div className="relative">
                     <Radio aria-hidden="true" className="h-7 w-7 text-white" strokeWidth={1.6} />
                     <h3 className="mt-8 text-2xl font-semibold tracking-[-0.03em]">{t('depin.deliver')}</h3>
@@ -542,7 +541,7 @@ export default function DePinPage() {
                 />
               </Reveal>
 
-              <Reveal delay={0.1} className="mt-14 rounded-2xl border border-white/10 bg-zinc-950 p-5 sm:p-8 lg:p-10">
+              <Reveal delay={0.1} className="mt-14">
                 <figure aria-label={t('depin.fallbackFigureAria')} className="grid gap-4 lg:grid-cols-[1fr_auto_1.35fr_auto_1fr] lg:items-center">
                   <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
                     <Server aria-hidden="true" className="h-6 w-6" strokeWidth={1.6} />
@@ -594,8 +593,8 @@ export default function DePinPage() {
                 </p>
               </Reveal>
 
-              <div className="grid gap-5">
-                <Reveal className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+              <div className="grid gap-10">
+                <Reveal className="border-t border-white/10 pt-6">
                   <ShieldCheck aria-hidden="true" className="h-7 w-7" strokeWidth={1.6} />
                   <h3 className="mt-7 text-xl font-semibold">{t('depin.protectedContent')}</h3>
                   <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
@@ -603,7 +602,7 @@ export default function DePinPage() {
                   </p>
                 </Reveal>
 
-                <Reveal delay={0.08} className="rounded-2xl border border-white/10 bg-zinc-900 p-6 sm:p-8">
+                <Reveal delay={0.08} className="border-t border-white/10 pt-6">
                   <Radio aria-hidden="true" className="h-7 w-7" strokeWidth={1.6} />
                   <h3 className="mt-7 text-xl font-semibold">{t('depin.publicContent')}</h3>
                   <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
@@ -611,10 +610,10 @@ export default function DePinPage() {
                   </p>
                 </Reveal>
 
-                <Reveal delay={0.14} className="rounded-2xl border border-white/10 bg-zinc-100 p-6 text-zinc-950 sm:p-8">
+                <Reveal delay={0.14} className="border-t border-white/10 pt-6">
                   <HardDrive aria-hidden="true" className="h-7 w-7" strokeWidth={1.6} />
                   <h3 className="mt-7 text-xl font-semibold">{t('depin.operatorControls')}</h3>
-                  <p className="mt-3 text-sm leading-6 text-[#52525b] sm:text-base">
+                  <p className="mt-3 text-sm leading-6 text-zinc-400 sm:text-base">
                     {t('depin.operatorControlsBody')}
                   </p>
                 </Reveal>
@@ -643,7 +642,7 @@ export default function DePinPage() {
                 ))}
               </div>
 
-              <Reveal delay={0.1} className="mt-12 rounded-2xl border border-white/10 bg-zinc-950 p-6 sm:p-8">
+              <Reveal delay={0.1} className="mt-12 border-t border-white/10 pt-6">
                 <p className="max-w-4xl text-base leading-7 text-zinc-300">
                   {t('depin.noFixedRate')}
                 </p>
@@ -663,9 +662,9 @@ export default function DePinPage() {
                 />
               </Reveal>
 
-              <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-14 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
                 {ROADMAP_KEYS.map((key) => (
-                  <Reveal key={key} className="rounded-2xl border border-white/10 bg-white/[0.035] p-6">
+                  <Reveal key={key} className="border-t border-white/10 pt-6">
                     <h3 className="text-lg font-semibold">{t(`depin.${key}`)}</h3>
                     <p className="mt-4 text-sm leading-6 text-zinc-400">{t(`depin.${key}Body`)}</p>
                   </Reveal>
@@ -680,17 +679,17 @@ export default function DePinPage() {
                 <h2 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl lg:text-5xl">{t('depin.faqHeading')}</h2>
               </Reveal>
 
-              <div className="mt-12 space-y-3">
+              <div className="mt-12 divide-y divide-white/10 border-y border-white/10">
                 {FAQ_KEYS.map((key) => {
                   const stem = `depin.faq${key[0].toUpperCase()}${key.slice(1)}`;
                   return (
                     <Reveal key={key}>
-                      <details className="group rounded-2xl border border-white/10 bg-zinc-950 open:border-white/20">
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-6 p-5 font-semibold marker:content-none sm:p-6">
+                      <details className="group">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-semibold marker:content-none">
                           {t(`${stem}Q`)}
                           <Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-zinc-500 transition-transform group-open:rotate-45" />
                         </summary>
-                        <p className="max-w-3xl px-5 pb-5 text-sm leading-6 text-zinc-400 sm:px-6 sm:pb-6 sm:text-base">
+                        <p className="max-w-3xl pb-5 text-sm leading-6 text-zinc-400 sm:text-base">
                           {t(`${stem}A`)}
                         </p>
                       </details>

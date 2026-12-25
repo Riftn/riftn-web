@@ -40,7 +40,7 @@ export function SceneStagePanel({ value, onChange, onFrame }: { value?: SceneSta
       const output=document.createElement('canvas');output.width=image.width;output.height=image.height;output.getContext('2d')!.putImageData(image,0,0);await onFrame(output.toDataURL('image/png'),live.current.signal);
     }catch{if(!live.current.signal.aborted)setError(true);}finally{if(!live.current.signal.aborted)setBusy(false);}
   };
-  return <details className="mt-3 rounded-xl border border-white/15 p-3"><summary>{text('title')}</summary>
+  return <details className="border-t border-white/10 py-2"><summary>{text('title')}</summary>
     <p className="my-2 text-xs opacity-70">{text('hint')}</p>
     <canvas ref={canvas} width={160} height={90} aria-label={text('preview')} className="w-full rounded-lg"/>
     {error&&<p role="alert">{text('error')}</p>}

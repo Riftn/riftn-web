@@ -351,7 +351,7 @@ export default function BookPublishPage() {
       {!editSlug || editing ? (
         <>
           {editing ? <h2 className="text-[13px] font-semibold text-zinc-400">{tx('bookText')}</h2> : null}
-          {row(tx('singleChapter'), toggle(singleChapter, setSingleChapter, tx('singleChapter')), tx('singleChapterHint'))}
+          {row(tx('singleChapter'), toggle(singleChapter, setSingleChapter, tx('singleChapter')))}
           <button
             type="button"
             onClick={() => fileRef.current?.click()}

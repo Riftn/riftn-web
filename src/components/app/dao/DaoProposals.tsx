@@ -36,6 +36,7 @@ import { DAO_PAYMENT_OPTIONS, daoPaymentRecipient, sendDaoOfferPayment } from '@
 import { shortAddress } from '@/lib/dao-treasury';
 import { CHAIN_CONFIGS } from '@/lib/contracts/dhb-token';
 import { isWalletLockedError } from '@/lib/contracts/aa-utils';
+import { toastTxError } from '@/lib/tx-error-toast';
 import { PersonName } from '@/components/app/person/PersonName';
 
 const money = { format: (value: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD' }).format(value) };
@@ -90,7 +91,7 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
     setCheer(taps => taps + 1);
     vote.mutate({ proposalId: proposal.id, voteType }, {
       onSuccess: (result) => toast.success(result.action === 'removed' ? i18n.t('dao.voteWithdrawn', { defaultValue: 'Vote withdrawn' }) : i18n.t('dao.voteRecorded', { defaultValue: 'Vote recorded' })),
-      onError: (error) => toast.error(error instanceof Error ? error.message : i18n.t('dao.voteFailed', { defaultValue: 'Could not record vote' })),
+      onError: (error) => toastTxError(error, error instanceof Error ? error.message : i18n.t('dao.voteFailed', { defaultValue: 'Could not record vote' })),
     });
   };
 
@@ -103,7 +104,7 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
   return (
     <article
       id={`dao-proposal-${proposal.id}`}
-      className={`rounded-2xl border p-4 sm:p-5 transition-colors ${focused ? 'border-white/35 bg-white/[0.07]' : 'border-white/10 bg-white/[0.03]'}`}
+      className={`py-4 transition-colors ${focused ? 'rounded-xl bg-white/[0.07] px-3' : ''}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -505,10 +506,9 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
           <div className="py-10 text-center">
             <ShoppingCart className="mx-auto h-6 w-6 text-zinc-600" />
             <p className="mt-2 text-sm text-zinc-400">{_copy("copy.1f5440e72187", { defaultValue: "No proposals yet" })}</p>
-            <p className="text-xs text-zinc-600">{_copy("copy.7d524ee72c64", { defaultValue: "Open the first buy offer or spending request." })}</p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="divide-y divide-white/10">
             {ordered.map((proposal) => (
               <ProposalCard
                 key={proposal.id}

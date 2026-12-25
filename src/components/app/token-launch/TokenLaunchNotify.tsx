@@ -114,7 +114,7 @@ export function TokenLaunchNotify({ className, compact }: { className?: string; 
         <>
           <p className="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-zinc-400">{t('tokenLaunch.riftStatus')}</p>
           {loading ? (
-            <Loader2 className="mx-auto mt-5 h-5 w-5 animate-spin text-zinc-500" />
+            <div aria-busy="true" className="mx-auto mt-5 h-[42px] max-w-xs animate-pulse rounded-[10px] bg-white/[0.06] motion-reduce:animate-none" />
           ) : accountEmail ? (
             <div className="mx-auto mt-5 flex max-w-xs flex-col gap-2">
               <KitButton onClick={() => void submit(true)} disabled={busy} className="w-full">

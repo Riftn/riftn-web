@@ -13,7 +13,7 @@ export function DataCellValueEditor({ address, value, rows, columns, onNavigate,
     setError(""); onNavigate(normalized);
   };
   const previous = adjacentDataCell(address, rows, columns, -1), next = adjacentDataCell(address, rows, columns, 1);
-  return <div className="space-y-2 rounded-lg border border-white/15 bg-white/[0.03] p-3">
+  return <div className="space-y-2 border-t border-white/10 py-3">
     <div className="flex flex-wrap items-center gap-2">
       <label className="text-xs text-white/65">{t("editor.dataCells.goTo", { defaultValue: "Go to cell" })}<input value={target} maxLength={3} onChange={event => { setTarget(event.target.value.toUpperCase()); setError(""); }} onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); event.stopPropagation(); move(); } }} className="ml-2 min-h-9 w-16 rounded-md border border-white/20 bg-transparent px-2 font-mono text-xs" /></label>
       <button type="button" onClick={move} className="min-h-9 rounded-md border border-white/20 px-3 text-xs text-white/75">{t("editor.dataCells.go", { defaultValue: "Go" })}</button>

@@ -125,7 +125,7 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
       <AppState
         icon="subscriptions"
         title={error ? _copy("copy.009f444f1657", { defaultValue: "Members could not load" }) : _copy("copy.7768be414be4", { defaultValue: "No members to show yet" })}
-        description={error ? _copy("copy.0f09e9f0e845", { defaultValue: "Try loading the member list again." }) : _copy("copy.04cd3d93501d", { defaultValue: "New members will appear here." })}
+        description={error ? _copy("copy.0f09e9f0e845", { defaultValue: "Try loading the member list again." }) : undefined}
         kind={error ? 'error' : 'empty'}
         size="section"
       />

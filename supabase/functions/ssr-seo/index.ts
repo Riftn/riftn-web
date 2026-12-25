@@ -266,6 +266,11 @@ function getVideoMimeType(url: string): string {
     }
 }
 
+/** An address inside a quoted attribute: it may not close the quote or open a tag. */
+function attr(url: string): string {
+    return url.replace(/["'<>]/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
 function generateMetaHTML(data: {
     title: string;
     description: string;
@@ -283,7 +288,9 @@ function generateMetaHTML(data: {
 }): string {
     const title = data.title.replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const description = data.description.replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const imageUrl = ensureAbsoluteUrl(data.image);
+    const pageUrl = attr(data.url);
+    const videoUrl = attr(data.videoUrl || "");
+    const imageUrl = attr(ensureAbsoluteUrl(data.image));
     // Use direct CDN URL for both og:image and twitter:image.
     // Proxied Supabase URLs lack image extensions → validators reject them, and CDN already serves correct Content-Type.
     const ogImageUrl = imageUrl;
@@ -302,8 +309,8 @@ function generateMetaHTML(data: {
         const videoMime = getVideoMimeType(data.videoUrl);
         videoTags = `
   <!-- Video OG Tags -->
-  <meta property="og:video" content="${data.videoUrl}">
-  <meta property="og:video:secure_url" content="${data.videoUrl}">
+  <meta property="og:video" content="${videoUrl}">
+  <meta property="og:video:secure_url" content="${videoUrl}">
   <meta property="og:video:type" content="${videoMime}">
   <meta property="og:video:width" content="1280">
   <meta property="og:video:height" content="720">`;
@@ -313,7 +320,7 @@ function generateMetaHTML(data: {
     let twitterVideoTags = "";
     if (isVideo && data.videoUrl) {
         twitterVideoTags = `
-  <meta name="twitter:player" content="${data.videoUrl}">
+  <meta name="twitter:player" content="${videoUrl}">
   <meta name="twitter:player:width" content="1280">
   <meta name="twitter:player:height" content="720">`;
     }
@@ -327,11 +334,11 @@ function generateMetaHTML(data: {
 
   <!-- SEO Meta Tags -->
   <meta name="description" content="${description}">
-  <link rel="canonical" href="${data.url}">
+  <link rel="canonical" href="${pageUrl}">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="${ogType}">
-  <meta property="og:url" content="${data.url}">
+  <meta property="og:url" content="${pageUrl}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${ogImageUrl}">
@@ -344,7 +351,7 @@ function generateMetaHTML(data: {
 
   <!-- Twitter -->
   <meta name="twitter:card" content="${twitterCard}">
-  <meta name="twitter:url" content="${data.url}">
+  <meta name="twitter:url" content="${pageUrl}">
   <meta name="twitter:title" content="${title}">
   <meta name="twitter:description" content="${description}">
   <meta name="twitter:image" content="${twitterImageUrl}">
@@ -353,15 +360,15 @@ function generateMetaHTML(data: {
 
   ${!data.isBot
             ? `
-  <meta http-equiv="refresh" content="0; url=${data.url}">
-  <script>window.location.href = '${data.url}';</script>
+  <meta http-equiv="refresh" content="0; url=${pageUrl}">
+  <script>window.location.href = ${JSON.stringify(data.url).replace(/</g, '\\u003c')};</script>
   `
             : ""
         }
 
   ${data.jsonLd ? `
   <!-- JSON-LD Structured Data -->
-  <script type="application/ld+json">${JSON.stringify(data.jsonLd)}</script>
+  <script type="application/ld+json">${JSON.stringify(data.jsonLd).replace(/</g, '\\u003c')}</script>
   ` : ""}
 </head>
 <body style="font-family: sans-serif; background: black; color: white; display: flex; align-items: flex-start; justify-content: center; min-height: 100vh; margin: 0; padding: 40px 20px;">
@@ -370,7 +377,7 @@ function generateMetaHTML(data: {
     <p>${description}</p>
     <img src="${imageUrl}" style="max-width: 100%; border-radius: 12px; margin-top: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);" alt="${title}" />
     ${data.bodyContent ? `<div style="margin-top: 32px; text-align: left; line-height: 1.65; font-size: 15px; color: #ddd;">${data.bodyContent}</div>` : ""}
-    <p style="margin-top: 30px;"><a href="${appUrl(data.url)}" style="color: #00ff00; text-decoration: none; font-weight: bold; border: 1px solid #00ff00; padding: 10px 20px; border-radius: 5px;">View on Riftn</a></p>
+    <p style="margin-top: 30px;"><a href="${attr(appUrl(data.url))}" style="color: #00ff00; text-decoration: none; font-weight: bold; border: 1px solid #00ff00; padding: 10px 20px; border-radius: 5px;">View on Riftn</a></p>
     <nav style="margin-top: 20px; font-size: 14px;">
       <a href="${APP_URL}/app/explore" style="color: #aaa; margin: 0 8px;">Explore</a>
       <a href="${APP_URL}/app/stages" style="color: #aaa; margin: 0 8px;">Stages</a>
@@ -382,7 +389,6 @@ function generateMetaHTML(data: {
       <a href="${APP_URL}/app/features" style="color: #aaa; margin: 0 8px;">Features</a>
       <a href="${APP_URL}/app/top-100" style="color: #aaa; margin: 0 8px;">Top 100 Cryptos</a>
       <a href="${APP_URL}/app/glossary" style="color: #aaa; margin: 0 8px;">Glossary</a>
-      <a href="${APP_URL}/app/bridge" style="color: #aaa; margin: 0 8px;">Bridge</a>
       <a href="${APP_URL}/app/agents" style="color: #aaa; margin: 0 8px;">AI Agents</a>
       <a href="${APP_URL}/app/assistant" style="color: #aaa; margin: 0 8px;">AI Assistant</a>
       <a href="${APP_URL}/app/buy" style="color: #aaa; margin: 0 8px;">Buy Crypto</a>
@@ -870,11 +876,6 @@ serve(async (req) => {
                 title: "Riftn Glossary: Web3 & DeFi Terms",
                 description: "Plain-English definitions for Web3, DeFi and Riftn-specific terms.",
                 body: `<h2>Plain-English Web3 glossary</h2><p>The Riftn Glossary explains the terms you'll encounter across the decentralized creator network, from wallet, gas and staking, to bridges, escrow, tipping and the tokens token itself. Written for creators, not for engineers.</p>`,
-            },
-            "bridge": {
-                title: "Riftn Bridge: Move DHB Cross-Chain",
-                description: "Bridge DHB between BNB Chain and Base securely from inside Riftn.",
-                body: `<h2>Cross-chain DHB, one click</h2><p>The Riftn Bridge moves DHB tokens between BNB Chain and Base through the platform wallet. Balances are rounded down to two decimals to match the on-chain settlement, and every transfer is verified via Alchemy before your balance updates.</p>`,
             },
             "agents": {
                 title: "Riftn Agents: AI Assistants for Creators",

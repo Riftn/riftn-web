@@ -2,6 +2,7 @@ import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { useHoldFeedPlace } from '@/hooks/use-hold-feed-place';
 import { estimatePhoneRow, isPhoneFeed } from '@/lib/feed-row-estimate';
 import { topicLabel } from '@/lib/topic-label';
 import { ImmersiveCategoryRow } from '@/components/app/navigation/ImmersiveCategoryRow';
@@ -756,6 +757,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
   // Check if any client-side filters are active
   const hasActiveFilters = selectedDuration.label !== 'Any' || selectedUploadDate.value !== 'all' || contentFilters.ppv || contentFilters.w2e || contentFilters.locked;
 
+  const holdPlace = useHoldFeedPlace();
   const loaderRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 100 });
 
   // Reset client-side filters to defaults
@@ -768,7 +770,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
     <AppState
       icon={isError ? 'notifications' : 'videos'}
       title={isError ? _translateCopy("copy.7824c7c065f6", { defaultValue: "Videos could not load" }) : _translateCopy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })}
-      description={isError ? _translateCopy("copy.65998993506d", { defaultValue: "Try loading the video feed again." }) : _translateCopy("copy.906275cbc53f", { defaultValue: "Video posts will appear here." })}
+      description={isError ? _translateCopy("copy.65998993506d", { defaultValue: "Try loading the video feed again." }) : undefined}
       kind={isError ? 'error' : 'empty'}
       size="page"
       primaryAction={isError ? { get label() { return _translateCopy("copy.d8b8392e2c54", { defaultValue: "Try again" }); }, onClick: () => refetch(), icon: <RefreshCw /> } : undefined}
@@ -898,6 +900,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
       ) : (
         <div key={`${selectedSort.value}-${selectedUploadDate.value}`}>
           <div
+            ref={holdPlace}
             // List view: one video a row on phones, up to four on desktop (feed-view.css).
             data-feed-view-list-grid={viewMode === 'list' ? '' : undefined}
             style={viewMode === 'list' ? { gridTemplateColumns: `repeat(${listCols}, minmax(0, 1fr))` } : undefined}

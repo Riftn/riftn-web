@@ -57,6 +57,14 @@ describe('windowed feed cards', () => {
     expect(slot.style.height).toBe('');
   });
 
+  it('leaves at the height the card has now, not the one it had when it left the screen', () => {
+    render(<WindowedFeedItem eager estimatedHeight={520} data-testid="slot"><span>Card</span></WindowedFeedItem>);
+    const slot = screen.getByTestId('slot');
+    act(() => resize([{ target: slot, borderBoxSize: [{ blockSize: 663 }] } as unknown as ResizeObserverEntry], {} as ResizeObserver));
+    visibility(slot, false, 642);
+    expect(slot.style.height).toBe('663px');
+  });
+
   it('shows the loading shape until the card is drawn, and draws it on reaching the screen', () => {
     render(<WindowedFeedItem estimatedHeight={520} bones={<i data-testid="bones" />} data-testid="slot"><span>Card</span></WindowedFeedItem>);
     const slot = screen.getByTestId('slot');

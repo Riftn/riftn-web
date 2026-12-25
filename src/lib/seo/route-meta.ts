@@ -39,7 +39,7 @@ export const BARE_CANONICAL_KEYS: ReadonlySet<string> = new Set([
   'feedback',
   'build', 'pricing', 'depin', 'creator', 'editor', 'feedbuilder', 'work',
   'affiliate', 'premium', 'governance', 'leaderboard', 'top-100', 'dao',
-  'music', 'radio', 'tv', 'bridge', 'agents', 'assistant', 'creators', 'jobs',
+  'music', 'radio', 'tv', 'agents', 'assistant', 'creators', 'jobs',
   'usernames', 'nfts', 'arcade', 'accounts', 'converter', 'events', 'launchpad', 'stats',
   'migrate-youtube', 'stores', 'fractions', 'superpowers', 'glossary', 'ads', 'buy',
   // MARKETING_PAGES not already listed

@@ -18,6 +18,7 @@ import { gifPacksPost } from './posts/gifPacksPost';
 import { whoOwnsYourPostsPost } from './posts/whoOwnsYourPostsPost';
 import { socialMediaProtocolPost } from './posts/socialMediaProtocolPost';
 import { firstUserOwnedSocialNetworkPost } from './posts/firstUserOwnedSocialNetworkPost';
+import { firstUserBuiltSocialNetworkPost } from './posts/firstUserBuiltSocialNetworkPost';
 import { githubTrendingDecember2026Post } from './posts/githubTrendingDecember2026Post';
 import { mostActiveCryptoDecember2026Post } from './posts/mostActiveCryptoDecember2026Post';
 import { openSourceMostCommits2026Post } from './posts/openSourceMostCommits2026Post';
@@ -1358,6 +1359,7 @@ export const newPosts: BlogPostType[] = [
   ...creatorComparisonGuides,
   ...illustratedCreatorGuides,
   ...creatorDecisionGuides,
+  firstUserBuiltSocialNetworkPost,
   firstUserOwnedSocialNetworkPost,
   blockchainsMostCommits2026Post,
   openSourceMostCommits2026Post,
