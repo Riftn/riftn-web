@@ -261,13 +261,14 @@ export function ProfileHoverCard({
                   <span className="font-semibold text-white text-sm truncate max-w-[180px] leading-tight">
                     {profile.displayName || profile.username || _copy("copy.b764cdc0eab7", { defaultValue: "Unknown" })}
                   </span>
-                  <BadgeIcon
-                    artworkSize={profile.verified ? VERIFIED_BADGE_SIZE : undefined}
-                    badgeBalance={profile.badgeBalance}
-                    username={profile.username || ''}
-                    className="w-[1em] h-[1em]"
-                  />
-                  <PremiumMark address={profile.address} size={16} />
+                  <PremiumMark address={profile.address} size={16}>
+                    <BadgeIcon
+                      artworkSize={profile.verified ? VERIFIED_BADGE_SIZE : undefined}
+                      badgeBalance={profile.badgeBalance}
+                      username={profile.username || ''}
+                      className="w-[1em] h-[1em]"
+                    />
+                  </PremiumMark>
                 </span>
                 {profile.verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
                 <NewMemberChip address={profile.address} className="ml-1" />

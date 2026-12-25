@@ -208,8 +208,9 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 min-w-0">
           <span className="truncate text-sm font-semibold text-white">{nameOf(u)}</span>
-          <BadgeIcon badgeBalance={(u as Loose).badgeBalance as number | undefined} badgeLock={(u as Loose).badgeLock as BadgeLockProp} username={u.username || nameOf(u)} className="w-[1em] h-[1em] shrink-0" />
-          <PremiumMark address={addrOf(u)} size={15} />
+          <PremiumMark address={addrOf(u)} size={15}>
+            <BadgeIcon badgeBalance={(u as Loose).badgeBalance as number | undefined} badgeLock={(u as Loose).badgeLock as BadgeLockProp} username={u.username || nameOf(u)} className="w-[1em] h-[1em] shrink-0" />
+          </PremiumMark>
         </span>
         <span className="block truncate text-xs text-zinc-500">{subline(u)}</span>
       </span>

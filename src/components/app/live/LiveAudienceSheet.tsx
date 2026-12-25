@@ -89,10 +89,11 @@ function Row({ account, meta, right, large, onOpen }: RowProps) {
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-baseline gap-1 text-[14px] font-bold" data-live-audience-ink>
           <span className="truncate">{name}</span>
-          {!account.hideBadgeAndBalance ? (
-            <BadgeIcon badgeBalance={account.badgeBalance} username={account.username} className="h-[11px] w-[11px] shrink-0" />
-          ) : null}
-          <PremiumMark address={account.address} size={15} />
+          <PremiumMark address={account.address} size={15}>
+            {!account.hideBadgeAndBalance ? (
+              <BadgeIcon badgeBalance={account.badgeBalance} username={account.username} className="h-[11px] w-[11px] shrink-0" />
+            ) : null}
+          </PremiumMark>
         </span>
         <span className="flex items-center gap-1 text-[12px]" data-live-audience-muted>{meta}</span>
       </span>

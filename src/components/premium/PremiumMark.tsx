@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState, type SVGProps, type SyntheticEvent } from 'react';
+import { lazy, Suspense, useRef, useState, type ReactNode, type SVGProps, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIsPremium } from '@/hooks/use-premium-status';
 import { cn } from '@/lib/utils';
@@ -15,14 +15,17 @@ export function PremiumTick(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** The blue tick beside a Premium member's name; a tap says what it is. Draws nothing for everyone else. */
-export function PremiumMark({ address, size = 16, className }: { address?: string | null; size?: number; className?: string }) {
+/**
+ * The blue tick beside a paying member's name; a tap says what it is. Wraps the
+ * animal badge, which shows for everyone else: a name carries one or the other.
+ */
+export function PremiumMark({ address, size = 16, className, children }: { address?: string | null; size?: number; className?: string; children?: ReactNode }) {
   const { t } = useTranslation();
   const premium = useIsPremium(address);
   const anchor = useRef<HTMLSpanElement>(null);
   // The note only mounts once the tick has been tapped: a chat draws hundreds of these.
   const [open, setOpen] = useState<boolean | null>(null);
-  if (!premium) return null;
+  if (!premium) return <>{children}</>;
   const label = t('premiumPlan.member', 'Premium member');
   // Most names sit inside a row or link of their own, which must not open too.
   const toggle = (event: SyntheticEvent) => {

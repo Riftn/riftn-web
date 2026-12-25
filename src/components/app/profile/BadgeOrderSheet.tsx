@@ -14,6 +14,8 @@
  * @module components/app/profile/BadgeOrderSheet
  */
 
+import { useIsPremium } from '@/hooks/use-premium-status';
+import { PremiumTick } from '@/components/premium/PremiumMark';
 import { useCallback, useContext, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -123,16 +125,17 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
   const early = useEarlySupporter(address, username ?? null, open && earlyOpen).data;
   const museum = useMilestones(open ? address : undefined).data;
   const category = categoryBadgeFor(customs);
+  const tick = useIsPremium(address);
   const has = useCallback((id: NameBadgeId): boolean => {
     if (preview) return true;
     switch (id) {
-      case 'nft': return !!badgeUrl;
+      case 'nft': return !!badgeUrl || tick;
       case 'streamer': return !!(streamer && streamer.totalStreams > 0 && streamerCard);
       case 'early': return earlyOpen && !!early && early.shipped >= 1 && showEarlySupporterBadge(customs, !!museum && !museum.hidden);
       case 'category': return !!category;
       default: return false;
     }
-  }, [preview, badgeUrl, streamer, streamerCard, earlyOpen, early, customs, museum, category]);
+  }, [preview, badgeUrl, tick, streamer, streamerCard, earlyOpen, early, customs, museum, category]);
 
   const ids = useMemo(() => layoutToList(layout, has), [layout, has]);
   const onCommit = useCallback((next: string[]) => setLayout((prev) => listToLayout(next, prev)), []);
@@ -161,7 +164,7 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
 
   const art = (id: NameBadgeId): ReactNode => {
     switch (id) {
-      case 'nft': return <BadgeIcon src={badgeUrl ?? null} artworkSize={`${ART}px`} />;
+      case 'nft': return tick ? <PremiumTick style={{ width: ART, height: ART }} /> : <BadgeIcon src={badgeUrl ?? null} artworkSize={`${ART}px`} />;
       case 'streamer': {
         const id = (streamerCard?.id ?? (preview ? 'crowd' : null)) as StreamerBadgeId | null;
         return id ? <StreamerArt id={id} size={ART} /> : null;
@@ -173,7 +176,7 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
   };
   const label = (id: NameBadgeId): string => {
     switch (id) {
-      case 'nft': return t('badgeOrder.nft', 'Holder badge');
+      case 'nft': return tick ? t('premium.markLabel', 'Blue tick') : t('badgeOrder.nft', 'Holder badge');
       case 'streamer': return streamerCard ? t(`live.progress.card.${streamerCard.id}.name`, t('badgeOrder.streamer', 'Streamer badge')) : t('badgeOrder.streamer', 'Streamer badge');
       case 'early': return t('badgeOrder.early', 'Early supporter');
       case 'category': return category ? t(category.labelKey) : t('badgeOrder.category', 'Creator or business');

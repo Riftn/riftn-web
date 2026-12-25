@@ -190,8 +190,9 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
                           </div>
                           {hasBadge && (
                             <div className="flex items-center gap-1 shrink-0">
-                              <BadgeIcon badgeBalance={person.badgeBalance} username={person.username} className="w-[1em] h-[1em]" />
-                              <PremiumMark address={person.address} size={15} />
+                              <PremiumMark address={person.address} size={15}>
+                                <BadgeIcon badgeBalance={person.badgeBalance} username={person.username} className="w-[1em] h-[1em]" />
+                              </PremiumMark>
                               <span className="font-mono text-xs text-white/60">{formatEngagementWeight(weight)}</span>
                             </div>
                           )}

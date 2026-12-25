@@ -11,6 +11,12 @@ describe('PremiumMark', () => {
     expect(container.innerHTML).toBe('');
   });
 
+  it('shows the animal badge unless the tick replaces it', () => {
+    render(<><PremiumMark address="0xother"><i>animal</i></PremiumMark><PremiumMark address="0xpaid"><i>hidden</i></PremiumMark></>);
+    expect(screen.queryByText('animal')).not.toBeNull();
+    expect(screen.queryByText('hidden')).toBeNull();
+  });
+
   it('explains itself on a tap without opening the row it sits in', async () => {
     const openRow = vi.fn();
     render(<MemoryRouter><div onClick={openRow}><PremiumMark address="0xpaid" /></div></MemoryRouter>);

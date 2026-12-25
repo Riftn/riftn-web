@@ -11695,6 +11695,7 @@
     "moreDestinations": "Plus d'endroits où commencer"
   },
   "premiumPlan": {
+    "nameBadge": "Badge à côté de votre nom",
     "member": "Membre Premium",
     "tickAbout": "La coche bleue est incluse avec Riftn Premium.",
     "tickMore": "Voir ce que Premium inclut",
@@ -11738,7 +11739,7 @@
     "familyHas": "Tout Extra, pour toi et jusqu'à 5 personnes que tu ajoutes.",
     "xlHas": "Tout Extra, pour toi et jusqu'à 20 personnes que tu ajoutes, avec plus de boosts et d'IA pour toi.",
     "xlFor": "Pour les studios, les équipes et ceux qui publient beaucoup.",
-    "stakeText": "Les 7 premiers niveaux de staking ont Riftn Extra gratuit, les 4 premiers Family et les 2 premiers Extra Large. Les Tokens IA mensuels sont réservés aux plans payants.",
+    "stakeText": "Les 7 premiers niveaux de staking ont Riftn Extra gratuit, les 4 premiers Family et les 2 premiers Extra Large. La coche bleue et les Tokens IA mensuels sont réservés aux plans payants.",
     "readyText": "Payé avec ton solde de Tokens. Annule quand tu veux.",
     "lookingForTokens": "Besoin de Tokens pour l'IA seulement ?",
     "seeTokens": "Voir les prix de l'IA",

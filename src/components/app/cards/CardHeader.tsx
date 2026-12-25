@@ -256,8 +256,9 @@ export function CardHeader({
           >
             <span className="font-semibold text-white truncate min-w-0 leading-5">{username}</span>
           </button>
-          <BadgeIcon cardTarget artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} className="w-[1em] h-[1em]" />
-          <PremiumMark address={creatorId} />
+          <PremiumMark address={creatorId}>
+            <BadgeIcon cardTarget artworkSize={verified ? VERIFIED_BADGE_SIZE : undefined} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} className="w-[1em] h-[1em]" />
+          </PremiumMark>
           <NewMemberChip address={creatorId} className="shrink-0 ml-0.5" />
           {verified && <CheckCircle size={VERIFIED_BADGE_SIZE} viewBox="1 1 22 22" className="text-white shrink-0 self-center" />}
           <CoAuthorNames users={coAuthors} />

@@ -215,8 +215,9 @@ export function WhoToFollow() {
             <div className="flex-1 min-w-0 overflow-hidden">
               <span className="inline-flex items-baseline gap-1 shrink min-w-0 max-w-full">
                 <span className="font-semibold text-white text-sm truncate">{getDisplayName(user)}</span>
-                <BadgeIcon badgeBalance={user.hideBadgeAndBalance ? 0 : user.badgeBalance} username={user.username} className="w-[1em] h-[1em]" />
-                <PremiumMark address={user.address} size={14} />
+                <PremiumMark address={user.address} size={14}>
+                  <BadgeIcon badgeBalance={user.hideBadgeAndBalance ? 0 : user.badgeBalance} username={user.username} className="w-[1em] h-[1em]" />
+                </PremiumMark>
               </span>
             </div>
             <button
