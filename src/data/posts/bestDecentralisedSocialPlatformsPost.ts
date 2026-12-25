@@ -3,284 +3,145 @@ import { BlogPost as BlogPostType } from '@/types/blog';
 export const bestDecentralisedSocialPlatformsPost: BlogPostType = {
   id: 'best-decentralised-social-platforms-2026',
   slug: 'best-decentralised-social-media-platforms-2026',
-  title: 'Best Decentralised Social Media Platforms 2026: Riftn vs Bluesky, Farcaster, Lens & Mastodon',
+  title: 'Best Decentralized Social Media Platforms in 2026, Compared',
   seoTitle: 'Best Decentralized Social Media Platforms 2026 | Riftn',
-  seoDescription: 'The best decentralized social media platforms of 2026 compared: Bluesky, Mastodon, Farcaster, Lens and Riftn. Which network actually pays creators, and who decides what gets taken down?',
-  excerpt: 'An honest comparison of the best decentralised social media platforms in 2026, Bluesky, Mastodon, Farcaster, Lens and Riftn, judged on two things most guides skip: how a creator actually gets paid, and who decides what comes down.',
-  content: `## Quick verdict for creators
+  seoDescription: 'Bluesky, Mastodon, Nostr, Farcaster, Lens and Riftn compared: who runs each one, how decentralized it really is, and whether you can get paid there.',
+  excerpt: 'Bluesky, Mastodon, Nostr, Farcaster, Lens and Riftn, compared on who runs them, how decentralized they really are, how you leave and whether you can get paid.',
+  content: `> **Short answer:** Bluesky has the biggest audience. Mastodon has no single company in charge. Nostr is the hardest to ban you from. Riftn is the one built for video, live shows and getting paid by fans. None of them is fully decentralized, and the numbers below show how far each one gets.
 
-| What you want to do | Where to start | Why |
-| --- | --- | --- |
-| Host a live show and take tips tonight | Riftn | Video, chat and payments work together. You can sign up free without connecting a wallet |
-| Build a custom social app | Lens or Farcaster | Your developers can design the audience experience and checkout |
-| Run a community server | Mastodon | Your team sets the local rules |
+Riftn publishes this guide and is one of the platforms in it, so our weak spots sit in the same table as everyone else's. We checked every figure on 25 December 2026 and linked the sources.
 
-**What does the host keep?** On a 100-unit tip, the host keeps 90 at the standard tier and 99 at Megalodon, before other costs. A host who refers a new viewer can also earn a [referral reward](/docs/dapps) on qualifying activity. The reward does not change the tip split.
+## Decentralized social media platforms compared
 
-## How Mastodon and Bluesky followers can support a Riftn creator
+| Platform | Best for | Who runs it | Size | Can you get paid there? |
+| --- | --- | --- | --- | --- |
+| Riftn | Video, live shows, earning from fans | One team runs the servers. The web and phone app code is public | The smallest audience here | Yes. Tips, subscriptions and paid posts, for a 10% fee, or 1% with the top badge |
+| Bluesky | A familiar feed like the old Twitter | Bluesky Social, a US company | About 46 million accounts | Not yet. It announced payments in October |
+| Mastodon | A calm timeline with no adverts | 7,009 separate servers | 10.3 million accounts, 711,081 active in a month | Nothing built in |
+| Nostr | An account nobody can close | Nobody. It is a protocol with many apps | No reliable count | Bitcoin tips, called zaps |
+| Farcaster | Crypto talk and mini apps | Network School, since October 2026 | No current public count | Crypto tips |
+| Lens | Developers building a social app | Mask Network, since January 2026 | No current public count | Depends on the app you use |
 
-1. **On Mastodon**, paste the fediverse address shown on the creator’s public Riftn profile into search. Open the result and choose Follow to receive public posts through ActivityPub.
-2. **On Bluesky**, open the creator’s shared show link. Follow the host on Riftn for future dates. A Bluesky follow stays on Bluesky.
-3. **On Riftn**, sign in and open the show to tip, the creator’s profile to subscribe or a pay-per-view post to buy that release, where offered. Check the amount before confirming. A public follow carries no paid access.
+Sources: [Mastodon's own statistics](https://api.joinmastodon.org/statistics), [TechCrunch on Bluesky's audience](https://techcrunch.com/2026/08/11/blueskys-active-user-base-is-shrinking-as-its-focus-expands-beyond-the-app/), [BskyCheck on Bluesky payments](https://bskycheck.com/bluesky-payments.php), and The Block on [Farcaster](https://www.theblock.co/news/ecosystems/2026-10-15-network-school-acquires-farcaster-from-neynar-418720) and [Lens](https://www.theblock.co/post/386293).
 
-[Compare the timelines](/guides/social-networks-with-chronological-feeds-2026) before deciding where to post the next reminder.
+## How decentralized is each one really?
 
-Riftn publishes this comparison and is one of the platforms reviewed. Before moving an audience, check three things: what follows you when you change providers, who can moderate your posts, and how a reader can pay you. A portable identity, a portable follower list and a portable paid subscription are three different promises.
+Almost every platform here calls itself decentralized. Three questions show you what the word is worth.
 
-## Ranked for a creator hosting a weekly live show
+### Who holds the accounts?
 
-This order prioritises hosting and chat in one app, then getting an existing audience to the show, then custom development. A community choosing its own server would put Mastodon higher.
+A network with thousands of servers can still keep nearly everyone on one of them. The tracker [Are We Decentralized Yet](https://arewedecentralizedyet.online/) measures this every day. On 25 December 2026 it showed:
 
-| Rank | Platform | Best fit | Main trade-off |
-| --- | --- | --- | --- |
-| 1 | Riftn | Broadcast, chat and tips together | Fees depend on badge tier |
-| 2 | Bluesky | Bring followers to a Twitch or Streamplace broadcast | Viewers open a separate service |
-| 3 | Farcaster | Interactive experiences inside a cast | Custom workflows may need development |
-| 4 | Mastodon | A community with its own server rules | Arrange separate video hosting |
-| 5 | Lens | Build custom membership and feed rules | Requires an app with those rules |
+- **Bluesky's network:** 99.08% of accounts sat on servers run by Bluesky itself. Everyone else's servers shared less than 1%.
+- **The fediverse** (Mastodon, Pixelfed and others): the biggest host held 19.47% of accounts. The rest were spread across more than 28,000 servers.
 
-Check [Bluesky’s Live Now announcement](https://bsky.social/about/blog/01-26-2026-whats-next-at-bluesky), [Farcaster for a weekly show](/guides/riftn-vs-farcaster-decentralized-social-platform-comparison) and [Lens for DAO membership](/guides/riftn-vs-lens-protocol-dao-token-gated-content). If control over relay choice comes first, [compare Nostr](/guides/riftn-vs-nostr-censorship-resistance-token-incentives).
+On Riftn, our own team runs the servers, so our figure is 100%. Nostr, Farcaster and Lens store accounts as keys or blockchain records, so this measure doesn't fit them.
 
-## What "decentralised social media" actually means in 2026
+### Can you leave and take your followers?
 
-Before the rankings, a quick definition, because the label gets stretched. A genuinely decentralised social network removes the single point of control that defines platforms like Instagram, X and TikTok. In practice that shows up in four ways:
+- **Bluesky:** yes. You can [move your account to another host](https://github.com/bluesky-social/pds/blob/main/ACCOUNT_MIGRATION.md) and keep your followers and posts.
+- **Mastodon:** mostly. Your followers move with you to a new server, but your old posts stay behind.
+- **Nostr:** yes. Your account is a key, and it opens in any Nostr app.
+- **Farcaster and Lens:** partly. Your identity sits on a blockchain, so it can open in another app. You still need an app worth moving to.
+- **Riftn:** partly. Your wallet and anything you mint belong to you, and people on Mastodon can follow you at @you@riftn.com. You can't move your whole account to another host yet.
 
-- **Ownership of identity and audience.** Your account, your followers and your content are not held hostage by one company that can delete or shadow-ban them at will.
-- **Open protocols or open source.** The rules of the network are inspectable and, ideally, forkable, anyone can build a client or run a server.
-- **Transparent distribution.** Reach is determined by a published, chronological or community-driven system rather than a black-box engagement algorithm.
-- **Moderation you can see and appeal.** Someone still has to take down the illegal and the abusive. The question is whether that power sits with an unnamed trust-and-safety team, or with a process you can inspect, vote in, and appeal to.
+### Who can sell it or change the rules?
 
-Most platforms nail one or two. Several are decentralised in architecture but still behave like a walled garden in practice, the protocol is open, the client everyone actually uses is not. And a smaller group adds a fifth pillar, **native creator monetisation**, where the network is designed so that attention flows value back to the people who make the content.
+2026 made this one easy to judge. Neynar bought Farcaster in January and sold it to Network School in October. Its users must now accept a "social smart contract" with the new owner's rules, or keep read-only access. Lens passed to Mask Network in January. A decentralized protocol can still have one owner, and that owner can change overnight.
 
-That last pillar is where the field thins out dramatically. Pillar four thins it out even further: almost nobody has built moderation into the economics of the network rather than bolting a moderation department onto the side of it. Those two gaps are where Riftn, the decentralised social network, concentrates.
+Nobody can sell Nostr or the fediverse. That is their strongest card.
 
-## First, the honest part: what went wrong for everyone else
+## Riftn: best for video, live shows and getting paid
 
-It is worth studying the failures before the features, because 2026 was a brutal year for Web3 social and the lessons are specific.
+Riftn puts posts, video, shorts, live streams, music, stages, communities, encrypted messages and games in one app. You sign up with Google, Apple, email or a phone number, and it makes a wallet for you.
 
-**Farcaster raised the most and sold anyway.** Farcaster's parent, Merkle Manufactory, raised around US$150 million from Paradigm and a16z at a reported US$1 billion valuation. In January 2026 the infrastructure company Neynar [acquired the protocol outright](https://neynar.com/blog/neynar-is-acquiring-farcaster), co-founders Dan Romero and Varun Srinivasan [stepped back from day-to-day development](https://www.coindesk.com/business/2026/01/21/farcaster-founders-step-back-as-neynar-acquires-struggling-crypto-social-app), and Merkle moved to return the full US$180 million it had raised to investors. Seven months later, Neynar itself was [publicly looking for a new operator](https://crypto.news/farcaster-seeks-new-operator-seven-months-after-sale/) for Farcaster and Clanker. The revenue line explains why: roughly US$35.4 million of gross protocol revenue in the first quarter of 2026, against roughly US$377,000 between 1 July and 17 August. That is not a dip, it is a floor falling out.
+- **Good at:** earning from a small audience. Fans can tip, subscribe or pay for a single post. You keep 90%, or 99% with the top badge.
+- **Good at:** listening. Any user can [prompt a feature](https://riftn.com/build). If it isn't made a default, it goes under settings.
+- **Watch out for:** size. Fewer people use Riftn than Bluesky or Mastodon, so bring your audience with you. Our server code isn't public, and our $RIFT token isn't on a blockchain yet.
 
-**Farcaster also asked for a bank card at the door.** For most of its growth period you could not simply sign up. The dominant client charged around US$5 as an in-app purchase through Apple or Google, or wanted a US phone number, or an existing user paying about US$3 for your invite, [a deliberate anti-bot design](https://techcrunch.com/2024/02/06/farcaster-decentralized-social-network-mass-adoption/), and a payment method standing between you and a "permissionless" network. Free registration arrived later, after the growth curve had already been shaped by it.
+Read [how Riftn became user-owned](/guides/first-user-owned-social-network).
 
-**And it still moderated like a Web2 company.** The protocol was open; the app almost everyone used was one company's product, with one company's moderation policy applied from one company's head office. "Sufficiently decentralised" identity does not help you when the client with the users decides your post does not belong there. That pattern repeats across this entire category.
+## Bluesky: best for a big audience and an easy start
 
-**Lens changed hands in the same month.** Lens Protocol, the purest "you own your social graph" design in the space, was [taken over by Mask Network in January 2026](https://www.theblock.co/post/386293/mask-network-takes-over-lens-protocol-with-goal-to-build-products-people-actually-use), with a stated goal of building "products people actually use". Its onboarding had already collapsed from tens of thousands of new profiles a day at the 2024 peak to roughly a hundred and fifty, with daily actives falling from around forty-two thousand to single-digit thousands.
+Bluesky looks and feels like the old Twitter, and it is where most people who leave X end up. You can pick custom feeds and add moderation services made by other people.
 
-**Bluesky grew the audience and skipped the business model.** Tens of millions of accounts, and as of 2026 still no creator fund, no ad-revenue share, no native tipping and no shipped subscriptions. The company has been explicit that advertising is "not what we believe in". That is a coherent position, it just means every Bluesky creator monetises somewhere else, on Patreon or a newsletter or a brand deal, which is precisely the dependency they left Big Tech to escape.
+- **Good at:** news, politics, journalism and quick conversation.
+- **Watch out for:** a shrinking crowd. Similarweb counted 10.4 million monthly users on phones in June 2026, down 27% in a year.
+- **Watch out for:** money. You can link to Patreon or Ko-fi, but you can't charge inside the app.
 
-**Mastodon never tried, on principle.** No monetisation, by design, and no plan to add it. Worth respecting, and worth being clear-eyed about: your instance admin is still a landlord who can delete your account, and the only money in the system flows to server operators as donations.
+Compare [Bluesky and Mastodon for feed control](/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership).
 
-The pattern: the networks that decentralised **ownership** forgot the **economy**, and the networks that decentralised the **social graph** forgot the **users**. Meanwhile, none of them made moderation part of the design. It stayed a cost centre run by staff, the exact thing everyone said they were leaving.
+## Mastodon: best for people who want no company in charge
 
-## The best decentralized social media platforms 2026, compared
+Mastodon is thousands of servers that talk to each other. Each one has its own admin and house rules. There are no adverts, and posts appear in time order.
 
-Here is the state of play, platform by platform. User figures are approximate ranges drawn from mid-2026 third-party estimates; every network reports metrics differently, so treat them as orders of magnitude, not precise counts.
+- **Good at:** calm, focused communities such as science, software and art.
+- **Watch out for:** your server. Its admin can block other servers or shut down, so choose one with clear rules and steady funding.
+- **Watch out for:** crowding. The largest server, mastodon.social, held about 43% of all active Mastodon users on 24 December 2026.
 
-### Bluesky, the mainstream leader
+One account also lets you follow people on Pixelfed (photos), PeerTube (video) and Lemmy (forums), because they all share a language called ActivityPub.
 
-Bluesky is the closest thing the space has to a household name and, for most people, the easiest **decentralized twitter alternative** to adopt. Built on the open AT Protocol, it had grown to tens of millions of registered accounts by 2026, well north of forty million, with monthly active users estimated in the low-to-mid tens of millions. It feels familiar because it is deliberately Twitter-shaped: short posts, follows, reposts, quote posts, and a chronological "Following" feed alongside custom feeds you can choose or build.
+## Nostr: best for an account nobody can close
 
-The genuinely good parts: account portability is real, you can host your own data, custom feeds put algorithmic control in users' hands, and moderation is composable rather than dictated from one head office. If your only goal is to escape a single owner and keep a large, active audience, Bluesky is the safest bet in 2026.
+Nostr has no company, no sign-up and no password. You get a pair of keys. One is your public name, and the other proves you are you.
 
-The honest limitation: **there is no native token and no built-in way for creators to earn.** Subscriptions have been discussed since 2025 and have not landed; there is no creator fund, no ad-revenue share and no native tipping. It is a better public square, not a creator business. And in practice one company still hosts the overwhelming majority of the network, which is a long way from the on-chain guarantees a **social media that pays creators** needs.
+- **Good at:** surviving bans. One relay can drop you, and your account still works on the rest.
+- **Watch out for:** the private key. Lose it and nobody can give it back. Leak it and you can't change it.
+- **Watch out for:** spam and rough edges, which vary from app to app.
 
-**Best for:** writers, journalists, communities and anyone who wants a big, mainstream, decentralised feed without thinking about crypto.
+See [Farcaster and Nostr compared for creators](/guides/farcaster-vs-nostr-for-creator-payments-and-audience-portability).
 
-### Mastodon and the fediverse, open, non-profit, no monetisation
+## Farcaster and Lens: best for people who already use crypto
 
-Mastodon is the elder statesman of decentralised social. It is open-source software run as a non-profit, structured as thousands of independent servers ("instances") that interoperate over the ActivityPub protocol, the fediverse. By 2026 Mastodon itself sits at roughly three-quarters of a million to one million monthly active users, part of a broader fediverse (Pixelfed, PeerTube and others) that has surpassed eleven million total accounts with perhaps one to two million active across all of it.
+Farcaster is a crypto-minded feed where posts can hold mini apps. Lens gives developers a ready-made network of profiles and followers to build on.
 
-What Mastodon does brilliantly is community governance and the absence of commercial incentives. There is no algorithm optimising for outrage, no advertising, and no company that can be acquired and enshittified. For many users that is precisely the point.
+Both work well if you already have a wallet and friends there. Both changed hands in 2026, so watch what the new owners do before you move an audience. Our [Bluesky and Farcaster comparison](/guides/bluesky-vs-farcaster-for-creators-who-want-feed-control) goes deeper.
 
-The trade-offs are the mirror image of that strength. **There is no monetisation at all, by design**, and there is no content ownership primitive either, so your posts live at the pleasure of whoever runs your instance. Onboarding also asks a bit more of newcomers, since you pick a server before you can start.
+## Is Threads decentralized?
 
-**Best for:** communities, hobbyists and privacy-minded users who want a calm, ad-free, non-commercial home and do not care about earning.
+No. Meta runs Threads and holds every account on it. Threads can share posts with Mastodon and show some fediverse accounts, so it connects to a decentralized network without being one.
 
-### Farcaster, well built, well funded, and sold
+## Which one should you choose?
 
-Farcaster earned its reputation honestly. "Frames", interactive mini-apps embedded directly in posts, were the most genuinely new idea in Web3 social for years, the engineering was strong, and the flagship client was polished. Identity and the social graph live on-chain while content sits on off-chain hubs, an approach the team called "sufficient decentralisation".
+- **You want people to talk to today:** Bluesky.
+- **You want no adverts and no owner:** Mastodon.
+- **You fear losing your account:** Nostr.
+- **You make videos, stream or sell to fans:** Riftn.
+- **You live in crypto:** Farcaster.
+- **You want to build your own social app:** Lens.
 
-The 2026 reality check is the ownership story above: acquired by Neynar in January, founders stepped back, US$180 million returned to investors, a new operator sought by August, and gross protocol revenue collapsing from roughly US$35.4 million in Q1 to roughly US$377,000 across seven weeks of the summer. Daily actives have hovered in the tens of thousands, around sixty thousand at recent counts, down from earlier peaks. The culture and vocabulary are also unapologetically crypto-native, which is a feature for insiders and a barrier for everyone else.
+You don't have to pick one. Post the same thing in two places for a month, then keep the one where people answer you. Tell your current followers where you are going at least twice, because most will miss the first post.
 
-**Best for:** Web3 builders and crypto-natives who want to experiment with on-chain social apps and Frames, and who are comfortable building on a protocol whose operator is currently an open question.
+## Common questions
 
-### Lens, a social graph as infrastructure
+### What is decentralized social media?
 
-Lens (now running as Lens Protocol on its own chain) takes the most infrastructural approach: it treats your profile, follows and posts as on-chain assets, often as NFTs, that any application can plug into. The pitch is that you own your social graph as portable data and carry it between any Lens-powered app. It is arguably the purest expression of that idea and a serious piece of developer infrastructure.
+It is a social network where no single company controls every account and every rule. Control is shared between many servers, an open protocol or a blockchain. Our [plain guide to decentralized social media](/guides/decentralised-social-media-explained-uk) explains each type.
 
-Adoption remains modest: total accounts number in the hundreds of thousands (around 650,000), with daily active users generally estimated in the low tens of thousands across all clients, and stewardship passed to Mask Network in January 2026. Taken together, neither Lens nor Farcaster had cracked sustained six-figure daily usage by 2026 despite more than a combined US$240 million in funding, a useful reminder that decentralised architecture alone does not summon an audience, and a token that only exists for gas does not make an economy.
+### What is the most popular decentralized social network?
 
-**Best for:** developers building social apps, and users who prioritise owning a portable, composable social graph above reach.
+Bluesky, with about 46 million accounts. Mastodon comes next with 10.3 million. Signed-up accounts always run far ahead of active users: Mastodon had 711,081 people active in the past month.
 
-### The rest, Minds, Hive, Nostr
+### What is the best decentralized alternative to X, Instagram or YouTube?
 
-Three more deserve a mention:
+For X, start with Bluesky or Mastodon. For Instagram, try Pixelfed or Riftn. For YouTube and Twitch, try Riftn or PeerTube. Our [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026) covers each switch.
 
-- **Nostr** is not a platform but a radically simple, censorship-resistant protocol built around cryptographic keys and relays. It is beloved by Bitcoiners, supports "zaps" (Bitcoin Lightning tips), and is genuinely hard to censor, but it is technical, fragmented across clients, and small.
-- **Minds** is an open-source network that has offered crypto-based rewards and boosts for years. It is a legitimate option for creators wanting some token upside, though its reach is limited.
-- **Hive** is a blockchain-based platform where posts can earn the native token through community voting. It has a dedicated base and real on-chain rewards, but its rewards model is idiosyncratic and its audience is niche.
+### Do I need crypto to use decentralized social media?
 
-All three prove that "decentralised" and "pays something" can coexist. None of them combines mainstream-grade media features, video, live streaming, subscriptions, messaging, with creator payouts at any scale.
+No. Bluesky and Mastodon don't use it at all. On Riftn you can sign up, post and watch without buying any. Farcaster and Lens are built around a wallet.
 
-## Riftn, the one built as an economy, not a feed
+### Is decentralized social media safe?
 
-This is the intersection almost no one else occupies: a full-featured, media-first social network that is decentralised **and** designed from the first line of code so that every interaction can carry value. That is the entire design premise of [Riftn, the decentralised social network](/guides/what-is-dehub), and it is why the feature list below reads like a business rather than an app.
+It is as safe as the server and the app you choose. Check who runs it, whether private messages are encrypted, and how to report abuse. Never share a recovery phrase or a private key. We compared [privacy on Bluesky, Mastodon, Farcaster and Riftn](/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy).
 
-Content can be minted on-chain, so ownership is provable and yours from the moment you mint rather than licensed away in a terms-of-service you never read. Minting is optional: a post publishes instantly off-chain with no wallet, no signature and no gas, and can be minted later from the post itself. The feed is chronological and transparent. And there is no bank card at the door, sign up with socials, email or SMS and gas is sponsored for you, which is the exact opposite of charging US$5 through an app store for the privilege of joining a permissionless network.
-
-### Sixteen ways to get paid
-
-Most "Web3 social" platforms have one monetisation mechanic, usually tipping. Riftn has a stack, and each layer is designed to work with the others.
-
-1. **Tips** on eligible posts and streams leave the creator 90% after the standard 10% platform fee, or 99% after the 1% Megalodon fee, before other costs. [Check the tier schedule](/docs/dapps).
-2. **Pay-per-view.** Charge a one-time unlock on any upload or live stream, priced in any supported token. The creator is paid **on unlock, not thirty days later**.
-3. **Token-gated content.** Lock a post behind "hold N of token X", your own token, DHB, or any supported asset. Anyone can satisfy it by acquiring the token, which turns your content into demand for it.
-4. **Subscriber-gated posts.** Tie a post to your subscription plan so only your paying members see it.
-5. **Tradable subscription NFTs.** Riftn was the first protocol to ship fully on-chain subscriptions. A subscription is minted as an NFT the buyer actually owns, so it can be **resold on a secondary market, and you take a royalty on every resale, forever**. A fan who backed you early holds an asset that appreciates with you rather than a receipt that expires. No Patreon, Substack, OnlyFans or Web2 platform offers this, because it cannot be done without on-chain ownership.
-6. **Tier-based communities.** Each subscription tier gets its own group chat, perks, early access and private streams, with subscriber analytics behind it.
-7. **Paid DMs.** Set a per-message fee and your inbox becomes a revenue line instead of a chore. The fee settles on-chain before the message sends, and you keep a free-access list for the people who should always reach you for nothing. Brands, fans and collaborators pay for your attention; time-wasters self-filter.
-8. **Watch2Earn bounties.** Strap a reward to a post and pay viewers for their attention, first-come or custom distribution. Advertising, but the budget goes to the audience instead of an ad network.
-9. **Bounty Hunting.** A native, escrowed task market in DHB or USDC across Social Media, Clipping and Contracts. Anyone can post a bounty, anyone can hunt one, the reward is held in escrow from the moment it is posted, and a dispute flow settles disagreements. Creators use it to buy clips and shares; the ecosystem uses it to grow itself.
-10. **Up to 90% ad-revenue share**: and it is **eternal**, a post keeps earning ad revenue for life, with no ongoing effort and no platform dependency. Your position on the tips, views and subscriber leaderboards determines your share.
-11. **Fractionalised content.** Mint a post and it becomes an ERC-1155 split into exactly 1,000 tradeable fractions. Sell some, keep some, gift some to your top supporters, holders then earn proportionally from everything that post ever earns. It is the first model where a fan can genuinely **invest in a creator's career** and where a creator can **raise production budget from their own audience** instead of a brand.
-12. **Stores.** A native storefront on its own page, priced and settled in DHB through the built-in wallet, sitting right next to your content, no external checkout, no redirect, no lost customers.
-13. **Live shopping.** Sell during the stream, in the stream.
-14. **Affiliate and referrals.** **20% of the activity of everyone you refer, plus 5% recurring from the people they refer**, paid in DHB, tracked end to end in an affiliate dashboard.
-15. **Badges.** Thirteen tiers, priced in dollars rather than a fixed token count. Each tier cuts your fee on tips, pay-per-views, subscriptions and bounties by a further **0.69%**, raises your free daily posting allowance, gives a **5% to 30% discount when buying DHB**, and adds weight to every view and reaction you give. Badges can also be lent, one delegation slot per rung climbed, so influence travels with a crew instead of sitting on one wallet.
-16. **Moderation mining.** Yes, moderating pays. See below, because this is the part nobody else built.
-
-On top of that sit staking with thirteen tiers of SuperPowers, a play-to-earn arcade including the flagship battle-royale "Last Chad Standing", username and account marketplaces, and an AI creator suite, assistant, agents, image, video, music and poster generation, with no external accounts or API keys. Sending tokens to another user is always free; fees only exist on the premium rails above.
-
-### Decentralised moderation, the part nobody else thought to build
-
-Every other network in this guide treats moderation as an expense: hire a trust-and-safety team, publish a policy, absorb the appeals. Riftn treats it as a market, wired directly into the token economy. It is the single most distinctive thing about the platform and the hardest for any competitor to copy, because it only works if your network already has an economy running through it.
-
-Here is how it works:
-
-- **Stake to moderate.** $DHB can be staked into moderation pools. Flagged content enters a queue, stakers vote on the outcome, remove, warn, ignore, and **correct votes earn rewards while wrong votes get slashed**. Skin in the game, priced.
-- **Quadratic voting, so whales cannot buy verdicts.** Voting power is the square root of tokens staked: 100 staked is 10 votes, 10,000 staked is 100 votes, not 10,000. More tokens means more influence; it never means unchecked power.
-- **Moderation mining.** When a post is removed, the ad revenue and play-to-earn bounties attached to it are **shared across every wallet that voted**. Keeping the network clean is a paid job open to anyone, which is exactly why bad actors find it expensive and honest users find it worth turning up for.
-- **Delegated moderation.** Do not want to vote on everything? Delegate to a curator or a moderation pool the way you would stake to a validator, and swap them whenever you like. Passive users still participate; active ones get rewarded.
-- **Curation markets.** Stake to boost content you believe in. Boost something that later gets flagged and you can be slashed for it, so promotion carries responsibility instead of being free reach.
-- **DAO appeals.** A creator can appeal a decision as a DAO proposal, voted on with the same quadratic logic, which is the structural defence against moderation cartels and brigading. Appeals are also tracked in-app as real tickets with a reference number and an answer that comes back, not an email address that goes nowhere.
-- **Progressive caps and sybil resistance.** Influence decays past certain staking thresholds to encourage wider distribution, and key votes require both stake and reputation.
-- **Every decision logged on-chain.** A transparent, permanent moderation history. You can audit why something came down. Try that on any Big Tech platform, or on the dominant client of any other network in this list.
-
-Two honest clarifications. First, genuinely illegal or harmful content does not wait for a vote: community-elected administrators and top-tier badge holders hold delegated takedown rights and act immediately, with policy set by governance and every action appealable. Second, decentralised does not mean unfiltered, per-post content ratings keep adult material off the public feed while letting it exist on the platform, so nobody's timeline becomes someone else's problem.
-
-That combination, economic incentives, quadratic voting, slashing, delegation, DAO appeals and an on-chain record, is a governance system, not a moderation department. It is what "prevents centralized censorship while maintaining quality standards" actually looks like when you build it in rather than bolt it on.
-
-### Built in the open, shipped daily
-
-Two of the five networks in this guide changed owners in January 2026 and one of them was looking for another operator by August. So it is fair to ask who is still building.
-
-Riftn's lead developer, mal.eth, sits at [**#34 on the public ghcommits.com all-time GitHub commits leaderboard**](https://ghcommits.com/u/maldoteth) with more than 19,000 commits, a public, independently tracked, verifiable record of shipping, not a roadmap slide. The platform ships to web, Android and iOS from the same codebase, with a custom CDN running sub-200ms globally, DePIN infrastructure, open-source end-to-end encrypted messaging (XChaCha20-Poly1305, X25519 ECDH), and live streaming on Livepeer that has scaled past 50,000 concurrent viewers.
-
-The ecosystem runs on the DHB token ($DHB), primarily on Base (an Ethereum Layer 2), with contracts also on BNB Chain, Polygon and Solana addresses on every account. Riftn is an independent DAO governed by its token holders, and its co-founders, Mike Hales and Indi Jay Cammish, also founded First Class Agency, the UK's number-one official TikTok LIVE partner agency, so the team has run creator monetisation at scale from the inside.
-
-Now the honest part, because this comparison is only useful if it is fair: **Riftn is newer and smaller than Bluesky.** If your single priority is the largest possible mainstream audience today, Bluesky wins on raw scale. Riftn's bet is different, that creators follow the platform that pays them, and that a network with sixteen revenue rails and a moderation system that pays its own participants has a business where the others have a hobby.
-
-**Best for:** creators and communities who want to own their content, keep their audience, and earn from video, live streams, subscriptions, messages, storefronts and attention, not just post into a void.
-
-## Monetisation, side by side
-
-Fourteen earning mechanics, and which of the five networks actually has them. "Partial" means it exists through third-party apps or modules rather than as a native feature.
-
-- **Native tips** on Riftn leave creators 90% at the standard tier (10% fee) or 99% at Megalodon (1% fee) before other costs. Bluesky and Mastodon have no native tips. Some Farcaster apps and Lens collect modules support payments.
-- **Pay-per-view unlocks**: Riftn: yes. Bluesky: no. Mastodon: no. Farcaster: no. Lens: partial.
-- **Token-gated content**: Riftn: yes. Bluesky: no. Mastodon: no. Farcaster: no. Lens: partial.
-- **Creator subscriptions**: Riftn: yes, fully on-chain. Bluesky: announced, never shipped. Mastodon, Farcaster and Lens: no.
-- **Resellable subscriptions that pay the creator a royalty**: Riftn only. No other network in this guide has it, and neither does any Web2 subscription platform.
-- **Paid DMs**: Riftn only.
-- **Paying viewers for their attention**: Riftn only.
-- **Escrowed bounty marketplace**: Riftn only.
-- **Ad-revenue share to creators**: Riftn: up to 90%, for the life of the post. Bluesky and Mastodon: no advertising at all, so nothing to share. Farcaster and Lens: no.
-- **Fans buying a stake in a post**: Riftn only, via 1,000 tradeable fractions per upload.
-- **Native storefront and live shopping**: Riftn only.
-- **Affiliate programme**: Riftn: 20%, plus 5% recurring on second-tier referrals. Everyone else: none.
-- **Fee discounts for token holders**: Riftn: thirteen badge tiers. Farcaster and Lens: no. Bluesky and Mastodon: no fees to discount, because there is nothing to earn.
-- **Paid moderation**: Riftn only.
-
-## How to choose the best decentralised social media for you
-
-Skip the leaderboard mindset. The "best" platform is the one that matches your actual use case.
-
-### If you want the biggest mainstream audience
-
-Choose **Bluesky**. It has the scale, the familiar interface and the lowest barrier to entry. Accept that you are there for reach and conversation, not income, and that you will still be monetising somewhere else.
-
-### If you want a calm, non-commercial, ad-free community
-
-Choose **Mastodon** or another fediverse platform. You get genuine community governance and zero advertising. Accept that there is no monetisation, no content ownership, and an instance admin who can still switch you off.
-
-### If you are a developer or crypto-native experimenter
-
-Choose **Farcaster** or **Lens**. You get on-chain identity, composability and a builder culture. Accept that daily active audiences are small, the vocabulary is insider-heavy, and both protocols are under new stewardship as of 2026.
-
-### If you want to get paid for your content
-
-Choose **Riftn**. It is the only option in this guide where video, live streams, subscriptions, messages, storefronts, referrals and viewer attention all generate on-chain income, where subscriptions are assets your fans can trade and you keep earning royalties on, and where moderation itself pays. Accept that it is younger and smaller than Bluesky, and decide whether ownership, earnings and a say in the rules matter more to you than sheer headcount.
-
-### If you are specifically leaving TikTok
-
-Read [the UK creator's guide to leaving TikTok](/guides/uk-creators-guide-leaving-tiktok) first. Short-form creators have particular needs, video-first tooling, live streaming and payouts, and the right destination is rarely a text-first network. This is precisely the gap Riftn is built to fill.
-
-## The pattern to notice
-
-Line the platforms up and a three-way split appears. On one side sit the networks that decentralise **ownership and speech**, Bluesky, Mastodon, and to a degree Nostr, but leave creator earnings off the table and keep moderation in-house. On the other sit the networks that decentralise the **social graph as infrastructure**, Farcaster and Lens, brilliant for builders, small in practice, and both sold or handed over within a single month of 2026.
-
-Riftn is deliberately built across a third axis: decentralised ownership **plus** mainstream media features **plus** an entire economy, sixteen ways to earn, a subscription that is an asset rather than a receipt, an inbox with a price on it, and a moderation system that pays the people who run it.
-
-No single platform is objectively "the best". But if the most valuable things a creator has are their audience and their output, the interesting question in 2026 is not "which network is the biggest?" It is "which network lets me own both, earn from both, and vote on the rules that govern them?" On that question, the field narrows to one.
-
-## Frequently asked questions
-
-### What is the best decentralized social media platform in 2026?
-
-There is no single winner, it depends on your goal. For the biggest mainstream audience, Bluesky leads with tens of millions of users. For a calm, ad-free community, Mastodon and the fediverse are strongest. For developers and crypto-natives, Farcaster and Lens are the most interesting, though both changed ownership in January 2026. For creators who want to actually earn, through tradable subscriptions, paid DMs, pay-per-view, gated content, watch-to-earn and ad-revenue share, Riftn is purpose-built for that, though it is newer and smaller than Bluesky.
-
-### Which decentralised social network pays creators the most?
-
-For direct audience support, compare tips, subscriptions and pay-per-view on Riftn. A funded bounty pays the viewer. Advertising is a separate calculation. See [how Hive and 3Speak rewards differ](/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards) before comparing percentages.
-
-### What are tradable subscriptions?
-
-A normal subscription is a receipt, you pay, you get access, it expires, and it is worth nothing to anyone else. On Riftn a subscription is minted as an NFT the subscriber actually owns, so it can be sold on to someone else, and the creator takes a royalty on that resale and every resale after it. For fans it turns support into a potential asset; for creators it adds a secondary income stream on top of the original sale. No Web2 subscription platform can offer it, because it requires on-chain ownership to exist.
-
-### Can you charge people to message you?
-
-On Riftn, yes. Creators set a per-message fee, paid on-chain before the message is delivered, and keep a free-access list for the people who should always reach them for nothing. It turns an inbox from an unpaid support desk into a revenue line, and it filters time-wasters automatically. No other network in this comparison has it.
-
-### Who moderates a decentralised social network?
-
-On most of them, a company, the protocol may be open, but the client the users are on applies one organisation's policy. Riftn is the exception: moderation runs on staked $DHB with quadratic voting, correct votes earn and wrong votes are slashed, the ad revenue and bounties of removed content are shared among everyone who voted, appeals go to the DAO, and every decision is logged on-chain. Elected admins and top badge holders can still remove illegal or harmful content immediately, under policy governance sets and with an appeal attached.
-
-### Is Bluesky better than Riftn?
-
-They optimise for different things. Bluesky is bigger and more mainstream, and it is the easier pick if you simply want a large, familiar, decentralised text feed. Riftn is media-first and built to pay creators, with video, live streaming, subscriptions, paid messaging and on-chain ownership, but it is younger and has a smaller audience today. If reach is your priority, Bluesky; if ownership and income are, Riftn.
-
-### Are decentralised social media platforms actually safe and legit?
-
-The established ones are legitimate technologies, not scams, Bluesky, Mastodon, Farcaster, Lens and Riftn are all real, working networks, several of them open source and inspectable. As with any platform, do your own diligence: read how monetisation works, understand that token-based rewards carry market risk, and never treat crypto earnings as guaranteed income. Open-source code and on-chain transparency make the credible projects easier to verify than closed Big Tech alternatives.
-
-### Do I need cryptocurrency to use a decentralised social network?
-
-Not usually to browse or post. Bluesky and Mastodon involve no crypto at all. On Riftn you can sign up with socials, email or SMS with gas sponsored for you, browse freely and post inside a daily allowance, no card, no seed phrase, no KYC. Earning, tokenised uploads, subscriptions and tips involve the DHB token, which you can top up in two clicks when you are ready.
-
-### What is the best decentralized Twitter alternative?
-
-For a like-for-like Twitter replacement, short posts, a familiar feed, a large audience, Bluesky is the strongest **decentralized twitter alternative** in 2026. If you want a Twitter-style experience that also lets you earn from your content, own it on-chain and vote on the rules, Riftn is the creator-focused alternative worth trying alongside it.
-
-## Try a decentralised network that pays you
-
-The fastest way to understand the difference is to use one. Explore the feed, tokenise an upload, put a price on your inbox, or go live at [riftn.com](https://riftn.com), open [the Riftn app](https://riftn.com/app) in your browser, or download it on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile). Own your content, keep your audience, and get paid for the attention you already create.`,
+For the whole field, see the [top 50 decentralized social apps](/guides/top-50-decentralized-social-apps-2026). To see how far each design goes, read [the decentralization spectrum](/guides/decentralization-spectrum-social-media). To try ours, [open Riftn](https://riftn.com).`,
   bannerImage: '/media/best-decentralised-social-media-platforms-2026-card.jpg',
   bannerImageAlt: 'Comparison of the best decentralised social media platforms in 2026 including Riftn, Bluesky, Farcaster, Lens and Mastodon',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-03-06T14:50:00.000Z',
-  updatedAt: '2026-12-12T19:20:00.000Z',
-  tags: ['decentralised social media', 'web3 social media', 'best platforms 2026', 'crypto social media app', 'creator monetisation', 'tradable subscriptions', 'paid DMs', 'decentralised moderation', 'Riftn', 'Bluesky'],
-  readingTime: 20,
+  updatedAt: '2026-12-25T13:30:00.000Z',
+  tags: ['decentralized social media', 'web3 social media', 'best platforms 2026', 'Bluesky', 'Mastodon', 'Nostr', 'Farcaster', 'Lens Protocol', 'Riftn'],
+  readingTime: 8,
   featured: false,
   status: 'published',
 };

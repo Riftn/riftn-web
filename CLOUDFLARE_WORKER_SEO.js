@@ -896,7 +896,7 @@ async function getBlogContent(request, env, slug) {
   return content;
 }
 
-function relatedPostsHtml(manifest, currentSlug, limit = 4) {
+function relatedPostsHtml(manifest, currentSlug, limit = 5) {
   const posts = [...manifest.values()].sort((a, b) =>
     Date.parse(b.publishedAt || '1970') - Date.parse(a.publishedAt || '1970') || a.slug.localeCompare(b.slug));
   const at = posts.findIndex(p => p.slug === currentSlug);
@@ -1207,12 +1207,19 @@ const PRIMARY_NAV = [
 // sliver of an already second-hand signal. Sits beside the section nav rather
 // than inside HOME_INTRO_HTML, which mirrors the SPA panel word for word.
 const HOME_GUIDE_LINKS = [
+  ['/guides/best-decentralised-social-media-platforms-2026', 'Best decentralized social media platforms in 2026'],
+  ['/guides/top-10-alternative-social-media-apps-2026', 'Top 10 alternative social media apps'],
+  ['/guides/top-50-decentralized-social-apps-2026', 'Top 50 decentralized social apps, ranked'],
+  ['/guides/decentralised-social-media-explained-uk', 'What is decentralized social media?'],
+  ['/guides/what-is-a-social-media-protocol', 'What is a social media protocol?'],
+  ['/guides/first-user-owned-social-network', 'The first user-owned social network'],
+  ['/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy', 'Bluesky, Farcaster and Nostr compared for creators'],
+  ['/compare', 'Compare Riftn with other social networks'],
+  ['/guides/web3-live-streaming-decentralised-twitch-alternative', 'A decentralized Twitch alternative for live streaming'],
   ['/guides/what-is-watch-to-earn', 'What is watch-to-earn?'],
   ['/guides/best-watch-to-earn-platforms-2026', 'Best watch-to-earn platforms 2026'],
   ['/guides/is-watch-to-earn-legit', 'Is watch-to-earn legit?'],
   ['/guides/dehub-vs-cheelee-theta-xcad-watch-to-earn', 'Cheelee alternative: Riftn vs Cheelee, Theta.tv and XCAD'],
-  ['/guides/web3-live-streaming-decentralised-twitch-alternative', 'Web3 live streaming: a decentralised Twitch alternative'],
-  ['/guides/best-decentralised-social-media-platforms-2026', 'Best decentralised social media platforms 2026'],
   ['/guides/higgsfield-genjutsu-alternative', 'Higgsfield Genjutsu alternative: swap anyone in a video'],
   ['/guides/how-does-higgsfield-genjutsu-work', 'How does Higgsfield Genjutsu work? Step by step'],
   ['/dehub-app', 'Get the Riftn app'],

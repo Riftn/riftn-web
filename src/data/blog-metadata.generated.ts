@@ -805,10 +805,10 @@ export const blogPostsMetadata: BlogPost[] = [
   {
     "id": "best-decentralised-social-platforms-2026",
     "slug": "best-decentralised-social-media-platforms-2026",
-    "title": "Best Decentralised Social Media Platforms 2026: Riftn vs Bluesky, Farcaster, Lens & Mastodon",
+    "title": "Best Decentralized Social Media Platforms in 2026, Compared",
     "seoTitle": "Best Decentralized Social Media Platforms 2026 | Riftn",
-    "seoDescription": "The best decentralized social media platforms of 2026 compared: Bluesky, Mastodon, Farcaster, Lens and Riftn. Which network actually pays creators, and who decides what gets taken down?",
-    "excerpt": "An honest comparison of the best decentralised social media platforms in 2026, Bluesky, Mastodon, Farcaster, Lens and Riftn, judged on two things most guides skip: how a creator actually gets paid, and who decides what comes down.",
+    "seoDescription": "Bluesky, Mastodon, Nostr, Farcaster, Lens and Riftn compared: who runs each one, how decentralized it really is, and whether you can get paid there.",
+    "excerpt": "Bluesky, Mastodon, Nostr, Farcaster, Lens and Riftn, compared on who runs them, how decentralized they really are, how you leave and whether you can get paid.",
     "content": "",
     "bannerImage": "/media/best-decentralised-social-media-platforms-2026-card.jpg",
     "bannerImageAlt": "Comparison of the best decentralised social media platforms in 2026 including Riftn, Bluesky, Farcaster, Lens and Mastodon",
@@ -816,20 +816,19 @@ export const blogPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-03-06T14:50:00.000Z",
-    "updatedAt": "2026-12-12T19:20:00.000Z",
+    "updatedAt": "2026-12-25T13:30:00.000Z",
     "tags": [
-      "decentralised social media",
+      "decentralized social media",
       "web3 social media",
       "best platforms 2026",
-      "crypto social media app",
-      "creator monetisation",
-      "tradable subscriptions",
-      "paid DMs",
-      "decentralised moderation",
-      "Riftn",
-      "Bluesky"
+      "Bluesky",
+      "Mastodon",
+      "Nostr",
+      "Farcaster",
+      "Lens Protocol",
+      "Riftn"
     ],
-    "readingTime": 20,
+    "readingTime": 8,
     "featured": false,
     "status": "published"
   },
