@@ -20,13 +20,13 @@ function ways({ lamps }: Lights, [west, east, far, near]: number[]) {
  * The ground: old cobbles with bands of granite, wet from the rain, and the
  * lawn beyond the kerb. The light on it is one picture made ahead of time.
  */
-export function paving(shared: Stones, light: Lights, { shape, fallen, field, mirror }: {
-  shape: { points: number[]; index: number[] }; fallen: T.Texture; field: number[]; mirror: number;
+export function paving(shared: Stones, light: Lights, { shape, fallen, field, mirror, rest }: {
+  shape: { points: number[]; index: number[] }; fallen: T.Texture; field: number[]; mirror: number; rest: boolean;
 }) {
   const [west, east, far, near] = field, many = light.places.length;
   const target = mirror ? new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, samples: 2, resolveDepthBuffer: false }) : null;
   const uniforms = {
-    ...shared, fallen: { value: fallen }, field: { value: new T.Vector4(west, far, east - west, near - far) }, ways: { value: ways(light, field) },
+    ...shared, fallen: { value: fallen }, field: { value: new T.Vector4(west, far, east - west, near - far) }, ways: { value: ways(light, field) }, flash: light.flash,
     seen: { value: target?.texture ?? null }, onto: { value: new T.Matrix4() }, mirrored: { value: mirror ? 1 : 0 },
     places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches },
   };
@@ -34,11 +34,11 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
     uniforms,
     vertexShader: 'uniform mat4 onto; varying vec3 vAt; varying vec4 vSeen; void main() { vAt = position; vSeen = onto * vec4(position, 1.); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
     fragmentShader: `
-      precision highp sampler2DArray; uniform sampler2DArray stones, leans; uniform sampler2D fallen, ways, seen; uniform vec4 field; uniform float mirrored, time;
+      precision highp sampler2DArray; uniform sampler2DArray stones, leans; uniform sampler2D fallen, ways, seen; uniform vec3 flash; uniform vec4 field; uniform float mirrored, time;
       uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; varying vec3 vAt; varying vec4 vSeen; ${haze} ${shine}
       void main() {
         vec2 p = vAt.xz, px_ = dFdx(p), py_ = dFdy(p), q = (p - vec2(0., ${ground.z.toFixed(1)})) / vec2(${ground.rx.toFixed(1)}, ${ground.rz.toFixed(1)}); float out_ = length(q), away = distance(cameraPosition, vAt), edge = abs(px_.x) + abs(py_.x) + abs(px_.y) + abs(py_.y) + .004; // measured up here, because a branch that measures is run for every dot, needed or not
-        vec3 v = normalize(cameraPosition - vAt), lamp = texture2D(ways, (p - field.xy) / field.zw).rgb, light = texture2D(fallen, (p - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r);
+        vec3 v = normalize(cameraPosition - vAt), lamp = texture2D(ways, (p - field.xy) / field.zw).rgb, light = texture2D(fallen, (p - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light += flash * .55;
         vec2 from = (lamp.xy - .502) * 2.; bool front = abs(p.x) < 13.4 && p.y < -38., lawn = out_ > 1.036 && !front;
         vec3 c, n = vec3(0., 1., 0.), sum; float wet = 0., gloss = .5;
         if (lawn) {
@@ -83,14 +83,14 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
           } else sum = mix(sum, vec3(.09, .075, .13) + light * .12, clamp(graze, 0., .6));
           sum += glint;
         }
-        gl_FragColor = vec4(hazy(sum, away), 1.);
+        gl_FragColor = vec4(hazy(sum, vAt), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
   const geometry = new T.BufferGeometry(); geometry.setAttribute('position', new T.Float32BufferAttribute(shape.points, 3)); geometry.setIndex(shape.index);
   const mesh = new T.Mesh(geometry, material); mesh.frustumCulled = false; mesh.renderOrder = 4; // after all that stands on it
-  const twin = new T.PerspectiveCamera(), under = new T.Matrix4().makeScale(1, -1, 1), size = new T.Vector2();
+  const twin = new T.PerspectiveCamera(), size = new T.Vector2(); let turn = 0;
   twin.matrixAutoUpdate = false; twin.layers.set(MIRROR);
   return {
     mesh,
@@ -98,7 +98,8 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
     reflect(renderer: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera) {
       if (!target || !uniforms.mirrored.value) return;
       renderer.getDrawingBufferSize(size); const w = Math.max(64, Math.round(size.x * mirror)), h = Math.max(64, Math.round(size.y * mirror));
-      if (target.width !== w || target.height !== h) target.setSize(w, h);
+      // The picture from a moment ago still lies in the right place on the ground.
+      if (target.width !== w || target.height !== h) target.setSize(w, h); else if (rest && ++turn % 2) return;
       // A flipped world turns every face inside out, so the picture is flipped back left to right instead.
       eye.updateMatrixWorld(); const { elements } = eye.matrixWorld, at = new T.Vector3(elements[12], -elements[13], elements[14]), ahead = new T.Vector3(-elements[8], elements[9], -elements[10]), up = new T.Vector3(elements[4], -elements[5], elements[6]);
       twin.position.copy(at); twin.up.copy(up); twin.lookAt(ahead.add(at)); twin.updateMatrix(); twin.updateMatrixWorld(true); twin.projectionMatrix.copy(eye.projectionMatrix); twin.projectionMatrixInverse.copy(eye.projectionMatrixInverse);
@@ -106,6 +107,6 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, mi
       const before = renderer.getRenderTarget(); mesh.visible = false; renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, twin); renderer.setRenderTarget(before); mesh.visible = true;
     },
     dull() { uniforms.mirrored.value = 0; },
-    dispose() { target?.dispose(); uniforms.ways.value.dispose(); void under; },
+    dispose() { target?.dispose(); uniforms.ways.value.dispose(); },
   };
 }

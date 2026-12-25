@@ -30,6 +30,7 @@ import Music from '@/components/ui/cut-icons/music';
 import MessageSquare from '@/components/ui/cut-icons/messages';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import Repeat2 from '@/components/ui/cut-icons/repost';
+import { MatureTileCover, useMatureCover } from '@/components/app/cards/MatureTileCover';
 import { ProposalLinkEmbed } from '@/components/app/governance/ProposalLinkEmbed';
 import type { ProfileContentItem } from '@/hooks/use-profile-page';
 import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
@@ -243,6 +244,7 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
 
   const bgFor = usePostBgResolver();
   const articleLook = useProfileArticleTile();
+  const matureCover = useMatureCover();
   const navigate = useNavigate();
   // Every tile opens a post. Fetch the post page's code while the reader is
   // still browsing, so a tap shows the post at once instead of a blank page
@@ -316,6 +318,29 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
                 <ProposalLinkEmbed proposalId={p.proposalId} />
               </div>
             );
+          }
+
+          // A post marked mature wears a cover here as it does in the feed. The
+          // owner arranging their own posts sees them as they are.
+          if (!onMove && matureCover((entry.data as { contentRating?: string }).contentRating)) {
+            const post = entry.data as { id: string; articleSlug?: string; image?: string; thumbnail?: string; articleImageUrl?: string; duration?: string };
+            const live = entry.type === 'video' && isLiveEntry(entry.data as VideoItem);
+            const tile = (
+              <button
+                key={entry.key}
+                {...tileProps(entry)}
+                type="button"
+                data-tile="mature"
+                className={tallVideos ? 'pmg-tile pmg-tall' : 'pmg-tile'}
+                disabled={entry.isOptimistic}
+                onClick={() => openPost(post.id, post.articleSlug, entry)}
+                aria-label={t('copy.9b8b53102e77', { defaultValue: 'Mature content' })}
+              >
+                <MatureTileCover preview={post.image || post.thumbnail || post.articleImageUrl} />
+                {live ? <span data-on-media className="pmg-chip pmg-chip--live"><LiveDot className="size-[0.5em]" />{t('live.liveBadge', 'LIVE')}</span> : pinChip}
+              </button>
+            );
+            return tallVideos ? <div key={entry.key} className="pmg-tall-cell">{tile}</div> : tile;
           }
 
           if (entry.type === 'image') {

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { HAZE, nowhere, type Lights } from './light';
+import { FROM, haze, nowhere, type Lights } from './light';
 import { shine, type Stones } from './stone';
 import { MIRROR } from './crowd';
 
@@ -27,12 +27,12 @@ function grown({ p, n, u, f, g, cards }: Kind, share: number, wood: 0 | 1 | 2) {
 }
 
 export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wood, leaves, fine }: { kinds: Kind[]; wood: Tree[]; leaves: T.Texture; fine: boolean }) {
-  const many = light.places.length, holo = { places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches } };
+  const many = light.places.length, holo = { places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches }, flash: light.flash };
   const material = new T.ShaderMaterial({
     uniforms: { ...shared, ...holo, leaves: { value: leaves } }, side: T.DoubleSide, alphaToCoverage: true,
     vertexShader: `
-      uniform float time; uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}];
-      attribute vec2 kind; attribute vec4 stand; attribute vec4 warm; attribute vec3 across; varying vec3 vPlain, vTurned; varying vec4 vLeaf; varying float vClear; ${shine}
+      uniform float time; uniform vec3 flash; uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}];
+      attribute vec2 kind; attribute vec4 stand; attribute vec4 warm; attribute vec3 across; varying vec3 vPlain, vTurned; varying vec3 vAt; varying vec4 vLeaf; ${shine}
       void main() {
         float c = cos(warm.w), s = sin(warm.w); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); vec3 p = position;
         // A trunk spreads into its roots.
@@ -46,7 +46,7 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
         // The last of the sun comes through the thin leaves at the rim.
         light += vec3(.62, .27, .2) * pow(max(1. - abs(dot(n, normalize(cameraPosition - at))), 0.), 2.) * (kind.x > .5 ? .55 : .1) * smoothstep(-20., -60., at.z - abs(at.x) * .35);
         for (int i = 0; i < ${many}; i++) if (places[i].w > .01) { vec3 to = places[i].xyz - at; float d = length(to), r = d / reaches[i]; if (r < 5.) light += tints[i] * places[i].w * 1.5 / (1. + r * r * 3.) * (1. - r * .2) * (.4 + .6 * max(dot(n, to / d), 0.)); }
-        float away = distance(cameraPosition, at); vClear = exp(-away * away * .00006); vLeaf = vec4(uv, kind.x, 1.);
+        light += flash * (.2 + .8 * max(dot(n, ${FROM}), 0.)); vAt = at; vLeaf = vec4(uv, kind.x, 1.);
         // Leaves lie five deep in places, so all that can be worked out by the corner of a leaf is not worked out again for every dot of it.
         if (kind.x < .5) { vPlain = light * 1.1 * mix(.5, 1., smoothstep(0., .6, p.y)); vTurned = vec3(0.); }
         else {
@@ -58,7 +58,7 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `
-      precision highp sampler2DArray; uniform sampler2DArray stones; uniform sampler2D leaves; varying vec3 vPlain, vTurned; varying vec4 vLeaf; varying float vClear;
+      precision highp sampler2DArray; uniform sampler2DArray stones; uniform sampler2D leaves; varying vec3 vPlain, vTurned; varying vec3 vAt; varying vec4 vLeaf; ${haze}
       void main() {
         vec3 c; float solid = 1.;
         if (vLeaf.z < .5) c = texture(stones, vec3(vLeaf.xy, 6.)).rgb * vPlain;
@@ -67,7 +67,7 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
           if (solid < .06) discard;
           c = leaf.rgb * vPlain + dot(leaf.rgb, vec3(.3, .6, .1)) * vTurned;
         }
-        gl_FragColor = vec4(mix(vec3(${HAZE.toArray().map(v => v.toFixed(4)).join(',')}), c, vClear), solid);
+        gl_FragColor = vec4(hazy(c, vAt), solid);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -79,12 +79,21 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
         float r = size * .21 / -q.z, blink = .72 + .28 * sin(time * 1.4 + position.x * 40. + position.y * 23.); gl_PointSize = clamp(r, 2.5, 40.); c = vec3(1., .62, .27) * 9. * blink * min(1., r / 4.); }`,
     fragmentShader: 'varying vec3 c; void main() { float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(c * (exp(-d * d * 14.) + .06 * max(0., 1. - d)), 1.); }',
   });
-  const lit = nowhere();
+  const lit = nowhere(), stands: ((eye: T.Vector3) => void)[] = [], view = new T.Frustum(), lens = new T.Matrix4(), ball = new T.Sphere();
   const plant = (kind: Kind, some: Tree[], share: number, wood: 0 | 1 | 2, near: boolean, layers: number[], order = 1) => {
     if (!some.length) return;
     const shape = grown(kind, share, wood), stand = new Float32Array(some.length * 4), warm = new Float32Array(some.length * 4);
     some.forEach(([x, y, z, size, turn], i) => { stand.set([x, y, z, size], i * 4); light.at(x, z, lit); warm.set([near ? lit.warm.r + 0.02 : 0, lit.warm.g, lit.warm.b, turn], i * 4); });
-    shape.setAttribute('stand', new T.InstancedBufferAttribute(stand, 4)); shape.setAttribute('warm', new T.InstancedBufferAttribute(warm, 4)); shape.instanceCount = some.length;
+    const drawn = new T.InstancedBufferAttribute(stand.slice(), 4), worn = new T.InstancedBufferAttribute(warm.slice(), 4); let had = '';
+    shape.setAttribute('stand', drawn); shape.setAttribute('warm', worn); shape.instanceCount = some.length;
+    // Only the trees in view, the nearest first, so that what they hide is never painted. The ball reaches as far below the ground as above it, for the reflections.
+    const reach = Math.max(...kind.cards.map(card => Math.hypot(card[0], card[2]))) + 1.2, high = Math.max(...kind.cards.map(card => card[1])) + 1.2;
+    stands.push(eye => {
+      const order = some.map((_, i) => i).filter(i => { const [x, y, z, size] = some[i]; ball.center.set(x, 0, z); ball.radius = Math.hypot(reach * size, Math.max(high * size + y, 3)); return view.intersectsSphere(ball); });
+      const away = (i: number) => Math.hypot(some[i][0] - eye.x, some[i][2] - eye.z); order.sort((a, b) => away(a) - away(b));
+      const key = order.join(); if (key === had) return;
+      had = key; shape.instanceCount = order.length; order.forEach((from, to) => { drawn.array.set(stand.subarray(from * 4, from * 4 + 4), to * 4); worn.array.set(warm.subarray(from * 4, from * 4 + 4), to * 4); }); drawn.needsUpdate = worn.needsUpdate = true;
+    });
     const mesh = new T.Mesh(shape, material); mesh.frustumCulled = false; mesh.renderOrder = order; layers.forEach((layer, i) => i ? mesh.layers.enable(layer) : mesh.layers.set(layer)); scene.add(mesh);
   };
   kinds.forEach((kind, k) => {
@@ -94,5 +103,8 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
     lights.setAttribute('stand', new T.InstancedBufferAttribute(new Float32Array(near.flatMap(([x, y, z, s]) => [x, y, z, s])), 4)); lights.setAttribute('turn', new T.InstancedBufferAttribute(new Float32Array(near.map(tree => tree[4])), 1));
     const points = new T.Points(lights, bulb); points.frustumCulled = false; points.renderOrder = 7; scene.add(points);
   });
-  return { pixels: (high: number) => { bulb.uniforms.size.value = high; } };
+  return {
+    pixels: (high: number) => { bulb.uniforms.size.value = high; },
+    see(camera: T.PerspectiveCamera, eye: T.Vector3) { view.setFromProjectionMatrix(lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); for (const stand of stands) stand(eye); },
+  };
 }

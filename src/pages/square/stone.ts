@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { haze, type Lights } from './light';
+import { FROM, haze, type Lights } from './light';
 
 /**
  * Everything made of stone, metal, wood or glass: the town hall, the kerbs, the
@@ -17,10 +17,10 @@ export type Stones = { stones: { value: T.Texture }; leans: { value: T.Texture }
 export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: Lights, more: Record<string, T.IUniform> = {}) {
   const many = light.places.length;
   return new T.ShaderMaterial({
-    uniforms: { ...shared, places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches }, ...more },
+    uniforms: { ...shared, places: { value: light.places }, tints: { value: light.tints }, reaches: { value: light.reaches }, flash: light.flash, ...more },
     side: kind === 'prop' ? T.DoubleSide : T.FrontSide,
     vertexShader: `
-      uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}];
+      uniform vec3 flash; uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}];
       attribute float mat; attribute vec2 face; attribute vec4 lit; ${kind === 'prop' ? 'attribute vec4 stand; attribute vec3 warm;' : ''}
       varying vec3 vAt, vN, vLight; varying vec2 vUv; flat varying int vMat;
       void main() {
@@ -28,7 +28,9 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
         ${kind === 'hall' ? 'vec3 at = position * 65.534 + vec3(0., 0., -15.);' : ''}
         ${kind === 'prop' ? 'float c = cos(stand.w), s = sin(stand.w); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); vec3 at = turn * position * 65.534 + stand.xyz; n = turn * normal; light *= warm;' : ''}
         ${kind === 'corner' ? 'vec3 at = (modelMatrix * vec4(position, 1.)).xyz; n = normalize(mat3(modelMatrix) * normal);' : ''}
-        // The holograms are the only light that comes and goes.
+        ${kind === 'corner' ? '// From across the square a strip of light would be thinner than a dot and break up, so its lower edge comes down a little.\n        if (mat > 20.5) at.y -= clamp(distance(cameraPosition, at) * .0017 - .03, 0., .07);' : ''}
+        // The holograms and the fireworks are the only light that comes and goes.
+        if (mat < 19.5) light += flash * (.2 + max(dot(n, ${kind === 'hall' ? 'vec3(0., .8, .6)' : FROM}), 0.));
         for (int i = 0; i < ${many}; i++) if (places[i].w > .01) {
           vec3 to = places[i].xyz - at; float away = length(to); light += tints[i] * places[i].w * 1.9 / (1. + pow(away / reaches[i], 2.) * 3.) * max(0., 1. - away / (reaches[i] * 4.5)) * (.25 + .75 * max(dot(n, to / away), 0.)) ${kind === 'hall' ? '' : '* .8'};
         }
@@ -85,7 +87,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
         vec3 n = normalize(vN), v = normalize(cameraPosition - vAt), light = vLight, c; if (!gl_FrontFacing) n = -n; vec2 uv = vUv, lean = vec2(0.), gx = dFdx(uv), gy = dFdy(uv); float open = 1., gloss = .05, metal = 0.;
         ${kind === 'corner' ? 'vec3 round = texture2D(fallen, (vAt.xz - field.xy) / field.zw).rgb; light += round * round * 2. * (.4 + .6 * max(n.y, 0.)) * mix(.55, 1., smoothstep(0., .5, vAt.y));' : ''}
         float stain = cloudy(vAt.xy * .55 + vAt.z * .3) * .6 + cloudy(vAt.xy * 2.3 + vAt.zz) * .4;
-        if (vMat == 6) { vec3 along = normalize(vec3(n.z, 0., -n.x) + 1e-5); gl_FragColor = vec4(hazy(pane(uv, vec3(-dot(v, along), -v.y, max(dot(v, n), .02)), abs(gx.x) + abs(gy.x)) + edgeOf(n, v), distance(cameraPosition, vAt)), 1.); }
+        if (vMat == 6) { vec3 along = normalize(vec3(n.z, 0., -n.x) + 1e-5); gl_FragColor = vec4(hazy(pane(uv, vec3(-dot(v, along), -v.y, max(dot(v, n), .02)), abs(gx.x) + abs(gy.x)) + edgeOf(n, v), vAt), 1.); }
         else if (vMat == 9) { gl_FragColor = vec4(vec3(5.2, 3.3, 1.55), 1.); }
         else if (vMat == 11) { gl_FragColor = vec4(vec3(1.9, 1.15, .52), 1.); }
         else if (vMat > 19) { gl_FragColor = vec4(vLight, 1.); }
@@ -104,7 +106,7 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
           light *= 1. + dot(lean, vec2(.25, vMat == 2 ? .5 : -.8)) * .9;
           float edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.); vec3 sum = c * light;
           sum += light * gloss * (.1 + edge * .9) * mix(vec3(.35), c * 2.4, metal) + edge * gloss * vec3(.05, .055, .1);
-          gl_FragColor = vec4(hazy(sum, distance(cameraPosition, vAt)), 1.);
+          gl_FragColor = vec4(hazy(sum, vAt), 1.);
         }
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

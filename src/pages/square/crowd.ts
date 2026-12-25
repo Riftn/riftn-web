@@ -1,7 +1,7 @@
 import * as T from 'three';
 import type { Look, Pose } from './wire';
 import { open, picture, pile, unpacker, unzip, type Count } from './files';
-import { haze, nowhere, type Lights } from './light';
+import { FROM, haze, nowhere, type Lights } from './light';
 
 /**
  * Up to a thousand people in a few dozen draw calls. Their moves are recorded
@@ -9,13 +9,16 @@ import { haze, nowhere, type Lights } from './light';
  * of numbers and the graphics card does the rest.
  *
  * public/square/people.bin.gz holds twenty four bodies at four levels of
- * detail and the moves, public/square/people their clothes and faces.
+ * detail and the moves, public/square/people their clothes and faces, and
+ * far.webp in there everyone from the front and the back for the far levels.
  * tools/square-people makes both.
  */
 type Move = 'stand' | 'listen' | 'phone' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run';
 /** Where a move starts, how many poses it has, how many a second, and how fast it travels. */
 type Span = [from: number, count: number, rate: number, speed: number];
-type Body = { sex: 0 | 1; points: [number, number, number]; levels: [number, number, number][] };
+type Shaped = { points: [number, number, number]; levels: [number, number, number][] };
+/** Up close the whole body in its clothes, further off one closed skin with its picture painted on. */
+type Body = Shaped & { sex: 0 | 1; far: Shaped };
 type Pack = { joints: number; rows: number; tall: number; spans: Record<Move, Span>[]; moves: [number, number]; bodies: Body[] };
 type Someone = {
   row: number; body: number; x: number; z: number; face: number; toX: number; toZ: number; toFace: number; move: number; speed: number;
@@ -29,11 +32,11 @@ export const MIRROR = 2;
 const hash = (n: number) => { n = Math.imul(n ^ n >>> 15, 2246822519); n = Math.imul(n ^ n >>> 13, 3266489917); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
 
 export async function loadCrowd(small: boolean, count: Count) {
-  const [reader, data, ...pictures] = await Promise.all([
-    unpacker(), count(unzip('/square/people.bin.gz')),
+  const [reader, data, distant, ...pictures] = await Promise.all([
+    unpacker(), count(unzip('/square/people.bin.gz')), count(picture('/square/people/far.webp')),
     ...Array.from({ length: 24 }, (_, i) => count(picture(`/square/people/${small ? 's/' : ''}${i < 12 ? 'f' : 'm'}${String(i % 12 + 1).padStart(2, '0')}.webp`))),
   ]);
-  return { data, pictures, reader };
+  return { data, distant, pictures, reader };
 }
 
 const stood = (few: boolean) => `
@@ -60,7 +63,7 @@ const stood = (few: boolean) => `
 
 function cloth(shared: Record<string, T.IUniform>, few: boolean) {
   return new T.ShaderMaterial({
-    uniforms: shared, side: few ? T.DoubleSide : T.FrontSide, alphaToCoverage: true,
+    uniforms: shared, side: T.FrontSide, alphaToCoverage: !few,
     vertexShader: `${stood(few)} attribute vec2 face;
       varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh;
       void main() {
@@ -70,17 +73,18 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         float packed = spot.w * 32767.; vKind = floor(packed / 10000. + .00005); vOpen = (packed - vKind * 10000.) / 9999.;
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
-    fragmentShader: `precision highp sampler2DArray; uniform sampler2DArray wear;
+    fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform vec3 flash;
       varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside; varying vec4 vDye; varying float vKind, vOpen, vHigh; ${haze}
       vec3 turned(vec3 c, float a) { const vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c * o + cross(k, c) * s + k * dot(k, c) * (1. - o), 0.); }
       void main() {
-        vec4 seen = texture(wear, vUv); float known = clamp(seen.a * 2. - 1., 0., 1.); bool strands = vKind > 1.5, body = vKind < .5;
-        float solid = strands ? clamp((known - .35) / max(fwidth(known), .08) + .5, 0., 1.) : 1.; if (solid < .05) discard;
+        ${few ? `// From further off everyone is one closed skin, painted from two sides.
+        vec4 seen = texture2D(distant, vUv.xy); float known = clamp(seen.a * 2. - 1., 0., 1.); const bool strands = false, body = true; const float solid = 1.;` : `vec4 seen = texture(wear, vUv); float known = clamp(seen.a * 2. - 1., 0., 1.); bool strands = vKind > 1.5, body = vKind < .5;
+        float solid = strands ? clamp((known - .35) / max(fwidth(known), .08) + .5, 0., 1.) : 1.; if (solid < .05) discard;`}
         float skin = body ? known : strands ? 0. : smoothstep(.06, .2, seen.r - seen.b * .72) * smoothstep(.12, .3, seen.r);
         vec3 c = body ? mix(turned(seen.rgb, vDye.w) * vDye.rgb, seen.rgb, known) : seen.rgb;
         // White cloth is never quite white.
         c *= 1. - .42 * smoothstep(.35, 1., dot(c, vec3(.3, .6, .1)));
-        vec3 n = normalize(vFacing), v = normalize(cameraPosition - vAt); if (!gl_FrontFacing && !strands) n = -n;
+        vec3 n = normalize(vFacing), v = normalize(cameraPosition - vAt); 
         ${few ? '' : `// Up close the folds painted on the cloth catch the light too.
         float fold = dot(texture(wear, vUv, 1.6).rgb, vec3(.35, .5, .15)), close = smoothstep(9., 2.5, distance(cameraPosition, vAt)) * (strands ? .5 : mix(1., .3, skin)); vec3 px = dFdx(vAt), py = dFdy(vAt), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1);
         vec3 slope = sign(det) * (dFdx(fold) * r1 + dFdy(fold) * r2); n = normalize(abs(det) * n - slope * .02 * close);`}
@@ -93,12 +97,13 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         vec3 wrap = mix(vec3(.14), vec3(.5, .28, .2), skin); float a = dot(n, vFrom), b = dot(n, vBeside);
         light += vWarm * max((a + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.25 + vHolo * max((b + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.35;
         light += vec3(.11, .15, .27) * max(dot(n, vec3(-.38, .5, -.78)), 0.) * vOpen;
+        light += flash * (.25 + max(dot(n, ${FROM}), 0.)) * vOpen;
         vec3 sum = c * light;
         float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin), edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
         sum += (vWarm * pow(max(dot(n, normalize(vFrom + v)), 0.), tight) + vHolo * pow(max(dot(n, normalize(vBeside + v)), 0.), tight)) * much * vOpen * (strands ? c * 5. + .25 : vec3(1.));
         // Light catches the edge of someone standing in front of it.
         sum += edge * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.)) * (.35 + c);
-        gl_FragColor = vec4(hazy(sum, distance(cameraPosition, vAt)), solid);
+        gl_FragColor = vec4(hazy(sum, vAt), solid);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -118,7 +123,7 @@ const shadow = (shared: Record<string, T.IUniform>) => new T.ShaderMaterial({
   fragmentShader: 'varying float vDark; void main() { gl_FragColor = vec4(0., 0., .01, vDark); }',
 });
 
-export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, pictures, reader }: Awaited<ReturnType<typeof loadCrowd>>, light: Lights, { reach, shadows }: { reach: [number, number, number]; shadows: number }) {
+export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, distant, pictures, reader }: Awaited<ReturnType<typeof loadCrowd>>, light: Lights, { reach, shadows }: { reach: [number, number, number]; shadows: number }) {
   const { head: pack, part } = open<Pack>(data);
 
   // Joint by joint in the file, pose by pose on the graphics card.
@@ -129,8 +134,9 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, picture
   const moves = new T.DataTexture(half, pack.joints * 2, pack.rows, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
 
   const wear = pile(renderer, pictures, { color: true });
+  const drawing = new T.Texture(distant as unknown as HTMLImageElement); Object.assign(drawing, { colorSpace: T.SRGBColorSpace, flipY: false, anisotropy: 2, needsUpdate: true });
   const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
-  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, tall: { value: pack.tall } };
+  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: drawing }, tall: { value: pack.tall }, flash: light.flash };
   const near = cloth(shared, false), away = cloth(shared, true), cast = shadow(shared);
   const drawn = (geometry: T.BufferGeometry, index: T.BufferAttribute, material: T.Material, order = 0) => {
     const each = new T.InstancedBufferGeometry(); each.setIndex(index);
@@ -140,7 +146,7 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, picture
     const mesh = new T.Mesh(each, material); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = order; scene.add(mesh);
     return { mesh, each, person, count: 0 };
   };
-  const bodies = pack.bodies.map(({ points: [offset, length, count], levels, sex }) => {
+  const shaped = ({ points: [offset, length, count], levels }: Shaped) => {
     const raw = new ArrayBuffer(count * 24); reader.decodeVertexBuffer(new Uint8Array(raw), count, 24, part([offset, length]));
     const page = <A extends T.TypedArray>(array: A, stride: number) => new T.InterleavedBuffer(array, stride);
     const shorts = page(new Int16Array(raw), 12), signed = page(new Int8Array(raw), 24), plain = page(new Uint8Array(raw), 24), wide = page(new Uint16Array(raw), 12), geometry = new T.BufferGeometry();
@@ -149,7 +155,12 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, picture
     geometry.setAttribute('joint', new T.InterleavedBufferAttribute(plain, 4, 12)); geometry.setAttribute('weight', new T.InterleavedBufferAttribute(plain, 4, 16, true));
     geometry.setAttribute('face', new T.InterleavedBufferAttribute(wide, 2, 10, true));
     const indexes = levels.map(([at, long, size]) => { const index = new Uint32Array(size); reader.decodeIndexBuffer(new Uint8Array(index.buffer), size, 4, part([at, long])); return new T.BufferAttribute(new Uint16Array(index), 1); });
-    const made = indexes.map((index, level) => drawn(geometry, index, level < 2 ? near : away)), flat = drawn(geometry, indexes[2], cast, 2), twin = drawn(geometry, indexes[2], away);
+    return { geometry, indexes };
+  };
+  const bodies = pack.bodies.map(({ sex, far, ...close }) => {
+    const { geometry, indexes } = shaped(close), whole = shaped(far);
+    const made = [...indexes.map(index => drawn(geometry, index, near)), ...whole.indexes.map(index => drawn(whole.geometry, index, away))];
+    const flat = drawn(whole.geometry, whole.indexes[0], cast, 2), twin = drawn(whole.geometry, whole.indexes[1], away);
     twin.mesh.layers.set(MIRROR);
     return { sex, made, flat, twin };
   });
@@ -271,6 +282,6 @@ export function crowd(scene: T.Scene, renderer: T.WebGLRenderer, { data, picture
       rows.needsUpdate = true;
       shade.instanceMatrix.clearUpdateRanges(); shade.instanceMatrix.addUpdateRange(0, shade.count * 16); shade.instanceMatrix.needsUpdate = true;
     },
-    dispose() { for (const texture of [moves, wear, rows]) texture.dispose(); },
+    dispose() { for (const texture of [moves, wear, drawing, rows]) texture.dispose(); },
   };
 }

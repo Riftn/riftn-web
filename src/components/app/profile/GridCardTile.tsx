@@ -50,6 +50,7 @@ import type { DeHubNFT } from '@/lib/api/dehub/types';
 import { fetchLinkPreview, peekLinkPreview, type LinkPreviewData } from '@/lib/api/link-preview';
 import { outsideImage } from '@/lib/outside-image';
 import { buildAvatarUrl, cdnImage, deviceWidth, storageImage } from '@/lib/media-url';
+import { useMatureCover } from '@/components/app/cards/MatureTileCover';
 import { resolveQuotedPostMedia } from '@/components/app/cards/QuotedPostEmbed';
 import { FormatMark } from './FormatMark';
 import { linkHost, type GridCardKind, type TextCard } from '@/lib/grid-card';
@@ -215,7 +216,8 @@ function PollFace({ tokenId, words, chip, fallback }: FaceProps & { tokenId: num
 
 /** A post inside a post: quotes, and links to another Riftn post. */
 function PostInPost({ kind, post, words, chip }: { kind: GridCardKind; post: DeHubNFT; words: string; chip?: ReactNode }) {
-  const { thumbnailUrl, gated } = resolveQuotedPostMedia(post);
+  const { thumbnailUrl, gated, rating } = resolveQuotedPostMedia(post);
+  const covered = useMatureCover()(rating);
   const name = post.minterDisplayName || post.mintername || post.minterUsername || '';
   const text = (post.name || post.description || '').replace(/\s+/g, ' ').trim();
   return (
@@ -223,7 +225,7 @@ function PostInPost({ kind, post, words, chip }: { kind: GridCardKind; post: DeH
       <span className="pmg-mini-quote">
         {words && <span className="pmg-mini-own">{words}</span>}
         <span className="pmg-mini-quoted">
-          {thumbnailUrl && !gated && <img src={thumb(thumbnailUrl)} alt="" loading="lazy" decoding="async" />}
+          {thumbnailUrl && !gated && !covered && <img src={thumb(thumbnailUrl)} alt="" loading="lazy" decoding="async" />}
           {name && <b>{name}</b>}
           {text && <span>{text}</span>}
         </span>
