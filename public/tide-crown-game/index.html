@@ -1,0 +1,954 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#04161f"><title>Tide Crown | Riftn Arcade</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#04161f;--panel:#0b2a36;--card:#103644;--line:#27505c;--ink:#fff4da;--mute:#a9c9cb;--gold:#ffd27a;--sea:#0f4a63}
+html,body{height:100%}
+body{margin:auto;max-width:1500px;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:12px 16px;background:radial-gradient(1200px 600px at 50% -10%,#0c3442,var(--bg) 70%) var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,nav,footer{flex:none}.row{flex-wrap:wrap}
+h1,h2{font:700 26px Georgia,"Times New Roman",serif;margin:2px 0;color:var(--gold);letter-spacing:.2px}
+h1{display:flex;align-items:center;gap:8px;white-space:nowrap}h1 svg{width:26px;height:26px;flex:none}
+h2{font-size:21px}h3{font:700 15px system-ui;margin:0;color:var(--ink)}
+small{font-size:11px;letter-spacing:2px;color:#8fd0c6;text-transform:uppercase}
+p{margin:8px 0}b{color:var(--gold)}hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.muted{color:var(--mute);font-size:13px}
+button,select{cursor:pointer;color:inherit;font:600 14px system-ui;background:#16414f;border:1px solid #35606c;padding:10px 12px;border-radius:10px;touch-action:manipulation;transition:transform .12s,background .15s,border-color .15s}
+button:active:enabled{transform:scale(.97)}
+@media(hover:hover){button:hover:enabled,select:hover{border-color:#9ad5cc;background:#1b4c5b}.primary:hover:enabled{background:#ffe0a0;border-color:#ffe0a0}}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.primary{background:var(--gold);border-color:var(--gold);color:#102a34}
+.ghost{background:transparent;border-color:transparent}
+select{width:100%;margin-bottom:10px}label{display:block;margin:10px 0 4px}
+svg{display:block}.ico{width:18px;height:18px;flex:none}
+/* top bar */
+header{padding-bottom:8px}.top{display:flex;gap:8px;align-items:center}
+#stand{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1;justify-content:center}#stand::-webkit-scrollbar{display:none}
+.seat{display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:10px;background:#0c2b37;border:1px solid #1d4350;font-weight:700;font-size:13px;white-space:nowrap;flex:none}
+.seat i{width:10px;height:10px;border-radius:50%;flex:none}.seat span{color:var(--mute);font-weight:600}
+.seat.on{border-color:currentColor;background:#113846}.seat.out{opacity:.45}
+nav{padding:0 0 8px;gap:12px}
+#status{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.res{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:#0c2b37;border:1px solid #1d4350;font-weight:700;font-size:14px;white-space:nowrap}
+.res em{font-style:normal;color:#8fe3b0;font-weight:600;font-size:12px}.res.who{border-color:currentColor}
+#round{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap}
+#round .bar{width:120px;height:6px;border-radius:3px;background:#0c2b37;overflow:hidden}#round .bar i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .4s}
+/* board */
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}
+section{min-height:0;display:flex;flex-direction:column;gap:8px}
+#mapwrap{position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;background:#0b3d54;box-shadow:inset 0 0 0 1px #1d5368}
+#scroll{position:absolute;inset:0;overflow:auto;display:flex;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#2f6a7d transparent}
+#map{margin:auto;width:100%;flex:none;user-select:none;-webkit-user-select:none}
+#map text,#chart4 text{pointer-events:none;font-family:system-ui,sans-serif}
+g[data-i]{cursor:pointer}
+@media(hover:hover){g[data-i]:hover .hx{stroke:#fff;stroke-opacity:.9;stroke-width:2}}
+.mv{animation:pulse 1.4s ease-in-out infinite}.selring{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.flash .hx{animation:flash 1.2s ease-out 2}
+@keyframes flash{0%{filter:brightness(2.1)}100%{filter:none}}
+.float{font:800 17px system-ui;paint-order:stroke;stroke:#2a0a08;stroke-width:4px;fill:#ff8a7a;animation:rise .9s ease-out forwards}
+@keyframes rise{to{transform:translateY(-26px);opacity:0}}
+#mapctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+#mapctl button{width:40px;height:40px;padding:0;display:grid;place-items:center;background:#082531e6;border-color:#2c5a68;font-size:18px}
+#toasts{position:absolute;left:10px;bottom:10px;right:60px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+.toast{display:flex;gap:8px;align-items:center;max-width:100%;padding:8px 12px;border-radius:10px;background:#061d27f2;border:1px solid #2c5a68;font-size:13px;font-weight:600;animation:tin .25s ease-out,tout .4s ease-in 3.6s forwards}
+.toast i{width:9px;height:9px;border-radius:50%;flex:none}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}}@keyframes tout{to{opacity:0;transform:translateY(-6px)}}
+#log{color:var(--mute);font-size:12px;max-height:54px;overflow:auto;flex:none;padding:0 2px}
+/* side panel */
+aside{background:var(--panel);border:1px solid #173f4c;border-radius:16px;padding:14px;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:#2f6a7d transparent}
+.phead{display:flex;align-items:center;gap:12px}.phead .sw{width:44px;height:44px;flex:none}.phead h2{margin:0;line-height:1.15}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;background:#0a2530;border:1px solid #1f4753;font-size:12px;font-weight:600;color:#d9ecec}
+.tag.g{color:#ffd98f}.tag.f{color:#9cfff2}.tag.w{color:#ffe08a}
+.card{background:var(--card);border:1px solid #1d4b59;border-radius:12px;padding:12px;margin-top:10px}
+.card>h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.card>h3 span{font-weight:600;color:var(--mute);font-size:13px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px;color:var(--mute)}.kv b{color:var(--ink);font-weight:700}
+.hp{height:6px;border-radius:3px;background:#082530;overflow:hidden;margin:6px 0 10px}.hp i{display:block;height:100%;border-radius:3px;background:#69e0a1}.hp.low i{background:#ff8169}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.acts.two{grid-template-columns:1fr 1fr}.acts.one{grid-template-columns:1fr}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;text-align:center;min-height:68px;justify-content:center;line-height:1.2}
+.tile svg{width:24px;height:24px}.tile span{font-size:11px;font-weight:600;color:var(--mute)}.tile.primary span{color:#3a4a3a}
+.tile.rowy{flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;min-height:48px;padding:10px 12px}.tile.rowy div{display:flex;flex-direction:column}
+.fore{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:#3a1512;border:1px solid #7a2f27;color:#ffc9c0;font-size:13px;font-weight:600;margin-top:8px}
+.tip{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:10px;background:#0a2530;color:var(--mute);font-size:13px}
+.tip svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--gold)}
+/* bottom bar */
+footer{padding-top:10px}#turn{color:var(--mute);font-size:14px}.foot{display:flex;gap:8px}
+#end,#next{min-height:44px;padding:10px 18px;font-size:15px}#next[hidden]{display:none}
+/* dialogs */
+dialog{color:inherit;background:var(--panel);border:1px solid #2f6a7d;border-radius:18px;width:min(520px,95vw);padding:22px;box-shadow:0 24px 80px #000a}
+dialog::backdrop{background:#02101acc;backdrop-filter:blur(3px)}
+dialog[open]{animation:din .22s ease-out}@keyframes din{from{opacity:0;transform:translateY(10px)}}
+#dlg{max-height:96vh;overflow:auto;overscroll-behavior:contain}
+#dlg img{display:block;width:100%;height:auto;aspect-ratio:1024/1368;border-radius:12px;margin:12px 0}
+#dlg .hero{aspect-ratio:auto;height:150px;object-fit:cover;object-position:50% 38%;margin:-22px -22px 0;width:calc(100% + 44px);max-width:none;border-radius:17px 17px 0 0;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.stitle{margin-top:-34px;position:relative}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg button{padding:10px 0}.seg .wide{grid-column:1/-1}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0b2a36}
+.stack{display:grid;gap:8px;margin-top:12px}.stack .big{min-height:50px;font-size:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+details{border-top:1px solid var(--line);padding:10px 0}details summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between}details summary::after{content:"+";color:var(--mute)}details[open] summary::after{content:"−"}details summary::-webkit-details-marker{display:none}
+.key{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:10px;font-size:13px}.key div{display:flex;align-items:center;gap:8px}.key svg{width:22px;height:22px;flex:none}
+.rank{display:grid;gap:8px;margin:14px 0}.rank>div{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid #1d4b59}
+.rank .n{font:700 18px Georgia,serif;color:var(--mute)}.rank .win{border-color:var(--gold)}.rank .win .n{color:var(--gold)}
+.rank .pts{font:700 20px Georgia,serif}.rank .bd{font-size:12px;color:var(--mute)}.rank .meter{height:5px;border-radius:3px;background:#082530;margin-top:6px;overflow:hidden}.rank .meter i{display:block;height:100%;border-radius:3px}
+.crownbig{width:54px;height:54px;margin:0 auto 4px;color:var(--gold)}.center{text-align:center}
+/* map editor */
+#tools4{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#tools4 button{padding:7px 10px;border-width:2px}
+#mapname{padding:10px;border-radius:10px;font:inherit;background:#06242f;color:#fff;border:1px solid #3f7480;flex:1;min-width:120px}
+#saved4{margin-top:12px}#chart4{cursor:crosshair}#valid4{color:var(--gold)}
+/* Riftn frame: the page itself never scrolls (the app's web view cannot), the middle does. */
+#leave[hidden]{display:none}
+@media(min-width:1024px){.framed footer{padding-left:112px}}
+@media(max-width:1023px) and (hover:hover){.framed footer{padding-left:112px}}
+/* The host's own controls sit in this top strip on phones, and bottom left on a computer. */
+@media(max-width:1023px){body{padding:56px 12px 8px}#leave{position:fixed;top:10px;left:16px;z-index:2}#dlg{inset:56px 0 8px;margin:auto;max-height:calc(100dvh - 64px)}}
+/* Large tablets: the web puts Go live top right there, and the app keeps its buttons top left. */
+@media(min-width:1024px) and (any-pointer:coarse){.framed header{margin-right:116px}html:not(.framed) body{padding-top:56px}}
+@media(max-width:850px){
+ main{display:flex;flex-direction:column;gap:8px}section{flex:1}
+ .brand,#log,header .guide{display:none}header{padding-bottom:6px}#stand{justify-content:flex-start}
+ nav{padding-bottom:6px;gap:8px}#status{flex-wrap:nowrap;min-width:0}.res.who{display:none}#round .bar{width:44px}.res{padding:5px 8px;font-size:13px}.seat{padding:5px 8px}
+ aside{flex:none;max-height:36dvh;padding:10px 12px;border-radius:14px}body.tall aside{max-height:62dvh}
+ .phead .sw{width:36px;height:36px}h2{font-size:18px}
+ .grip{display:block}
+ footer{padding-top:8px}#turn{font-size:13px}#end,#next{padding:10px 14px}
+ select,#mapname{font-size:16px}dialog{padding:16px}#dlg .hero{margin:-16px -16px 0;width:calc(100% + 32px);height:120px}
+ #tools4 button{padding:6px 8px;font-size:12px}
+}
+.grip{display:none;width:100%;padding:0 0 8px;background:none;border:0;border-radius:0}.grip::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#3d6c79;margin:auto}
+#round .short{display:none}
+@media(max-width:560px){#round .long{display:none}#round .short{display:inline}}
+@media(max-width:380px){.res em{display:none}}
+/* A phone on its side: the map sits beside the panel, the title row moves up between the host's controls. */
+@media(max-height:500px) and (orientation:landscape){
+ body{padding-top:8px}header{margin:0 116px 0 170px}.brand,#log{display:none}nav{padding-bottom:4px}
+ main{display:grid;grid-template-columns:minmax(0,1fr) 250px}aside{max-height:none}.grip{display:none}footer{padding-top:4px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Community Cup */
+.cupcard{margin:14px 0;padding:14px;border-radius:14px;border:1px solid #8a6a2a;background:linear-gradient(180deg,#2a2412,#0f2a33 70%)}
+.cuphead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cuphead small{color:var(--gold)}.cuphead span{font-size:12px;color:var(--mute)}
+.cuppot{display:grid;grid-template-columns:34px auto 1fr;align-items:center;gap:10px;margin:10px 0 12px}.cuppot svg{width:34px;height:34px;color:var(--gold)}
+.cuppot b{font:700 30px Georgia,serif;color:var(--gold);line-height:1}.cuppot span{font-size:12px;color:var(--mute)}
+.cupsplit{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cupsplit div{padding:8px 0;border-radius:10px;background:#0a222b;border:1px solid #1d4b59;text-align:center}
+.cupsplit small{display:block;color:var(--mute)}.cupsplit b{font:700 16px Georgia,serif}
+.cuptop{display:grid;gap:4px;margin-top:12px}.cuptop div{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-radius:9px;background:#0a222b;font-size:13px}
+.cuptop span{color:var(--mute);font-weight:700}.cuptop b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cuptop i{font:700 15px Georgia,serif;font-style:normal;color:var(--gold)}
+.cuptop div:first-child{border:1px solid #8a6a2a}
+.cupcard .muted{margin:10px 0 0}.cupcard a{color:var(--gold)}
+.cupdone{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--gold);background:#2a2412;margin:12px 0}
+.cupdone svg{width:34px;height:34px;color:var(--gold)}.cupdone b{display:block;font:700 18px Georgia,serif}.cupdone span{font-size:12px;color:var(--mute)}
+.cuprules{margin:12px 0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.4}
+.cupchip{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:8px;background:var(--gold);color:#2a1d00;font-size:11px;font-weight:700;white-space:nowrap}
+.cupage{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:15px;cursor:pointer}.cupage input{width:22px;height:22px;accent-color:var(--gold);margin:0}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="tSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17607f"/><stop offset="1" stop-color="#0f4a66"/></linearGradient>
+<linearGradient id="tShoal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2484a1"/><stop offset="1" stop-color="#196d8b"/></linearGradient>
+<linearGradient id="tMeadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3cc74"/><stop offset="1" stop-color="#8fae58"/></linearGradient>
+<linearGradient id="tRiver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97c890"/><stop offset="1" stop-color="#76a877"/></linearGradient>
+<linearGradient id="tForest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e9566"/><stop offset="1" stop-color="#3f7350"/></linearGradient>
+<linearGradient id="tMountain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8ab9c"/><stop offset="1" stop-color="#7d8277"/></linearGradient>
+</defs></svg>
+<header><div class="brand"><small><span class="guide">THE OUTER ISLES · </span>BY @ARNOUD</small><h1><svg viewBox="-13 -11 26 22" fill="currentColor"><path d="M-10 8H10L12-5 6 0 0-9-6 0-12-5Z"/></svg>Tide Crown</h1></div><div id="stand"></div><div class="top"><button id="leave" hidden onclick="leave()">Leave game</button><button class="guide" onclick="rules()">How to play</button><button onclick="setup()">Menu</button></div></header>
+<nav><div id="status"></div><div id="round"></div></nav>
+<main><section><div id="mapwrap"><div id="scroll"><svg id="map" viewBox="0 0 1125 592"></svg></div><div id="toasts" aria-live="polite"></div><div id="mapctl"><button onclick="zoom(1)" aria-label="Zoom in">+</button><button onclick="zoom(-1)" aria-label="Zoom out">−</button><button onclick="home()" aria-label="Go to your capital" id="homebtn"></button></div></div><div id="log"></div></section><aside id="panel"></aside></main>
+<footer><div id="turn"></div><div class="foot"><button id="next" onclick="focusNext()"></button><button id="end" onclick="end()">End turn</button></div></footer>
+<dialog id="dlg"></dialog>
+<script>
+const $=id=>document.getElementById(id),colors=['#50f3da','#ff8169','#ffda6d','#cf9cff','#9fcaff'],names=['Jade','Ember','Sun','Iris','Frost'],symbols={Knight:'♞',Settler:'♟',Ship:'⚓'},key='tideCrownIsles2'
+// Inside Riftn the game runs in a sandboxed frame with no storage of its own, so the page around it keeps the match and maps.
+const framed=window.parent!==window,tell=m=>window.parent.postMessage(Object.assign({source:'tide-crown-game'},m),'*')
+let store=null,loading=false,kept={match:null,maps:[]};try{store=window.localStorage}catch{}
+function leave(){tell({source:'tide-crown-game',type:'exit'})}
+function keep(next){
+ const data=JSON.stringify(next)
+ if(data.length>200000)return false
+ if(store)try{store.setItem(key,data)}catch{return false}else if(framed&&!loading)tell({type:'save',data})
+ kept=next;return true
+}
+let S,sel,scale=innerWidth<850?1.35:0,waiting=false
+const pts=[]
+for(let y=0;y<12;y++)for(let x=0;x<20;x++)if(!([0,19].includes(x)&&[0,11].includes(y)))pts.push({x,y,X:36+54*x+27*(y%2),Y:38+47*y,q:x-Math.floor(y/2)})
+function dist(i,j){let x=pts[i].q-pts[j].q,y=pts[i].y-pts[j].y;return Math.max(Math.abs(x),Math.abs(y),Math.abs(x+y))}
+const ids=pts.map((_,i)=>i),adj=ids.map(i=>ids.filter(j=>dist(i,j)===1)),at=(x,y)=>pts.findIndex(t=>t.x===x&&t.y===y)
+const B=i=>S.b[i],P=()=>S.p[S.a],cities=a=>ids.filter(i=>B(i).c&&B(i).o===a),units=a=>ids.filter(i=>B(i).u?.a===a),held=a=>ids.filter(i=>B(i).o===a)
+function log(m){S.log.unshift('R'+S.r+' · '+names[S.a]+' — '+m);S.log.length=Math.min(25,S.log.length)}
+const edge=(i,j)=>Math.min(i,j)+'-'+Math.max(i,j)
+const banks=new Map(),vertices=new Map()
+for(const i of ids)for(const j of adj[i])if(i<j){
+ const ends=adj[i].filter(k=>adj[j].includes(k)).map(k=>{
+  const cells=[i,j,k].sort((a,b)=>a-b),key=cells.join('/')
+  if(!vertices.has(key))vertices.set(key,{cells,x:cells.reduce((v,n)=>v+pts[n].X,0)/3,y:cells.reduce((v,n)=>v+pts[n].Y,0)/3,links:[]})
+  return vertices.get(key)
+ })
+ if(ends.length!==2)continue
+ let id=edge(i,j),[a,b]=ends
+ banks.set(id,{i,j,a,b});a.links.push([id,b]);b.links.push([id,a])
+}
+function rivers(tiles){
+ const wet=i=>tiles[i].t==='Sea',out=[],used=new Set()
+ for(let stream=0;stream<2;stream++){
+ let q=[...vertices.values()].filter(v=>v.cells.filter(wet).length===1&&!used.has(v)),depth=new Map(q.map(v=>[v,0]))
+ for(let v of q)for(let [id,w] of v.links){
+ let {i,j}=banks.get(id)
+ if(!wet(i)&&!wet(j)&&!depth.has(w)&&!used.has(w)){depth.set(w,depth.get(v)+1);q.push(w)}
+ }
+ let candidates=q.filter(v=>depth.get(v)>=3)
+ if(!candidates.length)break
+ const rank=v=>depth.get(v)+(v.cells.some(i=>tiles[i].t==='Mountain')?4:0)
+ candidates.sort((a,b)=>rank(b)-rank(a))
+ let v=sample(candidates.slice(0,4))
+ used.add(v)
+ while(depth.get(v)>0){
+ let [id,next]=sample(v.links.filter(([id,w])=>depth.get(w)===depth.get(v)-1))
+ out.push(id);used.add(next);v=next
+ }
+ }
+ return out
+}
+function waterlines(list=[]){
+ let d=list.map(id=>{let {a,b}=banks.get(id);return 'M'+a.x+' '+a.y+' L'+b.x+' '+b.y}).join(' ')
+ return '<g fill="none" stroke-linecap="round" pointer-events="none"><path stroke="#105779" stroke-width="7" d="'+d+'"/><path stroke="#62deff" stroke-width="4" d="'+d+'"/></g>'
+}
+function migrate(m,tiles){
+ if(m.edges)return
+ m.edges=[]
+ tiles.forEach((t,i)=>{if(t.t==='River'){
+ t.t='Meadow';for(let j of adj[i])if(tiles[j].t!=='Sea'&&pts[j].X>pts[i].X&&banks.has(edge(i,j)))m.edges.push(edge(i,j))
+ }})
+}
+function crosses(i,j){return S.edges?.includes(edge(i,j))}
+function fertile(i){return B(i).t==='Meadow'||adj[i].some(j=>crosses(i,j))}
+function wheat(i){return B(i).t!=='Sea'&&[i,...adj[i]].some(j=>B(j).res==='Wheat')}
+function grain(tiles){
+ let pool=ids.filter(i=>tiles[i].t==='Meadow'&&!tiles[i].res&&!tiles[i].c)
+ for(let k=0;k<12&&pool.length;k++){let i=pool.splice(Math.floor(Math.random()*pool.length),1)[0];tiles[i].res='Wheat'}
+}
+
+function stockFish(tiles){
+ let pool=ids.filter(i=>tiles[i].t==='Sea'&&adj[i].some(j=>tiles[j].t!=='Sea'))
+ for(let k=0;k<12&&pool.length;k++){
+  const i=pool[Math.floor(Math.random()*pool.length)]
+  tiles[i].res='Fish'
+  pool=pool.filter(j=>j!==i&&!adj[i].includes(j))
+ }
+}
+function fishing(i){return B(i).t!=='Sea'&&adj[i].some(j=>B(j).res==='Fish')}
+function begin(h,n){plotting=false;
+ let starts=[[4,3],[15,8],[15,3],[4,8],[10,5]].slice(0,n)
+ S={h,r:1,a:0,log:[],p:starts.map(()=>({g:12,f:2,s:0,tech:[],trade:false})),b:pts.map(({x,y})=>{
+ let island=(x<=1||x>=18)&&[2,3,4,7,8,9].includes(y)||[0,11].includes(y)&&[7,8,9,10,11,12].includes(x)
+ let land=island||x>=3&&x<=16&&y>=2&&y<=9
+ let t=land?['Meadow','Forest','Mountain','Meadow'][Math.floor(Math.random()*4)]:'Sea'
+ return {t,island,o:-1,res:land&&Math.random()<.14?(Math.random()<.5?'Gold':'Iron'):''}
+ })}
+ for(let [x,y] of [[1,3],[18,3],[1,8],[18,8],[9,0],[10,11]])B(at(x,y)).res='Gold'
+ stockFish(S.b);starts.forEach(([x,y],a)=>{let i=at(x,y);B(i).t='Meadow';B(i).res='';found(i,a);let j=adj[i].find(k=>B(k).t!=='Sea'&&pts[k].y===y);B(j).res='Iron';B(j).u=make('Knight',a,i,false)})
+ S.edges=rivers(S.b);grain(S.b);sel=cities(0)[0];waiting=false;log('Select your knight to explore and claim resources.');save()
+}
+function make(k,a,base,m=true){return {k,a,base,m,hp:k==='Settler'?1:3}}
+function found(i,a){let b=B(i);delete b.u;b.o=a;b.c={size:1,grow:0,hp:3};for(let j of adj[i])if(B(j).o<0&&B(j).t!=='Sea')B(j).o=a}
+function all(a){return units(a).flatMap(i=>[B(i).u,B(i).u.cargo].filter(Boolean))}
+function used(i){return all(B(i).o).filter(u=>u.base===i).length}
+const life=c=>c.size+2, speed=c=>Math.max(1,4-c.size),growth=i=>(fertile(i)?3:5)-(fishing(i)||wheat(i)?1:0)
+function gain(a){let t=held(a);return [cities(a).length*2+(S.p[a].tech.includes(0)?t.filter(i=>B(i).t==='Forest').length:0)+t.filter(i=>B(i).res==='Gold').length*2,t.filter(i=>B(i).res==='Iron').length]}
+function cost(k){return k==='Ship'?6:4}
+function spawn(i,k){return [i,...adj[i]].find(j=>!B(j).u&&(k==='Ship'?B(j).t==='Sea':B(j).o===B(i).o&&B(j).t!=='Sea'))}
+function can(i,k){let b=B(i),c=b.c;return b.o===S.a&&c&&!c.job&&used(i)<c.size&&P().g>=cost(k)&&(k!=='Knight'||P().f>=1)&&(k!=='Ship'||adj[i].some(j=>B(j).t==='Sea'))}
+function build(i,k){if(!can(i,k))return;P().g-=cost(k);if(k==='Knight')P().f--;let c=B(i).c;c.job={k,left:speed(c)};log(k+' queued at '+coord(i))}
+function tick(){
+ let a=S.a,[g,f]=gain(a);P().g+=g;P().f+=f;P().s+=cities(a).length+(P().tech.includes(1)?2:0);P().trade=false
+ for(let i of units(a)){let u=B(i).u;u.m=false;if(u.cargo)u.cargo.m=false;if(B(i).c)u.hp=Math.min(u.k==='Settler'?1:3,+(u.hp+1).toFixed(2))}
+ for(let i of cities(a)){let c=B(i).c;if(c.size<5&&++c.grow>=growth(i)){c.size++;c.grow=0;c.hp=+(c.hp+1).toFixed(2);log(coord(i)+' grew to size '+c.size)}
+ if(c.job){let job=c.job;job.left=Math.max(0,job.left-1);if(!job.left&&job.k==='Walls'){c.walls=true;delete c.job;log('Walls completed at '+coord(i));continue}
+ if(!job.left){let j=spawn(i,job.k);if(j!==undefined){B(j).u=make(job.k,a,i,false);log(job.k+' ready at '+coord(j));delete c.job}}}}
+}
+function moves(i){let u=B(i).u;if(!u||u.a!==S.a||u.m)return []
+ return adj[i].filter(j=>{let b=B(j),v=b.u
+ if(u.k==='Ship')return b.t==='Sea'&&(!v||v.a!==u.a)
+ if(b.t==='Sea')return v?.a===u.a&&!v.cargo&&!v.m
+ if(v)return v.a!==u.a&&u.k==='Knight'
+ return !b.c||b.o===u.a||u.k==='Knight'})}
+function unloads(i){let u=B(i).u;return u?.cargo&&!u.m&&u.a===S.a?adj[i].filter(j=>B(j).t!=='Sea'&&!B(j).u&&(!B(j).c||B(j).o===u.a)):[]}
+function claim(j,u){if(u.k==='Knight')B(j).o=u.a}
+function conquer(j,a){let b=B(j),old=b.o;b.o=a;b.c.hp=life(b.c);delete b.c.job
+ for(let i of units(old)){let u=B(i).u;if(u.base===j)delete B(i).u;else if(u.cargo?.base===j)delete u.cargo}
+ for(let i of adj[j])if(B(i).o===old&&!B(i).c&&!B(i).u)B(i).o=a
+ log('Captured '+names[old]+' city at '+coord(j))
+ if(!cities(old).length){for(let i of held(old))B(i).o=-1;log(names[old]+' eliminated')}
+ if(S.p.filter((_,x)=>cities(x).length).length===1||!S.p.some((_,x)=>x<S.h&&cities(x).length))finish()
+}
+function act(i,j){
+ let src=B(i),b=B(j),u=src.u,v=b.u
+ if(unloads(i).includes(j)){b.u=u.cargo;delete u.cargo;u.m=b.u.m=true;claim(j,b.u);log('Landed at '+coord(j));return j}
+ if(!moves(i).includes(j))return i
+ u.m=true
+ if(v&&v.a===u.a){v.cargo=u;v.m=true;delete src.u;log('Boarded. Sail next turn.');return j}
+ if(v){let hit=damage(i,j);v.hp=+(v.hp-hit).toFixed(2);log('Hit '+coord(j)+' for '+hit);if(v.hp<=0){delete b.u;log('Defeated '+v.k)}else{u.hp=+(u.hp-1).toFixed(2);if(!u.hp)delete src.u;log('Clash at '+coord(j))}return i}
+ if(b.c&&b.o!==u.a){let hit=damage(i,j);b.c.hp=+(b.c.hp-hit).toFixed(2);log('City hit for '+hit);if(b.c.hp>0){if((u.hp=+(u.hp-1).toFixed(2))<=0)delete src.u;log('Siege at '+coord(j));return i}
+ delete src.u;b.u=u;conquer(j,u.a);return j}
+ delete src.u;b.u=u;claim(j,u);return j
+}
+function settleOK(i){let b=B(i);return b.u?.k==='Settler'&&b.u.a===S.a&&!b.u.m&&!b.c&&(b.o===-1||b.o===S.a)&&ids.every(j=>!B(j).c||dist(i,j)>=2)}
+function settle(i){if(settleOK(i)){found(i,S.a);log('Founded city at '+coord(i))}}
+function score(a){return (cities(a).length?S.p[a].tech.length*3:0)+held(a).length+5*cities(a).length+2*cities(a).reduce((n,i)=>n+B(i).c.size,0)+all(a).length}
+function finish(){S.over=true;S.r=Math.min(60,S.r)}
+function coord(i){return String.fromCharCode(65+pts[i].x)+(1+pts[i].y)}
+function route(i,targets,steps){
+ let Q=steps.map(j=>[j,j]),seen=new Set([i,...steps])
+ for(let [j,first] of Q){if(targets.has(j))return first
+ for(let k of adj[j])if(!seen.has(k)&&(B(k).t==='Sea')===(B(i).t==='Sea')&&(!B(k).u||targets.has(k))&&(!B(k).c||B(k).o===S.a||targets.has(k))){seen.add(k);Q.push([k,first])}}
+}
+const arts=['Forestry','Writing','Engineering']
+function study(j){if(S.over||P().tech.includes(j)||P().s<4+j*2)return;P().s-=4+j*2;P().tech.push(j);log(arts[j]+' discovered');save();draw()}
+function trade(){if(S.over||P().trade||P().f<2)return;P().f-=2;P().g+=3;P().trade=true;log('Sold 2 iron for 3 gold');save();draw()}
+function bot(){
+ let j=P().tech.length;if(j<3&&P().s>=4+j*2){P().s-=4+j*2;P().tech.push(j)}
+ let a=S.a,cs=cities(a),ours=units(a),ships=ours.filter(i=>B(i).u.k==='Ship'),settlers=ours.filter(i=>B(i).u.k==='Settler')
+ for(let i of cs){
+ if(B(i).c.size>=3&&P().g>=16&&!B(i).c.job&&!B(i).c.walls){walls(i);continue}
+ let k=ships.length===0&&S.r>=7&&can(i,'Ship')?'Ship':!settlers.length&&cs.length<4&&S.r<35?'Settler':'Knight'
+ if(can(i,k)){build(i,k);if(k==='Settler')settlers.push(i);if(k==='Ship')ships.push(i)}
+ }
+ for(let i of ours){if(S.over)return;let u=B(i).u;if(!u||u.m)continue
+ let opts=moves(i),enemy=j=>B(j).o>=0&&B(j).o!==a,atk=opts.find(j=>B(j).u&&B(j).u.a!==a||B(j).c&&enemy(j))
+ if(atk!==undefined){act(i,atk);continue}
+ let goals=[],step
+ if(u.k==='Ship'){
+ let land=unloads(i).find(j=>B(j).island&&B(j).o<0&&!adj[j].some(k=>B(k).c))
+ if(land!==undefined){act(i,land);continue}
+ if(!u.cargo)continue
+ goals=ids.filter(j=>B(j).t==='Sea'&&adj[j].some(k=>B(k).island&&B(k).o<0&&!adj[k].some(z=>B(z).c)))
+ }else if(u.k==='Settler'){
+ let boat=opts.find(j=>B(j).t==='Sea')
+ if(boat!==undefined&&!B(i).island){act(i,boat);continue}
+ if(settleOK(i)&&(B(i).island||cs.every(k=>dist(k,i)>=3))){settle(i);continue}
+ goals=ids.filter(j=>B(j).t!=='Sea'&&!enemy(j)&&!B(j).u&&cs.every(k=>dist(k,j)>=3)&&!adj[j].some(k=>B(k).c))
+ if(!B(i).island){let docks=units(a).filter(k=>B(k).u.k==='Ship'&&!B(k).u.cargo).flatMap(k=>adj[k]).filter(j=>B(j).t!=='Sea'&&!B(j).u&&dist(j,i)<5);if(docks.length)goals=docks}
+ }else goals=ids.filter(j=>B(j).c&&enemy(j))
+ let steps=opts.filter(j=>(B(j).t==='Sea')===(u.k==='Ship'))
+ step=route(i,new Set(goals),steps)??steps.find(j=>B(j).res&&B(j).o!==a)??steps[Math.floor(Math.random()*steps.length)]
+ if(step!==undefined)act(i,step)
+ }}
+function advance(){
+ do{S.a=(S.a+1)%S.p.length;if(S.a===0&&++S.r>60){finish();return}}while(!cities(S.a).length)
+ if(S.r>1)tick();if(S.a<S.h)for(let i of units(S.a))march(i)
+}
+let plotting=false
+function terrain(i){return ({Meadow:10,Forest:20,Mountain:50,Hills:50})[B(i).t]||0}
+function defence(i){
+ const b=B(i)
+ return b.c?(10+terrain(i)+(b.u?.k==='Knight'?10:0))*(b.c.walls?2:1):0
+}
+function power(i,j){return B(i).u.k==='Knight'?(crosses(i,j)?5.4:6):6}
+function damage(i,j){
+ const d=defence(j),force=power(i,j)
+ return Math.round(100*((d?force*20/(20+d):force/3)+(d&&!B(j).u&&P().tech.includes(2)?1:0)))/100
+}
+function walls(i){
+ let b=B(i)
+ if(b.o!==S.a||!b.c||b.c.walls||b.c.job||P().g<8||S.over)return
+ P().g-=8;b.c.job={k:'Walls',left:2};log('Walls started at '+coord(i));if(S.a<S.h){save();draw()}
+}
+function clearPath(i,j){
+ const b=B(j)
+ return b&&!b.u&&(B(i).t==='Sea')===(b.t==='Sea')&&(!b.c||b.o===S.a)
+}
+function pathTo(i,j){
+ let q=[i],prev=new Map([[i,-1]])
+ for(let k of q){
+  if(k===j){let path=[];while(k!==i){path.unshift(k);k=prev.get(k)}return path}
+  for(let n of adj[k])if(!prev.has(n)&&clearPath(i,n)){q.push(n);prev.set(n,k)}
+ }
+ return []
+}
+function march(i){
+ const u=B(i).u
+ if(!u?.path?.length||u.m||u.a!==S.a)return i
+ const j=u.path[0]
+ if(!adj[i].includes(j)||!clearPath(i,j)||!moves(i).includes(j)){
+  delete u.path;log('Route blocked at '+coord(j)+'. New orders needed.');return i
+ }
+ u.path.shift()
+ if(!u.path.length){delete u.path;log(u.k+' arrived at '+coord(j))}
+ return act(i,j)
+}
+function startRoute(i,j){
+ let u=B(i).u,path=pathTo(i,j)
+ if(!path.length){log('No clear route. Choose an empty reachable '+(u.k==='Ship'?'sea':'land')+' hex.');draw();return}
+ plotting=false;u.path=path;sel=march(i);save();draw();center()
+}
+function cancelRoute(){plotting=false;delete B(sel).u.path;save();draw()}
+function idle(){return units(S.a).filter(i=>!B(i).u.m)}
+function end(force=false){
+ if(S.over)return results()
+ if(waiting)return
+ let left=idle()
+ if(left.length&&!force){
+ modal('<small>BEFORE YOU FINISH</small><h2>'+left.length+(left.length===1?' unit has':' units have')+' not moved</h2><p>'+left.map(i=>B(i).u.k+' '+coord(i)).join(' · ')+'</p><button class="primary" onclick="closeD();focusNext()">Review units</button> <button onclick="closeD();end(true)">End anyway</button>')
+ return
+ }
+ plotting=false;advance()
+ while(!S.over&&S.a>=S.h){bot();if(!S.over)advance()}
+ sel=cities(S.a)[0]??0;save();draw();center()
+ if(S.over)results();else if(S.h>1)handoff()
+}
+function save(){keep({match:S,maps:kept.maps})}
+function modal(html,lock=false){let d=$('dlg');d.innerHTML=html;d.oncancel=e=>{if(lock)e.preventDefault()};if(!d.open)d.showModal()}
+function closeD(){$('dlg').close()}
+function handoff(){waiting=true;modal('<h2>Pass to '+names[S.a]+'</h2><p>Round '+S.r+' · shared screen</p><button class="primary" onclick="waiting=false;closeD()">Start turn</button>',true)}
+const grounds=['Sea','Meadow','Forest','Mountain','River']
+let chart,brush='Meadow',history4=[],painting=false,lastCell,editing=false
+function readMaps(){return [...kept.maps]}
+const copy=x=>JSON.parse(JSON.stringify(x)),sample=xs=>xs[Math.floor(Math.random()*xs.length)]
+function blank(n,t='Sea'){return {edges:[],tiles:ids.map(()=>({t,res:''})),starts:Array(n).fill(-1)}}
+function groups(m){
+ let seen=new Set(),out=[]
+ for(let i of ids)if(!seen.has(i)&&m.tiles[i].t!=='Sea'){
+ let q=[i];seen.add(i)
+ for(let j of q)for(let k of adj[j])if(!seen.has(k)&&m.tiles[k].t!=='Sea'){seen.add(k);q.push(k)}
+ out.push(q)}
+ return out.sort((a,b)=>b.length-a.length)
+}
+function generate(n){
+ let m=blank(n),land=new Set(),add=i=>{land.add(i);m.tiles[i].t=sample(['Forest','Meadow','Meadow','Mountain'])}
+ let core=ids.filter(i=>{let {x,y}=pts[i];return x>=3&&x<=16&&y>=2&&y<=9})
+ for(let i of core)if(pts[i].x>=5&&pts[i].x<=14&&pts[i].y>=4&&pts[i].y<=7)add(i)
+ let size=82+Math.floor(Math.random()*22)
+ while(land.size<size)add(sample(core.filter(i=>!land.has(i)&&adj[i].some(j=>land.has(j)))))
+ let mainland=[...land]
+ for(let zone of [i=>pts[i].x<2,i=>pts[i].x>17,i=>pts[i].y===0,i=>pts[i].y===11]){
+ let area=ids.filter(i=>zone(i)&&!land.has(i)&&!adj[i].some(j=>land.has(j)))
+ if(!area.length)continue
+ let isle=[sample(area)],len=4+Math.floor(Math.random()*6)
+ while(isle.length<len){let k=sample(area.filter(i=>!isle.includes(i)&&adj[i].some(j=>isle.includes(j))));if(k===undefined)break;isle.push(k)}
+ isle.forEach(add);m.tiles[sample(isle)].res='Gold'
+ }
+ for(let i of land)if(!m.tiles[i].res&&Math.random()<.14)m.tiles[i].res=sample(['Gold','Iron'])
+ let pool=mainland.filter(i=>adj[i].filter(j=>land.has(j)).length>=4)
+ for(let a=0;a<n;a++){
+ let prev=m.starts.slice(0,a)
+ let j=a?pool.slice().sort((i,k)=>Math.min(...prev.map(z=>dist(z,k)))-Math.min(...prev.map(z=>dist(z,i))))[0]:sample(pool)
+ m.starts[a]=j;m.tiles[j]={t:'Meadow',res:''}
+ m.tiles[sample(adj[j].filter(i=>land.has(i)))].res='Iron'
+ }
+ m.edges=rivers(m.tiles);grain(m.tiles);stockFish(m.tiles);if(problem(m))return generate(n)
+ return m
+}
+function problem(m){
+ for(let [a,i] of m.starts.entries()){
+ if(i<0||m.tiles[i].t==='Sea')return 'Place '+names[a]+' on land.'
+ if(!adj[i].some(j=>m.tiles[j].t!=='Sea'))return names[a]+' needs adjacent land for its knight.'
+ if(m.starts.slice(0,a).some(j=>dist(i,j)<3))return 'Keep capitals at least 3 hexes apart.'
+ }
+ return ''
+}
+function startChart(m,h){
+ if(problem(m))return
+ plotting=false;waiting=false
+ let main=new Set(groups(m)[0])
+ S={edges:[...m.edges],h,r:1,a:0,log:[],p:m.starts.map(()=>({g:12,f:2,s:0,tech:[],trade:false})),b:m.tiles.map(({t,res},i)=>({t,res,o:-1,island:t!=='Sea'&&!main.has(i)}))}
+ m.starts.forEach((i,a)=>{found(i,a);let j=adj[i].find(k=>B(k).t!=='Sea');B(j).u=make('Knight',a,i,false)})
+ sel=m.starts[0];save();draw();center()
+}
+function restoreDialog(){editing=false;painting=false;$('dlg').style.width='';$('dlg').style.maxWidth=''}
+function openEditor(kind){
+ let mode=$('mode').value,n=mode==='local'?4:Number(mode)
+ let saved=kind==='saved'?readMaps()[Number($('maps').value)]:null
+ if(saved){mode=saved.mode;n=saved.map.starts.length}
+ chart=saved?copy(saved.map):kind==='random'?generate(n):blank(n,'Meadow')
+ migrate(chart,chart.tiles);editing=true;history4=[];brush='Meadow'
+ modal(`<div class="row"><div><small>WORLD BUILDER · ${mode==='local'?'PASS & PLAY':'SOLO · '+(n-1)+' AI'}</small><h2>Chart your realm</h2></div><button onclick="restoreDialog();setup()">Back</button></div>
+ <div class="row"><div><button onclick="replaceChart('random')">↻ Random map</button> <button onclick="replaceChart('Sea')">All sea</button> <button onclick="replaceChart('Meadow')">All land</button></div><button id="undo4" onclick="undo4map()">Undo</button></div>
+ <div id="tools4"></div><div style="overflow:auto;max-height:53vh;background:#175874;border-radius:10px"><svg id="chart4" viewBox="0 0 1125 592" style="min-width:730px;touch-action:pan-x pan-y"></svg></div>
+ <p id="valid4" aria-live="polite"></p><div class="row"><input id="mapname" aria-label="Map name" placeholder="Name your map" maxlength="42"><button onclick="storeMap()">Save map</button><button class="primary" id="play4">Start match</button></div>
+ <p class="muted" id="tip4">Tap a tile or drag with a mouse. Tap a shared land border with River to add or remove a segment. Paint wheat on land. Place fish on sea tiles next to land. Choose a kingdom to place or move its capital. Saves stay in this browser. Starting replaces your current match.</p>`)
+ $('dlg').style.width='1190px';$('dlg').style.maxWidth='97vw'
+ $('dlg').oncancel=()=>restoreDialog()
+ $('mapname').value=saved?.name||''
+ $('play4').onclick=()=>{if(!problem(chart)){restoreDialog();closeD();startChart(chart,mode==='local'?4:1)}}
+ $('play4').dataset.mode=mode
+ let svg=$('chart4')
+ function hit(e){let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('g[data-i]');if(!el||!svg.contains(el))return;let i=Number(el.dataset.i);if(brush==='River'){
+ let point=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+ let choices=adj[i].map(j=>edge(i,j)).filter(id=>banks.has(id))
+ let distance=id=>{let {a,b}=banks.get(id);return Math.hypot((a.x+b.x)/2-point.x,(a.y+b.y)/2-point.y)}
+ let id=choices.sort((a,b)=>distance(a)-distance(b))[0]
+ if(!id||lastCell===id||distance(id)>20)return
+ lastCell=id;toggleEdge(id);renderChart()
+ }else if(i!==lastCell){lastCell=i;applyBrush(i);renderChart()}}
+ svg.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button===0){checkpoint();painting=true;lastCell=-1;svg.setPointerCapture(e.pointerId);hit(e)}}
+ svg.onpointermove=e=>{if(painting&&e.buttons===1)hit(e)}
+ svg.onpointerup=svg.onpointercancel=()=>painting=false
+ svg.onclick=e=>{if(e.pointerType!=='mouse'&&!painting){checkpoint();lastCell=-1;hit(e)}}
+ renderChart();tools4draw()
+}
+function checkpoint(){history4.push(copy(chart));if(history4.length>60)history4.shift()}
+function replaceChart(t){checkpoint();let n=chart.starts.length;chart=t==='random'?generate(n):blank(n,t);renderChart()}
+function undo4map(){if(history4.length)chart=history4.pop();renderChart()}
+function tools4draw(){
+ let options=[...grounds,'Gold','Iron','Fish','Wheat','Clear resource',...names.slice(0,chart.starts.length)]
+ $('tools4').innerHTML=options.map((k,j)=>'<button data-brush="'+k+'" style="border-color:'+(paint[k]||colors[j-10]||'#efa')+'" class="'+(brush===k?'primary':'')+'">'+(j>=10?'♜ ':k==='Wheat'?'🌾 ':k==='Fish'?'🐟 ':k==='Gold'?'◆ ':k==='Iron'?'⬢ ':'')+k+'</button>').join('')
+ $('tools4').onclick=e=>{if(e.target.dataset.brush){brush=e.target.dataset.brush;tools4draw()}}
+}
+function toggleEdge(id){
+ let {i,j}=banks.get(id)
+ if([i,j].some(x=>chart.tiles[x].t==='Sea'))return
+ if(chart.edges.includes(id))chart.edges=chart.edges.filter(k=>k!==id)
+ else chart.edges.push(id)
+}
+function applyBrush(i){
+ if(brush==='River')return
+ let tile=chart.tiles[i],a=names.indexOf(brush),prior=chart.starts.indexOf(i)
+ if(a>=0){if(tile.t==='Sea')return;if(prior>=0)chart.starts[prior]=-1;chart.starts[a]=i}
+ else if(grounds.includes(brush)){tile.t=brush;if(tile.res==='Fish')tile.res='';if(brush==='Sea'){chart.edges=chart.edges.filter(k=>![banks.get(k).i,banks.get(k).j].includes(i));tile.res='';if(prior>=0)chart.starts[prior]=-1}}
+ else if(brush==='Clear resource')tile.res=''
+ else if(brush==='Fish'){if(tile.t==='Sea')tile.res='Fish'}
+ else if(tile.t!=='Sea')tile.res=brush
+}
+function renderChart(){
+ let m=chart,err=problem(m),land=groups(m)
+ $('chart4').innerHTML=tilesSVG(i=>{let o=m.starts.indexOf(i);return {...m.tiles[i],o,c:o<0?null:{size:names[o][0]}}},-1,[],0).replaceAll('#pine','#epine').replaceAll('#keep','#ekeep').replaceAll('#peak','#epeak').replaceAll('id="pine"','id="epine"').replaceAll('id="keep"','id="ekeep"').replaceAll('id="peak"','id="epeak"')+waterlines(m.edges)
+ $('play4').disabled=!!err;$('undo4').disabled=!history4.length
+ $('valid4').textContent=(err||'Ready to play')+'  ·  '+land.flat().length+' land hexes  ·  '+Math.max(0,land.length-1)+' islands  ·  '+m.starts.filter(i=>i>=0).length+'/'+m.starts.length+' capitals'
+}
+function storeMap(){
+ let name=$('mapname').value.trim(),saved=readMaps()
+ if(!name){$('tip4').textContent='Enter a map name first.';return}
+ if(saved.some(x=>x.name===name)){name+=' '+(saved.length+1);while(saved.some(x=>x.name===name))name+='+'}
+ saved.push({name,map:copy(chart),mode:$('play4').dataset.mode})
+ $('tip4').textContent=keep({match:kept.match,maps:saved})?'Saved '+name+' in New game → Saved maps. You can reopen it for editing.':'No room to save another map. You can still play this one.'
+}
+function preview(turn=0,claim='',job=''){
+ let gold=12+turn*(claim==='Gold'?4:2)-(job?4:0),iron=2+turn*(claim==='Iron'?1:0)-(job==='Knight'?1:0)
+ let tile=(name,icon,action='')=>'<button style="clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:'+(action?'#b18b35':'#28675a')+';width:30%;height:78px;color:white;padding:0" '+(action?'onclick="'+action+'"':'disabled')+'>'+icon+'<br>'+name+'</button>'
+ modal(`<small>GUIDED PREVIEW · NO SAVE CHANGES</small><h2>First harvest</h2>
+ <p>Round ${turn+1}　◆ ${gold} gold　⬢ ${iron} iron</p>
+ <div style="text-align:center">${tile('Wheat','🌾')}${tile('City '+(turn>=2?2:1),'♜')}<br>
+ ${['Gold','Iron'].map(k=>tile(k,claim===k?'♞':k==='Gold'?'◆':'⬢',claim?'':"preview(0,'"+k+"')")).join(tile('Meadow',claim?'·':'♞'))}</div>
+ <p>${!claim?'Move your knight one hex. Choose Gold for +2 gold per turn or Iron for +1 iron per turn.':turn===0?'You claimed '+claim+'. Your knight has used its move. End the turn to collect income.':turn===1?'Wheat beside your meadow city cuts growth from three turns to two. Hold your position for one more turn.':!job?'Your city grew to size 2. It can support a second unit. Choose what to train.':job+' ordered. In two turns you can '+(job==='Knight'?'attack an enemy city. Cross a river and attack falls from 6 to 5.4.':'found a new city at least two hexes from another city.')}</p>
+ ${!claim?'':turn<2?`<button class="primary" onclick="preview(${turn+1},'${claim}')">End turn →</button>`:!job?['Knight','Settler'].map(k=>`<button onclick="preview(2,'${claim}','${k}')">${k} · 4 gold ${k==='Knight'?'+ 1 iron':''}</button>`).join(' '):'<button class="primary" onclick="setup()">New game</button>'}
+ <hr><button onclick="preview()">Restart</button> <button onclick="rules()">Manual</button> <button onclick="closeD()">Exit preview</button>`)
+}
+function rules(){modal(`<small>PLAYER MANUAL</small><h2>Rule the Outer Isles</h2><button onclick="preview()">Play preview</button> <button onclick="closeD()">Close</button>
+<img src="manual.jpg" width="1024" height="1368" alt="Chart your world, command your units, grow your cities, set sail and defend your kingdom. Capture every rival city or lead on points after 60 rounds.">
+<p><b>New game</b> Face one to four AI rivals or pass one device between four players. Choose Random map or Build your own. Select a brush and paint terrain, then resources. Use River on a shared land edge to toggle it. Place each capital on land and follow the map checks before starting.</p>
+<p><b>First turn</b> Select your knight and choose a marked hex. Move onto gold for income. Select a city to order units. End turn to collect income and advance production on your next turn.</p>
+<p><b>Routes</b> Select a piece, choose Plot route and tap a clear destination. It steps immediately if ready, then once at the start of each turn. Blocked routes stop. Attacks, boarding and landing require orders. Use Cancel route to stop future steps. The end-turn reminder lets you leave defenders in place.</p><p><b>Walls</b> Spend 8 gold and two production turns. No support slot is needed. A captured city keeps its walls.</p><p><b>Food</b> Wheat on or beside a city, or fish beside it, shortens growth by one turn. Food bonuses do not stack. Ships can sail through fish.</p><p><b>Growth</b> Cities on meadows or riverbanks grow every 3 turns, others every 5. Size caps at 5. Each point supports one unit, including cargo. Your starting knight fills the first slot. A settler frees its slot by founding a city.</p>
+<p><b>Production</b> All units take 3, 2 or 1 turns at size 1, 2 or 3+. Orders keep the original duration. A blocked order waits for room. Each city and gold deposit gives 2 gold per turn. Iron deposits give 1 iron each. Knights cost 4 gold and 1 iron, settlers 4 gold, ships 6 gold.</p>
+<p><b>Combat</b> One unit per hex. Each may step or attack once per turn. Knights claim land. Ships fight ships. Knights have 6 attack. Attacking across a blue river border reduces it by 10% once. Field damage is attack divided by 3. City defence starts at 10. Add 10 for meadow, 20 for forest or 50 for mountain, plus 10 for a defending knight. Walls double the total. City and garrison damage equals attack × 20 divided by (20 + defence). Engineering adds 1 against an exposed city. Map HP rounds up, with exact values in the panel. A surviving defender deals 1 back. Kill a garrison before attacking its city. Units have 3 health except settlers with 1. Heal 1 in a friendly city. City health equals size + 2 when intact. Capturing a city disbands its supported units and cancels its order.</p>
+<p><b>Islands</b> Build a ship in a coastal city. Move a settler or knight onto an unused adjacent ship. Boarding, sailing one hex and landing each take separate turns. Select the loaded ship and choose an empty shore to unload. A sunk ship loses its passenger. Only settlers found cities, at least two hexes from another city on friendly or neutral land.</p>
+<p><b>Research</b> Each city earns one science per turn. Select a city to buy a permanent discovery worth 3 points. Trade two iron for gold once per turn.</p><p><b>Victory</b> Take all rival cities or lead after round 60. Each tile and unit earns 1, each city 5 and each population point 2. Equal scores draw. Four humans share one device.</p><button class="primary" onclick="closeD()">Return</button>`)}
+function center(){let p=pts[sel],s=$('scroll'),z=$('map').clientWidth/1125;s.scrollLeft=p.X*z-s.clientWidth/2;s.scrollTop=p.Y*z-s.clientHeight/2}
+function zoom(d){scale=Math.max(0,Math.min(2.5,(scale||$('map').clientWidth/1125)+d*.35));if(scale<.65)scale=0;draw();center()}
+function home(){plotting=false;sel=cities(S.a)[0]??sel;draw();center()}
+function focusNext(){plotting=false;let v=units(S.a).filter(i=>!B(i).u.m);sel=v[(v.indexOf(sel)+1)%v.length]??sel;draw();center()}
+function pick(i){if(plotting)return startRoute(sel,i);if(!S.over&&(moves(sel).includes(i)||unloads(sel).includes(i))){sel=act(sel,i);save()}else sel=i;draw();if(S.over)results()}
+function order(k){build(sel,k);save();draw()}
+function colonize(){plotting=false;settle(sel);save();draw()}
+const paint={Sea:'#175874',Forest:'#50845a',Mountain:'#909284',Meadow:'#9eba64',River:'#84b880'}
+// ---- Presentation. The rules, maps and computer rivals above are untouched. ----
+const HEX='0,-31 27,-15.5 27,15.5 0,31 -27,15.5 -27,-15.5',r1=n=>Math.round(n*10)/10
+const rim=ids.map(i=>adj[i].map(j=>{const k=banks.get(edge(i,j));if(!k)return null;const {X,Y}=pts[i],f=.9;return {j,d:'M'+r1((k.a.x-X)*f)+' '+r1((k.a.y-Y)*f)+'L'+r1((k.b.x-X)*f)+' '+r1((k.b.y-Y)*f)}}).filter(Boolean))
+const G={
+ Knight:'<path d="M-6.5 8.5H7.5C7.5 2.5 6-2 2.5-5L3.5-9.5-1-7.2C-5.5-6-8.5-2-8.5 2.2L-5.6 3.6-2.8 1.2C-2.6 4-4.6 6.2-6.5 8.5Z"/><circle cx="-1.6" cy="-2.6" r="1.1" fill="#fff" fill-opacity=".55"/>',
+ Settler:'<path d="M-8 8V0L0-8 8 0V8H2.2V3H-2.2V8Z"/>',
+ Ship:'<path d="M-9 3H9L6 8H-6ZM-1-9V1H-8ZM1-7V1H7Z"/>',
+ Walls:'<path d="M-9 8V-5H-5.5V-2H-2V-5H2V-2H5.5V-5H9V8Z"/>',
+ Gold:'<circle r="8" fill="#ffcd42"/><circle r="5" fill="none" stroke="#b98a1e" stroke-width="1.6"/>',
+ Iron:'<path d="M-8 5L-4.5-4H4.5L8 5Z" fill="#dfe9ef" stroke="#7f909a" stroke-width="1.2"/>',
+ Science:'<path d="M0-9L2.5-2.5 9 0 2.5 2.5 0 9-2.5 2.5-9 0-2.5-2.5Z" fill="#b9a6ff"/>',
+ Wheat:'<path d="M0 8V-7M0 5L-5 1M0 5L5 1M0 0L-5-4M0 0L5-4" stroke="#ffdb59" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
+ Fish:'<g transform="scale(.55)"><path d="M-7 0L-16-8V8ZM-8 0Q2-15 16 0Q2 15-8 0Z" fill="#9cfff2" stroke="#06334b" stroke-width="1.6"/><circle cx="9" cy="-1" r="2" fill="#06334b"/></g>',
+ Route:'<path d="M-8 6C-8-2 8 2 8-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 3" stroke-linecap="round"/><circle cx="-8" cy="6" r="2.4"/><circle cx="8" cy="-6" r="2.4"/>',
+ Trade:'<path d="M-8-3H6L3-6M8 3H-6L-3 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+ Home:'<path d="M-8 8V-7H-4.5V-3.5H-2V-10H2V-3.5H4.5V-7H8V8H2V3H-2V8Z"/>',
+ Tip:'<path d="M0-9a6 6 0 0 0-3.5 10.9V5h7V1.9A6 6 0 0 0 0-9ZM-3 7h6v2h-6Z"/>',
+ Crown:'<path d="M-10 8H10L12-5 6 0 0-9-6 0-12-5Z"/>'
+}
+const icon=(k,cls='ico')=>'<svg class="'+cls+'" viewBox="-12 -12 24 24" fill="currentColor" aria-hidden="true">'+G[k]+'</svg>'
+const pine=(x,y)=>'<path transform="translate('+x+' '+y+')" d="M-7 5L0-11 7 5H2V9H-2V5Z" fill="#1f4c3b"/><path transform="translate('+x+' '+y+')" d="M0-11L7 5H2Z" fill="#2c634c"/>'
+const DECO={
+ Sea:'<path d="M-13 1q6.5 5 13 0t13 0" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/>',
+ Forest:pine(-10,2)+pine(8,-3)+pine(0,10),
+ Mountain:'<path d="M-19 11L-6-12 1-1 7-8 19 11Z" fill="#5d6765"/><path d="M-6-12L1-1 4 11H-19Z" fill="#6f7a78"/><path d="M-6-12L-9.6-5.6-6-7.6-3-4.6-2.2-6Z" fill="#eef4f2"/><path d="M7-8L4.6-5.2 7-6.2 9.6-4Z" fill="#eef4f2"/>',
+ Meadow:'<path d="M-12 9l2-6 2 6M5 12l2-6 2 6M-2-3l2-6 2 6M12-2l1.5-4 1.5 4" fill="none" stroke="#6f9443" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+}
+DECO.River=DECO.Meadow
+function unitSVG(v,a,inCity){
+ const col=colors[v.a],max=v.k==='Settler'?1:3,hp=Math.ceil(v.hp)
+ let s='<g class="unit" transform="'+(inCity?'translate(15 -14) scale(.7)':'')+'">'
+ if(v.a===a&&!v.m)s+='<circle r="18.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-opacity=".85"/>'
+ s+='<circle r="15" fill="'+(v.m?'#2b3f48':col)+'" stroke="'+(v.m?col:'#06202b')+'" stroke-width="2"/><g fill="'+(v.m?col:'#06202b')+'" transform="scale(.95)">'+G[v.k]+'</g>'
+ for(let k=0;k<max;k++)s+='<circle cx="'+(k-(max-1)/2)*7+'" cy="21" r="2.6" fill="'+(k<hp?'#7df0a8':'#0a2530')+'" stroke="#06202b" stroke-width="1"/>'
+ if(v.cargo)s+='<g transform="translate(13 -12)"><circle r="8" fill="#fff4da" stroke="#06202b" stroke-width="1.5"/><g transform="scale(.55)" fill="#06202b">'+G[v.cargo.k]+'</g></g>'
+ return s+'</g>'
+}
+function tilesSVG(B,sel,ms,a){return ids.map(i=>{
+ const {X,Y}=pts[i],t=B(i),v=t.u,o=t.o,co=colors[o],water=t.t==='Sea',m=ms.includes(i),attack=m&&(v&&v.a!==a||t.c&&o!==a)
+ const near=rim[i].map(e=>({d:e.d,n:B(e.j)})),coast=near.filter(e=>(e.n.t==='Sea')!==water)
+ let s='<g data-i="'+i+'" transform="translate('+X+' '+Y+')"><title>'+coord(i)+' · '+t.t+' '+t.res+' '+(names[o]||'')+' '+(v?.k||'')+'</title>'
+ s+='<polygon class="hx" points="'+HEX+'" fill="'+(water?'url(#t'+(coast.length?'Shoal':'Sea')+')':DECO[t.t]?'url(#t'+t.t+')':paint[t.t]||'#9eba64')+'" stroke="#06202b" stroke-opacity=".3"/>'
+ if(!t.c)s+=DECO[t.t]||''
+ if(!water&&coast.length)s+='<path d="'+coast.map(e=>e.d).join('')+'" fill="none" stroke="#f4e6b4" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>'
+ if(o>=0){
+  const edge=near.filter(e=>e.n.o!==o)
+  s+='<polygon points="'+HEX+'" fill="'+co+'" fill-opacity=".2" pointer-events="none"/>'
+  if(edge.length)s+='<path d="'+edge.map(e=>e.d).join('')+'" fill="none" stroke="'+co+'" stroke-width="3.4" stroke-linecap="round"/>'
+ }
+ if(t.c){
+  if(t.c.walls)s+='<circle r="24.5" stroke="#f7db92" stroke-dasharray="7 3.5" stroke-width="3.5" fill="none"/>'
+  s+='<circle r="19.5" fill="#0d2a36" stroke="'+(co||'#fff4da')+'" stroke-width="2.6"/><path transform="scale(.8) translate(0 -2)" d="M-14 10V-9H-8V-4H-4V-14H4V-4H8V-9H14V10H3V3H-3V10Z" fill="#fff1cd"/>'
+  s+='<circle cy="19" r="8.5" fill="'+(co||'#fff4da')+'" stroke="#06202b" stroke-width="1.5"/><text y="23" font-size="12" font-weight="800" text-anchor="middle" fill="#06202b">'+t.c.size+'</text>'
+  if(typeof t.c.hp==='number'&&t.c.hp<life(t.c))s+='<rect x="-15" y="-30" width="30" height="5" rx="2.5" fill="#06202b"/><rect x="-14" y="-29" width="'+r1(28*Math.max(0,t.c.hp)/life(t.c))+'" height="3" rx="1.5" fill="#ff8169"/>'
+ }
+ if(t.res==='Fish')s+='<g transform="'+(v?'translate(-14 -15) scale(.8)':'scale(1.5)')+'">'+G.Fish+'</g>'
+ else if(t.res)s+='<g transform="translate(-13 -14)"><circle r="10" fill="#0d2a36" stroke="#06202b" stroke-opacity=".5"/><g transform="scale(.82)">'+G[t.res]+'</g></g>'
+ if(v)s+=unitSVG(v,a,!!t.c)
+ if(sel===i)s+='<polygon class="selring" points="'+HEX+'" fill="none" stroke="#fff" stroke-width="3.6" pointer-events="none"/>'
+ if(m)s+=attack?'<circle class="mv" r="24" fill="#ff4a4230" stroke="#ff5a4f" stroke-width="3.6"/>':v?'<circle class="mv" r="22" fill="none" stroke="#fff" stroke-width="3.2"/>':'<circle r="6.5" fill="#fff" fill-opacity=".9"/><circle class="mv" r="12" fill="none" stroke="#fff" stroke-width="2"/>'
+ return s+'</g>'
+ }).join('')}
+// What happened, for the notes on the map.
+const events=[],_log=log
+log=function(m){events.push({a:S.a,m});if(events.length>400)events.splice(0,200);_log(m)}
+function toast(m,a){
+ const box=$('toasts'),el=document.createElement('div')
+ el.className='toast';el.innerHTML=(a>=0?'<i style="background:'+colors[a]+'"></i>':'')+'<span></span>';el.lastChild.textContent=m
+ box.append(el);while(box.children.length>3)box.firstChild.remove()
+ setTimeout(()=>el.remove(),4100)
+}
+const spot=m=>{const k=/\b([A-T])(\d{1,2})\b/.exec(m);return k?at(k[1].charCodeAt(0)-65,k[2]-1):-1}
+function flash(list){for(const i of list)$('map').querySelector('g[data-i="'+i+'"]')?.classList.add('flash')}
+const _pick=pick
+pick=function(i){
+ if(plotting||S.over)return _pick(i)
+ const from=sel,go=moves(from).includes(i)||unloads(from).includes(i),t=B(i),foe=go&&(t.u&&t.u.a!==S.a||t.c&&t.o!==S.a),hp=foe?(t.u?t.u.hp:t.c.hp):0,mark=events.length,me=S.a
+ _pick(i)
+ if(!go)return
+ const map=$('map'),cell=j=>map.querySelector('g[data-i="'+j+'"]'),still=!matchMedia('(prefers-reduced-motion:reduce)').matches
+ if(sel!==from&&still){
+  const g=cell(sel),u=g?.querySelector('.unit')
+  if(u){map.append(g);u.animate([{transform:'translate('+(pts[from].X-pts[sel].X)+'px,'+(pts[from].Y-pts[sel].Y)+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.25,.8,.25,1)'})}
+ }
+ if(foe){
+  const now=B(i),left=now.u&&now.u.a!==me?now.u.hp:now.c&&now.o!==me?now.c.hp:0,lost=+(hp-left).toFixed(2)
+  map.insertAdjacentHTML('beforeend','<text class="float" x="'+pts[i].X+'" y="'+(pts[i].Y-14)+'" text-anchor="middle">−'+lost+'</text>')
+  if(sel===from&&still)cell(from)?.querySelector('.unit')?.animate([{transform:'none'},{transform:'translate('+(pts[i].X-pts[from].X)*.3+'px,'+(pts[i].Y-pts[from].Y)*.3+'px)'},{transform:'none'}],{duration:260})
+ }
+ const said=events.slice(mark).filter(e=>/Captured|eliminated|Defeated|Landed|Boarded/.test(e.m)).pop()
+ if(said)toast(said.m,me)
+}
+const _end=end
+end=function(force){
+ if(S.over||waiting)return _end(force)
+ const me=S.a,mark=events.length
+ _end(force)
+ const news=events.slice(mark).filter(e=>e.a!==me&&/Captured|eliminated|Founded|Defeated|City hit|Hit /.test(e.m))
+ news.slice(-3).forEach(e=>toast(names[e.a]+' · '+e.m,e.a))
+ flash(news.map(e=>spot(e.m)).filter(i=>i>=0))
+}
+function playNow(){const mode=$('mode').value,n=mode==='local'?4:+mode;restoreDialog();closeD();startChart(generate(n),mode==='local'?4:1)}
+function setMode(v){$('mode').value=v;for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.v===v)}
+function setup(){
+ const going=S&&!S.over&&(S.r>1||S.log.length>1)
+ modal(`<img class="hero" src="../arcade/tide-crown-2.jpg" alt="" onerror="this.remove()"><div class="stitle"><small>The Outer Isles · by @arnoud</small><h2>Tide Crown</h2></div>
+ <p class="muted">Raise cities, train knights and sail to the outer isles. Capture every rival city, or lead on points after 60 rounds.</p>
+ ${going?'<div class="stack"><button class="primary big" onclick="closeD()">Continue · round '+S.r+'</button></div><hr><small>New match</small>':''}
+ <label>Rivals</label><div class="seg">${[2,3,4,5].map(n=>'<button data-v="'+n+'" onclick="setMode(\''+n+'\')">'+(n-1)+'</button>').join('')}<button class="wide" data-v="local" onclick="setMode('local')">4 friends on one device</button></div>
+ <select id="mode" hidden><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="local"></option></select>
+ <div class="stack"><button class="${going?'':'primary '}big" onclick="playNow()">Play now</button><div class="duo"><button onclick="openEditor('random')">Preview the map</button><button onclick="openEditor('custom')">Draw your own</button></div></div>
+ <p class="muted">${going?'A new match replaces your saved one.':'Play now deals a fresh random map. You can also look at it first, or paint your own.'}</p>
+ <div id="saved4"><label for="maps">Saved maps · original player settings</label><div class="row"><select id="maps" style="flex:1;margin:0;width:auto"></select><button onclick="openEditor('saved')">Open</button></div></div>
+ <div class="duo" style="margin:14px 0 6px"><button onclick="rules()">How to play</button><button onclick="preview()">2 minute tutorial</button></div>
+ <details><summary>Map key</summary><div class="key">${[['Knight','Knight · fights and claims land'],['Settler','Settler · founds a city'],['Ship','Ship · carries one unit'],['Home','City · number is its size'],['Gold','Gold · +2 gold a turn'],['Iron','Iron · +1 iron a turn'],['Wheat','Wheat · faster growth'],['Fish','Fish · faster growth']].map(([k,t])=>'<div>'+icon(k,'')+t+'</div>').join('')}</div><p class="muted">White dots show moves. Red rings show attacks. A bright ring marks a unit that can still act. Blue lines are rivers.</p></details>
+ <details><summary>Chronicle</summary><p class="muted">${S?.log?.length?S.log.join('<br>'):'Nothing yet.'}</p></details>
+ ${going?'':'<hr><button onclick="closeD()">Back to the map</button>'}`)
+ setMode('2')
+ let saved=readMaps();$('saved4').hidden=!saved.length
+ saved.forEach(({name,mode},i)=>$('maps').add(new Option(name+' · '+(mode==='local'?'4 players':(+mode-1)+' AI'),i)))
+}
+function results(){
+ const order=S.p.map((p,a)=>a).filter(a=>cities(a).length).sort((a,b)=>score(b)-score(a)),out=S.p.map((p,a)=>a).filter(a=>!cities(a).length)
+ const tie=order.length>1&&score(order[0])===score(order[1]),lost=S.h===1&&order[0]!==0,top=score(order[0])||1
+ const row=(a,n)=>'<div class="'+(n===1&&!tie?'win':'')+'"><span class="n">'+(n||'–')+'</span><div><b style="color:'+colors[a]+'">'+names[a]+(S.h===1&&a===0?' · you':'')+'</b><div class="bd">'+(n?held(a).length+' land · '+cities(a).length+' cities · '+cities(a).reduce((k,i)=>k+B(i).c.size,0)+' people · '+all(a).length+' units · '+S.p[a].tech.length+' discoveries':'Lost every city')+'</div>'+(n?'<div class="meter"><i style="width:'+Math.round(100*score(a)/top)+'%;background:'+colors[a]+'"></i></div>':'')+'</div><span class="pts">'+(n?score(a):'')+'</span></div>'
+ modal('<div class="center">'+icon('Crown','crownbig')+'<small>'+(S.r>=60?'After 60 rounds':'Round '+S.r)+'</small><h2>'+(lost?'Defeat':tie?'Draw':names[order[0]]+' wins')+'</h2><p class="muted">'+(lost?names[order[0]]+' takes the crown this time.':tie?'Equal scores share the crown.':order.length===1?'Every rival city has fallen.':'Ahead on points when the tide turned.')+'</p></div><div class="rank">'+order.map((a,k)=>row(a,k+1)).join('')+out.map(a=>row(a,0)).join('')+'</div><div class="duo"><button onclick="closeD()">Look at the map</button><button class="primary" onclick="setup()">Play again</button></div>')
+}
+function draw(){
+ const a=S.a,b=B(sel),c=b.c,u=b.u,own=b.o===a&&!S.over,[g,f]=gain(a)
+ let ms=S.over||plotting?[]:[...moves(sel),...unloads(sel)]
+ $('status').innerHTML='<span class="res who" style="color:'+colors[a]+'">'+names[a]+'</span><span class="res">'+icon('Gold')+P().g+'<em>+'+g+'</em></span><span class="res">'+icon('Iron')+P().f+'<em>+'+f+'</em></span><span class="res">'+icon('Science')+P().s+'</span>'
+ $('round').innerHTML='<span class="long">Round '+S.r+' of 60</span><span class="short">'+S.r+' / 60</span><div class="bar"><i style="width:'+Math.min(100,S.r/60*100)+'%"></i></div>'
+ const map=$('map');map.style.minWidth=scale?scale*1125+'px':'0'
+ let svg=tilesSVG(B,sel,ms,a)+waterlines(S.edges)
+ if(u?.a===a&&u.path?.length)svg+='<polyline pointer-events="none" fill="none" stroke="#fff4b1" stroke-width="5" stroke-dasharray="6 6" stroke-linecap="round" points="'+[sel,...u.path].map(j=>pts[j].X+','+pts[j].Y).join(' ')+'"/><circle pointer-events="none" r="13" fill="none" stroke="#ffda8b" stroke-width="4" cx="'+pts[u.path.at(-1)].X+'" cy="'+pts[u.path.at(-1)].Y+'"/>'
+ map.innerHTML=svg
+ // The panel: what is on this hex and what you can do with it.
+ const tag=(t,k='')=>'<span class="tag '+k+'">'+t+'</span>',bar=(v,max)=>'<div class="hp'+(v/max<.5?' low':'')+'"><i style="width:'+Math.max(0,Math.min(100,v/max*100))+'%"></i></div>'
+ const act=(k,label,sub,fn,on,cls='')=>'<button class="tile '+cls+'" onclick="'+fn+'" '+(on?'':'disabled')+'>'+icon(k,'')+label+(sub?'<span>'+sub+'</span>':'')+'</button>'
+ const land=b.t+(b.island?' isle':'')
+ let panel='<button class="grip" aria-label="Show more or less" onclick="document.body.classList.toggle(\'tall\')"></button><div class="phead"><svg class="sw" viewBox="-32 -32 64 64"><polygon points="'+HEX+'" fill="'+(b.t==='Sea'?'url(#tSea)':DECO[b.t]?'url(#t'+b.t+')':paint[b.t])+'" stroke="'+(colors[b.o]||'#2f6a7d')+'" stroke-width="3"/>'+(c?'<path transform="scale(.9)" d="M-14 10V-9H-8V-4H-4V-14H4V-4H8V-9H14V10H3V3H-3V10Z" fill="#fff1cd"/>':u?'<g fill="#06202b" transform="scale(1.3)">'+G[u.k]+'</g>':DECO[b.t]||'')+'</svg><div><small>'+coord(sel)+' · '+(names[b.o]||'Neutral')+'</small><h2>'+(c?(names[b.o]||'')+' city':u?names[u.a]+' '+u.k.toLowerCase():land)+'</h2></div></div><div class="tags">'
+ if(c||u)panel+=tag(land)
+ if(b.res==='Wheat')panel+=tag(icon('Wheat')+'Wheat · local food','w');else if(b.res==='Fish')panel+=tag(icon('Fish')+'Fish · nearby cities grow faster','f');else if(b.res)panel+=tag(icon(b.res)+b.res+' · '+(b.res==='Gold'?'+2 gold':'+1 iron')+' a turn','g')
+ if(adj[sel].some(j=>crosses(sel,j)))panel+=tag('Riverbank · fast growth')
+ if(wheat(sel))panel+=tag('Growth every '+growth(sel)+' turns','w');else if(fishing(sel))panel+=tag('Fishing coast · growth every '+growth(sel)+' turns','f')
+ panel+='</div>'
+ let ucard='',ccard=''
+ if(u){
+  const mine=u.a===a&&!S.over,max=u.k==='Settler'?1:3
+  ucard+='<div class="card"><h3><span style="color:'+colors[u.a]+'">'+names[u.a]+' '+u.k+'</span><span>'+u.hp+' / '+max+' HP</span></h3>'+bar(u.hp,max)+'<div class="kv"><span>Home <b>'+coord(u.base)+'</b></span>'+(u.cargo?'<span>Carrying <b>'+u.cargo.k+'</b></span>':'')+(mine&&u.k==='Knight'?'<span>Attack <b>6</b></span><span>Across a river <b>5.4</b></span>':'')+'</div>'
+  if(mine){
+   if(!plotting)ucard+='<p class="muted">'+(u.m?'Action used this turn.':ms.length?'Choose a marked hex to move, attack or transport.':'No open route.')+'</p>'
+   if(u.path?.length)ucard+='<p><b>To '+coord(u.path.at(-1))+' · '+u.path.length+' steps left</b></p>'
+   for(let j of ms)if(B(j).u&&B(j).u.a!==a||B(j).c&&B(j).o!==a)ucard+='<div class="fore"><span>Attack '+coord(j)+' · '+power(sel,j)+' strength</span><span>'+damage(sel,j)+' damage</span></div>'
+   ucard+=plotting?'<p><b>Select a destination on the map.</b></p><div class="acts one"><button onclick="plotting=false;draw()">Back</button></div>':'<div class="acts two">'+(u.k==='Settler'?act('Home','Found city here','',"colonize()",settleOK(sel),'rowy primary'):'')+act('Route','Plot route','','plotting=true;draw()',true,'rowy'+(u.k==='Settler'?'':' primary'))+(u.path?.length?'<button class="tile rowy" onclick="cancelRoute()">Cancel route</button>':'')+'</div>'
+  }
+  ucard+='</div>'
+ }
+ if(c){
+  ccard+='<div class="card"><h3>City · size '+c.size+'<span>'+c.hp+' / '+life(c)+' HP</span></h3>'+bar(c.hp,life(c))+'<div class="kv"><span>Defence <b>'+defence(sel)+'</b></span><span>Supports <b>'+used(sel)+' / '+c.size+'</b> units</span><span>'+(c.size===5?'<b>Fully grown</b>':'Grows in <b>'+(growth(sel)-c.grow)+'</b> turns')+'</span><span>Builds in <b>'+speed(c)+'</b></span></div><p class="muted">Defence: base 10 + '+terrain(sel)+' terrain'+(u?.k==='Knight'?' + 10 knight':'')+(c.walls?', doubled by walls':'')+'</p>'
+  if(own){
+   if(c.job)ccard+='<p><b>'+c.job.k+' · '+(c.job.left?c.job.left+(c.job.left===1?' turn left':' turns left'):'awaiting space')+'</b></p>'
+   else{
+    if(used(sel)>=c.size)ccard+='<p class="muted">Support full. Wait for growth or settle a new city.</p>'
+    ccard+='<div class="acts">'
+    for(let k in symbols)ccard+=act(k,k,cost(k)+' gold'+(k==='Knight'?' + 1 iron':k==='Ship'?' · coast':''),"order('"+k+"')",can(sel,k))
+    ccard+='</div>'
+    if(!c.walls)ccard+='<div class="acts one">'+act('Walls','<div>Build walls<span>8 gold · 2 turns · doubles defence</span></div>','','walls(sel)',P().g>=8,'rowy')+'</div>'
+   }
+  }
+  ccard+='</div>'
+ }
+ panel+=u&&u.a===a&&!u.m&&!S.over?ucard+ccard:ccard+ucard
+ if(!c&&!u)panel+='<p class="muted">'+(b.t==='Sea'?'Only ships can sail here.':'City growth every '+growth(sel)+' turns. Use a settler to found a city.')+'</p>'
+ if(!S.over&&own&&c)panel+='<div class="card"><h3>Economy<span>'+P().s+' science</span></h3><div class="acts one">'+act('Trade','<div>Trade 2 iron for 3 gold<span>Once a turn</span></div>','','trade()',!(P().trade||P().f<2),'rowy')+arts.map((k,j)=>act('Science','<div>'+k+' · '+(P().tech.includes(j)?'discovered':(4+j*2)+' science')+'<span>'+['+1 gold per forest','+2 science per turn','+1 attack against cities'][j]+'</span></div>','','study('+j+')',!(P().tech.includes(j)||P().s<4+j*2),'rowy')).join('')+'</div></div>'
+ $('panel').innerHTML=panel+'<div class="tip">'+icon('Tip','')+'<span>'+(S.r<4?'Move your knight to claim land. Check the growth timer in your capital. Train a settler and found a coastal city for ships.':'Use Next unit to find an unused piece. Select a city to train units. Ships carry one passenger.')+'</span></div>'
+ const ready=units(a).filter(i=>!B(i).u.m).length
+ $('turn').textContent=(S.h===4?'Pass and play':'Solo')+' · '+(ready?ready+' ready':'all moved')
+ $('next').hidden=!ready||S.over;$('next').textContent='Next unit · '+ready
+ $('end').textContent=S.over?'Results':'End turn';$('end').className=ready&&!S.over?'':'primary'
+ $('stand').innerHTML=S.p.map((p,i)=>'<div class="seat'+(i===a?' on':'')+(cities(i).length?'':' out')+'" style="color:'+colors[i]+'"><i style="background:'+colors[i]+'"></i>'+names[i]+(S.h===1&&i===0?' · you':'')+'<span>'+(cities(i).length?score(i)+' pts · '+cities(i).length+(cities(i).length===1?' city':' cities'):'out')+'</span></div>').join('')
+ $('log').innerHTML=S.log.slice(0,3).join('<br>')
+}
+$('homebtn').innerHTML=icon('Home')
+if(innerWidth<850)scale=1.05
+// Drag the map with a mouse; touch scrolls it natively. Ctrl + wheel zooms.
+{const sc=$('scroll');let d=null,moved=false
+ sc.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){d={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};moved=false}})
+ addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(moved||Math.hypot(dx,dy)>6){moved=true;sc.scrollLeft=d.l-dx;sc.scrollTop=d.t-dy}})
+ addEventListener('pointerup',()=>{d=null})
+ sc.addEventListener('click',e=>{if(moved){e.stopPropagation();moved=false}},true)
+ sc.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?1:-1)}},{passive:false})}
+
+// ---- Cup engine: the same rules, driven by a list of moves ----
+var __rs=0
+function __rand(){__rs=(__rs+0x6D2B79F5)|0;var t=Math.imul(__rs^(__rs>>>15),1|__rs);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}
+function __seed(hex){var h=2166136261;for(var i=0;i<hex.length;i++){h^=hex.charCodeAt(i);h=Math.imul(h,16777619)}__rs=h|0}
+function __start(seed){__seed(String(seed));Math.random=__rand;startChart(generate(5),1);return S}
+function __tile(i){return Number.isInteger(i)&&i>=0&&i<236}
+function __turn(){plotting=false;advance();while(!S.over&&S.a>=S.h){bot();if(!S.over)advance()}}
+function __move(m){
+ if(!S||S.over||S.a!==0||!Array.isArray(m))return
+ var k=m[0],i=m[1],j=m[2]
+ if(k==='e')return __turn()
+ if(k==='t')return trade()
+ if(k==='y')return j===undefined&&Number.isInteger(i)&&i>=0&&i<3?study(i):undefined
+ if(!__tile(i))return
+ if(k==='a')return __tile(j)?act(i,j):undefined
+ if(k==='b')return i>=0&&(j==='Knight'||j==='Settler'||j==='Ship')?build(i,j):undefined
+ if(k==='s')return settle(i)
+ if(k==='w')return walls(i)
+ var u=B(i).u
+ if(!u||u.a!==0)return
+ if(k==='r'){if(__tile(j)){sel=i;startRoute(i,j)}return}
+ if(k==='c'){plotting=false;delete u.path}
+}
+function __state(){return {over:!!S.over,round:S.r,score:S.p.map(function(_,a){return score(a)}),alive:S.p.map(function(_,a){return cities(a).length>0})}}
+
+// ---- Community Cup: one scored run a week on the same map for everyone ----
+// The page around the game talks to Riftn for us (this frame has no account of
+// its own). Every move of a Cup run is sent there and the score is worked out
+// on the server from those moves, so nothing kept in this page decides a prize.
+const CUP_ENGINE='1',cup={on:false,info:null,moves:[],sent:0,busy:false,depth:0,quiet:false,seq:0,wait:new Map(),note:'',done:null,off:0}
+const realRandom=Math.random,fmt=n=>Number(n||0).toLocaleString('en-US'),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+function ask(op,body){return new Promise(res=>{
+ if(!framed)return res({ok:false,code:'NO_HOST'})
+ const id=++cup.seq;cup.wait.set(id,res);tell(Object.assign({type:'cup',id,op},body))
+ setTimeout(()=>{if(cup.wait.delete(id))res({ok:false,code:'TIMEOUT',error:'No answer from Riftn. Check your connection.'})},op==='status'?5000:20000)
+})}
+addEventListener('message',e=>{
+ if(e.source!==window.parent||e.data?.source!=='arcade-cup')return
+ const res=cup.wait.get(e.data.id);if(res){cup.wait.delete(e.data.id);res(e.data)}
+})
+async function cupRefresh(){
+ const r=await ask('status');if(!r.ok||!r.data)return
+ cup.info=r.data;cup.off=Date.parse(r.data.serverNow)-Date.now()
+ if($('cupcard'))$('cupcard').outerHTML=cupCard()
+}
+function cupLeft(){
+ let ms=Date.parse(cup.info.closesAt)-(Date.now()+cup.off);if(ms<=0)return 'closed'
+ const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.max(1,Math.floor(ms%36e5/6e4))
+ return 'closes in '+(d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m')
+}
+const who=p=>p.username?'@'+esc(p.username):esc(p.displayName||'Player')
+function cupCard(){
+ const c=cup.info;if(!c)return '<div id="cupcard" hidden></div>'
+ const you=c.you,short=you&&!you.entered&&Number(you.balance)<Number(c.entry)
+ let go
+ if(c.engine!==CUP_ENGINE)go='<p class="muted">Reload the page to play this week\'s Cup.</p>'
+ else if(you?.finished)go='<div class="cupdone">'+icon('Crown','')+'<div><b>Your score: '+fmt(you.score)+'</b><span>Locked in. Prizes are paid when the Cup closes.</span></div></div>'
+ else if(you?.entered)go=c.open?'<button class="primary big" onclick="cupResume()">'+(cup.on?'Back to your Cup run':'Play your Cup run')+'</button>':'<p class="muted">This Cup has closed. Your run was not finished in time.</p>'
+ else if(!c.open)go='<p class="muted">This week\'s Cup has closed. The next one opens on Monday.</p>'
+ else if(!you)go='<button class="primary big" onclick="ask(\'signin\')">Sign in to enter</button>'
+ else if(you.reason)go='<p class="muted">'+(you.reason==='REGION'?'The Cup is not available where you are.':you.reason==='KIDS'?'Kids accounts cannot enter the Cup.':'This account cannot enter the Cup.')+'</p>'
+ else if(short)go='<button class="big" disabled>Enter · '+fmt(c.entry)+' Tokens</button><p class="muted">You have '+fmt(Math.floor(you.balance))+' Tokens. Top up on the Buy page to enter.</p>'
+ else go='<button class="primary big" onclick="cupConfirm()">Enter · '+fmt(c.entry)+' Tokens</button>'
+ const top=c.top?.length?'<div class="cuptop">'+c.top.slice(0,5).map(p=>'<div><span>'+p.rank+'</span><b>'+who(p)+'</b><i>'+fmt(p.score)+'</i></div>').join('')+'</div>':''
+ const last=c.last&&!c.last.refunded&&c.last.winners?.length?'<p class="muted">Last week: '+c.last.winners.map(w=>who(w)+' won '+fmt(w.prize)).join(' · ')+'</p>':''
+ return '<div id="cupcard" class="cupcard"><div class="cuphead"><small>Community Cup · this week</small><span>'+cupLeft()+'</span></div>'
+ +'<div class="cuppot">'+icon('Gold','')+'<b>'+fmt(c.pot)+'</b><span>Tokens in the pot · '+c.players+(c.players===1?' player':' players')+'</span></div>'
+ +'<div class="cupsplit"><div><small>1st</small><b>50%</b></div><div><small>2nd</small><b>30%</b></div><div><small>3rd</small><b>20%</b></div></div>'
+ +'<div class="stack">'+go+'</div>'+top
+ +'<p class="muted">Everyone plays the same map once. The three best scores share the whole pot and nobody takes a cut. <a href="#" onclick="cupRules();return false">Cup rules</a></p>'+last+'</div>'
+}
+function cupRules(){
+ const c=cup.info
+ modal('<small>Community Cup</small><h2>Cup rules</h2><ul class="cuprules">'
+ +'<li>One Cup a week, Monday to Sunday 22:00 UTC. Entry is '+fmt(c.entry)+' Tokens, once per account.</li>'
+ +'<li>Everyone gets the same map and the same four computer rivals. You play as Jade.</li>'
+ +'<li>You get one scored run. It is saved after every move, so if you drop out you carry on where you stopped, any time before the Cup closes.</li>'
+ +'<li>Your score is your points when the match ends: after round 60, or sooner if you take every rival city or lose your last one. A run that is not finished by the close does not score.</li>'
+ +'<li>The whole pot goes to the players: 50% to the best score, 30% to second, 20% to third. Nobody takes a cut, not Riftn and not the game\'s maker.</li>'
+ +'<li>Equal scores: whoever finished first ranks higher.</li>'
+ +'<li>Fewer than '+c.minPlayers+' players, or nobody finishes: every entry is returned.</li>'
+ +'<li>Every move is checked on Riftn\'s side, so a score cannot be faked.</li>'
+ +'<li>The Cup is for players aged 18 or older, and is not offered in places where paid entry is not allowed.</li><li>Tokens stay inside Riftn and cannot be cashed out. Kids accounts cannot enter.</li></ul>'
+ +'<button class="primary" onclick="setup()">Back</button>')
+}
+function cupConfirm(){
+ const c=cup.info
+ modal('<small>Community Cup</small><h2>Enter this week\'s Cup?</h2><ul class="cuprules"><li>'+fmt(c.entry)+' Tokens go into the pot now.</li><li>You get one scored run on this week\'s map. It is saved as you play.</li><li>Top 3 scores share the whole pot when the Cup closes.</li><li>If fewer than '+c.minPlayers+' people enter, you get your Tokens back.</li></ul><label class="cupage"><input type="checkbox" id="cupadult" onchange="$(\'cuppay\').disabled=!this.checked"> I am 18 or older</label><p id="cuperr" class="muted"></p>'
+ +'<div class="stack"><button id="cuppay" class="primary big" disabled onclick="cupEnter()">Pay '+fmt(c.entry)+' Tokens and play</button><button onclick="setup()">Not now</button></div>')
+}
+async function cupEnter(){
+ $('cuppay').disabled=true;$('cuppay').textContent='Entering…'
+ const r=await ask('enter',{adult:$('cupadult').checked})
+ if(!r.ok){if($('cuppay')){$('cuppay').disabled=false;$('cuppay').textContent='Try again';$('cuperr').textContent=r.code==='SIGN_IN'?'Sign in to enter the Cup.':r.error||'Could not enter. Nothing was charged.'}return}
+ cupStart(r.data);cupRefresh()
+}
+async function cupResume(){
+ if(cup.on){closeD();return}
+ const r=await ask('run');if(!r.ok)return toast(r.code==='SIGN_IN'?'Sign in to play your Cup run.':r.error||'Could not load your Cup run.')
+ cupStart(r.data)
+}
+// Builds the Cup map from its seed and plays the stored moves back, so a run always carries on from what Riftn holds.
+function cupStart(run){
+ if(run.engine!==CUP_ENGINE)return toast('Reload the page to play this week\'s Cup.')
+ cup.on=true;cup.moves=run.moves.slice();cup.sent=cup.moves.length;cup.done=run.finished?run.score:null;cup.note=''
+ cup.quiet=true
+ try{__start(run.seed);for(const m of cup.moves)__move(m)}finally{cup.quiet=false}
+ events.length=0;sel=cities(0)[0]??units(0)[0]??0;document.body.classList.add('cup');restoreDialog();closeD();draw();center()
+ if(S.over)results();else if(!cup.moves.length)toast('Cup run started. Good luck!')
+}
+// Back to ordinary play. The Cup run stays on Riftn and can be picked up again from the menu.
+function cupLeave(){
+ if(!cup.on)return
+ clearTimeout(cup.timer);cupSend()
+ cup.on=false;Math.random=realRandom;document.body.classList.remove('cup');plotting=false
+ if(kept.match?.b?.length===236){S=kept.match;sel=cities(S.a)[0]??0}else begin(1,2)
+ events.length=0
+}
+function rec(m,fn){
+ if(!cup.on||cup.quiet||cup.depth||S.over)return fn()
+ cup.depth++
+ try{const out=fn();cup.moves.push(m);clearTimeout(cup.timer);if(m[0]==='e'||S.over)cupSend();else cup.timer=setTimeout(cupSend,600);return out}
+ finally{cup.depth--}
+}
+async function cupSend(){
+ if(cup.busy||cup.sent>=cup.moves.length)return
+ cup.busy=true
+ const from=cup.sent,batch=cup.moves.slice(from,from+300),r=await ask('moves',{from,moves:batch})
+ cup.busy=false
+ if(!r.ok){
+  if(r.code==='CLOSED'||r.code==='NOT_ENTERED'){cup.note='This Cup has closed.';if(cup.on)draw();return}
+  cup.note='Saving your moves… retrying';if(cup.on)draw();clearTimeout(cup.timer);cup.timer=setTimeout(cupSend,4000);return
+ }
+ if(cup.note){cup.note='';if(cup.on)draw()}
+ if(r.data.count!==from+batch.length){
+  // Riftn holds a different run than this page (another tab or device played on): take Riftn's.
+  const run=await ask('run');if(run.ok&&cup.on)cupStart(run.data);return
+ }
+ cup.sent=r.data.count
+ if(r.data.finished){cup.done=r.data.score;cupRefresh().then(()=>{if(cup.on&&S.over)results()})}
+ if(cup.sent<cup.moves.length)cupSend()
+}
+{
+ const _keep=keep,_act=act,_build=build,_settle=settle,_walls=walls,_study=study,_trade=trade,_startRoute=startRoute,_cancelRoute=cancelRoute,_endTurn=end
+ const _draw=draw,_center=center,_toast=toast,_setup=setup,_results=results,_playNow=playNow,_openEditor=openEditor
+ keep=function(next){return cup.on?true:_keep(next)}
+ act=function(i,j){return rec(['a',i,j],()=>_act(i,j))}
+ build=function(i,k){return rec(['b',i,k],()=>_build(i,k))}
+ settle=function(i){return rec(['s',i],()=>_settle(i))}
+ walls=function(i){return rec(['w',i],()=>_walls(i))}
+ study=function(j){return rec(['y',j],()=>_study(j))}
+ trade=function(){return rec(['t'],()=>_trade())}
+ startRoute=function(i,j){return rec(['r',i,j],()=>_startRoute(i,j))}
+ cancelRoute=function(){return rec(['c',sel],()=>_cancelRoute())}
+ end=function(force){
+  if(cup.on&&!cup.quiet&&!cup.depth&&!S.over&&!waiting&&(force||!idle().length))return rec(['e'],()=>_endTurn(force))
+  return _endTurn(force)
+ }
+ draw=function(){
+  if(cup.quiet)return
+  _draw()
+  if(cup.on)$('round').insertAdjacentHTML('afterbegin','<span class="cupchip">'+(cup.note?esc(cup.note):'Cup run')+'</span>')
+ }
+ center=function(){if(!cup.quiet)_center()}
+ toast=function(m,a){if(!cup.quiet)_toast(m,a)}
+ playNow=function(){cupLeave();_playNow()}
+ openEditor=function(kind){cupLeave();_openEditor(kind)}
+ setup=function(){
+  if(!cup.on){
+   _setup()
+   const at=$('dlg').querySelector('.muted');if(at)at.insertAdjacentHTML('afterend',cupCard())
+   cupRefresh();return
+  }
+  modal('<img class="hero" src="../arcade/tide-crown-2.jpg" alt="" onerror="this.remove()"><div class="stitle"><small>Community Cup · your run</small><h2>Tide Crown</h2></div>'
+  +'<p class="muted">'+(S.over?'This run is over.':'Round '+S.r+' of 60. Your run is saved after every move.')+'</p>'+cupCard()
+  +'<div class="duo" style="margin:14px 0 6px"><button onclick="rules()">How to play</button><button onclick="cupLeave();draw();center();setup()">Leave the Cup run</button></div>'
+  +'<p class="muted">Leaving does not end your run. You can come back to it from this menu until the Cup closes.</p>')
+  cupRefresh()
+ }
+ results=function(){
+  _results()
+  if(!cup.on)return
+  const mine=score(0)
+  const again=[...$('dlg').querySelectorAll('button')].find(b=>/Play again/.test(b.textContent))
+  if(again){again.textContent='Back to the menu';again.setAttribute('onclick','setup()')}
+  $('dlg').querySelector('.rank')?.insertAdjacentHTML('beforebegin','<div class="cupdone">'+icon('Crown','')+'<div><b>Cup score: '+fmt(cup.done??mine)+'</b><span>'+(cup.done===null?'Saving your score…':'Locked in. Prizes are paid when the Cup closes.')+'</span></div></div>')
+ }
+}
+setTimeout(cupRefresh,400)
+$('map').onclick=e=>{let t=e.target.closest('[data-i]');if(t)pick(+t.dataset.i)}
+function boot(data){
+ loading=false
+ try{
+  const saved=JSON.parse(data)
+  if(Array.isArray(saved.maps))kept.maps=saved.maps.filter(x=>typeof x?.name==='string'&&x.map?.tiles?.length===236&&Array.isArray(x.map.starts))
+  const match=saved.match
+  if(!match?.p?.[0]?.tech||match.b?.length!==236)throw Error()
+  S=match;kept.match=S;sel=cities(S.a)[0]??0;draw();center();if(S.over)results();else if(S.h===4)handoff()
+ }catch{begin(1,2);draw();center();setup()}
+ if(location.hash==='#manual'&&!waiting)rules()
+}
+if(framed){$('leave').hidden=false;document.documentElement.className='framed'}
+if(store||!framed){let data=null;try{data=store.getItem(key)}catch{}boot(data)}
+else{
+ loading=true;begin(1,2);draw();center()
+ addEventListener('message',e=>{if(loading&&e.source===window.parent&&e.data?.source==='arcade-save')boot(e.data.data)})
+ setTimeout(()=>{if(loading)boot(null)},2500)
+ tell({type:'load'})
+}
+</script></html>
