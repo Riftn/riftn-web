@@ -2468,6 +2468,7 @@ export const es = {
     clearFilters: 'Limpiar filtros',
     featuredPost: 'Publicación destacada',
     minRead: 'min de lectura',
+    updated: 'Actualizado el {{date}}',
     postNotFound: 'Publicación del blog no encontrada',
     postNotFoundDesc: 'La publicación del blog que buscas no existe.',
     backToBlog: 'Volver al blog',

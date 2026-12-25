@@ -115,6 +115,8 @@ const BlogPost = () => {
     banner: fullImageUrl,
   });
 
+  // Only a rewrite on a later day counts, so a same-day fix doesn't add a second date.
+  const revisedAt = post.updatedAt && Date.parse(post.updatedAt) - Date.parse(post.publishedAt) > 86_400_000 ? post.updatedAt : undefined;
   const displayDate =
     post.slug === 'dream-big-the-1m-home-crypto-raffle-by-dehub'
       ? formatDate('2022-07-11T12:00:00Z', translatedPage.language)
@@ -139,7 +141,7 @@ const BlogPost = () => {
           description: post.seoDescription || post.excerpt,
           image: shareImage,
           datePublished: post.publishedAt,
-          dateModified: post.updatedAt || post.publishedAt,
+          ...(revisedAt ? { dateModified: revisedAt } : {}),
           author: {
             '@type': 'Person',
             name: post.author.name,
@@ -163,6 +165,7 @@ const BlogPost = () => {
           <BlogPostHeader 
             post={post} 
             displayDate={displayDate} 
+            revisedDate={revisedAt && formatDate(revisedAt, translatedPage.language)}
             shareUrl={shareUrl} 
             imageUrl={fullImageUrl || undefined}
           />

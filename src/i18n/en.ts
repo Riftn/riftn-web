@@ -2884,6 +2884,7 @@ export const en = {
     clearFilters: 'Clear filters',
     featuredPost: 'Featured post',
     minRead: 'min read',
+    updated: 'Updated {{date}}',
     postNotFound: 'Blog post not found',
     postNotFoundDesc: "The blog post you're looking for doesn't exist.",
     backToBlog: 'Back to blog',

@@ -2660,6 +2660,7 @@ export const fr = {
     clearFilters: 'Effacer les filtres',
     featuredPost: 'Article en vedette',
     minRead: 'min de lecture',
+    updated: 'Mis à jour le {{date}}',
     postNotFound: 'Article non trouvé',
     postNotFoundDesc: "L'article que vous recherchez n'existe pas.",
     backToBlog: 'Retour au blog',

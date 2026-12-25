@@ -2603,6 +2603,7 @@ export const tr = {
     clearFilters: "Filtreleri Temizle",
     featuredPost: "Öne Çıkan Yazı",
     minRead: "dakikalık okuma",
+    updated: "Güncelleme: {{date}}",
     postNotFound: "Blog Yazısı Bulunamadı",
     postNotFoundDesc: "Aradığınız blog yazısı mevcut değil.",
     backToBlog: "Bloga Dön",

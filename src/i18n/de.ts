@@ -2706,6 +2706,7 @@ export const de = {
     clearFilters: 'Filter löschen',
     featuredPost: 'Empfohlener Beitrag',
     minRead: 'Min. Lesezeit',
+    updated: 'Aktualisiert am {{date}}',
     postNotFound: 'Blog-Beitrag nicht gefunden',
     postNotFoundDesc: 'Der gesuchte Blog-Beitrag existiert nicht.',
     backToBlog: 'Zurück zum Blog',
