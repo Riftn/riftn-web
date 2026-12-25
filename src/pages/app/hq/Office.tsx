@@ -26,6 +26,7 @@ import { HqChat } from './HqChat';
 import { useTogether, type Cue, type Turn } from './useTogether';
 import { occasion } from './luck';
 import { useSound } from './sound';
+import { partySong } from './lightshow';
 import { facts, useTeam } from './useTeam';
 import { askTeam, type Reply } from './reply';
 import { moodOf, reactions, wantsAnswer, wishes } from './reactions';
@@ -152,7 +153,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   front.current=()=>desk>=0?desk:team.company.current.until>Date.now()?team.company.current.who:-1;
   const cheering=(channels:string[],what:string)=>{
     partyEnds.current=Date.now()+PARTY_MS;setPartying(true);
-    void sound.play('/sounds/hq/high-voltage.mp3');
+    void sound.play(partySong());
     // An answer you are listening to at a desk is not shouted over.
     if(desk<0)void team.cheer(channels,what);
   };
