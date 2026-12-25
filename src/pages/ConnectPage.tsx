@@ -7,9 +7,11 @@ import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { SEOHead } from "@/components/SEOHead";
 import { toast } from "sonner";
-import PersonalKeys, { MCP_URL } from "@/components/PersonalKeys";
+import PersonalKeys from "@/components/PersonalKeys";
+import { MCP_URL } from "@/lib/mcp-url";
 import ConnectChatGPTLink, { ChatGPTManualSteps } from "@/components/ConnectChatGPTLink";
 import AgentsIcon from "@/components/ui/cut-icons/agents";
 
@@ -52,96 +54,97 @@ export default function ConnectPage() {
       <SEOHead title={g('title')} description={g('desc')} url="https://riftn.com/connect" image={SHARE_IMAGE} />
 
       <div className="max-w-3xl mx-auto px-4 py-8 md:py-14">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-white mb-8">
+        <Link to="/" data-on-scene="" className="inline-flex items-center gap-2 text-sm text-white hover:opacity-80 mb-4">
           <ArrowLeft className="w-4 h-4" />{t("copy.76900f1bfd16", { defaultValue: "Back" })}
         </Link>
 
-        <h1 className="text-3xl md:text-5xl font-semibold tracking-tight mb-3">{g('title')}</h1>
-        <p className="text-white/60 text-base md:text-lg mb-10">{g('desc')}</p>
+        <PageSection className="mb-3">
+          <h1 className="text-3xl md:text-5xl font-semibold tracking-tight mb-3">{g('title')}</h1>
+          <p className="text-white/70 text-base md:text-lg">{g('desc')}</p>
+        </PageSection>
 
-        <section className="mb-12">
-          <h2 className="mb-3 text-2xl font-semibold">ChatGPT</h2>
+        <PageSection className="mb-3">
+          <h2 className="mb-3 text-xl font-semibold">ChatGPT</h2>
           <ConnectChatGPTLink />
           <p className="mt-3 text-sm text-white/70">
             {t('accountConnect.chatgptInstructions', { defaultValue: 'Choose Connect in ChatGPT, then sign in to Riftn and approve access.' })}
           </p>
           <ChatGPTManualSteps />
-        </section>
+        </PageSection>
 
         {/* MCP URL card */}
-        <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-5 md:p-6 mb-3">
-          <div className="text-xs text-white/55 mb-2">{g('urlLabel')}</div>
+        <PageSection className="mb-3">
+          <div className="text-xs text-white/70 mb-2">{g('urlLabel')}</div>
           <div className="flex items-center gap-3">
             <code className="flex-1 text-sm md:text-base font-mono text-white break-all">{MCP_URL}</code>
             <CopyButton text={MCP_URL} {...copyProps} />
           </div>
-        </div>
-        <p className="text-sm text-white/50 mb-12">{g('urlNote')}</p>
+          <p className="mt-3 text-sm text-white/70">{g('urlNote')}</p>
+        </PageSection>
 
         {/* What it can do */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-4">{g('canTitle')}</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5">
+        <PageSection className="mb-3">
+          <h2 className="text-xl font-semibold mb-4">{g('canTitle')}</h2>
+          <div className="grid gap-5 md:grid-cols-2">
+            <div>
               <h3 className="text-base font-semibold mb-2">{g('publicTitle')}</h3>
-              <p className="text-white/60 text-sm">{g('publicBody')}</p>
+              <p className="text-white/70 text-sm">{g('publicBody')}</p>
             </div>
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5">
+            <div>
               <h3 className="text-base font-semibold mb-2">{g('accountTitle')}</h3>
-              <p className="text-white/60 text-sm">{g('accountBody2')}</p>
+              <p className="text-white/70 text-sm">{g('accountBody2')}</p>
             </div>
           </div>
-        </section>
+        </PageSection>
 
         {/* Your agents: the same tools, acting as an agent you own */}
-        <section className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 md:p-6 mb-12" aria-labelledby="connect-agents">
-          <h2 id="connect-agents" className="flex items-center gap-2 text-2xl font-semibold mb-2"><AgentsIcon className="w-6 h-6" />{g('agentsTitle')}</h2>
-          <p className="text-white/60 text-sm mb-3">{g('agentsBody')}</p>
+        <PageSection className="mb-3" aria-labelledby="connect-agents">
+          <h2 id="connect-agents" className="flex items-center gap-2 text-xl font-semibold mb-2"><AgentsIcon className="w-6 h-6" />{g('agentsTitle')}</h2>
+          <p className="text-white/70 text-sm mb-3">{g('agentsBody')}</p>
           <p className="text-white/80 text-sm italic mb-4">{g('agentsExample')}</p>
           <Link to="/app/agents" className="inline-flex items-center gap-1.5 text-sm text-white underline hover:opacity-80">{g('agentLink')}</Link>
-        </section>
+        </PageSection>
 
         {/* Claude */}
-        <section className="mb-12">
+        <PageSection className="mb-3">
           <div className="flex items-center justify-between gap-3 mb-4">
-            <h2 className="text-2xl font-semibold">Claude</h2>
+            <h2 className="text-xl font-semibold">Claude</h2>
             <a href="https://claude.ai/customize/connectors?modal=add-custom-connector" target="_blank" rel="noreferrer" className="text-sm text-white underline hover:opacity-80">{g('openSettings')}</a>
           </div>
           {steps(['claude1', 'claude2', 'claude3', 'claude4'])}
           <Link to="/connect/claude" className="inline-block mt-4 text-sm text-white underline hover:opacity-80">{t("copy.f38c9d6a0e24")}</Link>
-        </section>
+        </PageSection>
 
         {/* Developer apps */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-2">{g('devTitle')}</h2>
-          <p className="text-white/60 text-sm mb-4">{g('devBody')}</p>
+        <PageSection className="mb-3">
+          <h2 className="text-xl font-semibold mb-2">{g('devTitle')}</h2>
+          <p className="text-white/70 text-sm mb-4">{g('devBody')}</p>
           {[CLAUDE_CODE, MCP_JSON].map((snippet) => (
             <div key={snippet} className="bg-black/60 border border-white/10 rounded-2xl p-4 mb-3 flex items-start gap-3">
               <pre className="flex-1 text-xs md:text-sm font-mono text-white whitespace-pre-wrap break-all">{snippet}</pre>
               <CopyButton text={snippet} {...copyProps} toastText={g('copied')} />
             </div>
           ))}
-        </section>
+        </PageSection>
 
         {/* Personal keys: for scripts and apps without a sign-in screen */}
         <PersonalKeys />
 
         {/* Linked apps */}
-        <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 md:p-6 mb-6">
-          <h2 className="text-base font-semibold mb-2">{g('manageTitle')}</h2>
-          <p className="text-white/60 text-sm mb-4">{g('manageBody')}</p>
+        <PageSection className="mb-3">
+          <h2 className="text-xl font-semibold mb-2">{g('manageTitle')}</h2>
+          <p className="text-white/70 text-sm mb-4">{g('manageBody')}</p>
           <Link to="/connect/chatgpt" className="inline-flex items-center gap-1.5 text-sm text-white underline hover:opacity-80">{g('manageLink')}</Link>
-        </div>
+        </PageSection>
 
         {/* Troubleshooting */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-semibold mb-4">{g('helpTitle')}</h2>
+        <PageSection className="mb-3">
+          <h2 className="text-xl font-semibold mb-4">{g('helpTitle')}</h2>
           <ul className="space-y-3 text-white/80 list-disc list-inside">
             {['help1', 'help2', 'help3'].map((key) => <li key={key}>{g(key)}</li>)}
           </ul>
-        </section>
-
-        <p className="text-sm text-white/40">{g('other')}</p>
+          <p className="mt-4 text-sm text-white/70">{g('other')}</p>
+        </PageSection>
       </div>
     </div>
   );

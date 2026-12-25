@@ -25,7 +25,7 @@ import Pencil from "@/components/ui/cut-icons/edit";
 import Trash from "@/components/ui/cut-icons/delete";
 import Radio from "@/components/ui/cut-icons/live";
 
-import { PageIsland } from '@/components/app/page-kit/PageKit';
+import { PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
 
@@ -545,7 +545,7 @@ export default function PostInfoPage() {
               placeholder in its place. The post is real and everything social
               about it works; only the NFT behind it does not exist yet. */}
           {!onTab('ownership') ? null : isUnminted ? (
-            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
+            <PageSection>
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-medium text-white/60 mb-2">{t('postInfo.tokenId')}</h2>
@@ -570,9 +570,9 @@ export default function PostInfoPage() {
                   </button>
                 )}
               </div>
-            </section>
+            </PageSection>
           ) : (
-          <section className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-4">
+          <PageSection className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-medium text-white/60 mb-2">{t('postInfo.tokenId')}</h2>
@@ -619,13 +619,12 @@ export default function PostInfoPage() {
                 </div>
               </div>
             )}
-          </section>
+          </PageSection>
           )}
 
           {/* Live Stream Info - shown for live content */}
           {onTab('overview') && ((nftInfo as any).postType === 'live' || (nftInfo as any).isLive !== undefined) && (
-            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-              <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.streamInfo')}</h2>
+            <PageSection title={t('postInfo.streamInfo')}>
               <div className="flex items-center gap-3 mb-3">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${(nftInfo as any).isLive ? 'bg-red-500/20' : 'bg-white/5'}`}>
                   <Radio className={`w-5 h-5 ${(nftInfo as any).isLive ? 'text-red-400' : 'text-zinc-500'}`} />
@@ -639,13 +638,12 @@ export default function PostInfoPage() {
                   </p>
                 </div>
               </div>
-            </section>
+            </PageSection>
           )}
 
           {/* Creator Info */}
           {onTab('overview') && (
-          <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-            <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.creator')}</h2>
+          <PageSection title={t('postInfo.creator')}>
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-avatar bg-zinc-700 flex items-center justify-center overflow-hidden shrink-0">
                 {creatorAvatar && creatorAvatar !== '/placeholder.svg' ? (
@@ -675,12 +673,12 @@ export default function PostInfoPage() {
                 <Copy className="w-4 h-4" />
               </button>
             </div>
-          </section>
+          </PageSection>
           )}
 
           {/* Edit Post - Only shown to owner */}
           {isOwner && onTab('overview') && (
-            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
+            <PageSection>
               <button
                 onClick={() => setShowEditModal(true)}
                 className="flex items-center gap-3 w-full text-left text-white hover:text-white/80 transition-colors"
@@ -695,11 +693,11 @@ export default function PostInfoPage() {
                 <Trash className="w-4 h-4" />
                 <span className="font-medium">{t('postOptions.deletePost')}</span>
               </button>
-            </section>
+            </PageSection>
           )}
 
           {canModerate && onTab('overview') && (
-            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
+            <PageSection>
               <button
                 onClick={() => setShowDeleteModal(true)}
                 className="flex items-center gap-3 w-full text-left text-red-400 hover:text-red-300 transition-colors"
@@ -707,13 +705,12 @@ export default function PostInfoPage() {
                 <Trash className="w-4 h-4" />
                 <span className="font-medium">{t('postOptions.deletePost')}</span>
               </button>
-            </section>
+            </PageSection>
           )}
 
           {/* Visibility Settings - Only shown to owner */}
           {isOwner && onTab('overview') && (
-            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-              <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.visibility')}</h2>
+            <PageSection title={t('postInfo.visibility')}>
               <Select 
                 value={currentVisibility} 
                 onValueChange={(value: TokenVisibility) => handleVisibilityChange(value)}
@@ -746,19 +743,18 @@ export default function PostInfoPage() {
                   ))}
                 </SelectContent>
               </Select>
-            </section>
+            </PageSection>
           )}
 
           {/* Listings, offers and fraction ownership describe the on-chain
               edition — for an unminted post the placeholder above stands in
               for all of it. */}
           {showStatsPanel && infoTab === 'ownership' && postFractions && (
-            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-              <h2 className="text-sm font-medium text-white/60 mb-2">{t('postStats.holdersEarnTitle', 'What fraction holders get')}</h2>
+            <PageSection title={t('postStats.holdersEarnTitle', 'What fraction holders get')}>
               <p className="text-sm text-white/80 leading-relaxed">
                 {t('postStats.holdersEarnBody', { defaultValue: 'Each post has {{n}} fractions. Whoever holds them gets their share of what this post earns, at the moment it is earned, for as long as they hold them. Nothing to claim.', n: formatCount(editionSupply) })}
               </p>
-            </section>
+            </PageSection>
           )}
 
           {!isUnminted && onTab('ownership') && (
@@ -790,7 +786,7 @@ export default function PostInfoPage() {
           />
 
           {/* Fraction Ownership */}
-          <section className="bg-white/5 rounded-xl p-4 border border-white/10">
+          <PageSection>
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-medium text-white/60">{t('postInfo.fractionOwnership')}</h2>
               <div className="flex items-center gap-3">
@@ -843,7 +839,7 @@ export default function PostInfoPage() {
                 <p className="text-xs text-white/60">{t('postInfo.ownersUnavailable')}</p>
               )}
             </div>
-          </section>
+          </PageSection>
           </>}
           </>
           )}
@@ -853,8 +849,7 @@ export default function PostInfoPage() {
               under Reach, so the owner only gets the tips here. */}
           {/* The owner's Earnings tab already has tips in its money breakdown. */}
           {onTab('earnings') && !showStatsPanel && (
-          <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-            <h2 className="text-sm font-medium text-white/60 mb-3">{showStatsPanel ? t('postStats.tipsAllTime', 'Tips, all time') : t('postInfo.engagement')}</h2>
+          <PageSection title={showStatsPanel ? t('postStats.tipsAllTime', 'Tips, all time') : t('postInfo.engagement')}>
             <div>
               {!showStatsPanel && (
                 <>
@@ -892,7 +887,7 @@ export default function PostInfoPage() {
                 <p className="break-words text-sm text-white/80">{t('tip.wallLabel')} · {tipNames.join(', ')}</p>
               )}
             </div>
-          </section>
+          </PageSection>
           )}
 
           {/* Who reacted - only the author gets person rows */}
@@ -910,8 +905,7 @@ export default function PostInfoPage() {
 
           {/* PPV Sales Info - shown for PPV content */}
           {isPPV && onTab('earnings') && (
-            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-              <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.payPerView')}</h2>
+            <PageSection title={t('postInfo.payPerView')}>
               <div>
                 <Fact icon={<Ticket className="w-5 h-5 text-white" />} label={t('postInfo.ppvSales')}>{formatCount(ppvPurchaseCount ?? 0)}</Fact>
                 {ppvPrice && (
@@ -921,12 +915,11 @@ export default function PostInfoPage() {
                   <Fact icon={<img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />} label={t('postInfo.totalRevenue')}><DhbAmount amount={((ppvPurchaseCount ?? 0) * Number(ppvPrice)).toLocaleString()} currency={ppvCurrency} /></Fact>
                 )}
               </div>
-            </section>
+            </PageSection>
           )}
 
           {onTab('overview') && (nftInfo.name || caption) && (
-            <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-              <h2 className="text-sm font-medium text-white/60 mb-3">{t('postInfo.content')}</h2>
+            <PageSection title={t('postInfo.content')}>
               {nftInfo.name && (
                 <p className="text-white font-medium mb-2">{nftInfo.name}</p>
               )}
@@ -934,7 +927,7 @@ export default function PostInfoPage() {
                 <p className="text-sm text-white/70">{caption}</p>
               )}
               {nftInfo.tokenId != null && <PostEditHistoryLine tokenId={nftInfo.tokenId} />}
-            </section>
+            </PageSection>
           )}
 
           {/* License: how others may reuse it. Shown to everyone, so anyone
@@ -943,7 +936,7 @@ export default function PostInfoPage() {
             const license = parsePostLicense((nftInfo as { license?: string }).license);
             const cc = ccLicense(license);
             return (
-              <section data-post-info-license className="bg-white/5 rounded-xl p-4 border border-white/10">
+              <PageSection data-post-info-license>
                 <h2 className="text-sm font-medium text-white/60 mb-3 flex items-center gap-2">
                   <CreativeCommons className="w-4 h-4" />
                   {t('postLicense.label', 'License')}
@@ -962,7 +955,7 @@ export default function PostInfoPage() {
                     {t('postLicense.view', 'Read the license')}
                   </a>
                 )}
-              </section>
+              </PageSection>
             );
           })()}
 
@@ -973,7 +966,7 @@ export default function PostInfoPage() {
               : nftInfo.category ? [nftInfo.category] : [];
             if (categories.length === 0) return null;
             return (
-              <section className="bg-white/5 rounded-xl p-4 border border-white/10">
+              <PageSection>
                 <h2 className="text-sm font-medium text-white/60 mb-3 flex items-center gap-2">
                   <Hash className="w-4 h-4" />
                   {t('postInfo.categories')}
@@ -985,7 +978,7 @@ export default function PostInfoPage() {
                     </span>
                   ))}
                 </div>
-              </section>
+              </PageSection>
             );
           })()}
 

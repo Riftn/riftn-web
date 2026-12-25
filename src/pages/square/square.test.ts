@@ -1,9 +1,10 @@
-import { Quaternion, Vector3 } from 'three';
+import { Color, Quaternion, Vector3 } from 'three';
 import { raise } from './phones';
-import { describe, expect, it } from 'vitest';
-import { ground, heading, loudness, nearest, REACH, settle } from './ground';
+import { describe, expect, it, vi } from 'vitest';
+import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { looks, pace, type Way } from './pace';
+import { speaking } from './voice';
 import { far, near } from './wire';
 
 const corners = [{ x: -2.6, z: -6, s: 1.3, tint: '#fff' }, { x: 15, z: -11, s: 1, tint: '#fff' }];
@@ -33,6 +34,17 @@ describe('the ground', () => {
     expect(nearest(14, -8, corners).index).toBe(1);
     expect(loudness(2)).toBe(1); expect(loudness(REACH + 3)).toBe(0);
     expect(loudness(12)).toBeGreaterThan(loudness(15));
+  });
+  it('tells a seat on a bench as one spot that everyone is allowed on, and reads it back', () => {
+    const all = seats([[0.752, 17.244, 3.162], [37.617, -15.645, 4.732], [-35.042, -26.743, 7.481]], [...corners, { x: -31, z: -27, s: 1, tint: '#fff' }]), byte = (value: number) => [value & 255, value >> 8];
+    expect(all).toHaveLength(6); // a bench behind a stage is no use
+    for (const seat of all) {
+      const [x, z] = seat.spot, [toX, toZ] = settle(x, z, corners); expect(Math.hypot(toX - x, toZ - z)).toBeLessThan(1e-9);
+      expect(lawn(seat.x, seat.z)).toBeCloseTo(0.16); expect(lawn(x, z)).toBe(0);
+      const [{ pose }] = near(pack(1, 0, ...byte(Math.round((x + 64) * 50)), ...byte(Math.round((z + 64) * 50)), Math.round(seat.face / Math.PI / 2 * 255), 0));
+      expect(seated(all, pose[0], pose[1], pose[2])).toBe(seat);
+    }
+    expect(seated(all, 0, 9, Math.PI)).toBeNull();
   });
   it('turns every corner to the middle', () => { expect(heading({ x: 2.5, z: 0 })).toBe(0); });
 });
@@ -81,5 +93,22 @@ describe('holding a phone up', () => {
     // The forearm ends where the hand begins.
     expect(at(19, -0.5244, 1.063, 0.0306).distanceTo(wrist)).toBeLessThan(0.002);
     expect(at(9, 0.5, 1, 0).toArray()).toEqual([0.5, 1, 0]);
+  });
+});
+
+describe('a voice as light', () => {
+  const evening = () => { vi.stubGlobal('matchMedia', () => ({ matches: false })); return speaking(corners, [new Color('#0ff'), new Color('#fa0')]); };
+  const run = async (voice: ReturnType<typeof speaking>, seconds: number) => { for (let t = 0; t < seconds; t += 0.02) { voice.step(0.02); await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); } };
+  it('runs outwards, a quiet microphone as bright as a loud one', async () => {
+    const shown = async (level: number) => { const voice = evening(); voice.hear(1, async () => level); await run(voice, 1); return voice; };
+    const quiet = await shown(0.08), loud = await shown(0.8);
+    expect(loud.loud).toBeGreaterThan(0.9); expect(quiet.loud).toBeCloseTo(loud.loud, 1);
+    expect(loud.uniforms.said.value[5]).toBeGreaterThan(0.9); expect(loud.uniforms.said.value[60]).toBe(0);
+    expect(loud.uniforms.speaker.value.toArray().slice(0, 3)).toEqual([15, -11, 1]);
+  });
+  it('dies away when nobody speaks, and starts clean at another corner', async () => {
+    const voice = evening(); voice.hear(1, async () => 0.5); await run(voice, 1); voice.hear(1, null); await run(voice, 1);
+    expect(voice.loud).toBeLessThan(0.01); expect(voice.uniforms.said.value[30]).toBeGreaterThan(0.5);
+    voice.hear(0, async () => 0); expect(Math.max(...voice.uniforms.said.value)).toBe(0); expect(voice.corner).toBe(0);
   });
 });

@@ -2013,6 +2013,7 @@
   },
   "errors": {
     "sponsorshipUnavailable": "Las transacciones gratuitas están pausadas de nuestro lado, no en tu monedero. Inténtalo de nuevo en breve.",
+    "serverBusy": "Riftn está saturado ahora mismo. Inténtalo de nuevo en un momento.",
     "gasSponsorshipFailed": "No se pudo patrocinar esta transacción. Inténtalo de nuevo en un momento."
   },
   "fractionEarnings": {
@@ -7650,7 +7651,6 @@
       "hint": "Pon tus canciones o una lista y habla cuando quieras.",
       "row": "Radio",
       "start": "Empezar un programa",
-      "empty": "No hay programas de radio ahora. Empieza uno: sal en vivo con tu micrófono y tu propia música.",
       "listening_one": "{{formatted}} escuchando",
       "listening_other": "{{formatted}} escuchando",
       "onAir": "Al aire",

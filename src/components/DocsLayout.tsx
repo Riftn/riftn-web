@@ -525,7 +525,7 @@ const DocsLayoutContent = () => {
         {/* Main content — soft fade-up as the docs surface arrives. */}
         <main className="flex-1 min-w-0">
           <DocsSEO />
-          <motion.div variants={docsContentVariants} className="max-w-4xl mx-auto px-6 py-8">
+          <motion.div variants={docsContentVariants} data-docs-page className="max-w-4xl mx-auto px-6 py-8">
             <Outlet />
           </motion.div>
         </main>

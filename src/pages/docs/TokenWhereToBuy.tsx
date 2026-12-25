@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -18,23 +18,23 @@ const TokenWhereToBuy = () => {
       </div>
 
       <Card data-token-buy>
-        <CardContent className="p-6 sm:p-8 text-center">
-          <h2 className="text-2xl font-bold text-foreground">{_t('upload.buyTokens')}</h2>
-          <p className="mt-2 text-muted-foreground leading-relaxed max-w-md mx-auto">
+        <CardContent>
+          <h2 className="text-xl font-semibold text-foreground">{_t('upload.buyTokens')}</h2>
+          <p className="mt-2 text-muted-foreground leading-relaxed">
             {t('faq.a4LaunchCurrent')}
           </p>
           <Link
             to="/buy"
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             {_t('upload.buyTokens')}
           </Link>
         </CardContent>
       </Card>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground">{_t('peerBuy.title')}</CardTitle>
+          <CardTitle>{_t('peerBuy.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="mb-3 text-muted-foreground">{_t('peerBuy.note')}</p>
@@ -42,9 +42,9 @@ const TokenWhereToBuy = () => {
         </CardContent>
       </Card>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground">{t('tokenWhereToBuy.disclaimer')}</CardTitle>
+          <CardTitle>{t('tokenWhereToBuy.disclaimer')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground leading-relaxed text-sm">{t('faq.a20')}</p>

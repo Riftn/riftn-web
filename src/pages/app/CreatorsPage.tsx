@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -101,7 +102,7 @@ function CreatorsPageInner() {
   const field = (name: keyof typeof formData, label: string, placeholder?: string, required?: boolean) => (
     <div className="space-y-1.5">
       <Label htmlFor={name} className="text-zinc-300">{label}{required && <span aria-hidden className="text-red-400"> *</span>}</Label>
-      <Input id={name} name={name} placeholder={placeholder} value={formData[name]} onChange={handleChange} required={required} />
+      <Input id={name} name={name} placeholder={placeholder} value={formData[name]} onChange={handleChange} required={required} className="border-white/10 bg-white/[0.05]" />
     </div>
   );
   const handle = _copy("copy.93100fc44c0a", { defaultValue: "@username" });
@@ -116,6 +117,7 @@ function CreatorsPageInner() {
           <h1 className="text-2xl font-bold">{t('creators.title', 'Creator application')}</h1>
         </div>
 
+        <PageSection>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2">
             {field('x_username', t('creators.xUsername', 'X'), handle)}
@@ -132,6 +134,7 @@ function CreatorsPageInner() {
             {t('creators.submitApplication', 'Send application')}
           </Button>
         </form>
+        </PageSection>
       </div>
     </div>
   );

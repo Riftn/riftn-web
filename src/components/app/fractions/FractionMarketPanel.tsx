@@ -46,6 +46,7 @@ import dehubCoin from '@/assets/dehub-coin.png';
 import { PersonName } from '@/components/app/person/PersonName';
 import { incomingBook, offerIdFrom, offerNotice, verifiedRows } from '@/lib/fraction-offer-status';
 import { hiddenOfferIds, hideOfferForMe } from '@/lib/fraction-offer-hide';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 
 interface FractionMarketPanelProps {
   tokenId: string;
@@ -136,7 +137,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
       <SettlementRail tokenId={tokenId} />
       <WholeSaleBanner tokenId={tokenId} />
 
-      <section className="bg-white/5 rounded-xl border border-white/10 overflow-hidden">
+      <PageSection flush className="overflow-hidden">
         <SellFractionsDrawer
           tokenId={tokenId}
           chainId={chainId}
@@ -202,7 +203,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                 <p className="text-white/40 text-sm">{t('fractions.nothingForSaleYet')}</p>
               </div>
             ) : (
-              <div className="space-y-3 mb-4">
+              <div className="mb-4 divide-y divide-white/10">
                 {listings.map((listing) => {
                   const isMine =
                     walletAddress?.toLowerCase() === listing.seller_address.toLowerCase();
@@ -211,7 +212,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                   return (
                     <div
                       key={listing.id}
-                      className="bg-white/5 rounded-xl p-3 border border-white/10"
+                      className="py-3 first:pt-0"
                     >
                       <div className="flex items-center justify-between mb-2 gap-2">
                         <span className="text-xs font-mono text-white/60 flex items-center gap-2 min-w-0">
@@ -316,7 +317,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                 <p className="text-white/40 text-sm">{t('fractions.noOffersYet')}</p>
               </div>
             ) : (
-              <div className="space-y-3 mb-4">
+              <div className="mb-4 divide-y divide-white/10">
                 {shownOffers.map((offer) => {
                   const isBuyer =
                     walletAddress?.toLowerCase() === offer.buyer_address.toLowerCase();
@@ -331,7 +332,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                   const canFill = holdsFractions && !isBuyer && held >= offer.quantity;
                   const isAccepting = accept.isPending && accept.variables?.id === offer.id;
                   return (
-                    <div key={offer.id} className="bg-white/5 rounded-xl p-3 border border-white/10">
+                    <div key={offer.id} className="py-3 first:pt-0">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-mono text-white/60">
                           <PersonName address={offer.buyer_address} />
@@ -473,7 +474,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                 <p className="text-white/40 text-sm">{t('fractions.noBuyersYet', 'No one has bought fractions of this post yet')}</p>
               </div>
             ) : (
-              <div className="space-y-2" data-fraction-buyers>
+              <div className="divide-y divide-white/10" data-fraction-buyers>
                 {buys.map(trade => (
                   <BuyerRow key={trade.id} trade={trade} me={walletAddress} />
                 ))}
@@ -481,7 +482,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
             )}
           </TabsContent>
         </Tabs>
-      </section>
+      </PageSection>
     </div>
   );
 }
@@ -494,7 +495,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
   const settled = trade.status === 'settled';
   const when = new Date(trade.settled_at || trade.created_at);
   return (
-    <div className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 py-3 first:pt-0">
       <div className="min-w-0">
         <p className="text-xs font-mono text-white/70 truncate">
           <PersonName address={trade.buyer_address} />

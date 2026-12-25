@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { useTranslation } from 'react-i18next';
 import { badgeImage } from '@/lib/staking-badges';
 import { DhbAmount } from '@/components/app/DhbAmount';
@@ -38,9 +38,9 @@ const BadgeFlowchart = () => {
   ];
 
   return (
-    <Card className="w-full">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-center">{_copy("copy.d7d78eb92b79", { defaultValue: "Badge of honour system" })}</CardTitle>
+        <CardTitle>{_copy("copy.d7d78eb92b79", { defaultValue: "Badge of honour system" })}</CardTitle>
         <p className="text-center text-sm text-muted-foreground">
           {t('badgeLadder.intro')}
         </p>
@@ -48,7 +48,7 @@ const BadgeFlowchart = () => {
       <CardContent>
         <div className="grid gap-3">
           {badges.map((badge, index) => (
-            <div key={badge.threshold} className="flex items-center justify-between gap-3 p-3 rounded-lg docs-glass">
+            <div key={badge.threshold} className="flex items-center justify-between gap-3 border-b border-border py-3">
               <div className="flex items-center gap-3 min-w-0">
                 <img
                   src={badge.image}
@@ -64,7 +64,7 @@ const BadgeFlowchart = () => {
               </div>
             </div>
           ))}
-          <div className="flex items-center justify-between gap-3 p-3 rounded-lg docs-glass">
+          <div className="flex items-center justify-between gap-3 border-b border-border py-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-8 h-8 rounded-full bg-muted border border-border shrink-0"></div>
               <span className="font-medium text-muted-foreground truncate">{_copy("copy.6883cefe9094", { defaultValue: "No badge" })}</span>

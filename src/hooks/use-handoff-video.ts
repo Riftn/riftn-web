@@ -48,6 +48,8 @@ export interface UseHandoffVideoOptions {
   onLoadedMetadata?: () => void;
   onAdopt?: (el: HTMLVideoElement) => void;
   onPlaybackChange?: (playing: boolean) => void;
+  /** The card draws its slot straight away, so it starts out holding the element. */
+  startsHeld?: boolean;
   /** Post id to measure watch time for (post stats). Leave out for non-post media. */
   watchTokenId?: string | number;
 }
@@ -70,6 +72,7 @@ export function useHandoffVideo({
   onLoadedMetadata,
   onAdopt,
   onPlaybackChange,
+  startsHeld = false,
   watchTokenId,
 }: UseHandoffVideoOptions) {
   const surfaceActive = useContext(CachedPageActiveContext);
@@ -89,7 +92,9 @@ export function useHandoffVideo({
    * particular, which is tracked per card instance and would otherwise stay with
    * the feed while the post page plays.
    */
-  const [isActive, setIsActive] = useState(false);
+  // Guessed for the first draw and put right in the same commit: starting from
+  // "no" drew every video card in the feed twice.
+  const [isActive, setIsActive] = useState(startsHeld && surfaceActive);
 
   // Bumped whenever the element changes hands, so the sync effect below re-runs
   // and this card re-applies its own attributes when it takes over.

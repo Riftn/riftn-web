@@ -1,9 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { Button } from '@/components/ui/button';
-import { Newspaper } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
-import Quote from "@/components/ui/cut-icons/quote";
 import { useLanguage } from '@/contexts/LanguageContext';
 
 
@@ -75,45 +73,31 @@ const FeaturedIn = () => {
       </div>
 
       {/* PRESS FEATURES */}
-      <div data-press-grid className="grid md:grid-cols-2 gap-6">
+      <ul data-press-grid className="divide-y divide-border">
         {features.map((f) => (
-          <Card key={f.outlet} className="flex flex-col">
-            <CardHeader>
-              <div data-press-outlet className="flex items-center justify-between gap-3">
-                <CardTitle className="flex items-center gap-2 text-2xl">
-                  <Newspaper className="w-5 h-5 shrink-0" />
-                  {f.outlet}
-                </CardTitle>
-                <span className="text-xs bg-muted px-2 py-1 rounded whitespace-nowrap">{t(f.reach)}</span>
-              </div>
-              <CardDescription className="pt-2 text-base font-medium text-foreground/90 flex gap-2">
-                <Quote className="w-4 h-4 shrink-0 mt-1 text-muted-foreground" />
-                {t(f.headline)}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col flex-1 justify-between gap-4">
-              <p className="text-sm text-muted-foreground leading-relaxed">{t(f.blurb)}</p>
-              <div className="flex flex-col gap-2 items-start">
-                <Button asChild size="sm" className="w-full sm:w-auto self-start">
-                  <a href={f.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                    {f.archived ? _copy("copy.3cc67cc8baef", { defaultValue: "Read the archived article" }) : _copy("copy.d70e40a0744a", { defaultValue: "Read the article" })}
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                </Button>
+          <li key={f.outlet}>
+            <a href={f.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 py-4 text-foreground hover:opacity-80">
+              <div className="min-w-0 flex-1 space-y-1">
+                <p data-press-outlet className="text-sm text-muted-foreground">
+                  <span className="font-semibold text-foreground">{f.outlet}</span> {t(f.reach)}
+                </p>
+                <h2 className="text-lg font-semibold leading-snug">{t(f.headline)}</h2>
+                <p className="text-sm text-muted-foreground leading-relaxed">{t(f.blurb)}</p>
                 {f.archived && (
-                  <span className="text-xs text-muted-foreground">{_copy("copy.6ccae4bbf68d", { defaultValue: "The publisher has removed the original; this opens the Wayback Machine capture." })}</span>
+                  <p className="text-xs text-muted-foreground">{_copy("copy.6ccae4bbf68d", { defaultValue: "The publisher has removed the original; this opens the Wayback Machine capture." })}</p>
                 )}
               </div>
-            </CardContent>
-          </Card>
+              <ExternalLink className="mt-1 w-4 h-4 shrink-0 text-muted-foreground" />
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
 
       {/* PRESS ENQUIRIES */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Newspaper className="w-5 h-5" />{_copy("copy.6cd2ed68db06", { defaultValue: "Press & media enquiries" })}</CardTitle>
+          <CardTitle>
+            {_copy("copy.6cd2ed68db06", { defaultValue: "Press & media enquiries" })}</CardTitle>
           <CardDescription>{_copy("copy.1845043a09b8", { defaultValue: "Writing about Riftn or looking for assets, quotes or an interview? We'd love to help." })}</CardDescription>
         </CardHeader>
         <CardContent>

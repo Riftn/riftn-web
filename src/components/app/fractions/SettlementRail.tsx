@@ -22,7 +22,8 @@ import { Loader2, ArrowUpRight, ArrowDownLeft, Clock, AlertTriangle } from 'luci
 import { useOpenTrades, type FractionTrade } from '@/hooks/use-fraction-marketplace';
 import { useSettleTrade, isFreeClaim } from '@/hooks/use-fraction-checkout';
 import { useAuth } from '@/contexts/AuthContext';
-import { truncateAddress } from '@/lib/api/token-holders';
+import { usePersonHandle } from '@/hooks/use-person-name';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { getChainConfig } from '@/lib/contracts/dhb-token';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { cn } from '@/lib/utils';
@@ -64,21 +65,18 @@ function TradeRow({
 }) {
   const { t } = useTranslation();
   const { text, overdue } = deadlineLabel(trade.settle_by, t);
-  const counterparty = direction === 'out' ? trade.buyer_address : trade.seller_address;
+  const counterparty = usePersonHandle(direction === 'out' ? trade.buyer_address : trade.seller_address);
   const Icon = direction === 'out' ? ArrowUpRight : ArrowDownLeft;
 
   return (
     <div
-      className={cn(
-        'rounded-xl p-3 border space-y-2',
-        overdue ? 'bg-amber-500/5 border-amber-500/20' : 'bg-white/5 border-white/10',
-      )}
+      className="space-y-2 px-4 py-3"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-white/60 flex items-center gap-1.5 min-w-0">
           <Icon className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">
-            {t('fractions.postCounterparty', { id: trade.token_id, address: truncateAddress(counterparty) })}
+            {t('fractions.postCounterparty', { id: trade.token_id, address: counterparty })}
           </span>
         </span>
         {text && (
@@ -178,14 +176,8 @@ export function SettlementRail({ tokenId, className }: SettlementRailProps) {
   if (!toDeliver.length && !toPay.length && !waiting.length) return null;
 
   return (
-    <section className={cn('space-y-3', className)}>
-      <h2 className="text-sm font-medium text-white/60">
-        {t('fractions.openTrades')}
-        <span className="text-white/30 ml-1.5">
-          ({toDeliver.length + toPay.length + waiting.length})
-        </span>
-      </h2>
-
+    <PageSection flush title={t('fractions.openTrades')} className={className}>
+      <div className="divide-y divide-white/10">
       {toDeliver.map(trade => (
         <TradeRow
           key={trade.id}
@@ -238,6 +230,7 @@ export function SettlementRail({ tokenId, className }: SettlementRailProps) {
           secondaryPending={decline.isPending && decline.variables?.id === trade.id}
         />
       ))}
-    </section>
+      </div>
+    </PageSection>
   );
 }

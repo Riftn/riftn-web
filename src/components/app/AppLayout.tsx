@@ -434,7 +434,10 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const videoMatch = useMatch('/app/video/:tokenId');
   const shortPost = useMatch('/post/:postId');
   const shortVideo = useMatch('/video/:tokenId');
-  const isPostRoute = !!(postMatch || videoMatch || (destination && (shortPost || shortVideo || /^\/posts\/[^/]+$/.test(imPath))));
+  // A shared link starts on a short address (/post/1) and only becomes /app/post/…
+  // once the post is there. Its pill belongs on the page from the start, or it
+  // pushes the post down when the address changes.
+  const isPostRoute = !!(postMatch || videoMatch || shortPost || shortVideo || /^\/posts\/[^/]+$/.test(location.pathname));
   
   // Detect if this post was opened from the feed (overlay mode)
   const routeState = location.state as { fromFeed?: boolean } | null;

@@ -24,6 +24,7 @@ import { visitors, type Spot } from './visitors';
 import { christmas } from './christmas';
 import { jumpers } from './jumpers';
 import { festive } from './season';
+import { radioReach } from './radio';
 import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
 
@@ -545,6 +546,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     /** The television, and how it sounds from where you are. */
     tv,
     screen:()=>tvReach({x:camera.position.x,z:camera.position.z,turn:camera.rotation.y}),
+    /** The Christmas radio, while it is there. */
+    radio:()=>xmas?radioReach({x:camera.position.x,z:camera.position.z,turn:camera.rotation.y}):undefined,
     /** The other people in here. */
     others,
     /** Someone else waved, or started the dancing. */

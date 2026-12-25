@@ -11,6 +11,8 @@ import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 import { compactBootHead } from "./src/build/boot-html";
+import { firstPostsPlugin } from "./src/build/first-posts-plugin";
+import { builtInWordsPlugin } from "./src/build/built-in-words-plugin";
 import { releaseNote } from "./src/lib/release-note";
 
 /**
@@ -558,7 +560,10 @@ function prerenderHomeIntroPlugin() {
           console.log(`[prerender-home-intro] injected ${(markup.length / 1024).toFixed(1)} KB of welcome-panel HTML`);
           // The trailing marker lets index.html keep the panel unpainted until
           // the parser has reached its end (see [data-intro-done] there).
-          return html.replace(slot, () => `<!--home-intro-start--><div data-prerendered-intro>${markup}<i data-intro-done hidden></i></div><!--home-intro-end-->`);
+          // Lazy pictures stay out of the way of everyone who does not
+          // see the panel. The head asks for the ones that matter early.
+          const pictures = markup.replace(/<img (?![^>]*\bloading=)/g, '<img loading="lazy" ');
+          return html.replace(slot, () => `<!--home-intro-start--><div data-prerendered-intro>${pictures}<i data-intro-done hidden></i></div><!--home-intro-end-->`);
         } catch (e) {
           console.warn('[prerender-home-intro] failed — keeping the skeleton card', e);
           return html;
@@ -865,7 +870,7 @@ function startEntryAfterFirstPaintPlugin() {
           'mark("boot-vis:"+d.visibilityState);',
           'function add(q){var t=d.getElementById("boot-preloads");if(!t||!t.content)return;var l=t.content.querySelectorAll(q),k=0,phone=d.documentElement.dataset.phoneWelcome==="on";',
           'function batch(){var frag=d.createDocumentFragment(),end=phone?Math.min(k+12,l.length):l.length;',
-          'for(;k<end;k++)frag.appendChild(l[k].cloneNode(true));d.head.appendChild(frag);if(k<l.length)setTimeout(batch,0);}batch();}',
+          'for(;k<end;k++)frag.appendChild(l[k].cloneNode(true));if(window.__queueCode)window.__queueCode(frag);else d.head.appendChild(frag);if(k<l.length)setTimeout(batch,0);}batch();}',
           'function go(r){if(s)return;s=1;mark("entry-start:"+r);var prepare;',
           theme ? 'if(window.__mainCss&&location.pathname==="/"&&(d.documentElement.dataset.phoneWelcome==="on"||d.documentElement.dataset.feedLoading==="on")){' +
             'var ready=import("/' + theme + '").catch(function(){});prepare=function(links){return ready.then(function(){if(window.__prepareHomeStyles)return window.__prepareHomeStyles(links);});};}' : '',
@@ -917,6 +922,8 @@ export default defineConfig(({ mode, command }) => ({
   },
   plugins: [
     { name: 'compact-boot-head', apply: 'build', transformIndexHtml: { order: 'pre', handler: compactBootHead } },
+    firstPostsPlugin(__dirname),
+    builtInWordsPlugin(__dirname),
     react(),
     blogManifestPlugin(),
     buildVersionPlugin(),
@@ -939,6 +946,10 @@ export default defineConfig(({ mode, command }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
     dedupe: [
+      // The copies nested in the other Radix packages (1.2.3) hand every
+      // trigger a new ref on each render, so each tooltip and menu on a card
+      // drew itself again after every redraw. The app's own copy keeps the ref.
+      "@radix-ui/react-slot",
       "@web3auth/modal",
       "@web3auth/no-modal",
       "@web3auth/account-abstraction-provider",
@@ -1012,7 +1023,7 @@ export default defineConfig(({ mode, command }) => ({
             // These are static on every boot. Keep them on the eager budget
             // while giving desktop Home task boundaries before the main entry.
             { name: 'startup-guards', test: /[\\/]src[\\/]lib[\\/](storage-quota-guard|oauth-return|canvas-polyfills)\.ts$/, priority: 9 },
-            { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/]index\.ts$/, priority: 8 },
+            { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/](index|built-in-words)\.ts$/, priority: 8 },
             { name: 'startup-session', test: /[\\/]src[\\/]integrations[\\/]supabase[\\/]client\.ts$/, priority: 7 },
             { name: 'startup-boundary', test: /[\\/]src[\\/]components[\\/]ErrorBoundary\.tsx$/, priority: 6 },
             { name: 'startup-theme', test: /[\\/]src[\\/]lib[\\/]theme-gated-styles\.ts$/, priority: 6 },

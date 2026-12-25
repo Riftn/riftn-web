@@ -5486,8 +5486,8 @@ function renderSearch(rows,note){
     const liq=(p.liquidity&&p.liquidity.usd)||0;
     const d=document.createElement('div');
     d.className='sr'+(i===0?' sel':'');
-    d.innerHTML='<span class="sym">'+(p.baseToken.symbol||'?')+'</span>'+
-      '<span class="ch">'+p.chainId+'</span>'+
+    d.innerHTML='<span class="sym">'+escH(p.baseToken.symbol||'?')+'</span>'+
+      '<span class="ch">'+escH(p.chainId)+'</span>'+
       '<span class="px">'+fmtPrice(+p.priceUsd)+'</span>'+
       '<span class="pc" style="color:'+(pc>=0?UP:DOWN)+'">'+fmtPct(pc)+'</span>'+
       '<span class="lq">LIQ '+fmtBig(liq)+'</span>';
@@ -5537,8 +5537,8 @@ function openPreview(m,chain){
   placeScreen(s,0);
   s.paint(s);s.tex.needsUpdate=true;
   preview.s=s;preview.chain=chain||m.chain||'';
-  $('#prevSym').innerHTML=(m.kind==='dex'?'$':'')+m.sym+
-    '<small>'+(preview.chain||'PREVIEW').toUpperCase()+' · NOT ON THE WALL YET</small>';
+  $('#prevSym').innerHTML=(m.kind==='dex'?'$':'')+escH(m.sym)+
+    '<small>'+escH((preview.chain||'PREVIEW').toUpperCase())+' · NOT ON THE WALL YET</small>';
   $('#prev').classList.add('on');
 }
 function commitPreview(){
@@ -8867,7 +8867,7 @@ function armApply(fn,label){
   closePicker();
   hideAff();
   renderer.domElement.style.cursor='crosshair';
-  setSticky('CLICK THE SCREEN TO REPLACE WITH <b style="color:var(--cyan)">'+label+'</b> · ESC TO CANCEL');
+  setSticky('CLICK THE SCREEN TO REPLACE WITH <b style="color:var(--cyan)">'+escH(label)+'</b> · ESC TO CANCEL');
 }
 function disarmApply(){
   armed=null;
@@ -9043,8 +9043,8 @@ function renderChartRows(target,rows,note){
     const d=document.createElement('div');
     d.className='pkRow'+(i===0?' sel':'');
     const ch=+r.ch||0;
-    d.innerHTML='<span class="s">'+(r.chain==='BINANCE'?'':'$')+r.sym+'</span>'+
-      '<span class="c">'+r.chain+'</span>'+
+    d.innerHTML='<span class="s">'+(r.chain==='BINANCE'?'':'$')+escH(r.sym)+'</span>'+
+      '<span class="c">'+escH(r.chain)+'</span>'+
       '<span class="p">'+fmtPrice(r.px)+'</span>'+
       '<span class="d" style="color:'+(ch>=0?UP:DOWN)+'">'+fmtPct(ch)+'</span>';
     d.addEventListener('click',()=>applyChartRow(target,r));
@@ -11922,7 +11922,7 @@ function syncWalletUI(){
   for(const a of wallet.assets.slice(0,24)){
     const d=document.createElement('div');d.className='wlRow';
     const chLabel=CHAINS[a.chain]?CHAINS[a.chain].label:a.chain;
-    d.innerHTML='<b>'+a.sym+'</b><span class="ch">'+chLabel+'</span><span>'+(+a.qty.toPrecision(5))+'</span>'+
+    d.innerHTML='<b>'+escH(a.sym)+'</b><span class="ch">'+escH(chLabel)+'</span><span>'+(+a.qty.toPrecision(5))+'</span>'+
       '<span class="v">$'+fmtBig(a.qty*a.px)+'<i style="color:'+((a.ch||0)>=0?'var(--up)':'var(--down)')+'">'+
       ((a.ch||0)>=0?'+':'')+(+(a.ch||0)).toFixed(1)+'%</i></span>'+
       (a.addr&&CHAINS[a.chain]?'<span class="go" data-sell="1">SELL</span>':'');
@@ -12133,18 +12133,18 @@ $('#tdGo').addEventListener('click',async()=>{
     msg.innerHTML='SENDING…';
     let fill=null;
     const onStage=(stage,d)=>{
-      if(stage==='approving'||stage==='approved')msg.innerHTML='APPROVING '+m.sym+' FOR THE ROUTER…';
+      if(stage==='approving'||stage==='approved')msg.textContent='APPROVING '+m.sym+' FOR THE ROUTER…';
       if(stage==='mined'){updateFill(fill&&fill.hash,{status:'CONFIRMED'});playSound('cash');toast((plan.side==='buy'?'BOUGHT ':'SOLD ')+m.sym);
-        msg.innerHTML='CONFIRMED · <a href="'+txUrl(ch.key,fill.hash)+'" target="_blank" rel="noopener">'+fill.hash.slice(0,14)+'…</a>';
+        msg.innerHTML='CONFIRMED · <a href="'+escH(txUrl(ch.key,fill.hash))+'" target="_blank" rel="noopener">'+escH(fill.hash.slice(0,14))+'…</a>';
         setTimeout(refreshWallet,4000);}
-      if(stage==='failed'){updateFill(fill&&fill.hash,{status:'FAILED'});msg.innerHTML='<b>FAILED ON CHAIN</b> · '+((d&&d.reason)||'');}
+      if(stage==='failed'){updateFill(fill&&fill.hash,{status:'FAILED'});msg.innerHTML='<b>FAILED ON CHAIN</b> · '+escH((d&&d.reason)||'');}
       if(stage==='lost'){updateFill(fill&&fill.hash,{status:'UNKNOWN'});msg.textContent='CONFIRMATION UNKNOWN — CHECK THE EXPLORER BEFORE RETRYING';}
     };
     try{
       const hash=await plan.send(onStage);
       fill=recordFill({t:Date.now(),chain:ch.key,side:plan.side,sym:m.sym,token:m.tokenAddr,pair:m.pairAddr||'',v4:!!m.v4,
         walletAddress:plan.walletAddress,inQty,inUnit,outUnit,hash,status:'SENT',usd:plan.usd});
-      msg.innerHTML='SENT · <a href="'+txUrl(ch.key,hash)+'" target="_blank" rel="noopener">'+hash.slice(0,14)+'…</a> · WAITING FOR THE CHAIN';
+      msg.innerHTML='SENT · <a href="'+escH(txUrl(ch.key,hash))+'" target="_blank" rel="noopener">'+escH(hash.slice(0,14))+'…</a> · WAITING FOR THE CHAIN';
       td.amt=null;td.pct=null;$('#tdAmt').value='';
     }catch(e){
       const s=String(e&&e.message||e);
@@ -12567,7 +12567,7 @@ function bnxRenderBalances(){
   const box=$('#bnList');box.innerHTML='';
   for(const b of bnx.balances.slice(0,8)){
     const d=document.createElement('div');d.className='wlRow';
-    d.innerHTML='<b>'+b.asset+'</b><span>'+(+((b.free+b.locked).toPrecision(6)))+'</span>'+
+    d.innerHTML='<b>'+escH(b.asset)+'</b><span>'+(+((b.free+b.locked).toPrecision(6)))+'</span>'+
       '<span class="v">'+(b.usd?'$'+fmtBig(b.usd):'—')+'</span>';
     box.appendChild(d);
   }
@@ -12607,7 +12607,7 @@ async function bnxSendOrder(){
   q.textContent='SENDING…';
   try{
     const r=await bnxCall('order.place',p,true);
-    q.innerHTML='FILLED · ID '+r.orderId+' · '+(r.executedQty||'')+' '+p.symbol;
+    q.textContent='FILLED · ID '+r.orderId+' · '+(r.executedQty||'')+' '+p.symbol;
     playSound('cash');
     bnxLoadAccount();
   }catch(e){q.textContent='REJECTED · '+String(e.message||e).slice(0,70);}

@@ -43,11 +43,18 @@ export function useAppRouteMotion(location: Location, reducedMotion: boolean | n
   destinationKey.current = location.key;
   const readyKey = useRef<string | null>(null);
   const pendingKey = useRef<string | null>(null);
+  // A post link swaps its number for its full address once the post is known.
+  // Same post, same history entry: a cover would take away what is being read.
+  const arrival = useRef({ key: location.key, index: historyIndex(), renamed: false });
+  if (arrival.current.key !== location.key) {
+    const index = historyIndex();
+    arrival.current = { key: location.key, index, renamed: index === arrival.current.index && usesLoadingCover(displayed.pathname) };
+  }
   const surface = getSurface(location.pathname);
   const sameSurface = getSurface(displayed.pathname) === surface;
   const appNavigation = surface === 'app' && sameSurface;
   const covered = appNavigation && displayed.key !== location.key && usesLoadingCover(location.pathname)
-    && displayed.pathname !== location.pathname && !opensLiveRoom(location.pathname, location.state)
+    && displayed.pathname !== location.pathname && !arrival.current.renamed && !opensLiveRoom(location.pathname, location.state)
     && !retainedTrip(displayed.pathname, location.pathname);
   // Docs and guides keep the page being read until the next one has loaded.
   const held = surface !== 'app' && sameSurface;

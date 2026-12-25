@@ -33,7 +33,7 @@ import {
 import { PACK_KINDS, PACK_TIER_ORDER, packLimitsFor } from '@/lib/creator-packs/limits';
 import { PackCover } from '@/components/app/packs/PackPickerParts';
 import { PackLocked, packErrorMessage } from '@/components/app/packs/PackGate';
-import { KitButton, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageIsland, PageTabs, PageSection } from '@/components/app/page-kit/PageKit';
 
 function usePopularPacks(kind: PackKind) {
   return useQuery({
@@ -80,7 +80,7 @@ function TierTable() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
-    <div data-kit-section className="border border-white/[0.12] bg-white/[0.03]">
+    <PageSection as="div" flush>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -119,7 +119,7 @@ function TierTable() {
           <p className="px-2 pt-2 text-[11px] text-zinc-500">{t('creatorPacks.tierTableHint')}</p>
         </div>
       )}
-    </div>
+    </PageSection>
   );
 }
 
@@ -202,18 +202,16 @@ export default function PacksPage() {
       />
 
       <PageBody measure className="mx-auto">
-      <p className="text-sm text-zinc-400">{t('creatorPacks.subtitle')}</p>
-
       {isAuthenticated && status.isLoading && (
-        <div data-kit-section className="border border-white/[0.12] bg-white/[0.03] px-4 py-3" aria-hidden="true">
+        <PageSection as="div" aria-hidden="true">
           <Skeleton className="my-0.5 h-9 w-full rounded sm:h-4" />
-        </div>
+        </PageSection>
       )}
       {isAuthenticated && status.data && (
         status.data.limits.packs === 0 ? (
-          <div data-kit-section className="border border-white/[0.12] bg-white/[0.03]"><PackLocked /></div>
+          <PageSection as="div" flush><PackLocked /></PageSection>
         ) : (
-          <div data-kit-section className="border border-white/[0.12] bg-white/[0.03] px-4 py-3 text-sm text-zinc-300">
+          <PageSection as="div" className="text-sm text-zinc-300">
             {t('creatorPacks.yourTier', {
               tier: status.data.tier,
               packs: status.data.limits.packs,
@@ -221,19 +219,19 @@ export default function PacksPage() {
               stickers: status.data.limits.items.sticker,
               gifs: status.data.limits.items.gif,
             })}
-          </div>
+          </PageSection>
         )
       )}
       <TierTable />
 
       {!isAuthenticated ? (
-        <div data-kit-section>
+        <PageSection as="div">
           <KitButton variant="primary" onClick={() => openLoginModal()} className="w-full">
             {t('creatorPacks.signInToCreate')}
           </KitButton>
-        </div>
+        </PageSection>
       ) : (
-        <section data-kit-section className="flex flex-col gap-2">
+        <PageSection className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-white">
             {t('creatorPacks.yourPacks')}
             {limits && limits.packs > 0 && <span className="text-zinc-500 font-normal"> · {mine.length}/{limits.packs}</span>}
@@ -276,10 +274,10 @@ export default function PacksPage() {
               <div className="grid sm:grid-cols-2 gap-2">{added.map((p) => <PackCard key={p.id} pack={p} />)}</div>
             </>
           )}
-        </section>
+        </PageSection>
       )}
 
-      <section data-kit-section className="flex flex-col gap-2">
+      <PageSection className="flex flex-col gap-2">
         <h2 className="text-sm font-medium text-white">{t('creatorPacks.popular')}</h2>
         {popular.isLoading ? (
           <div data-skeleton-group aria-hidden="true" className="grid sm:grid-cols-2 gap-2">
@@ -316,7 +314,7 @@ export default function PacksPage() {
         ) : (
           <p className="text-xs text-zinc-500">{t('creatorPacks.noneYet')}</p>
         )}
-      </section>
+      </PageSection>
       </PageBody>
     </div>
   );

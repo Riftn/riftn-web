@@ -21,15 +21,13 @@ import { ChevronDown } from 'lucide-react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { glideHeight, heightOf } from '@/lib/glide-height';
+import { squeezeBlankLines } from '@/lib/post-caption';
 
 const CLAMP_LINES = 3;
 const BOX_MAX_DESKTOP = 'min(40vh, 300px)';
 const BOX_MAX_PHONE = 'min(36dvh, 260px)';
 
-/** Blank lines squeezed to one break, so three preview lines carry text. */
-export function squeezeBlankLines(text: string): string {
-  return text.replace(/\r\n/g, '\n').replace(/\n[ \t]*\n+/g, '\n');
-}
+export { squeezeBlankLines };
 
 // Measured "Show more" verdicts, by caption text. Feed cards unmount far off
 // screen and mount again on the way back; without this each remount drew the
@@ -98,7 +96,8 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
   const [overflows, setOverflows] = useState<boolean | null>(() => (verdictKey ? overflowVerdicts.get(verdictKey) ?? null : null));
   // The squeezed preview fits without "Show more", so squeezing saves nothing
   // and there is no button to get the blank lines back: show it as written.
-  const showFull = !open && overflows === false && preview != null;
+  const squeezed = preview != null;
+  const showFull = !open && overflows === false && squeezed;
   const [fadeTop, setFadeTop] = useState(false);
   const [fadeBottom, setFadeBottom] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -129,7 +128,8 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
       // Drawn in this same frame: a moment later the button pushed the rest of
       // the feed down by a line, under a finger that was already reading it.
       const next = measure();
-      flushSync(() => setOverflows(next));
+      // A caption that fits looks the same measured or not, unless it was squeezed.
+      flushSync(() => setOverflows(before => (next || before || squeezed ? next : before)));
     });
     ro.observe(el);
     remeasure.current = () => {
@@ -137,7 +137,7 @@ export function FeedCaptionExpander({ children, preview, textKey, className, lin
       ro.observe(el);
     };
     return () => { ro.disconnect(); remeasure.current = null; };
-  }, [open, showFull, textKey, verdictKey]);
+  }, [open, showFull, squeezed, textKey, verdictKey]);
 
   // A web font landing can rewrap the text without changing the clamped
   // box's size, so the observer never hears of it: the caption then fits

@@ -19,13 +19,30 @@ interface NextPageAhead {
   near: number;
   /** Shared by two views of one list, so only one of them asks. */
   busyRef?: MutableRefObject<boolean>;
+  /** How many rows are drawn, for a list that has them all and only draws more: it never reports fetching. */
+  shown?: number;
+}
+
+/**
+ * The box the list scrolls in, when that is a sheet or a side panel. The page
+ * itself is no such box: <body> looks like one, but it is as tall as the whole
+ * list, so the end of the list would always count as near.
+ */
+function scrollBox(end: HTMLElement): HTMLElement | null {
+  for (let box = end.parentElement; box; box = box.parentElement) {
+    if (!/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+    if (box.scrollHeight > box.clientHeight + 1 && box.clientHeight <= window.innerHeight) return box;
+  }
+  return null;
 }
 
 /** Ref for the element at the end of a list. Reads the next page well before the reader gets there. */
-export function useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near, busyRef }: NextPageAhead) {
+export function useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near, busyRef, shown }: NextPageAhead) {
   const [end, setEnd] = useState<HTMLElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [looks, setLooks] = useState(0);
+  const missed = useRef(false);
   const ownBusy = useRef(false);
   const busy = busyRef ?? ownBusy;
   const inARow = useRef(0);
@@ -63,6 +80,9 @@ export function useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPag
     if (!end || !hasNextPage || isFetchingNextPage || paused) return;
     const lead = scrolled && !isDesktopPointer() ? Math.max(near, PHONE_PAGE_LEAD) : near;
     const observer = new IntersectionObserver((entries) => {
+      // Told once, and only once: an answer that comes while a page is still on
+      // its way is kept, or a list whose page was dropped would never go on.
+      missed.current = entries[0].isIntersecting && busy.current;
       if (!entries[0].isIntersecting || busy.current) return;
       if (inARow.current >= MAX_WITHOUT_SCROLL) {
         stopped.current = true;
@@ -73,11 +93,15 @@ export function useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPag
       busy.current = true;
       void Promise.resolve(read.current()).finally(() => {
         busy.current = false;
+        if (missed.current) {
+          missed.current = false;
+          setLooks((n) => n + 1);
+        }
       });
-    }, { rootMargin: `0px 0px ${lead}px 0px` });
+    }, { root: scrollBox(end), rootMargin: `0px 0px ${lead}px 0px` });
     observer.observe(end);
     return () => observer.disconnect();
-  }, [end, hasNextPage, isFetchingNextPage, paused, scrolled, near, busy]);
+  }, [end, hasNextPage, isFetchingNextPage, paused, scrolled, near, busy, shown, looks]);
 
   return useCallback((node: HTMLElement | null) => setEnd(node), []);
 }

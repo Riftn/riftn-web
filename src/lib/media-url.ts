@@ -8,7 +8,7 @@
  */
 
 import { noteImageSizes } from '@/lib/image-size-hints';
-import { DEHUB_CDN_BASE } from '@/lib/api/dehub';
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { cdnMediaUrl, directSpacesUrl, isMediaCdnDown, markMediaCdnDown } from '@/lib/media-cdn';
 import { ASSISTANT_AVATAR, isAssistantAddress } from '@/lib/assistant';
 

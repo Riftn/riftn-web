@@ -96,15 +96,8 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
   const percent = Math.round(standing.progress * 100);
 
   return (
-    <div
-      className={cn(
-        'rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 overflow-hidden relative',
-        className,
-      )}
-    >
-      {/* The one soft light in the panel, behind the medallion. */}
-      <div className="pointer-events-none absolute -top-16 -left-10 w-40 h-40 rounded-full bg-white/[0.07] blur-3xl" />
-
+    // No panel of its own: every page sets it on a section.
+    <div className={cn('relative min-w-0', className)}>
       <div className="relative flex items-center gap-3 sm:gap-4">
         <BadgeMedallion url={standing.imageUrl} tier={standing.tier} />
 

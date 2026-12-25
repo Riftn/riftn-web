@@ -24,7 +24,11 @@ export function beginMobileBootWait(): () => void {
     }
   } catch { return () => {}; }
   if (!signedIn) return () => {};
+  const root = document.documentElement;
   const timer = setTimeout(() => {
+    // The page is already showing the first posts: nothing to cover up.
+    if ('firstPosts' in root.dataset) return;
+    window.addEventListener('riftn:first-posts', removeCover, { once: true });
     cover = document.createElement('div');
     cover.dataset.mobileBootCover = '';
     cover.setAttribute('aria-hidden', 'true');
@@ -32,7 +36,7 @@ export function beginMobileBootWait(): () => void {
     const image = document.createElement('img');
     image.src = mark;
     image.alt = '';
-    const light = document.documentElement.dataset.theme === 'light' || document.documentElement.dataset.systemTone === 'light';
+    const light = root.dataset.theme === 'light' || root.dataset.systemTone === 'light';
     Object.assign(image.style, { width: '120px', height: `${120 * 36 / 42}px`, objectFit: 'contain', filter: light ? 'invert(1)' : 'none' });
     cover.append(image);
     document.body.append(cover);

@@ -55,7 +55,8 @@ export function useExtraActivity(viewer: string, enabled: boolean, hurry = false
   // Mints, news and events are extras: with a row from last time on screen they
   // start after Home itself has settled. Without one the row waits for them.
   const quiet = useQuietMoment(hurry);
-  const options = { enabled: active && quiet, staleTime: 120_000, retry: false };
+  // One more try: a list that fails takes its tile out of the row.
+  const options = { enabled: active && quiet, staleTime: 120_000, retry: 1 };
   const market = useQuery({
     ...options, queryKey: ["shelf-mints", viewer],
     queryFn: () => apiCall<{ items: MarketActivityEvent[] }>("/api/market/activity", { params: { limit: 40 } }),

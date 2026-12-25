@@ -14,6 +14,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Hand, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { getLiveStream } from '@/lib/api/dehub/livestream';
 import {
@@ -106,7 +107,7 @@ export default function CoStreamJoinPage() {
           <Link to="/" className={BTN}>{t('costream.home', { defaultValue: 'Go to Riftn' })}</Link>
         </div>
       ) : (
-        <div className="space-y-5 rounded-2xl border border-white/10 bg-white/5 p-5">
+        <PageSection as="div" className="space-y-5">
           <div className="space-y-1.5">
             <span className="inline-flex h-6 items-center gap-1.5 rounded-lg bg-red-500 px-2 text-[10px] font-semibold uppercase tracking-wide">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
@@ -179,7 +180,7 @@ export default function CoStreamJoinPage() {
           <p className="text-[11px] text-zinc-500">
             {t('costream.headphonesGuest', { defaultValue: 'Use headphones so the host does not hear themselves back.' })}
           </p>
-        </div>
+        </PageSection>
       )}
 
       {roomOpen && me && room && (

@@ -80,8 +80,8 @@ export function playErrorSound(): void {
 /** True when a thrown API error is the server's rate limiter talking. */
 export function isRateLimitError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
-  const status = (error as { status?: number }).status;
-  if (status === 429) return true;
+  const { status, httpStatus } = error as { status?: number; httpStatus?: number };
+  if (status === 429 || httpStatus === 429) return true;
   const message = String((error as { message?: unknown }).message ?? '');
   return /\b429\b|too many requests|rate limit/i.test(message);
 }

@@ -6,8 +6,10 @@ export type Pass = { corner: number; title: string; path: string; voice: string;
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const RATE = { maxBitrateKbps: 1100, maxFramerate: 24 };
 
+/** Stops a line when called, and says how loud the voice on it is. */
+export type Line = { (): void; loudness: () => Promise<number> };
 /** Keeps a line up until it is told to stop: straight to the live server, or through the relay where that is blocked. */
-function keep<S extends { stop: () => Promise<void> }>(open: (relay: boolean, dropped: () => void) => Promise<S>, state: (up: boolean) => void) {
+function keep<S extends { stop: () => Promise<void>; loudness?: () => Promise<number> }>(open: (relay: boolean, dropped: () => void) => Promise<S>, state: (up: boolean) => void): Line {
   let line: S | undefined, stopped = false;
   void (async () => {
     for (let tries = 0; !stopped; tries++) {
@@ -26,11 +28,11 @@ function keep<S extends { stop: () => Promise<void> }>(open: (relay: boolean, dr
       if (!stopped) { state(false); await wait(Math.min(1200 * (tries + 1), 6000)); }
     }
   })();
-  return () => { stopped = true; void line?.stop(); };
+  return Object.assign(() => { stopped = true; void line?.stop(); }, { loudness: async () => await line?.loudness?.() ?? 0 });
 }
 
 /** Sends a host's picture and voice, and their voice alone for whoever the picture has no room for. */
-export function goOnAir({ path, voice, key }: Pass, video: MediaStreamTrack, audio: MediaStreamTrack | undefined, state: (up: boolean) => void) {
+export function goOnAir({ path, voice, key }: Pass, video: MediaStreamTrack, audio: MediaStreamTrack | undefined, state: (up: boolean) => void): Line {
   const send = (playbackId: string, tracks: MediaStreamTrack[], told: (up: boolean) => void) => keep<WhipSession>(async (relay, dropped) => {
     const stream = { provider: 'mediamtx', playbackId, streamKey: key }, { url, token } = relay ? edgeWhipEndpointFor(stream) : whipEndpointFor(stream);
     return publishToWhip({
@@ -40,11 +42,11 @@ export function goOnAir({ path, voice, key }: Pass, video: MediaStreamTrack, aud
   }, told);
   const ends = [send(path, audio ? [video, audio] : [video], state)];
   if (audio) ends.push(send(voice, [audio], () => undefined));
-  return () => ends.forEach(end => end());
+  return Object.assign(() => ends.forEach(end => end()), { loudness: ends[0].loudness });
 }
 
 /** Plays a host for someone standing at their corner: picture and voice, or the voice alone. */
-export function listen(path: string, picture: boolean, element: HTMLVideoElement, playing: (up: boolean) => void) {
+export function listen(path: string, picture: boolean, element: HTMLVideoElement, playing: (up: boolean) => void): Line {
   const end = keep<WhepSubscription>(async (relay, dropped) => {
     const stream = { provider: 'mediamtx', playbackId: path };
     const line = await subscribeToWhep({
@@ -58,5 +60,5 @@ export function listen(path: string, picture: boolean, element: HTMLVideoElement
   }, playing);
   const started = () => playing(true);
   element.addEventListener('playing', started);
-  return () => { end(); element.removeEventListener('playing', started); element.srcObject = null; };
+  return Object.assign(() => { end(); element.removeEventListener('playing', started); element.srcObject = null; }, { loudness: end.loudness });
 }

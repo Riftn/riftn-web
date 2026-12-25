@@ -1,17 +1,12 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Key, Globe } from "lucide-react";
-import Users from "@/components/ui/cut-icons/communities";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 
 import { useLanguage } from '@/contexts/LanguageContext';
 
-const Section = ({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) => (
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <Card>
     <CardHeader>
-      <CardTitle className="text-xl font-exo flex items-center gap-2">
-        {icon}
-        {title}
-      </CardTitle>
+      <CardTitle className="font-exo">{title}</CardTitle>
     </CardHeader>
     <CardContent className="space-y-4 text-muted-foreground leading-relaxed font-exo">
       {children}
@@ -38,7 +33,7 @@ const PrivacyPolicy = () => {
         </div>
       </div>
 
-      <Section title={t('privacyPolicy.commitmentTitle')} icon={<Globe className="w-6 h-6" />}>
+      <Section title={t('privacyPolicy.commitmentTitle')}>
         <p>{t('privacyPolicy.commitmentText')}</p>
         <p className="font-semibold text-foreground">{t('privacyPolicy.corePrinciple')}</p>
       </Section>
@@ -70,7 +65,7 @@ const PrivacyPolicy = () => {
         <p className="font-semibold text-foreground">{t('privacyPolicy.googleDataLimitedUse')}</p>
       </Section>
 
-      <Section title={t('privacyPolicy.contentModeration')} icon={<Users className="w-5 h-5" />}>
+      <Section title={t('privacyPolicy.contentModeration')}>
         <div className="space-y-3">
           <h3 className="font-semibold text-foreground">{t('privacyPolicy.communityGovernance')}</h3>
           <p>{t('privacyPolicy.communityGovernanceText')}</p>
@@ -100,7 +95,7 @@ const PrivacyPolicy = () => {
         <p className="mt-3">{t('privacyPolicy.thirdPartyNote')}</p>
       </Section>
 
-      <Section title={t('privacyPolicy.yourRights')} icon={<Key className="w-5 h-5" />}>
+      <Section title={t('privacyPolicy.yourRights')}>
         <div className="space-y-3">
           <h3 className="font-semibold text-foreground">{t('privacyPolicy.dataSovereignty')}</h3>
           <ItemList items={Array.from({ length: 6 }, (_, i) => t(`privacyPolicy.dataSovereigntyItem${i + 1}`))} />
@@ -118,10 +113,9 @@ const PrivacyPolicy = () => {
         <p className="mt-4">{t('privacyPolicy.contactNote')}</p>
       </Section>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground font-exo flex items-center">
-            <Shield className="w-5 h-5 mr-2" />
+          <CardTitle className="font-exo">
             {t('privacyPolicy.importantNotice')}
           </CardTitle>
         </CardHeader>

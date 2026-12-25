@@ -24,7 +24,7 @@ import { useStoriesStore } from '@/store/storiesStore';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl, deviceWidth } from '@/lib/media-url';
 import type { ShelfEntry, StoryAuthor, StoryItem } from '@/lib/api/dehub/stories';
 import { handleOf, nameOf, playable, startIndex } from './story-utils';
-import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyRow, type ActivityRow, type RowLook } from '@/lib/activity-first-paint';
+import { expectedRowLook, rememberRowLook, rowOwner, savedActivityRow, saveActivityRow, useSteadyLook, useSteadyRow, type ActivityRow, type RowLook } from '@/lib/activity-first-paint';
 import { expectedShelfSeat, rememberShelfSeat, type ShelfSeat } from '@/lib/story-shelf-seat';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useTodayBarHidden } from '@/lib/today-bar';
@@ -71,6 +71,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const roomsLoading = useGameLobbiesLoading();
   const owner = rowOwner(isAuthenticated ? walletAddress : null, canSeeMature);
   const saved = useMemo(() => savedActivityRow(owner), [owner]);
+  const steadyFaces = useSteadyLook(`${owner}|${isDesktop}|${immersiveDesktop}`);
   const { rows: extrasNow, tv: tvNow, openTv: goTv, openRow, loading: extrasLoading } = useExtraActivity(walletAddress || '', true, !saved);
   const liveHosts = [...new Set(liveNow.map(item => (item.wallet || '').toLowerCase()).filter(Boolean).concat(roomsNow.map(room => room.hostAddress.toLowerCase()), extrasNow.map(row => row.wallet.toLowerCase())))].slice(0, 100).sort().join(',');
   const { storiesEnabled: storiesOn, storiesSettingLoading } = useStoriesEnabled();
@@ -374,7 +375,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   // there and only turns into single avatars past that (6 on phones).
   // Immersive's wider desktop feed keeps them up to 25 (owner 2026-12-22).
   // The row's menu can fix either look, whatever the count.
-  const avatarsOnly = view === 'faces' || (view === 'auto' && upCount > (isDesktop ? (immersiveDesktop ? 25 : 12) : 6));
+  const avatarsOnly = view === 'faces' || (view === 'auto' && steadyFaces(upCount > (isDesktop ? (immersiveDesktop ? 25 : 12) : 6)));
   look.current = { faces: avatarsOnly, count: upCount, create: storiesEnabled && isAuthenticated && !showCreateBar };
 
   const restTile = ({ entry, row }: (typeof rest)[number]) => entry ? (

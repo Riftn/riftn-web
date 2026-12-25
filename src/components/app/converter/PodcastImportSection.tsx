@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import {
@@ -127,7 +128,7 @@ export function PodcastImportSection() {
   const allSelected = selectableCount > 0 && selectableCount === selected.size;
 
   return (
-    <section className="rounded-2xl bg-white/5 p-5 flex flex-col gap-4">
+    <PageSection className="flex flex-col gap-4">
       <div className="relative">
         <Rss className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
         <Input
@@ -139,7 +140,7 @@ export function PodcastImportSection() {
             if (e.key === 'Enter') void fetchFeed();
           }}
           disabled={fetching}
-          className="pl-10 h-[36px] bg-zinc-900 border-0 rounded-xl text-white placeholder:text-zinc-500 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="pl-10 h-11 bg-white/[0.05] border-white/10 rounded-xl text-white placeholder:text-zinc-500 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0"
         />
       </div>
 
@@ -235,7 +236,7 @@ export function PodcastImportSection() {
           ))}
         </div>
       )}
-    </section>
+    </PageSection>
   );
 }
 

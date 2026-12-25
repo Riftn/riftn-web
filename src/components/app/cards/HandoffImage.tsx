@@ -1,6 +1,7 @@
 import { useCallback, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cdnImageSource } from '@/lib/media-url';
+import { firstPictureDecoding, takeDrawnPicture } from '@/lib/first-picture';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 
 type Claim = {
@@ -206,9 +207,9 @@ export function HandoffImage(props: ImageProps) {
     if (!slot || !surfaceActive) return;
     let entry = images.get(props.mediaKey);
     if (!entry) {
-      const image = document.createElement('img');
+      const image = takeDrawnPicture(propsRef.current.src) ?? document.createElement('img');
       image.alt = '';
-      image.decoding = 'async';
+      image.decoding = firstPictureDecoding();
       image.draggable = false;
       entry = { image, claims: [] };
       images.set(props.mediaKey, entry);

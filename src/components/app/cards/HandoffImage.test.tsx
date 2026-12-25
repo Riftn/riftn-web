@@ -82,3 +82,17 @@ describe('image recovery', () => {
     expect(image.getAttribute('src')).toBe(signed);
   });
 });
+
+it('shows the photo index.html already had on screen, once its card is gone', () => {
+  const card = document.createElement('div');
+  card.innerHTML = '<div class="bskel-media"><img src="https://cdn.test/first.jpg"></div>';
+  const drawn = card.querySelector('img');
+  (window as unknown as { __firstPosts__?: Element[] }).__firstPosts__ = [card];
+  document.body.append(card);
+  const early = render(<HandoffImage mediaKey="first-early" src="https://cdn.test/first.jpg" />);
+  expect(early.container.querySelector('img')).not.toBe(drawn);
+  card.remove();
+  const { container } = render(<HandoffImage mediaKey="first" src="https://cdn.test/first.jpg" />);
+  expect(container.querySelector('img')).toBe(drawn);
+  (window as unknown as { __firstPosts__?: Element[] }).__firstPosts__ = undefined;
+});

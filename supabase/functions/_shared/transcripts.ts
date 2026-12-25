@@ -9,6 +9,7 @@
 // deno-lint-ignore-file no-explicit-any
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { DEHUB_CDN_BASE } from './media-origins.ts';
+import { visibilityForPost } from './transcript-visibility.ts';
 export { DEHUB_CDN_BASE } from './media-origins.ts';
 
 export const corsHeaders: Record<string, string> = {
@@ -207,21 +208,6 @@ function mediaUrl(relative: string): string {
   return DEHUB_CDN_BASE + relative.replace(/^\/+/, '');
 }
 
-/**
- * A post's transcript is exactly as reachable as the post. Hidden and blocked
- * posts go private, mature goes members-only, and a paid post's words are the
- * thing being sold — before this the full text of all three sat in a
- * world-readable table.
- */
-function visibilityForPost(post: any): Visibility {
-  if (post?.isHidden === true) return 'private';
-  const rating = String(post?.contentRating ?? '').toLowerCase();
-  if (rating === 'blocked') return 'private';
-  if (Number(post?.price ?? 0) > 0) return 'private';
-  if (rating === 'mature') return 'members';
-  return 'public';
-}
-
 async function fetchPost(tokenId: string): Promise<any> {
   const url = `${DEHUB_API_BASE}/api/nft_info/${tokenId}`;
   const res = await fetch(url, { headers: { Accept: 'application/json' } });
@@ -229,11 +215,25 @@ async function fetchPost(tokenId: string): Promise<any> {
   // indistinguishable from "that post does not exist" unless the message says
   // where it looked.
   if (res.status === 404) throw new TargetError(404, `post not found (${url})`);
+  // A private account's post: it exists, and a visitor may not see it.
+  if (res.status === 403 && (await res.json().catch(() => null))?.error) throw new TargetError(403, `post is private (${url})`);
   if (!res.ok) throw new TargetError(502, `nft_info ${res.status} (${url})`);
   const body = await res.json();
   const post = body?.result ?? body;
   if (!post || !post.tokenId) throw new TargetError(404, `post not found (${url})`);
   return post;
+}
+
+/**
+ * What a post's transcript may be shown to today: 'private' once a visitor can
+ * no longer open the post, null when the API did not answer.
+ */
+export async function currentVisibility(tokenId: string): Promise<Visibility | null> {
+  try {
+    return visibilityForPost(await fetchPost(tokenId));
+  } catch (e) {
+    return e instanceof TargetError && (e.status === 404 || e.status === 403) ? 'private' : null;
+  }
 }
 
 /**
@@ -285,10 +285,18 @@ export async function resolveMedia(
     return { url: mediaUrl(String(rel)), visibility, durationSeconds: duration };
   }
 
-  // video and the recording an ended live room leaves behind
-  const rel = post?.videoUrl;
+  // video and the recording an ended live room leaves behind. A live post
+  // has no videoUrl: its replay is the stream's capture, which only exists
+  // once that reports ready. Reading videoUrl alone left every live replay
+  // waiting on "no video yet" for good, so its subtitles never came.
+  const recording = post?.stream?.recording;
+  const replay = recording?.status === 'ready' && recording?.url ? String(recording.url) : '';
+  const rel = post?.videoUrl || replay;
   if (!rel) {
     return { url: '', visibility, durationSeconds: duration, notReady: 'post has no video yet' };
+  }
+  if (!post?.videoUrl) {
+    return { url: mediaUrl(rel), visibility, durationSeconds: Number(recording?.durationSec) || duration };
   }
   const transcoding = String(post?.transcodingStatus ?? '').toLowerCase();
   if (transcoding && transcoding !== 'done' && transcoding !== 'completed') {

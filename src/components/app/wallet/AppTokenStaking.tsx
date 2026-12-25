@@ -144,7 +144,7 @@ function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: b
     }
   }
 
-  if (isPending && !pending) return <div data-kit-section className="h-[22rem] animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]" />;
+  if (isPending && !pending) return <div data-kit-section className="h-[22rem] animate-pulse bg-zinc-900" />;
   if (isError && !data && !pending) {
     return <Button variant="glass" className="h-12 w-full" onClick={() => void refetch()}>{t('staking.retryBalance', 'Retry loading balances')}</Button>;
   }
@@ -165,7 +165,7 @@ function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: b
   ) : <span key="idle">{pending ? t('staking.tryAgain', 'Try again') : action}</span>;
 
   return (
-    <form onSubmit={submit} data-kit-section className="flex flex-col gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+    <form onSubmit={submit} data-kit-section className="flex flex-col gap-5 bg-zinc-900 p-5 sm:p-6">
       {!unstakeOnly && <p className="text-sm leading-relaxed text-white/65">{t('staking.inAppDescription', 'Stake from your Riftn wallet. Unstake at any time to make your tokens available again.')}</p>}
 
       <div className="grid grid-cols-2 divide-x divide-white/10">

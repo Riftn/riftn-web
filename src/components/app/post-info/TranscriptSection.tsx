@@ -38,6 +38,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { formatTimestamp, formatSrt, downloadFile } from '@/lib/transcript-format';
 import { toast } from 'sonner';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 
 /** The speech service rejects videos with no usable sound track. That is not
  * worth a retry, and its raw reply must never reach the screen. */
@@ -293,7 +294,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
   const q = query.trim();
 
   return (
-    <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden">
+    <PageSection as="div" flush className="overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -444,6 +445,6 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
           )}
         </div>
       )}
-    </div>
+    </PageSection>
   );
 }

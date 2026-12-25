@@ -118,9 +118,9 @@ function BlockView({ block }: { block: Block }) {
     );
   }
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div className="divide-y divide-border">
       {block.cards.map((card) => (
-        <Link key={card.to} to={card.to} className="block rounded-lg border border-border p-4 transition-colors hover:bg-muted/50">
+        <Link key={card.to} to={card.to} className="block py-4 hover:opacity-80">
           <h3 className="mb-1 font-semibold text-foreground">{card.title}</h3>
           <p className="text-sm text-muted-foreground">{card.body}</p>
         </Link>

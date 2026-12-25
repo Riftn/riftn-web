@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { beds, carpet } from './beds';
 import { birds, drifting } from './birds';
 import { lanterns } from './lanterns';
 import { bursts } from './bursts';
@@ -7,7 +8,7 @@ import { MIRROR } from './crowd';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
-import { ground, heading } from './ground';
+import { ground, heading, lawn, seats } from './ground';
 import { hologram, signals } from './hologram';
 import { HAZE, lights, nowhere, type Lamp } from './light';
 import { grass } from './grass';
@@ -15,6 +16,7 @@ import { fallenLeaves } from './leaves';
 import { paving } from './paving';
 import { LAYERS, stone } from './stone';
 import { flags, strings } from './trimmings';
+import { speaking } from './voice';
 import { trees, type Kind, type Tree } from './trees';
 import type { Corner, Hall } from './wire';
 
@@ -72,9 +74,10 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
         float round_ = atan(d.x, -d.z), hills = .034 + .009 * sin(round_ * 7. + 1.) + .006 * sin(round_ * 17.), tops = crown(round_ * 46.) * .011 + crown(round_ * 131. + 7.) * .006 + crown(round_ * 420.) * .0025;
         float near_ = smoothstep(.0016, -.0016, up - hills - tops), far_ = smoothstep(.002, -.002, up - hills * 1.3 - crown(round_ * 38. + 40.) * .009 - crown(round_ * 190.) * .004);
         c = mix(c, vec3(.075, .055, .082), far_ * .85); c = mix(c, vec3(.021, .023, .046), near_); c = mix(c, vec3(.07, .056, .075), .55 * exp(-max(up, 0.) * 55.) * near_);
-        // The first stars, high up where the cloud is thin.
-        vec2 g = vec2(uv.x * 900. * cos(up * 1.5708), up * 260.), cell = floor(g), f = fract(g) - .5; float s = h(cell); float star = step(.985, s) * smoothstep(.16, .0, length(f - (vec2(h(cell + 3.), h(cell + 7.)) - .5) * .6)) * smoothstep(.22, .6, up) * (.6 + .4 * sin(time * 2. + s * 900.));
-        gl_FragColor = vec4(mix(vec3(${HAZE.toArray().join(',')}), c * .98, smoothstep(-.02, .03, up)) + star * vec3(.55, .6, .8), 1.);
+        // The first stars, high up where the cloud is thin. Every row round the sky has whole cells of its own, or they would smear towards the top.
+        float row = floor(up * 220.), many = floor(900. * cos((row + .5) / 220. * 1.5708)); vec2 g = vec2(uv.x * many, up * 220.), cell = vec2(floor(g.x), row), f = fract(g) - .5;
+        float s = h(cell + 17.), big = h(cell + 5.); big *= big * big; float star = step(.978, s) * smoothstep(.09 + .12 * big, .0, length(f - (vec2(h(cell + 3.), h(cell + 7.)) - .5) * .6)) * (.35 + 2.2 * big) * smoothstep(.22, .6, up) * (.75 + .25 * sin(time * 2. + s * 9000.));
+        gl_FragColor = vec4(mix(vec3(${HAZE.toArray().join(',')}), c * .98, smoothstep(-.02, .03, up)) + star * mix(vec3(.75, .6, .5), vec3(.5, .62, .9), fract(s * 700.)), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -95,10 +98,10 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   await breath();
   const marble = stone('hall', shared, light);
   shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 8, plan.hall), 60); if (i) hall.layers.set(MIRROR); scene.add(hall); });
-  const where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, rest: quality.rest }); scene.add(floor.mesh);
+  const voice = speaking(corners, light.tints), where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, carpet: carpet(plan.kinds, plan.trees, plan.field), mirror: quality.mirror, rest: quality.rest, voice: voice.uniforms }); scene.add(floor.mesh);
   await breath();
-  scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, fine }));
-  const rise = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) > 1.03 ? 0.16 : 0, lit = nowhere();
+  scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, kinds: plan.kinds, wood: plan.trees, fine }));
+  const rise = lawn, lit = nowhere();
   const spread = (name: 'lamp' | 'bench', places: number[][], own: number) => {
     const stand = new Float32Array(places.length * 4), warm = new Float32Array(places.length * 3);
     places.forEach(([x, z, turn = Math.atan2(-x, ground.z - z)], i) => { stand.set([x, rise(x, z) + (name === 'lamp' ? 0.14 : 0), z, turn], i * 4); light.at(x, z, lit); warm.set([0.05 + lit.warm.r * 0.8 + own, 0.06 + lit.warm.g * 0.8 + own * 0.6, 0.12 + lit.warm.b * 0.8 + own * 0.3], i * 3); });
@@ -116,7 +119,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const wood = trees(scene, shared, light, { kinds: plan.kinds, wood: plan.trees, leaves, fine });
 
   await breath();
-  const lawn = grass(scene, shared, light, { fallen, field: where, fine });
+  const blades = grass(scene, shared, light, { fallen, field: where, wood: plan.trees, fine }), flowers = beds(scene, light, plan.benches, { fallen, field: where, fine });
 
   // ---------------------------------------------------------------- light in the air
   const glows: number[] = [], colors: number[] = [], add = (x: number, y: number, z: number, size: number, color: T.Color, power: number) => { glows.push(x, y, z, size); colors.push(color.r * power, color.g * power, color.b * power); };
@@ -152,7 +155,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const swarm = new T.Points(flies, fly); swarm.frustumCulled = false; swarm.renderOrder = 8; scene.add(swarm);
 
   // ---------------------------------------------------------------- the corners
-  const daisStone = stone('corner', shared, light, { fallen: { value: fallen }, field: where });
+  const daisStone = stone('corner', shared, light, { fallen: { value: fallen }, field: where, ...voice.uniforms });
   /** Three round steps with light under each lip, and the ring the hologram rises from. */
   const dais = (tint: T.Color) => {
     const p: number[] = [], n: number[] = [], uv: number[] = [], mat: number[] = [], lamp: number[] = [], index: number[] = [], seg = fine ? 96 : 56;
@@ -202,22 +205,23 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const film = finish(renderer, quality), eye = new T.Vector3(); let met = false;
 
   return {
-    light, stages, birds: flights, burst: cheers.send, hear: show.hear,
+    light, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms,
     /** Who is hosting where. */
     halls(halls: (Hall | null)[]) {
       stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
     },
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
-      shared.time.value = time; const now = new Date(); show.step(now.getTime()); const minutes = now.getMinutes() + now.getSeconds() / 60;
+      shared.time.value = time; voice.step(dt); const now = new Date(); show.step(now.getTime()); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
-      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); lawn.see(eye);
+      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye); flowers.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
       for (const stage of stages) {
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));
         const { open: free, corner, board } = stage;
         board.position.set(corner.x, T.MathUtils.lerp(7.9, 5.5 + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
         board.material.opacity = T.MathUtils.smoothstep(eye.distanceTo(board.position), 4, 9) * (1 - 0.85 * free * T.MathUtils.smoothstep(Math.hypot(eye.x - corner.x, eye.z - corner.z), 16, 34));
-        stage.lamp.w = T.MathUtils.lerp(1, 0.16, free); stage.holo.tick(time, dt, pixels, free);
+        const loud = stage.corner === corners[voice.corner] ? voice.loud : 0;
+        stage.lamp.w = T.MathUtils.lerp(1, 0.16, free) * (1 + 0.18 * loud); stage.holo.tick(time, dt, pixels, free, loud);
       }
     },
     draw(camera: T.PerspectiveCamera, time: number) { floor.reflect(renderer, scene, camera); film.render(scene, camera, time); },

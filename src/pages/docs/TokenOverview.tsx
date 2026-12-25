@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { Heart } from "lucide-react";
 import Coins from "@/components/ui/cut-icons/coins";
 import Lock from "@/components/ui/cut-icons/privacy";
@@ -29,7 +29,7 @@ const TokenOverview = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-xl">{t('tokenOverview.howItWorksTitle')}</CardTitle>
+          <CardTitle>{t('tokenOverview.howItWorksTitle')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground leading-relaxed">{t('tokenOverview.howItWorksDesc1Current')}</p>
@@ -39,7 +39,7 @@ const TokenOverview = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-xl">{t('tokenOverview.useCasesTitle')}</CardTitle>
+          <CardTitle>{t('tokenOverview.useCasesTitle')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-6 sm:grid-cols-2">
@@ -56,9 +56,9 @@ const TokenOverview = () => {
         </CardContent>
       </Card>
 
-      <Card className="docs-glass">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-xl text-foreground">{t('tokenOverview.disclaimer')}</CardTitle>
+          <CardTitle>{t('tokenOverview.disclaimer')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-muted-foreground leading-relaxed text-sm">{t('faq.a20')}</p>

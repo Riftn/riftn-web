@@ -2013,6 +2013,7 @@
   },
   "errors": {
     "sponsorshipUnavailable": "Gratis transacties zijn bij ons gepauzeerd, niet bij je wallet. Probeer het zo meteen opnieuw.",
+    "serverBusy": "Riftn is nu erg druk. Probeer het zo opnieuw.",
     "gasSponsorshipFailed": "Deze transactie kon niet worden vergoed. Probeer het zo meteen opnieuw."
   },
   "fractionEarnings": {
@@ -7839,7 +7840,6 @@
       "hint": "Draai je eigen nummers of een playlist en praat wanneer je wilt.",
       "row": "Radio",
       "start": "Start een show",
-      "empty": "Er zijn nu geen radioshows. Start er een: ga live met je microfoon en je eigen muziek.",
       "listening_one": "{{formatted}} luistert",
       "listening_other": "{{formatted}} luisteren",
       "onAir": "In de lucht",

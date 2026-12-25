@@ -42,8 +42,8 @@ import { CryptoTokenBuy, useCryptoTopupState } from '@/components/app/wallet/Cry
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 
 import { formatCount } from '@/lib/format-count';
-const PRESET_AMOUNTS = [0.5, 10, 25, 50, 100, 500];
 const MIN_DHB_PURCHASE_USD = 1;
+const PRESET_AMOUNTS = [MIN_DHB_PURCHASE_USD, 10, 25, 50, 100, 500];
 
 // BNB is off the gateway entirely — its float sits at zero, so buying there
 // only 406s. Base is the only chain with real supply and gas, so it's the
@@ -474,7 +474,7 @@ function BuyCoinsCheckout() {
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     />
                   )}
-                  <span className="relative z-[2]">${amount < 1 ? amount.toFixed(2) : amount}</span>
+                  <span className="relative z-[2]">${amount}</span>
                 </button>
               );
             })}

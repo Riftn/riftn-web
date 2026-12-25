@@ -52,6 +52,7 @@ import { InviteCodeClaimCard } from "@/components/app/affiliate/InviteCodeClaimC
 
 import { formatAffiliateViews, formatCount } from '@/lib/format-count';
 import { personName, someone } from '@/lib/person-name';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
 
 function formatMoney(cents: number, currency = "USD") {
@@ -367,7 +368,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
           ) : null}
 
           {/* Stats grid */}
-          <div data-page-numbers className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <PageSection as="div" data-page-numbers className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3">
             <StatCard
               icon={<ExternalLink className="w-4 h-4" />}
               label={t('referral.stats.pageViews')}
@@ -404,7 +405,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               value={loading ? null : stats ? formatMoney(stats.totalEarnedCents ?? 0, stats.currency || "USD") : "—"}
               hint={loading || !stats ? undefined : `${_copy("copy.002c7c68468b", { defaultValue: "Direct" })} ${formatMoney(stats.l1EarnedCents, stats.currency || "USD")} · ${_copy("copy.62f2ccfffcc5", { defaultValue: "Secondary" })} ${formatMoney(stats.l2EarnedCents, stats.currency || "USD")}`}
             />
-          </div>
+          </PageSection>
 
           {/* Who your affiliates are */}
           <AffiliatesList
@@ -591,8 +592,7 @@ function StatCard({ icon, label, value, hint, exact, wrapCount }: { icon: React.
   const shortened = !!exactText && value !== null && value !== exactText;
   const detail = shortened ? [exactText, hint].filter(Boolean).join(' · ') : hint;
   return (
-    <Card className="border-white/10 bg-white/[0.03] backdrop-blur">
-      <CardContent className="p-4">
+    <div className="min-w-0">
         <div className="flex items-center gap-2 text-xs text-white/60">
           {icon} {label}
         </div>
@@ -610,9 +610,8 @@ function StatCard({ icon, label, value, hint, exact, wrapCount }: { icon: React.
             </button>
           ) : wrapCount ? <span className="[overflow-wrap:anywhere]">{value}</span> : value}
         </div>
-        {detail ? <div className="mt-1 text-[11px] text-white/40">{detail}</div> : null}
-      </CardContent>
-    </Card>
+        {detail ? <div className="mt-1 text-[11px] text-white/60">{detail}</div> : null}
+    </div>
   );
 }
 

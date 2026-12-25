@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 import { DhbAmount } from '@/components/app/DhbAmount';
 
 const TippingFlowchart = () => {
@@ -74,15 +74,15 @@ const TippingFlowchart = () => {
   ];
 
   return (
-    <Card className="w-full">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-center">{_copy("copy.5eccd3810ba7", { defaultValue: "Tipping animation system" })}</CardTitle>
+        <CardTitle>{_copy("copy.5eccd3810ba7", { defaultValue: "Tipping animation system" })}</CardTitle>
         <p className="text-center text-sm text-muted-foreground">{_copy("copy.97954de3aa4d", { defaultValue: "Different tip amounts trigger different visual effects and animations on stream" })}</p>
       </CardHeader>
       <CardContent>
         <div className="grid gap-3">
           {tippingTiers.map((tier, index) => (
-            <div key={tier.threshold} className="flex items-center justify-between p-4 rounded-lg docs-glass">
+            <div key={tier.threshold} className="flex items-center justify-between border-b border-border py-3">
               <div className="flex items-center gap-4">
                 <div className="text-2xl">{tier.emoji}</div>
                 <div>

@@ -6,7 +6,7 @@ export const TILE = [192, 256], ACROSS = 8;
 const FINE = 220, PAD = 7, OVER = 3;
 
 /** One body: `spots`, `normal`, `joint`, `weight` and `open` by corner, `at` = where a corner lies in the picture (0 to 1), `see` = the picture. Returns its corners, its two shapes and its two painted sides. */
-export function distant({ spots, normal, joint, weight, open, kind, at, index }, see, most, place) {
+export function distant({ spots, normal, joint, weight, open, kind, part, at, index }, see, most, place) {
   // Hair is drawn on loose strips. Only the filled part of them counts.
   const faces = [];
   for (let i = 0; i < index.length; i += 3) {
@@ -56,8 +56,8 @@ export function distant({ spots, normal, joint, weight, open, kind, at, index },
         const [i0, i1, i2] = three, dot = see(a * at[i0 * 2] + b * at[i1 * 2] + c * at[i2 * 2], a * at[i0 * 2 + 1] + b * at[i1 * 2 + 1] + c * at[i2 * 2 + 1]);
         if (kind[i0] === 2 && dot[3] < 128) continue;
         deep[o] = z; for (let k = 0; k < 3; k++) paint[o * 4 + k] = (dot[k] / 255) ** 2.2;
-        // Faces and hair are never dyed.
-        paint[o * 4 + 3] = kind[i0] === 0 ? dot[3] / 255 : 1;
+        // Faces and hair are never dyed, and trousers not like the rest: 1 is skin, a half a top, nought trousers and shoes.
+        paint[o * 4 + 3] = kind[i0] === 0 ? .5 + (part[i0] ? dot[3] / 255 - .5 : dot[3] / 510) : 1;
       }
     }
     // Down to size, then colour runs out over the edge so that nothing behind the body ever shows.

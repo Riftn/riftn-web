@@ -24,9 +24,21 @@ const moves = add(pen.encodeGltfBuffer(bytes(told), rows * joints, 16, 'ATTRIBUT
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
 const bodies = [], count = [], painted = [];
+/** What each corner belongs to: 0 a top, 1 a head, 2 hair, 3 trousers or a skirt, 4 shoes. Every piece of clothing lies on its own in the picture, and the bones it hangs on say which it is. */
+const LEG = [13, 14, 24, 25], FOOT = [15, 16, 26, 27];
+const pieces = ({ position, joint, weight, kind, index }) => {
+  const up = kind.map((_, i) => i), root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, all = new Map();
+  for (let i = 0; i < index.length; i += 3) for (const k of [1, 2]) up[root(index[i + k])] = root(index[i]);
+  for (let i = 0; i < index.length; i += 3) {
+    const three = index.slice(i, i + 3), [a, b, c] = three.map(j => position.slice(j * 3, j * 3 + 3)), u = b.map((v, k) => v - a[k]), v = c.map((w, k) => w - a[k]);
+    const area = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]), one = all.get(root(three[0])) ?? { area: 0, leg: 0, foot: 0, high: 0 }; all.set(root(three[0]), one); one.area += area * 3;
+    for (const j of three) { one.high = Math.max(one.high, position[j * 3 + 1]); for (let k = 0; k < 4; k++) { const w = weight[j * 4 + k] * area, on = joint[j * 4 + k]; if (LEG.includes(on)) one.leg += w; if (FOOT.includes(on)) one.foot += w; } }
+  }
+  return kind.map((what, i) => { const one = all.get(root(i)); return what || !one ? what : one.foot > one.area / 2 || one.leg > one.area / 2 && one.high < .46 ? 4 : one.leg > one.area / 2 && one.high < 1.2 ? 3 : 0; });
+};
 for (const [name, sex] of people) {
   const { position, normal, joint, weight, uv, kind, open, index } = JSON.parse(fs.readFileSync(path.join(from, `${name}.json`), 'utf8'));
-  const n = position.length / 3, spots = new Float32Array(position), traits = new Float32Array(n * 6);
+  const n = position.length / 3, part = pieces({ position, joint, weight, kind, index }), spots = new Float32Array(position), traits = new Float32Array(n * 6);
   for (let i = 0; i < n; i++) traits.set([normal[i * 3], normal[i * 3 + 1], normal[i * 3 + 2], uv[i * 2], uv[i * 2 + 1], kind[i]], i * 6);
   const solid = [], hair = [];
   for (let i = 0; i < index.length; i += 3) (kind[index[i]] === 2 ? hair : solid).push(...index.slice(i, i + 3));
@@ -67,7 +79,7 @@ for (const [name, sex] of people) {
     for (let k = 0; k < 2; k++) page.writeUInt16LE(clamp(face[k] * 65535, 0, 65535), o + 20 + k * 2);
   };
   const four = (list, i, k) => list.slice(i * k, i * k + k);
-  for (let i = 0; i < n; i++) if (order[i] < used) write(page, order[i], four(position, i, 3), kind[i] * 10000 + clamp(open[i] * 9999, 0, 9999), four(normal, i, 3), four(joint, i, 4), four(weight, i, 4), four(at, i, 2));
+  for (let i = 0; i < n; i++) if (order[i] < used) write(page, order[i], four(position, i, 3), part[i] * 6000 + clamp(open[i] * 5999, 0, 5999), four(normal, i, 3), four(joint, i, 4), four(weight, i, 4), four(at, i, 2));
   const kept = (page, many) => [...add(pen.encodeGltfBuffer(page, many, 24, 'ATTRIBUTES', 0)), many], drawn = part => [...add(pen.encodeIndexBuffer(bytes(part), part.length, 4)), part.length];
   const body = { sex, points: kept(page, used), levels: parts.map(drawn) }; bodies.push(body);
   const code = `${sex ? 'm' : 'f'}${String(people.filter((p, i) => p[1] === sex && i <= people.findIndex(q => q[0] === name)).length).padStart(2, '0')}`;
@@ -86,9 +98,9 @@ for (const [name, sex] of people) {
     const i = (y * info.width + x) * 4; if (Math.min(data[i], data[i + 1], data[i + 2]) > 34) data.set([23, 23, 25], i);
   }
   const see = (u, v) => { const x = clamp(u * info.width - .5, 0, info.width - 1), y = clamp(v * info.height - .5, 0, info.height - 1), o = (y * info.width + x) * 4; return [data[o], data[o + 1], data[o + 2], (data[o + 3] - 128) * 2]; };
-  const far = distant({ spots, normal, joint, weight, open, kind, at, index }, see, FAR, bodies.length - 1), whole = far.corners.length, turned = new Uint32Array(whole).fill(0xffffffff), small = Buffer.alloc(whole * 24); let seen = 0;
+  const far = distant({ spots, normal, joint, weight, open, kind, part, at, index }, see, FAR, bodies.length - 1), whole = far.corners.length, turned = new Uint32Array(whole).fill(0xffffffff), small = Buffer.alloc(whole * 24); let seen = 0;
   const shapes = [...far.shapes].reverse().map(part => part.map(i => { if (turned[i] === 0xffffffff) turned[i] = seen++; return turned[i]; })).reverse();
-  far.corners.forEach((c, i) => write(small, turned[i], c.spot, clamp(c.open * 9999, 0, 9999), c.normal, c.joint, c.weight, c.at));
+  far.corners.forEach((c, i) => write(small, turned[i], c.spot, clamp(c.open * 5999, 0, 5999), c.normal, c.joint, c.weight, c.at));
   body.far = { points: kept(small, whole), levels: shapes.map(drawn) }; painted.push(...far.sides);
   count.push([used, ...levels.map(([a, b]) => (a.length + b.length) / 3), whole, ...far.shapes.map(part => part.length / 3)]);
   if (!quick) for (const [folder, wide, quality] of [['', 768, 80], ['s', 448, 76]]) {

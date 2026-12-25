@@ -55,7 +55,7 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_) svg { color: inherit; }
 /* Hairlines and washes */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="border-white/"], html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="border-zinc-8"], html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="border-zinc-7"] { border-color: var(--sl-line) !important; }
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="bg-white/"]:not([data-on-media]):not([data-on-media] *) { background-color: rgba(11,11,13,.045) !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="bg-white/"]:not([data-on-media], [data-kit-section]):not([data-on-media] *) { background-color: rgba(11,11,13,.045) !important; }
 /* The wash above matches the class string, so it also caught hover-only
    utilities (hover:bg-white/10) and painted them at rest. A static token
    starts the string or follows a space; a hover one follows a colon. */
@@ -192,7 +192,12 @@ html:is([data-theme="light"], :is([data-theme="system"], [data-theme="scroller"]
 /* Standalone pages (docs, premium, admin manual, creator flow) paint their own
    near-black shells with arbitrary hex classes the theme maps above miss. */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] #root:not(#_):not(#_):not(#_) :is([class*="bg-[#090a0b]"], [class*="bg-[#08080b]"], [class*="bg-[#111214]"], [class*="bg-[#0a0a0a]"]):not([data-media-full]):not([data-media-full] *):not([data-keep-dark]):not([data-keep-dark] *) { background-color: var(--sl-page) !important; color: var(--sl-ink) !important; }
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] .docs-root { --background: 0 0% 100%; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] .docs-root {
+  /* Plain white page like the rest of the theme, not the paper look of Minimal Light. */
+  --background: 0 0% 100%; --secondary: 240 5% 96%; --muted: 240 5% 96%; --accent: 240 5% 93%; --border: 240 6% 90%; --input: 240 6% 88%;
+  background-image: none;
+}
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] .docs-root .bg-card { box-shadow: none; }
 
 /* Dex terminal: its own dark palette, written as fixed hex. */
 html:is([data-theme="light"], [data-system-tone="light"]) :is(.dex-terminal, .dex-modal) { --dex-panel: #fff; --dex-line: rgba(11,11,13,.09); --dex-muted: rgba(11,11,13,.74); --dex-buy: #047857; --dex-sell: #be123c; color: #0b0b0d; }

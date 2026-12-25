@@ -6,6 +6,7 @@
 
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { cn } from '@/lib/utils';
 
 const compact = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
@@ -55,7 +56,7 @@ export function StatTile({
   className?: string;
 }) {
   return (
-    <div className={cn('bg-white/5 rounded-lg p-3 min-w-0 flex flex-col gap-0.5', className)}>
+    <div className={cn('min-w-0 flex flex-col gap-0.5 py-1', className)}>
       <span className="flex items-center gap-1.5 text-xs text-white/60 leading-tight">
         {icon}
         {label}
@@ -68,13 +69,9 @@ export function StatTile({
 
 export function StatsSection({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="bg-white/5 rounded-xl p-4 border border-white/10">
-      <div className="flex items-baseline justify-between gap-3 mb-3">
-        <h2 className="text-sm font-medium text-white/60">{title}</h2>
-        {aside ? <span className="text-xs text-white/50 tabular-nums">{aside}</span> : null}
-      </div>
+    <PageSection title={title} action={aside ? <span className="text-xs text-white/50 tabular-nums">{aside}</span> : undefined}>
       {children}
-    </section>
+    </PageSection>
   );
 }
 

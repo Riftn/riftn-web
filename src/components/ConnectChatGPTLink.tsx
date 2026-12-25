@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import openaiLogo from '@/assets/ai-logos/openai.png';
-import { MCP_URL } from '@/components/PersonalKeys';
+import { MCP_URL } from '@/lib/mcp-url';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 

@@ -1,7 +1,11 @@
 import * as T from 'three';
+import { festive } from './season';
 
 /** The song: how long one beat lasts, where the first one falls, and when the last chord lands. */
-export const BEAT = 60 / 123.75, FIRST = -0.035, LENGTH = 13.4;
+const xmas = festive();
+export const BEAT = 60 / (xmas ? 108 : 123.75), FIRST = xmas ? 0 : -0.035, LENGTH = xmas ? 32 * BEAT : 13.4;
+/** What plays at a party. At Christmas two songs take turns by the clock, so every screen has the same one. Both are cut to the beat above. */
+export const partySong = (now = Date.now()) => '/sounds/hq/' + (xmas ? 'christmas/party-' + ['jingle-bells', 'up-on-the-housetop'][Math.floor(now / 60000) % 2] : 'high-voltage') + '.mp3';
 /** Every party has its own colours. Six each, for the lights, the paper and the sky. */
 export const palettes = [
   ['#ff4f8b', '#35d6ff', '#ffcf3f', '#8f6bff', '#5dffa0', '#ff7a3c'],
