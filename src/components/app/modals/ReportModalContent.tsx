@@ -37,6 +37,7 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /**
  * Fallback reasons if the reasons API call fails. The ids must come from the
@@ -248,9 +249,7 @@ export function ReportModal({
           <div className="space-y-3">
             <Label className="text-sm font-medium text-zinc-300">{_copy("copy.194c91101778", { defaultValue: "Why are you reporting this?" })}</Label>
             {isLoadingReasons ? (
-              <div className="flex items-center justify-center py-6">
-                <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-              </div>
+              <PageRowsLoading rows={4} className="py-2" />
             ) : (
               <RadioGroup 
                 value={selectedReason} 

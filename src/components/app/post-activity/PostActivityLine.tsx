@@ -7,7 +7,7 @@ import { PersonName } from '@/components/app/person/PersonName';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { formatCount, formatTimeAgo } from '@/lib/feed-utils';
 import { asReaction, reactionMeta } from '@/lib/reactions';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 import { profilePath } from '@/lib/profile-path';
 import type { PostActivityLine as Line } from '@/lib/api/dehub/post-activity';
 
@@ -61,7 +61,7 @@ export const PostActivityLine = memo(function PostActivityLine({ line, compact =
       <span className={`${compact ? 'w-6' : 'w-8'} flex justify-center flex-shrink-0`}>
         <Avatar className="w-6 h-6">
           {face && <AvatarImage src={face} className="object-cover" />}
-          <AvatarFallback className="bg-zinc-700 text-white text-[10px]">{who[0]?.toUpperCase() || '?'}</AvatarFallback>
+          <AvatarFallback className="bg-zinc-700 text-white text-[10px]">{initialOf(who)}</AvatarFallback>
         </Avatar>
       </span>
       <span className="flex-1 min-w-0 text-[13px] leading-5 truncate">

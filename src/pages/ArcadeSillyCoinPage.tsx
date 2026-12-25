@@ -39,7 +39,7 @@ import {
   SILLY_UPGRADES, sillyMine, sillySend, sillySetTransferNotifications, sillyState, sillyUpgrade,
   type GamePlayer, type SillyMe, type SillyState, type SillyUpgradeKind,
 } from '@/lib/api/dehub/games';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { buildAvatarUrl } from '@/lib/media-url';
 
@@ -189,7 +189,7 @@ function PlayerAvatar({ player }: { player: GamePlayer }) {
   return (
     <Avatar className="h-7 w-7 shrink-0">
       {player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
-      <AvatarFallback className="text-[11px]" style={{ background: '#3b1466', color: SW.lilac }}>{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="text-[11px]" style={{ background: '#3b1466', color: SW.lilac }}>{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }
@@ -639,7 +639,6 @@ export default function ArcadeSillyCoinPage() {
           <ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-white">{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.sillycoin.intro', { defaultValue: 'Tap to mine, upgrade, send coins to friends.' })}</p>
           </div>
           <ArcadeShareMenu slug="sillycoin" title={title} />
         </div>

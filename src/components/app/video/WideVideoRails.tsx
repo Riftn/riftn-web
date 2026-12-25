@@ -13,6 +13,7 @@
  * mentions, "See more", link cards, and its own Translate button.
  */
 import { DontTranslateLink } from '@/components/app/DontTranslateLink';
+import { initialOf } from '@/lib/person-name';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Loader2, RotateCcw } from 'lucide-react';
 import Languages from '@/components/ui/cut-icons/language';
@@ -167,7 +168,7 @@ export function WideVideoPanel({ video, onOpenComments, hideCaption, title: show
               <div key={row.id} className="flex min-w-0 gap-2.5 text-[13.5px] leading-snug">
                 <Avatar className="h-7 w-7 shrink-0">
                   {row.writor?.avatarUrl && <AvatarImage src={row.writor.avatarUrl} />}
-                  <AvatarFallback className="bg-zinc-700 text-[10px] text-white">{name[0]?.toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-zinc-700 text-[10px] text-white">{initialOf(name)}</AvatarFallback>
                 </Avatar>
                 {/* Comments translate on their own, as in the comments section. */}
                 <p className="line-clamp-3 min-w-0 break-words"><b className="mr-1 font-bold">{name}</b><TranslatableText publicContent text={row.content ?? ''} hideControls /></p>

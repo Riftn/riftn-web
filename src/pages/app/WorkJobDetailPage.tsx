@@ -11,7 +11,7 @@ import Check from "@/components/ui/cut-icons/check";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
-import { PageIsland } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageBusy, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import X from "@/components/ui/cut-icons/close";
 
 import {
@@ -24,18 +24,18 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { bountyPath, bountyTitle, bountyDescription, bountyUrl, isBountyIndexable } from '@/features/work/seo';
-import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
-import { TxLink, statusBadgeClass, statusLabelKey } from '@/features/work/components/TxLink';
+import { TxLink, statusLabelKey } from '@/features/work/components/TxLink';
 import { WorkUser } from '@/features/work/components/WorkUser';
 import { BountyShareButton } from '@/features/work/components/BountyShareButton';
 import { ApplicationComments } from '@/features/work/components/ApplicationComments';
 import { useJobApplicationComments } from '@/features/work/hooks/use-application-comments';
 import type { WorkJob, WorkSubmission } from '@/features/work/types';
+import { PersonName } from '@/components/app/person/PersonName';
 
-const TYPE_ICON: Record<string, ThemeIconKey> = {
-  shill: 'messages',
-  clipping: 'videos',
-  contract: 'command',
+const TYPE_KEYS: Record<WorkJob['job_type'], string> = {
+  shill: 'work.typeShill',
+  clipping: 'work.typeClipping',
+  contract: 'work.typeContract',
 };
 
 /** What one accepted submission is worth: the whole budget on a contract, one unit otherwise. */
@@ -92,11 +92,17 @@ export default function WorkJobDetailPage() {
   const [disputeReason, setDisputeReason] = useSurfaceDraft("pages/app/WorkJobDetailPage.tsx:disputeReason", '');
   const [showDispute, setShowDispute] = useState(false);
 
-  if (isLoading) return <div className="max-w-3xl mx-auto px-4 py-10 text-white/60">{t('work.loading')}</div>;
+  if (isLoading) return <PageBusy />;
   if (!job) return (
-    <div className="max-w-3xl mx-auto px-4 py-16 text-center text-white/60">
-      <ThemedIcon icon="bounties" alt="" className="w-16 h-16 object-contain mx-auto mb-3 opacity-75" />
-      {t('work.jobNotFound')}
+    <div>
+      <PageIsland back icon="bounties" backFallback="/work" title={t('work.title')} />
+      <PageBody measure>
+        <PageEmpty
+          icon="bounties"
+          title={t('work.bountyNotFound')}
+          action={<KitButton variant="quiet" onClick={() => navigate('/work')}>{t('work.backToBounties')}</KitButton>}
+        />
+      </PageBody>
     </div>
   );
 
@@ -134,7 +140,7 @@ export default function WorkJobDetailPage() {
   const requireAuth = () => { if (!me) { openLoginModal(); return false; } return true; };
 
   return (
-    <div data-work-surface className="max-w-3xl mx-auto pb-6">
+    <div data-work-surface>
       {/* Same title, description, canonical and indexability the edge worker
           serves crawlers for this URL — see src/features/work/seo.ts. */}
       <SEOHead
@@ -145,66 +151,54 @@ export default function WorkJobDetailPage() {
         noindex={!isBountyIndexable(job)}
       />
       <PageIsland back icon="bounties" backFallback="/work" title={t('work.title')} />
-      <div className="px-3 pt-3">
+      <PageBody measure className="space-y-3">
 
-      {/* Header */}
-      <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-6 mb-4">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="px-2 py-0.5 rounded-md bg-white/10 text-white/80 inline-flex items-center gap-1">
-              <ThemedIcon icon={TYPE_ICON[job.job_type] ?? 'bounties'} alt="" className="w-4 h-4 object-contain" /> {job.job_type}
-            </span>
-            {job.platform && <span className="px-2 py-0.5 rounded-md bg-white/5 text-white/60">{job.platform}</span>}
-            <span className={`px-2 py-0.5 rounded-md ${statusBadgeClass(job.status)}`}>{t(statusLabelKey(job.status))}</span>
-          </div>
-          <div className="flex flex-wrap justify-end gap-2">
-          <BountyShareButton job={job} />
-          {isPoster && isJobEditable(job) && (
-            <button
-              onClick={() => navigate(`${bountyPath(job)}/edit`)}
-              className="flex-shrink-0 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
-            >
-              <Pencil className="w-3 h-3" /> {t('work.edit')}
-            </button>
-          )}
+      <PageSection>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <p className="min-w-0 truncate text-[13px] text-white/60">
+            {[t(TYPE_KEYS[job.job_type]), job.platform?.toUpperCase(), job.status !== 'open' && t(statusLabelKey(job.status))].filter(Boolean).join(' · ')}
+          </p>
+          <div className="flex shrink-0 items-center gap-2">
+            {isPoster && isJobEditable(job) && (
+              <KitButton variant="quiet" onClick={() => navigate(`${bountyPath(job)}/edit`)}>
+                <Pencil className="h-4 w-4" /> {t('work.edit')}
+              </KitButton>
+            )}
+            <BountyShareButton job={job} iconOnly />
           </div>
         </div>
-        <h1 className="text-2xl font-bold text-white mb-2">{job.title}</h1>
-        <p className="text-sm text-white/70 whitespace-pre-wrap mb-4">{job.description}</p>
+        <h1 className="mb-2 text-xl font-semibold text-white">{job.title}</h1>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/80">{job.description}</p>
         {job.target_url && (
-          <a href={job.target_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-white/60 hover:text-white mb-4">
-            <ExternalLink className="w-3 h-3" /> {job.target_url}
+          <a href={job.target_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 break-all text-[13px] text-white/60 hover:text-white">
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" /> {job.target_url}
           </a>
         )}
-        <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/10">
+        <div className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
           <Stat label={t('work.statTotal')} value={amount(job.total_budget, job.currency)} />
-          {job.job_type !== 'contract' ? (
-            <Stat label={t('work.statPerUnit')} value={amount(job.price_per_unit, job.currency)} />
-          ) : <Stat label={t('work.statType')} value={t('work.typeContract')} />}
+          {job.job_type !== 'contract' && <Stat label={t('work.statPerUnit')} value={amount(job.price_per_unit, job.currency)} />}
           <Stat label={t('work.statSlots')} value={`${job.units_approved}/${job.max_units}`} />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-white/10">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-[11px] text-white/40 shrink-0">{t('work.postedBy')}</span>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 text-[13px] text-white/60">{t('work.postedBy')}</span>
             <WorkUser address={job.poster_address} />
           </div>
           {job.fund_tx_hash && <TxLink label={t('work.escrowFunded')} txHash={job.fund_tx_hash} />}
         </div>
-      </div>
-
-      <p className="mb-4 text-xs text-white/60">{t(job.fund_tx_hash?'work.integrity.escrowFunded':job.status==='draft'?'work.integrity.draftReady':'work.integrity.reputationNotice')}</p>
-      {isPoster && job.status==='draft' && <div className="mb-4 rounded-xl border border-white/20 p-4 space-y-3">
-        <p className="text-sm text-white/80">{t('work.integrity.reputationNotice')}</p>
-        <button disabled={publishMutation.isPending} onClick={()=>publishMutation.mutate(job.id)} className="px-4 py-2 rounded-xl bg-white text-black text-sm font-semibold disabled:opacity-40">
-          {t('work.integrity.publish')}
-        </button>
-      </div>}
+        {!job.fund_tx_hash && <p className="mt-4 text-[13px] leading-relaxed text-white/60">{t('work.integrity.reputationNotice')}</p>}
+        {isPoster && job.status === 'draft' && (
+          <div className="mt-4">
+            <KitButton disabled={publishMutation.isPending} onClick={() => publishMutation.mutate(job.id)}>{t('work.integrity.publish')}</KitButton>
+          </div>
+        )}
+      </PageSection>
 
       {/* What the poster still owes. Shown only to them, and only when there is
           accepted work with no payout transaction behind it. */}
       {isPoster && unpaid.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3">
-          <Clock className="w-4 h-4 text-amber-300 shrink-0" />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3">
+          <Clock className="h-4 w-4 shrink-0 text-amber-300" />
           <span className="text-sm text-amber-100">
             {t('work.awaitingPayment', { count: unpaid.length, amount: amount(owed, job.currency) })}
           </span>
@@ -213,7 +207,7 @@ export default function WorkJobDetailPage() {
 
       {/* Contract: applications */}
       {job.job_type === 'contract' && (
-        <Section title={t('work.applicants', { count: applications.length })}>
+        <PageSection title={t('work.applicants', { count: applications.length })}>
           {applicationComments.isError && (
             <div role="alert" className="mb-3 text-sm text-white/60">
               {t('comments.loadFailed')}
@@ -229,22 +223,21 @@ export default function WorkJobDetailPage() {
                 rows={3}
                 className={inputCls}
               />
-              <button
+              <KitButton
                 disabled={!coverLetter.trim() || applyMutation.isPending}
                 onClick={() => { if (!requireAuth()) return; applyMutation.mutate({ job_id: job.id, cover_letter: coverLetter.trim() }, { onSuccess: () => setCoverLetter.complete(coverLetter, '') }); }}
-                className="px-4 py-2 rounded-xl bg-white text-black font-semibold disabled:opacity-40"
               >
                 {t('work.apply')}
-              </button>
+              </KitButton>
             </div>
           )}
           {applications.length === 0 ? (
             <p className="text-sm text-white/50">{t('work.noApplicants')}</p>
           ) : applications.map(a => (
-            <div key={a.id} className="p-3 rounded-xl bg-white/5 border border-white/10 mb-2">
+            <div key={a.id} className="border-t border-white/10 py-3 last:pb-0 [h2+&]:border-t-0 [h2+&]:pt-0">
               <div className="flex items-center justify-between gap-3 mb-2">
                 <WorkUser address={a.applicant_address} />
-                <span className={`shrink-0 text-[11px] px-2 py-0.5 rounded-md ${a.status === 'awarded' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'}`}>{t(statusLabelKey(a.status))}</span>
+                {a.status !== 'pending' && <span className={`shrink-0 text-xs px-2 py-0.5 rounded-md ${a.status === 'awarded' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'}`}>{t(statusLabelKey(a.status))}</span>}
               </div>
               <p className="text-sm text-white/70 whitespace-pre-wrap">{a.cover_letter}</p>
               <ApplicationComments
@@ -253,27 +246,27 @@ export default function WorkJobDetailPage() {
                 canReply={isPoster || a.applicant_address.toLowerCase() === me}
               />
               {isPoster && a.status === 'pending' && job.status === 'open' && (
-                <button
+                <KitButton
                   onClick={() => awardMutation.mutate({ job_id: job.id, onchain_job_id: job.onchain_job_id, application_id: a.id, worker_address: a.applicant_address })}
                   disabled={awardMutation.isPending}
-                  className="mt-2 px-3 py-1.5 rounded-lg bg-white text-black text-xs font-semibold disabled:opacity-40"
+                  className="mt-2"
                 >
                   {t('work.awardApplicant')}
-                </button>
+                </KitButton>
               )}
             </div>
           ))}
-        </Section>
+        </PageSection>
       )}
 
       {/* Submissions / proof feed */}
       {(job.job_type !== 'contract' || isAwarded || canManage) && (
-        <Section title={t('work.submissions', { count: submissions.length })}>
+        <PageSection title={t('work.submissions', { count: submissions.length })}>
           {((job.job_type !== 'contract' && !isPoster) || isAwarded) && accepting && (
             <div className="mb-4 space-y-2">
               <input value={proofUrl} onChange={(e) => setProofUrl(e.target.value)} placeholder={t('work.proofUrlPlaceholder')} className={inputCls} />
               <textarea value={proofText} onChange={(e) => setProofText(e.target.value)} rows={2} placeholder={t('work.notesPlaceholder')} className={inputCls} />
-              <button
+              <KitButton
                 disabled={!proofUrl.trim() || submitMutation.isPending}
                 onClick={() => {
                   if (!requireAuth()) return;
@@ -281,10 +274,9 @@ export default function WorkJobDetailPage() {
                     onSuccess: () => { setProofUrl.complete(proofUrl, ''); setProofText.complete(proofText, ''); }
                   });
                 }}
-                className="px-4 py-2 rounded-xl bg-white text-black font-semibold disabled:opacity-40"
               >
                 {t('work.submitProof')}
-              </button>
+              </KitButton>
             </div>
           )}
           {submissions.length === 0 ? (
@@ -325,26 +317,26 @@ export default function WorkJobDetailPage() {
               busy={approveMutation.isPending || payMutation.isPending || rejectMutation.isPending || releaseMutation.isPending}
             />
           ))}
-        </Section>
+        </PageSection>
       )}
 
       {/* Reviews */}
-      <Section title={t('work.reviews', { count: reviews.length })}>
+      {(canReview || reviews.length > 0) && <PageSection title={t('work.reviews', { count: reviews.length })}>
         {canReview && (
           <div className="mb-4 space-y-2">
             <p className="text-xs text-white/60">{t('work.integrity.reviewHelp')}</p>
             {isPoster && reviewTargets.length>1 && <select aria-label={t('work.integrity.reviewWorker')} value={reviewee} onChange={e=>setReviewTarget(e.target.value)} className={inputCls}>
-              {reviewTargets.map(address=><option key={address} value={address}>{address}</option>)}
+              {reviewTargets.map(address=><option key={address} value={address}><PersonName address={address} /></option>)}
             </select>}
             <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map(n => (
-                <button key={n} onClick={() => setRating(n)}>
+                <button key={n} type="button" aria-label={`${n}/5`} aria-pressed={n === rating} onClick={() => setRating(n)}>
                   <Star className={`w-6 h-6 ${n <= rating ? 'fill-amber-400 text-amber-400' : 'text-white/30'}`} />
                 </button>
               ))}
             </div>
             <textarea value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} rows={2} placeholder={t('work.reviewPlaceholder')} className={inputCls} />
-            <button
+            <KitButton
               onClick={() => {
                 if (!reviewee) { toast.error(t('work.noCounterparty')); return; }
                 reviewMutation.mutate({
@@ -355,16 +347,14 @@ export default function WorkJobDetailPage() {
                   comment: reviewComment.trim(),
                 }, { onSuccess: () => setReviewComment.complete(reviewComment, '') });
               }}
-              disabled={reviewMutation.isPending} className="px-4 py-2 rounded-xl bg-white text-black font-semibold disabled:opacity-40"
+              disabled={reviewMutation.isPending}
             >
               {t('work.postReview')}
-            </button>
+            </KitButton>
           </div>
         )}
-        {reviews.length === 0 ? (
-          <p className="text-sm text-white/50">{t('work.noReviews')}</p>
-        ) : reviews.map(r => (
-          <div key={r.id} className="p-3 rounded-xl bg-white/5 border border-white/10 mb-2">
+        {reviews.map(r => (
+          <div key={r.id} className="border-t border-white/10 py-3 last:pb-0 [h2+&]:border-t-0 [h2+&]:pt-0">
             <div className="flex items-center justify-between gap-3">
               <WorkUser address={r.reviewer_address} />
               <div className="flex gap-0.5 shrink-0">
@@ -376,13 +366,13 @@ export default function WorkJobDetailPage() {
             {r.comment && <p className="text-sm text-white/70 mt-2">{r.comment}</p>}
           </div>
         ))}
-      </Section>
+      </PageSection>}
 
-      {job.fund_tx_hash && <p className="mt-4 text-xs text-white/60">{t('work.integrity.reviewWindow')}</p>}
+      {job.fund_tx_hash && <p className="px-1 text-[13px] text-white/60" data-on-scene>{t('work.integrity.reviewWindow')}</p>}
       {/* Actions */}
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 empty:hidden">
         {isPoster && ['open','in_progress','expired'].includes(job.status) && (
-          <button
+          <KitButton
             onClick={async () => {
               // Closing a job over unpaid accepted work is how the current
               // backlog was created — the status said completed and the worker
@@ -394,31 +384,30 @@ export default function WorkJobDetailPage() {
               completeMutation.mutate(job.id);
             }}
             disabled={completeMutation.isPending || unpaid.length>0 || submissions.some(s=>s.approval_status==='pending') || (!!job.fund_tx_hash && !!job.deadline && Date.parse(job.deadline)>Date.now())}
-            className="px-4 py-2 rounded-xl bg-white text-black text-sm font-semibold disabled:opacity-40"
           >
             {t('work.markComplete')}
-          </button>
+          </KitButton>
         )}
         {(isPoster || isAwarded || submissions.some(s=>s.worker_address===me)) && ['open','in_progress','expired'].includes(job.status) && (
-          <button onClick={() => setShowDispute(s => !s)} className="px-4 py-2 rounded-xl bg-red-500/20 text-red-200 text-sm inline-flex items-center gap-1">
-            <AlertTriangle className="w-3.5 h-3.5" /> {t('work.openDispute')}
-          </button>
+          <KitButton variant="quiet" aria-expanded={showDispute} onClick={() => setShowDispute(s => !s)}>
+            <AlertTriangle className="h-4 w-4 text-red-300" /> {t('work.openDispute')}
+          </KitButton>
         )}
       </div>
 
       {showDispute && (
-        <div className="mt-4 p-4 rounded-xl bg-red-500/5 border border-red-500/20 space-y-2">
+        <PageSection className="space-y-3">
           <textarea value={disputeReason} onChange={(e) => setDisputeReason(e.target.value)} rows={3} placeholder={t('work.disputePlaceholder')} className={inputCls} />
           <button
             disabled={!disputeReason.trim()}
             onClick={() => { disputeMutation.mutate({ job_id: job.id, onchain_job_id: job.onchain_job_id, reason: disputeReason.trim() }, { onSuccess: () => { if (setDisputeReason.complete(disputeReason, '')) setShowDispute(false); } }); }}
-            className="px-4 py-2 rounded-xl bg-red-500/30 text-red-100 text-sm font-semibold"
+            className="rounded-[10px] bg-red-500/30 px-4 py-2.5 text-sm font-semibold text-red-100 disabled:opacity-45"
           >
             {t('work.submitDispute')}
           </button>
-        </div>
+        </PageSection>
       )}
-      </div>
+      </PageBody>
     </div>
   );
 }
@@ -478,12 +467,12 @@ function SubmissionCard({
   const affordable = gross - budgetLeft <= 1e-9;
 
   return (
-    <div className="p-3 rounded-xl bg-white/5 border border-white/10 mb-2">
+    <div className="border-t border-white/10 py-3 last:pb-0 [h2+&]:border-t-0 [h2+&]:pt-0">
       <div className="flex items-center justify-between gap-3 mb-2">
         {/* The address rides along under the name here: this is the wallet the
             payout transfer goes to, and the poster should be able to check it. */}
         <WorkUser address={s.worker_address} showAddress={isPoster} />
-        <span className={`shrink-0 text-[11px] px-2 py-0.5 rounded-md ${
+        <span className={`shrink-0 text-xs px-2 py-0.5 rounded-md ${
           paid ? 'bg-emerald-500/20 text-emerald-300' :
           awaiting ? 'bg-amber-400/20 text-amber-200' :
           s.approval_status === 'rejected' ? 'bg-red-500/20 text-red-300' :
@@ -503,13 +492,13 @@ function SubmissionCard({
 
       {paid && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-2">
-          <span className="text-[11px] text-emerald-300">{t('work.paidAmount', { amount: amount(Number(s.payout_amount), job.currency) })}</span>
+          <span className="text-xs text-emerald-300">{t('work.paidAmount', { amount: amount(Number(s.payout_amount), job.currency) })}</span>
           {s.payout_tx_hash && <TxLink label={t('work.payoutTx')} txHash={s.payout_tx_hash} chain={s.payout_chain_id ?? 8453} />}
         </div>
       )}
 
       {awaiting && (
-        <p className="mt-2 text-[11px] text-amber-200/80">
+        <p className="mt-2 text-xs text-amber-200/80">
           {isMine
             ? t('work.acceptedMine', { amount: amount(due, job.currency) })
             : t('work.acceptedOther', { amount: amount(due, job.currency) })}
@@ -558,7 +547,7 @@ function SubmissionCard({
       )}
 
       {isPoster && !paid && !affordable && (
-        <p className="mt-2 text-[11px] text-red-300/80">{t('work.budgetExhausted')}</p>
+        <p className="mt-2 text-xs text-red-300/80">{t('work.budgetExhausted')}</p>
       )}
 
       {/* Poster: settle something already accepted. */}
@@ -616,15 +605,6 @@ function SubmissionCard({
 }
 
 const inputCls = 'w-full px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none';
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-5 mb-4">
-      <h2 className="text-sm font-semibold text-white mb-3">{title}</h2>
-      {children}
-    </div>
-  );
-}
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (

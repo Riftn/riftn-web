@@ -30,7 +30,7 @@ import { getBlockList, getFollowList, type DeHubConversation, type DeHubUser } f
 import { rankNewMessageSuggestions } from '@/lib/new-message-suggestions';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 
 export interface NewMessageDrawerHandle {
   /** Call inside the tap that opens the drawer: raises the keyboard right away (iOS only allows that during a tap). */
@@ -72,7 +72,7 @@ function Face({ user, size }: { user: Partial<DeHubUser>; size: string }) {
   return (
     <Avatar className={size}>
       {url && <AvatarImage src={url} />}
-      <AvatarFallback className="bg-white/10 text-white font-semibold">{nameOf(user).charAt(0).toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="bg-white/10 text-white font-semibold">{initialOf(nameOf(user))}</AvatarFallback>
     </Avatar>
   );
 }

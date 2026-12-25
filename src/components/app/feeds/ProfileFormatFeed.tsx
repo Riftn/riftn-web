@@ -19,6 +19,7 @@ import type { UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { VideoCard } from '@/components/app/cards/VideoCard';
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import {
   ProfileFeedOriginContext,
   type ProfileFeedOrigin,
@@ -110,9 +111,7 @@ export function ProfileFormatFeed({ origin, currentPostId, fallback }: {
 
   if (index < 0) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <FeedCardSkeletonList count={2} />
     );
   }
 

@@ -142,7 +142,7 @@ export function RecapPanel({ address, streamId }: Props) {
                       <ProfileFaceLink person={p} name={personName(p)}>
                         <img src={buildAvatarUrl(p.address, p.avatarImageUrl)} alt="" className="h-7 w-7 rounded-avatar object-cover" loading="lazy" />
                       </ProfileFaceLink>
-                      <span className="min-w-0 flex-1 truncate text-white">{p.displayName || p.username || `${p.address.slice(0, 6)}…`}</span>
+                      <span className="min-w-0 flex-1 truncate text-white">{personName(p)}</span>
                       <span className="tabular-nums text-zinc-300">{`${whole(p.total)} ${tokenLabel()}`}</span>
                     </li>
                   ))}

@@ -13,7 +13,7 @@ import { useEventRsvp, useToggleRsvp, type CommunityEvent } from '@/hooks/use-ev
 import { useEventFaces } from '@/hooks/use-event-faces';
 import { placeName, timeLeft } from '@/lib/event-timeline';
 import { formatCount } from '@/lib/format-count';
-import { personHandle, someone } from '@/lib/person-name';
+import { personHandle, someone, initialOf } from '@/lib/person-name';
 import { EventTranslateControl, useEventTranslation } from './EventTranslation';
 import { GeneratedEventCover } from './GeneratedEventCover';
 import { RsvpButtons } from './RsvpButtons';
@@ -77,7 +77,7 @@ export function NextEventHero({ event, onOpen, onStarted }: {
                   <ProfileFaceLink key={face.address} person={face} name={name}>
                     <Avatar className={`h-7 w-7 ${i ? '-ms-1' : ''}`} style={{ zIndex: faces.length - i }} title={name}>
                       <AvatarImage src={face.avatarUrl} alt="" className="object-cover" />
-                      <AvatarFallback className="bg-zinc-700 text-[10px] text-white">{name.replace('@', '').charAt(0).toUpperCase()}</AvatarFallback>
+                      <AvatarFallback className="bg-zinc-700 text-[10px] text-white">{initialOf(name)}</AvatarFallback>
                     </Avatar>
                   </ProfileFaceLink>
                 );

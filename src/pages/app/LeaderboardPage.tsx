@@ -609,6 +609,7 @@ export default function LeaderboardPage() {
           <button
             type="button"
             onClick={() => setSortDirection(d => d === 'desc' ? 'asc' : 'desc')}
+            data-on-scene
             className={cn('flex items-center gap-1 px-1 pt-1 text-xs text-zinc-400', FOCUS_RING)}
             aria-pressed={sortDirection === 'asc'}
           >

@@ -13,7 +13,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useDmSettings, type WhoCanCall } from '@/hooks/use-dm-settings';
 import { changeCallList, getCallList, type CallListPerson } from '@/lib/api/dehub/call-privacy';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 import { cn } from '@/lib/utils';
 import { ChoiceDot } from './ChoiceDot';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS } from './SettingsRow';
@@ -142,7 +142,7 @@ function CallList({ people, loading, failed, retry }: { people: CallListPerson[]
                 <ProfileFaceLink person={person} name={name}>
                   <Avatar className="size-9">
                     {picture && <AvatarImage src={picture} />}
-                    <AvatarFallback className="bg-zinc-700 text-sm text-white">{name.charAt(0).toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="bg-zinc-700 text-sm text-white">{initialOf(name)}</AvatarFallback>
                   </Avatar>
                 </ProfileFaceLink>
                 <div className="min-w-0 flex-1">

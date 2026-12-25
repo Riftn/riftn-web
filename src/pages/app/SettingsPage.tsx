@@ -200,7 +200,7 @@ import { TapVibrationSetting } from '@/components/app/settings/TapVibrationSetti
 import { FeedPostBgSetting } from '@/components/app/settings/FeedPostBgSetting';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 
 const TAB_KEYS: Record<string, string> = {
   profile: 'settings.profile',
@@ -3396,7 +3396,7 @@ function FreeAccessListSection() {
                   <ProfileFaceLink person={u} name={name}>
                     <Avatar className="size-9">
                       {avatarUrl && <AvatarImage src={avatarUrl} />}
-                      <AvatarFallback className="bg-zinc-700 text-white text-sm">{name.charAt(0).toUpperCase()}</AvatarFallback>
+                      <AvatarFallback className="bg-zinc-700 text-white text-sm">{initialOf(name)}</AvatarFallback>
                     </Avatar>
                   </ProfileFaceLink>
                   <div className="min-w-0">

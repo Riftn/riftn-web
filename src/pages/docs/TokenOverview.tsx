@@ -43,8 +43,8 @@ const TokenOverview = () => {
         </CardHeader>
         <CardContent>
           <div className="grid gap-6 sm:grid-cols-2">
-            {useCases.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="flex items-start space-x-3">
+            {useCases.map(({ icon: Icon, title, desc }, i) => (
+              <div key={i} className="flex items-start space-x-3">
                 <Icon className="w-5 h-5 text-foreground mt-0.5 flex-shrink-0" />
                 <div>
                   <p className="font-semibold text-foreground mb-1">{title}</p>

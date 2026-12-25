@@ -12,7 +12,7 @@
  * Built into index.html by src/build/first-posts-plugin.ts. Nothing here may
  * stop the page from starting: any surprise leaves the grey boxes as they are.
  */
-import { firstPostCard, firstPostCards, FEED_IMAGE_SIZES, type FeedRow, type FirstPostCard } from './first-post-card';
+import { WIDE_FROM, firstPostCard, firstPostCards, FEED_IMAGE_SIZES, type FeedRow, type FirstPostCard } from './first-post-card';
 import { homePostVisible } from '@/lib/home-post-visibility';
 import { cdnImageSource } from '@/lib/media-url';
 import { squeezeBlankLines } from '@/lib/post-caption';
@@ -124,6 +124,9 @@ function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): El
   if (card.kind !== 'text') {
     const media = document.createElement('div');
     media.className = 'bskel-media bfirst-' + card.kind + (card.media ? '' : ' bskel-wash') + (card.media?.several ? ' bfirst-several' : '');
+    // On a computer whole films, and photos that aren't wide, run to the card's edges.
+    const edge = card.kind === 'video' ? !card.media || card.media.glow : card.media && !card.media.several && !card.comic && (card.media.photo ?? 1) < WIDE_FROM;
+    if (edge) media.classList.add('bfirst-edge');
     if (card.media) {
       const { src, srcset, ratio, photo: shape, glow } = card.media;
       media.style.setProperty('--ratio', String(ratio));
@@ -279,7 +282,12 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   if (localStorage.getItem('dhb_kids_mode') === '1') return;
   const viewer = (localStorage.getItem('dehub_wallet') || '').toLowerCase() || null;
   // Scroller and Immersive draw another kind of Home, post page and profile.
-  if (look.theme === 'immersive' || look.theme === 'scroller' || !matchMedia('(max-width: 639px)').matches) {
+  const phone = matchMedia('(max-width: 639px)').matches;
+  // A computer's Home, unless the welcome stands above the posts, they have
+  // several columns, or Settings > Media shows films in another frame.
+  const wideFilms = localStorage.getItem('dehub.wideVideoMode.v2') ?? (localStorage.getItem('dehub.wideVideoMode') === 'rails' ? 'rails' : 'ambient');
+  const computer = matchMedia('(min-width: 1024px)').matches && 'bootHome' in look && look.homeIntro === 'off' && look.sidebarCollapsed !== 'true' && !('feedWide' in look) && wideFilms === 'ambient';
+  if (look.theme === 'immersive' || look.theme === 'scroller' || !(phone || computer)) {
     if ('bootProfile' in look) askProfile(w, viewer);
     return;
   }

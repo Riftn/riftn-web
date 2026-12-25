@@ -1031,10 +1031,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
         >
           <div className="p-4 border-b border-white/5 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div>
-                <h2 className="text-sm font-semibold text-white/70">{_copy("copy.a3b7dbe57071", { defaultValue: "Your deposits" })}</h2>
-                <p className="text-xs text-white/30 mt-0.5">{_copy("copy.701ef1840612", { defaultValue: "All your stake transactions" })}</p>
-              </div>
+              <h2 className="text-sm font-semibold text-white/80">{_copy("copy.a3b7dbe57071", { defaultValue: "Your deposits" })}</h2>
               <button
                 onClick={async (e) => {
                   e.stopPropagation();

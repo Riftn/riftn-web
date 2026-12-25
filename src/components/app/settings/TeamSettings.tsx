@@ -49,7 +49,7 @@ import {
   type TeamRole,
 } from '@/lib/api/dehub/team';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 export const TEAM_QUERY_KEY = ['team-overview'] as const;
@@ -92,7 +92,7 @@ function Face({ person, size = 40 }: { person: TeamPerson; size?: number }) {
       {person.avatarImageUrl && (
         <AvatarImage src={buildAvatarUrl(person.address, person.avatarImageUrl, deviceWidth(size))} alt="" className="object-cover" />
       )}
-      <AvatarFallback className="bg-zinc-700 text-sm font-medium text-white">{name.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
+      <AvatarFallback className="bg-zinc-700 text-sm font-medium text-white">{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }

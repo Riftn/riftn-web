@@ -53,7 +53,7 @@ import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { calendarEntry } from '@/lib/community-calendar';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 import { PersonName } from '@/components/app/person/PersonName';
 
 function CreatorInfo({ event }: { event: CommunityEvent }) {
@@ -70,7 +70,7 @@ function CreatorInfo({ event }: { event: CommunityEvent }) {
     >
       <Avatar className="w-6 h-6">
         <AvatarImage src={avatarUrl} />
-        <AvatarFallback className="bg-zinc-700 text-white text-[9px]">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
+        <AvatarFallback className="bg-zinc-700 text-white text-[9px]">{initialOf(displayName)}</AvatarFallback>
       </Avatar>
       <span className="inline-flex items-baseline gap-1 shrink min-w-0">
         <span className="text-xs text-zinc-400 group-hover:text-white transition-colors">{_copy("copy.b2742e6cae24", { defaultValue: "Created by " })}<span className="font-medium text-zinc-300 group-hover:text-white">{displayName}</span>

@@ -21,7 +21,7 @@ import { formatTimeAgo } from '@/lib/feed-utils';
 import { getAccountSummaries } from '@/lib/api/dehub/users';
 import { NameBadge } from '@/components/app/NameBadge';
 import { profilePath } from '@/lib/profile-path';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 
 interface Attendee {
   id: string;
@@ -141,7 +141,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
               >
                 <Avatar className="w-9 h-9">
                   <AvatarImage src={avatarUrl} />
-                  <AvatarFallback className="bg-zinc-700 text-white text-xs">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-zinc-700 text-white text-xs">{initialOf(displayName)}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0 text-left">
                   <div className="flex items-baseline gap-1">

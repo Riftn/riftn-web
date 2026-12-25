@@ -108,10 +108,10 @@ export default function VideoRemix() {
     window.addEventListener('message', onMessage);
     return () => { closed = true; window.removeEventListener('message', onMessage); };
   }, [config, navigate, quota.walletAddress, quota.badgeBalance, quota.username, scope]);
-  if (!config) return <main className="flex min-h-[100dvh] items-center justify-center bg-black text-white">
-    <PageEmpty icon="videos" title={t('videoRemix.menu', { defaultValue: 'Remix' })}
+  if (!config) return <main data-glass-page className="flex min-h-[100dvh] items-center justify-center bg-black text-white">
+    <div data-scene-pane><PageEmpty icon="videos" title={t('videoRemix.menu', { defaultValue: 'Remix' })}
       body={t('videoRemix.selectSource', { defaultValue: 'Open a video’s options and choose Remix to start.' })}
-      action={<KitButton onClick={() => navigate('/app')}>{t('common.back', { defaultValue: 'Back' })}</KitButton>} />
+      action={<KitButton onClick={() => navigate('/app')}>{t('common.back', { defaultValue: 'Back' })}</KitButton>} /></div>
   </main>;
   return <main className="fixed inset-0 z-[100] bg-black">
     {error && <p role="alert" className="absolute bottom-0 z-10 bg-black p-2 text-red-200">{error}</p>}

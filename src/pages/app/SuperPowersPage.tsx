@@ -164,15 +164,6 @@ export default function SuperPowersPage() {
       <PageIsland className="max-w-3xl mx-auto" icon="superpowers" title={t('superpowers.title')} />
 
       <PageBody className="max-w-3xl mx-auto">
-        <header className="flex flex-col gap-2 px-1">
-          <p className="text-sm text-zinc-400 max-w-prose">
-            {t('superpowers.currentIntro', {
-              defaultValue:
-                'Badge holders get new boosts every two weeks. Anyone can Team up to share a higher badge.',
-            })}
-          </p>
-        </header>
-
         {/* ── The orbit ──────────────────────────────────────────────── */}
         <section
           data-kit-section={clean ? undefined : true}
@@ -181,6 +172,12 @@ export default function SuperPowersPage() {
             clean ? 'px-1 py-2' : 'bg-zinc-950 p-4 sm:p-6',
           )}
         >
+          <p className="text-sm text-zinc-400 max-w-prose">
+            {t('superpowers.currentIntro', {
+              defaultValue:
+                'Badge holders get new boosts every two weeks. Anyone can Team up to share a higher badge.',
+            })}
+          </p>
           {powers.length === 0 && (loadingLadder || loadingStatus) && <PageBusy />}
           <SuperPowersOrbit
             powers={orbitPowers}

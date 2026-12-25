@@ -14,6 +14,7 @@ import { mapToTextPost, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ProfileFormatFeed } from './ProfileFormatFeed';
 import { usePostProfileFeedOrigin } from '@/lib/profile-feed-origin';
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 
 const AD_POST_ID = '2008';
 const ITEMS_PER_PAGE = 10;
@@ -82,9 +83,7 @@ function LatestPostsFeed({ currentPostId }: RelatedPostsFeedProps) {
 
   if (isLoading && posts.length === 0) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-      </div>
+      <div className="pt-[30px]"><FeedCardSkeletonList count={2} /></div>
     );
   }
 

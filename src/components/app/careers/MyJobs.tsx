@@ -1,5 +1,6 @@
 /** A company's own jobs: who applied, change, close or open again. */
 import { useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +38,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
                 <div className="careers-job-top">
                   <Avatar className="size-10 shrink-0">
                     <AvatarImage src={buildAvatarUrl(person.address, person.avatarImageUrl)} alt="" className="object-cover" />
-                    <AvatarFallback className="bg-white/10 text-white">{person.name[0]?.toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="bg-white/10 text-white">{initialOf(person.name)}</AvatarFallback>
                   </Avatar>
                   <div className="careers-row-text">
                     <p className="careers-job-title">{person.name}</p>

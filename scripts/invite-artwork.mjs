@@ -8,14 +8,27 @@ const artwork = {
   many: 'c9e14442fe20fb356ed64cf5ffbc4bdd9ef0365c',
 };
 
+// The file host answers 503 for a few seconds now and then. One such answer
+// used to stop a whole release, so each try waits longer: 3, 6, 12 and 24 seconds.
+async function read(url, path) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error('Cannot fetch ' + path + ' (' + response.status + ')');
+      return Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+      if (attempt === 4) throw error;
+      await new Promise(done => setTimeout(done, 3000 * 2 ** attempt));
+    }
+  }
+}
+
 export async function inviteArtwork() {
   const files = new Map();
   for (const [name, blob] of Object.entries(artwork)) {
     const path = '/brand-kit/bg/' + name + '.jpg';
     const url = 'https://raw.githubusercontent.com/Riftn/riftn-web/' + revision + '/public' + path;
-    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error('Cannot fetch ' + path + ' (' + response.status + ')');
-    const bytes = Buffer.from(await response.arrayBuffer());
+    const bytes = await read(url, path);
     const hash = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
     if (hash !== blob) throw new Error('Unexpected artwork for ' + path);
     files.set(path, bytes);

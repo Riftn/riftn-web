@@ -29,6 +29,7 @@ import {
 } from '@/lib/api/dehub/games';
 import { personName } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const PAGE_URL = 'https://riftn.com/arcade/gratitude';
 const OG_IMAGE = 'https://riftn.com/og/arcade-gratitude.jpg';
@@ -561,7 +562,7 @@ function Lobby({ wallet }: { wallet: string }) {
           </button>
         </section>
 
-        {isLoading ? <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div> : null}
+        {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
         {sections.map(([title, list]) => (list.length ? (
           <section key={title} className="flex flex-col gap-2">
             <h2 className="text-sm font-medium text-zinc-400">{title}</h2>
@@ -616,7 +617,6 @@ export default function ArcadeGratitudePage() {
           </Link>
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 text-lg font-bold text-white"><Heart className="h-5 w-5" />{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.gratitude.intro', { defaultValue: 'Take turns saying what you are grateful for. No repeats. Miss your turn and they win.' })}</p>
           </div>
         </div>
         {gameId ? (

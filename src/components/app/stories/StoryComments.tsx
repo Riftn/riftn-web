@@ -10,7 +10,7 @@ import { addStoryComment, deleteStoryComment, getStoryComments, type StoryCommen
 import { localAge } from './story-utils';
 import { MomentComment } from './moment-icons';
 import { BoldText } from '@/lib/bold-markup';
-import { personName } from '@/lib/person-name';
+import { personName, initialOf } from '@/lib/person-name';
 
 /** Public comments under a moment: everyone who can see it can read them. */
 export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCount }: {
@@ -99,7 +99,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
         <button type="button" onClick={() => onOpen(a.address)} aria-label={name}>
           <Avatar className={reply ? 'size-6' : 'size-8'}>
             {face && <AvatarImage src={face} alt="" className="object-cover" />}
-            <AvatarFallback className="bg-white/15 text-[12px] text-white">{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-white/15 text-[12px] text-white">{initialOf(name)}</AvatarFallback>
           </Avatar>
         </button>
         <div className="min-w-0">

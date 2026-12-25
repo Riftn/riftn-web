@@ -57,6 +57,7 @@ import { insertCommunityChatMessage } from '@/lib/community-chat-send';
 import { reportCommunityChatMessage } from '@/lib/community-chat-notify';
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { groupCanTake, postCanTake, type SharedIn } from '@/lib/shared-in';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /** Where something shared from another app should go. */
 export type SharePick =
@@ -353,9 +354,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
           {/* Recipient list */}
           <div className="space-y-1">
             {convosLoading && filteredConversations.length === 0 && (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-              </div>
+              <PageRowsLoading rows={5} className="px-2 py-2" />
             )}
 
             {showNewPost && (

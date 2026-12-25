@@ -507,7 +507,6 @@ export default function YoutubeMigratePage() {
 <div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3 flex flex-col gap-2 sm:gap-3">
 <FeedSwallowMotion className="flex flex-col gap-2 sm:gap-3">
 
-        <FeedbackLink source="migration" />
         {stage === 'loading' && (
           <div role="status" aria-label={t('common.loading')} className="grid gap-3">
             <div className="theme-skeleton h-[268px] rounded-2xl" />
@@ -978,6 +977,7 @@ export default function YoutubeMigratePage() {
             </p>
           </div>
         </section>
+        <FeedbackLink source="migration" />
       </FeedSwallowMotion>
 </div>
 </div>

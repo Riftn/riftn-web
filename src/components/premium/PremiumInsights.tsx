@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getPremiumInsights, type PremiumPerson } from '@/lib/api/dehub/premium';
 import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { personName, personUsername } from '@/lib/person-name';
+import { personName, personUsername, initialOf } from '@/lib/person-name';
 import { profilePath } from '@/lib/profile-path';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
@@ -22,7 +22,7 @@ function PersonRow({ person, detail }: { person: PremiumPerson; detail: string }
       <ProfileFaceLink person={person} name={name}>
         <Avatar className="h-10 w-10 shrink-0">
           {avatar ? <AvatarImage src={avatar} alt="" /> : null}
-          <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+          <AvatarFallback>{initialOf(name)}</AvatarFallback>
         </Avatar>
       </ProfileFaceLink>
       <span className="min-w-0 flex-1">

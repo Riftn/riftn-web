@@ -35,7 +35,7 @@ import {
   type GamePlayer, type StreamWichMe, type StreamWichSkin, type StreamWichState, type StreamWichUpgradeKind,
 } from '@/lib/api/dehub/games';
 import { getMyPet } from '@/lib/api/dehub/stream-pet';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { buildAvatarUrl } from '@/lib/media-url';
 
@@ -95,7 +95,7 @@ function PlayerAvatar({ player, skin }: { player: GamePlayer; skin: SwSkin }) {
   return (
     <Avatar className="h-7 w-7 shrink-0">
       {player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(player.address, player.avatarImageUrl)} alt="" /> : null}
-      <AvatarFallback className="text-[11px]" style={{ background: skin.field, color: skin.ink }}>{name.replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
+      <AvatarFallback className="text-[11px]" style={{ background: skin.field, color: skin.ink }}>{initialOf(name)}</AvatarFallback>
     </Avatar>
   );
 }
@@ -478,7 +478,6 @@ export default function ArcadeStreamWichPage() {
           <ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-white">{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.streamwich.intro', { defaultValue: 'Stream to earn coins, boost, send to friends.' })}</p>
           </div>
           <ArcadeShareMenu slug="streamwich" title={title} />
         </div>

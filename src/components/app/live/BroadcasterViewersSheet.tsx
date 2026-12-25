@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -85,7 +86,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
                 <li key={viewer.id} className="flex min-h-12 items-center gap-3 py-1.5">
                   <Avatar className="size-8 shrink-0">
                     <AvatarImage src={buildAvatarUrl(viewer.address ?? '', viewer.avatarImageUrl)} alt="" />
-                    <AvatarFallback>{name[0]?.toUpperCase()}</AvatarFallback>
+                    <AvatarFallback>{initialOf(name)}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-white">{name}</span>

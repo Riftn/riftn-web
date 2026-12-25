@@ -62,6 +62,7 @@ import { LINE_HEIGHT, ellipsize, fontOf, type TextKit } from './text';
 import type { Translate } from './strings';
 
 import { formatCount } from '@/lib/format-count';
+import { personName } from '@/lib/person-name';
 type Ctx = CanvasRenderingContext2D;
 
 // ─── What widgets share ──────────────────────────────────────────────────────
@@ -988,7 +989,7 @@ class PointsBoard implements Widget {
       this.rows = sh.points.slice(0, count).map((r, i) => ({
         rank: String(i + 1),
         place: i + 1,
-        name: r.displayName || r.username || `${r.address.slice(0, 6)}…`,
+        name: personName(r),
         amount: sh.t('liveOverlay.points', { count: r.points, formatted: formatCount(r.points) }),
         coin: false,
         addedAt: 0,

@@ -6,6 +6,7 @@
  * live would still show what is on it.
  */
 import { useEffect, useState } from 'react';
+import { initialOf } from '@/lib/person-name';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -147,7 +148,7 @@ export function PrivateLiveDoor({ streamId, view, hostName, hostAvatar, title, c
         <div className="private-live__top">
           <Avatar className="h-9 w-9 shrink-0 rounded-[10px]">
             <AvatarImage src={hostAvatar} alt="" />
-            <AvatarFallback className="bg-zinc-700 text-sm font-semibold text-white">{hostName[0]?.toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="bg-zinc-700 text-sm font-semibold text-white">{initialOf(hostName)}</AvatarFallback>
           </Avatar>
           <span className="min-w-0 flex-1">
             <b>{hostName}</b>
@@ -165,7 +166,7 @@ export function PrivateLiveDoor({ streamId, view, hostName, hostAvatar, title, c
             {mineFirst.slice(0, FACES).map((person) => (
               <Avatar key={person.address} data-me={person.address?.toLowerCase() === walletAddress?.toLowerCase() || undefined} title={audienceName(person)}>
                 <AvatarImage src={audienceAvatar(person)} alt={audienceName(person)} />
-                <AvatarFallback className="bg-zinc-700 text-sm font-semibold text-white">{audienceName(person)[0]?.toUpperCase()}</AvatarFallback>
+                <AvatarFallback className="bg-zinc-700 text-sm font-semibold text-white">{initialOf(audienceName(person))}</AvatarFallback>
               </Avatar>
             ))}
           </div>
@@ -173,7 +174,7 @@ export function PrivateLiveDoor({ streamId, view, hostName, hostAvatar, title, c
           <span className="private-live__host">
             <Avatar>
               <AvatarImage src={hostAvatar} alt={hostName} />
-              <AvatarFallback className="bg-zinc-700 text-2xl font-semibold text-white">{hostName[0]?.toUpperCase()}</AvatarFallback>
+              <AvatarFallback className="bg-zinc-700 text-2xl font-semibold text-white">{initialOf(hostName)}</AvatarFallback>
             </Avatar>
             {!opened && <span className="private-live__badge"><Badge className="h-4 w-4" /></span>}
           </span>

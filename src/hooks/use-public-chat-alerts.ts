@@ -313,7 +313,6 @@ export function usePublicChatAlerts() {
 
         const name = msg.sender_display_name
           || (msg.sender_username ? `@${msg.sender_username}` : '')
-          || (from ? `${from.slice(0, 6)}…` : '')
           || tRef.current('digest.someone', 'Someone');
 
         totalRef.current += 1;

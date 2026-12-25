@@ -5,13 +5,15 @@
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Loader2, Radio } from 'lucide-react';
-import { PageIsland } from '@/components/app/page-kit/PageKit';
+import { MonitorPlay, Radio } from 'lucide-react';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { OriginalVideoRow } from '@/components/app/page-kit/OriginalVideoRow';
 import { SEOHead } from '@/components/SEOHead';
 import { getNFTInfo } from '@/lib/api/dehub';
 import { formatCount } from '@/lib/format-count';
 import { buildImageUrl } from '@/lib/media-url';
 import { getRemixCounts, listRemixes, type RemixLink } from '@/lib/remix-links';
+import { usePersonHandle } from '@/hooks/use-person-name';
 
 function ReactionRow({ link }: { link: RemixLink }) {
   const { t } = useTranslation();
@@ -23,23 +25,25 @@ function ReactionRow({ link }: { link: RemixLink }) {
     staleTime: 5 * 60_000,
   });
   const thumb = post ? buildImageUrl(postId!, post.thumbnail_url || post.imageUrl, 480) : '';
-  const name = link.remixerUsername ? `@${link.remixerUsername}` : `${link.remixerAddress.slice(0, 6)}…`;
+  const name = usePersonHandle(link.remixerAddress, { username: link.remixerUsername });
+  const live = link.kind === 'react_live';
   return (
     <li>
-      <Link to={`/app/post/${postId}`} className="flex gap-3 rounded-xl p-2 hover:bg-white/5">
+      <Link to={`/app/post/${postId}`} className="flex items-center gap-3 p-3 [@media(hover:hover)]:hover:bg-white/5">
         <div className="relative aspect-video w-36 shrink-0 overflow-hidden rounded-lg bg-white/5">
           {thumb && <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />}
-          {link.kind === 'react_live' && (
-            <span className="absolute left-1 top-1 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+          {live && link.active && (
+            <span className="absolute left-1 top-1 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-semibold text-white">
               <Radio className="h-3 w-3" aria-hidden="true" />
-              {link.active ? t('reactions.liveNow', 'Live') : t('reactions.wasLive', 'Was live')}
+              {t('reactions.liveNow', 'Live')}
             </span>
           )}
         </div>
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-medium text-white">{post?.name || t('reactions.untitled', 'Reaction')}</p>
-          <p className="mt-1 text-xs text-white/60">{name}</p>
-          <p className="text-xs text-white/40">{new Date(link.createdAt).toLocaleDateString()}</p>
+          <p className="mt-1 truncate text-[13px] text-zinc-400">
+            {[name, new Date(link.createdAt).toLocaleDateString(), live && !link.active && t('reactions.wasLive', 'Was live')].filter(Boolean).join(' · ')}
+          </p>
         </div>
       </Link>
     </li>
@@ -75,7 +79,7 @@ export default function PostReactionsPage() {
   const image = original ? buildImageUrl(postId, original.thumbnail_url || original.imageUrl, 1200) : undefined;
 
   return (
-    <main className="mx-auto w-full max-w-2xl pb-4 text-white">
+    <main className="text-white">
       <SEOHead
         title={t('reactions.pageTitle', { title, defaultValue: 'Reactions to {{title}} | Riftn' })}
         description={t('reactions.pageDescription', {
@@ -99,24 +103,25 @@ export default function PostReactionsPage() {
         backFallback={`/app/post/${postId}`}
         title={<>{t('reactions.heading', 'Reactions')}{total > 0 && <span className="ms-2 text-white/50">{formatCount(total)}</span>}</>}
       />
-      <div className="px-3 pt-1">
-      <p className="mt-1 line-clamp-2 text-sm text-white/60">{creator ? `${title} · @${creator}` : title}</p>
-
-      {reactions.isLoading ? (
-        <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-white/60" /></div>
-      ) : rows.length === 0 ? (
-        <p className="py-12 text-center text-sm text-white/60">{t('reactions.empty', 'No reactions yet.')}</p>
-      ) : (
-        <ul className="mt-4 space-y-1">
-          {rows.map((link) => <ReactionRow key={link.id} link={link} />)}
-        </ul>
-      )}
-      {reactions.hasNextPage && (
-        <button type="button" className="mx-auto mt-4 block rounded-xl border border-white/15 px-4 py-2 text-sm" disabled={reactions.isFetchingNextPage} onClick={() => void reactions.fetchNextPage()}>
-          {t('reactions.more', 'Show more')}
-        </button>
-      )}
-      </div>
+      <PageBody measure className="space-y-3">
+        <OriginalVideoRow postId={postId} post={original} fallbackName={t('reactions.thisVideo', 'this video')} />
+        <PageSection flush>
+          {reactions.isLoading ? (
+            <PageRowsLoading rows={4} className="p-3" />
+          ) : rows.length === 0 ? (
+            <PageEmpty icon={<MonitorPlay className="h-10 w-10" aria-hidden="true" />} title={t('reactions.empty', 'No reactions yet.')} />
+          ) : (
+            <ul className="divide-y divide-white/10">
+              {rows.map((link) => <ReactionRow key={link.id} link={link} />)}
+            </ul>
+          )}
+        </PageSection>
+        {reactions.hasNextPage && (
+          <KitButton variant="quiet" disabled={reactions.isFetchingNextPage} onClick={() => void reactions.fetchNextPage()}>
+            {t('reactions.more', 'Show more')}
+          </KitButton>
+        )}
+      </PageBody>
     </main>
   );
 }

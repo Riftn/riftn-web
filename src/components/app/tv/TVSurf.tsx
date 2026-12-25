@@ -547,7 +547,7 @@ export function TVSurf() {
 
       <div className="flex w-full flex-shrink-0 flex-col gap-3 lg:w-[340px]">
         <div className="hidden lg:block"><TvPairPanel /></div>
-        <nav ref={guide} onScroll={e => setFirstRow(Math.floor(e.currentTarget.scrollTop / 48))} aria-label={t('tv.srHeading')} className="hidden h-[36dvh] min-h-24 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 p-2 lg:block">
+        <nav ref={guide} onScroll={e => setFirstRow(Math.floor(e.currentTarget.scrollTop / 48))} aria-label={t('tv.srHeading')} data-scene-pane className="hidden h-[36dvh] min-h-24 overflow-y-auto overscroll-contain rounded-2xl border border-white/10 p-2 lg:block">
           <div style={{ height: channels.length * 48, paddingTop: start * 48 }}>
           {channels.slice(start, start + 48).map((ch, offset) => {
             const at = start + offset;
@@ -563,7 +563,7 @@ export function TVSurf() {
           ); })}
           </div>
         </nav>
-        {channel && <TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[30dvh] lg:h-[calc(64dvh-17.25rem-var(--im-height,0px))] min-h-[100px]" className="rounded-2xl" />}
+        {channel && <div data-scene-pane className="rounded-2xl border border-white/10 p-3"><TVChat channelId={channel.id} channelName={channel.name} enabled={onScreen} listClassName="h-[30dvh] lg:h-[calc(64dvh-17.25rem-var(--im-height,0px))] min-h-[100px]" className="border-0 bg-transparent p-0" /></div>}
       </div>
       </div>
     </div>

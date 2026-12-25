@@ -1,4 +1,5 @@
 import { isSetupTheme } from '@/lib/building-theme';
+import { personName, initialOf } from '@/lib/person-name';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -646,12 +647,12 @@ export function LoginProfileStep() {
             const on = followed.has(person.address);
             const avatarPath = person.avatarImageUrl || person.avatarUrl;
             const avatar = avatarPath ? buildAvatarUrl(person.address, avatarPath, deviceWidth(44)) : undefined;
-            const name = person.displayName || person.username || `${person.address.slice(0, 6)}…`;
+            const name = personName(person);
             return (
               <div key={person.address} data-page-bento className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3">
                 <Avatar className="h-11 w-11">
                   {avatar && <AvatarImage src={avatar} alt="" className="object-cover" />}
-                  <AvatarFallback className="text-sm font-semibold">{name.slice(0, 1).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="text-sm font-semibold">{initialOf(name)}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-semibold text-white">{name}</p>

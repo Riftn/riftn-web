@@ -401,6 +401,9 @@ html[data-theme='glass'] [data-music-sections] [data-listening-desk] {
 @media (max-width: 1023px) {
   html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { margin-inline: 8px; width: auto; padding-inline: 12px; }
 }
+@media (min-width: 1024px) {
+  html[data-theme='glass'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) { margin-inline: 12px; width: auto; padding-inline: 12px; }
+}
 
 /* Phone bottom bar: page text read straight through the clear glass behind the
    icons. Frosted: more blur and a little more tint, same shape and edge. */

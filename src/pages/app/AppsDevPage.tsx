@@ -177,8 +177,8 @@ function StatsPanel({ slug }: { slug: string }) {
         </div>
       </div>
       <div className="grid grid-cols-3 gap-2">
-        {tiles.map(([label, value]) => (
-          <div key={label} className="rounded-lg bg-black/40 p-2">
+        {tiles.map(([label, value], i) => (
+          <div key={i} className="rounded-lg bg-black/40 p-2">
             <p className="text-sm font-semibold text-white">{value}</p>
             <p className="text-[10px] leading-tight text-zinc-400">{label}</p>
           </div>

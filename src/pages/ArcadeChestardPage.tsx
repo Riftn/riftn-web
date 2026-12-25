@@ -31,7 +31,7 @@ import { drawChestardSnapshot } from '@/lib/chestard-snapshot';
 import { formatCount } from '@/lib/format-count';
 import { COLS, ROWS, drop, emptyBoard, perDrop, type ChestardBoard } from '@/lib/chestard';
 import { chestardRoll, chestardStart, chestardState, type ChestardState, type GamePlayer } from '@/lib/api/dehub/games';
-import { personName, personHandle } from '@/lib/person-name';
+import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
 
 const PAGE_URL = 'https://riftn.com/arcade/chestard';
@@ -494,7 +494,7 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
                   <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums text-zinc-500">{row.rank}</span>
                   <Avatar className="h-7 w-7 shrink-0">
                     {row.player.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(row.player.address, row.player.avatarImageUrl)} alt="" /> : null}
-                    <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-300">{nameOf(row.player).replace('@', '').slice(0, 1).toUpperCase()}</AvatarFallback>
+                    <AvatarFallback className="bg-zinc-800 text-[11px] text-zinc-300">{initialOf(nameOf(row.player))}</AvatarFallback>
                   </Avatar>
                   {row.player.username ? (
                     <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm text-white hover:underline">{nameOf(row.player)}</Link>
@@ -569,7 +569,6 @@ export default function ArcadeChestardPage() {
           <ThemedIcon icon="arcade" alt="" className="h-9 w-9 shrink-0 object-contain" />
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-white">{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.chestard.intro', { defaultValue: 'Roll, drop, clear the bottom row. Don’t top out.' })}</p>
           </div>
           <ArcadeShareMenu slug="chestard" title={title} snapshot={() => snapshotRef.current?.() ?? Promise.resolve(null)} />
         </div>

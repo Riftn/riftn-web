@@ -7,20 +7,23 @@
  */
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Columns2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { PageIsland } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { OriginalVideoRow } from '@/components/app/page-kit/OriginalVideoRow';
+import { PersonName } from '@/components/app/person/PersonName';
 import { SEOHead } from '@/components/SEOHead';
-import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { getNFTInfo } from '@/lib/api/dehub';
 import { getTextPostShareImageUrl } from '@/lib/api/dehub/og-image';
 import { buildImageUrl } from '@/lib/media-url';
 import { listRemixes } from '@/lib/remix-links';
 import { duetsPath } from '@/lib/duet';
 
+const TILES = 'grid grid-cols-2 gap-3 sm:grid-cols-3';
+
 export default function DuetsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { postId = '' } = useParams();
   const valid = /^[1-9]\d{0,14}$/.test(postId);
   const { data: source, isLoading } = useQuery({
@@ -37,19 +40,24 @@ export default function DuetsPage() {
     getNextPageParam: (last, pages) => (last.hasMore ? pages.length : undefined),
   });
 
-  if (valid && isLoading) return <DeHubPageLoader />;
-  if (!valid || !source) {
+  if (!valid || (!isLoading && !source)) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-center text-white">
+      <div className="text-white">
         <SEOHead title={t('duet.notFoundTitle', 'Video not found | Riftn')} noindex noCanonical />
-        <p className="text-sm text-zinc-400">{t('duet.notFound', 'This video is not available.')}</p>
-        <Button asChild variant="secondary"><Link to="/shorts">{t('duet.browseShorts', 'Browse Shorts')}</Link></Button>
+        <PageIsland back backFallback="/shorts" title={t('duet.pageHeading', 'Duets')} />
+        <PageBody measure>
+          <PageEmpty
+            icon={<Columns2 className="h-10 w-10" aria-hidden="true" />}
+            title={t('duet.notFound', 'This video is not available.')}
+            action={<KitButton onClick={() => navigate('/shorts')}>{t('duet.browseShorts', 'Browse Shorts')}</KitButton>}
+          />
+        </PageBody>
       </div>
     );
   }
 
-  const creator = source.minterUsername || source.mintername;
-  const name = source.name || t('duet.video', 'Video');
+  const creator = source?.minterUsername || source?.mintername;
+  const name = source?.name || t('duet.video', 'Video');
   const title = creator
     ? t('duet.pageTitle', 'Duets of {{title}} by @{{creator}}', { title: name, creator })
     : t('duet.pageTitleNoCreator', 'Duets of {{title}}', { title: name });
@@ -57,7 +65,7 @@ export default function DuetsPage() {
   const items = duets.data?.pages.flatMap(page => page.items) ?? [];
 
   return (
-    <div className="mx-auto max-w-3xl pb-6 text-white">
+    <div className="text-white">
       <SEOHead
         title={`${title} | Riftn`}
         description={description}
@@ -73,39 +81,38 @@ export default function DuetsPage() {
         }}
       />
       <PageIsland back backFallback={`/app/post/${postId}`} title={t('duet.pageHeading', 'Duets')} />
-      <div className="flex flex-col gap-5 px-3 pt-3">
-      <Link to={`/app/post/${postId}`} className="flex items-center gap-3 rounded-2xl bg-white/5 p-3 hover:bg-white/10">
-        {source.imageUrl && <img src={buildImageUrl(postId, source.imageUrl, 320)} alt="" className="h-20 w-14 shrink-0 rounded-lg object-cover" />}
-        <div className="min-w-0">
-          <p className="truncate font-semibold">{name}</p>
-          {creator && <p className="truncate text-sm text-zinc-400">@{creator}</p>}
-        </div>
-      </Link>
-      {duets.isLoading ? <DeHubPageLoader /> : items.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-10 text-center text-zinc-400">
-          <Columns2 className="h-8 w-8" />
-          <p>{t('duet.empty', 'No duets yet.')}</p>
-        </div>
-      ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {items.map(({ link, post }) => (
-            <li key={link.id}>
-              <Link to={`/app/post/${link.remixTokenId}`} className="block overflow-hidden rounded-xl bg-white/5 hover:bg-white/10">
-                <div className="aspect-[9/16] bg-black">
-                  {post?.imageUrl && <img src={buildImageUrl(String(link.remixTokenId), post.imageUrl, 360)} alt={post.name || ''} loading="lazy" className="h-full w-full object-cover" />}
-                </div>
-                <p className="truncate px-2 py-1.5 text-xs text-zinc-300">@{link.remixerUsername || post?.minterUsername || post?.mintername || link.remixerAddress.slice(0, 8)}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      {duets.hasNextPage && (
-        <Button variant="secondary" onClick={() => void duets.fetchNextPage()} disabled={duets.isFetchingNextPage}>
-          {t('duet.loadMore', 'Load more')}
-        </Button>
-      )}
-      </div>
+      <PageBody measure className="space-y-3">
+        <OriginalVideoRow postId={postId} post={source} fallbackName={t('duet.video', 'Video')} />
+        <PageSection className="p-3">
+          {duets.isLoading ? (
+            <div data-page-loading aria-hidden="true" className={TILES}>
+              {Array.from({ length: 6 }, (_, i) => <div key={i} className="theme-skeleton aspect-[9/16] rounded-lg" />)}
+            </div>
+          ) : items.length === 0 ? (
+            <PageEmpty icon={<Columns2 className="h-10 w-10" aria-hidden="true" />} title={t('duet.empty', 'No duets yet.')} />
+          ) : (
+            <ul className={TILES}>
+              {items.map(({ link, post }) => (
+                <li key={link.id}>
+                  <Link to={`/app/post/${link.remixTokenId}`} className="block">
+                    <span className="block aspect-[9/16] overflow-hidden rounded-lg bg-white/5">
+                      {post?.imageUrl && <img src={buildImageUrl(String(link.remixTokenId), post.imageUrl, 360)} alt={post.name || ''} loading="lazy" className="h-full w-full object-cover" />}
+                    </span>
+                    <span className="block truncate pt-1.5 text-[13px] text-zinc-400">
+                      <PersonName handle address={link.remixerAddress} person={{ username: link.remixerUsername || post?.minterUsername || post?.mintername }} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </PageSection>
+        {duets.hasNextPage && (
+          <KitButton variant="quiet" onClick={() => void duets.fetchNextPage()} disabled={duets.isFetchingNextPage}>
+            {t('duet.loadMore', 'Load more')}
+          </KitButton>
+        )}
+      </PageBody>
     </div>
   );
 }

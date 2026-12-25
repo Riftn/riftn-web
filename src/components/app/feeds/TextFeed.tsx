@@ -68,7 +68,7 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
   const holdPlace = useHoldFeedPlace();
   const loaderRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage, near: 600 });
 
-  if (feed.isLoading) return <FeedBodySkeleton />;
+  if (feed.isLoading) return <FeedBodySkeleton words />;
   if (!posts.length) {
     return (
       <AppState

@@ -1,6 +1,6 @@
 {
   "getting-started": {
-    "title": "Getting Started",
+    "title": "Getting started",
     "intro": "There are five ways into Riftn and none of them need you to already own a wallet: Google, Apple, a code sent to your email, a code sent by SMS, or an existing wallet you connect. Everything except the wallet route creates a non-custodial wallet for you in the background. You hold the keys, and Riftn sponsors the gas so you can post, tip and collect without ever buying a native token.",
     "steps": {
       "1": "Visit riftn.com. The home feed is the front page, so you can look around before signing in.",
@@ -17,7 +17,7 @@
     }
   },
   "home-feed": {
-    "title": "Home Feed",
+    "title": "Home feed",
     "intro": "The home feed is where you see posts from people you follow and trending content. It supports multiple content-type tabs and sorting options.",
     "steps": {
       "1": "Navigate to /app. This is your home feed.",
@@ -35,7 +35,7 @@
     }
   },
   "creating-posts": {
-    "title": "Creating Posts",
+    "title": "Creating posts",
     "intro": "Create text posts, share images, videos, voice notes, GIFs, and more. Use hashtags, cashtags, and mentions to increase reach.",
     "steps": {
       "1": "Click the 'Post' button in the sidebar (desktop) or the + button (mobile).",
@@ -55,7 +55,7 @@
     }
   },
   "interacting-with-posts": {
-    "title": "Interacting with Posts",
+    "title": "Interacting with posts",
     "intro": "Engage with content by voting, commenting, tipping, bookmarking, sharing, and translating.",
     "steps": {
       "1": "Upvote or downvote a post using the arrow icons on the left side of any post.",
@@ -74,7 +74,7 @@
     }
   },
   "explore-search": {
-    "title": "Explore & Search",
+    "title": "Explore & search",
     "intro": "Discover new content and users through the explore page and powerful search functionality.",
     "steps": {
       "1": "Navigate to /app/explore from the sidebar.",
@@ -123,7 +123,7 @@
     }
   },
   "ai-assistant": {
-    "title": "AI Assistant",
+    "title": "AI assistant",
     "intro": "Chat with Riftn's built-in AI assistant for help, information, and creative tasks.",
     "steps": {
       "1": "Click 'Assistant' in the sidebar to open the AI chat.",
@@ -264,7 +264,7 @@
     }
   },
   "posting-allowance": {
-    "title": "Your Daily Home Feed Allowance",
+    "title": "Your daily home feed allowance",
     "intro": "Post as much as you like, every day, for free. Your staking badge sets how many text posts and how much video, image and audio reach the public home feed each day. Anything past that still publishes, it just shows on your profile and to your followers instead of the home feed.",
     "steps": {
       "1": "Post as normal. Nothing is ever charged and nothing is ever blocked.",
@@ -283,7 +283,7 @@
     }
   },
   "reactions-and-safety": {
-    "title": "Reactions, Muting & Mature Content",
+    "title": "Reactions, muting & mature content",
     "intro": "There are nine reactions behind the like button, and a set of controls for deciding what you see and who can reach you.",
     "steps": {
       "1": "Hold the thumbs-up on any post to open the reaction tray: like, love, respect, hot, lol, sad, cry, dislike and poo.",
@@ -300,7 +300,7 @@
     }
   },
   "stages": {
-    "title": "Stages (Live Audio Rooms)",
+    "title": "Stages (live audio rooms)",
     "intro": "Stages are live audio rooms built into Riftn. A host opens a room, brings speakers up, and anyone can drop in to listen from the Stages page or a shared link.",
     "steps": {
       "1": "Open 'Stages' in the sidebar to see what is live now and what is scheduled.",
@@ -318,7 +318,7 @@
     }
   },
   "communities": {
-    "title": "Communities & Events",
+    "title": "Communities & events",
     "intro": "Communities are member-run spaces with their own feed, members and activity. Events add time-bound programming on top of them.",
     "steps": {
       "1": "Open 'Communities' in the sidebar and browse the public ones.",
@@ -363,7 +363,7 @@
     }
   },
   "creator-studio": {
-    "title": "Creator Studio & Editor",
+    "title": "Creator studio & editor",
     "intro": "Creator Studio generates images, video, music, voice and 3D models from a prompt, and hands them to an editor, including a full multi-track video editor that runs in the browser.",
     "steps": {
       "1": "Open Creator Studio and describe what you want made.",
@@ -379,7 +379,7 @@
     }
   },
   "buying-dhb": {
-    "title": "Buying Tokens",
+    "title": "Buying tokens",
     "intro": "Buy Riftn tokens directly within the app using the built-in swap interface.",
     "steps": {
       "1": "Navigate to the 'Buy' page from the sidebar.",
@@ -431,7 +431,7 @@
     }
   },
   "post-info": {
-    "title": "Post Info & Fractions",
+    "title": "Post info & Fractions",
     "intro": "A minted post is an NFT split into 1,000 fractions. The Post Info page shows on-chain data, engagement stats, ownership breakdown, and lets you trade fractions of any post. On an unminted post it offers to mint instead.",
     "steps": {
       "1": "Tap the 'ⓘ' icon on any post to open its Post Info page.",
@@ -484,7 +484,7 @@
     }
   },
   "fraction-ownership": {
-    "title": "How Fractions Work",
+    "title": "How Fractions work",
     "intro": "Exactly how ownership, payouts, transfers and duplicate files work today. Anything that is not decided yet says so.",
     "steps": {
       "1": "Proof of ownership: each fraction is a real on-chain token (ERC-1155, the standard type for editions) held in your wallet. A minted post has 1,000 fractions unless its creator picked another number when minting, and the creator starts with all of them.",
@@ -505,7 +505,7 @@
     }
   },
   "minting-posts": {
-    "title": "Minting Posts (Creating NFTs)",
+    "title": "Minting posts (creating NFTs)",
     "intro": "Minting is optional. A post publishes off-chain the moment you send it: no wallet, no signature, no gas, and you can mint it as an NFT whenever you want, either as you compose it or later from the post itself.",
     "steps": {
       "1": "Click the 'Post' button in the sidebar (desktop) or the + button (mobile).",

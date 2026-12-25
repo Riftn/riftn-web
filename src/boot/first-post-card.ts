@@ -17,6 +17,9 @@ import { homePostVisible } from '@/lib/home-post-visibility';
 import { displayPostTitle } from '@/lib/post-caption';
 import { storedPostAspect } from '@/lib/video-aspect';
 
+/** On a computer a photo less wide than this runs to its card's edges over a blurred copy (WIDE_RAILS_MAX_ASPECT). */
+export const WIDE_FROM = 1.25;
+const isComputer = () => window.matchMedia('(min-width: 1024px)').matches;
 /** Same widths and sizes as the feed's photo card. */
 export const FEED_IMAGE_WIDTHS = [400, 800, 1440];
 export const FEED_IMAGE_SIZES = '(max-width: 767px) 100vw, 640px';
@@ -37,7 +40,7 @@ export interface FirstPostCard {
     /** Width over height of the frame, and of the photo in it. */
     ratio: number;
     photo?: number;
-    /** The blurred copy behind a photo that leaves room in its frame. */
+    /** The blurred copy behind a picture that leaves room in its frame. */
     glow?: string;
     several?: boolean;
   };
@@ -85,8 +88,10 @@ export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null
     const poster = buildImageUrl(row.tokenId, row.imageUrl);
     const { storedAspect } = storedPostAspect(row);
     if (poster && storedAspect) {
-      const wide = window.matchMedia('(min-width: 768px)').matches;
-      card.media = { src: cdnImage(poster, { width: deviceWidth(wide ? 680 : 360) }), ratio: Math.max(storedAspect, FEED_VIDEO_MIN_ASPECT[readFeedVideoShape()]) };
+      const src = cdnImage(poster, { width: deviceWidth(window.matchMedia('(min-width: 768px)').matches ? 680 : 360) });
+      const shape = readFeedVideoShape();
+      // A computer shows the whole film over a blurred copy of itself (WideAmbientFill).
+      card.media = { src, ratio: Math.max(storedAspect, FEED_VIDEO_MIN_ASPECT[shape]), glow: isComputer() && shape === 'original' ? src : undefined };
     }
   } else if (row.layout === 'comic') {
     const pages = buildFeedImageUrls(row.imageUrls, undefined, row.imageSizes) || [];
@@ -104,7 +109,7 @@ export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null
     if (photos[0] && ratio) {
       card.media = {
         src: photos[0], srcset: cdnImageSrcSet(photos[0], FEED_IMAGE_WIDTHS), ratio, photo: shapes[0], several,
-        glow: several || ratio < 0.95 ? cdnImage(photos[0], { width: 160 }) : undefined,
+        glow: several || ratio < (isComputer() ? WIDE_FROM : 0.95) ? cdnImage(photos[0], { width: 160 }) : undefined,
       };
     }
   }

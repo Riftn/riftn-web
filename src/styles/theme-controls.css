@@ -23,6 +23,21 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   color: #fff;
 }
 
+/* Boxes on a standalone page (Okey, chess by post, Spend): the scene's glass,
+   not a black slab over it. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-theme-page-surface] :is(.bg-zinc-900, .bg-card):is(.rounded-xl, .rounded-2xl):not([data-keep-dark], [data-keep-dark] *, [role='dialog'] *) {
+  background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(max(var(--tint-bento, .46), .5) * 100%), transparent);
+  border-color: transparent;
+  box-shadow: var(--glass-edge-flat);
+}
+@media (min-width: 768px) and (not (pointer: coarse)) {
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-theme-page-surface] :is(.bg-zinc-900, .bg-card):is(.rounded-xl, .rounded-2xl):not([data-keep-dark], [data-keep-dark] *, [role='dialog'] *) {
+    background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(var(--tint-bento, .46) * 100%), transparent);
+    backdrop-filter: var(--tint-glass-blur);
+  }
+}
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-theme-page-surface] :is(input, select, textarea).bg-background { background: rgb(0 0 0 / .28); border-color: rgb(255 255 255 / .12); }
+
 /* Shared and handwritten controls use the same finish within each theme. */
 /* Media tiles own their clipping; a button rim must never frame the picture. */
 [data-media-tile] {

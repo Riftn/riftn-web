@@ -26,6 +26,7 @@ import {
 } from '@/lib/api/dehub/games';
 import { personName } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const PAGE_URL = 'https://riftn.com/arcade/correspondence-chess';
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -531,14 +532,14 @@ function Lobby({ wallet }: { wallet: string }) {
         </button>
       </section>
 
-      {isLoading ? <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div> : null}
+      {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
       {section(t('games.chess.yourMove', { defaultValue: 'Your move' }), yourMove)}
       {section(t('games.chess.challenges', { defaultValue: 'Challenges' }), invites)}
       {section(t('games.chess.waitingOnThem', { defaultValue: 'Waiting on them' }), theirMove)}
       {section(t('games.chess.openChallenges', { defaultValue: 'Open challenges' }), data?.open ?? [])}
       {section(t('games.chess.finished', { defaultValue: 'Finished' }), done)}
       {!isLoading && !games.length && !(data?.open ?? []).length ? (
-        <p className="text-center text-sm text-zinc-500">{t('games.chess.emptyComputer', { defaultValue: 'No games yet. Challenge a friend or play the computer above.' })}</p>
+        <p data-scene-pane className="text-center text-sm text-zinc-400">{t('games.chess.emptyComputer', { defaultValue: 'No games yet. Challenge a friend or play the computer above.' })}</p>
       ) : null}
     </div>
   );
@@ -583,7 +584,6 @@ export default function ArcadeCorrespondenceChessPage() {
           </Link>
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 text-lg font-bold text-white"><Crown className="h-5 w-5" />{title}</h1>
-            <p className="text-xs text-zinc-500">{t('games.chess.intro', { defaultValue: 'Play a friend at your own pace. Days per move, and a notification when it is your turn.' })}</p>
           </div>
         </div>
         {gameId ? (
