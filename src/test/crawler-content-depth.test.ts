@@ -643,3 +643,17 @@ describe('/arcade', () => {
     expect(description.length).toBeLessThanOrEqual(160);
   });
 });
+
+it('gives crawlers the platform comparison as tables, in English only', async () => {
+  const html = await (await crawl('https://riftn.com/compare')).text();
+  expect(html).toMatch(/<title>Social Media Platforms Compared: 12 Apps, \d+ Features<\/title>/);
+  expect(html).toContain('<h1>Social media platforms compared</h1>');
+  expect(html.match(/<table>/g)).toHaveLength(3);
+  expect(html).toContain('<th scope="col">Mastodon</th>');
+  expect(html).toContain('<tr><th scope="row">Move your followers to another server</th><td>No</td><td>Yes</td><td>Yes</td><td>Not confirmed</td></tr>');
+  expect(html).not.toMatch(/undefined|Compare Riftn with YouTube/);
+
+  const spanish = await (await crawl('https://riftn.com/compare?hl=es')).text();
+  expect(spanish).toContain('Compara Riftn con YouTube');
+  expect(spanish).not.toContain('Social media platforms compared');
+});

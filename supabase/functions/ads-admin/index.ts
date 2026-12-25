@@ -9,8 +9,9 @@
  *
  * GET  ?action=queue → ads sent in for review, each with its pictures, who sent
  *      it and what they have paid in; plus pictures changed on a running ad
- * POST {type:'campaign'|'creative', id, action:'approve'|'reject', note?}
- *      → a campaign's waiting pictures go with it
+ * POST {type:'campaign'|'creative', id, action:'approve'|'reject', note?, seen?}
+ *      → a campaign's waiting pictures go with it. `seen` is the mark the queue
+ *        gave for the version on screen: an ad changed since then is not approved
  * POST {action:'refresh_audience', campaignId}
  *      → (re)materialize followers-of-creator audiences from the Riftn API
  *
@@ -73,7 +74,18 @@ async function fetchFollowers(creator: string): Promise<string[]> {
 }
 
 const CREATIVE_FIELDS =
-  'id, campaign_id, wallet_address, kind, media_url, thumbnail_url, headline, body, cta_label, cta_url, width, height, status, created_at';
+  'id, campaign_id, wallet_address, kind, media_url, thumbnail_url, headline, body, cta_label, cta_url, width, height, status, created_at, updated_at';
+
+/** Everything of an ad that a reader ends up seeing or opening. */
+const SHOWN = ['id', 'name', 'kind', 'media_url', 'thumbnail_url', 'headline', 'body', 'cta_label', 'cta_url'];
+const CHANGED = 'This ad was changed after you opened it. Look at the new version first.';
+
+/** A mark of one exact version. An ad can still be changed while it waits, so a yes has to name what it was for. */
+async function markOf(rows: Array<Record<string, unknown>>): Promise<string> {
+  const shown = rows.map((row) => JSON.stringify(SHOWN.map((key) => row[key] ?? null))).sort();
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(shown)));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
 
 interface Advertiser { name: string; username: string | null; avatar: string | null }
 
@@ -187,13 +199,19 @@ Deno.serve(async (req) => {
       const balances = new Map((accounts || []).map((a) => [a.wallet_address, Number(a.balance_usd)]));
 
       return jsonResponse({
-        campaigns: (campaigns || []).map((c) => ({
-          ...c,
-          advertiser: people.get(c.wallet_address) ?? null,
-          balance_usd: balances.get(c.wallet_address) ?? 0,
-          creatives: (creatives || []).filter((creative) => creative.campaign_id === c.id),
+        campaigns: await Promise.all((campaigns || []).map(async (c) => {
+          const own = (creatives || []).filter((creative) => creative.campaign_id === c.id);
+          return {
+            ...c,
+            advertiser: people.get(c.wallet_address) ?? null,
+            balance_usd: balances.get(c.wallet_address) ?? 0,
+            creatives: own,
+            seen: await markOf([c, ...own]),
+          };
         })),
-        creatives: (pending || []).map((c) => ({ ...c, advertiser: people.get(c.wallet_address) ?? null })),
+        creatives: await Promise.all((pending || []).map(async (c) => (
+          { ...c, advertiser: people.get(c.wallet_address) ?? null, seen: await markOf([c]) }
+        ))),
       });
     }
 
@@ -206,37 +224,48 @@ Deno.serve(async (req) => {
         return jsonResponse({ ok: true, ...result });
       }
 
-      const { type, id, action, note } = body as {
+      const { type, id, action, note, seen } = body as {
         type: 'campaign' | 'creative';
         id: string;
         action: 'approve' | 'reject';
         note?: string;
+        seen?: string;
       };
       if (!id || !['campaign', 'creative'].includes(type) || !['approve', 'reject'].includes(action)) {
         return jsonResponse({ error: 'type, id and action required' }, 400);
       }
 
       if (type === 'campaign') {
-        const { data: sent, error: sentError } = await supabase
-          .from('ad_campaigns').select('start_at, end_at').eq('id', id).eq('status', 'pending_review').maybeSingle();
-        if (sentError) throw sentError;
+        const [{ data: sent, error: sentError }, { data: own, error: ownError }] = await Promise.all([
+          supabase.from('ad_campaigns').select('id, name, cta_url, start_at, end_at, updated_at')
+            .eq('id', id).eq('status', 'pending_review').maybeSingle(),
+          supabase.from('ad_creatives').select(CREATIVE_FIELDS).eq('campaign_id', id),
+        ]);
+        if (sentError || ownError) throw sentError || ownError;
         if (!sent) return jsonResponse({ error: 'campaign not in review queue' }, 404);
+        const pictures = own || [];
 
-        // Pictures go first: a live campaign with none approved shows nothing. A
-        // resubmitted ad still has the ones turned down last time, so take those too.
-        const { data: pictures, error: picturesError } = await supabase
-          .from('ad_creatives')
-          .update(action === 'approve'
-            ? { status: 'approved', review_note: null }
-            : { status: 'rejected', review_note: note || 'Rejected by moderation' })
-          .eq('campaign_id', id)
-          .in('status', action === 'approve' ? ['pending', 'rejected'] : ['pending'])
-          .select('id');
-        if (picturesError) throw picturesError;
-        if (action === 'approve' && !pictures?.length) {
-          const { count: ready } = await supabase
-            .from('ad_creatives').select('id', { count: 'exact', head: true }).eq('campaign_id', id).eq('status', 'approved');
-          if (!ready) return jsonResponse({ error: 'This ad has no picture or words to show yet.' }, 409);
+        if (action === 'approve') {
+          if (seen && seen !== await markOf([sent, ...pictures])) return jsonResponse({ error: CHANGED }, 409);
+          if (!pictures.length) return jsonResponse({ error: 'This ad has no picture or words to show yet.' }, 409);
+          // Pictures go first: a live campaign with none approved shows nothing. A
+          // resubmitted ad still has the ones turned down last time, so take those too.
+          const said = await Promise.all(pictures.filter((picture) => picture.status !== 'approved').map((picture) => supabase
+            .from('ad_creatives')
+            .update({ status: 'approved', review_note: null })
+            .eq('id', picture.id)
+            .eq('updated_at', picture.updated_at)
+            .select('id')));
+          const failed = said.find((result) => result.error);
+          if (failed) throw failed.error;
+          if (said.some((result) => !result.data?.length)) return jsonResponse({ error: CHANGED }, 409);
+        } else {
+          const { error: picturesError } = await supabase
+            .from('ad_creatives')
+            .update({ status: 'rejected', review_note: note || 'Rejected by moderation' })
+            .eq('campaign_id', id)
+            .eq('status', 'pending');
+          if (picturesError) throw picturesError;
         }
 
         const update = action === 'approve'
@@ -247,10 +276,11 @@ Deno.serve(async (req) => {
           .update(update)
           .eq('id', id)
           .eq('status', 'pending_review')
+          .eq('updated_at', sent.updated_at)
           .select('id, targeting')
           .maybeSingle();
         if (error) throw error;
-        if (!data) return jsonResponse({ error: 'campaign not in review queue' }, 404);
+        if (!data) return jsonResponse({ error: CHANGED }, 409);
 
         let audience: { members: number; creators: number } | undefined;
         if (action === 'approve' && (data.targeting?.followedCreators as string[] | undefined)?.length) {
@@ -263,6 +293,12 @@ Deno.serve(async (req) => {
         return jsonResponse({ ok: true, audience });
       }
 
+      const { data: picture, error: pictureError } = await supabase
+        .from('ad_creatives').select(CREATIVE_FIELDS).eq('id', id).eq('status', 'pending').maybeSingle();
+      if (pictureError) throw pictureError;
+      if (!picture) return jsonResponse({ error: 'creative not in review queue' }, 404);
+      if (action === 'approve' && seen && seen !== await markOf([picture])) return jsonResponse({ error: CHANGED }, 409);
+
       const update = action === 'approve'
         ? { status: 'approved', review_note: note || null }
         : { status: 'rejected', review_note: note || 'Rejected by moderation' };
@@ -271,10 +307,11 @@ Deno.serve(async (req) => {
         .update(update)
         .eq('id', id)
         .eq('status', 'pending')
+        .eq('updated_at', picture.updated_at)
         .select('id')
         .maybeSingle();
       if (error) throw error;
-      if (!data) return jsonResponse({ error: 'creative not in review queue' }, 404);
+      if (!data) return jsonResponse({ error: CHANGED }, 409);
       return jsonResponse({ ok: true });
     }
 

@@ -55,7 +55,7 @@ export { EditorPresenceRoom } from './server/editor-presence.ts';
 // esbuild can bundle it here and vite can bundle it there). SYSTEM_ROUTES below
 // is derived from it — see the comment there.
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from './src/lib/reserved-usernames.js';
-import { FEATURES, PLATFORMS, SOURCES, STATUS_LABELS, entryFor } from './src/data/platform-comparison.ts';
+import { FEATURES, PLATFORMS, SOURCES, UPDATES_REVIEWED_ON, entryFor, featureTotals, markFor } from './src/data/platform-comparison.ts';
 import { edgeMaintenanceResponse } from './server/edge-maintenance.mjs';
 import { CONSOLIDATED_GUIDES, MILESTONE_REDIRECTS, RETIRED_GUIDES, cleanBlogSlug, localizedGuideRedirect } from './src/lib/blog-redirects.js';
 import { STREAM_LINKS, STREAM_PAGE, streamFaqLd } from './src/lib/streamer-page.js';
@@ -896,7 +896,7 @@ async function getBlogContent(request, env, slug) {
   return content;
 }
 
-function relatedPostsHtml(manifest, currentSlug, limit = 4) {
+function relatedPostsHtml(manifest, currentSlug, limit = 5) {
   const posts = [...manifest.values()].sort((a, b) =>
     Date.parse(b.publishedAt || '1970') - Date.parse(a.publishedAt || '1970') || a.slug.localeCompare(b.slug));
   const at = posts.findIndex(p => p.slug === currentSlug);
@@ -1207,12 +1207,20 @@ const PRIMARY_NAV = [
 // sliver of an already second-hand signal. Sits beside the section nav rather
 // than inside HOME_INTRO_HTML, which mirrors the SPA panel word for word.
 const HOME_GUIDE_LINKS = [
+  ['/guides/best-decentralised-social-media-platforms-2026', 'Best decentralized social media platforms in 2026'],
+  ['/guides/top-10-alternative-social-media-apps-2026', 'Top 10 alternative social media apps'],
+  ['/guides/top-50-decentralized-social-apps-2026', 'Top 50 decentralized social apps, ranked'],
+  ['/guides/decentralised-social-media-explained-uk', 'What is decentralized social media?'],
+  ['/guides/what-is-a-social-media-protocol', 'What is a social media protocol?'],
+  ['/guides/first-user-built-social-network', 'The first user-built social network'],
+  ['/guides/first-user-owned-social-network', 'The first user-owned social network'],
+  ['/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy', 'Bluesky, Farcaster and Nostr compared for creators'],
+  ['/compare', 'Social media platforms compared: 12 apps'],
+  ['/guides/web3-live-streaming-decentralised-twitch-alternative', 'A decentralized Twitch alternative for live streaming'],
   ['/guides/what-is-watch-to-earn', 'What is watch-to-earn?'],
   ['/guides/best-watch-to-earn-platforms-2026', 'Best watch-to-earn platforms 2026'],
   ['/guides/is-watch-to-earn-legit', 'Is watch-to-earn legit?'],
   ['/guides/dehub-vs-cheelee-theta-xcad-watch-to-earn', 'Cheelee alternative: Riftn vs Cheelee, Theta.tv and XCAD'],
-  ['/guides/web3-live-streaming-decentralised-twitch-alternative', 'Web3 live streaming: a decentralised Twitch alternative'],
-  ['/guides/best-decentralised-social-media-platforms-2026', 'Best decentralised social media platforms 2026'],
   ['/guides/higgsfield-genjutsu-alternative', 'Higgsfield Genjutsu alternative: swap anyone in a video'],
   ['/guides/how-does-higgsfield-genjutsu-work', 'How does Higgsfield Genjutsu work? Step by step'],
   ['/dehub-app', 'Get the Riftn app'],
@@ -2359,25 +2367,82 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
   },
 };
 
-const COMPARE_HIGHLIGHT_IDS = [
-  'text', 'video', 'shorts', 'articles', 'polls', 'live', 'screen-share', 'tip',
-  'subscriptions', 'ppv', 'e2ee', 'video-editor', 'export', 'communities', 'launchpad',
+// English copy for /compare. The translated pages keep MARKETING_PAGES.compare,
+// which is the source text their translations are matched against.
+const COMPARE_TITLE = `Social Media Platforms Compared: 12 Apps, ${FEATURES.length} Features`;
+const COMPARE_DESCRIPTION = 'YouTube, TikTok, Instagram, X, Facebook, Twitch, Mastodon, Bluesky, Farcaster and Riftn side by side: live video, tips, polls, data export and who lets you leave.';
+const COMPARE_TABLES = [
+  {
+    heading: 'Decentralized and alternative social apps compared',
+    platforms: ['dehub', 'mastodon', 'bluesky', 'farcaster'],
+    features: [
+      'open-network', 'third-party-clients', 'account-migration', 'domain-handles', 'account-export',
+      'chronological-feed', 'feeds', 'video', 'live', 'polls', 'edit-posts', 'dm', 'communities', 'tips',
+      'subs', 'scheduled', 'translate', 'alt-text',
+    ],
+  },
+  {
+    heading: 'The biggest social media platforms compared',
+    platforms: ['dehub', 'youtube', 'tiktok', 'instagram', 'facebook', 'x', 'twitch', 'kick', 'rumble'],
+    features: [
+      'video', 'shorts', 'live', 'live-chat', 'articles', 'polls', 'edit-posts', 'chronological-feed', 'dm',
+      'calls', 'encrypted-text', 'communities', 'tips', 'subs', 'gated-posts', 'ppv', 'ad-revenue',
+      'scheduled', 'timeline', 'generate-image', 'translate', 'account-export', 'community-notes',
+    ],
+  },
 ];
+const COMPARE_MARKS = { yes: 'Yes', partial: 'Partly', no: 'No', unknown: 'Not confirmed' };
 
-function comparisonHighlights() {
-  const rows = FEATURES.filter(feature => COMPARE_HIGHLIGHT_IDS.includes(feature.id));
-  return '<section><h2>Riftn or Bluesky for a live community?</h2><p>Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&A inside the same app, start on Riftn.</p><a href="' + escHtml(SOURCES.bsky2026.url) + '">' + escHtml(SOURCES.bsky2026.title) + '</a></section><section aria-label="Comparison highlights"><h2>Comparison highlights</h2>' + rows.map(feature => {
-    const entries = [{ id: 'dehub', name: 'Riftn' }, ...PLATFORMS.filter(platform =>
-      feature.peers[platform.id]?.source &&
-      ['documented', 'limited', 'ecosystem'].includes(feature.peers[platform.id].status))];
-    return '<h3>' + escHtml(feature.name) + '</h3><ul>' + entries.map(platform => {
-      const entry = entryFor(feature, platform.id);
-      const source = SOURCES[entry.source];
-      return '<li><strong>' + escHtml(platform.name) + '</strong> (' + escHtml(STATUS_LABELS[entry.status]) +
-        '): ' + escHtml(entry.note) + (source ? ' <a href="' + escHtml(source.url) + '">' +
-        escHtml(source.title) + '</a>' : '') + '</li>';
-    }).join('') + '</ul>';
-  }).join('') + '</section>';
+function compareTable(head, rows) {
+  return '<div style="overflow-x:auto" tabindex="0"><table><thead><tr>' +
+    head.map(cell => '<th scope="col">' + escHtml(cell) + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(([label, ...cells]) => '<tr><th scope="row">' + escHtml(label) + '</th>' +
+      cells.map(cell => '<td>' + escHtml(String(cell)) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table></div>';
+}
+
+function compareBody() {
+  const names = { dehub: 'Riftn', ...Object.fromEntries(PLATFORMS.map(platform => [platform.id, platform.name])) };
+  const sources = new Map();
+  const tables = COMPARE_TABLES.map(({ heading, platforms, features }) => {
+    // A feature that leaves the shared list takes its row with it.
+    const rows = features.map(id => FEATURES.find(entry => entry.id === id)).filter(Boolean).map(feature => {
+      return [feature.name, ...platforms.map(platform => {
+        const entry = entryFor(feature, platform);
+        const source = SOURCES[entry.source];
+        if (source && markFor(entry) !== 'unknown') sources.set(source.url, source.title);
+        return COMPARE_MARKS[markFor(entry)];
+      })];
+    });
+    return `<h2>${escHtml(heading)}</h2>` + compareTable(['Feature', ...platforms.map(id => names[id])], rows);
+  });
+  const reviewed = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(UPDATES_REVIEWED_ON));
+  const totals = featureTotals();
+  const ranked = Object.keys(names).sort((a, b) => totals[b].yes - totals[a].yes);
+  const guide = (slug, text) => `<li><a href="${APP_URL}/guides/${slug}">${escHtml(text)}</a></li>`;
+  return `<p>Twelve social media platforms, checked against the same list of ${FEATURES.length} features. The tables below show the ones people ask about most, and the full chart has the rest.</p>
+<p>Riftn publishes this page, so read our column with that in mind. "Yes" can come with conditions such as your age, country or follower count. "Partly" means a separate app, or a feature that is announced but not out yet. "Not confirmed" means the platform's own help pages didn't tell us, so it may still exist. We last updated the list on ${reviewed}.</p>
+${tables.join('')}
+<h2>How many features each platform has</h2>
+<p>This counts every "Yes" in the full list of ${FEATURES.length}. Riftn leads partly because the list includes our built-in video, design and chart editors, which the others ship as separate apps or not at all.</p>
+${compareTable(['Platform', 'Features confirmed', 'Share of the list'], ranked.map(id => [names[id], totals[id].yes, Math.round(totals[id].yes / FEATURES.length * 100) + '%']))}
+<h2>Riftn or Bluesky for a live community?</h2><p>Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&amp;A inside the same app, start on Riftn. <a href="${escHtml(SOURCES.bsky2026.url)}">${escHtml(SOURCES.bsky2026.title)}</a></p>
+<h2>Read more before you choose</h2><ul>${[
+    guide('best-decentralised-social-media-platforms-2026', 'The best decentralized social media platforms, compared'),
+    guide('top-10-alternative-social-media-apps-2026', 'Top 10 alternative social media apps'),
+    guide('bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy', 'Privacy on Bluesky, Mastodon, Farcaster and Riftn'),
+    guide('how-monetization-works-on-social-media-apps', 'What each platform takes from tips and subscriptions'),
+  ].join('')}</ul>
+<h2>Sources</h2><ul>${[...sources].map(([url, title]) => `<li><a href="${escHtml(url)}">${escHtml(title)}</a></li>`).join('')}</ul>`;
+}
+
+function englishComparePage(html) {
+  const page = MARKETING_PAGES.compare;
+  return html
+    .replaceAll(page.title, COMPARE_TITLE)
+    .replaceAll(page.description, COMPARE_DESCRIPTION)
+    .replace(`<h1>${page.heading}</h1>`, '<h1>Social media platforms compared</h1>')
+    .replace(page.bodyHtml, compareBody);
 }
 
 function buildMarketingHtml(key, meta) {
@@ -8363,7 +8428,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       html = html.replaceAll(MARKETING_PAGES['tv-app'].jsonLdExtra.significantLink, TV_APK_URL);
     }
     if (route === '/compare' && !requestedLocale(url)) {
-      html = html.replace('</main>', comparisonHighlights() + '</main>');
+      html = englishComparePage(html);
     }
     const proposal = '/app/governance/1';
     const guide = '/guides/is-riftn-the-same-as-dehub';

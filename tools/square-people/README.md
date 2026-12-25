@@ -8,6 +8,8 @@ Turns the people of the [Microsoft Rocketbox avatar library](https://github.com/
 
 `pack.mjs` also works out which piece of clothing every corner belongs to (a top, trousers or a skirt, shoes), from the bones it hangs on. The page dyes the tops and gives trousers colours of their own.
 
+`people.py` gives everyone a slight closed smile of their own, gives the face more of the picture than the rest of the body, and writes down how far each point of an eyelid travels when it shuts (`lid`), which is how the page makes people blink. `pack.mjs` keeps eyes, lids and lips whole when it takes corners away. Heads turn in the page itself, on top of the recorded moves (`turnHead` in `src/pages/square/crowd.ts`).
+
 Everyone of a kind shares one skeleton of 28 joints, so any move fits any body, and a thousand people are a thousand rows of numbers.
 
 The avatars are used under the MIT licence:

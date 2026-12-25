@@ -39,14 +39,20 @@ type Someone = {
   distant: boolean; owed: number;
   /** Which picture they were last in, where they were lit, and how deep in shadow. */
   drawn: number; litX: number; litZ: number; dark: number;
+  /** The corner that lights them, and where their head is turned: round, up, and how much. */
+  host: number; round: number; up: number; heads: number; toRound: number; toUp: number; toHeads: number;
 };
 
 /** As they are, washed out, black, charcoal, grey, sand, brown, navy, olive: a tint, and how much of their own colour goes first. */
 const LEGS: [number[], number][] = [[[1, 1, 1], 0], [[1, 1, 1], 0], [[1.3, 1.3, 1.3], 0.35], [[0.32, 0.32, 0.35], 0.9], [[0.5, 0.5, 0.54], 0.9], [[1.05, 1.05, 1.08], 0.9], [[1.7, 1.36, 0.95], 0.95], [[0.85, 0.58, 0.4], 0.9], [[0.4, 0.5, 0.85], 0.8], [[0.72, 0.76, 0.5], 0.9]];
-const MOST = 1024, CELLS = 9, EASE = 0.28, SETTLE = 0.8;
+const MOST = 1024, CELLS = 10, EASE = 0.28, SETTLE = 0.8;
 /** The ways people stand about, each up to its share of the crowd. Whoever is left films or reads their phone. */
 const REST: [Move, number][] = [['stand', 0.2], ['listen', 0.4], ['ease', 0.56], ['fold', 0.68], ['hips', 0.77]];
 const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
+/** What keeps a head where the recorded move puts it. */
+const AWAY: Move[] = ['phone', 'film', 'dance', 'laugh', 'jump'];
+/** How high a giant's face is, next to where their light comes from. */
+const FACE = 1.5;
 /** What only the reflections look at. */
 export const MIRROR = 2;
 const hash = (n: number) => { n = Math.imul(n ^ n >>> 15, 2246822519); n = Math.imul(n ^ n >>> 13, 3266489917); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
@@ -64,12 +70,42 @@ export async function hangCrowd(renderer: T.WebGLRenderer, { pictures, distant, 
   return { ...rest, wear: await pile(renderer, pictures, { color: true, next }), distant: await lay(renderer, distant, true, { anisotropy: 2 }) };
 }
 
-const stood = (few: boolean) => `
+/** Where a head turns on its neck, women and men. */
+const NECK = [new T.Vector3(0, 1.522, -0.056), new T.Vector3(0, 1.587, 0.008)], HEAD = 5;
+/** Heads follow whoever is worth looking at, on top of the recorded move. `gaze` in cell 9: how far round, how far up, how much of it, and which neck. */
+const looking = `
+  void turnHead(vec4 a, vec4 b, vec4 gaze) {
+    float on = 0.; for (int i = 0; i < 4; i++) on += weight[i] * (int(joint[i]) == ${HEAD} ? 1. : int(joint[i]) == ${HEAD - 1} ? .4 : 0.);
+    if (on < .01) return;
+    vec3 neck = mix(vec3(${NECK[0].toArray().join()}), vec3(${NECK[1].toArray().join()}), gaze.w), ahead = vec3(0.), at = vec3(0.);
+    for (int i = 0; i < 2; i++) {
+      vec4 one = i == 0 ? a : b; float share = i == 0 ? 1. - a.w : a.w; if (share < .001) continue;
+      ivec2 x = ivec2(${HEAD * 2}, int(one.x)), y = ivec2(${HEAD * 2}, int(one.y)), next = ivec2(1, 0); vec4 q = texelFetch(moves, x, 0), r = texelFetch(moves, y, 0); q = normalize(mix(q, dot(q, r) < 0. ? -r : r, one.z));
+      ahead += share * spun(q, vec3(0., 0., 1.)); at += share * (spun(q, neck) + mix(texelFetch(moves, x + next, 0).xyz, texelFetch(moves, y + next, 0).xyz, one.z) * tall);
+    }
+    vec3 to = vec3(sin(gaze.x) * cos(gaze.y), sin(gaze.y), cos(gaze.x) * cos(gaze.y)); ahead = normalize(ahead); to = normalize(mix(ahead, to, gaze.z));
+    vec4 turn = normalize(vec4(cross(ahead, to), 1. + dot(ahead, to)));
+    inside = mix(inside, at + spun(turn, inside - at), on); facing = mix(facing, spun(turn, facing), on);
+  }`;
+
+const stood = (few: boolean, looks = true) => `
   uniform sampler2D moves, rows; uniform float tall; attribute vec4 spot, joint, weight; attribute float person;
-  vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(person)), 0); }
+  vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(person)), 0); }${few ? '' : `
+  attribute float lid; uniform float time;
+  // Everyone blinks every few seconds, in their own time: down in a sixteenth of a second, up again in an eighth.
+  float shut() {
+    float seed = fract(person * .61803), rate = .2 + .1 * seed, beat = time * rate + seed * 9., at = (fract(beat) - .8 * fract(sin(floor(beat) * 12.9898 + seed * 78.233) * 43758.5453)) / rate;
+    return clamp(min(at * 16., 1.7 - at * 8.), 0., 1.);
+  }
+  // And their eyes wander: mostly ahead, now and then to one side.
+  vec2 glance() {
+    float seed = fract(person * .7548), beat = time * (.45 + .3 * seed) + seed * 5.; vec4 k = floor(beat) + vec4(-1., 0., -1., 0.), r = fract(sin(k * vec4(12.9898, 12.9898, 39.425, 39.425) + seed * 78.233) * 43758.5453) * 2. - 1.;
+    r *= abs(r); return mix(r.xz, r.yw, smoothstep(0., .035, fract(beat)));
+  }`}
   vec3 spun(vec4 q, vec3 p) { return p + 2. * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
   void posed(vec2 poses, float part, float share, inout vec3 p, inout vec3 n) {
-    vec3 at = vec3(0.), way = vec3(0.); vec3 from = spot.xyz * tall;
+    vec3 at = vec3(0.), way = vec3(0.); vec3 from = spot.xyz * tall;${few ? '' : `
+    if (lid != 0.) { float down = lid * 1e-4, t = shut(); from.y -= down * t; from.z += abs(down) * t * (1. - t) * .5; }`}
     for (int i = 0; i < ${few ? 2 : 4}; i++) {
       float w = weight[i]; if (w <= 0.) continue;
       int x = int(joint[i]) * 2; vec4 q = texelFetch(moves, ivec2(x, int(poses.x)), 0); vec3 t = texelFetch(moves, ivec2(x + 1, int(poses.x)), 0).xyz;
@@ -79,10 +115,11 @@ const stood = (few: boolean) => `
     ${few ? 'at /= weight.x + weight.y;' : ''} p += at * share; n += way * share;
   }
   vec3 inside = vec3(0.), facing = vec3(0.); float layer = 0., glow = 0.;
-  ${few ? '' : 'uniform vec4 glows[4];'}
+  ${few ? '' : 'uniform vec4 glows[4];'} ${looks ? looking : ''}
   vec3 standing() {
     vec4 stand = cell(0), a = cell(1), b = cell(2); layer = floor(b.w); // what is left over is how high the ground is
     posed(a.xy, a.z, 1. - a.w, inside, facing); ${few ? '' : 'if (a.w > .001) posed(b.xy, b.z, a.w, inside, facing);'}
+    ${looks ? 'vec4 gaze = cell(9); if (gaze.z > .01) turnHead(a, b, gaze);' : ''}
     float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); facing = normalize(facing);
     ${few ? '' : `// The screen in someone's hand lights their face.
     for (int i = 0; i < 4; i++) if (a.x >= glows[i].x && a.x < glows[i].y) { vec3 to = vec3(-.07, glows[i].zw) - inside; float near = dot(to, to); glow = (1. - a.w) * max(dot(facing, to) / sqrt(near) + .15, 0.) * .042 / (near + .03); }`}
@@ -100,7 +137,7 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         vWarm = l0.rgb; vHolo = l1.rgb; vFrom = vec3(l0.w, l2.w, l1.w); vBeside = l2.xyz;
         // A voice runs over the stones and lights whoever it passes, from below.
         float said_ = wave(distance(at.xz, speaker.xy) / speaker.z).x; vSaid = spoken.rgb * said_ * sqrt(said_) * exp(-inside.y * 1.5);
-        float packed = spot.w * 32767.; vKind = floor(packed / 6000. + .00005); vOpen = (packed - vKind * 6000.) / 5999.;
+        float packed = spot.w * 32767.; vKind = floor(packed / 5400. + .00005); vOpen = (packed - vKind * 5400.) / 5399.;${few ? '' : ' if (vKind > 4.5) vUv.xy += glance() * vec2(.0085, .0022); if (lid > 0.) vOpen = mix(vOpen, max(vOpen, .9), shut());'}
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform vec3 flash;
@@ -109,9 +146,9 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
       void main() {
         ${few ? '' : 'if (thin(vAt, .75, 1.2)) discard;'}
         ${few ? `// From further off everyone is one closed skin, painted from two sides.
-        vec4 seen = texture2D(distant, vUv.xy); float known = clamp(seen.a * 4. - 3., 0., 1.), below = clamp(3. - seen.a * 4., 0., 1.); const bool strands = false, body = true; const float solid = 1.;` : `vec4 seen = texture(wear, vUv); float known = clamp(seen.a * 2. - 1., 0., 1.); float below = step(2.5, vKind); bool strands = vKind > 1.5 && below < .5, body = vKind < .5 || below > .5;
+        vec4 seen = texture2D(distant, vUv.xy); float known = clamp(seen.a * 4. - 3., 0., 1.), below = clamp(3. - seen.a * 4., 0., 1.); const bool strands = false, body = true; const float solid = 1., eye_ = 0.;` : `vec4 seen = texture(wear, vUv); float known = clamp(seen.a * 2. - 1., 0., 1.); bool eye = vKind > 4.5; float eye_ = float(eye); float below = eye ? 0. : step(2.5, vKind); bool strands = vKind > 1.5 && below < .5, body = vKind < .5 || below > .5;
         float solid = strands ? clamp((known - .35) / max(fwidth(known), .08) + .5, 0., 1.) : 1.; if (solid < .05) discard;`}
-        float skin = body ? known : strands ? 0. : smoothstep(.06, .2, seen.r - seen.b * .72) * smoothstep(.12, .3, seen.r);
+        float skin = body ? known : strands${few ? '' : ' || eye'} ? 0. : smoothstep(.06, .2, seen.r - seen.b * .72) * smoothstep(.12, .3, seen.r);
         vec3 worn = turned(seen.rgb, vDye.w); worn = mix(worn, vec3(dot(worn, vec3(.3, .6, .1))), .24 * min(abs(vDye.w), 1.)); worn = mix(worn * vDye.rgb, mix(seen.rgb, vec3(dot(seen.rgb, vec3(.3, .6, .1))), vLegs.w) * (vKind > 3.5 ? vec3(1.) : vLegs.rgb), below); vec3 c = body ? mix(worn, seen.rgb, known) : seen.rgb;
         // White cloth is never quite white.
         c *= 1. - .42 * smoothstep(.35, 1., dot(c, vec3(.3, .6, .1)));
@@ -124,19 +161,31 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         float open = mix(.25, 1., vOpen) * mix(.55, 1., smoothstep(0., .9, vHigh)), up = n.y * .5 + .5;
         // Evening sky from above, warm stone from below.
         vec3 light = mix(vec3(.13, .1, .1) + vWarm * .13 + vHolo * .12, vec3(.17, .21, .36), up) * open;
+        // Next to a hologram the rest of the evening looks darker, as it does to an eye.
+        float bright = max(vHolo.r, max(vHolo.g, vHolo.b)), shone = smoothstep(.08, .5, bright); light *= 1. - .45 * shone;
+        // Coloured light would turn a face green or grey, so a face gets half of it in plain moonlight.
+        vec3 holo = mix(vHolo, bright * vec3(.62, .74, .95), .6 * max(skin, eye_));
         // Whatever faces you catches a little of the square behind you.
         light += vec3(.1, .085, .1) * max(dot(n, v), 0.) * open;
         // Skin lets light creep round and through it, cloth much less.
         vec3 wrap = mix(vec3(.14), vec3(.5, .28, .2), skin); float a = dot(n, vFrom), b = dot(n, vBeside);
-        light += vWarm * max((a + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.25 + vHolo * max((b + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.35;
-        light += vec3(.11, .15, .27) * max(dot(n, vec3(-.38, .5, -.78)), 0.) * vOpen;
+        light += vWarm * max((a + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 1.25 + holo * max((b + wrap) / (1. + wrap), 0.) * mix(.6, 1., vOpen) * 2.1;
+        light += vec3(.11, .15, .27) * max(dot(n, vec3(-.38, .5, -.78)), 0.) * vOpen * (1. - .6 * shone);
+        // The ring of lit trees glows on whichever side of you is turned to it, more so near the edge of the square.
+        vec2 out_ = (vAt.xz - vec2(0., -15.)) / vec2(33., 28.); float ring = smoothstep(.1, .9, length(out_)), turned_ = dot(n.xz, normalize(out_ + 1e-4));
+        vec3 trees = vec3(1., .56, .22) * ring; light += trees * .34 * max(turned_ * .8 + .2, 0.) * vOpen;
         light += vec3(.62, .78, 1.15) * vGlow * vOpen; light += vSaid * (.9 - .6 * n.y);
         light += flash * (.25 + max(dot(n, ${FROM}), 0.)) * vOpen;
         vec3 sum = c * light;
         float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin) + .07 * deep, edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
         sum += (vWarm * pow(max(dot(n, normalize(vFrom + v)), 0.), tight) + vHolo * pow(max(dot(n, normalize(vBeside + v)), 0.), tight)) * much * vOpen * (strands ? c * 5. + .25 : vec3(1.));
         // Light catches the edge of someone standing in front of it.
-        sum += edge * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.)) * (.35 + c + .35 * deep);
+        sum += edge * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.) + trees * 1.1 * max(turned_ + .35, 0.)) * (.35 + c + .35 * deep);
+        ${few ? '' : `// Eyes are wet: the lights stand in them, and a little of the sky always does.
+        if (eye) {
+          vec3 r = reflect(-v, n); float sky = dot(r, normalize(v + vec3(.12, .5, .12)));
+          sum = sum * .72 + (vHolo * .8 * smoothstep(.955, .985, dot(r, vBeside)) + vWarm * 1.6 * smoothstep(.975, .99, dot(r, vFrom)) + vec3(.5, .54, .62) * smoothstep(.978, .99, sky)) * mix(.4, 1., vOpen);
+        }`}
         gl_FragColor = vec4(hazy(sum, vAt), solid);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -148,7 +197,7 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
 const shadow = (shared: Record<string, T.IUniform>) => new T.ShaderMaterial({
   uniforms: shared, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   stencilWrite: true, stencilRef: 1, stencilFunc: T.NotEqualStencilFunc, stencilZPass: T.ReplaceStencilOp,
-  vertexShader: `${stood(true)} varying float vDark;
+  vertexShader: `${stood(true, false)} varying float vDark;
     void main() {
       vec3 at = standing(); vec4 sun = cell(7); float under = fract(cell(2).w), high = max(at.y - under, 0.), stretch = min(high / max(sun.y - high, .35), 2.6);
       vDark = sun.w * (1. - .72 * smoothstep(.2, 2.6, high * (1. + stretch * .5))); vec3 flat_ = vec3(at.x + (at.x - sun.x) * stretch, .014 + under, at.z + (at.z - sun.z) * stretch);
@@ -171,7 +220,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   const moves = new T.DataTexture(half, pack.joints * 2, lines, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
 
   const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
-  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, flash: light.flash, glows: { value: glows(pack.spans) }, ...voice };
+  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, time: { value: 0 }, flash: light.flash, glows: { value: glows(pack.spans) }, ...voice };
   const near = cloth(shared, false), away = cloth(shared, true), cast = shadow(shared);
   const drawn = (geometry: T.BufferGeometry, index: T.BufferAttribute, material: T.Material, order = 0) => {
     const each = new T.InstancedBufferGeometry(); each.setIndex(index);
@@ -187,6 +236,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     const shorts = page(new Int16Array(raw), 12), signed = page(new Int8Array(raw), 24), plain = page(new Uint8Array(raw), 24), wide = page(new Uint16Array(raw), 12), geometry = new T.BufferGeometry();
     const spot = new T.InterleavedBufferAttribute(shorts, 4, 0, true);
     geometry.setAttribute('position', spot); geometry.setAttribute('spot', spot); geometry.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 8, true));
+    geometry.setAttribute('lid', new T.InterleavedBufferAttribute(signed, 1, 11));
     geometry.setAttribute('joint', new T.InterleavedBufferAttribute(plain, 4, 12)); geometry.setAttribute('weight', new T.InterleavedBufferAttribute(plain, 4, 16, true));
     geometry.setAttribute('face', new T.InterleavedBufferAttribute(wide, 2, 10, true));
     const indexes = levels.map(([at, long, size]) => { const index = new Uint32Array(size); reader.decodeIndexBuffer(new Uint8Array(index.buffer), size, 4, part([at, long])); return new T.BufferAttribute(new Uint16Array(index), 1); });
@@ -258,6 +308,20 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     cells[o] = from + f0; cells[o + 1] = from + (f0 + 1) % count; cells[o + 2] = f - f0;
   };
 
+  /** Where a head turns: to a friend, to the fireworks, or up to the giant they came to hear. Now and then they look away. */
+  const attend = (someone: Someone, clock: number, heard: Someone | null | undefined, look: boolean, busy: boolean) => {
+    someone.toHeads = 0; if (busy) return;
+    const giant = someone.host >= 0 ? light.places[someone.host] : null; let to = 0, high = 0, sure = 0;
+    if (heard) { to = Math.atan2(heard.x - someone.x, heard.z - someone.z); high = Math.atan2(heard.size - someone.size, 0.8); sure = 0.8; }
+    else if (look) { to = Math.atan2(-someone.x, -60 - someone.z); high = 0.42; sure = 0.9; }
+    else if (giant && giant.w > 0.5 && hash(Math.floor(clock / 5 + someone.roll * 7) * 31 + someone.row) > 0.2) {
+      const wide = giant.x - someone.x, deep = giant.z - someone.z, far = Math.hypot(wide, deep);
+      if (far < 28 && wide * Math.sin(someone.toFace) + deep * Math.cos(someone.toFace) > far * 0.25) { to = Math.atan2(wide, deep); high = Math.min(0.5, Math.atan2(giant.y * FACE - 1.6, far) * 0.8); sure = 0.85; }
+    }
+    const off = Math.atan2(Math.sin(to - someone.face), Math.cos(to - someone.face)); if (!sure || Math.abs(off) > 2) return;
+    someone.toRound = Math.max(-1.1, Math.min(1.1, off)); someone.toUp = high; someone.toHeads = sure;
+  };
+
   /** Moves one person on: where they walk, who they look at, and what they do meanwhile. `met` is you, standing by them. */
   const live = (someone: Someone, clock: number, dt: number, mine: boolean, met: Someone | null, festive: boolean) => {
     const follow = 1 - Math.exp(-9 * dt), dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
@@ -277,6 +341,11 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     const pace = moving ? Math.max(0.7, someone.speed / spans[next][3] / someone.size) : 0.92 + someone.roll * 0.16;
     someone.at += dt * pace; someone.wasAt += dt; someone.ease = Math.min(1, someone.ease + dt / (moving || someone.act || someone.was === 'walk' || someone.was === 'run' ? EASE : SETTLE));
     if (someone.act && someone.now === someone.act && someone.at > someone.until) someone.act = null;
+
+    if ((someone.row + turn) % 4 === 0) attend(someone, clock, heard, look, moving || AWAY.includes(next));
+    const soft = 1 - Math.exp(-(2.2 + someone.roll * 2.5) * dt);
+    if (someone.toHeads) { someone.round += (someone.toRound - someone.round) * soft; someone.up += (someone.toUp - someone.up) * soft; }
+    someone.heads += (someone.toHeads - someone.heads) * soft;
   };
 
   /** Whoever stands near someone turns to them for a while, but not everyone who is listening to a host. */
@@ -296,7 +365,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       const someone: Someone = {
         row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, now: 'stand', at: roll * 60, was: 'stand', wasAt: 0, ease: 1,
         act: null, until: 0, roll, size: 0.93 + hash(n + 5) * 0.13, hidden: false, watching: false, asideX: 0, asideZ: 0, seat, toward: 0, heed: 0,
-        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0,
+        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0,
       };
       people.set(n, someone); dress(someone, n, look);
     },
@@ -349,7 +418,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       eye.updateMatrixWorld(); camera.setFromMatrixPosition(eye.matrixWorld);
       frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
       for (const mesh of every) mesh.count = 0;
-      now = clock; turn++; shade.count = 0; screens.clear();
+      now = shared.time.value = clock; turn++; shade.count = 0; screens.clear();
       if (light.flash.value.b > 0.02) burst = clock;
       const festive = clock - burst < 5;
       spread(dt, me);
@@ -372,10 +441,11 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
           poseAt(o + 4, spans[someone.now], someone.at); cells[o + 7] = 1 - smooth;
           if (smooth < 1) poseAt(o + 8, spans[someone.was], someone.wasAt);
           cells[o + 11] = someone.body + high;
+          cells[o + 36] = someone.round; cells[o + 37] = someone.up; cells[o + 38] = someone.heads; cells[o + 39] = sex;
         }
         // The light on them only changes where they walk or a host starts, so those who stand still take turns at being lit again.
         if ((someone.row + turn) % 4 === 0 || someone.drawn !== turn - 1 || Math.abs(x - someone.litX) + Math.abs(z - someone.litZ) > 0.04) {
-          light.at(x, z, lit); someone.litX = x; someone.litZ = z; someone.dark = lit.dark;
+          light.at(x, z, lit); someone.host = lit.host; someone.litX = x; someone.litZ = z; someone.dark = lit.dark;
           someone.watching = lit.holo.r + lit.holo.g + lit.holo.b > 0.5 && lit.beside.x * Math.sin(someone.toFace) + lit.beside.z * Math.cos(someone.toFace) > 0.5;
           cells[o + 16] = lit.warm.r; cells[o + 17] = lit.warm.g; cells[o + 18] = lit.warm.b; cells[o + 19] = lit.from.x;
           cells[o + 20] = lit.holo.r; cells[o + 21] = lit.holo.g; cells[o + 22] = lit.holo.b; cells[o + 23] = lit.from.z;

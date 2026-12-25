@@ -1,5 +1,5 @@
 {
-  "version": "bda55be68291cdf9",
+  "version": "5a4acff86119e96a",
   "routes": {
     "/": [
       "ar",
@@ -1006,7 +1006,8 @@
       "es",
       "fr",
       "nl",
-      "tr"
+      "tr",
+      "pt"
     ],
     "/guides/decentralization-in-practice-the-fansite-fork-story": [
       "ar",
