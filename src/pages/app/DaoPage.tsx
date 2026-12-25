@@ -38,6 +38,7 @@ import { DAO_TREASURY_ADDRESS, daoTxUrl, type DaoContributor, type DaoContributi
 import { isWalletLockedError } from '@/lib/contracts/aa-utils';
 import { toastTxError } from '@/lib/tx-error-toast';
 import { personName, personHandle } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 const QUICK_AMOUNTS = [100, 1_000, 10_000];
 
@@ -76,7 +77,9 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
   return (
     <div className={`flex items-center gap-3 rounded-xl px-3 py-3 ${isSelf ? 'bg-white/10' : 'bg-white/[0.03]'}`}>
       <span className="w-6 text-center text-xs font-semibold text-zinc-500 tabular-nums">{rank}</span>
-      <UserAvatar name={profile.name} handle={profile.handle} avatarUrl={profile.avatar} size="sm" />
+      <ProfileFaceLink person={{ address: row.address }} name={profile.name}>
+        <UserAvatar name={profile.name} handle={profile.handle} avatarUrl={profile.avatar} size="sm" />
+      </ProfileFaceLink>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-sm font-semibold text-white truncate">{profile.name}</span>

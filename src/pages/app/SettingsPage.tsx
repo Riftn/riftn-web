@@ -347,6 +347,7 @@ import { OwnAiKeysSetting } from '@/components/app/settings/OwnAiKeysSetting';
 
 import { formatCount } from '@/lib/format-count';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 /** `initialTab` opens a tab directly (the full-screen chat opens Messages). */
 export default function SettingsPage({ initialTab }: { initialTab?: string } = {}) {
   const { t: _copy } = _useCopy();
@@ -2564,12 +2565,14 @@ function BlockedUsersSection() {
               className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <Avatar className="size-9">
-                  <AvatarImage src={user.avatarImageUrl} />
-                  <AvatarFallback className="bg-zinc-700 text-white text-xs">
-                    {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
-                  </AvatarFallback>
-                </Avatar>
+                <ProfileFaceLink person={user} name={personName(user)}>
+                  <Avatar className="size-9">
+                    <AvatarImage src={user.avatarImageUrl} />
+                    <AvatarFallback className="bg-zinc-700 text-white text-xs">
+                      {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
+                    </AvatarFallback>
+                  </Avatar>
+                </ProfileFaceLink>
                 <div className="min-w-0">
                   <p className="text-white text-sm font-medium truncate">
                     {personName(user)}
@@ -3491,10 +3494,12 @@ function FreeAccessListSection() {
             return (
               <div key={u.address} className={cn('flex items-center justify-between gap-3 rounded-xl border p-3', selected ? 'border-primary/30 bg-primary/10' : 'border-zinc-700/50 bg-zinc-800/50')}>
                 <div className="flex items-center gap-3 min-w-0">
-                  <Avatar className="size-9">
-                    {avatarUrl && <AvatarImage src={avatarUrl} />}
-                    <AvatarFallback className="bg-zinc-700 text-white text-sm">{name.charAt(0).toUpperCase()}</AvatarFallback>
-                  </Avatar>
+                  <ProfileFaceLink person={u} name={name}>
+                    <Avatar className="size-9">
+                      {avatarUrl && <AvatarImage src={avatarUrl} />}
+                      <AvatarFallback className="bg-zinc-700 text-white text-sm">{name.charAt(0).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                  </ProfileFaceLink>
                   <div className="min-w-0">
                     <p className="text-white text-sm font-medium truncate">{name}</p>
                     {u.username && <p className="text-zinc-500 text-xs truncate">@{u.username}</p>}

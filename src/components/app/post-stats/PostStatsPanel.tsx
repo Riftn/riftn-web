@@ -23,6 +23,7 @@ import { AudienceWeeks } from './AudienceWeeks';
 import { rangeForDays, type StatsRange } from './range';
 import { asReaction, reactionMeta } from '@/lib/reactions';
 import { personName } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const DAY_DEFAULTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -517,7 +518,9 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
               const avatar = buildAvatarUrl(s.address, s.avatarImageUrl || undefined);
               return (
                 <li key={s.address} className="flex items-center gap-2.5 text-sm">
-                  {avatar ? <img src={avatar} alt="" className="w-7 h-7 rounded-avatar object-cover" /> : <span className="w-7 h-7 rounded-avatar bg-white/10" />}
+                  <ProfileFaceLink person={s} name={personName(s)}>
+                    {avatar ? <img src={avatar} alt="" className="w-7 h-7 rounded-avatar object-cover" /> : <span className="w-7 h-7 rounded-avatar bg-white/10" />}
+                  </ProfileFaceLink>
                   <span className="flex-1 min-w-0 truncate text-white">{name}</span>
                   <span className="font-semibold text-white tabular-nums">{s.amount.toLocaleString()}</span>
                 </li>

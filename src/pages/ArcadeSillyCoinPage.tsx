@@ -40,6 +40,7 @@ import {
   type GamePlayer, type SillyMe, type SillyState, type SillyUpgradeKind,
 } from '@/lib/api/dehub/games';
 import { personName, personHandle } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 const PAGE_URL = 'https://riftn.com/arcade/sillycoin';
 const OG_IMAGE = 'https://riftn.com/og/arcade-sillycoin.jpg';
@@ -573,7 +574,9 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
               {board.map((row) => (
                 <li key={row.player.address} className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 ${row.player.address === wallet ? 'ring-1 ring-[#ff2bd6]/60' : ''}`} style={row.player.address === wallet ? { background: 'rgba(255,43,214,0.12)' } : undefined}>
                   <span className="w-5 shrink-0 text-center text-xs font-bold tabular-nums" style={{ color: SW.faint }}>{row.rank}</span>
-                  <PlayerAvatar player={row.player} />
+                  <ProfileFaceLink person={row.player} name={nameOf(row.player)}>
+                    <PlayerAvatar player={row.player} />
+                  </ProfileFaceLink>
                   {row.player.username ? (
                     <Link to={`/${row.player.username}`} className="min-w-0 flex-1 truncate text-sm text-white hover:underline">{nameOf(row.player)}</Link>
                   ) : (

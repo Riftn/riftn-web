@@ -11,6 +11,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { personName } from '@/lib/person-name';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_HEADING_CLASS } from './SettingsRow';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 interface NotInterestedAccount {
   address: string;
@@ -87,12 +88,14 @@ export function NotInterestedAccountsSection() {
                 className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <Avatar className="size-9">
-                    <AvatarImage src={picture} />
-                    <AvatarFallback className="bg-zinc-700 text-xs text-white">
-                      {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
-                    </AvatarFallback>
-                  </Avatar>
+                  <ProfileFaceLink person={user} name={personName(user)}>
+                    <Avatar className="size-9">
+                      <AvatarImage src={picture} />
+                      <AvatarFallback className="bg-zinc-700 text-xs text-white">
+                        {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
+                      </AvatarFallback>
+                    </Avatar>
+                  </ProfileFaceLink>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">{personName(user)}</p>
                     {user.username && <p className="truncate text-xs text-zinc-500">@{user.username.replace('@', '')}</p>}

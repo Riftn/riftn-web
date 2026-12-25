@@ -11,6 +11,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_HEADING_CLASS } from './SettingsRow';
 import { personName } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 /**
  * Settings > Privacy > Muted Accounts: everyone muted from a profile, post or
@@ -72,12 +73,14 @@ export function MutedUsersSection() {
                 className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <Avatar className="size-9">
-                    <AvatarImage src={picture} />
-                    <AvatarFallback className="bg-zinc-700 text-xs text-white">
-                      {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
-                    </AvatarFallback>
-                  </Avatar>
+                  <ProfileFaceLink person={user} name={label}>
+                    <Avatar className="size-9">
+                      <AvatarImage src={picture} />
+                      <AvatarFallback className="bg-zinc-700 text-xs text-white">
+                        {(user.username || user.address)?.[0]?.toUpperCase() || '?'}
+                      </AvatarFallback>
+                    </Avatar>
+                  </ProfileFaceLink>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">{label}</p>
                     {user.username && <p className="truncate text-xs text-zinc-500">@{user.username.replace('@', '')}</p>}

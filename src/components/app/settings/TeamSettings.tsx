@@ -50,6 +50,7 @@ import {
 } from '@/lib/api/dehub/team';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
 import { personName, personHandle } from '@/lib/person-name';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 export const TEAM_QUERY_KEY = ['team-overview'] as const;
 const ROLES: TeamRole[] = ['admin', 'editor', 'contributor', 'custom'];
@@ -407,7 +408,9 @@ function DraftsSection({ canApprove, canWrite }: { canApprove: boolean; canWrite
           {items.map((draft) => (
             <div key={draft.id} data-team-draft className="rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
               <div className="mb-2 flex items-center gap-2">
-                <Face person={draft.author} size={24} />
+                <ProfileFaceLink person={draft.author} name={personName(draft.author)}>
+                  <Face person={draft.author} size={24} />
+                </ProfileFaceLink>
                 <span className="truncate text-[13px] text-zinc-400">
                   {t('teamAccess.draftBy', 'by @{{name}}', { name: personName({ username: draft.author.username }) })}
                 </span>
@@ -458,7 +461,9 @@ function ActivitySection() {
           <ul className="divide-y divide-white/[0.06]">
             {items.map((item, i) => (
               <li key={i} className="flex items-center gap-3 py-2">
-                <Face person={item.actor} size={28} />
+                <ProfileFaceLink person={item.actor} name={personName(item.actor)}>
+                  <Face person={item.actor} size={28} />
+                </ProfileFaceLink>
                 <span className="min-w-0 flex-1 text-[13px] text-zinc-300">
                   <span className="font-medium text-white">{personHandle(item.actor, personName(item.actor))}</span>
                   {' · '}{teamPermCopy(t, item.perm).title}
@@ -601,7 +606,9 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
               <div className="space-y-2">
                 {invites.map((invite) => (
                   <div key={invite.owner.address} className="flex items-center gap-3 rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
-                    <Face person={invite.owner} />
+                    <ProfileFaceLink person={invite.owner} name={personName(invite.owner)}>
+                      <Face person={invite.owner} />
+                    </ProfileFaceLink>
                     <PersonLine person={invite.owner} extra={roleCopy(t, invite.role).title} />
                     <Button type="button" variant="secondary" className={SETTINGS_CONTROL_CLASS} disabled={busy === invite.owner.address} onClick={() => void respond(invite.owner.address, false)}>
                       {t('teamAccess.decline', 'Decline')}

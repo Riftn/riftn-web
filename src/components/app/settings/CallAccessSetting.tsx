@@ -17,6 +17,7 @@ import { personName } from '@/lib/person-name';
 import { cn } from '@/lib/utils';
 import { ChoiceDot } from './ChoiceDot';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS } from './SettingsRow';
+import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 
 /** "Who can call me": the value on the row, and the sheet that changes it. */
 export function CallAccessSetting() {
@@ -138,10 +139,12 @@ function CallList({ people, loading, failed, retry }: { people: CallListPerson[]
             const busy = change.isPending && change.variables?.person.address === person.address;
             return (
               <li key={person.address} className="flex min-h-14 items-center gap-3 py-2">
-                <Avatar className="size-9">
-                  {picture && <AvatarImage src={picture} />}
-                  <AvatarFallback className="bg-zinc-700 text-sm text-white">{name.charAt(0).toUpperCase()}</AvatarFallback>
-                </Avatar>
+                <ProfileFaceLink person={person} name={name}>
+                  <Avatar className="size-9">
+                    {picture && <AvatarImage src={picture} />}
+                    <AvatarFallback className="bg-zinc-700 text-sm text-white">{name.charAt(0).toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                </ProfileFaceLink>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-white">{name}</p>
                   {person.username && <p className="truncate text-xs text-zinc-400">@{person.username}</p>}
