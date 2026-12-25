@@ -1,5 +1,6 @@
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { spaceMusicArtists } from './spaceMusicArtists';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import '@/components/app/audio/audio-studio.css';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -432,6 +433,7 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
           eager={index < 3} estimatedHeight={520}
           vanishOnDislike={video.id}
         >
+          <CardFrost />
           <VideoCard video={video} />
         </WindowedFeedItem>
       ))}

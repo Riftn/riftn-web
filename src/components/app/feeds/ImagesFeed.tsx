@@ -1,3 +1,4 @@
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
@@ -453,6 +454,7 @@ function EndlessScrollView({
           </WindowedFeedItem>
           {index === 0 && servedAd && (
             <div data-feed-item data-cinematic="ad" className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
+              <CardFrost />
               <SponsoredAdCard ad={servedAd} />
             </div>
           )}

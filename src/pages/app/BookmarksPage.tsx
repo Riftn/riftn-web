@@ -1,3 +1,4 @@
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
 import { useImmersiveDesktop, useListColumns } from '@/lib/feed-view-mode';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -106,6 +107,7 @@ function FeedItemRenderer({ item }: { item: FeedItem }) {
   if (!card) return null;
   return (
     <div data-feed-item data-cinematic={item.type} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
+      <CardFrost />
       {card}
     </div>
   );
