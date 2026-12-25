@@ -1,7 +1,7 @@
 // Bank cash-out. `config` tells the client whether the partner is set up;
 // `start` records an order and returns a one-time Transak sell widget URL;
 // `history` lists the caller's orders. Status updates arrive at cashout-webhook.
-import { handleCorsPreflight, jsonResponse, requireDeHubAuth, serviceClient, checkRateLimit } from "../_shared/auth.ts";
+import { callerIp, handleCorsPreflight, jsonResponse, requireDeHubAuth, serviceClient, checkRateLimit } from "../_shared/auth.ts";
 import {
   CASHOUT_ASSETS, MAX_CASHOUT, MIN_CASHOUT, createWidgetUrl, parseCashoutRequest,
   partnerAccessToken, sellWidgetParams, transakConfig,
@@ -60,14 +60,15 @@ Deno.serve(async (req) => {
     redirectURL: `${APP_ORIGIN}/app/command-centre?cashout=${order.id}`,
   });
   const store = transakTokenStore(db);
+  const userIp = callerIp(req);
   try {
     let url: string;
     try {
-      url = await createWidgetUrl(cfg, await partnerAccessToken(cfg, store), params);
+      url = await createWidgetUrl(cfg, await partnerAccessToken(cfg, store), params, userIp);
     } catch (err) {
       // A token revoked elsewhere: refresh once and retry.
       if ((err as { status?: number }).status !== 401) throw err;
-      url = await createWidgetUrl(cfg, await partnerAccessToken(cfg, store, true), params);
+      url = await createWidgetUrl(cfg, await partnerAccessToken(cfg, store, true), params, userIp);
     }
     return jsonResponse({ id: order.id, url });
   } catch (err) {
