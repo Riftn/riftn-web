@@ -87,18 +87,20 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const { t } = useTranslation();
   const { data, isLoading } = useAppTokens();
   const label = tokensWord();
+  // Not useAuth: the state gallery draws this without an AuthProvider.
+  const auth = useContext(AuthContext);
+  const walletAddress = auth?.walletAddress;
+  const banned = !!auth?.user?.isBanned;
   const [open, setOpen] = useState(false);
   const [topupOpen, setTopupOpen] = useState(false);
-  const canTopUp = useBankTopupPacks(open).data?.enabled === true;
-  const canBuyWithCrypto = useCryptoTopupEnabled();
+  const canTopUp = useBankTopupPacks(open && !banned).data?.enabled === true && !banned;
+  const canBuyWithCrypto = useCryptoTopupEnabled() && !banned;
   const [cryptoOpen, setCryptoOpen] = useState(false);
   const actionCount = 1 + (canTopUp ? 1 : 0) + (canBuyWithCrypto ? 1 : 0);
-  // Not useAuth: the state gallery draws this without an AuthProvider.
-  const walletAddress = useContext(AuthContext)?.walletAddress;
   const { data: credits } = useQuery({
     queryKey: ['rift-tip-credits', walletAddress],
     queryFn: getMyRiftTipCredits,
-    enabled: open && !!walletAddress,
+    enabled: open && !!walletAddress && !banned,
     retry: false,
   });
 
@@ -156,7 +158,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
                   {t('bankTopup.addTokens')}
                 </Button>
               )}
-              <Button variant="glass" className="w-full h-11 rounded-xl gap-2" onClick={() => { setOpen(false); onSend(); }}>
+              <Button variant="glass" className="w-full h-11 rounded-xl gap-2" disabled={data?.held} onClick={() => { setOpen(false); onSend(); }}>
                 <Send className="w-4 h-4" />
                 {t('wallet.send')}
               </Button>
@@ -186,7 +188,10 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
   const queryClient = useQueryClient();
   const { data } = useAppTokens(open);
   // Not useAuth: the state gallery draws this without an AuthProvider.
-  const walletAddress = useContext(AuthContext)?.walletAddress;
+  const auth = useContext(AuthContext);
+  const walletAddress = auth?.walletAddress;
+  // A banned account can send its tokens, but not a message with them.
+  const banned = !!auth?.user?.isBanned;
   const [to, setTo] = useState('');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
@@ -206,7 +211,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
   const balance = Number(data?.balance ?? 0);
   const value = Number(amount);
   const tooMuch = value > balance;
-  const canSend = !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
+  const canSend = !data?.held && !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
   const remaining = (Math.round(balance * 1_000_000) - Math.round(value * 1_000_000)) / 1_000_000;
   const stepTitle = step === 'review' ? t('appTokens.reviewTransfer', 'Review transfer')
     : step === 'sent' ? t('appTokens.transferComplete', 'Transfer complete')
@@ -268,6 +273,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
         code === 'INSUFFICIENT' ? t('appTokens.errorInsufficient')
           : code === 'RATE_LIMIT' ? t('appTokens.errorRateLimit')
           : code === 'NO_RECIPIENT' ? t('appTokens.errorNoRecipient')
+          : code === 'WALLET_HELD' ? t('banned.held')
           : code === 'SELF' ? t('appTokens.errorSelf')
           : err?.message || t('appTokens.errorGeneric'),
       );
@@ -329,7 +335,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
             {value > 0 && value < 1 && <p className="text-xs text-zinc-400">{t('appTokens.minimumTransfer', 'Minimum transfer is 1 token.')}</p>}
           </div>
 
-          <details open={note ? true : undefined}>
+          {!banned && <details open={note ? true : undefined}>
             <summary className="cursor-pointer text-sm text-zinc-400">{t('appTokens.addNote', 'Add a note')}</summary>
             <Input
               value={note}
@@ -339,8 +345,9 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
               placeholder={t('appTokens.notePlaceholder')}
               className="mt-2 bg-white/5 border-white/10 text-white"
             />
-          </details>
+          </details>}
 
+          {data?.held && <p className="text-sm text-zinc-400">{t('banned.held')}</p>}
           <Button type="submit" variant="glass" className="w-full h-12 rounded-xl" disabled={!canSend}>
             {t('appTokens.reviewTransfer', 'Review transfer')}
           </Button>

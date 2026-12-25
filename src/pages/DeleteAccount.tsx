@@ -5,6 +5,8 @@ import Trash2 from '@/components/ui/cut-icons/delete';
 import Pause from '@/components/ui/cut-icons/pause';
 import { SEOHead } from '@/components/SEOHead';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBannedAccount } from '@/hooks/use-banned-account';
+import { cn } from '@/lib/utils';
 import { deactivateAccount, eraseAccount } from '@/lib/api/dehub/account-erasure';
 
 /**
@@ -39,6 +41,7 @@ const SOLID_STYLE = { background: '#ffffff', color: '#0b0b0d' } as const;
 export default function DeleteAccount() {
   const { t } = useTranslation();
   const { isAuthenticated, isLoading, user, walletAddress, connect, disconnect } = useAuth();
+  const { isBanned } = useBannedAccount();
   const [step, setStep] = useState<Step>('review');
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -85,16 +88,16 @@ export default function DeleteAccount() {
   };
 
   return (
-    <main className="fixed inset-0 overflow-y-auto text-white" data-delete-account-page>
+    <main className={cn('fixed inset-0 overflow-y-auto text-white', isBanned && 'pt-11')} data-delete-account-page>
       {/* A utility page: the worker already answers it noindex for every UA;
           without its own head the tab kept the previous route's title. */}
       <SEOHead title={`${t('accountDeletion.title')} | Riftn`} description={t('accountDeletion.warning')} noindex />
       <div className="mx-auto max-w-xl space-y-4 px-4 py-8 sm:py-14">
-        <Link to="/app/settings" className="inline-block text-sm text-zinc-400 underline underline-offset-4 hover:text-white">
-          {t('accountDeletion.back')}
+        <Link to={isBanned ? '/app/wallet' : '/app/settings'} className="inline-block text-sm text-zinc-400 underline underline-offset-4 hover:text-white">
+          {isBanned ? t('wallet.title') : t('accountDeletion.back')}
         </Link>
 
-        {!accepted && (
+        {!accepted && !isBanned && (
           <section data-page-bento id="deactivate" className="space-y-4 rounded-2xl bg-zinc-900 p-5 sm:p-6">
             <div className="flex items-center gap-3">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-white">

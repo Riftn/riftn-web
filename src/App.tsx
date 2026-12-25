@@ -69,6 +69,7 @@ import { CONSOLIDATED_GUIDES } from "@/lib/blog-redirects.js";
 const SafetyGate = React.lazy(() => import("@/components/app/safety/SafetyGate"));
 const DexPage = React.lazy(() => import("@/pages/app/DexPage"));
 // DM unread total for the nav badges; keeps the messaging stack out of the boot file.
+const BannedApp = lazyWithRetry(() => import("@/components/app/banned/BannedApp"));
 const DesktopNotificationPrompts = lazyWithRetry(() => import("@/components/app/DesktopNotificationPrompts"));
 function NotificationPrompts() {
   const { isAuthenticated } = useAuth();
@@ -95,6 +96,7 @@ import { MobileBottomNav, loadAppLayout } from "@/lib/bottom-nav-code";
 import { useIsTabletOrMobile } from "@/hooks/use-viewport-query";
 import { loadLayoutWithSidebar } from "@/lib/sidebar-code";
 import { wrapUpInApp } from "@/lib/year-wrap";
+import { ACCOUNT_BANNED_EVENT } from "@/lib/account-banned";
 
 const AppLayout = lazyWithRetry(() =>
   loadAppLayout(
@@ -706,6 +708,43 @@ function LoginSheetHost() {
  * Only mounted after user has passed the hero (or is a returning user).
  */
 function AppContent() {
+  const { isAuthenticated, user, refreshUser } = useAuth();
+  const banned = isAuthenticated && !!user?.isBanned;
+
+  // A ban that lands mid-visit first shows up as a refused request. Read the
+  // account again so the wallet-only screen takes over without a reload.
+  const refresh = useRef(refreshUser);
+  refresh.current = refreshUser;
+  useEffect(() => {
+    if (!isAuthenticated || banned) return;
+    let asked = false;
+    const onBanned = () => {
+      if (asked) return;
+      asked = true;
+      void refresh.current();
+    };
+    window.addEventListener(ACCOUNT_BANNED_EVENT, onBanned);
+    return () => window.removeEventListener(ACCOUNT_BANNED_EVENT, onBanned);
+  }, [isAuthenticated, banned]);
+
+  if (!banned) return <OpenApp />;
+  return (
+    <>
+      <LoginSheetHost />
+      <SignInHandoff />
+      <Suspense fallback={<PageLoader />}><BannedApp Page={HeldPage} /></Suspense>
+    </>
+  );
+}
+
+/** Prompts that make no sense on a banned account, which only has its wallet. */
+function HideWhenBanned({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, user } = useAuth();
+  return isAuthenticated && user?.isBanned ? null : <>{children}</>;
+}
+
+/** The whole app, for everyone who is not banned. */
+function OpenApp() {
   useSwipeBack();
   const { t: _copy } = _useCopy();
   const { user, walletAddress, isAuthenticated, isConnecting, isProcessingRedirect, requiresUsername } = useAuth();
@@ -1485,7 +1524,7 @@ const App = () => (
                           </ErrorBoundary>
 
                           {!wrapUpInApp() && (
-                            <>
+                            <HideWhenBanned>
                               {/* Engagement-gated soft-ask for browser
                                   notifications; renders nothing itself. Reads
                                   auth, so it must stay inside WalletProviders. */}
@@ -1503,7 +1542,7 @@ const App = () => (
 
                               {/* Once per device: Winter Drops is the default now, with a way back. */}
                               <WinterDefaultToast />
-                            </>
+                            </HideWhenBanned>
                           )}
 
                           {/* Swaps the OS's grey `title=` tooltip for our own
