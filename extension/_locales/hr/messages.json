@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Dijelite objave, videozapise, poveznice i citate s bilo kojeg mjesta na Riftn i pratite obavijesti."
+  },
+  "riftIt": {
+    "message": "Na Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Podijeli na Riftn"
+  },
+  "riftThisPage": {
+    "message": "Podijeli ovu stranicu"
+  },
+  "openRiftn": {
+    "message": "Otvori Riftn"
+  },
+  "unread": {
+    "message": "Nepročitane obavijesti: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Prijavite se na riftn.com da biste vidjeli obavijesti."
+  }
+}
