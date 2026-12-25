@@ -16,9 +16,9 @@ export function overlayDrawsTipBanner(overlay: OverlayRead): boolean {
 }
 
 /**
- * Whether a tip plays its full gift over the player. An alert burned into the
- * video never cancels it: that one is small, arrives seconds later, and nobody
- * here can tell whether it is really in the picture. The sender always sees
+ * Whether a tip plays its full gift over the player. This is the gift's only
+ * copy: a creator's video never carries it, or it would play again seconds
+ * later. A banner in the video does not cancel it. The sender always sees
  * the gift they paid for, even one under the creator's smallest alert.
  */
 export function playsGift(overlay: OverlayRead, amount: number, own = false): boolean {

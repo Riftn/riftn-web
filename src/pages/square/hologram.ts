@@ -32,7 +32,10 @@ const person = (tint: string) => new T.ShaderMaterial({
       // A line slips now and then, never enough to hide the face.
       float slip = step(.985, h1(vec2(floor(u.y * 34.), floor(time * 9.)))) * step(.55, h1(vec2(floor(time * 2.3), 3.)));
       vec2 p = u + vec2(slip * .012, 0.); float m = smoothstep(.35, .75, who(p));
-      vec3 c = light(vec2(clamp(p.x, .004, .996) * .5, clamp(p.y, .003, .997))); float l = dot(c, vec3(.25, .6, .15));
+      vec2 at = vec2(clamp(p.x, .008, .992) * .5, clamp(p.y, .005, .995)); vec3 c = light(at);
+      // A small picture shown nine metres tall is soft, so its edges are drawn out again.
+      vec2 t = vec2(.0016, .0021); vec3 round_ = (light(at + t) + light(at - t) + light(at + vec2(t.x, -t.y)) + light(at + vec2(-t.x, t.y))) * .25; c = max(c + clamp((c - round_) * 1.1, -.12, .12), 0.);
+      float l = dot(c, vec3(.25, .6, .15));
       // Feet and sides break into blocks of light, and so does the whole picture as it arrives.
       float e = clamp(min(min(u.x, 1. - u.x) / .045, u.y / .3), 0., 1.) * smoothstep(0., 1., power * 1.6 - u.y * .6);
       vec2 cell = floor(vec2(u.x * .667, u.y) * 104.); float bit = h1(cell + floor(time * 3. + h1(cell) * 3.) * .37), on = smoothstep(bit * .75, bit * .75 + .25, e);
@@ -121,7 +124,7 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean) {
   body.position.y = BASE + 0.05 + TALL / 2; body.renderOrder = 4; body.frustumCulled = false;
   const ray = new T.Mesh(new T.CylinderGeometry(2.4, 1.45, 5.6, 48, 1, true), beam(tint)); ray.position.y = BASE + 2.85; ray.renderOrder = 3;
   const dust = specks(tint, fine ? 220 : 90);
-  const mic = new T.Mesh(microphone(), waiting(tint)), lean = new T.Group(); mic.rotation.z = -0.32; lean.add(mic); mic.renderOrder = 3; stage.add(lean);
+  const mic = new T.Mesh(microphone(), waiting(tint)), lean = new T.Group(); mic.rotation.z = -0.32; lean.scale.setScalar(1.36); lean.add(mic); mic.renderOrder = 3; stage.add(lean);
   root.add(body, dust); stage.add(ray);
   const parts = [light, dust.material as T.ShaderMaterial];
   // A ring runs out over the stones when someone steps up.
@@ -156,7 +159,7 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean) {
     /** free: how much of the corner is still waiting for a host. Its light stands there either way. */
     tick(time: number, dt: number, pixels: number, free: number) {
       power += ((on ? 1 : 0) - power) * (1 - Math.exp(-2.4 * dt));
-      lean.visible = free > 0.02; lean.rotation.y = time * 0.5; lean.position.y = 2.35 + Math.sin(time * 0.8) * 0.07; mic.material.uniforms.time.value = time; mic.material.uniforms.power.value = free;
+      lean.visible = free > 0.02; lean.rotation.y = time * 0.5; lean.position.y = 2.95 + Math.sin(time * 0.8) * 0.07; mic.material.uniforms.time.value = time; mic.material.uniforms.power.value = free;
       root.visible = power > 0.01; ray.material.uniforms.time.value = time; since += dt;
       const flash = Math.exp(-since * 1.7) * T.MathUtils.smoothstep(since, 0, 0.12); ray.material.uniforms.power.value = Math.max(power, free * 0.42) + flash * 5; ray.scale.y = 1 + flash * 2.2; ray.position.y = BASE + 2.85 * ray.scale.y;
       ring.visible = since < 2.4; ring.scale.setScalar(26); ring.material.uniforms.far.value = 1 - (1 - Math.min(1, since / 2.4)) ** 2.4; ring.material.uniforms.time.value = time;

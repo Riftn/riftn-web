@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OVERLAY_KINDS, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { OverlayWidget, PublicOverlay } from '@/lib/live-overlay/types';
 import { samplePoll } from '@/lib/live-overlay/polls';
-import { tierFromAmount } from '@/lib/live/gift-tiers';
-import { celebrationLife } from './overlay-paint/celebration';
 import { ALERT_LEAVE_MS } from './overlay-paint/motion';
 import { englishTranslate } from './overlay-paint/strings';
 import { createOverlayPainter, visibleWidgets, widgetBox } from './overlay-painter';
@@ -284,37 +282,30 @@ describe('createOverlayPainter', () => {
     expect(errors).toEqual([]);
   });
 
-  it('draws the gift celebration, and the wheel result once it lands', () => {
+  it('keeps the full gift out of the video, and spins the wheel as before', () => {
     const painter = make();
     painter.setOverlay(overlayOf([widget('tip_alert'), widget('spin_wheel')]));
     painter.publish({ type: 'tip', amount: 1000, user: { displayName: 'Ann' } });
+    painter.publish({ type: 'tip', amount: 100, user: { displayName: 'Cy' } });
     painter.fireRule({ ruleId: 'r', user: { displayName: 'Bo' }, alerts: [], sounds: [], say: [], wheels: [{ segments: ['A', 'B'], result: 1 }] });
-    const early = fakeContext();
-    painter.paint(early.ctx, 1280, 720, now + 1000);
-    expect(early.texts.some((t) => t.includes('Love Heart'))).toBe(true);
-    expect(early.texts).not.toContain('Bo spun: B');
+    for (const at of [0, 300, 1000, 3000]) {
+      const frame = fakeContext();
+      painter.paint(frame.ctx, 1280, 720, now + at);
+      expect(frame.drawn()).not.toMatch(/Love Heart|Ann|Cy/i);
+      expect(frame.texts).not.toContain('Bo spun: B');
+    }
     const landed = fakeContext();
     painter.paint(landed.ctx, 1280, 720, now + 5600);
     expect(landed.texts).toContain('Bo spun: B');
   });
 
-  it('plays gifts over the whole picture one at a time, each for its full time', () => {
+  it('puts a tip in the video as a banner when the creator picked it', () => {
     const painter = make();
-    painter.setOverlay(overlayOf([widget('tip_alert', { landscape: { x: 0.75, y: 0.5, w: 0.25, h: 0.5 } })]));
+    painter.setOverlay(overlayOf([widget('tip_alert', { landscape: { x: 0, y: 0, w: 1, h: 0.4 }, settings: { style: 'banner' } })]));
     painter.publish({ type: 'tip', amount: 1000, user: { displayName: 'Ann' } });
-    painter.publish({ type: 'tip', amount: 25000, user: { displayName: 'Bo' } });
-    const names = (at: number) => {
-      const frame = fakeContext();
-      painter.paint(frame.ctx, 1280, 720, at);
-      return { heart: frame.texts.some((t) => t.includes('Love Heart')), bouquet: frame.texts.some((t) => t.includes('Bouquet of Flowers')), clips: frame.clips };
-    };
-    // The alert's own box is still the only widget clip: the gift is drawn outside it.
-    expect(names(now + 10).clips[0]).toEqual([960, 360, 320, 360]);
-    expect(names(now + 1000)).toMatchObject({ heart: true, bouquet: false });
-    // The second waits its turn, then starts from its own beginning.
-    const turn = now + celebrationLife(tierFromAmount(1000));
-    expect(names(turn + 1000)).toMatchObject({ heart: false, bouquet: true });
-    expect(names(turn + celebrationLife(tierFromAmount(25000)) + 10)).toMatchObject({ heart: false, bouquet: false });
+    const frame = fakeContext();
+    painter.paint(frame.ctx, 1280, 720, now);
+    expect(frame.drawn()).toContain('Ann');
   });
 
   it('stops drawing once disposed', () => {

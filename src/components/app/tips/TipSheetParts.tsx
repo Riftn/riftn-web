@@ -248,7 +248,7 @@ export function TipAmountShown({ value, unit, note, warn }: { value: ReactNode; 
   );
 }
 
-/** One gift, whole and on a clear background, with what it costs over its foot. */
+/** One gift, whole and on a clear background, with what it costs under it. */
 export function TipGiftPicture({ tierKey, amount, coin, size = 'tile', className }: {
   tierKey: string;
   amount: ReactNode;
@@ -259,25 +259,23 @@ export function TipGiftPicture({ tierKey, amount, coin, size = 'tile', className
 }) {
   const large = size === 'large';
   return (
-    <span className={cn('relative block aspect-square', className)}>
-      <img src={giftArt(tierKey)} alt="" draggable={false} className="h-full w-full object-contain" />
+    <span className={cn('flex flex-col items-center', className)}>
+      <img src={giftArt(tierKey)} alt="" draggable={false} className="aspect-square w-full object-contain" />
       <span
         data-gift-cost
-        data-keep-dark
-        /* White on its own dark chip in every theme, so the light ones must not turn it to ink. */
         className={cn(
-          'absolute bottom-0 left-1/2 flex w-max -translate-x-1/2 items-center whitespace-nowrap rounded-lg bg-[#141416]/90 font-bold tabular-nums ![color:#fff] ring-1 ring-inset ring-white/20',
-          large ? 'h-10 gap-2 pl-2.5 pr-3 text-[22px]' : 'h-[26px] gap-1 pl-1.5 pr-2 text-sm',
+          'flex max-w-full items-center whitespace-nowrap font-bold tabular-nums text-white',
+          large ? 'mt-2 gap-2 text-[22px] leading-7' : 'mt-1 gap-1 text-sm leading-5',
         )}
       >
-        <img src={coin} alt="" draggable={false} className={large ? 'h-7 w-7' : 'h-[18px] w-[18px]'} />
+        <img src={coin} alt="" draggable={false} className={cn('shrink-0', large ? 'h-6 w-6' : 'h-4 w-4')} />
         {amount}
       </span>
     </span>
   );
 }
 
-/** The gifts, each shown whole with its cost on it. Tapping one is the pick. */
+/** The gifts, each shown whole with its cost under it. Tapping one is the pick. */
 export function TipGiftGrid({ tiers, selected, onPick, nameOf, priceOf, coin, label }: {
   tiers: readonly GiftTier[];
   selected: number | null;
@@ -292,11 +290,13 @@ export function TipGiftGrid({ tiers, selected, onPick, nameOf, priceOf, coin, la
     <TipPages count={tiers.length} mark={{ 'data-tip-gifts': true }} label={label}>
       {(place) => tiers.map((tier, i) => {
         const on = selected === tier.min;
+        const price = priceOf ? priceOf(tier) : formatCount(tier.min);
         return (
           <button
             key={tier.key}
             type="button"
             data-gift-tier={tier.key}
+            aria-label={`${nameOf(tier)}, ${price}`}
             aria-pressed={on}
             onClick={() => onPick(tier)}
             style={place(i)}
@@ -305,8 +305,7 @@ export function TipGiftGrid({ tiers, selected, onPick, nameOf, priceOf, coin, la
               on ? 'bg-white/[0.12]' : '[@media(hover:hover)]:hover:bg-white/[0.06]',
             )}
           >
-            <TipGiftPicture tierKey={tier.key} amount={priceOf ? priceOf(tier) : formatCount(tier.min)} coin={coin} />
-            <span className="-mx-1 mt-1.5 line-clamp-2 text-balance text-xs font-semibold leading-4 text-white">{nameOf(tier)}</span>
+            <TipGiftPicture tierKey={tier.key} amount={price} coin={coin} />
           </button>
         );
       })}

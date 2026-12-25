@@ -78,7 +78,12 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
         float solid = strands ? clamp((known - .35) / max(fwidth(known), .08) + .5, 0., 1.) : 1.; if (solid < .05) discard;
         float skin = body ? known : strands ? 0. : smoothstep(.06, .2, seen.r - seen.b * .72) * smoothstep(.12, .3, seen.r);
         vec3 c = body ? mix(turned(seen.rgb, vDye.w) * vDye.rgb, seen.rgb, known) : seen.rgb;
+        // White cloth is never quite white.
+        c *= 1. - .42 * smoothstep(.35, 1., dot(c, vec3(.3, .6, .1)));
         vec3 n = normalize(vFacing), v = normalize(cameraPosition - vAt); if (!gl_FrontFacing && !strands) n = -n;
+        ${few ? '' : `// Up close the folds painted on the cloth catch the light too.
+        float fold = dot(texture(wear, vUv, 1.6).rgb, vec3(.35, .5, .15)), close = smoothstep(9., 2.5, distance(cameraPosition, vAt)) * (strands ? .5 : mix(1., .3, skin)); vec3 px = dFdx(vAt), py = dFdy(vAt), r1 = cross(py, n), r2 = cross(n, px); float det = dot(px, r1);
+        vec3 slope = sign(det) * (dFdx(fold) * r1 + dFdy(fold) * r2); n = normalize(abs(det) * n - slope * .02 * close);`}
         float open = mix(.25, 1., vOpen) * mix(.55, 1., smoothstep(0., .9, vHigh)), up = n.y * .5 + .5;
         // Evening sky from above, warm stone from below.
         vec3 light = mix(vec3(.13, .1, .1) + vWarm * .13 + vHolo * .12, vec3(.17, .21, .36), up) * open;

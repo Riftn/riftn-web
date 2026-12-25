@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { birds, drifting } from './birds';
+import { lanterns } from './lanterns';
 import { bursts } from './bursts';
 import { MIRROR } from './crowd';
 import { open, picture, pile, unpacker, unzip, type Count } from './files';
@@ -53,6 +54,10 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
         float soft = 9. * smoothstep(.34, .1, max(c.r, c.g)) + .8, spin = h(gl_FragCoord.xy * .0137) * 1.571; vec3 sum = c;
         for (int i = 0; i < 8; i++) { float a = spin + float(i) * .7854, r = i % 2 == 0 ? soft : soft * .5; sum += textureLod(sky, uv + vec2(cos(a) / 4096., sin(a) / 1024.) * r, 0.).rgb; }
         c = sum / 9. + (h(gl_FragCoord.xy * .0071 + 3.) - .5) / 200.; c *= c * 2.;
+        // More trees behind the ones that are really there, so no bright sky shows between their trunks.
+        float round_ = atan(d.x, -d.z), hills = .034 + .009 * sin(round_ * 7. + 1.) + .006 * sin(round_ * 17.), tops = abs(sin(round_ * 61.)) * .006 + abs(sin(round_ * 143. + 2.)) * .003;
+        float near_ = smoothstep(.0016, -.0016, up - hills - tops), far_ = smoothstep(.002, -.002, up - hills * 1.35 - tops * .7);
+        c = mix(c, vec3(.035, .036, .06), far_ * .85); c = mix(c, vec3(.012, .016, .026), near_);
         // The first stars, high up where the cloud is thin.
         vec2 g = vec2(uv.x * 900. * cos(up * 1.5708), up * 260.), cell = floor(g), f = fract(g) - .5; float s = h(cell); float star = step(.985, s) * smoothstep(.16, .0, length(f - (vec2(h(cell + 3.), h(cell + 7.)) - .5) * .6)) * smoothstep(.22, .6, up) * (.6 + .4 * sin(time * 2. + s * 900.));
         gl_FragColor = vec4(mix(vec3(${HAZE.toArray().join(',')}), c * .98, smoothstep(-.02, .03, up)) + star * vec3(.55, .6, .8), 1.);
@@ -105,6 +110,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   const bulbs = strings(plan.lamps, rise, shared.time); bulbs.forEach(each => scene.add(twice(each)));
   scene.add(twice(flags(shared.time, plan.hall + 12.4)));
   const flights = birds(scene, corners, light, { fine, hall: plan.hall }); scene.add(drifting(shared.time, fine ? 90 : 45));
+  scene.add(twice(lanterns(shared.time, halo.uniforms.high, fine ? 150 : 90)));
   const cheers = bursts(scene, shared.time, halo.uniforms.high);
   // Fireflies over the grass, and dust that catches the lamps.
   const sparks = new Float32Array((fine ? 260 : 110) * 4); for (let i = 0; i < sparks.length; i += 4) { const a = Math.random() * 6.283, far = i % 12 ? 1.05 + Math.random() * 0.4 : Math.sqrt(Math.random()); sparks.set([Math.sin(a) * ground.rx * far, 0.4 + Math.random() * 3, ground.z + Math.cos(a) * ground.rz * far, Math.random() * 100], i); }
@@ -175,8 +181,8 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
       for (const stage of stages) {
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));
         const { open: free, corner, board } = stage;
-        board.position.set(corner.x, T.MathUtils.lerp(7.9, 4.5 + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
-        board.material.opacity = 1 - 0.85 * free * T.MathUtils.smoothstep(Math.hypot(eye.x - corner.x, eye.z - corner.z), 16, 34);
+        board.position.set(corner.x, T.MathUtils.lerp(7.9, 5.5 + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
+        board.material.opacity = T.MathUtils.smoothstep(eye.distanceTo(board.position), 4, 9) * (1 - 0.85 * free * T.MathUtils.smoothstep(Math.hypot(eye.x - corner.x, eye.z - corner.z), 16, 34));
         stage.lamp.w = T.MathUtils.lerp(1, 0.16, free); stage.holo.tick(time, dt, pixels, free);
       }
     },

@@ -106,14 +106,19 @@ describe('the tip sheet, a step at a time', () => {
     expect(document.querySelector('[data-tip-back]')).toBeNull();
   });
 
-  it('shows every gift whole with its cost and coin on it, on this step and the next', () => {
+  it('shows every gift whole with its cost and coin under it, on this step and the next', () => {
     render(<Sheet gifts />);
     const tile = document.querySelector('[data-gift-tier="chocolate"]')!;
+    // No name is written under a gift: the picture says what it is. A screen reader still hears it.
+    expect(tile.textContent).toBe('10K');
+    expect(tile.getAttribute('aria-label')).toBe('Box of Chocolate, 10K');
     expect(tile.querySelector('img')!.getAttribute('src')).toBe('/gift-show/clear/chocolate.webp');
     expect(tile.querySelector('[data-gift-cost]')!.textContent).toBe('10K');
     expect(tile.querySelector('[data-gift-cost] img')).toBeTruthy();
     tap('[data-gift-tier="chocolate"]');
     expect(document.querySelector('[data-tip-picked] [data-gift-cost]')!.textContent).toBe('10,000');
+    expect(document.querySelector('[data-tip-picked]')!.textContent).toBe('10,000');
+    expect(document.querySelector('[data-tip-picked]')!.getAttribute('aria-label')).toBe('Box of Chocolate');
   });
 
   it('has a clear picture for every gift', () => {

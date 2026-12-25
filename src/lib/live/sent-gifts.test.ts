@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { addedToReplay } from '@/lib/live-overlay/layout';
 import { hidesTipMessage, playsGift, showsPaidTipsOnly } from '@/lib/live-overlay/built-in';
 import { noteSentGift, openLiveVideoStage, openSentGiftStage, playSentGift, sentFromHere, sentGiftStageWanted, watchSentGiftStage } from './sent-gifts';
 
@@ -132,5 +133,21 @@ describe('whether a tip plays its full gift', () => {
     expect(showsPaidTipsOnly(overlay({ confirmedOnly: true }))).toBe(true);
     expect(hidesTipMessage(overlay({ showMessage: false }))).toBe(true);
     expect(hidesTipMessage(undefined)).toBe(false);
+  });
+});
+
+describe('what a replay adds over a recording', () => {
+  const after = Date.UTC(2026, 11, 27);
+  const before = Date.UTC(2026, 11, 20);
+  it('adds the full gift the video no longer carries, and nothing it does', () => {
+    expect(addedToReplay({ renderIn: 'video' }, { kind: 'tip_alert' }, after)).toBe(true);
+    expect(addedToReplay({ renderIn: 'video' }, { kind: 'tip_alert', settings: { style: 'banner' } }, after)).toBe(false);
+    expect(addedToReplay({ renderIn: 'video' }, { kind: 'goal_bar' }, after)).toBe(false);
+  });
+  it('leaves an older recording alone: the gift is already in its picture', () => {
+    expect(addedToReplay({ renderIn: 'video' }, { kind: 'tip_alert' }, before)).toBe(false);
+  });
+  it('adds everything when the video carries nothing', () => {
+    expect(addedToReplay({ renderIn: 'app' }, { kind: 'goal_bar' }, before)).toBe(true);
   });
 });

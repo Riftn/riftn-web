@@ -24,11 +24,11 @@ const stats = { totalTips: 0, followers: 0 };
 const corner = { x: 0.75, y: 0.5, w: 0.25, h: 0.5 };
 const tip = (amount: number) => ({ type: 'tip' as const, amount, selectedTier: tierFromAmount(amount).name, user: { address: '0xaa', displayName: 'Ann' } });
 
-function mount(rect?: typeof corner, settings: Record<string, unknown> = {}) {
+function mount(rect?: typeof corner, settings: Record<string, unknown> = {}, inVideo = false) {
   const bus = createOverlayEventBus();
   const view = render(
     <OverlayEventContext.Provider value={bus}>
-      <OverlayWidgetView kind="tip_alert" settings={settings} streamId="s" stats={stats} initialViewers={0} rect={rect} />
+      <OverlayWidgetView kind="tip_alert" settings={settings} streamId="s" stats={stats} initialViewers={0} rect={rect} inVideo={inVideo} />
     </OverlayEventContext.Provider>,
   );
   return { bus, ...view };
@@ -60,5 +60,21 @@ describe('gift alert in a creator overlay', () => {
     expect(container.querySelector('[data-ow-gift-stage]')).toBeNull();
     expect(container.querySelectorAll('[data-show="whole"]').length).toBe(0);
     expect(container.querySelectorAll('[data-show="box"]').length).toBe(1);
+  });
+
+  // The bug: viewers' players play the gift, then the video caught up and played it again.
+  it('plays no real gift in the video, and still shows a test alert there', () => {
+    const { bus } = mount(corner, {}, true);
+    const amounts = () => shows.flatMap((p) => (p.items as Array<{ amount: number }>).map((i) => i.amount));
+    act(() => { bus.publish(tip(25000)); bus.publish(tip(100)); });
+    expect(amounts()).toEqual([]);
+    act(() => { bus.publish({ ...tip(25000), test: true }); });
+    expect(amounts()).toContain(25000);
+  });
+
+  it('still puts a banner in the video for a creator who picked it', () => {
+    const { bus, container } = mount(corner, { style: 'banner' }, true);
+    act(() => { bus.publish(tip(25000)); });
+    expect(container.querySelector('[data-ow-card]')?.textContent).toContain('Ann');
   });
 });
