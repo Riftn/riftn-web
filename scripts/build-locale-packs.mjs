@@ -57,16 +57,17 @@ function writePacks(source, client, expectedVersion, sourcePolicyText = policyTe
 }
 
 // The server answers 503 for a few seconds when it is busy. Asking again at once
-// lost the whole build, so each try waits longer: 3, 6, 12 and 24 seconds.
+// lost the whole build, so each try waits longer:
+// 3, 6, 12, 24, 48 and 60 seconds.
 async function fetchText(url, headers = {}) {
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 0; attempt < 7; attempt++) {
     try {
       const response = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
       if (!response.ok) throw new Error(`Language source HTTP ${response.status}`);
       return (await response.text()).replace(/\r\n/g, '\n');
     } catch (error) {
-      if (attempt === 4) throw error;
-      await new Promise(done => setTimeout(done, 3000 * 2 ** attempt));
+      if (attempt === 6) throw error;
+      await new Promise(done => setTimeout(done, Math.min(60_000, 3000 * 2 ** attempt)));
     }
   }
 }

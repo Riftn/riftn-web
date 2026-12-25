@@ -14,6 +14,7 @@ import { COMIC_WIDTH, comicFoil, comicRatio } from '@/lib/comic-look';
 import { FEED_VIDEO_MIN_ASPECT, readFeedVideoShape } from '@/lib/feed-video-shape';
 import { isHiddenCreatorName } from '@/lib/hidden-creators';
 import { homePostVisible } from '@/lib/home-post-visibility';
+import { compactPreview, linkCard, type LinkCard } from '@/lib/link-card';
 import { displayPostTitle } from '@/lib/post-caption';
 import { storedPostAspect } from '@/lib/video-aspect';
 
@@ -46,9 +47,13 @@ export interface FirstPostCard {
   };
   /** The top card of a comic: its strip of foil, and what stands above and under the page. */
   comic?: { foil: string; face: string; name: string; pages: number; caption: string };
+  /** Someone passed it on: Home says who in a line above the card (FeedRepostedLine). */
+  reposted: boolean;
   title: string;
-  /** Null when the app draws more than plain words here (link cards, coin cards). */
+  /** Null when the app draws something else than these words here (coin cards, our own links). */
   body: string | null;
+  /** The card of the first link in it, once the edge knows what that says. */
+  link?: LinkCard;
   /** Where the real card ends is not known: it hides its media, or has a quoted post, an article or a link card in it. */
   openEnd: boolean;
 }
@@ -60,13 +65,26 @@ function isPlain(row: FeedRow): boolean {
     || row.spoilerText || row.isHidden || (row.visibility && row.visibility !== 'public'));
 }
 
-/** The words the way the app shows them: smileys as emoji, no marks around links and bold. */
-function readable(words: string): string {
-  return replaceEmoticons(words.replace(/<([^\s<>]+\.[^\s<>]+)>/g, '$1').replace(/\*\*(\S(?:.*?\S)?)\*\*/g, '$1'));
+/** Stands for a link in the words: the app shows a small sign there (PostLinkGlyph). */
+export const LINK_SIGN = '\ue000';
+const LINK = /(^|[\s([<"'*])(https?:\/\/[^\s<>\u0080-\uffff]+)(>?)/gi;
+
+/** A sign for each link, but for the ones the writer gave a name or put between <>. */
+function withLinkSigns(words: string): string {
+  return words.replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s()]+\)/g, '$1').replace(LINK, (all, before: string, link: string, after: string) =>
+    (after && before === '<' ? all : before + LINK_SIGN + /[.,:;?!)*]*$/.exec(link)![0] + after));
 }
 
-/** `whole` is for the post's own page, which shows all of its words, links included. */
-export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null {
+/** The words the way the app shows them: signs for links, smileys as emoji, no marks around bold. */
+function readable(words: string): string {
+  return replaceEmoticons(withLinkSigns(words).replace(/<([^\s<>]+\.[^\s<>]+)>/g, '$1').replace(/\*\*(\S(?:.*?\S)?)\*\*/g, '$1'));
+}
+
+/** What the edge found behind the links of the first posts (firstLinks in CLOUDFLARE_WORKER_SEO.js). */
+export type FirstLinks = Record<string, Partial<LinkCard>>;
+
+/** `whole` is for the post's own page, which shows all of its words. */
+export function firstPostCard(row: FeedRow, whole = false, links: FirstLinks = {}): FirstPostCard | null {
   // The first videos were posted before posts had a kind: their file is what marks them (isReelVideo).
   const type = row.postType || (row.videoUrl || row.videoExt ? 'video' : undefined);
   const kind = type === 'feed-images' ? 'image' : type === 'feed-simple' ? 'text' : type === 'video' || type === 'live' ? 'video' : null;
@@ -78,6 +96,7 @@ export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null
     name: row.minterUser?.displayName || row.minterDisplayName || row.minterUsername || row.mintername || '',
     handle: row.minterUsername || row.mintername || '',
     avatar: path ? buildAvatarUrl(row.minter, path) : undefined,
+    reposted: !whole && (row.totalReposts || row.reposts || 0) + (row.quotes || 0) > 0,
     title: '',
     body: null,
     openEnd: true,
@@ -116,10 +135,16 @@ export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null
 
   const words = String(row.description || '').replace(/\[soundtrack:[^\]]*\]/g, '').replace(/\r\n/g, '\n').trim();
   card.title = displayPostTitle(row.name, words);
-  if (!row.articleBody && (whole || !/https?:|riftn\.com|dehub\.io|\$[a-z]|0x[\da-f]{8}/i.test(card.title + ' ' + words))) card.body = readable(words);
+  if (!row.articleBody && (whole || !/riftn\.com|dehub\.io|\$[a-z]|0x[\da-f]{8}/i.test(card.title + ' ' + words))) card.body = readable(words);
   else card.title = '';
   card.title = readable(card.title);
-  card.openEnd = card.body === null || !!row.isQuotePost || (kind !== 'text' && !card.media);
+  // A link between <> is read in full, and has its card all the same.
+  const linked = card.body !== null && /(?:^|[\s<>])[("'[]*https?:\/\//i.test(words);
+  if (linked && kind === 'text' && !row.isQuotePost && document.documentElement.dataset.theme !== 'glass') {
+    const url = Object.keys(links).find(link => words.includes(link) && !row.hiddenLinkPreviews?.includes(link));
+    if (url) card.link = linkCard(url, links[url]);
+  }
+  card.openEnd = card.body === null || !!row.isQuotePost || (linked && !card.link) || (kind !== 'text' && !card.media);
   return card;
 }
 
@@ -129,7 +154,7 @@ export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null
  * (spaceHomeAuthors). It stops at a post it cannot draw, and after one
  * whose end it does not know: the next post would land in the wrong place.
  */
-export function firstPostCards(rows: FeedRow[], hidden: string[], boosted: FeedRow | null | undefined, count: number): FirstPostCard[] {
+export function firstPostCards(rows: FeedRow[], hidden: string[], boosted: FeedRow | null | undefined, count: number, links?: FirstLinks): FirstPostCard[] {
   const seen = (row: FeedRow) => homePostVisible(row, false) && !hidden.includes(String(row.minter).toLowerCase())
     && !hidden.includes(String(row.tokenId)) && !BLOCKED_POST_IDS.includes(row.tokenId) && !isHiddenCreatorName(row.minterDisplayName, row.minterUsername)
     && !(row.postType === 'live' && !row.stream?.startedAt);
@@ -145,7 +170,7 @@ export function firstPostCards(rows: FeedRow[], hidden: string[], boosted: FeedR
   if (boosted && seen(boosted)) picked.unshift(boosted);
   const cards: FirstPostCard[] = [];
   for (const row of picked.slice(0, count)) {
-    const card = firstPostCard(row);
+    const card = firstPostCard(row, false, links);
     if (!card) break;
     cards.push(card);
     if (card.openEnd) break;

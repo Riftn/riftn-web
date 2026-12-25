@@ -8,7 +8,9 @@ import type { Look, Pose } from './wire';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { FROM, haze, nowhere, thin, type Lights } from './light';
 import { many, WHICH, type Shapes } from './many';
-import { glows, phones, pose, raise } from './phones';
+import { raise, sip } from './arms';
+import { cups } from './cups';
+import { glows, phones, pose } from './phones';
 import { wave, type Speaking } from './voice';
 
 /**
@@ -22,7 +24,7 @@ import { wave, type Speaking } from './voice';
  * far.webp in there everyone from the front and the back for the far levels.
  * tools/square-people makes both.
  */
-type Move = 'stand' | 'listen' | 'ease' | 'fold' | 'hips' | 'talk' | 'sit' | 'lean' | 'phone' | 'film' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run';
+type Move = 'stand' | 'listen' | 'ease' | 'fold' | 'hips' | 'talk' | 'sit' | 'lean' | 'phone' | 'film' | 'cup' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run';
 /** Where a move starts, how many poses it has, how many a second, and how fast it travels. */
 type Span = [from: number, count: number, rate: number, speed: number];
 type Shaped = { points: [number, number, number]; levels: [number, number, number][] };
@@ -47,8 +49,8 @@ type Someone = {
   drawn: number; litX: number; litZ: number; dark: number;
   /** The corner that lights them, and where their head is turned: round, up, and how much. */
   host: number; round: number; up: number; heads: number; toRound: number; toUp: number; toHeads: number;
-  /** Which hat they have on, or -1. */
-  hat: number;
+  /** Which hat they have on, or -1, and whether they brought something hot to drink. */
+  hat: number; cup: boolean;
   /** Nothing about them changes for now, except the move they are in. */
   still: boolean;
 };
@@ -60,7 +62,7 @@ const MOST = 1024, CELLS = 12, EASE = 0.28, SETTLE = 0.8;
 const REST: [Move, number][] = [['stand', 0.2], ['listen', 0.4], ['ease', 0.56], ['fold', 0.68], ['hips', 0.77]];
 const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
 /** What keeps a head where the recorded move puts it. */
-const AWAY: Move[] = ['phone', 'film', 'dance', 'laugh', 'jump'];
+const AWAY: Move[] = ['phone', 'film', 'cup', 'dance', 'laugh', 'jump'];
 /** How high a giant's face is, next to where their light comes from. */
 const FACE = 1.5;
 /** What only the reflections look at. */
@@ -233,12 +235,13 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   const { head: pack, part } = open<Pack>(data);
 
   // Joint by joint in the file, pose by pose on the graphics card.
-  const lines = pack.rows + pack.spans.reduce((sum, { stand }) => sum + stand[1], 0);
+  const lines = pack.rows + pack.spans.reduce((sum, { stand }) => sum + stand[1] * 2, 0);
   const told = new Int16Array(pack.rows * pack.joints * 8), poses = new Float32Array(lines * pack.joints * 8), half = new Uint16Array(poses.length);
   reader.decodeVertexBuffer(new Uint8Array(told.buffer), pack.rows * pack.joints, 16, part(pack.moves));
   for (let j = 0; j < pack.joints; j++) for (let r = 0; r < pack.rows; r++) for (let k = 0; k < 8; k++) poses[(r * pack.joints + j) * 8 + k] = told[(j * pack.rows + r) * 8 + k] / 32760 * (k < 4 ? 1 : pack.wide / pack.tall);
   await breath();
-  pack.spans.forEach((spans, sex) => { spans.film = raise(poses, pack.joints, pack.tall, sex as 0 | 1, spans.stand, spans.phone, pack.rows + (sex ? pack.spans[0].stand[1] : 0)); });
+  let line = pack.rows;
+  pack.spans.forEach((spans, sex) => { for (const [move, make] of [['film', raise], ['cup', sip]] as const) { spans[move] = make(poses, pack.joints, pack.tall, sex as 0 | 1, spans.stand, spans.phone, line); line += spans.stand[1]; } });
   for (let i = 0; i < half.length; i++) half[i] = T.DataUtils.toHalfFloat(poses[i]);
   const moves = new T.DataTexture(half, pack.joints * 2, lines, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
 
@@ -290,6 +293,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     }
   };
   const screens = phones(scene, shared, 256); screens.mesh.layers.enable(MIRROR);
+  const drinks = cups(scene, shared, 128);
   const warm = winter ? wraps(scene, shared, 256) : null;
 
   // The dark patch right under someone's feet, whatever the light.
@@ -314,6 +318,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     cells[(someone.row * CELLS + 10) * 4 + 2] = winter && coated(someone.body, hash(seed + 10)) ? dyed(hash(seed + 11)) : 0;
     // Two in five wear a hat, and half of those the red one while the fir is up.
     someone.hat = !caps?.fits[someone.body] || hash(seed + 7) > 0.42 ? -1 : festive && hash(seed + 8) < 0.5 ? 2 : hash(seed + 9) < 0.6 ? 1 : 0;
+    someone.cup = someone.body !== HOODED[0] && hash(seed + 12) < (winter ? 0.16 : 0.07);
   };
   // Two people can be told to stand on the same stone. A coarse grid finds who is that close, and each takes half a step back.
   const WIDE = 0.52, TILE = 0.6, TILES = 160, first = new Int16Array(TILES * TILES), after = new Int16Array(MOST), close: (Someone | undefined)[] = Array(MOST);
@@ -373,7 +378,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     someone.face += left * (1 - Math.exp(-(idle ? 1.5 + someone.roll * 3 : 11) * dt));
 
     const spans = pack.spans[bodies[someone.body].sex], mood = hash(Math.floor(clock / 23 + someone.roll * 9) * 7919 + someone.row) * (mine ? 0.76 : 1);
-    const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (someone.seat && away < 0.2 ? mood < 0.6 ? 'sit' : 'lean' : REST.find(([, upTo]) => mood < upTo)?.[0] ?? (mood < 0.92 ? (someone.watching || look ? 'film' : 'listen') : 'phone'));
+    const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (someone.seat && away < 0.2 ? mood < 0.6 ? 'sit' : 'lean' : someone.cup ? 'cup' : REST.find(([, upTo]) => mood < upTo)?.[0] ?? (mood < 0.92 ? (someone.watching || look ? 'film' : 'listen') : 'phone'));
     if (moving) someone.act = null;
     if (next !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.now = next; someone.at = next === someone.act ? 0 : next === 'walk' || next === 'run' ? 0 : someone.roll * 40; someone.ease = 0; }
     someone.pace = moving ? Math.max(0.7, someone.speed / spans[next][3] / someone.size) : 0.92 + someone.roll * 0.16;
@@ -404,7 +409,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       const someone: Someone = {
         row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, now: 'stand', at: roll * 60, pace: 1, was: 'stand', wasAt: 0, ease: 1,
         act: null, until: 0, roll, size: 0.93 + hash(n + 5) * 0.13, hidden: false, watching: false, asideX: 0, asideZ: 0, seat, toward: 0, heed: 0,
-        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0, hat: -1, still: false,
+        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0, hat: -1, cup: false, still: false,
       };
       people.set(n, someone); dress(someone, n, look);
     },
@@ -456,7 +461,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     step(clock: number, dt: number, eye: T.PerspectiveCamera, me: number) {
       eye.updateMatrixWorld(); camera.setFromMatrixPosition(eye.matrixWorld);
       frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
-      now = shared.time.value = clock; turn++; shade.count = 0; screens.clear(); warm?.clear();
+      now = shared.time.value = clock; turn++; shade.count = 0; screens.clear(); drinks.clear(); warm?.clear();
       if (Math.max(light.flash.value.r, light.flash.value.g, light.flash.value.b) > 0.02) burst = clock;
       const festive = clock - burst < 5;
       spread(dt, me);
@@ -495,11 +500,12 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
         if (seen) { const level = n === me || far < reach[0] ? 0 : far < reach[1] ? 1 : far < reach[2] ? 2 : 3; show((level < 2 ? 0 : FAR - 2) + someone.body * 2 + level, someone.row); }
         if (far < shadows) show(FLAT + someone.body, someone.row);
         if (seen && far < 45 && (someone.now === 'film' || someone.now === 'phone')) screens.show(someone.row, sex, someone.now === 'film', smooth);
+        if (seen && far < 40 && someone.now === 'cup') drinks.show(someone.row, smooth);
         if (seen) warm?.show(someone.row, far, !HOODED.includes(someone.body));
         if (seen && someone.hat >= 0 && far < reach[2]) show(LOTS + someone.body * HATS + someone.hat, someone.row);
         if (seen) { const i = shade.count++ * 16; patches[i + 12] = x; patches[i + 13] = 0.012 + high; patches[i + 14] = z; }
       }
-      enlist(); rows.needsUpdate = true; screens.done(); warm?.done();
+      enlist(); rows.needsUpdate = true; screens.done(); drinks.done(); warm?.done();
       shade.instanceMatrix.clearUpdateRanges(); shade.instanceMatrix.addUpdateRange(0, shade.count * 16); shade.instanceMatrix.needsUpdate = true;
     },
     dispose() { for (const texture of [moves, wear, distant, rows]) texture.dispose(); },

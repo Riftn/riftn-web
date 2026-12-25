@@ -8103,15 +8103,59 @@ async function publicAnswer(path) {
 }
 
 /** Home's posts, and the boosted post that stands on top of them. */
-async function homeAnswers() {
+async function homeAnswers(ctx) {
   const [feed, boosts] = await Promise.all([publicAnswer(HOME_FEED_PATH), publicAnswer(HOME_BOOSTS_PATH).catch(() => undefined)]);
   if (!feed) return undefined;
   const top = Array.isArray(boosts?.result) && boosts.result.find((boost) => !(Date.parse(boost.endsAt) <= Date.now()));
+  const boosted = top && await answerOf(`nft_info/${top.tokenId}`).catch(() => undefined);
+  const rows = Array.isArray(feed.result) ? feed.result.slice(0, 3) : [];
   return {
     [HOME_FEED_PATH]: feed,
     ...(boosts && { [HOME_BOOSTS_PATH]: boosts }),
-    ...(top && await answerOf(`nft_info/${top.tokenId}`).catch(() => undefined)),
+    ...boosted,
+    ...await firstLinks(ctx, [...Object.values(boosted || {}).map((post) => post.result || post), ...rows]),
   };
+}
+
+/** Sites whose links get a card of their own in the app, made from more than the page's own tags. */
+const OWN_CARD_HOSTS = /(?:^|\.)(?:riftn\.com|dehub\.io|x\.com|twitter\.com|youtube\.com|youtu\.be|spotify\.com|spotify\.link|polymarket\.com|kalshi\.com|snapshot\.org|snapshot\.box|defillama\.com|audius\.co|ens\.domains|ipfs\.io|dweb\.link)$|\.eth$/;
+const FIRST_LINK_FRESH_SECONDS = 6 * 3600;
+const FIRST_LINK_KEEP_SECONDS = 24 * 3600;
+
+/** The link whose card stands under a post's words, picked as the app does (extractShareUrls). */
+export function firstLinkOf(post) {
+  if (!post || post.postType !== 'feed-simple' || post.articleBody || post.isQuotePost) return undefined;
+  for (const token of String(post.description || '').split(/[\s<>]+/)) {
+    const link = token.replace(/^[("'\[]+/, '').replace(/[.,;:!?)}\]"']+$/, '');
+    if (!/^https?:\/\/(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#][^\s<>\u0080-\uffff]*)?$/i.test(link) || link.includes('@')) continue;
+    if (Array.isArray(post.hiddenLinkPreviews) && post.hiddenLinkPreviews.includes(link)) continue;
+    return OWN_CARD_HOSTS.test(new URL(link).hostname) ? undefined : link;
+  }
+  return undefined;
+}
+
+async function linkFound(link) {
+  const answer = await fetch(`${SUPABASE_FN_BASE}/fetch-link-preview`, {
+    method: 'POST', body: JSON.stringify({ url: link }), signal: AbortSignal.timeout(12000),
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+  });
+  if (!answer.ok) return undefined;
+  const { title, description, image, siteName, error } = await answer.json();
+  return error ? undefined : { title, description, image, siteName };
+}
+
+/**
+ * What the links of the first posts are about, so their cards stand there from
+ * the start instead of pushing the posts below them down. Never waited for: a
+ * link nobody asked about yet is there for the next visitor.
+ */
+async function firstLinks(ctx, posts) {
+  const links = [...new Set(posts.map(firstLinkOf).filter(Boolean))];
+  const found = await Promise.all(links.map((link) => edgeHeldRead(ctx, `link:${link}`, () => linkFound(link), {
+    freshSeconds: FIRST_LINK_FRESH_SECONDS, keepSeconds: FIRST_LINK_KEEP_SECONDS, waitMs: 1,
+  })));
+  const known = links.flatMap((link, i) => (found[i] ? [[link, found[i]]] : []));
+  return known.length ? { links: Object.fromEntries(known) } : {};
 }
 
 async function answerOf(path, read = publicAnswer(path)) {
@@ -8135,7 +8179,7 @@ export async function firstAnswers(ctx, name, paths, load) {
   const put = (answers) => `__firstAnswers(${jsonLdScript(answers || {})},${held ? 0 : Date.now() - from})`;
   return {
     head: `<script>(function(w,a,r){w.__firstAnswer=function(p){try{var s=w.localStorage;return s.getItem("dehub_token")||s.getItem("dhb_kids_mode")==="1"?null:a[p]||null}catch(e){return null}};`
-      + `w.__firstAnswers=function(v,ms){if(ms)w.__firstAnswerWait=ms;for(var p in v)r[p]?r[p](v[p]):a[p]=Promise.resolve(v[p]);for(p in r)r[p](null)};`
+      + `w.__firstAnswers=function(v,ms){if(ms)w.__firstAnswerWait=ms;if(v.links)w.__firstLinks=v.links;for(var p in v)r[p]?r[p](v[p]):a[p]=Promise.resolve(v[p]);for(p in r)r[p](null)};`
       + `${jsonLdScript(paths)}.forEach(function(p){a[p]=new Promise(function(f){r[p]=f})});`
       + `document.addEventListener("DOMContentLoaded",function(){w.__firstAnswers({})})})(window,{},{});${held ? put(held) : ''}</script>`,
     tail: held ? null : Promise.race([
@@ -8145,7 +8189,11 @@ export async function firstAnswers(ctx, name, paths, load) {
   };
 }
 
-const postAnswers = (ctx, id) => firstAnswers(ctx, `post:${id}`, [`nft_info/${id}`], () => answerOf(`nft_info/${id}`));
+const postAnswers = (ctx, id) => firstAnswers(ctx, `post:${id}`, [`nft_info/${id}`], async () => {
+  const answers = await answerOf(`nft_info/${id}`);
+  const post = answers?.[`nft_info/${id}`];
+  return post && { ...answers, ...await firstLinks(ctx, [post.result || post]) };
+});
 
 /** `shell`, with its first answers in it. */
 export async function withFirstAnswers(ctx, shell, first) {
@@ -9765,7 +9813,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     let first;
     if (!forceApp && request.method === 'GET' && request.headers.get('Accept')?.includes('text/html')) {
       const numbered = pathname.match(/^\/(?:app\/)?(?:post|video|posts)\/([1-9]\d{0,14})\/?$/);
-      if (pathname === '/') first = firstAnswers(ctx, 'home', [HOME_FEED_PATH, HOME_BOOSTS_PATH], homeAnswers);
+      if (pathname === '/') first = firstAnswers(ctx, 'home', [HOME_FEED_PATH, HOME_BOOSTS_PATH], () => homeAnswers(ctx));
       else if (numbered) first = postAnswers(ctx, numbered[1]);
       // Both checks are held at the edge (see edgeHeldRead): asked fresh on
       // every visit, they put a round trip to the API in front of every

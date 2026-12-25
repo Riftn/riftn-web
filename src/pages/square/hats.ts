@@ -35,7 +35,7 @@ function measured(shape: T.BufferGeometry, from: number, to: number, tall: numbe
 }
 
 /** One hat on one head. `part`: 0 the brim, 1 the hat, 2 the bobble, and three more for the red one. */
-function hat({ middle, reach }: ReturnType<typeof measured>, kind: number) {
+function hat({ middle, reach }: ReturnType<typeof measured>, kind: number, side: number) {
   const at: number[] = [], part: number[] = [], sides: number[] = [], tip = new T.Vector3(), santa = kind === 2;
   const low = (round: number) => Math.atan2(0.004 + 0.021 * Math.cos(round), reach(round, 0.05));
   // Up the side of the head: how far above the brim, how thick, and what part.
@@ -44,11 +44,15 @@ function hat({ middle, reach }: ReturnType<typeof measured>, kind: number) {
   for (const [up, thick, which] of rings) ring(round => { const high = Math.min(1.5, low(round) + up); return spot.setFromSphericalCoords(reach(round, high) + thick, Math.PI / 2 - high, round).add(middle); }, which);
   const top = reach(0, 1.5);
   if (santa) {
-    // The rest of it stands up a little, folds over and hangs down one side.
-    const line = new T.CatmullRomCurve3([[0, top * 0.74, -0.012], [0.014, top + 0.03, -0.022], [0.068, top + 0.048, -0.038], [0.12, top - 0.005, -0.048], [0.142, top - 0.085, -0.048]].map(([x, y, z]) => new T.Vector3(x, y, z).add(middle)));
+    // The rest of it folds over and hangs down behind one ear.
+    const line = new T.CatmullRomCurve3([[0, top * 0.74, -0.012], [0.018, top + 0.018, -0.026], [0.07, top + 0.024, -0.06], [0.118, top - 0.035, -0.096], [0.13, top - 0.115, -0.112]].map(([x, y, z]) => new T.Vector3(x * side, y, z).add(middle)));
     for (let s = 0; s < 6; s++) {
-      const t = 0.12 + s * 0.17, on = line.getPoint(t), along = line.getTangent(t), aside = new T.Vector3(0, 0, 1).addScaledVector(along, -along.z).normalize(), across = new T.Vector3().crossVectors(along, aside), wide = 0.078 * (1 - t) ** 0.75 + 0.012;
-      ring(round => spot.copy(on).addScaledVector(aside, Math.cos(round) * wide * 1.1).addScaledVector(across, Math.sin(round) * wide), 1);
+      const t = 0.12 + s * 0.17, on = line.getPoint(t), along = line.getTangent(t), aside = new T.Vector3(0, 0, 1).addScaledVector(along, -along.z).normalize(), across = new T.Vector3().crossVectors(along, aside), wide = 0.078 * (1 - t) ** 0.9 + 0.01;
+      ring(round => {
+        // Where it folds it lies on the head, not in it.
+        const out = spot.copy(on).addScaledVector(aside, Math.cos(round) * wide * 1.1).addScaledVector(across, Math.sin(round) * wide).sub(middle), long = out.length();
+        return out.setLength(Math.max(long, reach(Math.atan2(out.x, out.z), Math.asin(out.y / long)) + 0.006)).add(middle);
+      }, 1);
     }
     line.getPoint(1, tip);
   } else { tip.set(0, top + 0.022, 0).add(middle); ring(() => spot.copy(tip), 1); tip.y += 0.022; }
@@ -65,7 +69,7 @@ function hat({ middle, reach }: ReturnType<typeof measured>, kind: number) {
 /** Every hat on every head. `fits`: who has room for one. */
 export function hats(shape: T.BufferGeometry, counts: number[], tall: number): Shapes & { fits: boolean[] } {
   const all: T.BufferGeometry[] = [], fits: boolean[] = []; let base = 0;
-  for (const count of counts) { const head = measured(shape, base, base + count, tall); base += count; fits.push(head.wide < 0.15 && !BARE.includes(fits.length)); for (let kind = 0; kind < HATS; kind++) all.push(hat(head, kind)); }
+  for (const count of counts) { const head = measured(shape, base, base + count, tall); base += count; fits.push(head.wide < 0.15 && !BARE.includes(fits.length)); for (let kind = 0; kind < HATS; kind++) all.push(hat(head, kind, fits.length % 2 ? 1 : -1)); }
   const starts: number[] = [], sizes: number[] = []; let at = 0; for (const { index } of all) { starts.push(at); sizes.push(index!.count); at += index!.count; }
   const geometry = mergeGeometries(all); geometry.setIndex(new T.BufferAttribute(new Uint32Array(geometry.index!.array), 1)); geometry.setAttribute('lay', geometry.attributes.position);
   return { geometry, starts, sizes, fits };

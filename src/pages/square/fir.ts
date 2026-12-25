@@ -25,7 +25,7 @@ function branch() {
 }
 
 /** A fir as tall as the hall and four small ones, with snow on their branches, lights that keep time with the show, baubles, a star, and presents under the big one. Nothing of it is a file. */
-export function fir(time: { value: number }, high: { value: number }, light: Lights, show: { value: T.Vector4 }, fine: boolean) {
+export function fir(time: { value: number }, high: { value: number }, light: Lights, show: { value: T.Vector4 }, level: (x: number, z: number) => number, fine: boolean) {
   let seed = 11; const roll = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const all = new T.Group(), foot = stands[0].y, lit = light.at(AT.x, AT.z, nowhere()), base = new T.Vector3(AT.x, foot, AT.z);
   const ways: number[] = [], roots: number[] = [], tips: [x: number, y: number, z: number, turn: number, stand: Stand][] = [];
@@ -83,28 +83,43 @@ export function fir(time: { value: number }, high: { value: number }, light: Lig
   })); lamps.frustumCulled = false; lamps.renderOrder = 7; all.add(lamps);
 
   // Baubles, presents and the star share one small recipe: a colour, the light from the hall, and the sky in what is polished.
-  const painted = (shape: T.BufferGeometry, color: number[], polish: number) => { const flat = shape.index ? shape.toNonIndexed() : shape, many = flat.attributes.position.count; flat.setAttribute('paint', new T.Float32BufferAttribute(Array.from({ length: many }, () => [...color, polish]).flat(), 4)); return flat; };
+  const painted = (shape: T.BufferGeometry, color: number[], polish: number) => { const flat = shape.index ? shape.toNonIndexed() : shape, many = flat.attributes.position.count; flat.setAttribute('paint', new T.Float32BufferAttribute(Array.from({ length: many }, () => [...color, polish]).flat(), 4)); flat.setAttribute('wrap', new T.Float32BufferAttribute(Array.from({ length: many }, () => [0, 0, 0, 9]).flat(), 4)); return flat; };
+  const boxes: T.BufferGeometry[] = [];
   const things: T.BufferGeometry[] = [], ball = new T.IcosahedronGeometry(1, 1); ball.setAttribute('normal', ball.attributes.position.clone());
   tips.forEach(([x, y, z, turn, stand], i) => { if (i % (fine ? 5 : 8) !== 2 || y > stand.high * 0.9) return; const size = (0.13 + roll() * 0.1) * (stand.tub ? 0.5 : 1); things.push(painted(ball.clone().scale(size, size, size).translate(stand.x + x + Math.sin(turn) * 0.05, stand.y + y - size * 0.6, stand.z + z + Math.cos(turn) * 0.05), [[0.75, 0.03, 0.03], [0.85, 0.5, 0.1], [0.5, 0.58, 0.75], [0.75, 0.03, 0.03]][i % 4], 1)); });
   for (let i = 0; i < 11; i++) {
-    const a = -2.5 + i * 0.4 + roll() * 0.12, r = 3.3 + roll() * 1.5, [w, h, d] = [0.6 + roll() * 0.7, 0.4 + roll() * 0.6, 0.6 + roll() * 0.5], face = roll() * 3, x = Math.sin(a + 0.6) * r, z = Math.cos(a + 0.6) * r, floor = hill(AT.x + x, AT.z + z) + h / 2 - 0.03;
+    const a = -2.5 + i * 0.4 + roll() * 0.12, r = 3.3 + roll() * 1.5, [w, h, d] = [0.6 + roll() * 0.7, 0.4 + roll() * 0.6, 0.6 + roll() * 0.5], face = roll() * 3, x = Math.sin(a + 0.6) * r, z = Math.cos(a + 0.6) * r, floor = level(AT.x + x, AT.z + z) + h / 2 - 0.03;
     const [box, tie] = [[[0.62, 0.05, 0.06], [0.9, 0.72, 0.4]], [[0.07, 0.26, 0.16], [0.75, 0.08, 0.07]], [[0.12, 0.17, 0.5], [0.8, 0.8, 0.85]], [[0.8, 0.74, 0.62], [0.62, 0.05, 0.06]]][i % 4];
-    const put = (shape: T.BufferGeometry, color: number[], polish: number) => things.push(painted(shape.rotateY(face).translate(AT.x + x, floor, AT.z + z), color, polish));
-    put(new T.BoxGeometry(w, h, d), box, 0.2); put(new T.BoxGeometry(w * 0.16, h + 0.015, d + 0.015), tie, 0.5); put(new T.BoxGeometry(w + 0.015, h + 0.01, d * 0.16), tie, 0.5);
+    // Which paper is round it, and how high above the snow a corner is.
+    const put = (shape: T.BufferGeometry, color: number[], polish: number, paper = 0) => {
+      const flat = painted(shape, color, polish), wrap = flat.attributes.wrap, { position: at, normal: way, uv } = flat.attributes;
+      for (let k = 0; k < wrap.count; k++) wrap.setXYZW(k, uv.getX(k) * (Math.abs(way.getX(k)) > 0.5 ? d : w), uv.getY(k) * (Math.abs(way.getY(k)) > 0.5 ? d : h), paper, at.getY(k) + h / 2);
+      things.push(flat.rotateY(face).translate(AT.x + x, floor, AT.z + z));
+    };
+    boxes.push(new T.PlaneGeometry(w + 1.4, d + 1.4).rotateX(-Math.PI / 2).setAttribute('box', new T.Float32BufferAttribute(Array.from({ length: 4 }, () => [w / 2, d / 2]).flat(), 2)).rotateY(face).translate(AT.x + x, floor - h / 2 + 0.05, AT.z + z));
+    put(new T.BoxGeometry(w, h, d), box, 0.2, 1 + i % 3); put(new T.BoxGeometry(w * 0.16, h + 0.015, d + 0.015), tie, 0.5); put(new T.BoxGeometry(w + 0.015, h + 0.01, d * 0.16), tie, 0.5);
     for (const side of [-1, 1]) put(new T.TorusGeometry(0.1, 0.03, 5, 10).scale(1.3, 0.8, 1).rotateY(side * 0.5).translate(side * 0.12, h / 2 + 0.07, 0), tie, 0.5);
     put(new T.BoxGeometry(w * 0.96, 0.05, d * 0.96).translate(0, h / 2 + 0.01, 0), [0.6, 0.66, 0.77], 0);
   }
   // A tub with two hoops, and snow on the earth in it.
   for (const { x, y, z, tub } of stands) if (tub) for (const [top, foot_, tall, up, color, polish] of [[0.44, 0.34, 0.62, 0.31, [0.17, 0.05, 0.035], 0.1], [0.455, 0.44, 0.06, 0.5, [0.7, 0.42, 0.12], 0.6], [0.395, 0.38, 0.06, 0.14, [0.7, 0.42, 0.12], 0.6], [0.36, 0.4, 0.05, 0.63, [0.6, 0.66, 0.77], 0]] as [number, number, number, number, number[], number][]) things.push(painted(new T.CylinderGeometry(top, foot_, tall, 18).translate(x, y + up, z), color, polish));
   const trim = new T.Mesh(mergeGeometries(things.map(thing => { thing.deleteAttribute('uv'); return thing; })), new T.ShaderMaterial({
-    uniforms: { flash: light.flash }, vertexShader: 'attribute vec4 paint; varying vec3 vAt, vN; varying vec4 vPaint; void main() { vAt = position; vN = normal; vPaint = paint; gl_Position = projectionMatrix * viewMatrix * vec4(vAt, 1.); }',
-    fragmentShader: `uniform vec3 flash; varying vec3 vAt, vN; varying vec4 vPaint; ${haze}
+    uniforms: { flash: light.flash }, vertexShader: 'attribute vec4 paint, wrap; varying vec3 vAt, vN; varying vec4 vPaint, vWrap; void main() { vAt = position; vN = normal; vPaint = paint; vWrap = wrap; gl_Position = projectionMatrix * viewMatrix * vec4(vAt, 1.); }',
+    fragmentShader: `uniform vec3 flash; varying vec3 vAt, vN; varying vec4 vPaint, vWrap; ${haze}
       void main() {
+        // Dots, slanted stripes or little stars on the paper, and less light the deeper it stands in the snow.
+        vec2 p = vWrap.xy * 9.; p.x += .5 * mod(floor(p.y), 2.); vec2 q = fract(p) - .5; float soft = fwidth(vWrap.x) * 9. + .02, a = atan(q.y, q.x), mark = vWrap.z < .5 ? 0. : vWrap.z < 1.5 ? smoothstep(.17 + soft, .17 - soft, length(q)) : vWrap.z < 2.5 ? smoothstep(-soft, soft, sin((vWrap.x + vWrap.y) * 34.) * .3 - .12) : smoothstep(.2 + soft, .2 - soft, length(q) * (1. + .45 * cos(a * 5.)));
+        vec3 paint = mix(vPaint.rgb, vPaint.r > .5 && vPaint.g > .5 ? vec3(.62, .07, .07) : vPaint.rgb * .35 + vec3(.6, .56, .5), mark * .8 * smoothstep(1.2, .3, soft)); float deep = mix(.34, 1., smoothstep(-.02, .4, vWrap.w));
         vec3 n = normalize(vN), v = normalize(cameraPosition - vAt), r = reflect(-v, n); float rim = pow(max(1. - max(dot(n, v), 0.), 0.), 3.), glint = pow(max(dot(r, normalize(vec3(-.5, .25, .8))), 0.), 60.) + .6 * pow(max(dot(r, normalize(vec3(.7, .5, .3))), 0.), 90.);
         vec3 lamp = ${warm} * (.75 + .5 * n.z) + vec3(.09, .11, .19) * (.5 + .5 * n.y) + vec3(.22, .13, .06) + flash * .5, sky = mix(vec3(.05, .05, .09), vec3(.6, .26, .3), smoothstep(-.1, .35, r.y) * smoothstep(1., .4, r.y));
-        gl_FragColor = vec4(hazy(vPaint.rgb * lamp * 1.5 + vPaint.a * (sky * (.18 + .8 * rim) * mix(vec3(1.), vPaint.rgb * 2., .5) + vec3(1., .72, .42) * glint * 2.2), vAt), 1.);
+        gl_FragColor = vec4(hazy(paint * lamp * deep * 1.5 + vPaint.a * deep * (sky * (.18 + .8 * rim) * mix(vec3(1.), vPaint.rgb * 2., .5) + vec3(1., .72, .42) * glint * 2.2), vAt), 1.);
       }`,
   })); trim.frustumCulled = false; all.add(trim);
+  // The dark they stand in. The snow is not quite flat, so this comes a step closer to the eye along the line it is seen by.
+  const under = new T.Mesh(mergeGeometries(boxes), new T.ShaderMaterial({
+    transparent: true, depthWrite: false, vertexShader: 'attribute vec2 box; varying vec2 vBox, on; void main() { vBox = box; on = (uv - .5) * (box * 2. + 1.4); gl_Position = projectionMatrix * viewMatrix * vec4(position + normalize(cameraPosition - position) * .2, 1.); }',
+    fragmentShader: 'varying vec2 vBox, on; void main() { vec2 d = abs(on) - vBox + .04; float k = 1. - smoothstep(-.12, .72, length(max(d, 0.))); gl_FragColor = vec4(.012, .014, .035, .86 * k * k); }',
+  })); under.frustumCulled = false; under.renderOrder = 6.5; all.add(under);
   const points: number[] = [], sides: number[] = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r = i % 2 ? 0.34 : 0.86; points.push(Math.sin(a) * r, Math.cos(a) * r, 0); } points.push(0, 0, 0.2, 0, 0, -0.2);
   for (let i = 0; i < 10; i++) sides.push(i, 10, (i + 1) % 10, i, (i + 1) % 10, 11);
   const spark = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(points, 3)).setAttribute('own', new T.Float32BufferAttribute(points, 3)).setIndex(sides);
@@ -115,8 +130,8 @@ export function fir(time: { value: number }, high: { value: number }, light: Lig
 
   // Their light on the snow around them.
   const around = stands.map(({ x, y, z, tub }) => {
-    const disc = new T.CircleGeometry(1, 40).rotateX(-Math.PI / 2), at = disc.attributes.position, wide = tub ? 3.4 : 9.5; disc.setAttribute('on', new T.Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => [at.getX(i), at.getZ(i), tub ? 0.6 : 1]).flat(), 3));
-    for (let i = 0; i < at.count; i++) { const u = at.getX(i), v = at.getZ(i); at.setXYZ(i, x + u * wide, y + 0.05 + (tub ? 0 : 0.5 * (u * u + v * v) * Math.min(1, Math.max(0, -v))), z + v * wide); } return disc;
+    const disc = new T.RingGeometry(0.01, 1, 40, tub ? 1 : 8).rotateX(-Math.PI / 2), at = disc.attributes.position, wide = tub ? 3.4 : 9.5; disc.setAttribute('on', new T.Float32BufferAttribute(Array.from({ length: at.count }, (_, i) => [at.getX(i), at.getZ(i), tub ? 0.6 : 1]).flat(), 3));
+    for (let i = 0; i < at.count; i++) { const u = at.getX(i), v = at.getZ(i); at.setXYZ(i, x + u * wide, (tub ? y : level(x + u * wide, z + v * wide)) + 0.05, z + v * wide); } return disc;
   });
   const pool = new T.Mesh(mergeGeometries(around), new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'attribute vec3 on; varying vec3 vOn; void main() { vOn = on; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',

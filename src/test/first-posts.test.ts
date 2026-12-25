@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
-import { firstPostCard, firstPostCards, type FeedRow } from '@/boot/first-post-card';
+import { LINK_SIGN, firstPostCard, firstPostCards, type FeedRow } from '@/boot/first-post-card';
+import { peekLinkPreview, previewedLinkUrl } from '@/lib/api/link-preview';
+import { firstLinkOf } from '../../CLOUDFLARE_WORKER_SEO.js';
 import { FIRST_POSTS_KEY, readFirstPosts } from '@/boot/first-posts-record';
 import { startFirstPosts } from '@/boot/first-posts';
 import { mapToImagePost, mapToTextPost, mapToVideoItem, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
@@ -91,13 +93,63 @@ describe('what a drawn card leaves to the app', () => {
     expect(card).toMatchObject({ title: '', body: null });
   });
 
-  it('words that turn into a link or coin card', () => {
-    expect(firstPostCard(row({ name: '', description: 'Read https://example.com' }))!.body).toBeNull();
+  it('words that turn into a coin card or one of our own', () => {
+    expect(firstPostCard(row({ name: '', description: 'Read https://riftn.com/post/1' }))!.body).toBeNull();
     expect(firstPostCard(row({ name: '', description: 'Up again $RIFT' }))!.body).toBeNull();
   });
 
   it('a post type it does not know', () => {
     expect(firstPostCard(row({ postType: 'feed-audio' }))).toBeNull();
+  });
+});
+
+describe('a link in the words', () => {
+  const url = 'https://example.com/news?a=1&b=2';
+  const words = (description: string, extra: FeedRow = {}) => firstPostCard(row({ name: '', description, ...extra }))!;
+
+  it('is a sign, unless the writer named it or wants it read', () => {
+    expect(words(`Look (${url}), and ${url}.`).body).toBe(`Look (${LINK_SIGN}), and ${LINK_SIGN}.`);
+    expect(words(`See [the news](${url})`).body).toBe('See the news');
+    expect(words(`See <${url}>`).body).toBe('See ' + url);
+  });
+
+  it('leaves room for the line that says who passed the post on, on Home only', () => {
+    expect(firstPostCard(row({ totalReposts: 2 }))!.reposted).toBe(true);
+    expect(firstPostCard(row({ totalReposts: 2 }), true)!.reposted).toBe(false);
+    expect(firstPostCard(row({ reposts: 0 }))!.reposted).toBe(false);
+  });
+
+  it('has its card under it once it is known, and the next post under that', () => {
+    const post = row({ name: '', description: 'Read ' + url });
+    const next = row({});
+    const links = { [url]: { title: 'Tom &amp; Jerry', description: '', image: 'https://example.com/a.jpg', siteName: 'Example' } };
+    expect(firstPostCards([post, next], [], null, 2)).toHaveLength(1);
+    const [card, after] = firstPostCards([post, next], [], null, 2, links);
+    expect(card.link).toEqual({ url, title: 'Tom & Jerry', description: '', image: 'https://example.com/a.jpg', siteName: 'Example' });
+    expect(after.id).toBe(String(next.tokenId));
+    const closed = firstPostCard({ ...post, hiddenLinkPreviews: [url] }, false, links)!;
+    expect([closed.link, closed.openEnd]).toEqual([undefined, true]);
+    expect(words(`See <${url}>`).openEnd).toBe(true);
+  });
+
+  it('gives the app the same card at once', () => {
+    const video = 'https://youtu.be/dQw4w9WgXcQ';
+    vi.stubGlobal('__firstLinks', { [url]: { title: 'News' }, [video]: { title: 'YouTube' } });
+    expect(peekLinkPreview(url)).toEqual({ url, title: 'News', description: '', image: null, siteName: 'example.com' });
+    expect(peekLinkPreview(video)).toBeNull();
+  });
+
+  it('is picked by the edge as the app picks it', () => {
+    for (const text of [
+      `One ${url} two https://other.example/x`, `(${url}).`, `[named](${url}) then https://other.example/x`, 'mail https://a@b.com/x',
+      'https://example.com', 'no link', `<${url}>`, 'http://example.com:8080/x!',
+    ]) expect(firstLinkOf({ postType: 'feed-simple', description: text }), text).toBe(previewedLinkUrl(text));
+  });
+
+  it('is left to the app when its card needs more than the page behind it', () => {
+    for (const link of ['https://youtu.be/dQw4w9WgXcQ', 'https://x.com/a/status/2130059593975808449', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC',
+      'https://snapshot.org/#/a.eth/proposal/0x' + 'a'.repeat(64), 'https://audius.co/a/b', 'https://defillama.com/protocol/aave', 'https://polymarket.com/event/abc', 'https://riftn.com/post/1',
+    ]) expect(firstLinkOf({ postType: 'feed-simple', description: link }), link).toBeUndefined();
   });
 });
 

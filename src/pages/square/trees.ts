@@ -76,7 +76,8 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
           light *= mix(.13, 1.2, kind.y); vPlain = light * mix(vec3(1.05, 1., .8), vec3(.72, .95, .8), fract(own * 5.)) * (1. - gone); vTurned = light * mix(vec3(1.75, .92, .16), vec3(1.7, .5, .13), red) * gone;
           ${seasonal(`// Snow lies on top of every clump, and what hangs below it is dark: a few trees kept their green, the others their last brown leaves.
           float top = clamp(.5 + .62 * n.y + .55 * (cloudy(at.xz * 1.7 + at.y * 1.3) - .5), 0., 1.) * mix(.55, 1., kind.y);
-          vPlain = light * (own > .45 ? vec3(1.15, .5, .34) : vec3(.4, .62, .6)) * (1. - .75 * top); vTurned = (light * .92 + vec3(.014, .02, .036)) * vec3(1.08, 1.22, 1.36) * top * top;`)}
+          float rime = .1 + .26 * smoothstep(.3, .7, cloudy(at.xz * 2.3 - at.y * 1.9)); // frost on what hangs below, more here than there
+          vPlain = light * (own > .45 ? vec3(.86, .44, .34) : vec3(.36, .52, .56)) * (1. - .75 * top) * (1. - rime); vTurned = (light * .92 + vec3(.014, .02, .036)) * vec3(1.08, 1.22, 1.36) * max(top * top, rime);`)}
           vLeaf.w = smoothstep(.2, .55, abs(dot(turn * across, normalize(cameraPosition - at)))) * smoothstep(-.55, -.35, turned_);
         }
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);

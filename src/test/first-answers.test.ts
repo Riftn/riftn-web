@@ -44,7 +44,8 @@ beforeEach(() => {
     put: async (key: Request, answer: Response) => { store.set(key.url, { body: await answer.text(), at: answer.headers.get('x-dh-read-at') || '' }); },
   } });
   vi.stubGlobal('fetch', vi.fn(async (input: string | Request) => {
-    const path = String((input as Request).url ?? input).split('api.dehub.io/api/')[1];
+    const address = String((input as Request).url ?? input);
+    const path = address.split('api.dehub.io/api/')[1] ?? address.split('/functions/v1/')[1];
     asked.push(path);
     await new Promise(next => setTimeout(next, 10));
     return path in answers ? Response.json(answers[path]) : new Response('', { status: 404 });
@@ -79,6 +80,19 @@ it('sends a post and a profile with their page, asking for the profile once', as
   expect(await read(await (await open('/post/42')).text())('nft_info/42')).toEqual(answers['nft_info/42']);
   expect(await read(await (await open('/ann')).text())('account_info/ann')).toEqual(answers['account_info/ann']);
   expect(asked.filter(path => path === 'account_info/ann')).toHaveLength(1);
+});
+
+it('sends what the first links lead to, once that is known, and signed in too', async () => {
+  answers['nft_info/42'] = { result: { tokenId: 42, postType: 'feed-simple', description: 'Read https://example.com/a' } };
+  answers['fetch-link-preview'] = { url: 'https://example.com/a', title: 'A', image: null };
+  const open42 = async () => { const html = await (await open('/post/42')).text(); await Promise.all(waits); return html; };
+  expect(await open42()).not.toContain('"links"');
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 11_000 });
+  await open42();
+  const html = await open42();
+  vi.useRealTimers();
+  expect(html).toContain('"links":{"https://example.com/a":{"title":"A","image":null}}');
+  expect(asked.filter(path => path === 'fetch-link-preview')).toHaveLength(1);
 });
 
 it('says so when an answer does not come, so the page asks itself', async () => {
