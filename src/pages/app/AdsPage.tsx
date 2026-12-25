@@ -1,15 +1,13 @@
-import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Ads Manager Page (/app/ads)
  * ===========================
- * Opens easy: your ads and one Promote a post button. The Advanced switch adds
+ * Opens easy: your ads and one New ad button. The Advanced switch adds
  * campaigns, ad sets, ads, A/B tests, feedback and billing.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { parsePlan, type Plan } from '@/lib/ads/plan';
-import { managerRates, useFeedRates } from '@/lib/ads/use-feed-rates';
+import { budgetUsd } from '@/lib/ads/plan';
 import { useTranslation } from 'react-i18next';
 import { AdDashboard } from '@/components/app/ads/AdDashboard';
 import { FlaskConical, Megaphone, MessageCircle, Rocket, Users } from "lucide-react";
@@ -24,11 +22,11 @@ import { AdsAdvanced, type AdsLevel } from '@/components/app/ads/AdsAdvanced';
 import { AdsEasyView, AdsWelcome } from '@/components/app/ads/AdsEasyView';
 import { AdTopUpModal } from '@/components/app/ads/AdTopUpModal';
 import { CampaignDetail } from '@/components/app/ads/CampaignDetail';
-import { PromoteDrawer } from '@/components/app/ads/PromoteDrawer';
+import { PromoteDrawer, type PromoteDraft } from '@/components/app/ads/PromoteDrawer';
 import { Switch } from '@/components/ui/switch';
 import { BillingTab } from '@/components/app/ads/BillingTab';
 import { CampaignWizard } from '@/components/app/ads/CampaignWizard';
-import { KitButton, PageSection, PageTabs, type PageTab } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageTabs, type PageTab } from '@/components/app/page-kit/PageKit';
 import { ShowAction, ShowPage } from '@/components/app/page-kit/Showroom';
 import { useAdRevenue, useUpdateCampaign } from '@/hooks/use-ads';
 import { formatUsd } from '@/lib/ads/povr';
@@ -38,13 +36,12 @@ import { useAdsData } from '@/lib/ads/use-ads-data';
 import '@/components/app/ads/ads-manager.css';
 
 export default function AdsPage() {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [tab, setTab] = useState<AdsLevel | 'feedback' | 'billing'>('campaigns');
   const [campaign, select] = useState<string | null>(null);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [promoting, setPromoting] = useState(false);
+  const [promoting, setPromoting] = useState<PromoteDraft | boolean>(false);
   const [mode, setMode] = useAdsMode();
   const advanced = mode === 'advanced';
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
@@ -60,27 +57,17 @@ export default function AdsPage() {
   const { isAuthenticated, openLoginModal } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [prefill, setPrefill] = useState<Plan>();
-  const input = useMemo(() => {
-    if (!/^\/(?:app\/)?ads\/?$/.test(location.pathname)) return;
-    const params = new URLSearchParams(location.search);
-    if (!params.has('budget') || !params.has('audience')) return;
-    return { budget: params.get('budget'), audience: params.get('audience'), cpm: params.get('cpm') };
-  }, [location.pathname, location.search]);
-  const prices = useFeedRates(!!input && isAuthenticated);
-  const plan = input && prices.data && parsePlan(input, managerRates, prices.data);
-  const ready = !!plan && !prices.isError && !prices.isFetching &&
-    prices.data?.some(row => row.name === plan.tier && row.cpmUsd === plan.cpm);
+  // A budget picked on /advertise opens the ad maker with it filled in.
+  const planned = /^\/(?:app\/)?ads\/?$/.test(location.pathname) ? budgetUsd(new URLSearchParams(location.search).get('budget')) : null;
+  const [budget, setBudget] = useState<number>();
   useEffect(() => {
-    if (!input || !isAuthenticated || !ready || !prices.data || wizardOpen) return;
-    const selected = parsePlan(input, managerRates, prices.data);
-    if (!selected) return;
-    setPrefill(selected);
-    setWizardOpen(true);
+    if (!planned || !isAuthenticated) return;
+    setBudget(planned);
+    setPromoting(true);
     const params = new URLSearchParams(location.search);
-    for (const key of ['budget','audience','cpm']) params.delete(key);
+    for (const key of ['budget', 'audience', 'cpm']) params.delete(key);
     navigate({ pathname: location.pathname, search: params.toString(), hash: location.hash }, { replace: true });
-  }, [input, isAuthenticated, ready, wizardOpen, navigate, location, prices.data]);
+  }, [planned, isAuthenticated, navigate, location]);
   const revenue = useAdRevenue();
 
   const tabs: PageTab<AdsLevel | 'feedback' | 'billing'>[] = [
@@ -98,7 +85,7 @@ export default function AdsPage() {
     <div className="min-h-screen">
       <SEOHead
         title={t('ads.seoTitle')}
-        description={_copy("copy.dac3d679946e", { defaultValue: "Launch POVR ad campaigns on Riftn: proof-of-view-and-rank advertising that targets verified badge holders, with campaigns paid in tokens." })}
+        description={t('ads.seoLine', 'Run an ad on Riftn with one picture and a link. $10 for every 1,000 views, paid in Tokens or by any way to buy them.')}
       />
 
       <h1 className="sr-only">{t('ads.adsManager')}</h1>
@@ -112,7 +99,7 @@ export default function AdsPage() {
                 {t('ads.advanced', 'Advanced')}
                 <Switch checked={advanced} onCheckedChange={(on) => setMode(on ? 'advanced' : 'easy')} />
               </label>
-              <ShowAction label={advanced ? t('ads.newCampaign') : t('ads.promotePost', 'Promote a post')} onClick={() => (advanced ? setWizardOpen(true) : setPromoting(true))}>
+              <ShowAction label={advanced ? t('ads.newCampaign') : t('ads.newAd', 'New ad')} onClick={() => (advanced ? setWizardOpen(true) : setPromoting(true))}>
                 <Plus />
               </ShowAction>
             </>
@@ -120,23 +107,14 @@ export default function AdsPage() {
         }
         tabs={levels ? <PageTabs variant="underline" value={tab} onChange={setTab} tabs={tabs} /> : undefined}
       >
-        {input && (!isAuthenticated || !ready) && (
-          <PageSection className="text-white">
-            {isAuthenticated ? (
-              <p role="status" className="ads-muted">
-                {prices.isFetching ? t('ads.checkingPrices', 'Checking prices...') : t('ads.planGone', 'This plan could not be checked. Look at the current prices and try again.')}
-              </p>
-            ) : <KitButton onClick={() => openLoginModal({ path: location.pathname + location.search })}>{t('ads.signInToGo', 'Sign in to continue')}</KitButton>}
-          </PageSection>
-        )}
         {!isAuthenticated ? (
-          <AdsWelcome action={!input && <KitButton onClick={() => openLoginModal({ path: location.pathname + location.search })}>{t('ads.signInToGo', 'Sign in to continue')}</KitButton>} />
+          <AdsWelcome action={<KitButton onClick={() => openLoginModal({ path: location.pathname + location.search })}>{t('ads.signInToGo', 'Sign in to continue')}</KitButton>} />
         ) : openId ? (
           <CampaignDetail id={openId} onBack={() => setOpenId(null)} />
         ) : (
           <div className={advanced ? 'ads-stack' : 'show-body'}>
             {levels ? <div ref={setSlot} className="empty:hidden" /> : null}
-            {!advanced ? <AdsEasyView data={data} onOpen={setOpenId} onPromote={() => setPromoting(true)} />
+            {!advanced ? <AdsEasyView data={data} onOpen={setOpenId} onPromote={(draft) => setPromoting(draft ?? true)} />
               : tab === 'feedback' ? <AdDashboard campaign={campaign} select={select} />
                 : tab === 'billing' ? <BillingTab />
                   : <AdsAdvanced controlSlot={slot} level={tab} data={data} onOpen={setOpenId} onNew={() => setWizardOpen(true)} />}
@@ -148,9 +126,9 @@ export default function AdsPage() {
         )}
       </ShowPage>
 
-      <CampaignWizard key={prefill ? 'planned' : 'standard'} plan={prefill} open={wizardOpen}
-        onOpenChange={open => { setWizardOpen(open); if (!open) setPrefill(undefined); }} onCreated={setOpenId} />
-      {promoting && <PromoteDrawer onClose={() => setPromoting(false)} onLaunched={() => setOpenId(null)} />}
+      <CampaignWizard open={wizardOpen} onOpenChange={setWizardOpen} onCreated={setOpenId} />
+      {promoting && <PromoteDrawer draft={promoting === true ? undefined : promoting} budget={budget}
+        onClose={() => { setPromoting(false); setBudget(undefined); }} onLaunched={() => setOpenId(null)} />}
       {isAuthenticated && <AdTopUpModal open={returned} onOpenChange={setReturned} suggestedUsd={pendingAd()?.usd} onCredited={sendWaiting} />}
     </div>
   );

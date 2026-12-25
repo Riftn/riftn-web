@@ -11,13 +11,14 @@ import { AdPicture } from '@/components/app/ads/AdPicture';
 import { AdTopUpModal } from '@/components/app/ads/AdTopUpModal';
 import { useAbTestsReady, useAdAccount } from '@/hooks/use-ads';
 import { abPair, adTotals, daysLeft, sinceDay } from '@/lib/ads/manager';
-import { CAMPAIGN_STATUS_LABELS, formatCompact, type AdCampaign } from '@/lib/ads/povr';
+import type { PromoteDraft } from '@/components/app/ads/PromoteDrawer';
+import { AD_CPM_USD, CAMPAIGN_STATUS_LABELS, formatCompact, type AdCampaign } from '@/lib/ads/povr';
 import type { AdsData } from '@/lib/ads/use-ads-data';
 import './ads-manager.css';
 
 const ORDER: AdCampaign['status'][] = ['active', 'pending_review', 'draft', 'paused', 'rejected', 'completed'];
 
-export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen: (id: string) => void; onPromote: () => void }) {
+export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen: (id: string) => void; onPromote: (draft?: PromoteDraft) => void }) {
   const { t } = useTranslation();
   const { data: account } = useAdAccount();
   const [adding, setAdding] = useState(false);
@@ -32,7 +33,7 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
   const abReady = useAbTestsReady();
   const tested = ads.filter((campaign) => abReady && campaign.ab_test && abPair(data.creatives.filter((creative) => creative.campaign_id === campaign.id)));
   const promote = (
-    <KitButton onClick={onPromote}><Megaphone className="size-4" aria-hidden />{t('ads.promotePost', 'Promote a post')}</KitButton>
+    <KitButton onClick={() => onPromote()}><Megaphone className="size-4" aria-hidden />{t('ads.newAd', 'New ad')}</KitButton>
   );
 
   if (data.isLoading) return <div className="show-hero animate-pulse"><span className="sr-only">{t('ads.loading')}</span></div>;
@@ -49,7 +50,7 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
           content: (
             <>
               {totals.views > 0 && <p>{week.views ? t('ads.thisWeek', 'This week') : t('ads.soFar', 'So far')}</p>}
-              <h2>{totals.views ? t('ads.heroViews', { defaultValue: 'Your ads got {{views}} views', views: formatCompact(totals.views) }) : t('ads.emptyTitle', 'Get more people to see your posts')}</h2>
+              <h2>{totals.views ? t('ads.heroViews', { defaultValue: 'Your ads got {{views}} views', views: formatCompact(totals.views) }) : t('ads.startTitle', 'Show your ad to people on Riftn')}</h2>
               {totals.views > 0 && (
                 <p className="flex flex-wrap items-center gap-x-1.5">
                   {t('ads.clicks')} {formatCompact(totals.clicks)} · {t('ads.spentTile', 'Spent')} <AdMoney usd={totals.spend} />
@@ -73,7 +74,7 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
           const left = campaign.status === 'active' ? daysLeft(campaign) : null;
           const used = Math.min(100, (Number(campaign.spent_usd) / Math.max(Number(campaign.total_budget_usd), 0.01)) * 100);
           return (
-            <button key={campaign.id} type="button" className="show-tile ads-card" onClick={() => onOpen(campaign.id)}>
+            <button key={campaign.id} type="button" className="show-tile ads-card" onClick={() => (campaign.status === 'draft' ? onPromote({ campaign, creative: picture }) : onOpen(campaign.id))}>
               <span className="show-art" data-wide>
                 <AdPicture creative={picture} wide />
                 <span className="ads-card-badge" data-keep-dark>{CAMPAIGN_STATUS_LABELS[campaign.status]}</span>
@@ -83,6 +84,7 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
                 <span className="show-muted">
                   {formatCompact(views)} {t('ads.viewsWord', 'views')}{left !== null && `, ${t('ads.daysLeft', { count: left, defaultValue: '{{count}} days left' })}`}
                 </span>
+                {campaign.status === 'draft' && <span className="show-muted">{t('ads.draftNext', 'Tap to finish and pay')}</span>}
                 {campaign.status === 'rejected' && campaign.review_note && <span className="show-muted">{campaign.review_note}</span>}
                 <span className="ads-bar" role="progressbar" aria-valuenow={Math.round(used)} aria-valuemin={0} aria-valuemax={100} aria-label={t('ads.budgetUsed', 'Budget used')}>
                   <span style={{ width: `${used}%` }} />
@@ -98,7 +100,7 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
           <AbTestCard showName campaign={campaign} creatives={data.creatives.filter((creative) => creative.campaign_id === campaign.id)} stats={data.stats.filter((row) => row.campaign_id === campaign.id)} />
         </div>
       ))}
-      <p className="ads-muted">{t('ads.easyHint', 'Pay in Tokens or $. Turn on Advanced for ad sets, A/B tests, audiences and full reports.')}</p>
+      <p className="ads-muted">{t('ads.flatHint', { defaultValue: '{{amount}} for every 1,000 views, whoever sees your ad. Turn on Advanced for audiences and full reports.', amount: `$${AD_CPM_USD}` })}</p>
       <AdTopUpModal open={adding} onOpenChange={setAdding} />
     </>
   );
@@ -112,8 +114,8 @@ export function AdsWelcome({ action }: { action: ReactNode }) {
   return (
     <ShowEmpty
       object="megaphone"
-      title={t('ads.emptyTitle', 'Get more people to see your posts')}
-      body={t('ads.emptyBody', 'Pick a post, pick a budget, and we show it to people on Riftn.')}
+      title={t('ads.startTitle', 'Show your ad to people on Riftn')}
+      body={t('ads.startBody', { defaultValue: 'Add a picture, add a link, choose a budget. {{amount}} for every 1,000 views.', amount: `$${AD_CPM_USD}` })}
       action={action}
     />
   );

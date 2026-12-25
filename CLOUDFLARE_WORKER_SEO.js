@@ -212,14 +212,14 @@ const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 
 // Per-route share cards, rendered from the banner kit into public/og/ and
 // served by the ASSETS binding. Key = the canonical route path without its
-// leading slash; 'home' and 'fallback' are the two pages with no route of
-// their own. Before this, every /docs page, every product page and the blog
+// leading slash; 'home', 'fallback' and 'invite' (an invite link whose code has
+// no member behind it) have no route of their own. Before this, every /docs page, every product page and the blog
 // index shared one card, so a feed full of Riftn links showed one repeated
 // image. Anything absent here still falls back to SHARE_IMAGE, so adding a
 // route without its card is safe.
 const OG_CARD_ROUTES = new Set([
   'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'compare', 'link',
-  'home', 'fallback', 'blog', 'docs',
+  'home', 'fallback', 'invite', 'blog', 'docs',
   'docs/overview', 'docs/dapps', 'docs/games', 'docs/token/overview',
   'docs/token/economics', 'docs/token/stake', 'docs/token/utility', 'docs/token/where-to-buy',
   'docs/token/governance', 'docs/token/bridge', 'docs/roadmap', 'docs/faq',
@@ -3363,7 +3363,7 @@ export async function refreshReferralCard(html, pathname, requestUrl) {
   const styled = requestedPass || background !== 'cover';
   const baseImage = profile ? inviteImageUrl(code, inviteCardTag(JSON.stringify([
     profile.id, profile.name, profile.username, profile.avatar, profile.banner, design, background,
-  ]))) : shareImage('fallback');
+  ]))) : shareImage('invite');
   const image = profile && styled ? withPass(baseImage, design, background) : baseImage;
   let out = html.replace(/https:\/\/[^"'<\s]+\/functions\/v1\/affiliate-share-image\?[^"'<\s]+/g, () => image);
   const title = profile ? profile.name + ' invited you to Riftn' : 'Join Riftn';
@@ -3874,7 +3874,7 @@ function shareCardImage(url) {
   // Already a 1200x630 card: one of ours, or one this function made.
   if (url.startsWith(`${APP_URL}/og/`) || url === SHARE_IMAGE) return url;
   if (url.startsWith(`${APP_URL}/_og/stage/`)) return url;
-  if (/^https:\/\/riftn\.com\/_og\/(?:event|community|clip|dex|costream)\/v\d+\//.test(url)) return url;
+  if (/^https:\/\/riftn\.com\/_og\/(?:event|community|clip|dex|costream|pack)\/v\d+\//.test(url)) return url;
   if (url.startsWith(`${IMAGE_TRANSFORM_BASE}fit=`)) return url;
   // Undo an earlier transform (the fn's avatar crop, repairProxiedImages'
   // scale-down) so the card is cut from the original.
@@ -4546,7 +4546,7 @@ function eventOrganizerLd(event) {
  * anon), so the unfurl shows the same: its banner or picture, name and size.
  * Never indexed: an invite code is a key, not a page.
  */
-function buildCommunityInviteHtml(code, invite) {
+function buildCommunityInviteHtml(code, invite, isPublic) {
   const canonicalUrl = `${APP_URL}/communities/join/${encodeURIComponent(code)}`;
   const name = invite.name || 'a community';
   const members = Number(invite.member_count) || 0;
@@ -4559,7 +4559,10 @@ function buildCommunityInviteHtml(code, invite) {
     canonicalUrl,
     title,
     description,
-    image: absolutize(invite.banner_url) || absolutize(invite.avatar_url) || (invite.slug ? entityShareImageUrl('community', invite.slug) : shareImage('communities')),
+    // A public community shares its own card. A private one has none, so its
+    // link keeps the picture the invited person sees on the page.
+    image: isPublic && invite.slug ? entityShareImageUrl('community', invite.slug)
+      : absolutize(invite.banner_url) || absolutize(invite.avatar_url) || shareImage('communities'),
     noindex: true,
     heading: title,
     breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/communities">Communities</a>`,
@@ -5315,8 +5318,8 @@ function buildCreatorFlowHtml(flow) {
 }
 
 /**
- * A single creator pack, /packs/<slug>. The pack's cover is its first item,
- * which is exactly the art a share card should show.
+ * A single creator pack, /packs/<slug>. Its card shows the first few items
+ * under its name; the bare cover was one tiny sticker, 200px at most.
  */
 function buildCreatorPackHtml(pack) {
   const canonicalUrl = `${APP_URL}/packs/${pack.slug}`;
@@ -5328,7 +5331,7 @@ function buildCreatorPackHtml(pack) {
     canonicalUrl,
     title: `${name}: Riftn ${kind}`,
     description,
-    image: pack.cover_url || shareImage('packs'),
+    image: count ? entityShareImageUrl('pack', pack.slug) : shareImage('packs'),
     heading: name,
     breadcrumb: `<a href="${APP_URL}">Riftn</a> › <a href="${APP_URL}/packs">Packs</a>`,
     bodyHtml: `<p>${escHtml(description)}</p>
@@ -9223,7 +9226,7 @@ async function handleRequest(request, env, ctx) {
   }
   // Monolith cards for events, communities, clips, DEX tokens and co-stream
   // invites that have no picture of their own (server/entity-share-card.js).
-  const entityCard = pathname.match(/^\/_og\/(event|community|clip|dex|costream)\/v[1-3]\/([A-Za-z0-9_~%-]{1,120})\.png$/);
+  const entityCard = pathname.match(/^\/_og\/(event|community|clip|dex|costream|pack)\/v[1-3]\/([A-Za-z0-9_~%-]{1,120})\.png$/);
   if (entityCard) {
     const { handleEntityShareImage } = await import('./server/entity-share-image.js');
     let id = entityCard[2];
@@ -9966,7 +9969,10 @@ async function handleRequest(request, env, ctx) {
   if (inviteMatch) {
     const invite = await supabaseRpc('community_preview_invite', { _code: inviteMatch[1] });
     if (invite && invite.name) {
-      return guard(new Response(buildCommunityInviteHtml(inviteMatch[1], invite), {
+      const community = invite.slug
+        ? await supabaseRow(`communities?slug=eq.${encodeURIComponent(invite.slug)}&select=is_private&limit=1`)
+        : null;
+      return guard(new Response(buildCommunityInviteHtml(inviteMatch[1], invite, community?.is_private === false), {
         status: 200,
         headers: { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' },
       }));

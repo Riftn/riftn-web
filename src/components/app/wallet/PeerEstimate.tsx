@@ -39,13 +39,15 @@ type Props = {
   startOnMethods?: boolean;
   /** Called when the buyer is back on the pack picker. */
   onPacks?: () => void;
+  /** Where payment brings the buyer back to. Ads also pay amounts that are not packs. */
+  from?: 'buy' | 'ads';
 };
 
-export function PeerEstimate({ onCrypto, usd, children, packs, startOnMethods = false, onPacks }: Props) {
+export function PeerEstimate({ onCrypto, usd, children, packs, startOnMethods = false, onPacks, from }: Props) {
   const { t, i18n } = useTranslation();
   const tokens = Math.round((usd ?? 5) * 1000);
   const rates = usePackRates(localCurrency(), tokens);
-  const checkout = usePackCheckout(tokens);
+  const checkout = usePackCheckout(tokens, from);
   const [choosing, setChoosing] = useState(startOnMethods);
   const name = useBuyMethodName();
   const last = lastBuyMethod();
@@ -56,10 +58,10 @@ export function PeerEstimate({ onCrypto, usd, children, packs, startOnMethods = 
     else rates.open(method);
   }
   const { state, chosen, currency, other, showOther } = rates;
-  const { options, busy, start, status } = checkout;
-  const card = usd && options?.packs.includes(tokens) ? options.card : null;
+  const { options, fits, busy, start, status } = checkout;
+  const card = usd && fits ? options?.card : null;
   const selected = chosen?.pay && state === 'ready' ? chosen : undefined;
-  const supported = selected && options?.methods.includes(selected.platform) && options.packs.includes(tokens);
+  const supported = selected && fits && options?.methods.includes(selected.platform);
   const price = (amount: number) => formatPay(amount, currency, i18n.language);
   const cardButton = card ? <button className="pack-card" type="button" disabled={busy} onClick={() => void start(card, 'USD')}>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>

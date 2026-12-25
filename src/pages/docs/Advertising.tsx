@@ -116,7 +116,7 @@ const Advertising = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-muted-foreground">{t('advertising.howItWorksDesc1')}</p>
+          <p className="text-muted-foreground">{_copy('ads.priceBody', { defaultValue: 'The price is the same whoever sees your ad, with or without a badge.' })}</p>
           <p className="text-muted-foreground">{t('advertising.howItWorksDesc2')}</p>
           <p className="text-muted-foreground">{t('advertising.howItWorksDesc3')}</p>
           <p className="text-muted-foreground">{t('advertising.howItWorksDesc4')}</p>

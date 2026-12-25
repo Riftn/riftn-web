@@ -163,6 +163,11 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important;
   }
   & [data-tip-sheet] [data-kit-button='primary'] { background: rgb(255 255 255 / 0.14) !important; }
+  /* Making and paying for an ad: the same soft key. */
+  & .ads-form > [data-kit-button='primary'] {
+    background: rgb(255 255 255 / 0.14) !important;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important;
+  }
 
   /* ── Sections ────────────────────────────────────────────────────────── */
   & [data-kit-section] :is(h2, h3) { letter-spacing: -0.01em; }

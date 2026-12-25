@@ -4,7 +4,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * TargetingEditor
  * ===============
  * POVR targeting controls shared by the campaign wizard and campaign editing:
- * badge tiers (with per-tier CPM), follower band, languages, Premium,
+ * badge tiers, follower band, languages, Premium,
  * communities, behaviors, contextual categories and followers-of-creator.
  * Shows a LIVE audience estimate from real data (ads_estimate_audience RPC
  * over leaderboard_snapshots + membership/behavior tables) — no fictional
@@ -121,8 +121,8 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
   }, [communities, communitySearch]);
 
   const allTiers = [
-    { name: NO_BADGE_TIER.name, label: NO_BADGE_TIER.label, cpm: NO_BADGE_TIER.cpmUsd, min: 0 },
-    ...POVR_TIERS.map((t) => ({ name: t.name, label: t.name, cpm: t.cpmUsd, min: t.min })),
+    { name: NO_BADGE_TIER.name, label: NO_BADGE_TIER.label, min: 0 },
+    ...POVR_TIERS.map((t) => ({ name: t.name, label: t.name, min: t.min })),
   ];
 
   return (
@@ -156,7 +156,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
       <div>
         <Label className="text-foreground">{t('ads.povrBadgeTiers')}</Label>
         <p className="text-xs text-muted-foreground mb-3">
-          {t('ads.targetByTokenHoldings')}
+          {t('ads.pickBadges', 'Show your ad only to people with these badges. The price stays the same. Leave it empty to reach everyone.')}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {allTiers.map((tier) => {
@@ -185,12 +185,9 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
                     {/* Snapshots only discover ≥10k DHB wallets, so a count for
                         "No Badge" would drastically undersell it — it's the
                         whole remaining userbase + guests. */}
-                    ${tier.cpm.toFixed(2)} CPM
                     {tier.name === NO_BADGE_TIER.name
-                      ? _copy("copy.885562905576", { defaultValue: " · all other users & guests" })
-                      : estimate?.byTier?.[tier.name] !== undefined
-                        ? ` · ${formatCompact(estimate.byTier[tier.name])}`
-                        : ''}
+                      ? t('ads.everyoneElse', 'Everyone else and guests')
+                      : estimate?.byTier?.[tier.name] !== undefined ? formatCompact(estimate.byTier[tier.name]) : ''}
                   </span>
                 </span>
               </button>

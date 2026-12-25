@@ -5,12 +5,12 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * ==============
  * Four-step campaign creation: (1) creative — upload media, write copy, see a
  * LIVE native-card preview; (2) POVR targeting with real audience estimates;
- * (3) budget & schedule with honest projections from published CPMs;
+ * (3) budget & schedule with honest projections from the flat price;
  * (4) review → save draft or submit for moderation. Creates the ad account
  * row on first use.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,9 @@ import {
   useEnsureAdAccount,
   useAudienceEstimate,
   useUpdateCampaign,
+  uploadAdArt,
   uploadAdMedia,
+  useUpdateCreative,
 } from '@/hooks/use-ads';
 import { AdTopUpPanel } from '@/components/app/ads/AdTopUpPanel';
 import { FieldError } from '@/components/app/ads/FieldError';
@@ -44,20 +46,20 @@ import { adLink, mediaFits } from '@/lib/ads/ad-media';
 import { TargetingEditor } from '@/components/app/ads/TargetingEditor';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import {
+  AD_CPM_USD,
   formatCompact,
   formatUsd,
-  tierLabel,
   type AdTargeting,
   type CreativeKind,
   type ServedAd,
 } from '@/lib/ads/povr';
 
-import { campaignCpm, dailyLimit, type Plan } from '@/lib/ads/plan';
+import { viewsFor } from '@/lib/ads/plan';
+import { stillOwed } from '@/lib/ads/manager';
+import { AdSizes } from '@/components/app/ads/AdSizes';
 import { rememberPendingAd } from '@/lib/ads/pending-ad';
-import { managerRates, useFeedRates } from '@/lib/ads/use-feed-rates';
 
 interface CampaignWizardProps {
-  plan?: Plan;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated?: (campaignId: string) => void;
@@ -65,7 +67,11 @@ interface CampaignWizardProps {
 
 const STEP_KEYS = ['ads.stepCreative', 'ads.stepAudience', 'ads.stepBudget', 'ads.stepReview'] as const;
 
-export function CampaignWizard({ open, onOpenChange, onCreated, plan }: CampaignWizardProps) {
+const NO_SIZE = { width: null, height: null };
+const DAILY_USD = 10;
+const RUN_FOR = 7;
+
+export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizardProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
@@ -78,6 +84,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [mediaDuration, setMediaDuration] = useState<number | null>(null);
+  const [mediaSize, setMediaSize] = useState<{ width: number | null; height: number | null }>(NO_SIZE);
   const [uploading, setUploading] = useState<'media' | 'thumb' | null>(null);
   const [headline, setHeadline] = useSurfaceDraft("components/app/ads/CampaignWizard.tsx:headline", '');
   const [bodyText, setBodyText] = useSurfaceDraft("components/app/ads/CampaignWizard.tsx:bodyText", '');
@@ -85,13 +92,13 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   const [ctaUrl, setCtaUrl] = useSurfaceDraft("components/app/ads/CampaignWizard.tsx:ctaUrl", '');
 
   // Step 2 — targeting
-  const [targeting, setTargeting] = useState<AdTargeting>(plan ? { tiers: [plan.tier] } : {});
+  const [targeting, setTargeting] = useState<AdTargeting>({});
 
-  // Step 3 — budget (defaults sized to crypto-native CPMs — $100+ per 1000)
-  const [dailyBudget, setDailyBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:dailyBudget", plan ? dailyLimit(plan.budget) : 250, plan ? null : undefined);
-  const [totalBudget, setTotalBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:totalBudget", plan?.budget ?? 2500, plan ? null : undefined);
+  // Step 3 — budget
+  const [dailyBudget, setDailyBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:dailyBudget", DAILY_USD);
+  const [totalBudget, setTotalBudget] = useSurfaceDraft("src/components/app/ads/CampaignWizard.tsx:totalBudget", DAILY_USD * RUN_FOR);
   const [startDay, setStartDay] = useState('');
-  const [durationDays, setDurationDays] = useState(14);
+  const [durationDays, setDurationDays] = useState(RUN_FOR);
   const [frequencyCap, setFrequencyCap] = useState(4);
 
   const [submitting, setSubmitting] = useState(false);
@@ -109,7 +116,10 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   const [fundingCampaignId, setFundingCampaignId] = useState<string | null>(null);
   const [funding, setFunding] = useState(false);
 
+  /** What is already saved. */
+  const made = useRef<{ campaign?: string; creative?: string }>({});
   const createCampaign = useCreateCampaign();
+  const updateCreative = useUpdateCreative();
   const createCreative = useCreateCreative();
   const updateCampaign = useUpdateCampaign();
   const ensureAccount = useEnsureAdAccount();
@@ -119,9 +129,9 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   const balanceUsd = Number(account?.balance_usd ?? 0);
   // Unknown is not the same as empty — don't send a funded advertiser to a
   // top-up because their account row hasn't come back yet.
-  const unfunded = !loadingAccount && balanceUsd <= 0;
+  const unfunded = !loadingAccount && balanceUsd < totalBudget;
 
-  const suggestedUsd = Math.max(5, Math.ceil(dailyBudget));
+  const suggestedUsd = stillOwed({ total_budget_usd: totalBudget, spent_usd: 0 }, balanceUsd);
 
   const previewAd: ServedAd = useMemo(() => ({
     serveId: 'preview',
@@ -131,36 +141,31 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
     kind,
     mediaUrl,
     thumbnailUrl,
-    headline: headline || t('ads.headlinePreview'),
+    headline: headline.trim() || (kind === 'text' ? t('ads.headlinePreview') : ''),
     body: bodyText || null,
     ctaLabel: ctaLabel || t('ads.learnMore'),
     ctaUrl: ctaUrl || null,
-    advertiser: t('ads.yourBrand'),
-    width: null,
-    height: null,
-    durationSeconds: null,
-  }), [kind, mediaUrl, thumbnailUrl, headline, bodyText, ctaLabel, ctaUrl, t]);
+    advertiser: walletAddress ?? t('ads.yourBrand'),
+    advertiserWallet: walletAddress ?? undefined,
+    ...mediaSize,
+    durationSeconds: mediaDuration,
+  }), [walletAddress, mediaSize, mediaDuration, kind, mediaUrl, thumbnailUrl, headline, bodyText, ctaLabel, ctaUrl, t]);
 
-  const prices = useFeedRates(open);
-  const quoteChanged = !!plan && targeting.tiers?.includes(plan.tier) && (prices.isError ||
-    prices.data?.find(row => row.name === plan.tier)?.cpmUsd !== plan.cpm);
   const projections = useMemo(() => {
-    const cpm = campaignCpm(targeting.tiers ?? [], managerRates, prices.data ?? []);
     const audience = estimate?.audience ?? 0;
-    const budgetImpressionsPerDay = (dailyBudget / cpm) * 1000;
+    const budgetImpressionsPerDay = viewsFor(dailyBudget);
     const capImpressionsPerDay = audience > 0 ? audience * frequencyCap : Infinity;
     const impressionsPerDay = Math.min(budgetImpressionsPerDay, capImpressionsPerDay);
     const days = Math.max(1, Math.min(durationDays, Math.ceil(totalBudget / dailyBudget)));
-    const totalImpressions = Math.floor(Math.min(totalBudget * 1000 / cpm, impressionsPerDay * days));
+    const totalImpressions = Math.floor(Math.min(viewsFor(totalBudget), impressionsPerDay * days));
     return {
-      cpm,
       impressionsPerDay,
       totalImpressions,
       estClicks: totalImpressions * 0.008, // conservative 0.8% CTR
       effectiveDays: days,
       audienceLimited: capImpressionsPerDay < budgetImpressionsPerDay,
     };
-  }, [targeting.tiers, estimate?.audience, dailyBudget, totalBudget, durationDays, frequencyCap, prices.data]);
+  }, [estimate?.audience, dailyBudget, totalBudget, durationDays, frequencyCap]);
 
   const handleUpload = async (file: File, kindOf: 'media' | 'thumb') => {
     if (!walletAddress) { askSignIn(); return; }
@@ -170,26 +175,14 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
     setUploading(kindOf);
     setUploadError('');
     try {
-      if (kindOf === 'media') {
-        setMediaDuration(null);
-        if (isVideo) {
-          const video = document.createElement('video');
-          const objectUrl = URL.createObjectURL(file);
-          try {
-            const duration = await new Promise<number>((resolve, reject) => {
-              const timer = window.setTimeout(() => reject(new Error(_copy("copy.58eb81181fb4", { defaultValue: "Could not read this video duration." }))), 15000);
-              video.onloadedmetadata = () => { window.clearTimeout(timer); resolve(video.duration); };
-              video.onerror = () => { window.clearTimeout(timer); reject(new Error(_copy("copy.07aeaf44279c", { defaultValue: "Could not read this video." }))); };
-              video.preload = 'metadata'; video.src = objectUrl;
-            });
-            if (!Number.isFinite(duration) || duration <= 0) throw new Error(_copy("copy.b165df757061", { defaultValue: "This video has no valid duration." }));
-            setMediaDuration(duration);
-          } finally { video.removeAttribute('src'); video.load(); URL.revokeObjectURL(objectUrl); }
-        }
+      if (kindOf === 'thumb') setThumbnailUrl(await uploadAdMedia(walletAddress, file));
+      else {
+        const art = await uploadAdArt(walletAddress, file);
+        setMediaUrl(art.media_url);
+        setMediaSize({ width: art.width, height: art.height });
+        setMediaDuration(art.duration_seconds);
+        setThumbnailUrl(art.thumbnail_url);
       }
-      const url = await uploadAdMedia(walletAddress, file);
-      if (kindOf === 'media') setMediaUrl(url);
-      else setThumbnailUrl(url);
     } catch (e) {
       setUploadError(e instanceof Error ? e.message : t('ads.uploadFailed'));
     } finally {
@@ -201,8 +194,8 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   const missing = {
     name: name.trim() ? '' : t('ads.needName', 'Type a campaign name to go on.'),
     media: kind === 'text' || mediaUrl ? '' : kind === 'video' ? t('ads.needVideo', 'Add a video to go on.') : t('ads.needPicture', 'Add a picture to go on.'),
-    headline: headline.trim() ? '' : t('ads.needHeadline', 'Type a headline to go on.'),
-    link: link === false ? t('ads.badLink', "This link doesn't work. Try one like https://example.com.") : '',
+    headline: headline.trim() || kind !== 'text' ? '' : t('ads.needHeadline', 'Type a headline to go on.'),
+    link: link === null ? t('ads.needLink', 'Add the link people open when they tap your ad.') : link === false ? t('ads.badLink', "This link doesn't work. Try one like https://example.com.") : '',
   };
   const next = () => {
     const first = step === 0 && (['name', 'media', 'headline', 'link'] as const).find((field) => missing[field]);
@@ -227,9 +220,9 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   const reset = () => {
     setStep(0); setName.complete(name, ''); setObjective('awareness'); setKind('image');
     setMediaUrl(null); setThumbnailUrl(null); setHeadline.complete(headline, ''); setBodyText.complete(bodyText, '');
-    setMediaDuration(null); setUploadError(''); setTried(false);
+    setMediaDuration(null); setMediaSize(NO_SIZE); setUploadError(''); made.current = {}; setTried(false);
     setCtaLabel('Learn more'); setCtaUrl.complete(ctaUrl, ''); setTargeting({});
-    setDailyBudget(250); setTotalBudget(2500); setDurationDays(14); setStartDay(''); setFrequencyCap(4);
+    setDailyBudget(DAILY_USD); setTotalBudget(DAILY_USD * RUN_FOR); setDurationDays(RUN_FOR); setStartDay(''); setFrequencyCap(4);
     setFundingCampaignId(null);
   };
 
@@ -242,7 +235,6 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
   };
 
   const submit = async (asDraft: boolean) => {
-    if (quoteChanged) return;
     if (!walletAddress) { askSignIn(); return; }
     // Hold it as a draft while we fund, then flip it to review — a campaign
     // that reaches moderation unfunded gets approved into silence.
@@ -253,10 +245,9 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
       // A picked day starts at midnight where the advertiser is.
       const start = startDay ? Math.max(Date.now(), new Date(`${startDay}T00:00:00`).getTime()) : Date.now();
       const endAt = new Date(start + durationDays * 86_400_000).toISOString();
-      const campaign = await createCampaign.mutateAsync({
+      const plan = {
         name: name.trim(),
         objective,
-        status: asDraft || holdForFunding ? 'draft' : 'pending_review',
         daily_budget_usd: dailyBudget,
         total_budget_usd: totalBudget,
         ...(startDay ? { start_at: new Date(start).toISOString() } : {}),
@@ -264,18 +255,27 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
         targeting,
         frequency_cap: frequencyCap,
         cta_url: link || null,
-      });
-      await createCreative.mutateAsync({
-        campaign_id: campaign.id,
+      };
+      const creative = {
         kind,
-        duration_seconds: mediaDuration,
+        duration_seconds: kind === 'video' ? mediaDuration : null,
         media_url: kind === 'text' ? null : mediaUrl,
-        thumbnail_url: thumbnailUrl,
+        thumbnail_url: kind === 'video' ? thumbnailUrl : null,
+        ...(kind === 'text' ? NO_SIZE : mediaSize),
         headline: headline.trim(),
         body: bodyText.trim() || null,
-        cta_label: ctaLabel.trim() || 'Learn more',
+        cta_label: ctaLabel.trim() || t('ads.learnMore'),
         cta_url: link || null,
-      });
+      };
+      // Saved as a draft first and sent off last, so a try that failed half way
+      // carries on here and never leaves a second campaign or an empty one in review.
+      const now = made.current;
+      if (now.campaign) await updateCampaign.mutateAsync({ id: now.campaign, ...plan });
+      else now.campaign = (await createCampaign.mutateAsync({ ...plan, status: 'draft' })).id;
+      if (now.creative) await updateCreative.mutateAsync({ id: now.creative, ...creative });
+      else now.creative = (await createCreative.mutateAsync({ ...creative, campaign_id: now.campaign })).id;
+      const campaign = { id: now.campaign };
+      if (!asDraft && !holdForFunding) await updateCampaign.mutateAsync({ id: campaign.id, status: 'pending_review' });
 
       if (holdForFunding) {
         rememberPendingAd({ id: campaign.id, status: 'pending_review', usd: suggestedUsd });
@@ -307,7 +307,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!submitting && !funding) onOpenChange(o); }}>
-      <DialogContent className="max-w-3xl sm:max-w-3xl max-h-[88vh] overflow-y-auto bg-black/70 backdrop-blur-[24px] border border-white/10">
+      <DialogContent className="ads-wizard max-w-3xl sm:max-w-3xl max-h-[88dvh] overflow-y-auto bg-black/70 backdrop-blur-[24px] border border-white/10">
         <DialogHeader>
           <DialogTitle className="text-white flex items-center gap-2">
             {fundingCampaignId ? <Wallet className="w-5 h-5" /> : <Rocket className="w-5 h-5" />}
@@ -333,12 +333,6 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
         ) : (
         <>
 
-        {quoteChanged && <p role="alert" className="text-sm text-amber-300">
-          The selected rate changed or is unavailable. Reopen the planner to review pricing.
-        </p>}
-        {plan && step === 0 && <p className="text-sm text-zinc-300">
-          {t('ads.totalBudget')} · {formatUsd(totalBudget)} · {targeting.tiers?.map(tierLabel).join(', ')}
-        </p>}
         {/* Step indicator */}
         <div className="flex items-center gap-1.5">
           {STEP_KEYS.map((s, i) => (
@@ -346,7 +340,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
               key={s}
               className={cn(
                 'h-1 rounded-full flex-1 transition-colors',
-                i <= step ? 'bg-white/80' : 'bg-white/15',
+                i <= step ? 'bg-foreground/80' : 'bg-foreground/15',
               )}
             />
           ))}
@@ -379,7 +373,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
                     <button
                       key={k}
                       type="button"
-                      onClick={() => { setKind(k); setUploadError(''); if (!mediaFits(mediaUrl, k)) { setMediaUrl(null); setMediaDuration(null); } }}
+                      onClick={() => { setKind(k); setUploadError(''); if (!mediaFits(mediaUrl, k)) { setMediaUrl(null); setMediaDuration(null); setMediaSize(NO_SIZE); } }}
                       className={cn(
                         'flex-auto flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm transition-colors',
                         kind === k ? 'border-white/50 bg-white/10 text-white' : 'border-white/10 text-zinc-400 hover:bg-white/5',
@@ -410,12 +404,16 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
                     <input
                       id="wiz-media"
                       type="file"
-                      accept={kind === 'video' ? 'video/mp4,video/webm,video/quicktime' : 'image/*'}
+                      accept="image/*,video/mp4,video/webm,video/quicktime"
                       className="sr-only"
                       onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUpload(f, 'media'); e.target.value = ''; }}
                     />
                   </label>
                   <FieldError text={uploadError || (tried && missing.media)} />
+                  <div className="mt-2 space-y-2 text-white">
+                    <AdSizes />
+                    <p className="text-xs text-zinc-400">{t('ads.sizesHint', 'Any size works and is never cut. Square fits best everywhere. Videos up to 100 MB. Keep words and logos away from the edges.')}</p>
+                  </div>
                 </div>
               )}
 
@@ -466,7 +464,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
               <div className="rounded-2xl border border-white/10 bg-zinc-950/60 p-4 pointer-events-none">
                 <SponsoredAdCard ad={previewAd} />
               </div>
-              <p className="text-[11px] text-zinc-500 mt-2">{_copy("copy.be629e36e175", { defaultValue: "Exactly how your ad renders between posts, labeled AD, billed per POVR impression." })}</p>
+              <p className="text-[11px] text-zinc-500 mt-2">{t('ads.buildHint', { defaultValue: 'This is how people see it between posts. {{amount}} for every 1,000 views.', amount: `$${AD_CPM_USD}` })}</p>
             </div>
           </div>
         )}
@@ -521,8 +519,8 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
 
             <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <p className="text-[11px] text-zinc-500">{t('ads.blendedCpm')}</p>
-                <p className="text-base font-bold text-white">{formatUsd(projections.cpm)}</p>
+                <p className="text-[11px] text-zinc-500">{t('ads.perThousand', 'Per 1,000 views')}</p>
+                <p className="text-base font-bold text-white">{formatUsd(AD_CPM_USD)}</p>
               </div>
               <div>
                 <p className="text-[11px] text-zinc-500">{t('ads.estImpressionsPerDay')}</p>
@@ -558,7 +556,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
                   <span className={unfunded ? 'text-yellow-500' : 'text-white'}>{formatUsd(balanceUsd)}</span>
                   {unfunded && <span className="text-yellow-500">{_copy("copy.e051887907fb", { defaultValue: ", you'll top up next" })}</span>}
                 </p>
-                <p className="text-[11px] text-zinc-500 pt-2">{_copy("copy.fafb0feed28a", { defaultValue: "Ads go live after moderation approves both campaign and creative, and only while your ads balance stays funded. You pay per verified viewable impression at the viewer's tier CPM." })}</p>
+                <p className="text-[11px] text-zinc-500 pt-2">{t('ads.reviewNote', { defaultValue: 'Your ad starts once we have checked it, and runs while your ads balance has money in it. You pay {{amount}} for every 1,000 views.', amount: `$${AD_CPM_USD}` })}</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-zinc-950/60 p-4 pointer-events-none">
                 <SponsoredAdCard ad={previewAd} />
@@ -568,7 +566,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
         )}
 
         {/* Footer nav */}
-        <div className="flex items-center justify-between gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <Button
             variant="outline"
             className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700"
@@ -585,15 +583,15 @@ export function CampaignWizard({ open, onOpenChange, onCreated, plan }: Campaign
             >{_copy("copy.cd447acb4270", { defaultValue: "Next " })}<ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           ) : (
-            <div className="flex gap-2">
+            <div className="flex flex-1 flex-wrap justify-end gap-2">
               <Button
                 variant="outline"
                 className="bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700"
-                disabled={submitting || !!quoteChanged}
+                disabled={submitting}
                 onClick={() => submit(true)}
               >
                 <Save className="w-4 h-4 mr-1.5" />{_copy("copy.065297892a97", { defaultValue: " Save draft" })}</Button>
-              <Button variant="glass" disabled={submitting || !!quoteChanged} onClick={() => submit(false)}>
+              <Button variant="glass" disabled={submitting} onClick={() => submit(false)}>
                 {submitting ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Rocket className="w-4 h-4 mr-1.5" />}
                 {unfunded ? t('ads.fundAndSubmit') : t('ads.submitForReview')}
               </Button>

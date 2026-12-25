@@ -4,8 +4,8 @@ import { canonicalTierName } from '@/lib/staking-badges';
  * =========================================================
  * Tier names/thresholds mirror src/lib/staking-badges.ts (canonical badge
  * system, including the historical "Crocodile"/"Megalodon" spellings) and the
- * edge copy in supabase/functions/_shared/povr.ts. CPMs are the published
- * linear POVR rates. Keep the three in sync.
+ * edge copy in supabase/functions/_shared/povr.ts. The price is flat:
+ * see AD_CPM_USD. Keep the three in sync.
  */
 import i18n from '@/i18n';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -14,45 +14,32 @@ import { formatCount as formatShortCount } from '@/lib/format-count';
 export interface PovrTierInfo {
   name: string;
   min: number;
-  cpmUsd: number;
 }
 
-// Crypto-native pricing: CPMs scale with verified holdings (~holdings^0.65),
-// anchored at Crab $100 and Megalodon $25,000. Whale tiers are effectively
-// pay-per-verified-eyeball.
+/** What 1,000 views cost, whoever sees the ad. Same number in _shared/povr.ts and the app. */
+export const AD_CPM_USD = 10;
+
 export const POVR_TIERS: PovrTierInfo[] = [
-  { name: 'Crab', min: 10_000, cpmUsd: 100 },
-  { name: 'Ghost Lobster', min: 25_000, cpmUsd: 180 },
-  { name: 'Piranha', min: 50_000, cpmUsd: 285 },
-  { name: 'Giant Tortoise', min: 100_000, cpmUsd: 450 },
-  { name: 'King Cobra', min: 250_000, cpmUsd: 800 },
-  { name: 'Octopus', min: 500_000, cpmUsd: 1_250 },
-  { name: 'Crocodile', min: 1_000_000, cpmUsd: 2_000 },
-  { name: 'Dolphin', min: 2_000_000, cpmUsd: 3_000 },
-  { name: 'Tiger Shark', min: 3_000_000, cpmUsd: 4_000 },
-  { name: 'Great White Shark', min: 5_000_000, cpmUsd: 5_500 },
-  { name: 'Killer Whale', min: 10_000_000, cpmUsd: 8_750 },
-  { name: 'Blue Whale', min: 25_000_000, cpmUsd: 16_000 },
-  { name: 'Megalodon', min: 50_000_000, cpmUsd: 25_000 },
+  { name: 'Crab', min: 10_000 },
+  { name: 'Ghost Lobster', min: 25_000 },
+  { name: 'Piranha', min: 50_000 },
+  { name: 'Giant Tortoise', min: 100_000 },
+  { name: 'King Cobra', min: 250_000 },
+  { name: 'Octopus', min: 500_000 },
+  { name: 'Crocodile', min: 1_000_000 },
+  { name: 'Dolphin', min: 2_000_000 },
+  { name: 'Tiger Shark', min: 3_000_000 },
+  { name: 'Great White Shark', min: 5_000_000 },
+  { name: 'Killer Whale', min: 10_000_000 },
+  { name: 'Blue Whale', min: 25_000_000 },
+  { name: 'Megalodon', min: 50_000_000 },
 ];
 
 /** Users below the 10k DHB badge floor. */
-export const NO_BADGE_TIER = { name: 'none', get label() { return _translateCopy("copy.6883cefe9094", { defaultValue: "No Badge" }); }, cpmUsd: 10 };
+export const NO_BADGE_TIER = { name: 'none', get label() { return _translateCopy("copy.6883cefe9094", { defaultValue: "No Badge" }); } };
 
 export function tierLabel(name: string): string {
   return name === 'none' ? NO_BADGE_TIER.label : canonicalTierName(name);
-}
-
-export function tierCpmUsd(name: string): number {
-  if (name === 'none') return NO_BADGE_TIER.cpmUsd;
-  return POVR_TIERS.find((t) => t.name === canonicalTierName(name))?.cpmUsd ?? NO_BADGE_TIER.cpmUsd;
-}
-
-/** Blended CPM across a tier selection (empty = all tiers incl. none). */
-export function blendedCpmUsd(tiers: string[]): number {
-  const names = tiers.length ? tiers : ['none', ...POVR_TIERS.map((t) => t.name)];
-  const sum = names.reduce((s, n) => s + tierCpmUsd(n), 0);
-  return sum / names.length;
 }
 
 // ---------------------------------------------------------------------------

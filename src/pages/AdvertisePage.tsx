@@ -4,19 +4,13 @@ import { useNavigate } from 'react-router-dom';
 import { SEOHead } from '@/components/SEOHead';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserStats } from '@/hooks/use-user-stats';
-import { tierLabel } from '@/lib/ads/povr';
-import { budgetUsd, maximum, planParams } from '@/lib/ads/plan';
-import { useFeedRates } from '@/lib/ads/use-feed-rates';
+import { AD_CPM_USD } from '@/lib/ads/povr';
+import { AD_SHAPES } from '@/lib/ads/ad-shapes';
+import { budgetUsd, viewsFor } from '@/lib/ads/plan';
 import { formatCount } from '@/lib/format-count';
 import './advertise.css';
 
-// A rounded-up estimate could exceed the chosen budget.
-const exactImpressions = new Intl.NumberFormat();
-
-function badge(name: string) {
-  return name === 'none' ? '/brand-kit/icons/globe-480.webp' :
-    '/brand/share-badges/' + name.toLowerCase().replace(/ /g, '-') + '.png';
-}
+const SHAPES = { square: 'Square', tall: 'Tall', wide: 'Wide picture or video', upright: 'Full height video' };
 
 function AudienceStats() {
   const { data, isError, refetch } = useUserStats();
@@ -39,25 +33,20 @@ function AudienceStats() {
 export default function AdvertisePage() {
   const navigate = useNavigate();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const rates = useFeedRates();
   const [amount, setAmount] = useState('100');
-  const [tier, setTier] = useState('none');
   const [image, setImage] = useState(true);
   const [bound, setBound] = useState(500);
   const budget = budgetUsd(amount);
-  const rows = rates.isError ? undefined : rates.data;
-  const rate = rows?.find(row => row.name === tier);
-  const impressions = budget && rate ? maximum(budget, rate.cpmUsd) : null;
+  const views = budget ? viewsFor(budget) : null;
 
   function openManager() {
-    if (!rate || !budget || !impressions) return;
-    const params = planParams({ tier, budget, cpm: rate.cpmUsd });
-    const path = '/ads?' + new URLSearchParams(params).toString();
+    if (!budget) return;
+    const path = '/ads?budget=' + budget;
     if (isAuthenticated) navigate(path);
     else openLoginModal({ path });
   }
 
-  const action = <button className="ap-action" disabled={!impressions} onClick={openManager}>Open Ads Manager <OutArrow /></button>;
+  const action = <button className="ap-action" disabled={!budget} onClick={openManager}>Make your ad <OutArrow /></button>;
   const amountField = <label className="ap-amount">$<input className="text-3xl" aria-label="Campaign budget in USD" type="number" inputMode="numeric"
     min={1} max={9999} step={1} value={amount} aria-invalid={!budget}
     onChange={event => {
@@ -67,12 +56,12 @@ export default function AdvertisePage() {
     }} /><small>USD</small></label>;
 
   return <div className="advertise">
-    <SEOHead title="Advertise on Riftn" description="Plan a feed campaign, compare audience prices and preview your ad." />
+    <SEOHead title="Advertise on Riftn" description="Run an ad on Riftn with one picture and a link. $10 for every 1,000 views, the same price for everyone." />
     <div className="ap-wrap">
       <header className="ap-row">
         <a href="/" className="ap-brand"><img alt="Riftn" src="/brand/riftn-wordmark-white.svg" /> Ads</a>
-        <nav><a href="#rates">Rates</a><a href="#example">Ad preview</a><a href="#questions">FAQ</a></nav>
-        <button disabled={!impressions} onClick={openManager}>Ads Manager <OutArrow /></button>
+        <nav><a href="#sizes">Sizes</a><a href="#example">Ad preview</a><a href="#questions">FAQ</a></nav>
+        <button disabled={!budget} onClick={openManager}>Ads Manager <OutArrow /></button>
       </header>
       <div role="main">
         <section className="ap-hero" id="plan">
@@ -99,40 +88,23 @@ export default function AdvertisePage() {
             <input aria-label="Campaign budget slider in USD" type="range" min={1} max={bound} value={budget ?? 1}
               onChange={event => setAmount(event.target.value)} />
             <small className="ap-row"><span>$1</span><span>${bound.toLocaleString()}</span></small>
-            <div className="ap-row"><strong>Audience</strong><a href="#rates">Compare rates ↓</a></div>
-            {rate && rows ? <label className="ap-picker">
-              <img src={badge(tier)} alt="" />{tierLabel(tier)}<small>${rate.cpmUsd.toLocaleString()} CPM</small>⌄
-              <select aria-label="Audience" value={tier} onChange={e => setTier(e.target.value)}>
-                {rows.map(row => <option value={row.name} key={row.name}>{tierLabel(row.name)} · ${row.cpmUsd} CPM</option>)}
-              </select>
-            </label> : rates.isPending ? <p role="status">Loading prices…</p> :
-              <button onClick={() => void rates.refetch()}>Prices unavailable · Retry</button>}
-            {impressions === 0 && <p role="alert">Increase your budget to cover an impression.</p>}
           </div>
           <div className="ap-result">
-            <div><small>Max. impressions</small><output aria-live="polite">{impressions === null ? '—' : exactImpressions.format(impressions)}</output></div>
-            <div><small>Per impression</small><b>{rate ? '$' + (rate.cpmUsd / 1000).toFixed(rate.cpmUsd % 10 ? 3 : 2) : '—'}</b></div>
+            <div><small>Up to</small><output aria-live="polite">{views === null ? '—' : formatCount(views)} views</output></div>
+            <div><small>Every 1,000 views</small><b>${AD_CPM_USD}</b></div>
             {action}
           </div>
-          <small>Actual delivery depends on eligible viewers, dates and frequency limits.</small>
+          <small>The price is the same whoever sees your ad. You only pay for views, and what is left stays in your ads balance.</small>
         </section>
-        <section id="rates" className="ap-split">
-          <div><h2>Compare audiences</h2><p>Each tier has its own cost per 1,000 impressions (CPM). Choose a row to update your plan.</p>
-            <div className="ap-wallet"><strong>Your budget</strong>{amountField}</div>
-            {!budget && <small role="alert">Enter a whole amount from $1 to $9,999.</small>}
-            <div className="ap-presets">{[25,100,250].map(n => <button key={n} aria-pressed={budget === n} onClick={() => setAmount(String(n))}>${n}</button>)}</div>
-          </div>
+        <section id="sizes" className="ap-split">
+          <div><h2>One picture is enough.</h2><p>Add a picture or a video and a link. Any size works and is never cut. Square fits best everywhere.</p></div>
           <div>
-            <div className="ap-tier"><span>Audience</span><span>CPM</span><span>Max. impressions</span></div>
-            {rows?.map(row => <button className="ap-tier" key={row.name} aria-pressed={tier === row.name} onClick={() => setTier(row.name)}>
-              <span><img src={badge(row.name)} alt="" />{tierLabel(row.name)}</span><span>${row.cpmUsd.toLocaleString()}</span>
-              <strong>{budget ? exactImpressions.format(maximum(budget, row.cpmUsd)) : '—'}</strong>
-              <span aria-hidden="true">{tier === row.name ? '✓' : '○'}</span>
-            </button>)}
-            {!rows && <a href="#plan">{rates.isPending ? 'Loading rates…' : 'Check rates above ↑'}</a>}
-            <small>Repeat views count. Premium members skip standard feed ads.</small>
+            {AD_SHAPES.map(({ id, ratio, size }) => <div className="ap-size" key={id}>
+              <i aria-hidden="true"><span style={ratio > 1 ? { width: 34, height: 34 / ratio } : { height: 34, width: 34 * ratio }} /></i>
+              <strong>{SHAPES[id]}</strong><span>{size}</span>
+            </div>)}
+            <small>JPG, PNG, WebP or GIF. MP4, MOV or WebM up to 100 MB. Keep words and logos away from the edges.</small>
           </div>
-          <div className="ap-row ap-selected"><span>{tierLabel(tier)} {rate && (tier === 'none' ? '· Guests and viewers without a badge' : '· From ' + rate.min.toLocaleString() + ' DHB')}</span><a href="#plan">View plan ↑</a></div>
         </section>
         <AudienceStats />
         <section className="ap-split" id="example">
@@ -147,16 +119,16 @@ export default function AdvertisePage() {
           </figure>
         </section>
         <section className="ap-split" id="questions">
-          <div><h2>How it works</h2><p>From funding your campaign to counting impressions.</p></div>
+          <div><h2>How it works</h2><p>From your picture to the last view you paid for.</p></div>
           <div>
-            <details open><summary>What counts as an impression?</summary><p>At least half of a standard feed ad must stay in view for one second. Ads Manager reports clicks separately.</p></details>
-            <details><summary>How do audience tiers work?</summary><p>DHB holdings determine a viewer’s badge. Guests and viewers below the first threshold fall into No Badge. Premium tiers skip standard feed ads.</p></details>
-            <details><summary>How is the estimate calculated?</summary><p>Divide the budget by the tier price, multiply by 1,000 and round down. One person can see the same ad more than once.</p></details>
-            <details><summary>How do I launch my campaign?</summary><p>Add your creative, review your limits and fund your account in Ads Manager before submitting for review. Top up with DHB on Base or BNB Chain.</p></details>
-            <details><summary>Can my ads support creators?</summary><p>Enable Creator Support for a video of at least 30 seconds. A qualifying voluntary watch credits a share of the impression price to the creator.</p></details>
+            <details open><summary>What counts as a view?</summary><p>At least half of a standard feed ad must stay in view for one second. Ads Manager reports clicks separately.</p></details>
+            <details><summary>What does it cost?</summary><p>${AD_CPM_USD} for every 1,000 views, the same for every viewer. A $10 budget buys up to 1,000 views. One person can see your ad more than once.</p></details>
+            <details><summary>How do I start?</summary><p>Add a picture or pick one of your posts, add a link, choose a daily budget and pay. We check every ad before it starts, and your days only count from then.</p></details>
+            <details><summary>How can I pay?</summary><p>With Tokens you already have, or with any way you can buy them on Riftn: PayPal, Revolut, Wise, Venmo, crypto and more.</p></details>
+            <details><summary>Can my ads support creators?</summary><p>Enable Creator Support for a video of at least 30 seconds. When someone chooses to watch it, a share of what the view cost goes to the creator.</p></details>
           </div>
         </section>
-        <section className="ap-row ap-finish"><div><h2>Ready to run your ad?</h2><p>Your budget and audience will open in a new campaign. Review it before submitting.</p></div>{action}</section>
+        <section className="ap-row ap-finish"><div><h2>Ready to run your ad?</h2><p>Your budget comes with you. All you need is a picture.</p></div>{action}</section>
       </div>
       <footer className="ap-row"><a href="/"><img src="/brand/riftn-wordmark-white.svg" alt="Riftn" /></a><a href="#plan">Back to top ↑</a></footer>
     </div>

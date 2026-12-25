@@ -1,4 +1,4 @@
-
+import { AD_CPM_USD } from '@/lib/ads/povr';
 export interface BadgeTier {
   name: string;
   cpm: number;
@@ -7,24 +7,24 @@ export interface BadgeTier {
 }
 
 // Names + thresholds mirror the canonical badge system in
-// src/lib/staking-badges.ts and the live POVR pricing in src/lib/ads/povr.ts.
+// src/lib/staking-badges.ts and the price is the flat one in src/lib/ads/povr.ts.
 // `audience` values are illustrative for the docs calculator only — the real
 // portal (/app/ads) estimates audiences live from holdings snapshots.
 export const badgeTiers: BadgeTier[] = [
-  { name: 'No Badge', cpm: 10, audience: 500000, holdings: '< 10,000' },
-  { name: 'Crab', cpm: 100, audience: 100000, holdings: '10k+' },
-  { name: 'Ghost Lobster', cpm: 180, audience: 50000, holdings: '25k+' },
-  { name: 'Piranha', cpm: 285, audience: 25000, holdings: '50k+' },
-  { name: 'Giant Tortoise', cpm: 450, audience: 15000, holdings: '100k+' },
-  { name: 'King Cobra', cpm: 800, audience: 8000, holdings: '250k+' },
-  { name: 'Octopus', cpm: 1250, audience: 4000, holdings: '500k+' },
-  { name: 'Crocodile', cpm: 2000, audience: 2000, holdings: '1m+' },
-  { name: 'Dolphin', cpm: 3000, audience: 1000, holdings: '2m+' },
-  { name: 'Tiger Shark', cpm: 4000, audience: 500, holdings: '3m+' },
-  { name: 'Great White Shark', cpm: 5500, audience: 250, holdings: '5m+' },
-  { name: 'Killer Whale', cpm: 8750, audience: 100, holdings: '10m+' },
-  { name: 'Blue Whale', cpm: 16000, audience: 50, holdings: '25m+' },
-  { name: 'Megalodon', cpm: 25000, audience: 25, holdings: '50m+' }
+  { name: 'No Badge', cpm: AD_CPM_USD, audience: 500000, holdings: '< 10,000' },
+  { name: 'Crab', cpm: AD_CPM_USD, audience: 100000, holdings: '10k+' },
+  { name: 'Ghost Lobster', cpm: AD_CPM_USD, audience: 50000, holdings: '25k+' },
+  { name: 'Piranha', cpm: AD_CPM_USD, audience: 25000, holdings: '50k+' },
+  { name: 'Giant Tortoise', cpm: AD_CPM_USD, audience: 15000, holdings: '100k+' },
+  { name: 'King Cobra', cpm: AD_CPM_USD, audience: 8000, holdings: '250k+' },
+  { name: 'Octopus', cpm: AD_CPM_USD, audience: 4000, holdings: '500k+' },
+  { name: 'Crocodile', cpm: AD_CPM_USD, audience: 2000, holdings: '1m+' },
+  { name: 'Dolphin', cpm: AD_CPM_USD, audience: 1000, holdings: '2m+' },
+  { name: 'Tiger Shark', cpm: AD_CPM_USD, audience: 500, holdings: '3m+' },
+  { name: 'Great White Shark', cpm: AD_CPM_USD, audience: 250, holdings: '5m+' },
+  { name: 'Killer Whale', cpm: AD_CPM_USD, audience: 100, holdings: '10m+' },
+  { name: 'Blue Whale', cpm: AD_CPM_USD, audience: 50, holdings: '25m+' },
+  { name: 'Megalodon', cpm: AD_CPM_USD, audience: 25, holdings: '50m+' }
 ];
 
 export interface CampaignCalculations {

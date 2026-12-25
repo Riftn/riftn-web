@@ -11,11 +11,12 @@ import { useDocumentVisible } from './use-route-visible';
  */
 
 import { useCallback, useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ServedAd } from '@/lib/ads/povr';
+import { ownSitePath } from '@/lib/dehub-links';
 import { isAdSurfaceRouteVisible } from '@/lib/ads/surface-route';
 
 const ANON_KEY = 'dehub_ads_anon_id';
@@ -119,11 +120,13 @@ export function useServedAds(surface: string, options: UseServedAdsOptions = {})
  */
 export function useAdImpression(ad: ServedAd | null | undefined) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const navigate = useNavigate();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !ad) return;
+    // A preview has no token: nobody pays for it and nothing is counted.
+    if (!el || !ad?.token) return;
     if (reported.has(`${ad.serveId}:impression`)) return;
 
     const observer = new IntersectionObserver(
@@ -154,13 +157,15 @@ export function useAdImpression(ad: ServedAd | null | undefined) {
   }, [ad]);
 
   const onClick = useCallback(() => {
-    if (!ad) return;
+    if (!ad?.token) return;
     trackAdEvent(ad, 'click');
     const url = ad.ctaUrl;
-    if (url) {
-      openOutside(url.startsWith('http') ? url : `https://${url}`);
-    }
-  }, [ad]);
+    if (!url) return;
+    // A post or profile on Riftn opens right here.
+    const inside = ownSitePath(url);
+    if (inside) navigate(inside);
+    else openOutside(url.startsWith('http') ? url : `https://${url}`);
+  }, [ad, navigate]);
 
   return { ref, onClick };
 }
