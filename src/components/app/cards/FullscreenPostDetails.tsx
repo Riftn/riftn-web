@@ -15,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { toggleFollowFor, useFollowOverrides } from '@/hooks/use-follow';
 import { VerifiedBadge } from '@/components/app/VerifiedBadge';
+import { useGlideOpen } from '@/lib/glide-height';
 import { profilePath } from '@/lib/profile-path';
 
 export interface FullscreenPostAuthor {
@@ -33,6 +34,8 @@ export function FullscreenPostDetails({ author, onLeave }: { author: FullscreenP
   const { walletAddress, openLoginModal } = useAuth();
   const [avatarError, setAvatarError] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const captionRef = useRef<HTMLSpanElement>(null);
+  const glideOpen = useGlideOpen(captionRef, setExpanded);
   const { name, avatar, creatorId, verified } = author;
   const handle = author.handle?.replace('@', '');
   const caption = author.caption?.trim();
@@ -120,11 +123,12 @@ export function FullscreenPostDetails({ author, onLeave }: { author: FullscreenP
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            setExpanded((v) => !v);
+            glideOpen(!expanded);
           }}
           className="mt-3 block w-full text-left"
         >
           <span
+            ref={captionRef}
             className={`whitespace-pre-line break-words text-[15px] leading-[21px] text-white ${expanded ? 'line-clamp-[12]' : 'line-clamp-2'}`}
           >
             {caption}

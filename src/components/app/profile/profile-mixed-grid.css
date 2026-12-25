@@ -420,7 +420,6 @@ html[data-theme='osaka'] [data-profile-mixed-grid] .pmg-adrop-cap { color: #ff6f
 [data-profile-mixed-grid] .pmg-mini-cover > img,
 [data-profile-mixed-grid] .pmg-mini-cover > div { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
 [data-profile-mixed-grid] .pmg-mini-cover > img.pmg-mini-avatar { inset: 12% auto auto 50%; width: auto; height: 76%; aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%); }
-[data-profile-mixed-grid] .pmg-mini-host { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 0.6em; font-size: 1.1em; font-weight: 800; color: var(--pmg-sub); overflow: hidden; text-overflow: ellipsis; }
 [data-profile-mixed-grid] .pmg-mini-body { flex: 1; display: flex; flex-direction: column; gap: 0.3em; padding: 0.65em 0.75em 0.7em; min-height: 0; }
 [data-profile-mixed-grid] .pmg-mini-title { font-size: 1.25em; font-weight: 800; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 [data-profile-mixed-grid] .pmg-mini-sub { margin-top: auto; font-size: 1em; font-weight: 600; color: var(--pmg-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -523,6 +522,42 @@ html[data-theme='war'] [data-profile-mixed-grid] { --pmg-soft-a: #4fe3e0; --pmg-
 /* A card tile with a picture on top: the icon sits on the picture. */
 [data-profile-mixed-grid] .pmg-mini:has(> .pmg-mini-cover > :is(img, div)) > .pmg-fmt { color: #fff; }
 [data-profile-mixed-grid] .pmg-mini:has(> .pmg-mini-cover > :is(img, div)) > .pmg-fmt .pmg-fmt-glyph { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.6)); }
+
+/* A link: its picture fills the tile, name and site over a dark fade that stays
+   dark in every theme. With no picture the words take the tile. */
+[data-profile-mixed-grid] .pmg-link-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
+[data-profile-mixed-grid] .pmg-link-fade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.4), transparent 24%),
+    linear-gradient(transparent 30%, rgba(0, 0, 0, 0.68) 58%, rgba(0, 0, 0, 0.9) 80%);
+}
+[data-profile-mixed-grid] .pmg-link-body { position: absolute; inset: 0.95em 0.95em 0.85em; display: flex; flex-direction: column; gap: 0.2em; }
+[data-profile-mixed-grid] .pmg-link-name,
+[data-profile-mixed-grid] .pmg-link-title { flex: none; font-size: 1.3em; line-height: 1.24; font-weight: 700; overflow: hidden; }
+[data-profile-mixed-grid] .pmg-link-name { padding-right: 1.6em; font-weight: 800; white-space: nowrap; text-overflow: ellipsis; }
+[data-profile-mixed-grid] .pmg-link-title { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+[data-profile-mixed-grid] .pmg-link-title:first-child { padding-right: 1.6em; }
+[data-profile-mixed-grid] .pmg-link[data-chip]:not([data-picture]) .pmg-link-body { top: 2.9em; }
+[data-profile-mixed-grid] .pmg-link[data-chip]:not([data-picture]) :is(.pmg-link-name, .pmg-link-title) { padding-right: 0; }
+[data-profile-mixed-grid] .pmg-link[data-chip]:not([data-picture]) .pmg-link-title { -webkit-line-clamp: 5; }
+[data-profile-mixed-grid] .pmg-link-site { flex: none; display: flex; align-items: center; gap: 0.45em; margin-top: auto; padding-top: 0.5em; font-size: 1.12em; font-weight: 600; color: color-mix(in srgb, var(--pmg-ink) 76%, transparent); }
+[data-profile-mixed-grid] .pmg-link-site > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-profile-mixed-grid] .pmg-link-site > :is(img, svg) { flex: none; width: 1.25em; height: 1.25em; border-radius: 0.25em; }
+[data-profile-mixed-grid] .pmg-link-site > svg { color: var(--pmg-ink); }
+[data-profile-mixed-grid] .pmg-link-mark { position: absolute; right: -1.2em; bottom: 1.2em; width: 9em; height: 9em; opacity: 0.07; }
+[data-profile-mixed-grid] .pmg-link[data-picture] { --pmg-ink: #fff; color: #fff; }
+[data-profile-mixed-grid] .pmg-link[data-picture] .pmg-link-body { justify-content: flex-end; }
+[data-profile-mixed-grid] .pmg-link[data-picture] .pmg-link-title { -webkit-line-clamp: 3; padding-right: 0; }
+[data-profile-mixed-grid] .pmg-link[data-picture] .pmg-link-site { margin-top: 0; }
+[data-profile-mixed-grid] .pmg-link[data-picture] > .pmg-fmt { color: #fff; }
+[data-profile-mixed-grid] .pmg-link[data-picture] > .pmg-fmt .pmg-fmt-glyph { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.6)); }
+/* Winter's scene shows through the poster; long link words need a darker sheet over the snow. */
+html[data-theme='winter'] [data-profile-mixed-grid] .pmg-link:not([data-picture]) { background: rgba(8, 18, 34, 0.6); }
+/* Own profile: the site row sits beside the grip, the name above it. */
+[data-profile-mixed-grid] [data-grip] .pmg-link-site { min-height: 20px; padding-top: 0; padding-right: 24px; }
+[data-profile-mixed-grid] .pmg-link[data-picture] ~ .pmg-grip .pmg-grip-chip { color: #fff; background: rgba(0, 0, 0, 0.42); border-color: rgba(255, 255, 255, 0.22); }
 
 /* Videos tab on phones: tall 9:16 tiles three across, views bottom-left,
    length bottom-right and a ⋮ top-right for the post's menu. */

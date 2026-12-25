@@ -266,7 +266,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270 }, retryId?: string) => {
+    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean }, retryId?: string) => {
       requireAuth(async () => {
         if (!mounted.current || submittingRef.current) return;
         submittingRef.current = true;
@@ -285,6 +285,7 @@ function ConverterSession() {
             name: details?.name || undefined,
             description: details?.description || undefined,
             rotation: details?.rotation,
+            removeAudio: details?.removeAudio,
           });
           if (!mounted.current) return;
           if (retryId !== undefined && String(jobId) !== retryId) {
@@ -329,7 +330,7 @@ function ConverterSession() {
   // Retry needs the current draft and auth prompt, but typing should not rebuild the queue.
   const retryRef = useRef(queueImport);
   useLayoutEffect(() => { retryRef.current = queueImport; }, [queueImport]);
-  const retry = useCallback((id: string, link: string, kind?: MediaKind) => retryRef.current(link, kind, undefined, id), []);
+  const retry = useCallback((job: YoutubeImportStatusResponse) => retryRef.current(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio }, String(job.jobId)), []);
 
   const stopDownload = useCallback(async (id: string) => {
     setStopping(current => new Set(current).add(id));
@@ -561,7 +562,7 @@ const ImportQueue = memo(function ImportQueue({
   stopDownload: (id: string) => void;
   previous: Set<string>;
   submitting: boolean;
-  queueImport: (id: string, url: string, kind?: MediaKind) => void;
+  queueImport: (job: YoutubeImportStatusResponse) => void;
 }) {
   const { t } = useTranslation();
   /** What the tile says it is doing — short enough for a badge, specific
@@ -755,7 +756,7 @@ const ImportQueue = memo(function ImportQueue({
                       <button
                         type="button"
                         disabled={submitting}
-                        onClick={() => queueImport(id, job.url!, job.mediaKind)}
+                        onClick={() => queueImport(job)}
                         className="text-xs text-white underline"
                       >
                         {t('converter.tryAgain')}

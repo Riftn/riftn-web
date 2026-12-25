@@ -1,3 +1,5 @@
+import { Quaternion, Vector3 } from 'three';
+import { raise } from './phones';
 import { describe, expect, it } from 'vitest';
 import { ground, heading, loudness, nearest, REACH, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
@@ -62,4 +64,22 @@ describe('keeping it smooth', () => {
   });
   it('takes nothing away when that would not help', () => { expect(end(() => 27)).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); expect(end(() => 33.4, true)).toMatchObject({ ratio: 1.6, mirror: true, glow: true }); });
   it('comes back after a busy moment', () => { expect(end((way, t) => t > 5 && t < 25 ? 34 : card(way, 0.7))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
+});
+
+describe('holding a phone up', () => {
+  it('lifts the hand over the head and leaves the rest of the body alone', () => {
+    // Nobody is turned to begin with, so every joint is where it rests.
+    const joints = 28, tall = 2, all = new Float32Array(43 * joints * 8).map((_, i) => i % 8 === 3 ? 1 : 0);
+    const span = raise(all, joints, tall, 0, [0, 2, 8, 0], [0, 41, 8, 0], 41), at = (joint: number, x: number, y: number, z: number) => {
+      const o = (41 * joints + joint) * 8;
+      return new Vector3(x, y, z).applyQuaternion(new Quaternion().fromArray(all, o)).add(new Vector3().fromArray(all, o + 4).multiplyScalar(tall));
+    };
+    expect(span).toEqual([41, 2, 8, 0]);
+    const elbow = at(19, -0.3589, 1.2098, -0.0628), wrist = at(20, -0.5244, 1.063, 0.0306);
+    expect(wrist.y).toBeGreaterThan(1.6); expect(wrist.z).toBeGreaterThan(0.2);
+    expect(elbow.distanceTo(wrist)).toBeCloseTo(0.2403, 2);
+    // The forearm ends where the hand begins.
+    expect(at(19, -0.5244, 1.063, 0.0306).distanceTo(wrist)).toBeLessThan(0.002);
+    expect(at(9, 0.5, 1, 0).toArray()).toEqual([0.5, 1, 0]);
+  });
 });

@@ -675,7 +675,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
     holdActions.push({
       key: 'thread-notifications',
       icon: <Bell />,
-      label: i18n.t('notifications.threadSettings', 'Thread notifications'),
+      label: i18n.t('notifications.title'),
       onSelect: () => setThreadSettingsOpen(true),
     });
   }

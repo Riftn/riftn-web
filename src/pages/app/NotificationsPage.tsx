@@ -339,7 +339,7 @@ export function bundleNotifications(notifications: DeHubNotification[], enriched
     // Match the same event, not other mentions from this actor.
     return !arr.some(other =>
       other.id !== n.id &&
-      other.type === 'comment_reply' &&
+      (other.type === 'comment_reply' || other.type === 'creator_comment_reply') &&
       (other as any).commentId === commentId &&
       other.actorAddress?.toLowerCase() === n.actorAddress?.toLowerCase()
     );
@@ -429,7 +429,7 @@ const filterTypeMap: Record<NotificationTypeFilter, string[] | null> = {
   all: null,
   likes: ['generation_like', 'generation_comment_like', 'like', 'comment_like', 'story_like', 'feature_request_like', 'feature_request_comment_like', 'governance_vote', 'governance_comment_like'],
   follows: ['following', 'follow_request', 'follow_request_accepted', 'followRequest', 'follow-request', 'affiliate_joined'],
-  comments: ['generation_comment', 'generation_reply', 'comment', 'comment_reply', 'mention', 'story_mention', 'story_comment', 'community_mention', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'governance_comment', 'governance_reply', 'work_application_reply'],
+  comments: ['generation_comment', 'generation_reply', 'comment', 'comment_reply', 'creator_comment_reply', 'mention', 'story_mention', 'story_comment', 'community_mention', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'governance_comment', 'governance_reply', 'work_application_reply'],
   reposts: ['repost', 'quote', 'remix'],
   features: ['feature_request_like', 'feature_request_comment', 'feature_request_reply', 'feature_request_mention', 'feature_request_activity', 'feature_request_new', 'feature_request_comment_like', 'feature_request_status'],
   communities: ['community_chat', 'community_mention', 'community_here', 'community_join'],
@@ -448,7 +448,7 @@ const filterTypeMap: Record<NotificationTypeFilter, string[] | null> = {
  * quietly undo the narrowing for any tab that mixes the two sources.
  */
 const API_BACKED_TYPES = new Set([
-  'like', 'comment_like', 'comment', 'comment_reply', 'mention', 'story_like', 'story_mention', 'story_comment',
+  'like', 'comment_like', 'comment', 'comment_reply', 'creator_comment_reply', 'mention', 'story_like', 'story_mention', 'story_comment',
   'following', 'follow_request', 'follow_request_accepted',
   'repost', 'quote',
   'tip', 'bounty_available', 'bounty_claimed',
@@ -532,6 +532,7 @@ function getNotificationIcon(type: string, reaction?: PostReaction) {
       return <ThumbsUp className="w-4 h-4 text-white/70" />;
     case 'comment':
     case 'comment_reply':
+    case 'creator_comment_reply':
     case 'mention':
     case 'story_mention':
     case 'story_comment':
@@ -967,6 +968,7 @@ function getNotificationContent(
       case 'comment':
         return tr('notifications.commentedPosts', { name: actorName, count });
       case 'comment_reply':
+      case 'creator_comment_reply':
         return tr('notifications.repliedComments', { name: actorName, count });
       default:
         return tr('notifications.interactedPosts', { name: actorName, count });
@@ -1992,7 +1994,7 @@ export const NotificationItem = memo(function NotificationItem({
         {/* The comment itself, whole, with Reply / Like / Tip right here. */}
         {bundle.bundleType !== 'same-actor' && notificationHasComment(notification) && (
           <>
-            {notification.tokenTitle && (notification.type === 'comment_reply' || notification.type === 'mention') && (
+            {notification.tokenTitle && (notification.type === 'comment_reply' || notification.type === 'creator_comment_reply' || notification.type === 'mention') && (
               <p data-feed-quote className="text-xs text-zinc-500 mt-0.5 line-clamp-1">{_copy("copy.2c26ae1e5724", { defaultValue: "on: " })}{notification.tokenTitle}
               </p>
             )}
@@ -2016,7 +2018,7 @@ export const NotificationItem = memo(function NotificationItem({
         {/* Post preview snippet — for replies/mentions show the comment text, otherwise the post title */}
         {bundle.bundleType !== 'same-actor' && !notificationHasComment(notification) && !notificationHasRequestCard(notification) && !bigPostPicture && (() => {
           const commentPreview = (notification as any).commentPreview;
-          const isReplyOrMention = notification.type === 'comment_reply' || notification.type === 'mention';
+          const isReplyOrMention = notification.type === 'comment_reply' || notification.type === 'creator_comment_reply' || notification.type === 'mention';
           // Strip leading @mention from comment preview
           const cleanedPreview = commentPreview ? commentPreview.replace(/^@\w+\s*/, '') : null;
           // A community @mention or @here stores the chat message itself, which

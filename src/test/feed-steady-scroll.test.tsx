@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { estimateDesktopRow, estimatePhoneRow } from '@/lib/feed-row-estimate';
@@ -132,5 +132,49 @@ describe('scrolling under a still mouse', () => {
     expect(feed.hasAttribute('data-scroll-parked')).toBe(true);
     move(3);
     expect(feed.hasAttribute('data-scroll-parked')).toBe(false);
+  });
+});
+
+describe('opening and closing a long caption', () => {
+  let report: (() => void) | undefined;
+  let runs: { frames: { height: string }[]; onfinish: (() => void) | null; cancel: () => void }[];
+  beforeEach(() => {
+    runs = [];
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { report = cb; } observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(60);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return { height: this.hasAttribute('data-caption-scroll') ? 260 : 60, top: 0 } as DOMRect;
+    });
+    HTMLElement.prototype.animate = function (frames: unknown) {
+      const run = { frames, onfinish: null, cancel: () => {}, effect: null };
+      runs.push(run as never);
+      return run as never;
+    };
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    delete (HTMLElement.prototype as { animate?: unknown }).animate;
+  });
+
+  it('glides between its two heights and keeps the full text until it is small again', async () => {
+    const { FeedCaptionExpander } = await import('@/components/app/cards/FeedCaptionExpander');
+    const view = render(<FeedCaptionExpander textKey="glide"><p>words</p></FeedCaptionExpander>);
+    act(() => report!());
+    const box = () => view.container.querySelector('[data-caption-scroll]');
+    const button = () => view.container.querySelector('button')!;
+
+    fireEvent.click(button());
+    expect(box()).not.toBeNull();
+    expect(runs[0].frames).toEqual([{ height: '60px' }, { height: '260px' }]);
+    act(() => runs[0].onfinish!());
+
+    fireEvent.click(button());
+    expect(runs[1].frames).toEqual([{ height: '260px' }, { height: '60px' }]);
+    expect(box()).not.toBeNull();
+    act(() => runs[1].onfinish!());
+    expect(box()).toBeNull();
+    expect(view.container.querySelector('[data-caption-more]')).not.toBeNull();
   });
 });
