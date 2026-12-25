@@ -70,6 +70,7 @@ import { ReactionGlyph, RollingCount, useReactionHost } from '@/components/app/c
 import { ChatReactorsDrawer } from '@/components/app/chat/ChatReactorsDrawer';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import { PUBLIC_CHAT_BUBBLE_ID, openBubblePicker } from '@/lib/chat-bubble-color';
+import { ASSISTANT_CHAT_COLOUR, personChatColour, personColourProps, useMyChatColourPick } from '@/lib/chat-people-colours';
 import { menuIcons, messageMenuMeta, keepBrowserMenu, useMenuPoint, MessageMoreButton, copyMediaWithToast } from '@/components/app/chat/message-menu-kit';
 import { copyableMediaUrl } from '@/lib/copy-media';
 import { useSaveGifAction } from '@/components/app/chat/SavedGifs';
@@ -95,6 +96,8 @@ import { personName } from '@/lib/person-name';
  */
 /** Lines the side chat opens on, and reads back per press of Load older. */
 const SIDE_CHAT_PAGE = 30;
+
+const ASSISTANT_COLOUR = personColourProps(ASSISTANT_CHAT_COLOUR);
 
 const SidebarMessageBody = walledRow(function SidebarMessageBody({ content, onEditAt, className }: { content: string; onEditAt?: (caret: number | null) => void; className?: string }) {
   const { links, displayText } = useDehubLinks(content);
@@ -240,6 +243,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   const navigate = useStableNavigate();
   const queryClient = useQueryClient();
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
+  const myColour = useMyChatColourPick();
 
   const { rooms, isLoading: roomsLoading } = useLiveChatRooms();
   const roomId = rooms[0]?.id || null;
@@ -605,7 +609,9 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                     onContextMenu={line ? (e) => openLineMenu(e, line) : undefined}
                     onDoubleClick={line ? (e) => dblClickReact(e, line.reactions, walletAddress, isAuthenticated && ((emoji) => addReaction(line.id, emoji))) : undefined}
                     className="group relative"
-                    style={{ paddingLeft: '10px', paddingRight: '10px' }}
+                    data-chat-row-side
+                    {...ASSISTANT_COLOUR}
+                    style={{ ...ASSISTANT_COLOUR.style, paddingLeft: '10px', paddingRight: '10px' }}
                   >
                     <div className="relative flex items-start gap-2">
                       <button type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="flex-shrink-0" aria-label={_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}>
@@ -616,7 +622,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                         </AvatarFallback>
                       </Avatar>
                       </button>
-                      <div className="min-w-0 flex-1">
+                      <div data-chat-bubble className="min-w-0 flex-1">
                         {assistantView.replyToName && (
                           <div className="flex items-center gap-1 text-[10px] text-zinc-500 mb-0.5">
                             <CornerDownRight className="w-2.5 h-2.5" />
@@ -625,7 +631,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                         )}
                         <span className="inline-flex items-baseline gap-1.5">
                           <span className="inline-flex items-baseline gap-1 text-xs">
-                            <button type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="font-semibold text-white hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</button>
+                            <button data-chat-name type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="font-semibold text-white hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</button>
                             <NameBadge username={ASSISTANT_USERNAME} />
                           </span>
                           <span className="text-[11px] px-1 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
@@ -673,6 +679,8 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                 && prev.data.sender_address === msg.sender_address
                 && Math.abs(new Date(msg.created_at).getTime() - new Date(prev.data.created_at).getTime()) < 5 * 60_000;
               const showSendState = !!msg.client_key && msg.send_state === 'failed';
+              const mine = !!walletAddress && msg.sender_address?.toLowerCase() === walletAddress.toLowerCase();
+              const person = personColourProps(personChatColour(msg.sender_address, msg.sender_chat_color, mine ? { pick: myColour } : null));
               const avatarUrl = buildAvatarUrl(msg.sender_address || '', msg.sender_avatar_url);
               const name = personName({ displayName: msg.sender_display_name, username: msg.sender_username }, _copy("copy.90395d452a30", { defaultValue: "Anon" }));
               const handle = msg.sender_username;
@@ -683,7 +691,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                 navigate(profilePath(handle));
               } : undefined;
               return (
-                <div key={msg.client_key ?? msg.id} data-message-id={msg.id} data-chat-own={(!!walletAddress && msg.sender_address?.toLowerCase() === walletAddress.toLowerCase()) || undefined} data-chat-continued={continued || undefined} data-msg-menu-open={menuPoint.point && menuMsg?.id === msg.id ? '' : undefined} onContextMenu={(e) => openLineMenu(e, msg)} onDoubleClick={(e) => dblClickReact(e, msg.reactions, walletAddress, isAuthenticated && !msg.send_state && msg.sender_address?.toLowerCase() !== walletAddress?.toLowerCase() && ((emoji) => addReaction(msg.id, emoji)))} className={`group relative transition-colors duration-500${continued ? ' -mt-1.5' : ''}`} style={{ paddingLeft: '10px', paddingRight: '10px' }}>
+                <div key={msg.client_key ?? msg.id} data-message-id={msg.id} data-chat-own={mine || undefined} data-chat-row-side data-chat-continued={continued || undefined} data-msg-menu-open={menuPoint.point && menuMsg?.id === msg.id ? '' : undefined} onContextMenu={(e) => openLineMenu(e, msg)} onDoubleClick={(e) => dblClickReact(e, msg.reactions, walletAddress, isAuthenticated && !msg.send_state && msg.sender_address?.toLowerCase() !== walletAddress?.toLowerCase() && ((emoji) => addReaction(msg.id, emoji)))} className={`group relative transition-colors duration-500${continued ? ' -mt-1.5' : ''}`} {...person} style={{ ...person.style, paddingLeft: '10px', paddingRight: '10px' }}>
                   {/* Reply indicator – click to scroll to original */}
                   {msg.reply_to && (
                     <button
@@ -711,10 +719,10 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                       <SidebarAvatar src={avatarUrl} address={msg.sender_address} name={name} />
                     </button>
                     )}
-                    <div className="min-w-0 flex-1">
+                    <div data-chat-bubble className="min-w-0 flex-1">
                       <span className={continued && !showSendState ? 'sr-only' : 'inline-flex items-baseline gap-1.5'}>
                         <span className="relative inline-flex items-baseline gap-1 shrink min-w-0 pr-3">
-                          <button onClick={goToProfile} disabled={!handle} className={`text-xs font-semibold text-white truncate ${handle ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>{name}</button>
+                          <button data-chat-name onClick={goToProfile} disabled={!handle} className={`text-xs font-semibold text-white truncate ${handle ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>{name}</button>
                           <NameBadge address={msg.sender_address} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
                         </span>
                         <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>

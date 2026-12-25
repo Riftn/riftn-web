@@ -3,13 +3,15 @@ import { lawn, seated, type Seat } from './ground';
 import type { Look, Pose } from './wire';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { FROM, haze, nowhere, thin, type Lights } from './light';
-import { glows, phones, raise } from './phones';
+import { many, WHICH, type Shapes } from './many';
+import { glows, phones, pose, raise } from './phones';
 import { wave, type Speaking } from './voice';
 
 /**
- * Up to a thousand people in a few dozen draw calls. Their moves are recorded
+ * Up to a thousand people in a handful of draw calls. Their moves are recorded
  * ahead of time and stored in one small texture, so a person is only a handful
- * of numbers and the graphics card does the rest.
+ * of numbers and the graphics card does the rest. It knows the time too, so
+ * somebody who just stands there costs the page next to nothing.
  *
  * public/square/people.bin.gz holds twenty four bodies at four levels of
  * detail and the moves, public/square/people their clothes and faces, and
@@ -26,7 +28,7 @@ type Body = Shaped & { sex: 0 | 1; far: Shaped };
 type Pack = { joints: number; rows: number; tall: number; wide: number; spans: Record<Move, Span>[]; moves: [number, number]; bodies: Body[] };
 type Someone = {
   row: number; body: number; x: number; z: number; face: number; toX: number; toZ: number; toFace: number; move: number; speed: number;
-  now: Move; at: number; was: Move; wasAt: number; ease: number; act: Move | null; until: number; roll: number; size: number; hidden: boolean;
+  now: Move; at: number; pace: number; was: Move; wasAt: number; ease: number; act: Move | null; until: number; roll: number; size: number; hidden: boolean;
   /** Someone is speaking right in front of them. */
   watching: boolean;
   /** How far they stepped aside to give others room. Only a matter of looks: nobody else is told. */
@@ -41,11 +43,13 @@ type Someone = {
   drawn: number; litX: number; litZ: number; dark: number;
   /** The corner that lights them, and where their head is turned: round, up, and how much. */
   host: number; round: number; up: number; heads: number; toRound: number; toUp: number; toHeads: number;
+  /** Nothing about them changes for now, except the move they are in. */
+  still: boolean;
 };
 
 /** As they are, washed out, black, charcoal, grey, sand, brown, navy, olive: a tint, and how much of their own colour goes first. */
 const LEGS: [number[], number][] = [[[1, 1, 1], 0], [[1, 1, 1], 0], [[1.3, 1.3, 1.3], 0.35], [[0.32, 0.32, 0.35], 0.9], [[0.5, 0.5, 0.54], 0.9], [[1.05, 1.05, 1.08], 0.9], [[1.7, 1.36, 0.95], 0.95], [[0.85, 0.58, 0.4], 0.9], [[0.4, 0.5, 0.85], 0.8], [[0.72, 0.76, 0.5], 0.9]];
-const MOST = 1024, CELLS = 10, EASE = 0.28, SETTLE = 0.8;
+const MOST = 1024, CELLS = 12, EASE = 0.28, SETTLE = 0.8;
 /** The ways people stand about, each up to its share of the crowd. Whoever is left films or reads their phone. */
 const REST: [Move, number][] = [['stand', 0.2], ['listen', 0.4], ['ease', 0.56], ['fold', 0.68], ['hips', 0.77]];
 const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
@@ -70,6 +74,8 @@ export async function hangCrowd(renderer: T.WebGLRenderer, { pictures, distant, 
   return { ...rest, wear: await pile(renderer, pictures, { color: true, next }), distant: await lay(renderer, distant, true, { anisotropy: 2 }) };
 }
 
+/** Which column of the rows lists who is drawn as what. */
+const LIST = CELLS - 1;
 /** Where a head turns on its neck, women and men. */
 const NECK = [new T.Vector3(0, 1.522, -0.056), new T.Vector3(0, 1.587, 0.008)], HEAD = 5;
 /** Heads follow whoever is worth looking at, on top of the recorded move. `gaze` in cell 9: how far round, how far up, how much of it, and which neck. */
@@ -89,9 +95,12 @@ const looking = `
   }`;
 
 const stood = (few: boolean, looks = true) => `
-  uniform sampler2D moves, rows; uniform float tall; attribute vec4 spot, joint, weight; attribute float person;
-  vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(person)), 0); }${few ? '' : `
-  attribute float lid; uniform float time;
+  ${WHICH}
+  uniform sampler2D moves, rows; uniform float tall, time; uniform int lot; attribute vec4 spot, joint, weight; float person = 0.;
+  // The last column lists where the people of every shape start, and after that who they are.
+  int listed(int i) { return int(texelFetch(rows, ivec2(${LIST}, i >> 2), 0)[i & 3]); }
+  vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(person)), 0); } ${pose}${few ? '' : `
+  attribute float lid;
   // Everyone blinks every few seconds, in their own time: down in a sixteenth of a second, up again in an eighth.
   float shut() {
     float seed = fract(person * .61803), rate = .2 + .1 * seed, beat = time * rate + seed * 9., at = (fract(beat) - .8 * fract(sin(floor(beat) * 12.9898 + seed * 78.233) * 43758.5453)) / rate;
@@ -117,18 +126,20 @@ const stood = (few: boolean, looks = true) => `
   vec3 inside = vec3(0.), facing = vec3(0.); float layer = 0., glow = 0.;
   ${few ? '' : 'uniform vec4 glows[4];'} ${looks ? looking : ''}
   vec3 standing() {
-    vec4 stand = cell(0), a = cell(1), b = cell(2); layer = floor(b.w); // what is left over is how high the ground is
+    person = float(listed(listed(lot + which) + gl_InstanceID));
+    vec4 stand = cell(0), how = cell(10), a = vec4(pose(cell(1)), how.x); layer = floor(how.y); // what is left over is how high the ground is
+    ${few && !looks ? '' : 'vec4 b = how.x > 0. ? vec4(pose(cell(2)), 0.) : vec4(0.);'}
     posed(a.xy, a.z, 1. - a.w, inside, facing); ${few ? '' : 'if (a.w > .001) posed(b.xy, b.z, a.w, inside, facing);'}
     ${looks ? 'vec4 gaze = cell(9); if (gaze.z > .01) turnHead(a, b, gaze);' : ''}
     float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); facing = normalize(facing);
     ${few ? '' : `// The screen in someone's hand lights their face.
     for (int i = 0; i < 4; i++) if (a.x >= glows[i].x && a.x < glows[i].y) { vec3 to = vec3(-.07, glows[i].zw) - inside; float near = dot(to, to); glow = (1. - a.w) * max(dot(facing, to) / sqrt(near) + .15, 0.) * .042 / (near + .03); }`}
-    facing = turn * facing; return turn * inside * stand.w + vec3(stand.x, fract(b.w), stand.y);
+    facing = turn * facing; return turn * inside * stand.w + vec3(stand.x, fract(how.y), stand.y);
   }`;
 
-function cloth(shared: Record<string, T.IUniform>, few: boolean) {
+function cloth(shared: Record<string, T.IUniform>, few: boolean, lot: number) {
   return new T.ShaderMaterial({
-    uniforms: shared, side: T.FrontSide, alphaToCoverage: !few,
+    uniforms: { ...shared, lot: { value: lot } }, side: T.FrontSide, alphaToCoverage: !few,
     vertexShader: `${stood(few)} ${wave} attribute vec2 face;
       varying vec3 vUv, vAt, vFacing, vWarm, vHolo, vFrom, vBeside, vSaid; varying vec4 vDye, vLegs; varying float vKind, vOpen, vHigh, vGlow;
       void main() {
@@ -194,12 +205,12 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean) {
 }
 
 /** The shape of a person, laid flat on the ground away from the light. The stencil keeps two parts of one shadow from adding up. */
-const shadow = (shared: Record<string, T.IUniform>) => new T.ShaderMaterial({
-  uniforms: shared, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+const shadow = (shared: Record<string, T.IUniform>, lot: number) => new T.ShaderMaterial({
+  uniforms: { ...shared, lot: { value: lot } }, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   stencilWrite: true, stencilRef: 1, stencilFunc: T.NotEqualStencilFunc, stencilZPass: T.ReplaceStencilOp,
   vertexShader: `${stood(true, false)} varying float vDark;
     void main() {
-      vec3 at = standing(); vec4 sun = cell(7); float under = fract(cell(2).w), high = max(at.y - under, 0.), stretch = min(high / max(sun.y - high, .35), 2.6);
+      vec3 at = standing(); vec4 sun = cell(7); float under = fract(cell(10).y), high = max(at.y - under, 0.), stretch = min(high / max(sun.y - high, .35), 2.6);
       vDark = sun.w * (1. - .72 * smoothstep(.2, 2.6, high * (1. + stretch * .5))); vec3 flat_ = vec3(at.x + (at.x - sun.x) * stretch, .014 + under, at.z + (at.z - sun.z) * stretch);
       gl_Position = projectionMatrix * viewMatrix * vec4(flat_, 1.);
     }`,
@@ -221,39 +232,51 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
 
   const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
   const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, time: { value: 0 }, flash: light.flash, glows: { value: glows(pack.spans) }, ...voice };
-  const near = cloth(shared, false), away = cloth(shared, true), cast = shadow(shared);
-  const drawn = (geometry: T.BufferGeometry, index: T.BufferAttribute, material: T.Material, order = 0) => {
-    const each = new T.InstancedBufferGeometry(); each.setIndex(index);
-    for (const [name, attribute] of Object.entries(geometry.attributes)) each.setAttribute(name, attribute);
-    const person = new T.InstancedBufferAttribute(new Float32Array(MOST), 1).setUsage(T.DynamicDrawUsage) as T.InstancedBufferAttribute;
-    each.setAttribute('person', person); each.instanceCount = 0;
-    const mesh = new T.Mesh(each, material); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = order; scene.add(mesh);
-    return { mesh, each, person, count: 0 };
-  };
-  const shaped = ({ points: [offset, length, count], levels }: Shaped) => {
-    const raw = new ArrayBuffer(count * 24); reader.decodeVertexBuffer(new Uint8Array(raw), count, 24, part([offset, length]));
-    const page = <A extends T.TypedArray>(array: A, stride: number) => new T.InterleavedBuffer(array, stride);
-    const shorts = page(new Int16Array(raw), 12), signed = page(new Int8Array(raw), 24), plain = page(new Uint8Array(raw), 24), wide = page(new Uint16Array(raw), 12), geometry = new T.BufferGeometry();
-    const spot = new T.InterleavedBufferAttribute(shorts, 4, 0, true);
+  /** Pours everyone's shape into one pair of buffers. */
+  const poured = async (shapes: Shaped[]): Promise<Shapes> => {
+    const total = shapes.reduce((sum, { points }) => sum + points[2], 0), raw = new ArrayBuffer(total * 24), index = new Uint32Array(shapes.reduce((sum, { levels }) => sum + levels.reduce((all, [, , size]) => all + size, 0), 0));
+    const starts: number[] = [], sizes: number[] = []; let base = 0, at = 0;
+    for (const [i, { points: [offset, length, count], levels }] of shapes.entries()) {
+      reader.decodeVertexBuffer(new Uint8Array(raw, base * 24, count * 24), count, 24, part([offset, length]));
+      for (const [from, long, size] of levels) {
+        const some = index.subarray(at, at + size); reader.decodeIndexBuffer(new Uint8Array(index.buffer, at * 4, size * 4), size, 4, part([from, long]));
+        for (let k = 0; k < size; k++) some[k] += base;
+        starts.push(at); sizes.push(size); at += size;
+      }
+      base += count; if (i % 6 === 5) await breath();
+    }
+    // Five ways of reading the same bytes, one buffer on the graphics card for each way.
+    const page = <A extends T.TypedArray>(array: A, stride: number) => new T.InterleavedBuffer(array, stride), shorts = page(new Int16Array(raw), 12), signed = page(new Int8Array(raw), 24), plain = page(new Uint8Array(raw), 24), wide = page(new Uint16Array(raw), 12);
+    const geometry = new T.BufferGeometry(), spot = new T.InterleavedBufferAttribute(shorts, 4, 0, true); geometry.setIndex(new T.BufferAttribute(index, 1));
     geometry.setAttribute('position', spot); geometry.setAttribute('spot', spot); geometry.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 8, true));
     geometry.setAttribute('lid', new T.InterleavedBufferAttribute(signed, 1, 11));
     geometry.setAttribute('joint', new T.InterleavedBufferAttribute(plain, 4, 12)); geometry.setAttribute('weight', new T.InterleavedBufferAttribute(plain, 4, 16, true));
     geometry.setAttribute('face', new T.InterleavedBufferAttribute(wide, 2, 10, true));
-    const indexes = levels.map(([at, long, size]) => { const index = new Uint32Array(size); reader.decodeIndexBuffer(new Uint8Array(index.buffer), size, 4, part([at, long])); return new T.BufferAttribute(new Uint16Array(index), 1); });
-    return { geometry, indexes };
-  };
-  const born = ({ sex, far, ...close }: Body) => {
-    const { geometry, indexes } = shaped(close), whole = shaped(far);
-    const made = [...indexes.map(index => drawn(geometry, index, near)), ...whole.indexes.map(index => drawn(whole.geometry, index, away))];
-    const flat = drawn(whole.geometry, whole.indexes[0], cast, 2), twin = drawn(whole.geometry, whole.indexes[1], away);
-    twin.mesh.layers.set(MIRROR);
-    return { sex, made, flat, twin };
+    return { geometry, starts, sizes };
   };
   await breath();
-  const bodies: ReturnType<typeof born>[] = [];
-  for (const [i, body] of pack.bodies.entries()) { bodies.push(born(body)); if (i % 4 === 3) await breath(); }
+  const { bodies } = pack, fine = await poured(bodies), whole = await poured(bodies.map(({ far }) => far)), only = (level: number): Shapes => ({ ...whole, starts: whole.starts.filter((_, i) => i % 2 === level), sizes: whole.sizes.filter((_, i) => i % 2 === level) });
+  // Who is drawn as what: every body up close at two levels, further off at two more, and once for their shadow and their reflection.
+  const FAR = bodies.length * 2, FLAT = bodies.length * 4, LOTS = bodies.length * 5, lots = Array.from({ length: LOTS }, () => new Int16Array(MOST)), filled = new Int32Array(LOTS);
+  const near = many(fine, cloth(shared, false, 0)), away = many(whole, cloth(shared, true, FAR)), flat = many(only(0), shadow(shared, FLAT), 2), twin = many(only(1), cloth(shared, true, FLAT));
+  twin.mesh.layers.set(MIRROR); scene.add(near.mesh, away.mesh, flat.mesh, twin.mesh);
+  const show = (lot: number, row: number) => { lots[lot][filled[lot]++] = row; };
+  const list = (i: number, value: number) => { cells[((i >> 2) * CELLS + LIST) * 4 + (i & 3)] = value; };
+  /** Writes down who is drawn as what, for the graphics card to look up. */
+  const enlist = () => {
+    let next = LOTS;
+    for (const [from, to, ...shapes] of [[0, FAR, near], [FAR, FLAT, away], [FLAT, LOTS, flat, twin]] as [number, number, ...ReturnType<typeof many>[]][]) {
+      let shape = from; for (const some of shapes) some.clear();
+      for (let lot = from; lot < to; lot++) {
+        const count = filled[lot]; if (!count) continue;
+        for (const some of shapes) some.add(lot - from, count);
+        list(shape++, next); for (let i = 0; i < count; i++) list(next++, lots[lot][i]);
+        filled[lot] = 0;
+      }
+      for (const some of shapes) some.done();
+    }
+  };
   const screens = phones(scene, shared, 256); screens.mesh.layers.enable(MIRROR);
-  const every = bodies.flatMap(({ made, flat, twin }) => [...made, flat, twin]);
 
   // The dark patch right under someone's feet, whatever the light.
   const blot = document.createElement('canvas'); blot.width = blot.height = 64;
@@ -261,6 +284,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   fade.addColorStop(0, '#000f'); fade.addColorStop(0.45, '#0009'); fade.addColorStop(1, '#0000'); ink.fillStyle = fade; ink.fillRect(0, 0, 64, 64);
   const shade = new T.InstancedMesh(new T.PlaneGeometry(0.95, 0.95).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(blot), transparent: true, depthWrite: false, fog: false }), MOST);
   shade.frustumCulled = false; shade.renderOrder = 1; shade.count = 0; shade.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(shade);
+  const patches = shade.instanceMatrix.array; for (let i = 0; i < MOST; i++) shade.setMatrixAt(i, new T.Matrix4());
 
   const people = new Map<number, Someone>(), free = Array.from({ length: MOST }, (_, i) => MOST - 1 - i);
   const color = new T.Color();
@@ -299,14 +323,11 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       after[someone.row] = first[j * TILES + i]; first[j * TILES + i] = someone.row; close[someone.row] = someone;
     }
   };
-  const camera = new T.Vector3(), frustum = new T.Frustum(), lens = new T.Matrix4(), ball = new T.Sphere(new T.Vector3(), 1.2), place = new T.Matrix4(), lit = nowhere();
+  const camera = new T.Vector3(), frustum = new T.Frustum(), lens = new T.Matrix4(), ball = new T.Sphere(new T.Vector3(), 1.2), lit = nowhere();
   /** When a firework last lit the square, and what time it is. */
   let burst = -99, now = 0, turn = 0;
-  /** The two poses a move is between, and how far. */
-  const poseAt = (o: number, [from, count, rate]: Span, at: number) => {
-    const f = at * rate % count, f0 = Math.floor(f);
-    cells[o] = from + f0; cells[o + 1] = from + (f0 + 1) % count; cells[o + 2] = f - f0;
-  };
+  /** Sets a move going: which poses, how many a second, and when it began. */
+  const play = (o: number, [from, count, rate]: Span, at: number, pace: number) => { cells[o] = from; cells[o + 1] = count; cells[o + 2] = rate * pace; cells[o + 3] = now - at / pace; };
 
   /** Where a head turns: to a friend, to the fireworks, or up to the giant they came to hear. Now and then they look away. */
   const attend = (someone: Someone, clock: number, heard: Someone | null | undefined, look: boolean, busy: boolean) => {
@@ -338,20 +359,21 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (someone.seat && away < 0.2 ? mood < 0.6 ? 'sit' : 'lean' : REST.find(([, upTo]) => mood < upTo)?.[0] ?? (mood < 0.92 ? (someone.watching || look ? 'film' : 'listen') : 'phone'));
     if (moving) someone.act = null;
     if (next !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.now = next; someone.at = next === someone.act ? 0 : next === 'walk' || next === 'run' ? 0 : someone.roll * 40; someone.ease = 0; }
-    const pace = moving ? Math.max(0.7, someone.speed / spans[next][3] / someone.size) : 0.92 + someone.roll * 0.16;
-    someone.at += dt * pace; someone.wasAt += dt; someone.ease = Math.min(1, someone.ease + dt / (moving || someone.act || someone.was === 'walk' || someone.was === 'run' ? EASE : SETTLE));
+    someone.pace = moving ? Math.max(0.7, someone.speed / spans[next][3] / someone.size) : 0.92 + someone.roll * 0.16;
+    someone.at += dt * someone.pace; someone.wasAt += dt; someone.ease = Math.min(1, someone.ease + dt / (moving || someone.act || someone.was === 'walk' || someone.was === 'run' ? EASE : SETTLE));
     if (someone.act && someone.now === someone.act && someone.at > someone.until) someone.act = null;
 
     if ((someone.row + turn) % 4 === 0) attend(someone, clock, heard, look, moving || AWAY.includes(next));
     const soft = 1 - Math.exp(-(2.2 + someone.roll * 2.5) * dt);
     if (someone.toHeads) { someone.round += (someone.toRound - someone.round) * soft; someone.up += (someone.toUp - someone.up) * soft; }
     someone.heads += (someone.toHeads - someone.heads) * soft;
+    someone.still = !mine && !moving && !someone.act && away < 0.01 && someone.speed < 0.02 && someone.ease === 1 && Math.abs(left) < 0.01 && Math.abs(someone.toHeads - someone.heads) < 0.01 && (!someone.toHeads || Math.abs(someone.toRound - someone.round) + Math.abs(someone.toUp - someone.up) < 0.02);
   };
 
   /** Whoever stands near someone turns to them for a while, but not everyone who is listening to a host. */
   const notice = (n: number, reach: number, long: number) => {
     const someone = people.get(n);
-    if (someone && !someone.hidden) for (const other of people.values()) if (other !== someone && Math.hypot(other.x - someone.x, other.z - someone.z) < reach && other.roll < (other.watching ? 0.3 : 0.9)) { other.toward = n; other.heed = now + long + other.roll; }
+    if (someone && !someone.hidden) for (const other of people.values()) if (other !== someone && Math.hypot(other.x - someone.x, other.z - someone.z) < reach && other.roll < (other.watching ? 0.3 : 0.9)) { other.toward = n; other.heed = now + long + other.roll; other.still = false; }
   };
 
   return {
@@ -363,9 +385,9 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       if (row === undefined) return;
       const roll = hash(n + 11), seat = move ? null : seated(seats, x, z, face); if (seat) ({ x, z, face } = seat);
       const someone: Someone = {
-        row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, now: 'stand', at: roll * 60, was: 'stand', wasAt: 0, ease: 1,
+        row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, now: 'stand', at: roll * 60, pace: 1, was: 'stand', wasAt: 0, ease: 1,
         act: null, until: 0, roll, size: 0.93 + hash(n + 5) * 0.13, hidden: false, watching: false, asideX: 0, asideZ: 0, seat, toward: 0, heed: 0,
-        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0,
+        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0, still: false,
       };
       people.set(n, someone); dress(someone, n, look);
     },
@@ -379,7 +401,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       const someone = people.get(n);
       if (!someone) return;
       if (seat) ({ x, z, face } = seat);
-      Object.assign(someone, { toX: x, toZ: z, toFace: face, move, seat });
+      Object.assign(someone, { toX: x, toZ: z, toFace: face, move, seat, still: false });
       if (!own && Math.hypot(x - someone.x, z - someone.z) > 14) Object.assign(someone, { x, z, face });
     },
     /** A rough place, for someone too far away to be told exactly. */
@@ -390,12 +412,12 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       if (Math.hypot(x - wasX, z - wasZ) < 0.6) return;
       someone.seat = null;
       someone.toFace = Math.atan2(x - someone.x, z - someone.z);
-      someone.toX = x; someone.toZ = z; someone.move = 0;
+      someone.toX = x; someone.toZ = z; someone.move = 0; someone.still = false;
     },
     emote(n: number, emote: number) {
       const someone = people.get(n);
       if (!someone) return;
-      someone.act = acts[emote - 1] ?? 'wave';
+      someone.act = acts[emote - 1] ?? 'wave'; someone.still = false;
       const [, count, rate] = pack.spans[bodies[someone.body].sex][someone.act]; someone.until = Math.min(count / rate - EASE, 6.5);
       if (someone.now === someone.act) someone.at = 0;
       if (someone.act === 'wave') notice(n, 9, 3.5);
@@ -404,7 +426,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     talk(n: number, letters: number) {
       const someone = people.get(n), long = Math.min(7, 2 + letters * 0.06);
       if (!someone) return;
-      if (!someone.act && !someone.seat) Object.assign(someone, { act: 'talk', until: long });
+      if (!someone.act && !someone.seat) Object.assign(someone, { act: 'talk', until: long, still: false });
       notice(n, 6, long);
     },
     /** Who sits there already. */
@@ -417,7 +439,6 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     step(clock: number, dt: number, eye: T.PerspectiveCamera, me: number) {
       eye.updateMatrixWorld(); camera.setFromMatrixPosition(eye.matrixWorld);
       frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
-      for (const mesh of every) mesh.count = 0;
       now = shared.time.value = clock; turn++; shade.count = 0; screens.clear();
       if (light.flash.value.b > 0.02) burst = clock;
       const festive = clock - burst < 5;
@@ -425,7 +446,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       const own = people.get(me), met = own && !own.hidden && own.speed < 0.35 ? own : null;
       const zoom = eye.projectionMatrix.elements[5] / 1.8;
       for (const [n, someone] of people) {
-        const { sex, made, flat, twin } = bodies[someone.body], spans = pack.spans[sex], waits = someone.distant && (someone.row + turn) % 2 === 1;
+        const { sex } = bodies[someone.body], spans = pack.spans[sex], waits = (someone.row + turn) % (someone.still ? 8 : someone.distant ? 2 : 1) !== 0;
         someone.owed += dt;
         if (!waits) { live(someone, clock, someone.owed, n === me, met, festive); someone.owed = 0; }
         if (someone.hidden) continue;
@@ -436,15 +457,16 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
         someone.distant = n !== me && (!seen || far > 22 && someone.speed < 0.35);
         if (distance < 0.8 || !seen && distance > 9) continue;
         const o = someone.row * CELLS * 4, smooth = 1 - (1 - someone.ease) ** 2 * (1 + 2 * someone.ease), high = lawn(x, z);
+        cells[o] = x; cells[o + 1] = z;
         if (!waits || someone.drawn !== turn - 1) {
-          cells[o] = x; cells[o + 1] = z; cells[o + 2] = someone.face; cells[o + 3] = someone.size;
-          poseAt(o + 4, spans[someone.now], someone.at); cells[o + 7] = 1 - smooth;
-          if (smooth < 1) poseAt(o + 8, spans[someone.was], someone.wasAt);
-          cells[o + 11] = someone.body + high;
+          cells[o + 2] = someone.face; cells[o + 3] = someone.size;
+          play(o + 4, spans[someone.now], someone.at + someone.owed * someone.pace, someone.pace);
+          if (smooth < 1) play(o + 8, spans[someone.was], someone.wasAt + someone.owed, 1);
           cells[o + 36] = someone.round; cells[o + 37] = someone.up; cells[o + 38] = someone.heads; cells[o + 39] = sex;
+          cells[o + 40] = 1 - smooth; cells[o + 41] = someone.body + high;
         }
         // The light on them only changes where they walk or a host starts, so those who stand still take turns at being lit again.
-        if ((someone.row + turn) % 4 === 0 || someone.drawn !== turn - 1 || Math.abs(x - someone.litX) + Math.abs(z - someone.litZ) > 0.04) {
+        if ((someone.row + turn) % (someone.still && far > 12 ? 16 : 4) === 0 || someone.drawn !== turn - 1 || Math.abs(x - someone.litX) + Math.abs(z - someone.litZ) > 0.04) {
           light.at(x, z, lit); someone.host = lit.host; someone.litX = x; someone.litZ = z; someone.dark = lit.dark;
           someone.watching = lit.holo.r + lit.holo.g + lit.holo.b > 0.5 && lit.beside.x * Math.sin(someone.toFace) + lit.beside.z * Math.cos(someone.toFace) > 0.5;
           cells[o + 16] = lit.warm.r; cells[o + 17] = lit.warm.g; cells[o + 18] = lit.warm.b; cells[o + 19] = lit.from.x;
@@ -453,17 +475,12 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
           cells[o + 28] = lit.caster.x; cells[o + 29] = lit.caster.y; cells[o + 30] = lit.caster.z;
         }
         cells[o + 31] = someone.dark * Math.min(1, Math.max(0, (shadows - far) / 6)); someone.drawn = turn;
-        const show = (level: { person: T.InstancedBufferAttribute; count: number }) => { level.person.array[level.count++] = someone.row; };
-        if (seen) show(made[n === me || far < reach[0] ? 0 : far < reach[1] ? 1 : far < reach[2] ? 2 : 3]);
-        if (far < shadows) { show(flat); show(twin); }
+        if (seen) { const level = n === me || far < reach[0] ? 0 : far < reach[1] ? 1 : far < reach[2] ? 2 : 3; show((level < 2 ? 0 : FAR - 2) + someone.body * 2 + level, someone.row); }
+        if (far < shadows) show(FLAT + someone.body, someone.row);
         if (seen && far < 45 && (someone.now === 'film' || someone.now === 'phone')) screens.show(someone.row, sex, someone.now === 'film', smooth);
-        if (seen) { place.makeTranslation(x, 0.012 + high, z); shade.setMatrixAt(shade.count++, place); }
+        if (seen) { const i = shade.count++ * 16; patches[i + 12] = x; patches[i + 13] = 0.012 + high; patches[i + 14] = z; }
       }
-      for (const { mesh, each, person, count } of every) {
-        mesh.visible = count > 0; each.instanceCount = count;
-        if (count) { person.clearUpdateRanges(); person.addUpdateRange(0, count); person.needsUpdate = true; }
-      }
-      rows.needsUpdate = true; screens.done();
+      enlist(); rows.needsUpdate = true; screens.done();
       shade.instanceMatrix.clearUpdateRanges(); shade.instanceMatrix.addUpdateRange(0, shade.count * 16); shade.instanceMatrix.needsUpdate = true;
     },
     dispose() { for (const texture of [moves, wear, distant, rows]) texture.dispose(); },

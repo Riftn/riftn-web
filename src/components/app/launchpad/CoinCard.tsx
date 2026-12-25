@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation } from 'react-i18next';
 import { getLaunchpadBase } from '@/lib/launchpad/base-path';
 import { BondingCurveProgress } from './BondingCurveProgress';
@@ -24,7 +25,7 @@ function fmtAge(iso: string) {
   return `${Math.floor(s/86400)}d`;
 }
 
-export function CoinCard({ token }: { token: LaunchpadToken }) {
+export const CoinCard = walledRow(function CoinCard({ token }: { token: LaunchpadToken }) {
   const { t } = useTranslation();
   const base = getLaunchpadBase(useLocation().pathname);
   return (
@@ -62,4 +63,4 @@ export function CoinCard({ token }: { token: LaunchpadToken }) {
       </div>
     </Link>
   );
-}
+}, (props) => props.token, 'CoinCard');

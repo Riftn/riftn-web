@@ -24,7 +24,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * the authority: nothing here is a security boundary.
  */
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, Fragment, useContext } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, Fragment, useContext, type ReactElement } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
 import { UnreadMarker, UnreadJumpButton } from '../chat/UnreadJump';
 import type { UnreadAnchor } from '@/lib/chat-unread-anchor';
@@ -87,6 +87,8 @@ import { formatTimeAgo } from '@/lib/feed-utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { useCommunityChat, type CommunityChatMessage } from '@/hooks/use-community-chat';
+import { useOlderLines } from '@/hooks/use-older-lines';
+import { keepRows } from '@/lib/kept-rows';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { useCommunityAbilities } from '@/hooks/use-community-admin';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
@@ -278,6 +280,9 @@ interface CommunityChatProps {
 /** History pages (50 lines each) a chat may pull in at open to reach where you left off. */
 const MAX_READ_SPOT_PAGES = 10;
 
+/** Older lines drawn in one go while scrolling back. A whole page at once held a phone up for half a second. */
+const LINES_AT_ONCE = 20;
+
 export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, onLeave, typingInHeader = false, toolbarHost = null }: CommunityChatProps) {
   const { t: _copy, i18n } = _useCopy();
   const bubbleColor = useChatBubbleColor(roomChatId(communityId));
@@ -314,7 +319,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const didInitialScrollRef = useRef(false);
-  const prevScrollHeightRef = useRef<{ height: number; top: number } | null>(null);
   const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const pendingJumpRef = useRef<string | null>(null);
   const prevLastMessageIdRef = useRef<string | null>(null);
@@ -455,6 +459,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     onLeave?.();
   }, [readSpot.hold, updateChatPref, communityId, readLines, _copy, onLeave]);
   const [unreadAnchor, setUnreadAnchor] = useState<UnreadAnchor | null>(null);
+  const hasUnreadMarker = useRef(false);
+  hasUnreadMarker.current = !!unreadAnchor;
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
   const [unreadBelow, setUnreadBelow] = useState(0);
@@ -633,7 +639,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       pending.delete(id);
     }
     setUnreadBelow(pending.size);
-    const marker = container.querySelector<HTMLElement>('[data-chat-unread-marker]');
+    // Looking for a marker that isn't there reads the whole chat, on every frame of a scroll.
+    const marker = hasUnreadMarker.current ? container.querySelector<HTMLElement>('[data-chat-unread-marker]') : null;
     if (!marker) { setUnreadMarkerAbove(false); return; }
     const r = marker.getBoundingClientRect();
     const above = r.bottom < box.top;
@@ -739,19 +746,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastMessageId]);
 
-  // Preserve scroll position when loading older messages
-  useLayoutEffect(() => {
-    const scrollContainer = scrollRef.current;
-    if (!scrollContainer) return;
-    if (prevScrollHeightRef.current != null) {
-      const { height, top } = prevScrollHeightRef.current;
-      if (Math.abs(scrollContainer.scrollTop - top) <= 4) {
-        scrollContainer.scrollTop = top + scrollContainer.scrollHeight - height;
-      }
-      prevScrollHeightRef.current = null;
-    }
-  }, [visibleCount]);
-
   // Jumping to the pinned message: if it sits above the paginated window we
   // widen the window first and finish the jump once its node exists.
   const jumpToMessage = useCallback(async (messageId: string) => {
@@ -837,22 +831,38 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   }, [highlight]);
 
   const loadEarlier = useCallback(async () => {
+    const inHand = messages.length - visibleCount;
+    if (inHand > 0) {
+      // Never past what is here, or the next page would join by itself when it lands.
+      setVisibleCount(c => Math.min(c + LINES_AT_ONCE, messages.length));
+      // The next page is read while there are still lines to show.
+      if (inHand < LINES_AT_ONCE * 3 && hasOlderMessages && !isLoadingOlder) void loadOlder().catch(() => {});
+      return;
+    }
     if (isLoadingOlder) return;
-    const el = scrollRef.current;
-      if (el) prevScrollHeightRef.current = { height: el.scrollHeight, top: el.scrollTop };
     try {
-      if (visibleCount >= messages.length && !(await loadOlder())) {
-        prevScrollHeightRef.current = null;
-        return;
-      }
-      setVisibleCount(c => c + PAGE_SIZE);
+      // What lands joins in one go below, not half with the page and half after it.
+      setVisibleCount(messages.length);
+      if (await loadOlder()) setVisibleCount(c => c + LINES_AT_ONCE);
     } catch {
-      prevScrollHeightRef.current = null;
       toast.error(t('common.failedToLoad'));
     }
-  }, [isLoadingOlder, visibleCount, messages.length, loadOlder, t]);
+  }, [isLoadingOlder, visibleCount, messages.length, hasOlderMessages, loadOlder, t]);
+  const older = useOlderLines(scrollRef, {
+    chat: communityId,
+    line: '[data-cc-msg]',
+    oldest: displayedMessages[0]?.id,
+    hasOlder: hasMore,
+    // A page on its way does not hold back the lines that are already here.
+    loadingOlder: isLoadingOlder && visibleCount >= messages.length,
+    loadOlder: loadEarlier,
+    near: 100,
+    gap: 8,
+  });
+  const lookForOlder = older.onScroll;
 
   const takeScrollControl = () => {
+    older.onReader();
     if (didInitialScrollRef.current || !messages.length) return;
     didInitialScrollRef.current = true;
     readTrackingRef.current = true;
@@ -864,8 +874,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
     followLatest.current = distanceFromBottom <= 4;
     scheduleScrollWork();
-    if (didInitialScrollRef.current && el.scrollTop <= 0 && hasMore) void loadEarlier();
-  }, [hasMore, loadEarlier, scheduleScrollWork]);
+    if (didInitialScrollRef.current) lookForOlder();
+  }, [lookForOlder, scheduleScrollWork]);
 
   const scrollToBottom = useCallback(async () => {
     try {
@@ -1177,6 +1187,17 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     }
   }, [isAuthenticated, walletAddress, messages, addReaction, removeReaction]);
 
+  // A line with nothing new is handed back as it was, so React skips it: every
+  // page of older lines, and every key typed, used to draw the whole chat again.
+  const [keepRow] = useState(() => keepRows<ReactElement | null>());
+  // What a kept line calls is looked up when it is tapped, so it is never an old one.
+  const actions = {
+    addReaction, commitDraftEdit, discardSend, handleReact, handleSetPinned, hideBuyBot, jumpToMessage,
+    navigate, openMemberActions, removeReaction, retrySend, setEditText, setReplyTo,
+  };
+  const act = useRef(actions);
+  act.current = actions;
+
   // Hold a line on a phone, or right-click it with a mouse: reactions and the
   // line's actions, Copy link among them.
   const [held, setHeld] = useState<{ msg: CommunityChatMessage; el: HTMLElement } | null>(null);
@@ -1400,6 +1421,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             </button>
           )}
           <div ref={scrollRef} onScroll={handleScroll} onWheel={takeScrollControl} onTouchMove={takeScrollControl} className={`absolute inset-0 chat-text-zone overflow-y-auto py-2 space-y-2 ${showSearchList ? 'invisible' : ''}`} {...hold}>
+            {older.shift}
             {historyError && (
               <button onClick={() => void refreshHistory()} className="mx-3 px-3 py-2 text-sm" role="alert">
                 {t('common.failedToLoad')}. {t('common.retry')}
@@ -1428,7 +1450,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 {hasMore && (
                   <div className="flex justify-center py-1">
                     <button
-                      onClick={() => void loadEarlier()}
+                      onClick={older.ask}
                       disabled={isLoadingOlder}
                       aria-busy={isLoadingOlder}
                       className="text-[11px] text-zinc-500 hover:text-white px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors"
@@ -1436,7 +1458,13 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   </div>
                 )}
                 {displayedMessages.map((msg) => {
-                const row = (() => {
+                // Everything a line is drawn from. Something new it uses goes in here too.
+                const { reply_to: quoted, ...line } = msg;
+                const from = [...Object.values(line), quoted?.id, quoted?.content, quoted?.sender_name,
+                  formatTimeAgo(msg.created_at), highlight?.id === msg.id, editingId === msg.id ? editText : null,
+                  pinPendingId === msg.id, buyBotHidden, walletAddress, isAuthenticated, isMember, canRestrictMembers,
+                  canPinMessages, canChoose, i18n.language, t, _copy];
+                const row = keepRow(msg.client_key ?? msg.id, from, displayedMessages.length * 2 + 20, () => {
                 // Buy alert messages get a special card treatment
                 if (msg.message_type === 'buy_alert') {
                   if (buyBotHidden) return null;
@@ -1445,7 +1473,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                       key={msg.id}
                       content={msg.content}
                       timestamp={msg.created_at}
-                      onHide={hideBuyBot}
+                      onHide={() => act.current.hideBuyBot()}
                     />
                   );
                 }
@@ -1486,12 +1514,12 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 const avatarUrl = buildAvatarUrl(msg.wallet_address, msg.avatar_url);
                 const name = personName(msg, _copy("copy.90395d452a30", { defaultValue: "Anon" }));
                 const handle = msg.username;
-                const openProfile = handle ? () => navigate(profilePath(handle)) : undefined;
+                const openProfile = handle ? () => act.current.navigate(profilePath(handle)) : undefined;
                 // Owners and admins who may restrict members get the member's
                 // actions (mute, ban, remove) from a click on the name or face.
                 const canActHere = canRestrictMembers && !!msg.wallet_address
                   && !(walletAddress && msg.wallet_address.toLowerCase() === walletAddress.toLowerCase());
-                const goToProfile = canActHere ? () => void openMemberActions(msg.wallet_address!, openProfile) : openProfile;
+                const goToProfile = canActHere ? () => void act.current.openMemberActions(msg.wallet_address!, openProfile) : openProfile;
                 const isMine = !!walletAddress && msg.wallet_address?.toLowerCase() === walletAddress.toLowerCase();
                 const choices = msg.message_type === 'text' && !msg.edited_at && canLinkMessage(msg.id)
                   ? parseChoices(msg.content, i18n.language) : null;
@@ -1504,16 +1532,16 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 return (
                   <SwipeReplyRow
                     key={msg.client_key ?? msg.id}
-                    onReply={isMember && !msg.send_state ? () => setReplyTo(msg) : undefined}
+                    onReply={isMember && !msg.send_state ? () => act.current.setReplyTo(msg) : undefined}
                     onDoubleTap={isMember && !isMine && !!walletAddress && !msg.send_state ? () => {
                       const emoji = chatDoubleTapEmoji();
-                      if (!msg.reactions?.[emoji]?.some((a) => a.toLowerCase() === (walletAddress ?? '').toLowerCase())) addReaction(msg.id, emoji);
+                      if (!msg.reactions?.[emoji]?.some((a) => a.toLowerCase() === (walletAddress ?? '').toLowerCase())) act.current.addReaction(msg.id, emoji);
                     } : undefined}
                   >
                   <div
                     ref={(node) => { messageRefs.current[msg.id] = node; }}
                     data-cc-msg={msg.id}
-                    onDoubleClick={(e) => dblClickReact(e, msg.reactions, walletAddress, isMember && !isMine && !msg.send_state && ((emoji) => addReaction(msg.id, emoji)))}
+                    onDoubleClick={(e) => dblClickReact(e, msg.reactions, walletAddress, isMember && !isMine && !msg.send_state && ((emoji) => act.current.addReaction(msg.id, emoji)))}
                     className={`group relative flex gap-2 px-3 py-1 justify-start ${isMine ? 'flex-nowrap items-start' : 'flex-wrap items-end'}`}
                   >
                     {/* Your own lines read like Public Chat: your picture on the
@@ -1532,7 +1560,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                     {msg.reply_to && (
                       <button
                         type="button"
-                        onClick={() => void jumpToMessage(msg.reply_to!.id)}
+                        onClick={() => void act.current.jumpToMessage(msg.reply_to!.id)}
                         aria-label={t('communities.chat.jumpToReply', { defaultValue: 'Jump to replied message' })}
                         className="flex max-w-full items-center gap-1 text-left text-[10px] text-zinc-500 hover:text-zinc-300 focus-visible:outline focus-visible:outline-2 mb-1"
                       >
@@ -1553,8 +1581,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                             <SendStatus
                               state={msg.send_state}
                               className="self-center text-zinc-500"
-                              onRetry={() => retrySend(msg.client_key!)}
-                              onDiscard={() => discardSend(msg.client_key!)}
+                              onRetry={() => act.current.retrySend(msg.client_key!)}
+                              onDiscard={() => act.current.discardSend(msg.client_key!)}
                             />
                           )}
                           {isPinned && (
@@ -1590,10 +1618,10 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                             <input
                               autoFocus
                               value={editText}
-                              onChange={(e) => setEditText(e.target.value)}
+                              onChange={(e) => act.current.setEditText(e.target.value)}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
-                                  void commitDraftEdit(msg.id);
+                                  void act.current.commitDraftEdit(msg.id);
                                 } else if (e.key === 'Escape') {
                                   setEditingId(null);
                                 }
@@ -1602,7 +1630,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                               maxLength={CHAT_LIMIT}
                             />
                             <button
-                              onClick={() => { void commitDraftEdit(msg.id); }}
+                              onClick={() => { void act.current.commitDraftEdit(msg.id); }}
                               className="p-0.5 text-emerald-400 hover:text-emerald-300"
                             >
                               <Check className="w-3.5 h-3.5" />
@@ -1622,14 +1650,14 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         {choices && editingId !== msg.id && (
                           <CommunityChoices options={choices} language={i18n.language} address={walletAddress}
                             reactions={msg.reactions} respond={canChoose
-                              ? emoji => handleReact(msg.id, emoji) : undefined} />
+                              ? emoji => act.current.handleReact(msg.id, emoji) : undefined} />
                         )}
                         {msg.reactions && Object.keys(msg.reactions).length > 0 && (
                           <ChatReactions
                             reactions={msg.reactions}
                             currentUserAddress={walletAddress || undefined}
-                            onReact={addReaction}
-                            onRemoveReaction={removeReaction}
+                            onReact={(id, emoji) => act.current.addReaction(id, emoji)}
+                            onRemoveReaction={(id, emoji) => act.current.removeReaction(id, emoji)}
                             messageId={msg.id}
                           />
                         )}
@@ -1654,7 +1682,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <button
-                                  onClick={() => handleSetPinned(msg.id, !isPinned)}
+                                  onClick={() => act.current.handleSetPinned(msg.id, !isPinned)}
                                   disabled={pinPendingId === msg.id}
                                   className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded disabled:opacity-50"
                                   aria-label={isPinned
@@ -1696,7 +1724,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <button
-                                onClick={() => setReplyTo(msg)}
+                                onClick={() => act.current.setReplyTo(msg)}
                                 className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded"
                                 aria-label={t('communities.reply')}
                               >
@@ -1732,7 +1760,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                                   return (
                                     <button
                                       key={emoji}
-                                      onClick={() => handleReact(msg.id, emoji)}
+                                      onClick={() => act.current.handleReact(msg.id, emoji)}
                                       className={`w-8 h-8 flex items-center justify-center text-sm rounded-lg transition-colors ${
                                         isActive ? 'bg-white/15 ring-1 ring-white/30' : 'hover:bg-zinc-700'
                                       }`}
@@ -1742,7 +1770,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                                   );
                                 })}
                                 <MoreReactionsButton
-                                  onPick={(emoji) => handleReact(msg.id, emoji)}
+                                  onPick={(emoji) => act.current.handleReact(msg.id, emoji)}
                                   reactions={msg.reactions}
                                   viewerAddress={walletAddress}
                                 />
@@ -1754,7 +1782,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   </div>
                   </SwipeReplyRow>
                 );
-                })();
+                });
                 if (unreadAnchor?.id !== msg.id || searchQuery.trim()) return row;
                 return (
                   <Fragment key={`unread-${msg.id}`}>

@@ -11,7 +11,12 @@ export function applyDateLocale(language: string): void {
  * most of Europe: 14:30) or a 12-hour one (US: 2:30 PM). Read from the
  * browser's regional settings, not the app language.
  */
+let region24h: boolean | undefined;
 export function usesRegion24h(): boolean {
+  return region24h ??= readRegion24h();
+}
+
+function readRegion24h(): boolean {
   try {
     const cycle = (new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions() as { hourCycle?: string }).hourCycle;
     if (cycle) return cycle === 'h23' || cycle === 'h24';
@@ -21,11 +26,22 @@ export function usesRegion24h(): boolean {
   return true;
 }
 
+/** Making a clock costs far more than reading it, and every message shows one. */
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
 /** A message clock in the viewer's local time and regional format (midnight is 00:00 on a 24-hour clock). */
 export function formatMessageTime(date: Date, locale?: string, h24: boolean = usesRegion24h()): string {
-  return h24
-    ? date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    : date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hourCycle: 'h12' });
+  if (Number.isNaN(date.getTime())) return date.toLocaleTimeString(locale);
+  // A clock keeps the time zone it was made in: another zone gets another clock.
+  const key = `${locale ?? ''} ${h24} ${date.getTimezoneOffset()}`;
+  let clock = clocks.get(key);
+  if (!clock) {
+    clock = new Intl.DateTimeFormat(locale, h24
+      ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+      : { hour: 'numeric', minute: '2-digit', hourCycle: 'h12' });
+    clocks.set(key, clock);
+  }
+  return clock.format(date);
 }
 
 export function formatRelativeTime(input: string | number | Date | null | undefined, language: string, style: 'long' | 'short' | 'narrow' = 'long'): string {

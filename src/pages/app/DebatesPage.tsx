@@ -12,6 +12,7 @@
  * Rules live in supabase/migrations/20261130200000_debates_board.sql.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -92,7 +93,7 @@ function PickTimeDialog({ match, onClose, onPick }: { match: DebateMatch | null;
 
 // ------------------------------------------------------------- one debate card
 
-function DebateCard({ debate, board, me, onAction, onChallenge, single }: {
+const DebateCard = walledRow(function DebateCard({ debate, board, me, onAction, onChallenge, single }: {
   debate: Debate;
   board: DebateBoard;
   me: Me | null;
@@ -241,7 +242,7 @@ function DebateCard({ debate, board, me, onAction, onChallenge, single }: {
       </div>
     </PageSection>
   );
-}
+}, (props) => props.debate, 'DebateCard');
 
 // ------------------------------------------------------------------ the page
 

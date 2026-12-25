@@ -178,7 +178,7 @@ import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
 import { DoubleTapReactionSetting } from '@/components/app/settings/DoubleTapReactionSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
-import { ChatOwnBubbleSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
+import { ChatOwnBubbleSetting, ChatPeopleColoursSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
 import { ChristmasIntroSetting } from '@/components/app/settings/ChristmasIntroSetting';
 import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
 import { NavBarColourSetting, NavCentreSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
@@ -3050,6 +3050,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <FeedTogglesSetting />
           <PostLandingSetting />
           <ChatTextSizeSetting />
+          <ChatPeopleColoursSetting />
           <ChatOwnBubbleSetting />
           <MessagesPillsSetting />
           <ChatDeleteChoiceSetting />

@@ -73,9 +73,12 @@ import "./styles/solid-page-tops.css";
 // Mirrors the saved post separator onto <html> before the feed paints.
 import "./lib/feed-separator";
 import "./styles/chat-own-bubble.css";
+import "./styles/chat-people-colours.css";
 import "./styles/light-overlays.css";
 // Mirrors the saved Public Chat bubble choice onto <html>.
 import "./lib/chat-own-bubble";
+// Mirrors how you see people's colours in Public Chat onto <html>.
+import "./lib/chat-people-colours";
 // Canvas-theme chrome (war / osaka / jungle) is NOT imported here: each theme
 // is a separate CSS chunk loaded by src/lib/theme-css.ts, only for the theme in
 // use. Their cascade order (after index.css) is preserved because a dynamic

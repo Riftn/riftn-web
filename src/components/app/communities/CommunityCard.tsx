@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { walledRow } from '@/components/ErrorBoundary';
 import { Crown } from "lucide-react";
 import { EntityRowCover } from '@/components/app/covers/EntityCover';
 import Users from "@/components/ui/cut-icons/communities";
@@ -20,7 +21,7 @@ interface CommunityCardProps {
   onClick: () => void;
 }
 
-export function CommunityCard({ community, isMember, role, unreadCount, onClick }: CommunityCardProps) {
+export const CommunityCard = walledRow(function CommunityCard({ community, isMember, role, unreadCount, onClick }: CommunityCardProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { theme, themeChoice } = useAppTheme();
@@ -86,4 +87,4 @@ export function CommunityCard({ community, isMember, role, unreadCount, onClick 
       </div>
     </button>
   );
-}
+}, (props) => props.community, 'CommunityCard');

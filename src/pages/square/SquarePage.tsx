@@ -9,9 +9,11 @@ import Share from '@/components/ui/cut-icons/share';
 import Volume from '@/components/ui/cut-icons/volume';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { trackEvent } from '@/lib/analytics';
 import { API_ORIGIN } from '@/lib/api/api-origin';
 import { formatCount } from '@/lib/format-count';
 import { listen } from './air';
+import { Entrance } from './Entrance';
 import { loudness, REACH } from './ground';
 import { HostPanel } from './HostPanel';
 import { randomLook, wear } from './look';
@@ -56,7 +58,7 @@ export default function SquarePage() {
           const next = { corner, close: distance < 8, reach: distance < REACH };
           setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach ? old : next);
         },
-        tags: tags => label(over.current, tags), failed: () => setLost(true), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
+        tags: tags => label(over.current, tags), failed: () => setLost(true), speed: speed => trackEvent('square_speed', speed), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
       },
     });
     setArrived(2);
@@ -127,14 +129,15 @@ export default function SquarePage() {
     walk.current?.stick(x / long, y / long); pad.style.setProperty('--dx', `${34 * x / long}px`); pad.style.setProperty('--dy', `${34 * y / long}px`);
   };
   const rest = (event: React.PointerEvent<HTMLButtonElement>) => { walk.current?.stick(0, 0); event.currentTarget.style.removeProperty('--dx'); event.currentTarget.style.removeProperty('--dy'); };
-  const title = t('square.title', 'Town Hall Square');
+  const title = t('square.title', 'Town Hall Square'), up = inside && !kids && arrived === 2 && state === 'in';
 
   return <div className="square" data-keep-dark="">
     <SEOHead title={t('square.seoTitle', 'Town Hall Square: Walk In and Host in Live 3D | Riftn')}
       description={t('square.seoDescription', 'Walk into a live 3D square with up to 1,000 people. Step up to a corner, turn your camera on and host a town hall as a giant hologram.')}
-      url="https://riftn.com/square" image="https://riftn.com/og/square.jpg" />
+      url="https://riftn.com/square" image="https://riftn.com/og/square.jpg?v=2" />
     <div className="square-world" ref={place} aria-hidden="true" />
-    {inside && !kids && <div className="square-door" data-up={arrived === 2 && state === 'in' || undefined} aria-hidden="true"><b><i style={{ transform: `scaleX(${Math.min(1, arrived)})` }} /></b></div>}
+    <Entrance film={!embedded && !kids} up={up} />
+    {inside && !kids && <div className="square-door" data-up={up || undefined} aria-hidden="true"><b><i style={{ transform: `scaleX(${Math.min(1, arrived)})` }} /></b></div>}
     <video ref={ear} playsInline autoPlay hidden />
     {!inside || kids ? <main className="square-gate">
       <button className="square-icon square-back" aria-label={t('common.back', 'Back')} onClick={leave}><Back /></button>

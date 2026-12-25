@@ -89,6 +89,7 @@ import { useOwnLineTranslate, usePickedTranslate } from './own-line-translate';
 import { TranslateLanguagePicker, TranslateLanguageSheet } from './TranslateLanguagePicker';
 import { translateTarget } from '@/hooks/use-compose-translate';
 import { useMessages, useSendMessage, useDeleteConversation, getDeletedConversationIds, useCreateAndStart, messagesKeys, registerOpenConversation, createTransientBlobUrl, peerAddressForConversation, failedSendRetry, discardFailedSend } from '@/hooks/use-messages';
+import { useOlderLines } from '@/hooks/use-older-lines';
 import { DmUploadVeil } from './DmUploadVeil';
 import { isUploadAbort } from '@/lib/dm-upload-progress';
 import { SendStatus } from './SendStatus';
@@ -2085,6 +2086,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   // because opening the chat zeroes it in the list cache right after.
   const unreadAtOpenRef = useRef(conversation.unreadCount ?? 0);
   const [unreadAnchor, setUnreadAnchor] = useState<UnreadAnchor | null>(null);
+  const hasUnreadMarker = useRef(false);
+  hasUnreadMarker.current = !!unreadAnchor;
   // Once the marker has been on screen the jump button stops pointing at it.
   const [unreadMarkerSeen, setUnreadMarkerSeen] = useState(false);
   const [unreadMarkerAbove, setUnreadMarkerAbove] = useState(false);
@@ -2681,7 +2684,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       const m = list[i];
       if (!m._id.startsWith('temp-') && m.createdAt) ids.push(m._id);
     }
-    const id = newestLineOnScreen(container, ids, (x) => container.querySelector<HTMLElement>(`[id="dm-msg-${x}"]`));
+    const id = newestLineOnScreen(container, ids, (x) => container.querySelector<HTMLElement>(`#dm-msg-${CSS.escape(x)}`));
     if (!id) return;
     const line = list.find((m) => m._id === id);
     if (line?.createdAt) readSpot.report(line._id, line.createdAt);
@@ -2726,7 +2729,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     if (atEnd) pending.clear();
     // Keep only messages still below the fold. Passing one consumes it once.
     for (const id of pending) {
-      const row = container.querySelector<HTMLElement>(`[id="dm-msg-${CSS.escape(id)}"]`);
+      const row = container.querySelector<HTMLElement>(`#dm-msg-${CSS.escape(id)}`);
       if (!row || row.getBoundingClientRect().top < box.bottom - 4) {
         pending.delete(id);
       } else {
@@ -2735,7 +2738,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       }
     }
     setUnreadBelow(pending.size);
-    const marker = container.querySelector<HTMLElement>('[data-chat-unread-marker]');
+    // Looking for a marker that isn't there reads the whole chat, on every frame of a scroll.
+    const marker = hasUnreadMarker.current ? container.querySelector<HTMLElement>('[data-chat-unread-marker]') : null;
     if (!marker) { setUnreadMarkerAbove(false); return; }
     const r = marker.getBoundingClientRect();
     const above = r.bottom < box.top;
@@ -3308,6 +3312,17 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     }
   }, [resolvedConversationId, pickedList, pickedForEveryone, dropFromThread, _copy]);
 
+  const older = useOlderLines(scrollContainerRef, {
+    chat: resolvedConversationId,
+    line: '[id^="dm-msg-"]',
+    oldest: searchQuery.trim() ? null : messages[0]?._id,
+    hasOlder: !!hasNextPage,
+    loadingOlder: isFetchingNextPage,
+    loadOlder: fetchNextPage,
+    near: 100,
+  });
+  const lookForOlder = older.onScroll;
+
   // Handle scroll
   const handleScroll = useCallback(() => {
     const container = scrollContainerRef.current;
@@ -3317,18 +3332,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     if (!isInitialMount.current) followingLatest.current = distanceFromBottom <= 4;
     scheduleUnreadJump();
     scheduleReadReport();
-
-    if (!isInitialMount.current && container.scrollTop < 100 && hasNextPage && !isFetchingNextPage) {
-      const previousHeight = container.scrollHeight;
-      const previousTop = container.scrollTop;
-      fetchNextPage().then(() => {
-        requestAnimationFrame(() => {
-          if (container !== scrollContainerRef.current || Math.abs(container.scrollTop - previousTop) > 4) return;
-          container.scrollTop += container.scrollHeight - previousHeight;
-        });
-      });
-    }
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, scheduleUnreadJump, scheduleReadReport]);
+    if (!isInitialMount.current) lookForOlder();
+  }, [lookForOlder, scheduleUnreadJump, scheduleReadReport]);
 
   const scrollToBottom = () => {
     // Container-scoped — scrollIntoView would drag the page down with it.
@@ -4214,18 +4219,13 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           ref={scrollContainerRef}
           onScroll={handleScroll}
               onPointerDown={dismissKeyboard}
-              onTouchMove={() => { manualScroll.current = true; }}
-              onWheel={() => { manualScroll.current = true; }}
+              onTouchMove={() => { manualScroll.current = true; older.onReader(); }}
+              onWheel={() => { manualScroll.current = true; older.onReader(); }}
           data-chat-wallpaper={cozy && !chatBackground ? '' : undefined}
           className="flex-1 min-h-0 chat-text-zone overflow-y-auto px-4"
         >
+          {older.shift}
           <div className={cozy ? 'mx-auto w-full max-w-[47.5rem]' : 'contents'}>
-          {isFetchingNextPage && (
-            <div className="flex justify-center py-4">
-              <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-            </div>
-          )}
-
           {/* Fee info banner shown where messages would be */}
           {feeRequired && (
             <DmFeeInfoBanner
@@ -4248,6 +4248,12 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           <div ref={bottomRef} />
           </div>
         </div>
+
+        {older.waiting && (
+          <div className="pointer-events-none absolute inset-x-0 top-4 flex justify-center">
+            <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
+          </div>
+        )}
 
       {/* Jump control: up to the unread marker until it has been seen, then
           down to the newest line. The count is unread lines still below. */}

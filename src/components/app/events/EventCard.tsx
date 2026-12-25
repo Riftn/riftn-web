@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation } from 'react-i18next';
 import { format, isSameDay } from 'date-fns';
 import { EventTranslateControl, useEventTranslation } from './EventTranslation';
@@ -19,7 +20,7 @@ interface EventCardProps {
   onClick: () => void;
 }
 
-export function EventCard({ event, onClick }: EventCardProps) {
+export const EventCard = walledRow(function EventCard({ event, onClick }: EventCardProps) {
   const { t } = useTranslation();
   const cardRef = useRef<HTMLButtonElement>(null);
   // The card shows the title only, so only the title is translated here.
@@ -94,4 +95,4 @@ export function EventCard({ event, onClick }: EventCardProps) {
       </div>
     </button>
   );
-}
+}, (props) => props.event, 'EventCard');

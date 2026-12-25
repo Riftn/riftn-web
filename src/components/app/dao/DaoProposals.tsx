@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { walledRow } from '@/components/ErrorBoundary';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -67,7 +68,7 @@ function statusClass(proposal: DaoProposal): string {
   return 'text-amber-200 bg-amber-400/10';
 }
 
-function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
+const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
   proposal: DaoProposal;
   focused: boolean;
   onPay: (proposal: DaoProposal) => void;
@@ -203,7 +204,7 @@ function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
       )}
     </article>
   );
-}
+}, (props) => props.proposal, 'ProposalCard');
 
 function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t: _copy } = _useCopy();
