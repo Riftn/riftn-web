@@ -132,7 +132,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   const {around}=sound, [facing,setFacing]=useState(-1), front=useRef((): number=>-1);
   useEffect(()=>{
     if(arriving)return;
-    const timer=setInterval(()=>{const room=game.current;if(room){around(room.heard(),room.voices(),front.current(),room.screen());setFacing(room.close());}},120);
+    const timer=setInterval(()=>{const room=game.current;if(room){around(room.heard(),room.voices(),front.current(),room.screen(),room.radio());setFacing(room.close());}},120);
     return ()=>clearInterval(timer);
   },[around,arriving]);
   const [partying,setPartying]=useState(false), partyEnds=useRef(0);

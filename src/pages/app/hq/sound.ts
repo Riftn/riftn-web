@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openedVideoMuted } from '@/lib/video-preferences';
 import { away } from './away';
 import { deskSounds, type Heard, type Voice } from './desk-sounds';
+import { wireless } from './radio';
 
 const CHOICE = 'riftn.hqSound';
 
@@ -70,7 +71,7 @@ export function useSound() {
   const talking = useRef(new Map<number, { source: AudioBufferSourceNode; reach: GainNode; side: StereoPannerNode }>());
   const ears = useRef<{ voices: Voice[]; front: number }>({ voices: [], front: -1 });
   const files = useRef(new Map<string, Promise<AudioBuffer>>()), kept = useRef(new Map<string, ArrayBuffer>());
-  const room = useRef<ReturnType<typeof deskSounds> | null>(null);
+  const room = useRef<ReturnType<typeof deskSounds> | null>(null), carols = useRef<ReturnType<typeof wireless> | null>(null);
   /** The television, and how it reaches you. */
   const screen = useRef<{ video: HTMLVideoElement; level?: GainNode; side?: StereoPannerNode; reach: Voice } | null>(null);
   const siren = useRef<{ level: GainNode; stop: () => void } | null>(null);
@@ -104,7 +105,7 @@ export function useSound() {
     return () => { screen.current?.level?.disconnect(); if (screen.current?.video === video) screen.current = null; };
   }, [tune]);
   const quiet = useCallback(() => { siren.current?.stop(); siren.current = null; }, []);
-  const stop = useCallback(() => { song.current?.source.stop(); song.current = null; quiet(); hush(); room.current?.stop(); room.current = null; }, [hush, quiet]);
+  const stop = useCallback(() => { song.current?.source.stop(); song.current = null; quiet(); hush(); room.current?.stop(); room.current = null; carols.current?.stop(); carols.current = null; }, [hush, quiet]);
 
   useEffect(() => {
     // Browsers only allow sound after a tap or a key.
@@ -205,7 +206,7 @@ export function useSound() {
   }, [hush, reachOf, ready]);
 
   /** The computers and the voices around you, from where you are, and whose conversation you are in. Call it a few times a second. */
-  const around = useCallback((heard: Heard[], voices: Voice[], front: number, tv?: Voice) => {
+  const around = useCallback((heard: Heard[], voices: Voice[], front: number, tv?: Voice, radio?: Voice) => {
     if (screen.current && tv) { screen.current.reach = tv; tune(); }
     const speaker = context.current;
     ears.current = { voices, front };
@@ -217,6 +218,9 @@ export function useSound() {
     room.current ??= deskSounds(speaker, speaker.destination);
     // Without a picture there is no one walking past the desks.
     room.current.from(heard, document.hidden ? 0 : siren.current ? 0.3 : song.current ? 0.35 : talking.current.size ? 0.55 : 1);
+    if (!radio) return;
+    if (radio.loud) carols.current ??= wireless(speaker, speaker.destination);
+    carols.current?.from(radio, siren.current || song.current ? 0 : talking.current.size || front >= 0 ? 0.3 : 1);
   }, [reachOf, tune]);
   const tap = useCallback((who: number) => room.current?.tap(who), []);
 
