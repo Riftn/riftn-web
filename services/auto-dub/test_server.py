@@ -39,6 +39,37 @@ class DubLineTests(unittest.TestCase):
         self.assertEqual([job['jobId'] for job in seen], [f'job-{i}' for i in range(places)])
         self.assertTrue(all(job['acceptedAt'] > 0 and job['secret'] == 'secret' for job in seen))
 
+    def test_a_dub_waits_between_lines_while_a_clip_is_cut(self):
+        started, finish, line_read = threading.Event(), threading.Event(), threading.Event()
+
+        def cut(job):
+            started.set()
+            finish.wait(5)
+
+        def read_line():
+            server.dubs.before_line()
+            line_read.set()
+
+        slot = server.live_clip_slots['render']
+        slot.acquire()
+        with patch.object(server.live_clips, 'handler', side_effect=cut):
+            clip = threading.Thread(target=server.run_live_clip, args=({'kind': 'render'},))
+            clip.start()
+            self.assertTrue(started.wait(5))
+            line = threading.Thread(target=read_line)
+            line.start()
+            self.assertFalse(line_read.wait(0.2))
+            finish.set()
+            self.assertTrue(line_read.wait(5))
+            clip.join(5)
+            line.join(5)
+        self.assertEqual(server.cutting, 0)
+
+    def test_grabbing_a_live_does_not_hold_up_a_dub(self):
+        server.live_clip_slots['grab'].acquire()
+        with patch.object(server.live_clips, 'handler', side_effect=lambda job: self.assertEqual(server.cutting, 0)):
+            server.run_live_clip({'kind': 'grab'})
+
     def test_jobs_need_the_worker_secret(self):
         with patch.dict(os.environ, {'DUB_WORKER_SECRET': 'secret'}):
             response = TestClient(server.app).post('/jobs', json={'input': {**JOB, 'jobId': 'job'}})

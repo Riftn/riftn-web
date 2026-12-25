@@ -197,7 +197,13 @@ def merge_lines(segments: list[dict]) -> list[dict]:
 _voices: dict[str, Any] = {}
 
 
+def before_line() -> None:
+    """Called before each line is read. The server swaps in a wait, so a dub
+    steps aside while a viewer's clip is being cut."""
+
+
 def synth(text: str, ref: str | None, lang: str) -> np.ndarray:
+    before_line()
     engine = tts()
     stock = engine.conds
     try:
