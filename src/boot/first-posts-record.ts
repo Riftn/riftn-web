@@ -1,0 +1,29 @@
+/**
+ * What Home had on top last time, kept small so the page can draw it at once
+ * on the next visit. Written by the app (src/lib/save-first-posts.ts), read by
+ * index.html (first-posts.ts). There is only a record while Home stands on its
+ * normal feed, the one index.html asks for.
+ */
+import type { FeedRow } from './first-post-card';
+
+export const FIRST_POSTS_KEY = 'dehub.firstPosts';
+const MAX_AGE = 24 * 60 * 60 * 1000;
+
+export interface FirstPostsRecord {
+  at: number;
+  /** Wallet the posts were loaded for, or null when signed out. */
+  viewer: string | null;
+  /** Wallets whose posts this viewer blocked or muted. */
+  hidden: string[];
+  rows: FeedRow[];
+}
+
+export function readFirstPosts(viewer: string | null): FirstPostsRecord | null {
+  try {
+    const record = JSON.parse(localStorage.getItem(FIRST_POSTS_KEY) || 'null') as FirstPostsRecord | null;
+    return record && record.viewer === viewer && Array.isArray(record.rows) && Array.isArray(record.hidden)
+      && Date.now() - record.at < MAX_AGE ? record : null;
+  } catch {
+    return null;
+  }
+}
