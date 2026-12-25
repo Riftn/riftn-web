@@ -16,6 +16,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { Component, memo, startTransition, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, type MutableRefObject, type ReactNode, type RefObject, type UIEvent } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { NameBadge } from '@/components/app/NameBadge';
@@ -313,7 +314,7 @@ interface LiveChatLineProps {
  * changes: every new message used to redraw the whole list, and the scroll
  * under the reader's finger waited for it.
  */
-const LiveChatLine = memo(function LiveChatLine({ msg, moment, land, overlay, viewer, mine, pinned, editing, editCaret, canReply, holding, canGive, rows, act }: LiveChatLineProps) {
+const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, overlay, viewer, mine, pinned, editing, editCaret, canReply, holding, canGive, rows, act }: LiveChatLineProps) {
   const { t } = useI18n();
   const _copy = t;
   if (msg.message_type === 'system' && msg.id.startsWith('activity:report:')) {
@@ -479,7 +480,7 @@ const LiveChatLine = memo(function LiveChatLine({ msg, moment, land, overlay, vi
       </LiveMessageBody>
     </div>
   );
-});
+}, (props) => props.msg, 'LiveChatLine'));
 
 /** Most browsers keep the reader's place when lines above come or go. Safari does not. */
 const browserKeepsPlace = () => typeof CSS !== 'undefined' && !!CSS.supports?.('overflow-anchor', 'auto');

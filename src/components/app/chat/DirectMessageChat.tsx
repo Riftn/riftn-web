@@ -18,6 +18,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useContext, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useReducer, useSyncExternalStore, memo, Fragment, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { DhbAmount, DhbCoin } from '@/components/app/DhbAmount';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -699,7 +700,7 @@ function revealDmMessage(container: HTMLElement | null, id: string) {
   setTimeout(() => row.classList.remove('ring-2', 'ring-white/40', 'bg-white/10'), 2000);
 }
 
-const MessageBubble = memo(function MessageBubble({
+const MessageBubble = memo(walledRow(function MessageBubble({
   message,
   chatId,
   isOwnMessage,
@@ -1978,7 +1979,7 @@ const MessageBubble = memo(function MessageBubble({
     </div>
     </>
   );
-});
+}, (props) => props.message, 'MessageBubble'));
 
 /** Exported for the state gallery, which lays out a cozy thread by hand. */
 export { MessageBubble as DmMessageBubble };

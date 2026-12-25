@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { useDraft } from '@/hooks/use-draft';
 import { useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { useState, useId, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { Loader2 } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
 
@@ -95,7 +96,7 @@ import { personName } from '@/lib/person-name';
 /** Lines the side chat opens on, and reads back per press of Load older. */
 const SIDE_CHAT_PAGE = 30;
 
-function SidebarMessageBody({ content, onEditAt, className }: { content: string; onEditAt?: (caret: number | null) => void; className?: string }) {
+const SidebarMessageBody = walledRow(function SidebarMessageBody({ content, onEditAt, className }: { content: string; onEditAt?: (caret: number | null) => void; className?: string }) {
   const { links, displayText } = useDehubLinks(content);
   return (
     <>
@@ -112,7 +113,7 @@ function SidebarMessageBody({ content, onEditAt, className }: { content: string;
       <ChatLinkPreviews content={displayText} />
     </>
   );
-}
+}, (props) => props.content, 'SidebarMessage');
 
 /** Avatar with cascading fallback: primary → CDN → initials */
 function SidebarAvatar({ src, address, name }: { src?: string | null; address?: string; name: string }) {
@@ -136,7 +137,7 @@ function SidebarAvatar({ src, address, name }: { src?: string | null; address?: 
 }
 
 /** Compact reaction pills for sidebar */
-function SidebarReactions({
+const SidebarReactions = walledRow(function SidebarReactions({
   reactions,
   currentUserAddress,
   onReact,
@@ -189,7 +190,7 @@ function SidebarReactions({
       {showWho && <ChatReactorsDrawer messageId={messageId} reactions={reactions} onClose={() => setShowWho(false)} />}
     </div>
   );
-}
+}, (props) => props.reactions, 'SidebarReactions');
 
 interface SidebarChatProps {
   isActive: boolean;

@@ -59,7 +59,9 @@ export function parseChatMessageLink(pathname: string, search: string): { key: s
     const post = path.match(/^\/(?:app\/)?post\/([A-Za-z0-9_-]{1,120})$/);
     const community = path.match(/^\/(?:app\/)?communities\/([^/]+)$/);
     if (post) target = { kind: 'stream', tokenId: post[1] };
-    else if (community && community[1] !== 'join') target = { kind: 'community', slug: decodeURIComponent(community[1]) };
+    else if (community && community[1] !== 'join') {
+      try { target = { kind: 'community', slug: decodeURIComponent(community[1]) }; } catch { return null; }
+    }
   }
   return target ? { key: chatLinkKey(target), target, messageId } : null;
 }

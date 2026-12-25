@@ -56,13 +56,18 @@ function DesktopRightRail() {
   const isDesktop = useIsDesktopViewport();
   // Reserve the column immediately on widening, even while React is
   // preparing the desktop rail in the background.
-  if (!isDesktop) return <div aria-hidden="true" className="hidden lg:block w-72 xl:w-80 shrink-0" />;
+  const emptyRail = <div aria-hidden="true" className="hidden lg:block w-72 xl:w-80 shrink-0" />;
+  if (!isDesktop) return emptyRail;
   if (waiting && pathname === '/') return <RailPlaceholder />;
+  // The rail sits beside every page and draws the public chat, outside the
+  // pages' own boundaries: a fault in it leaves this column empty, not the site.
   return (
-    <Suspense fallback={<RailPlaceholder />}>
-      <ProfileRimColors />
-      <RightSidebar />
-    </Suspense>
+    <ErrorBoundary label="RightRail" resetKey={pathname} fallback={emptyRail}>
+      <Suspense fallback={<RailPlaceholder />}>
+        <ProfileRimColors />
+        <RightSidebar />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 import { StickyNavHideSync } from './StickyNavHideSync';

@@ -15,6 +15,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useMemo, memo, useEffect, useCallback, useRef, lazy, Suspense, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
 import { LyricSongs } from './LyricSongs';
@@ -1259,7 +1260,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
 });
 
 /** Every post passes the viewer's keyword filters first — see KeywordFilterGate. */
-export const PostCard = memo(function FilteredPostCard(props: PostCardProps) {
+export const PostCard = memo(walledRow(function FilteredPostCard(props: PostCardProps) {
   const { post } = props;
   return (
     <KeywordFilterGate
@@ -1269,4 +1270,4 @@ export const PostCard = memo(function FilteredPostCard(props: PostCardProps) {
       <PostCardBody {...props} />
     </KeywordFilterGate>
   );
-});
+}, (props) => props.post, 'PostCard'));
