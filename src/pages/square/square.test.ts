@@ -1,0 +1,85 @@
+import { Quaternion, Vector3 } from 'three';
+import { raise } from './phones';
+import { describe, expect, it } from 'vitest';
+import { ground, heading, loudness, nearest, REACH, settle } from './ground';
+import { BODIES, FACES, myLook, randomLook, wear } from './look';
+import { looks, pace, type Way } from './pace';
+import { far, near } from './wire';
+
+const corners = [{ x: -2.6, z: -6, s: 1.3, tint: '#fff' }, { x: 15, z: -11, s: 1, tint: '#fff' }];
+const pack = (...numbers: number[]) => btoa(String.fromCharCode(...numbers));
+
+describe('the square on the wire', () => {
+  it('reads a step: who, where, which way, how fast, and an emote', () => {
+    // Person 258 at (0, 1) facing half way round, running, with the third emote.
+    const [step] = near(pack(2, 1, 3200 & 255, 3200 >> 8, 3250 & 255, 3250 >> 8, 128, 3 << 2 | 2));
+    expect(step).toMatchObject({ n: 258, emote: 3 });
+    expect(step.pose.map(value => Math.round(value * 10) / 10)).toEqual([0, 1, 3.2, 2]);
+  });
+  it('reads rough places, and nothing from an empty packet', () => {
+    expect(far(pack(7, 0, 128, 98))).toEqual([{ n: 7, x: 0, z: -15 }]);
+    expect(near('')).toEqual([]);
+  });
+});
+
+describe('the ground', () => {
+  it('keeps people off the stages and inside the square', () => {
+    const [x, z] = settle(-2.6, -5.5, corners);
+    expect(Math.hypot(x + 2.6, z + 6)).toBeCloseTo(3.5 * 1.3);
+    const [ox, oz] = settle(90, ground.z, corners);
+    expect(ox).toBeLessThan(ground.rx); expect(oz).toBe(ground.z);
+  });
+  it('knows the nearest corner and how loud it is', () => {
+    expect(nearest(14, -8, corners).index).toBe(1);
+    expect(loudness(2)).toBe(1); expect(loudness(REACH + 3)).toBe(0);
+    expect(loudness(12)).toBeGreaterThan(loudness(15));
+  });
+  it('turns every corner to the middle', () => { expect(heading({ x: 2.5, z: 0 })).toBe(0); });
+});
+
+describe('what you wear', () => {
+  it('is always a body and a face we have, and is remembered', () => {
+    for (let i = 0; i < 50; i++) {
+      const look = randomLook();
+      expect(look).toHaveLength(11); expect(look[0]).toBeLessThan(BODIES); expect(look[1]).toBeLessThan(FACES);
+    }
+    const mine = wear(randomLook());
+    expect(myLook()).toEqual(mine);
+  });
+});
+
+describe('keeping it smooth', () => {
+  /** Runs two minutes on a pretend device and says where it ends up. */
+  const end = (cost: (way: Way, t: number) => number, finger = false) => {
+    const all = looks(finger ? 1.6 : 1.25, finger); let now = all[0], t = 0; const step = pace(all, 0, way => { now = way; }, finger);
+    while (t < 120) { const ms = Math.max(16.7, cost(now, t)); step(ms); t += ms / 1000; }
+    return now;
+  };
+  const card = (way: Way, slow: number) => slow * (way.ratio ** 2 * 9 + (way.mirror ? 2 : 0) + (way.glow ? 1.2 : 0)) + 4;
+  it('leaves a quick computer alone', () => { expect(end(way => card(way, 0.5))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
+  it('gives up sharpness before the reflections, and the reflections only when it must', () => {
+    expect(end(way => card(way, 2))).toMatchObject({ mirror: true, glow: true });
+    expect(end(way => card(way, 2)).ratio).toBeLessThan(1);
+    expect(end(way => card(way, 5)).mirror).toBe(false);
+  });
+  it('takes nothing away when that would not help', () => { expect(end(() => 27)).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); expect(end(() => 33.4, true)).toMatchObject({ ratio: 1.6, mirror: true, glow: true }); });
+  it('comes back after a busy moment', () => { expect(end((way, t) => t > 5 && t < 25 ? 34 : card(way, 0.7))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
+});
+
+describe('holding a phone up', () => {
+  it('lifts the hand over the head and leaves the rest of the body alone', () => {
+    // Nobody is turned to begin with, so every joint is where it rests.
+    const joints = 28, tall = 2, all = new Float32Array(43 * joints * 8).map((_, i) => i % 8 === 3 ? 1 : 0);
+    const span = raise(all, joints, tall, 0, [0, 2, 8, 0], [0, 41, 8, 0], 41), at = (joint: number, x: number, y: number, z: number) => {
+      const o = (41 * joints + joint) * 8;
+      return new Vector3(x, y, z).applyQuaternion(new Quaternion().fromArray(all, o)).add(new Vector3().fromArray(all, o + 4).multiplyScalar(tall));
+    };
+    expect(span).toEqual([41, 2, 8, 0]);
+    const elbow = at(19, -0.3589, 1.2098, -0.0628), wrist = at(20, -0.5244, 1.063, 0.0306);
+    expect(wrist.y).toBeGreaterThan(1.6); expect(wrist.z).toBeGreaterThan(0.2);
+    expect(elbow.distanceTo(wrist)).toBeCloseTo(0.2403, 2);
+    // The forearm ends where the hand begins.
+    expect(at(19, -0.5244, 1.063, 0.0306).distanceTo(wrist)).toBeLessThan(0.002);
+    expect(at(9, 0.5, 1, 0).toArray()).toEqual([0.5, 1, 0]);
+  });
+});
