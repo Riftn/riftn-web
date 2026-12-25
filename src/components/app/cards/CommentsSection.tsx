@@ -24,6 +24,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, useCallback, createContext, useContext, memo } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
 import { commentDraftKey, saveDraft, loadDraft, clearDraft, type CommentDraft } from '@/lib/comment-draft-cache';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
@@ -1335,13 +1336,13 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
 });
 
 /** Comments pass the viewer's keyword filters too, under Conversations. */
-const CommentItem = memo(function FilteredCommentItem(props: CommentItemProps) {
+const CommentItem = memo(walledRow(function FilteredCommentItem(props: CommentItemProps) {
   return (
     <KeywordFilterGate texts={[props.comment.text]} own={props.isOwnComment} context="thread" className="my-1">
       <CommentItemBody {...props} />
     </KeywordFilterGate>
   );
-});
+}, (props) => props.comment, 'Comment'));
 
 // ============================================================================
 // MAIN COMPONENT

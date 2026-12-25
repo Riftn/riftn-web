@@ -17,6 +17,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  */
 
 import { useState, memo, useCallback, useEffect, useRef, useMemo, lazy, Suspense, useId, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
 const PhotoTagger = lazy(() => import('@/components/app/photo-tags/PhotoTagger').then((module) => ({ default: module.PhotoTagger })));
 import { DhbAmount } from '@/components/app/DhbAmount';
@@ -2293,7 +2294,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
 });
 
 /** Every post passes the viewer's keyword filters first — see KeywordFilterGate. */
-export const ImageCard = memo(function FilteredImageCard(props: ImageCardProps) {
+export const ImageCard = memo(walledRow(function FilteredImageCard(props: ImageCardProps) {
   const { post } = props;
   return (
     <KeywordFilterGate
@@ -2303,4 +2304,4 @@ export const ImageCard = memo(function FilteredImageCard(props: ImageCardProps) 
       <ImageCardBody {...props} />
     </KeywordFilterGate>
   );
-});
+}, (props) => props.post, 'ImageCard'));

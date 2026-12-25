@@ -232,7 +232,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     if (this.state.hasError) {
-      if (this.props.fallback) {
+      if (this.props.fallback !== undefined) {
         return this.props.fallback;
       }
 
@@ -351,3 +351,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 }
 
+/**
+ * One row of a feed or a chat, walled off: a row that can't be drawn is left
+ * out and the list around it stays. Without this, one odd post or message
+ * takes the page down for everybody who loads it. `item` is what the row
+ * shows; a changed item gets a fresh try.
+ */
+export function walledRow<P extends object>(Row: (props: P) => ReactNode, item: (props: P) => unknown, label: string) {
+  return function WalledRow(props: P) {
+    return (
+      <ErrorBoundary label={label} fallback={null} resetKey={item(props)}>
+        <Row {...props} />
+      </ErrorBoundary>
+    );
+  };
+}

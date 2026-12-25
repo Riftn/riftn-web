@@ -22,6 +22,7 @@ import { dblClickReact } from '@/lib/dblclick-reply';
  */
 
 import { useState, useRef, useEffect, useCallback, type CSSProperties, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { Loader2, CornerDownRight, LogIn, ArrowDown, Languages, type LucideIcon } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
 import Pencil from "@/components/ui/cut-icons/edit";
@@ -152,7 +153,7 @@ function ChatAvatar({ src, address, name }: { src?: string | null; address?: str
   );
 }
 
-function ChatReactions({
+const ChatReactions = walledRow(function ChatReactions({
   reactions,
   currentUserAddress,
   onReact,
@@ -201,7 +202,7 @@ function ChatReactions({
       })}
     </div>
   );
-}
+}, (props) => props.reactions, 'ChatReactions');
 
 export function RealtimeChatPanel({
   messages,

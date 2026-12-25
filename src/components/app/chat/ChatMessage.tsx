@@ -5,6 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { InPlaceEditField, editOnClick } from './InPlaceEdit';
 import { cn } from '@/lib/utils';
 import { useState, useCallback, useRef, memo } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { toast } from 'sonner';
 import Copy from '@/components/ui/cut-icons/copy';
 import SearchIcon from '@/components/ui/cut-icons/search';
@@ -299,7 +300,7 @@ function ReactionBar({
 
 // memo: the public-chat list re-renders on every incoming message / composer
 // keystroke in the parent — without this every visible message re-renders too.
-export const ChatMessage = memo(function ChatMessage({
+export const ChatMessage = memo(walledRow(function ChatMessage({
   message,
   showActions,
   moderators,
@@ -841,4 +842,4 @@ export const ChatMessage = memo(function ChatMessage({
     </div>
     </>
   );
-});
+}, (props) => props.message, 'ChatMessage'));

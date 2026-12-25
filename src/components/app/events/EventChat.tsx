@@ -10,6 +10,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
 import { SmilePlus, CornerDownRight, LogIn } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
@@ -68,7 +69,7 @@ function ChatAvatar({ src, address, name }: { src?: string | null; address?: str
   );
 }
 
-function ChatReactions({
+const ChatReactions = walledRow(function ChatReactions({
   reactions, currentUserAddress, onReact, onRemoveReaction, messageId,
 }: {
   reactions: Record<string, string[]>;
@@ -98,7 +99,7 @@ function ChatReactions({
       })}
     </div>
   );
-}
+}, (props) => props.reactions, 'ChatReactions');
 
 interface EventChatProps {
   restricted?: boolean;

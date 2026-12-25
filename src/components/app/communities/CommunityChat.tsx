@@ -25,6 +25,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, Fragment, useContext } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { UnreadMarker, UnreadJumpButton } from '../chat/UnreadJump';
 import type { UnreadAnchor } from '@/lib/chat-unread-anchor';
 import { anchorFromReadSpot, countFromLine, newestLineOnScreen, spotBefore } from '@/lib/chat-read-position';
@@ -138,7 +139,7 @@ function SwipeReplyRow({ onReply, onDoubleTap, children }: { onReply?: () => voi
   return <div ref={ref} {...doubleTap} style={onDoubleTap ? { touchAction: 'manipulation' } : undefined}>{children}</div>;
 }
 
-function CommunityMessageBody({ content }: { content: string }) {
+const CommunityMessageBody = walledRow(function CommunityMessageBody({ content }: { content: string }) {
   const { links, displayText } = useDehubLinks(content);
   const { i18n } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -159,7 +160,7 @@ function CommunityMessageBody({ content }: { content: string }) {
       )}
     </>
   );
-}
+}, (props) => props.content, 'CommunityMessage');
 
 /** mm:ss once we are past a minute, plain seconds below it. */
 function formatCountdown(seconds: number): string {
@@ -203,7 +204,7 @@ function ChatAvatar({ src, address, name }: { src?: string | null; address?: str
   );
 }
 
-function ChatReactions({
+const ChatReactions = walledRow(function ChatReactions({
   reactions,
   currentUserAddress,
   onReact,
@@ -250,7 +251,7 @@ function ChatReactions({
       })}
     </div>
   );
-}
+}, (props) => props.reactions, 'ChatReactions');
 
 interface CommunityChatProps {
   communityId: string;

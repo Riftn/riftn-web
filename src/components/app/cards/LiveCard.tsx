@@ -14,6 +14,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { useState, useCallback, useRef, lazy, Suspense } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useNavigate } from 'react-router-dom';
 import { cdnImage } from '@/lib/media-url';
 import MoreVertical from "@/components/ui/cut-icons/morevertical";
@@ -65,7 +66,7 @@ interface LiveCardProps {
   stream: LiveStream;
 }
 
-export function LiveCard({ stream }: LiveCardProps) {
+export const LiveCard = walledRow(function LiveCard({ stream }: LiveCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const engagement = useLivePostEngagement(stream, useOnScreen(cardRef));
   // `stream.id` is the stream's own id. Votes, saves and the chat room belong to the post.
@@ -352,4 +353,4 @@ export function LiveCard({ stream }: LiveCardProps) {
       />
     </div>
   );
-}
+}, (props) => props.stream, 'LiveCard');

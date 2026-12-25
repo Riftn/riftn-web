@@ -15,6 +15,7 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { ChevronDown, ChevronUp, GripVertical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -98,7 +99,7 @@ interface VoteOverride {
   reactionCounts?: ReactionCounts;
 }
 
-function ThreadEntry({
+const ThreadEntry = walledRow(function ThreadEntry({
   entry,
   tokenId,
   isOwn,
@@ -392,7 +393,7 @@ function ThreadEntry({
     )}
     </>
   );
-}
+}, (props) => props.entry, 'ThreadEntry');
 
 /**
  * The author putting their thread in order. Hold (touch) or press and drag

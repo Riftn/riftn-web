@@ -15,6 +15,7 @@ import appI18n from '@/i18n';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { toast } from 'sonner';
@@ -1441,7 +1442,7 @@ function NotificationFollowBack({ address, notification, onEngaged }: {
 // re-render used to re-run every row's per-render work (canonical-actor
 // building, date formatting). All props are kept referentially stable in the
 // parent (memoized bundles/list, useCallback onMarkAsRead).
-export const NotificationItem = memo(function NotificationItem({
+export const NotificationItem = memo(walledRow(function NotificationItem({
   notification,
   bundle,
   onMarkAsRead,
@@ -2286,7 +2287,7 @@ export const NotificationItem = memo(function NotificationItem({
     )}
     </>
   );
-});
+}, (props) => props.notification, 'Notification'));
 
 /**
  * What the reader's notification filters held back. Lives only in Settings →

@@ -30,6 +30,7 @@ import { isVideoInPictureInPicture } from '@/lib/picture-in-picture';
 
 import { audioStudioPlaceholderHeight } from '@/components/app/audio/audio-studio-shape';
 import { useState, useRef, useCallback, useMemo, memo, useEffect, useLayoutEffect, useId, lazy, Suspense, useContext, type ReactNode } from 'react';
+import { walledRow } from '@/components/ErrorBoundary';
 import type { AudioDeck } from '../audio/AudioVisualizer';
 import type { PostPlayback } from '@/components/app/post-stage/VideoMoments';
 import { tagVideoTime } from '@/lib/video-time-tag';
@@ -4548,7 +4549,7 @@ function AudioStudioPlaceholder() {
     : <div className="w-full h-full rounded-xl bg-black/40" />;
 }
 
-export const VideoCard = memo(function FilteredVideoCard(props: VideoCardProps) {
+export const VideoCard = memo(walledRow(function FilteredVideoCard(props: VideoCardProps) {
   const { video } = props;
   const replay = useLiveReplayItem(video);
   return (
@@ -4561,7 +4562,7 @@ export const VideoCard = memo(function FilteredVideoCard(props: VideoCardProps) 
         : <VideoCardBody {...props} video={replay.video} replayPhase={replay.replayPhase} onLiveEnded={replay.onLiveEnded} />}
     </KeywordFilterGate>
   );
-});
+}, (props) => props.video, 'VideoCard'));
 
 /**
  * A post with more than one video (features/post/lib/video-set): the card
