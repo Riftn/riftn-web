@@ -110,7 +110,7 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
                 />
               </div>
 
-              <div className="bg-white/5 rounded-lg p-3 flex flex-col gap-2">
+              <div className="flex flex-col gap-2 border-t border-white/10 pt-3">
                 <div className="flex justify-between items-baseline text-xs text-white/60 gap-2">
                   <span>{t('postStats.first48', 'First 48 hours')}</span>
                   {peakAt && total[peakIdx] > 0 ? (
@@ -123,7 +123,7 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
                 <ChartLegend items={[{ label: t('postStats.members', 'Members') }, { label: t('postStats.visitors', 'Signed out'), faint: true }]} />
               </div>
 
-              <div className="bg-white/5 rounded-lg p-3 flex flex-col gap-2.5">
+              <div className="flex flex-col gap-2.5 border-t border-white/10 pt-3">
                 <div className="flex justify-between text-xs text-white/60">
                   <span>{t('postStats.whoSawIt', 'Who saw it')}</span>
                 </div>
@@ -137,7 +137,7 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
               </div>
 
               {data.followers.viewersWhoFollow + data.followers.viewersNew > 0 ? (
-                <div className="bg-white/5 rounded-lg p-3">
+                <div className="border-t border-white/10 pt-3">
                   <SplitBar
                     left={data.followers.viewersWhoFollow} percent
                     right={data.followers.viewersNew}

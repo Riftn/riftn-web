@@ -11,19 +11,11 @@ import PostingAllowanceChart from '../../components/PostingAllowanceChart';
 import DePIN from './DePIN';
 import E2EEncryption from './E2EEncryption';
 import AIToolkits from './AIToolkits';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Zap, Crown, Banknote, TrendingUp, Infinity, Percent, Scale, CheckCircle2, AlertTriangle, Layers, Network, CreditCard, Gauge, Rocket } from "lucide-react";
-import Video from "@/components/ui/cut-icons/video";
-import Coins from "@/components/ui/cut-icons/coins";
-import Users from "@/components/ui/cut-icons/communities";
-import Eye from "@/components/ui/cut-icons/visibility";
-import Lock from "@/components/ui/cut-icons/privacy";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/docs/DocsCard';
+import { Shield, Zap,   CheckCircle2, AlertTriangle,  Network, CreditCard,  } from "lucide-react";
 import Vote from "@/components/ui/cut-icons/governance";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
-import History from "@/components/ui/cut-icons/history";
 
-import Settings from "@/components/ui/cut-icons/settings";
-import MessageCircle from "@/components/ui/cut-icons/messages";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -306,9 +298,9 @@ const Dapp = () => {
 
   return <div className="space-y-8">
       {/* Header */}
-      <div className="text-center space-y-4">
+      <div className="space-y-4">
         <h1 className="text-4xl font-bold text-foreground font-exo">{t('dapp.title')}</h1>
-        <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-exo"></p>
+        <p className="text-xl text-muted-foreground max-w-2xl font-exo"></p>
       </div>
       
       <div className="my-6">
@@ -530,8 +522,7 @@ const Dapp = () => {
         />
 
         <section id="posting-allowance" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Gauge className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.allowanceTitle')}
           </h2>
 
@@ -543,9 +534,9 @@ const Dapp = () => {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <Card className="docs-glass">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-foreground font-exo">{t('dapp.allowanceCountsTitle')}</CardTitle>
+                <CardTitle className="font-exo">{t('dapp.allowanceCountsTitle')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="text-sm text-muted-foreground space-y-2 font-exo">
@@ -557,8 +548,8 @@ const Dapp = () => {
               </CardContent>
             </Card>
 
-            <Card className="docs-glass">
-              <CardContent className="pt-6">
+            <Card>
+              <CardContent>
                 <p className="text-sm text-muted-foreground font-exo leading-relaxed">{t('dapp.allowanceBadgeNote')}</p>
               </CardContent>
             </Card>
@@ -566,21 +557,18 @@ const Dapp = () => {
         </section>
 
         <section id="tokenised-uploads" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Layers className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.tokenisedTitle')}
           </h2>
           
-          <div className="docs-glass p-6 rounded-lg mb-6">
-            <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.tokenisedSubtitle')}</h3>
+          <div className="mb-6">
             <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.tokenisedDesc')}</p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
-            <Card className="docs-glass">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4" />
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-exo">
                   {t('dapp.autoFractionalisation')}
                 </CardTitle>
               </CardHeader>
@@ -590,15 +578,13 @@ const Dapp = () => {
                   <li>• {t('dapp.autoFrac2')}</li>
                   <li>• {t('dapp.autoFrac3')}</li>
                   <li>• {t('dapp.autoFrac4')}</li>
-                  <li>• {t('dapp.autoFrac5')}</li>
                 </ul>
               </CardContent>
             </Card>
 
-            <Card className="docs-glass">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                  <Coins className="w-4 h-4" />
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-exo">
                   {t('dapp.creatorControl')}
                 </CardTitle>
               </CardHeader>
@@ -613,10 +599,9 @@ const Dapp = () => {
               </CardContent>
             </Card>
 
-            <Card className="docs-glass">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                  <Infinity className="w-4 h-4" />
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-exo">
                   {t('dapp.eternalRevenue')}
                 </CardTitle>
               </CardHeader>
@@ -633,32 +618,29 @@ const Dapp = () => {
           </div>
 
           <div className="space-y-6">
-            <h3 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.fanInvestmentTitle')}</h3>
-            
-            <div className="docs-glass p-6 rounded-lg mb-6">
-              <h4 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.bettingTitle')}</h4>
+            <div className="mb-6">
+              <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.bettingTitle')}</h3>
               <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.bettingDesc')}</p>
             </div>
             
             <div className="grid gap-6 md:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-foreground font-exo">
-                    <Settings className="w-5 h-5" />
+                  <CardTitle className="font-exo">
                     {t('dapp.howFracWorks')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    <div className="p-3 bg-muted rounded-lg">
+                    <div>
                       <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.fracStep1Title')}</h4>
                       <p className="text-sm text-muted-foreground font-exo">{t('dapp.fracStep1Desc')}</p>
                     </div>
-                    <div className="p-3 bg-muted rounded-lg">
+                    <div>
                       <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.fracStep2Title')}</h4>
                       <p className="text-sm text-muted-foreground font-exo">{t('dapp.fracStep2Desc')}</p>
                     </div>
-                    <div className="p-3 bg-muted rounded-lg">
+                    <div>
                       <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.fracStep3Title')}</h4>
                       <p className="text-sm text-muted-foreground font-exo">{t('dapp.fracStep3Desc')}</p>
                     </div>
@@ -668,22 +650,21 @@ const Dapp = () => {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-foreground font-exo">
-                    <Users className="w-5 h-5" />
+                  <CardTitle className="font-exo">
                     {t('dapp.benefitsTitle')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    <div className="p-3 bg-muted rounded-lg">
+                    <div>
                       <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.forCreators')}</h4>
                       <p className="text-sm text-muted-foreground font-exo">{t('dapp.forCreatorsDesc')}</p>
                     </div>
-                    <div className="p-3 bg-muted rounded-lg">
+                    <div>
                       <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.forFans')}</h4>
                       <p className="text-sm text-muted-foreground font-exo">{t('dapp.forFansDesc')}</p>
                     </div>
-                    <div className="p-3 bg-muted rounded-lg">
+                    <div>
                       <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.forEveryone')}</h4>
                       <p className="text-sm text-muted-foreground font-exo">{t('dapp.forEveryoneDesc')}</p>
                     </div>
@@ -696,8 +677,7 @@ const Dapp = () => {
           <div className="mt-8">
             <h3 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.comparisonTitle')}</h3>
             
-            <div className="docs-glass p-6 rounded-lg mb-6">
-              <h4 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.comparisonSubtitle')}</h4>
+            <div className="mb-6">
               <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.comparisonDesc')}</p>
             </div>
             
@@ -754,9 +734,9 @@ const Dapp = () => {
           </div>
 
           <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <Card className="docs-glass">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-foreground font-exo">{t('dapp.uniqueAdvantages')}</CardTitle>
+                <CardTitle className="font-exo">{t('dapp.uniqueAdvantages')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="text-sm text-muted-foreground space-y-2 font-exo">
@@ -770,9 +750,9 @@ const Dapp = () => {
               </CardContent>
             </Card>
 
-            <Card className="docs-glass">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-foreground font-exo">{t('dapp.revolutionaryUseCases')}</CardTitle>
+                <CardTitle className="font-exo">{t('dapp.revolutionaryUseCases')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="text-sm text-muted-foreground space-y-2 font-exo">
@@ -785,14 +765,6 @@ const Dapp = () => {
                 </ul>
               </CardContent>
             </Card>
-          </div>
-
-          <div className="docs-glass p-6 rounded-lg mt-8">
-            <h4 className="font-semibold text-foreground font-exo mb-3 flex items-center gap-2">
-              <Infinity className="w-5 h-5" />
-              {t('dapp.futureTitle')}
-            </h4>
-            <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.futureDesc')}</p>
           </div>
         </section>
 
@@ -815,14 +787,13 @@ const Dapp = () => {
           
           <Card>
             <CardHeader>
-              <CardTitle className="text-xl text-foreground flex items-center gap-2">
+              <CardTitle>
                 {t('dapp.directTitle')}
-                <CreditCard className="w-5 h-5" />
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                <a href="https://riftn.com/buy" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-4 bg-muted rounded-lg border hover:bg-muted/80 transition-colors cursor-pointer">
+                <a href="https://riftn.com/buy" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between border-b border-border py-3 hover:opacity-80">
                   <div>
                     <h4 className="font-semibold text-foreground font-exo">riftn.com/buy</h4>
                     <p className="text-muted-foreground font-exo">{t('dapp.dpayDesc')}</p>
@@ -831,7 +802,7 @@ const Dapp = () => {
                 </a>
 
                 <div className="grid md:grid-cols-3 gap-4">
-                  <div className="p-4 docs-glass rounded-lg">
+                  <div>
                     <div className="flex items-center gap-2 mb-2">
                       <Zap className="w-5 h-5 text-foreground" />
                       <h4 className="font-semibold text-foreground font-exo">{t('dapp.dehubTokenTitle')}</h4>
@@ -839,7 +810,7 @@ const Dapp = () => {
                     <p className="text-muted-foreground text-sm font-exo">{t('dapp.dehubTokenDesc')}</p>
                   </div>
 
-                  <div className="p-4 docs-glass rounded-lg">
+                  <div>
                     <div className="flex items-center gap-2 mb-2">
                       <CreditCard className="w-5 h-5 text-foreground" />
                       <h4 className="font-semibold text-foreground font-exo">{t('dapp.instantPayments')}</h4>
@@ -847,7 +818,7 @@ const Dapp = () => {
                     <p className="text-muted-foreground text-sm font-exo">{t('dapp.instantPaymentsDesc')}</p>
                   </div>
 
-                  <div className="p-4 docs-glass rounded-lg">
+                  <div>
                     <div className="flex items-center gap-2 mb-2">
                       <Shield className="w-5 h-5 text-foreground" />
                       <h4 className="font-semibold text-foreground font-exo">{t('dapp.secureGateway')}</h4>
@@ -859,17 +830,15 @@ const Dapp = () => {
             </CardContent>
           </Card>
 
-          <div className="docs-glass p-6 mt-6 rounded-lg">
-            <h4 className="font-semibold text-foreground font-exo mb-3 flex items-center gap-2">
-              <CreditCard className="w-5 h-5" />
+          <div className="mt-6">
+            <h4 className="font-semibold text-foreground font-exo mb-3">
               {t('dapp.topUpCardTitle')}
             </h4>
             <p className="text-muted-foreground leading-relaxed font-exo">{t('dapp.topUpCardDesc')}</p>
           </div>
 
-          <div className="docs-glass p-6 mt-6 rounded-r-lg">
-            <h4 className="font-semibold text-foreground font-exo mb-3 flex items-center gap-2">
-              <Shield className="w-5 h-5" />
+          <div className="mt-6">
+            <h4 className="font-semibold text-foreground font-exo mb-3">
               {t('dapp.importantNotice')}
             </h4>
             <p className="text-muted-foreground leading-relaxed font-exo">{t('dapp.tokenDisclaimer')}</p>
@@ -968,12 +937,11 @@ const Dapp = () => {
         />
 
         <section id="live-streaming" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Video className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.liveStreamingTitle')}
           </h2>
           
-          <div className="docs-glass p-6 rounded-lg mb-6">
+          <div className="mb-6">
             <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.liveStreamOverview')}</h3>
             <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.liveStreamDesc')}</p>
           </div>
@@ -981,8 +949,7 @@ const Dapp = () => {
           <div className="grid gap-6 md:grid-cols-2 mb-8">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-foreground font-exo">
-                  <Zap className="w-5 h-5" />
+                <CardTitle className="font-exo">
                   {t('dapp.keyFeatures')}
                 </CardTitle>
               </CardHeader>
@@ -1002,8 +969,7 @@ const Dapp = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-foreground font-exo">
-                  <Coins className="w-5 h-5" />
+                <CardTitle className="font-exo">
                   {t('dapp.supportedTokens')}
                 </CardTitle>
               </CardHeader>
@@ -1022,10 +988,9 @@ const Dapp = () => {
             <h3 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.livestreamFeatures')}</h3>
             
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <Card className="docs-glass">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                    <Zap className="w-4 h-4" />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-exo">
                     {t('dapp.streamCreation')}
                   </CardTitle>
                 </CardHeader>
@@ -1039,10 +1004,9 @@ const Dapp = () => {
                 </CardContent>
               </Card>
 
-              <Card className="docs-glass">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                    <Coins className="w-4 h-4" />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-exo">
                     {t('dapp.tippingSystem')}
                   </CardTitle>
                 </CardHeader>
@@ -1056,10 +1020,9 @@ const Dapp = () => {
                 </CardContent>
               </Card>
 
-              <Card className="docs-glass">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                    <Shield className="w-4 h-4" />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-exo">
                     {t('dapp.tokenGating')}
                   </CardTitle>
                 </CardHeader>
@@ -1073,10 +1036,9 @@ const Dapp = () => {
                 </CardContent>
               </Card>
 
-              <Card className="docs-glass">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                    <Users className="w-4 h-4" />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-exo">
                     {t('dapp.ppvBounties')}
                   </CardTitle>
                 </CardHeader>
@@ -1095,18 +1057,17 @@ const Dapp = () => {
           <div className="grid gap-6 md:grid-cols-2 mt-8">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-foreground font-exo">
-                  <Settings className="w-5 h-5" />
+                <CardTitle className="font-exo">
                   {t('dapp.streamingMethods')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  <div className="p-3 bg-muted rounded-lg">
+                  <div>
                     <h4 className="font-semibold text-foreground font-exo">{t('dapp.webStreaming')}</h4>
                     <p className="text-sm text-muted-foreground font-exo">{t('dapp.webStreamingDesc')}</p>
                   </div>
-                  <div className="p-3 bg-muted rounded-lg">
+                  <div>
                     <h4 className="font-semibold text-foreground font-exo">{t('dapp.externalStreaming')}</h4>
                     <p className="text-sm text-muted-foreground font-exo">{t('dapp.externalStreamingDesc')}</p>
                   </div>
@@ -1116,8 +1077,7 @@ const Dapp = () => {
 
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-foreground font-exo">
-                  <Eye className="w-5 h-5" />
+                <CardTitle className="font-exo">
                   {t('dapp.analyticsMetrics')}
                 </CardTitle>
               </CardHeader>
@@ -1144,21 +1104,21 @@ const Dapp = () => {
             </Card>
           </div>
 
-          <Card className="mt-6 docs-glass">
+          <Card className="mt-6">
             <CardHeader>
-              <CardTitle className="text-foreground font-exo">{t('dapp.techInfrastructure')}</CardTitle>
+              <CardTitle className="font-exo">{t('dapp.techInfrastructure')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid gap-4 md:grid-cols-3">
-                <div className="p-3 bg-card/50 rounded-lg">
+                <div>
                   <h4 className="font-semibold text-foreground font-exo">{t('dapp.backendLabel')}</h4>
                   <p className="text-sm text-foreground/80 font-exo">{t('dapp.backendDesc')}</p>
                 </div>
-                <div className="p-3 bg-card/50 rounded-lg">
+                <div>
                   <h4 className="font-semibold text-foreground font-exo">{t('dapp.frontendLabel')}</h4>
                   <p className="text-sm text-foreground/80 font-exo">{t('dapp.frontendDesc')}</p>
                 </div>
-                <div className="p-3 bg-card/50 rounded-lg">
+                <div>
                   <h4 className="font-semibold text-foreground font-exo">{t('dapp.streamingLabel')}</h4>
                   <p className="text-sm text-foreground/80 font-exo">{t('dapp.streamingLabelDesc')}</p>
                 </div>
@@ -1200,21 +1160,19 @@ const Dapp = () => {
 />
 
 <section id="subscriptions" className="mt-12 scroll-mt-32">
-            <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-              <Crown className="w-8 h-8" />
+            <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
               {t('dapp.subscriptionsTitle')}
             </h2>
             
-            <div className="docs-glass p-6 rounded-lg mb-6">
+            <div className="mb-6">
               <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.subsOverview')}</h3>
               <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.subsDesc')}</p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
-              <Card className="docs-glass">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                    <Crown className="w-4 h-4" />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-exo">
                     {t('dapp.subsCreatorControl')}
                   </CardTitle>
                 </CardHeader>
@@ -1229,10 +1187,9 @@ const Dapp = () => {
                 </CardContent>
               </Card>
 
-              <Card className="docs-glass">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                    <Zap className="w-4 h-4" />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-exo">
                     {t('dapp.nftIntegration')}
                   </CardTitle>
                 </CardHeader>
@@ -1249,10 +1206,9 @@ const Dapp = () => {
               <h3 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.communityFeatures')}</h3>
               
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <Card className="docs-glass">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                      <MessageCircle className="w-4 h-4" />
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="font-exo">
                       {t('dapp.tierBasedChats')}
                     </CardTitle>
                   </CardHeader>
@@ -1261,10 +1217,9 @@ const Dapp = () => {
                   </CardContent>
                 </Card>
 
-                <Card className="docs-glass">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                      <Crown className="w-4 h-4" />
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="font-exo">
                       {t('dapp.premiumPerks')}
                     </CardTitle>
                   </CardHeader>
@@ -1273,10 +1228,9 @@ const Dapp = () => {
                   </CardContent>
                 </Card>
 
-                <Card className="docs-glass">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                      <Eye className="w-4 h-4" />
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="font-exo">
                       {t('dapp.subscriberAnalytics')}
                     </CardTitle>
                   </CardHeader>
@@ -1287,9 +1241,9 @@ const Dapp = () => {
               </div>
             </div>
 
-            <Card className="mt-6 docs-glass">
+            <Card className="mt-6">
               <CardHeader>
-                <CardTitle className="text-foreground font-exo">{t('dapp.subscriptionBenefits')}</CardTitle>
+                <CardTitle className="font-exo">{t('dapp.subscriptionBenefits')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 md:grid-cols-2">
@@ -1319,21 +1273,19 @@ const Dapp = () => {
           </section>
 
           <section id="messages" className="mt-12 scroll-mt-32">
-            <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-              <MessageCircle className="w-8 h-8" />
+            <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
               {t('dapp.messagesTitle')}
             </h2>
             
-            <div className="docs-glass p-6 rounded-lg mb-6">
+            <div className="mb-6">
               <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.messagesOverview')}</h3>
               <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.messagesDesc')}</p>
             </div>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
-              <Card className="docs-glass">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                    <MessageCircle className="w-4 h-4" />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-exo">
                     {t('dapp.directGroupMessaging')}
                   </CardTitle>
                 </CardHeader>
@@ -1354,10 +1306,9 @@ const Dapp = () => {
                 </CardContent>
               </Card>
 
-              <Card className="docs-glass">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                    <Shield className="w-4 h-4" />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-exo">
                     {t('dapp.privacyControls')}
                   </CardTitle>
                 </CardHeader>
@@ -1372,10 +1323,9 @@ const Dapp = () => {
                 </CardContent>
               </Card>
 
-              <Card className="docs-glass">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg text-foreground font-exo flex items-center gap-2">
-                    <Coins className="w-4 h-4" />
+              <Card>
+                <CardHeader>
+                  <CardTitle className="font-exo">
                     {t('dapp.monetizedMessaging')}
                   </CardTitle>
                 </CardHeader>
@@ -1397,22 +1347,21 @@ const Dapp = () => {
               <div className="grid gap-6 md:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-foreground font-exo">
-                      <Lock className="w-5 h-5" />
+                    <CardTitle className="font-exo">
                       {t('dapp.paywallTitle')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      <div className="p-3 bg-muted rounded-lg">
+                      <div>
                         <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.mediaMonetization')}</h4>
                         <p className="text-sm text-muted-foreground font-exo">{t('dapp.mediaMonDesc')}</p>
                       </div>
-                      <div className="p-3 bg-muted rounded-lg">
+                      <div>
                         <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.flexiblePricing')}</h4>
                         <p className="text-sm text-muted-foreground font-exo">{t('dapp.flexiblePricingDesc')}</p>
                       </div>
-                      <div className="p-3 bg-muted rounded-lg">
+                      <div>
                         <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.previewSystem')}</h4>
                         <p className="text-sm text-muted-foreground font-exo">{t('dapp.previewSystemDesc')}</p>
                       </div>
@@ -1422,22 +1371,21 @@ const Dapp = () => {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-foreground font-exo">
-                      <Shield className="w-5 h-5" />
+                    <CardTitle className="font-exo">
                       {t('dapp.e2eTitle')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      <div className="p-3 bg-muted rounded-lg">
+                      <div>
                         <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.militaryGrade')}</h4>
                         <p className="text-sm text-muted-foreground font-exo">{t('dapp.militaryGradeDesc')}</p>
                       </div>
-                      <div className="p-3 bg-muted rounded-lg">
+                      <div>
                         <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.privateByDesign')}</h4>
                         <p className="text-sm text-muted-foreground font-exo">{t('dapp.privateByDesignDesc')}</p>
                       </div>
-                      <div className="p-3 bg-muted rounded-lg">
+                      <div>
                         <h4 className="font-semibold text-foreground font-exo mb-2">{t('dapp.secureMediaSharing')}</h4>
                         <p className="text-sm text-muted-foreground font-exo">{t('dapp.secureMediaDesc')}</p>
                       </div>
@@ -1451,9 +1399,9 @@ const Dapp = () => {
               <h3 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.messageTypes')}</h3>
               
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <Card className="docs-glass">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg text-foreground font-exo">{t('dapp.standardMessages')}</CardTitle>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="font-exo">{t('dapp.standardMessages')}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ul className="text-sm text-muted-foreground space-y-1 font-exo">
@@ -1465,9 +1413,9 @@ const Dapp = () => {
                   </CardContent>
                 </Card>
 
-                <Card className="docs-glass">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg text-foreground font-exo">{t('dapp.priorityMessages')}</CardTitle>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="font-exo">{t('dapp.priorityMessages')}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ul className="text-sm text-muted-foreground space-y-1 font-exo">
@@ -1479,9 +1427,9 @@ const Dapp = () => {
                   </CardContent>
                 </Card>
 
-                <Card className="docs-glass">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg text-foreground font-exo">{t('dapp.premiumContent')}</CardTitle>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="font-exo">{t('dapp.premiumContent')}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ul className="text-sm text-muted-foreground space-y-1 font-exo">
@@ -1493,9 +1441,9 @@ const Dapp = () => {
                   </CardContent>
                 </Card>
 
-                <Card className="docs-glass">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg text-foreground font-exo">{t('dapp.groupFeatures')}</CardTitle>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="font-exo">{t('dapp.groupFeatures')}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ul className="text-sm text-muted-foreground space-y-1 font-exo">
@@ -1509,9 +1457,9 @@ const Dapp = () => {
               </div>
             </div>
 
-            <Card className="mt-6 docs-glass">
+            <Card className="mt-6">
               <CardHeader>
-                <CardTitle className="text-foreground font-exo">{t('dapp.commRevolution')}</CardTitle>
+                <CardTitle className="font-exo">{t('dapp.commRevolution')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 md:grid-cols-2">
@@ -1532,7 +1480,6 @@ const Dapp = () => {
                       <li>• {t('dapp.commUser2')}</li>
                       <li>• {t('dapp.commUser3')}</li>
                       <li>• {t('dapp.commUser4')}</li>
-                      <li>• {t('dapp.commUser5')}</li>
                     </ul>
                   </div>
                 </div>
@@ -1566,7 +1513,7 @@ const Dapp = () => {
         />
 
 <section id="superpowers" className="mt-12 scroll-mt-32">
-            <h2 className="text-3xl font-bold text-foreground mb-6 font-exo">{t('dapp.superPowersTitle')}</h2>
+            <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.superPowersTitle')}</h2>
 
             <div className="space-y-6">
               <p className="text-lg text-muted-foreground leading-relaxed font-exo">{t('dapp.superPowersDescV2')}</p>
@@ -1580,8 +1527,8 @@ const Dapp = () => {
                   theme it cannot see out here. */}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {superPowers.map(power => (
-                  <Card key={power.key} className="border-border hover:border-primary/40 transition-colors">
-                    <CardHeader className="pb-3">
+                  <Card key={power.key}>
+                    <CardHeader>
                       <div className="flex items-start gap-3">
                         <img
                           src={`/theme-icons/system/${power.key.replace(/_/g, '-')}.png`}
@@ -1593,7 +1540,7 @@ const Dapp = () => {
                           className="w-12 h-12 shrink-0 object-contain"
                         />
                         <div className="min-w-0">
-                          <CardTitle className="text-foreground font-exo text-base">{t(`dapp.${power.nameKey}`)}</CardTitle>
+                          <CardTitle className="font-exo">{t(`dapp.${power.nameKey}`)}</CardTitle>
                           <div className="flex items-center gap-1.5 mt-2">
                             {power.tier ? (
                               <>
@@ -1621,8 +1568,7 @@ const Dapp = () => {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-foreground font-exo flex items-center gap-2">
-                    <Gauge className="w-5 h-5" />
+                  <CardTitle className="font-exo">
                     {t('dapp.spLadderTitle')}
                   </CardTitle>
                   <CardDescription className="font-exo">{t('dapp.spLadderDesc')}</CardDescription>
@@ -1630,7 +1576,7 @@ const Dapp = () => {
                 <CardContent>
                   <div className="grid gap-2">
                     {superPowerLadder.map(rung => (
-                      <div key={rung.tierKey} className="flex items-center justify-between gap-3 p-3 rounded-lg border bg-muted/20">
+                      <div key={rung.tierKey} className="flex items-center justify-between gap-3 border-b border-border py-3">
                         <div className="flex items-center gap-3 min-w-0">
                           {rung.image
                             ? <img src={rung.image} alt="" width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 shrink-0 object-contain" />
@@ -1659,23 +1605,20 @@ const Dapp = () => {
               </Card>
 
               <div className="grid gap-6 md:grid-cols-3">
-                <div className="docs-glass p-6 rounded-lg">
-                  <h4 className="font-semibold text-foreground font-exo mb-3 flex items-center gap-2">
-                    <Rocket className="w-5 h-5" />
+                <div>
+                  <h4 className="font-semibold text-foreground font-exo mb-3">
                     {t('dapp.spRotationTitle')}
                   </h4>
                   <p className="text-sm text-muted-foreground leading-relaxed font-exo">{t('dapp.spRotationDesc')}</p>
                 </div>
-                <div className="docs-glass p-6 rounded-lg">
-                  <h4 className="font-semibold text-foreground font-exo mb-3 flex items-center gap-2">
-                    <History className="w-5 h-5" />
+                <div>
+                  <h4 className="font-semibold text-foreground font-exo mb-3">
                     {t('dapp.spCycleTitle')}
                   </h4>
                   <p className="text-sm text-muted-foreground leading-relaxed font-exo">{t('dapp.spCycleDesc')}</p>
                 </div>
-                <div className="docs-glass p-6 rounded-lg">
-                  <h4 className="font-semibold text-foreground font-exo mb-3 flex items-center gap-2">
-                    <Shield className="w-5 h-5" />
+                <div>
+                  <h4 className="font-semibold text-foreground font-exo mb-3">
                     {t('dapp.spSafetyTitle')}
                   </h4>
                   <p className="text-sm text-muted-foreground leading-relaxed font-exo">{t('dapp.spSafetyDesc')}</p>
@@ -1693,23 +1636,22 @@ const Dapp = () => {
           </section>
 
           <section id="fees" className="mt-12 scroll-mt-32">
-            <h2 className="text-3xl font-bold text-foreground mb-6 font-exo">{t('dapp.feeTierTitle')}</h2>
+            <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.feeTierTitle')}</h2>
             
-            <div className="docs-glass p-6 rounded-lg mb-6">
+            <div className="mb-6">
               <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.feeTierSubtitle')}</h3>
               <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.feeTierDesc')}</p>
             </div>
 
             <Card className="mb-6">
               <CardHeader>
-                <CardTitle className="text-foreground font-exo flex items-center gap-2">
-                  <Percent className="w-5 h-5" />
+                <CardTitle className="font-exo">
                   {t('dapp.platformFeeStructure')}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-2">
-                  {feeReductions.map((tier, index) => <div key={tier.badgeKey} className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
+                  {feeReductions.map((tier, index) => <div key={tier.badgeKey} className="flex items-center justify-between border-b border-border py-3">
                       <div className="flex items-center gap-3">
                         {tier.image ? <img src={tier.image} alt={t(`dapp.${tier.badgeKey}`)} className="w-8 h-8 object-contain" /> : <div className="w-8 h-8 rounded-full bg-muted border border-border"></div>}
                         <div className="flex flex-col">
@@ -1727,9 +1669,9 @@ const Dapp = () => {
             </Card>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <Card className="docs-glass">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-foreground font-exo">{t('dapp.feeCalcBenefits')}</CardTitle>
+                  <CardTitle className="font-exo">{t('dapp.feeCalcBenefits')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="text-sm text-muted-foreground space-y-2 font-exo">
@@ -1742,9 +1684,9 @@ const Dapp = () => {
                 </CardContent>
               </Card>
 
-              <Card className="docs-glass">
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-foreground font-exo">{t('dapp.affectedTransactions')}</CardTitle>
+                  <CardTitle className="font-exo">{t('dapp.affectedTransactions')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <ul className="text-sm text-muted-foreground space-y-2 font-exo">
@@ -1758,22 +1700,22 @@ const Dapp = () => {
               </Card>
             </div>
 
-            <div className="docs-glass p-6 rounded-lg mt-6">
+            <div className="mt-6">
               <h4 className="font-semibold text-foreground font-exo mb-3">{t('dapp.exampleSavings')}</h4>
               <div className="grid gap-4 md:grid-cols-3">
-                 <div className="p-3 bg-card/50 rounded-lg">
+                 <div>
                    <h5 className="font-medium text-foreground font-exo">$1,000 {t('dapp.exTransaction')}</h5>
                    <p className="text-sm text-muted-foreground font-exo">{t('dapp.exStandard')} $100</p>
                    <p className="text-sm text-muted-foreground font-exo">{t('dapp.exMegalodon')} $10</p>
                    <p className="text-sm font-semibold text-foreground font-exo">{t('dapp.exSaves')} $90</p>
                  </div>
-                 <div className="p-3 bg-card/50 rounded-lg">
+                 <div>
                    <h5 className="font-medium text-foreground font-exo">$10,000 {t('dapp.exTransaction')}</h5>
                    <p className="text-sm text-muted-foreground font-exo">{t('dapp.exStandard')} $1,000</p>
                    <p className="text-sm text-muted-foreground font-exo">{t('dapp.exMegalodon')} $100</p>
                    <p className="text-sm font-semibold text-foreground font-exo">{t('dapp.exSaves')} $900</p>
                  </div>
-                 <div className="p-3 bg-card/50 rounded-lg">
+                 <div>
                    <h5 className="font-medium text-foreground font-exo">$100,000 {t('dapp.exTransaction')}</h5>
                    <p className="text-sm text-muted-foreground font-exo">{t('dapp.exStandard')} $10,000</p>
                    <p className="text-sm text-muted-foreground font-exo">{t('dapp.exMegalodon')} $1,000</p>
@@ -1782,9 +1724,8 @@ const Dapp = () => {
               </div>
             </div>
 
-            <div className="docs-glass p-6 mt-6 rounded-r-lg">
-              <h4 className="font-semibold text-foreground font-exo mb-3 flex items-center gap-2">
-                <Banknote className="w-5 h-5" />
+            <div className="mt-6">
+              <h4 className="font-semibold text-foreground font-exo mb-3">
                 {t('dapp.feeDisclaimer')}
               </h4>
               <p className="text-muted-foreground leading-relaxed font-exo">{t('dapp.feeDisclaimerDesc')}</p>
@@ -1793,8 +1734,7 @@ const Dapp = () => {
         </section>
 
         <section id="communities" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Users className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.communitiesTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.communitiesDesc')}</p>
@@ -1817,8 +1757,7 @@ const Dapp = () => {
         />
 
         <section id="stages" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <MessageCircle className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.stagesTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.stagesDesc')}</p>
@@ -1839,8 +1778,7 @@ const Dapp = () => {
         </section>
 
         <section id="tv-radio" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Video className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.tvRadioTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.tvRadioDesc')}</p>
@@ -1894,8 +1832,7 @@ const Dapp = () => {
 <GuideSection id="cinema" title="dapp.cinemaTitle" paras={['dapp.cinemaDesc']} />
 
         <section id="wallet" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Banknote className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.walletHubTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.walletHubDesc')}</p>
@@ -1942,8 +1879,7 @@ const Dapp = () => {
         />
 
         <section id="work" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Scale className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.workTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.workDesc')}</p>
@@ -1984,8 +1920,7 @@ const Dapp = () => {
         </section>
 
         <section id="ai-suite" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Zap className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.aiSuiteTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.aiSuiteDesc')}</p>
@@ -2007,8 +1942,7 @@ const Dapp = () => {
         </section>
 
         <section id="creator-studio" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Video className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.studioTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.studioDesc')}</p>
@@ -2122,8 +2056,7 @@ const Dapp = () => {
         />
 
         <section id="arcade" className="scroll-mt-32">
-          <h2 className="text-3xl font-bold text-foreground mb-6 font-exo flex items-center gap-3">
-            <Zap className="w-8 h-8" />
+          <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">
             {t('dapp.arcadeTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.arcadeDesc')}</p>

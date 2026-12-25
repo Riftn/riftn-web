@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
-import { KitButton, PageEmpty, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageTabs, PageSection } from '@/components/app/page-kit/PageKit';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
@@ -399,10 +399,14 @@ export function ModerationTabs({ value, onChange, counts }: { value: ModerationT
 }
 
 export function ModerationTabBody({ tab, overview }: { tab: ModerationTab; overview?: ModerationOverview }) {
-  if (tab === 'posts') return <DownvotedPostsList />;
-  if (tab === 'chat') return <ChatLinesList />;
-  if (tab === 'banned') return <BannedList />;
-  return <AppealsList overview={overview} />;
+  return (
+    <PageSection as="div">
+      {tab === 'posts' ? <DownvotedPostsList />
+        : tab === 'chat' ? <ChatLinesList />
+          : tab === 'banned' ? <BannedList />
+            : <AppealsList overview={overview} />}
+    </PageSection>
+  );
 }
 
 /** The Home "Moderate" feed: same tabs as the page, with a link to it. */

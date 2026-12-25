@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { Link } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -28,16 +28,9 @@ export function GenerationMosaic({ preview = false, hideHeading = false }: { pre
     queryFn: ({ pageParam }) => readGenerations(pageParam, undefined, walletAddress), getNextPageParam: (page, pages) => page.length === 40 ? pages.length * 40 : undefined });
   const items = query.data?.pages.flat() ?? [];
   const shown = preview ? items.slice(0, 12) : items;
-  const sentinel = useRef<HTMLDivElement>(null);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   // The full gallery keeps loading as you near the end, like a Chat list.
-  useEffect(() => {
-    const node = sentinel.current;
-    if (preview || !node || !hasNextPage) return;
-    const observer = new IntersectionObserver(entries => { if (entries[0]?.isIntersecting && !isFetchingNextPage) void fetchNextPage(); }, { rootMargin: '800px 0px' });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [preview, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const sentinel = useNextPageAhead({ hasNextPage: !preview && hasNextPage, isFetchingNextPage, fetchNextPage, near: 800 });
 
   return <section data-gallery-look className={hideHeading ? "px-3 pb-6 pt-1 sm:px-4" : "px-3 py-5 sm:px-4"} aria-label={t('creator.communityFeed')}>
     {hideHeading ? <h2 className="sr-only">{t('creator.madeOnDehub')}</h2> : <div data-gallery-grid-head>

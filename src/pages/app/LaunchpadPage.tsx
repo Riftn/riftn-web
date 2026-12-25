@@ -15,7 +15,7 @@ import { LiveActivityTicker } from '@/components/app/launchpad/LiveActivityTicke
 import { TrendingBar } from '@/components/app/launchpad/TrendingBar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRememberedCount } from '@/lib/remembered-shape';
-import { IslandAction, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 
 const FILTERS: { id: LaunchpadFilter; labelKey: string }[] = [
   { id: 'new', labelKey: 'launchpad.filterNew' },
@@ -115,13 +115,9 @@ export default function LaunchpadPage() {
                 ))}
               </div>
             : isError
-              ? <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 p-10 text-center text-white/60">
-                  {t('launchpad.loadFailed')} <button onClick={() => refetch()} className="text-white underline">{t('launchpad.retry')}</button>
-                </div>
+              ? <PageEmpty icon="launchpad" title={t('launchpad.loadFailed')} action={<KitButton variant="quiet" onClick={() => refetch()}>{t('launchpad.retry')}</KitButton>} />
               : filtered.length === 0
-                ? <div className="rounded-2xl bg-black/60 backdrop-blur-[24px] border border-white/10 p-10 text-center text-white/60">
-                    {t('launchpad.noCoins')}
-                  </div>
+                ? <PageEmpty icon="launchpad" title={t('launchpad.noCoins')} />
                 : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {filtered.map(t => <CoinCard key={t.id} token={t} />)}
                   </div>}

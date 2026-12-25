@@ -26,7 +26,7 @@ import Wallet from "@/components/ui/cut-icons/wallet";
 
 import Plus from "@/components/ui/cut-icons/add";
 
-import { KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { SEOHead } from '@/components/SEOHead';
 import { canManageAgents, isAgentTeam } from '@/lib/agent-access';
 import { AgentActivity, AgentTasksPanel } from './AgentTasksPanel';
@@ -303,12 +303,9 @@ export default function AgentsPage() {
 
       <PageBody>
         {/* Header with docs link */}
+        <PageSection>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-white/80 text-sm leading-relaxed">
-              {t('agents.description')}
-            </p>
-          </div>
+          <p className="text-sm leading-relaxed text-white">{t('agents.description')}</p>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href="/connect"
@@ -325,6 +322,7 @@ export default function AgentsPage() {
             </a>
           </div>
         </div>
+        </PageSection>
 
         <AgentWorkspacePanel wallet={walletAddress} />
         <AgentTasksPanel wallet={walletAddress} agents={listedAgents ?? []} team={team} />

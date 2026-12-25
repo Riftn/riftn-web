@@ -120,7 +120,7 @@ export function NotificationRowsGallery() {
             <div data-notification-list>
               {set.items.map((n) => {
                 const bundle: BundledNotification = ('bundled' in set && set.bundled)
-                  ? bundleNotifications([n], enriched)[0]
+                  ? bundleNotifications([n])[0]
                   : {
                     primary: n, allIds: [n.id], allNotifications: [n], postCount: 1,
                     actorNames: [n.actorUsername || ''], actorCount: 1, bundleType: 'single',

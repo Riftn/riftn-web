@@ -13,7 +13,7 @@ import { newAppTokenKey, tipWithAppTokens } from '@/lib/api/dehub/app-tokens';
 const open = new Map<string, { key: string; receipt?: string; balance?: string }>();
 
 /** Whether the server itself turned the request down, so nothing was taken. */
-function refused(err: any): boolean {
+export function refused(err: any): boolean {
   if (err?.name === 'PaymentRequiredError' || err?.name === 'AuthenticationError') return true;
   const status = Number(err?.httpStatus ?? err?.status);
   return status >= 400 && status < 500;

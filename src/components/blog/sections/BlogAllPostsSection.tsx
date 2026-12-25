@@ -48,7 +48,7 @@ export const BlogAllPostsSection: React.FC<BlogAllPostsSectionProps> = ({
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 bg-card rounded-xl border border-border">
+        <div className="py-12 text-center">
           <h3 className="text-xl font-semibold text-foreground mb-2 font-exo">{_copy("copy.7f30a5bc6479", { defaultValue: "No posts found" })}</h3>
           <p className="text-muted-foreground font-exo">
             {searchQuery || selectedTag ? _copy("copy.3f04f1770838", { defaultValue: "Try adjusting your search criteria or browse all posts." }) : _copy("copy.329895f60ede", { defaultValue: "Check back soon for new content!" })}

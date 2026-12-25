@@ -43,6 +43,7 @@ import type { ChainId } from '@/components/app/ChainSelector';
 import { useTipPayment, MIN_TIP_DHB, MAX_TIP_DHB, MIN_DIRECT_TIP, DIRECT_QUICK_AMOUNTS } from '@/hooks/use-tip-payment';
 import { useAppTokens, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from '@/lib/api/dehub/app-tokens';
+import { refused } from '@/lib/chat-token-pay';
 import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
 
 /** The live gift ladder, cheapest first. */
@@ -348,7 +349,7 @@ function TipModalBody({
       // The server answered (not enough DHB, tips off…): that attempt is over,
       // so the next tap is a new tip. A dropped connection keeps the key, so
       // tapping again finishes the same tip instead of paying twice.
-      if (err && !/network|fetch|timed out/i.test(String(err.message))) appTipKey.current = null;
+      if (refused(err)) appTipKey.current = null;
       toast.error(err?.message || t('tip.appFailed', 'Your tip was not sent. Try again.'));
     }
   };

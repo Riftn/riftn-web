@@ -298,7 +298,7 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
     <div className="space-y-4 px-1">
       {step === 'details' && (
         <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (ready) { setError(''); setStep('review'); } }}>
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+          <div className="flex items-center gap-3">
             <CoinLogo coin={coin} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium text-white">{symbol}</span>
@@ -330,9 +330,9 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
             )}
             {looking && <p className="flex items-center gap-1.5 text-xs text-zinc-400"><Loader2 className="h-3 w-3 animate-spin" />{t('appTokens.looking')}</p>}
             {!recipient && people.length > 0 && (
-              <div className="overflow-hidden rounded-xl border border-white/10 bg-white/5">
+              <div>
                 {people.map(person => (
-                  <button key={person.address} type="button" onClick={() => void pickPerson(person)} className="flex w-full items-center gap-2 px-3 py-2 text-left active:bg-white/10 [@media(hover:hover)]:hover:bg-white/10">
+                  <button key={person.address} type="button" onClick={() => void pickPerson(person)} className="flex w-full items-center gap-2 rounded-lg py-2 text-left active:bg-white/10 [@media(hover:hover)]:hover:bg-white/10">
                     {face({ address: person.address, avatar: buildAvatarUrl(person.address, person.avatarImageUrl || person.avatarUrl || person.avatar_url) }, 'h-8 w-8')}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm text-white">{personName(person)}</span>
@@ -373,7 +373,7 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
 
       {step === 'review' && target && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
+          <div className="py-2 text-center">
             <CoinLogo coin={coin} className="mx-auto h-10 w-10" />
             <p className="mt-2 break-all text-2xl font-semibold tabular-nums text-white">{amount} {symbol}</p>
           </div>

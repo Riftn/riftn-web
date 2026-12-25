@@ -195,6 +195,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useAppTokens, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from '@/lib/api/dehub/app-tokens';
+import { refused } from '@/lib/chat-token-pay';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
 import type { DirectTipToken } from '@/lib/direct-tip-tokens';
 import { DHB_PRELISTING_USD } from '@/lib/subscription-pricing';
@@ -2297,7 +2298,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       // The server answered (not enough Tokens, tips off...): that attempt is
       // over. A dropped connection keeps the key, so the next tap finishes
       // the same gift instead of paying twice.
-      if (err && !/network|fetch|timed out/i.test(String(err.message))) appGiftKey.current = null;
+      if (refused(err)) appGiftKey.current = null;
       toast.error(err?.message || t('tip.appFailed', 'Your tip was not sent. Try again.'));
     } finally {
       setSendingAppGift(false);

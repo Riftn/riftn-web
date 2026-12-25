@@ -55,7 +55,7 @@ export function SubscriptionTokensRow() {
             <DrawerTitle className="text-white">{t('credits.subscriptionTokens')}</DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-4">
-            <div className="rounded-xl bg-white/5 border border-white/10 p-4">
+            <div>
               <p className="text-2xl font-bold text-white">{t('credits.tokenAmount', { amount: tokens })}</p>
               <p className="mt-1 text-sm text-zinc-400">{t('credits.earningsWorth', { amount: usd })}</p>
               <p className="mt-3 text-xs leading-relaxed text-zinc-500">{t('credits.subscriptionTokensValueNote')}</p>

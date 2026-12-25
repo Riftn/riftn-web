@@ -20,6 +20,7 @@ import {
 import { UnlockSheet, type UnlockTarget } from '@/components/app/books/UnlockSheet';
 
 const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
+const BAR = { background: 'var(--kit-chip-bg)' } as const;
 const CHIP = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' } as const;
 
 function daysUntil(iso: string | null): number {
@@ -196,9 +197,22 @@ export default function BookPage() {
       </div>
     </div>
   ) : (
-    <div className={cn('flex gap-4', phone && 'flex-col items-center')}>
-      <div className="h-[198px] w-[132px] animate-pulse rounded-lg" style={CHIP} />
-      <div className="flex-1 space-y-2 pt-2"><div className="h-6 w-2/3 animate-pulse rounded" style={CHIP} /><div className="h-4 w-1/3 animate-pulse rounded" style={CHIP} /></div>
+    <div className={cn('flex animate-pulse gap-4', phone && 'flex-col items-center')} aria-hidden>
+      <div className={cn('shrink-0 rounded-lg', phone ? 'h-[198px] w-[132px]' : 'h-[225px] w-[150px]')} style={BAR} />
+      <div className={cn('flex flex-col', phone ? 'w-full items-center' : 'flex-1')}>
+        <div className="h-6 w-3/5 rounded" style={BAR} />
+        <div className="mt-3 h-3.5 w-1/3 rounded" style={BAR} />
+        <div className="mt-2.5 h-3 w-1/2 rounded" style={BAR} />
+        <div className={cn('mt-5 flex w-full flex-col gap-2', !phone && 'max-w-[360px]')}>
+          <div className="h-[42px] rounded-[10px]" style={BAR} />
+          <div className="h-[42px] rounded-[10px]" style={BAR} />
+        </div>
+        {phone ? (
+          <div className="mt-6 w-full space-y-2.5">
+            <div className="h-3 w-full rounded" style={BAR} /><div className="h-3 w-11/12 rounded" style={BAR} /><div className="h-3 w-2/3 rounded" style={BAR} />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 

@@ -36,12 +36,16 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
       void main() {
         float c = cos(warm.w), s = sin(warm.w); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); vec3 p = position;
         // A trunk spreads into its roots.
-        if (kind.x < .5) p.xz *= 1. + exp(-max(p.y, 0.) * 4.5) * (.75 + .35 * sin(atan(p.x, p.z) * 5. + stand.x));
+        vec3 out_ = normal;
+        if (kind.x < .5) {
+          float foot = exp(-max(p.y + .06, 0.) * 5.2), a = atan(p.x, p.z) * 5. + stand.x + .8 * sin(atan(p.x, p.z) * 2. + stand.z), root = .5 + .5 * sin(a);
+          p.xz *= 1. + foot * (.42 + 1.05 * root * root); out_ = normalize(out_ + foot * (vec3(-out_.z, 0., out_.x) * -2.2 * root * cos(a) + vec3(0., .9, 0.)));
+        }
         // The whole crown leans a little, and every clump rustles by itself.
         float sway = p.y * p.y * .0022; p.xz += sway * vec2(sin(time * .7 + stand.x), cos(time * .55 + stand.z)); if (kind.x > .5) p += .035 * vec3(sin(time * 2.1 + p.y * 3. + stand.x), sin(time * 1.7 + p.x * 4.), cos(time * 1.9 + p.z * 3.));
-        vec3 at = turn * p * stand.w + stand.xyz, n = normalize(turn * normal);
+        vec3 at = turn * p * stand.w + stand.xyz, n = normalize(turn * out_);
         // One lamp in the grass shines up into each tree.
-        vec3 up = vec3(.5, .3, .5) - p; float far = length(up); vec3 light = vec3(1., .56, .24) * step(.01, warm.x) * ((kind.x > .5 ? 17. : 9.) / (1. + far * far * .42)) * (.3 + .7 * max(dot(normal, up / far), 0.));
+        vec3 up = vec3(.5, .3, .5) - p; float far = length(up); vec3 light = vec3(1., .56, .24) * step(.01, warm.x) * ((kind.x > .5 ? 17. : 9.) / (1. + far * far * .42)) * (.3 + .7 * max(dot(out_, up / far), 0.));
         light += warm.rgb * (.55 + .45 * -n.y) * .7 + vec3(.1, .135, .24) * (.5 + .5 * n.y) + vec3(.42, .2, .15) * max(dot(n, vec3(0., .3, -.95)), 0.) * .5;
         // The last of the sun comes through the thin leaves at the rim.
         light += vec3(.62, .27, .2) * pow(max(1. - abs(dot(n, normalize(cameraPosition - at))), 0.), 2.) * (kind.x > .5 ? .55 : .1) * smoothstep(-20., -60., at.z - abs(at.x) * .35);

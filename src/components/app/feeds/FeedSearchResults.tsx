@@ -11,7 +11,8 @@
  */
 import { spaceMusicArtists } from './spaceMusicArtists';
 import { personMenu } from '@/lib/item-menu';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { FormatGlyph, type FormatKind } from '@/components/app/profile/FormatMark';
 import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -47,22 +48,6 @@ function useDebounced(value: string, ms: number) {
     return () => clearTimeout(id);
   }, [value, ms]);
   return v;
-}
-
-function useLoadMore(onMore: () => void, enabled: boolean) {
-  const ref = useRef<HTMLDivElement>(null);
-  const onMoreRef = useRef(onMore);
-  onMoreRef.current = onMore;
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !enabled) return;
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) onMoreRef.current();
-    }, { rootMargin: '600px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [enabled]);
-  return ref;
 }
 
 /** Fixed bar heights, so the waveform drawn on audio covers is the same every render. */
@@ -245,9 +230,10 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
     () => (people.data?.pages.flatMap((p) => p.accounts) ?? []).map(mapAccountToCreator).slice(0, 10),
     [people.data],
   );
-  const moreRef = useLoadMore(() => {
-    if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
-  }, items.length > 0);
+  const moreRef = useNextPageAhead({
+    hasNextPage: items.length > 0 && feed.hasNextPage, isFetchingNextPage: feed.isFetchingNextPage,
+    fetchNextPage: feed.fetchNextPage, near: 600,
+  });
 
   const open = (item: UnifiedFeedItem) => navigate(`/app/post/${item.tokenId}`, { state: { fromFeed: true, ...(item.postType === 'live' && { liveRoom: true }) } });
   const feedLabel = [...FEED_TABS, TEXT_FEED_TAB].find((t) => t.value === tab)?.label ?? '';

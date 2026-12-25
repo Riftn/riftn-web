@@ -39,6 +39,7 @@ import { rawErrorKind } from '@/lib/network-error';
 export function friendlyToastText(text: string): string {
   const kind = rawErrorKind(text);
   if (kind === 'network') return i18n.t('copy.481859b689b0', { defaultValue: 'Check your connection and try again.' });
+  if (kind === 'busy') return i18n.t('errors.serverBusy', { defaultValue: 'Riftn is busy right now. Try again in a moment.' });
   if (kind === 'system') return i18n.t('common.somethingWentWrong', { defaultValue: 'Something went wrong' });
   return text;
 }

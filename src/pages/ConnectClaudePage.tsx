@@ -1,15 +1,12 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { ArrowUpRight } from "lucide-react";
-import Check from "@/components/ui/cut-icons/check";
-
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { SEOHead } from "@/components/SEOHead";
-import dehubIcon from "@/assets/dehub-mark-white.png";
-import anthropicLogo from "@/assets/ai-logos/anthropic.png";
+import { PageSection } from "@/components/app/page-kit/PageKit";
 
 const APP_URL =
   "https://claude.ai/new#settings/customize-connectors/10c6ee66-064b-4d66-b544-139cdc732b0f";
@@ -106,106 +103,60 @@ export default function ConnectClaudePage() {
       <div className="mx-auto max-w-3xl px-4 py-8 md:py-14">
         <Link
           to="/app"
-          className="mb-8 inline-flex items-center gap-2 text-sm text-white/60 hover:text-white"
+          data-on-scene=""
+          className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-white hover:opacity-80"
         >
           <ArrowLeft className="h-4 w-4" />{_copy("copy.2e69c1cda2b3", { defaultValue: "Back to Riftn" })}</Link>
 
-        <div
-          className="mb-8 aspect-[1200/630] w-full overflow-hidden rounded-2xl border border-white/10"
-          style={{
-            backgroundImage: `url(${CARD})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-          aria-hidden="true"
-        />
+        <img src={CARD} alt="" width={1200} height={630} className="mb-3 h-auto w-full rounded-2xl" />
 
-        <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/60 px-3 py-1.5 backdrop-blur-[24px]">
-          <img src={dehubIcon} alt="Riftn" className="h-4 w-4 object-contain" />
-          <span className="text-white/40">×</span>
-          <img src={anthropicLogo} alt="Claude" className="h-4 w-4 object-contain" />
-          <span className="ml-1 text-[10px] font-black italic tracking-wider text-white">{_copy("copy.5b4569693eb1", { defaultValue: "MCP LIVE" })}</span>
-        </div>
+        <PageSection className="mb-3">
+          <h1 className="text-3xl font-semibold tracking-tight md:text-5xl">{_copy("copy.88be8e79a171", { defaultValue: "Use Riftn inside Claude" })}</h1>
+          <p className="mt-3 text-base text-white/70 md:text-lg">{_copy("copy.2b005fde7045", { defaultValue: "Riftn is available as a native Claude connector. Turn it on once and Claude can browse Riftn posts, creators and trends live, right from your chat." })}</p>
+        </PageSection>
 
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-5xl">{_copy("copy.88be8e79a171", { defaultValue: "Use Riftn inside Claude" })}</h1>
-        <p className="mt-3 text-base text-white/60 md:text-lg">{_copy("copy.2b005fde7045", { defaultValue: "Riftn is available as a native Claude connector. Turn it on once and Claude can browse Riftn posts, creators and trends live, right from your chat." })}</p>
-
-        <a
-          href={APP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-8 inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/60 px-5 py-3 text-sm font-bold text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-[24px] transition-transform hover:-translate-y-0.5"
-        >
-          <img src={anthropicLogo} alt="" className="h-4 w-4 object-contain" />{_copy("copy.8a6656d1e13b", { defaultValue: "Open Riftn in Claude" })}<ArrowUpRight className="h-4 w-4" />
-        </a>
-
-
-        <section className="mt-14">
-          <h2 className="text-xl font-bold md:text-2xl">{_copy("copy.c104151457b7", { defaultValue: "Setup in 3 steps" })}</h2>
-          <ol className="mt-6 space-y-4">
+        <PageSection className="mb-3">
+          <h2 className="mb-4 text-xl font-semibold">{_copy("copy.c104151457b7", { defaultValue: "Setup in 3 steps" })}</h2>
+          <ol className="space-y-5">
             {steps.map((s, i) => (
-              <li
-                key={s.title}
-                className="rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-[24px]"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-sm font-bold">
-                    {i + 1}
-                  </div>
-                  <div>
-                    <h3 className="text-base font-semibold">{s.title}</h3>
-                    <p className="mt-1 text-sm text-white/60">{s.body}</p>
-                  </div>
+              <li key={i} className="flex items-start gap-3">
+                <span className="w-4 shrink-0 text-base font-semibold text-white/70" aria-hidden="true">{i + 1}</span>
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold">{s.title}</h3>
+                  <p className="mt-1 text-sm text-white/70">{s.body}</p>
+                  {i === 0 ? (
+                    <a href={APP_URL} target="_blank" rel="noopener noreferrer" data-kit-button="primary" className="mt-3">
+                      {_copy("copy.8a6656d1e13b", { defaultValue: "Open Riftn in Claude" })}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  ) : null}
                 </div>
               </li>
             ))}
           </ol>
-        </section>
+        </PageSection>
 
-        <section className="mt-14">
-          <h2 className="text-xl font-bold md:text-2xl">{_copy("copy.7887eb17f548", { defaultValue: "Prompts to try" })}</h2>
-          <ul className="mt-6 space-y-2">
-            {examples().map((e) => (
-              <li
-                key={e}
-                className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-white/80"
-              >
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-white/40" />
-                <span>{e}</span>
-              </li>
-            ))}
+        <PageSection className="mb-3">
+          <h2 className="mb-3 text-xl font-semibold">{_copy("copy.7887eb17f548", { defaultValue: "Prompts to try" })}</h2>
+          <ul className="list-disc space-y-2 ps-5 text-sm text-white/80">
+            {examples().map((e, i) => <li key={i}>{e}</li>)}
           </ul>
-        </section>
+        </PageSection>
 
-        <section className="mt-14">
-          <h2 className="text-xl font-bold md:text-2xl">{_copy("copy.dbc468a14b60", { defaultValue: "FAQ" })}</h2>
-          <div className="mt-6 space-y-4">
-            {faqs.map((f) => (
-              <div
-                key={f.q}
-                className="rounded-2xl border border-white/10 bg-black/60 p-5 backdrop-blur-[24px]"
-              >
+        <PageSection className="mb-3">
+          <h2 className="mb-4 text-xl font-semibold">{_copy("copy.dbc468a14b60", { defaultValue: "FAQ" })}</h2>
+          <div className="space-y-5">
+            {faqs.map((f, i) => (
+              <div key={i}>
                 <h3 className="text-base font-semibold">{f.q}</h3>
-                <p className="mt-2 text-sm text-white/60">{f.aKey ? t(f.aKey) : f.a}</p>
+                <p className="mt-1 text-sm text-white/70">{f.aKey ? t(f.aKey) : f.a}</p>
               </div>
             ))}
           </div>
-        </section>
+        </PageSection>
 
-        <div className="mt-14 flex flex-wrap gap-3">
-          <a
-            href={APP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-black/60 px-5 py-3 text-sm font-bold text-white shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-[24px]"
-          >
-            <img src={anthropicLogo} alt="" className="h-4 w-4 object-contain" />{_copy("copy.8a6656d1e13b", { defaultValue: "Open Riftn in Claude" })}<ArrowUpRight className="h-4 w-4" />
-          </a>
-          <Link
-            to="/connect/chatgpt"
-            className="inline-flex items-center gap-2 rounded-2xl border border-white/15 px-5 py-3 text-sm font-semibold text-white hover:bg-white/5"
-          >{_copy("copy.dae9ea33bcbd", { defaultValue: "Prefer ChatGPT? Open the ChatGPT guide" })}</Link>
-        </div>
+        <Link to="/connect/chatgpt" data-on-scene="" className="inline-flex min-h-11 items-center text-sm text-white underline hover:opacity-80">
+          {_copy("copy.dae9ea33bcbd", { defaultValue: "Prefer ChatGPT? Open the ChatGPT guide" })}
+        </Link>
       </div>
     </div>
   );

@@ -56,7 +56,7 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
    panel (or opted out via data-docs-solid) gets a second stacked blur. Panels
    nested inside another glass card are flattened by the rule after this. */
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root
-  :is(.bg-card, .bg-muted, .bg-secondary, .docs-glass, [class*="Card"], [data-docs-header], [data-docs-sidebar], [data-docs-reading-panel]):not([data-docs-reading-panel] *):not([data-docs-solid]):not([data-docs-header] *):not([data-docs-sidebar] *) {
+  :is(.bg-card, .bg-muted, .bg-secondary, .docs-glass, [class*="Card"], [data-docs-header], [data-docs-sidebar], [data-docs-reading-panel], [data-docs-page]:not(:has([data-docs-reading-panel]))):not([data-docs-reading-panel] *):not([data-docs-solid]):not([data-docs-header] *):not([data-docs-sidebar] *) {
   background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-regular)) !important;
   backdrop-filter: var(--glass-blur) !important;
   border-color: transparent !important;
@@ -73,7 +73,7 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
    olive plates on every docs panel, nested or not, and those must keep
    winning. */
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]):not([data-theme="war"]).dark .docs-root
-  :is(.bg-card, .docs-glass, [class*="Card"]) :is(.bg-card, .bg-muted, .bg-secondary, .docs-glass, [class*="Card"]):not([data-docs-reading-panel] *):not([data-docs-solid]):not([data-docs-header] *):not([data-docs-sidebar] *) {
+  :is(.bg-card, .docs-glass, [class*="Card"], [data-docs-page]:not(:has([data-docs-reading-panel]))) :is(.bg-card, .bg-muted, .bg-secondary, .docs-glass, [class*="Card"]):not([data-docs-reading-panel] *):not([data-docs-solid]):not([data-docs-header] *):not([data-docs-sidebar] *) {
   background: rgb(var(--glass-tint) / 0.28) !important;
   backdrop-filter: none !important;
   border-color: rgb(255 255 255 / 0.08) !important;
@@ -116,6 +116,16 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
   border-radius: 1.25rem;
   padding: clamp(1.25rem, 3.5vw, 2.5rem);
   margin-top: 1rem;
+}
+
+/* Every other docs page: its words sat straight on the scenery (FAQ, Contact,
+   guides), cards on top of it. One pane holds the page, the cards inside turn
+   into the flat tint above. */
+html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root [data-docs-page]:not(:has([data-docs-reading-panel])) {
+  border-radius: 1rem;
+  margin: 0.5rem auto 1.5rem;
+  width: calc(100% - 1rem);
+  padding: clamp(1rem, 3.5vw, 2.5rem);
 }
 
 /* 5. Dense inner surfaces render flat (no extra blur): code/pre panels and

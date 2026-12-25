@@ -76,7 +76,8 @@ def tube(out, line, radii, seg):
 def limb(out, tips, bulbs, start, way, long, radius, depth):
     steps = 5 if depth < 2 else 3; p = np.array(start, float); d = np.array(way, float); line = [p.copy()]
     for i in range(steps): d = d + rng.normal(0, .13, 3) + Y * (.1 if depth else .02); d /= np.linalg.norm(d); p = p + d * long / steps; line.append(p.copy())
-    ends = np.linspace(radius, radius * (.62 if depth < 2 else .3), steps + 1); tube(out, line, ends, 9 if depth == 0 else 6 if depth == 1 else 4)
+    ends = np.linspace(radius, radius * (.62 if depth < 2 else .3), steps + 1); low = (0, .25, .42, .6, .8, *range(1, steps + 1)) if depth == 0 else range(steps + 1)  # rings close together at the foot, where the page draws the roots
+    tube(out, [line[int(t)] + (line[min(int(t) + 1, steps)] - line[int(t)]) * (t % 1) for t in low], np.interp(low, range(steps + 1), ends), 15 if depth == 0 else 6 if depth == 1 else 4)
     for i in range(int(long * (16 if depth else 22))):
         t = rng.random() * steps; j = int(t); a = i * 1.9; q = line[j] + (line[j + 1] - line[j]) * (t - j); s = np.cross(d, V(.3, .2, .9)); s /= np.linalg.norm(s); bulbs.append(q + (s * math.cos(a) + np.cross(d, s) * math.sin(a)) * (radius + .05))
     if depth == 3: tips.append(p); return

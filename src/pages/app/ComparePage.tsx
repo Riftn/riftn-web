@@ -256,23 +256,23 @@ export default function ComparePage() {
         {filtered.length === 0 ? (
           <PageEmpty icon="search" title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another word.')} action={<KitButton onClick={resetFilters}>{copy('reset', 'Clear search')}</KitButton>} />
         ) : (
-          <>
-          <div className="flex flex-wrap items-center gap-2 py-2 text-sm">
+          <PageSection flush className="overflow-hidden">
+          <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
             <label className="flex min-w-0 items-center gap-2 text-zinc-400">
               <span className="shrink-0">{copy('sortBy', 'Sort by')}</span>
               <select value={sort} onChange={event => setSort(event.target.value)}
-                className="min-h-11 min-w-0 rounded-lg border border-white/15 bg-background px-3 text-white">
+                className="min-h-11 min-w-0 rounded-lg border border-white/10 bg-white/5 px-3 text-white">
                 {sortOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
               </select>
             </label>
             {sort === 'category' && <select aria-label={copy('jumpCategory', 'Jump to category')} value="" onChange={event => jumpTo(event.target.value)}
-              className="min-h-11 min-w-0 max-w-full rounded-lg border border-white/15 bg-background px-3 text-white">
+              className="min-h-11 min-w-0 max-w-full rounded-lg border border-white/10 bg-white/5 px-3 text-white">
               <option value="" disabled>{copy('jumpCategory', 'Jump to category')}</option>
               {groups.map(group => <option key={group.category} value={group.category}>{categoryName(group.category)} ({group.rows.length})</option>)}
             </select>}
             <span aria-live="polite" className="sr-only">{filtered.length} {copy('features', 'features')}</span>
           </div>
-          <div ref={matrix} data-compare-matrix data-kit-flat-skip className="relative max-h-[calc(100dvh-9.5rem)] overflow-auto overscroll-x-contain rounded-xl border border-white/10 bg-background lg:max-h-[calc(100dvh-7rem)]">
+          <div ref={matrix} data-compare-matrix data-kit-flat-skip className="relative max-h-[calc(100dvh-9.5rem)] overflow-auto overscroll-x-contain border-t border-white/10 bg-background lg:max-h-[calc(100dvh-7rem)]">
             <table className="relative w-max min-w-full border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>
@@ -332,7 +332,7 @@ export default function ComparePage() {
               ))}
             </table>
           </div>
-          </>
+          </PageSection>
         )}
 
         <PageSection className="mt-3">

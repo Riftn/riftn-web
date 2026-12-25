@@ -133,10 +133,6 @@ export function RiftnRoles() {
 
   return (
     <>
-        <p className="text-zinc-300 text-sm leading-relaxed px-1">
-          {t('careers.intro')}
-        </p>
-
         <div role="group" aria-label={t('careers.title')} className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-3 py-2">
           {roles.map(({ id, title, category, Icon }) => {
             const selected = id === role;
