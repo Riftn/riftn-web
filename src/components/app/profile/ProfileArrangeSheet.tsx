@@ -35,6 +35,8 @@ export interface ArrangeRow {
   title: string;
   image?: string;
   kind: 'video' | 'image' | 'text' | 'live';
+  /** Hidden by the creator: nobody else sees it. */
+  hidden?: boolean;
 }
 
 /** Enough for almost every channel; older posts keep their place after these. */
@@ -69,7 +71,7 @@ export async function loadArrangeRows(address: string, signal: AbortSignal, { li
     });
     if (!response.ok) throw new Error(`Feed API error: ${response.status}`);
     const json = await response.json();
-    const items: Array<{ tokenId?: number | string }> = json.result || [];
+    const items: Array<{ tokenId?: number | string; isHidden?: boolean }> = json.result || [];
     // The mappers know where each kind of post keeps its picture and words;
     // the server's order is put back afterwards.
     const mapped = separateUserContent(items as never);
@@ -80,7 +82,7 @@ export async function loadArrangeRows(address: string, signal: AbortSignal, { li
     mapped.posts.forEach((p) => byToken.set(tokenIdOf(p.id), { tokenId: tokenIdOf(p.id), title: plain(p.title || p.content), kind: 'text' }));
     for (const item of items) {
       const row = byToken.get(Number(item.tokenId));
-      if (row && !seen.has(row.tokenId)) { seen.add(row.tokenId); rows.push(row); }
+      if (row && !seen.has(row.tokenId)) { seen.add(row.tokenId); rows.push(item.isHidden ? { ...row, hidden: true } : row); }
     }
     onPage?.(rows.slice(0, limit));
     if (!json.pagination?.hasMore || items.length === 0) break;

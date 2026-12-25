@@ -18,7 +18,7 @@ export function AutoTranslateSetting() {
       icon={<Languages />}
       anchor="auto-translate"
       title={t('autoTranslate.title', 'Auto-translate')}
-      description={t('autoTranslate.desc', 'Translate posts, comments and chats into your language by themselves. When off, tap Translate on any one you want.')}
+      info={t('autoTranslate.desc', 'Translate posts, comments and chats into your language by themselves. When off, tap Translate on any one you want.')}
       action={(
         <Switch
           checked={on}

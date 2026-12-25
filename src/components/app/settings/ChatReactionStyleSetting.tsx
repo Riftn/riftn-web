@@ -20,7 +20,7 @@ export function ChatReactionStyleSetting() {
       icon={<SmilePlus />}
       anchor="chat-reaction-style"
       title={title}
-      description={t('settings.chatReactionStyleDesc', 'How a reaction moves when it lands in a chat, yours or someone else’s.')}
+      info={t('settings.chatReactionStyleDesc', 'How a reaction moves when it lands in a chat, yours or someone else’s.')}
       action={
         <SettingDrawerSelect
           value={style}

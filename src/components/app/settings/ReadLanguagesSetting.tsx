@@ -46,7 +46,7 @@ export function ReadLanguagesSetting() {
       <SettingsRow
         icon={<Languages />}
         title={t('readLanguages.title', 'Languages I read')}
-        description={t('readLanguages.desc', 'Posts, comments and chats in these stay as written. Up to 5.')}
+        info={t('readLanguages.desc', 'Posts, comments and chats in these stay as written. Up to 5.')}
         action={full ? undefined : (
           <SettingDrawerSelect
             value=""

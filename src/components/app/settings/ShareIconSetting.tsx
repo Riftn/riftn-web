@@ -26,7 +26,7 @@ export function ShareIconSetting() {
       icon={<PostShareIcon />}
       anchor="share-icon"
       title={title}
-      description={t('settings.shareIconDesc', 'The icon on the Share button under posts')}
+      info={t('settings.shareIconDesc', 'The icon on the Share button under posts')}
       action={
         <SettingDrawerSelect
           value={value}

@@ -779,14 +779,14 @@ export function ProfileHeader({
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 mt-1">
               <span className="min-w-0 inline-flex items-baseline gap-1">
                 <h2 data-profile-identity className="text-2xl font-bold leading-8 text-white break-words line-clamp-2 [text-wrap:balance]">
-                  {nameHead && <span className={premium ? 'premium-name' : undefined}>{nameHead}</span>}
+                  {nameHead && <span>{nameHead}</span>}
                   <span className="inline-flex max-w-full items-center align-baseline whitespace-nowrap">
-                    <span className={cn('min-w-0 truncate', premium && 'premium-name')}>{nameTail}</span>
+                    <span className="min-w-0 truncate">{nameTail}</span>
                     {/* The ceremony flies the badge out of this slot and back
                         into it, so it needs an element to measure. */}
                     <span data-inline-name-badges className="inline-flex shrink-0 items-center">
                       {gluedBadges.map((id, i) => nameBadge(id, i === 0 ? 'ml-1' : 'ml-1.5'))}
-                      {premium && <PremiumMark size={18} className="ml-1.5" />}
+                      {premium && <PremiumMark size={22} className="ml-1.5" />}
                     </span>
                   </span>
                 </h2>

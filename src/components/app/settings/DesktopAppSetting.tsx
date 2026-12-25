@@ -35,7 +35,7 @@ export function DesktopAppSetting() {
       icon={<Monitor />}
       anchor="desktop-app"
       title={t('settings.desktopApp')}
-      description={t('settings.desktopAppDesc')}
+      info={t('settings.desktopAppDesc')}
       action={
         <Button className={SETTINGS_CONTROL_CLASS} onClick={handle} disabled={installed}>
           {installed ? t('settings.desktopAppInstalled') : t('settings.desktopAppInstall')}
@@ -60,7 +60,7 @@ export function DesktopSaveAsSetting() {
       icon={<FolderDown />}
       anchor="desktop-downloads"
       title={t('settings.desktopAskSave', 'Ask where to save downloads')}
-      description={t('settings.desktopAskSaveDesc', 'Choose a folder each time you save a photo, video or file in the app. Off saves straight to Downloads.')}
+      info={t('settings.desktopAskSaveDesc', 'Choose a folder each time you save a photo, video or file in the app. Off saves straight to Downloads.')}
       action={(
         <Switch
           checked={on}

@@ -92,7 +92,7 @@ export function EmailNotificationsSetting({ variant = 'row' }: EmailNotification
   const title = t('settings.emailNotifications');
   const description = linkedEmail
     ? t('settings.emailNotificationsDescLinked', 'Sent to {{email}}', { email: linkedEmail })
-    : t('settings.emailNotificationsDesc');
+    : undefined;
 
   const control = (
     <Switch
@@ -128,7 +128,7 @@ export function EmailNotificationsSetting({ variant = 'row' }: EmailNotification
             </div>
             <div className="min-w-0">
               <p className="font-medium text-white">{title}</p>
-              <p className="text-sm text-white/50">{description}</p>
+              {description ? <p className="text-sm text-white/50">{description}</p> : null}
             </div>
           </div>
           {control}

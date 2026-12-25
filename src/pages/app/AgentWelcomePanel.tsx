@@ -41,10 +41,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
   const textChanged = text.trim() !== (agent.text || '').trim();
 
   return <section className="mb-4 space-y-3 rounded-xl border border-white/10 p-3" aria-labelledby={id} data-agent-welcome>
-    <div>
-      <h3 id={id} className="font-medium">{t('agents.welcome.title')}</h3>
-      <p className="text-xs text-white/60">{t('agents.welcome.help')}</p>
-    </div>
+    <h3 id={id} className="font-medium">{t('agents.welcome.title')}</h3>
     <label className="flex items-center justify-between gap-3 text-sm">
       <span>{t('agents.welcome.follow')}</span>
       <Switch checked={follow} disabled={save.isPending} onCheckedChange={value => save.mutate({ follow: value })} />
