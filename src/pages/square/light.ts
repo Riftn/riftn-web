@@ -22,7 +22,7 @@ export function lights(lamps: Lamp[], corners: Corner[]) {
     way.x += dx / away * amount; way.y += dy / away * amount; way.z += dz / away * amount;
   };
   return {
-    lamps, places, tints, reaches,
+    lamps, places, tints, reaches, flash: { value: new T.Color(0, 0, 0) },
     at(x: number, z: number, out: Lit) {
       out.warm.setRGB(0, 0, 0); out.holo.setRGB(0, 0, 0); out.from.set(0, 0.001, 0); out.beside.set(0, 0.001, 0);
       let most = 0, all = 0.1;
@@ -43,7 +43,12 @@ export function lights(lamps: Lamp[], corners: Corner[]) {
 }
 export type Lights = ReturnType<typeof lights>;
 
-/** Far things fade into the evening the same way everywhere. */
+/** Fireworks light everything at once, from over the town hall. They change flash, and every shader adds it. */
+export const FROM = 'vec3(0., .62, -.78)';
+/** Far things fade into the evening the same way everywhere, and a thin mist lies over the ground, lit by the lamps in it. */
 export const HAZE = new T.Color(0.05, 0.058, 0.105);
 export const haze = `
-  vec3 hazy(vec3 c, float away) { return mix(c, vec3(${HAZE.toArray().map(v => v.toFixed(4)).join(',')}), 1. - exp(-away * away * .00006)); }`;
+  vec3 hazy(vec3 c, vec3 at) {
+    vec3 d = at - cameraPosition; float away = length(d), up = d.y * .4, low = exp(-max(cameraPosition.y, 0.) * .4) * (abs(up) > .01 ? (1. - exp(-up)) / up : 1.);
+    c = mix(c, vec3(.15, .112, .135), 1. - exp(-max(away - 7., 0.) * .0125 * low)); return mix(c, vec3(${HAZE.toArray().map(v => v.toFixed(4)).join(',')}), 1. - exp(-away * away * .00006));
+  }`;

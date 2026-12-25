@@ -5,6 +5,7 @@ import { bursts } from './bursts';
 import { MIRROR } from './crowd';
 import { open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
+import { fireworks } from './fireworks';
 import { ground, heading } from './ground';
 import { hologram } from './hologram';
 import { HAZE, lights, nowhere, type Lamp } from './light';
@@ -15,7 +16,8 @@ import { flags, strings } from './trimmings';
 import { trees, type Kind, type Tree } from './trees';
 import type { Corner, Hall } from './wire';
 
-export type Quality = { fine: boolean; mirror: number; samples: number; bloom: number };
+/** rest: draw the reflections only every other time. On rough wet stone nobody can tell. */
+export type Quality = { fine: boolean; mirror: number; rest: boolean; samples: number; bloom: number };
 type Words = { free: string; host: string; here: (count: number) => string };
 /** few: the same thing in far fewer triangles. */
 type Shape = Record<'points' | 'index' | 'few', [number, number, number]>;
@@ -51,6 +53,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     side: T.BackSide, depthWrite: false, uniforms: art,
     vertexShader: 'varying vec3 p; void main() { p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `uniform sampler2D sky; uniform float time; varying vec3 p; float h(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x * q.y); }
+      float crown(float x) { float i = floor(x), f = fract(x); return mix(h(vec2(i, 3.)), h(vec2(i + 1., 3.)), f * f * (3. - 2. * f)); }
       void main() {
         vec3 d = normalize(p); float up = asin(clamp(d.y, -1., 1.)) / 1.5708; vec2 uv = vec2(atan(d.x, -d.z) / 6.28319 + .5, 1. - max(up, .004)); vec3 c = textureLod(sky, uv, 0.).rgb;
         ${rough ? '' : `// Dark sky comes out of a picture file in squares, so it is smoothed there. Bright cloud keeps its edges.
@@ -58,9 +61,9 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
         for (int i = 0; i < 8; i++) { float a = spin + float(i) * .7854, r = i % 2 == 0 ? soft : soft * .5; sum += textureLod(sky, uv + vec2(cos(a) / 4096., sin(a) / 1024.) * r, 0.).rgb; } c = sum / 9.; }
         c += (h(gl_FragCoord.xy * .0071 + 3.) - .5) / 200.;`} c *= c * 2.;
         // More trees behind the ones that are really there, so no bright sky shows between their trunks.
-        float round_ = atan(d.x, -d.z), hills = .034 + .009 * sin(round_ * 7. + 1.) + .006 * sin(round_ * 17.), tops = abs(sin(round_ * 61.)) * .006 + abs(sin(round_ * 143. + 2.)) * .003;
-        float near_ = smoothstep(.0016, -.0016, up - hills - tops), far_ = smoothstep(.002, -.002, up - hills * 1.35 - tops * .7);
-        c = mix(c, vec3(.035, .036, .06), far_ * .85); c = mix(c, vec3(.012, .016, .026), near_);
+        float round_ = atan(d.x, -d.z), hills = .034 + .009 * sin(round_ * 7. + 1.) + .006 * sin(round_ * 17.), tops = crown(round_ * 46.) * .011 + crown(round_ * 131. + 7.) * .006 + crown(round_ * 420.) * .0025;
+        float near_ = smoothstep(.0016, -.0016, up - hills - tops), far_ = smoothstep(.002, -.002, up - hills * 1.3 - crown(round_ * 38. + 40.) * .009 - crown(round_ * 190.) * .004);
+        c = mix(c, vec3(.075, .055, .082), far_ * .85); c = mix(c, vec3(.021, .023, .046), near_); c = mix(c, vec3(.07, .056, .075), .55 * exp(-max(up, 0.) * 55.) * near_);
         // The first stars, high up where the cloud is thin.
         vec2 g = vec2(uv.x * 900. * cos(up * 1.5708), up * 260.), cell = floor(g), f = fract(g) - .5; float s = h(cell); float star = step(.985, s) * smoothstep(.16, .0, length(f - (vec2(h(cell + 3.), h(cell + 7.)) - .5) * .6)) * smoothstep(.22, .6, up) * (.6 + .4 * sin(time * 2. + s * 900.));
         gl_FragColor = vec4(mix(vec3(${HAZE.toArray().join(',')}), c * .98, smoothstep(-.02, .03, up)) + star * vec3(.55, .6, .8), 1.);
@@ -83,7 +86,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   };
   const marble = stone('hall', shared, light);
   shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; if (i) hall.layers.set(MIRROR); scene.add(hall); });
-  const where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, fallen = still(fallenArt, false), floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror }); scene.add(floor.mesh);
+  const where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, fallen = still(fallenArt, false), floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, mirror: quality.mirror, rest: quality.rest }); scene.add(floor.mesh);
   scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, fine }));
   const rise = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) > 1.03 ? 0.16 : 0, lit = nowhere();
   const spread = (name: 'lamp' | 'bench', places: number[][], own: number) => {
@@ -119,6 +122,7 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   scene.add(twice(flags(shared.time, plan.hall + 12.4)));
   const flights = birds(scene, corners, light, { fine, hall: plan.hall }); scene.add(drifting(shared.time, fine ? 90 : 45));
   scene.add(twice(lanterns(shared.time, halo.uniforms.high, fine ? 150 : 90)));
+  const show = fireworks(shared.time, halo.uniforms.high, light, { fine, hall: plan.hall }); scene.add(twice(show.points));
   const cheers = bursts(scene, shared.time, halo.uniforms.high);
   // Fireflies over the grass, and dust that catches the lamps.
   const sparks = new Float32Array((fine ? 260 : 110) * 4); for (let i = 0; i < sparks.length; i += 4) { const a = Math.random() * 6.283, far = i % 12 ? 1.05 + Math.random() * 0.4 : Math.sqrt(Math.random()); sparks.set([Math.sin(a) * ground.rx * far, 0.4 + Math.random() * 3, ground.z + Math.cos(a) * ground.rz * far, Math.random() * 100], i); }
@@ -139,13 +143,13 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
       const base = p.length / 3, slope = Math.hypot(r1 - r0, y1 - y0), out = (y1 - y0) / slope, up = (r0 - r1) / slope, k = Math.sqrt(Math.max(tint.r, tint.g, tint.b) * power / 8), most = Math.max(tint.r, tint.g, tint.b);
       for (let i = 0; i <= seg; i++) for (const [r, y, v] of [[r0, y0, 0], [r1, y1, slope]]) {
         const a = i / seg * Math.PI * 2; p.push(Math.sin(a) * r, y, Math.cos(a) * r); n.push(Math.sin(a) * out, up, Math.cos(a) * out);
-        uv.push(...(up > 0.7 ? [Math.sin(a) * r, Math.cos(a) * r] : [a * 2.6, y + v * 0.01])); mat.push(kind); lamp.push(tint.r / most, tint.g / most, tint.b / most, k);
+        uv.push(...(up > 0.7 ? [Math.sin(a) * r, Math.cos(a) * r] : [a * 2.6, y + v * 0.01])); mat.push(kind === 21 && v ? 20 : kind); lamp.push(tint.r / most, tint.g / most, tint.b / most, k);
       }
       for (let i = 0; i < seg; i++) { const q = base + i * 2; index.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
     };
     for (let q = 0; q < 3; q++) {
       const r = 2.95 - q * 0.36, y = q * 0.17;
-      band(r - 0.06, y, r - 0.06, y + 0.09, 2); band(r - 0.055, y + 0.09, r - 0.055, y + 0.125, 20, 2.6); band(r - 0.06, y + 0.125, r, y + 0.13, 1); band(r, y + 0.13, r, y + 0.165, 1); band(r, y + 0.165, r - 0.01, y + 0.17, 1); band(r - 0.01, y + 0.17, q < 2 ? r - 0.42 : 1.62, y + 0.17, 2);
+      band(r - 0.06, y, r - 0.06, y + 0.09, 2); band(r - 0.055, y + 0.09, r - 0.055, y + 0.125, 21, 2.6); band(r - 0.06, y + 0.125, r, y + 0.13, 1); band(r, y + 0.13, r, y + 0.165, 1); band(r, y + 0.165, r - 0.01, y + 0.17, 1); band(r - 0.01, y + 0.17, q < 2 ? r - 0.42 : 1.62, y + 0.17, 2);
     }
     band(1.62, 0.51, 1.6, 0.53, 8); band(1.6, 0.53, 1.5, 0.53, 8); band(1.5, 0.53, 1.46, 0.5, 20, 5); band(1.46, 0.5, 0.92, 0.5, 5); band(0.92, 0.5, 0.88, 0.515, 20, 4); band(0.88, 0.515, 0.001, 0.515, 5);
     const geometry = new T.BufferGeometry(); for (const [name, data_, size] of [['position', p, 3], ['normal', n, 3], ['face', uv, 2], ['mat', mat, 1], ['lit', lamp, 4]] as const) geometry.setAttribute(name, new T.Float32BufferAttribute(data_, size));
@@ -173,18 +177,18 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
   };
   stages.forEach((_, i) => write(i));
   void document.fonts?.load('800 104px Manrope').then(() => stages.forEach((stage, i) => { stage.drawn = ''; write(i); })).catch(() => undefined);
-  const film = finish(renderer, quality), eye = new T.Vector3();
+  const film = finish(renderer, quality), eye = new T.Vector3(); let met = false;
 
   return {
     light, stages, birds: flights, burst: cheers.send,
     /** Who is hosting where. */
     halls(halls: (Hall | null)[]) {
-      stages.forEach((stage, i) => { stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); });
+      stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
     },
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
-      shared.time.value = time; const now = new Date(), minutes = now.getMinutes() + now.getSeconds() / 60;
+      shared.time.value = time; const now = new Date(); show.step(now.getTime()); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
-      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld);
+      wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
       for (const stage of stages) {
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));
@@ -199,6 +203,6 @@ export function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner
     /** Turns the reflections off on a device that cannot keep up, and then the glow. */
     dull() { floor.dull(); },
     plain() { film.dull(); },
-    dispose() { floor.dispose(); film.dispose(); fallen.dispose(); shared.stones.value.dispose(); shared.leans.value.dispose(); stages.forEach(({ holo }) => holo.dispose()); },
+    dispose() { show.dispose(); floor.dispose(); film.dispose(); fallen.dispose(); shared.stones.value.dispose(); shared.leans.value.dispose(); stages.forEach(({ holo }) => holo.dispose()); },
   };
 }

@@ -30,6 +30,7 @@ import { getMediaUrl } from '@/lib/api/dehub/core';
 import { DEHUB_CDN_BASE } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSource, cdnImageSrcSet } from '@/lib/media-url';
 import { hintedImageRatio } from '@/lib/image-size-hints';
+import { MatureTileCover, useMatureCover } from './MatureTileCover';
 import { isHoldGated, isSubscriberGated } from '@/lib/content-gate';
 import { isTokenUnlocked } from '@/lib/unlocked-tokens-store';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -104,16 +105,30 @@ export function resolveQuotedPostMedia(post: DeHubNFT) {
   );
   const gated = ((isPPV || isHoldLocked) && !canBypassGating) || isSubGated;
 
-  return { hasVideo, hasImage, thumbnailUrl, fallbackUrl, isLive, imageCount: resolvedImageUrls?.length ?? 0, gated, isPPV };
+  return { hasVideo, hasImage, thumbnailUrl, fallbackUrl, isLive, imageCount: resolvedImageUrls?.length ?? 0, gated, isPPV, rating: post.isOwner ? undefined : post.contentRating };
 }
 
+interface QuotedPostMediaProps { post: DeHubNFT; className?: string; prominent?: boolean; overlay?: React.ReactNode }
+
 /** The media block of an embedded post — thumbnail, play glyph, image count, gate. */
-export function QuotedPostMedia({ post, className, prominent = false, overlay }: { post: DeHubNFT; className?: string; prominent?: boolean; overlay?: React.ReactNode }) {
+export function QuotedPostMedia(props: QuotedPostMediaProps) {
+  // Only a post marked mature has to look up the reader's setting.
+  return resolveQuotedPostMedia(props.post).rating === 'mature'
+    ? <MatureQuotedPostMedia {...props} />
+    : <QuotedMedia {...props} mature={false} />;
+}
+
+function MatureQuotedPostMedia(props: QuotedPostMediaProps) {
+  return <QuotedMedia {...props} mature={useMatureCover()('mature')} />;
+}
+
+function QuotedMedia({ post, className, prominent = false, overlay, mature }: QuotedPostMediaProps & { mature: boolean }) {
   const { t: _copy } = _useCopy();
   const { hasVideo, hasImage, thumbnailUrl: firstUrl, fallbackUrl, isLive, imageCount, gated, isPPV } = resolveQuotedPostMedia(post);
+  const covered = mature && !gated;
   const [failed, setFailed] = useState<string[]>([]);
   const [loadedPhoto, setLoadedPhoto] = useState<{ url: string; ratio: number }>();
-  const showPhoto = prominent && hasImage && !hasVideo && !isLive && !gated;
+  const showPhoto = prominent && hasImage && !hasVideo && !isLive && !gated && !covered;
   const preferredUrl = showPhoto ? cdnImage(firstUrl, { width: 1080, quality: 88 }) : firstUrl;
   const thumbnailUrl = [preferredUrl, showPhoto ? cdnImageSource(firstUrl) : undefined, fallbackUrl]
     .find((url): url is string => !!url && !failed.includes(url));
@@ -122,7 +137,7 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
   // used to leave an empty grey block above the quoted text. A live whose
   // pictures all failed is dropped the same way.
   if (!thumbnailUrl && !hasVideo) return null;
-  const showPlay = hasVideo || isLive;
+  const showPlay = !covered && (hasVideo || isLive);
   const photoRatio = showPhoto && thumbnailUrl
     ? hintedImageRatio(thumbnailUrl) ?? (loadedPhoto?.url === thumbnailUrl ? loadedPhoto.ratio : 1)
     : undefined;
@@ -139,7 +154,8 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
           <img src={cdnImage(firstUrl, { width: 160 })} alt="" decoding="async" className="h-full w-full scale-125 object-cover opacity-60 blur-[40px] saturate-150" />
         </div>
       )}
-      {thumbnailUrl && (
+      {covered && <MatureTileCover preview={thumbnailUrl} />}
+      {thumbnailUrl && !covered && (
         <img
           src={thumbnailUrl}
           srcSet={srcSet}
@@ -171,7 +187,7 @@ export function QuotedPostMedia({ post, className, prominent = false, overlay }:
           </span>
         </div>
       )}
-      {!gated && hasImage && imageCount > 1 && (
+      {!gated && !covered && hasImage && imageCount > 1 && (
         <div data-on-media className="absolute top-2 right-2 px-1 py-0.5 flex items-center gap-1">
           <MediaControlIcon icon={Images} size={14} />
           <span data-media-label className="text-xs text-white font-semibold">{formatCount(imageCount)}</span>

@@ -19,6 +19,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import Play from '@/components/ui/cut-icons/play';
 import { AppState } from '@/components/app/AppState';
 import { cn } from '@/lib/utils';
+import { MatureTileCover, useMatureCover } from '@/components/app/cards/MatureTileCover';
 import { postTileMenuProps } from '@/lib/post-menu';
 import { imagePostMenuTarget, videoMenuTarget } from '@/lib/post-menu-targets';
 import { useAuth } from '@/contexts/AuthContext';
@@ -218,6 +219,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
 
   // Music Videos searches videos, so it gets the video tiles.
   const layout: FeedSearchTab = tab === 'shorts' ? 'shorts' : params.postType === 'video' ? 'videos' : tab;
+  const covered = useMatureCover();
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   const feed = useUnifiedFeed({ ...params, limit: PAGE_SIZE, enabled: q.length > 0 });
@@ -343,7 +345,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
           {shorts.map((short, i) => (
             <button key={short.id} ref={impressionRef(short.id)} type="button" data-media-tile data-media-scrim data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => (items[i] ? videoMenuTarget(mapToVideoItem(items[i], i)) : null))} onClick={() => setViewerIndex(i)} className="relative aspect-[9/16] min-w-0 overflow-hidden rounded-lg bg-white/[0.06] text-left">
-              {short.thumbnail && <RevealImg src={short.thumbnail} />}
+              {covered(short.contentRating) ? <MatureTileCover preview={short.thumbnail} /> : short.thumbnail && <RevealImg src={short.thumbnail} />}
               <span className="absolute inset-0 bg-gradient-to-b from-transparent from-55% to-black/75" />
               <span className="absolute bottom-1.5 left-1.5 right-1.5 block truncate text-[10px] font-semibold text-white">@{short.creatorUsername || short.username}</span>
             </button>
@@ -356,7 +358,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
             return (
               <button key={item.tokenId} ref={impressionRef(item.tokenId)} type="button" data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => videoMenuTarget(v))} onClick={() => open(item)} className="min-w-0 text-left">
                 <span className="relative block aspect-[16/10] overflow-hidden rounded-lg bg-white/[0.06]">
-                  {v.thumbnail && <RevealImg src={v.thumbnail} />}
+                  {covered(item.contentRating) ? <MatureTileCover preview={v.thumbnail} /> : v.thumbnail && <RevealImg src={v.thumbnail} />}
                   {v.duration && <span data-keep-dark className="absolute bottom-1 right-1 rounded bg-black/70 px-1 text-[10px] font-semibold text-white">{v.duration}</span>}
                 </span>
                 <span className="mt-1 block truncate text-xs font-semibold text-white">{v.title}</span>
@@ -373,7 +375,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
             return (
               <button key={item.tokenId} type="button" data-sr-tile style={tileDelay(i)} {...postTileMenuProps(() => imagePostMenuTarget(p))} onClick={() => open(item)} className="min-w-0 overflow-hidden rounded-xl border border-white/[0.12] bg-white/[0.03] text-left">
                 <span className="relative block aspect-square" style={{ background: cover.tint }}>
-                  {cover.src && <RevealImg src={cover.src} />}
+                  {covered(item.contentRating) ? <MatureTileCover preview={cover.src} /> : cover.src && <RevealImg src={cover.src} />}
                   <span className="absolute inset-0 bg-gradient-to-b from-transparent from-40% to-black/70" />
                   <Wave className="absolute bottom-2 left-2 right-9" />
                   <span className="absolute bottom-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-black">
@@ -403,7 +405,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
                 onClick={() => open(item)}
                 className={cn('relative min-h-0 overflow-hidden rounded-lg bg-white/[0.06] text-left', mosaicSpan(shape))}
               >
-                {audio ? (
+                {covered(item.contentRating) ? <MatureTileCover preview={audio ? audioCover(item, i).src : p.image} /> : audio ? (
                   <span className="relative block h-full" style={{ background: audioCover(item, i).tint }}>
                     {audioCover(item, i).src && <RevealImg src={audioCover(item, i).src} className="opacity-80" />}
                     <Wave className="absolute bottom-2 left-2 right-2" />
