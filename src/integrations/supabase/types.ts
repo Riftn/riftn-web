@@ -490,6 +490,31 @@ export type Database = {
         }
         Relationships: []
       }
+      ad_notices: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          id: string
+          kind: string
+          told_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          told_at?: string | null
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          told_at?: string | null
+        }
+        Relationships: []
+      }
       ad_payments: {
         Row: {
           chain: string
