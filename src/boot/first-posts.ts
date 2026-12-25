@@ -38,15 +38,21 @@ const CODE_AT_ONCE_SLOW = 3;
 const SLOW_LINE = 2;
 /** The first posts never hold the rest of the code back longer than this. */
 const QUEUE_LIMIT_MS = 5000;
+/** The first cards never hold the full styles back longer than this. */
+const STYLES_LIMIT_MS = 1500;
 
 interface BootWindow extends Window {
   __DEHUB_FEED__?: Promise<{ result?: FeedRow[]; signInRequired?: boolean } | null> | null;
   __DEHUB_FEED_VIEWER__?: string | null;
+  /** The running boosts, asked for together with the feed (index.html). */
+  __DEHUB_SLOTS__?: Promise<{ result: BootBoost['slots'] }>;
   __DEHUB_BOOST__?: Promise<BootBoost | null> | null;
   /** Where the page hands in the code files it wants early (index.html, vite.config.ts), while the first posts load. */
   __queueCode?: (files: DocumentFragment) => void;
   /** While the first photo loads: resolves once it is there. The app starts after it (vite.config.ts). */
   __firstPhoto?: Promise<void>;
+  /** Resolves once the first cards are on the screen, or won't come. The full styles go after it (vite.config.ts). */
+  __firstCards?: Promise<void>;
   /** The post a post link is about (index.html, src/lib/post-prefetch.ts). */
   __postPrefetch?: { p: Promise<unknown> };
   /** The post someone tapped before the app was there to open it. */
@@ -175,12 +181,12 @@ function leadPhoto(card: Element): HTMLImageElement | undefined {
 }
 
 /** The boosted post goes on top of the feed, so its answer belongs to the first posts too. */
-function askBoost(viewer: string | null): Promise<BootBoost | null> {
+function askBoost(w: BootWindow, viewer: string | null): Promise<BootBoost | null> {
   const token = viewer && localStorage.getItem('dehub_token');
   const get = (path: string) => fetch('https://api.dehub.io/api/' + path, {
     headers: { Accept: 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
   }).then(r => (r.ok ? r.json() : Promise.reject(r.status)));
-  return get('superpowers/slots').then(async ({ result: slots }: { result: BootBoost['slots'] }) => {
+  return (w.__DEHUB_SLOTS__ ?? get('superpowers/slots')).then(async ({ result: slots }: { result: BootBoost['slots'] }) => {
     const top = slots.find(boost => !(Date.parse(boost.endsAt) <= Date.now()));
     return { slots, post: top ? await get('nft_info/' + top.tokenId).then(d => d.result || d) : null };
   }).catch(() => null);
@@ -242,6 +248,20 @@ function queueCode(w: BootWindow): CodeQueue {
   return { hold, release };
 }
 
+/**
+ * A phone needs a third of a second to take in the app's full styles, and
+ * nothing else can be drawn in that time. The cards only need what is in
+ * index.html, so they go first. Call the answer once they stand there, or when
+ * they won't come.
+ */
+function holdStyles(w: BootWindow): () => void {
+  let go = () => {};
+  w.__firstCards = new Promise<void>(done => { go = done; });
+  setTimeout(go, STYLES_LIMIT_MS);
+  // After the frame that shows them.
+  return () => { requestAnimationFrame(() => setTimeout(go)); };
+}
+
 function whenShown(photo: HTMLImageElement | null | undefined, then: () => void): void {
   if (photo && !photo.complete) photo.decode().then(then, then);
   else then();
@@ -266,6 +286,7 @@ function startPost(w: BootWindow, viewer: string | null): void {
   const slot = document.querySelector('#root .bskel-post-loader');
   if (!slot || !w.__postPrefetch) return;
   const queue = queueCode(w);
+  const stylesNext = holdStyles(w);
   w.__postPrefetch.p.then(answer => {
     const row = ((answer as { result?: FeedRow } | null)?.result || answer) as FeedRow | null;
     const hidden = readFirstPosts(viewer)?.hidden || [];
@@ -273,7 +294,7 @@ function startPost(w: BootWindow, viewer: string | null): void {
       && !hidden.includes(String(row.minter).toLowerCase()) ? firstPostCard(row, true) : null;
     if (!card || !slot.isConnected) return queue.release();
     drawn(w, [fill(slot, card, true, ' bfirst-post')], queue);
-  }).catch(queue.release);
+  }).catch(queue.release).finally(stylesNext);
 }
 
 export function startFirstPosts(w: BootWindow = window as BootWindow): void {
@@ -293,7 +314,12 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   }
   if ('bootProfile' in look) {
     const queue = queueCode(w);
-    return startProfile(w, viewer, photo => { if (photo) queue.hold(); whenShown(photo, queue.release); });
+    const stylesNext = holdStyles(w);
+    return startProfile(w, viewer, photo => {
+      stylesNext();
+      if (photo) queue.hold();
+      whenShown(photo, queue.release);
+    });
   }
   if ('bootPost' in look) return 'bootLive' in look ? undefined : startPost(w, viewer);
   const slots = Array.from(document.querySelectorAll('#root .bskel-feed > .bskel-feed-card:not(.bskel-im)')).slice(0, CARDS);
@@ -319,6 +345,7 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
     const lead = cards.findIndex(card => card.media);
     cards.forEach((card, i) => { slots[i] = fill(slots[i], card, i === lead); });
     drawn(w, slots, queue);
+    stylesNext();
   };
 
   let touched = false;
@@ -335,12 +362,15 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
 
   // Someone who was here today has the code and these photos already: nothing to queue for.
   const queue = saved ? NO_QUEUE : queueCode(w);
+  const stylesNext = holdStyles(w);
   const showSaved = () => {
     if (!shown && saved) draw(firstPostCards(saved.rows, hidden, null, CARDS));
-    if (!shown) queue.release();
+    if (shown) return;
+    queue.release();
+    stylesNext();
   };
   if (!usual || !w.__DEHUB_FEED__ || (w.__DEHUB_FEED_VIEWER__ ?? null) !== viewer) return showSaved();
-  w.__DEHUB_BOOST__ = askBoost(viewer);
+  w.__DEHUB_BOOST__ = askBoost(w, viewer);
   // With nothing to show, the answer is worth waiting for: letting all of the
   // code in here is what kept it, and the first photo, waiting on slow lines.
   const wait = saved ? setTimeout(showSaved, FRESH_WAIT_MS) : undefined;

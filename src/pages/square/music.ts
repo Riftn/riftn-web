@@ -1,10 +1,27 @@
 import { BEAT } from './beat';
+import { carols, type Bar } from './carols';
+import { festive } from './season';
 
 /** Four beats to a bar, four bars to every part of the show. */
 const BAR = BEAT * 4, BARS = 20;
 /** The chords, a bar each, as steps from the A below middle C: a deep note, and four above it. */
 const CHORDS = [[-24, 0, 3, 7, 10], [-28, -4, 0, 3, 7], [-21, -5, 3, 7, 10], [-26, -2, 2, 5, 10]], HOME = [-21, -5, 3, 7, 14];
 const pitch = (step: number) => 220 * 2 ** (step / 12);
+
+/**
+ * Which bars to start now, each of them once, a moment before it sounds. Asked
+ * on every frame. It starts anew after a jump: another show, or a page that slept.
+ */
+export function bars() {
+  const AHEAD = 0.35; let next = -1;
+  return (into: number | null) => {
+    if (into === null) { const over = next >= 0; next = -1; return { fresh: false, over, list: [] }; }
+    const fresh = next < 0 || into > (next + 1) * BAR || into < (next - 1) * BAR - AHEAD - 0.1, list: number[] = [];
+    if (fresh) next = into < 0.5 ? 0 : Math.ceil(into / BAR);
+    while (next < BARS && next * BAR < into + AHEAD) list.push(next++);
+    return { fresh, over: false, list };
+  };
+}
 
 /**
  * The tune the light show moves to, played on the spot like every other sound of
@@ -19,9 +36,9 @@ export function music(air: BaseAudioContext, out: AudioNode, room: AudioNode, hi
   const aside = (side: number, to: AudioNode) => { const node = air.createStereoPanner(); node.pan.value = side; node.connect(to); return node; };
 
   /** Strings: many slightly out of tune, that open up slowly. */
-  const strings = (chord: number[], at: number, loud: number, bright: number) => {
-    const shape = fade(at, 0.5, loud, BAR - 0.1, 1.1), dull = air.createBiquadFilter(); dull.type = 'lowpass'; dull.Q.value = 0.4; dull.frequency.setValueAtTime(bright * 0.6, at); dull.frequency.linearRampToValueAtTime(bright, at + BAR * 0.7); dull.connect(shape).connect(all);
-    chord.slice(1).forEach((step, i) => { for (const off of [-9, 8]) tone('sawtooth', step, at, BAR + 1.2, aside((i % 2 ? 0.5 : -0.5) * Math.sign(off), dull), off + i); });
+  const strings = (chord: number[], at: number, loud: number, bright: number, long = BAR) => {
+    const shape = fade(at, long * 0.22, loud, long - 0.1, long * 0.5), dull = air.createBiquadFilter(); dull.type = 'lowpass'; dull.Q.value = 0.4; dull.frequency.setValueAtTime(bright * 0.6, at); dull.frequency.linearRampToValueAtTime(bright, at + long * 0.7); dull.connect(shape).connect(all);
+    chord.slice(1).forEach((step, i) => { for (const off of [-9, 8]) tone('sawtooth', step, at, long * 1.5 + 0.1, aside((i % 2 ? 0.5 : -0.5) * Math.sign(off), dull), off + i); });
   };
   const deep = (step: number, at: number, long: number, loud: number) => { const shape = fade(at, 0.02, loud, long * 0.5, long * 0.6); const low = air.createGain(); low.gain.value = 0.45; low.connect(shape); shape.connect(all); tone('sine', step, at, long * 1.3, low); tone('triangle', step + 12, at, long * 1.3, shape, 3); };
   const pluck = (step: number, at: number, loud: number, side: number) => { const shape = fade(at, 0.005, loud, 0.01, 0.42); shape.connect(aside(side, sent)); tone('triangle', step, at, 0.5, shape); tone('sine', step + 12, at, 0.5, shape); };
@@ -47,14 +64,34 @@ export function music(air: BaseAudioContext, out: AudioNode, room: AudioNode, hi
     if (part === 4 && !last) { [0, 1, 2, 3].forEach(i => bell(up[i] + 12, when(i), 0.08, i % 2 ? 0.4 : -0.4)); if (n < BARS - 2) drum(at, 0.28); else for (let i = 0; i < 16; i++) brush(when(i / 4), 0.012 + i * 0.005, 0); }
     if (last) { drum(at, 0.42); [3, 7, 14, 19].forEach((step, i) => bell(step + 12, at + i * 0.09, 0.11, i * 0.4 - 0.6)); deep(-21, at, BAR * 1.3, 0.08); }
   };
-  let next = -1;
+  /** A handful of little bells on a strap, shaken once. */
+  const jingle = (at: number, loud: number) => { brush(at, loud * 0.5, 0.25); for (const [step, side] of [[53.2, 0.3], [56.1, -0.2], [59.7, 0.1]]) { const shape = fade(at, 0.002, loud * 0.16, 0.004, 0.13); shape.connect(aside(side, all)); tone('sine', step, at, 0.16, shape); } };
+  /** One bar of a carol. What comes before its first bar is its last line, as a music box would play it. */
+  const sung = (tune: Bar[], n: number, at: number) => {
+    const first = BARS - tune.length, before = n < first, { notes, chords } = tune[before ? tune.length - first + n : n - first], part = Math.floor(n / 4), last = n === BARS - 1, when = (beats: number) => at + beats * BEAT;
+    if (before) { for (const { step, at: beat, long } of notes) bell(step + 12, when(beat), 0.07 + 0.012 * long, beat % 2 ? 0.25 : -0.25); if (n) [0, 1, 2, 3].forEach(i => jingle(when(i), 0.02 + n * 0.012)); if (n === first - 1) { deep(chords[1][0] + 12, when(2), BEAT * 1.8, 0.05); for (let i = 0; i < 8; i++) brush(when(2 + i / 4), 0.01 + i * 0.012, 0); } return; }
+    chords.forEach((chord, half) => {
+      if (half && last) return;
+      const long = BEAT * (last ? 4 : 2), up = chord.slice(1); strings(chord, when(half * 2), [0.03, 0.034, 0.04, 0.046, 0.06][part], [900, 1100, 1300, 1500, 2200][part], long);
+      deep(chord[0], when(half * 2), BEAT * 1.1, 0.085); deep(chord[0] + 7, when(half * 2 + 1), BEAT * 0.8, 0.05);
+      if (!last) for (let i = 0; i < 4; i++) pluck(up[(i * 2 + half) % up.length] + (part > 2 && i % 2 ? 12 : 0), when(half * 2 + i / 2), part === 2 ? 0.05 : 0.035, i % 2 ? 0.55 : -0.55);
+    });
+    for (const { step, at: beat, long } of notes) {
+      const now = when(beat), ends = last && beat + long >= 4; pluck(step, now, 0.15, -0.1); bell(step + 12, now, 0.05 + 0.02 * Math.min(2, long), 0.15);
+      // Brass joins for the second half, and an octave more at the end.
+      if (part > 1) { const shape = fade(now, 0.03, part > 3 ? 0.045 : 0.03, long * BEAT * 0.8, ends ? 1.6 : 0.12), dull = air.createBiquadFilter(); dull.type = 'lowpass'; dull.frequency.setValueAtTime(700, now); dull.frequency.linearRampToValueAtTime(2300, now + 0.08); dull.connect(shape).connect(all); for (const off of part > 3 ? [0, 12] : [0]) for (const by of [-6, 6]) tone('sawtooth', step + off - 12, now, long * BEAT + (ends ? 1.7 : 0.15), dull, by); }
+      if (ends) { drum(now, 0.42); chords[1].slice(1).forEach((up, i) => bell(up + 24, now + i * 0.08, 0.09, i * 0.4 - 0.5)); }
+    }
+    if (!last) for (let i = 0; i < 8; i++) { jingle(when(i / 2), i % 2 ? 0.03 : 0.055); if (part !== 2 && i % 4 === 0) drum(when(i / 2), 0.2); if (part !== 2 && i % 4 === 2) brush(when(i / 2), 0.06, -0.2); }
+  };
+  const due = bars(); let carol: Bar[] | null = null;
   return {
-    /** Called over and over. into: seconds into the show, or null when there is none to hear. */
-    play(into: number | null) {
-      const now = air.currentTime;
-      if (into === null) { if (next >= 0) { next = -1; all.gain.setTargetAtTime(0, now, 0.4); } return; }
-      if (next < 0 || into > (next + 1) * BAR || into < (next - 1) * BAR) { next = into < 0.5 ? 0 : Math.ceil(into / BAR); all.gain.cancelScheduledValues(now); all.gain.setTargetAtTime(1, now, 0.05); }
-      while (next < BARS && next * BAR < into + 0.35) { bar(next, Math.max(now, now + next * BAR - into)); next++; }
+    /** Called over and over. into: seconds into the show, or null when there is none to hear. show: which one it is, as each has another carol. */
+    play(into: number | null, show = 0) {
+      const now = air.currentTime, { fresh, over, list } = due(into);
+      if (over) all.gain.setTargetAtTime(0, now, 0.4);
+      if (fresh) { carol = festive ? carols[show % carols.length] : null; all.gain.cancelScheduledValues(now); all.gain.setTargetAtTime(1, now, 0.05); }
+      for (const n of list) { const at = Math.max(now, now + n * BAR - into!); if (carol) sung(carol, n, at); else bar(n, at); }
     },
   };
 }

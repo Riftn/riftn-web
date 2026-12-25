@@ -237,7 +237,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
       if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
-      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, pace: stage < 0 ? people.people.get(me)?.speed ?? 0 : 0 }, dt, Date.now()); sound.show(place.show.into);
+      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, pace: stage < 0 ? people.people.get(me)?.speed ?? 0 : 0 }, dt, Date.now()); sound.show(place.show.into, place.show.which);
     }
     const { index, away } = nearest(spot.x, spot.z, corners);
     report.near(index, away);

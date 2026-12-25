@@ -666,6 +666,13 @@
                   });
                 }).then(fetchFirstFeed).catch(function () { return null; })
               : fetchFirstFeed();
+            // The boosted post stands on top of these, so the first cards wait
+            // for this answer too (src/boot/first-posts.ts).
+            if (document.documentElement.dataset.homeIntro === "off" && !/^(immersive|scroller)$/.test(document.documentElement.dataset.theme)) {
+              window.__DEHUB_SLOTS__ = fetch("https://api.dehub.io/api/superpowers/slots", { headers: h })
+                .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+              window.__DEHUB_SLOTS__.catch(function () {});
+            }
 
             // First poster: on phones the first feed card's <video poster> is
             // the LCP, and the app only names it after the entry bundle has

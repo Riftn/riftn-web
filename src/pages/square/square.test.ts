@@ -1,14 +1,17 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { raise } from './phones';
 import { describe, expect, it, vi } from 'vitest';
+import { carols } from './carols';
 import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
-import type { Lights } from './light';
+import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
 import { looks, pace, type Way } from './pace';
 import { overheads } from './tags';
 import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
+import { bars } from './music';
+import { snowmen } from './snowmen';
 import { speaking } from './voice';
 import { far, near } from './wire';
 
@@ -116,6 +119,33 @@ describe('the light show', () => {
   });
 });
 
+describe('the tune of the light show', () => {
+  const asked = (due: ReturnType<typeof bars>, from: number, to: number, step = 1 / 60) => { const got: number[] = []; for (let into = from; into < to; into += step) got.push(...due(into).list); return got; };
+  it('starts every bar once, however often it is asked', () => {
+    const all = Array.from({ length: 20 }, (_, n) => n), due = bars();
+    expect(asked(due, 0.01, 46.9)).toEqual(all);
+    // The next show, with nothing or a pause in between, and a slow page.
+    expect(asked(due, 0.02, 46.9, 1 / 7)).toEqual(all); expect(due(null).over).toBe(true); expect(due(null).over).toBe(false);
+    expect(asked(due, 0, 46.9, 1 / 144)).toEqual(all);
+  });
+  it('joins in with the next bar', () => { expect(asked(bars(), 10, 14)).toEqual([5, 6]); const due = bars(); asked(due, 0, 5); expect(asked(due, 30, 32)).toEqual([14]); });
+});
+
+describe('the carols of the light show', () => {
+  it('are whole bars of four beats that fit in the show, with chords the tune agrees with', () => {
+    for (const carol of carols) {
+      expect(carol.length).toBeLessThanOrEqual(20);
+      for (const { notes, chords } of carol) {
+        const { at, long } = notes.at(-1)!; expect(at + long).toBe(4); expect(chords).toHaveLength(2);
+        for (const { step } of notes) { expect(step).toBeGreaterThanOrEqual(3); expect(step).toBeLessThanOrEqual(20); }
+        for (const [deep, ...high] of chords) { expect(deep).toBeGreaterThanOrEqual(-24); expect(deep).toBeLessThan(-12); expect(high.length).toBeGreaterThan(2); }
+      }
+      // It comes home: the last note is the one the last chord is built on.
+      const { notes, chords } = carol.at(-1)!; expect((notes.at(-1)!.step - chords[1][0]) % 12).toBe(0);
+    }
+  });
+});
+
 describe('names over people', () => {
   it('follow them about, say what was just said, and leave with them', () => {
     const over = document.createElement('div'), words = new Map([[1, 'Hello there']]), label = overheads(n => ['', 'Ava', 'Noor'][n], n => words.get(n) ?? '');
@@ -163,6 +193,14 @@ describe('the snow', () => {
     const line = new DataView(new ArrayBuffer(20)); [-2, 5, -40, 2, 5, -40].forEach((v, i) => line.setInt16(i * 2, v * 400, true)); line.setInt8(13, 127); for (let i = 14; i < 20; i++) line.setUint8(i, 200);
     const shape = drifts(line.buffer), at = shape.attributes.position, xs = Array.from({ length: at.count }, (_, i) => at.getX(i) * 65.534), zs = Array.from({ length: at.count }, (_, i) => at.getZ(i) * 65.534 - 15);
     expect(Math.min(...xs)).toBeCloseTo(-2); expect(Math.max(...xs)).toBeCloseTo(2); expect(Math.max(...zs)).toBeLessThan(-39.85); expect(Math.min(...zs)).toBeGreaterThan(-40.5);
+  });
+});
+
+describe('the snowmen', () => {
+  it('stand on the lawn beside the benches, clear of lamps and trees, and weigh next to nothing', () => {
+    const benches = [[0.752, 17.244, 3.162], [15.091, 14.542, 3.554], [27.132, 7.344, 3.947], [35.042, -3.257, 4.34]], post = [17.9, 13.5], { attributes: { position } } = snowmen(lights([], corners), benches, [post], false).geometry;
+    expect(position.count).toBeGreaterThan(3000); expect(position.count).toBeLessThan(12000);
+    for (let i = 0; i < position.count; i += 7) { const x = position.getX(i), z = position.getZ(i); if (position.getY(i) < 1) expect(Math.hypot(x / ground.rx, (z - ground.z) / ground.rz)).toBeGreaterThan(1); expect(Math.hypot(x - post[0], z - post[1])).toBeGreaterThan(1.3); expect(position.getY(i)).toBeLessThan(2.6); }
   });
 });
 

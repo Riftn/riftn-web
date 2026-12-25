@@ -1642,8 +1642,17 @@ function BuildBoard() {
               placeholder={searchLabel}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="block rounded-xl py-0 pl-10 text-white"
+              onKeyDown={(e) => { if (e.key === 'Escape') setSearchInput(''); }}
+              className={cn('block rounded-xl py-0 pl-10 text-white', searchInput && 'pr-10')}
             />
+            {searchInput && (
+              <button type="button" aria-label={t('sidebar.clearSearch')}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={(e) => { setSearchInput(''); e.currentTarget.parentElement?.querySelector('input')?.focus(); }}
+                className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-muted-foreground">
+                <X aria-hidden="true" className="h-4 w-4" />
+              </button>
+            )}
           </div>
           </PageSearch>
           {wallet && (

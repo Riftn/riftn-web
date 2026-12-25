@@ -13,23 +13,35 @@ export const YARN = `vec3 yarn(float n) { return n < .2 ? vec3(.035, .037, .045)
  * skin that is, the picture of their clothes knows, and which part of the body, the bones.
  */
 export const knitted = {
-  /** Goes with every corner: how much of it lies below the neck, how much is leg and how much is hand, and the three colours. */
-  corner: (joints: number) => `
-    varying vec3 vKnit, vRest; flat varying vec3 vShirt, vTights; flat varying vec4 vGloves;
-    ${YARN}
+  /** Goes with every corner: how much of it lies below the neck, how much is leg and how much is hand, where on the ribs it is, and what picks the three colours. */
+  corner: `
+    varying vec4 vKnit; flat varying vec3 vYarn;
     void knitted(vec3 dye, vec3 legs) {
-      vec3 on = vec3(0.); for (int i = 0; i < ${joints}; i++) { int bone = int(joint[i] + .5) - ${NECK + 2}, limb = bone % ${SIDE}; on += weight[i] * vec3(bone == -1 || bone == -2 ? 0. : 1., bone >= 0 && limb >= ${THIGH} ? 1. : 0., bone >= 0 && limb >= ${HAND} && limb < ${THIGH} ? 1. : 0.); }
-      vKnit = on; vRest = spot.xyz * tall; vec3 seed = fract(sin(dot(dye, vec3(12.99, 78.23, 39.42)) + legs.r * 7.1 + vec3(0., 2.3, 5.9)) * 4375.85);
-      vShirt = yarn(seed.x); vTights = yarn(seed.y * .5); vGloves = vec4(yarn(seed.z), step(fract(seed.z * 9.7), .8));
+      vec3 on = vec3(0.); for (int i = 0; i < 4; i++) { int bone = int(joint[i] + .5) - ${NECK + 2}, limb = bone % ${SIDE}; on += weight[i] * vec3(bone == -1 || bone == -2 ? 0. : 1., bone >= 0 && limb >= ${THIGH} ? 1. : 0., bone >= 0 && limb >= ${HAND} && limb < ${THIGH} ? 1. : 0.); }
+      vKnit = vec4(on, (on.y > .5 ? spot.x : spot.y + spot.z) * tall); vYarn = fract(sin(dot(dye, vec3(12.99, 78.23, 39.42)) + legs.r * 7.1 + vec3(0., 2.3, 5.9)) * 4375.85);
     }`,
   dot: `
-    varying vec3 vKnit, vRest; flat varying vec3 vShirt, vTights; flat varying vec4 vGloves;
+    varying vec4 vKnit; flat varying vec3 vYarn;
+    ${YARN}
     /** The colour of the wool there, and how much of the skin it hides. */
     vec4 knitted(vec3 skin, float bare, float near) {
-      float leg = step(.5, vKnit.y), hand = smoothstep(.45, .55, vKnit.z); vec3 yarn = mix(mix(vShirt, vTights, leg), vGloves.rgb, hand * vGloves.a);
-      float rib = sin((leg > .5 ? vRest.x : vRest.y + vRest.z) * 900.) * near;
-      return vec4(yarn * (.72 + .7 * dot(skin, vec3(.3, .6, .1))) * (1. + .16 * rib), smoothstep(.25, .6, bare) * smoothstep(.35, .65, vKnit.x) * (1. - hand * (1. - vGloves.a)));
+      float gloves = step(fract(vYarn.z * 9.7), .8); bool hand = vKnit.z > .5; vec3 wool = yarn(hand && gloves > .5 ? vYarn.z : vKnit.y > .5 ? vYarn.y * .5 : vYarn.x);
+      return vec4(wool * (.72 + .7 * dot(skin, vec3(.3, .6, .1))) * (1. + .16 * sin(vKnit.w * 900.) * near), smoothstep(.25, .6, bare) * smoothstep(.35, .65, vKnit.x) * (1. - smoothstep(.45, .55, vKnit.z) * (1. - gloves)));
     }`,
+  /** The same for people further off, who are a few dozen dots high: each corner goes with one bone and has one colour. Worked out in full it took three times as long as all the rest of them. */
+  far: {
+    corner: `
+    varying vec4 vWool;
+    ${YARN}
+    void knitted(vec3 dye, vec3 legs) {
+      int bone = int(joint.x + .5) - ${NECK + 2}, limb = bone % ${SIDE}; bool leg = bone >= 0 && limb >= ${THIGH}, hand = bone >= 0 && limb >= ${HAND} && !leg;
+      float seed = fract(sin(dot(dye, vec3(12.99, 78.23, 39.42)) + legs.r * 7.1 + (hand ? 5.9 : leg ? 2.3 : 0.)) * 4375.85);
+      vWool = vec4(yarn(leg ? seed * .5 : seed), bone == -1 || bone == -2 || hand && fract(seed * 9.7) > .8 ? 0. : 1.);
+    }`,
+    dot: `
+    varying vec4 vWool;
+    vec4 knitted(vec3 skin, float bare) { return vec4(vWool.rgb * (.72 + .7 * dot(skin, vec3(.3, .6, .1))), smoothstep(.25, .6, bare) * smoothstep(.35, .65, vWool.a)); }`,
+  },
 };
 
 /** The middle of the neck of a woman and a man before they move, and their mouth. */
@@ -37,9 +49,9 @@ const necks = [new T.Vector3(0, 1.437, -0.028), new T.Vector3(0, 1.497, -0.012)]
 
 /** Wound twice round the neck, with both ends down the front. */
 function scarf() {
-  const loop = (r: number, tube: number, y: number, lean: number) => new T.TorusGeometry(r, tube, 8, 26).rotateX(Math.PI / 2).scale(1, 1.25, 1.12).rotateX(lean).translate(0, y, 0.004);
+  const loop = (r: number, tube: number, y: number, lean: number) => new T.TorusGeometry(r, tube, 6, 18).rotateX(Math.PI / 2).scale(1, 1.25, 1.12).rotateX(lean).translate(0, y, 0.004);
   const end = (x: number, long: number, turn: number) => {
-    const strip = new T.BoxGeometry(0.078, long, 0.02, 2, 6, 1).translate(0, -long / 2, 0), at = strip.attributes.position;
+    const strip = new T.BoxGeometry(0.078, long, 0.02, 1, 4, 1).translate(0, -long / 2, 0), at = strip.attributes.position;
     // It lies on the chest and hangs straight from there.
     for (let i = 0; i < at.count; i++) { const down = -at.getY(i) / long; at.setZ(i, at.getZ(i) + 0.112 + 0.05 * Math.sin(Math.min(1, down * 1.5) * 1.57)); at.setX(i, at.getX(i) * (1 + 0.25 * down)); }
     return strip.rotateZ(turn).translate(x, -0.03, 0);
@@ -99,7 +111,7 @@ export function wraps(scene: T.Scene, shared: Record<string, T.IUniform>, most: 
   return {
     clear() { count[0] = count[1] = 0; },
     /** far: how many metres away, for the eye. */
-    show(row: number, far: number) { if (row * 0.618 % 1 < 0.64 && far < 30 && count[0] < most) held[0].setXY(count[0]++, row, Math.min(1, (30 - far) / 4)); if (far < 15 && count[1] < most) held[1].setXY(count[1]++, row, Math.min(1, (15 - far) / 5)); },
+    show(row: number, far: number) { if (row * 0.618 % 1 < 0.64 && far < 24 && count[0] < most) held[0].setXY(count[0]++, row, Math.min(1, (24 - far) / 4)); if (far < 15 && count[1] < most) held[1].setXY(count[1]++, row, Math.min(1, (15 - far) / 5)); },
     done() { all.forEach((mesh, i) => { const shape = mesh.geometry as T.InstancedBufferGeometry; mesh.visible = count[i] > 0; shape.instanceCount = count[i]; if (count[i]) { held[i].clearUpdateRanges(); held[i].addUpdateRange(0, count[i] * 2); held[i].needsUpdate = true; } }); },
   };
 }

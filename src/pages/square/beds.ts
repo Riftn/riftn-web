@@ -74,10 +74,10 @@ export function beds(scene: T.Scene, light: Lights, benches: number[][], { falle
       attribute vec3 way; attribute vec2 part; attribute vec4 spot; attribute vec3 tint; varying vec3 c; ${haze} ${shine}
       void main() {
         float away = distance(cameraPosition, spot.xyz), turn = spot.w * 40., s = sin(turn), k = cos(turn), size = (.8 + .5 * fract(spot.w * 9.7)) * smoothstep(${FAR}., 15., away); mat3 round_ = mat3(k, 0., -s, 0., 1., 0., s, 0., k);
-        vec3 at = round_ * position * size + spot.xyz, n = round_ * way, light = texture2D(fallen, (spot.xz - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light *= .62 + .5 * n.y; light += flash * .55 + vec3(.02, .024, .04);
+        vec3 own_ = position;${seasonal(' if (part.x >= 0. && tint.r > tint.g * 4.) own_ = mix(way * vec3(.17, .19, .17) + vec3(0., .1, 0.), position, .4);')} vec3 at = round_ * own_ * size + spot.xyz, n = round_ * way, light = texture2D(fallen, (spot.xz - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light *= .62 + .5 * n.y; light += flash * .55 + vec3(.02, .024, .04);
         for (int i = 0; i < ${many}; i++) { vec3 to = places[i].xyz - at; float d = length(to), r = d / reaches[i]; if (r < 4.5 && places[i].w > .01) light += tints[i] * places[i].w * 1.1 / (1. + r * r * 3.) * (1. - r / 4.5) * (.35 + .65 * max(dot(n, to / d), 0.)); }
         float own = fract(spot.w * 17.3 + part.y * 7.); vec3 petal = tint * mix(.42, 1.12, part.x) * (.78 + .4 * own) + vec3(.1, .07, 0.) * step(part.x, .1);${seasonal(' petal = mix(petal, vec3(.55, .61, .72), smoothstep(.45, .95, n.y) * step(.45, own));')}
-        c = hazy((part.x < 0. ? vec3(.06, .125, .035) * (-part.x - .45) : petal) * light * 1.15, at); gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
+        c = hazy((part.x < 0. ? ${seasonal('vec3(.03, .1, .045)', 'vec3(.06, .125, .035)')} * (-part.x - .45) : petal) * light * 1.15, at); gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `varying vec3 c; void main() { gl_FragColor = vec4(c, 1.);
       #include <tonemapping_fragment>

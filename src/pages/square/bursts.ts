@@ -25,12 +25,14 @@ export function bursts(scene: T.Scene, time: { value: number }, high: { value: n
     fragmentShader: `uniform sampler2D map; varying float vKind, vShow;
       void main() { vec4 c = texture2D(map, vec2((vKind + gl_PointCoord.x) / ${reactions.length}., gl_PointCoord.y)); if (c.a * vShow < .01) discard; gl_FragColor = vec4(c.rgb * 1.25, c.a * vShow); }`,
   }));
-  points.frustumCulled = false; points.renderOrder = 10; scene.add(points);
-  let next = 0;
+  points.frustumCulled = false; points.renderOrder = 10; points.visible = false; scene.add(points);
+  let next = 0, last = -99;
   return {
     send(x: number, z: number, emote: number) {
       for (let i = 0; i < EACH; i++) { start.setXYZW(next, x, 1.95, z, time.value + i * 0.13); kind.setXY(next, emote - 1, Math.random()); next = (next + 1) % MOST; }
-      start.needsUpdate = kind.needsUpdate = true;
+      last = time.value; start.needsUpdate = kind.needsUpdate = true;
     },
+    /** Nothing is drawn while nobody reacts. */
+    step() { points.visible = time.value - last < 2.6 + EACH * 0.13; },
   };
 }
