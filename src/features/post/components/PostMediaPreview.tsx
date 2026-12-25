@@ -954,6 +954,7 @@ export function PostMediaPreview({
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); chooseReplacementImage(index); }}
+                                data-keep-dark
                                 className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-all duration-300 hover:scale-105
                                   bg-black/60 backdrop-blur-xl border border-white/20
                                   hover:bg-black/70 hover:border-white/40"
@@ -970,6 +971,7 @@ export function PostMediaPreview({
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); if (onReplaceImage && m.file.type !== 'image/gif') setStudio({ index, tab: 'crop' }); else setFilterEditorIndex(index); }}
+                            data-keep-dark={m.studioEdits || m.filterSettings || hasCropApplied(m.cropSettings) ? undefined : ''}
                             className={cn("flex h-8 items-center justify-center gap-1 rounded-[10px] px-2 text-xs font-semibold backdrop-blur-xl border border-white/20 transition-colors",
                               m.studioEdits || m.filterSettings || hasCropApplied(m.cropSettings) ? "bg-white text-black hover:bg-white/90" : "bg-black/70 text-white hover:bg-black/80")}
                               aria-label={_copy("post.media.editPhoto", { defaultValue: "Edit photo {{value1}}", value1: index + 1 })}
@@ -1058,6 +1060,7 @@ export function PostMediaPreview({
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); setShowAudioOptions(index); }}
+                                data-keep-dark
                                 className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-all duration-300 hover:scale-105
                                   bg-black/60 backdrop-blur-xl border border-white/20
                                   hover:bg-black/70 hover:border-white/40"
@@ -1073,6 +1076,7 @@ export function PostMediaPreview({
                       {/* Remove button */}
                       <button
                         onClick={() => onRemove(index)}
+                        data-keep-dark
                         className="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-black rounded-xl transition-colors"
                       >
                         <X className="w-4 h-4 text-white" />
@@ -1111,6 +1115,7 @@ export function PostMediaPreview({
                         
                         <button
                           onClick={() => onRemove(index)}
+                          data-keep-dark
                           className="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-black rounded-xl transition-colors"
                         >
                           <X className="w-4 h-4 text-white" />
@@ -1132,6 +1137,7 @@ export function PostMediaPreview({
                           <button
                             type="button"
                             onClick={() => onRemoveThumbnail(index)}
+                            data-keep-dark
                             className="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-black rounded-xl transition-colors"
                           >
                             <X className="w-3 h-3 text-white" />

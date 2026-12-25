@@ -39,6 +39,8 @@ import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLink
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
 import { useTranslation as useTextTranslation } from '../TranslatableText';
 import { useTranslateUp } from '@/hooks/use-translate-up';
+import { useImageTranslation } from '@/hooks/use-image-translation';
+import { ImageTranslationSheet } from '../cards/ImageTranslationSheet';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
@@ -341,6 +343,8 @@ export const ChatMessage = memo(function ChatMessage({
   const navigate = useStableNavigate();
   const queryClient = useQueryClient();
   const [viewingImage, setViewingImage] = useState<string | null>(null);
+  const [photoTranslationOpen, setPhotoTranslationOpen] = useState(false);
+  const { isLoading: isPhotoTranslating, error: photoTranslateError, result: photoTranslation, translateImage, clearResult: clearPhotoTranslation } = useImageTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [editCaret, setEditCaret] = useState<number | null>(null);
 
@@ -475,6 +479,12 @@ export const ChatMessage = memo(function ChatMessage({
   const mediaUrl = (message.type === 'image' || message.type === 'gif') ? copyableMediaUrl(message.imageUrl) : null;
   const saveGif = saveGifAction(message.type === 'gif' ? mediaUrl : null);
   const copyMediaNow = mediaUrl ? () => copyMediaWithToast(mediaUrl, message.type === 'gif' ? 'gif' : 'image', _copy) : null;
+  // Reads the words in a photo and translates them, the same as on posts.
+  const photoUrl = message.type === 'image' ? mediaUrl : null;
+  const translatePhoto = photoUrl ? () => {
+    setPhotoTranslationOpen(true);
+    void translateImage(photoUrl);
+  } : null;
   if (onCopyLink) holdActions.push({ key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), onSelect: () => onCopyLink(message) });
   if (onForward) holdActions.push({ key: 'forward', icon: menuIcons.forward, label: _copy('messages.forward', { defaultValue: 'Forward' }), onSelect: () => onForward(message) });
   if (onSelect) holdActions.push({ key: 'select', icon: menuIcons.select, label: _copy('msgSelect.select', { defaultValue: 'Select' }), onSelect: () => onSelect(message) });
@@ -484,6 +494,7 @@ export const ChatMessage = memo(function ChatMessage({
       ? { key: 'original', icon: <Languages />, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: handleShowOriginal }
       : { key: 'translate', icon: <Languages />, label: _copy('chatHold.translate', { defaultValue: 'Translate' }), onSelect: translateUp },
   );
+  if (translatePhoto) holdActions.push({ key: 'translate-image', icon: menuIcons.translate, label: _copy('postOptions.translateImage', { defaultValue: 'Translate Image' }), onSelect: translatePhoto });
   if (saveGif) holdActions.push(saveGif);
   if (copyMediaNow) holdActions.push({ key: 'copy-media', icon: <Images />, label: _copy('chatHold.copyMedia', { defaultValue: 'Copy media' }), onSelect: copyMediaNow });
   if (canEdit) holdActions.push({ key: 'edit', icon: <Pencil />, label: _copy('copy.464c4ffd019e', { defaultValue: 'Edit' }), onSelect: () => startEditing() });
@@ -521,6 +532,7 @@ export const ChatMessage = memo(function ChatMessage({
       ? { key: 'original', icon: menuIcons.translate, label: _copy('chatHold.showOriginal', { defaultValue: 'Original' }), onSelect: handleShowOriginal }
       : { key: 'translate', icon: menuIcons.translate, label: _copy('chatHold.translate', { defaultValue: 'Translate' }), onSelect: translateUp, hint: 'T' },
   );
+  if (translatePhoto) menuActions.push({ key: 'translate-image', icon: menuIcons.translate, label: _copy('postOptions.translateImage', { defaultValue: 'Translate Image' }), onSelect: translatePhoto });
   if (onSeeMessages) menuActions.push({ key: 'their-messages', icon: menuIcons.search, label: _copy('chatSearch.theirMessages', { defaultValue: 'Their messages' }), onSelect: () => onSeeMessages(message) });
   if (isMine) menuActions.push({ key: 'bubble-color', icon: menuIcons.bubble, label: _copy('chatBubble.title', { defaultValue: 'Bubble colour' }), onSelect: () => openBubblePicker(PUBLIC_CHAT_BUBBLE_ID) });
   if ((canDelete || showActions) && onDelete) menuActions.push({ key: 'delete', divided: true, destructive: true, icon: menuIcons.delete, label: _copy('copy.e2d0a54968ea', { defaultValue: 'Delete' }), onSelect: () => onDelete(message.id) });
@@ -749,6 +761,15 @@ export const ChatMessage = memo(function ChatMessage({
               onClose={() => setViewingImage(null)}
               downloadable
             />
+            {photoTranslationOpen && (
+              <ImageTranslationSheet
+                isOpen
+                onClose={() => { setPhotoTranslationOpen(false); clearPhotoTranslation(); }}
+                isLoading={isPhotoTranslating}
+                error={photoTranslateError}
+                result={photoTranslation}
+              />
+            )}
             {message.content && (
               <p className="text-zinc-300 text-sm mt-1 whitespace-pre-wrap">
                 {renderTextWithLinks(isTranslated ? translatedText : message.content)}
