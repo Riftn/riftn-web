@@ -5,11 +5,15 @@ import { dockRetainedPost, registerRetainedPost, type RetainedPostEntry } from '
 
 let intersect: IntersectionObserverCallback;
 let arrive: IntersectionObserverCallback;
+/** The long reach phones get once the first screen is up. */
+let runway: IntersectionObserverCallback | undefined;
 let resize: ResizeObserverCallback;
 beforeEach(() => {
+  runway = undefined;
   vi.stubGlobal('IntersectionObserver', class {
     constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-      if (options?.rootMargin) intersect = callback; else arrive = callback;
+      if (options?.rootMargin?.includes('5000px')) runway = callback;
+      else if (options?.rootMargin) intersect = callback; else arrive = callback;
     }
     observe() {} unobserve() {} disconnect() {}
   });
@@ -20,7 +24,11 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 function visibility(element: Element, visible: boolean, height = 520) {
-  act(() => intersect([{ target: element, isIntersecting: visible, boundingClientRect: { height } } as IntersectionObserverEntry], {} as IntersectionObserver));
+  const entry = { target: element, isIntersecting: visible, boundingClientRect: { height } } as IntersectionObserverEntry;
+  act(() => {
+    intersect([entry], {} as IntersectionObserver);
+    if (!visible) runway?.([entry], {} as IntersectionObserver);
+  });
 }
 
 describe('windowed feed cards', () => {
@@ -161,8 +169,88 @@ describe('while the feed is moving', () => {
     expect([drawn(0), drawn(1), drawn(2)]).toEqual(['false', 'false', 'false']);
     act(() => { vi.advanceTimersByTime(17); });
     expect([drawn(0), drawn(1), drawn(2)]).toEqual(['false', 'false', 'true']);
+    // The next starts only once the last is on the page.
     act(() => { vi.advanceTimersByTime(60); });
+    expect([drawn(0), drawn(1), drawn(2)]).toEqual(['false', 'true', 'true']);
+    act(() => { vi.advanceTimersByTime(17); });
     expect([drawn(0), drawn(1), drawn(2)]).toEqual(['true', 'true', 'true']);
+  });
+
+  describe('and then rests', () => {
+    let gaps: IdleRequestCallback[];
+    /** The page is idle for a moment, with this many ms to spare. */
+    const idle = (left = 40) => act(() => { gaps.splice(0).forEach(run => run({ didTimeout: false, timeRemaining: () => left })); });
+    const empty = (count: number) => render(<>{Array.from({ length: count }, (_, i) =>
+      <WindowedFeedItem key={i} estimatedHeight={520} data-testid={`slot${i}`}><span>Card {i}</span></WindowedFeedItem>)}</>);
+    const at = (i: number, top: number, isIntersecting = true) => ({ target: screen.getByTestId(`slot${i}`), isIntersecting, boundingClientRect: { top, bottom: top + 520, height: 520 } }) as unknown as IntersectionObserverEntry;
+    const reach = (...entries: IntersectionObserverEntry[]) => act(() => runway!(entries, {} as IntersectionObserver));
+    const swipe = () => act(() => { window.dispatchEvent(new Event('scroll')); });
+    const touch = (type: 'touchstart' | 'touchend') => act(() => { window.dispatchEvent(Object.assign(new Event(type), { touches: type === 'touchstart' ? [{}] : [] })); });
+    const settle = () => act(() => { vi.advanceTimersByTime(600); });
+    beforeEach(() => {
+      gaps = [];
+      vi.stubGlobal('requestIdleCallback', (run: IdleRequestCallback) => gaps.push(run));
+    });
+
+    it('draws posts far ahead one per idle moment, the nearest first', () => {
+      empty(3);
+      swipe();
+      reach(at(2, 4200), at(1, 3600), at(0, 3000));
+      idle();
+      expect([drawn(0), drawn(1), drawn(2)]).toEqual(['true', 'false', 'false']);
+      idle(1); // No room left in this gap.
+      expect(drawn(1)).toBe('false');
+      idle();
+      expect([drawn(0), drawn(1), drawn(2)]).toEqual(['true', 'true', 'false']);
+      // Not under a moving finger; the glide after it is fine.
+      touch('touchstart');
+      idle();
+      expect(drawn(2)).toBe('false');
+      touch('touchend');
+      settle();
+      idle();
+      expect(drawn(2)).toBe('true');
+    });
+
+    it('draws what the scroll reaches next before far posts, and clears old ones last', () => {
+      empty(3);
+      swipe();
+      act(() => intersect([at(0, 900)], {} as IntersectionObserver));
+      idle();
+      expect(drawn(0)).toBe('true');
+      reach(at(0, -4000, false), at(1, 4200));
+      act(() => intersect([at(2, 1500)], {} as IntersectionObserver));
+      settle();
+      idle();
+      expect([drawn(0), drawn(1), drawn(2)]).toEqual(['true', 'false', 'true']);
+      idle();
+      expect([drawn(0), drawn(1), drawn(2)]).toEqual(['true', 'true', 'true']);
+      idle();
+      expect([drawn(0), drawn(1), drawn(2)]).toEqual(['false', 'true', 'true']);
+    });
+
+    it('lets a post go only when it is past the far reach', () => {
+      empty(1);
+      swipe();
+      act(() => intersect([at(0, 900)], {} as IntersectionObserver));
+      idle();
+      expect(drawn(0)).toBe('true');
+      act(() => intersect([at(0, 3200, false)], {} as IntersectionObserver));
+      settle();
+      idle();
+      expect(drawn(0)).toBe('true');
+      reach(at(0, 6200, false));
+      settle();
+      idle();
+      expect(drawn(0)).toBe('false');
+    });
+
+    it('keeps to the near reach on a data saver', () => {
+      vi.stubGlobal('navigator', { ...navigator, connection: { saveData: true } });
+      empty(1);
+      swipe();
+      expect(runway).toBeUndefined();
+    });
   });
 });
 

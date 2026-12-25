@@ -40,15 +40,17 @@ export default function SquarePage() {
   const [copied, setCopied] = useState(false);
   const [lost, setLost] = useState(false);
   const [quiet, setQuiet] = useState(false);
+  // How much of the square has been fetched, from nought to one. Two means it is up.
+  const [arrived, setArrived] = useState(0);
   const place = useRef<HTMLDivElement>(null), ear = useRef<HTMLVideoElement>(null), hush = useRef(quiet), away = useRef(Infinity);
 
   hush.current = quiet;
 
   const words = { free: t('square.free', 'Free corner'), host: t('square.stepUp', 'Step up and host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
   const build = useCallback(async (corners: Corner[]): Promise<Walk> => {
-    const { walkIn } = await import('./walk');
-    return walkIn(place.current!, {
-      corners, words,
+    const { walkIn, loadSquare } = await import('./walk');
+    const made = await walkIn(place.current!, {
+      corners, words, load: loadSquare(setArrived),
       report: {
         near: (corner, distance) => {
           away.current = distance;
@@ -58,6 +60,8 @@ export default function SquarePage() {
         tags: setTags, failed: () => setLost(true), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
       },
     });
+    setArrived(2);
+    return made;
     // The signs are painted once, in the language the page opened in.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -66,6 +70,12 @@ export default function SquarePage() {
   const now = useQuery({ queryKey: ['square-now'], enabled: !inside, refetchInterval: 20_000, queryFn: async (): Promise<Now> => (await fetch(`${API_ORIGIN}/api/square`)).json() });
   const hall = near.corner >= 0 ? halls[near.corner] : null, broken = lost || square.failed;
 
+  // Someone reading the door for a moment is probably coming in, so the square starts loading behind it.
+  useEffect(() => {
+    if (inside || kids || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    const timer = setTimeout(() => void import('./walk').then(({ loadSquare }) => loadSquare()).catch(() => undefined), 1200);
+    return () => clearTimeout(timer);
+  }, [inside, kids]);
   // Everyone's giants, as stills, wherever you stand.
   useEffect(() => { halls.forEach((one, i) => { if (one?.still) void walk.current?.stages[i]?.holo.still(stillUrl(one.still)); }); }, [halls, walk]);
   // Close to a corner its host moves and speaks.
@@ -122,6 +132,7 @@ export default function SquarePage() {
       description={t('square.seoDescription', 'Walk into a live 3D square with up to 1,000 people. Step up to a corner, turn your camera on and host a town hall as a giant hologram.')}
       url="https://riftn.com/square" image="https://riftn.com/og/square.jpg" />
     <div className="square-world" ref={place} aria-hidden="true" />
+    {inside && !kids && <div className="square-door" data-up={arrived === 2 && state === 'in' || undefined} aria-hidden="true"><b><i style={{ transform: `scaleX(${Math.min(1, arrived)})` }} /></b></div>}
     <video ref={ear} playsInline autoPlay hidden />
     {!inside || kids ? <main className="square-gate">
       <button className="square-icon square-back" aria-label={t('common.back', 'Back')} onClick={leave}><Back /></button>

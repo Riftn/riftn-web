@@ -199,11 +199,10 @@ type FeedItemType =
   | { type: 'shorts'; data: ShortVideo[] }
   | { type: 'ad'; data: ServedAd };
 
-// Start the next page about three cards before the end. At 600px a fast
-// wheel/trackpad gesture could reach the document bottom before the request
-// completed, so later wheel deltas had nowhere to go; 2400px with 20-post pages
-// pulled the next page in almost as soon as the first had painted.
-const INFINITE_SCROLL_PREFETCH_MARGIN = '1500px 0px';
+// Start the next page a whole flick before the end: a hard one glides 3,000px,
+// and at 1,500px it ran into the end of the feed while the request was out. A
+// page of ten posts is about 5,500px, so the first screen alone never asks.
+const INFINITE_SCROLL_PREFETCH_MARGIN = '4200px 0px';
 // A wheel flick outruns three cards, and rows are drawn 2600px ahead on desktop.
 const DESKTOP_SCROLL_PREFETCH_MARGIN = '3200px 0px';
 

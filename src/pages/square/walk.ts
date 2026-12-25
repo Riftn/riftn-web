@@ -1,23 +1,40 @@
 import * as T from 'three';
 import { crowd, loadCrowd } from './crowd';
 import { heading, nearest, settle } from './ground';
-import { world, type Quality } from './world';
+import { loadWorld, world, type Quality } from './world';
 import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
 type Report = { near: (corner: number, away: number) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
 export type Tag = { n: number; x: number; y: number; size: number };
 type Words = Parameters<typeof world>[4];
+const touch = () => matchMedia('(pointer: coarse)').matches;
+type Files = [Awaited<ReturnType<typeof loadWorld>>, Awaited<ReturnType<typeof loadCrowd>>];
+let files: Promise<Files> | null = null, tell: (share: number) => void = () => {}, share = 0;
+/** Fetches the square once, ahead of time if there is a chance to. told hears how much has arrived. Phones get the smaller pictures. */
+export function loadSquare(told = tell) {
+  tell = told;
+  if (files) tell(share);
+  else {
+    const small = touch() || innerWidth < 900; let got = 0, all = 0; share = 0;
+    const count = <P,>(file: Promise<P>) => { all++; return file.then(value => { tell(share = ++got / all); return value; }); };
+    files = Promise.all([loadWorld(small, count), loadCrowd(small, count)]);
+    files.catch(() => { files = null; });
+  }
+  return files;
+}
 
 /** The square on screen, and you walking about in it. */
-export async function walkIn(host: HTMLElement, { corners, words, report, load = loadCrowd() }: { corners: Corner[]; words: Words; report: Report; load?: ReturnType<typeof loadCrowd> }) {
-  const crowdData = await load, touch = matchMedia('(pointer: coarse)').matches, fine = !touch && innerWidth > 900 && (navigator.hardwareConcurrency ?? 4) > 4;
-  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
+export async function walkIn(host: HTMLElement, { corners, words, report, load = loadSquare() }: { corners: Corner[]; words: Words; report: Report; load?: ReturnType<typeof loadSquare> }) {
+  const [stuff, crowdData] = await load; files = null; // the pictures can only be handed over once
+  const finger = touch(), fine = !finger && innerWidth > 900 && (navigator.hardwareConcurrency ?? 4) > 4;
+  // The picture is smoothed where it is drawn, so the canvas itself needs no help.
+  const renderer = new T.WebGLRenderer({ antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  renderer.toneMapping = T.NoToneMapping; renderer.info.autoReset = false;
   const canvas = renderer.domElement; canvas.tabIndex = -1; host.append(canvas);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(58, 1, 0.1, 900);
-  const quality: Quality = { fine, mirror: fine ? 1024 : 384 };
-  const place = world(scene, renderer, corners, quality, words), people = crowd(scene, crowdData, place.glow, fine ? [9, 22] : [6, 15]);
-  let ratio = Math.min(devicePixelRatio, fine ? 2 : 1.75), me = 0, stage = -1, close = -1, dead = false, paused = false;
+  const quality: Quality = { fine, mirror: fine ? 0.5 : 0.34, samples: 4, bloom: fine ? 6 : 5 };
+  const place = world(scene, renderer, corners, quality, words, stuff), people = crowd(scene, renderer, crowdData, place.light, fine ? { reach: [8, 20, 44], shadows: 30 } : { reach: [5, 13, 30], shadows: 16 });
+  let ratio = Math.min(devicePixelRatio, fine ? 1.75 : 1.6), me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
 
@@ -84,7 +101,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     // The nearest name wins where two would sit on top of each other.
     const clear: Tag[] = [];
     for (const tag of tags.sort((a, b) => a.away - b.away)) {
-      if (clear.length < (touch ? 8 : 14) && clear.every(({ x, y, size }) => Math.abs(x - tag.x) > 76 * size || Math.abs(y - tag.y) > 18)) clear.push(tag);
+      if (clear.length < (finger ? 8 : 14) && clear.every(({ x, y, size }) => Math.abs(x - tag.x) > 76 * size || Math.abs(y - tag.y) > 18)) clear.push(tag);
     }
     report.tags(clear);
   };
@@ -94,18 +111,18 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true);
     people.step(clock, dt, camera, me);
-    place.tick(clock, dt, canvas.height);
-    renderer.render(scene, camera); names();
+    place.tick(clock, dt, camera, canvas.height);
+    renderer.info.reset(); place.draw(camera, clock); names();
     const { index, away } = nearest(spot.x, spot.z, corners);
     report.near(index, away);
     if (index !== close) close = index;
   };
-  /** Gives up sharpness, then reflections, before it gives up smoothness. */
+  /** Gives up sharpness, then reflections, then glow, before it gives up smoothness. */
   const pace = (ms: number) => {
     slow = slow * 0.96 + ms * 0.04;
     if (++frames < 90 || slow < 27) return;
     frames = 0; slow = 16;
-    if (ratio > 1.3) { ratio = Math.max(1.25, ratio * 0.8); size(); } else if (quality.mirror) { quality.mirror = 0; place.dull(); } else if (ratio > 0.8) { ratio *= 0.85; size(); }
+    if (ratio > 1.3) { ratio = Math.max(1.25, ratio * 0.8); size(); } else if (quality.mirror) { quality.mirror = 0; place.dull(); } else if (quality.bloom) { quality.bloom = 0; place.plain(); } else if (ratio > 0.7) { ratio *= 0.85; size(); }
   };
   const loop = (now: number) => {
     const ms = Math.min(100, now - (before || now)); before = now;
@@ -165,7 +182,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     get dead() { return dead; },
     dispose() {
       dead = true; stop.abort(); watch.disconnect(); renderer.setAnimationLoop(null);
-      place.dispose();
+      place.dispose(); people.dispose();
       scene.traverse(object => {
         const { geometry, material } = object as T.Mesh;
         geometry?.dispose?.();

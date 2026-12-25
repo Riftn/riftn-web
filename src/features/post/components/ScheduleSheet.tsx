@@ -216,6 +216,7 @@ export function ScheduleSheet({ isOpen, onClose, scheduledDate, onSchedule, titl
             <button
               type="button"
               data-kit-chip
+              data-kit-worded
               data-when-online-pick
               onClick={() => { onWhenOnline(); onClose(); }}
               className="!flex !h-auto w-full !items-center !justify-start !gap-3 !whitespace-normal !rounded-[10px] !px-3 !py-2.5 text-left"

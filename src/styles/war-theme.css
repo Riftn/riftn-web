@@ -988,11 +988,12 @@ html[data-theme='war'] [data-switch-thumb] {
    `[data-orientation]`, which Radix also puts on separators, tab lists and
    toggle groups. Track -> dim cyan channel, range -> segmented meter,
    thumb -> a hard 4px cyan marker. */
-html[data-theme='war'] :has(> [role='slider']) > span:not([role='slider']) {
+html[data-theme='war'] span:not([role='slider']):has(~ [role='slider']),
+html[data-theme='war'] [role='slider'] ~ span:not([role='slider']) {
   border-radius: 0 !important;
   background-color: rgb(var(--war-hud) / 0.12) !important;
 }
-html[data-theme='war'] :has(> [role='slider']) > span:not([role='slider']) > span {
+html[data-theme='war'] [role='slider'] ~ span:not([role='slider']) > span {
   border-radius: 0 !important;
   background: repeating-linear-gradient(
     90deg,
