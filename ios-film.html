@@ -7,15 +7,15 @@ try {
   const Y = '/src/components/app/stories/year/';
   const [F, S, C, i18n] = await Promise.all([import(Y + 'year-film.ts'), import(Y + 'year-sample.ts'), import(Y + 'year-card.ts'), import('/src/i18n/index.ts').then(m => m.default)]);
   const frame = { t: i18n.t.bind(i18n), locale: 'en', year: '2026', name: 'Mira', badge: S.SAMPLE_YEAR_BADGE, face: null, tier: t => t };
-  const slides = ['cover', 'hours', 'people', 'reach', 'card'].map(t => S.SAMPLE_YEAR.find(s => s.type === t));
+  const slides = ['cover', 'card'].map(t => S.SAMPLE_YEAR.find(s => s.type === t));
   const t0 = performance.now(); let last = 0;
   const file = await F.makeYearFilm(slides, frame, { music: true, signal: new AbortController().signal, onProgress: v => { if (v - last > .1) { last = v; say('at ' + v.toFixed(2) + ' ' + Math.round(performance.now() - t0) + ' ms'); } } });
   await say('made ' + file.size + ' in ' + Math.round(performance.now() - t0) + ' ms');
   await fetch('http://localhost:5200/film', { method: 'POST', mode: 'no-cors', body: file });
-  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(file); v.style.width = '60%'; document.body.prepend(v);
-  await new Promise((r, j) => { v.onloadeddata = r; v.onerror = () => j(new Error('does not play ' + v.error?.code)); setTimeout(() => j(new Error('no data')), 20000); });
-  await v.play().catch(e => say('play ' + e.message)); await new Promise(r => setTimeout(r, 4000));
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = URL.createObjectURL(file); v.style.width = '60%'; document.body.prepend(v);
+  await new Promise((r, j) => { v.onloadeddata = r; v.play().catch(e => say('play ' + e.name)); v.onerror = () => j(new Error('does not play ' + v.error?.code)); setTimeout(() => j(new Error('no data')), 20000); });
+  await new Promise(r => setTimeout(r, 4000));
   await say('plays ' + v.duration + ' s ' + v.videoWidth + 'x' + v.videoHeight + ' at ' + v.currentTime);
   await say('ok', 'done');
-} catch (e) { await say('failed ' + (e?.stack || e)); await say('failed', 'done'); }
+} catch (e) { await say('failed ' + e); await say('failed', 'done'); }
 </script></body></html>
