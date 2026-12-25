@@ -1,0 +1,36 @@
+/* Clear frost on desktop for every scene theme.
+   Winter's desktop boxes are clear frost: the scenery shows sharp through the
+   box, with a thin rim and a faint sheen in the theme colour. Every other
+   scene theme used a heavy smoked blur instead. This gives them all the same
+   recipe, each in its own accent. Phones keep the shared smoked glass (copy
+   sits over a moving canvas there), and System, Light and the other legacy
+   themes are not touched. */
+@media (min-width: 768px) and (not (pointer: coarse)) {
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    --bento-rim: color-mix(in srgb, var(--tint-accent) 45%, white);
+    --nav-glass-base: transparent !important;
+    --nav-glass: transparent !important;
+    --tint-glass-blur: blur(5px) saturate(120%) !important;
+    --glass-blur: blur(12px) !important;
+    --tint-bento: 0 !important;
+    --tint-bento-raised: .12 !important;
+    --g-pane: transparent !important;
+    --glass-highlight: linear-gradient(155deg, color-mix(in srgb, var(--bento-rim) 10%, transparent), color-mix(in srgb, var(--bento-rim) 1.5%, transparent) 46%, color-mix(in srgb, var(--bento-rim) 5%, transparent)) !important;
+    --glass-edge-flat: inset 0 0 0 1px color-mix(in srgb, var(--bento-rim) 19%, transparent), inset 0 1px 0 color-mix(in srgb, var(--bento-rim) 22%, transparent) !important;
+    --glass-edge: var(--glass-edge-flat), 0 8px 28px rgb(0 6 16 / .26) !important;
+  }
+  /* Bright scenery needs a little smoke behind the words. */
+  html:is([data-theme='glass'], [data-theme='lavalamp']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    --tint-bento: .18 !important;
+    --tint-bento-raised: .28 !important;
+  }
+  html:is([data-theme='osaka'], [data-theme='jungle'], [data-theme='island']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    --tint-bento: .3 !important;
+    --tint-bento-raised: .4 !important;
+  }
+  /* The sticky top pill crosses text and video, so it stays solid. */
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is([data-feed-nav], [data-kit-island], [data-feed-island-surface]) {
+    --feed-nav-fill: color-mix(in srgb, var(--tint-accent) 22%, rgb(10 16 24));
+    --nav-glass-base: var(--feed-nav-fill) !important;
+  }
+}
