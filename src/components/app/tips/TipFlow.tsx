@@ -17,6 +17,7 @@
 import { Suspense, lazy, useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DrawerTitle } from '@/components/ui/drawer';
+import { cn } from '@/lib/utils';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import type { GiftTier } from '@/lib/live/gift-tiers';
 import type { TipVoiceClip } from '@/lib/live/tip-voice';
@@ -184,13 +185,17 @@ export function TipFlow({
         <>
           {person(true)}
           <div className="flex flex-1 flex-col gap-3 pt-1">
-            <p data-tip-picked className="flex items-center justify-center gap-2 text-[13px] leading-5 text-white/80">
-              {tier ? <TipGiftPicture tierKey={tier.key} className="w-11" /> : <img src={unitIcon} alt="" className="h-4 w-4" />}
-              <span className="min-w-0 truncate">
-                {tier && gifts ? <><span className="font-semibold text-white">{gifts.nameOf(tier)}</span>{' · '}</> : null}
-                <span className="tabular-nums">{figure}</span> {unitWord}
-              </span>
-            </p>
+            {tier && gifts ? (
+              <div data-tip-picked className="flex flex-col items-center gap-1.5 text-xs font-semibold leading-4 text-white">
+                <TipGiftPicture tierKey={tier.key} amount={figure} coin={unitIcon} className="w-24" />
+                {gifts.nameOf(tier)}
+              </div>
+            ) : (
+              <p data-tip-picked className="flex items-center justify-center gap-2 text-[13px] leading-5 text-white/80">
+                <img src={unitIcon} alt="" className="h-4 w-4" />
+                <span className="min-w-0 truncate"><span className="tabular-nums">{figure}</span> {unitWord}</span>
+              </p>
+            )}
             <TipNoteField
               id={note.id}
               value={note.value}
@@ -221,13 +226,16 @@ export function TipFlow({
           {person(true)}
           <div className="flex flex-1 flex-col gap-3 pt-1">
             <div className="flex flex-1 flex-col items-center justify-center gap-3">
-            {tier ? <TipGiftPicture tierKey={tier.key} className="mx-auto w-[112px]" /> : null}
-            <TipAmountShown
-              value={figure}
-              unit={unit}
-              note={tier && gifts ? gifts.plays(tier) : undefined}
-              warn={short ? t('tip.notEnough', 'You don’t have that much') : undefined}
-            />
+            {tier && gifts ? (
+              <div data-tip-amount className="flex flex-col items-center text-center">
+                <TipGiftPicture size="large" tierKey={tier.key} amount={figure} coin={unitIcon} className="w-40" />
+                <p className={cn('mt-3 text-sm font-medium leading-5', short ? 'text-red-400' : 'text-white')}>
+                  {short ? t('tip.notEnough', 'You don’t have that much') : gifts.plays(tier)}
+                </p>
+              </div>
+            ) : (
+              <TipAmountShown value={figure} unit={unit} warn={short ? t('tip.notEnough', 'You don’t have that much') : undefined} />
+            )}
             {note && (noteText || voiceClip) ? (
               <button
                 type="button"
@@ -263,7 +271,7 @@ export function TipFlow({
                 selected={typed ? parsed : null}
                 nameOf={gifts.nameOf}
                 priceOf={gifts.priceOf}
-                other={{ label: t('tip.otherAmount', 'Other amount'), onPick: () => go('amount') }}
+                coin={unitIcon}
                 label={{ back: t('common.back', 'Back'), on: t('common.next', 'Next') }}
                 onPick={(picked) => { onAmount(String(gifts.amountOf(picked))); afterAmount(); }}
               />
@@ -279,6 +287,12 @@ export function TipFlow({
               />
             ))}
             <div data-tip-foot className="flex flex-wrap items-center justify-center">
+              {/* The amounts have a key for it; the gifts are pages of pictures, so it is always in reach here. */}
+              {gifts && !notice ? (
+                <button type="button" data-tip-other-amount onClick={() => go('amount')} className={FOOT_LINK}>
+                  {t('tip.otherAmount', 'Other amount')}
+                </button>
+              ) : null}
               {links?.map((link) => (
                 <button
                   key={link.key}
