@@ -735,7 +735,7 @@ return () => rail.removeEventListener('wheel', onWheel);
     // stays instead of a lone arrow that jumps when the profile arrives.
     // While the reveal holds, the name and photo are already known (seeded by
     // the tap or fetched): show them, so the page never opens faceless.
-    const seed = data.profile ? { name: data.profile.name, handle: data.profile.handle, avatarUrl: data.profile.avatarUrl, coverUrl: data.profile.coverUrl } : null;
+    const seed = data.profile ? { name: data.profile.name, handle: data.profile.handle, avatarUrl: data.profile.avatarUrl, coverUrl: data.profile.coverUrl, bio: data.profile.bio } : null;
     return <div className="relative"><CollapsingProfileHeader /><ProfileSkeleton seed={seed} /></div>;
   }
 

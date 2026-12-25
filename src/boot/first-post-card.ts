@@ -59,7 +59,8 @@ function readable(words: string): string {
 
 /** `whole` is for the post's own page, which shows all of its words, links included. */
 export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null {
-  const type = row.postType;
+  // The first videos were posted before posts had a kind: their file is what marks them (isReelVideo).
+  const type = row.postType || (row.videoUrl || row.videoExt ? 'video' : undefined);
   const kind = type === 'feed-images' ? 'image' : type === 'feed-simple' ? 'text' : type === 'video' || type === 'live' ? 'video' : null;
   if (!kind || !row.tokenId || !row.minter) return null;
   const path = extractAvatarPath(row);

@@ -2727,6 +2727,7 @@ export const pt = {
     clearFilters: 'Limpar filtros',
     featuredPost: 'Post em destaque',
     minRead: 'min de leitura',
+    updated: 'Atualizado em {{date}}',
     postNotFound: 'Postagem do blog não encontrada',
     postNotFoundDesc: 'A publicação do blogue que procura não existe.',
     loadFailed: 'Não foi possível carregar este artigo.',

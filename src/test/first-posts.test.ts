@@ -35,6 +35,13 @@ describe('a drawn card says what the real card says', () => {
     expect(card).toMatchObject({ id: real.id, name: real.channel, avatar: real.channelAvatar, title: real.title, body: real.description });
   });
 
+  it('for a video from before posts had a kind', () => {
+    const old = video({ postType: undefined, videoUrl: 'streams/video/1', videoExt: 'mp4' });
+    const { id, ...card } = firstPostCard({ ...old, postType: 'video' })!;
+    expect(firstPostCard(old)).toEqual({ id, ...card });
+    expect(card).toMatchObject({ kind: 'video', media: { ratio: 1920 / 1080 } });
+  });
+
   it('for a photo', () => {
     const item = photo({ description: 'Snow at last [soundtrack:x|y]' });
     const card = firstPostCard(item)!;

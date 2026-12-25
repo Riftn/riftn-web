@@ -12,6 +12,7 @@ import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 import { compactBootHead } from "./src/build/boot-html";
 import { firstPostsPlugin } from "./src/build/first-posts-plugin";
+import { builtInWordsPlugin } from "./src/build/built-in-words-plugin";
 import { releaseNote } from "./src/lib/release-note";
 
 /**
@@ -922,6 +923,7 @@ export default defineConfig(({ mode, command }) => ({
   plugins: [
     { name: 'compact-boot-head', apply: 'build', transformIndexHtml: { order: 'pre', handler: compactBootHead } },
     firstPostsPlugin(__dirname),
+    builtInWordsPlugin(__dirname),
     react(),
     blogManifestPlugin(),
     buildVersionPlugin(),
@@ -944,6 +946,10 @@ export default defineConfig(({ mode, command }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
     dedupe: [
+      // The copies nested in the other Radix packages (1.2.3) hand every
+      // trigger a new ref on each render, so each tooltip and menu on a card
+      // drew itself again after every redraw. The app's own copy keeps the ref.
+      "@radix-ui/react-slot",
       "@web3auth/modal",
       "@web3auth/no-modal",
       "@web3auth/account-abstraction-provider",
@@ -1017,7 +1023,7 @@ export default defineConfig(({ mode, command }) => ({
             // These are static on every boot. Keep them on the eager budget
             // while giving desktop Home task boundaries before the main entry.
             { name: 'startup-guards', test: /[\\/]src[\\/]lib[\\/](storage-quota-guard|oauth-return|canvas-polyfills)\.ts$/, priority: 9 },
-            { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/]index\.ts$/, priority: 8 },
+            { name: 'startup-locale', test: /[\\/]src[\\/]i18n[\\/](index|built-in-words)\.ts$/, priority: 8 },
             { name: 'startup-session', test: /[\\/]src[\\/]integrations[\\/]supabase[\\/]client\.ts$/, priority: 7 },
             { name: 'startup-boundary', test: /[\\/]src[\\/]components[\\/]ErrorBoundary\.tsx$/, priority: 6 },
             { name: 'startup-theme', test: /[\\/]src[\\/]lib[\\/]theme-gated-styles\.ts$/, priority: 6 },

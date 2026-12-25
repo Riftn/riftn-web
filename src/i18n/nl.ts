@@ -2605,6 +2605,7 @@ export const nl = {
     allTags: 'Alle tags',
     clearFilters: 'Filters wissen',
     minRead: 'lezen',
+    updated: 'Bijgewerkt op {{date}}',
     postNotFound: 'Blogbericht niet gevonden',
     postNotFoundDesc: 'Het blogbericht dat je zoekt bestaat niet.',
     backToBlog: 'Terug naar Blog',

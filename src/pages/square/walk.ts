@@ -247,6 +247,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       people.clear(); me = n;
       people.add(n, look_, [spot.x, spot.z, spot.face, 0]);
       for (const [id, , wears, pose] of others) people.add(id, wears, pose);
+      people.notice(n, 7, 6);
     },
     start(x: number, z: number) {
       Object.assign(spot, { x, z, face: Math.PI });
@@ -254,7 +255,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       glide = calm ? 0 : 1; flight = 1; film(0); if (!glide) { camera.position.copy(eye); gaze.copy(aim); }
     },
     where: (): Pose => seat ? [...seat.spot, seat.face, 0] : [spot.x, spot.z, spot.face, spot.move],
-    joined: (cards: Card[]) => { for (const [n, , wears, pose] of cards) people.add(n, wears, pose); },
+    joined: (cards: Card[]) => { for (const [n, , wears, pose] of cards) { const known = people.people.has(n); people.add(n, wears, pose); if (!known) people.notice(n, 7, 3); } },
     dress: (wears: Look) => people.add(me, wears, [0, 0, 0, 0]),
     left: (gone: number[]) => gone.forEach(people.remove),
     near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) react(n, emote); } },
