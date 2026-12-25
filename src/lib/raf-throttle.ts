@@ -29,3 +29,21 @@ export function createFrameThrottle(fps = 60): (now: number) => boolean {
     return true;
   };
 }
+
+/**
+ * Seconds a scene has been drawn for. It stands still while the scene does, so
+ * a scene that rested goes on where it stopped instead of jumping ahead.
+ * Call `tick` once per drawn frame with that frame's timestamp.
+ */
+export function createSceneClock(): { tick: (now: number) => number; readonly time: number } {
+  let time = 0;
+  let last: number | undefined;
+  return {
+    tick(now) {
+      if (last !== undefined) time += Math.min(Math.max(now - last, 0), 100) / 1000;
+      last = now;
+      return time;
+    },
+    get time() { return time; },
+  };
+}

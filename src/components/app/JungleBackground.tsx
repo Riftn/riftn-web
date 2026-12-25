@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { capPixelRatio, createRenderGate, releaseContext } from '@/lib/three/scene-helpers';
-import { createFrameThrottle } from '@/lib/raf-throttle';
+import { createFrameThrottle, createSceneClock } from '@/lib/raf-throttle';
 import { getJunglePush, subscribeJunglePush } from '@/lib/jungle-cinematic';
 import { getJungleMood, subscribeJungleMood, type JungleMood } from '@/lib/jungle-mood';
 
@@ -2452,7 +2452,7 @@ void main() {
      ====================================================================== */
   let raf: number | null = null;
   let throttle = createFrameThrottle(budget.fps);
-  const clock = new THREE.Clock();
+  const clock = createSceneClock();
   let slowFrames = 0;
   let demoted = false;
   let lastFrame = performance.now();
@@ -2505,7 +2505,7 @@ void main() {
       slowFrames = Math.max(0, slowFrames - 1);
     }
 
-    U.uTime.value = clock.getElapsedTime();
+    U.uTime.value = clock.tick(now);
 
     if (moodT !== moodTarget) {
       const step = Math.min(dt, 100) / 1400;

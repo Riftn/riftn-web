@@ -4,7 +4,8 @@
  * The WebGL themes each carry their own loop; these three are plain canvas
  * scenes, so the housekeeping lives here once: size to the viewport with a
  * capped pixel ratio, cap the frame rate, stop while the docs/blog glass is
- * over the canvas (background-gate) or the tab is hidden, and paint a single
+ * over the canvas (background-gate), a finger scrolls the page (scene-rest) or
+ * the tab is hidden, and paint a single
  * still frame for reduced motion.
  *
  * The mobile app bundles these same scenes into its theme backdrop page
@@ -13,6 +14,7 @@
  */
 import { isBackgroundPaused, subscribeBackgroundPaused } from '@/lib/background-gate';
 import { createFrameThrottle } from '@/lib/raf-throttle';
+import { isSceneResting, subscribeSceneRest } from '@/lib/scene-rest';
 
 export interface CanvasScene {
   /** Called on start and on every resize, in CSS pixels. */
@@ -69,7 +71,7 @@ export function runCanvasBackdrop(
     scene.draw(ctx, w, h, t, dt);
   };
 
-  const running = () => !reduced && !isBackgroundPaused() && document.visibilityState === 'visible';
+  const running = () => !reduced && !isBackgroundPaused() && !isSceneResting() && document.visibilityState === 'visible';
 
   const tick = (now: number) => {
     raf = 0;
@@ -107,13 +109,15 @@ export function runCanvasBackdrop(
 
   window.addEventListener('resize', onResize);
   document.addEventListener('visibilitychange', onVisibility);
-  const unsubscribe = subscribeBackgroundPaused((p) => (p ? pause() : resume()));
+  const unsubscribe = subscribeBackgroundPaused(onVisibility);
+  const unsubscribeRest = subscribeSceneRest(onVisibility);
 
   return () => {
     if (raf) cancelAnimationFrame(raf);
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibility);
     unsubscribe();
+    unsubscribeRest();
     scene.dispose?.();
   };
 }

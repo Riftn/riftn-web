@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { capPixelRatio, createRenderGate, releaseContext } from '@/lib/three/scene-helpers';
-import { createFrameThrottle } from '@/lib/raf-throttle';
+import { createFrameThrottle, createSceneClock } from '@/lib/raf-throttle';
 
 /**
  * Globally rendered "Osaka" background - a rain-lashed pane of glass with a
@@ -957,7 +957,7 @@ function OsakaScene() {
     const gl = renderer.getContext();
 
     let raf: number | null = null;
-    const start = performance.now();
+    const clock = createSceneClock();
 
     const renderPasses = (time: number, now: number) => {
       compositeUniforms.u_time.value = time;
@@ -1019,7 +1019,7 @@ function OsakaScene() {
       const u = compositeUniforms.u_fade;
       if (u.value < 1) u.value = Math.min(1, u.value + 0.045);
 
-      renderPasses((now - start) / 1000, now);
+      renderPasses(clock.tick(now), now);
     };
 
     if (motionReduced) {
