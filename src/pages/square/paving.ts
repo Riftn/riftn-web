@@ -5,6 +5,7 @@ import { shine, type Stones } from './stone';
 import { MIRROR } from './crowd';
 import { planted } from './beds';
 import { wave } from './voice';
+import { lying, seasonal, WHITE, winter } from './season';
 
 /** Which way the lamps lie from every couple of paces, for the glints and the shape of each stone. */
 function ways({ lamps }: Lights, [west, east, far, near]: number[]) {
@@ -37,13 +38,19 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
     vertexShader: 'uniform mat4 onto; varying vec3 vAt; varying vec4 vSeen; void main() { vAt = position; vSeen = onto * vec4(position, 1.); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
     fragmentShader: `
       precision highp sampler2DArray; uniform sampler2DArray stones, leans; uniform sampler2D fallen, ways, seen; uniform vec3 flash; uniform vec4 field; uniform float mirrored, time;
-      uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; varying vec3 vAt; varying vec4 vSeen; ${haze} ${shine} ${wave} ${planted}
+      uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; varying vec3 vAt; varying vec4 vSeen; ${haze} ${shine} ${wave} ${planted} ${winter ? lying(many) : ''}
       void main() {
         vec2 p = vAt.xz, px_ = dFdx(p), py_ = dFdy(p), q = (p - vec2(0., ${ground.z.toFixed(1)})) / vec2(${ground.rx.toFixed(1)}, ${ground.rz.toFixed(1)}); float out_ = length(q), away = distance(cameraPosition, vAt), edge = abs(px_.x) + abs(py_.x) + abs(px_.y) + abs(py_.y) + .004; // measured up here, because a branch that measures is run for every dot, needed or not
         vec3 v = normalize(cameraPosition - vAt), lamp = texture2D(ways, (p - field.xy) / field.zw).rgb, light = texture2D(fallen, (p - field.xy) / field.zw).rgb; light *= light * 2.; light *= 1.12 + .75 * smoothstep(.18, 1.1, light.r); light += flash * .55;
         vec2 from = (lamp.xy - .502) * 2.; bool front = abs(p.x) < 13.4 && p.y < -38., lawn = out_ > 1.03 && !front;
         vec3 c, n = vec3(0., 1., 0.), sum; float wet = 0., gloss = .5;
-        if (lawn) {
+        if (lawn) {${winter ? `
+          // Snow over the grass, blown into soft heaps, with the beds and the foot of every tree showing through as rises in it.
+          vec3 soft = textureGrad(leans, vec3(p / 6.3, 5.), px_ / 6.3, py_ / 6.3).rgb; n = normalize(vec3((soft.x - .5) * .5 + .5 * (cloudy(p * .5 + 1.) - .5), 1., (soft.y - .5) * .5 + .5 * (cloudy(p.yx * .5 + 5.) - .5)));
+          c = ${WHITE} * (.86 + .2 * cloudy(p * .8)); vec4 under = textureLod(carpet, (p - field.xy) / field.zw, 0.); c = mix(c, vec3(.2, .15, .1), .5 * smoothstep(.72, 1., under.a * (.8 + .3 * cloudy(p * 2.3)))); light += beneath(out_) * under.a * .3;
+          vec3 plot = bed(p, q, out_); light *= 1. - .5 * plot.z; if (plot.x > -.3) { float heap = smoothstep(-.12, .3, plot.x); light *= .72 + .28 * smoothstep(.0, .1 + edge, abs(plot.x + .05)); c *= 1. + .12 * heap; }
+          light = light * (.85 + .5 * dot(n.xz, from)) + vec3(.028, .032, .06);
+          sum = c * light;` : `
           vec3 a = textureGrad(stones, vec3(p / 3.1, 5.), px_ / 3.1, py_ / 3.1).rgb, b = textureGrad(stones, vec3(p.yx / 7.7 + .3, 5.), px_.yx / 7.7, py_.yx / 7.7).rgb, lean = textureGrad(leans, vec3(p / 3.1, 5.), px_ / 3.1, py_ / 3.1).rgb;
           float g = dot(a, vec3(.3, .6, .1)) * .6 + dot(b, vec3(.3, .6, .1)) * .4; c = vec3(.17, .3, .07) * pow(g * 3.4, 1.5) * (.6 + .7 * cloudy(p * .35)); n = normalize(vec3(lean.x - .5, 1.1, lean.y - .5));
           // Leaves lie round every tree, thickest at its foot. From further off they run together into one colour.
@@ -60,7 +67,8 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
             c = mix(c, soil, in_); c = mix(c, vec3(.3, .27, .25) * (.6 + g * 1.6), rim);
           }
           light *= .75 + .6 * dot(n.xz, from) + .25 * cloudy(p * 9.);
-          sum = c * light; for (int i = 0; i < ${many}; i++) { float r = distance(places[i].xyz, vAt) / reaches[i]; if (r < 4.5 && places[i].w > .01) sum += c * tints[i] * places[i].w * .8 / (1. + r * r * 3.) * (1. - r / 4.5); }
+          sum = c * light;`}
+          for (int i = 0; i < ${many}; i++) { float r = distance(places[i].xyz, vAt) / reaches[i]; if (r < 4.5 && places[i].w > .01) sum += c * tints[i] * places[i].w * .8 / (1. + r * r * 3.) * (1. - r / 4.5); }
         } else {
           // Granite runs in rings, in spokes between them, round every corner, and down the middle to the stairs. Cobbles fill the rest.
           float ring = min(min(abs(out_ - .34), abs(out_ - .7)), abs(out_ - 1.012)) * 31., path = abs(p.x) - 2.7;
@@ -82,6 +90,9 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
           // Rain gathers in the joints first, then in the low places.
           float pool = smoothstep(.5, .66, broad + (1. - high) * .16 - slab * .035); wet = max(pool, .3 * smoothstep(.62, .3, high));
           c *= mix(.9, .5, wet); vec2 tip = (lean.xy - .502) * mix(1.5, .05, pool) / (1. + away * .03); n = normalize(vec3(tip.x, 1., -tip.y)); if (!way) n = normalize(vec3(tip.x, 1., tip.y));
+          ${seasonal(`// Snow fills the joints first, then covers the stones. Where feet have been the wet stone looks out.
+          float white = smoothstep(.0, .13 + edge * 2., lying(p, out_) - high * .72 - .02); if (front) white *= .35 + .65 * smoothstep(5., 9., abs(p.x) + 2. * cloudy(p));
+          vec3 drift = normalize(vec3(tip.x * .25 + .7 * (cloudy(p * .9) - .5), 1., .7 * (cloudy(p.yx * .9 + 4.) - .5))); c = mix(c, ${WHITE} * (.84 + .22 * cloudy(p * 1.3)), white); n = normalize(mix(n, drift, white)); wet *= 1. - white; pool *= 1. - white; high = mix(high, .62, white);`)}
           // What a host says runs out over the stones, and the water on them stirs.
           vec2 gone = p - speaker.xy; float run = length(gone) / speaker.z; vec2 said_ = run < 15. ? wave(run) : vec2(0.); float rise = (run - spoken.w / 6.) * speaker.z * 15. - time * 60., thin_ = smoothstep(.16, .03, edge) * said_.x;
           n = normalize(n + vec3(gone.x, 0., gone.y) / max(run * speaker.z, .1) * (said_.y * .1 + cos(rise) * thin_ * .07));
@@ -94,8 +105,8 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
             to /= d; float fall = places[i].w * 1.9 / (1. + r * r * 3.) * (1. - r / 4.5);
             sum += c * tints[i] * fall * max(dot(n, to), 0.) * open * 1.5; glint += tints[i] * fall * pow(max(dot(n, normalize(to + v)), 0.), sheen * .6) * much * 1.4;
           }
-          float graze = .025 + .975 * pow(1. - clamp(v.y, 0., 1.), 5.); graze = mix(graze * .62, graze, wet) * mix(.6, 1., open);
-          if (mirrored > .5) {
+          float graze = .025 + .975 * pow(1. - clamp(v.y, 0., 1.), 5.); graze = mix(graze * .62, graze, wet) * mix(.6, 1., open)${seasonal(' * (1. - .94 * white)')};
+          if (mirrored > .5${seasonal(' && white < .97')}) {
             vec2 at = vSeen.xy / vSeen.w + vec2(n.x, n.z * 2.2) * mix(.075, .03, pool) / (1. + away * .06); float soft = mix(3.4, .4, pool) - log2(1. + away * .05);
             vec3 back = vec3(0.);
             // Wet stone pulls every light into a long streak that runs towards you.
@@ -104,6 +115,8 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
           } else sum = mix(sum, vec3(.09, .075, .13) + light * .12, clamp(graze, 0., .6));
           sum += glint + spoken.rgb * said_.x * sqrt(said_.x) * (.075 + c * 3.3 + wet * .24) * (1. + .5 * sin(rise) * thin_);
         }
+        ${seasonal(`// Here and there a crystal throws a lamp straight back at you, another one with every step.
+        float spark = step(.9982, grain(floor(p * 130.) + floor(v.xz * 26.) * 1.7)) * smoothstep(.09, .02, edge); if (lawn || wet < .02) sum += spark * (light + .08) * 1.9;`)}
         gl_FragColor = vec4(hazy(sum, vAt), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

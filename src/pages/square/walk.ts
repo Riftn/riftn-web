@@ -164,10 +164,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     const out = Math.hypot(at.x / ground.rx, (at.z - ground.z) / ground.rz) / room;
     if (out > 1) { at.x /= out; at.z = ground.z + (at.z - ground.z) / out; }
   };
-  const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1 }), clear);
+  const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1 }), clear, calm);
   const film = (dt: number) => {
     // Whoever stands and watches gets to see it filmed. Anything they do brings their own view back.
-    idle = stage >= 0 || paused || spot.move || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience && !calm, usual = camera.aspect < 1 ? 70 : 62;
+    idle = stage >= 0 || paused || spot.move || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience, usual = camera.aspect < 1 ? 70 : 62;
     const shot = rolling ? crew.step(dt) : null;
     if (rolling) filmed += dt;
     if (rolling !== filming) { filming = rolling; fly(); if (rolling) filmed = 0; else { crew.stop(); length = 0.8; if (filmed < 6) patience *= 4; } } else if (shot?.cut) { camera.position.copy(crew.eye); gaze.copy(crew.aim); camera.fov = shot.fov; camera.updateProjectionMatrix(); }
@@ -232,7 +232,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people);
+    people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.people, camera.position);
     place.tick(clock, dt, camera, canvas.height);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {

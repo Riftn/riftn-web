@@ -12,6 +12,7 @@ html:has(.square){scrollbar-gutter:auto}
 .square-panel,.square-top,.square-feel,.square .square-chat-open{background:var(--pane);border:1px solid var(--line)}
 
 .square-gate{position:absolute;inset:0;display:grid;align-items:end;justify-items:center;padding:calc(var(--top) + 56px) 20px calc(var(--base) + 24px);background:linear-gradient(#0a112699,#0a112600 16% 60%,#0a1126b3)}
+.square[data-snow]{--door:url(/square/door-wide-snow.webp)}
 .square-show{position:absolute;inset:0;background:var(--door) 50% 62%/cover}
 .square-show video{width:100%;height:100%;object-fit:cover;object-position:50% 62%;opacity:0;transition:opacity .4s linear}
 .square-show video[data-on]{opacity:1}
@@ -117,4 +118,4 @@ html:has(.square){scrollbar-gutter:auto}
   .square .square-offer{bottom:calc(var(--base) + 190px)}
 }
 @media(max-height:520px){.square-host{top:calc(var(--top) + 52px);bottom:auto;max-height:calc(100% - 80px);overflow:auto}.square-mirror{height:150px}.square-mirror canvas{margin-left:-50px}.square-mirror:not([data-back]) canvas{transform-origin:50px 50%}.square-chat{max-height:52%}}
-@media (orientation:portrait){.square{--door:url(/square/door-tall.webp)}.square-gate{background:linear-gradient(#0a112699,#0a112600 16% 48%,#0a1126a6 66%,#0a1126f2 90%)}.square-gate>div:before{content:none}.square-show,.square-show video{background-position:50% 40%;object-position:50% 40%}}
+@media (orientation:portrait){.square{--door:url(/square/door-tall.webp)}.square[data-snow]{--door:url(/square/door-tall-snow.webp)}.square-gate{background:linear-gradient(#0a112699,#0a112600 16% 48%,#0a1126a6 66%,#0a1126f2 90%)}.square-gate>div:before{content:none}.square-show,.square-show video{background-position:50% 40%;object-position:50% 40%}}

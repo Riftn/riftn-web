@@ -11,7 +11,8 @@ const KEPT = 84, RATE = 24, METRE = 6;
  */
 export function speaking(corners: Corner[], tints: T.Color[]) {
   const said = { value: new Float32Array(KEPT) }, speaker = { value: new T.Vector4(0, 0, 1, 0) }, spoken = { value: new T.Vector4(1, 1, 1, 0) };
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Whoever asked for less motion sees half as much of it.
+  const much = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1;
   let ask: (() => Promise<number>) | null = null, asking = false, since = 0, heard = 0, most = 0, loud = 0, at = -1;
   return {
     /** For the shaders. speaker: where from, the size of the corner, how loud now. spoken: the colour, and how far the moments are on their way to the next place. */
@@ -20,7 +21,7 @@ export function speaking(corners: Corner[], tints: T.Color[]) {
     get loud() { return loud; },
     /** Listens to a corner. level says how loud its host is, from nought to one. */
     hear(corner: number, level: (() => Promise<number>) | null) {
-      ask = calm ? null : level; heard = 0;
+      ask = level; heard = 0;
       if (corner < 0 || corner === at) return;
       const { x, z, s } = corners[corner], { r, g, b } = tints[corner];
       at = corner; loud = most = 0; said.value.fill(0); speaker.value.set(x, z, s, 0); spoken.value.set(r, g, b, 0);
@@ -33,7 +34,7 @@ export function speaking(corners: Corner[], tints: T.Color[]) {
       }
       // Someone far from their microphone counts for as much as someone right on top of it.
       most = Math.max(0.04, heard, most * Math.exp(-dt / 6));
-      const aim = heard < 0.006 ? 0 : (heard / most) ** 0.6;
+      const aim = heard < 0.006 ? 0 : (heard / most) ** 0.6 * much;
       loud += (aim - loud) * (1 - Math.exp(-(aim > loud ? 24 : 13) * dt)); speaker.value.w = loud;
       let part = spoken.value.w + dt * RATE;
       for (; part >= 1; part--) { said.value.copyWithin(1, 0); said.value[0] = loud; }

@@ -1,5 +1,6 @@
 import type { Vector3 } from 'three';
 import { music } from './music';
+import { winter } from './season';
 
 /** What the ears need to know, every frame. right: which way that is, across the ground. crowd: how many people stand close. pace: metres a second under your own feet. */
 export type Heard = { eye: Vector3; right: [x: number, z: number]; crowd: number; pace: number };
@@ -36,7 +37,7 @@ export function evening() {
   // Wind: a low breath that comes and goes, and the leaves above it.
   for (const [type, tone, much, slow, speed] of [['lowpass', 320, 0.05, 0.061, 0.5], ['bandpass', 3600, 0.011, 0.087, 1]] as const) { const breath = gain(much); wave(slow, much * 0.5, breath.gain); wave(slow * 2.7, much * 0.25, breath.gain); loop(hiss, speed).connect(filter(type, tone)).connect(breath).connect(all); }
   // Two crickets in the grass, out of step with each other.
-  for (const [tone, beat, side] of [[4350, 0.83, -0.7], [4820, 1.07, 0.8]]) {
+  if (!winter) for (const [tone, beat, side] of [[4350, 0.83, -0.7], [4820, 1.07, 0.8]]) {
     const chirps = made(beat * 6, data => { for (let i = 0; i < data.length; i++) { const t = i / rate, turn = Math.floor(t / beat), a = t % beat, pulse = a % 0.032 / 0.032; if (turn !== 4 && a < 0.128) data[i] = Math.sin(t * tone * Math.PI * 2) * Math.sin(pulse * Math.PI) ** 2 * (0.4 + a * 4); } });
     const pan = air.createStereoPanner(); pan.pan.value = side; loop(chirps).connect(gain(0.008)).connect(pan).connect(all);
   }
@@ -92,7 +93,10 @@ export function evening() {
       if (!live()) return;
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
       stride += now.pace > 0.4 ? now.pace * dt : 0;
-      if (stride > (now.pace > 2 ? 1.15 : 0.72)) { stride = 0; foot = -foot; const at = air.currentTime, loud = now.pace > 2 ? 0.14 : 0.08; knock(at, 0.07, loud, [filter('bandpass', 1250 + Math.random() * 500 + foot * 90, 1.1)], [all]); knock(at, 0.1, loud * 6, [filter('lowpass', 130)], [all]); }
+      if (stride > (now.pace > 2 ? 1.15 : 0.72)) { stride = 0; foot = -foot; const at = air.currentTime, loud = now.pace > 2 ? 0.14 : 0.08;
+        // Snow gives way with a crunch, and once more as the foot comes off it.
+        if (winter) { for (const [after, long, much] of [[0, 0.13, 1], [0.05, 0.09, 0.7], [0.17, 0.1, 0.45]]) knock(at + after, long, loud * much * 0.9, [filter('bandpass', 1500 + Math.random() * 900 + foot * 120, 0.8), filter('highpass', 700)], [all]); knock(at, 0.09, loud * 3, [filter('lowpass', 160)], [all]); return; }
+        knock(at, 0.07, loud, [filter('bandpass', 1250 + Math.random() * 500 + foot * 90, 1.1)], [all]); knock(at, 0.1, loud * 6, [filter('lowpass', 130)], [all]); }
     },
     dispose() { stop.abort(); const at = session(); if (at) at.type = 'auto'; void air.close().catch(() => undefined); },
   };

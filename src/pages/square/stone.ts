@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { FROM, haze, thin, type Lights } from './light';
 import { played } from './lightshow';
+import { seasonal, WHITE } from './season';
 import { wave } from './voice';
 
 /**
@@ -122,6 +123,9 @@ export function stone(kind: 'hall' | 'prop' | 'corner', shared: Stones, light: L
           else if (vMat == 7) { c = vec3(.17, .085, .04) * (.55 + .8 * cloudy(vec2(uv.x * 1.2, uv.y * 26.))); gloss = .14; }
           else { c = vec3(.4, .25, .09) * (.7 + .5 * stain); gloss = .6; metal = 1.; }
           // The light was caught point by point. Which way the stone leans puts the fine shading back.
+          ${seasonal(`// Snow lies on whatever looks up.
+          float lie = smoothstep(${kind === 'hall' ? '.3, .56' : '.42, .74'}, n.y + .3 * (stain - .5) + .12 * lean.y)${kind === 'hall' ? ' * (vAt.y < 3. && vAt.z > -45. ? smoothstep(1.4, 4.4, abs(vAt.x) + 2. * cloudy(vAt.xz * .7)) : 1.)' : kind === 'corner' ? ' * (vMat == 5 ? 0. : .8 * smoothstep(.34, .8, .55 * cloudy(vAt.xz * 2.3) + .3 * cloudy(vAt.xz * 7.) + .2 * cloudy(vAt.xz * 23.) + .1 - .22 * smoothstep(.15, .5, vAt.y)))' : ''};
+          c = mix(c, ${WHITE} * (.86 + .24 * stain), lie); gloss *= 1. - lie; lean *= 1. - .7 * lie; light += ${kind === 'hall' ? 'mix(vec3(.05, .055, .09), vec3(.2, .17, .24), smoothstep(3., 9., vAt.y))' : 'vec3(.05, .055, .09)'} * lie;`)}
           ${kind === 'hall' ? 'light += thrown;' : ''}
           light *= 1. + dot(lean, vec2(.25, vMat == 2 ? .5 : -.8)) * .9;
           float edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.); vec3 sum = c * light;

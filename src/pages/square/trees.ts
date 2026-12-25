@@ -2,6 +2,7 @@ import * as T from 'three';
 import { FROM, haze, nowhere, thin, type Lights } from './light';
 import { shine, type Stones } from './stone';
 import { MIRROR } from './crowd';
+import { seasonal } from './season';
 
 /** A kind of tree: its trunk and great limbs (f), the thin ones (g), the clumps of leaves on it (middle, half across, half up, outward, depth, picture), and where bulbs hang. */
 export type Kind = { p: number[][]; n: number[][]; u: number[][]; f: number[][]; g: number[][]; middle: number[]; reach: number; cards: number[][]; bulbs: number[][] };
@@ -59,6 +60,9 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
           // Autumn: some trees are still green, some have turned gold, a few are nearly red, and none of them evenly.
           float own = fract(stand.x * 7.13 + stand.z * 3.7), gone = smoothstep(.38, .62, own + .28 * (cloudy(at.xz * .9 + at.y * .7) - .5)), red = smoothstep(.8, .95, own + .2 * (cloudy(at.zy * 1.1) - .5));
           light *= mix(.13, 1.2, kind.y); vPlain = light * mix(vec3(1.05, 1., .8), vec3(.72, .95, .8), fract(own * 5.)) * (1. - gone); vTurned = light * mix(vec3(1.75, .92, .16), vec3(1.7, .5, .13), red) * gone;
+          ${seasonal(`// Snow lies on top of every clump, and what hangs below it is dark: a few trees kept their green, the others their last brown leaves.
+          float top = clamp(.5 + .62 * n.y + .55 * (cloudy(at.xz * 1.7 + at.y * 1.3) - .5), 0., 1.) * mix(.55, 1., kind.y);
+          vPlain = light * (own > .45 ? vec3(1.15, .5, .34) : vec3(.4, .62, .6)) * (1. - .75 * top); vTurned = (light * .92 + vec3(.014, .02, .036)) * vec3(1.08, 1.22, 1.36) * top * top;`)}
           vLeaf.w = smoothstep(.2, .55, abs(dot(turn * across, normalize(cameraPosition - at)))) * smoothstep(-.55, -.35, turned_);
         }
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
@@ -77,7 +81,7 @@ export function trees(scene: T.Scene, shared: Stones, light: Lights, { kinds, wo
           vec2 size = vec2(textureSize(leaves, 0)); float dots = sqrt(max(dot(gx * size, gx * size), dot(gy * size, gy * size)));
           vec4 leaf = textureGrad(leaves, vLeaf.xy, gx, gy); solid = clamp((leaf.a * vLeaf.w - .4) / clamp(dots * .3, .1, .35) + .5, 0., 1.); // a clump seen from its edge would be a blade
           if (solid < .06) discard;
-          c = vec3(leaf.r, leaf.g * .86, leaf.g * .3) * .86 * vPlain + dot(leaf.rg, vec2(.34, .61)) * vTurned * mix(vec3(1.12, .66, .7), vec3(.95, 1.3, 1.2), sqrt(leaf.b)); // blue says how far this one leaf has turned
+          c = vec3(leaf.r, leaf.g * .86, leaf.g * .3) * .86 * vPlain${seasonal(' + (.3 + .75 * dot(leaf.rg, vec2(.34, .61))) * vTurned;', ' + dot(leaf.rg, vec2(.34, .61)) * vTurned * mix(vec3(1.12, .66, .7), vec3(.95, 1.3, 1.2), sqrt(leaf.b)); // blue says how far this one leaf has turned')}
         }
         gl_FragColor = vec4(hazy(c, vAt), solid);
         #include <tonemapping_fragment>

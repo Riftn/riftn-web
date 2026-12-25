@@ -50,6 +50,7 @@ export function fireworks(time: { value: number }, high: { value: number }, ligh
     fragmentShader: 'varying vec3 c; varying vec2 u; void main() { float along = u.y * u.y; gl_FragColor = vec4(c * exp(-u.x * u.x * 3.2) * (along * .75 + along * along * along * 1.5) * smoothstep(1., .93, u.y), 1.); }',
   }));
   points.frustumCulled = false; points.renderOrder = 1; points.visible = false;
+  // For whoever asked for less motion there are half as many, and they light the square half as much.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let next = 0, sent = -1, show = -1, last = -99, heard: Bang | null = null;
   /** some: any number, always the same shell for the same one. late: how long ago it went up. */
   const send = (some: number, late: number, tint?: T.Color) => {
@@ -63,14 +64,14 @@ export function fireworks(time: { value: number }, high: { value: number }, ligh
     /** Who wants to know when one goes off. */
     hear(bang: Bang) { heard = bang; },
     /** Someone has just stepped up: three in their colour. */
-    greet(tint: string) { if (!calm) { const color = new T.Color(tint), some = Math.random() * 1e4; for (let i = 0; i < 3; i++) send(some + i, -0.2 - i * 0.55, color); } },
+    greet(tint: string) { const color = new T.Color(tint), some = Math.random() * 1e4; for (let i = 0; i < (calm ? 1 : 3); i++) send(some + i, -0.2 - i * 0.55, color); },
     step(now: number) {
       const quarter = Math.floor(now / QUARTER), into = (now % QUARTER) / 1000, long = quarter % 4 ? SHORT : LONG;
       if (quarter !== show) { show = quarter; sent = Math.floor(into / 0.62) - 1; }
       // One shell after another, and half as many again for the end.
-      if (!calm && into < long) for (let i = sent + 1; i <= into / 0.62; i++) { sent = i; const late = into - i * 0.62; send(quarter % 9973 + i * 0.618, late); if (fine && i % 2 && i * 0.62 > long * 0.6) send(quarter % 9973 + i * 0.618 + 500, late - 0.3); }
+      if (into < long) for (let i = sent + 1; i <= into / 0.62; i++) { sent = i; if (calm && i % 2) continue; const late = into - i * 0.62; send(quarter % 9973 + i * 0.618, late); if (fine && i % 2 && i * 0.62 > long * 0.6) send(quarter % 9973 + i * 0.618 + 500, late - 0.3); }
       points.visible = time.value - last < RISE + 4; const { value: flash } = light.flash; flash.setRGB(0, 0, 0);
-      if (points.visible) shells.forEach((shell, i) => { const a = time.value - shell.w - RISE; if (a > 0 && a < 2.4) { const power = 0.34 * Math.min(1, a * 9) * Math.exp(-a * 2.1), { x, y, z } = looks[i]; flash.r += x * power; flash.g += y * power; flash.b += z * power; } });
+      if (points.visible) shells.forEach((shell, i) => { const a = time.value - shell.w - RISE; if (a > 0 && a < 2.4) { const power = (calm ? 0.17 : 0.34) * Math.min(1, a * 9) * Math.exp(-a * 2.1), { x, y, z } = looks[i]; flash.r += x * power; flash.g += y * power; flash.b += z * power; } });
     },
     dispose() { shape.dispose(); },
   };

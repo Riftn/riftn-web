@@ -15,6 +15,7 @@ python3 props.py src out
 python3 bake.py out out ground     # a few minutes; WIDE=900 for a quick look
 python3 bake.py out out hall
 node tools/square-world/pack.mjs src out
+node tools/square-world/ledges.mjs # where snow hangs over the hall's ledges in winter
 ```
 
 `hall.py` is the building, `grounds.py` is where things stand, `bake.py look` renders a still to check both. The page keeps the walkable edge in `src/pages/square/ground.ts`; `grounds.py` has to agree with it, and with the corners in the backend's `src/square/square.engine.ts`.

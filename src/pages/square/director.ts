@@ -16,8 +16,9 @@ export const IDLE = 30;
  * Films the square for whoever stands and watches, as a crew at a concert would: the
  * giant most of the time, and in between the faces in front of it, you among them, and
  * the square from above. It only ever moves the camera. You stay where you are.
+ * With `calm` every shot stands still, for whoever asked for less motion.
  */
-export function director(look: () => View, clear: (at: T.Vector3, room: number) => void) {
+export function director(look: () => View, clear: (at: T.Vector3, room: number) => void, calm = false) {
   let turn = 0, shot: Shot | null = null, gone = 0, seen = -1;
   const eye = new T.Vector3(), aim = new T.Vector3();
 
@@ -100,7 +101,7 @@ export function director(look: () => View, clear: (at: T.Vector3, room: number) 
     /** Moves the running shot on. Says how narrow the lens is, and whether this is the first picture of a new shot. */
     step(dt: number) {
       const cut = !shot || (gone += dt) > shot.long || gone > 1.6 && shot.good?.() === false; if (cut) { shot = pick(); gone = 0; }
-      const { eye: [a, b], aim: [c, d], fov, long } = shot!, part = gone / long; eye.lerpVectors(a, b, part); aim.lerpVectors(c, d, part); clear(eye, 1.1);
+      const { eye: [a, b], aim: [c, d], fov, long } = shot!, part = calm ? 0.5 : gone / long; eye.lerpVectors(a, b, part); aim.lerpVectors(c, d, part); clear(eye, 1.1);
       return { fov, cut };
     },
     stop() { shot = null; turn = 0; },

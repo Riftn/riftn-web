@@ -45,6 +45,7 @@ import { fetchArcadeBuilds } from '@/lib/builder/arcade';
 import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useSquareNow } from '@/hooks/use-square-now';
+import { seasonal } from '@/pages/square/season';
 import { formatCount } from '@/lib/format-count';
 
 /** Arcade entries with their own routes outside the embedded-game registry. */
@@ -256,7 +257,7 @@ function SquareCard() {
         title: t('square.title', 'Town Hall Square'),
         description: t('square.entryHint', 'A live 3D place. Listen in, or host from your camera as a giant hologram.'),
         action: t('square.enter', 'Walk in'),
-        art: '/arcade/town-hall-square.webp',
+        art: `/arcade/town-hall-square${seasonal('-snow')}.webp`,
         artAlt: '',
       }}
     />
