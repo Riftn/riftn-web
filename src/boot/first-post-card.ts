@@ -10,6 +10,7 @@ import { BLOCKED_POST_IDS } from '@/constants/post.constants';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth, extractAvatarPath } from '@/lib/media-url';
 import { replaceEmoticons } from '@/lib/emoji/tokens';
 import { hintedImageRatio } from '@/lib/image-size-hints';
+import { COMIC_WIDTH, comicFoil, comicRatio } from '@/lib/comic-look';
 import { FEED_VIDEO_MIN_ASPECT, readFeedVideoShape } from '@/lib/feed-video-shape';
 import { isHiddenCreatorName } from '@/lib/hidden-creators';
 import { homePostVisible } from '@/lib/home-post-visibility';
@@ -40,9 +41,13 @@ export interface FirstPostCard {
     glow?: string;
     several?: boolean;
   };
+  /** The top card of a comic: its strip of foil, and what stands above and under the page. */
+  comic?: { foil: string; face: string; name: string; pages: number; caption: string };
   title: string;
   /** Null when the app draws more than plain words here (link cards, coin cards). */
   body: string | null;
+  /** Where the real card ends is not known: it hides its media, or has a quoted post, an article or a link card in it. */
+  openEnd: boolean;
 }
 
 /** Everything that puts something else than the plain picture and words on a card. */
@@ -72,6 +77,7 @@ export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null
     avatar: path ? buildAvatarUrl(row.minter, path) : undefined,
     title: '',
     body: null,
+    openEnd: true,
   };
   if (!card.name || !isPlain(row)) return card;
 
@@ -81,6 +87,13 @@ export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null
     if (poster && storedAspect) {
       const wide = window.matchMedia('(min-width: 768px)').matches;
       card.media = { src: cdnImage(poster, { width: deviceWidth(wide ? 680 : 360) }), ratio: Math.max(storedAspect, FEED_VIDEO_MIN_ASPECT[readFeedVideoShape()]) };
+    }
+  } else if (row.layout === 'comic') {
+    const pages = buildFeedImageUrls(row.imageUrls, undefined, row.imageSizes) || [];
+    const ratio = comicRatio(hintedImageRatio(pages[0]));
+    if (pages[0] && ratio) {
+      card.media = { src: cdnImage(pages[0], { width: COMIC_WIDTH }), ratio };
+      card.comic = { ...comicFoil(row.comicBorder, document.documentElement.dataset.theme), name: row.name || 'Comic', pages: pages.length, caption: row.mediaCaptions?.[0]?.trim() || '' };
     }
   } else if (kind === 'image' && !row.layout) {
     const photos = buildFeedImageUrls(row.imageUrls, undefined, row.imageSizes) || [];
@@ -101,13 +114,15 @@ export function firstPostCard(row: FeedRow, whole = false): FirstPostCard | null
   if (!row.articleBody && (whole || !/https?:|riftn\.com|dehub\.io|\$[a-z]|0x[\da-f]{8}/i.test(card.title + ' ' + words))) card.body = readable(words);
   else card.title = '';
   card.title = readable(card.title);
+  card.openEnd = card.body === null || !!row.isQuotePost || (kind !== 'text' && !card.media);
   return card;
 }
 
 /**
  * The first cards of the default Home feed, in the order Home puts them: a
  * boosted post on top, then the newest, never two in a row by one person
- * (spaceHomeAuthors). It stops at a post it cannot draw.
+ * (spaceHomeAuthors). It stops at a post it cannot draw, and after one
+ * whose end it does not know: the next post would land in the wrong place.
  */
 export function firstPostCards(rows: FeedRow[], hidden: string[], boosted: FeedRow | null | undefined, count: number): FirstPostCard[] {
   const seen = (row: FeedRow) => homePostVisible(row, false) && !hidden.includes(String(row.minter).toLowerCase())
@@ -128,6 +143,7 @@ export function firstPostCards(rows: FeedRow[], hidden: string[], boosted: FeedR
     const card = firstPostCard(row);
     if (!card) break;
     cards.push(card);
+    if (card.openEnd) break;
   }
   return cards;
 }

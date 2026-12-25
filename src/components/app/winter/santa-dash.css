@@ -20,7 +20,10 @@
   -webkit-user-select: none;
 }
 .santa-dash::backdrop { background: #06152b; }
-.santa-dash [data-winter-sky] { z-index: -1; }
+.santa-dash [data-winter-sky] { display: block; z-index: -1; }
+@media (min-aspect-ratio: 1/1) {
+  .santa-dash [data-winter-sky] { background-image: url(/brand-kit/bg/winter-landscape-first.webp); }
+}
 .santa-dash [data-winter-sky]::after {
   background: linear-gradient(180deg, #03152d55, #0414291f 32%, #03172cad 80%, #031126e0);
 }

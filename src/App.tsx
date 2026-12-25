@@ -207,6 +207,10 @@ const GlassBackground = React.lazy(() => import('@/components/app/GlassBackgroun
 
 function ThemedBackgrounds({ preview = false }: { preview?: boolean }) {
   const { theme } = useAppTheme();
+  // A preview shows the panels alone. The sky stands in index.html.
+  useLayoutEffect(() => {
+    if (preview) document.getElementById('winter-sky')?.setAttribute('hidden', '');
+  }, [preview]);
   // Self-gating: only a canvas theme mounts a background. It renders on ALL
   // routes including /docs and /guides — the docs surface goes transparent and
   // wraps its content in liquid glass over the canvas (see docs-glass.css). The

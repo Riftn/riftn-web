@@ -31,8 +31,11 @@ export interface BootBoost {
   post: FeedRow | null;
 }
 
-/** Code files that may load beside the first posts, so those are not last in a queue of 250. */
+/** Code files that may load at a time while the page waits for the posts' answer. */
 const CODE_AT_ONCE = 6;
+const CODE_AT_ONCE_SLOW = 3;
+/** Below this many megabits a second, the first photo has the line to itself. */
+const SLOW_LINE = 2;
 /** The first posts never hold the rest of the code back longer than this. */
 const QUEUE_LIMIT_MS = 5000;
 
@@ -42,6 +45,8 @@ interface BootWindow extends Window {
   __DEHUB_BOOST__?: Promise<BootBoost | null> | null;
   /** Where the page hands in the code files it wants early (index.html, vite.config.ts), while the first posts load. */
   __queueCode?: (files: DocumentFragment) => void;
+  /** While the first photo loads: resolves once it is there. The app starts after it (vite.config.ts). */
+  __firstPhoto?: Promise<void>;
   /** The post a post link is about (index.html, src/lib/post-prefetch.ts). */
   __postPrefetch?: { p: Promise<unknown> };
   /** The post someone tapped before the app was there to open it. */
@@ -58,22 +63,44 @@ function text(className: string, value: string, tag = 'div'): HTMLElement {
   return el;
 }
 
-function picture(src: string, high: boolean, srcset?: string): HTMLImageElement {
+/** The next post is mostly below the screen: its photo comes after the first one, not beside it. */
+let afterFirst: (() => void)[] = [];
+
+function picture(src: string, high: boolean, srcset?: string, waits = false): HTMLImageElement {
   const img = document.createElement('img');
   img.alt = '';
   if (high) img.setAttribute('fetchpriority', 'high');
-  if (srcset) {
-    img.sizes = FEED_IMAGE_SIZES;
-    img.srcset = srcset;
-  }
-  img.src = src;
   // A post minutes old may not have its smaller copies yet.
   img.onerror = () => {
     img.onerror = null;
     img.removeAttribute('srcset');
     img.src = cdnImageSource(src);
   };
+  const load = () => {
+    if (srcset) {
+      img.sizes = FEED_IMAGE_SIZES;
+      img.srcset = srcset;
+    }
+    img.src = src;
+  };
+  if (waits) afterFirst.push(load);
+  else load();
   return img;
+}
+
+/** The top card of a comic, as ComicDeck frames it. The fan behind it comes with the app. */
+function comicCard(comic: NonNullable<FirstPostCard['comic']>, photo: HTMLImageElement, wide: boolean): HTMLElement {
+  const top = text('bcomic-top', '');
+  top.append(text('', comic.name, 'em'), text('', '01 / ' + String(comic.pages).padStart(2, '0'), 'span'));
+  const face = document.createElement('div');
+  face.className = 'bcomic-face';
+  face.style.background = comic.face;
+  face.append(top, photo, text('bcomic-cap', comic.caption));
+  const card = document.createElement('div');
+  card.className = 'bcomic' + (wide ? ' bcomic-wide' : '');
+  card.style.background = comic.foil;
+  card.append(face);
+  return card;
 }
 
 /** Puts a card where `slot` is. A new element, so the browser doesn't count a grey card as moved. */
@@ -98,11 +125,14 @@ function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): El
     const media = document.createElement('div');
     media.className = 'bskel-media bfirst-' + card.kind + (card.media ? '' : ' bskel-wash') + (card.media?.several ? ' bfirst-several' : '');
     if (card.media) {
-      const { src, srcset, ratio, photo, glow } = card.media;
+      const { src, srcset, ratio, photo: shape, glow } = card.media;
       media.style.setProperty('--ratio', String(ratio));
-      media.style.setProperty('--photo', String(photo));
-      if (glow) media.append(picture(glow, false));
-      media.append(picture(src, first, srcset));
+      media.style.setProperty('--photo', String(shape));
+      if (glow) media.append(picture(glow, false, undefined, !first));
+      const photo = picture(src, first, srcset, !first);
+      media.append(card.comic ? comicCard(card.comic, photo, ratio > 1) : photo);
+      if (card.comic) media.classList.replace('bfirst-image', 'bfirst-comic');
+      if (card.comic && card.comic.pages > 1) media.classList.add('bfirst-pages');
     }
     el.append(media);
   }
@@ -120,11 +150,25 @@ function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): El
   el.append(actions);
   slot.replaceWith(el);
 
-  // A caption that runs on shows its lines without the blank ones between
-  // them, like FeedCaptionExpander does.
+  // Words that run on have "Show more" under them, and a caption shows its
+  // lines without the blank ones between them, like FeedCaptionExpander does.
   const body = words.querySelector<HTMLElement>('.bfirst-body');
-  if (body && card.body && body.scrollHeight > body.clientHeight + 1) body.textContent = squeezeBlankLines(card.body);
+  const runsOn = () => !!body && body.scrollHeight > body.clientHeight + 1;
+  if (body && card.body && runsOn()) {
+    if (card.kind !== 'text') body.textContent = squeezeBlankLines(card.body);
+    if (runsOn()) words.append(text('bfirst-more', ''));
+    else {
+      body.textContent = card.body;
+      body.style.display = 'block';
+    }
+  }
   return el;
+}
+
+/** A drawn card's photo, when any of it is on the screen. */
+function leadPhoto(card: Element): HTMLImageElement | undefined {
+  const photo = Array.from(card.querySelectorAll<HTMLImageElement>('.bskel-media img')).pop();
+  return photo && photo.getBoundingClientRect().top < innerHeight ? photo : undefined;
 }
 
 /** The boosted post goes on top of the feed, so its answer belongs to the first posts too. */
@@ -140,16 +184,36 @@ function askBoost(viewer: string | null): Promise<BootBoost | null> {
 }
 
 /**
- * Lets the app's code files in a few at a time until the first posts are there.
- * On slow 4G those files otherwise share the line with the feed's 5 KB answer
- * and the first photo, and both arrive only when all of the code has.
+ * Lets the app's code files in a few at a time until the first photo is there,
+ * and none beside it on a slow line. On slow 4G those files otherwise share the
+ * line with the posts' answer and the photo, and the photo arrives only when
+ * all of the code has. The app needs every one of them before it can start, so
+ * going after the photo costs it next to nothing there. A quick line has room
+ * for both, and waiting would only start the app later.
  */
-function queueCode(w: BootWindow): () => void {
+function slowLine(): boolean {
+  const { downlink = Infinity } = (navigator as Navigator & { connection?: { downlink?: number } }).connection ?? {};
+  const [page] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  // What this page itself took. Nothing to go by when it came from the cache.
+  const took = page?.transferSize > 20_000 && page.responseEnd - page.responseStart;
+  return downlink < SLOW_LINE || (!!took && took > 0 && (page.transferSize * 8) / took / 1000 < SLOW_LINE);
+}
+interface CodeQueue {
+  /** The photo is on its way: on a slow line, only what is loading already goes on. */
+  hold: () => void;
+  /** Everything else at once. */
+  release: () => void;
+}
+const NO_QUEUE: CodeQueue = { hold: () => {}, release: () => {} };
+function queueCode(w: BootWindow): CodeQueue {
   const waiting: ChildNode[] = [];
   let loading = 0;
   let open = false;
+  let held = false;
+  let photoShown = () => {};
   const next = () => {
-    while (waiting.length && (open || loading < CODE_AT_ONCE)) {
+    const most = held ? 0 : slowLine() ? CODE_AT_ONCE_SLOW : CODE_AT_ONCE;
+    while (waiting.length && (open || loading < most)) {
       const link = waiting.shift()!;
       loading++;
       link.addEventListener('load', done);
@@ -163,10 +227,16 @@ function queueCode(w: BootWindow): () => void {
     if (open) return;
     open = true;
     w.__queueCode = undefined;
+    photoShown();
     next();
   };
   setTimeout(release, QUEUE_LIMIT_MS);
-  return release;
+  const hold = () => {
+    if (open || !slowLine()) return;
+    held = true;
+    w.__firstPhoto ??= new Promise(done => { photoShown = done; });
+  };
+  return { hold, release };
 }
 
 function whenShown(photo: HTMLImageElement | null | undefined, then: () => void): void {
@@ -175,10 +245,16 @@ function whenShown(photo: HTMLImageElement | null | undefined, then: () => void)
 }
 
 /** Tells the rest of the page that `cards` stand there, and lets the code through once the first photo does. */
-function drawn(w: BootWindow, cards: Element[], release: () => void): void {
+function drawn(w: BootWindow, cards: Element[], queue: CodeQueue): void {
   document.documentElement.dataset.firstPosts = '';
   w.__firstPosts__ = cards;
-  whenShown(cards[0].querySelector<HTMLImageElement>('.bskel-media img:last-child'), release);
+  queue.hold();
+  const next = afterFirst;
+  afterFirst = [];
+  whenShown(cards.map(leadPhoto).find(Boolean), () => {
+    queue.release();
+    next.forEach(load => load());
+  });
   w.dispatchEvent(new Event('riftn:first-posts'));
 }
 
@@ -186,15 +262,15 @@ function drawn(w: BootWindow, cards: Element[], release: () => void): void {
 function startPost(w: BootWindow, viewer: string | null): void {
   const slot = document.querySelector('#root .bskel-post-loader');
   if (!slot || !w.__postPrefetch) return;
-  const release = queueCode(w);
+  const queue = queueCode(w);
   w.__postPrefetch.p.then(answer => {
     const row = ((answer as { result?: FeedRow } | null)?.result || answer) as FeedRow | null;
     const hidden = readFirstPosts(viewer)?.hidden || [];
     const card = row && row.postType !== 'live' && row.status !== 'pending' && homePostVisible(row, false)
       && !hidden.includes(String(row.minter).toLowerCase()) ? firstPostCard(row, true) : null;
-    if (!card || !slot.isConnected) return release();
-    drawn(w, [fill(slot, card, true, ' bfirst-post')], release);
-  }).catch(release);
+    if (!card || !slot.isConnected) return queue.release();
+    drawn(w, [fill(slot, card, true, ' bfirst-post')], queue);
+  }).catch(queue.release);
 }
 
 export function startFirstPosts(w: BootWindow = window as BootWindow): void {
@@ -208,8 +284,8 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
     return;
   }
   if ('bootProfile' in look) {
-    const release = queueCode(w);
-    return startProfile(w, viewer, photo => whenShown(photo, release));
+    const queue = queueCode(w);
+    return startProfile(w, viewer, photo => { if (photo) queue.hold(); whenShown(photo, queue.release); });
   }
   if ('bootPost' in look) return 'bootLive' in look ? undefined : startPost(w, viewer);
   const slots = Array.from(document.querySelectorAll('#root .bskel-feed > .bskel-feed-card:not(.bskel-im)')).slice(0, CARDS);
@@ -231,8 +307,10 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
     // Once someone reads or scrolls, or the app is there, leave the cards alone.
     if (!key || key === shown || touched || !slots[0].isConnected) return;
     shown = key;
-    cards.forEach((card, i) => { slots[i] = fill(slots[i], card, i === 0); });
-    drawn(w, slots, release);
+    // Under a post of only words, the next one's photo is the first photo.
+    const lead = cards.findIndex(card => card.media);
+    cards.forEach((card, i) => { slots[i] = fill(slots[i], card, i === lead); });
+    drawn(w, slots, queue);
   };
 
   let touched = false;
@@ -248,14 +326,16 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   });
 
   // Someone who was here today has the code and these photos already: nothing to queue for.
-  const release = saved ? () => {} : queueCode(w);
+  const queue = saved ? NO_QUEUE : queueCode(w);
   const showSaved = () => {
     if (!shown && saved) draw(firstPostCards(saved.rows, hidden, null, CARDS));
-    if (!shown) release();
+    if (!shown) queue.release();
   };
   if (!usual || !w.__DEHUB_FEED__ || (w.__DEHUB_FEED_VIEWER__ ?? null) !== viewer) return showSaved();
   w.__DEHUB_BOOST__ = askBoost(viewer);
-  const wait = setTimeout(showSaved, FRESH_WAIT_MS);
+  // With nothing to show, the answer is worth waiting for: letting all of the
+  // code in here is what kept it, and the first photo, waiting on slow lines.
+  const wait = saved ? setTimeout(showSaved, FRESH_WAIT_MS) : undefined;
   Promise.all([w.__DEHUB_FEED__, w.__DEHUB_BOOST__]).then(([feed, boost]) => {
     if (!feed?.result?.length || feed.signInRequired || !boost) return showSaved();
     clearTimeout(wait);

@@ -63,6 +63,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useSuperpowers } from '@/hooks/use-superpowers';
 import { useCreatePoll } from '@/hooks/use-polls';
 import { toast } from 'sonner';
+import { DrawnComic } from '@/components/app/feeds/FirstPostBones';
 import { cn } from '@/lib/utils';
 import { cdnImage, cdnImageSrcSet, cdnImageSource } from '@/lib/media-url';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
@@ -1703,7 +1704,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           if (layout === 'comic' && images.length > 0) {
             const onPostPage = postPage || isImmersive || dockedOnPostPage;
             return (
-              <Suspense fallback={<div style={{ aspectRatio: '4 / 5' }} />}>
+              <Suspense fallback={<DrawnComic id={post.id} />}>
                 <ComicDeckLazy
                   onIndexChange={setActiveImageIndex}
                   images={images}

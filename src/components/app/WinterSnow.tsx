@@ -1,37 +1,56 @@
 import { isFeedScrolling, subscribeFeedScrollSettled } from '@/lib/feed-scroll-activity';
 import { isBackgroundPaused, subscribeBackgroundPaused } from '@/lib/background-gate';
 import { snowCount } from '@/lib/winterSky';
-import preview from '@/assets/winter/preview.json';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAppTheme } from '@/contexts/ThemeContext';
 
-// Share the small picker image until the matching full-size composition arrives.
-// Keep both large images out of the initial app and out of other themes.
+/**
+ * Gives a sky the full picture for the screen's shape, once that is there. Until
+ * then, and offline, a wide screen keeps the light copy from the style sheet and
+ * an upright one shows the small picker image.
+ */
+function paintSky(sky: HTMLElement): () => void {
+  const wide = window.matchMedia('(min-aspect-ratio: 1/1)');
+  let active = true;
+  const paint = async () => {
+    const landscape = wide.matches;
+    const show = (src: string) => {
+      if (active && wide.matches === landscape) sky.style.backgroundImage = `url("${src}")`;
+    };
+    sky.style.removeProperty('background-image');
+    const full = new Image();
+    full.src = `/brand-kit/bg/winter-${landscape ? 'landscape' : 'portrait'}.webp`;
+    const ready = full.decode();
+    ready.catch(() => {});
+    if (!landscape && !full.complete) show((await import('@/assets/winter/preview.json')).default.uri);
+    await ready;
+    show(full.src);
+  };
+  const start = () => void paint().catch(() => {});
+  start();
+  wide.addEventListener('change', start);
+  return () => {
+    active = false;
+    wide.removeEventListener('change', start);
+  };
+}
+
+/** A sky of its own, for a scene that covers the page. */
 export function WinterSky() {
-  const [uri, setUri] = useState(preview.uri);
-  useEffect(() => {
-    const wide = window.matchMedia('(min-aspect-ratio: 1/1)');
-    let active = true;
-    const load = async () => {
-      const landscape = wide.matches;
-      try {
-        const art = landscape
-          ? await import('@/assets/winter/landscape.json')
-          : await import('@/assets/winter/portrait.json');
-        if (active && wide.matches === landscape) setUri(art.default.uri);
-      } catch {
-        // The preview stays usable offline or across a release.
-      }
-    };
-    void load();
-    wide.addEventListener('change', load);
-    return () => {
-      active = false;
-      wide.removeEventListener('change', load);
-    };
-  }, []);
-  return <div data-winter-sky aria-hidden="true" style={{ backgroundImage: `url("${uri}")` }} />;
+  const sky = useRef<HTMLDivElement>(null);
+  useEffect(() => paintSky(sky.current!), []);
+  return <div ref={sky} data-winter-sky aria-hidden="true" />;
+}
+
+/** The page's sky stands in index.html, so it is there before the app is. */
+function usePageSky(shown: boolean) {
+  useLayoutEffect(() => {
+    const sky = document.getElementById('winter-sky');
+    if (!sky) return;
+    sky.hidden = !shown;
+    if (shown) return paintSky(sky);
+  }, [shown]);
 }
 
 const BUCKET = 6;
@@ -40,8 +59,9 @@ const MAX_PILE = 26;
 export function WinterSnow() {
   const { theme } = useAppTheme();
   const { pathname } = useLocation();
-  if (theme !== 'winter' || pathname === '/feedbuilder' || /^\/arcade\/santa-dash\/?$/i.test(pathname)) return null;
-  return <WinterScene pathname={pathname} />;
+  const shown = theme === 'winter' && pathname !== '/feedbuilder' && !/^\/arcade\/santa-dash\/?$/i.test(pathname);
+  usePageSky(shown);
+  return shown ? <WinterScene pathname={pathname} /> : null;
 }
 
 function WinterScene({ pathname }: { pathname: string }) {
@@ -403,10 +423,5 @@ function WinterScene({ pathname }: { pathname: string }) {
     };
   }, []);
 
-  return (
-    <>
-      <WinterSky />
-      <canvas ref={canvasRef} data-winter-snow aria-hidden="true" className="fixed inset-0 pointer-events-none" />
-    </>
-  );
+  return <canvas ref={canvasRef} data-winter-snow aria-hidden="true" className="fixed inset-0 pointer-events-none" />;
 }

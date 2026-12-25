@@ -257,6 +257,16 @@
           d.style.setProperty('--boot-bg', tone === 'light' ? '#fff' : BG[t] || '#000');
           d.style.setProperty('--boot-fg', t === 'light' || tone === 'light' ? '#09090b' : '#fff');
 
+          // Winter's sky fills a wide screen (index.css): it comes before the code.
+          if (t === 'winter' && window.matchMedia('(min-aspect-ratio: 1/1)').matches) {
+            var sky = document.createElement('link');
+            sky.rel = 'preload';
+            sky.as = 'image';
+            sky.href = '/brand-kit/bg/winter-landscape-first.webp';
+            sky.setAttribute('fetchpriority', 'high');
+            document.head.appendChild(sky);
+          }
+
           // An OBS browser source (/overlay/<token>, ObsOverlayPage). The page
           // is composited over somebody's live stream, so NOTHING may paint
           // but the widgets — not the backdrop, not the boot skeleton, and not
@@ -1082,14 +1092,34 @@
       .bfirst-name { font-size: 16px; line-height: 20px; font-weight: 600; }
       .bfirst-handle { margin-top: 3px; font-size: 14px; line-height: 16px; }
       .bfirst .bskel-media { width: 100%; max-height: 55svh; overflow: hidden; aspect-ratio: var(--ratio, 16/9); }
+      /* A hair larger than the app's own photo. Of two equal ones, rounding to
+         whole pixels makes the app's the larger one now and then, and then the
+         browser says the page's main picture came seconds later than it did. */
+      .bfirst .bskel-media { min-height: 0; overflow: clip; overflow-clip-margin: 1px; }
+      .bfirst .bskel-media img:last-of-type { transform: scale(1.003); }
       .bfirst .bfirst-video { background-color: #000; }
       .bfirst .bfirst-image { --cap: min(600px, max(55svh, 125vw)); position: relative; display: flex; align-items: center; justify-content: center; max-height: var(--cap); }
       .bfirst .bfirst-image img { width: calc(var(--cap) * var(--photo)); max-width: 100%; height: auto; aspect-ratio: var(--photo); object-fit: contain; position: relative; }
       .bfirst .bfirst-image img:not(:last-child) { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; transform: scale(1.25); opacity: .6; filter: blur(40px) saturate(150%); }
       .bfirst .bfirst-several { box-sizing: content-box; width: calc(100% - 2px); margin-bottom: 18px; border: 1px solid rgba(255,255,255,.16); }
       html:is([data-theme="light"], [data-system-tone="light"]) .bfirst-several { border-color: rgba(11,11,13,.14); }
+      .bfirst .bfirst-comic { max-height: none; overflow: visible; aspect-ratio: auto; background: none; padding: 12px 0 20px; }
+      .bcomic { width: min(82%, 360px); max-width: calc(var(--ratio) * 56vh); margin: 0 auto; padding: 6px; border-radius: 14px; box-shadow: 0 16px 28px -12px rgba(0,0,0,.85); }
+      .bcomic-wide { width: min(90%, 440px); }
+      .bcomic-face { overflow: hidden; border-radius: 9px; color: #f3ebe4; }
+      .bcomic-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px 6px; font: 500 9.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; }
+      .bcomic-top em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 600 13px/1.1 ui-serif, "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif; letter-spacing: 0; }
+      .bfirst .bcomic img { width: calc(100% - 16px); height: auto; margin: 0 8px; aspect-ratio: var(--ratio); object-fit: contain; border-radius: 4px; background: #0b0b0e; }
+      .bcomic-cap { min-height: 44px; padding: 8px 11px 10px; font: italic 400 13px/1.3 ui-serif, "Iowan Old Style", Charter, "Palatino Linotype", Georgia, serif; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+      .bfirst-post .bfirst-comic { padding-bottom: 12px; }
+      .bfirst-post .bfirst-pages { padding-bottom: 140px; }
+      .bfirst-post .bcomic { max-width: calc(var(--ratio) * 60vh); }
       .bfirst-words { padding-top: 12px; font-size: 14px; }
       .bfirst-words-image { padding-top: 16px; }
+      .bfirst-words-image:empty { padding-top: 12px; }
+      .bfirst-words-image .bfirst-title { line-height: 1.25; }
+      .bfirst-words-image .bfirst-title + .bfirst-body { margin-top: 4px; }
+      .bfirst-more { height: 24px; }
       .bfirst-words-text { padding-top: 20px; }
       .bfirst-title { line-height: 21px; overflow-wrap: break-word; white-space: pre-wrap; }
       .bfirst-body { margin: 0; line-height: 22.75px; overflow: hidden; overflow-wrap: break-word; white-space: pre-wrap; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
@@ -1097,6 +1127,8 @@
       .bfirst-words-video .bfirst-title + .bfirst-body { margin-top: 4px; }
       .bfirst-words-text :is(.bfirst-title, .bfirst-body) { font-size: 15.25px; line-height: 22.5px; }
       .bfirst-words-text .bfirst-body { -webkit-line-clamp: 6; opacity: .9; }
+      .bfirst-words-text .bfirst-title { line-height: 1.375; }
+      .bfirst-words-text .bfirst-title + .bfirst-body { margin-top: 8px; }
       .bfirst-post { margin: 0 8px 12px; cursor: auto; }
       .bfirst-post .bfirst-video { max-height: 75svh; }
       .bfirst-post .bfirst-several { margin-bottom: 0; }
@@ -1331,6 +1363,10 @@
          scripts/patch-radix-focus-guards.mjs): inserting or removing a node in
          front of #root restyles the whole page, which every sheet open paid. -->
     <span data-radix-focus-guard data-guard-static tabindex="-1" style="outline:none;opacity:0;position:fixed;pointer-events:none"></span>
+    <!-- Winter's sky (index.css, WinterSnow.tsx). Every other theme hides it,
+         and so do the two pages that have no snow. -->
+    <div id="winter-sky" data-winter-sky aria-hidden="true"></div>
+    <script>if (/^\/(feedbuilder|arcade\/santa-dash)\/?$/i.test(location.pathname)) document.getElementById('winter-sky').hidden = true;</script>
     <!-- Boot skeleton — see the .bskel rules in the critical CSS above.
          Inside #root on purpose: createRoot() clears its container on first
          render, so React replaces this in the same commit that paints the app.
@@ -1392,7 +1428,7 @@
     </div><div class="bskel-chat" aria-hidden="true"><div class="bskel-chat-list"><div class="bskel-chat-top"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div><div class="bskel-chat-row"></div></div><div class="bskel-thread"><div class="bskel-thread-top"><b></b><s><b></b><b></b></s></div><div class="bskel-lines"><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i><i><b></b><s><b></b><b></b><b></b><b></b></s></i></div><div class="bskel-thread-box"><b></b></div></div></div><div class="bprof" aria-hidden="true"><div class="bprof-card"><i class="bprof-cover"></i><div class="bprof-body"><div class="bprof-top"><i class="bprof-avatar"></i><i class="bprof-follow"></i></div><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i><div class="bprof-stats"><i></i><i></i></div></div></div><div class="bprof-tabs"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div></div><div class="ssk bscroll" aria-hidden="true"><div class="ssk-menu"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ssk-stage"><div class="ssk-card"><div class="ssk-author"><i></i><i></i><i></i></div></div><div class="ssk-rail"><i></i><i></i><i></i><i></i><i></i></div></div><div class="ssk-head"><i></i><i></i><i></i><i></i></div><div class="ssk-nav"><i></i><i></i><i></i><i></i><i></i></div></div><div class="bskel" aria-hidden="true">
       <div class="bskel-rail">
         <div class="bskel-logo"><div class="bskel-wash" style="width:28px;height:28px"></div><div class="bskel-wash" style="width:135px;height:28px"></div></div>
-        <div class="bskel-sidebar" data-desktop-sidebar-bento>
+        <div class="bskel-sidebar" data-side-panel data-desktop-sidebar-bento>
         <div class="bskel-navrow"></div><div class="bskel-navrow"></div><div class="bskel-navrow"></div>
         <div class="bskel-navrow"></div><div class="bskel-navrow"></div><div class="bskel-navrow"></div>
         <div class="bskel-navrow"></div><div class="bskel-navrow"></div>
