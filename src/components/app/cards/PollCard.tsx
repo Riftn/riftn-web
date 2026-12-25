@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { pollHasEnded, pollVotePercent, pollOptionWins } from '@/lib/poll-results';
 import { useEffect, useRef, useState } from 'react';
 import { formatPostDate, parsePostTimestamp } from '@/i18n/post-timestamp';
@@ -64,6 +65,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
   const closePollMutation = useClosePoll();
   const translatedPoll = usePollTranslation(poll?.question, poll?.options, autoTranslate && !!poll, postTranslated);
 
+  const [cheer, setCheer] = useState(0);
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
   const hasPoll = !isLoading && nearViewport ? !!poll : null;
   useEffect(() => {
@@ -103,6 +105,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
 
   const handleOptionClick = (idx: number) => {
     if (hasVoted || isEnded || voteMutation.isPending) return;
+    if (!poll.isMultipleChoice) setCheer(taps => taps + 1);
     if (poll.isMultipleChoice) {
       setSelectedIndexes(prev =>
         prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx]
@@ -114,6 +117,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
 
   const handleMultipleChoiceVote = () => {
     if (selectedIndexes.length === 0) return;
+    setCheer(taps => taps + 1);
     voteMutation.mutate({ tokenId, optionIndexes: selectedIndexes });
     setSelectedIndexes([]);
   };
@@ -186,7 +190,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
                   {won && <Check className="w-3.5 h-3.5 shrink-0 text-white" aria-label={_copy("copy.105dc74a45e3", { defaultValue: "Winner" })} />}
                 </div>
                 {showResults && (
-                  <span data-poll-percent className={cn('shrink-0 tabular-nums', shorts ? 'flex items-center gap-1 text-[15px] font-semibold text-white' : cn('text-xs font-medium', won ? 'text-white' : 'text-zinc-300'))}>{shorts && isVoted && <Check className="h-3.5 w-3.5" />}{pct}%</span>
+                  <span data-poll-percent className={cn('flex shrink-0 items-center gap-1 tabular-nums', shorts ? 'text-[15px] font-semibold text-white' : cn('text-xs font-medium', won ? 'text-white' : 'text-zinc-300'))}>{isVoted && !won && <ConfirmTick cheer={cheer} sparks={false} className="!h-3.5 !w-3.5" />}{pct}%</span>
                 )}
               </div>
               <div className={cn('absolute inset-0', shorts ? 'bg-white/[0.06]' : 'rounded-lg bg-white/10')} />

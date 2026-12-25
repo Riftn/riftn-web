@@ -4,6 +4,7 @@
  * their reason. Used by /moderation and by the Home "Moderate" feed.
  */
 import { useState, type ReactNode } from 'react';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -161,7 +162,7 @@ function TallyBar({ appeal }: { appeal: BanAppeal }) {
   return (
     <div className="mt-3" data-appeal-tally>
       <div className="flex h-2 overflow-hidden rounded-full" style={{ background: 'var(--kit-hairline)' }}>
-        {total ? <div className="h-full" style={{ width: `${unbanPct}%`, background: 'var(--tint-accent, #fff)' }} /> : null}
+        {total ? <div className="h-full transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${unbanPct}%`, background: 'var(--tint-accent, #fff)' }} /> : null}
       </div>
       <div className="mt-1.5 flex justify-between gap-3 text-[12px] leading-snug opacity-80">
         <span>
@@ -179,7 +180,8 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
   const { tx, lang } = useModerationCopy();
   const { isAuthenticated, openLoginModal } = useAuth();
   const vote = useAppealVote();
-  const [mine, setMine] = useState<AppealChoice | null>(appeal.myVote);
+  const mine = appeal.myVote;
+  const [cheer, setCheer] = useState(0);
   const me = overview?.me ?? null;
   const rules = overview?.rules ?? DEFAULT_RULES;
   const isOpen = appeal.status === 'open';
@@ -190,15 +192,14 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
       openLoginModal({ intent: 'login', path: '/moderation' });
       return;
     }
+    if (vote.isPending) return;
     const next = mine === choice ? null : choice;
-    const before = mine;
-    setMine(next);
+    setCheer((taps) => taps + 1);
     vote.mutate(
-      { id: appeal.id, choice: next },
+      { id: appeal.id, choice: next, weight: me?.weight ?? 1 },
       {
         onSuccess: () => toast.success(next ? tx('voteSaved') : tx('voteRemoved')),
         onError: (err: unknown) => {
-          setMine(before);
           toast.error((err as Error)?.message || tx('voteFailed'));
         },
       },
@@ -234,10 +235,11 @@ function AppealCard({ appeal, overview }: { appeal: BanAppeal; overview?: Modera
                 data-kit-chip
                 data-active={mine === choice ? 'true' : undefined}
                 aria-pressed={mine === choice}
-                disabled={vote.isPending || (isAuthenticated && !!me && !me.canVote)}
+                disabled={isAuthenticated && !!me && !me.canVote}
                 onClick={() => cast(choice)}
-                className="h-10 flex-1 justify-center text-[14px] font-semibold"
+                className="h-10 flex-1 justify-center gap-1.5 text-[14px] font-semibold"
               >
+                {mine === choice && <ConfirmTick cheer={cheer} sparks={false} />}
                 {tx(choice)}
               </button>
             ))}
@@ -276,7 +278,7 @@ function AppealsList({ overview }: { overview?: ModerationOverview }) {
           body={which === 'open' ? tx('noAppealsBody') : undefined}
         />
       ) : (
-        items.map((a) => <AppealCard key={`${a.id}-${a.myVote ?? ''}`} appeal={a} overview={overview} />)
+        items.map((a) => <AppealCard key={a.id} appeal={a} overview={overview} />)
       )}
       <LoadMore show={!!q.hasNextPage} busy={q.isFetchingNextPage} onClick={() => q.fetchNextPage()} />
     </div>

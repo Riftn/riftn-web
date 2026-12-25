@@ -2,7 +2,8 @@
  * Everything on Riftn that has a time, in one list: lives and Stages on now,
  * then planned Stages and events by day, then the events that just finished.
  */
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import Live from '@/components/ui/cut-icons/live';
@@ -146,10 +147,16 @@ function Picture({ src, icon }: { src?: string | null; icon: ReactNode }) {
 function Remind({ stageId }: { stageId: string }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const { hasReminder, toggleReminder, isToggling } = useStageReminder(stageId);
+  const { hasReminder, toggleReminder } = useStageReminder(stageId);
+  const [cheer, setCheer] = useState(0);
   return (
-    <button type="button" data-kit-chip data-size="sm" data-active={hasReminder} aria-pressed={hasReminder} disabled={isToggling} className="shrink-0"
-      onClick={() => (isAuthenticated ? toggleReminder() : openLoginModal())}>
+    <button type="button" data-kit-chip data-size="sm" data-active={hasReminder} aria-pressed={hasReminder} className="shrink-0"
+      onClick={() => {
+        if (!isAuthenticated) return openLoginModal();
+        if (!hasReminder) setCheer(taps => taps + 1);
+        toggleReminder();
+      }}>
+      {hasReminder && <ConfirmTick cheer={cheer} />}
       {hasReminder ? t('events.reminderOn', { defaultValue: 'Reminder on' }) : t('events.remindMe', { defaultValue: 'Remind me' })}
     </button>
   );

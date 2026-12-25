@@ -1,4 +1,5 @@
 import { stageRoomLabel, stageTopicLabel, stageHeadcount } from '@/i18n/stage-room-copy';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { fetchStageRecordings, hasStageRecording } from '@/lib/stage-recordings';
 import { countdownParts, useMinuteTick } from '@/lib/schedule/countdown';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -114,7 +115,8 @@ function ScheduledStageCard({
     buildAvatarCdnFallbackUrl(space.host_wallet_address || '');
   const { isAuthenticated } = useAuth();
   // The host starts the stage; a reminder is for everyone waiting on them.
-  const { hasReminder, toggleReminder, isToggling } = useStageReminder(space.id);
+  const { hasReminder, toggleReminder } = useStageReminder(space.id);
+  const [cheer, setCheer] = useState(0);
 
   return (
     <div
@@ -136,8 +138,7 @@ function ScheduledStageCard({
           <div className="flex items-center gap-1">
             {isAuthenticated && !isHost && (
               <button
-                onClick={toggleReminder}
-                disabled={isToggling}
+                onClick={() => { if (!hasReminder) setCheer(taps => taps + 1); toggleReminder(); }}
                 title={hasReminder ? t('stages.removeReminder') : t('stages.remindMe')}
                 aria-label={hasReminder ? t('stages.removeReminder') : t('stages.remindMe')}
                 aria-pressed={hasReminder}
@@ -151,7 +152,7 @@ function ScheduledStageCard({
                     : 'from-white/20 via-white/10 to-white/5 border-white/30 text-white/70 hover:text-white hover:from-white/30 hover:via-white/15 hover:to-white/10 shadow-[0_4px_16px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)]',
                 )}
               >
-                {hasReminder ? <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
+                {hasReminder ? cheer > 0 ? <ConfirmTick cheer={cheer} /> : <BellRing className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
               </button>
             )}
             <button

@@ -1,4 +1,5 @@
 import { ProfileFollowButton } from './ProfileFollowButton';
+import { RollingCount } from '@/components/ui/rolling-count';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Star, EllipsisVertical, Loader2, Mail, Trophy } from "lucide-react";
 import { JoinedInfo } from "./JoinedInfo";
@@ -450,7 +451,7 @@ export function ProfileHeader({
       className="hover:underline"
     >
       {profile.followers != null ? (
-        <><span className="font-bold text-white">{formatCount(profile.followers)}</span><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
+        <><RollingCount className="font-bold text-white" value={profile.followers} format={formatCount} /><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
       ) : (
         <Skeleton className="h-4 w-16 rounded bg-white/10" />
       )}
@@ -458,7 +459,7 @@ export function ProfileHeader({
   ) : (
     <div className="flex items-center">
       {profile.followers != null ? (
-        <><span className="font-bold text-white">{formatCount(profile.followers)}</span><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
+        <><RollingCount className="font-bold text-white" value={profile.followers} format={formatCount} /><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
       ) : (
         <Skeleton className="h-4 w-16 rounded bg-white/10" />
       )}

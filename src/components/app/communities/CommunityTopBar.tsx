@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { RollingCount } from '@/components/ui/rolling-count';
+import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Crown, Pin, PinOff, FileText, MessageSquarePlus, Bell, BellOff, Code, LogIn } from 'lucide-react';
@@ -61,6 +63,26 @@ interface CommunityTopBarProps {
 const MENU_ROW = 'flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-sm text-white';
 const ICON_BTN = 'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-white [@media(hover:hover)]:hover:bg-white/[0.08] active:scale-[0.97] transition';
 
+/** How long "Joined" stands where Join was. */
+const WELCOME_MS = 1800;
+
+/** True for a moment after the reader joins the community they are looking at. */
+function useJustJoined(id: string, isMember: boolean, loading: boolean) {
+  const last = useRef<{ id: string; isMember: boolean } | null>(null);
+  const [joined, setJoined] = useState<string | null>(null);
+  useEffect(() => {
+    if (loading) return;
+    if (last.current?.id === id && !last.current.isMember && isMember) setJoined(id);
+    last.current = { id, isMember };
+  }, [id, isMember, loading]);
+  useEffect(() => {
+    if (!joined) return;
+    const timer = window.setTimeout(() => setJoined(null), WELCOME_MS);
+    return () => clearTimeout(timer);
+  }, [joined]);
+  return isMember && joined === id;
+}
+
 export function CommunityTopBar({ community, isMember, isPendingMember, membershipLoading = false, isOwner, canManage, canInvite, onManage, onOpenInfo, preferences, isPending, onJoinLeave, autoInvite, toolbarSlotRef }: CommunityTopBarProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -76,6 +98,7 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
   const entryPrice = isOwner ? 0 : entryPriceOf(community);
   const holdJoin = membershipLoading && !isOwner && !isMember;
   const joinPrimary = !holdJoin && !isOwner && !isMember && !isPendingMember;
+  const welcome = useJustJoined(community.id, isMember, membershipLoading);
   const { byId: chatPrefs, update: updateChatPref } = preferences;
   const canAddToMessages = !!walletAddress && (isMember || isOwner) && kind === 'community' && !isPublicChatCommunity(community.id);
   const inMessages = !!chatPrefs.get(roomChatId(community.id))?.listedAt;
@@ -123,7 +146,7 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
           <span data-community-topbar-name className="block truncate text-[15px] font-bold leading-tight text-white lg:text-lg">{community.name}</span>
           <span className="mt-0.5 block truncate text-xs text-zinc-400 lg:text-[13px]">
             {kindLabel && <>{kindLabel} · </>}
-            <span className="tabular-nums">{formatCount(community.member_count)}</span> {t('communities.members')}
+            <RollingCount className="tabular-nums" value={community.member_count} format={formatCount} /> {t('communities.members')}
           </span>
         </span>
       </button>
@@ -142,6 +165,11 @@ export function CommunityTopBar({ community, isMember, isPendingMember, membersh
             <span className="inline-flex items-center gap-1 tabular-nums">· <img src={dehubCoin} alt="" className="h-3.5 w-3.5" />{entryPrice.toLocaleString()}</span>
           )}
         </Button>
+      )}
+      {welcome && (
+        <span role="status" data-community-joined className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-white px-4 text-sm font-semibold text-black">
+          <ConfirmTick cheer={1} />{t('communities.joined')}
+        </span>
       )}
       {isPendingMember && !isMember && (
         <Button
