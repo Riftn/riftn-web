@@ -13,7 +13,7 @@
  */
 
 /** Bump when a picture in ./small changes. */
-const ART_V = 1;
+const ART_V = 2;
 const COLOUR = {
   rose: '#ff2f55', wave: '#39b2ff', star: '#ffc93a', maple: '#ff6a22', earth: '#45b0ff',
   planet: '#b07bff', clover: '#35e07a', posy: '#ff6ba4', rocket: '#ff9a3c',
@@ -21,22 +21,23 @@ const COLOUR = {
 /** The gifts from 1,000 up, as one picture each: only a post flies them. The pieces are the ones the shows are made of. */
 const BIG = {
   heart: ['heart', '#ff2d55'], chocolate: ['box', '#e8a05a'], bouquet: ['bouquet', '#ff6ba4'], crown: ['crown', '#ffd36b'],
-  champagne: ['bottle', '#ffe29a'], magicRing: ['ring', '#b98cff'], spartans: ['helmet', '#ff6a4a'], supercar: ['car', '#ff4a3a'],
+  champagne: ['bottle', '#ffe29a'], magicRing: ['ring', '#b98cff'], spartans: ['helmet', '#ff6a4a'], supercar: ['car', '#ff8a1a'],
   party: ['popper', '#b07bff'], smokeOut: ['donut', '#6be58a'], moon: ['moon', '#bcd4ff'], iceOut: ['diamond', '#7fd0ff'],
   nice: ['lips', '#ff5a9c'], gold10: ['bars', '#ffc93a'], ultimate: ['trophy', '#ffd36b'],
 };
 const colourOf = (key) => COLOUR[key] ?? BIG[key]?.[1];
 /** The picture of a gift on its own, on a clear background, from this folder. */
-export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=1` : null);
+export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=2` : null);
 /** How far each one swings on the way up, how often, and the rocket's quick climb. */
-const PATH = { rocket: { sway: 5, swings: 0.8, fast: true }, maple: { sway: 24, swings: 1.3 }, wave: { sway: 15, swings: 1.5 } };
+const PATH = { rocket: { sway: 5, swings: 0.8, fast: true }, maple: { sway: 24, swings: 1.3 }, wave: { sway: 15, swings: 1.5 }, posy: { sway: 20, swings: 1.7 } };
 /**
  * Icons that turn as they climb, from a sheet of views 8 across: how many there
  * are and how many go by in a second. The star swings that many views either way
  * instead, because edge on it is only a block; its sheet covers half a turn, and
- * from behind it looks the same.
+ * from behind it looks the same. The butterfly's sheet is its wings opening and
+ * closing, and it swings through them faster, as a wing beat.
  */
-const TURNS = { earth: { views: 24, rate: 10 }, star: { views: 24, swing: 6.5 }, rocket: { views: 40, rate: 12 } };
+const TURNS = { earth: { views: 24, rate: 10 }, star: { views: 24, swing: 6.5 }, rocket: { views: 40, rate: 12 }, posy: { views: 16, swing: 6, beat: 9 } };
 const ACROSS = 8;
 
 const climbOf = (key) => (key === 'rocket' ? 2 : 2.7);
@@ -305,9 +306,9 @@ const EFFECT = {
     trail(5, 1.2, (i, a, x, y, r, p) => put(ART.clover, x + (i % 2 ? 1 : -1) * (12 + a * 20) * k, y + (10 + a * 36) * k, 21, GONE(p), { turn: a * 3 + i }));
   },
 
-  posy: ({ k, trail, put }) => trail(20, 1.25, (i, a, x, y, r, p) =>
-    put(petal(['#ff4d8d', '#ff9a4d', '#f0264b', '#ffb8d2'][i % 4]), x + (r(2) - 0.5) * (44 + a * 40) * k, y + (a * 30 + a * a * 30 - 8) * k,
-      14 + r(3) * 8, GONE(p), { turn: a * 3 + i, flip: Math.cos(a * 5 + i) })),
+  posy: ({ k, trail, put }) => trail(20, 1.1, (i, a, x, y, r, p) =>
+    put(i % 3 ? spark(['#ff7ac8', '#b58cff'][i % 2]) : glint('#ffe3f4'), x + (r(2) - 0.5) * (40 + a * 36) * k, y + (8 + a * 26) * k,
+      (i % 3 ? 11 : 24) * (0.6 + r(3) * 0.6), (1 - p) * (0.6 + 0.4 * Math.sin(a * 20 + i)), { lit: true })),
 
   rocket: ({ ctx, k, t, x, y, fade, trail, put }) => {
     trail(34, 1.5, (i, a, px, py, r, p) => {
@@ -360,8 +361,8 @@ function turned(key, t) {
   easel ??= document.createElement('canvas');
   if (easel.width !== cell) easel.width = easel.height = cell;
   const g = easel.getContext('2d');
-  const { views, rate, swing } = TURNS[key];
-  const at = swing ? views + swing * Math.sin(t * 3.4) : t * rate;
+  const { views, rate, swing, beat = 3.4 } = TURNS[key];
+  const at = swing ? views + swing * Math.sin(t * beat) : t * rate;
   const paint = (n, alpha) => {
     n %= views;
     g.globalAlpha = alpha;

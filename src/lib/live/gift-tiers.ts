@@ -241,8 +241,8 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     accent: 'text-zinc-400',
   },
   small('rocket', 900, 'Rockets', '🚀', 2800),
-  // Not 'Bouquet of Flowers', which is the 25,000 one.
-  small('posy', 800, 'Bouquet', '💐'),
+  // Was a small bouquet until the 25,000 one made two of them; the key stays so sent gifts still match.
+  small('posy', 800, 'Butterfly', '🦋'),
   small('clover', 700, 'Clovers', '🍀'),
   small('planet', 600, 'Planets', '🪐'),
   small('earth', 500, 'Earth', '🌍'),
@@ -263,6 +263,7 @@ export function tierFromAmount(amount: number): GiftTier {
 /** Names a gift was sold under before, which older records and apps not yet updated still send. */
 const EARLIER_NAMES: Record<string, string> = {
   'Golden Screen (10s)': 'Golden Screen',
+  Bouquet: 'Butterfly',
 };
 
 /**
