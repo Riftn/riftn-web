@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Делите објаве, видео записе, линкове и цитате са било ког места на Riftn и пратите обавештења."
+  },
+  "riftIt": {
+    "message": "На Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Подели на Riftn"
+  },
+  "riftThisPage": {
+    "message": "Подели ову страницу"
+  },
+  "openRiftn": {
+    "message": "Отвори Riftn"
+  },
+  "unread": {
+    "message": "Непрочитана обавештења: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Пријавите се на riftn.com да видите обавештења."
+  }
+}
