@@ -35,11 +35,13 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   // An older phone starts where pace() would have taken it after a few slow seconds.
   const weak = !fine && (cores <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
   // The picture is smoothed where it is drawn, so the canvas itself needs no help.
-  const renderer = new T.WebGLRenderer({ antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  // Nothing shines through the picture, and Windows gets it handed over directly. Going round by way of the page cost a laptop a third of its pictures.
+  const canvas = document.createElement('canvas'), context = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', desynchronized: /Windows/.test(navigator.userAgent) });
+  const renderer = new T.WebGLRenderer({ canvas, context: context ?? undefined, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   renderer.toneMapping = T.NoToneMapping; renderer.info.autoReset = false;
   // Asking after mistakes makes everything wait for the answer.
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
-  const canvas = renderer.domElement; canvas.tabIndex = -1; host.append(canvas);
+  canvas.tabIndex = -1; host.append(canvas);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(58, 1, 0.1, 900);
   // A graphics card of its own has the memory for more. One that lives in the processor shares the computer's, and that is what runs out first.
   const pen = renderer.getContext(), told = pen.getExtension('WEBGL_debug_renderer_info'), strong = fine && /nvidia|geforce|radeon (rx|pro)|apple m\d/i.test(String(pen.getParameter(told ? told.UNMASKED_RENDERER_WEBGL : pen.RENDERER)));
