@@ -1,3 +1,4 @@
+import { answerFirst } from '@/lib/answer-first';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { followSelection } from '@/lib/immersive-rail';
 import { isHomeFeedRoute } from '@/lib/home-routes';
@@ -97,8 +98,9 @@ export function FeedIslandCapsule({
         sessionStorage.setItem(HOME_STATE_STORAGE_KEY, JSON.stringify({ ...saved, tab: 'home' }));
       } catch { /* ignore */ }
       navigate('/app');
-      // Home stays mounted behind feed pages like /images: switch its feed too.
-      setTimeout(() => window.dispatchEvent(new CustomEvent('home-feed-select', { detail: 'home' })), 0);
+      // Home stays mounted behind feed pages like /images: switch its feed too,
+      // once it is the page again (AppRouter draws it right after this tap).
+      answerFirst(() => setTimeout(() => window.dispatchEvent(new CustomEvent('home-feed-select', { detail: 'home' })), 0));
       return;
     }
     if (tabValue !== 'home') {

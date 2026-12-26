@@ -16,6 +16,23 @@ const sheets = (dir: string): string[] => readdirSync(dir).flatMap(name => {
   return statSync(path).isDirectory() ? sheets(path) : path.endsWith('.css') ? [path] : [];
 });
 
+/** A rule's selector with the rules it is nested in written out: `.a:has(b) { & > * {} }` is `.a:has(b) > *`. */
+function written(rule: postcss.Rule): string {
+  let outer: postcss.Container | postcss.Document | undefined = rule.parent;
+  while (outer && outer.type !== 'rule') outer = outer.parent;
+  if (!outer) return rule.selector;
+  const from = postcss.list.comma(written(outer as postcss.Rule));
+  return postcss.list.comma(rule.selector)
+    .flatMap(one => from.map(parent => (one.includes('&') ? one.split('&').join(parent) : `${parent} ${one}`))).join(', ');
+}
+const restyling = (css: string) => {
+  const found: string[] = [];
+  postcss.parse(css).walkRules(rule => {
+    if (rule.nodes.some(node => node.type === 'decl') && css.includes(':has(') && written(rule).includes(':has(') && restylesThePage(written(rule))) found.push(written(rule).replace(/\s+/g, ' ').slice(0, 220));
+  });
+  return found;
+};
+
 const lastJoin = (nodes: selectorParser.Node[]) => nodes.reduce((last, node, at) => (node.type === 'combinator' ? at : last), -1);
 
 /** What the subject can be found by, looking inside :is() and :where(). */
@@ -27,12 +44,14 @@ function bare(nodes: selectorParser.Node[]): boolean {
 
 function restylesThePage(selector: string): boolean {
   let found = false;
-  selectorParser(root => root.each(one => {
+  // Also inside `:not(…)` and `:is(…)`: `[c]:not([a]:has(b) *)` costs the same, whatever [c] is.
+  selectorParser(root => root.walk(one => {
+    if (one.type !== 'selector') return;
     const last = lastJoin(one.nodes);
     const before = one.nodes.slice(0, Math.max(last, 0)).some(node => String(node).includes(':has('));
     const subject = one.nodes.slice(last + 1);
-    // One of each on a page at most, so there is next to nothing to redo.
-    const single = subject.some(node => node.type === 'tag' && ['body', 'textarea'].includes(node.value));
+    // One or two of each on a page, so there is next to nothing to redo.
+    const single = subject.some(node => node.type === 'tag' && ['body', 'textarea', 'input'].includes(node.value));
     if (before && !single && bare(subject)) found = true;
   })).processSync(selector);
   return found;
@@ -116,17 +135,22 @@ describe('adding a post never restyles the page', () => {
   it('tells a rule that does from one that does not', () => {
     expect(restylesThePage('[a]:has(> span) > :is(svg, img)')).toBe(true);
     expect(restylesThePage('[a]:has(b) > :first-child')).toBe(true);
+    expect(restylesThePage('[c]:not(:is([d], [a]:not(:has(b))) *)')).toBe(true);
+    expect(restylesThePage('[c]:not([a]:not(:has(b)) [c])')).toBe(false);
     expect(restylesThePage('[a]:has(b) > :is([c], .d)')).toBe(false);
     expect(restylesThePage('[a]:has(> svg)')).toBe(false);
     expect(restylesThePage('[a][worded] > svg')).toBe(false);
   });
 
+  // One such line in immersive-light.css hid in a nested rule: every menu, sheet
+  // and card that came or went styled all of Immersive again, 0.15 s a time.
+  it('sees through nested rules', () => {
+    expect(restyling('.a:has(.b) { & > .c { color: red; & > :first-child, & .d { color: red } } }')).toHaveLength(1);
+    expect(restyling('.a:has(.b) { & > .c { & > .e { color: red } } } .a { & > * { color: red } }')).toEqual([]);
+  });
+
   it('holds for every style sheet', () => {
-    const found = sheets('src').flatMap(path => {
-      const rules: string[] = [];
-      postcss.parse(readFileSync(path, 'utf8')).walkRules(rule => { if (rule.selector.includes(':has(') && restylesThePage(rule.selector)) rules.push(`${path}: ${rule.selector.replace(/\s+/g, ' ').slice(0, 160)}`); });
-      return rules;
-    });
+    const found = sheets('src').flatMap(path => restyling(readFileSync(path, 'utf8')).map(rule => `${path}: ${rule}`));
     expect(found).toEqual([]);
   });
 

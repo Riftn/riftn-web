@@ -1475,6 +1475,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                     ref={editTextareaRef}
                     autoFocus
                     data-dm-edit-field
+                    onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
                     dir="auto"
                     value={draftText}
                     onChange={(e) => setDraftText(e.target.value)}

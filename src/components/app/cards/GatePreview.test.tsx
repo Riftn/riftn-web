@@ -48,8 +48,8 @@ describe('video poster protection', () => {
 
   it('leaves other gates and the ordinary playback poster clear', () => {
     expect(covers.filter(match => match[1].includes('blur-lg'))).toHaveLength(2);
-    const poster = card.match(/onLoad=\{notePosterShape\}[\s\S]*?\/>/)?.[0];
-    expect(poster).toContain('posterFit');
-    expect(poster).not.toContain('blur');
+    const posters: string[] = card.match(/onLoad=\{notePosterShape\}[\s\S]*?\/>/g) ?? [];
+    expect(posters.some(poster => poster.includes('posterFit'))).toBe(true);
+    expect(posters.join()).not.toContain('blur');
   });
 });

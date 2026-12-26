@@ -7,6 +7,10 @@
    variables cover Tailwind's focus-visible:ring-* utilities. */
 html:not([data-focus-keys]) :is(:focus-visible, :focus):not(#_):not(#_) {
   outline: none !important;
+  /* "none" still takes the text colour. A field that animates its styles faded
+     out of that on the way out, which flashed a white box round a message
+     field when an edit was saved. */
+  outline-color: transparent !important;
 }
 /* A field with its own resting ring-1 edge keeps it while focused. */
 html:not([data-focus-keys]) :is(:focus-visible, :focus):not(:is(input, textarea, select).ring-1):not(#_):not(#_) {

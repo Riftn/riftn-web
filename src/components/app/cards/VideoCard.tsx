@@ -1923,8 +1923,25 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   // other clip.
   const ambientStream = wideVideoMode === 'ambient' && portraitStream && wideViewport
     && !postPage && !isImmersive && !isFullscreen && !hideActions && !stage;
+  // Desktop only: a custom cover whose shape is not the clip's (a wide still on
+  // a tall clip). Read off the poster as it loads, so nothing extra is fetched.
+  const [posterShape, setPosterShape] = useState<{ url: string; ratio: number } | null>(null);
+  const notePosterShape = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+    if (!w || !h || !thumbnail) return;
+    rememberPosterAspect(thumbnail, w / h);
+    setPosterShape((previous) => (previous?.url === thumbnail ? previous : { url: thumbnail, ratio: w / h }));
+  }, [thumbnail]);
+  // The box stays the grey of the loading card until its picture is here,
+  // instead of blinking black in between.
+  const skipPosterWait = useCallback(() => {
+    if (thumbnail) setPosterShape({ url: thumbnail, ratio: Number.NaN });
+  }, [thumbnail]);
+  const posterWait = thumbnail && posterShape?.url !== thumbnail
+    ? <div aria-hidden="true" data-poster-wait className="home-skeleton-block absolute inset-0" />
+    : null;
   const livePreviewPoster = video.isLivePost && video.isLiveNow && (thumbnail
-    ? <img src={thumbnail} alt="" aria-hidden="true" decoding="async" className={cn('absolute inset-0 w-full h-full', ambientStream ? 'object-contain' : 'object-cover')} loading={aboveFold ? 'eager' : 'lazy'} fetchPriority={aboveFold ? 'high' : 'auto'} />
+    ? <>{posterWait}<img onLoad={notePosterShape} onError={skipPosterWait} src={thumbnail} alt="" aria-hidden="true" decoding="async" className={cn('absolute inset-0 w-full h-full', ambientStream ? 'object-contain' : 'object-cover')} loading={aboveFold ? 'eager' : 'lazy'} fetchPriority={aboveFold ? 'high' : 'auto'} /></>
     : <div className="absolute inset-0 bg-black" />);
   // A feed shape preference may crop a preview. An opened square or wide
   // clip keeps its own ratio and fits inside the height cap on short screens.
@@ -1948,15 +1965,6 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
   const wideCentered = wideAmbient || wideRails;
   const wideMaxHeight = desktopFeedHug ? DESKTOP_FEED_MAX_HEIGHT : IMMERSIVE_MAX_MEDIA_HEIGHT;
 
-  // Desktop only: a custom cover whose shape is not the clip's (a wide still on
-  // a tall clip). Read off the poster as it loads, so nothing extra is fetched.
-  const [posterShape, setPosterShape] = useState<{ url: string; ratio: number } | null>(null);
-  const notePosterShape = useCallback((event: React.SyntheticEvent<HTMLImageElement>) => {
-    const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
-    if (!w || !h || !thumbnail) return;
-    rememberPosterAspect(thumbnail, w / h);
-    setPosterShape((previous) => (previous?.url === thumbnail ? previous : { url: thumbnail, ratio: w / h }));
-  }, [thumbnail]);
   // Only where the frame is exactly the clip's shape (Glass rails), so the
   // filled cover never shows around the playing picture.
   const posterOffShape = wideRails && resolvedVideoAspect != null && Math.abs(resolvedVideoAspect / mediaAspect - 1) < 0.02
@@ -3224,7 +3232,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               /* Audio post: liquid glass container with static waveform backdrop */
               <div data-audio-backdrop className="relative w-full h-full bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden">
                 {/* Live AudioVisualizer */}
-                <div className="absolute inset-0">
+                <div data-audio-stage className="absolute inset-0">
                   <Suspense fallback={<AudioStudioPlaceholder />}>
                     <AudioVisualizer
                       tokenId={video.id}
@@ -3303,12 +3311,14 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                  card's slot is empty, and an empty black box would show through
                  the post layer on the canvas themes. */
               <>
+                {!hideCover && posterWait}
                 {thumbnail && (
                   <img
                     src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, VIDEO_POSTER_WIDTHS)} sizes={VIDEO_POSTER_SIZES} decoding={firstPictureDecoding()}
                     alt=""
                     aria-hidden="true"
                     onLoad={notePosterShape}
+                    onError={skipPosterWait}
                     // Full screen shows the clip alone once this card holds the
                     // player: a cover of another shape used to spill out behind
                     // a tall clip, filling the screen on both sides of it. A cover that is not the clip's shape
@@ -3335,7 +3345,10 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               /* The preview is its own chunk, so the fallback shows the cover:
                  when a live post tops the feed this cover is the phone LCP,
                  and a black box here held it back until the chunk loaded. */
-              !homeMediaReady ? livePreviewPoster : <Suspense fallback={livePreviewPoster}>
+              <>
+                {/* Stays under the stream until its picture is in. */}
+                {(!homeMediaReady || posterWait) && livePreviewPoster}
+                {homeMediaReady && <Suspense fallback={posterWait ? null : livePreviewPoster}>
                 <LiveFeedPreview
                   eager={aboveFold}
                   onAspectChange={setIntrinsicAspect}
@@ -3355,7 +3368,8 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                   audienceHandoff={previewHandoff}
                   onEnded={onLiveEnded}
                 />
-              </Suspense>
+                </Suspense>}
+              </>
             ) : (
               /* No playable URL — a past live (or url-less video). Show the
                  cover image if there is one, otherwise a live's drawn banner
@@ -3908,7 +3922,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           </div>
         )}
         {video.duetOf && <DuetCredit duetOf={video.duetOf} className="mb-1.5" />}
-        <div ref={captionRef} className="relative" data-card-caption={(video.title || ownDescription) && !/https?:\/\/|0x[0-9a-fA-F]{40}/.test(`${video.title ?? ''} ${ownDescription ?? ''}`) ? '' : undefined} data-no-navigate {...captionTapGestures} onClick={(event) => event.stopPropagation()}>
+        <div ref={captionRef} className="relative" data-video-words data-card-caption={(video.title || ownDescription) && !/https?:\/\/|0x[0-9a-fA-F]{40}/.test(`${video.title ?? ''} ${ownDescription ?? ''}`) ? '' : undefined} data-no-navigate {...captionTapGestures} onClick={(event) => event.stopPropagation()}>
         {!hideActions && !isContentGated && <TapReactionBurst postId={video.id} />}
         <SharedTranslationProvider>
           {(() => {

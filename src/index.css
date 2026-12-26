@@ -641,6 +641,18 @@ html {
   display: none;
 }
 
+/* The still copy a closing overlay slides away on (lib/overlay-exit-ghost).
+   It restarts every CSS entrance it carries (slide-in, fade-in): at no length
+   they stand at their end, on the frame the reader just saw, without making the
+   browser style the whole copy inside the tap to find and finish them. */
+[data-overlay-ghost],
+[data-overlay-ghost] * {
+  pointer-events: none !important;
+  user-select: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
 /* Prevent vaul drawer from shifting page */
 [vaul-drawer-wrapper] {
   transform: none !important;
@@ -1575,7 +1587,9 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
    and let the page's own pill sit at the top.
 
    `--app-top-bar` is the same height for the few pages that size themselves to
-   the viewport (Assistant, Messages). */
+   the viewport (Assistant, Messages). Those carry `data-clears-top-bar` and
+   get the change themselves: a variable changed on <html> is handed down to
+   everything, so each page opened or left styled the whole site again. */
 :root {
   --app-top-bar: 2.75rem;
 }
@@ -1598,7 +1612,7 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
   --top-swipe-sheet-h: calc(100dvh - var(--top-swipe-gap));
 }
 @media (max-width: 1023.98px) {
-  html[data-no-top-bar] {
+  html[data-no-top-bar] [data-clears-top-bar] {
     --app-top-bar: 0px;
   }
   html[data-no-top-bar] [data-main-panel] {
@@ -7221,7 +7235,7 @@ html body [data-video-card] [data-video-inline-tools] button {
     & [data-card-info] > [data-caption-options] {
       display: none;
     }
-    & [data-card-info] > [data-caption-options] + .relative {
+    & [data-card-info] > [data-caption-options] + [data-video-words] {
       padding-right: 0;
     }
   }
@@ -7569,6 +7583,8 @@ html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_
    (image-origin-fallback.ts), so the browser's broken-image icon never shows. */
 html:not(#_):not(#_):not(#_):not(#_):not(#_) img[data-image-failed] {
   visibility: hidden !important;
+  /* A picture that fades its styles kept the broken frame up for the length of the fade. */
+  transition: none !important;
 }
 
 /* Post page reply bar: just the pill, no full-width band behind it.

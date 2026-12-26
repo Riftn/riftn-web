@@ -29,7 +29,8 @@ function notifyListeners(changed: boolean) {
   listeners.forEach((l) => l());
 }
 
-function subscribeOverlay(cb: () => void) {
+/** Calls back when the first sheet opens and when the last one closes. */
+export function onOverlayChange(cb: () => void) {
   listeners.add(cb);
   return () => { listeners.delete(cb); };
 }
@@ -38,7 +39,7 @@ const hasOverlay = () => openOverlayCount > 0;
 
 /** True while any registered overlay (drawer / dialog / sheet / …) is open. */
 export function useAnyOverlayOpen(): boolean {
-  return React.useSyncExternalStore(subscribeOverlay, hasOverlay);
+  return React.useSyncExternalStore(onOverlayChange, hasOverlay);
 }
 
 /** The same, for handlers that only need to know at the moment they run. */

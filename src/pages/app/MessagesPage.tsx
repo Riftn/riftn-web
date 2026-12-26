@@ -1315,7 +1315,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     return (
       /* No horizontal padding: the chat surfaces run to the column edges on
          every theme. The rows and composer carry their own inner padding. */
-      <div style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
+      <div data-clears-top-bar style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
           <PublicChat
             onBack={closeChat}
             phoneB={phonePill}
@@ -1373,7 +1373,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   ) : null;
   if (selectedRoom && !fullscreen) {
     return (
-      <div style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
+      <div data-clears-top-bar style={keyboardStyle} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
         <Suspense fallback={<ChatLinesLoading size="room" />}><RoomChatPane key={selectedRoom.id} community={selectedRoom} onBack={closeChat} /></Suspense>
         {notesSheetHost}
       </div>
@@ -1401,7 +1401,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
        every theme. The rows and composer carry their own inner padding. */
     return (
       <>
-      <div style={keyboardStyle} data-msg-phone-b={phonePill && !fullscreen ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
+      <div data-clears-top-bar style={keyboardStyle} data-msg-phone-b={phonePill && !fullscreen ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
         <Suspense fallback={<ThreadLoading />}>
         <DirectMessageChat
           /*
@@ -1583,7 +1583,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   ) : null;
   if (savedView && !fullscreen) {
     return (
-      <div style={keyboardStyle} data-msg-phone-b={phonePill ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
+      <div data-clears-top-bar style={keyboardStyle} data-msg-phone-b={phonePill ? '' : undefined} className={`${mobileChatHeight} lg:h-[calc(100dvh-32px)] pt-1 pb-0 sm:pt-1 sm:pb-3 lg:pt-2 overflow-hidden`}>
         {savedView}
       </div>
     );
@@ -2207,7 +2207,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
   }
 
   return (
-    <div style={keyboardStyle} className={`${mobileChatHeight} lg:h-full lg:pt-2 lg:pb-3 overflow-hidden`}>
+    <div data-clears-top-bar style={keyboardStyle} className={`${mobileChatHeight} lg:h-full lg:pt-2 lg:pb-3 overflow-hidden`}>
       <SEOHead title={_copy("copy.3875aefdf8b8", { defaultValue: "Messages: Direct & Group Chat" })} description={_copy("copy.a058b8f54f71", { defaultValue: "Send direct messages, create group chats, share media and connect with other users privately on Riftn, your inbox on the user-owned social platform." })} url="https://riftn.com/app/messages" />
       <h1 className="sr-only">{_copy("copy.6b5c348f0adc", { defaultValue: "Riftn Messages — Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       {listColumn}

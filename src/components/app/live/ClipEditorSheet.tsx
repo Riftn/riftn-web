@@ -284,7 +284,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
   if (stuck) body = failedPanel(clip ? error : startError);
   else if (!clip) body = waiting(t('liveClips.starting', 'Starting your clip…'));
   else if (clip.status === 'capturing') body = waiting(t('liveClips.capturing', 'Grabbing the last minute of the stream…'));
-  else if (clip.status === 'rendering') body = waiting(t('liveClips.rendering', 'Cutting your clip. This takes about half a minute…'));
+  else if (clip.status === 'rendering') body = waiting(t('liveClips.rendering', 'Cutting your clip. This can take a few minutes…'));
   else if (clip.status === 'failed') body = failedPanel(clip.error);
   else if (clip.status === 'dismissed') {
     body = <p className="py-8 text-center text-sm text-muted-foreground">{clip.error || t('liveClips.failed', 'This clip could not be made.')}</p>;

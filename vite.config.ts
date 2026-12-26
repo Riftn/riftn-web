@@ -11,6 +11,7 @@ import { PAGES_ALONE, PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-rou
 import { pageStartFiles, type PageStartFiles } from './src/build/page-code';
 import { POST_CARDS, sharedPartGroups, startNeeds } from "./src/build/feed-code-groups";
 import { iconImportsPlugin } from "./src/build/icon-imports-plugin";
+import { quietSheetsPlugin } from "./src/build/quiet-sheets-plugin";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
 import { createHash } from "node:crypto";
@@ -978,6 +979,7 @@ export default defineConfig(({ mode, command }) => ({
     builtInWordsPlugin(__dirname),
     sharedTranslationPlugin(),
     iconImportsPlugin(),
+    quietSheetsPlugin(),
     react(),
     blogManifestPlugin(),
     buildVersionPlugin(),

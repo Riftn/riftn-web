@@ -76,7 +76,9 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
     @media (max-width: 639px) {
       [data-cinematic] [data-video-card][data-feed-video]:has(> [data-media-full]) > [data-card-head] {
         background: var(--sl-page) !important;
-        & > :first-child, & [data-opens-page], & [data-opens-page] > span,
+        /* Each part by name: a rule behind a :has() that says "span" or "the
+           first child" styles the whole page again on every change to it. */
+        & > [data-card-author], & [data-opens-page], & [data-author-name],
         & :is([data-head-options], [data-head-boost]) {
           color: var(--sl-ink) !important;
           text-shadow: none !important;
@@ -84,7 +86,7 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
         & :is([data-head-options], [data-head-boost]) {
           background: transparent !important;
           box-shadow: none !important;
-          & svg { color: inherit !important; filter: none !important; }
+          & [data-corner-dots] { color: inherit !important; filter: none !important; }
         }
       }
     }

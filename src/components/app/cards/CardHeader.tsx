@@ -207,7 +207,7 @@ export function CardHeader({
   return (
     // One gap under the name row for every post type, so photos, videos,
     // lives and text all start their media at the same height.
-    <div className={cn('flex items-center gap-3 pr-3 flex-1 min-w-0 pb-3', className)}>
+    <div data-card-author className={cn('flex items-center gap-3 pr-3 flex-1 min-w-0 pb-3', className)}>
       <ProfileHoverCard
         creatorId={creatorId}
         creatorUsername={creatorUsername}
@@ -260,7 +260,7 @@ export function CardHeader({
             disabled={!isClickable}
             className={`inline-flex items-center h-6 -my-0.5 shrink min-w-[24px] max-w-full text-base leading-5 text-left ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
           >
-            <span className="font-semibold text-white truncate min-w-0 leading-5">{nameLoading ? '\u00a0' : username}</span>
+            <span data-author-name className="font-semibold text-white truncate min-w-0 leading-5">{nameLoading ? '\u00a0' : username}</span>
           </button>
           {!nameLoading && <NameBadge cardTarget address={creatorId} badgeBalance={badgeBalance} lookupId={badgeLookupId} username={handle || username} badgeLock={badgeLock} />}
           {verified && <span className="shrink-0" style={BADGE_TAP_LINE}><VerifiedBadge /></span>}

@@ -18,7 +18,8 @@ import { MutationCache, QueryClient, QueryClientProvider, useQueryClient } from 
 import { AuthenticationError } from "@/lib/api/dehub";
 import { WatchDock } from '@/components/app/WatchDock';
 import { ImmersiveStandalone } from '@/components/app/navigation/ImmersiveStandalone';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { AppRouter } from "@/components/app/AppRouter";
 import { RoutesHere } from "@/components/app/RoutesHere";
 import { useSwipeBack } from '@/hooks/use-swipe-back';
 import { OptimisticPostsProvider } from "@/hooks/use-optimistic-posts";
@@ -1447,7 +1448,7 @@ const WalletLoader = () => {
  * cover — the providers, AppLayout's own chrome, and the standalone routes that
  * render outside it (/premium, /pricing, /connect, NotFound, …).
  *
- * It has to live INSIDE BrowserRouter for the resetKey: catching unmounts the
+ * It has to live INSIDE the router for the resetKey: catching unmounts the
  * whole <Routes> subtree, so nothing below can navigate, and without a reset on
  * the route the only ways out were a hard refresh or the fallback's Go Home
  * button. With it, Back/Forward recovers too, and the boundary in main.tsx goes
@@ -1475,12 +1476,10 @@ const App = () => (
     <I18nextProvider i18n={i18nInstance}>
       <QueryClientProvider client={queryClient}>
         {/*
-         * BrowserRouter is now OUTSIDE WalletProviders so the hero route (/)
+         * The router is OUTSIDE WalletProviders so the hero route (/)
          * can render immediately without waiting for the ~1.5 MB wallet chunk.
          */}
-        {/* No transitions: a page switch drawn in the background starts over on
-            every small update, which held Back up for seconds on busy phones. */}
-        <BrowserRouter useTransitions={false}>
+        <AppRouter>
           {/* Publishes the router's navigate() to lib/client-navigate, so post
               bodies can route without hand-rolling a history push. */}
           <ClientNavigateBridge />
@@ -1598,7 +1597,7 @@ const App = () => (
           </Routes>
           </MaintenanceGate>
           </RouteErrorBoundary>
-        </BrowserRouter>
+        </AppRouter>
       </QueryClientProvider>
     </I18nextProvider>
   </HelmetProvider>

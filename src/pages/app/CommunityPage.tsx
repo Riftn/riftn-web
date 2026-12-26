@@ -258,6 +258,7 @@ export default function CommunityPage() {
     <div
       ref={setClubEl}
       data-community-club
+      data-clears-top-bar
       data-community-tab={tab}
       data-wide={wide || undefined}
       className={cn('flex w-full lg:h-[calc(100dvh-var(--app-top-bar,0px))]', chatTab && 'max-lg:h-[calc(100dvh-var(--app-top-bar,0px))]')}

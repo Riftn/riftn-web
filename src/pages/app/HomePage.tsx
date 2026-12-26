@@ -39,7 +39,6 @@ import { setFeedTabsOpen } from '@/lib/feed-tabs-reveal';
 import { cn } from '@/lib/utils';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
-import { useAnyOverlayOpen } from '@/lib/overlay-open';
 import { getDocumentScrollTop, scrollDocumentTo, scrollDocumentToSmooth, SCROLL_TOP_FIRST_PX } from '@/lib/document-scroll';
 import { setImagesFeedScrollView, IMAGES_BACK_TO_COLLAGE_EVENT } from '@/lib/images-feed-mode';
 import { setTabSwitchTime } from '@/lib/gesture-state';
@@ -47,7 +46,7 @@ import { getLiteMode } from '@/hooks/use-connection-quality';
 import { clearPrefetchState } from '@/hooks/use-feed-prefetch';
 import { refreshFeedQueries } from '@/lib/feed-refresh-queries';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
-import { useSystemFeedHeaderMotion } from '@/hooks/use-system-feed-header-motion';
+import { HomeTabsFrame } from '@/components/app/feeds/HomeTabsFrame';
 import { clearPersistedFeedFilters } from '@/hooks/use-persisted-feed-filter';
 import { readFeedToggles } from '@/lib/feed-defaults';
 import { SORT_OPTIONS } from '@/lib/feed-utils';
@@ -168,7 +167,6 @@ export default function HomePage() {
   // dialog/sheet z-50), which otherwise leaves it floating crisp above the
   // sheet's dimmed backdrop. Mobile slides it away; desktop drops it below
   // z-50 so every scrim dims it with the rest of the page.
-  const anyOverlayOpen = useAnyOverlayOpen();
   const [narrow, setIsMobile] = useState(() => window.innerWidth < 1024);
   const isMobile = islandTopBar ? !immersive : narrow;
   useEffect(() => {
@@ -698,10 +696,8 @@ export default function HomePage() {
   // the feed. The pill only comes down to hold an open filter panel.
   const islandFiltersOpen = ({ home: showHomeFilters, live: showLiveFilters, shorts: showShortsFilters, images: showImagesFilters, videos: showVideosFilters, music: showMusicFilters } as Record<string, boolean>)[activeTab] ?? false;
 
-  const homeNavRef = useRef<HTMLDivElement>(null);
-  const hideHomeNav = isMobile && (anyOverlayOpen || ((islandTopBar ? !islandFiltersOpen : !navVisible) && !isPostOverlayActive && !(showHomeFilters && deferredTab === 'home')));
+  const homeNavAway = (islandTopBar ? !islandFiltersOpen : !navVisible) && !isPostOverlayActive && !(showHomeFilters && deferredTab === 'home');
   const linkedSystemHeader = theme === 'system' && isMobile;
-  useSystemFeedHeaderMotion(homeNavRef, linkedSystemHeader && pageActive, hideHomeNav);
 
   const handleTabClick = useCallback((tabValue: string) => {
     if (theme === 'immersive' && tabValue === 'shorts') {
@@ -1168,20 +1164,14 @@ export default function HomePage() {
         </>
       )}
       {/* The Immersive watch view owns its back control during cached navigation. */}
-      {!(islandTopBar && (isPostOverlayActive || viewerOpen)) && <div
-        ref={homeNavRef}
-        data-feed-nav-outer
-        data-home-tabs
+      {!(islandTopBar && (isPostOverlayActive || viewerOpen)) && <HomeTabsFrame
         hidden={islandTopBar && isMobile && !islandFiltersOpen && !showNavBack && !meltOpen}
-        className={cn("sticky top-11 lg:top-0 bg-black px-2 sm:px-3 pt-1 pb-3 sm:pt-1 sm:pb-3 lg:px-3 lg:pt-2 lg:mt-0 transition-transform duration-300 ease-in-out", anyOverlayOpen ? "z-[40]" : "z-[110]", isCollapsed && "lg:pl-2 lg:pr-0", isCollapsed && "lg:hidden")}
-        style={{
-          transform: linkedSystemHeader ? 'translateY(var(--system-feed-header-offset, 0px))' : hideHomeNav ? 'translateY(calc(-100% - 3rem))' : 'translateY(0)',
-          willChange: 'transform',
-          // Island mode: the pill drops in under the capsule rather than at the very top.
-          // Fixed, not sticky, so it takes no room in the page: posts run to
-          // the very top of the screen with no band above the first one.
-          ...(islandTopBar && isMobile && !isPostOverlayActive ? { position: 'fixed', left: 0, right: 0, top: 'calc(env(safe-area-inset-top, 0px) + 96px)' } : null),
-        }}
+        away={homeNavAway}
+        phone={isMobile}
+        linked={linkedSystemHeader}
+        active={pageActive}
+        collapsed={isCollapsed}
+        floating={islandTopBar && isMobile && !isPostOverlayActive}
       >
         <FeedFilterAnchor behindNav={theme === 'system'}>
         <div data-feed-nav className="flex flex-col bg-zinc-900 overflow-visible rounded-xl relative" style={theme === 'system' ? { zIndex: 10 } : undefined}>
@@ -1341,7 +1331,7 @@ export default function HomePage() {
         {/* Active-filter chips — a sibling of the pill, not a row inside it.
             Still within the sticky chrome, so they travel with the nav. */}
         <div ref={homeChipsRef} className="contents" />
-      </div>}
+      </HomeTabsFrame>}
 
       {/* Signed-out only: the prose the "dehub" brand term has to land on.
           dehub.net 301s into this URL, and a 301 only carries a ranking if the

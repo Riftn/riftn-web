@@ -78,10 +78,12 @@ const TOP_BAR_PILL_INSET = 4;
 interface MobileHeaderProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The menu button is being pressed: its contents can start to load. */
+  onPress?: () => void;
   children: React.ReactNode;
 }
 
-export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderProps) {
+export function MobileHeader({ isOpen, onOpenChange, onPress, children }: MobileHeaderProps) {
   const { style: keyboardStyle } = useKeyboardSafeSheet(isOpen);
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -233,6 +235,7 @@ export function MobileHeader({ isOpen, onOpenChange, children }: MobileHeaderPro
             <DrawerTrigger asChild>
               <button
                 type="button"
+                onPointerDown={onPress}
                 className="flex h-11 w-11 shrink-0 items-center justify-start rounded-lg hover:opacity-80 transition-opacity"
                 aria-label={_copy("copy.c02651240c87", { defaultValue: "Toggle menu" })}
               >
