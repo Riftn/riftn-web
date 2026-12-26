@@ -25,9 +25,10 @@ import { NftCard } from '@/components/app/nft-market/NftCard';
 import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchAuctions, fetchCreations } from '@/lib/api/dehub/collect';
-import { fetchOrders, listingPostTokenId } from '@/lib/market/market-data';
+import { listingPostTokenId } from '@/lib/market/market-data';
 import { useFractionPortfolio, livePositions } from '@/hooks/use-fraction-portfolio';
 import { useCollectedNfts } from '@/hooks/use-collected-nfts';
+import { useMyNftListings } from '@/hooks/use-my-nft-listings';
 import { useHiddenCards } from '@/hooks/use-hidden-cards';
 import { cardKey } from '@/lib/hidden-cards';
 import { useMyListings, TOTAL_FRACTIONS } from '@/hooks/use-fraction-marketplace';
@@ -128,12 +129,7 @@ export function MyCollection({
     enabled: signedIn && part === 'created',
     staleTime: 15_000,
   });
-  const nftListings = useQuery({
-    queryKey: ['nft-market', 'my-listings', me],
-    queryFn: () => fetchOrders({ kind: 'listing', maker: me, limit: 60 }),
-    enabled: signedIn && kind === 'nfts' && part === 'selling',
-    staleTime: 20_000,
-  });
+  const nftListings = useMyNftListings(me, signedIn && kind === 'nfts' && part === 'selling');
   const auctions = useQuery({
     queryKey: ['nft-market', 'auctions', 'seller', me],
     queryFn: () => fetchAuctions({ seller: me, limit: 40 }),
@@ -147,7 +143,7 @@ export function MyCollection({
   const nftTotal = collected.items.filter((n) => !n.riftnPost || !asFractions.has(cardKey(n))).length;
   const fractionTotal = positions.filter((p) => !hidden.has(cardKey(p))).length;
   const listings = allListings.filter((l) => l.status === 'active');
-  const nftOrders = nftListings.data?.items ?? [];
+  const nftOrders = nftListings.orders;
   const liveAuctions = auctions.data?.items ?? [];
 
   // Created: what was made in the market's maker, then (fractions) the posts
@@ -383,6 +379,11 @@ export function MyCollection({
                     />
                   ))}
                 </div>
+                {nftListings.hasNextPage && (
+                  <KitButton variant="quiet" disabled={nftListings.isFetching} onClick={() => void nftListings.fetchNextPage()}>
+                    {nftListings.isFetchNextPageError ? t('common.retry') : t('nftMarket.loadMore', { defaultValue: 'Load more' })}
+                  </KitButton>
+                )}
               </section>
             ) : null}
           </div>

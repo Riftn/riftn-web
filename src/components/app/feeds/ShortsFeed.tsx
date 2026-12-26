@@ -466,23 +466,25 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
 
   const [shortsPhotosOn] = useShortsPhotos();
   const photosFeed = useUnifiedFeed({
+    enabled: shortsPhotosOn,
     postType: 'feed-images', search: 'soundtrack', limit: 12,
     sortBy: selectedSort.value === 'most-liked' ? 'likes' : selectedSort.value === 'most-viewed' ? 'views' : 'createdAt', sortOrder: 'desc',
     status: 'all', category: selectedCategory || undefined, followingOnly: isFollowingMode,
   });
 
-  // Select active data source
+  // Cached photo pages must not keep a videos-only viewer paging.
+  const hasMorePhotos = shortsPhotosOn && photosFeed.hasNextPage;
   const fetchNextPage = useCallback(() => Promise.all([
     (isFollowingMode ? hasNextPageUnified : hasNextPageDefault)
       ? (isFollowingMode ? fetchNextPageUnified() : fetchNextPageDefault()) : Promise.resolve(),
-    photosFeed.hasNextPage ? photosFeed.fetchNextPage() : Promise.resolve(),
-  ]), [isFollowingMode, hasNextPageUnified, hasNextPageDefault, fetchNextPageUnified, fetchNextPageDefault, photosFeed.hasNextPage, photosFeed.fetchNextPage]);
-  const hasNextPage = (isFollowingMode ? hasNextPageUnified : hasNextPageDefault) || photosFeed.hasNextPage;
-  const isFetchingNextPage = (isFollowingMode ? isFetchingNextPageUnified : isFetchingNextPageDefault) || photosFeed.isFetchingNextPage;
-  const isApiLoading = (isFollowingMode ? isApiLoadingUnified : isApiLoadingDefault) || photosFeed.isLoading;
-  const isApiFetching = (isFollowingMode ? isApiFetchingUnified : isApiFetchingDefault) || photosFeed.isFetching;
-  const isError = (isFollowingMode ? isErrorUnified : isErrorDefault) || photosFeed.isError;
-  const refetch = useCallback(() => Promise.all([(isFollowingMode ? refetchUnified() : refetchDefault()), photosFeed.refetch()]), [isFollowingMode, refetchUnified, refetchDefault, photosFeed.refetch]);
+    hasMorePhotos ? photosFeed.fetchNextPage() : Promise.resolve(),
+  ]), [isFollowingMode, hasNextPageUnified, hasNextPageDefault, fetchNextPageUnified, fetchNextPageDefault, hasMorePhotos, photosFeed.fetchNextPage]);
+  const hasNextPage = (isFollowingMode ? hasNextPageUnified : hasNextPageDefault) || hasMorePhotos;
+  const isFetchingNextPage = (isFollowingMode ? isFetchingNextPageUnified : isFetchingNextPageDefault) || (shortsPhotosOn && photosFeed.isFetchingNextPage);
+  const isApiLoading = (isFollowingMode ? isApiLoadingUnified : isApiLoadingDefault) || (shortsPhotosOn && photosFeed.isLoading);
+  const isApiFetching = (isFollowingMode ? isApiFetchingUnified : isApiFetchingDefault) || (shortsPhotosOn && photosFeed.isFetching);
+  const isError = (isFollowingMode ? isErrorUnified : isErrorDefault) || (shortsPhotosOn && photosFeed.isError);
+  const refetch = useCallback(() => Promise.all([(isFollowingMode ? refetchUnified() : refetchDefault()), shortsPhotosOn ? photosFeed.refetch() : Promise.resolve()]), [shortsPhotosOn, isFollowingMode, refetchUnified, refetchDefault, photosFeed.refetch]);
 
   const filterTransition = useFeedFilterTransition(isApiFetching);
   useEffect(() => {

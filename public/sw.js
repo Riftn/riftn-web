@@ -61,6 +61,9 @@ self.addEventListener('activate', (event) => {
           keys.filter((k) => !k.startsWith(VERSION) && k !== SHARED_IN_CACHE).map((k) => caches.delete(k))
         )
       )
+      // The page is asked for while this worker is still starting, instead of after it.
+      .then(() => self.registration.navigationPreload?.enable())
+      .catch(() => {})
       .then(() => self.clients.claim())
   );
 });
@@ -200,7 +203,8 @@ self.addEventListener('fetch', (event) => {
   // 1. Navigations → NetworkFirst (keep the shell fresh online).
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      Promise.resolve(event.preloadResponse)
+        .then((res) => res || fetch(req))
         .then((res) => {
           // Only a real page may become the offline shell. Storing every
           // response let an edge error page, a 404 or an opaque redirect be

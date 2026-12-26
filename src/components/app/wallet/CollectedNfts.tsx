@@ -229,9 +229,9 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
   // Pages from the API can be short (or mostly hidden picks): keep reading until the preview is full.
   // The editor and oldest-first need every page to put them in order, the wallet to count them.
   useEffect(() => {
-    if (firstLoad || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
+    if (q.retryPage || firstLoad || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
     if (editing || order === 'oldest' || inWallet || shown.length < limit) void fetchNextPage();
-  }, [firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, inWallet, shown.length, limit, fetchNextPage]);
+  }, [q.retryPage, firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, inWallet, shown.length, limit, fetchNextPage]);
   const showMore = () => {
     if (moreLeft || hasNextPage) setBlocks((b) => b + 1);
   };
@@ -419,11 +419,11 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
               chains: q.failed.map((c) => COLLECTED_CHAIN_NAME[c] ?? c).join(', '),
             })}
           </span>
-          <KitButton variant="quiet" onClick={() => void q.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>
+          <KitButton disabled={q.isFetching} variant="quiet" onClick={() => void q.retryFailed()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>
         </div>
       ) : null}
 
-      {!q.isLoading && !q.isError && (moreLeft || (!editing && hasNextPage)) ? (
+      {!q.isLoading && !q.isError && (moreLeft || (!editing && !q.retryPage && hasNextPage)) ? (
         <div className="flex justify-center pt-1">
           <KitButton variant="quiet" disabled={!moreLeft && q.isFetchingNextPage} onClick={showMore}>
             {!moreLeft && q.isFetchingNextPage
