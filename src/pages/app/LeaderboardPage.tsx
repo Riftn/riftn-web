@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { tokenLabel } from '@/lib/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -17,7 +18,7 @@ import { Link } from 'react-router-dom';
 import { useRouteVisible } from '@/hooks/use-route-visible';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { Loader2, ArrowUpRight, CreditCard, Heart, UserCheck, ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, CreditCard, Heart, UserCheck, ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 import Users from "@/components/ui/cut-icons/communities";
 import Live from "@/components/ui/cut-icons/live";
@@ -825,9 +826,7 @@ export default function LeaderboardPage() {
 
         {/* Infinite scroll sentinel — only while there is more to load */}
         {!listLoading && !listError && hasMore && (
-          <div ref={sentinelRef} className="py-4 flex justify-center" aria-hidden="true">
-            <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-          </div>
+          <div ref={sentinelRef}><PageRowsLoading rows={2} round className="px-4 py-4" /></div>
         )}
       </div>
       </PageBody>

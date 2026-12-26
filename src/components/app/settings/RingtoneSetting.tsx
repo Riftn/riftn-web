@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { ChevronDown, Loader2 } from 'lucide-react';
@@ -362,7 +363,7 @@ function SongList({ preview, busy, onPick }: { preview: Preview; busy: boolean; 
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 scrollbar-hide">
         {songs.isLoading ? (
-          <div className="flex justify-center py-10"><Loader2 className="size-5 animate-spin text-zinc-500" /></div>
+          <PageRowsLoading rows={7} round noTail className="py-2" />
         ) : rows.length === 0 ? (
           <p role="status" className="py-10 text-center text-sm text-zinc-400">{t('ringtone.noMusic', 'No songs found')}</p>
         ) : (

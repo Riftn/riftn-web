@@ -353,7 +353,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
         <ToolButton onClick={redo} disabled={!canRedo} label={t('painting.redo', { defaultValue: 'Redo' })}>
           <Redo2 className="h-4 w-4" />
         </ToolButton>
-        <button type="button" onClick={done} disabled={saving || blank} className="ml-1 min-w-[64px] rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-black disabled:opacity-50">
+        <button type="button" onClick={done} disabled={saving || blank} className="ml-1 min-w-[64px] rounded-[10px] bg-white px-4 py-2 text-[13px] font-semibold text-black disabled:opacity-50">
           {saving ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t('painting.done', { defaultValue: 'Done' })}
         </button>
       </div>

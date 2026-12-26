@@ -1,4 +1,3 @@
-import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Creator Flow — the ⌘K prompt assistant.
@@ -7,7 +6,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * hands back a better one, streamed token by token. Works signed out.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowRight, ChevronUp, RotateCcw } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 
 import X from "@/components/ui/cut-icons/close";
@@ -32,7 +31,6 @@ function loadModel(): AssistantModelId {
 }
 
 export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: string) => void }) {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -154,14 +152,11 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
             </div>
           </div>
 
-          <div ref={scrollRef} className={cn('flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto', isEmpty ? 'px-6 pb-4 pt-8' : 'p-4')}>
+          <div ref={scrollRef} className={cn('flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto', isEmpty ? 'px-6 py-6' : 'p-4')}>
             {isEmpty ? (
               <div className="flex flex-col items-center text-center">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white/10">
-                  <Sparkles size={20} className="text-white" />
-                </div>
                 <p className="text-[15px] font-semibold text-white">{t('creatorFlow.assistantEmptyTitle')}</p>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-white/45">{t('creatorFlow.assistantEmptyHint')}</p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-white/60">{t('creatorFlow.assistantEmptyHint')}</p>
               </div>
             ) : (
               messages.map((m, i) => (
@@ -189,7 +184,7 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
                     <button
                       type="button"
                       onClick={() => onUsePrompt(m.content)}
-                      className="mt-1 rounded-lg border border-white/15 px-2 py-0.5 text-[10.5px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
+                      className="mt-1 rounded-lg border border-white/15 px-2 py-0.5 text-xs font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
                     >
                       {t('creatorFlow.useAsTextNode')}
                     </button>
@@ -231,7 +226,7 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
                 <ArrowRight size={14} strokeWidth={2.5} />
               </button>
             </div>
-            <div className="mt-2 flex items-center justify-between px-0.5">
+            <div className="mt-2 px-0.5">
               <div data-model-picker="" className="relative">
                 <button
                   type="button"
@@ -239,7 +234,7 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
                   className="flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-white/55 transition hover:bg-white/10 hover:text-white/70"
                 >
                   {ASSISTANT_MODELS.find((m) => m.id === model)?.label}
-                  <span aria-hidden>▴</span>
+                  <ChevronUp aria-hidden size={12} />
                 </button>
                 {modelOpen && (
                   <div className="cflow-fade-up absolute bottom-full left-0 mb-1.5 min-w-[190px] rounded-xl border border-white/10 bg-zinc-950/95 p-1 shadow-xl backdrop-blur-xl">
@@ -259,17 +254,12 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
                         className={cn('flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-[13px] transition', model === m.id ? 'bg-white/15 text-white' : 'text-zinc-300 hover:bg-white/10')}
                       >
                         <span>{m.label}</span>
-                        <span className="ml-3 text-[10px] text-zinc-500">{t(m.descKey)}</span>
+                        <span className="ml-3 text-[11px] text-white/60">{t(m.descKey)}</span>
                       </button>
                     ))}
                   </div>
                 )}
               </div>
-              <span data-keys-hint className="flex items-center gap-2 text-[10px] tracking-wide text-white/25">
-                <kbd className="rounded border border-white/10 bg-white/5 px-1 text-white/40">↵</kbd> {t('creatorFlow.send')}
-                <span>·</span>
-                <kbd className="rounded border border-white/10 bg-white/5 px-1 text-white/40">{_copy("copy.c5b7d0ec4f69", { defaultValue: "ESC" })}</kbd> {t('creatorFlow.close')}
-              </span>
             </div>
           </div>
         </div>

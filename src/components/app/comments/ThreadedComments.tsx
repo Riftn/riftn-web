@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useDraftState } from '@/hooks/use-draft-state';
 /**
  * Threaded Comments
@@ -664,9 +665,7 @@ export function ThreadedComments<C extends ThreadedComment>({
         </div>
       )}
       {isLoading ? (
-        <div className="flex justify-center py-3">
-          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-        </div>
+        <PageRowsLoading rows={2} round noTail picture="h-7 w-7" className="py-2" />
       ) : totalComments > 0 ? (
         <div ref={listRef} className={cn('mb-2 overflow-y-auto scrollbar-invisible', listMaxHeightClass)}>
           {folded.threads.map((thread) => {

@@ -14,12 +14,13 @@ import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { KitButton, PageEmpty, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { NftCard } from '@/components/app/nft-market/NftCard';
 import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
@@ -54,9 +55,7 @@ export function collectionView(params: URLSearchParams): { kind: Kind; part: Par
 }
 
 const GRID = 'grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4';
-const Spinner = () => (
-  <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
-);
+const CardsLoading = () => <PageTilesLoading onPage tiles={6} className={GRID} tile="aspect-[4/5] rounded-xl" />;
 
 function KindTab({ kind, label, total, active, onClick }: { kind: Kind; label: string; total: string | null; active: boolean; onClick: () => void }) {
   return (
@@ -270,14 +269,14 @@ export function MyCollection({
 
       {part === 'owned' && kind === 'fractions' ? <PortfolioTab part="owned" /> : null}
       {part === 'owned' && kind === 'nfts' ? (
-        <Suspense fallback={<Spinner />}><CollectedNfts address={me} own manage skip={asFractions} /></Suspense>
+        <Suspense fallback={<CardsLoading />}><CollectedNfts address={me} own manage skip={asFractions} /></Suspense>
       ) : null}
       {part === 'earnings' ? (
-        <Suspense fallback={<Spinner />}>{kind === 'fractions' ? <FractionEarnings /> : <NftEarnings onOpenNft={onOpenNft} />}</Suspense>
+        <Suspense fallback={<PageSection><PageRowsLoading rows={5} bare /></PageSection>}>{kind === 'fractions' ? <FractionEarnings /> : <NftEarnings onOpenNft={onOpenNft} />}</Suspense>
       ) : null}
 
       {part === 'created' ? (
-        (creations.isLoading || (kind === 'fractions' && positionsLoading)) && !created.length ? <Spinner /> : creations.isError && !created.length ? failed(creations) : created.length ? (
+        (creations.isLoading || (kind === 'fractions' && positionsLoading)) && !created.length ? <CardsLoading /> : creations.isError && !created.length ? failed(creations) : created.length ? (
           <div className="space-y-2.5">
             <ChipRow>
               <MarketChip on={!createdHidden} onClick={() => setCreatedHidden(false)}>{t('collected.all', { defaultValue: 'All' })}</MarketChip>
@@ -341,7 +340,7 @@ export function MyCollection({
       {part === 'selling' && kind === 'fractions' ? (listings.length ? <PortfolioTab part="listed" /> : nothingForSale) : null}
 
       {part === 'selling' && kind === 'nfts' ? (
-        nftListings.isLoading || auctions.isLoading ? <Spinner />
+        nftListings.isLoading || auctions.isLoading ? <CardsLoading />
           : nftListings.isError && !nftOrders.length ? failed(nftListings)
           : auctions.isError && !liveAuctions.length ? failed(auctions)
           : nftOrders.length + liveAuctions.length === 0 ? nothingForSale : (

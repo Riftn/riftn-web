@@ -3356,9 +3356,7 @@ function FreeAccessListSection() {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-6">
-          <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-        </div>
+        <PageRowsLoading rows={3} round picture="size-9" className="py-2" />
       ) : failedQuery ? (
         <div className="flex flex-col items-center gap-2 py-6 text-sm text-zinc-500">
           {t('common.failedToLoad', 'Failed to load')}
@@ -3373,7 +3371,7 @@ function FreeAccessListSection() {
               : t('settings.freeDmNoMatches', 'No matching users.')}
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-white/10">
           {users.map((u) => {
             const name = personName(u);
             const avatarUrl = u.avatarImageUrl
@@ -3382,7 +3380,7 @@ function FreeAccessListSection() {
             const selected = searching && granted.has(u.address.toLowerCase());
             const busy = changeAccess.isPending && changeAccess.variables?.user.address === u.address;
             return (
-              <div key={u.address} className={cn('flex items-center justify-between gap-3 rounded-xl border p-3', selected ? 'border-primary/30 bg-primary/10' : 'border-zinc-700/50 bg-zinc-800/50')}>
+              <div key={u.address} className="flex min-h-14 items-center justify-between gap-3 py-2">
                 <div className="flex items-center gap-3 min-w-0">
                   <ProfileFaceLink person={u} name={name}>
                     <Avatar className="size-9">
@@ -3396,7 +3394,7 @@ function FreeAccessListSection() {
                   </div>
                 </div>
                 {selected ? (
-                  <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-primary/15 px-3 text-xs font-semibold text-primary">
+                  <span className="inline-flex h-9 shrink-0 items-center gap-1.5 text-xs font-semibold text-white">
                     <Check className="size-3.5" aria-hidden="true" />
                     {t('settings.freeDmSelected', 'Selected')}
                   </span>

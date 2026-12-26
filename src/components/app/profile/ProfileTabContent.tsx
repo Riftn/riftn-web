@@ -1013,7 +1013,7 @@ function PlaylistAudioUpload({ playlistId }: { playlistId: string }) {
       </DropdownMenu>
       {picking && <PlaylistSongPicker playlistId={playlistId} open onOpenChange={setPicking} />}
       {tracks.length > 0 && (
-        <React.Suspense fallback={<Loader2 className="animate-spin" />}>
+        <React.Suspense fallback={null}>
           <PlaylistComposer
             key={tracks.length}
             playlistDraftKey={`${playlistId}:${tracks[0].name}:${tracks[0].lastModified}`}

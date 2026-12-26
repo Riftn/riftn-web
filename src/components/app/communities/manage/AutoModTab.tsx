@@ -6,6 +6,7 @@
  * the same rules hold on web and in the app and cannot be skipped by a client.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useModerationPreview } from '@/lib/use-moderation-preview';
@@ -83,9 +84,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
 
   if (isLoading) {
     return (
-      <div className="flex justify-center py-10">
-        <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-      </div>
+      <PageRowsLoading rows={5} bare className="py-2" />
     );
   }
   if (error || !data) {

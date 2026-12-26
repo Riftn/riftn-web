@@ -119,7 +119,7 @@ export function EditPostCover({ tokenId, disabled, onBusyChange }: {
         className="flex h-12 w-20 flex-shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/5 disabled:opacity-50">
         <Upload className="h-4 w-4 text-white/70" />
       </button>
-      {loadingFrames && <div className="flex h-12 w-20 flex-shrink-0 items-center justify-center rounded-lg border border-white/10"><Loader2 className="h-4 w-4 animate-spin text-white/60" /></div>}
+      {loadingFrames && [0, 1, 2].map((i) => <div key={i} aria-hidden="true" className="theme-skeleton h-12 w-20 flex-shrink-0 rounded-lg" />)}
       {frames.map((frame, index) => <button key={frame.url} type="button" disabled={busy || disabled}
         onClick={() => void save(frame.blob, frame.url)}
         className="flex-shrink-0 overflow-hidden rounded-lg border-2 border-transparent hover:border-white/60 disabled:opacity-50">

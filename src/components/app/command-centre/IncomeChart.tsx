@@ -1,5 +1,4 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { Loader2 } from 'lucide-react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import { useState, useMemo } from 'react';
@@ -145,8 +144,8 @@ export function IncomeChart() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-40">
-          <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
+        <div aria-hidden="true" className="flex h-40 items-center justify-center">
+          <div className="theme-skeleton h-36 w-36 rounded-full [mask:radial-gradient(circle,transparent_45px,#000_46px,#000_70px,transparent_71px)]" />
         </div>
       ) : loadFailed ? (
         <AppState

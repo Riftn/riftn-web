@@ -1,3 +1,4 @@
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Gated media
@@ -25,7 +26,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * and is therefore lazy, exactly as the cards load it today.
  */
 import { Suspense, lazy, useState } from 'react';
-import { Ticket, Star, Loader2 } from "lucide-react";
+import { Ticket, Star } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 
 import X from "@/components/ui/cut-icons/close";
@@ -296,9 +297,7 @@ export function GatedMedia({ gate, preview, className, children }: GatedMediaPro
         <DrawerContent scrollable glass className="px-4 pb-6">
           <Suspense
             fallback={
-              <div className="flex items-center justify-center py-10">
-                <Loader2 className="w-5 h-5 animate-spin text-white" />
-              </div>
+              <PageTilesLoading tiles={2} className="space-y-3 pt-4" tile="h-28 rounded-xl" />
             }
           >
             <SubscriberGateDrawer

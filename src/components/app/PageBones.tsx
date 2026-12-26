@@ -11,6 +11,7 @@
 import { useContext, useEffect, useLayoutEffect, useReducer, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { listShapes } from '@/data/list-bones';
 import { SIZE_QUERIES, currentSize, entryFor, lookFor, type BonesLook, type BonesSize, type PageShapes } from '@/lib/page-bones-look';
 import { isFullScreenPlay, routeBonesKey } from '@/lib/page-bones-routes';
 import type { PageStartWindow } from '@/boot/page-start';
@@ -41,7 +42,7 @@ function subscribeSize(cb: () => void) {
 
 export async function loadBones(look: BonesLook = lookFor(currentSize(), document.documentElement.dataset.theme)): Promise<void> {
   if (loaded.has(look)) return;
-  loaded.set(look, (await FILES[look]()).default as PageShapes);
+  loaded.set(look, { ...((await FILES[look]()).default as PageShapes), ...listShapes(look) });
 }
 
 /** From this many square pixels on, a picture waits as softly as a card on scenery: as strongly as a line of text it is a slab. */
@@ -76,7 +77,7 @@ function Shapes({ page, height, maxWidth, children }: { page: string; height: nu
     shown = { page, at, until: Infinity };
     return () => { if (shown.page === page) shown = { page, at, until: performance.now() + HANDOVER_MS }; };
   }, [page, at]);
-  return <div data-page-bones={page} aria-hidden="true" className="page-bones" style={{ height, maxWidth, animationDelay }}>{children}</div>;
+  return <div data-page-bones={page} data-inbox-skeleton={page === 'messages' ? '' : undefined} aria-hidden="true" className="page-bones" style={{ height, maxWidth, animationDelay }}>{children}</div>;
 }
 
 export function PageBones({ page, fallback: Fallback }: { page: string | null; fallback: ComponentType }) {

@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -192,9 +193,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
           {/* Asks */}
           <TabsContent value="listings" className="p-4 mt-0">
             {loadingListings ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} bare className="pb-4" />
             ) : fromOffer && asks.isError ? (
               <p className="text-sm text-white/60">{t('postInfo.unavailable')}</p>
             ) : listings.length === 0 ? (
@@ -308,9 +307,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
           <TabsContent value="offers" className="p-4 mt-0">
             {notice && <p role="status" className="mb-3 text-sm text-white/70">{notice}</p>}
             {loadingOffers ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} bare className="pb-4" />
             ) : notice && shownOffers.length === 0 ? null : shownOffers.length === 0 ? (
               <div className="text-center py-8">
                 <HandCoins className="w-8 h-8 text-white/20 mx-auto mb-2" />
@@ -465,9 +462,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
           {/* Who bought: one row per trade on this post */}
           <TabsContent value="buyers" className="p-4 mt-0">
             {loadingTrades ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-5 h-5 text-white/40 animate-spin" />
-              </div>
+              <PageRowsLoading rows={3} bare />
             ) : buys.length === 0 ? (
               <div className="text-center py-8">
                 <Users className="w-8 h-8 text-white/20 mx-auto mb-2" />

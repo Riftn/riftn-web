@@ -4,7 +4,6 @@ import { memo, useState, useRef, useCallback, useEffect } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from "lucide-react";
 import LayoutGrid from "@/components/ui/cut-icons/apps";
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -176,9 +175,7 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
               })}
               {/* Infinite scroll trigger for "all" period */}
               {hasMore && (
-                <div ref={loaderRef} className="flex items-center justify-center py-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-                </div>
+                <div ref={loaderRef} aria-hidden="true" className="h-9 rounded-xl bg-zinc-800/30" />
               )}
             </div>
           ) : (topicPeriod === 'all' ? allPending : limitedPending) ? (

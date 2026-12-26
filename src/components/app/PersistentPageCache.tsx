@@ -106,11 +106,11 @@ const CACHED_PAGES: CachedPageConfig[] = [
   // all three — no duplicate mount.
   { key: 'home', path: ['/', '/app', '/videos', '/images', '/shorts'], component: HomePage, skeleton: FeedSkeleton },
   { key: 'explore', path: ['/app/explore', '/explore'], component: ExplorePage, skeleton: withPageBones('explore', ExploreSkeleton) },
-  { key: 'notifications', path: ['/app/notifications', '/notifications'], component: NotificationsPage, skeleton: NotificationsSkeleton },
+  { key: 'notifications', path: ['/app/notifications', '/notifications'], component: NotificationsPage, skeleton: withPageBones('notifications', NotificationsSkeleton) },
   { key: 'messages', path: ['/app/messages', '/messages'], component: MessagesPage, skeleton: MessagesPageSkeleton },
   { key: 'assistant', path: ['/app/assistant', '/assistant'], component: AssistantPage, skeleton: withPageBones('assistant', GenericPageSkeleton) },
   { key: 'leaderboard', path: ['/app/leaderboard', '/leaderboard'], component: LeaderboardPage, skeleton: withPageBones('leaderboard', LeaderboardSkeleton) },
-  { key: 'bookmarks', path: ['/app/bookmarks', '/bookmarks'], component: BookmarksPage, skeleton: BookmarksSkeleton },
+  { key: 'bookmarks', path: ['/app/bookmarks', '/bookmarks'], component: BookmarksPage, skeleton: withPageBones('bookmarks', BookmarksSkeleton) },
   { key: 'settings', path: ['/app/settings', '/settings'], component: SettingsPage, skeleton: withPageBones('settings', SettingsSkeleton) },
   { key: 'command-centre', path: ['/app/command-centre', '/command-centre'], component: CommandCentrePage, skeleton: withPageBones('command-centre', GenericPageSkeleton) },
   { key: 'wallet', path: '/app/wallet', component: FullWalletPage, skeleton: withPageBones('wallet', GenericPageSkeleton) },

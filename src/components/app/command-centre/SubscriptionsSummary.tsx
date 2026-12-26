@@ -1,5 +1,6 @@
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { TrendingUp, Loader2, Star } from 'lucide-react';
+import { TrendingUp, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMySubscriptions, useCreatorPlans } from '@/hooks/use-subscriptions';
@@ -38,9 +39,10 @@ export function SubscriptionsSummary() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-        </div>
+        <>
+          <PageTilesLoading tiles={3} className="mb-4 grid grid-cols-3 gap-2" tile="h-[68px] rounded-xl" />
+          <PageTilesLoading tiles={1} tile="h-24 rounded-xl" />
+        </>
       ) : (
         <>
           {/* Stats Grid */}

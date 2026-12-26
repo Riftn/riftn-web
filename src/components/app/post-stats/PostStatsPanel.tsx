@@ -1,3 +1,4 @@
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Full post stats on Post Info, creator only. Every number that can be told
@@ -8,7 +9,6 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formatPostDate } from '@/i18n/post-timestamp';
-import { Loader2 } from 'lucide-react';
 import { getBestTimes, type PostStats, type PostWatchSummary } from '@/lib/api/dehub/post-stats';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { usePostStats } from './PostStatsSheet';
@@ -289,9 +289,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-      </div>
+      <PageTilesLoading className="grid grid-cols-2 gap-2" tile="h-20 rounded-xl" />
     );
   }
   if (isError || !data) return null;

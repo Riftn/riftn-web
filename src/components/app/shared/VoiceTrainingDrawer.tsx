@@ -2,7 +2,7 @@ import { useVoiceSampleRecorder } from '@/hooks/use-voice-sample-recorder';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState, useRef } from 'react';
-import { Loader2, Square, Key } from "lucide-react";
+import { Loader2, Square } from "lucide-react";
 import Upload from "@/components/ui/cut-icons/upload";
 
 import Mic from "@/components/ui/cut-icons/mic";
@@ -10,12 +10,15 @@ import X from "@/components/ui/cut-icons/close";
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
+
+/** A clone made from less than this sounds little like the person. */
+const MIN_SECONDS = 30;
 
 interface VoiceTrainingDrawerProps {
   open: boolean;
@@ -26,7 +29,7 @@ interface VoiceTrainingDrawerProps {
 }
 
 export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKey }: VoiceTrainingDrawerProps) {
-  const { t: _copy } = _useCopy();
+  const { t: _copy, t } = _useCopy();
   const { walletAddress } = useAuth();
   const [voiceName, setVoiceName] = useSurfaceDraft("components/app/shared/VoiceTrainingDrawer.tsx:voiceName", '');
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -116,114 +119,64 @@ export function VoiceTrainingDrawer({ open, onOpenChange, onSuccess, customApiKe
       <DrawerContent column className="bg-black/90 border-white/10 text-white max-h-[85dvh]">
         <DrawerHeader className="flex items-center justify-between">
           <DrawerTitle className="text-white">{_copy("copy.e509c6ee6d41", { defaultValue: "Train custom voice" })}</DrawerTitle>
-          <button onClick={() => onOpenChange(false)} className="p-1 rounded-lg hover:bg-white/10">
-            <X className="w-5 h-5 text-white/60" />
+          <button type="button" onClick={() => onOpenChange(false)} aria-label={t('common.close')} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10">
+            <X className="h-5 w-5 text-white/60" />
           </button>
         </DrawerHeader>
 
-        <div className="px-4 pb-6 space-y-4">
-          {/* Custom API Key indicator */}
-          {customApiKey && (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
-              <Key className="w-3.5 h-3.5 text-amber-400" />
-              <span className="text-xs text-amber-300">{_copy("copy.b917990c8592", { defaultValue: "Using your personal ElevenLabs API key" })}</span>
-            </div>
-          )}
+        <div className="space-y-4 px-4 pb-6">
+          <Input
+            value={voiceName}
+            onChange={(e) => setVoiceName(e.target.value)}
+            placeholder={_copy("copy.24ac09dba321", { defaultValue: "Voice name" })}
+            aria-label={_copy("copy.24ac09dba321", { defaultValue: "Voice name" })}
+            maxLength={50}
+          />
 
-          {/* Voice Name */}
-          <div className="space-y-1">
-            <label className="text-xs text-white/60">{_copy("copy.24ac09dba321", { defaultValue: "Voice name" })}</label>
-            <Input
-              value={voiceName}
-              onChange={(e) => setVoiceName(e.target.value)}
-              placeholder={_copy("copy.a432f534f6ce", { defaultValue: "e.g. My Voice" })}
-              className="bg-white/10 border-white/10 text-white placeholder:text-white/40"
-              maxLength={50}
-            />
-          </div>
-
-          {/* Audio Sample */}
-          <div className="space-y-2">
-            <label className="text-xs text-white/60">{_copy("copy.e9be5452b143", { defaultValue: "Audio sample" })}</label>
-            <div className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-white/5 border border-white/10">
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                <span className="text-[11px] text-white/70"><span className="text-white font-medium">{_copy("copy.b8eb770534f2", { defaultValue: "Minimum:" })}</span>{_copy("copy.7947b1adf67e", { defaultValue: " 30 seconds of clear speech" })}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span className="text-[11px] text-white/70"><span className="text-white font-medium">{_copy("copy.c2ab5611178d", { defaultValue: "Recommended:" })}</span>{_copy("copy.215d8a95c20e", { defaultValue: " 1–3 minutes for best results" })}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-white/30" />
-                <span className="text-[11px] text-white/50">{_copy("copy.9d3c2c5a0516", { defaultValue: "No background noise or music. One speaker only." })}</span>
-              </div>
-            </div>
-
+          {/* One line, one height, whatever is happening: choosing, recording or done. */}
+          <div className="flex h-[42px] items-center gap-3">
             {audioFile ? (
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
-                <Mic className="w-4 h-4 text-emerald-400" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-white truncate">{audioFile.name}</p>
-                  <p className="text-xs text-white/40">{(audioFile.size / 1024).toFixed(0)} KB</p>
-                </div>
-                <button onClick={() => setAudioFile(null)} className="p-1 hover:bg-white/10 rounded-lg">
-                  <X className="w-4 h-4 text-white/40" />
+              <>
+                <Mic className="h-4 w-4 shrink-0 text-white/60" />
+                <p className="min-w-0 flex-1 truncate text-sm text-white">{audioFile.name}</p>
+                <button type="button" onClick={() => setAudioFile(null)} aria-label={t('common.remove')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-white/10">
+                  <X className="h-4 w-4 text-white/60" />
                 </button>
-              </div>
+              </>
             ) : isRecording ? (
-              <div className="flex flex-col items-center gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/20">
-                <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center animate-pulse">
-                  <Mic className="w-6 h-6 text-red-400" />
-                </div>
-                <p className="text-sm text-white">{_copy("copy.7619c7f7c030", { defaultValue: "Recording... " })}{formatTime(recordingTime)}</p>
-                {recordingTime < 30 && (
-                  <p className="text-[10px] text-amber-400">{_copy("copy.3ef7b9fb19bc", { defaultValue: "Keep going. Need at least " })}{30 - recordingTime}{_copy("copy.ebda9f3a43c5", { defaultValue: "s more" })}</p>
-                )}
-                {recordingTime >= 30 && recordingTime < 60 && (
-                  <p className="text-[10px] text-emerald-400">{_copy("copy.ffdfcf530d34", { defaultValue: "Minimum reached. More is better!" })}</p>
-                )}
-                {recordingTime >= 60 && (
-                  <p className="text-[10px] text-emerald-400">{_copy("copy.69df78e15d5c", { defaultValue: "Great length for high quality cloning" })}</p>
-                )}
-                <Button onClick={stopRecording} variant="outline" size="sm" className="bg-white/10 border-white/20 text-white" disabled={recordingTime < 10}>
-                  <Square className="w-3 h-3 mr-1" />{_copy("copy.af6785b036a1", { defaultValue: " Stop" })}</Button>
-              </div>
+              <>
+                <span aria-hidden className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-red-500" />
+                <p className="min-w-0 flex-1 truncate text-sm tabular-nums text-white">
+                  {formatTime(recordingTime)}
+                  {recordingTime < MIN_SECONDS && (
+                    <span className="ml-2 text-white/60">{t('stages.voiceSampleMore', { seconds: MIN_SECONDS - recordingTime })}</span>
+                  )}
+                </p>
+                <KitButton variant="quiet" onClick={stopRecording} disabled={recordingTime < 10}>
+                  <Square className="h-3.5 w-3.5" />{t('stages.stop')}
+                </KitButton>
+              </>
             ) : (
-              <div className="flex gap-2">
-                <button
-                  onClick={startRecording}
-                  className="flex-1 flex items-center justify-center gap-2 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm text-white/70 transition-all"
-                >
-                  <Mic className="w-4 h-4" />{_copy("copy.30636c88c4be", { defaultValue: " Record" })}</button>
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex-1 flex items-center justify-center gap-2 p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm text-white/70 transition-all"
-                >
-                  <Upload className="w-4 h-4" />{_copy("copy.5b29a16b0c62", { defaultValue: " Upload" })}</button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="audio/*"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-              </div>
+              <>
+                <KitButton variant="quiet" className="flex-1" onClick={startRecording}>
+                  <Mic className="h-4 w-4" />{_copy("copy.30636c88c4be", { defaultValue: " Record" })}
+                </KitButton>
+                <KitButton variant="quiet" className="flex-1" onClick={() => fileInputRef.current?.click()}>
+                  <Upload className="h-4 w-4" />{_copy("copy.5b29a16b0c62", { defaultValue: " Upload" })}
+                </KitButton>
+              </>
             )}
           </div>
+          <input ref={fileInputRef} type="file" accept="audio/*" onChange={handleFileUpload} className="hidden" />
+          <p className="text-xs leading-relaxed text-white/60">
+            {t('stages.voiceSampleHint')}
+            {customApiKey && <> {_copy("copy.b917990c8592", { defaultValue: "Using your personal ElevenLabs API key" })}</>}
+          </p>
 
-          {/* Submit */}
-          <Button
-            onClick={handleSubmit}
-            disabled={!voiceName.trim() || !audioFile || isSubmitting}
-            className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/10"
-          >
-            {isSubmitting ? (
-              <><Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.d2648f6eb933", { defaultValue: " Cloning Voice..." })}</>
-            ) : (
-              _copy("copy.e589cec290be", { defaultValue: "Clone voice" })
-            )}
-          </Button>
+          <KitButton onClick={handleSubmit} disabled={!voiceName.trim() || !audioFile || isSubmitting} aria-busy={isSubmitting} className="w-full">
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {_copy("copy.e589cec290be", { defaultValue: "Clone voice" })}
+          </KitButton>
         </div>
       </DrawerContent>
     </Drawer>

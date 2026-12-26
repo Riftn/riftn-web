@@ -359,8 +359,10 @@ export function AudioTrimmer({
               shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
           >
             {isLoading ? (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <div aria-hidden="true" className="absolute inset-0 flex items-center justify-around px-1">
+                {Array.from({ length: 60 }, (_, i) => (
+                  <div key={i} className="w-0.5 animate-pulse rounded-full bg-zinc-700 sm:w-1" style={{ height: `${24 + 40 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.31))}%` }} />
+                ))}
               </div>
             ) : (
               <>

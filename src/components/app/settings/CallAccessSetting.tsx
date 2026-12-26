@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, Loader2 } from 'lucide-react';
@@ -118,7 +119,7 @@ function CallList({ people, loading, failed, retry }: { people: CallListPerson[]
           autoComplete="off" className={cn(SETTINGS_FIELD_CLASS, 'w-full ps-9')} />
       </div>
       {waiting ? (
-        <div className="flex justify-center py-6"><Loader2 className="size-5 animate-spin text-zinc-500" /></div>
+        <PageRowsLoading rows={3} round picture="size-9" className="py-2" />
       ) : broken ? (
         <div className="flex flex-col items-center gap-2 py-6 text-sm text-zinc-400">
           {t('common.failedToLoad', 'Failed to load')}

@@ -4,12 +4,9 @@
  * is there (src/boot/page-start.ts).
  */
 import { isCanvasTheme } from '@/lib/canvas-themes';
+import type { BonesEntry, BonesLook, BonesSize, PageShapes } from '../data/page-bones-types';
 
-export type BonesSize = 'phone' | 'tablet' | 'desktop' | 'wide';
-export type BonesLook = BonesSize | `scene-${BonesSize}` | `immersive-${BonesSize}`;
-/** [measured width, height, has phone pill, "x,y,w,h,radius,kind;…"] with x and w in tenths of a percent. */
-export type BonesEntry = [number, number, number, string];
-export type PageShapes = Record<string, BonesEntry>;
+export type { BonesEntry, BonesLook, BonesSize, PageShapes };
 
 export const SIZE_QUERIES: [BonesSize, string][] = [
   ['phone', '(max-width: 600px)'],
@@ -36,8 +33,11 @@ export const lookFor = (size: BonesSize, theme: string | undefined): BonesLook =
  */
 const VISITOR_ONLY = new Set<string>(['week', 'wrapup', 'live-studio', 'planned', 'command-centre']);
 
+/** A visitor meets the sign-in window on these (src/data/list-bones.ts). */
+const MEMBERS_ONLY = new Set<string>(['messages', 'notifications', 'bookmarks']);
+
 /** A page only members can open has just the one shape. */
 export function entryFor(data: PageShapes, page: string, signedIn: boolean): BonesEntry | undefined {
-  if (signedIn && VISITOR_ONLY.has(page)) return undefined;
+  if ((signedIn ? VISITOR_ONLY : MEMBERS_ONLY).has(page)) return undefined;
   return (signedIn && data[`${page}@in`]) || data[page] || data[`${page}@in`];
 }

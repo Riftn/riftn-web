@@ -21,9 +21,10 @@
  * locked out. So the fetched rows are narrowed to the ids the post carries, and
  * to the ones that can actually be bought.
  */
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useCreatorPlans, useIsSubscribed } from '@/hooks/use-subscriptions';
 import { PlanCard } from '@/components/app/subscriptions/PlanCard';
 import { DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -108,9 +109,7 @@ export function SubscriberGateDrawer({
       </DrawerHeader>
 
       {isLoading && !previewPlans?.length ? (
-        <div className="flex justify-center py-10">
-          <Loader2 className="w-5 h-5 animate-spin text-white/60" />
-        </div>
+        <PageTilesLoading tiles={2} className="space-y-3 pb-2" tile="h-28 rounded-xl" />
       ) : gatingPlans.length ? (
         <div className="flex flex-col gap-3 pb-2">
           {gatingPlans.map((plan: any) => (

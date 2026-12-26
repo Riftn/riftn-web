@@ -3,11 +3,11 @@
  * to everyone who ever got some, each line labelled with when, how many and
  * the price paid. People who sold out stay in the tree, greyed.
  */
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { getFractionHistory, type FractionHistoryNode, type FractionMove } from '@/lib/api/dehub/fraction-history';
@@ -137,7 +137,7 @@ export function FractionHistoryDrawer({ tokenId, open, onOpenChange }: { tokenId
         </DrawerHeader>
         <div className="min-h-0 flex-1 overflow-y-auto pb-2">
           {isLoading ? (
-            <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>
+            <PageRowsLoading rows={5} round />
           ) : isError || !data || !root ? (
             <p className="py-8 text-center text-sm text-white/60">{t('fractionHistory.unavailable', "History isn't available for this post right now.")}</p>
           ) : (

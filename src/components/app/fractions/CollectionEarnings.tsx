@@ -13,7 +13,7 @@ import type { TFunction } from 'i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { DhbAmount, DhbCoin } from '@/components/app/DhbAmount';
-import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { NftArt, formatPrice } from '@/components/app/nft-market/NftCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { getEarnings, getEarningsTransactions } from '@/lib/api/dehub/earnings';
@@ -37,7 +37,7 @@ function dayOf(iso: string, locale: string): string {
   return at.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined });
 }
 
-const Spinner = () => <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>;
+const RowsLoading = () => <PageSection><PageRowsLoading rows={5} bare /></PageSection>;
 
 function Line({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
@@ -142,7 +142,7 @@ export function FractionEarnings() {
   ]), [received.data, received.hasNextPage, sold.data, sold.hasNextPage, paid.data, paid.hasNextPage]);
 
   const all = [summary, ...lists];
-  if (all.some((q) => q.isLoading)) return <Spinner />;
+  if (all.some((q) => q.isLoading)) return <RowsLoading />;
   // One missing part would make the total wrong, so it is all or nothing.
   if (all.some((q) => !q.data)) {
     return (
@@ -165,8 +165,8 @@ export function FractionEarnings() {
   const loadingMore = lists.some((q) => q.isFetchingNextPage);
 
   return (
-    <div data-fraction-earnings className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0">
-      <section>
+    <div data-fraction-earnings className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
+      <PageSection>
         {since ? (
           <p className="text-[12px] text-zinc-400">
             {t('stores.since', { date: new Date(since).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }), defaultValue: 'Since {{date}}' })}
@@ -199,9 +199,8 @@ export function FractionEarnings() {
         <KitButton variant="quiet" className="mt-2 w-full" onClick={() => navigate('/app/earnings')}>
           {t('fractions.earnOpenPage', { defaultValue: 'Open earnings page' })}
         </KitButton>
-      </section>
-      <section>
-        <h2 className="mb-2 text-[15px] font-semibold text-white">{t('fractions.earnEvery', { defaultValue: 'Every transaction' })}</h2>
+      </PageSection>
+      <PageSection title={t('fractions.earnEvery', { defaultValue: 'Every transaction' })}>
         {ledger.rows.length ? (
           <ul>{ledger.rows.map((row) => <LedgerLine key={row.id} row={row} locale={locale} />)}</ul>
         ) : ledger.next.length ? null : (
@@ -214,7 +213,7 @@ export function FractionEarnings() {
             </KitButton>
           </div>
         ) : null}
-      </section>
+      </PageSection>
     </div>
   );
 }
@@ -248,7 +247,7 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
   }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
   const { rows, totals } = useMemo(() => soldOrders(data?.pages.flatMap((p) => p.items) ?? []), [data]);
 
-  if (sales.isLoading || (hasNextPage && !isFetchNextPageError)) return <Spinner />;
+  if (sales.isLoading || (hasNextPage && !isFetchNextPageError)) return <RowsLoading />;
   if (!data || isFetchNextPageError) {
     return (
       <PageEmpty
@@ -271,8 +270,8 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
     <DhbAmount amount={formatPrice(wei.toString(), o.currencyDecimals)} currency={o.currencySymbol} />
   );
   return (
-    <div data-nft-earnings className="space-y-6 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0">
-      <section>
+    <div data-nft-earnings className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
+      <PageSection>
         <p className="mb-1 text-[12px] text-zinc-400">{t('fractions.nftEarnSold', { count: rows.length, defaultValue: 'Kept from {{count}} NFT sales' })}</p>
         {totals.map((c) => (
           <Line
@@ -283,9 +282,8 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
             {price(c.net, c)}
           </Line>
         ))}
-      </section>
-      <section>
-        <h2 className="mb-2 text-[15px] font-semibold text-white">{t('fractions.earnEvery', { defaultValue: 'Every transaction' })}</h2>
+      </PageSection>
+      <PageSection title={t('fractions.earnEvery', { defaultValue: 'Every transaction' })}>
         <ul>
           {rows.map((o) => {
             const cut = BigInt(o.price) - orderNet(o);
@@ -316,7 +314,7 @@ export function NftEarnings({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }
             );
           })}
         </ul>
-      </section>
+      </PageSection>
     </div>
   );
 }

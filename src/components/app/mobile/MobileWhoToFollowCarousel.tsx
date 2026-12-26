@@ -27,12 +27,11 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { Suspense, lazy, useMemo, useCallback, useRef, useEffect, useState } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from "lucide-react";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { useNavigate } from 'react-router-dom';
 import { AppState } from '@/components/app/AppState';
-import { FollowCardsPlaceholder, FollowCoverCard, suggestionName } from '@/components/app/FollowCoverCard';
+import { FollowCardPlaceholder, FollowCardsPlaceholder, FollowCoverCard, suggestionName } from '@/components/app/FollowCoverCard';
 const SuggestionRows = lazy(() => import('@/components/app/explore/SuggestionRows'));
 import { AuthenticationError, getSuggestedAccounts, getRankedSuggestions, type SuggestedAccount } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
@@ -233,15 +232,7 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
   if (filteredSuggestions.length === 0) {
     if (surface === 'explore' || !hadSuggestions.current) return null;
     // More are on the way: hold the row's place instead of saying it is empty.
-    if (hasNextPage || isFetchingNextPage) {
-      return (
-        <div data-discovery-section className="py-4">
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-          </div>
-        </div>
-      );
-    }
+    if (hasNextPage || isFetchingNextPage) return <FollowCardsPlaceholder />;
     return (
       <div data-discovery-section data-who-to-follow data-no-swipe className="py-4 border-b border-zinc-800/50">
         <AppState
@@ -300,11 +291,7 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
             onDismiss={handleDismiss}
           />
         ))}
-        {isFetchingNextPage && (
-          <div className="flex-shrink-0 w-16 flex items-center justify-center">
-            <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
-          </div>
-        )}
+        {isFetchingNextPage && <FollowCardPlaceholder />}
       </SwipeableCarousel>
     </section>
   );

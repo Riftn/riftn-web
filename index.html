@@ -1275,8 +1275,18 @@
         html[data-theme="immersive"] .bskel-tabs { display: none; }
         /* The row sits under the floating top buttons, as the real one does. */
         html[data-theme="immersive"]:not([data-boot-shelf="off"]) .bskel-shelf { margin: calc(env(safe-area-inset-top, 0px) + 101px) 0 8px; }
-        html[data-theme="immersive"] .bskel-island { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); width: 148px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(16,16,18,.9); z-index: 120; }
-        html[data-theme="immersive"][data-system-tone="light"] .bskel-island { border-color: rgba(11,11,13,.1); background: rgba(255,255,255,.9); }
+        /* The top bar of Home, Videos and Images (data-phone-home-bar): logo, face, buttons, then the row of topics. */
+        html[data-boot-bar][data-theme="immersive"] .bskel-island { position: fixed; inset: 0 0 auto; height: calc(env(safe-area-inset-top, 0px) + 96px); display: block; background: #000; z-index: 120; }
+        html[data-boot-bar][data-theme="immersive"][data-system-tone="light"] .bskel-island { background: #fff; }
+        html[data-theme="immersive"] .bskel-island::before { content: ""; background: var(--bskel, rgba(255,255,255,.07)); }
+        html[data-theme="immersive"] .bskel-island::before, html[data-theme="immersive"] .bskel-island > * { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 25px); right: var(--right); width: 20px; height: 20px; border-radius: 6px; transform: translateY(-50%); }
+        html[data-theme="immersive"] .bskel-island::before { left: 14px; width: 84px; height: 16px; }
+        html[data-theme="immersive"] .bskel-island > .bskel-face { --right: 148px; width: 28px; height: 28px; border-radius: 50%; }
+        html[data-boot-bar][data-theme="immersive"] .bskel-tabs { display: flex; align-items: stretch; justify-content: start; gap: 8px; position: fixed; top: calc(env(safe-area-inset-top, 0px) + 57px); left: 12px; right: 0; height: 32px; margin: 0; overflow: hidden; border-radius: 0; background: none; z-index: 121; }
+        html[data-theme="immersive"] .bskel-tabs > div { flex: none; width: 66px; border-radius: 8px; background: var(--bskel, rgba(255,255,255,.07)); }
+        html[data-theme="immersive"] .bskel-tabs span { display: none; }
+        /* No row of faces under it on these. */
+        html[data-boot-bar][data-boot-shelf="off"][data-theme="immersive"] .bskel-feed { padding-top: calc(env(safe-area-inset-top, 0px) + 100px); }
       }
       @media (max-width: 639px) {
         html[data-theme="immersive"] .bskel-feed-card { display: flex; flex-direction: column; margin: 0 -8px; padding: 22px 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 0; background: transparent; }
@@ -1534,6 +1544,8 @@
       try {
         var bootPath = location.pathname.replace(/\/+$/, '');
         if (bootPath === '' || bootPath === '/app') document.documentElement.setAttribute('data-boot-home', '');
+        // Where Immersive has its top bar on phones.
+        if (/^(?:|\/app|\/videos|\/images)$/.test(bootPath)) document.documentElement.setAttribute('data-boot-bar', '');
         if (bootPath === '/chat') {
           // Same test as opensPublicChat (chat/ChatLoading.tsx): a public link, or
           // a signed-out computer, opens on the room, so the room's shape waits.
@@ -1593,7 +1605,7 @@
         </div>
       </div>
       <div class="bskel-main">
-        <div class="bskel-island"><div class="bskel-wash" style="width:28px;height:28px"></div><div class="bskel-wash" style="width:32px;height:28px"></div><div class="bskel-wash" style="width:20px;height:20px"></div></div>
+        <div class="bskel-island"><div class="bskel-wash bskel-face"></div><div class="bskel-wash" style="--right:108px"></div><div class="bskel-wash" style="--right:64px"></div><div class="bskel-wash" style="--right:20px"></div></div>
         <div class="bskel-tabs" data-feed-nav>
           <div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div class="bskel-shorts"><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div><div><span class="bskel-wash"></span></div>
         </div>

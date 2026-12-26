@@ -7,12 +7,12 @@
  * Info. Creator only — /api/post-stats refuses anyone else.
  */
 
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { openPostInfo } from '@/lib/preload-post-page';
 import { useTranslation } from 'react-i18next';
 import { formatPostDate } from '@/i18n/post-timestamp';
-import { Loader2 } from 'lucide-react';
 import Eye from '@/components/ui/cut-icons/visibility';
 import Clock from '@/components/ui/cut-icons/clock';
 import Save from '@/components/ui/cut-icons/save';
@@ -67,9 +67,7 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
 
         <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-6 flex flex-col gap-3">
           {isLoading ? (
-            <div className="flex items-center justify-center py-10">
-              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-            </div>
+            <PageTilesLoading className="grid grid-cols-2 gap-2" tile="h-20 rounded-xl" />
           ) : isError || !data ? (
             <AppState icon="lock" title={t('postStats.unavailableTitle', 'Stats unavailable')} description={t('postStats.unavailableBody', 'Only the creator can see stats for this post.')} size="drawer" />
           ) : (

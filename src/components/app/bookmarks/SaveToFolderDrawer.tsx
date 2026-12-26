@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -175,11 +176,9 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 overscroll-contain">
           {showSpinner ? (
-            <div className="flex h-full min-h-40 items-center justify-center">
-              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-            </div>
+            <PageRowsLoading rows={4} bare oneLine noTail className="gap-0" rowClassName="min-h-14" />
           ) : folders.length > 0 ? (
-            <div className="space-y-2">
+            <div className="-mx-2">
               {folders.map((folder) => {
                 const checked = isChecked(folder._id);
                 return (
@@ -187,7 +186,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
                     key={folder._id}
                     type="button"
                     onClick={() => handleToggleFolder(folder._id, folder.name)}
-                    className="flex min-h-14 w-full items-center gap-3 rounded-[14px] border border-white/[0.07] bg-white/[0.045] px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.08] active:scale-[0.99]"
+                    className="flex min-h-14 w-full items-center gap-3 rounded-[10px] px-2 py-2 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.06]"
                   >
                     <Folder className="w-5 h-5 text-zinc-300 shrink-0" />
                     <div className="flex-1 min-w-0">
