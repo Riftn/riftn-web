@@ -89,7 +89,7 @@ import { LiveHoldDrawer, LiveHoldRow } from '../live/LiveHoldDrawer';
 import { usePictureHold } from '@/hooks/use-picture-hold';
 import { WatchDiscussion } from '@/components/app/post-stage/WatchDiscussion';
 import { ReplayTransport } from '@/components/app/video/ReplayTransport';
-import { LiveClearedLineContext, LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
+import { LiveClearScreenContext, LiveClearedLineContext, LiveRoomOfflineContext, LiveWatchPanelContext, LiveViewerActionsProvider, ReplayChatOverlayContext } from '../live/live-viewer-actions';
 import { useLiveClip } from '../live/ClipButton';
 import type { ClipMoment } from '@/lib/api/live-clips';
 import { ReactingToChip } from '../remix/LazyReactionChips';
@@ -664,6 +664,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     chromeToggledAt.current = Date.now();
     setChromeHidden(hidden);
   }, []);
+  const clearScreen = useCallback(() => setHidden(true), [setHidden]);
   // A thumb hammering the heart drifts up off the button. A tap in the band
   // just above the action row, or right after a tap on it, is a missed heart,
   // not a request to clear the screen.
@@ -3400,9 +3401,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           style={{ maxHeight: roomLimit }}
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            // The message box counts towards this, so it is taller than the
-            // 55vh the chat list itself may take.
-            'absolute inset-x-3 bottom-0 z-20 flex max-h-[66%] flex-col justify-end transition-opacity duration-300',
+            // The message box and rewards count towards this, so it is taller
+            // than the 42vh the chat list itself may take.
+            'absolute inset-x-3 bottom-0 z-20 flex max-h-[56%] flex-col justify-end transition-opacity duration-300',
             keyboardOpen ? 'max-h-[45%] pb-2' : streamEnded && replayClock
               ? 'pb-[var(--replay-room-pb)]'
               : 'pb-[var(--live-room-pb)]',
@@ -3462,7 +3463,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           >
             <ReplayChatOverlayContext.Provider value={!!replayKey && !phoneRoom}>
               <LiveClearedLineContext.Provider value={clearedLineSlot}>
-                {chatSlot}
+                <LiveClearScreenContext.Provider value={chromeHidden || roomPreview ? null : clearScreen}>
+                  {chatSlot}
+                </LiveClearScreenContext.Provider>
               </LiveClearedLineContext.Provider>
             </ReplayChatOverlayContext.Provider>
           </LiveViewerActionsProvider>
