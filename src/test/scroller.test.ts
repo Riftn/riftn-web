@@ -16,7 +16,7 @@ it('uses the original artwork without replacing the media navigation or its moti
   const bar = read('components/app/MobileBottomNav.tsx');
   expect(bar).not.toContain('MediaGlyph');
   expect(bar).toContain("icon: Shorts, label: 'Shorts'");
-  expect(bar).toContain('media ? <Plus size={23}');
+  expect(bar).toContain('media ? <Plus size={scroller ? 26 : 23}');
   expect(bar).toContain('popNavGlyph(e.currentTarget)');
   expect(read('components/app/navigation/ScrollerMenu.tsx')).toContain('cut-icons/message-envelope');
   expect(read('components/app/profile/ScrollerProfileMenu.tsx')).toContain('cut-icons/menu');
