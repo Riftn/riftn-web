@@ -1,0 +1,471 @@
+import * as THREE from 'three';
+import { doorway, facade, glow, ground, passage, sign, spill, title, type Tint } from './paint';
+
+/** One building on the street. */
+export interface StreetPlace {
+  id: string;
+  title: string;
+  art: string;
+  /** What to keep in view where the picture is cropped, 0 to 1 each way. */
+  focus?: readonly [number, number];
+  /** Stands across the far end of the street instead of along it. */
+  end?: boolean;
+  maker: { name: string; handle?: string; avatar?: string; badge?: string };
+}
+
+export interface StreetEvents {
+  /** The building being stood at: -1 at the mouth of the street, null between two. */
+  at: (index: number | null) => void;
+  enter: (index: number) => void;
+  maker: (index: number) => void;
+  ready: () => void;
+  failed: () => void;
+}
+
+export interface Street {
+  walkTo: (index: number) => void;
+  step: (by: number) => void;
+  enter: (index: number) => void;
+  /** Back in front of the building somebody just went into. */
+  outside: () => void;
+  /** New names, faces or badges for the same buildings. */
+  repaint: (places: readonly StreetPlace[]) => void;
+  close: () => void;
+}
+
+/** Metres. */
+const WALL = 11, SCREEN = 9.4, GAP = 13.2, DOOR = { width: 2.1, height: 2.5, deep: 3 };
+const TURN = Math.PI / 2 - 0.42;
+const smooth = (from: number, to: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
+/** A building's own numbers never change, so the street looks the same on every visit. */
+const chance = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const picture = (src: string | undefined) => new Promise<HTMLImageElement | null>((done) => {
+  if (!src) return done(null);
+  const image = new Image();
+  image.crossOrigin = 'anonymous';
+  image.decoding = 'async';
+  image.onload = () => done(image);
+  image.onerror = () => done(null);
+  image.src = src;
+});
+
+interface Building {
+  group: THREE.Group;
+  paint: (place: StreetPlace) => void;
+  art: () => Promise<void>;
+  light: THREE.MeshBasicMaterial;
+  /** Where to stand, and what to look at from there. */
+  stand: THREE.Vector3;
+  look: THREE.Vector3;
+  door: THREE.Vector3;
+}
+
+export function openStreet(host: HTMLElement, first: readonly StreetPlace[], start: number, still: boolean, tell: StreetEvents): Street {
+  let places = first;
+  const narrow = host.clientWidth / host.clientHeight < 0.85;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const canvas = renderer.domElement;
+  canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
+  host.append(canvas);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#070912');
+  scene.fog = new THREE.Fog('#0a0c18', 22, 78);
+  const camera = new THREE.PerspectiveCamera(narrow ? 66 : 54, 1, 0.1, 200);
+  const street = new THREE.Group();
+  scene.add(street);
+
+  const kept: { dispose: () => void }[] = [];
+  const keep = <T extends { dispose: () => void }>(thing: T) => { kept.push(thing); return thing; };
+  const texture = (from: HTMLCanvasElement) => {
+    const made = keep(new THREE.CanvasTexture(from));
+    made.colorSpace = THREE.SRGBColorSpace;
+    made.anisotropy = 4;
+    return made;
+  };
+  const flat = (from: HTMLCanvasElement, look: THREE.MeshBasicMaterialParameters = {}) => keep(new THREE.MeshBasicMaterial({ map: texture(from), ...look }));
+  const board = (width: number, height: number, material: THREE.Material, x: number, y: number, z: number) => {
+    const mesh = new THREE.Mesh(keep(new THREE.PlaneGeometry(width, height)), material);
+    mesh.position.set(x, y, z);
+    return mesh;
+  };
+  const dark = keep(new THREE.MeshBasicMaterial({ color: '#0b0c12' }));
+  const frame = keep(new THREE.MeshBasicMaterial({ color: '#050507' }));
+  const leaf = keep(new THREE.MeshBasicMaterial({ color: '#1b1c24', side: THREE.DoubleSide }));
+  const unseen = keep(new THREE.MeshBasicMaterial({ visible: false }));
+
+  let dirty = true, closed = false;
+  const depth = texture(passage());
+  const wide = SCREEN * 9 / 16, rows = Math.ceil(places.filter((place) => !place.end).length / 2), side = narrow ? 6.6 : 8.2;
+
+  const raise = (place: StreetPlace, index: number): Building => {
+    const roll = chance(77 + index * 991), height = 10 + roll() * 2.4, sill = 3.05;
+    const group = new THREE.Group(), hole = { x: SCREEN / 2 - 1.35, ...DOOR };
+    let tint: Tint = [150, 160, 185];
+
+    const wall = document.createElement('canvas');
+    const brick = () => facade(wall, { width: WALL, height, sill, screen: [SCREEN, wide], hole, tint, seed: 77 + index * 991, sharp: narrow ? 44 : 64 });
+    brick();
+    const front = flat(wall, { alphaTest: 0.5 });
+    const face = board(WALL, height, front, 0, height / 2, 0);
+    // Everything but the front, so the open door really shows a room behind the wall.
+    const block = new THREE.Mesh(keep(new THREE.BoxGeometry(WALL, height, 7)), [dark, dark, dark, dark, unseen, dark]);
+    block.position.set(0, height / 2, -3.51);
+
+    const poster = document.createElement('canvas');
+    poster.width = narrow ? 640 : 1024; poster.height = poster.width * 9 / 16;
+    poster.getContext('2d')!.fillRect(0, 0, poster.width, poster.height);
+    const shown = flat(poster);
+    const screen = board(SCREEN, wide, shown, 0, sill + wide / 2, 0.05);
+
+    const name = document.createElement('canvas'), person = document.createElement('canvas');
+    title(name, place.title, tint);
+    const lit = flat(name, { transparent: true, depthWrite: false });
+    const letters = board(9.6, 1.2, lit, 0, sill + wide + 0.72, 0.24);
+    sign(person, place.maker, null, null);
+    const plate = flat(person);
+    const maker = board(SCREEN - 2.6, 2.1, plate, -1.3, 1.3, 0.04);
+
+    const room = document.createElement('canvas');
+    doorway(room, null, tint);
+    const inside = flat(room), light = flat(glow(), { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    const carpet = flat(spill(), { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    const shade = (dim: number) => { const made = keep(new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: depth })); made.userData.dim = dim; return made; };
+    const walls = [shade(0.5), shade(0.5), shade(0.35), shade(0.8)];
+    const hall = new THREE.Mesh(keep(new THREE.BoxGeometry(DOOR.width, DOOR.height, DOOR.deep)), [walls[0], walls[1], walls[2], walls[3], unseen, unseen]);
+    // The light runs along the hall, whichever wall it is on.
+    const uv = hall.geometry.getAttribute('uv'), at = hall.geometry.getAttribute('position');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 - at.getZ(i) / DOOR.deep, 0.5);
+    hall.position.set(hole.x, DOOR.height / 2, -DOOR.deep / 2 - 0.02);
+    const back = board(DOOR.width, DOOR.height, inside, hole.x, DOOR.height / 2, -DOOR.deep);
+    const leaves = [-1, 1].map((way) => {
+      const hinge = new THREE.Group(), panel = board(DOOR.width / 2, DOOR.height, leaf, -way * DOOR.width / 4, DOOR.height / 2, 0);
+      hinge.position.set(hole.x + way * DOOR.width / 2, 0, 0.06);
+      hinge.rotation.y = way * 1.95;
+      hinge.add(panel);
+      return hinge;
+    });
+    const step = board(DOOR.width * 2.1, 5.2, carpet, hole.x, 0.05, 2.6);
+    step.rotation.x = -Math.PI / 2;
+    const pool = board(WALL * 1.25, 7, light, 0, 0.04, 3.5);
+    pool.rotation.x = -Math.PI / 2;
+    const way = board(DOOR.width, DOOR.height, unseen, hole.x, DOOR.height / 2, 0.08);
+    const mark = (mesh: THREE.Object3D, part: string) => { mesh.userData = { index, part }; };
+    mark(face, 'wall'); mark(screen, 'wall'); mark(letters, 'wall'); mark(maker, 'maker'); mark(way, 'door');
+    step.userData.floor = pool.userData.floor = way.userData.floor = true;
+    group.add(face, block, board(SCREEN + 0.28, wide + 0.28, frame, 0, sill + wide / 2, 0.03), screen, letters, maker, hall, back, ...leaves, step, pool, way);
+
+    const colour = () => {
+      const [r, g, b] = tint, base = new THREE.Color(`rgb(${r},${g},${b})`);
+      light.color.copy(base).multiplyScalar(0.3);
+      carpet.color.copy(base).multiplyScalar(0.75);
+      walls.forEach((one) => one.color.copy(base).multiplyScalar(one.userData.dim));
+    };
+    colour();
+
+    if (place.end) {
+      group.position.set(0, 0, -(rows - 1) * GAP - 22);
+      group.scale.setScalar(narrow ? 0.94 : 1.7);
+    } else {
+      const way_ = index % 2 ? 1 : -1;
+      group.position.set(way_ * side, 0, -Math.floor(index / 2) * GAP);
+      group.rotation.y = -way_ * TURN;
+    }
+    street.add(group);
+    group.updateMatrixWorld();
+
+    const size = group.scale.x, off = (narrow ? 17.5 : 11.6) * size;
+    return {
+      group, light: carpet,
+      stand: group.localToWorld(new THREE.Vector3(0, 0, off / size)).setY(narrow ? 2.7 : 2.7 * Math.sqrt(size)),
+      look: group.localToWorld(new THREE.Vector3(0, narrow ? 4.2 : 4.6, 0)),
+      door: group.localToWorld(new THREE.Vector3(hole.x, 1.5, 0)),
+      paint: (next) => {
+        title(name, next.title, tint);
+        lit.map!.needsUpdate = true;
+        void Promise.all([picture(next.maker.avatar), picture(next.maker.badge)]).then(([avatar, badge]) => {
+          if (closed) return;
+          sign(person, next.maker, avatar, badge);
+          plate.map!.needsUpdate = dirty = true;
+        });
+        dirty = true;
+      },
+      art: async () => {
+        const image = await picture(place.art);
+        if (closed || !image) return;
+        const pen = poster.getContext('2d')!, [fx, fy] = place.focus ?? [0.5, 0.5];
+        const grow = Math.max(poster.width / image.width, poster.height / image.height), w = poster.width / grow, h = poster.height / grow;
+        pen.drawImage(image, (image.width - w) * fx, (image.height - h) * fy, w, h, 0, 0, poster.width, poster.height);
+        // The picture's own light falls on the wall, the doorway and the wet ground.
+        const dot = document.createElement('canvas');
+        dot.width = dot.height = 1;
+        const drop = dot.getContext('2d')!;
+        drop.drawImage(poster, 0, 0, 1, 1);
+        const seen = drop.getImageData(0, 0, 1, 1).data, most = Math.max(seen[0], seen[1], seen[2], 1);
+        const least = Math.min(seen[0], seen[1], seen[2]) * 0.55;
+        tint = [0, 1, 2].map((i) => Math.round(30 + (seen[i] - least) / (most - least) * 215)) as unknown as Tint;
+        brick(); colour(); title(name, place.title, tint); doorway(room, poster, tint);
+        for (const one of [shown, front, lit, inside]) one.map!.needsUpdate = true;
+        dirty = true;
+      },
+    };
+  };
+
+  const buildings = places.map(raise);
+
+  // The wet street: the same buildings upside down under a ground that lets some of them through.
+  const mirror = street.clone(true);
+  const lying: THREE.Object3D[] = [];
+  mirror.traverse((one) => { if (one.userData.floor) lying.push(one); });
+  lying.forEach((one) => one.removeFromParent());
+  mirror.scale.y = -1;
+  scene.add(mirror);
+  const stones = texture(ground());
+  stones.wrapS = stones.wrapT = THREE.RepeatWrapping;
+  stones.repeat.set(3, 14);
+  const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(60, 220)), keep(new THREE.MeshBasicMaterial({ map: stones, transparent: true })));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, 0.01, -70);
+  floor.renderOrder = 1;
+  scene.add(floor);
+  street.traverse((one) => { one.renderOrder = 2; });
+
+  const dots: number[] = [];
+  for (let row = 0; row < rows; row++) for (let i = 0; i <= 26; i++) {
+    const u = i / 26 * 2 - 1;
+    dots.push(u * (narrow ? 6 : 7.6), 8.6 + u * u * 1.5, 6.2 - row * GAP);
+  }
+  const strings = keep(new THREE.BufferGeometry());
+  strings.setAttribute('position', new THREE.Float32BufferAttribute(dots, 3));
+  const bulbs = new THREE.Points(strings, keep(new THREE.PointsMaterial({ map: texture(glow('#fff6df', '#ffd48a')), size: 0.5, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+  bulbs.renderOrder = 3;
+  scene.add(bulbs);
+
+  const mouth = { stand: new THREE.Vector3(0, 2.6, narrow ? 13 : 16.5), look: new THREE.Vector3(0, narrow ? 3 : 3.9, -20) };
+  const spot = (index: number) => index < 0 ? mouth : buildings[Math.min(index, buildings.length - 1)];
+
+  const last = buildings.length - 1;
+  let here = start, goal = start, speed = 0, long = 0, told: number | null | undefined;
+  let into: { index: number; since: number } | null = null;
+  const lean = { x: 0, y: 0, toX: 0, toY: 0 };
+  const eye = new THREE.Vector3(), aim = new THREE.Vector3(), down = new THREE.Vector3();
+
+  const place_ = (now: number) => {
+    const from = Math.floor(here), part = here - from, a = spot(from), b = spot(from + 1);
+    eye.copy(a.stand).lerp(b.stand, part);
+    aim.copy(a.look).lerp(b.look, part);
+    if (from >= 0 && part > 0) {
+      const mid = Math.sin(part * Math.PI);
+      aim.z -= mid * 5;
+      aim.x *= 1 - mid * 0.35;
+    }
+    // A long way is walked down the middle of the street, not from door to door.
+    if (long > 0.001) {
+      eye.lerp(down.set(0, 2.8, eye.z + 2), long);
+      aim.lerp(down.set(0, 3.6, eye.z - 26), long);
+    }
+    if (into) {
+      const t = smooth(0, 1, (now - into.since) / 620), door = buildings[into.index].door;
+      eye.lerp(door, t * 0.96);
+      aim.lerp(down.copy(door).add(down.copy(door).sub(buildings[into.index].stand).setY(0).normalize().multiplyScalar(3)).setY(1.5), t);
+    }
+    camera.position.copy(eye);
+    camera.lookAt(aim);
+    camera.rotateY(-lean.x * 0.05);
+    camera.rotateX(-lean.y * 0.03);
+  };
+
+  let ratio = Math.min(window.devicePixelRatio || 1, narrow ? 2 : 1.75);
+  const fit = () => {
+    const width = host.clientWidth, height = host.clientHeight;
+    if (!width || !height) return;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    // Leave room for the words along the bottom.
+    camera.setViewOffset(width, height, 0, height * (narrow ? 0.1 : 0.03), width, height);
+    camera.updateProjectionMatrix();
+    dirty = true;
+  };
+  const watch = new ResizeObserver(fit);
+  watch.observe(host);
+  fit();
+
+  let before = 0, loop = 0, slow = 0, frames = 0;
+  const draw = (now: number) => {
+    loop = requestAnimationFrame(draw);
+    const gone = now - before, dt = Math.min(gone / 1000, 0.05);
+    before = now;
+    const moving = Math.abs(goal - here) > 0.0008 || Math.abs(speed) > 0.002;
+    if (moving) {
+      if (still) { here = goal; speed = 0; }
+      else {
+        const pull = 5.2, change = here - goal, turn = (speed + pull * change) * dt, fade = Math.exp(-pull * dt);
+        speed = (speed - pull * turn) * fade;
+        here = goal + (change + turn) * fade;
+      }
+      if (Math.abs(goal - here) <= 0.0008 && Math.abs(speed) <= 0.002) { here = goal; speed = 0; }
+    }
+    const far = still ? 0 : smooth(1.3, 3, Math.abs(goal - here));
+    long += (far - long) * Math.min(1, dt * 5);
+    if (long < 0.001) long = 0;
+    lean.x += (lean.toX - lean.x) * Math.min(1, dt * 6);
+    lean.y += (lean.toY - lean.y) * Math.min(1, dt * 6);
+    const leaning = Math.abs(lean.toX - lean.x) + Math.abs(lean.toY - lean.y) > 0.002;
+    const near = Math.round(here), at = Math.abs(here - near) < 0.3 && long < 0.3 ? near : null;
+    if (at !== told) { told = at; tell.at(at); }
+    if (!moving && !leaning && !long && !into && !dirty) { frames = slow = 0; return; }
+    dirty = false;
+    place_(now);
+    renderer.render(scene, camera);
+    if (into && now - into.since > 640) { const { index } = into; into = null; tell.enter(index); return; }
+    // A device that cannot keep up gets fewer dots first, then loses the reflections.
+    if (moving && gone < 250 && ++frames > 4) {
+      slow += gone;
+      if (frames === 34) {
+        if (slow / 30 > 27) {
+          if (ratio > 1) { ratio = Math.max(1, ratio * 0.7); fit(); }
+          else if (mirror.visible) { mirror.visible = false; }
+        }
+        frames = slow = 0;
+      }
+    }
+  };
+
+  const clamp = (value: number) => Math.min(last, Math.max(-1, value));
+  const walkTo = (index: number) => { if (!into) goal = clamp(index); };
+  const enter = (index: number) => {
+    if (into || !buildings[index]) return;
+    if (still || Math.abs(here - index) > 0.6) { if (still) tell.enter(index); else goal = index; return; }
+    goal = index;
+    into = { index, since: performance.now() };
+  };
+  const step = (by: number) => walkTo(Math.round(goal) + by);
+
+  // Wheel and finger both move the street itself, which then settles in front of the nearest building.
+  let settle = 0, way = 0;
+  const rest = () => {
+    const base = Math.round(goal), off = goal - base;
+    goal = clamp(Math.abs(off) > 0.12 && Math.sign(off) === way ? base + way : base);
+  };
+  const wheel = (event: WheelEvent) => {
+    if (event.ctrlKey) return;
+    event.preventDefault();
+    if (into) return;
+    const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX, delta = raw * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1);
+    if (!delta) return;
+    way = Math.sign(delta);
+    goal = clamp(Math.min(here + 1.6, Math.max(here - 1.6, goal + Math.max(-120, Math.min(120, delta)) / 420)));
+    clearTimeout(settle);
+    settle = window.setTimeout(rest, 140);
+  };
+
+  const ray = new THREE.Raycaster(), point = new THREE.Vector2();
+  const under = (event: PointerEvent) => {
+    const box = canvas.getBoundingClientRect();
+    point.set((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2);
+    ray.setFromCamera(point, camera);
+    // The door is a plane nobody sees, so it is asked for by itself.
+    for (const hit of ray.intersectObjects(street.children, true)) {
+      const { index, part } = hit.object.userData as { index?: number; part?: string };
+      if (index !== undefined && part) return { index, part };
+      if (!hit.object.userData.floor) return null;
+    }
+    return null;
+  };
+  let finger: { id: number; x: number; y: number; goal: number; moved: boolean; last: number; when: number; rush: number } | null = null;
+  const press = (event: PointerEvent) => {
+    if (into || finger || event.button) return;
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY, goal: Math.round(goal), moved: false, last: 0, when: event.timeStamp, rush: 0 };
+    canvas.setPointerCapture(event.pointerId);
+  };
+  let lit = -1;
+  const brighten = (index: number) => {
+    if (index === lit) return;
+    for (const one of [lit, index]) if (buildings[one]) buildings[one].light.color.multiplyScalar(one === index ? 1.5 : 1 / 1.5);
+    lit = index;
+    dirty = true;
+  };
+  const move = (event: PointerEvent) => {
+    if (!finger) {
+      if (event.pointerType !== 'mouse') return;
+      const box = canvas.getBoundingClientRect();
+      if (!still) { lean.toX = (event.clientX - box.left) / box.width * 2 - 1; lean.toY = (event.clientY - box.top) / box.height * 2 - 1; }
+      const hit = under(event);
+      canvas.style.cursor = hit ? 'pointer' : 'grab';
+      brighten(hit && (hit.part === 'door' || hit.part === 'wall') && hit.index === Math.round(here) ? hit.index : -1);
+      return;
+    }
+    if (event.pointerId !== finger.id) return;
+    const x = finger.x - event.clientX, y = finger.y - event.clientY;
+    if (!finger.moved && Math.hypot(x, y) < 9) return;
+    finger.moved = true;
+    canvas.style.cursor = 'grabbing';
+    const gone = Math.abs(y) >= Math.abs(x) ? y / (host.clientHeight * 0.36) : x / (host.clientWidth * 0.6);
+    const took = Math.max(1, event.timeStamp - finger.when);
+    finger.rush = finger.rush * 0.4 + (gone - finger.last) / took * 0.6;
+    finger.last = gone; finger.when = event.timeStamp;
+    goal = clamp(finger.goal + Math.max(-1.5, Math.min(1.5, gone)));
+  };
+  const lift = (event: PointerEvent) => {
+    if (!finger || event.pointerId !== finger.id) return;
+    const { moved, last: gone, rush, goal: base } = finger;
+    finger = null;
+    canvas.style.cursor = 'grab';
+    if (event.type === 'pointercancel') { goal = clamp(base); return; }
+    if (moved) {
+      const flung = gone + rush * 160;
+      goal = clamp(base + (Math.abs(flung) > 0.22 ? Math.sign(flung) * Math.max(1, Math.round(Math.abs(flung))) : 0));
+      return;
+    }
+    const hit = under(event);
+    if (!hit) return;
+    if (hit.index !== Math.round(here) || Math.abs(here - hit.index) > 0.3) walkTo(hit.index);
+    else if (hit.part === 'maker') tell.maker(hit.index);
+    else enter(hit.index);
+  };
+  const lost = (event: Event) => { event.preventDefault(); tell.failed(); };
+  canvas.addEventListener('wheel', wheel, { passive: false });
+  canvas.addEventListener('pointerdown', press);
+  canvas.addEventListener('pointermove', move);
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+  canvas.addEventListener('webglcontextlost', lost);
+
+  buildings.forEach((building, index) => building.paint(places[index]));
+  // Nearest pictures first; the street is shown once the ones in sight are up.
+  const order = buildings.map((_, index) => index).sort((a, b) => Math.abs(a - Math.max(0, start)) - Math.abs(b - Math.max(0, start)));
+  void (async () => {
+    await Promise.all(order.slice(0, 4).map((index) => buildings[index].art()));
+    if (closed) return;
+    loop = requestAnimationFrame((now) => { before = now; draw(now); tell.ready(); });
+    for (let i = 4; i < order.length && !closed; i += 2) await Promise.all(order.slice(i, i + 2).map((index) => buildings[index].art()));
+  })();
+
+  return {
+    walkTo, step, enter,
+    outside: () => { into = null; dirty = true; },
+    repaint: (next) => {
+      next.forEach((one, index) => {
+        if (JSON.stringify([one.title, one.maker]) !== JSON.stringify([places[index]?.title, places[index]?.maker])) buildings[index]?.paint(one);
+      });
+      places = next;
+    },
+    close: () => {
+      closed = true;
+      cancelAnimationFrame(loop);
+      clearTimeout(settle);
+      watch.disconnect();
+      canvas.removeEventListener('webglcontextlost', lost);
+      kept.forEach((one) => one.dispose());
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    },
+  };
+}
