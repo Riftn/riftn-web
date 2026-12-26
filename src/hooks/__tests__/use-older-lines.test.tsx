@@ -1,7 +1,7 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { useOlderLines } from '@/hooks/use-older-lines';
+import { holdUntilRead, useOlderLines } from '@/hooks/use-older-lines';
 
 const LINE = 70;
 const VIEW = 650;
@@ -154,4 +154,38 @@ it('keeps hold of the next page when the one before it ends late', async () => {
   expect(box().style.overflowAnchor).toBe('none');
   scrollTo(300);
   expect(load).toHaveBeenCalledTimes(2);
+});
+
+it('keeps the line a chat was opened on while cards open above it, until the reader scrolls', async () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  const tall = new Map<Element, number>();
+  const height = (el: Element) => LINE + (tall.get(el) ?? 0);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const all = [...document.querySelectorAll('[data-line]')];
+    const at = all.indexOf(this);
+    if (at < 0) return { top: 0, bottom: 0, height: 0, width: 300 } as DOMRect;
+    const top = all.slice(0, at).reduce((sum, el) => sum + height(el), 0) - box().scrollTop;
+    return { top, bottom: top + height(this), height: height(this), width: 300 } as DOMRect;
+  });
+  const openCard = async (n: number) => {
+    tall.set(line(n), 53);
+    line(n).append(document.createElement('i'));
+    await act(async () => {});
+  };
+  render(<Chat count={30} load={async () => {}} more={false} />);
+  // Opened on line 19, with the last of line 20 still showing above it.
+  scrollTo(10 * LINE - 8);
+  holdUntilRead(box());
+  expect(line(19).getBoundingClientRect().top).toBe(8);
+  await openCard(25);
+  await openCard(20);
+  expect(line(19).getBoundingClientRect().top).toBe(8);
+  // What opens below it pushes down what is below.
+  await openCard(18);
+  expect(line(19).getBoundingClientRect().top).toBe(8);
+  expect(box().style.overflowAnchor).toBe('none');
+  scrollTo(box().scrollTop);
+  expect(box().style.overflowAnchor).toBe('none');
+  drag(box().scrollTop - 60);
+  expect(box().style.overflowAnchor).toBe('');
 });

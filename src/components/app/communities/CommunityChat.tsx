@@ -88,6 +88,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { useCommunityChat, type CommunityChatMessage } from '@/hooks/use-community-chat';
 import { useOlderLines } from '@/hooks/use-older-lines';
+import { landOnUnread } from '@/lib/land-on-unread';
 import { keepRows } from '@/lib/kept-rows';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { useCommunityAbilities } from '@/hooks/use-community-admin';
@@ -694,8 +695,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     const marker = container?.querySelector<HTMLElement>('[data-chat-unread-marker]');
     if (!container || !marker) return;
     unreadPlacedRef.current = true;
-    const offset = marker.getBoundingClientRect().top - container.getBoundingClientRect().top;
-    container.scrollTop = Math.max(0, container.scrollTop + offset - 8);
+    landOnUnread(container, 8);
     readTrackingRef.current = true;
     scheduleScrollWork();
   }, [unreadAnchor, displayedMessages, scheduleScrollWork]);

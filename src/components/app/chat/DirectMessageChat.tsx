@@ -90,6 +90,7 @@ import { TranslateLanguagePicker, TranslateLanguageSheet } from './TranslateLang
 import { translateTarget } from '@/hooks/use-compose-translate';
 import { useMessages, useSendMessage, useDeleteConversation, getDeletedConversationIds, useCreateAndStart, messagesKeys, registerOpenConversation, createTransientBlobUrl, peerAddressForConversation, failedSendRetry, discardFailedSend } from '@/hooks/use-messages';
 import { useOlderLines } from '@/hooks/use-older-lines';
+import { landOnUnread } from '@/lib/land-on-unread';
 import { DmUploadVeil } from './DmUploadVeil';
 import { isUploadAbort } from '@/lib/dm-upload-progress';
 import { SendStatus } from './SendStatus';
@@ -2756,7 +2757,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     const offset = unreadMarkerOffset();
     if (!container || offset === null) return;
     unreadPlacedRef.current = true;
-    if (!manualScroll.current) container.scrollTop = Math.max(0, container.scrollTop + offset - UNREAD_MARKER_TOP_GAP);
+    if (!manualScroll.current) landOnUnread(container, UNREAD_MARKER_TOP_GAP);
     refreshUnreadJump();
     readTrackingRef.current = true;
     scheduleReadReport();

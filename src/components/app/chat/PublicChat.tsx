@@ -68,6 +68,7 @@ import { chatMessageDomId } from '@/hooks/use-focus-chat-message';
 import { bringIntoViewAndFlash } from '@/lib/focus-scroll';
 import { canLinkMessage, copyChatMessageLink, peekPendingChatLink, useLinkedMessage } from '@/lib/chat-message-link';
 import { useOlderLines } from '@/hooks/use-older-lines';
+import { landOnUnread } from '@/lib/land-on-unread';
 import { followsNewest, useStickToBottom } from '@/hooks/use-stick-to-bottom';
 import { GroupCallButtons } from './calls/GroupCallButtons';
 import { PUBLIC_CHAT_CALL_ID } from '@/lib/group-call';
@@ -183,8 +184,6 @@ const ROOM_MANAGEMENT_ENABLED = false;
 /** How close to the top (px) the next older page is fetched. */
 const LOAD_MORE_AT = 240;
 
-/** Older pages (20 lines each) the room may pull in at open to reach where you left off. */
-const MAX_READ_SPOT_PAGES = 10;
 
 export function PublicChat({ onBack, embedded = false, phoneB = false, headerActions }: PublicChatProps) {
   const { t: _copy } = _useCopy();
@@ -394,7 +393,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
   const [scrolledUp, setScrolledUp] = useState(false);
   const readDecidedRoom = useRef<string | null>(null);
   const unreadPlacedRef = useRef(false);
-  const readSpotPagesRef = useRef(0);
+  const readSpotAskedRef = useRef(false);
   const readTrackingRef = useRef(false);
   const ownAddress = walletAddress?.toLowerCase() ?? null;
   const readLines = useMemo(() => messages.map((m) => ({
@@ -546,7 +545,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     oldest: filteredMessages[0]?.id,
     hasOlder: hasOlder && !signInWall,
     loadingOlder,
-    loadOlder,
+    loadOlder: () => loadOlder(readDecidedRoom.current === selectedRoomId ? undefined : readSpot.opening?.at),
     near: LOAD_MORE_AT,
   });
   const requestOlder = older.ask;
@@ -581,7 +580,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     if (messagesLoading || !messages.length || !readSpot.ready) return;
     const decide = (anchor: UnreadAnchor | null) => {
       readDecidedRoom.current = selectedRoomId;
-      readSpotPagesRef.current = 0;
+      readSpotAskedRef.current = false;
       unreadPlacedRef.current = false;
       setUnreadMarkerSeen(false);
       setUnreadAnchor(anchor);
@@ -595,11 +594,10 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     if (!readSpot.opening || hasNewer || isSearchOpen) { decide(null); return; }
     const found = anchorFromReadSpot(readLines, readSpot.opening, hasOlder && !signInWall);
     if (found.kind === 'older') {
-      if (readSpotPagesRef.current < MAX_READ_SPOT_PAGES) {
-        if (!loadingOlder) {
-          readSpotPagesRef.current += 1;
-          requestOlder();
-        }
+      if (loadingOlder) return;
+      // Everything back to there comes in one go, however far back that is allowed to be.
+      if (!readSpotAskedRef.current && requestOlder()) {
+        readSpotAskedRef.current = true;
         return;
       }
       const theirs = readLines.filter((l) => !l.own && !l.skip);
@@ -706,8 +704,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     if (!container || !marker) return;
     unreadPlacedRef.current = true;
     followLatest.current = false;
-    const offset = marker.getBoundingClientRect().top - container.getBoundingClientRect().top;
-    container.scrollTop = Math.max(0, container.scrollTop + offset - 8);
+    landOnUnread(container, 8);
     const fromEnd = container.scrollHeight - container.clientHeight - container.scrollTop;
     // Few enough unread lines to fit: the clamp left us at the bottom, so follow it.
     followLatest.current = fromEnd <= 4;
