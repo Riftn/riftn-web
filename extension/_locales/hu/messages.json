@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Ossz meg bejegyzéseket, videókat, linkeket és idézeteket bárhonnan a Riftnen, és nézd meg az értesítéseidet."
+  },
+  "riftIt": {
+    "message": "Riftnre"
+  },
+  "shareToRiftn": {
+    "message": "Megosztás a Riftnen"
+  },
+  "riftThisPage": {
+    "message": "Oldal megosztása"
+  },
+  "openRiftn": {
+    "message": "Riftn megnyitása"
+  },
+  "unread": {
+    "message": "$COUNT$ olvasatlan értesítés",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Jelentkezz be a riftn.com oldalon az értesítéseidhez."
+  }
+}
