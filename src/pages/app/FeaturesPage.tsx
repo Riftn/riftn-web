@@ -74,6 +74,7 @@ import { toast } from 'sonner';
 import { createPortal } from 'react-dom';
 import { Arrival } from './hq/Arrival';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBlockedPeople } from '@/hooks/use-blocked-people';
 import { cn } from '@/lib/utils';
 import { buildAvatarUrl, storageImage } from '@/lib/media-url';
 import { dehubLinkFor } from '@/lib/dehub-links';
@@ -1329,7 +1330,15 @@ function BuildBoard() {
   // Notifications link ?request=<id>; the share buttons on web and in the app
   // hand out ?feature=<id>. Either one pins the card.
   const focusedRequestId = searchParams.get('request') ?? searchParams.get('feature');
-  const { data: focusedRequest } = useFeatureRequest(authorWallet || savedOnly ? null : focusedRequestId);
+  // A block hides requests both ways. The team still sees every one.
+  const blocked = useBlockedPeople();
+  const seesEveryone = !blocked.size || isFeatureStatusEditor(wallet);
+  const mayShow = useCallback(
+    (row: FeatureRequest) => seesEveryone || !blocked.has(row.author_wallet_address.toLowerCase()),
+    [seesEveryone, blocked],
+  );
+  const { data: linkedRequest } = useFeatureRequest(authorWallet || savedOnly ? null : focusedRequestId);
+  const focusedRequest = linkedRequest && mayShow(linkedRequest) ? linkedRequest : null;
   const focusedCommentId = searchParams.get('comment');
   const scrollToComment = useRequestCommentScroll(locationKey, focusedCommentId);
   // A comment link implies the thread should be open, whether or not the row
@@ -1360,9 +1369,9 @@ function BuildBoard() {
   const showFocusedRequest = !savedOnly && activeTab === focusedTab && showNotFeasible === focusedNotFeasible;
   const focusedId = showFocusedRequest ? focusedRequest?.id ?? null : null;
   const withoutFocused = useCallback(
-    <T extends { id: string }>(rows: T[] | undefined): T[] =>
-      focusedId ? (rows ?? []).filter((row) => row.id !== focusedId) : (rows ?? []),
-    [focusedId],
+    (rows: FeatureRequest[] | undefined): FeatureRequest[] =>
+      (rows ?? []).filter((row) => row.id !== focusedId && mayShow(row)),
+    [focusedId, mayShow],
   );
   const features = useMemo(() => withoutFocused(allFeatures), [allFeatures, withoutFocused]);
   // Shipped and Shipping arrive as whole arrays rather than a paged query, so
@@ -1397,14 +1406,14 @@ function BuildBoard() {
     [authorWallet],
   );
   const visibleOptions = useMemo(
-    () => sortRows((optionFeatures ?? []).filter(row => matchesPerson(row) && matchesFilters(row))),
-    [optionFeatures, matchesPerson, matchesFilters, sortRows],
+    () => sortRows((optionFeatures ?? []).filter(row => mayShow(row) && matchesPerson(row) && matchesFilters(row))),
+    [optionFeatures, mayShow, matchesPerson, matchesFilters, sortRows],
   );
   const visibleSaved = useMemo(() => activeTab === 'options'
     ? visibleOptions.filter(row => savedIds.includes(row.id))
     : savedRequestsForSection(
-      savedRows, savedIds, showNotFeasible ? 'declined' : activeTab, matchesFilters, sortRows,
-    ), [savedRows, savedIds, showNotFeasible, activeTab, matchesFilters, sortRows, visibleOptions]);
+      savedRows.filter(mayShow), savedIds, showNotFeasible ? 'declined' : activeTab, matchesFilters, sortRows,
+    ), [savedRows, savedIds, showNotFeasible, activeTab, mayShow, matchesFilters, sortRows, visibleOptions]);
   const privateByStatus = useMemo(() => {
     const groups: Record<ReturnType<typeof promptSection>, FeatureRequest[]> = {
       requests: [], shipping: [], shipped: [], declined: [],
