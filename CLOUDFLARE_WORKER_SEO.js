@@ -8124,6 +8124,8 @@ const FIRST_ANSWER_FRESH_SECONDS = 10;
 const FIRST_ANSWER_KEEP_SECONDS = 60;
 /** The end of the document stays open this long at most. */
 const FIRST_ANSWER_TAIL_MS = 2500;
+/** Back to a page from longer ago can show it from the browser's own store: then it asks anew. */
+const FIRST_ANSWER_OLD_MS = 5 * 60_000;
 
 async function publicAnswer(path) {
   const answer = await fetch(`${DEHUB_API}/${path}`, {
@@ -8210,7 +8212,8 @@ export async function firstAnswers(ctx, name, paths, load) {
   });
   const put = (answers) => `__firstAnswers(${jsonLdScript(answers || {})},${held ? 0 : Date.now() - from})`;
   return {
-    head: `<script>(function(w,a,r){w.__firstAnswer=function(p,m){try{var s=w.localStorage;return !m&&s.getItem("dehub_token")||s.getItem("dhb_kids_mode")==="1"?null:a[p]||null}catch(e){return null}};`
+    head: `<script>(function(w,a,r){var n=w.performance.getEntriesByType("navigation")[0],old=n&&n.type==="back_forward"&&Math.abs(Date.now()-${from})>${FIRST_ANSWER_OLD_MS};`
+      + `w.__firstAnswer=function(p,m){try{var s=w.localStorage;return old||!m&&s.getItem("dehub_token")||s.getItem("dhb_kids_mode")==="1"?null:a[p]||null}catch(e){return null}};`
       + `w.__firstAnswers=function(v,ms){if(ms)w.__firstAnswerWait=ms;if(v.links)w.__firstLinks=v.links;for(var p in v)r[p]?r[p](v[p]):a[p]=Promise.resolve(v[p]);for(p in r)r[p](null)};`
       + `${jsonLdScript(paths)}.forEach(function(p){a[p]=new Promise(function(f){r[p]=f})});`
       + `document.addEventListener("DOMContentLoaded",function(){w.__firstAnswers({})})})(window,{},{});${held ? put(held) : ''}</script>`,
@@ -9214,6 +9217,10 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     if (isHtml) {
       // The SPA shell names this deployment's chunks. Reusing an older shell
       // after a deploy can leave the editor importing files that no longer exist.
+      // So it is asked for on every visit, whole: without a name for this copy
+      // (ETag) the browser can't be told to use the one it has. `no-store` would
+      // go further than that: the browser may then not even keep the page for
+      // Back, and coming back from another site loaded everything again.
       // Hidden images still load during HTML parsing. Strip the homepage
       // welcome panel from chat, Docs and posts before its art loads.
       const stripHomeIntro = (initialPath === '/chat' || isDocsDocument || postDocument) && resp.ok && resp.body;
@@ -9221,9 +9228,10 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
         ? (await resp.text()).replace(/<!--home-intro-start-->[\s\S]*?<!--home-intro-end-->/, '')
         : resp.body, resp);
       if (stripHomeIntro) {
-        for (const name of ['Content-Length', 'Content-Encoding', 'ETag']) fresh.headers.delete(name);
+        for (const name of ['Content-Length', 'Content-Encoding']) fresh.headers.delete(name);
       }
-      fresh.headers.set('Cache-Control', 'no-store');
+      for (const name of ['ETag', 'Last-Modified']) fresh.headers.delete(name);
+      fresh.headers.set('Cache-Control', 'private, no-cache');
       fresh.headers.set('CDN-Cache-Control', 'no-store');
       fresh.headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
       if (!isCanonicalHost) fresh.headers.set('X-Robots-Tag', 'noindex');
@@ -11112,9 +11120,8 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': isBot && !liveShareState(postShareRecord)
-          ? 'public, s-maxage=300, stale-while-revalidate=600'
-          : 'no-store',
+        'Cache-Control': !isBot ? 'private, no-cache' : liveShareState(postShareRecord) ? 'no-store'
+          : 'public, s-maxage=300, stale-while-revalidate=600',
         'Vary': 'User-Agent',
         'X-Powered-By': 'DeHub-Edge-SEO',
         ...(robotsHeader ? { 'X-Robots-Tag': robotsHeader } : {}),

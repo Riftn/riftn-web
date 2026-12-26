@@ -20,6 +20,7 @@ import {
   getPasskeyAccountLabel,
   type PasskeyWrap,
 } from "./passkey-store";
+import { forgetBiometricUsableHere, markBiometricUsableHere } from "./biometric-here";
 import { createLogger } from "@/lib/logger";
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
@@ -27,6 +28,7 @@ const biometricLogger = createLogger("WalletBiometrics");
 
 // Re-exported so UI code has a single import for the whole feature.
 export { isBiometricUnlockAvailable, describeThisDevice, PasskeyCancelledError, PasskeyUnsupportedError } from "./passkey";
+export { forgetBiometricUsableHere, hasBiometricUsableHere, markBiometricUsableHere } from "./biometric-here";
 export type { PasskeyWrap } from "./passkey-store";
 
 /**
@@ -223,51 +225,4 @@ export function snoozePasswordBackupReminder(userId: string): void {
     const next = Object.fromEntries(entries.slice(-MAX_REMEMBERED_USERS));
     localStorage.setItem(PASSWORD_REMINDER_SNOOZE_KEY, JSON.stringify(next));
   } catch { /* private mode — worst case they're reminded again */ }
-}
-
-// ── "Biometrics have worked on this device" memory ──────────────────────────
-// Wraps live in user_wallet_passkeys, which is account-wide: enrolling on a
-// phone writes a row that a desktop browser can read but generally cannot use.
-// So "this account has a wrap" says nothing about whether biometrics work
-// HERE, and gating the enrolment offer on it left every later device stuck on
-// the password forever — never offered enrolment, while the unlock screen
-// still rendered a biometric button backed by a credential this device does
-// not hold.
-//
-// The wrap list can't answer the question either way, because passkeys do sync
-// within an ecosystem (iCloud Keychain, Google Password Manager) and WebAuthn
-// deliberately gives no way to enumerate what's present. The only honest
-// signal is whether biometrics have actually succeeded on this device, so
-// that's what we record — on enrolment or on a real unlock.
-
-const USABLE_HERE_KEY = "dehub_biometric_usable_here";
-
-function readUsableHere(): string[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(USABLE_HERE_KEY) || "[]");
-    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-/** True once biometrics have successfully enrolled or unlocked on this device. */
-export function hasBiometricUsableHere(userId: string): boolean {
-  return readUsableHere().includes(userId);
-}
-
-export function markBiometricUsableHere(userId: string): void {
-  try {
-    const next = [...new Set([...readUsableHere(), userId])].slice(-MAX_REMEMBERED_USERS);
-    localStorage.setItem(USABLE_HERE_KEY, JSON.stringify(next));
-  } catch { /* private mode — worst case they're offered enrolment again */ }
-}
-
-/** Drop the marker when the last credential is removed, so the offer returns. */
-export function forgetBiometricUsableHere(userId: string): void {
-  try {
-    const next = readUsableHere().filter((id) => id !== userId);
-    if (next.length) localStorage.setItem(USABLE_HERE_KEY, JSON.stringify(next));
-    else localStorage.removeItem(USABLE_HERE_KEY);
-  } catch { /* ignore */ }
 }

@@ -125,6 +125,7 @@ export function askProfileDetails(seed: FirstProfile | undefined, viewer: string
     `${api}profile_counts/${wallet}`,
     `${api}users/${wallet}/milestones`,
     `${api}live-overlay/creator/${wallet}/pet`,
+    `${api}stories/highlights/of/${wallet.toLowerCase()}`,
     key && `${base}/rest/v1/pinned_communities?select=*%2Ccommunities%28*%29&wallet_address=eq.${wallet.toLowerCase()}&order=display_order.asc&apikey=${key}`,
   ]) {
     if (href) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href }));

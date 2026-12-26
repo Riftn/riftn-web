@@ -19,8 +19,11 @@ const open = (path: string, headers = {}) => worker.fetch(new Request('https://r
 }), env as never, ctx as never) as Promise<Response>;
 
 /** Runs the scripts a page came with, as a browser would. */
-const read = (html: string, storage: Record<string, string> = {}) => {
-  const page = { localStorage: { getItem: (key: string) => storage[key] ?? null } } as unknown as Record<string, (...args: unknown[]) => unknown>;
+const read = (html: string, storage: Record<string, string> = {}, opened = 'navigate') => {
+  const page = {
+    localStorage: { getItem: (key: string) => storage[key] ?? null },
+    performance: { getEntriesByType: () => [{ type: opened }] },
+  } as unknown as Record<string, (...args: unknown[]) => unknown>;
   const document = { addEventListener: () => {} };
   for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
     new Function('window', 'document', '__firstAnswers', code)(page, document, (...sent: unknown[]) => page.__firstAnswers(...sent));
@@ -67,6 +70,19 @@ it('sends Home with its posts and the boosted one, at the end first and at the t
     expect(await answer('superpowers/slots')).toEqual(answers['superpowers/slots']);
     expect(await answer('nft_info/9')).toEqual(answers['nft_info/9']);
     expect(answer('nft_info/8')).toBeNull();
+  }
+});
+
+it('does not take an hour-old copy, shown again by Back, for the latest posts', async () => {
+  const html = await (await open('/')).text();
+  expect(await read(html, {}, 'back_forward')(FEED)).toEqual(answers[FEED]);
+  vi.useFakeTimers({ now: Date.now() + 3600_000 });
+  try {
+    expect(read(html, {}, 'back_forward')(FEED)).toBeNull();
+    // A phone whose clock is wrong still gets them on a visit.
+    expect(read(html)(FEED)).not.toBeNull();
+  } finally {
+    vi.useRealTimers();
   }
 });
 

@@ -5,16 +5,19 @@ import worker from '../../CLOUDFLARE_WORKER_SEO.js';
 const browser = 'Mozilla/5.0 Chrome/130.0.0.0 Safari/537.36';
 const shell = '<!doctype html><html><head><script type="module" src="/assets/current-shell.js"></script></head><body><div id="root"></div></body></html>';
 const serve = (path: string, body = shell, type = 'text/html', cache = 'public, max-age=0, must-revalidate') => {
-  const fetch = vi.fn(async () => new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': cache } }));
+  const fetch = vi.fn(async () => new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': cache, ETag: '"shell"', 'Last-Modified': 'Sat, 26 Dec 2026 10:00:00 GMT' } }));
   return { fetch, response: worker.fetch(new Request(`https://riftn.com${path}`, { headers: { 'User-Agent': browser } }), { ASSETS: { fetch } }, {}) as Promise<Response> };
 };
 
 describe('fresh editor shell after a deployment', () => {
-  it.each(['/editor', '/editor?editor-check=current', '/', '/maldoteth', '/settings'])('prevents browser and CDN reuse of the SPA shell at %s', async path => {
+  it.each(['/editor', '/editor?editor-check=current', '/', '/maldoteth', '/settings'])('asks for the SPA shell anew on every visit to %s', async path => {
     const { fetch, response } = serve(path), result = await response;
     expect(result.status).toBe(200);
     expect(await result.text()).toContain('/assets/current-shell.js');
-    for (const header of ['Cache-Control', 'CDN-Cache-Control', 'Cloudflare-CDN-Cache-Control']) expect(result.headers.get(header)).toBe('no-store');
+    for (const header of ['CDN-Cache-Control', 'Cloudflare-CDN-Cache-Control']) expect(result.headers.get(header)).toBe('no-store');
+    // The browser may keep it for Back only (`no-store` forbids that too), and has no name to ask "still the same?" with.
+    expect(result.headers.get('Cache-Control')).toBe('private, no-cache');
+    for (const header of ['ETag', 'Last-Modified']) expect(result.headers.get(header)).toBeNull();
     expect(fetch).toHaveBeenCalledTimes(1);
   });
   it('retains immutable caching for hashed scripts', async () => {
