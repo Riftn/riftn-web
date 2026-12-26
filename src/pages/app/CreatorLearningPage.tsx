@@ -6,6 +6,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
 import { CreatorStudio } from '@/components/app/creator/studio/CreatorStudio';
 import { CREATOR_LESSONS, gradeLearningAnswer, learningExerciseDraft, learningProgress, lessonKey } from '@/lib/creator/learning';
+import { Check } from 'lucide-react';
 
 export default function CreatorLearningPage() {
   const { t } = useTranslation(), navigate = useNavigate(), { walletAddress } = useAuth();
@@ -23,7 +24,7 @@ export default function CreatorLearningPage() {
     <h1 data-on-scene className="mt-5 text-3xl font-bold">{t('creator.learn.title')}</h1>
     <p data-on-scene className="mt-2 text-sm opacity-60">{t('creator.learn.progress', { completed: progress.length, total: CREATOR_LESSONS.length })}</p>
     <nav className="my-6 flex flex-wrap gap-2" aria-label={t('creator.learn.lessons')}>
-      {CREATOR_LESSONS.map((item, index) => <button type="button" key={item.id} data-kit-chip data-active={item.id === lesson.id || undefined} aria-pressed={item.id === lesson.id} onClick={() => setSelection(item.id)}>{index + 1}. {t(lessonKey(item.id, 'title'))}{progress.includes(item.id) ? ' ✓' : ''}</button>)}
+      {CREATOR_LESSONS.map((item, index) => <button type="button" key={item.id} data-kit-chip data-active={item.id === lesson.id || undefined} aria-pressed={item.id === lesson.id} onClick={() => setSelection(item.id)}>{index + 1}. {t(lessonKey(item.id, 'title'))}{progress.includes(item.id) && <Check aria-hidden className="ms-1.5 inline h-3.5 w-3.5" />}</button>)}
     </nav>
     <PageSection as="section" className="max-w-3xl">
       <h2 className="text-xl font-semibold">{t(lessonKey(lesson.id, 'title'))}</h2>

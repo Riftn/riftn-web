@@ -73,6 +73,7 @@ import { toStoryboard } from '@/lib/storyboard';
 import { storedVideoAspect } from '@/lib/video-aspect';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 import { postVideoSet } from '@/features/post/lib/video-set';
+import { X } from 'lucide-react';
 
 // ============================================================================
 // TYPES
@@ -424,7 +425,7 @@ function CategoryFilterSection({
               className={cn("flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all", activeFilterClass)}
             >
               {selectedObj.name}
-              <span className="ml-0.5 text-white/50 hover:text-white">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           )}
           <button

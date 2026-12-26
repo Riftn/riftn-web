@@ -249,7 +249,7 @@ export default function RafflePage() {
                 transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                 className="relative"
               >
-                <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
                   <p className="text-lg font-semibold text-white">{_copy("copy.99310ccb97ff", { defaultValue: "Anatomy of a draw" })}</p>
                   <dl className="mt-6 space-y-5">
                     {[

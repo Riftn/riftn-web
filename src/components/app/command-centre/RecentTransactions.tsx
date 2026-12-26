@@ -1,6 +1,5 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
 import { TranslatableText } from '@/components/app/TranslatableText';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
 import { useTranslation } from 'react-i18next';
@@ -379,10 +378,7 @@ export function RecentTransactions() {
             );
           })}
           {isPartiallyLoading && (
-            <div className="flex items-center gap-2 py-3 text-zinc-500 text-xs">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              {t('commandCentre.loadingMore', 'Loading on-chain activity…')}
-            </div>
+            <PageRowsLoading rows={1} bare oneLine label={t('commandCentre.loadingMore', 'Loading on-chain activity…')} className="py-3" />
           )}
           {loadFailed && (
             <AppState

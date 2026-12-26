@@ -56,6 +56,7 @@ import { useStage } from '@/contexts/StageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { SEOHead } from '@/components/SEOHead';
 import { supabase } from '@/integrations/supabase/client';
+import { pageRow, takePageRow } from '@/lib/page-posts';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { useStageReminder } from '@/hooks/use-stage-reminders';
@@ -91,6 +92,7 @@ import { myStagesKeys } from '@/hooks/use-my-stages';
 import { cn } from '@/lib/utils';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
+import { RouteBones } from '@/components/app/PageBonesLoader';
 import { RelatedPostsFeed } from '@/components/app/feeds/RelatedPostsFeed';
 import type { AudioSpace } from '@/types/audio-spaces.types';
 import { StageAvatar } from '@/components/app/stages/StageAvatar';
@@ -98,6 +100,9 @@ import { StageAvatar } from '@/components/app/stages/StageAvatar';
 import { formatCount } from '@/lib/format-count';
 import { PersonName } from '@/components/app/person/PersonName';
 import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
+
+const NoShape = () => null;
+
 export default function StageDeepLinkPage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -121,7 +126,11 @@ export default function StageDeepLinkPage() {
   const { data: stage, isLoading } = useQuery({
     queryKey: ['stage-by-param', id],
     enabled: !!id,
+    // Asked for before the app was there (src/build/page-list.ts).
+    initialData: () => pageRow<AudioSpace>(),
     queryFn: async () => {
+      const early = await takePageRow<AudioSpace>();
+      if (early) return early;
       // The short link is all digits; anything else is the uuid form.
       const base = supabase.from('audio_spaces').select('*');
       const { data, error } = await (/^\d+$/.test(id!)
@@ -848,7 +857,11 @@ export default function StageDeepLinkPage() {
     );
   }
 
-  // ── Live / loading ───────────────────────────────────────────────────────
+  if (isLoading) {
+    return <div data-glass-page className="min-h-screen bg-black"><RouteBones pathname={`/stages/${id}`} fallback={NoShape} /></div>;
+  }
+
+  // ── Live ─────────────────────────────────────────────────────────────────
 
   return (
     <div data-glass-page className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 text-white">

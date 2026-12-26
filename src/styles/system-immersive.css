@@ -99,6 +99,11 @@ html[data-theme='system'] [data-kit-section][data-kit-section]:not(#_):not(#_):n
   border-bottom: 1px solid var(--system-hairline) !important;
   padding: 1.125rem 1rem !important;
 }
+/* Build has no page body of its own: with its boxes gone the words need the same
+   side margin as every other page. */
+@media (max-width: 1023px) {
+  html[data-theme='system']:not([data-system-tone='light']) [data-requests-page] [data-feed-swallow-driver] { padding-inline: 16px; }
+}
 html[data-theme='system'] [data-kit-section] [data-page-bento]:not(#_):not(#_) {
   border-bottom: 0 !important;
 }

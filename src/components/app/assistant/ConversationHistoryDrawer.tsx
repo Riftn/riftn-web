@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { askSignIn } from '@/lib/ask-sign-in';
@@ -20,8 +21,6 @@ import History from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import ImageIcon from "@/components/ui/cut-icons/images";
 
-import MessageCircle from "@/components/ui/cut-icons/messages";
-import ChevronRight from "@/components/ui/cut-icons/next";
 import Play from "@/components/ui/cut-icons/play";
 import Search from "@/components/ui/cut-icons/search";
 import X from "@/components/ui/cut-icons/close";
@@ -129,6 +128,7 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
           href={item.url}
           download={`${displayTitle}.mp3`}
           onClick={(e) => e.stopPropagation()}
+          aria-label={_copy('common.download')}
           className="p-1.5 rounded-lg text-white/30 hover:text-white/70 hover:bg-white/10 transition-colors shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
@@ -187,7 +187,6 @@ export function ConversationHistoryDrawer({
   const [mediaFilter, setMediaFilter] = useState<'all' | 'image' | 'video' | 'audio'>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isClearingAll, setIsClearingAll] = useState(false);
-  const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
   // A clip or a sound plays in its own sheet, and this one steps aside for it.
   const playing = !!selectedMedia && selectedMedia.type !== 'image';
@@ -212,7 +211,6 @@ export function ConversationHistoryDrawer({
       setSearchQuery.initialize('');
       setSearchResults(null);
       setActiveTab('chats');
-      setShowClearConfirm(false);
     }
   }, [open, setSearchQuery]);
 
@@ -411,8 +409,9 @@ export function ConversationHistoryDrawer({
     }
   };
 
-  const handleDeleteConversation = async (e: React.MouseEvent, conversationId: string) => {
+  const handleDeleteConversation = async (e: React.MouseEvent, conversationId: string, name: string) => {
     e.stopPropagation();
+    if (!(await askConfirm(_copy('chatTabs.deleteTitle', { defaultValue: 'Delete “{{name}}”?', name }), { action: _copy('common.delete'), danger: true }))) return;
     setDeletingId(conversationId);
     
     try {
@@ -439,6 +438,7 @@ export function ConversationHistoryDrawer({
 
   const handleClearAll = async () => {
     if (!walletAddress || conversations.length === 0) return;
+    if (!(await askConfirm(_copy('chatMenu.clearTitle', { defaultValue: 'Clear history?' }), { action: _copy("copy.ddceb7adfdb8", { defaultValue: "Clear all" }), danger: true }))) return;
     setIsClearingAll(true);
     try {
       const { error } = await withWalletHeader(
@@ -479,31 +479,16 @@ export function ConversationHistoryDrawer({
                 <History className="w-5 h-5 text-white" />{_copy("copy.de7df85d9021", { defaultValue: "Conversation history" })}</DrawerTitle>
               <div className="flex items-center gap-2">
                 {conversations.length > 0 && (
-                  showClearConfirm ? (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-white/60">{_copy("copy.f0762c4f3bfc", { defaultValue: "Are you sure?" })}</span>
-                      <button
-                        onClick={() => setShowClearConfirm(false)}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium text-white/70 hover:bg-white/10 transition-colors"
-                      >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</button>
-                      <button
-                        onClick={() => { handleClearAll(); setShowClearConfirm(false); }}
-                        disabled={isClearingAll}
-                        className="px-2.5 py-1 rounded-lg text-xs font-medium text-red-400 bg-red-400/10 hover:bg-red-400/20 transition-colors disabled:opacity-50"
-                      >
-                        {isClearingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : _copy("copy.3e49f10693ea", { defaultValue: "Yes, clear" })}
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => setShowClearConfirm(true)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400 hover:bg-red-400/10 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />{_copy("copy.ddceb7adfdb8", { defaultValue: "Clear all" })}</button>
-                  )
+                  <button
+                    onClick={() => void handleClearAll()}
+                    disabled={isClearingAll}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-400 hover:bg-red-400/10 transition-colors disabled:opacity-50"
+                  >
+                    {isClearingAll ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}{_copy("copy.ddceb7adfdb8", { defaultValue: "Clear all" })}</button>
                 )}
                 <button
                   onClick={() => onOpenChange(false)}
+                  aria-label={_copy('common.close')}
                   className="p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/10 transition-colors"
                 >
                   <X className="w-4 h-4" />
@@ -514,7 +499,9 @@ export function ConversationHistoryDrawer({
             {/* Search bar */}
             {conversations.length > 0 && (
               <div className="relative mt-3">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 pointer-events-none" />
+                {isSearching
+                  ? <Loader2 className="absolute left-3 top-1/2 -mt-2 w-4 h-4 text-white/40 pointer-events-none animate-spin" />
+                  : <Search className="absolute left-3 top-1/2 -mt-2 w-4 h-4 text-white/40 pointer-events-none" />}
                 <input
                   type="text"
                   value={searchQuery}
@@ -525,6 +512,7 @@ export function ConversationHistoryDrawer({
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery.complete(searchQuery, '')}
+                    aria-label={_copy('common.clear')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition-colors"
                   >
                     <X className="w-4 h-4" />
@@ -631,18 +619,8 @@ export function ConversationHistoryDrawer({
             ) : (
               /* ---- CHATS TAB ---- */
               <div>
-                {/* Search status */}
-                {searchQuery && (
-                  <div className="px-4 pt-3 pb-1">
-                    {isSearching ? (
-                      <div className="flex items-center gap-2 text-white/40 text-xs">
-                        <Loader2 className="w-3 h-3 animate-spin" />{_copy("copy.c31723ab3302", { defaultValue: "Searching…" })}</div>
-                    ) : (
-                      <p className="text-white/40 text-xs">
-                        {displayedConversations.length}{_copy("copy.6c501d1a34b7", { defaultValue: " result" })}{displayedConversations.length !== 1 ? 's' : ''}{_copy("copy.da1efe0af503", { defaultValue: " for \"" })}{searchQuery}"
-                      </p>
-                    )}
-                  </div>
+                {searchQuery && !isSearching && displayedConversations.length === 0 && (
+                  <p className="px-4 pt-6 text-center text-white/60 text-sm">{_copy("copy.7d7e36058609", { defaultValue: "No results found" })}</p>
                 )}
 
                 {/* Conversation List */}
@@ -661,10 +639,6 @@ export function ConversationHistoryDrawer({
                             : 'hover:bg-white/10'
                         }`}
                       >
-                        <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                          <MessageCircle className="w-5 h-5 text-white/60" />
-                        </div>
-                        
                         <div className="flex-1 min-w-0">
                           <p className="text-white font-medium truncate">
                             {conversation.title || _copy("copy.31d248c44579", { defaultValue: "Untitled conversation" })}
@@ -674,20 +648,18 @@ export function ConversationHistoryDrawer({
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={(e) => handleDeleteConversation(e, conversation.id)}
-                            disabled={deletingId === conversation.id}
-                            className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-white/10 transition-colors sm:opacity-0 sm:group-hover:opacity-100"
-                          >
-                            {deletingId === conversation.id ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="w-4 h-4" />
-                            )}
-                          </button>
-                          <ChevronRight className="w-4 h-4 text-white/30" />
-                        </div>
+                        <button
+                          onClick={(e) => handleDeleteConversation(e, conversation.id, conversation.title || _copy("copy.31d248c44579", { defaultValue: "Untitled conversation" }))}
+                          disabled={deletingId === conversation.id}
+                          aria-label={_copy('common.delete')}
+                          className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-white/10 transition-colors [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
+                        >
+                          {deletingId === conversation.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-4 h-4" />
+                          )}
+                        </button>
                       </motion.button>
                     ))}
                   </AnimatePresence>

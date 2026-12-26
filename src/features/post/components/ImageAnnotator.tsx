@@ -325,7 +325,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
           <button
             onClick={handleApply}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-all duration-300 hover:scale-105 disabled:opacity-50
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-colors duration-150 disabled:opacity-50
               bg-white/10 backdrop-blur-xl border border-white/20
               hover:bg-white/20 hover:border-white/40"
           >

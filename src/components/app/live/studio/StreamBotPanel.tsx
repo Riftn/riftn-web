@@ -69,7 +69,7 @@ function Segments<T extends string>({ label, value, options, labelOf, onChange }
 }
 
 function Block({ children }: { children: ReactNode }) {
-  return <div className="space-y-4 rounded-xl border border-zinc-800 p-4">{children}</div>;
+  return <div className="space-y-4 border-t border-white/10 pt-4 first:border-t-0 first:pt-0">{children}</div>;
 }
 
 export function StreamBotPanel() {

@@ -454,7 +454,7 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
               className={CHIP_CLASS}
             >
               <span className="leading-[1]">{categoryLabel}</span>
-              <span className="text-white/40 hover:text-white text-[10px] leading-[1] -mt-px">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           )}
           {filters.date !== 'all' && !!dateLabel && (
@@ -466,7 +466,7 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
               className={CHIP_CLASS}
             >
               <span className="leading-[1]">{dateLabel}</span>
-              <span className="text-white/40 hover:text-white text-[10px] leading-[1] -mt-px">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           )}
           {postTypeActive && !!postTypeLabel && (
@@ -478,7 +478,7 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
               className={CHIP_CLASS}
             >
               <span className="leading-[1]">{postTypeLabel}</span>
-              <span className="text-white/40 hover:text-white text-[10px] leading-[1] -mt-px">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           )}
           {accessChips.map((chip) => (
@@ -491,7 +491,7 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
               className={CHIP_CLASS}
             >
               <span className="leading-[1]">{t(chip.labelKey, chip.fallback)}</span>
-              <span className="text-white/40 hover:text-white text-[10px] leading-[1] -mt-px">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           ))}
           <button

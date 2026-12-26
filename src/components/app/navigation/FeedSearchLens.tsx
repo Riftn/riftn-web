@@ -218,7 +218,7 @@ export function FeedSearchLens({ tab, hasActiveFilters, filtersOpen, onToggleFil
       ? 'none'
       : closing
         ? `top ${CLOSE_MS}ms ease-in, transform ${CLOSE_MS}ms ease-in, opacity ${CLOSE_MS}ms ease-in`
-        : 'top 460ms cubic-bezier(0.34, 1.32, 0.64, 1), transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 160ms ease-out',
+        : 'top 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease-out',
   } as CSSProperties;
 
   return (

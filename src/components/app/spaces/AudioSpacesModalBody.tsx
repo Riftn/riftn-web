@@ -521,11 +521,11 @@ export function AudioSpacesModalBody() {
               {pastStages.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-white/60">{t('stages.pastStages')}</h3>
-                  <div className="space-y-2">
+                  <div className="divide-y divide-white/10">
                     {pastStages.map((space) => (
                       <div
                         key={space.id}
-                        className="p-3 bg-white/5 rounded-xl border border-white/10 flex flex-col sm:flex-row sm:items-center gap-3"
+                        className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center"
                       >
                         <div className="flex items-center gap-3 shrink-0 min-w-0 sm:max-w-[380px]">
                           <button
@@ -1404,7 +1404,7 @@ function ParticipantAvatar({
         )}
         {/* Reaction emoji overlay */}
         {reactionEmoji && (
-          <div className="absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-sm animate-bounce border border-white/20">
+          <div className="absolute -bottom-1 -left-1 w-6 h-6 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-sm border border-white/20">
             {reactionEmoji}
           </div>
         )}
@@ -1462,7 +1462,7 @@ function ListenerItem({
           </AvatarFallback>
         </Avatar>
         {reactionEmoji && (
-          <div className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-xs animate-bounce border border-white/20">
+          <div className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-xs border border-white/20">
             {reactionEmoji}
           </div>
         )}

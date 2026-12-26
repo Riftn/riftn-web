@@ -39,6 +39,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { formatTimestamp, formatSrt, downloadFile } from '@/lib/transcript-format';
 import { toast } from 'sonner';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /** The speech service rejects videos with no usable sound track. That is not
  * worth a retry, and its raw reply must never reach the screen. */
@@ -315,8 +316,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
       {open && (
         <div className="px-4 pb-4 space-y-3">
           {isLoading && (
-            <div className="text-sm text-white/60 flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</div>
+            <PageRowsLoading rows={4} bare oneLine noTail className="gap-3 py-1" />
           )}
 
           {!isLoading && status === 'absent' && (

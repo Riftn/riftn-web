@@ -262,7 +262,7 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
       isSearchingMore={found.isSearching}
       isLoading={sort === 'picks' ? picks.length === 0 : isLoading}
       thumbs="square"
-      empty={{ icon: 'audio', title: _copy("copy.7c14e8607c11", { defaultValue: "Loading stations..." }) }}
+      empty={{ icon: 'audio', title: _copy('stages.noStationsAvailable', { defaultValue: 'No stations available right now.' }) }}
       renderSelected={(id, { next }) => {
         const index = stations.findIndex(s => s.stationuuid === id);
         if (index < 0) return null;

@@ -292,7 +292,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                           <svg viewBox="0 0 32 32" className="mx-auto h-8 w-8" aria-hidden="true">
                             <path d={icon} fill="none" stroke="currentColor" strokeWidth="1.5" />
                           </svg>
-                          <span className="block text-[11px] font-semibold">{background === id ? "✓ " : ""}{bgName(id)}</span>
+                          <span className="block text-[11px] font-semibold">{bgName(id)}</span>
                         </button>
                       ))}
                     </div>
@@ -305,7 +305,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                         <svg viewBox="0 0 80 32" aria-hidden="true" className={`w-full rounded-md ${dark ? "bg-black text-white" : "bg-neutral-200 text-black"}`}>
                           <path d={motif} stroke="currentColor" fill="none" strokeWidth="1.25" />
                         </svg>
-                        <span className="mt-1.5 block text-[11px] font-semibold">{design === id ? "✓ " : ""}{styleName(id)}</span>
+                        <span className="mt-1.5 block text-[11px] font-semibold">{styleName(id)}</span>
                       </button>
                     ))}
                   </div>
@@ -438,7 +438,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                       <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.destination} maxLength={200} onChange={(e) => setLanding((v) => ({ ...v, destination: e.target.value }))} placeholder={_copy("copy.f53b52ad6d21", { defaultValue: "/app" })} />
                     </LabeledField>
                   </div>
-                  <div className="space-y-3 rounded-xl border border-white/10 p-3">
+                  <div className="space-y-3">
                     <div>
                       <p className="text-sm font-medium text-white">{t('affiliateLanding.extraTitle', { count: landingCtas.length, max: MAX_AFFILIATE_LANDING_CTAS })}</p>
                     </div>

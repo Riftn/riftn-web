@@ -24,6 +24,24 @@
          (postLinkCodePlugin, vite.config.ts); a dev server leaves the marker
          as it is and nothing extra is asked for. -->
     <script>
+      // Signed out, on a page that is only about one's own account: that is Home
+      // with the sign-in sheet over it (src/components/app/AuthGate.tsx). Start
+      // as Home, so the page is not empty until the app finds out. Only in a
+      // fresh tab: one that is on its way through a sign-in keeps its address.
+      (function () {
+        try {
+          if (!/^\/(?:app\/)?(?:messages|notifications|settings|assistant)\/?$|^\/app\/wallet\/?$/.test(location.pathname) ||
+            location.search || location.hash || sessionStorage.length) return;
+          for (var i = 0; i < localStorage.length; i++) {
+            // Anything a sign-in could come back from (nobodySignedInHere, src/contexts/AuthProvider.tsx).
+            if (/^sb-.*-auth-token|^dehub_(?:(?:refresh_)?token|user|wallet|supabase_uid|connection_source|last_session)$/.test(localStorage.key(i))) return;
+          }
+          window.__signInFor = location.pathname;
+          history.replaceState(history.state, '', '/');
+        } catch (e) { /* the app does it */ }
+      })();
+    </script>
+    <script>
       (function () {
         try {
           var m = location.pathname.match(/^\/(?:app\/)?(?:post|video|posts)\/(\d+)(?:\/b(?:\/[^/]+)?)?\/?$/);
@@ -121,6 +139,9 @@
           // code (src/build/page-code.ts), so Home carries none of it.
           // /wallet is a member's handle; the wallet is only /app/wallet.
           var pageCode = "__PAGE_CODE__", page = location.pathname.match(/^\/(app\/)?([a-z][a-z\d-]*)\/?$/) || location.pathname.match(/^(\/)[^/]+\/(2026wrapup)\/?$/);
+          // One Stage, one community: `stages-one`, `communities-one`.
+          var one = location.pathname.match(/^\/(app\/)?(stages(?=\/\d+\/?$)|communities)\/[a-z\d-]+\/?$/);
+          if (one) page = [one[0], one[1], one[2] + '-one'];
           // A plain script, not a module: modules wait for the names of the
           // code files, further down (src/boot/code-names.ts).
           var pageList = page && pageCode.n && pageCode.n.indexOf(page[2]) >= 0 && (page[1] || page[2] !== 'wallet') &&

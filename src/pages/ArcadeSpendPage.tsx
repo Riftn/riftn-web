@@ -13,6 +13,7 @@ import {
   spendMoney, spendName, spendPoll, spendSecondsLeft, spendSpace, spendTime,
   type SpendAction, type SpendCreate, type SpendGame, type SpendLevel, type SpendMode,
 } from '@/lib/spend';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const button = 'min-h-11 rounded-[10px] px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 const primary = button + ' bg-foreground text-background hover:opacity-90';
@@ -157,7 +158,7 @@ function Lobby({ wallet }: { wallet: string }) {
         {create.isError && <p role="alert" className="text-sm text-destructive">{create.error.message}</p>}
         <button className={primary} disabled={create.isPending} type="submit">{t('games.spend.create_' + mode)}</button>
       </form>
-      {list.isPending && <p role="status" className="text-sm text-muted-foreground">{t('games.spend.loading')}</p>}
+      {list.isPending && <div className={panel}><PageRowsLoading rows={4} bare label={t('games.spend.loading')} /></div>}
       {list.isError && <button className={quiet} type="button" onClick={() => void list.refetch()}>{t('games.spend.retryList')}</button>}
       {list.data && (['games', 'open'] as const).map(key => (
         <section key={key} className={panel}>
@@ -216,7 +217,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
   if (!game) {
     return (
       <div className={panel} role="status">
-        <p>{detail.isError ? t('games.spend.unavailable') : t('games.spend.loading')}</p>
+        {detail.isError ? <p>{t('games.spend.unavailable')}</p> : <PageRowsLoading rows={4} bare label={t('games.spend.loading')} />}
         {detail.isError && (
           <div className="mt-3 flex flex-wrap gap-2">
             {!wallet && <button type="button" className={primary} onClick={signIn}>{t('games.signIn')}</button>}

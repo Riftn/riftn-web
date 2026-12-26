@@ -457,8 +457,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
             })}
 
             {search.trim().length >= 2 && isSearchingUsers && (
-              <div className="flex items-center justify-center gap-2 py-4 text-zinc-500 text-sm">
-                <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.c31723ab3302", { defaultValue: "Searching…" })}</div>
+              <PageRowsLoading rows={3} round bare />
             )}
 
             {!convosLoading && !isSearchingUsers && !hasResults && (

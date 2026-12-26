@@ -40,6 +40,6 @@ export function DocumentElementsPanel() {
     </div>
     <RepeatPageScopeControls value={repeatScope} sections={designPageSections(useEditorStore.getState().toSnapshot())} onChange={setRepeatScope} />
     <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-3"><p className="max-w-lg text-xs text-white/55">{t("editor.document.repeatHint", { defaultValue: "Select a layer to copy it to the same spot on other pages." })}</p><button type="button" disabled={!ids.length || count < 2} onClick={() => apply(project => repeatPageElements(project, useEditorStore.getState().selectedClipIds, useEditorStore.getState().currentTime, nanoid, resolveRepeatPageScope(project, repeatScope)).project, t("editor.document.repeated", { defaultValue: "Selected elements copied to the chosen pages" }))} className="min-h-9 rounded-lg border border-white/20 px-3 text-xs text-white disabled:opacity-35">{t("editor.document.repeat", { defaultValue: "Copy selection to other pages" })}</button></div>
-    {message && <p role="status" className="text-xs text-cyan-100">{message}</p>}
+    {message && <p role="status" className="text-xs text-white/80">{message}</p>}
   </div>;
 }

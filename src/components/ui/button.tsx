@@ -12,7 +12,7 @@ const buttonVariants = cva(
       variant: {
         default: "bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[0_8px_32px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.4),inset_0_-1px_0_rgba(255,255,255,0.1)] hover:from-white/30 hover:via-white/15 hover:to-white/10 hover:shadow-[0_8px_32px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.15)]",
         destructive: "bg-gradient-to-br from-red-500/30 via-red-500/15 to-red-500/5 backdrop-blur-xl border border-red-400/30 text-red-100 shadow-[0_8px_32px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.2)] hover:from-red-500/40 hover:via-red-500/20 hover:to-red-500/10",
-        outline: "border border-white/10 bg-black/60 backdrop-blur-[24px] hover:bg-white/10 text-white shadow-2xl",
+        outline: "border border-white/15 bg-white/[0.06] hover:bg-white/10 text-white",
         secondary: "bg-gradient-to-br from-white/10 via-white/5 to-white/[0.02] backdrop-blur-xl border border-white/15 text-white/80 shadow-[0_4px_16px_rgba(0,0,0,0.2)] hover:from-white/15 hover:via-white/8 hover:to-white/[0.04]",
         ghost: "hover:bg-white/10 text-white backdrop-blur-sm",
         link: "text-white/80 underline-offset-4 hover:underline hover:text-white",

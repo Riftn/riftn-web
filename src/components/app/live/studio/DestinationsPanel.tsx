@@ -172,7 +172,7 @@ function AddDestination({ onCancel, onAdded }: { onCancel: () => void; onAdded: 
 
   return (
     <form
-      className="mb-4 space-y-3 rounded-lg border border-zinc-700 p-3"
+      className="mb-4 space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate();

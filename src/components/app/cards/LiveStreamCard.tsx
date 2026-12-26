@@ -3068,7 +3068,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             {/* Playback feedback stays visible even when the controls are hidden. */}
             {checkLiveAudio && soundOnly && (
               <div role="status" className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-                <div className="flex flex-col items-center gap-3 rounded-3xl bg-black/65 p-5 text-base font-semibold text-white">
+                <div className="flex flex-col items-center gap-3 rounded-2xl bg-black/65 p-5 text-base font-semibold text-white">
                   <Headphones className="size-10" aria-hidden />
                   {t('liveMini.soundOnly', 'Sound only')}
                 </div>

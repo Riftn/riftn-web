@@ -48,6 +48,7 @@ import { PersonName } from '@/components/app/person/PersonName';
 import { incomingBook, offerIdFrom, offerNotice, verifiedRows } from '@/lib/fraction-offer-status';
 import { hiddenOfferIds, hideOfferForMe } from '@/lib/fraction-offer-hide';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 interface FractionMarketPanelProps {
   tokenId: string;
@@ -198,7 +199,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
               <p className="text-sm text-white/60">{t('postInfo.unavailable')}</p>
             ) : listings.length === 0 ? (
               <div className="text-center py-8">
-                <Tag className="w-8 h-8 text-white/20 mx-auto mb-2" />
+                <ThemedIcon icon="fractions" alt="" className="h-10 w-10 object-contain mx-auto mb-2" />
                 <p className="text-white/40 text-sm">{t('fractions.nothingForSaleYet')}</p>
               </div>
             ) : (
@@ -310,7 +311,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
               <PageRowsLoading rows={3} bare className="pb-4" />
             ) : notice && shownOffers.length === 0 ? null : shownOffers.length === 0 ? (
               <div className="text-center py-8">
-                <HandCoins className="w-8 h-8 text-white/20 mx-auto mb-2" />
+                <ThemedIcon icon="fractions" alt="" className="h-10 w-10 object-contain mx-auto mb-2" />
                 <p className="text-white/40 text-sm">{t('fractions.noOffersYet')}</p>
               </div>
             ) : (
@@ -465,7 +466,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
               <PageRowsLoading rows={3} bare />
             ) : buys.length === 0 ? (
               <div className="text-center py-8">
-                <Users className="w-8 h-8 text-white/20 mx-auto mb-2" />
+                <ThemedIcon icon="accounts" alt="" className="h-10 w-10 object-contain mx-auto mb-2" />
                 <p className="text-white/40 text-sm">{t('fractions.noBuyersYet', 'No one has bought fractions of this post yet')}</p>
               </div>
             ) : (

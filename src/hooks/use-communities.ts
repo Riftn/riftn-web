@@ -8,6 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { pageRow, takePageRow } from '@/lib/page-posts';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { adminErrorMessage } from '@/hooks/use-community-admin';
@@ -147,8 +148,12 @@ export function useCommunity(slug: string | undefined) {
   const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['communities', 'slug', slug],
+    // Asked for before the app was there, when its own address was opened (src/build/page-list.ts).
+    initialData: () => { const row = pageRow<Community>(); return row?.slug === slug ? row : undefined; },
     queryFn: async () => {
       if (!slug) return null;
+      const early = await takePageRow<Community>();
+      if (early?.slug === slug) return early;
       const { data, error } = await supabase
         .from('communities')
         .select('*')

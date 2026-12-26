@@ -168,10 +168,10 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
                 type="button"
                 onClick={() => toggleInArray('tiers', tier.name)}
                 className={cn(
-                  'flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors',
+                  'flex items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors',
                   selected
-                    ? 'border-foreground/40 bg-foreground/10'
-                    : 'border-foreground/10 bg-transparent hover:bg-foreground/5',
+                    ? 'bg-foreground/10'
+                    : 'hover:bg-foreground/5',
                 )}
               >
                 {badgeUrl ? (
@@ -235,8 +235,8 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
               <label
                 key={b.value}
                 className={cn(
-                  'flex items-start gap-2.5 rounded-xl border px-3 py-2.5 cursor-pointer transition-colors',
-                  selected ? 'border-foreground/40 bg-foreground/10' : 'border-foreground/10 hover:bg-foreground/5',
+                  'flex items-start gap-2.5 rounded-lg px-3 py-2.5 cursor-pointer transition-colors',
+                  selected ? 'bg-foreground/10' : 'hover:bg-foreground/5',
                 )}
               >
                 <Checkbox

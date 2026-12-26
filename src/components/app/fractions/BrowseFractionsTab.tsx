@@ -13,12 +13,12 @@ import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
-import { Tag } from "lucide-react";
 
 import { useMarketListings, useSellerStatsBatch, type MarketSort, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useAuth } from '@/contexts/AuthContext';
 import { FractionListingCard } from './FractionListingCard';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort; search: string; chains: number[] }) {
   const { t } = useTranslation();
@@ -59,7 +59,7 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
         <PageRowsLoading rows={5} className="py-3" />
       ) : listings.length === 0 ? (
         <div className="text-center py-16">
-          <Tag className="w-10 h-10 text-white/15 mx-auto mb-3" />
+          <ThemedIcon icon="fractions" alt="" className="h-14 w-14 object-contain mx-auto mb-3" />
           <p className="text-white/40 text-sm">
             {t(search ? 'fractions.noSearchMatch' : 'fractions.noneForSale')}
           </p>

@@ -96,7 +96,7 @@ export function RewardsPanel() {
             </div>
           )}
           {list.map((r) => (
-            <div key={r.id} className="rounded-xl border border-zinc-800 p-3">
+            <div key={r.id} className="border-t border-white/10 pt-3 first:border-t-0 first:pt-0">
               <div className="flex items-center gap-2">
                 <Input
                   value={r.title}
@@ -160,11 +160,11 @@ export function RewardsPanel() {
       ) : !pending.length && !handled.length ? (
         <p className="text-sm text-zinc-500">{t('livePoints.studio.queueEmpty')}</p>
       ) : (
-        <ul className="space-y-2" data-redemption-queue>
+        <ul className="divide-y divide-white/10" data-redemption-queue>
           {[...pending, ...handled].map((r) => {
             const name = personName(r.viewer);
             return (
-              <li key={r.id} className={`flex items-start gap-3 rounded-xl border border-zinc-800 p-2.5 ${r.status === 'pending' ? '' : 'opacity-60'}`}>
+              <li key={r.id} className={`flex items-start gap-3 py-2.5 ${r.status === 'pending' ? '' : 'opacity-60'}`}>
                 <img src={buildAvatarUrl(r.viewer.address, r.viewer.avatarImageUrl)} alt="" className="h-8 w-8 flex-none rounded-avatar object-cover" loading="lazy" />
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="truncate text-white">

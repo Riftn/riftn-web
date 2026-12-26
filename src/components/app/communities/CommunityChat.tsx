@@ -1823,11 +1823,10 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               >
                 <img src={assistantAvatar} alt={_copy("copy.d544dcff425e", { defaultValue: "AI admin" })} className="w-7 h-7 rounded-avatar shrink-0 mt-0.5" />
                 <div className="mt-1 rounded-2xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-3 py-2 inline-flex items-center gap-1.5 text-white/80 text-xs">
-                  <Sparkles className="w-3 h-3 animate-pulse" />
                   <span className="inline-flex gap-0.5">
-                    <span className="w-1 h-1 rounded-full bg-white/60 animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="w-1 h-1 rounded-full bg-white/60 animate-bounce" style={{ animationDelay: '120ms' }} />
-                    <span className="w-1 h-1 rounded-full bg-white/60 animate-bounce" style={{ animationDelay: '240ms' }} />
+                    <span className="w-1 h-1 rounded-full bg-white/60 animate-pulse" style={{ animationDelay: '0ms' }} />
+                    <span className="w-1 h-1 rounded-full bg-white/60 animate-pulse" style={{ animationDelay: '120ms' }} />
+                    <span className="w-1 h-1 rounded-full bg-white/60 animate-pulse" style={{ animationDelay: '240ms' }} />
                   </span>
                 </div>
               </motion.div>

@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { PageSearch, useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { walledRow } from '@/components/ErrorBoundary';
 import { CharCount } from '@/components/ui/CharCount';
@@ -101,6 +102,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { formatCount } from '@/lib/format-count';
 import { BuildPersonPicker } from '@/components/app/features/BuildPersonPicker';
 import { personHandle, someone } from '@/lib/person-name';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 // Built per use so its messages are read in the reader's language at the time.
 const featureSchema = () => z.object({
   title: z.string().trim().min(1, _translateCopy("copy.d5b06872b556", { defaultValue: "Title is required" })).max(100, _translateCopy("copy.8b4f83e9c989", { defaultValue: "Title must be under 100 characters" })),
@@ -353,7 +355,6 @@ const FeatureCard = walledRow(function FeatureCard({
   // Who sees it, changeable while editing too (Requests 1f66279c).
   const [editPrivate, setEditPrivate] = useState(false);
   const editFileRef = useRef<HTMLInputElement>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
 
@@ -477,15 +478,11 @@ const FeatureCard = walledRow(function FeatureCard({
     );
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     setShowMenu(false);
-    setShowDeleteConfirm(true);
-  };
-
-  const confirmDelete = () => {
-    deleteMutation.mutate(feature.id, {
-      onSuccess: () => setShowDeleteConfirm(false),
-    });
+    if (await askConfirm(t('features.deleteConfirm', { defaultValue: 'Delete this request?' }), { action: t('common.delete'), danger: true })) {
+      deleteMutation.mutate(feature.id);
+    }
   };
 
   // Close menu on outside click
@@ -608,28 +605,6 @@ const FeatureCard = walledRow(function FeatureCard({
               {privacyMutation.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('features.private.makePublic', 'Make public')}
             </Button>
           )}
-        </div>
-      )}
-
-      {/* Delete confirmation */}
-      {showDeleteConfirm && (
-        <div className="mb-3 p-3 rounded-lg border border-red-500/20 bg-red-500/5">
-          <p className="text-sm text-zinc-300 mb-2">{_copy("copy.bc9f6ccb582d", { defaultValue: "Are you sure you want to delete this feature request?" })}</p>
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={confirmDelete}
-              disabled={deleteMutation.isPending}
-            >
-              {deleteMutation.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : _copy("copy.e2d0a54968ea", { defaultValue: "Delete" })}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setShowDeleteConfirm(false)}
-            >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
-          </div>
         </div>
       )}
 
@@ -1178,7 +1153,7 @@ function OfficeRequest({ id, vote, voting }: { id: string; vote: (id: string, vo
   const { t } = useI18n();
   const { data: feature, isLoading, isError, refetch } = useFeatureRequest(id);
   const { data: votes } = useUserVotes();
-  if (isLoading) return <p role="status">{t('hq.loading', 'Loading…')}</p>;
+  if (isLoading) return <PageRowsLoading rows={4} round noTail label={t('hq.loading', 'Loading…')} />;
   if (isError) return <RequestLoadError retry={() => { void refetch(); }} />;
   if (!feature) return <p>{t('hq.empty', 'No matching requests')}</p>;
   return (

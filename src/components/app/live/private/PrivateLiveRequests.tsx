@@ -20,6 +20,7 @@ import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { audienceAvatar, audienceName } from '../LiveAudienceSheet';
 import { privateLiveRequestsKey, usePrivateLiveRequests } from './use-private-live';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './private-live.css';
 
 type Tab = 'waiting' | 'watching';
@@ -115,7 +116,7 @@ export function PrivateLiveList({ streamId, data, failed, onRetry }: { streamId:
               {t('privateLive.listFailed', { defaultValue: 'Could not load the list.' })}{' '}
               <button type="button" className="underline underline-offset-2" onClick={onRetry}>{t('common.retry', { defaultValue: 'Retry' })}</button>
             </p>
-          ) : <p>{t('common.loading', { defaultValue: 'Loading…' })}</p>
+          ) : <PageRowsLoading rows={3} round oneLine className="py-2" />
         ) : people.length ? <ul>{people.map((person) => row(person, tab))}</ul> : (
           <p>{tab === 'waiting'
             ? t('privateLive.nobodyWaiting', { defaultValue: 'Nobody is waiting.' })

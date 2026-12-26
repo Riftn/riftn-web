@@ -89,7 +89,7 @@ function overlayIsOpen(): boolean {
  * if the page will not scroll and *this* is what the touch lands on, name it.
  */
 function coveringLayer(): { el: Element; position: string } | null {
-  const el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+  const el = document.elementFromPoint?.(window.innerWidth / 2, window.innerHeight / 2);
   if (!el || el === document.documentElement || el === document.body) return null;
   const r = el.getBoundingClientRect();
   if (r.width < window.innerWidth * 0.95 || r.height < window.innerHeight * 0.95) return null;

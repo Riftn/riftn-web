@@ -28,7 +28,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, Folder, FolderOpen, Globe, Loader2, ArrowUpDown, FileText, FolderInput } from "lucide-react";
+import { ChevronLeft, FolderOpen, Globe, Loader2, ArrowUpDown, FileText, FolderInput } from "lucide-react";
 import Link2 from "@/components/ui/cut-icons/link";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -53,6 +53,7 @@ import { AppState } from '@/components/app/AppState';
 import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
 
 import { formatCount } from '@/lib/format-count';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 type FolderSort = 'newest' | 'oldest' | 'channel';
 
 const SORT_LABELS: Record<FolderSort, string> = {
@@ -442,7 +443,7 @@ export function BookmarkFoldersPanel() {
         </div>
       ) : sortedItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <Folder className="w-12 h-12 text-zinc-600 mb-3" />
+          <ThemedIcon icon="bookmarks" alt="" className="h-14 w-14 object-contain mb-3" />
           <p className="text-zinc-400 text-lg font-medium">{_copy("copy.3043f9fa4d31", { defaultValue: "This folder is empty" })}</p>
           <p className="text-zinc-500 text-sm mt-1">{_copy("copy.8fddbde3c81e", { defaultValue: "Save a post and file it here from the bookmark button." })}</p>
         </div>
@@ -456,8 +457,8 @@ export function BookmarkFoldersPanel() {
               <div
                 key={item._id}
                 className={cn(
-                  'flex items-center gap-3 p-2 rounded-xl border transition-colors',
-                  isSelected ? 'bg-white/10 border-white/30' : 'bg-white/5 border-white/10',
+                  'flex items-center gap-3 rounded-lg p-2 transition-colors',
+                  isSelected && 'bg-white/10',
                 )}
               >
                 <input

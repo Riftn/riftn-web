@@ -73,6 +73,7 @@ import { FILL_LAST_ROW_2, FILL_LAST_ROW_3 } from '@/components/app/feeds/ShortsB
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, useWidthColumns, wideShortsColumnsFor } from '@/lib/feed-view-mode';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
+import { X } from 'lucide-react';
 
 // ============================================================================
 // CONSTANTS
@@ -244,7 +245,7 @@ function CategoryFilterSection({
               className={cn("flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all", activeFilterClass)}
             >
               {selectedObj.name}
-              <span className="ml-0.5 text-white/50 hover:text-white">✕</span>
+              <X aria-hidden className="h-3 w-3 text-white/60" />
             </button>
           )}
           <button

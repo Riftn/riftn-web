@@ -312,13 +312,13 @@ function PastStagesSection({ stages }: { stages: AudioSpace[] }) {
         <span className="w-2 h-2 bg-white/40 rounded-full" />
         <h2 className="font-bold text-white">{_copy("copy.b1700068ccf2", { defaultValue: "Past stages" })}</h2>
       </div>
-      <div className="space-y-2">
+      <div className="divide-y divide-white/10">
         {stages.map(stage => {
           const isLoaded = loadedId === stage.id;
           const isPlaying = isLoaded && !playbackPaused;
 
           return (
-            <div key={stage.id} className="p-3 bg-white/5 rounded-xl border border-white/10">
+            <div key={stage.id} className="py-3">
               <div className="flex items-center gap-3">
                 {/* Play button if recording exists */}
                 {stage.recording_url ? (

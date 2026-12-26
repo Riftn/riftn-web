@@ -4,6 +4,7 @@ import { usePublicPageLocale } from '@/hooks/usePublicPageLocale';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { SEOHead } from '@/components/SEOHead';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /**
  * Best Decentralized Streaming Apps (2026) — long-form comparison guide.
@@ -230,7 +231,7 @@ export default function BestDecentralizedStreaming() {
         jsonLd={{ '@context': 'https://schema.org', '@type': 'Article', headline: localized.data?.h1, description: localized.data?.description, mainEntityOfPage: url, datePublished: '2026-09-13', dateModified: '2026-09-29', author: { '@type': 'Organization', name: 'Riftn' } }} />
       <main data-glass-page className="min-h-screen bg-black text-white">
         {localized.data ? <article className="prose prose-invert max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(localized.data.body) }} />
-          : <div className="max-w-3xl mx-auto p-12" role="status">{_copy('common.loading', { defaultValue: 'Loading...' })}</div>}
+          : <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16"><div className="theme-skeleton mb-8 h-9 w-3/4 rounded" /><PageRowsLoading rows={8} bare noTail label={_copy('common.loading', { defaultValue: 'Loading...' })} /></div>}
       </main>
     </>;
   }
@@ -255,7 +256,7 @@ export default function BestDecentralizedStreaming() {
           </nav>
 
           <header className="mb-10">
-            <p className="text-xs uppercase tracking-widest text-zinc-500 mb-3">{_copy("copy.f16b04db6570", { defaultValue: "Guide · Updated September 2026" })}</p>
+            <p className="text-xs text-zinc-500 mb-3">{_copy("copy.f16b04db6570", { defaultValue: "Guide · Updated September 2026" })}</p>
             <h1 className="text-3xl sm:text-5xl font-bold leading-tight mb-4">{_copy("copy.181e94e04115", { defaultValue: "Best Decentralized Streaming Apps in 2026" })}</h1>
             <p className="text-lg text-zinc-400">{_copy("copy.16e0c145ae0e", { defaultValue: "Why stream on Riftn? Choose open-source Riftn for live chat and funded watch rewards, or zap.stream for Bitcoin tips over Lightning. If censorship is a concern, check who can remove a stream and share a backup link. Open source alone cannot keep a broadcast online." })}</p>
           </header>

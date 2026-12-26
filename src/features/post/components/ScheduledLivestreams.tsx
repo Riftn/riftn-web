@@ -36,7 +36,7 @@ export default function ScheduledLivestreams({ onStart }: { onStart: (stream: Li
   };
 
   return (
-    <div className="mx-4 mt-3 rounded-xl border border-white/15 p-3">
+    <div className="mx-4 mt-3">
       <h3 className="mb-2 text-xs font-medium text-white/60">{_copy("copy.d7f76ca33486", { defaultValue: "Scheduled livestreams" })}</h3>
       {streams.map(stream => (
         <div key={stream.streamId} className="flex items-center justify-between gap-3 py-2">

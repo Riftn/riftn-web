@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { fitImage } from '@/lib/media-url';
 import { useActivity, contributionGrid, breakdown, type Activity } from './useActivity';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 function Portrait({ person }: { person: Activity }) {
   return person.avatar
@@ -17,7 +18,7 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
   const units = (count: number) => t(a.code ? 'buildActivity.commits' : 'buildActivity.actions', { count });
   const day = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
   if (a.error) return <button type="button" onClick={a.retry}>{t('buildActivity.retry')}</button>;
-  if (!a.history) return <p role="status">{t('buildActivity.loading')}</p>;
+  if (!a.history) return <section data-page-bento className="mb-3 rounded-2xl bg-zinc-900 p-3 sm:p-4"><PageRowsLoading rows={4} round label={t('buildActivity.loading')} /></section>;
   return (
     <section data-page-bento className="mb-3 rounded-2xl bg-zinc-900 p-3 text-sm text-white sm:p-4">
       <div className="mb-3 flex flex-wrap gap-4 border-b border-white/10">

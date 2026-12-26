@@ -26,7 +26,9 @@ function AudienceStats() {
       <div key={label}><dt>{label}</dt><dd>{formatCount(count)}</dd></div>)}</dl>}
     {ready && <small>{new Date(data.fetchedAt).toLocaleDateString()} · Distinct accounts with recorded activity. Ad eligibility varies.</small>}
     {isError || (data && !ready) ? <button onClick={() => void refetch()}>Activity unavailable · Retry</button>
-      : !ready && <p role="status">Loading account activity…</p>}
+      : !ready && <dl aria-hidden>{[0, 1, 2].map(i => <div key={i}>
+        <dt><span className="theme-skeleton inline-block h-3 w-16 rounded" /></dt>
+        <dd><span className="theme-skeleton inline-block h-6 w-20 rounded" /></dd></div>)}</dl>}
   </section>;
 }
 

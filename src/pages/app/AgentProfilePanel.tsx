@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { agentTaskRequest } from '@/lib/agent-tasks';
 import { getMediaUrl } from '@/lib/api/dehub/core';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 type Profile = { username?: string; display_name?: string; bio?: string; avatar?: string; banner?: string };
 const picture = (value?: string) => value && !value.startsWith('default-') ? getMediaUrl(value) : undefined;
@@ -90,7 +91,7 @@ export function AgentProfilePanel({ wallet, agentId, agentName }: { wallet: stri
       <Button asChild variant="outline"><Link to={profilePath}>{t('nav.profile')}</Link></Button>
       <Button type="button" variant="outline" aria-expanded={open} onClick={() => setOpen(value => !value)}>{t('agents.profile.edit')}</Button>
     </div>
-    {open && profile.isLoading && <p>{t('common.loading')}</p>}
+    {open && profile.isLoading && <PageRowsLoading rows={3} bare noTail label={t('common.loading')} />}
     {open && profile.error && <div role="alert"><p>{profile.error.message}</p><Button onClick={() => profile.refetch()}>{t('common.retry')}</Button></div>}
     {open && data && <ProfileForm wallet={wallet} agentId={agentId} profile={data} onClose={() => setOpen(false)} />}
   </div>;

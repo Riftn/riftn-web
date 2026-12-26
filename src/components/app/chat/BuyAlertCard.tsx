@@ -131,7 +131,7 @@ export function BuyAlertCard({ content, timestamp, onHide }: BuyAlertCardProps) 
                   {symbol.slice(0, 1)}
                 </span>
               )}
-              <span className="font-bold text-white text-sm tracking-wide">
+              <span className="font-bold text-white text-sm">
                 {isDhb
                   ? _copy("copy.15d586130914", { defaultValue: "{{value1}} BUY", value1: fmtTokens(amount) })
                   : _copy("chat.buyAlert.title", { defaultValue: "{{amount}} ${{symbol}} BUY", amount: fmtTokens(amount), symbol })}
@@ -150,7 +150,6 @@ export function BuyAlertCard({ content, timestamp, onHide }: BuyAlertCardProps) 
 
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5">
-              <span className="text-sm">💸</span>
               <span className="text-zinc-400">{_copy("copy.f541afdb3850", { defaultValue: "Spent:" })}</span>
               <span className="text-white font-semibold">
                 {data.ethSpent > 0
@@ -163,20 +162,17 @@ export function BuyAlertCard({ content, timestamp, onHide }: BuyAlertCardProps) 
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-sm">🟢</span>
               <span className="text-zinc-400">{_copy("copy.ead0a1f8a3d5", { defaultValue: "Buyer:" })}</span>
               <span className="flex items-center gap-1.5">
-                <a href={buyerUrl} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300 font-mono">
+                <a href={buyerUrl} target="_blank" rel="noopener noreferrer" className="text-white hover:underline">
                   {data.shortBuyer}
                 </a>
-                <span className="text-zinc-600">|</span>
                 <a href={basescanUrl} target="_blank" rel="noopener noreferrer" className="text-zinc-400 hover:text-white underline">{_copy("copy.cf8e8ad4d277", { defaultValue: "Txn" })}</a>
               </span>
             </div>
 
             {data.newBalance > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="text-sm">🔼</span>
                 <span className="text-zinc-400">{_copy("copy.e0351221d473", { defaultValue: "Balance:" })}</span>
                 <span className="text-white font-semibold">
                   {fmtTokens(data.newBalance)}{' '}
@@ -190,7 +186,6 @@ export function BuyAlertCard({ content, timestamp, onHide }: BuyAlertCardProps) 
             )}
 
             <div className="flex items-center gap-1.5">
-              <span className="text-sm">💲</span>
               <span className="text-zinc-400">{_copy("copy.bfc89dd8228b", { defaultValue: "Price:" })}</span>
               <span className="text-white font-semibold">
                 {fmtPrice(data.priceUsd)}
@@ -199,7 +194,6 @@ export function BuyAlertCard({ content, timestamp, onHide }: BuyAlertCardProps) 
 
             {data.marketCapUsd != null && (
               <div className="flex items-center gap-1.5">
-                <span className="text-sm">📊</span>
                 <span className="text-zinc-400">{_copy("copy.32acbd96e5cd", { defaultValue: "Market cap:" })}</span>
                 <span className="text-white font-semibold">
                   {fmt(data.marketCapUsd, 0)}

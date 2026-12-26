@@ -1375,8 +1375,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   };
 
   const deviceChoices = (
-    <fieldset disabled={isLoading} className="space-y-3 rounded-xl border border-white/15 p-4 text-sm text-white">
-      <legend className="px-1">{t('goLive.devices')}</legend>
+    <fieldset disabled={isLoading} className="space-y-3 text-sm text-white">
+      <legend className="mb-3 font-medium">{t('goLive.devices')}</legend>
       {source === 'camera' && (
         <label className="flex items-center gap-3">
           <input type="checkbox" checked={cameraEnabled} onChange={e => setCameraEnabled(e.target.checked)} />

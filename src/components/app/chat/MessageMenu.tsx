@@ -272,7 +272,7 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
                   aria-pressed={mine.includes(emoji)}
                   initial={{ opacity: 0, y: 6, scale: 0.6 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ delay: 0.02 + Math.min(i, 8) * 0.022, type: 'spring', stiffness: 520, damping: 24 }}
+                  transition={{ delay: 0.02 + Math.min(i, 8) * 0.022, type: 'spring', stiffness: 520, damping: 44 }}
                   whileHover={{ scale: 1.28, y: -2 }}
                   whileTap={{ scale: 0.9 }}
                   // Seven fit the capsule when there is no chevron (comments: the six faces and 👎).

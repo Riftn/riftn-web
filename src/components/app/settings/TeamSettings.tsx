@@ -155,8 +155,8 @@ function RolePicker({ value, onChange, disabled }: { value: TeamRole; onChange: 
             data-team-role={role}
             onClick={() => onChange(role)}
             className={cn(
-              'relative rounded-xl border px-3 py-2 text-left transition-colors disabled:opacity-50',
-              selected ? 'border-white/70 bg-white/[0.16]' : 'border-zinc-700 bg-zinc-800 [@media(hover:hover)]:hover:bg-zinc-700',
+              'relative rounded-lg px-3 py-2.5 text-left transition-colors disabled:opacity-50',
+              selected ? 'bg-white/[0.12]' : '[@media(hover:hover)]:hover:bg-white/[0.06]',
             )}
           >
             {selected && <Check className="absolute right-2.5 top-2.5 h-3.5 w-3.5 text-white" />}
@@ -639,9 +639,9 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
           {teams.length > 0 && (
             <section data-team-teams>
               <h3 className={SETTINGS_HEADING_CLASS}>{t('teamAccess.teamsHeading', 'Accounts you help run')}</h3>
-              <div className="space-y-2">
+              <div className="divide-y divide-white/10">
                 {teams.map((team) => (
-                  <div key={team.owner.address} onClick={busy ? undefined : () => void open(team.owner.address)} className="flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-700/60 bg-zinc-800/50 p-3">
+                  <div key={team.owner.address} onClick={busy ? undefined : () => void open(team.owner.address)} className="flex cursor-pointer items-center gap-3 py-3">
                     <Face person={team.owner} />
                     <PersonLine person={team.owner} extra={roleCopy(t, team.role).title} />
                     <Button type="button" variant="secondary" className={cn(SETTINGS_CONTROL_CLASS, 'text-red-300')} disabled={busy === team.owner.address} onClick={(e) => { e.stopPropagation(); void leave(team.owner.address); }}>

@@ -113,7 +113,9 @@ const AppLayout = lazyWithRetry(() =>
 let loadPage: ((pathname: string) => Promise<unknown> | undefined) | undefined;
 export const preloadAppLayout = () => AppLayout.preload();
 /** The frame's own page for an address (PersistentPageCache); the frame has to be there first. */
-export const preloadAppPage = (pathname: string) => (/^\/[^/]+\/2026wrapup\/?$/.test(pathname) ? YearPage.preload() : loadPage?.(pathname));
+export const preloadAppPage = (pathname: string) => (/^\/[^/]+\/2026wrapup\/?$/.test(pathname) ? YearPage
+  : /^\/stages\/\d+\/?$/.test(pathname) ? StageDeepLinkPage
+    : /^\/(?:app\/)?communities\/[^/]+\/?$/.test(pathname) ? CommunityPage : { preload: () => loadPage?.(pathname) }).preload();
 
 // Update notices can load after the app paints; their watcher starts on mount.
 const NewVersionToast = lazyWithRetry(() =>
@@ -290,7 +292,7 @@ const GameStudioPage = React.lazy(() => import("./pages/app/GameStudioPage"));
 const BuilderPage = React.lazy(() => import("./pages/app/BuilderPage"));
 const BuilderPreviewPage = React.lazy(() => import("./pages/app/BuilderPreviewPage"));
 const PairTestPage = React.lazy(() => import("./pages/app/PairTestPage"));
-const StageDeepLinkPage = React.lazy(() => import("./pages/app/StageDeepLinkPage"));
+const StageDeepLinkPage = lazyWithRetry(() => import("./pages/app/StageDeepLinkPage"));
 const ClipPage = React.lazy(() => import("./pages/app/ClipPage"));
 const DuetsPage = React.lazy(() => import("./pages/app/DuetsPage"));
 const CoStreamJoinPage = React.lazy(() => import("./pages/app/CoStreamJoinPage"));
@@ -316,7 +318,7 @@ const PromptLanding = lazyWithRetry(() => import("./pages/PromptLanding"));
 const CompanyCareersPage = React.lazy(() => import("./pages/app/CompanyCareersPage"));
 const JobPage = React.lazy(() => import("./pages/app/JobPage"));
 const PostJobPage = React.lazy(() => import("./pages/app/PostJobPage"));
-const CommunityPage = React.lazy(() => import("./pages/app/CommunityPage"));
+const CommunityPage = lazyWithRetry(() => import("./pages/app/CommunityPage"));
 const CommunityInvitePage = React.lazy(() => import("./pages/app/CommunityInvitePage"));
 const StoreDetailPage = React.lazy(() => import("./pages/app/StoreDetailPage"));
 const EventPage = React.lazy(() => import("./pages/EventPage"));

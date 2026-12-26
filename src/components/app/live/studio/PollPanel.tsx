@@ -89,7 +89,7 @@ export function PollPanel({ poll, onPoll }: Props) {
       <p className="mb-3 text-xs text-zinc-500">{t('liveStudio.polls.intro', { command: '!vote' })}</p>
 
       {poll && (
-        <div className="mb-4 rounded-xl border border-zinc-800 p-3">
+        <div className="mb-4">
           <div className="mb-2 flex items-baseline justify-between gap-3">
             <span className="min-w-0 truncate text-sm font-medium text-white">{poll.question}</span>
             <span className="flex-none text-xs text-zinc-400">

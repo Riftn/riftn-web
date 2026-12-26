@@ -39,6 +39,7 @@ import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { AppState } from '@/components/app/AppState';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 type StoreSubTab = 'listings' | 'orders' | 'purchases';
 
@@ -85,7 +86,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   }
 
   if (loadingStores) {
-    return <div className="py-16 text-center text-zinc-400 text-sm">{t('stores.loading')}</div>;
+    return <PageRowsLoading rows={5} label={t('stores.loading')} className="py-4" />;
   }
 
   // A failed read with nothing cached must not look like "no store yet": that

@@ -2163,7 +2163,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
         )}
         {isFollowRequest && followRequestRejected && (
           <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
-            {_copy("copy.5bf903ccf3b7", { defaultValue: "✗ Rejected" })}
+            {_copy("copy.5bf903ccf3b7", { defaultValue: "Rejected" })}
           </span>
         )}
 
@@ -3227,7 +3227,7 @@ function CommunityRequestButtons({ slug, target, wallet, onAccepted }: {
   if (state === 'rejected') {
     return (
       <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
-        {_translateCopy("copy.5bf903ccf3b7", { defaultValue: "✗ Rejected" })}
+        {_translateCopy("copy.5bf903ccf3b7", { defaultValue: "Rejected" })}
       </span>
     );
   }

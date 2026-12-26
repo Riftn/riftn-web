@@ -1597,7 +1597,7 @@ export function PostAccessToggles({
                   amount: bountyWallet.data.toLocaleString(undefined, { maximumFractionDigits: 8 }),
                   symbol: tokenSlot('DHB'),
                 })} /></p>
-              ) : bountyWallet.isFetching ? <p>{t('common.loading')}</p> : null}
+              ) : bountyWallet.isFetching ? <span role="status" aria-label={t('common.loading')} className="theme-skeleton block h-3 w-24 rounded" /> : null}
               {appTokensOn && appTokens && (
                 <p>{t('appTokens.rowHint')} · <TokenAmount amount={Number(appTokens.balance).toLocaleString()} /></p>
               )}

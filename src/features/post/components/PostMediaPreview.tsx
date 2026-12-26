@@ -1,7 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Square, Loader2, Grip } from "lucide-react";
+import { Square, Grip } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Upload from "@/components/ui/cut-icons/upload";
 import Music from "@/components/ui/cut-icons/music";
@@ -15,7 +15,6 @@ import Play from "@/components/ui/cut-icons/play";
 import Pause from "@/components/ui/cut-icons/pause";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Progress } from '@/components/ui/progress';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import type { MediaFile, AudioFile } from '../types';
@@ -209,7 +208,6 @@ export function PostMediaPreview({
   const [playingIndex, setPlayingIndex] = useState<number | null>(null);
   const [showAudioOptions, setShowAudioOptions] = useState<number | null>(null);
   const [playingVideoIndex, setPlayingVideoIndex] = useState<number | null>(null);
-  const [processingVideos, setProcessingVideos] = useState<Map<number, number>>(new Map());
   const [filterEditorIndex, setFilterEditorIndex] = useState<number | null>(null);
   const [cropEditorIndex, setCropEditorIndex] = useState<number | null>(null);
   // The photo studio (Crop / Looks / Adjust / Draw in one editor) for every
@@ -455,31 +453,6 @@ export function PostMediaPreview({
   const pendingUploadIndex = useRef<number | null>(null);
   const pendingThumbnailIndex = useRef<number | null>(null);
   const recordingTimeRef = useRef(0);
-
-  // Simulate video processing when video is added
-  useEffect(() => {
-    media.forEach((m, index) => {
-      if (m.type === 'video' && !processingVideos.has(index)) {
-        // Start simulated processing for new videos
-        setProcessingVideos(prev => new Map(prev).set(index, 0));
-        
-        const interval = setInterval(() => {
-          setProcessingVideos(prev => {
-            const current = prev.get(index) ?? 0;
-            if (current >= 100) {
-              clearInterval(interval);
-              const next = new Map(prev);
-              next.delete(index);
-              return next;
-            }
-            return new Map(prev).set(index, Math.min(current + Math.random() * 15 + 5, 100));
-          });
-        }, 200);
-
-        return () => clearInterval(interval);
-      }
-    });
-  }, [media.length]);
 
   useEffect(() => {
     return () => {
@@ -953,7 +926,7 @@ export function PostMediaPreview({
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); chooseReplacementImage(index); }}
                                 data-keep-dark
-                                className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-all duration-300 hover:scale-105
+                                className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-colors duration-150
                                   bg-black/60 backdrop-blur-xl border border-white/20
                                   hover:bg-black/70 hover:border-white/40"
                                 aria-label={_copy("copy.1067b33ac325", { defaultValue: "Change image {{value1}}", value1: index + 1 })}
@@ -1014,7 +987,7 @@ export function PostMediaPreview({
                                 <button
                                   type="button"
                                   onClick={(e) => { e.stopPropagation(); triggerAudioUpload(index); }}
-                                  className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-all duration-300 hover:scale-105
+                                  className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-colors duration-150
                                     bg-black/60 backdrop-blur-xl border border-white/20
                                     hover:bg-blue-500/40 hover:border-blue-400/40"
                                 >
@@ -1028,7 +1001,7 @@ export function PostMediaPreview({
                                 <button
                                   type="button"
                                   onClick={(e) => { e.stopPropagation(); handleStartRecording(index); }}
-                                  className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-all duration-300 hover:scale-105
+                                  className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-colors duration-150
                                     bg-black/60 backdrop-blur-xl border border-white/20
                                     hover:bg-red-500/40 hover:border-red-400/40"
                                 >
@@ -1042,7 +1015,7 @@ export function PostMediaPreview({
                                 <button
                                   type="button"
                                   onClick={(e) => { e.stopPropagation(); setShowAudioOptions(null); }}
-                                  className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-all duration-300 hover:scale-105
+                                  className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-colors duration-150
                                     bg-black/60 backdrop-blur-xl border border-white/20
                                     hover:bg-black/70 hover:border-white/40"
                                 >
@@ -1059,7 +1032,7 @@ export function PostMediaPreview({
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); setShowAudioOptions(index); }}
                                 data-keep-dark
-                                className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-all duration-300 hover:scale-105
+                                className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-colors duration-150
                                   bg-black/60 backdrop-blur-xl border border-white/20
                                   hover:bg-black/70 hover:border-white/40"
                               >
@@ -1100,9 +1073,7 @@ export function PostMediaPreview({
                         />
                         
                         <div data-audio-preview-label className="absolute top-3 left-3 right-3 flex items-center gap-3 pointer-events-none">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/40 to-blue-500/40 backdrop-blur-sm flex items-center justify-center border border-white/20">
-                            <Music className="w-5 h-5 text-white" />
-                          </div>
+                          <Music className="w-5 h-5 shrink-0 text-white" />
                           <div className="flex-1 min-w-0">
                             <p className="text-white font-medium text-sm truncate drop-shadow-lg">{m.file.name}</p>
                             <p className="text-white/70 text-xs drop-shadow">
@@ -1158,18 +1129,6 @@ export function PostMediaPreview({
                       aspectRatio: videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).aspect,
                       width: Math.min(216, 180 * videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).aspect),
                     }}>
-                      {/* Processing overlay */}
-                      {processingVideos.has(index) && (
-                        <div data-keep-dark="" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 rounded-2xl">
-                          <Loader2 className="w-8 h-8 text-white animate-spin mb-3" />
-                          <p className="text-white text-sm font-medium mb-2">{_copy("copy.712947f52fed", { defaultValue: "Processing video..." })}</p>
-                          <div className="w-3/4 max-w-[200px]">
-                            <Progress value={processingVideos.get(index) ?? 0} className="h-2" />
-                          </div>
-                          <p className="text-zinc-400 text-xs mt-1">{Math.round(processingVideos.get(index) ?? 0)}%</p>
-                        </div>
-                      )}
-                      
                       {/* Always show video */}
                       <video 
                         ref={(el) => {
@@ -1220,26 +1179,24 @@ export function PostMediaPreview({
                       {/* One button. Tapping the video opens the same edit screen people
                           see when they first add it: cover, trim, crop, looks, timer, alt
                           text, music, change video and remove all live there. */}
-                      {!processingVideos.has(index) && (
-                        <button
-                          type="button"
-                          data-video-edit-tile
-                          onClick={(e) => { e.stopPropagation(); openVideoEdit(index); }}
-                          className="absolute inset-0 flex cursor-pointer items-end justify-center pb-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
-                          aria-label={_copy("post.media.editVideo", { defaultValue: "Edit video" })}
-                        >
-                          <span data-keep-dark className="dh-edit-glass flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-white">
-                            <Pencil className="h-3.5 w-3.5" />
-                            {_copy("post.media.editVideo", { defaultValue: "Edit video" })}
-                          </span>
-                        </button>
-                      )}
-                      {onUpdateMedia && !processingVideos.has(index) && (
+                      <button
+                        type="button"
+                        data-video-edit-tile
+                        onClick={(e) => { e.stopPropagation(); openVideoEdit(index); }}
+                        className="absolute inset-0 flex cursor-pointer items-end justify-center pb-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+                        aria-label={_copy("post.media.editVideo", { defaultValue: "Edit video" })}
+                      >
+                        <span data-keep-dark className="dh-edit-glass flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-white">
+                          <Pencil className="h-3.5 w-3.5" />
+                          {_copy("post.media.editVideo", { defaultValue: "Edit video" })}
+                        </span>
+                      </button>
+                      {onUpdateMedia && (
                         <VideoSoundButton media={m} onToggle={() => { void toggleVideoSound(m); }} />
                       )}
                     </div>
 
-                    {onAddThumbnail && !processingVideos.has(index) && (
+                    {onAddThumbnail && (
                       <SuggestedCovers
                         url={m.preview}
                         duration={m.duration}

@@ -254,15 +254,15 @@ export function ReportModal({
               <RadioGroup 
                 value={selectedReason} 
                 onValueChange={setSelectedReason}
-                className="space-y-2"
+                className="-mx-3 gap-0"
               >
                 {reasons.map((reason) => (
                   <div
                     key={reason.id}
-                    className={`flex items-center space-x-3 rounded-xl p-3 cursor-pointer transition-colors ${
+                    className={`flex min-h-11 cursor-pointer items-center space-x-3 rounded-lg px-3 py-2.5 transition-colors ${
                       selectedReason === reason.id
-                        ? 'bg-white/10 border border-white/20'
-                        : 'bg-white/5 border border-transparent hover:bg-white/10'
+                        ? 'bg-white/10'
+                        : 'hover:bg-white/[0.06]'
                     }`}
                     onClick={() => setSelectedReason(reason.id)}
                   >

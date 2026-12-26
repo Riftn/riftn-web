@@ -1,13 +1,17 @@
 
-import React, { useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import React, { useRef, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { BlogSEOHelper } from '@/components/blog/BlogSEOHelper';
 import { BlogHeader } from '@/components/blog/sections/BlogHeader';
 import { BlogFeaturedSection } from '@/components/blog/sections/BlogFeaturedSection';
 import { BlogAllPostsSection } from '@/components/blog/sections/BlogAllPostsSection';
 import { BlogPopularTags } from '@/components/blog/sections/BlogPopularTags';
 import { useBlogData } from '@/hooks/useBlogData';
+import { useFilledList } from '@/hooks/use-filled-list';
 import { useTextHighlight } from '@/hooks/useTextHighlight';
 import { scrollDocumentTo } from '@/lib/document-scroll';
+
+/** More than fit on the first screen, and all those above the place somebody comes back to. */
+const firstCards = () => 6 + Math.ceil(Number(sessionStorage.getItem('blogScrollPosition') || 0) / 150);
 
 const Blog = () => {
   const {
@@ -58,6 +62,8 @@ const Blog = () => {
     const featuredSlugs = new Set(shownFeatured.map(post => post.slug));
     return filteredPosts.filter(post => !featuredSlugs.has(post.slug));
   }, [filteredPosts, shownFeatured]);
+  const [first] = useState(firstCards);
+  const drawnPosts = useFilledList(listPosts, first);
 
   // Post search lives in the docs header search (⌘K / top-right), which
   // indexes every blog post — the old in-page search pill is gone.
@@ -73,7 +79,8 @@ const Blog = () => {
         />
 
         <BlogAllPostsSection
-          filteredPosts={listPosts}
+          filteredPosts={drawnPosts}
+          count={listPosts.length}
           searchQuery=""
           selectedTag={selectedTag}
           onClearFilter={() => setSelectedTag('')}

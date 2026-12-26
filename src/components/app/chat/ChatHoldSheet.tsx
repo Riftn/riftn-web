@@ -133,7 +133,7 @@ export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, min
             animate={{ y: 0 }}
             exit={{ y: '110%' }}
             transition={SLIDE}
-            className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[201] mx-auto max-h-[80dvh] max-w-lg overflow-y-auto overscroll-contain rounded-[28px] px-3.5 pb-4 pt-2.5"
+            className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[201] mx-auto max-h-[80dvh] max-w-lg overflow-y-auto overscroll-contain rounded-[20px] px-3.5 pb-4 pt-2.5"
             data-chat-hold-sheet
           >
             <div className="mx-auto mb-3 h-1 w-9 shrink-0 rounded-full" data-chat-hold-grab />

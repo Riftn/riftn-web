@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react';
 import i18n from '@/i18n';
 import { formatRelativeTime as localizedRelativeTime } from '@/i18n/date-locale';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Smartphone, Globe, Clock } from "lucide-react";
+import { Loader2, Smartphone, Globe } from "lucide-react";
 import LogOut from "@/components/ui/cut-icons/sign-out";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 
@@ -141,13 +141,11 @@ export function ActiveSessions() {
           />
         </div>
       ) : sessions.length === 0 ? (
-        <div className="bg-zinc-800/50 rounded-xl border border-zinc-700/50 px-4 py-6 text-center">
-          <p className="text-zinc-500 text-sm">
-            {t('settings.noSessions', 'No active sessions found.')}
-          </p>
-        </div>
+        <p className="py-3 text-sm text-zinc-500">
+          {t('settings.noSessions', 'No active sessions found.')}
+        </p>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-white/10">
           {sessions.map((session) => {
             const isRevoking = revoking === session.deviceId;
             const PlatformIcon =
@@ -155,19 +153,17 @@ export function ActiveSessions() {
             return (
               <div
                 key={session.deviceId}
-                className="bg-zinc-800/50 rounded-xl border border-zinc-700/50 px-4 py-3.5"
+                className="py-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-zinc-700/50 flex items-center justify-center shrink-0">
-                    <PlatformIcon className="w-5 h-5 text-zinc-400" />
-                  </div>
+                  <PlatformIcon className="w-5 h-5 text-zinc-400 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-white text-sm font-semibold truncate">
                         {getDeviceLabel(session)}
                       </span>
                       {session.current && (
-                        <span className="bg-emerald-500/20 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded-lg shrink-0">
+                        <span className="shrink-0 text-xs text-zinc-400">
                           {t('settings.thisDevice', 'This device')}
                         </span>
                       )}
@@ -189,8 +185,7 @@ export function ActiveSessions() {
                     </button>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 mt-2.5 text-zinc-500 text-xs">
-                  <Clock className="w-3 h-3" />
+                <div className="mt-0.5 flex items-center gap-1.5 pl-8 text-xs text-zinc-500">
                   <span>{formatRelativeTime(session.lastActiveAt)}</span>
                   {session.ip && (
                     <>

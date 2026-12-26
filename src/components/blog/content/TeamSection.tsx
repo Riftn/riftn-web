@@ -73,7 +73,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({ content }) => {
           <CardHeader className="text-center space-y-4 pb-4">
             <Avatar className="w-24 h-24 mx-auto">
               <AvatarImage src={member.photo} alt={member.name} className="object-cover" />
-              <AvatarFallback className="text-lg font-semibold bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+              <AvatarFallback className="text-lg font-semibold bg-zinc-800 text-white">
                 {member.initials}
               </AvatarFallback>
             </Avatar>

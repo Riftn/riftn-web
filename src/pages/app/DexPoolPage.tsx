@@ -91,7 +91,7 @@ function DexPoolPageMarket() {
       <AddPoolDialog open={adding} onOpenChange={setAdding} onCreated={(created) => { window.location.assign(`/dex/${created.chain}/${created.token_address}`); }} />
     </div>;
   }
-  if (!pool) return <div className="dex-terminal"><div className="dex-chart-empty" role="status">{t('dex.loadingMarket')}</div></div>;
+  if (!pool) return <div className="dex-terminal"><div className="dex-chart-empty"><div role="status" aria-label={t('dex.loadingMarket')} className="theme-skeleton h-full w-full rounded-xl" /></div></div>;
   return <PoolTerminal pool={pool} key={pool.id} />;
 }
 

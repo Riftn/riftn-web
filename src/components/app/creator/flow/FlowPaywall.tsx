@@ -82,7 +82,7 @@ export default function FlowPaywall({ plan, open, onOpenChange, onConfirm }: Pro
 
         <ul className="max-h-64 space-y-1 overflow-y-auto">
           {paid.map((item) => (
-            <li key={item.nodeId} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-[13px]">
+            <li key={item.nodeId} className="flex items-center justify-between gap-3 py-1.5 text-[13px]">
               <span className="truncate">
                 <span className="font-medium">{item.label}</span>
                 <span className="text-zinc-500"> · {item.modelName}</span>

@@ -10,6 +10,7 @@ import { agentTaskRequest, type AgentTask, type AgentTaskAction } from '@/lib/ag
 import { WINDOW_ACTIONS, WINDOW_PRESETS, toggleWindowAction, windowPrompt, windowRange, type WindowAction, type WindowPreset } from '@/lib/agent-task-window';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const actionNames: Record<string, string> = { dehub_follow: 'agents.tasks.follow', dehub_vote: 'agents.tasks.reaction', dehub_post_create: 'agents.tasks.post', dehub_comment: 'agents.tasks.comment', dehub_update_profile: 'agents.tasks.profile', dehub_view: 'agents.tasks.window.view' };
 
@@ -25,7 +26,7 @@ function TaskHistory({ task, wallet }: { task: AgentTask; wallet: string }) {
     queryFn: () => agentTaskRequest<{ actions: AgentTaskAction[] }>(wallet, { operation: 'history', task_id: task.id }) });
   return <details onToggle={event => setOpen(event.currentTarget.open)} className="text-sm">
     <summary className="cursor-pointer py-3 font-medium text-white">{t('agents.tasks.activity')}</summary>
-    {history.isLoading && <p>{t('agents.tasks.loadingActivity')}</p>}
+    {history.isLoading && <PageRowsLoading rows={3} bare noTail label={t('agents.tasks.loadingActivity')} className="py-2" />}
     {history.error && <p role="alert">{history.error.message}</p>}
     <ul className="mt-2">{history.data?.actions.map(action => <li key={action.id} className="border-t border-white/10 py-3 break-words">
       <p>{t(actionNames[action.tool] || 'agents.tasks.action')} · {t(`agents.tasks.status.${action.status}`, { defaultValue: action.status })} · {new Date(action.created_at).toLocaleString()}</p>
@@ -162,7 +163,7 @@ export function AgentTasksPanel({ wallet, agents, team = false }: { wallet: stri
     {control.error && <p role="alert" className="text-sm break-words">{control.error.message}</p>}
     {currentTasks.length > 0 && <h3 className="border-t border-white/15 pt-4 font-semibold">{t('agents.tasks.list')}</h3>}
     {tasks.error && <p role="alert">{tasks.error.message}</p>}
-    {tasks.isLoading && <p>{t('agents.tasks.loading')}</p>}
+    {tasks.isLoading && <PageRowsLoading rows={3} bare label={t('agents.tasks.loading')} className="py-2" />}
     {swarmGroups.map(id => {
       const members = tasks.data!.tasks.filter(task => task.swarm_id === id);
       const has = (statuses: string[]) => members.some(task => statuses.includes(task.status));
@@ -200,7 +201,7 @@ export function AgentActivity({ wallet, agentId, lastActive }: { wallet: string;
   const own = tasks.data?.tasks.filter(task => task.agent_id === agentId) ?? [];
   return <div id={`agent-activity-${agentId}`} className="mb-4 space-y-3 text-white">
     <p className="text-sm">{t('agents.tasks.lastActive')}: {lastActive ? new Date(lastActive).toLocaleString() : t('agents.tasks.noActivity')}</p>
-    {tasks.isLoading && <p>{t('agents.tasks.loading')}</p>}
+    {tasks.isLoading && <PageRowsLoading rows={3} bare label={t('agents.tasks.loading')} className="py-2" />}
     {tasks.error && <p role="alert">{tasks.error.message}</p>}
     {!tasks.isLoading && !tasks.error && own.length === 0 && <p>{t('agents.tasks.noTasks')}</p>}
     {own.map(task => <article key={task.id} className="space-y-2 border-t border-white/15 pt-3">

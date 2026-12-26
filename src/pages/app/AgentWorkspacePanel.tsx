@@ -31,7 +31,7 @@ function Settings({ wallet, agentId }: { wallet: string; agentId: string }) {
   const value = draft ?? settings.data?.settings;
   const save = useMutation({ mutationFn: () => agentTaskRequest<{ settings: AgentSettings }>(wallet, { operation: 'workspace_save_settings', agent_id: agentId, settings: value }), onSuccess: () => { void settings.refetch(); } });
   const change = (patch: Partial<AgentSettings>) => { if (value) setDraft({ ...value, ...patch }); save.reset(); };
-  if (!value) return <p role="status">{settings.error?.message ?? t('common.loading', 'Loading…')}</p>;
+  if (!value) return settings.error ? <p role="alert">{settings.error.message}</p> : <PageRowsLoading rows={1} bare oneLine label={t('common.loading', 'Loading…')} className="border-t border-white/10 py-4" />;
   return <details className="space-y-4 border-t border-white/10 pt-4">
     <summary className="cursor-pointer py-3 font-medium text-white">{t('agents.workspace.controls', 'Voice, permissions and news')}</summary>
     <div className="flex flex-wrap gap-2">{(['autonomous', 'approval', 'draft'] as const).map(mode => <Button key={mode} size="sm" variant={value.mode === mode ? 'default' : 'outline'} aria-pressed={value.mode === mode} onClick={() => change({ mode })}>{t(`agents.workspace.${mode}`, { defaultValue: mode === 'autonomous' ? 'Autonomous' : mode === 'approval' ? 'Approve first' : 'Draft only' })}</Button>)}</div>

@@ -65,10 +65,10 @@ export function BuilderModelPicker({ isLight }: { isLight: boolean }) {
             aria-checked={selected === m.id}
             onClick={() => choose(m.id)}
             className={cn(
-              'flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors',
+              'flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors',
               selected === m.id
-                ? (isLight ? 'border-[#1a1a1a] bg-[rgba(0,0,0,0.05)]' : 'border-[#fff] bg-[rgba(255,255,255,0.08)]')
-                : (isLight ? 'border-[rgba(0,0,0,0.12)]' : 'border-[rgba(255,255,255,0.09)]'),
+                ? (isLight ? 'bg-[rgba(0,0,0,0.07)]' : 'bg-[rgba(255,255,255,0.12)]')
+                : '',
             )}
           >
             <span className={cn('text-[14px]', ink)}>{m.label}</span>

@@ -79,7 +79,7 @@ export function SubathonPanel({ subathon, onChange }: Props) {
   return (
     <PageSection title={t('liveStudio.subathon.title')}>
       {running && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 p-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <span className="text-2xl font-bold tabular-nums text-white">{clockOf(left)}</span>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" disabled={add.isPending} onClick={() => add.mutate(300)}>

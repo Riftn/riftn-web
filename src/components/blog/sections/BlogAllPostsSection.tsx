@@ -9,6 +9,8 @@ import BlogCard from '@/components/blog/BlogCard';
 
 interface BlogAllPostsSectionProps {
   filteredPosts: BlogPost[];
+  /** How many there are, when not all of them are drawn yet. */
+  count?: number;
   searchQuery: string;
   selectedTag: string;
   onClearFilter?: () => void;
@@ -16,6 +18,7 @@ interface BlogAllPostsSectionProps {
 
 export const BlogAllPostsSection: React.FC<BlogAllPostsSectionProps> = ({
   filteredPosts,
+  count = filteredPosts.length,
   searchQuery,
   selectedTag,
   onClearFilter
@@ -29,7 +32,7 @@ export const BlogAllPostsSection: React.FC<BlogAllPostsSectionProps> = ({
         </h2>
         {(searchQuery || selectedTag) && (
           <span className="text-muted-foreground font-exo">
-            ({_copy("copy.05dbf9aabdc7", { count: filteredPosts.length, defaultValue_one: "{{count}} post", defaultValue_other: "{{count}} posts", defaultValue: "{{count}} posts" })})
+            ({_copy("copy.05dbf9aabdc7", { count, defaultValue_one: "{{count}} post", defaultValue_other: "{{count}} posts", defaultValue: "{{count}} posts" })})
           </span>
         )}
         {(searchQuery || selectedTag) && onClearFilter && (

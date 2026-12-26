@@ -79,13 +79,13 @@ export function NotInterestedAccountsSection() {
       {isLoading ? null : items.length === 0 ? (
         <p className="py-2 text-sm text-zinc-500">{t('hiddenAccounts.notInterestedEmpty', 'Nobody here yet.')}</p>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-white/10">
           {items.map((user) => {
             const picture = user.avatarImageUrl ? buildAvatarUrl(user.address, user.avatarImageUrl, 80) : undefined;
             return (
               <div
                 key={user.address}
-                className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
+                className="flex items-center justify-between gap-3 py-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <ProfileFaceLink person={user} name={personName(user)}>

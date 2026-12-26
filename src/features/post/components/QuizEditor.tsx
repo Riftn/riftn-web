@@ -73,9 +73,9 @@ export function QuizEditor({ quiz, onChange, onRemove }: QuizEditorProps) {
         <p className="text-xs text-white/50">{t('quiz.dailyHint', 'One quiz a day. People who play your quizzes days in a row build a streak and earn bonus points.')}</p>
       </div>
 
-      <ol className="space-y-3 p-3">
+      <ol className="space-y-5 p-3">
         {quiz.questions.map((question, qi) => (
-          <li key={qi} className="space-y-1.5 rounded-xl border border-white/10 p-2.5">
+          <li key={qi} className="space-y-1.5">
             <div className="flex items-start gap-2">
               <span className="pt-2 text-xs text-white/50">{qi + 1}.</span>
               <textarea

@@ -60,7 +60,7 @@ export function FullScreenChatShell({
       style={style}
       className={cn(
         'flex overflow-hidden bg-black text-white',
-        inline ? 'relative h-[680px] w-full rounded-3xl border border-white/10' : 'fixed inset-0 z-[70] h-[100dvh]',
+        inline ? 'relative h-[680px] w-full rounded-2xl border border-white/10' : 'fixed inset-0 z-[70] h-[100dvh]',
       )}
     >
       <aside

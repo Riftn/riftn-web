@@ -163,7 +163,7 @@ export default function BuilderPage() {
               e.preventDefault();
               send();
             }}
-            className={cn('mt-8 rounded-[28px] border backdrop-blur-xl p-4', stroke, isLight ? 'bg-[rgba(255,255,255,0.88)]' : 'bg-[rgba(20,20,22,0.88)]')}
+            className={cn('mt-8 rounded-2xl border backdrop-blur-xl p-4', stroke, isLight ? 'bg-[rgba(255,255,255,0.88)]' : 'bg-[rgba(20,20,22,0.88)]')}
           >
             <textarea
               ref={inputRef}

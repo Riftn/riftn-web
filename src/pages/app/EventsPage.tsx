@@ -185,7 +185,7 @@ function Upcoming({ events, planner, onOpen, onCreate }: {
       {next ? <NextEventHero key={next.id} event={next} onOpen={() => onOpen(next)} onStarted={() => setNow(Date.now())} /> : host}
       {planner ? <div className="pt-2">{planner}</div> : null}
       {pastLoading || liveLoading ? (
-        <PageRowsLoading className="min-h-screen py-4" />
+        <PageRowsLoading rows={8} />
       ) : (
         <>
           <EventTimeline groups={groups} now={now} onOpenEvent={onOpen} />
