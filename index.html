@@ -1092,6 +1092,15 @@
       html[data-boot-look="pills"] .bskel-shelf > div { width: 176px; border-radius: 26px; }
       html[data-boot-create] .bskel-shelf > div:first-child { width: 52px; border-radius: 50%; }
       html:not([data-boot-shelf="off"]):not([data-boot-chat]) .bskel-shelf { display: flex; }
+      /* Every seat has a ring going round it, as in the app's own loading row
+         (stories.css), so the row never looks like nothing. */
+      .bskel-shelf > div { position: relative; }
+      .bskel-shelf > div::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(127,127,135,.2) 90deg, var(--bskel-ring, rgba(255,255,255,.85)) 355deg, transparent); -webkit-mask: radial-gradient(closest-side, #0000 calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(closest-side, #0000 calc(100% - 2.5px), #000 calc(100% - 2px)); }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bskel-shelf { --bskel-ring: rgba(17,17,20,.85); }
+      html:not([data-boot-look="pills"]):not([data-boot-shelf="ask"]) .bskel-shelf > div { background: radial-gradient(circle, rgba(127,127,135,.25) 21.5px, transparent 22px); }
+      html[data-boot-look="pills"] .bskel-shelf > div::after { inset: 4.5px auto auto 3.5px; width: 43px; height: 43px; }
+      :is(html[data-boot-create], html[data-boot-shelf="ask"]) .bskel-shelf > div:first-child { background: var(--bskel, rgba(255,255,255,.07)); }
+      :is(html[data-boot-create], html[data-boot-shelf="ask"]) .bskel-shelf > div:first-child::after { content: none; }
       html[data-boot-shelf="ask"] .bskel-shelf { padding: 0; margin: 2px 0 12px; }
       html[data-boot-shelf="ask"] .bskel-shelf > div:first-child { flex: 1 1 auto; width: auto; height: 48px; border-radius: 12px; }
       html[data-boot-shelf="ask"] .bskel-shelf > div:nth-child(n+2) { display: none; }
@@ -1202,11 +1211,17 @@
       @media (prefers-reduced-motion: no-preference) {
         .bskel-wash, .bprof i { animation: bskel-pulse 2s ease-in-out infinite; }
         @keyframes bskel-pulse { 50% { opacity: .5; } }
+        .bskel-shelf > .bskel-wash { animation: none; }
+        .bskel-shelf > div::after { animation: bskel-turn 1.2s linear infinite; }
+        .bskel-shelf > div:nth-child(2n)::after { animation-delay: -.3s; }
+        .bskel-shelf > div:nth-child(3n)::after { animation-delay: -.6s; }
+        .bskel-shelf > div:nth-child(4n)::after { animation-delay: -.9s; }
+        @keyframes bskel-turn { to { transform: rotate(1turn); } }
       }
       /* Keep the boot and React placeholders still under the desktop welcome
          sheet. Include its fade so dismissal doesn't start every pulse at once. */
       @media (min-width: 1024px) {
-        html[data-feed-loading] :is(.bskel-wash, .home-skeleton-block) { animation: none; }
+        html[data-feed-loading] :is(.bskel-wash, .home-skeleton-block), html[data-feed-loading] .bskel-shelf > div::after { animation: none; }
       }
       @media (max-width: 1023px) {
         html[data-boot-shelf="both"] .bskel-feed::before {

@@ -114,8 +114,23 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const others = watchable.filter(e => !e.own);
   const ownWatchable = watchable.find(e => e.own) ?? null;
 
-  // Fetch the viewer's code while the shelf is on screen, so the first tap opens at once.
+  // The small part that opens a Story goes in place while the row is still
+  // loading, so even the earliest tap shows the Story's page at once.
+  useEffect(() => {
+    if (isPhoneWelcome()) return;
+    const place = () => { void import('./StoriesHost').then(() => useStoriesStore.setState({ mounted: true })).catch(() => { /* A tap asks again. */ }); };
+    if (typeof window.requestIdleCallback !== 'function') {
+      const id = window.setTimeout(place, 200);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.requestIdleCallback(place, { timeout: 800 });
+    return () => window.cancelIdleCallback(id);
+  }, []);
+
+  // Fetch the viewer's code as soon as the shelf is on screen, so the first tap opens at once.
   const hasMoments = watchable.length > 0;
+  const firstMoments = useRef(others);
+  firstMoments.current = others.slice(0, 3);
   useEffect(() => {
     if (!storiesEnabled || !hasMoments || isPhoneWelcome()) return;
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
@@ -126,13 +141,20 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
     const warm = () => {
       if (cancelled || document.hidden) return;
       void import('./StoriesHost').then(m => {
-        if (!cancelled && !document.hidden) return m.loadStoryViewer();
+        if (cancelled || document.hidden) return;
+        // The first pictures too, so a tap finds them there.
+        for (const entry of firstMoments.current) {
+          const item = entry.items[startIndex(entry)];
+          const picture = item?.type === 'video' ? item.posterUrl : item?.mediaUrl ?? item?.posterUrl;
+          if (picture) new Image().src = picture;
+        }
+        return m.loadStoryViewer();
       }).catch(() => { /* Retry on demand. */ });
     };
     const id = window.setTimeout(() => {
-      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(warm);
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(warm, { timeout: 1500 });
       else warm();
-    }, 1500);
+    }, 300);
     return () => {
       cancelled = true;
       window.clearTimeout(id);
@@ -168,6 +190,11 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `complete` is a new object on every redraw, its lists are not
   }, [!complete, owner, live, rooms, rows, tvUp?.id, storiesEnabled, data, seat]);
   const rowRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // Every ring goes round to the same clock, so the real tiles take over from
+    // the empty seats without a jump.
+    rowRef.current?.style.setProperty('--st-clock', `${-(performance.now() % 1200)}ms`);
+  }, [holding]);
   useFacesTogether(rowRef, holding);
   // The loading skeletons read this to hold the right seat on the next visit.
   useEffect(() => {
@@ -186,7 +213,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
         {showCreateBar ? createBar : placeholder}
         <div ref={rowRef} data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} aria-busy="true" data-avatars-only={faces || undefined} {...menuEvents(openMenu)}>
           {isAuthenticated && !showCreateBar && <StoryCreateTile />}
-          {Array.from({ length: seats.count }, (_, index) => <LoadingPill key={index} />)}
+          {Array.from({ length: seats.count }, (_, index) => <LoadingPill key={index} index={index} />)}
         </div>
         {menuElement()}
       </>
@@ -487,6 +514,7 @@ function useFacesTogether(rowRef: RefObject<HTMLDivElement>, holding: boolean) {
     const waiting = [...row.querySelectorAll<HTMLImageElement>('img[data-st-avatar]')].slice(0, PAINTED_TILES).filter(img => !img.complete);
     if (!waiting.length) return paintRow(row);
     row.dataset.facesLoading = '';
+    row.querySelectorAll<HTMLElement>('[data-story-tile][data-activity]').forEach((tile, index) => tile.style.setProperty('--st-i', String(index)));
     let stopPaint: (() => void) | undefined;
     let shown = false;
     const show = () => {
@@ -509,9 +537,9 @@ function useFacesTogether(rowRef: RefObject<HTMLDivElement>, holding: boolean) {
   }, [rowRef, holding]);
 }
 
-function LoadingPill() {
+function LoadingPill({ index }: { index: number }) {
   return (
-    <div data-story-tile data-st-loading aria-hidden="true">
+    <div data-story-tile data-st-loading aria-hidden="true" style={{ '--st-i': index } as CSSProperties}>
       <span data-st-avatar />
       <span data-st-text><span /><span /></span>
     </div>

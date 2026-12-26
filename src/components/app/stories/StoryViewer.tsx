@@ -50,6 +50,7 @@ import {
 } from '@/lib/api/dehub/stories';
 import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
 import { ageDays, ageLabel, localAge, nameOf, startIndex } from './story-utils';
+import { rowFace, StoryLoading } from './StoryLoading';
 import { sendStoryReply } from './story-reply';
 import { muteUser } from '@/lib/api/dehub/mutes';
 import { unfollowUser } from '@/lib/api/dehub/social';
@@ -946,7 +947,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       >
         <div data-sv-media-frame ref={frameRef} data-fit={fit} style={{ '--sv-edge': `${edge}px` } as React.CSSProperties}>
           {/* Their face, already here from the row, until the picture is: never a black page. */}
-          {face && <img data-sv-face src={!house && a.avatarImageUrl ? buildAvatarUrl(a.address, a.avatarImageUrl, deviceWidth(52)) : face} alt="" draggable={false} />}
+          {face && <img data-sv-face src={rowFace(entry, itemIdx) ?? face} alt="" draggable={false} />}
           {/* Whatever the picture leaves free is its own blur, never a black bar. */}
           {words && (boxed || fit === 'contain') && item.posterUrl && <img data-sv-around src={item.posterUrl} alt="" draggable={false} />}
           {linkedPostId != null ? (
@@ -984,11 +985,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             />
           )}
           <div data-sv-shade />
-          {!loaded && (
-            <div className="absolute inset-0 grid place-items-center z-[1]">
-              <Loader2 className="w-7 h-7 animate-spin text-white/80" />
-            </div>
-          )}
+          {!loaded && <StoryLoading face={rowFace(entry, itemIdx)} />}
 
           {!boxedPhoto && mentionTargets}
           {words && (
