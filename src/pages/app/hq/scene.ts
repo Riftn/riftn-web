@@ -211,7 +211,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     people.forEach((actor,i)=>{
       actor.routine=[0,1,2].map(turn=>deck[(turn*5+(together?0:i))%deck.length]);actor.began=clock;actor.moment=undefined;actor.until=clock+11+i*.4;
       // Alan joins in from his chair.
-      if(i===LEGAL){if(focus!==i)actor.answer={move:roll()<.5?'clap':'fists',left:12};return;}
+      if(i===LEGAL){if(focus!==i)actor.answer={move:roll()<.5?'clap':'fists',left:banner.up()?16:12};return;}
       if(focus===i||actor.state!=='desk' && actor.state!=='home')return;
       if(actor.state==='desk')actor.leg=0;
       actor.state='out';
@@ -325,6 +325,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const p=camera.position, active=focus>=0?focus:last;
     clock+=dt;
     if(clock-planned>1){planned=clock;plan=dayPlan(minutesNow());}
+    // Nobody stops dancing under a banner that says there is something to dance about.
+    const airing=banner.up();
     people.forEach((actor,i)=>{
       const {root,s,post,way,act}=actor, here=root.position;
       hello[i]=Math.max(0,hello[i]-dt);leaning[i]=Math.max(0,leaning[i]-dt);waving[i]=Math.max(0,waving[i]-dt);
@@ -346,7 +348,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
         else if(going && actor.leg>=trip.length){
           // At the table: a bite, a chew, and a smoke after it for the one who does.
           const looks=hello[i]>0||leaning[i]>0;
-          move=party.time<14 && clock<actor.until?actor.routine[0]:actor.answer?actor.answer.move:plan[i].smoke?'smoke':'eat';
+          move=party.time<14 && clock<actor.until||airing?actor.routine[0]:actor.answer?actor.answer.move:plan[i].smoke?'smoke':'eat';
           if(actor.answer && (actor.answer.left-=dt)<=0)actor.answer=undefined;
           heading=looks||actor.answer?Math.atan2(p.x-here.x,p.z-here.z):Math.atan2(table.x-here.x,table.z-here.z);
         }else{
@@ -372,7 +374,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
         move=actor.routine[Math.floor((clock-actor.began)/(BEAT*8))%actor.routine.length];
         // Dance towards whoever is watching.
         heading=Math.atan2(p.x-here.x,p.z-here.z);
-        if(clock>actor.until || focus===i)actor.state='home';
+        if((clock>actor.until && !airing) || focus===i)actor.state='home';
       }else{
         here.lerp(post,ease(5,dt));
         // Between two lines of code: a stretch, a thought, a nod, or a try on the phone.
@@ -524,8 +526,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   renderer.setAnimationLoop(frame);
   return {
     analog,cheer,
-    /** Something went live: a banner in the air, and everyone dances. */
-    announce(text:string,what:string){banner.say(text);cheer(what);},
+    /** Something went live: a banner in the air for each, and everyone dances until the last one is gone. */
+    announce(lines:string[],what:string){banner.say(lines);cheer(what);},
     /** Red alert, or all clear. */
     alarm(on:boolean){
       if(on===alarm)return;

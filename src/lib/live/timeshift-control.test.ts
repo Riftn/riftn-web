@@ -80,6 +80,15 @@ describe('moving through a live', () => {
     expect(control.snapshot()!.behind).toBeCloseTo(10, 0);
   });
 
+  it('is at live while the live is still opening, not minutes behind', () => {
+    const { control, video } = setup('hls');
+    Object.assign(video, { currentTime: 0, readyState: 1 });
+    expect(control.snapshot()).toMatchObject({ behind: 0, ratio: 1 });
+    // A jump made now counts from live as well.
+    control.jump(-10);
+    expect(control.snapshot()).toMatchObject({ behind: 10, loading: true });
+  });
+
   it('has nowhere to go forward from live', () => {
     const { control } = setup('hls');
     expect(control.jump(10)).toBe(false);

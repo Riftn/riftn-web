@@ -1,7 +1,8 @@
 import * as T from 'three';
 import { LEGAL } from './floor';
-import { at, block, matte as coat, put, surface } from './kit';
+import { at, block, matte as coat, put } from './kit';
 import { mark } from './mark';
+import phones from './phones.webp';
 import { screenSize } from './screens';
 
 /** One desk's own laptop and phones: body, keys, and the colours of the two phones and their cables. */
@@ -15,29 +16,8 @@ export const kits: Kit[] = [
   { body: 0xb9bec8, keys: 0x101217, phone: 0x1b1d22, other: 0xe6e8ec, cable: 0xf2f3f6, wire: 0x23262e },
 ];
 
-/** What the phones have open: a feed, a video, a profile, a chat, a live and a wallet, so no two desks test the same thing. */
-function app(which: number) {
-  const { map, ctx: g } = surface(180, 380), box = (x: number, y: number, w: number, h: number, r: number, color: string) => { g.fillStyle = color; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-  const tones = ['#4de0ff', '#a391fc', '#ff6fb1', '#ffb02e', '#5dffa0', '#6f8bff'], tone = tones[which % 6], text = (x: number, y: number, w: number, soft = false) => box(x, y, w, 7, 3.5, soft ? '#ffffff55' : '#ffffffdd');
-  const photo = (x: number, y: number, w: number, h: number, r: number, n: number) => { const f = g.createLinearGradient(x, y, x + w, y + h); f.addColorStop(0, tones[n % 6]); f.addColorStop(1, tones[(n + 2) % 6]); g.fillStyle = f; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-  g.fillStyle = '#070b13'; g.fillRect(0, 0, 180, 380);
-  if (which === 1 || which === 4) {
-    photo(0, 0, 180, 380, 0, which); box(0, 250, 180, 130, 0, '#00000077'); text(14, 296, 90); text(14, 311, 122, true);
-    for (let i = 0; i < 4; i++) box(148, 176 + i * 34, 20, 20, 10, '#ffffffcc');
-    if (which === 4) { box(14, 34, 44, 20, 8, '#ff2d4f'); for (let i = 0; i < 3; i++) { box(14, 200 + i * 28, 14, 14, 7, tones[i]); text(34, 204 + i * 28, 70 - i * 12); } }
-  } else if (which === 3) {
-    for (let i = 0; i < 8; i++) box(i % 3 === 1 ? 66 : 14, 50 + i * 36, 60 + (i * 37) % 40, 26, 12, i % 3 === 1 ? tone : '#ffffff22');
-  } else if (which === 5) {
-    text(14, 50, 60, true); box(14, 68, 118, 26, 6, '#fff'); photo(14, 112, 152, 88, 12, 5);
-    for (let i = 0; i < 4; i++) { box(14, 222 + i * 34, 22, 22, 11, tones[i]); text(46, 230 + i * 34, 60); text(132, 230 + i * 34, 34, true); }
-  } else if (which === 2) {
-    photo(0, 0, 180, 92, 0, 2); box(14, 66, 50, 50, 25, tone); text(14, 128, 80); text(14, 143, 130, true);
-    for (let i = 0; i < 9; i++) photo(6 + i % 3 * 57, 166 + Math.floor(i / 3) * 62, 54, 58, 5, i);
-  } else for (let i = 0; i < 3; i++) { const y = 42 + i * 118; box(12, y, 20, 20, 10, tones[i + 1]); text(40, y + 6, 66 + i * 12); photo(12, y + 28, 156, 74, 10, i + 3); }
-  box(0, 350, 180, 30, 0, '#070b13'); for (let i = 0; i < 5; i++) box(17 + i * 33, 358, 13, 13, 5, i === which % 5 ? '#fff' : '#ffffff55');
-  g.font = '700 13px Manrope,system-ui'; g.fillStyle = '#fff'; g.fillText('9:41', 16, 20);
-  return map;
-}
+/** What the phones have open: Riftn itself, eight of its own screens in several of its themes, side by side on one sheet. */
+const OPEN = { across: 4, down: 2 };
 
 /** Parts with the same finish share it, so they are drawn together. */
 const finishes = new Map<string, T.Material>();
@@ -48,14 +28,12 @@ const matte = (color: number, rough: number, metal = 0) => {
 };
 
 /** What the desks have in common, made once for a room. */
-export type Shared = { open: (which: number) => T.Material; light: T.Material };
+export type Shared = { open: T.Material; light: T.Material };
 export function sharedGear(): Shared {
-  const screens = new Map<number, T.Material>();
+  const map = new T.TextureLoader().load(phones);
+  map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
   return {
-    open(which) {
-      if (!screens.has(which)) screens.set(which, new T.MeshBasicMaterial({ map: app(which) }));
-      return screens.get(which)!;
-    },
+    open: new T.MeshBasicMaterial({ map }),
     light: new T.MeshBasicMaterial({ color: new T.Color(0xf6f8ff).multiplyScalar(1.12) }),
   };
 }
@@ -94,14 +72,16 @@ export function gear(root: T.Group, seat: number, z: number, which: number, page
     const slab = new T.ExtrudeGeometry(outline, { depth: 0.007, bevelEnabled: true, bevelSize: 0.0012, bevelThickness: 0.0012, bevelSegments: 2, curveSegments: 8 }); slab.translate(0, 0, -0.0035);
     put(phone, slab, body);
     const face = new T.ShapeGeometry(outline, 8), uv = face.attributes.uv, spot = face.attributes.position;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, spot.getX(i) / w + 0.5, spot.getY(i) / h + 0.5);
-    const glass = new T.Mesh(face, open((which * 2 + (samsung ? 1 : 0)) % 6)); glass.rotation.y = Math.PI; glass.position.z = -0.0052; glass.scale.set(0.95, 0.97, 1); phone.add(glass);
+    // No two phones on one desk show the same screen.
+    const shown = (which * 2 + (samsung ? 1 : 0)) % (OPEN.across * OPEN.down), left = shown % OPEN.across, up = OPEN.down - 1 - Math.floor(shown / OPEN.across);
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (left + spot.getX(i) / w + 0.5) / OPEN.across, (up + spot.getY(i) / h + 0.5) / OPEN.down);
+    const glass = new T.Mesh(face, open); glass.rotation.y = Math.PI; glass.position.z = -0.0052; glass.scale.set(0.95, 0.97, 1); phone.add(glass);
     const back = new T.Mesh(new T.ShapeGeometry(outline, 8), black); back.rotation.y = Math.PI; back.position.z = -0.005; phone.add(back);
     if (samsung) {
-      put(phone, new T.CylinderGeometry(0.0022, 0.0022, 0.001, 12), black, 0, h / 2 - 0.012, -0.0058, Math.PI / 2);
+      put(phone, new T.CylinderGeometry(0.0022, 0.0022, 0.001, 12), black, 0, h / 2 - 0.0085, -0.0058, Math.PI / 2);
       for (let i = 0; i < 3; i++) { put(phone, new T.CylinderGeometry(0.0108, 0.0108, 0.004, 24), metal, -w / 2 + 0.02, h / 2 - 0.022 - i * 0.026, 0.0062, Math.PI / 2); put(phone, new T.CylinderGeometry(0.0088, 0.0088, 0.0048, 24), lens, -w / 2 + 0.02, h / 2 - 0.022 - i * 0.026, 0.0064, Math.PI / 2); }
     } else {
-      put(phone, block(0.024, 0.0068, 0.001, 0.0005), black, 0, h / 2 - 0.013, -0.0058);
+      put(phone, block(0.024, 0.0068, 0.001, 0.0005), black, 0, h / 2 - 0.0085, -0.0058);
       put(phone, block(0.05, 0.05, 0.004, 0.0019), body, -w / 2 + 0.031, h / 2 - 0.031, 0.0062);
       for (const [u, v] of [[-0.011, 0.011], [-0.011, -0.011], [0.0115, 0]]) { put(phone, new T.CylinderGeometry(0.0098, 0.0098, 0.004, 24), metal, -w / 2 + 0.031 + u, h / 2 - 0.031 + v, 0.0088, Math.PI / 2); put(phone, new T.CylinderGeometry(0.0082, 0.0082, 0.005, 24), lens, -w / 2 + 0.031 + u, h / 2 - 0.031 + v, 0.0089, Math.PI / 2); }
     }

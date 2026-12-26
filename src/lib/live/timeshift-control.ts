@@ -115,7 +115,9 @@ export function createTimeshiftControl(player: TimeshiftPlayer) {
     if (aim && elapsed(aim.at) * 1000 > AIM_LASTS_MS) state.aim = null;
     else if (aim) return { ...liveEdgeSnap(paused, aim.live ? 0 : aim.behind + elapsed(aim.at), windowSec), loading: true };
     if (resume) return liveEdgeSnap(paused, resume.behind + (paused ? elapsed(resume.at) : 0), windowSec);
-    if (!span) return liveEdgeSnap(paused, 0, windowSec);
+    // A live opens at zero and steps to the edge once its first piece is in.
+    // Until then it stands nowhere: calling that "behind" flashed −5:58.
+    if (!span || (!video.currentTime && video.readyState < 2)) return liveEdgeSnap(paused, 0, windowSec);
     const snap = timelineSnap(video.currentTime, span.edge, span.start, paused);
     // Caught back up by itself (a short freeze that cleared): live again.
     if (!paused && snap.behind < 1) state.active = false;

@@ -40,7 +40,7 @@ const fetched = (source: string, cors = false) => new Promise<HTMLImageElement |
 });
 
 /** The way into HQ: a loading screen that opens onto the room when it is ready. `loaded` is how much is here, up to 1. */
-export function Arrival({ loaded, leave, done }: { loaded: number; leave: () => void; done?: () => void }) {
+export function Arrival({ loaded, leave, opening, done }: { loaded: number; leave: () => void; opening?: () => void; done?: () => void }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const place = useRef<HTMLDivElement>(null);
@@ -50,7 +50,7 @@ export function Arrival({ loaded, leave, done }: { loaded: number; leave: () => 
     checking: t('hq.checkingPass', 'Checking your pass'), cleared: t('hq.cleared', { defaultValue: 'You’re in, {{name}}', name }),
     name, handle: (user?.username ? '@' + user.username + '  ·  ' : '') + t('hq.visiting', 'Visiting HQ'),
   };
-  const latest = useRef({ done }); latest.current = { done };
+  const latest = useRef({ opening, done }); latest.current = { opening, done };
   const picture = user?.avatarImageUrl && user?.address ? buildAvatarUrl(user.address, user.avatarImageUrl) : undefined, spelled = JSON.stringify(words);
   useEffect(() => {
     const box = place.current;
@@ -62,8 +62,8 @@ export function Arrival({ loaded, leave, done }: { loaded: number; leave: () => 
     now.heard = what => {
       if (what === 'drawn') { now.drawn = true; box.dataset.drawn = ''; }
       // The room is yours as soon as the way in starts to open.
-      if (what === 'opening') box.dataset.open = '';
-      if (what === 'open') { now.stop(); if (trip === now) trip = null; latest.current.done?.(); }
+      if (what === 'opening') { box.dataset.open = ''; latest.current.opening?.(); }
+      if (what === 'open') { now.stop(); if (trip === now) trip = null; latest.current.opening?.(); latest.current.done?.(); }
     };
     const fit = () => now.tell({ size: [box.clientWidth, box.clientHeight, Math.min(devicePixelRatio || 1, 2)] }), watch = new ResizeObserver(fit); watch.observe(box); fit();
     if (now.way === 'pass') void fetched(skyline).then(async image => { if (image) { const sky = await createImageBitmap(image); now.tell({ sky }, [sky]); } });
