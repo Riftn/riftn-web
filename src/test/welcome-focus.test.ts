@@ -1,6 +1,7 @@
 import { fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { isPhoneWelcome, isWelcomeFocused, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, supportsPhoneWelcome, isWelcomeFocused, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { defaultTheme, DEFAULT_THEME_KEY } from '@/lib/default-theme';
 import { HomeFeed } from '@/lib/home-feed-code';
 import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
 import { VideosFeed, firstFeedTab } from '@/lib/feed-tabs-code';
@@ -51,6 +52,22 @@ it('waits through unrelated taps and handles a phone dismissal before or after m
   }
   watchPhoneWelcome(resume)();
   expect(resume).toHaveBeenCalledTimes(2);
+});
+
+it('uses the deferred phone feed for both defaults and leaves other layouts alone', () => {
+  const saved = localStorage.getItem(DEFAULT_THEME_KEY);
+  try {
+    localStorage.removeItem(DEFAULT_THEME_KEY);
+    expect(supportsPhoneWelcome(defaultTheme())).toBe(true);
+    localStorage.setItem(DEFAULT_THEME_KEY, 'system');
+    expect(supportsPhoneWelcome(defaultTheme())).toBe(true);
+  } finally {
+    if (saved === null) localStorage.removeItem(DEFAULT_THEME_KEY);
+    else localStorage.setItem(DEFAULT_THEME_KEY, saved);
+  }
+  for (const theme of ['immersive', 'scroller', 'war', 'glass']) {
+    expect(supportsPhoneWelcome(theme)).toBe(false);
+  }
 });
 
 it('loads the phone shell first only when the welcome card is present', async () => {
