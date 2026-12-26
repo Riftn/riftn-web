@@ -20,7 +20,7 @@ import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { toast } from 'sonner';
 import { isDhb } from '@/components/app/DhbAmount';
-import { IslandAction, PageBody, PageIsland, PageTabs, PILL_ACTION_CLASS, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageIsland, PageRowsLoading, PageTabs, PILL_ACTION_CLASS, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { NotificationSearchLine, notificationMatches, type MeltFrom } from '@/components/app/notifications/NotificationSearchLine';
 import SearchIcon from '@/components/ui/cut-icons/search';
 import { useDrawerPullClose } from '@/hooks/use-drawer-pull-close';
@@ -2326,7 +2326,7 @@ export function FilteredNotificationsSection() {
       </button>
       {open && (
         isLoading ? (
-          <div className="flex justify-center p-4"><Loader2 className="h-4 w-4 animate-spin text-zinc-500" /></div>
+          <PageRowsLoading rows={3} className="px-4 pb-4" />
         ) : rows.length === 0 ? (
           <p className="px-4 pb-4 text-sm text-zinc-500">{t('notificationFilters.filteredEmpty')}</p>
         ) : (

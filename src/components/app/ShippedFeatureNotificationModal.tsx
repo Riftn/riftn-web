@@ -10,42 +10,43 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, ArrowUpRight } from "lucide-react";
-import X from "@/components/ui/cut-icons/close";
-
+import { ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useUnnotifiedShippedFeatures, useMarkShippedNotified, CATEGORY_LABELS } from '@/hooks/use-feature-requests';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { useUnnotifiedShippedFeatures, useMarkShippedNotified } from '@/hooks/use-feature-requests';
 import { getShippedFeatureDestination } from '@/lib/feature-shipped-destination';
 import { SHIPPED_POINTS } from '@/lib/top-builders';
-
 import { formatCount } from '@/lib/format-count';
+import { useAnyOverlayOpen } from '@/lib/overlay-open';
+
 export function ShippedFeatureNotificationModal() {
   const { t: _copy } = _useCopy();
   const { isAuthenticated, walletAddress, requiresUsername } = useAuth();
   const navigate = useNavigate();
   const { data: shippedItems } = useUnnotifiedShippedFeatures();
   const markNotified = useMarkShippedNotified();
+  const otherOpen = useAnyOverlayOpen();
+  // Held from the moment it opens, so the list stays while it slides away.
+  const [shown, setShown] = useState<typeof shippedItems>();
   const [show, setShow] = useState(false);
 
-  const hasItems = !!shippedItems && shippedItems.length > 0;
+  const fresh = !!shippedItems?.some((f) => !shown?.some((seen) => seen.id === f.id));
+  const ready = fresh && isAuthenticated && !!walletAddress && !requiresUsername && !otherOpen;
 
   useEffect(() => {
-    if (!isAuthenticated || !walletAddress || requiresUsername || !hasItems) {
-      setShow(false);
-      return;
-    }
+    if (show || !ready) return;
     // Small delay so the login flow (and the mandatory username modal, if any) settles first.
-    const timer = setTimeout(() => setShow(true), 2500);
+    const timer = setTimeout(() => { setShown(shippedItems); setShow(true); }, 2500);
     return () => clearTimeout(timer);
-  }, [isAuthenticated, walletAddress, requiresUsername, hasItems]);
+  }, [show, ready, shippedItems]);
 
-  if (!show || !shippedItems || shippedItems.length === 0) return null;
+  if (!shown?.length) return null;
 
   const handleDismiss = () => {
     setShow(false);
-    markNotified.mutate(shippedItems.map((f) => f.id));
+    markNotified.mutate(shown.map((f) => f.id));
   };
 
   const handleViewShipped = (destination: string) => {
@@ -53,93 +54,34 @@ export function ShippedFeatureNotificationModal() {
     navigate(destination);
   };
 
-  const isPlural = shippedItems.length > 1;
-  const totalPoints = shippedItems.length * SHIPPED_POINTS;
+  const isPlural = shown.length > 1;
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-        onClick={handleDismiss}
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="flex items-start justify-between px-5 pt-5">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5 text-white/80" />
-            </div>
+    <Dialog open={show && isAuthenticated} onOpenChange={(open) => { if (!open) handleDismiss(); }}>
+      <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
+        <DialogTitle className="mt-4 pr-8 text-lg font-bold leading-snug text-white sm:mt-0">{_copy("copy.8f3dc69e83c4", { defaultValue: "Your feedback shipped!" })}</DialogTitle>
+        <p className="mt-1 text-sm leading-relaxed text-zinc-400">{isPlural ? _copy("copy.905392fbed15", { defaultValue: "Thanks for helping make Riftn better. {{value1}} things you asked for are now live:", value1: shown.length }) : _copy("copy.2971f9103f78", { defaultValue: "Thanks for helping make Riftn better. Something you asked for is now live:" })}</p>
+
+        <div className="mt-2 max-h-64 divide-y divide-white/10 overflow-y-auto">
+          {shown.map((item) => (
             <button
               type="button"
-              aria-label={_copy("copy.bdd4f5015e96", { defaultValue: "Close shipped request notification" })}
-              onClick={handleDismiss}
-              className="text-zinc-500 hover:text-white transition-colors p-1"
+              key={item.id}
+              onClick={() => handleViewShipped(getShippedFeatureDestination(item))}
+              className="group flex min-h-11 w-full items-center gap-3 py-2.5 text-left"
             >
-              <X className="w-5 h-5" />
+              <span className="min-w-0 flex-1 text-sm font-medium leading-snug text-white">{item.title}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 transition-colors group-hover:text-white" aria-hidden="true" />
             </button>
-          </div>
+          ))}
+        </div>
 
-          <div className="px-5 pt-3 pb-5">
-            <h2 className="text-white font-bold text-lg mb-1.5">{_copy("copy.8f3dc69e83c4", { defaultValue: "Your feedback shipped!" })}</h2>
-            <p className="text-zinc-400 text-sm leading-relaxed mb-4">{isPlural ? _copy("copy.905392fbed15", { defaultValue: "Thanks for helping make Riftn better. {{value1}} things you asked for are now live:", value1: shippedItems.length }) : _copy("copy.2971f9103f78", { defaultValue: "Thanks for helping make Riftn better. Something you asked for is now live:" })}</p>
+        <p className="mt-3 text-sm font-semibold text-white">{_copy("copy.f0c8bb34335b", { defaultValue: "You earned +{{value1}} points", value1: formatCount(shown.length * SHIPPED_POINTS) })}</p>
 
-            <div className="mb-4 flex items-center gap-3 rounded-xl border border-white/[0.12] bg-white/[0.06] px-3.5 py-3">
-              <span className="text-2xl font-bold tabular-nums text-white">+{formatCount(totalPoints)}</span>
-              <div className="min-w-0">
-                <p className="text-white text-sm font-semibold leading-tight">{_copy("copy.f0c8bb34335b", { defaultValue: "You earned +{{value1}} points", value1: totalPoints })}</p>
-                <p className="text-zinc-400 text-xs leading-snug mt-0.5">{_copy("copy.0fbe06b679a8", { defaultValue: "{{value1}} points for each shipped request, added to your Top builders score.", value1: SHIPPED_POINTS })}</p>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2 mb-5 max-h-48 overflow-y-auto">
-              {shippedItems.map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  onClick={() => handleViewShipped(getShippedFeatureDestination(item))}
-                  className="group flex w-full items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                >
-                  <span className="text-white text-sm font-medium leading-snug flex-1 min-w-0">{item.title}</span>
-                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg whitespace-nowrap shrink-0 bg-white/10 text-white/60">
-                    {CATEGORY_LABELS[item.category]}
-                  </span>
-                  <span className="text-[11px] font-semibold tabular-nums whitespace-nowrap shrink-0 text-white">
-                    {_copy("copy.7f78bdc0762d", { defaultValue: "+{{value1}} pts", value1: SHIPPED_POINTS })}
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-500 transition-colors group-hover:text-white" aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleViewShipped(
-                  isPlural
-                    ? '/build?tab=shipped'
-                    : getShippedFeatureDestination(shippedItems[0])
-                )}
-                className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-black hover:bg-zinc-200 transition-all"
-              >
-                {isPlural ? _copy("copy.20d4214b9d4b", { defaultValue: "View shipped requests" }) : _copy("copy.da4c7c208cf4", { defaultValue: "Check it out" })}
-              </button>
-              <button
-                type="button"
-                onClick={handleDismiss}
-                className="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:text-white transition-colors"
-              >{_copy("copy.1aa7b1c1d5fb", { defaultValue: "Thanks!" })}</button>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+        <KitButton variant="primary" className="mt-4 w-full" onClick={() => handleViewShipped(isPlural ? '/build?tab=shipped' : getShippedFeatureDestination(shown[0]))}>
+          {isPlural ? _copy("copy.20d4214b9d4b", { defaultValue: "View shipped requests" }) : _copy("copy.da4c7c208cf4", { defaultValue: "Check it out" })}
+        </KitButton>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { memo, useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { growingPage } from '@/lib/growing-page';
@@ -6,7 +7,6 @@ import { personMenu } from '@/lib/item-menu';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import Search from '@/components/ui/cut-icons/search';
 import X from '@/components/ui/cut-icons/close';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
@@ -1366,9 +1366,7 @@ export function FollowersListDrawer({
           );
         })}
         {isLoadingMore && (
-          <div className="flex items-center justify-center py-4">
-            <Loader2 className="h-5 w-5 animate-spin text-zinc-500" />
-          </div>
+          <PageRowsLoading rows={2} round className="px-4 py-3" />
         )}
         {!inListView && hasMore && <div ref={sentinelRef} className="h-1" />}
       </div>

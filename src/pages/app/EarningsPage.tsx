@@ -760,7 +760,7 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
         {source || query ? <p className="text-[12px] text-zinc-400">{t('earnings.txCount', { defaultValue: '{{n}} payments', n: formatCount(total) })}</p> : null}
       </div>
       {list.isLoading ? (
-        <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+        <PageRowsLoading className="px-4 py-4" />
       ) : list.isLoadingError ? (
         <div className="px-4 pb-4"><KitButton variant="quiet" onClick={() => void list.refetch()}>{t('common.retry', 'Retry')}</KitButton></div>
       ) : items.length ? (

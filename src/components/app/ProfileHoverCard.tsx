@@ -11,7 +11,6 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from "lucide-react";
 import UserPlus from "@/components/ui/cut-icons/add-account";
 
 import { CheckCircle } from 'lucide-react';
@@ -229,8 +228,14 @@ function HoveredProfileCard({
       >
         <OnPageChange run={leave} />
         {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 animate-spin text-white/60" />
+          <div aria-hidden className="p-4">
+            <div className="mb-3 flex items-start justify-between">
+              <div className="theme-skeleton h-14 w-14 rounded-full" />
+              <div className="theme-skeleton h-8 w-20 rounded-lg" />
+            </div>
+            <div className="theme-skeleton h-3.5 w-32 rounded" />
+            <div className="theme-skeleton mt-2 h-2.5 w-20 rounded" />
+            <div className="theme-skeleton mt-4 h-2.5 w-full rounded" />
           </div>
         ) : profile ? (
           <div className="p-4">

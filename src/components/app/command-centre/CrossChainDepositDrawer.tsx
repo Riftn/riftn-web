@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -306,7 +307,8 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                   if (step === 'deposit') { setStep('amount'); if (pollRef.current) clearInterval(pollRef.current); }
                   if (step === 'error') setStep('chains');
                 }}
-                className="text-white/60 hover:text-white transition-colors"
+                aria-label={t('common.back')}
+                className="-m-2 p-2 text-white/70 hover:text-white transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -320,7 +322,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                 {step === 'error' && t('commandCentre.depositFailed')}
               </h3>
               {step === 'chains' && (
-                <p className="text-xs text-white/40">{t('commandCentre.sendCryptoToReceive', { dest: destLabel })}</p>
+                <p className="text-xs text-white/70">{t('commandCentre.youllReceive')} <span className="text-white">{destLabel}</span></p>
               )}
             </div>
           </div>
@@ -329,7 +331,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
           {step === 'chains' && (
             <div className="space-y-2">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-white/60 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={assetQuery}
                   onChange={(e) => setAssetQuery(e.target.value)}
@@ -347,16 +349,14 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                     <TokenIcon iconKey={token.iconKey} />
                     <div className="text-left flex-1 min-w-0">
                       <span className="text-sm font-medium text-white">{token.symbol}</span>
-                      <p className="text-xs text-white/40 truncate">{chain.name}</p>
+                      <p className="text-xs text-white/70 truncate">{chain.name}</p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-white/20 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-white/50 shrink-0" />
                   </button>
                 ))}
-                {assetRows.length === 0 && (
-                  <p className="text-xs text-white/40 text-center py-6">
-                    {chainsLoading ? t('common.loading') : t('explorePage.noResults')}
-                  </p>
-                )}
+                {assetRows.length === 0 && (chainsLoading
+                  ? <PageRowsLoading round label={t('common.loading')} className="px-2 py-2" />
+                  : <p className="text-sm text-white/70 text-center py-6">{t('explorePage.noResults')}</p>)}
               </div>
             </div>
           )}
@@ -364,18 +364,18 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
           {/* Step: Amount Input */}
           {step === 'amount' && selectedToken && selectedChain && (
             <>
-              <div className="flex items-center gap-2 text-xs text-white/50">
+              <div className="flex items-center gap-2 text-xs text-white/70">
                 <TokenIcon iconKey={selectedToken.iconKey} size="w-5 h-5" />
                 <span>{t('commandCentre.tokenOnChainTo', { symbol: selectedToken.symbol, chain: selectedChain.name, dest: destLabel })}</span>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm text-white/50">{t('commandCentre.tokenAmount', { symbol: selectedToken.symbol })}</label>
+                <label className="text-sm text-white/70">{t('commandCentre.tokenAmount', { symbol: selectedToken.symbol })}</label>
                 <Input
                   type="number"
                   min="0"
                   step="any"
-                  placeholder={`e.g. ${selectedToken.symbol === 'USDC' || selectedToken.symbol === 'USDT' ? '50' : '0.01'}`}
+                  placeholder={selectedToken.symbol === 'USDC' || selectedToken.symbol === 'USDT' ? '50' : '0.01'}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   className="bg-white/[0.06] border-white/10 text-white backdrop-blur-sm text-lg tabular-nums"
@@ -386,7 +386,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                   for a non-EVM chain we hold no address of theirs to use. */}
               {manualRefundNeeded && (
                 <div className="space-y-1.5">
-                  <label className="text-sm text-white/50">
+                  <label className="text-sm text-white/70">
                     {t('commandCentre.refundAddress', { chain: selectedChain.name })}
                   </label>
                   <Input
@@ -394,26 +394,26 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                     onChange={(e) => setManualRefund(e.target.value)}
                     className="bg-white/[0.06] border-white/10 text-white backdrop-blur-sm font-mono text-sm"
                   />
-                  <p className="text-[11px] text-white/30">
+                  <p className="text-xs text-white/70">
                     {t('commandCentre.refundAddressHint', { symbol: selectedToken.symbol })}
                   </p>
                 </div>
               )}
 
               {/* Quote display */}
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 space-y-2">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-white/50">{t('commandCentre.estimatedReceived', { symbol: destSymbol })}</span>
+                  <span className="text-white/70">{t('commandCentre.estimatedReceived', { symbol: destSymbol })}</span>
                   {quoteLoading ? (
-                    <Loader2 className="w-3.5 h-3.5 text-white/40 animate-spin" />
+                    <span aria-hidden className="theme-skeleton h-3.5 w-20 rounded" />
                   ) : estimatedOut ? (
                     <span className="text-white tabular-nums">{estimatedOut} {destSymbol}</span>
                   ) : (
-                    <span className="text-white/30">—</span>
+                    <span className="text-white/60">—</span>
                   )}
                 </div>
                 {quoteError && (
-                  <p className="text-xs text-amber-400/80 flex items-center gap-1">
+                  <p className="text-xs text-amber-400 flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3" /> {quoteError}
                   </p>
                 )}
@@ -434,11 +434,11 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
           {/* Step: Deposit Address */}
           {step === 'deposit' && quote && selectedToken && selectedChain && (
             <>
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4 space-y-3">
-                <p className="text-xs text-white/50 text-center">
+              <div className="space-y-3">
+                <p className="text-sm text-white text-center">
                   {t('commandCentre.sendExactlyTo', { amount, symbol: selectedToken.symbol, chain: selectedChain.name })}
                 </p>
-                <div className="bg-white/[0.06] rounded-lg p-3 break-all font-mono text-xs text-white/80 text-center">
+                <div className="bg-white/[0.06] rounded-lg p-3 break-all font-mono text-xs text-white text-center">
                   {depositAddress}
                 </div>
                 {walletChainId && walletAddress && (
@@ -462,23 +462,23 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                 </Button>
               </div>
 
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 space-y-2">
+              <div className="space-y-2 border-t border-white/10 pt-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-white/50">{t('commandCentre.status')}</span>
+                  <span className="text-white/70">{t('commandCentre.status')}</span>
                   <span className="flex items-center gap-1.5">
-                    {statusPolling && <Loader2 className="w-3 h-3 text-white/40 animate-spin" />}
-                    <span className="text-white/70">
+                    {statusPolling && <Loader2 className="w-3 h-3 text-white/70 animate-spin" />}
+                    <span className="text-white">
                       {depositStatus?.status === 'PROCESSING' ? t('commandCentre.processingDeposit') : t('commandCentre.waitingForDeposit')}
                     </span>
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-white/50">{t('commandCentre.youllReceive')}</span>
+                  <span className="text-white/70">{t('commandCentre.youllReceive')}</span>
                   <span className="text-white tabular-nums">{estimatedOut} {destSymbol}</span>
                 </div>
               </div>
 
-              <p className="text-[10px] text-white/30 text-center">
+              <p className="text-xs text-white/80 text-center">
                 {t('commandCentre.depositExpireNote')}
               </p>
             </>
@@ -490,8 +490,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
               <div className="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
                 <Check className="w-6 h-6 text-emerald-400" />
               </div>
-              <p className="text-sm text-white font-medium">{t('commandCentre.tokenReceived', { symbol: destSymbol })}</p>
-              <p className="text-xs text-white/40">
+              <p className="text-sm text-white">
                 {t('commandCentre.depositedToWallet', { amount: estimatedOut, symbol: destSymbol })}
               </p>
               {destTxHash && (
@@ -514,8 +513,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
               <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6 text-red-400" />
               </div>
-              <p className="text-sm text-white font-medium">{t('commandCentre.depositFailed')}</p>
-              <p className="text-xs text-white/40 text-center max-w-[260px]">{errorMsg}</p>
+              <p className="text-sm text-white text-center max-w-[260px]">{errorMsg}</p>
               <Button variant="glass" className="w-full rounded-xl mt-2" onClick={() => setStep('chains')}>
                 {t('commandCentre.tryAgain')}
               </Button>

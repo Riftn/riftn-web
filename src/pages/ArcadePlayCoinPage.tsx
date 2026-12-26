@@ -13,6 +13,7 @@
  * Look: a dark cabinet lit in the coin's own colours (from its generated
  * picture), the same in every theme, like every Arcade game.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -451,7 +452,7 @@ export default function ArcadePlayCoinPage() {
         </div>
 
         {isLoading ? (
-          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+          <GameLoading />
         ) : !data || error ? (
           <div data-keep-dark className="rounded-2xl bg-zinc-900 px-4 py-12 text-center">
             <p className="text-sm font-semibold text-white">{t('games.playcoins.notFound', { defaultValue: 'No PlayCoin called {{symbol}}', symbol })}</p>

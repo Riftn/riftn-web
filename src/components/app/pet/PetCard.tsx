@@ -57,9 +57,7 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
       className={cn('relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-4', className)}
     >
       <div className="relative flex items-center gap-4">
-        <div className="flex h-24 w-24 flex-none items-end justify-center rounded-xl border border-white/10 bg-white/[0.04]">
-          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={88} title={pet.name} />
-        </div>
+        <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={104} alive title={pet.name} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="truncate text-base font-semibold text-white">{pet.name}</span>

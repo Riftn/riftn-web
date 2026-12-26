@@ -1,3 +1,4 @@
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
@@ -23,7 +24,7 @@ import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { toast } from 'sonner';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
-import { Loader2, Ticket } from "lucide-react";
+import { Ticket } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
@@ -279,9 +280,10 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
       {/* Infinite scroll loader for collage */}
       <div ref={loaderRef} className="py-4 flex justify-center">
         {isFetchingNextPage && (
-          <div className="flex items-center gap-2 text-zinc-400">
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="text-sm">{t('common.loadingMore')}</span>
+          <div className="w-full" role="status" aria-label={t('common.loadingMore')}>
+            <div aria-hidden className="grid gap-0.5 sm:gap-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+              {Array.from({ length: cols }, (_, i) => <div key={i} className="theme-skeleton aspect-square rounded-xl" />)}
+            </div>
           </div>
         )}
         {!hasNextPage && posts.length > 0 && (
@@ -410,9 +412,8 @@ function EndlessScrollView({
       {fullyMounted && (
         <div ref={loaderRef} className="py-4 flex justify-center">
           {isFetchingNextPage && (
-            <div className="flex items-center gap-2 text-zinc-400">
-              <Loader2 className="w-5 h-5 animate-spin" />
-              <span className="text-sm">{t('common.loadingMore')}</span>
+            <div className="w-full" role="status" aria-label={t('common.loadingMore')}>
+              <FeedCardSkeletonList count={2} />
             </div>
           )}
           {!hasNextPage && posts.length > 0 && (

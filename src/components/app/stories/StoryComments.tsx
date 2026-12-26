@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Trash2 } from 'lucide-react';
@@ -136,7 +137,7 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
       </div>
       <div className="max-h-[min(22cqh,200px)] overflow-y-auto overscroll-contain">
         {rows === null ? (
-          <div className="py-6 grid place-items-center"><Loader2 className="w-5 h-5 animate-spin opacity-70" /></div>
+          <PageRowsLoading rows={3} round className="py-3" />
         ) : rows.length === 0 ? (
           <p className="py-4 text-[14px] opacity-70">{t('stories.noCommentsYet', { defaultValue: 'No comments yet.' })}</p>
         ) : (

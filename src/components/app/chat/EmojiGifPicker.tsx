@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Smile, Loader2 } from "lucide-react";
+import { Smile } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 
 import { cn } from '@/lib/utils';
@@ -229,8 +229,8 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
             {/* GIF grid */}
             <div className="p-2 pt-0 max-h-64 overflow-y-auto">
               {loadingGifs ? (
-                <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
+                <div aria-hidden className="grid grid-cols-2 gap-2">
+                  {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="theme-skeleton aspect-video rounded-lg" />)}
                 </div>
               ) : gifs.length === 0 ? (
                 <AppState icon="search" title={t('emojiPicker.noGifs')} kind="search-empty" size="compact" />

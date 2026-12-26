@@ -26,13 +26,12 @@ const STAGES = ['egg', 'baby', 'kid', 'teen', 'grown', 'legend'] as const;
 
 /**
  * By a name the pet matches the tier badge beside it (BadgeIcon): the badge's
- * height comes from name-badge-layout and it rests on the name's baseline. In the
- * `fit` crop the pet's head-to-feet fills 90 of the box's 94 units and the
- * last 4 are its shadow, so the box is 94/90 of the badge's height and drops
- * by that shadow strip to put the feet on the baseline.
+ * height comes from name-badge-layout and it rests on the name's baseline. Its
+ * feet are on the bottom edge of its box. Many pets are wider than they are
+ * tall, so the box is a little over the badge's height to look as big.
  */
-const NAME_PET_BOX = nameBadgeHeight(94 / 90);
-const NAME_PET_STYLE = { width: NAME_PET_BOX, height: NAME_PET_BOX, top: `calc(${4 / 94} * ${NAME_PET_BOX})` };
+const NAME_PET_BOX = nameBadgeHeight(1.12);
+const NAME_PET_STYLE = { width: NAME_PET_BOX, height: NAME_PET_BOX };
 
 export function useChatPet(address: string | null | undefined) {
   const auth = useContext(AuthContext);
@@ -117,7 +116,7 @@ export function ChatPetBadge({
           )}
           style={fit ? NAME_PET_STYLE : { width: size + 4, height: size + 4 }}
         >
-          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={fit ? '100%' : size + 2} chomp={chomp} fit={fit} />
+          <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={fit ? '100%' : size + 2} chomp={chomp} fit={fit} />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -128,9 +127,7 @@ export function ChatPetBadge({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 flex-none items-end justify-center rounded-lg border border-white/10 bg-white/[0.04]">
-            <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={52} chomp={chomp} title={pet.name} />
-          </div>
+          <PetSprite look={pet.look} color={pet.color} stage={pet.stage} mood={pet.mood} size={64} chomp={chomp} alive title={pet.name} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-white">{pet.name}</p>
             <p className="mt-0.5 text-xs text-white/70">

@@ -85,7 +85,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
             <Settings className="w-5 h-5" />{_copy("copy.1a428649f489", { defaultValue: "Room settings" })}</DialogTitle>
-          <DialogDescription className="text-zinc-400">{_copy("copy.95ba8630cdbe", { defaultValue: "Manage room details and moderators" })}</DialogDescription>
+          <DialogDescription className="sr-only">{_copy("copy.95ba8630cdbe", { defaultValue: "Manage room details and moderators" })}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-5 mt-2">

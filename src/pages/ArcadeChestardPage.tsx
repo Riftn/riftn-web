@@ -16,11 +16,12 @@
  * public/sounds/chestard (the app ships the same files); the speaker button
  * mutes them.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Loader2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { ArcadeShareMenu } from '@/components/app/arcade/ArcadeShareMenu';
@@ -574,7 +575,7 @@ export default function ArcadeChestardPage() {
         </div>
 
         {isLoading && wallet ? (
-          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+          <GameLoading board="h-[520px]" />
         ) : (
           <ChestardGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} snapshotRef={snapshotRef} />
         )}

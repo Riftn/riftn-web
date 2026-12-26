@@ -24,6 +24,7 @@ import X from "@/components/ui/cut-icons/close";
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
+import { onAccent } from '@/lib/scroller-colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMiniAppHost, type PaymentResult } from '@/lib/miniapp/host-bridge';
 import { payDhb } from '@/lib/dhb-payment';
@@ -217,6 +218,9 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
     addApp: slug ? addAppFlow : undefined,
   });
 
+  // The app picks this colour, so its name takes whichever ink reads on it.
+  const splashInk = onAccent(app.splashBackground);
+
   return (
     <div className="fixed inset-0 z-[100] flex justify-center bg-black">
       <div className="flex h-full w-full max-w-[480px] flex-col md:border-x md:border-white/10">
@@ -269,9 +273,9 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
               {app.iconUrl ? (
                 <img src={app.iconUrl} alt="" className="h-20 w-20 rounded-2xl object-cover" />
               ) : (
-                <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+                <Loader2 className="h-6 w-6 animate-spin" style={{ color: splashInk }} />
               )}
-              <p className="text-sm font-medium text-white/90">{app.name}</p>
+              <p className="text-sm font-medium" style={{ color: splashInk }}>{app.name}</p>
             </div>
           ) : null}
         </div>
@@ -426,8 +430,13 @@ export default function MiniAppPage() {
 
   if (listing === undefined) {
     return (
-      <div data-theme-page-surface className="relative z-[1] flex min-h-screen items-center justify-center bg-background text-foreground">
-        <Loader2 className="h-6 w-6 animate-spin text-zinc-500" />
+      <div aria-hidden data-page-loading data-keep-dark className="fixed inset-0 z-[100] flex justify-center bg-black">
+        <div className="flex h-full w-full max-w-[480px] flex-col md:border-x md:border-white/10">
+          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-white/10 bg-zinc-950 pl-12 pr-2">
+            <div className="h-6 w-6 rounded-md bg-white/10" />
+            <div className="h-3 w-28 rounded bg-white/10" />
+          </div>
+        </div>
       </div>
     );
   }

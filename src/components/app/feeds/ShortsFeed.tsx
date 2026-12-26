@@ -30,7 +30,6 @@ import { toast } from 'sonner';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
 import { usePersistedFeedFilter } from '@/hooks/use-persisted-feed-filter';
-import { Loader2 } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import Play from "@/components/ui/cut-icons/play";
@@ -218,9 +217,8 @@ function CategoryFilterSection({
     return (
       <div className="flex flex-col gap-2">
         <span className="text-xs text-zinc-500">{t('filters.category')}</span>
-        <div className="flex items-center justify-center py-3">
-          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-          <span className="text-xs text-zinc-500 ml-2">{_copy("copy.d3cf16ece088", { defaultValue: "Loading categories..." })}</span>
+        <div aria-hidden className="flex gap-1.5 overflow-hidden py-1">
+          {[44, 72, 60, 84, 66, 76].map((width) => <div key={width} className="theme-skeleton h-7 shrink-0 rounded-lg" style={{ width }} />)}
         </div>
       </div>
     );
@@ -780,9 +778,10 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
             {/* Infinite scroll loader */}
             <div ref={loaderRef} className="flex justify-center py-6">
               {isFetchingNextPage && (
-                <div className="flex items-center gap-2 text-zinc-400">
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  <span className="text-sm">{t('common.loadingMore')}</span>
+                <div className="w-full" role="status" aria-label={t('common.loadingMore')}>
+                  <div aria-hidden className={cn('grid gap-2 sm:gap-3', wide ? undefined : gridCols === 3 ? 'grid-cols-3' : 'grid-cols-2')} style={wide ? { gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))` } : undefined}>
+                    {Array.from({ length: gridCols }, (_, i) => <div key={i} className="theme-skeleton aspect-[9/16] rounded-xl" />)}
+                  </div>
                 </div>
               )}
               {!hasNextPage && shorts.length > 0 && (

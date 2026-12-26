@@ -1,7 +1,7 @@
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Apple, Clock, Hand, Heart, ImagePlus, Loader2, PawPrint, Plane, Smile, type LucideIcon } from "lucide-react";
+import { Apple, Clock, Hand, Heart, ImagePlus, PawPrint, Plane, Smile, type LucideIcon } from "lucide-react";
 import Flag from "@/components/ui/cut-icons/report";
 import Gamepad2 from "@/components/ui/cut-icons/arcade";
 import Lightbulb from "@/components/ui/cut-icons/feature-requests";
@@ -432,8 +432,8 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
             {t('emojiPicker.noEmoji')}
           </div>
         ) : !data ? (
-          <div className="flex h-full items-center justify-center">
-            <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
+          <div aria-hidden className="grid grid-cols-8 gap-2 p-2.5">
+            {Array.from({ length: 40 }, (_, i) => <div key={i} className="theme-skeleton aspect-square rounded-lg" />)}
           </div>
         ) : results ? (
           results.length || customMatches.length ? (

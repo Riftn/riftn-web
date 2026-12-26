@@ -21,6 +21,7 @@
  * Numbers read short (1.2M) by default; the 1.2M / 1,200,000 switch under the
  * balance shows every number in full instead, remembered on this device.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -644,7 +645,7 @@ export default function ArcadeSillyCoinPage() {
         </div>
 
         {isLoading && wallet ? (
-          <div className="flex min-h-screen justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+          <GameLoading board="h-[560px]" />
         ) : (
           <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} />
         )}

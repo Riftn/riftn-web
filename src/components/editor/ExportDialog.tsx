@@ -353,7 +353,7 @@ export function ExportDialog({ open, onOpenChange }: Props) {
       <DialogContent className="border-white/10 bg-black/80 text-white backdrop-blur-[24px] sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("editor.export.title")}</DialogTitle>
-          <DialogDescription className="text-white/60">
+          <DialogDescription className={format === "notes" || gif ? "text-white/60" : "sr-only"}>
             {format === "notes" ? t("editor.export.notesTextHint", { defaultValue: "Page names and presenter notes as a text file." }) : gif ? t("editor.export.gifHint") : still ? t("editor.export.stillDescription") : t("editor.export.videoDescription")}
           </DialogDescription>
         </DialogHeader>

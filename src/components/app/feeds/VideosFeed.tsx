@@ -1,3 +1,4 @@
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
@@ -27,7 +28,6 @@ import { useTranslation as useI18n } from 'react-i18next';
 import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { Loader2 } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import Play from "@/components/ui/cut-icons/play";
@@ -397,9 +397,8 @@ function CategoryFilterSection({
     return (
       <div className="flex flex-col gap-2">
         <span className="text-xs text-zinc-500">{t('filters.category')}</span>
-        <div className="flex items-center justify-center py-3">
-          <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-          <span className="text-xs text-zinc-500 ml-2">{_copy("copy.d3cf16ece088", { defaultValue: "Loading categories..." })}</span>
+        <div aria-hidden className="flex gap-1.5 overflow-hidden py-1">
+          {[44, 72, 60, 84, 66, 76].map((width) => <div key={width} className="theme-skeleton h-7 shrink-0 rounded-lg" style={{ width }} />)}
         </div>
       </div>
     );
@@ -890,9 +889,10 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
           </Suspense>
           <div ref={loaderRef} className="py-4 flex justify-center">
             {isFetchingNextPage && (
-              <div className="flex items-center gap-2 text-zinc-400">
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span className="text-sm">{t('common.loadingMore')}</span>
+              <div className="w-full" role="status" aria-label={t('common.loadingMore')}>
+                <div aria-hidden className="grid grid-cols-3 gap-0.5">
+                  {[0, 1, 2].map((i) => <div key={i} className="theme-skeleton aspect-square" />)}
+                </div>
               </div>
             )}
           </div>
@@ -957,9 +957,8 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
           {/* Infinite scroll loader */}
           <div ref={loaderRef} className="py-4 flex justify-center">
             {isFetchingNextPage && (
-              <div className="flex items-center gap-2 text-zinc-400">
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span className="text-sm">{t('common.loadingMore')}</span>
+              <div className="w-full" role="status" aria-label={t('common.loadingMore')}>
+                <FeedCardSkeletonList count={isCollapsed ? 3 : 2} />
               </div>
             )}
             {!hasNextPage && videos.length > 0 && (

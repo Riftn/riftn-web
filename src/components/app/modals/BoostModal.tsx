@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -210,9 +211,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
         </DrawerHeader>
 
         {isLoading ? (
-          <div className="flex justify-center py-10">
-            <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
-          </div>
+          <PageRowsLoading rows={4} className="py-3" />
         ) : isError ? (
           // A failed request is not the same as no badge. Telling a Megalodon to
           // go and stake because the API blipped is worse than saying nothing.

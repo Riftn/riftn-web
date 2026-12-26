@@ -8,6 +8,7 @@
  * The server keeps the rules (riftn-backend src/games/chess.service.ts) and
  * sends the legal moves for whoever is on move, so this page only draws.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -202,7 +203,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   if (error) {
     return <p className="py-16 text-center text-sm text-zinc-400">{t('games.chess.notFound', { defaultValue: 'This game could not be found.' })}</p>;
   }
-  if (!game) return <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>;
+  if (!game) return <GameLoading board="aspect-square" side />;
 
   const flipped = game.you === 'b';
   const top = flipped ? game.white : game.black;
