@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getMyStreamPoints } from '@/lib/api/dehub/live-rewards';
-import { feedErrorKey, feedStreamPet, getStreamPet, watchStreamPet, type PetFeeder, type StreamPet } from '@/lib/api/dehub/stream-pet';
+import { feedErrorKey, feedStreamPet, getStreamPet, watchStreamPet, type PetFeeder, type StreamPet, type StreamPetState } from '@/lib/api/dehub/stream-pet';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
@@ -27,6 +27,7 @@ interface Props {
   streamId: string;
   own?: boolean;
   signedIn?: boolean;
+  onSignIn?: () => void;
   className?: string;
   /** The state gallery shows the card already open. */
   initiallyOpen?: boolean;
@@ -34,11 +35,13 @@ interface Props {
 
 const who = (f: PetFeeder) => personName(f);
 
-export default function StreamPetCorner({ streamId, own = false, signedIn = false, className, initiallyOpen = false }: Props) {
+export default function StreamPetCorner({ streamId, own = false, signedIn = false, onSignIn, className, initiallyOpen = false }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const key = ['stream-pet', streamId];
-  const { data: pet } = useQuery({ queryKey: key, queryFn: () => getStreamPet(streamId), staleTime: 60_000, refetchInterval: 5 * 60_000, retry: false });
+  const key = ['stream-pet', streamId, signedIn];
+  const { data } = useQuery({ queryKey: key, queryFn: () => getStreamPet(streamId, signedIn), staleTime: 60_000, refetchInterval: 5 * 60_000, retry: false });
+  const pet = data?.pet ?? null;
+  const free = !!data?.freeSnack;
   const [open, setOpen] = useState(initiallyOpen);
   const [chomp, setChomp] = useState(0);
   const [fedLine, setFedLine] = useState<{ id: number; text: string } | null>(null);
@@ -47,7 +50,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
 
   useEffect(() => {
     const sub = watchStreamPet(streamId, (u) => {
-      qc.setQueryData(key, u.pet);
+      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: u.pet, freeSnack: !!prev?.freeSnack }));
       if (u.fed) {
         setChomp((n) => n + 1);
         window.clearTimeout(lineTimer.current);
@@ -59,7 +62,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
       sub.leave();
       window.clearTimeout(lineTimer.current);
     };
-  }, [streamId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [streamId, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const canFeed = !!pet && pet.feeding.enabled && !own;
   const points = useQuery({
@@ -71,7 +74,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
   const feed = useMutation({
     mutationFn: () => feedStreamPet(streamId),
     onSuccess: (res) => {
-      if (res.pet) qc.setQueryData(key, res.pet);
+      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: res.pet ?? prev?.pet ?? null, freeSnack: false }));
       void qc.invalidateQueries({ queryKey: ['live-points', streamId] });
       toast.success(t('streamPet.fed', { pet: pet?.name ?? '' }));
     },
@@ -80,7 +83,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
 
   if (!pet || toss.gone) return null;
   const balance = points.data?.balance ?? null;
-  const short = balance != null && balance < pet.feeding.cost;
+  const short = !free && balance != null && balance < pet.feeding.cost;
 
   return (
     <div data-no-navigate data-keep-dark data-on-media data-stream-pet-corner onClick={(e) => e.stopPropagation()} className={cn('pointer-events-auto flex flex-col items-end', className)}>
@@ -102,20 +105,28 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
             <>
               <button
                 type="button"
-                disabled={feed.isPending || !signedIn || short}
-                onClick={() => feed.mutate()}
+                disabled={signedIn && (feed.isPending || short)}
+                onClick={() => (signedIn ? feed.mutate() : onSignIn?.())}
                 className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/15 px-3 py-2 text-xs font-semibold transition-colors hover:bg-white/25 disabled:opacity-50"
               >
                 {t('streamPet.feed')}
                 <span className="inline-flex items-center gap-1 tabular-nums text-white/80">
-                  <PointsIcon className="h-3 w-3" />
-                  {formatCount(pet.feeding.cost)}
+                  {free ? (
+                    t('streamPet.free', { defaultValue: 'Free' })
+                  ) : (
+                    <>
+                      <PointsIcon className="h-3 w-3" />
+                      {formatCount(pet.feeding.cost)}
+                    </>
+                  )}
                 </span>
               </button>
               <p className="mt-1.5 text-center text-[10px] text-white/55">
                 {!signedIn
                   ? t('streamPet.signIn')
-                  : balance == null
+                  : free
+                    ? t('streamPet.freeHint', { defaultValue: 'Your first snack on each live is free' })
+                    : balance == null
                     ? t('streamPet.pointsHint')
                     : t('streamPet.balance', { formatted: formatCount(balance) })}
               </p>
@@ -142,11 +153,11 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
             setOpen((v) => !v);
           }}
           className={cn(
-            'flex h-16 w-16 touch-none select-none items-end justify-center rounded-2xl border border-white/15 bg-black/35 backdrop-blur-[24px] backdrop-saturate-[180%] transition-transform duration-200 active:scale-95',
+            'flex h-16 w-16 touch-none select-none items-end justify-center transition-transform duration-200 active:scale-95',
             toss.dragging ? 'cursor-grabbing scale-110' : 'cursor-grab',
           )}
         >
-          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={58} chomp={chomp} />
+          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={64} chomp={chomp} />
         </button>
       </div>
       </div>

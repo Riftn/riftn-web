@@ -70,6 +70,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useStreamerProgress } from '@/hooks/use-streamer-progress';
 import { hlsUrlFor } from '@/lib/live-ingest';
 import { CaptureCardSetup } from '@/components/app/live/CaptureCardSetup';
+import { PetInvite } from '@/components/app/pet/PetInvite';
 import { requestDisplayCapture } from '@/lib/livepeer/display-capture';
 
 // The host's view of the room while streaming from an encoder. Lazy: it is
@@ -1473,7 +1474,12 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
             liveFullScreen ? 'relative overflow-hidden' : 'overflow-y-auto px-1'
           )}
         >
-          {step === 'devices' ? deviceChoices : step === 'setup' ? (
+          {step === 'devices' ? (
+            <div className="space-y-4">
+              {deviceChoices}
+              <PetInvite />
+            </div>
+          ) : step === 'setup' ? (
             <div className="space-y-4 pb-4">
               {/* Where this broadcast lands on the streamer ladder, so the
                   ten-minute / one-viewer rule is in front of the creator
@@ -1492,6 +1498,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   <p className="mt-0.5 text-[11px] text-zinc-500">{t('live.progress.rule')}</p>
                 </div>
               )}
+              <PetInvite />
               <div className="space-y-2">
                 <label className="text-sm text-zinc-400">{t('goLive.howToStream')}</label>
                 <div className="grid grid-cols-2 gap-2">

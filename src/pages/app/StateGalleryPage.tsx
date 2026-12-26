@@ -159,7 +159,7 @@ import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { ChoiceRow } from '@/features/post/components/PostAccessToggles';
 import { CreativeCommons } from 'lucide-react';
 import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from '@/lib/post-license';
-import { useQueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
 import { SendCoinDialog, SendCoinPicker } from '@/components/app/wallet/SendCoin';
 import type { WalletToken } from '@/lib/wallet/tokens';
@@ -1388,6 +1388,7 @@ import { formatCount } from '@/lib/format-count';
 import { PetCard } from '@/components/app/pet/PetCard';
 import { PetSprite } from '@/components/app/pet/PetSprite';
 import StreamPetCorner from '@/components/app/pet/StreamPetCorner';
+import { PetInvite } from '@/components/app/pet/PetInvite';
 import { PetPanel, PetHatch } from '@/components/app/live/studio/PetPanel';
 import { primeChatPets, type StreamPet } from '@/lib/api/dehub/stream-pet';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
@@ -4275,10 +4276,24 @@ function PetByNameGallery() {
   );
 }
 
+/** The question asked while setting up a live: no pet yet, and one that is hidden. */
+function PetInviteGallery({ pet }: { pet: typeof GALLERY_PET | null }) {
+  const [client] = useState(() => {
+    const c = new QueryClient();
+    c.setQueryData(['my-stream-pet'], { pet, feeders: [] });
+    return c;
+  });
+  return (
+    <QueryClientProvider client={client}>
+      <PetInvite />
+    </QueryClientProvider>
+  );
+}
+
 function StreamPetGallery() {
   const queryClient = useQueryClient();
   useState(() => {
-    queryClient.setQueryData(['stream-pet', GALLERY_STREAM_ID], GALLERY_PET);
+    queryClient.setQueryData(['stream-pet', GALLERY_STREAM_ID, true], { pet: GALLERY_PET, freeSnack: true });
     queryClient.setQueryData(['live-points', GALLERY_STREAM_ID], GALLERY_POINTS_BALANCE);
     queryClient.setQueryData(['my-stream-pet'], {
       pet: { ...GALLERY_PET, streamingNow: false },
@@ -4327,6 +4342,8 @@ function StreamPetGallery() {
           <div data-stream-pet-studio className="w-[420px] max-w-full space-y-4">
             <PetPanel />
             <PetHatch onHatched={() => undefined} />
+            <PetInviteGallery pet={null} />
+            <PetInviteGallery pet={{ ...GALLERY_PET, showOnStream: false }} />
           </div>
         </div>
       </AuthContext.Provider>

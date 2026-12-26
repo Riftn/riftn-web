@@ -1,4 +1,5 @@
 """One bounded worker, deployable on an existing host."""
+import hashlib
 import hmac
 import os
 import time
@@ -11,6 +12,14 @@ import clips
 import handler as dubs
 import live_clips
 from handler import handler
+
+# Which files this worker started with, so a release can be checked from outside.
+HERE = os.path.dirname(os.path.abspath(__file__))
+BUILD = hashlib.sha256()
+for name in ("server.py", "handler.py", "clips.py", "live_clips.py"):
+    with open(os.path.join(HERE, name), "rb") as file:
+        BUILD.update(file.read())
+BUILD = BUILD.hexdigest()[:12]
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 # One dub renders at a time. A couple more wait their turn here rather than
@@ -37,27 +46,33 @@ clip_executor = ThreadPoolExecutor(max_workers=1)
 live_clip_slots = {"grab": BoundedSemaphore(8), "render": BoundedSemaphore(6)}
 live_clip_executors = {"grab": ThreadPoolExecutor(max_workers=3), "render": ThreadPoolExecutor(max_workers=2)}
 # Dubs and clips share one CPU allowance, and a dub uses all of it for many
-# minutes: a 30 second clip took nearly three minutes next to one. Someone is
-# watching a clip being cut and nobody is watching a dub, so the dub waits
-# between lines, but never longer than this for one line.
-DUB_WAIT_S = 300
+# minutes: a 60 second clip took nearly five minutes next to one. Someone is
+# watching a clip being cut and nobody is watching a dub, so the dub stops
+# until the clip is done. A run of cutting longer than this no longer holds it.
+DUB_WAIT_S = 600
 cutting = 0
+cutting_since = 0.0
 cutting_changed = Condition()
 
 
 def cut_count(change: int) -> None:
-    global cutting
+    global cutting, cutting_since
     with cutting_changed:
+        if cutting == 0:
+            cutting_since = time.monotonic()
         cutting += change
         cutting_changed.notify_all()
 
 
 def let_clips_finish() -> None:
+    if cutting == 0:
+        return
     with cutting_changed:
-        cutting_changed.wait_for(lambda: cutting == 0, timeout=DUB_WAIT_S)
+        left = cutting_since + DUB_WAIT_S - time.monotonic()
+        cutting_changed.wait_for(lambda: cutting == 0, timeout=max(0.0, left))
 
 
-dubs.before_line = let_clips_finish
+dubs.step_aside = let_clips_finish
 
 
 @app.get("/")
@@ -65,6 +80,7 @@ def health():
     # dubFree lets the caller skip handing over a dub that would only bounce.
     return {
         "service": "video-dubs",
+        "build": BUILD,
         "provider": "chatterbox-multilingual-v3",
         "dubFree": max(0, 1 + DUB_QUEUE - held),
         "clips": True,

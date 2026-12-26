@@ -19,6 +19,7 @@ import { AuthenticationError } from "@/lib/api/dehub";
 import { WatchDock } from '@/components/app/WatchDock';
 import { ImmersiveStandalone } from '@/components/app/navigation/ImmersiveStandalone';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { RoutesHere } from "@/components/app/RoutesHere";
 import { useSwipeBack } from '@/hooks/use-swipe-back';
 import { OptimisticPostsProvider } from "@/hooks/use-optimistic-posts";
 // Direct import (not the modals barrel) so the barrel's other modals stay out
@@ -868,7 +869,7 @@ function OpenApp() {
           {(loc) => (
         <>
         <ImmersiveStandalone pathname={loc.pathname} />
-        <Routes location={loc}>
+        <RoutesHere location={loc}>
           {/* On Home the exact root always wins. Skip creating and ranking
               the other routes on each auth update. Use the transition's
               location so a retained page keeps its own route tree. */}
@@ -1399,7 +1400,7 @@ function OpenApp() {
           </Route>
 
           <Route path="*" element={<Suspense fallback={<PageLoader />}><NotFound /></Suspense>} />
-        </Routes>
+        </RoutesHere>
         </>
           )}
         </SurfaceTransition>

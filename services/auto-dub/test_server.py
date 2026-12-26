@@ -2,6 +2,7 @@
 import os
 import sys
 import threading
+import time
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -39,7 +40,7 @@ class DubLineTests(unittest.TestCase):
         self.assertEqual([job['jobId'] for job in seen], [f'job-{i}' for i in range(places)])
         self.assertTrue(all(job['acceptedAt'] > 0 and job['secret'] == 'secret' for job in seen))
 
-    def test_a_dub_waits_between_lines_while_a_clip_is_cut(self):
+    def test_a_dub_waits_while_a_clip_is_cut(self):
         started, finish, line_read = threading.Event(), threading.Event(), threading.Event()
 
         def cut(job):
@@ -47,7 +48,7 @@ class DubLineTests(unittest.TestCase):
             finish.wait(5)
 
         def read_line():
-            server.dubs.before_line()
+            server.dubs.step_aside()
             line_read.set()
 
         slot = server.live_clip_slots['render']
@@ -64,6 +65,33 @@ class DubLineTests(unittest.TestCase):
             clip.join(5)
             line.join(5)
         self.assertEqual(server.cutting, 0)
+
+    def test_a_stuck_clip_does_not_hold_a_dub_for_good(self):
+        server.cut_count(1)
+        try:
+            with patch.object(server, 'DUB_WAIT_S', 0.05):
+                begun = time.monotonic()
+                for _ in range(20):
+                    server.dubs.step_aside()
+            self.assertLess(time.monotonic() - begun, 1)
+        finally:
+            server.cut_count(-1)
+
+    def test_the_voice_model_makes_room_in_the_middle_of_a_line(self):
+        engine = MagicMock(sr=server.dubs.SR)
+        voice = MagicMock()
+        voice.ChatterboxMultilingualTTS.from_pretrained.return_value = engine
+        with patch.dict(sys.modules, {'chatterbox': MagicMock(), 'chatterbox.mtl_tts': voice}), patch.object(server.dubs, '_tts', None):
+            server.dubs.tts()
+        hook = engine.t3.tfmr.register_forward_pre_hook.call_args.args[0]
+        with patch.object(server.dubs, 'step_aside') as step_aside:
+            step_aside.return_value = None
+            # Anything a pre-hook returns replaces the model's input.
+            self.assertIsNone(hook('module', 'args'))
+        step_aside.assert_called_once()
+
+    def test_health_names_the_files_it_runs(self):
+        self.assertRegex(TestClient(server.app).get('/').json()['build'], r'^[0-9a-f]{12}$')
 
     def test_grabbing_a_live_does_not_hold_up_a_dub(self):
         server.live_clip_slots['grab'].acquire()

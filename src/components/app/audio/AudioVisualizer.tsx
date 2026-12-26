@@ -2,6 +2,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { scratchBy, stopScratch } from '@/lib/vinyl-scratch-sound';
 import { useMediaVolume, useMediaMuted, setVolume, setMediaMuted as setSelfMuted } from '@/lib/video-preferences';
+import { useCardHold } from '@/hooks/use-card-hold';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import * as React from 'react';
 import './audio-studio.css';
@@ -402,6 +403,7 @@ export function AudioVisualizer({
   /** True from hand-over until the element comes back or the engine drops it. */
   const handedOverRef = useRef(false);
   const isPlaying = isPoppedOut ? shared.isPlaying : isPlayingProp;
+  useCardHold(isPlaying && !isPoppedOut);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);

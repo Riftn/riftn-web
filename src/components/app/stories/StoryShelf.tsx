@@ -14,6 +14,7 @@ import { personHandle, personName } from '@/lib/person-name';
 import Refresh from '@/components/ui/cut-icons/refresh';
 import { useBadgeBalance } from '@/hooks/use-badge-balance';
 import { useNameBadgeUrl } from '@/hooks/use-name-badge-url';
+import { useSnugName } from '@/hooks/use-snug-name';
 import { NameBadgeStill } from '@/components/app/NameBadgeStill';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLiveNowItems, faceUrlOf, type LiveNowItem } from '@/components/app/feeds/LiveNowBar';
@@ -689,9 +690,10 @@ function TileIdentity({ address, username, displayName, live }: {
 }) {
   const { account, url } = useTileBadge(address, username, live);
   const label = displayName?.trim() || account.displayName?.trim() || handleOf({ address, username: username || account.username || null });
+  const nameRef = useSnugName(label, url);
   return (
     <span data-st-label>
-      <span data-st-name>{label}</span>
+      <span data-st-name ref={nameRef} dir="auto">{label}</span>
       <NameBadgeStill src={url} />
     </span>
   );
