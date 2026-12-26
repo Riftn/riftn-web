@@ -42,6 +42,7 @@ import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
 import { useScrollFadeMask } from '@/components/app/feeds/useScrollFadeMask';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
+import { IMAGE_TILE_WIDTHS } from '@/lib/page-posts';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import { useServedAds } from '@/hooks/use-ad-serving';
 import { useAuth } from '@/contexts/AuthContext';
@@ -173,7 +174,6 @@ function ContentTypeFilterSection({
 // one at full size while the list moved. Tiles now ask for their own size
 // (a third, or two thirds for the big tile, of the column) and only the first
 // rows load before they are near the screen.
-const TILE_WIDTHS = [192, 256, 360, 480, 736];
 const EAGER_TILES = 9;
 
 /** CSS width of the feed column: the window on a phone, ~600px wider up, nearly the whole window when the feed is Wide. */
@@ -242,7 +242,7 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
             >
               <img
                 src={tileSrc(post.image, isLargeTile, cols, wide)}
-                srcSet={cdnImageSrcSet(post.image, TILE_WIDTHS)}
+                srcSet={cdnImageSrcSet(post.image, IMAGE_TILE_WIDTHS)}
                 sizes={tileSizes(isLargeTile, cols, wide)}
                 alt=""
                 loading={index < EAGER_TILES ? 'eager' : 'lazy'}

@@ -63,6 +63,7 @@ import { warmPostPage } from '@/lib/preload-post-page';
 // Keep the cards behind the same boundary as the covered feed. The page,
 // welcome panel and navigation stay interactive while the cards load.
 import { HomeFeed } from '@/lib/home-feed-code';
+import { ImagesFeed, ShortsFeed, VideosFeed } from '@/lib/feed-tabs-code';
 import { isPhoneWelcome, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
@@ -73,9 +74,6 @@ import { FeedSearchLens, useFeedSearchLens } from '@/components/app/navigation/F
 import { activeFeedSearchQuery, closeFeedSearch, getFeedSearchState, isFeedSearchTab, openFeedSearch, useFeedSearch } from '@/lib/feed-search';
 import { touchedHere } from '@/lib/portal-touch';
 
-const loadVideosFeed = () => import('@/components/app/feeds/VideosFeed').then(m => ({ default: m.VideosFeed }));
-const loadImagesFeed = () => import('@/components/app/feeds/ImagesFeed').then(m => ({ default: m.ImagesFeed }));
-const loadShortsFeed = () => import('@/components/app/feeds/ShortsFeed').then(m => ({ default: m.ShortsFeed }));
 const loadLiveFeed   = () => import('@/components/app/feeds/LiveFeed').then(m => ({ default: m.LiveFeed }));
 const loadTextFeed   = () => import('@/components/app/feeds/TextFeed').then(m => ({ default: m.TextFeed }));
 const loadMusicFeed  = () => import('@/components/app/feeds/MusicFeed').then(m => ({ default: m.MusicFeed }));
@@ -83,7 +81,7 @@ const loadPPVFeed    = () => import('@/components/app/feeds/PPVFeed').then(m => 
 const loadW2EFeed    = () => import('@/components/app/feeds/W2EFeed').then(m => ({ default: m.W2EFeed }));
 
 const feedLoaders: Record<string, () => Promise<unknown>> = {
-  videos: loadVideosFeed, images: loadImagesFeed, shorts: loadShortsFeed, text: loadTextFeed,
+  videos: VideosFeed.preload, images: ImagesFeed.preload, shorts: ShortsFeed.preload, text: loadTextFeed,
   live: loadLiveFeed, music: loadMusicFeed, ppv: loadPPVFeed, w2e: loadW2EFeed,
 };
 let warmingFeed: Promise<unknown> | undefined;
@@ -106,10 +104,10 @@ const MemoHomeFeed    = memo(HomeFeed);
 // Search results (and their music shelves) only show once someone types, so
 // they load then rather than at startup.
 const FeedSearchResults = lazy(() => import('@/components/app/feeds/FeedSearchResults').then((m) => ({ default: m.FeedSearchResults })));
-const MemoVideosFeed  = memo(lazy(loadVideosFeed));
+const MemoVideosFeed  = memo(VideosFeed);
 const MemoTextFeed    = memo(lazy(loadTextFeed));
-const MemoImagesFeed  = memo(lazy(loadImagesFeed));
-const MemoShortsFeed  = memo(lazy(loadShortsFeed));
+const MemoImagesFeed  = memo(ImagesFeed);
+const MemoShortsFeed  = memo(ShortsFeed);
 const MemoLiveFeed    = memo(lazy(loadLiveFeed));
 const MemoMusicFeed   = memo(lazy(loadMusicFeed));
 const MemoPPVFeed     = memo(lazy(loadPPVFeed));

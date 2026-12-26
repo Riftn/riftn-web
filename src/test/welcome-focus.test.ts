@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { isPhoneWelcome, isWelcomeFocused, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { HomeFeed } from '@/lib/home-feed-code';
 import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
+import { VideosFeed, firstFeedTab } from '@/lib/feed-tabs-code';
 import { HomePage, preloadHomePage } from '@/lib/home-page-code';
 
 afterEach(() => {
@@ -71,6 +72,28 @@ it('loads the phone shell first only when the welcome card is present', async ()
   await preloadHomePage();
   expect(feed).toHaveBeenCalledTimes(2);
   expect(moments).toHaveBeenCalledOnce();
+});
+
+it('waits for the tab it opens on instead of Home\'s cards', async () => {
+  vi.useFakeTimers();
+  try {
+    const page = { default: vi.fn() };
+    vi.spyOn(HomePage, 'preload').mockResolvedValue(page);
+    const cards = vi.spyOn(HomeFeed, 'preload').mockResolvedValue({ default: vi.fn() });
+    const videos = vi.spyOn(VideosFeed, 'preload').mockRejectedValue(new Error('offline'));
+    history.replaceState(null, '', '/videos');
+    expect(await preloadHomePage()).toBe(page);
+    expect(videos).toHaveBeenCalledOnce();
+    expect(cards).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(cards).toHaveBeenCalledOnce();
+    document.documentElement.dataset.theme = 'immersive';
+    expect(firstFeedTab('/shorts')).toBeUndefined();
+  } finally {
+    delete document.documentElement.dataset.theme;
+    history.replaceState(null, '', '/');
+    vi.useRealTimers();
+  }
 });
 
 it('keeps phone navigation available if Moments has not finished downloading', async () => {

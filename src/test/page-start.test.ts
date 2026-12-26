@@ -4,6 +4,7 @@ import { startPage, type PageStart, type PageStartWindow } from '@/boot/page-sta
 import { PAGE_CODE } from '@/build/page-list';
 import phone from '@/data/page-bones/phone.json';
 import { PAGES_ALONE, opensWithoutHome, standsAlone } from '@/lib/home-code-route';
+import { takePagePosts } from '@/lib/page-posts';
 import { getPeriodCutoff } from '@/lib/topic-period';
 
 const page = (over: Partial<PageStart> = {}): PageStart => ({
@@ -65,6 +66,45 @@ describe('a page opened by its own address', () => {
     localStorage.setItem('dhb_kids_mode', '1');
     startPage(page());
     expect(asked()).toEqual([]);
+  });
+});
+
+describe('a tab that opens on a list of posts', () => {
+  const url = 'https://api.dehub.io/api/feed?page=1&postType=video';
+  const post = { tokenId: 7, imageUrl: 'images/7.jpg' };
+  const loaded: string[] = [];
+  beforeEach(() => {
+    loaded.length = 0;
+    vi.stubGlobal('Image', class { sizes = ''; srcset = ''; set src(value: string) { loaded.push(value); } });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('asks for the first picture as soon as the posts are there, and the feed takes them over once', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ result: [{ tokenId: 6 }, post] }) })));
+    startPage(page({ data: [url, `${url}&limit=10`], posts: 'cards', reads: [] }));
+    expect(asked()).toEqual([`${url}&limit=10`]);
+    expect(takePagePosts(`${url}&limit=10`)).toBeNull();
+    expect(await takePagePosts(url)).toEqual({ result: [{ tokenId: 6 }, post] });
+    expect(takePagePosts(url)).toBeNull();
+    await Promise.resolve();
+    expect(loaded).toHaveLength(1);
+    expect(loaded[0]).toContain('images/7.jpg');
+  });
+
+  it('leaves it to the feed when the answer did not come', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    startPage(page({ data: [url], posts: 'wall' }));
+    expect(await takePagePosts(url)).toBeNull();
+    expect(loaded).toEqual([]);
+  });
+
+  it('asks for nothing with a member signed in', () => {
+    const fetching = vi.fn();
+    vi.stubGlobal('fetch', fetching);
+    localStorage.setItem('dehub_token', 't');
+    startPage(page({ data: [url], posts: 'cards', reads: [] }));
+    expect(fetching).not.toHaveBeenCalled();
+    expect(takePagePosts(url)).toBeNull();
   });
 });
 

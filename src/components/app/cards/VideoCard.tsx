@@ -11,6 +11,7 @@ import PictureInPicture2 from "@/components/ui/cut-icons/picture-in-picture";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { cdnImageSource, cdnImageSrcSet } from '@/lib/media-url';
+import { VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
 import { useCardVolume, volumeKeyOwner } from '@/components/app/video/video-volume-keys';
 import { applyVideoVolume } from '@/lib/dub-volume';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
@@ -3273,7 +3274,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                  produced, so a player here would just 404 forever. */
               <div className="absolute inset-0 overflow-hidden bg-black">
                 {thumbnail && (
-                  <img src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, [320, 480, 640, 960, 1280])} sizes="(min-width: 1024px) 600px, 100vw" decoding={firstPictureDecoding()} alt="" className="w-full h-full object-cover opacity-50" loading={aboveFold ? 'eager' : 'lazy'} />
+                  <img src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, VIDEO_POSTER_WIDTHS)} sizes={VIDEO_POSTER_SIZES} decoding={firstPictureDecoding()} alt="" className="w-full h-full object-cover opacity-50" loading={aboveFold ? 'eager' : 'lazy'} />
                 )}
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/40">
                   <Suspense fallback={<span className="text-white/80 text-xs">{t('videoPlayer.processingFailed')}</span>}>
@@ -3286,7 +3287,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
                  once the job finishes, unlike the 'failed' branch above. */
               <div data-keep-dark className="absolute inset-0 overflow-hidden bg-black">
                 {thumbnail && (
-                  <img src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, [320, 480, 640, 960, 1280])} sizes="(min-width: 1024px) 600px, 100vw" decoding={firstPictureDecoding()} alt="" className="w-full h-full object-cover opacity-50" loading={aboveFold ? 'eager' : 'lazy'} />
+                  <img src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, VIDEO_POSTER_WIDTHS)} sizes={VIDEO_POSTER_SIZES} decoding={firstPictureDecoding()} alt="" className="w-full h-full object-cover opacity-50" loading={aboveFold ? 'eager' : 'lazy'} />
                 )}
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/40">
                   <Suspense fallback={<span className="text-white/80 text-xs">{t('videoPlayer.transcoding')}</span>}>
@@ -3304,7 +3305,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
               <>
                 {thumbnail && (
                   <img
-                    src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, [320, 480, 640, 960, 1280])} sizes="(min-width: 1024px) 600px, 100vw" decoding={firstPictureDecoding()}
+                    src={thumbnail} srcSet={cdnImageSrcSet(thumbnail, VIDEO_POSTER_WIDTHS)} sizes={VIDEO_POSTER_SIZES} decoding={firstPictureDecoding()}
                     alt=""
                     aria-hidden="true"
                     onLoad={notePosterShape}
