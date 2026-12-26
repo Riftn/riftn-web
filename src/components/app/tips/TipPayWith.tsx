@@ -93,7 +93,7 @@ interface TipPayWithProps {
   /** Who receives a direct tip, for the line under the picker. */
   recipientName?: string;
   /** Tokens held in the app, when that is what a token tip is paid from. */
-  tokenBalance?: number;
+  tokenBalance?: number | null;
   /**
    * Tokens are the way to pay and this is the side door: one quiet line under
    * the pay button, which opens the coins the sender's own wallet can send.
@@ -267,7 +267,7 @@ export default function TipPayWith({ amountDhb, value, onChange, requireSource =
           >
             <img src={dehubCoin} alt="" className="h-6 w-6" />
             <span className="flex-1 text-sm text-white">{quiet ? tokensWord() : tokenLabel()}</span>
-            <span className="text-xs tabular-nums text-white/50">{(tokenBalance ?? dhbHeld).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+            <span className="text-xs tabular-nums text-white/50">{tokenBalance === null ? null : (tokenBalance ?? dhbHeld).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
           </button>}
           {rows.map(r => (
             <button

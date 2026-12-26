@@ -176,7 +176,8 @@ function TipModalBody({
   // Riftn balance instead of a wallet. The server checks and moves it; this
   // sheet only shows it and asks.
   const appTokens = useAppTokensEnabled();
-  const { data: appAccount } = useAppTokens(appTokens && open);
+  const appQuery = useAppTokens(appTokens && open, 'tip');
+  const appAccount = appQuery.isEnabled && appQuery.isSuccess && appQuery.fetchStatus === 'idle' ? appQuery.data : undefined;
   const appBalance = appTokens && appAccount ? Math.floor(Number(appAccount.balance) * 100) / 100 : null;
   /** One key per tip attempt, kept across a retry so the tip can't be paid twice. */
   const appTipKey = useRef<string | null>(null);
@@ -552,7 +553,9 @@ function TipModalBody({
               heading={heading}
               line={heldNow != null
                 ? t('tip.youHave', 'You have {{amount}} {{unit}}', { amount: (directToken ? heldNow : Math.floor(heldNow)).toLocaleString(undefined, { maximumFractionDigits: 2 }), unit: unitWord })
-                : undefined}
+                : appTokens && !directToken && appQuery.isEnabled && appQuery.isError && !appQuery.isFetching
+                  ? <button type="button" onClick={() => void appQuery.refetch()}>{t('staking.retryBalance', 'Retry loading balances')}</button>
+                  : undefined}
               busy={busy}
               notice={recipientPrivate ? (
                 <div className="rounded-xl bg-white/[0.06] px-3 py-3 text-sm text-zinc-300 ring-1 ring-inset ring-white/10">
@@ -615,7 +618,7 @@ function TipModalBody({
               /* The other coins, kept quiet under the button that pays in Tokens. */
               payWith={open && walletAddress && !recipientPrivate ? (
                 <Suspense fallback={null}>
-                  <TipPayWith quiet amountDhb={0} value={payWith} onChange={changePayWith} direct recipientName={creatorName} tokenBalance={appBalance ?? undefined} />
+                  <TipPayWith quiet amountDhb={0} value={payWith} onChange={changePayWith} direct recipientName={creatorName} tokenBalance={appTokens ? appBalance : undefined} />
                 </Suspense>
               ) : undefined}
               links={appTokens && walletAddress && !recipientPrivate

@@ -102,6 +102,15 @@ const LOVE_SPARKS = [
   [19, 54, 13, 60],
 ] as const;
 
+const HEART_TILTS = [-45, -30, -15, 15, 30, 45];
+let lastTilt = 0;
+/** How far the next tap's heart leans, in degrees. Never the same twice in a row. */
+export function nextHeartTilt(): number {
+  const next = HEART_TILTS.filter((tilt) => tilt !== lastTilt);
+  lastTilt = next[Math.floor(Math.random() * next.length)];
+  return lastTilt;
+}
+
 function ensureTapReactionStyles() {
   if (document.getElementById(TAP_REACTION_STYLE_ID)) return;
   const style = document.createElement('style');
@@ -114,7 +123,7 @@ function ensureTapReactionStyles() {
     .dehub-tap-reaction-burst--emoji .dehub-tap-reaction-main{display:flex;align-items:center;justify-content:center;font-size:84px;line-height:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.18));animation-duration:1.16s}
     .dehub-tap-reaction-spark{position:absolute;display:block;color:#fb7185;animation:dehub-tap-spark .68s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--delay)}
     .dehub-tap-reaction-spark svg{display:block;width:100%;height:100%}
-    @keyframes dehub-tap-main{0%{opacity:1;transform:translateY(5px) scale(.72) rotate(-5deg)}17%{opacity:1;transform:translateY(0) scale(1.1) rotate(0)}70%{opacity:.96;transform:translateY(-2px) scale(1)}100%{opacity:0;transform:translateY(-14px) scale(.92) rotate(2deg)}}
+    @keyframes dehub-tap-main{0%{opacity:1;transform:translateY(5px) scale(.72) rotate(calc(var(--tilt,0deg) - 5deg))}17%{opacity:1;transform:translateY(0) scale(1.1) rotate(var(--tilt,0deg))}70%{opacity:.96;transform:translateY(-2px) scale(1) rotate(var(--tilt,0deg))}100%{opacity:0;transform:translateY(-14px) scale(.92) rotate(calc(var(--tilt,0deg) + 2deg))}}
     @keyframes dehub-tap-spark{0%{opacity:0;transform:translate(0,0) scale(.55)}22%{opacity:.9;transform:translate(calc(var(--dx) * .7),calc(var(--dy) * .7)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.72)}}
     @media (prefers-reduced-motion:reduce){.dehub-tap-reaction-main{animation:dehub-tap-reduced .7s ease-out both}.dehub-tap-reaction-spark{display:none}@keyframes dehub-tap-reduced{0%,70%{opacity:1}100%{opacity:0}}}
   `;
@@ -147,6 +156,7 @@ function paintTapReactionFeedback(detail: DoubleTapLikeEventDetail, layer?: HTML
   burst.className = `dehub-tap-reaction-burst dehub-tap-reaction-burst--${reaction}`;
   burst.setAttribute('data-tap-reaction-burst', reaction);
   burst.setAttribute('aria-hidden', 'true');
+  if (reaction === 'love') burst.style.setProperty('--tilt', `${nextHeartTilt()}deg`);
   if (layer) {
     const rect = layer.getBoundingClientRect();
     const width = layer.clientWidth;

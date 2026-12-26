@@ -33,6 +33,7 @@ import { Heart } from "lucide-react";
 import ThumbsUp from "@/components/ui/cut-icons/like";
 
 import {
+  nextHeartTilt,
   subscribeTapReactionFeedback,
   type DoubleTapLikeEventDetail,
   type TapReaction,
@@ -45,6 +46,7 @@ interface Burst {
   /** Viewport coords, so the burst starts under the finger wherever it landed. */
   x: number;
   y: number;
+  tilt: number;
 }
 
 /**
@@ -135,6 +137,7 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
       const burst: Burst = {
         id: nextId.current++,
         reaction: detail.reaction ?? 'like',
+        tilt: nextHeartTilt(),
         x: keepOnScreen(x, window.innerWidth),
         y: keepOnScreen(y, window.innerHeight),
       };
@@ -185,7 +188,7 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
                   // animation frame while the video is painting; beginning at
                   // opacity zero made the whole acknowledgement effectively
                   // invisible on the production feed.
-                  initial={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 0.72, y: 5, rotate: -5 }}
+                  initial={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 0.72, y: 5, rotate: burst.tilt - 5 }}
                   animate={
                     reduceMotion
                       ? { opacity: 1 }
@@ -193,7 +196,7 @@ export function TapReactionBurst({ postId }: { postId?: string | number }) {
                           opacity: [1, 1, 0.96, 0],
                           scale: [0.72, 1.1, 1, 0.92],
                           y: [5, 0, -2, -14],
-                          rotate: [-5, 0, 0, 2],
+                          rotate: [burst.tilt - 5, burst.tilt, burst.tilt, burst.tilt + 2],
                         }
                   }
                   transition={{ duration: 1.42, times: [0, 0.17, 0.7, 1], ease: [0.22, 1, 0.36, 1] }}

@@ -201,7 +201,7 @@ import { addTipAmount } from '@/lib/tip-events';
 import { useTipPayment, MIN_TIP_DHB, MIN_DIRECT_TIP } from '@/hooks/use-tip-payment';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { useAppTokens, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
+import { useAppTokens, useAppTokensConfig, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from '@/lib/api/dehub/app-tokens';
 import { refused } from '@/lib/chat-token-pay';
 import { fundTipFromSource } from '@/lib/tip-funding-run';
@@ -556,8 +556,16 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [fundingGift, setFundingGift] = useState(false);
   const [dhbBalance, setDhbBalance] = useState<number | null>(null);
   const minimumGift = giftDirect ? Math.max(MIN_TIP_DHB, Math.ceil(MIN_DIRECT_TIP / DHB_PRELISTING_USD)) : MIN_TIP_DHB;
-  const displayedGiftBalance = giftPayWith ? Number(fromWei(giftPayWith.balance, giftPayWith.decimals)) : dhbBalance;
-  const [balanceLoading, setBalanceLoading] = useState(false);
+  // In-app Tokens: the gift is a tip from the Tokens balance. The server picks
+  // the streamer from the post and moves it; nothing goes on chain.
+  const appTokens = useAppTokensEnabled();
+  const { data: appGiftAccount } = useAppTokens(appTokens && showGiftDrawer);
+  const appGiftBalance = appTokens && appGiftAccount ? Math.floor(Number(appGiftAccount.balance) * 100) / 100 : null;
+  // Until the server says which balance pays, neither is shown: a wallet's 0
+  // stood here for people with Tokens and refused their gift.
+  const payerUnknown = useAppTokensConfig(showGiftDrawer).isLoading;
+  const heldTokens = payerUnknown ? null : appTokens ? appGiftBalance : dhbBalance;
+  const displayedGiftBalance = giftPayWith ? Number(fromWei(giftPayWith.balance, giftPayWith.decimals)) : heldTokens;
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [liveRatio, setLiveRatio] = useState(0);
   const [soundOnly, setSoundOnly] = useState(false);
@@ -1145,12 +1153,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // Fetch DHB balance when gift drawer opens
   useEffect(() => {
     setDhbBalance(null);
-    if (!showGiftDrawer || !walletAddress) {
-      setBalanceLoading(false);
-      return;
-    }
+    if (!showGiftDrawer || !walletAddress || payerUnknown || appTokens) return;
     let cancelled = false;
-    setBalanceLoading(true);
     import('@/lib/contracts/stream-controller')
       .then(m => m.getDHBBalance(walletAddress))
       .then((bal) => {
@@ -1161,14 +1165,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       })
       .catch(() => {
         if (!cancelled) setDhbBalance(null);
-      })
-      .finally(() => {
-        if (!cancelled) setBalanceLoading(false);
       });
 
 
   return () => { cancelled = true; };
-  }, [showGiftDrawer, walletAddress, giftBalanceVersion]);
+  }, [showGiftDrawer, walletAddress, giftBalanceVersion, payerUnknown, appTokens]);
 
   /**
    * WebRTC first (about a second behind), HLS second (a few seconds). HLS is
@@ -2258,11 +2259,6 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     },
   });
 
-  // In-app Tokens: the gift is a tip from the Tokens balance. The server picks
-  // the streamer from the post and moves it; nothing goes on chain.
-  const appTokens = useAppTokensEnabled();
-  const { data: appGiftAccount } = useAppTokens(appTokens && showGiftDrawer);
-  const appGiftBalance = appTokens && appGiftAccount ? Math.floor(Number(appGiftAccount.balance) * 100) / 100 : null;
   /** One key per gift attempt, kept across a retry so a gift can't be paid twice. */
   const appGiftKey = useRef<string | null>(null);
   const [sendingAppGift, setSendingAppGift] = useState(false);
@@ -3615,9 +3611,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 </BadgedName>
               }
               /* Gifts move real tokens, so the line shows what the sender really holds. */
-              line={!giftPayWith && balanceLoading
-                ? undefined
-                : displayedGiftBalance != null
+              line={displayedGiftBalance != null
                   ? t('tip.youHave', 'You have {{amount}} {{unit}}', {
                     amount: displayedGiftBalance.toLocaleString(undefined, { maximumFractionDigits: giftPayWith ? 2 : 0 }),
                     unit: giftPayWith?.symbol ?? tokensWord(),
@@ -3642,7 +3636,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               min={minimumGift}
               short={Number(giftAmount) > 0 && (giftDirect
                 ? displayedGiftBalance != null && giftCostIn(Number(giftAmount)) > displayedGiftBalance
-                : !giftPayWith && !balanceLoading && displayedGiftBalance != null && Number(giftAmount) > displayedGiftBalance)}
+                : !giftPayWith && displayedGiftBalance != null && Number(giftAmount) > displayedGiftBalance)}
               buyWhenShort={!giftPayWith}
               unitIcon={dehubCoin}
               unitWord={tokensWord()}
