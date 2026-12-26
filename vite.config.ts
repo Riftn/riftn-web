@@ -939,7 +939,10 @@ function startEntryAfterFirstPaintPlugin() {
           'function add(q){var t=d.getElementById("boot-preloads");if(!t||!t.content)return;var l=t.content.querySelectorAll(q),k=0,phone=d.documentElement.dataset.phoneWelcome==="on";',
           'function batch(){var frag=d.createDocumentFragment(),end=phone?Math.min(k+12,l.length):l.length;',
           'for(;k<end;k++)frag.appendChild(l[k].cloneNode(true));if(window.__queueCode)window.__queueCode(frag);else d.head.appendChild(frag);if(k<l.length)setTimeout(batch,0);}batch();}',
-          'function go(r){if(s)return;s=1;mark("entry-start:"+r);var prepare;',
+          // What was painted can be Home from the phone's own memory, with this page
+          // still coming in (src/boot/home-start.ts): the rest of it is needed first.
+          'function go(r){if(s)return;if(!d.getElementById("root")){window.__pageHere=function(){go(r);};d.addEventListener("DOMContentLoaded",window.__pageHere);return;}',
+          's=1;mark("entry-start:"+r);var prepare;',
           // The first cards go before the full styles (src/boot/first-posts.ts).
           'prepare=function(){return window.__firstCards;};',
           'var css=window.__mainCss&&window.__mainCss(prepare);add("link:not([data-prefetch-only])");',

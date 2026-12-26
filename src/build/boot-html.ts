@@ -3,7 +3,7 @@
 export function compactBootHead(html: string) {
   const end = html.indexOf('</head>');
   if (end < 0) return html;
-  const head = html.slice(0, end).replace(/<script>[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, block => {
+  const head = html.slice(0, end).replace(/<script(?: data-look)?>[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, block => {
     if (block.startsWith('<!--')) {
       return /^<!-- [A-Z]/.test(block) && block.includes('\n') ? '' : block;
     }

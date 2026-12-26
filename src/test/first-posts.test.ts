@@ -270,6 +270,36 @@ describe('the page', () => {
     expect(w.__firstPostTap__.id).toBe(String(rows[0].tokenId));
   });
 
+  describe('after Home from the phone\'s own memory', () => {
+    const both = (touched = false) => {
+      page();
+      document.documentElement.insertAdjacentHTML('beforeend', '<div id="home-start" data-home-start></div>');
+      const [old, fresh] = [[row({}), row({})], [row({}), row({})]];
+      saveFirstPosts(new QueryClient(), null, old);
+      Object.assign(window, { __startTouched__: touched, __pageHere: vi.fn() });
+      return { old, fresh, w: start(fresh) };
+    };
+    const ids = (rows: FeedRow[]) => rows.map(r => String(r.tokenId));
+    afterEach(() => {
+      document.getElementById('home-start')?.remove();
+      Object.assign(window, { __startTouched__: undefined, __pageHere: undefined });
+      forgetFirstPosts();
+    });
+
+    it('shows the newest posts, takes that away, and lets the app start', async () => {
+      const { fresh, w } = both();
+      await vi.waitFor(() => expect(drawn()).toEqual(ids(fresh)));
+      await vi.waitFor(() => expect(document.getElementById('home-start')).toBeNull(), 3000);
+      expect(w.__pageHere).toHaveBeenCalled();
+    });
+
+    it('keeps the same posts for someone who touched them already', async () => {
+      const { old } = both(true);
+      await vi.waitFor(() => expect(document.getElementById('home-start')).toBeNull(), 3000);
+      expect(drawn()).toEqual(ids(old));
+    });
+  });
+
   it('draws the player of a song with its name in it, and nothing under it', async () => {
     page();
     const song = row({ postType: 'feed-audio', name: 'A Message', description: 'Slow and wide', audioUrl: 'feed-audio/1-audio.mp3' });

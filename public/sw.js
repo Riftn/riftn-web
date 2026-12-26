@@ -157,6 +157,35 @@ function isShellResponse(res) {
   );
 }
 
+// ── Home on a far-away line ─────────────────────────────────────────────────
+// The page kept its own start for this (src/boot/home-start.ts): the last posts
+// stand there while the page itself is on its way. It is taken out to be used,
+// and only put back by a page that started well (src/lib/keep-home-start.ts).
+const HOME_START_CACHE = 'riftn-home-start';
+const HOME_START_WAIT_MS = 250;
+async function withHomeStart(event, page) {
+  const late = new Promise((resolve) => setTimeout(resolve, HOME_START_WAIT_MS));
+  const here = await Promise.race([page, late]);
+  if (here) return here;
+  const cache = await caches.open(HOME_START_CACHE);
+  const start = await cache.match('/home-start');
+  if (!start) return page;
+  await cache.delete('/home-start');
+  const { readable, writable } = new TransformStream();
+  const send = (async () => {
+    await start.body.pipeTo(writable, { preventClose: true });
+    const res = await page;
+    if (isShellResponse(res)) return res.body.pipeTo(writable);
+    // An error page, or a check whether this is a person: that needs the whole
+    // window, and the start is gone now.
+    const writer = writable.getWriter();
+    await writer.write(new TextEncoder().encode('<script>location.reload()</script>'));
+    return writer.close();
+  })();
+  event.waitUntil(send.catch(() => {}));
+  return new Response(readable, { headers: start.headers });
+}
+
 // ── Share menu ──────────────────────────────────────────────────────────────
 // The installed site is a place to share to (share_target in manifest.json).
 // The phone posts the photos, files and words here; they are kept until the
@@ -202,28 +231,31 @@ self.addEventListener('fetch', (event) => {
 
   // 1. Navigations → NetworkFirst (keep the shell fresh online).
   if (req.mode === 'navigate') {
-    event.respondWith(
-      Promise.resolve(event.preloadResponse)
-        .then((res) => res || fetch(req))
-        .then((res) => {
-          // Only a real page may become the offline shell. Storing every
-          // response let an edge error page, a 404 or an opaque redirect be
-          // what an offline visitor got for every route from then on.
-          if (isShellResponse(res)) {
-            const copy = res.clone();
-            caches.open(SHELL_CACHE).then((c) => c.put('/', copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() =>
-          caches.match('/', { cacheName: SHELL_CACHE }).then((r) => r || fetch('/'))
-        )
-    );
+    const page = Promise.resolve(event.preloadResponse)
+      .then((res) => res || fetch(req))
+      .then((res) => {
+        // Only a real page may become the offline shell. Storing every
+        // response let an edge error page, a 404 or an opaque redirect be
+        // what an offline visitor got for every route from then on.
+        if (isShellResponse(res)) {
+          const copy = res.clone();
+          caches.open(SHELL_CACHE).then((c) => c.put('/', copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match('/', { cacheName: SHELL_CACHE }).then((r) => r || fetch('/'))
+      );
+    // Not when someone reloads, or comes back to where they were.
+    const home = /^\/(?:app\/?)?$/.test(url.pathname) && !url.search && req.cache === 'default';
+    event.respondWith(home ? withHomeStart(event, page) : page);
     return;
   }
 
   // 2. Hashed build assets → CacheFirst, never storing an SPA-fallback shell.
-  if (url.origin === self.location.origin && url.pathname.startsWith('/assets/')) {
+  //    The letters too: their names carry a version, and on a far-away line
+  //    they would take a share of the page that is still on its way.
+  if (url.origin === self.location.origin && /^\/(?:assets|fonts)\//.test(url.pathname)) {
     event.respondWith(cacheFirst(req, ASSET_CACHE, ASSET_MAX_ENTRIES, isRealAsset));
     return;
   }

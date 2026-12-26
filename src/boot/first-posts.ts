@@ -19,12 +19,15 @@ import { cdnImageSource } from '@/lib/media-url';
 import { outsideImage } from '@/lib/outside-image';
 import { squeezeBlankLines } from '@/lib/post-caption';
 import { hasFreshRows, readFirstPosts } from './first-posts-record';
+import { HOME_START_ID } from './home-start';
 import { askProfileDetails, firstProfileSeed, startProfile, warmProfile, type FirstProfile } from './first-profile';
 
 /** The request index.html makes for Home's first posts. */
 const FEED_PATH = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all';
 /** How long older posts wait for the new ones, so a quick answer is drawn once. */
 const FRESH_WAIT_MS = 600;
+/** How long a new post's photo may keep the posts from the phone's own memory on top. */
+const START_LIMIT_MS = 2000;
 /** Phones show at most this many cards on the first screen. */
 const CARDS = 2;
 
@@ -73,6 +76,10 @@ interface BootWindow extends Window {
   __postPrefetch?: { p: Promise<unknown> };
   /** The same post as the edge sent it along, for a member as well. */
   __postSent?: Promise<unknown> | null;
+  /** Starts the app, when the first paint came before the page itself. */
+  __pageHere?: () => void;
+  /** Someone touched or scrolled Home as it came from the phone's own memory. */
+  __startTouched__?: boolean;
   /** The post someone tapped before the app was there to open it. */
   __firstPostTap__?: { id: string; at: number };
   /** The drawn cards, which the app keeps up until the real ones are ready (FirstPostBones). */
@@ -471,7 +478,24 @@ function startPost(w: BootWindow, viewer: string | null): void {
   });
 }
 
+/** Home from the phone's own memory (home-start.ts) covers the page until the posts stand in there too. */
+function takeOver(w: BootWindow): void {
+  if (!document.getElementById(HOME_START_ID) || !document.getElementById('root')) return;
+  // The app may start now (startEntryAfterFirstPaintPlugin in vite.config.ts).
+  setTimeout(() => w.__pageHere?.());
+  const leave = () => document.querySelectorAll('[data-home-start]').forEach(el => el.remove());
+  void (w.__firstCards ?? Promise.resolve()).then(() => {
+    whenShown(w.__firstPosts__?.map(leadPhoto).find(Boolean), leave);
+    setTimeout(leave, START_LIMIT_MS);
+  });
+}
+
 export function startFirstPosts(w: BootWindow = window as BootWindow): void {
+  drawFirst(w);
+  takeOver(w);
+}
+
+function drawFirst(w: BootWindow): void {
   const html = document.documentElement;
   const look = html.dataset;
   if (localStorage.getItem('dhb_kids_mode') === '1') return;
@@ -506,7 +530,9 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
     });
   }
   if ('bootPost' in look) return 'bootLive' in look ? undefined : startPost(w, viewer);
-  const slots = Array.from(document.querySelectorAll('#root .bskel-feed > .bskel-feed-card:not(.bskel-im)')).slice(0, CARDS);
+  const early = document.getElementById(HOME_START_ID);
+  const root = document.getElementById('root') ?? early;
+  const slots = Array.from(root?.querySelectorAll('.bskel-feed > .bskel-feed-card:not(.bskel-im)') ?? []).slice(0, CARDS);
   if (!slots.length || !('bootHome' in look) || look.phoneWelcome === 'on' || location.search || location.hash) return;
   const store = localStorage;
   const tab = store.getItem('dehub:defaultFeedTab');
@@ -543,11 +569,15 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   };
 
   let touched = false;
-  const onTouch = () => { if (shown) touched = true; };
+  const onTouch = () => {
+    if (!shown) return;
+    touched = true;
+    if (root === early) w.__startTouched__ = true;
+  };
   addEventListener('touchstart', onTouch, { passive: true, once: true });
   addEventListener('scroll', onTouch, { passive: true, once: true, capture: true });
   // The app opens the tapped post as soon as it is there (HomeFeed).
-  document.getElementById('root')?.addEventListener('click', event => {
+  root?.addEventListener('click', event => {
     const card = (event.target as Element | null)?.closest?.('[data-first-post]');
     if (!card) return;
     w.__firstPostTap__ = { id: card.getAttribute('data-first-post')!, at: Date.now() };
@@ -583,6 +613,12 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   }).catch(() => false) : false;
   const own = !!w.__DEHUB_FEED__ && (w.__DEHUB_FEED_VIEWER__ ?? null) === viewer;
   if (own) w.__DEHUB_BOOST__ = askBoost(w, viewer);
+  // Someone reads the posts from the phone's own memory already: they stay.
+  if (saved && w.__startTouched__) {
+    showOlder();
+    touched = true;
+    return;
+  }
   Promise.all(own ? [w.__DEHUB_FEED__, w.__DEHUB_BOOST__] : []).then(async ([feed, boost]) => {
     if (feed?.result?.length && !feed.signInRequired && boost) show(feed.result, boost.post);
     else if (!await sent) showOlder();

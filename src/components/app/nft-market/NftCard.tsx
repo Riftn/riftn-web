@@ -8,6 +8,7 @@ import { ppvTokenLabel } from '@/lib/token-label';
 import { useContext, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { formatUnits } from 'ethers';
+import { AskTag } from '@/components/app/market/AskTag';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { CHAIN_LABEL } from '@/lib/market/market-data';
 import { AuthContext } from '@/contexts/AuthContext';
@@ -80,6 +81,7 @@ export function NftCard({
   price,
   priceLabel,
   badge,
+  ask,
   compact,
   index = 0,
   selected,
@@ -103,6 +105,8 @@ export function NftCard({
   price?: { amount: string; decimals: number; symbol: string } | null;
   priceLabel?: string;
   badge?: string | null;
+  /** Asking price on the art, when the card marks one of yours as for sale. */
+  ask?: { amount: string; decimals: number; symbol: string } | null;
   /** Position in its grid, for the staggered entrance. */
   index?: number;
   onClick: () => void;
@@ -128,6 +132,11 @@ export function NftCard({
           className="absolute left-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-black/40"
           style={{ background: CHAIN_DOT[chainId] ?? '#fff' }}
         />
+        {ask ? (
+          <span className={`absolute left-5 top-1.5 flex ${badge ? 'right-10' : 'right-1.5'}`}>
+            <AskTag amount={formatPrice(ask.amount, ask.decimals)} currency={ask.symbol} />
+          </span>
+        ) : null}
         {selected !== undefined ? (
           <span
             aria-hidden="true"

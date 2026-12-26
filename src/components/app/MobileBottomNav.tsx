@@ -110,7 +110,7 @@ function popNavGlyph(tab: HTMLElement) {
 // one reads to a screen reader as "link" — 25 of them on the 2026-09-02
 // Lighthouse run. The English `label` below is the lookup key for the
 // existing nav strings, which is also what the desktop sidebar shows.
-const NAV_LABEL_KEYS: Record<string, string> = {
+export const BAR_LABEL_KEYS: Record<string, string> = {
   Home: 'nav.home',
   Explore: 'nav.explore',
   Messages: 'nav.messages',
@@ -224,7 +224,7 @@ const SCROLL_NAV_ITEMS = [
  * any icon and drag to rearrange (hooks/use-drag-reorder); Create stays put in
  * the middle of the first screen and the rest flow around it.
  */
-const BAR_ITEMS: MobileNavItem[] = [
+export const BAR_ITEMS: MobileNavItem[] = [
   { icon: Home, label: 'Home', path: '/app' },
   { icon: MessageEnvelope, label: 'Messages', path: '/app/messages' },
   { icon: AssistantNavIcon, label: 'AI', path: '/app/assistant' },
@@ -236,9 +236,9 @@ const CREATE_SLOT = 2;
 /** Saved under the destination's i18n key, which the app's bar shares. */
 /** Slots the pill shows without scrolling (each is w-1/5). */
 const VISIBLE_BAR_SLOTS = 5;
-const barItemId = (item: MobileNavItem) => item.label === 'Compare Riftn'
+export const barItemId = (item: MobileNavItem) => item.label === 'Compare Riftn'
   ? item.label
-  : liveNavId(NAV_LABEL_KEYS[item.label] ?? item.label);
+  : liveNavId(BAR_LABEL_KEYS[item.label] ?? item.label);
 /** The bar's default order. */
 export const DEFAULT_BAR_IDS = BAR_ITEMS.map(barItemId);
 const EXPLORE_ID = liveNavId('nav.explore');
@@ -249,8 +249,20 @@ const PROFILE_ID = liveNavId('nav.profile');
  * Drop everything off the Kids Mode allowlist. Explore stays, as it always
  * has on this bar.
  */
-function kidsBar(items: MobileNavItem[], locked: boolean): MobileNavItem[] {
+export function kidsBar(items: MobileNavItem[], locked: boolean): MobileNavItem[] {
   return locked ? items.filter(item => item.label === 'Explore' || isKidsModePath(item.path)) : items;
+}
+
+/** The bar's slots in order, Create included. Scroller and Immersive fix the first five. */
+export function barOrderWithCreate(ids: string[], fixedFirst: 'scroller' | 'immersive' | null): string[] {
+  if (fixedFirst) {
+    // Scroller has Explore at its top right, so the bar carries notifications.
+    const first = [liveNavId('nav.home'), fixedFirst === 'scroller' ? NOTIFICATIONS_ID : EXPLORE_ID, CREATE_ID, liveNavId('nav.messages'), PROFILE_ID];
+    return [...first, ...ids.filter(id => !first.includes(id))];
+  }
+  const out = [...ids];
+  out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
+  return out;
 }
 
 /* Opening the folded bar puts the full bar's Home tab right under the finger,
@@ -295,7 +307,7 @@ export function MobileBottomNav() {
   const media = scroller || (theme === 'immersive' && !kidsLocked);
   const xmas = seasonal && !media;
   const navLabel = (label: string) => label === 'Shorts'
-    ? _copy("copy.3c784a16cf27", { defaultValue: "Shorts" }) : t(NAV_LABEL_KEYS[label] ?? label, label);
+    ? _copy("copy.3c784a16cf27", { defaultValue: "Shorts" }) : t(BAR_LABEL_KEYS[label] ?? label, label);
 
   // The person's own order (account when signed in, this device otherwise).
   const { order: savedBarOrder, save: saveBarOrder } = useNavOrderEditor('bar', DEFAULT_BAR_IDS);
@@ -319,16 +331,10 @@ export function MobileBottomNav() {
     liftScale: 1.08,
     axis: 'x',
   });
-  const barOrder = useMemo(() => {
-    if (media) {
-      // Scroller has Explore at its top right, so the bar carries notifications.
-      const first = [liveNavId('nav.home'), scroller ? NOTIFICATIONS_ID : EXPLORE_ID, CREATE_ID, liveNavId('nav.messages'), PROFILE_ID];
-      return [...first, ...liveBarOrder.filter(id => !first.includes(id))];
-    }
-    const out = [...liveBarOrder];
-    out.splice(Math.min(CREATE_SLOT, out.length), 0, CREATE_ID);
-    return out;
-  }, [liveBarOrder, media, scroller]);
+  const barOrder = useMemo(
+    () => barOrderWithCreate(liveBarOrder, scroller ? 'scroller' : media ? 'immersive' : null),
+    [liveBarOrder, media, scroller],
+  );
 
   const dmUnread = useTotalUnreadCount();
   const publicChatUnread = usePublicChatUnreadCount();

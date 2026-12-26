@@ -1,3 +1,4 @@
+import { ConnectionLostError } from './send-again';
 import { ACCOUNT_BANNED_EVENT } from '@/lib/account-banned';
 import { isKidsModeLocked } from "@/lib/kids-mode-lock";
 import { MAX_ATTACHMENT_SIZE } from '@/lib/attachments';
@@ -766,7 +767,7 @@ function sendAuthedXhr<T>(
       });
     };
 
-    xhr.onerror = () => reject(new Error(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed. Check your connection and try again" })));
+    xhr.onerror = () => reject(new ConnectionLostError(_translateCopy("copy.580bfac1001b", { defaultValue: "Upload failed. Check your connection and try again" })));
     xhr.ontimeout = () => reject(new Error(_translateCopy("copy.fdd793503950", { defaultValue: "Upload timed out. Your file may be too large or your connection too slow" })));
 
     xhr.timeout = opts.timeoutMs;
