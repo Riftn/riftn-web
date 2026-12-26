@@ -28,7 +28,7 @@ Those rules removed 16 of the 41 most-starred new repositories. Most of the 16 b
 2. [nvdriver](https://github.com/nvdriver/nvdriver) (Rust, 7,722 stars). A clean-room Linux kernel driver for NVIDIA graphics cards that works with NVIDIA's own unmodified libraries.
 3. [llm.asm](https://github.com/alesha-pro/llm.asm) (Assembly, 6,726 stars). Boots straight onto an RTX 3090 and runs a Qwen model with no Linux, no CUDA and no NVIDIA driver.
 4. [OpenGame](https://github.com/nexu-io/opengame) (TypeScript, 6,247 stars). Lets coding agents build Unity and Unreal games and publish them to itch.io, Telegram and WeChat.
-5. [f*ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers) (Python, 5,036 stars). One Python file that sends opt-out and deletion requests to data brokers from your own computer.
+5. [f*ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers) (Python, 5,036 stars). One Python file that sends opt-out and deletion requests to data brokers from your own computer. [Project website](https://databrokers.dev/).
 6. [Unlimited-SVG](https://github.com/baidu/Unlimited-SVG) (Python, 4,160 stars). Baidu research code that traces images into SVG vector files.
 7. [Game-Anything](https://github.com/HKUDS/Game-Anything) (JavaScript, 3,524 stars). Turns a subject you want to learn into a game you play. It launched on 6 December.
 8. [mcpfs](https://github.com/openai/mcpfs) (Rust, 3,247 stars). An OpenAI demo that mounts MCP servers as a read-only filesystem, so each tool runs as a shell command. OpenAI says it is not production ready.
