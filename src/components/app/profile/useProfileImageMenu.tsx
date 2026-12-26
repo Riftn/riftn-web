@@ -1,8 +1,9 @@
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ClipboardPaste, Copy, ImagePlus, Maximize2, Trash2 } from 'lucide-react';
+import { ClipboardPaste, Copy, Crop, ImagePlus, Maximize2, Trash2 } from 'lucide-react';
 import './profile-image-menu.css';
+import { AvatarCropDialog } from './AvatarCropDialog';
 import { BannerCropDialog } from './BannerCropDialog';
 import { toast } from 'sonner';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
@@ -24,6 +25,7 @@ export interface ProfileImageMenuOptions {
   kind: ProfileImageKind;
   /** The profile owner: Change, Paste and Delete. Everyone else gets Copy. */
   canEdit: boolean;
+  owner?: string;
   /** The picture on screen, for Copy. Missing = nothing to copy. */
   imageUrl?: string | null;
   /** A real uploaded picture (not the default art): Delete shows only then. */
@@ -43,13 +45,16 @@ export interface ProfileImageMenuOptions {
  *
  * Spread `targetProps` on the picture's box and render `menu` anywhere.
  */
-export function useProfileImageMenu({ kind, canEdit, imageUrl, hasImage, onFile, onRemove, onView }: ProfileImageMenuOptions) {
+export function useProfileImageMenu({ kind, canEdit, owner, imageUrl, hasImage, onFile, onRemove, onView }: ProfileImageMenuOptions) {
   const { t } = useTranslation();
   const { point, openAt, close } = useMenuPoint();
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLElement | null>(null);
   const hovered = useRef(false);
   const hold = useRef<{ timer: number; x: number; y: number; id: number; fired: boolean } | null>(null);
+  const [editing, setEditing] = useState<{ owner: string; url: string } | null>(null);
+  const editableAvatar = canEdit && owner && kind === 'avatar' && hasImage && imageUrl && !/\.gif(?:[?#]|$)|^data:image\/gif/i.test(imageUrl);
+  useEffect(() => setEditing(null), [owner, imageUrl, canEdit, hasImage]);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
@@ -120,6 +125,7 @@ export function useProfileImageMenu({ kind, canEdit, imageUrl, hasImage, onFile,
   }
   if (canEdit) {
     actions.push({ key: 'change', label: t('profileImage.change', 'Change'), icon: <ImagePlus />, onSelect: () => inputRef.current?.click() });
+    if (editableAvatar && owner && imageUrl) actions.push({ key: 'reposition', label: t('profileImage.reposition', 'Reposition'), icon: <Crop />, onSelect: () => setEditing({ owner, url: imageUrl }) });
     actions.push({ key: 'paste', label: t('profileImage.paste', 'Paste'), icon: <ClipboardPaste />, onSelect: () => { void pasteFromMenu(); } });
   }
   if (imageUrl) {
@@ -226,6 +232,10 @@ export function useProfileImageMenu({ kind, canEdit, imageUrl, hasImage, onFile,
             if (file) void take(file);
           }}
         />
+      )}
+      {editing && editing.owner === owner && editing.url === imageUrl && editableAvatar && (
+        <AvatarCropDialog url={editing.url} onCancel={() => setEditing(null)}
+          onSave={file => { setEditing(null); void onFile(file); }} />
       )}
       {canEdit && bannerFile && (
         <BannerCropDialog file={bannerFile} onCancel={() => setBannerFile(null)}

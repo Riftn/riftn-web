@@ -386,6 +386,7 @@ export function ProfileHeader({
   const lobby = !isBlocked && !liveTarget && !avatarMoment ? rooms.find(room => room.hostAddress.toLowerCase() === hostAddress?.toLowerCase()) : undefined;
   const { select, details } = useLobbyDetails(rooms);
   const avatarMenu = useProfileImageMenu({
+    owner: profile.walletAddress,
     kind: 'avatar',
     canEdit: ownsImages,
     imageUrl: profile.avatarUrl,

@@ -1106,6 +1106,7 @@ function ProfileSettings() {
     },
   });
   const avatarMenu = useProfileImageMenu({
+    owner: authUser?.address,
     kind: 'avatar',
     canEdit: true,
     imageUrl: avatarPreview,
@@ -1248,8 +1249,8 @@ function ProfileSettings() {
             className="hidden"
             onChange={handleAvatarChange}
           />
-          {avatarMenu.menu}
         </div>
+        {avatarMenu.menu}
         <h3 className="font-medium text-white">{t('settings.profilePicture')}</h3>
       </div>
 
