@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Partilhe publicações, vídeos, ligações e citações de qualquer lado no Riftn e veja as suas notificações."
+  },
+  "riftIt": {
+    "message": "No Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Partilhar no Riftn"
+  },
+  "riftThisPage": {
+    "message": "Partilhar esta página"
+  },
+  "openRiftn": {
+    "message": "Abrir o Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ notificações por ler",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Inicie sessão em riftn.com para ver as notificações."
+  }
+}
