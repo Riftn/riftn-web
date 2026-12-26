@@ -90,6 +90,8 @@ import { DhbAmount } from '@/components/app/DhbAmount';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
+import { useSwipeAway } from '@/hooks/use-swipe-away';
+import { LiveChatAwayTab } from '@/components/app/live/LiveChatAwayTab';
 import { useHoldDragClear } from '@/hooks/use-hold-drag-clear';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from '@/components/app/chat/ChatHoldSheet';
 import { QUICK_CHAT_REACTIONS } from '@/components/app/chat/reaction-options';
@@ -148,7 +150,7 @@ function CreatorBadges({ badges }: { badges?: ChatCreatorBadge[] }) {
 function LiveMessageBody({ onReply, children }: { onReply?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useSwipeReply(ref, onReply);
-  return <div ref={ref} className="flex items-start gap-2">{children}</div>;
+  return <div ref={ref} data-swipe-reply={onReply ? '' : undefined} className="flex items-start gap-2">{children}</div>;
 }
 
 /** What the hold menu needs to offer Translate / Show original for one line. */
@@ -787,6 +789,14 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     const id = window.setTimeout(() => startTransition(() => setDrawnLines((lines) => lines + CHAT_MORE_LINES)), 60);
     return () => window.clearTimeout(id);
   }, [readingBack, tailOnly, drawnLines]);
+  // Phone viewer: the chat swiped off the picture. A tab on the edge counts what is said meanwhile.
+  const [chatAway, setChatAway] = useState(false);
+  const putAway = useCallback(() => setChatAway(true), []);
+  const bringBack = useCallback(() => {
+    const el = messagesContainerRef.current;
+    if (el) el.style.transform = '';
+    setChatAway(false);
+  }, []);
   // Screen cleared: the newest line alone stays, drawn on the picture.
   const clearedSlot = useContext(LiveClearedLineContext);
   const clearedLine = clearedSlot && !hideMessages ? newestSpokenLine(shownMessages) : null;
@@ -1095,7 +1105,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const saveGifAction = useSaveGifAction();
   const [menuMsg, setMenuMsg] = useState<SupabaseLiveChatMessage | null>(null);
   useEffect(() => { setReplyTo(null); }, [streamId]);
-  const deferHold = useHoldDragClear(messagesContainerRef, overlay && !isHost ? clearScreen : null);
+  const deferHold = useHoldDragClear(messagesContainerRef, overlay && !isHost && !chatAway ? clearScreen : null);
+  useSwipeAway(messagesContainerRef, overlay && !isHost && clearScreen && !chatAway ? putAway : null);
   const messageHold = useHoldMenu((point, target) => {
     const row = target.closest<HTMLElement>('[data-live-msg]');
     const id = row?.getAttribute('data-live-msg');
@@ -1427,7 +1438,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       </div>
 
       {/* Pinned message banner (Telegram style) */}
-      {!hideMessages && pinnedMessage && (
+      {!hideMessages && !chatAway && pinnedMessage && (
         <div
           data-keep-dark={overlay ? '' : undefined}
           className={cn(
@@ -1466,6 +1477,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         ref={messagesContainerRef}
         // Scrolling the messages is not a swipe to the next short.
         data-shorts-scrollable
+        data-swipe-away={overlay && !isHost ? '' : undefined}
+        aria-hidden={chatAway || undefined}
         // Over the picture the lines stay white with their shadow in every
         // theme; System Light turned them dark ink on the video.
         data-keep-dark={overlay ? '' : undefined}
@@ -1473,6 +1486,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         onScroll={onListScroll}
         className={cn(
           hideMessages && 'hidden',
+          chatAway && 'pointer-events-none',
           // Never sideways: one wide line (a quote, a link, a word with no
           // spaces) used to make the whole list scroll left and right.
           'chat-text-zone overflow-y-auto overflow-x-hidden [overflow-wrap:anywhere] overscroll-contain scrollbar-hide',
@@ -1529,8 +1543,9 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       </div>
       {/* Beside the last line while you read back: one tap returns to the newest. */}
       <div data-keep-dark="" className={cn('absolute right-1 z-10', overlay ? 'bottom-3' : watchPanel ? 'bottom-2' : 'bottom-5')}>
-        <UnreadJumpButton show={readingBack && !held} up={false} count={0} onClick={toNewest} />
+        <UnreadJumpButton show={readingBack && !held && !chatAway} up={false} count={0} onClick={toNewest} />
       </div>
+      {chatAway && <LiveChatAwayTab messages={messages} isMine={isMine} onOpen={bringBack} />}
       </div>
 
       {replayOverlay && (

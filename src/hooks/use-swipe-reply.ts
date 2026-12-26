@@ -1,5 +1,6 @@
 import { tapVibrate } from '@/lib/tap-vibration';
 import { browserLeavesSideways } from '@/lib/sideways-touch';
+import { AWAY_AT } from '@/hooks/use-swipe-away';
 import { useEffect, useRef, type RefObject } from 'react';
 
 const START = 14;
@@ -10,7 +11,8 @@ const MAX = 80;
  * Phone: drag a chat line to the left to reply to it, like the app. Only
  * leftward, because a rightward drag is the page's own swipe back. The line
  * follows the finger up to 80px and springs home on release; past 60px it
- * replies. Mouse and pen are left alone.
+ * replies. Mouse and pen are left alone. In a chat that can be swiped away
+ * (`data-swipe-away`), a much longer drag is for the chat, not a reply.
  */
 export function useSwipeReply(
   ref: RefObject<HTMLElement | null>,
@@ -26,6 +28,7 @@ export function useSwipeReply(
     let x0 = 0;
     let y0 = 0;
     let dx = 0;
+    let raw = 0;
     let state: 'idle' | 'maybe' | 'drag' | 'off' = 'idle';
     const leftToUs = browserLeavesSideways();
 
@@ -58,12 +61,13 @@ export function useSwipeReply(
         state = 'drag';
         el.style.transition = 'none';
       }
+      raw = mx;
       dx = Math.max(-MAX, Math.min(0, mx));
       el.style.transform = `translateX(${dx}px)`;
       if (!leftToUs && e.cancelable) e.preventDefault();
     };
     const onEnd = () => {
-      const fire = state === 'drag' && dx <= -FIRE;
+      const fire = state === 'drag' && dx <= -FIRE && !(raw <= -AWAY_AT && el.closest('[data-swipe-away]'));
       if (state === 'drag') reset();
       state = 'idle';
       if (fire) {
