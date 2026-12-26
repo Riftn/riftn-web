@@ -562,7 +562,8 @@ export function useDeHubUserContent({
     staleTime: 1000 * 60 * 10, // 10 minutes - data is fresh for longer
     gcTime: 1000 * 60 * 30, // Keep in cache for 30 minutes
     refetchOnWindowFocus: false, // Don't refetch when tab switching
-    refetchOnMount: false, // Don't refetch when component remounts
+    // Recheck stale or invalidated Home and Posts lists when the reader returns.
+    refetchOnMount: filters.postType === 'all' || filters.postType === 'feed-simple',
     retry: 2,
   });
 }
