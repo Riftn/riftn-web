@@ -127,7 +127,7 @@ function useGridColumns(): number {
 /** Full rows shown before "Show more". */
 const PREVIEW_ROWS = 3;
 
-export default function CollectedNfts({ address, own, showSwitch, quickRemove, manage, skip, asks }: {
+export default function CollectedNfts({ address, own, showSwitch, quickRemove, manage, skip, asks, waiting }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
   own: boolean;
@@ -137,21 +137,24 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
   quickRemove?: boolean;
   /** My collection: All / Hidden chips on top and a menu on each NFT to hide it or bring it back. */
   manage?: boolean;
-  /** Leaves these out, as `chainId:tokenId` of Riftn posts (the ones held as fractions). */
+  /** Leaves these out unless they are for sale, as `chainId:tokenId` of Riftn posts (the ones held as fractions). */
   skip?: Set<string>;
   /** What is for sale, by nftKey: its price goes on the picture, and with `manage` it gets its own chips. */
   asks?: Map<string, NftAsk>;
+  /** The lists that decide what belongs here are still loading: keep the placeholders until they land. */
+  waiting?: boolean;
 }) {
   const { t } = useTranslation();
   const q = useCollectedNfts(address);
+  const loading = q.isLoading || !!waiting;
   const [chain, setChain] = useState<'all' | number>('all');
   const [sheet, setSheet] = useState<NftSheetTarget | null>(null);
   // Stays mounted after the first open so the sheet can play its close.
   const [sheetUsed, setSheetUsed] = useState(false);
 
   const held = useMemo(
-    () => (skip?.size ? q.items.filter((n) => !n.riftnPost || !skip.has(`${n.chainId}:${n.tokenId}`)) : q.items),
-    [q.items, skip],
+    () => (skip?.size ? q.items.filter((n) => !n.riftnPost || !skip.has(cardKey(n)) || asks?.has(nftKey(n))) : q.items),
+    [q.items, skip, asks],
   );
   // The wallet keeps whole NFTs and posts held as fractions in one grid; these
   // chips split it the way NFTs & Fractions does, so both pages give the same numbers.
@@ -220,7 +223,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
   const ofKind = split && kind !== 'all' ? sorted.filter((n) => isFraction(n) === (kind === 'fractions')) : sorted;
   const selected = chain === 'all' ? ofKind : ofKind.filter((n) => n.chainId === chain);
   const inView = editing || !canEdit ? selected : selected.filter(n => hidden.has(assetId(n)) === onHidden);
-  const onSale = manage && asks?.size ? items.filter((n) => asks.has(assetId(n)) && !hidden.has(assetId(n))).length : 0;
+  const onSale = manage && !loading && asks?.size ? items.filter((n) => asks.has(assetId(n)) && !hidden.has(assetId(n))).length : 0;
   // The last one sold takes its chips with it.
   const saleList = onSale > 0 && (list === 'sale' || list === 'unsold') ? list : null;
   const shown = saleList ? inView.filter((n) => !!asks?.has(assetId(n)) === (saleList === 'sale')) : inView;
@@ -233,12 +236,18 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
   const visible = editing ? shown : shown.slice(0, limit);
   const moreLeft = !editing && shown.length > limit;
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, isLoading: firstLoad, fetchNextPage } = q;
+  // Something for sale can sit on a later page, and its price and chips have to show from the start.
+  const saleUnread = useMemo(() => {
+    if (!manage || !asks?.size || !hasNextPage) return false;
+    const read = new Set(q.items.map(assetId));
+    return [...asks.keys()].some((key) => !read.has(key));
+  }, [manage, asks, hasNextPage, q.items]);
   // Pages from the API can be short (or mostly hidden picks): keep reading until the preview is full.
   // The editor and oldest-first need every page to put them in order, the wallet to count them.
   useEffect(() => {
     if (q.retryPage || firstLoad || !hasNextPage || isFetchingNextPage || isFetchNextPageError) return;
-    if (editing || order === 'oldest' || inWallet || shown.length < limit) void fetchNextPage();
-  }, [q.retryPage, firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, inWallet, shown.length, limit, fetchNextPage]);
+    if (editing || order === 'oldest' || inWallet || saleUnread || shown.length < limit) void fetchNextPage();
+  }, [q.retryPage, firstLoad, hasNextPage, isFetchingNextPage, isFetchNextPageError, editing, order, inWallet, saleUnread, shown.length, limit, fetchNextPage]);
   const showMore = () => {
     if (moreLeft || hasNextPage) setBlocks((b) => b + 1);
   };
@@ -325,7 +334,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
         />
       ) : null}
 
-      {q.isLoading ? (
+      {loading ? (
         // Same seats as the real tiles so nothing jumps when they land.
         <div aria-busy="true" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: columns * PREVIEW_ROWS }, (_, i) => (
@@ -425,7 +434,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
         </div>
       )}
 
-      {q.failed.length > 0 && !q.isLoading ? (
+      {q.failed.length > 0 && !loading ? (
         <div role="status" className="flex flex-wrap items-center justify-between gap-3 px-1 text-[13px] text-zinc-500">
           <span>
             {t('collected.someFailed', {
@@ -437,7 +446,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
         </div>
       ) : null}
 
-      {!q.isLoading && !q.isError && (moreLeft || (!editing && !q.retryPage && hasNextPage)) ? (
+      {!loading && !q.isError && (moreLeft || (!editing && !q.retryPage && hasNextPage)) ? (
         <div className="flex justify-center pt-1">
           <KitButton variant="quiet" disabled={!moreLeft && q.isFetchingNextPage} onClick={showMore}>
             {!moreLeft && q.isFetchingNextPage
@@ -447,7 +456,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
         </div>
       ) : null}
 
-      {own && spamCount > 0 && !q.isLoading ? (
+      {own && spamCount > 0 && !loading ? (
         <div className="flex justify-center">
           <KitButton variant="quiet" data-spam-toggle aria-pressed={showSpam} onClick={() => setShowSpam((v) => !v)}>
             {showSpam

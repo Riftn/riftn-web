@@ -9,7 +9,7 @@
  * cannot run out while you look at another one.
  */
 import { fractionPostNumber } from '@/lib/fraction-post-number';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -24,13 +24,13 @@ import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { NftCard } from '@/components/app/nft-market/NftCard';
 import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
-import { fetchAuctions, fetchCreations } from '@/lib/api/dehub/collect';
+import { fetchCreations } from '@/lib/api/dehub/collect';
 import { listingPostTokenId } from '@/lib/market/market-data';
 import { useFractionPortfolio, livePositions } from '@/hooks/use-fraction-portfolio';
 import { useCollectedNfts } from '@/hooks/use-collected-nfts';
-import { useMyNftListings } from '@/hooks/use-my-nft-listings';
+import { useMyNftAsks } from '@/hooks/use-my-nft-asks';
 import { useHiddenCards } from '@/hooks/use-hidden-cards';
-import { nftAsks } from '@/lib/market/my-asks';
+import { nftKey } from '@/lib/market/my-asks';
 import { cardKey } from '@/lib/hidden-cards';
 import { useMyListings, TOTAL_FRACTIONS } from '@/hooks/use-fraction-marketplace';
 import { PortfolioTab } from './PortfolioTab';
@@ -130,30 +130,17 @@ export function MyCollection({
     enabled: signedIn && part === 'created',
     staleTime: 15_000,
   });
-  // Owned marks what is for sale, so it reads these too.
-  const withAsks = signedIn && kind === 'nfts' && (part === 'selling' || part === 'owned');
-  const nftListings = useMyNftListings(me, withAsks);
-  // A price can be on any page of them; the For sale part pages by itself.
-  const { hasNextPage: moreAsks, isFetching: readingAsks, isFetchNextPageError: asksFailed, fetchNextPage: nextAsks } = nftListings;
-  useEffect(() => {
-    if (part === 'owned' && moreAsks && !readingAsks && !asksFailed) void nextAsks();
-  }, [part, moreAsks, readingAsks, asksFailed, nextAsks]);
-  const auctions = useQuery({
-    queryKey: ['nft-market', 'auctions', 'seller', me],
-    queryFn: () => fetchAuctions({ seller: me, limit: 40 }),
-    enabled: withAsks,
-    staleTime: 30_000,
-  });
+  // Read for every part: Owned marks what is for sale, and the NFTs count needs it.
+  const { listings: nftListings, auctions, asks, isLoading: asksLoading } = useMyNftAsks(me, signedIn);
 
   const positions = useMemo(() => livePositions(allPositions), [allPositions]);
-  // A post held as fractions is not shown again as an NFT.
+  // A post held as fractions is not shown again as an NFT, unless it is for sale as one.
   const asFractions = useMemo(() => new Set(allPositions.map((p) => cardKey(p))), [allPositions]);
-  const nftTotal = collected.items.filter((n) => !n.riftnPost || !asFractions.has(cardKey(n))).length;
+  const nftTotal = collected.items.filter((n) => !n.riftnPost || !asFractions.has(cardKey(n)) || asks.has(nftKey(n))).length;
   const fractionTotal = positions.filter((p) => !hidden.has(cardKey(p))).length;
   const listings = allListings.filter((l) => l.status === 'active');
   const nftOrders = nftListings.orders;
   const liveAuctions = auctions.data?.items ?? [];
-  const asks = useMemo(() => nftAsks((nftListings.data?.pages ?? []).flatMap((page) => page.items), auctions.data?.items ?? []), [nftListings.data, auctions.data]);
 
   // Created: what was made in the market's maker, then (fractions) the posts
   // you minted that are not already in that list.
@@ -231,7 +218,7 @@ export function MyCollection({
         <KindTab
           kind="nfts"
           label={t('nftMarket.shortTitle', { defaultValue: 'NFTs' })}
-          total={collected.isLoading || positionsLoading ? null : `${formatCount(nftTotal)}${collected.hasNextPage ? '+' : ''}`}
+          total={collected.isLoading || positionsLoading || asksLoading ? null : `${formatCount(nftTotal)}${collected.hasNextPage ? '+' : ''}`}
           active={kind === 'nfts'}
           onClick={() => show({ kind: 'nfts' })}
         />
@@ -274,7 +261,7 @@ export function MyCollection({
 
       {part === 'owned' && kind === 'fractions' ? <PortfolioTab part="owned" /> : null}
       {part === 'owned' && kind === 'nfts' ? (
-        <Suspense fallback={<CardsLoading />}><CollectedNfts address={me} own manage skip={asFractions} asks={asks} /></Suspense>
+        <Suspense fallback={<CardsLoading />}><CollectedNfts address={me} own manage skip={asFractions} asks={asks} waiting={positionsLoading || asksLoading} /></Suspense>
       ) : null}
       {part === 'earnings' ? (
         <Suspense fallback={<PageSection><PageRowsLoading rows={5} bare /></PageSection>}>{kind === 'fractions' ? <FractionEarnings /> : <NftEarnings onOpenNft={onOpenNft} />}</Suspense>
