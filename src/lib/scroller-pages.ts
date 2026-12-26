@@ -20,7 +20,7 @@ const WIDTHS: Record<string, ScrollerPageWidth> = {
   // One list or form.
   buy: 'list', settings: 'wide', friends: 'wide', notifications: 'list', feedback: 'list', planned: 'wide',
   converter: 'list', 'migrate-youtube': 'list', link: 'list', upload: 'list', compare: 'wide', glossary: 'read',
-  jobs: 'wide', bounty: 'wide', work: 'full', podcasters: 'wide', christmasjackpot: 'wide', post: 'full', video: 'full', posts: 'full',
+  jobs: 'wide', bounty: 'wide', work: 'full', podcasters: 'wide', botcheck: 'list', christmasjackpot: 'wide', post: 'full', video: 'full', posts: 'full',
 };
 
 export function scrollerPageLayout(pathname: string): ScrollerPageLayout {

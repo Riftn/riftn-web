@@ -232,7 +232,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'feedbuilder', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'jackpot',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'botcheck', 'jackpot',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'download', 'square', 'admin-manual',
@@ -1276,6 +1276,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
+<li><a href="${APP_URL}/botcheck">Engagement checker for X accounts</a></li>
 <li><a href="${APP_URL}/christmasjackpot">The Christmas Jackpot</a></li>
 <li><a href="${APP_URL}/tv-app">Riftn on your TV</a></li>
 <li><a href="${APP_URL}/raffle">Riftn Prize Draws</a></li>
@@ -2090,6 +2091,21 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     description: "See who's leading on Riftn. Track top holders, biggest tippers, most followed creators, and trending accounts across all time periods.",
     heading: 'Riftn Leaderboard',
     bodyHtml: `<p>The leaderboard ranks Riftn's biggest creators, tippers and token stakers across BNB Chain and Base. Snapshots are taken daily, and the top ranks unlock silhouette badges, profile overlays and larger platform rewards.</p>`,
+  },
+  // The engagement checker for X accounts. Copy mirrors en.json botCheckPage, which
+  // BotCheckPage.tsx renders.
+  'botcheck': {
+    title: "Engagement checker: do an X account's likes match its replies? | Riftn",
+    description: "Type any X handle or paste a post link and get a score from 0 (typical engagement) to 100 (unusual engagement), based on how the likes compare with supportive replies. Free.",
+    heading: "Engagement checker",
+    bodyHtml: `<p>See how the likes on a post compare with the replies that back it up.</p>
+<h2>How the score works</h2>
+<ul><li>It reads up to 6 recent posts with 200 or more likes, the 25 most liked replies on each, and up to 100 people who reposted.</li>
+<li>The biggest part of the score is how many likes supportive replies get next to the likes on the post. Then come the number of supportive replies, reposters with new or near-empty accounts, and reposts.</li>
+<li>Each number is ranked against posts with similar likes from 29 big accounts. It only adds to the score when it's more unusual than half of them.</li>
+<li>Likes per view doesn't count against an account. A high number there just means strong engagement.</li></ul>
+<p>This shows how the numbers compare, not why. X hides who liked a post, and accounts with a lot of critics can score high too.</p>
+<p><a href="${APP_URL}/botcheck">Check an account</a></p>`,
   },
   // The podcast partner kit. Copy mirrors en.json podcastersPage, which
   // PodcastersPage.tsx renders.

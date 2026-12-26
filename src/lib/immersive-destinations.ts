@@ -68,6 +68,7 @@ const destinations: Destination[] = [
   { layout: 'list', parent: '/build', paths: ['/feedback'] },
   { layout: 'list', parent: '/profile', paths: ['/migrate-youtube'] },
   { layout: 'list', parent: '/communities', paths: ['/moderation'] },
+  { layout: 'list', parent: '/app', paths: ['/botcheck'] },
   { layout: 'list', parent: '/dao', paths: ['/governance'] },
   { layout: 'list', parent: '/download', paths: ['/apk'], standalone: true },
   { layout: 'list', parent: '/post/:postId', paths: ['/post/:postId/info'] },
