@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "যেকোনো জায়গা থেকে পোস্ট, ভিডিও, লিংক ও উদ্ধৃতি Riftn-এ শেয়ার করুন এবং আপনার বিজ্ঞপ্তি দেখুন।"
+  },
+  "riftIt": {
+    "message": "Riftn-এ দিন"
+  },
+  "shareToRiftn": {
+    "message": "Riftn-এ শেয়ার করুন"
+  },
+  "riftThisPage": {
+    "message": "এই পেজ শেয়ার করুন"
+  },
+  "openRiftn": {
+    "message": "Riftn খুলুন"
+  },
+  "unread": {
+    "message": "$COUNT$টি অপঠিত বিজ্ঞপ্তি",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "বিজ্ঞপ্তি দেখতে riftn.com-এ সাইন ইন করুন।"
+  }
+}
