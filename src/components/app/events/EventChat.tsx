@@ -310,7 +310,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                         )}
                       </div>
                       {isAuthenticated && (
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5 flex-shrink-0 mt-0.5">
+                        <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity flex items-center gap-0.5 flex-shrink-0 mt-0.5">
                           {walletAddress && msg.wallet_address.toLowerCase() === walletAddress.toLowerCase() && msg.message_type !== 'gif' && (
                             <Tooltip>
                               <TooltipTrigger asChild>

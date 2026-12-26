@@ -126,7 +126,7 @@ export function LayersPanel() {
               onClick={(e) => { e.stopPropagation(); patchClip(c.id, { locked: !c.locked }); }}
               aria-label={c.locked ? t('editor.layers.unlock') : t('editor.layers.lock')}
               title={c.locked ? t('editor.layers.unlock') : t('editor.layers.lock')}
-              className={cn('rounded p-0.5 hover:bg-white/10', !c.locked && 'opacity-0 group-hover:opacity-100 focus:opacity-100')}
+              className={cn('rounded p-0.5 hover:bg-white/10', !c.locked && 'opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100')}
             >
               {c.locked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
             </button>

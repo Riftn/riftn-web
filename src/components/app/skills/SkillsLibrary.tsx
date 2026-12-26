@@ -66,12 +66,9 @@ export function SkillsLibrary() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4" /> {t('skills.skills')}
-          </h2>
-          <p className="text-xs text-zinc-500">{t('skills.librarySubtitle')}</p>
-        </div>
+        <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+          <Sparkles className="w-4 h-4" /> {t('skills.skills')}
+        </h2>
         <LiquidGlassBubble2
           onClick={() => { setEditing(null); setCreateOpen(true); }}
           disabled={!walletAddress}
@@ -125,7 +122,7 @@ export function SkillsLibrary() {
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl bg-white/[0.02] border border-white/5 p-10 text-center text-zinc-500 text-sm">
+        <div className="p-10 text-center text-zinc-500 text-sm">
           {query ? t('skills.noSearchMatch') : filter === 'mine' ? t('skills.noneCreatedYet') : t('skills.noneYet')}
         </div>
       ) : (

@@ -2,7 +2,7 @@ import { outsideImage } from '@/lib/outside-image';
 import { firstPictureDecoding } from '@/lib/first-picture';
 import { useState } from 'react';
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
-import { Link2 } from 'lucide-react';
+import { Globe, Link2 } from 'lucide-react';
 
 import { getLinkPreviewFavicon, type LinkPreviewData } from '@/lib/api/link-preview';
 import { PredictionDetails } from './PredictionDetails';
@@ -13,8 +13,9 @@ export function LinkPreviewContent({ preview, chat = false, composer = false }: 
   const [failedFavicon, setFailedFavicon] = useState<string | null>(null);
   const showImage = !!preview.image && preview.image !== failedImage;
   const favicon = getLinkPreviewFavicon(preview.url);
-  // The tile stands there before its icon does: growing one later moved the posts below.
-  const sourceTile = !showImage && !!favicon && failedFavicon !== favicon;
+  // The tile stands there before its icon does, and without one: growing or
+  // losing it later moved the posts below.
+  const sourceTile = !showImage && !!favicon;
   let domain = preview.url;
   try { domain = new URL(preview.url).hostname.replace(/^www\./, ''); } catch { /* retain the link label */ }
   const hasTitle = !!preview.title && preview.title !== domain;
@@ -38,7 +39,7 @@ export function LinkPreviewContent({ preview, chat = false, composer = false }: 
         aria-hidden="true"
         className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/[0.06]"
       >
-        <img
+        {failedFavicon === favicon ? <Globe className="h-6 w-6 text-white/50" /> : <img
           key={favicon}
           src={favicon}
           alt=""
@@ -46,7 +47,7 @@ export function LinkPreviewContent({ preview, chat = false, composer = false }: 
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setFailedFavicon(favicon)}
-        />
+        />}
       </div>}
       <div className="min-w-0 flex-1">
         <div className={`flex items-center gap-1.5 ${hasTitle ? `text-white/50 mb-1 ${chat ? 'text-[10px]' : 'text-xs'}` : 'text-sm font-medium text-white'}`}>

@@ -676,7 +676,7 @@ export default function YoutubeMigratePage() {
                         onClick={e => e.stopPropagation()}
                         aria-label={t('migrate.watchOnSource')}
                         data-keep-dark
-                        className="absolute bottom-2 left-2 rounded bg-black/70 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        className="absolute bottom-2 left-2 rounded bg-black/70 p-1.5 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
@@ -734,7 +734,7 @@ export default function YoutubeMigratePage() {
                                 openEditor(v.youtubeVideoId);
                               }}
                               aria-label={t('migrate.editThis')}
-                              className="shrink-0 rounded p-1 text-zinc-400 opacity-0 transition-opacity hover:text-white group-hover:opacity-100 focus-visible:opacity-100"
+                              className="shrink-0 rounded p-1 text-zinc-400 opacity-0 transition-opacity hover:text-white group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>

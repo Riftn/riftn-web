@@ -161,7 +161,7 @@ export function SwapDrawer({ open, onOpenChange }: SwapDrawerProps) {
               </div>
 
               {/* Quote */}
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 space-y-2">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-white/50">{_copy("copy.9fe72bd10b6c", { defaultValue: "Estimated cost" })}</span>
                   {quoteLoading ? (

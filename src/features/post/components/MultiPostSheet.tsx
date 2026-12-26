@@ -82,7 +82,7 @@ export function MultiPostSheetView({
             <Share2 className="h-5 w-5" />
             {t('multiPost.title')}
           </DrawerTitle>
-          <DrawerDescription className="text-white/60">{t('multiPost.intro')}</DrawerDescription>
+          <DrawerDescription className="sr-only">{t('multiPost.intro')}</DrawerDescription>
         </DrawerHeader>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">

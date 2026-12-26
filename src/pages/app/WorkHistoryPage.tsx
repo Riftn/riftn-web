@@ -81,7 +81,6 @@ export default function WorkHistoryPage() {
         onBack={() => navigate('/work')}
         icon="bounties"
         title={t('work.myBounties')}
-        subtitle={t('work.historySubtitle')}
         tabs={
           walletAddress ? (
             <PageTabs

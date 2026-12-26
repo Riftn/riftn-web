@@ -258,12 +258,7 @@ export function BrowserNotificationsSetting() {
       : t('settings.browserNotificationsUnsupported', 'Browser notifications are not supported')
     : blocked
       ? t('settings.browserNotificationsBlocked', 'Blocked by your browser')
-      : isOn
-        ? t('settings.browserNotificationsOnDesc', 'Replies, tips and DMs pop up while you’re in another tab')
-        : t(
-            'settings.browserNotificationsDesc',
-            'Get a heads-up about replies, tips and DMs while you’re in another tab',
-          );
+      : undefined;
 
   // Only the push failure changes the copy; every other state keeps the wording
   // it had, because every other state was already telling the truth.

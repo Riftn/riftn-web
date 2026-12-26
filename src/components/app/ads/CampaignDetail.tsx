@@ -45,6 +45,7 @@ import { AdSizes } from '@/components/app/ads/AdSizes';
 import { FieldError } from '@/components/app/ads/FieldError';
 import { adLink, mediaFits } from '@/lib/ads/ad-media';
 import { TargetingEditor } from '@/components/app/ads/TargetingEditor';
+import { askConfirm } from '@/lib/ask';
 import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import {
   formatCompact, formatUsd, tierLabel,
@@ -435,10 +436,13 @@ function CreativeCard({ creative }: { creative: AdCreative }) {
           variant="ghost"
           className="w-7 h-7 text-muted-foreground hover:text-red-400"
           disabled={deleteCreative.isPending}
-          onClick={() => deleteCreative.mutate(
-            { id: creative.id, campaign_id: creative.campaign_id },
-            { onSuccess: () => toast.success(t('ads.creativeDeleted')) },
-          )}
+          onClick={async () => {
+            if (!(await askConfirm(creative.headline ? t('skills.deleteConfirm', { name: creative.headline }) : `${t('ads.deleteCreative')}?`, { action: t('common.delete'), danger: true }))) return;
+            deleteCreative.mutate(
+              { id: creative.id, campaign_id: creative.campaign_id },
+              { onSuccess: () => toast.success(t('ads.creativeDeleted')) },
+            );
+          }}
           aria-label={t('ads.deleteCreative')}
         >
           <Trash2 className="w-3.5 h-3.5" />

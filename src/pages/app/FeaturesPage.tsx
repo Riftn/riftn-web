@@ -137,8 +137,8 @@ type CategoryChip = FeatureCategory | 'all' | typeof NOT_FEASIBLE;
 const SHIPPED_PAGE_SIZE = 20;
 
 const SORTS: { id: FeatureSort; labelKey: string }[] = [
-  { id: 'most_voted', labelKey: 'features.mostVoted' },
   { id: 'newest', labelKey: 'features.newest' },
+  { id: 'most_voted', labelKey: 'features.mostVoted' },
 ];
 
 /**
@@ -732,7 +732,7 @@ const FeatureCard = walledRow(function FeatureCard({
                     aria-label={t('features.private.switchLabel', 'Private: only you and the team see it')} />
                   {t('features.private.switch', 'Private')}
                 </label>
-                {editPrivate && <p className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it. Make it public on Build whenever you want.')}</p>}
+                {editPrivate && <p className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it.')}</p>}
               </div>
             )}
             <div className="flex gap-2">
@@ -1106,7 +1106,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
             {t('features.promptPost', 'Post prompt')}
           </Button>
         </div>
-        {isPrivate && <p data-private-hint className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it. Make it public on Build whenever you want.')}</p>}
+        {isPrivate && <p data-private-hint className="mt-2 text-[11px] text-zinc-400">{t('features.private.hint', 'Only you and the team will see it.')}</p>}
       </div>
       <div className="flex justify-between gap-3 mt-2 text-[11px] text-zinc-500">
         <CharCount length={description.length} max={FEATURE_PROMPT_MAX_LENGTH} /><span data-keys-hint className="hidden sm:inline">{t('features.promptShortcut', 'Ctrl / ⌘ + Enter to post')}</span>

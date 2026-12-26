@@ -43,12 +43,12 @@ const NotFound = () => {
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="mb-8"
+          className="mb-8 text-white"
         >
           <WarningGraphic
             width={400}
             height={130}
-            color="#ffffff"
+            color="currentColor"
             animationSpeed={1.2}
           />
         </motion.div>

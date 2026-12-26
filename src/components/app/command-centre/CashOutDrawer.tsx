@@ -110,7 +110,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
           </button>
 
           {handoff ? (
-            <div className="space-y-3 p-4 rounded-xl bg-white/[0.06] border border-white/10">
+            <div className="space-y-3">
               <p className="text-sm text-white">{_copy("copy.18c42c370ed5", { defaultValue: "Finish in the Transak tab" })}</p>
               <p className="text-xs text-white/50">{_copy("copy.aa4eb75e8d1d", { defaultValue: "Verify your identity, add your bank, then send the USDC from this wallet when asked. Your payout shows below once it moves." })}</p>
               <a href={handoff} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-white/80 underline">
@@ -163,7 +163,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
             ) : orders.length === 0 ? (
               <p className="text-xs text-white/40">{_copy("copy.222abf21e2c9", { defaultValue: "No cash-outs yet." })}</p>
             ) : orders.map((order) => (
-              <div key={order.id} className="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10">
+              <div key={order.id} className="flex items-center justify-between border-b border-white/[0.08] py-2.5 last:border-b-0">
                 <div>
                   <p className="text-sm text-white">
                     {Number(order.crypto_amount).toLocaleString()} {tokenLabel(order.crypto_currency)}

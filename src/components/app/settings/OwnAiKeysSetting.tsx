@@ -12,6 +12,7 @@ import {
   type ProviderKeyRow,
   type ProviderKeyStatus,
 } from '@/lib/api/dehub/provider-keys';
+import { askConfirm } from '@/lib/ask';
 import { SETTINGS_FIELD_CLASS, SettingsButton, SettingsFold } from './SettingsRow';
 
 /**
@@ -77,6 +78,7 @@ export function OwnAiKeysSetting({ preview, previewEditing, previewShowAll }: { 
   });
 
   const remove = (row: ProviderKeyRow) => run(row.id, async () => {
+    if (!(await askConfirm(t('skills.deleteConfirm', { name: row.label }), { action: t('common.delete'), danger: true }))) return;
     await removeProviderKey(row.id);
     toast.success(t('ownKeys.removed', '{{name}} key removed.', { name: row.label }));
     load();

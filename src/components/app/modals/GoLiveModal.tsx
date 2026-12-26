@@ -15,6 +15,8 @@ import Copy from "@/components/ui/cut-icons/copy";
 import Check from "@/components/ui/cut-icons/check";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import Video from "@/components/ui/cut-icons/video";
+import VideoOff from "@/components/ui/cut-icons/video-off";
+import { RecordingOffSwitch } from '@/components/app/live/studio/QuickControls';
 
 import X from "@/components/ui/cut-icons/close";
 
@@ -1726,6 +1728,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   className="data-[state=checked]:bg-white shrink-0"
                 />
               </label>
+
+              <RecordingOffSwitch icon={<VideoOff className="h-4 w-4 shrink-0 text-white" />} />
 
               {/* The composer's own switches — minting, subscribers, PPV,
                   bounty, token gate, category, community, rating — so a

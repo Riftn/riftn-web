@@ -148,6 +148,14 @@ const REPORT_REASONS = [
   ['other', 'Something else'],
 ] as const;
 
+/** The post a story shares: whose it is and what it says. */
+const sharedPostQuery = (tokenId: number | null | undefined, me: string | undefined) => ({
+  queryKey: ['story-source-post', tokenId, me],
+  queryFn: () => getPostMomentDetails(tokenId!),
+  staleTime: 60_000,
+  retry: false,
+});
+
 export function StoryViewer({ entries: initial, startAuthor, startItem, openComments = false, covered = false, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -244,13 +252,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const viewCount = audience.data?.pages[0]?.viewCount ?? item?.viewCount ?? 0;
   const viewsLabel = t('stories.viewsCount', { count: viewCount, formatted: formatCount(viewCount) });
   const linkedPostId = item?.postTokenId;
-  const linkedPost = useQuery({
-    queryKey: ['story-source-post', linkedPostId, me],
-    queryFn: () => getPostMomentDetails(linkedPostId!),
-    enabled: linkedPostId != null,
-    staleTime: 60_000,
-    retry: false,
-  });
+  const linkedPost = useQuery({ ...sharedPostQuery(linkedPostId, me), enabled: linkedPostId != null });
   // The gift lands in the story it was sent to, before the next one comes.
   const gemId = item ? storyGem(item.id) : '';
   const gift = usePostGift(gemId);
@@ -458,7 +460,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       const picture = next?.type === 'photo' ? next.mediaUrl ?? next.posterUrl : next?.posterUrl;
       if (picture) new Image().src = picture;
     }
-  }, [entry, entries, authorIdx, itemIdx]);
+    // And the words of a post shared in the next one.
+    for (const next of [entry?.items[itemIdx + 1], after?.items[startIndex(after)]]) {
+      if (next?.postTokenId != null) void queryClient.prefetchQuery(sharedPostQuery(next.postTokenId, me));
+    }
+  }, [entry, entries, authorIdx, itemIdx, me, queryClient]);
 
   // Covered by the post: the tap that opened it lets go, so Back finds the
   // Moment playing on from where it was.

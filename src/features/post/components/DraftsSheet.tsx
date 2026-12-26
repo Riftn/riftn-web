@@ -132,7 +132,7 @@ export function DraftsSheet({
               size="drawer"
             />
           ) : (
-            <div className="space-y-2 px-1">
+            <div className="px-1">
               <AnimatePresence mode="popLayout">
                 {drafts.map((draft) => (
                   <motion.div
@@ -141,7 +141,7 @@ export function DraftsSheet({
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: deletingId === draft.id ? 0 : 1, y: 0, scale: deletingId === draft.id ? 0.9 : 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    className="group relative p-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all cursor-pointer"
+                    className="group relative border-b border-white/[0.08] px-3 py-3 last:border-b-0 [@media(hover:hover)]:hover:bg-white/[0.06] transition-colors cursor-pointer"
                     onClick={() => handleLoad(draft)}
                   >
                     <div className="flex items-start gap-3">
@@ -191,7 +191,7 @@ export function DraftsSheet({
                           e.stopPropagation();
                           handleDelete(draft.id);
                         }}
-                        className="p-2 rounded-xl text-zinc-500 hover:text-red-400 hover:bg-red-500/10 opacity-0 group-hover:opacity-100 transition-all"
+                        className="p-2 rounded-xl text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-all [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

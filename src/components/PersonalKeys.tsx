@@ -7,6 +7,7 @@ import { PageSection } from '@/components/app/page-kit/PageKit';
 import { PermissionSwitches, SignInButton, TokenLimit, TokenLimitTitle } from '@/components/connect/ConnectionControls';
 import { PERMISSIONS, TOKEN_LIMIT, namedPermissions, paysWithTokens, useConnector, type Connection } from '@/lib/account-connector';
 import { MCP_URL } from '@/lib/mcp-url';
+import { askConfirm } from '@/lib/ask';
 import Copy from '@/components/ui/cut-icons/copy';
 
 /**
@@ -71,7 +72,8 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
     setName('');
     setKeys(items => [{ id: data.id, client_name: data.name, scopes: data.scopes, expires_at: data.expires_at, kind: 'key', hint: String(data.key).slice(-4), ...(paysWithTokens(data.scopes) ? { daily_tokens: limit, spent_today: 0 } : {}) }, ...(items ?? [])]);
   });
-  const remove = (id: string) => run(async () => {
+  const remove = (id: string, name: string) => run(async () => {
+    if (!(await askConfirm(t('skills.deleteConfirm', { name: name }), { action: t('common.delete'), danger: true }))) return;
     await call('disconnect', { id });
     setKeys(items => (items ?? []).filter(item => item.id !== id));
   });
@@ -128,7 +130,7 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
                         <p className="break-words font-semibold">{key.client_name} <span className="font-mono text-xs font-normal text-white/70">dhk_…{key.hint}</span></p>
                         <p className="text-[13px] text-white/70">{t('mcpKeys.expires', { date: date(key.expires_at) })}</p>
                       </div>
-                      <Button variant="outline" size="sm" className="min-h-10 shrink-0" disabled={busy} onClick={() => remove(key.id)}>{t('mcpKeys.delete')}</Button>
+                      <Button variant="outline" size="sm" className="min-h-10 shrink-0" disabled={busy} onClick={() => remove(key.id, key.client_name)}>{t('mcpKeys.delete')}</Button>
                     </div>
                     {may(key.scopes) && <p className="mt-1.5 text-[13px] leading-snug text-white/70">{may(key.scopes)}</p>}
                     {key.daily_tokens !== undefined && <div className="mt-3"><TokenLimit value={key.daily_tokens} disabled={busy} onChange={tokens => changeLimit(key.id, tokens)} /></div>}

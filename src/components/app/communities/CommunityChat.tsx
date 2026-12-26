@@ -24,7 +24,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * the authority: nothing here is a security boundary.
  */
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, Fragment, useContext, type ReactElement } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, Fragment, lazy, Suspense, useContext, type ReactElement } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
 import { UnreadMarker, UnreadJumpButton } from '../chat/UnreadJump';
 import type { UnreadAnchor } from '@/lib/chat-unread-anchor';
@@ -81,6 +81,10 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import { AppState } from '@/components/app/AppState';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { EmojiGifPicker } from '../chat/EmojiGifPicker';
+import { GroupGiftCard } from '../chat/GroupGiftCard';
+import { GROUP_GIFT_MESSAGE_TYPE, groupGiftId, lineWords } from '@/lib/group-gift';
+import { useAppTokensEnabled } from '@/hooks/use-app-tokens';
+import GiftIcon from '@/components/ui/cut-icons/gifts';
 import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { formatTimeAgo } from '@/lib/feed-utils';
@@ -186,6 +190,8 @@ import { typingLine, useAnnounceTyping, useRoomTypers } from '@/lib/community-ty
 import { BoldText, stripBold } from '@/lib/bold-markup';
 import { chatBubbleVars, openBubblePicker, useChatBubbleColor } from '@/lib/chat-bubble-color';
 import '@/styles/chat-bubble-look.css';
+
+const GroupGiftSheet = lazy(() => import('../chat/GroupGiftSheet'));
 
 function ChatAvatar({ src, address, name }: { src?: string | null; address?: string; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -1121,6 +1127,19 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     }
   }, [isAuthenticated, walletAddress, sendMessage, replyTo, profileData, user, openLoginModal, startSlowModeCountdown, setReplyTo, _copy]);
 
+  const giftsOn = useAppTokensEnabled();
+  const [giftOpen, setGiftOpen] = useState(false);
+  const postGift = async (line: string) => {
+    await sendMessage(line, GROUP_GIFT_MESSAGE_TYPE, undefined, undefined, {
+      username: profileData?.handle || undefined,
+      displayName: profileData?.name || undefined,
+      avatarUrl: profileData?.avatarUrl || undefined,
+      badgeBalance: user?.badgeBalance || undefined,
+      // Its own key: the line shows once it is stored, never as a "Not sent" one to retry after its Tokens came back.
+    }, `gift:${line}`);
+    startSlowModeCountdown();
+  };
+
   const handleVideoNote = useCallback(async (file: File) => {
     if (!isAuthenticated) { openLoginModal(); return; }
     const toastId = 'community-video-note-upload';
@@ -1219,7 +1238,8 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     if (!msg) return list;
     const mine = !!walletAddress && msg.wallet_address?.toLowerCase() === walletAddress.toLowerCase();
     if (isAuthenticated && isMember) list.push({ key: 'reply', prime: phone, icon: menuIcons.reply, label: t('communities.reply'), onSelect: () => setReplyTo(msg), hint: 'R' });
-    if (msg.content?.trim() && msg.message_type !== 'gif') list.push({
+    const gift = groupGiftId(msg);
+    if (msg.content?.trim() && msg.message_type !== 'gif' && !gift) list.push({
       key: 'copy', icon: menuIcons.copy,
       label: phone ? _copy('chatHold.copy', { defaultValue: 'Copy' }) : _copy('msgMenu.copyText', { defaultValue: 'Copy text' }), hint: 'C',
       onSelect: () => { void navigator.clipboard?.writeText(msg.content).then(() => toast.success(_copy('chatHold.copied', { defaultValue: 'Copied' })), () => undefined); },
@@ -1230,7 +1250,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       key: 'copy-link', icon: menuIcons.link, label: copyLinkLabel(), hint: 'L',
       onSelect: () => copyChatMessageLink({ kind: 'community', slug: community.slug }, msg.id),
     });
-    if (mine && isAuthenticated && isMember && msg.message_type !== 'gif') list.push({ key: 'edit', icon: menuIcons.edit, label: t('communities.edit'), onSelect: () => { setEditingId(msg.id); setEditInitial(msg.content); }, hint: 'E' });
+    if (mine && isAuthenticated && isMember && msg.message_type !== 'gif' && !gift) list.push({ key: 'edit', icon: menuIcons.edit, label: t('communities.edit'), onSelect: () => { setEditingId(msg.id); setEditInitial(msg.content); }, hint: 'E' });
     if (canPinMessages && isAuthenticated && isMember) list.push({
       key: 'pin', icon: msg.pinned_at ? menuIcons.unpin : menuIcons.pin,
       label: msg.pinned_at ? t('communities.chat.unpin', { defaultValue: 'Unpin' }) : t('communities.chat.pin', { defaultValue: 'Pin' }),
@@ -1269,7 +1289,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   );
 
   // Pins: the strip, the list panel, and stepping back after a jump.
-  const pinPreviewOf = useCallback((m: typeof pinnedMessages[number]) => m.content
+  const pinPreviewOf = useCallback((m: typeof pinnedMessages[number]) => lineWords(m.content)
     || (m.message_type === 'gif' ? t('communities.chat.pinnedGif', { defaultValue: 'GIF' }) : t('communities.chat.pinnedMedia', { defaultValue: 'Media' })), [t]);
   const pinBarItems = useMemo(() => pinnedMessages.map(m => ({
     id: m.id, pinned_at: m.pinned_at, sender: personName(m, _copy("copy.90395d452a30", { defaultValue: "Anon" })), preview: pinPreviewOf(m),
@@ -1594,7 +1614,9 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                             </span>
                           )}
                         </span>
-                        {msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
+                        {groupGiftId(msg) ? (
+                          <GroupGiftCard id={groupGiftId(msg)!} communityId={communityId} walletAddress={walletAddress} canTake={isAuthenticated && isMember} />
+                        ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
                           <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full w-auto max-h-32 rounded mt-0.5" loading="lazy" />
                         ) : msg.message_type === 'image' && msg.image_url ? (
                           <div className="mt-1" data-community-chat-image>
@@ -1664,7 +1686,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                       </div>
                       {isAuthenticated && isMember && (
                         <div className={`flex max-w-full flex-wrap items-center gap-0.5 self-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 ${isMine ? 'justify-end' : ''}`}>
-                          {isMine && msg.message_type !== 'gif' && (
+                          {isMine && msg.message_type !== 'gif' && !groupGiftId(msg) && (
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <button
@@ -1840,7 +1862,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
             <span className="text-[10px] font-medium text-white">
               {replyTo.display_name || replyTo.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}
             </span>
-            <p className="text-[10px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
+            <p className="text-[10px] text-zinc-400 truncate">{lineWords(replyTo.content) || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
           {replyTo.message_type === 'text' && !!replyTo.content?.trim() && (
             <button type="button" className="text-xs font-medium text-white py-2 px-1" onClick={() => {
@@ -2021,6 +2043,20 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                       onEmojiSelect={handleEmojiSelect}
                       onGifSelect={handleGifSelect}
                     />
+                    {giftsOn && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        data-group-gift-open
+                        onClick={() => { if (!isAuthenticated) { openLoginModal(); return; } setGiftOpen(true); }}
+                        disabled={slowModeRemaining > 0}
+                        className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700"
+                        title={t('groupGift.title', { defaultValue: 'Gift for the group' })}
+                        aria-label={t('groupGift.title', { defaultValue: 'Gift for the group' })}
+                      >
+                        <GiftIcon className="w-5 h-5" />
+                      </Button>
+                    )}
                     <NoteRecordButton
                       voiceMaxSeconds={VOICE_RECORDING_SECONDS}
                       onVoice={(blob, duration) => { void handleVoiceRecordingComplete(blob, duration); }}
@@ -2057,7 +2093,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
         open={!!held}
         onOpenChange={(open) => { if (!open) setHeld(null); }}
         preview={{ sender: held ? personName(held.msg) : undefined,
-          text: held?.msg.message_type === 'gif' ? 'GIF' : held?.msg.content,
+          text: held?.msg.message_type === 'gif' ? 'GIF' : lineWords(held?.msg.content),
           image: held?.msg.message_type !== 'gif' ? held?.msg.image_url : undefined }}
         quickReactions={isAuthenticated && isMember ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
         mine={reactedByMe(held?.msg)}
@@ -2076,6 +2112,11 @@ export function CommunityChat({ communityId, community, membership, isMember, me
           reactors={menu?.msg.reactions ? { reactions: menu.msg.reactions } : null}
           meta={menu ? messageMenuMeta(menu.msg.created_at, !!menu.msg.edited_at) : null}
         />
+      )}
+      {giftOpen && walletAddress && (
+        <Suspense fallback={null}>
+          <GroupGiftSheet communityId={communityId} walletAddress={walletAddress} post={postGift} onClose={() => setGiftOpen(false)} />
+        </Suspense>
       )}
       <DeleteMessageDialog
         open={!!deleteTarget}

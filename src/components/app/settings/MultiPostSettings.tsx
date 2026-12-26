@@ -227,10 +227,7 @@ export function MultiPostSettings() {
 
   return (
     <div className="space-y-8" data-setting-anchor="multipost">
-      <div>
-        <h2 className="mb-1 text-lg font-semibold text-white">{t('multiPost.title')}</h2>
-        <p className="text-sm text-zinc-400">{t('multiPost.intro')}</p>
-      </div>
+      <h2 className="text-lg font-semibold text-white">{t('multiPost.title')}</h2>
 
       <section>
         <h3 className={SETTINGS_HEADING_CLASS}><Coins className="h-4 w-4" />{t('multiPost.creditsHeading')}</h3>

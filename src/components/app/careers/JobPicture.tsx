@@ -56,7 +56,6 @@ export function JobPicture({ job, company, onChange }: JobPictureProps) {
         </KitButton>
         {job.imageUrl && !upload.isPending && <KitButton variant="quiet" onClick={() => onChange('')}>{t('careers.removePicture', 'Remove')}</KitButton>}
       </div>
-      <span className="careers-muted">{t('careers.pictureHint', 'This is how the job looks when its link is shared.')}</span>
     </div>
   );
 }

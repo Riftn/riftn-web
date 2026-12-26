@@ -340,7 +340,7 @@ function FeePaymentStep({
           {t('messages.checkingTokenBalance')}
         </div>
       ) : balanceInfo.checked && !balanceInfo.sufficient ? (
-        <div className="flex items-center gap-2 p-3 rounded-xl bg-white/5 border border-white/10">
+        <div className="flex items-center justify-center gap-2 py-1">
           <AlertCircle className="w-4 h-4 text-zinc-400 flex-shrink-0" />
           <p className="text-xs text-zinc-300">
             <Trans
