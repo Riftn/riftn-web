@@ -1,0 +1,11 @@
+{
+  "screens": [
+    "src/pages/",
+    "src/components/app/",
+    "src/hooks/"
+  ],
+  "navigation": [
+    "src/App.tsx"
+  ],
+  "labels": "src/i18n/locales/en.json"
+}
