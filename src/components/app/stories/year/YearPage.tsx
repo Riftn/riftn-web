@@ -152,9 +152,9 @@ export function YearPage({ slide, name, badge, face, year, onReady }: {
   const locale = i18n.language || 'en';
   const tierLabel = useBadgeTierLabel();
   useEffect(() => { onReady(); }, [slide, onReady]);
-  // Drawn once they settle on a page: a share sheet only opens right inside a tap.
+  // Drawn once they settle on a page and it has turned: a share sheet only opens right inside a tap.
   useEffect(() => {
-    const id = window.setTimeout(() => void prepareYearSlide(slide, { t, locale, year, name, badge, tier: tierLabel, face: face ?? null }), 500);
+    const id = window.setTimeout(() => void prepareYearSlide(slide, { t, locale, year, name, badge, tier: tierLabel, face: face ?? null }), 1500);
     return () => window.clearTimeout(id);
   }, [slide, t, locale, year, name, badge, tierLabel, face]);
   const months = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 1).toLocaleDateString(locale, { month: 'narrow' }));

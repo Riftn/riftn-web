@@ -173,17 +173,20 @@ export function shadeTop(out: CanvasRenderingContext2D, { top }: Paper) {
 
 let engine: YearWorld | null | undefined;
 /** The page's world with its marks, and the words on top. Without the engine the marks are plain shapes on black. */
-function press(page: LaidPage): HTMLCanvasElement {
+async function pressed(page: LaidPage): Promise<HTMLCanvasElement> {
   const { paper } = page;
+  engine ??= YearWorld.make();
+  await engine?.prepare(page.type);
   const out = sheet(paper);
   out.fillStyle = '#000';
   out.fillRect(0, -paper.top, W, paper.h);
   try {
-    engine ??= YearWorld.make();
     if (!engine) throw new Error('No scene');
     stagePage(engine, page);
     engine.mark(pageMarks(page));
     engine.draw(0.3);
+    // Copied once it is finished, or the whole app would stand still until it is.
+    await engine.finished();
     out.drawImage(engine.canvas, 0, -paper.top);
   } catch {
     engine = null;
@@ -194,8 +197,16 @@ function press(page: LaidPage): HTMLCanvasElement {
   return out.canvas;
 }
 
+/** One at a time: they share the engine. */
+let line: Promise<unknown> = Promise.resolve();
+const press = (page: LaidPage) => {
+  const picture = line.then(() => pressed(page));
+  line = picture.catch(() => null);
+  return picture;
+};
+
 async function toFile(page: LaidPage, name: string): Promise<File> {
-  const canvas = press(page);
+  const canvas = await press(page);
   const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/png'));
   if (!blob) throw new Error('Picture not drawn');
   const file = new File([blob], name, { type: 'image/png' });
@@ -660,11 +671,12 @@ const small = new WeakMap<YearSlide, Promise<string | null>>();
 export function yearThumb(slide: YearSlide, frame: YearFrame): Promise<string | null> {
   const had = small.get(slide);
   if (had) return had;
-  const work = layYearPage(slide, frame).then(page => {
+  const work = layYearPage(slide, frame).then(async page => {
+    const picture = await press(page);
     const ctx = document.createElement('canvas').getContext('2d')!;
     Object.assign(ctx.canvas, { width: 288, height: 360 });
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(press(page), 0, 0, 288, 360);
+    ctx.drawImage(picture, 0, 0, 288, 360);
     if (page.missed) small.delete(slide);
     return ctx.canvas.toDataURL('image/jpeg', 0.86);
   }).catch(() => {
