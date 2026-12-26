@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Jaa julkaisuja, videoita, linkkejä ja lainauksia mistä tahansa Riftniin ja näe ilmoituksesi."
+  },
+  "riftIt": {
+    "message": "Riftniin"
+  },
+  "shareToRiftn": {
+    "message": "Jaa Riftnissä"
+  },
+  "riftThisPage": {
+    "message": "Jaa tämä sivu"
+  },
+  "openRiftn": {
+    "message": "Avaa Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ lukematonta ilmoitusta",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Kirjaudu sisään riftn.comissa nähdäksesi ilmoituksesi."
+  }
+}
