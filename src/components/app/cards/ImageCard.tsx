@@ -945,6 +945,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   // The phone post page ("Stage"). Null in every feed.
   const stage = usePostStage();
   const imagesFeedScrollView = useImagesFeedScrollView();
+  const canTip = !!post.creatorId && !post.creatorPaymentsDisabled;
   const [showTipModal, setShowTipModal] = useState(false);
   const [showPollCreator, setShowPollCreator] = useState(false);
   /** People tagged on the photos, as saved from this card (until the feed refetches). */
@@ -1273,7 +1274,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     screenshot: canScreenshotPost(post),
     myReaction: post.myReaction,
     isReposted: post.isReposted,
-    noTip: !!post.creatorPaymentsDisabled,
+    noTip: !canTip,
     why: { boosted, createdAt: post.createdAt, likes: post.likes, comments: post.comments, views: post.views, categories: post.categories },
     actions: {
       comments: () => {
@@ -1364,7 +1365,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                 onClose={() => setShowOptionsDrawer(false)}
               />
               {/* Tip is on the action bar on a phone (Requests 7399dd7d). */}
-              {!isOwnPost && !isPhone && (
+              {canTip && !isOwnPost && !isPhone && (
                 <button
                   onClick={() => { setShowOptionsDrawer(false); setShowTipModal(true); }}
                   className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
@@ -1894,7 +1895,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           isReposted={post.isReposted}
           isOptimistic={post.isOptimistic}
           tipCount={tipCount}
-          onTip={post.creatorPaymentsDisabled ? undefined : () => setShowTipModal(true)}
+          onTip={canTip ? () => setShowTipModal(true) : undefined}
           onSeeEngagements={() => {
             if (onOpenComments) {
               onOpenComments('reposts');
@@ -1983,10 +1984,10 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             setFullscreenOpen(false);
             handleQuote();
           },
-          onTip: () => {
+          onTip: canTip ? () => {
             setFullscreenOpen(false);
             setShowTipModal(true);
-          },
+          } : undefined,
         }}
       />
 
