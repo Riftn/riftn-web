@@ -262,12 +262,12 @@ export function NoteRecordButton({
           title={t('dm.playOnce.button', { defaultValue: 'Play once' })}
           onClick={() => { setPlayOnce(on => !on); try { tapVibrate(8); } catch { /* no vibration */ } }}
           className={cn('relative flex h-[42px] w-[42px] items-center justify-center rounded-[10px] border transition-colors duration-200 active:scale-[0.97] after:absolute after:-inset-px',
-            playOnce ? 'border-transparent bg-white text-[#0a0a0c]' : 'border-white/10 bg-white/[0.08] text-white')}
+            playOnce ? 'border-transparent bg-white text-zinc-950' : 'border-white/10 bg-white/[0.08] text-white')}
         >
           <PlayOnceMark className="h-[22px] w-[22px]" />
         </button>
       ) : null}
-      <button type="button" onClick={() => finish(true)} className="h-[42px] rounded-[10px] bg-white px-5 text-sm font-semibold text-[#0a0a0c] active:scale-[0.97]">
+      <button type="button" onClick={() => finish(true)} className="h-[42px] rounded-[10px] bg-white px-5 text-sm font-semibold text-zinc-950 active:scale-[0.97]">
         {t('dm.send', { defaultValue: 'Send' })}
       </button>
     </div>

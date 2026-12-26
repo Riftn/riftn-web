@@ -11,7 +11,7 @@ import { BASE_POST_TEXT_CHARS } from '@/lib/post-text-limit';
 import { createLinkScanRegex, splitLeadingUrlBoundary } from '@/components/app/TranslatableText';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PostMediaPreview } from './PostMediaPreview';
+import { MediaWork, PostMediaPreview, ScheduleSheet } from './on-use';
 import { LinkPreviews } from './LinkPreviews';
 import { PollEditor } from './PollEditor';
 import { QuizEditor } from './QuizEditor';
@@ -35,7 +35,6 @@ import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { ScheduleSheet } from './ScheduleSheet';
 import { usePostSpacing } from './PostSpacingSection';
 import { gapLabel } from '../lib/post-spacing';
 import { DraftsSheet, type Draft } from './DraftsSheet';
@@ -56,7 +55,6 @@ import { paintCashtags, clearCashtags } from '@/lib/cashtag-highlight';
 import { PageSlot, useComposerPage } from '../page/slots';
 import { WORDS_LABEL } from '../page/types';
 import { PlanButtons, TimingCards } from '../page/PageParts';
-import { MediaWork } from '../page/MediaWork';
 
 interface PostContentAreaProps {
   modeTabs?: React.ReactNode;

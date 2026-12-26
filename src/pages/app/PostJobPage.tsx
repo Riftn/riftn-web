@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Copy, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 import { ShowPage } from '@/components/app/page-kit/Showroom';
 import { Field, InterviewNote } from '@/components/app/careers/CareersParts';
@@ -122,9 +122,20 @@ export default function PostJobPage() {
             action={<KitButton onClick={() => openLoginModal()}>{t('careers.signIn', 'Sign in to post')}</KitButton>}
           />
         )}
-        {isAuthenticated && isLoading && <PageSection className="h-48 animate-pulse"><span className="sr-only">{t('common.loading', 'Loading...')}</span></PageSection>}
+        {isAuthenticated && isLoading && (
+          <PageSection aria-hidden>
+            <div className="space-y-4">
+              {[24, 32, 28].map((width) => (
+                <div key={width} className="space-y-2">
+                  <div className="theme-skeleton h-3 rounded" style={{ width: `${width}%` }} />
+                  <div className="theme-skeleton h-11 rounded-xl" />
+                </div>
+              ))}
+            </div>
+          </PageSection>
+        )}
         {isAuthenticated && isError && (
-          <AppState kind="error" icon="careers" title={t('common.failedToLoad')} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
+          <LoadFailed icon="careers" size="section" onRetry={refetch} busy={isFetching} />
         )}
 
         {mine && !theCompany && !sent && (

@@ -19,6 +19,7 @@ export function preloadGoLive(queryClient?: QueryClient | null, walletAddress?: 
     modulesWarm = true;
     void import('@/features/post/PostModal').catch(() => { modulesWarm = false; });
     void import('@/features/post/components/ScheduledLivestreams').catch(() => {});
+    void import('@/components/app/modals/GoLiveModal').catch(() => {});
     void import('@/components/app/modals/GoLiveBroadcaster').catch(() => {});
     void import('@/components/app/cards/LivePostChat').catch(() => {});
   }

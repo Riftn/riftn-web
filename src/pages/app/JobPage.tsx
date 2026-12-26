@@ -77,7 +77,7 @@ export default function JobPage() {
               <div className="theme-skeleton h-4 w-2/5 animate-pulse rounded" />
             </div>
             <div className="theme-skeleton col-span-full h-[42px] w-full animate-pulse rounded-[10px] lg:col-span-1 lg:col-start-2 lg:w-32" />
-            <div className="careers-post-more"><PageSection className="h-40 animate-pulse" /></div>
+            <div className="careers-post-more"><PageSection><div className="space-y-3">{[34, 96, 90, 94, 60].map((width) => <div key={width} className="theme-skeleton h-3 rounded" style={{ width: `${width}%` }} />)}</div></PageSection></div>
           </div>
         )}
         {error && !company && !missing && (

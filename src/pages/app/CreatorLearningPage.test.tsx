@@ -13,6 +13,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/contexts/AuthContext', async () => { const react = await import('react'); const context = react.createContext({ walletAddress: null }); return { AuthContext: context, useAuth: () => react.useContext(context) }; });
 vi.mock('@/components/SEOHead', () => ({ SEOHead: () => null }));
 vi.mock('@/components/app/creator/studio/CreatorStudio', () => ({ CreatorStudio: (props: unknown) => <pre aria-label="Exercise draft">{JSON.stringify(props)}</pre> }));
+vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 afterEach(cleanup);
 
 it('checks knowledge, restores account progress and opens only the selected isolated exercise', () => {

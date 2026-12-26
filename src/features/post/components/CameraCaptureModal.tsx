@@ -404,7 +404,7 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
                 disabled={exporting}
                 onClick={confirmVideo}
                 aria-busy={exporting}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-white text-sm font-semibold text-[#111114] disabled:opacity-50"
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-white text-sm font-semibold text-zinc-950 disabled:opacity-50"
               >
                 {exporting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {_copy("copy.30be3ea2fb19", { defaultValue: "Use video" })}

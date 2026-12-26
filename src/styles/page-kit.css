@@ -359,3 +359,9 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-power-circle] {
   background: color-mix(in srgb, var(--tint-accent) 14%, rgb(var(--glass-tint, 9 9 11)));
 }
+
+/* The compare table needs solid cells (its first column stays put while the rest
+   slides under it), so over a scene they take the theme's own dark, not plain black. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-compare-matrix] { --matrix-fill: color-mix(in srgb, rgb(var(--glass-tint, 9 9 11)) 88%, var(--tint-accent)); }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) :is([data-compare-matrix], [data-compare-matrix] .bg-background) { background-color: var(--matrix-fill); }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-compare-matrix] .bg-zinc-900 { background-color: color-mix(in srgb, var(--matrix-fill) 92%, white); }

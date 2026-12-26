@@ -9,6 +9,8 @@ html:has(.square){scrollbar-gutter:auto}
 .square-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px}
 .square-icon svg{width:20px;height:20px}
 .square .square-main{min-height:44px;padding:0 18px;border-radius:10px;background:#fff;color:#0b0b0d;font-weight:600}
+/* Light themes paint every word on a kept-dark page white: these stand on white. */
+.square.square.square :is(.square-main,.square-look,.square-copied,.square-halls [aria-current=true],.square-tags em,.square-row [aria-pressed=true]),.square.square.square :is(.square-main,.square-look,.square-halls [aria-current=true],.square-row [aria-pressed=true]) *{color:#0b0b0d!important}
 .square-panel,.square-top,.square-feel,.square .square-chat-open{background:var(--pane);border:1px solid var(--line)}
 
 /* The page in front of it. The words stand on the left, where the picture has room for them, whichever way they are read. */

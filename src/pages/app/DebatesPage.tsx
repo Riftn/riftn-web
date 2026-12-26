@@ -427,7 +427,16 @@ export default function DebatesPage() {
         ) : null}
 
         {query.isLoading ? (
-          <PageSection><div className="h-48 animate-pulse rounded-[10px] bg-white/5" /></PageSection>
+          Array.from({ length: single ? 1 : 3 }, (_, i) => (
+            <PageSection key={i} aria-hidden>
+              <div className="theme-skeleton h-4 w-3/5 rounded" />
+              <div className="theme-skeleton mt-2 h-3 w-2/5 rounded" />
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="theme-skeleton h-[142px] rounded-[10px]" />
+                <div className="theme-skeleton h-[142px] rounded-[10px]" />
+              </div>
+            </PageSection>
+          ))
         ) : single && !board?.debates.length ? (
           <PageEmpty
             icon="debates"

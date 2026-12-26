@@ -1178,7 +1178,7 @@ export function AudioSpacesModalBody() {
                     "rounded-[10px] w-11 h-11 p-0 shrink-0",
                     // Solid key while the hand is up, so it reads as on at a glance.
                     hasRaisedHand
-                      ? "bg-none bg-white hover:bg-white text-[#111114] border border-white shadow-none"
+                      ? "bg-none bg-white hover:bg-white text-zinc-950 border border-white shadow-none"
                       : "bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white",
                   )}
                 >

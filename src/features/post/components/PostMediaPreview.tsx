@@ -68,6 +68,8 @@ export function videoTileGeometry(ratio: number, e?: PostVideoEdits | null): { a
 
 interface PostMediaPreviewProps {
   media: MediaFile[];
+  /** Previews of what was attached before this came on the page: those don't open their editor by themselves. */
+  attachedBefore?: ReadonlySet<string>;
   onRemove: (index: number) => void;
   onMove: (from: number, to: number) => void;
   onAddAudio: (index: number, audio: AudioFile) => void;
@@ -180,6 +182,7 @@ function generateCropTransform(settings?: CropSettings): string | undefined {
 
 export function PostMediaPreview({ 
   media, 
+  attachedBefore,
   onRemove, 
   onMove,
   onAddAudio, 
@@ -245,7 +248,7 @@ export function PostMediaPreview({
   const coverInputRef = useRef<HTMLInputElement | null>(null);
   const videoReplaceInputRef = useRef<HTMLInputElement | null>(null);
   const onPage = !!renderPage;
-  const seenVideos = useRef<Set<string> | null>(null);
+  const seenVideos = useRef<Set<string> | null>(attachedBefore ? new Set(attachedBefore) : null);
   useEffect(() => {
     const videos = media.filter((m) => m.type === 'video').map((m) => m.preview);
     if (!seenVideos.current) { seenVideos.current = new Set(videos); return; }
@@ -255,7 +258,7 @@ export function PostMediaPreview({
     if (fresh >= 0 && !videoEdit && !onPage) openVideoEdit(fresh);
   }, [media, videoEdit, openVideoEdit, onPage]);
   // Photos too: a newly added photo opens straight into the photo editor.
-  const seenPhotos = useRef<Set<string> | null>(null);
+  const seenPhotos = useRef<Set<string> | null>(attachedBefore ? new Set(attachedBefore) : null);
   useEffect(() => {
     const photos = media.filter((m) => m.type === 'image').map((m) => m.preview);
     if (!seenPhotos.current) { seenPhotos.current = new Set(photos); return; }

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Share2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
-import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { ShowAction, ShowEmpty, ShowHero, ShowPage } from '@/components/app/page-kit/Showroom';
 import { ApplyDrawer } from '@/components/app/careers/ApplyDrawer';
 import { CompanyCover, CompanyLogo, InterviewNote, RIFTN_SLUG, VerifiedTick } from '@/components/app/careers/CareersParts';
@@ -86,7 +86,10 @@ export default function CompanyCareersPage() {
       >
         {ours && <RiftnRoles />}
         {!ours && isLoading && (
-          <PageSection className="h-40 animate-pulse" aria-hidden><span className="sr-only">{t('common.loading', 'Loading...')}</span></PageSection>
+          <>
+            <section className="show-hero" aria-hidden><div className="theme-skeleton absolute inset-0" /></section>
+            <PageSection><PageRowsLoading rows={3} /></PageSection>
+          </>
         )}
         {!ours && error && (missing ? (
           <PageEmpty
