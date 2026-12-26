@@ -162,7 +162,7 @@ export function FilterEditor({
                     className="max-w-full max-h-[30vh] w-auto h-auto object-contain rounded-lg shadow-2xl"
                     style={{ filter: filterCSS }}
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors rounded-lg">
+                  <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors rounded-lg">
                     <div className="w-12 h-12 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform">
                       <Play className="w-6 h-6 text-white fill-white ml-0.5" />
                     </div>

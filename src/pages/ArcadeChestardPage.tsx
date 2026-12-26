@@ -436,7 +436,7 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
               </div>
             ) : null}
             {board.over ? (
-              <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 text-center" style={{ fontFamily: PIXEL }}>
+              <div data-keep-dark="" className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/75 text-center" style={{ fontFamily: PIXEL }}>
                 <div className="text-base md:text-xl" style={{ color: MAGENTA }}>{t('games.chestard.gameOver', { defaultValue: 'GAME OVER' })}</div>
                 <div className="text-sm md:text-base" style={{ color: WHITE }}>{scoreText(board.score)}</div>
                 {newBest ? <div className="text-[10px] md:text-xs" style={{ color: CYAN }}>{t('games.chestard.newBest', { defaultValue: 'NEW HI-SCORE!' })}</div> : null}

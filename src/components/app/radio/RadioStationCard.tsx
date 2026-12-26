@@ -93,7 +93,7 @@ export function RadioStationCard({ station }: RadioStationCardProps) {
         
         {/* Now Playing Indicator */}
         {isThisPlaying && (
-          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+          <div data-keep-dark="" className="absolute inset-0 bg-black/50 flex items-center justify-center">
             <div className="flex items-end gap-0.5 h-4">
               <div className="w-1 bg-white rounded-full animate-pulse" style={{ height: '60%', animationDelay: '0ms' }} />
               <div className="w-1 bg-white rounded-full animate-pulse" style={{ height: '100%', animationDelay: '150ms' }} />

@@ -153,7 +153,7 @@ export default function ImageGenNode({ id, data, selected }: NodeProps<FlowNode>
           </div>
         )}
         {busy && shownUrl && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
+          <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
             <Loader2 size={20} className="animate-spin text-white" />
           </div>
         )}

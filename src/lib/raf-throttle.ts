@@ -15,7 +15,7 @@
  * wall-clock time (THREE `Clock`, `performance.now()` time uniforms) are
  * unaffected in speed — a skipped frame simply lowers the sample rate.
  */
-export function createFrameThrottle(fps = 60): (now: number) => boolean {
+export function createFrameThrottle(fps = 60): FrameThrottle {
   const interval = 1000 / fps;
   // Tolerance so a panel running at exactly the target rate (e.g. a 60 Hz
   // display under a 60 fps cap) isn't nudged down to half-rate by sub-ms jitter:
@@ -23,11 +23,48 @@ export function createFrameThrottle(fps = 60): (now: number) => boolean {
   // next chance wouldn't come until ~33 ms, silently halving to 30 fps.
   const threshold = Math.max(interval * 0.5, interval - 4);
   let last = -Infinity;
-  return (now: number): boolean => {
+  const due = (now: number): boolean => {
     if (now - last < threshold) return false;
     last = now;
     return true;
   };
+  return Object.assign(due, {
+    // Awake just before the frame it is due on. Any earlier and the browser
+    // hands out the frame before that one, late, to be skipped after all.
+    next: (run: FrameRequestCallback) => frameAfter(fps > 45 ? 0 : interval - 3 - (performance.now() - last), run),
+  });
+}
+
+export interface FrameThrottle {
+  (now: number): boolean;
+  /** Asks for the next frame that will be drawn. Call it after the throttle. */
+  next: (run: FrameRequestCallback) => number;
+}
+
+const asleep = new Map<number, () => void>();
+let sleeps = 0;
+
+/**
+ * Asks for a frame once `ms` have gone by. Each frame asked for makes the browser
+ * go through the page's own work as well, so a scene that would skip a frame
+ * had better not ask for it. Call it off with `cancelFrame`.
+ */
+export function frameAfter(ms: number, run: FrameRequestCallback): number {
+  if (ms < 4) return requestAnimationFrame(run);
+  // Below zero, apart from the browser's own numbers.
+  const id = -(++sleeps);
+  const timer = setTimeout(() => {
+    const frame = requestAnimationFrame(now => { asleep.delete(id); run(now); });
+    asleep.set(id, () => cancelAnimationFrame(frame));
+  }, ms);
+  asleep.set(id, () => clearTimeout(timer));
+  return id;
+}
+
+export function cancelFrame(id: number) {
+  if (id >= 0) return cancelAnimationFrame(id);
+  asleep.get(id)?.();
+  asleep.delete(id);
 }
 
 /**

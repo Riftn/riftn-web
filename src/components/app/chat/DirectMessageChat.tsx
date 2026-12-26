@@ -363,7 +363,7 @@ function EncryptedMediaPlaceholder({
       {media.thumb && (
         <img src={media.thumb} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover blur-lg scale-110" />
       )}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/20">
+      <div data-keep-dark="" className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/20">
         {status === 'error' ? (
           <button
             type="button"

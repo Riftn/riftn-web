@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { capPixelRatio, createRenderGate, releaseContext } from '@/lib/three/scene-helpers';
-import { createFrameThrottle, createSceneClock } from '@/lib/raf-throttle';
+import { cancelFrame, createFrameThrottle, createSceneClock } from '@/lib/raf-throttle';
 import { getJunglePush, subscribeJunglePush } from '@/lib/jungle-cinematic';
 import { getJungleMood, subscribeJungleMood, type JungleMood } from '@/lib/jungle-mood';
 
@@ -2492,9 +2492,10 @@ void main() {
       raf = null;
       return;
     }
-    raf = requestAnimationFrame(frame);
     const now = performance.now();
-    if (!throttle(now)) return;
+    const due = throttle(now);
+    raf = throttle.next(frame);
+    if (!due) return;
     if (renderer.getContext().isContextLost()) return;
 
     const dt = now - lastFrame;
@@ -2566,7 +2567,7 @@ void main() {
        one thing allowed to move on their own, and they run on the cache. */
     idleFrames = moving || ambient ? 0 : idleFrames + 1;
     if (idleFrames > 8) {
-      cancelAnimationFrame(raf);
+      cancelFrame(raf);
       raf = null;
     }
   }
@@ -2646,7 +2647,7 @@ void main() {
 
   const onContextLost = (e: Event) => {
     e.preventDefault();
-    if (raf !== null) cancelAnimationFrame(raf);
+    if (raf !== null) cancelFrame(raf);
     raf = null;
     root.dataset.jungleGl = 'off';
   };
@@ -2654,7 +2655,7 @@ void main() {
 
   return () => {
     cancelled = true;
-    if (raf !== null) cancelAnimationFrame(raf);
+    if (raf !== null) cancelFrame(raf);
     raf = null;
     gate.destroy();
     unsubscribePush();

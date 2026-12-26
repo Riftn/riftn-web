@@ -13,7 +13,7 @@
  * app-specific beyond the background gate.
  */
 import { isBackgroundPaused, subscribeBackgroundPaused } from '@/lib/background-gate';
-import { createFrameThrottle } from '@/lib/raf-throttle';
+import { cancelFrame, createFrameThrottle } from '@/lib/raf-throttle';
 import { isSceneResting, subscribeSceneRest } from '@/lib/scene-rest';
 
 export interface CanvasScene {
@@ -77,7 +77,7 @@ export function runCanvasBackdrop(
     raf = 0;
     if (!running()) return;
     if (throttle(now)) paint(now);
-    raf = requestAnimationFrame(tick);
+    raf = throttle.next(tick);
   };
 
   const resume = () => {
@@ -90,7 +90,7 @@ export function runCanvasBackdrop(
   };
 
   const pause = () => {
-    if (raf) cancelAnimationFrame(raf);
+    if (raf) cancelFrame(raf);
     raf = 0;
     if (!pausedAt) pausedAt = performance.now();
   };
@@ -113,7 +113,7 @@ export function runCanvasBackdrop(
   const unsubscribeRest = subscribeSceneRest(onVisibility);
 
   return () => {
-    if (raf) cancelAnimationFrame(raf);
+    if (raf) cancelFrame(raf);
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibility);
     unsubscribe();

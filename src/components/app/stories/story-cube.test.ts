@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cubeFace, turnCube } from './story-cube';
+import { cubeFace, holdCube, turnCube } from './story-cube';
 
 function page() {
   const parent = document.createElement('div');
@@ -46,5 +46,23 @@ describe('story cube', () => {
     turnCube(el, face, -1)();
     expect(face.isConnected).toBe(false);
     expect(parent.style.perspective).toBe('');
+  });
+
+  it('stays under the finger and goes back when let go early', () => {
+    const { el, animate } = page();
+    const face = document.createElement('div');
+    face.animate = vi.fn() as unknown as typeof face.animate;
+    const cube = holdCube(el, face, 1);
+    cube.pose(0.25);
+    expect(animate).not.toHaveBeenCalled();
+    const back = vi.fn();
+    cube.land(false, back);
+    expect((animate.mock.calls as unknown[][])[0][0]).toMatchObject([{ rotate: 'y 67.5deg' }, { rotate: 'y 90deg' }]);
+    animate.mock.results[0].value.onfinish!();
+    expect(back).toHaveBeenCalledOnce();
+    // The still copy covers the page until it is drawn again.
+    expect(face.isConnected).toBe(true);
+    cube.cancel();
+    expect(face.isConnected).toBe(false);
   });
 });

@@ -130,7 +130,7 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
                 >
                   <img src={asset.thumbnailUrl} alt={asset.title} loading="lazy" className="h-full w-full object-cover" />
                   {picking === asset.id && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/50"><Loader2 className="h-5 w-5 animate-spin text-white" /></span>
+                    <span data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/50"><Loader2 className="h-5 w-5 animate-spin text-white" /></span>
                   )}
                 </button>
               ))}

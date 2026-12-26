@@ -850,6 +850,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
         {/* Speaker rename popover (rendered inline so it positions near the button) */}
         {renamingFor && (
           <div
+            data-dim=""
             className="absolute inset-0 bg-black/40 z-40 flex items-center justify-center p-4"
             onClick={() => setRenamingFor(null)}
           >

@@ -63,7 +63,7 @@ import { warmPostPage } from '@/lib/preload-post-page';
 // welcome panel and navigation stay interactive while the cards load.
 import { HomeFeed } from '@/lib/home-feed-code';
 import { ImagesFeed, ShortsFeed, VideosFeed } from '@/lib/feed-tabs-code';
-import { isPhoneWelcome, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, supportsPhoneWelcome, useWelcomeFocus, watchPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { PhoneWelcomeShelf } from '@/lib/phone-welcome-code';
 import { FeedBodySkeleton } from '@/components/app/PageSkeletons';
 import { TabFeedSkeleton } from '@/components/app/feeds/FeedSkeletons';
@@ -369,7 +369,7 @@ export default function HomePage() {
   const [phoneIntro] = useState(isPhoneWelcome);
   const [postsReady, setPostsReady] = useState(false);
   const resumePosts = useCallback(() => setPostsReady(true), []);
-  const momentsAbove = phoneIntro && theme === 'system' && isPhoneWidth &&
+  const momentsAbove = phoneIntro && supportsPhoneWelcome(theme) && isPhoneWidth &&
     location.pathname === '/' && !pinnedPostId && activeTab === 'home';
   const waitForPosts = momentsAbove && !postsReady && !showHomeFilters && !refreshKey;
   useEffect(() => {

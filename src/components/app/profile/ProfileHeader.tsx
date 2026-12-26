@@ -394,7 +394,7 @@ export function ProfileHeader({
     onRemove: () => saveImage('avatar', null),
   });
   const savingSpinner = (
-    <span className="absolute inset-0 z-[1] grid place-items-center bg-black/35" aria-hidden>
+    <span data-keep-dark="" className="absolute inset-0 z-[1] grid place-items-center bg-black/35" aria-hidden>
       <Loader2 className="h-6 w-6 animate-spin text-white" />
     </span>
   );

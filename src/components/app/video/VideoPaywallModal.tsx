@@ -632,7 +632,7 @@ setModelSearch('');
                         {referenceImages.map((img, idx) => (
                           <div key={idx} className="relative group w-12 h-12 rounded-lg overflow-hidden border border-zinc-600/50">
                             <img src={img.preview} alt={_copy("copy.eb6549d50f07", { defaultValue: "Ref {{value1}}", value1: idx + 1 })} className="w-full h-full object-cover" />
-                            <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <div data-keep-dark="" className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                               <button type="button" onClick={() => handleRemoveReferenceImage(idx)} className="text-white">
                                 <X className="w-3 h-3" />
                               </button>
@@ -675,7 +675,7 @@ setModelSearch('');
                     {endFrameFile && (
                       <div className="relative group w-16 h-12 rounded-lg overflow-hidden border border-zinc-600/50">
                         <img src={endFrameFile.preview} alt={_copy("copy.67763f91d586", { defaultValue: "End frame" })} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <div data-keep-dark="" className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                           <button type="button" onClick={() => { URL.revokeObjectURL(endFrameFile.preview); setEndFrameFile(null); }} className="text-white">
                             <X className="w-3 h-3" />
                           </button>

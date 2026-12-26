@@ -462,7 +462,7 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
       </div>
 
       {confirmDiscard && (
-        <div className="absolute inset-0 z-10 flex items-end justify-center bg-black/60 p-4 sm:items-center" onClick={() => setConfirmDiscard(false)}>
+        <div data-dim="" className="absolute inset-0 z-10 flex items-end justify-center bg-black/60 p-4 sm:items-center" onClick={() => setConfirmDiscard(false)}>
           <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl border border-white/10 bg-zinc-900 p-4" onClick={(e) => e.stopPropagation()}>
             <p className="mb-4 text-sm font-semibold text-white">{t('painting.discardTitle', { defaultValue: 'Discard this painting?' })}</p>
             <div className="flex gap-2">

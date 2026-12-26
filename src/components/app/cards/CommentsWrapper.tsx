@@ -248,6 +248,7 @@ function DiscardGuard({ onKeepWriting, onDiscard }: { onKeepWriting: () => void;
     <div
       data-comments-discard-guard
       data-vaul-no-drag
+      data-dim=""
       className="absolute inset-0 z-30 flex items-center justify-center bg-black/70 backdrop-blur-sm px-6"
       onClick={e => e.stopPropagation()}
     >

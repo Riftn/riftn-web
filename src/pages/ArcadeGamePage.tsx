@@ -104,6 +104,7 @@ function GameBootReadout({ game, ready, fault }: { game: ArcadeGame; ready: bool
   return (
     <div
       data-riftoff-boot={game.slug === 'claude-of-duty' || undefined}
+      data-keep-dark=""
       className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/85"
     >
       <p className="text-sm font-semibold text-white">{game.title}</p>
@@ -530,7 +531,7 @@ export default function ArcadeGamePage() {
           and the player may already be back on the title screen. Nothing here
           touches the game, so closing it is the whole interaction. */}
       {run.result ? (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/80 p-4">
+        <div data-dim="" className="absolute inset-0 z-20 flex items-center justify-center bg-black/80 p-4">
           <div className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
             <p className="text-xs font-semibold text-zinc-500">{_copy('arcade.runOver', { defaultValue: 'Run over' })}</p>
             <p className="mt-1 text-lg font-semibold text-white">

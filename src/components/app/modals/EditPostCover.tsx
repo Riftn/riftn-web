@@ -105,7 +105,7 @@ export function EditPostCover({ tokenId, disabled, onBusyChange }: {
     <p className="text-xs text-zinc-400">{t('drawers.coverHint')}</p>
     <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl">
       {cover && <img src={cover} alt="" className="block h-auto max-h-[min(40dvh,320px)] w-auto max-w-full object-contain" />}
-      {busy && <div className="absolute inset-0 flex items-center justify-center bg-black/60"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>}
+      {busy && <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/60"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>}
     </div>
     <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" className="hidden" onChange={event => {
       const file = event.target.files?.[0];

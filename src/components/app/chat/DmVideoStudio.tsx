@@ -665,7 +665,7 @@ export function DmMediaStudio({
                       {allowSplit && pieces.map((p, i) => (
                         <span key={`${p[0]}-${p[1]}`} data-video-piece={i} className="pointer-events-none absolute inset-y-0" style={{ left: pct(p[0]), width: `calc(${pct(p[1])} - ${pct(p[0])})` }}>
                           {isDropped(p, dropped) && (
-                            <span className="absolute inset-0 bg-black/75 [background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18)_0_2px,transparent_2px_8px)]" />
+                            <span data-keep-dark="" className="absolute inset-0 bg-black/75 [background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.18)_0_2px,transparent_2px_8px)]" />
                           )}
                           {i > 0 && <span className="absolute inset-y-0 left-0 w-[3px] -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgba(0,0,0,.6)]" />}
                           {piece === i && pieces.length > 1 && <span className="absolute inset-0 rounded-sm border-2 border-[#FFD60A]" />}

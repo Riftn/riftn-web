@@ -7,6 +7,11 @@ function onWelcomeRoute() {
   return pathname === '/' && !hash && (!search || /^\?hl=[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(search));
 }
 
+// Both default looks use the same phone header and single-column Home feed.
+export function supportsPhoneWelcome(theme: string) {
+  return theme === 'system' || theme === 'winter';
+}
+
 export function isPhoneWelcome() {
   return typeof document !== 'undefined' && document.documentElement.dataset.phoneWelcome === 'on'
     && onWelcomeRoute()

@@ -1160,7 +1160,7 @@ export function PostMediaPreview({
                     }}>
                       {/* Processing overlay */}
                       {processingVideos.has(index) && (
-                        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 rounded-2xl">
+                        <div data-keep-dark="" className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 rounded-2xl">
                           <Loader2 className="w-8 h-8 text-white animate-spin mb-3" />
                           <p className="text-white text-sm font-medium mb-2">{_copy("copy.712947f52fed", { defaultValue: "Processing video..." })}</p>
                           <div className="w-3/4 max-w-[200px]">
@@ -1423,6 +1423,7 @@ export function PostMediaPreview({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
+            data-keep-dark=""
             className="pointer-events-auto fixed inset-0 z-[200] flex items-center justify-center"
             onClick={() => setFullscreenPreview(null)}
           >

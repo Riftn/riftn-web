@@ -2521,6 +2521,7 @@ function AssistantPageForAccount() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            data-dim=""
             className="absolute inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center pointer-events-none"
           >
             <div className="flex flex-col items-center gap-3 p-8 rounded-2xl bg-white/10 border border-white/20">
