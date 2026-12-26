@@ -41,6 +41,9 @@ export const ReplayChatOverlayContext = createContext(false);
  */
 export const LiveClearedLineContext = createContext<HTMLElement | null>(null);
 
+/** Clears the phone viewer's screen, for a hold and drag at the top of the chat. Null when there is nothing to clear. */
+export const LiveClearScreenContext = createContext<(() => void) | null>(null);
+
 /** The player sees broadcast endings before the post cache refreshes. */
 export const LiveRoomOfflineContext = createContext<boolean | null>(null);
 

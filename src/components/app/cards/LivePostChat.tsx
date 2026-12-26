@@ -48,7 +48,7 @@ import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
 import { LiveClearedLine, newestSpokenLine } from '@/components/app/live/LiveClearedLine';
-import { LiveChatFlowContext, LiveClearedLineContext, LiveRoomOfflineContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
+import { LiveChatFlowContext, LiveClearScreenContext, LiveClearedLineContext, LiveRoomOfflineContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { starterRewardName } from '@/components/app/live/points/useRewardNames';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
@@ -90,6 +90,7 @@ import { DhbAmount } from '@/components/app/DhbAmount';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useSwipeReply } from '@/hooks/use-swipe-reply';
 import { useHoldMenu } from '@/hooks/use-hold-menu';
+import { useHoldDragClear } from '@/hooks/use-hold-drag-clear';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from '@/components/app/chat/ChatHoldSheet';
 import { QUICK_CHAT_REACTIONS } from '@/components/app/chat/reaction-options';
 import Reply from '@/components/ui/cut-icons/reply';
@@ -551,6 +552,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // this chat. They share the composer's row — see live-viewer-actions.
   const viewerActions = useLiveViewerActions();
   const watchPanel = useContext(LiveWatchPanelContext);
+  const clearScreen = useContext(LiveClearScreenContext);
   const { t } = useI18n();
   const streamId = tokenId ? streamChatRoomId(tokenId) : '';
   // The card unmounts every time the post scrolls out of the feed, so without
@@ -1085,6 +1087,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const saveGifAction = useSaveGifAction();
   const [menuMsg, setMenuMsg] = useState<SupabaseLiveChatMessage | null>(null);
   useEffect(() => { setReplyTo(null); }, [streamId]);
+  const deferHold = useHoldDragClear(messagesContainerRef, overlay && !isHost ? clearScreen : null);
   const messageHold = useHoldMenu((point, target) => {
     const row = target.closest<HTMLElement>('[data-live-msg]');
     const id = row?.getAttribute('data-live-msg');
@@ -1092,7 +1095,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     if (!msg || msg.message_type === 'system') return false;
     if (isTouchHold()) {
       if (editingId === msg.id || !row) return false;
-      setHeld({ msg, el: row });
+      const open = () => setHeld({ msg, el: row });
+      if (!deferHold(open)) open();
       return;
     }
     // A computer: the same message menu as Public Chat. Links and selected
@@ -1464,13 +1468,16 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
           // Never sideways: one wide line (a quote, a link, a word with no
           // spaces) used to make the whole list scroll left and right.
           'chat-text-zone overflow-y-auto overflow-x-hidden [overflow-wrap:anywhere] overscroll-contain scrollbar-hide',
+          // The streamer reads the room, so their chat climbs higher; a
+          // viewer is here for the picture.
+          overlay && (isHost ? 'max-h-[60vh]' : 'max-h-[42vh]'),
           overlay
             // The mask lives on the scroller, so the dissolve stays pinned to
             // the top edge while messages travel under it. -webkit- kept for
             // the iOS Safari this layout exists for.
             // Flowing (TikTok style): lines rise over the foot of the video
             // and fade out at the very top. No boxes behind the lines.
-            ? 'min-h-0 flex-1 max-h-[55vh] mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_15%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_15%)]'
+            ? 'min-h-0 flex-1 mb-2 pr-1 [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] [mask-image:linear-gradient(to_bottom,transparent,#000_15%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_15%)]'
             : watchPanel ? 'min-h-0 flex-1'
               // Under a card in a feed: at either end of the chat a swipe moves the feed again.
               : 'h-64 mb-3 [@media(hover:none)]:overscroll-auto'
@@ -1533,7 +1540,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
 
       {/* Over the desktop picture the rewards strip would crowd out the lines;
           it stays in the full chat panel. */}
-      {!!liveStreamId && !isOffline && !flow && <StreamChatRewards streamId={liveStreamId} />}
+      {!!liveStreamId && !isOffline && !flow && <StreamChatRewards streamId={liveStreamId} overlay={overlay} />}
 
       {lineMenu}
 

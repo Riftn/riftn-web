@@ -3257,7 +3257,7 @@ export function GoLiveBroadcaster({
           // "below the video" once the video is the whole screen. Bottom-
           // aligned so a quiet room keeps the composer where a busy one has
           // it even when the first viewer has yet to join.
-          className="absolute inset-x-3 bottom-24 z-20 flex max-h-[55dvh] max-w-lg flex-col justify-end"
+          className="absolute inset-x-3 bottom-24 z-20 flex max-h-[70dvh] max-w-lg flex-col justify-end"
         >
           <Suspense
             fallback={

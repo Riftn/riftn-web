@@ -3615,10 +3615,10 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       />
       <Drawer open={shareSheetOpen || !!filtersOpen} onOpenChange={open => { if (!open) closeOptions(); }}>
         {/* On desktop a centred column under the player, not a sheet across the whole window. */}
-        <DrawerContent scrollable glass={!scrollerHeader} hideHandle={!scrollerHeader}
+        <DrawerContent data-hold-glass glass={!scrollerHeader} hideHandle={false} handleClassName={scrollerHeader ? undefined : 'md:hidden'}
           className={scrollerHeader ? 'scroller-drawer' : 'px-4 pb-6 md:left-[calc(50%_-_15rem)] md:right-auto md:w-[30rem]'}>
           {scrollerHeader ? (
-            <DrawerHeader className="scroller-drawer-head">
+            <DrawerHeader className="scroller-drawer-head shrink-0">
               <DrawerTitle className="sr-only">{t('postOptions.options')}</DrawerTitle>
               {!isLiveSlide && (
                 <button type="button" aria-pressed={!filtersOpen} onClick={() => {
@@ -3633,10 +3633,12 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
               <button type="button" data-drawer-close onClick={closeOptions} aria-label={t('common.close')}><X /></button>
             </DrawerHeader>
           ) : (
-          <DrawerHeader className="relative pb-2">
+          <DrawerHeader className="relative shrink-0 pb-2">
             <DrawerTitle className="text-white text-lg">{_copy("copy.d0db8b5e364b", { defaultValue: "Options" })}</DrawerTitle>
           </DrawerHeader>
           )}
+          {/* The list scrolls under its header, so the header always pulls the drawer. */}
+          <div data-drawer-scroll className="min-h-0 flex-auto overflow-y-auto [touch-action:pan-y]">
           {filtersOpen || isLiveSlide ? feedOptions : (
           <div className="flex flex-col gap-1">
             {onBrowse && <button type="button" className="flex items-center gap-3 p-3" onClick={() => { closeOptions(); onBrowse(); }}>
@@ -3862,6 +3864,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             )}
           </div>
           )}
+          </div>
         </DrawerContent>
       </Drawer>
 
