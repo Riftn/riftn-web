@@ -1,0 +1,74 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { firstProfileSeed, startProfile, takeFirstProfile, type ProfileWindow } from '@/boot/first-profile';
+
+const person = { address: '0xabc', username: 'sandy', displayName: 'Sandy', avatarImageUrl: 'statics/avatars/0xabc.jpg', coverImageUrl: 'statics/covers/0xabc.jpg' };
+const w = window as ProfileWindow;
+const settle = () => new Promise(done => setTimeout(done, 10));
+let request: ReturnType<typeof vi.fn>;
+
+function open(answer: unknown = { result: person }, viewer: string | null = null) {
+  document.body.innerHTML = '<div id="root"><div class="bprof"><div class="bprof-card"><i class="bprof-cover"></i><i class="bprof-avatar"></i><i class="bprof-name"></i><i class="bprof-handle"></i><i class="bprof-line"></i><i class="bprof-line"></i></div></div></div>';
+  request = vi.fn(async () => ({ ok: true, json: async () => answer }));
+  vi.stubGlobal('fetch', request);
+  const drawn = vi.fn();
+  startProfile(w, viewer, drawn);
+  return drawn;
+}
+const name = () => document.querySelector('.bprof-name')!.textContent;
+
+beforeEach(() => { localStorage.clear(); history.replaceState(null, '', '/Sandy'); });
+afterEach(() => { vi.unstubAllGlobals(); w.__firstProfile__ = undefined; history.replaceState(null, '', '/'); });
+
+it('shows the cover, photo and name, and hands the same to the app', async () => {
+  const drawn = open();
+  expect(request.mock.calls[0][0]).toBe('https://api.dehub.io/api/account_info/Sandy');
+  await settle();
+  expect(name()).toBe('Sandy');
+  expect(document.querySelector('.bprof-handle')!.textContent).toBe('@sandy');
+  const cover = document.querySelector<HTMLImageElement>('img.bprof-cover')!;
+  expect(cover.src).toContain('covers/');
+  expect(drawn).toHaveBeenCalledWith(cover);
+  expect(firstProfileSeed()).toMatchObject({ name: 'Sandy', handle: '@sandy' });
+  history.replaceState(null, '', '/someone-else');
+  expect(firstProfileSeed()).toBeUndefined();
+});
+
+it('shows what the person wrote about themselves in full', async () => {
+  open({ result: { ...person, aboutMe: ' Sailor.\nLighthouses, mostly. ' } });
+  await settle();
+  const lines = document.querySelectorAll('.bprof-line');
+  expect([...lines].map(line => line.textContent)).toEqual(['Sailor.\nLighthouses, mostly.']);
+  expect(firstProfileSeed()?.bio).toContain('Sailor.');
+});
+
+it('answers the app once, and only for the same person and sign-in', async () => {
+  open({ result: person }, '0xme');
+  expect(request.mock.calls[0][0]).toMatch(/\?address=0xme$/);
+  expect(await takeFirstProfile('other', '0xMe', false)).toBeNull();
+  expect(await takeFirstProfile('Sandy', undefined, false)).toBeNull();
+  expect(await takeFirstProfile('Sandy', '0xMe', true)).toBeNull();
+  expect(await takeFirstProfile('Sandy', '0xMe', false)).toEqual({ result: person });
+  expect(await takeFirstProfile('Sandy', '0xMe', false)).toBeNull();
+});
+
+it('shows a profile seen before at once', () => {
+  localStorage.setItem('dehub-profile-cache:Sandy', JSON.stringify({ v: 1, t: Date.now(), data: { name: 'Sandy K', handle: '@sandy' } }));
+  open();
+  expect(name()).toBe('Sandy K');
+});
+
+it.each([['someone who blocked you', { ...person, blockedYou: true }], ['a banned account', { ...person, isBanned: true }], ['nobody', {}]])(
+  'keeps the grey shape for %s', async (_, user) => {
+    const drawn = open({ result: user });
+    await settle();
+    expect(name()).toBe('');
+    expect(drawn).toHaveBeenCalledWith(undefined);
+  });
+
+it('asks nothing while the sign-in has to be renewed first', () => {
+  localStorage.setItem('dehub_token', 'x');
+  localStorage.setItem('dehub_token_expires_at', String(Date.now() - 1));
+  const drawn = open();
+  expect(request).not.toHaveBeenCalled();
+  expect(drawn).toHaveBeenCalled();
+});
