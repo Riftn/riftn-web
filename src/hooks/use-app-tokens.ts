@@ -23,7 +23,7 @@ export function useAppTokensEnabled(): boolean {
 }
 
 /** The signed-in account's app-token balance and latest movements. */
-export function useAppTokens(enabled = true) {
+export function useAppTokens(enabled = true, purpose?: 'tip') {
   // Read without useAuth so the state gallery (no AuthProvider) can render the wallet rows.
   const auth = useContext(AuthContext);
   const isAuthenticated = !!auth?.isAuthenticated;
@@ -31,8 +31,9 @@ export function useAppTokens(enabled = true) {
   return useQuery({
     queryKey: [APP_TOKENS_QUERY_KEY, walletAddress?.toLowerCase()],
     queryFn: getMyAppTokens,
-    enabled: enabled && isAuthenticated,
-    staleTime: 15_000,
+    enabled: enabled && isAuthenticated && (purpose !== 'tip' || !!walletAddress),
+    // Recheck on opening a tip, even if the last read was a recent zero.
+    staleTime: purpose === 'tip' ? 0 : 15_000,
     retry: false,
   });
 }
