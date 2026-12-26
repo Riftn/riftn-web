@@ -73,13 +73,13 @@ import { LiveRipple } from '@/components/app/LiveRipple';
 import { MomentFace, useFaceMoment } from '@/components/app/stories/MomentFace';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
+import { ProfilePetCard } from '@/components/app/pet/profile-pet';
 import './immersive-profile.css';
 
 import { formatCount } from '@/lib/format-count';
 import { usesRoundProfileAvatar } from '@/lib/theme-light';
 import { useAppTheme } from '@/contexts/ThemeContext';
 const BadgeMuseumPanel = lazy(() => import('@/components/app/profile/BadgeMuseum').then(m => ({ default: m.BadgeMuseumPanel })));
-const ProfilePetCard = lazy(() => import('@/components/app/pet/ProfilePetCard'));
 export interface ProfileHeaderProps {
   profile: ProfileData;
   apiProfile: ProfileData | undefined;

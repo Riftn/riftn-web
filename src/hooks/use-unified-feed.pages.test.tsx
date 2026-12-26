@@ -37,3 +37,26 @@ it('asks for bigger pages further down a wall of tiles, without a gap', async ()
 it('keeps even pages everywhere else', async () => {
   expect(await readFour({ limit: 20 })).toEqual([[0, 20], [20, 20], [40, 20], [60, 20]]);
 });
+
+it("takes the page's own early answer only for the kind of posts it asked for", async () => {
+  const early = window as unknown as { __DEHUB_FEED__?: unknown; __DEHUB_FEED_VIEWER__?: null; __DEHUB_FEED_TYPE__?: string };
+  const home = { limit: 10, sortBy: 'createdAt', sortOrder: 'desc', status: 'all' } as const;
+  const open = async (postType?: 'video') => {
+    const fetched = vi.fn(async () => new Response(JSON.stringify({ status: true, result: [], pagination: { page: 1, limit: 10, hasMore: false } })));
+    vi.stubGlobal('fetch', fetched);
+    early.__DEHUB_FEED__ = Promise.resolve({ status: true, result: [], pagination: { page: 1, limit: 10, hasMore: false } });
+    early.__DEHUB_FEED_VIEWER__ = null;
+    const client = new QueryClient();
+    const { result, unmount } = renderHook(() => useUnifiedFeed({ ...home, postType }), { wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
+    await waitFor(() => expect(result.current.data?.pages).toHaveLength(1));
+    unmount();
+    return fetched.mock.calls.length;
+  };
+  early.__DEHUB_FEED_TYPE__ = 'video';
+  expect(await open('video')).toBe(0);
+  expect(await open()).toBe(1);
+  delete early.__DEHUB_FEED_TYPE__;
+  expect(await open()).toBe(0);
+  expect(await open('video')).toBe(1);
+  delete early.__DEHUB_FEED__;
+});

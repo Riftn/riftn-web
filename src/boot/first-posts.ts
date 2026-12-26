@@ -163,8 +163,12 @@ function linkBox(link: LinkCard, first: boolean): HTMLElement {
 /** Puts a card where `slot` is. A new element, so the browser doesn't count a grey card as moved. */
 function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): Element {
   const el = document.createElement('div');
-  el.className = 'bskel-feed-card bfirst' + more;
+  // Immersive has the picture above the author, and lays the author of the top post out by its shape.
+  const top = slot.hasAttribute('data-skeleton-first');
+  const kind = card.comic ? 'comic' : card.song ? 'song' : card.live ? 'live' : card.kind === 'video' && top && (card.media?.ratio ?? 1) >= 1 ? 'wide' : card.kind;
+  el.className = 'bskel-feed-card bfirst bfirst-of-' + kind + more;
   el.dataset.firstPost = card.id;
+  if (top) el.dataset.skeletonFirst = '';
   if (card.reposted) el.classList.add('bfirst-reposted');
 
   const head = document.createElement('div');
@@ -415,13 +419,14 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   const look = html.dataset;
   if (localStorage.getItem('dhb_kids_mode') === '1') return;
   const viewer = (localStorage.getItem('dehub_wallet') || '').toLowerCase() || null;
-  // Scroller and Immersive draw another kind of Home, post page and profile.
   const phone = matchMedia('(max-width: 639px)').matches;
+  // Scroller draws another kind of Home, post page and profile. Immersive does so on a computer, and has its own post page and profile on a phone.
+  const otherKind = look.theme === 'scroller' || (look.theme === 'immersive' && !(phone && 'bootHome' in look));
   // A computer's Home, unless the welcome stands above the posts, they have
   // several columns, or Settings > Media shows films in another frame.
   const wideFilms = localStorage.getItem('dehub.wideVideoMode.v2') ?? (localStorage.getItem('dehub.wideVideoMode') === 'rails' ? 'rails' : 'ambient');
   const computer = matchMedia('(min-width: 1024px)').matches && 'bootHome' in look && look.homeIntro === 'off' && look.sidebarCollapsed !== 'true' && !('feedWide' in look) && wideFilms === 'ambient';
-  if (look.theme === 'immersive' || look.theme === 'scroller' || !(phone || computer)) {
+  if (otherKind || !(phone || computer)) {
     if ('bootProfile' in look) askProfile(w, viewer);
     return;
   }
@@ -443,7 +448,8 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   if (/"home":"(?:list|grid)"/.test(store.getItem('feed-view-mode') || '')) return;
 
   const known = readFirstPosts(viewer);
-  const saved = known && hasFreshRows(known) ? known : null;
+  const videosOnly = look.theme === 'immersive';
+  const saved = known && hasFreshRows(known) && !!known.videosOnly === videosOnly ? known : null;
   const hidden: string[] = JSON.parse(store.getItem('dehub-deleted-posts') || '[]').concat(known?.hidden || []);
   // Without a record, only a signed-out visitor on the normal feed is sure to
   // see exactly these posts.
@@ -489,7 +495,7 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   const wait = saved ? setTimeout(showSaved, FRESH_WAIT_MS) : undefined;
   const show = (rows: FeedRow[], boosted: FeedRow | null) => {
     clearTimeout(wait);
-    draw(firstPostCards(rows, hidden, boosted, CARDS, w.__firstLinks));
+    draw(firstPostCards(videosOnly ? rows.filter(row => row.postType === 'video') : rows, hidden, boosted, CARDS, w.__firstLinks));
     // The newest post is one that can't be drawn here: the code must not wait for it.
     if (!shown) {
       queue.release();

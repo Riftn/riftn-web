@@ -8404,11 +8404,11 @@ function postPageData(html, status, headers, post) {
 
 /**
  * @param {{ waitUntil?: (p: Promise<unknown>) => void } | undefined} ctx
- * @param {{ url: URL, slug: string, shell: () => Promise<Response>, render: () => Promise<Response> }} post
+ * @param {{ url: URL, slug?: string, number?: string, shell: () => Promise<Response>, render: () => Promise<Response> }} post
  * @returns {Promise<Response | null>} null when the slug has no known post, for the caller to answer.
  */
-export async function heldPostDocument(ctx, { url, slug, shell, render }) {
-  const id = await edgeHeldRead(ctx, `post-id:${slug}`, () => resolveArticleSlugTokenId(slug, 1500), {
+export async function heldPostDocument(ctx, { url, slug, number, shell, render }) {
+  const id = number || await edgeHeldRead(ctx, `post-id:${slug}`, () => resolveArticleSlugTokenId(slug, 1500), {
     freshSeconds: (found) => (found ? POST_ID_FRESH_SECONDS : NOT_THERE_SECONDS),
     keepSeconds: (found) => (found ? POST_ID_KEEP_SECONDS : NOT_THERE_SECONDS),
     waitMs: BROWSER_CHECK_WAIT_MS,
@@ -8416,7 +8416,7 @@ export async function heldPostDocument(ctx, { url, slug, shell, render }) {
   if (!id) return null;
   const first = postAnswers(ctx, id);
   let building;
-  const page = await edgeHeldRead(ctx, `post-page:${url.host}/${slug}?${requestedLocale(url) || ''}`, () => {
+  const page = await edgeHeldRead(ctx, `post-page:${url.host}/${slug || '#' + number}?${requestedLocale(url) || ''}`, () => {
     building = render().then(async (answer) => {
       if (answer.headers.get(POST_PAGE_HEADER)) return answer.json();
       if (answer.status === 301) return { status: 301, location: answer.headers.get('Location') };
@@ -10496,14 +10496,17 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   if (ssrHit) return ssrHit;
 
   const browserSlug = browserPublicDocument && !postPageOnly && !(Number(url.searchParams.get('replies')) > 0) && articleSlugOf(pathname);
-  if (browserSlug) {
+  const heldPost = (post) => {
     // Built from the address alone: what is held here is served to everyone.
     const plain = new URL(url.origin + pathname);
     if (requestedLocale(url)) plain.searchParams.set('hl', url.searchParams.get('hl'));
-    const held = await heldPostDocument(ctx, {
-      url, slug: browserSlug, shell: guardNext,
+    return heldPostDocument(ctx, {
+      url, ...post, shell: guardNext,
       render: () => handleRequest(new Request(plain, { headers: { Accept: 'text/html', 'User-Agent': userAgent } }), env, ctx, true),
     });
+  };
+  if (browserSlug) {
+    const held = await heldPost({ slug: browserSlug });
     if (held) return held;
   }
 
@@ -10515,6 +10518,8 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     if (knownSlug) {
       return guard(new Response(null, { status: 301, headers: { Location: `${APP_URL}/app/post/${knownSlug}${new URL(request.url).search}` } }));
     }
+    // A post without a title keeps its number for an address.
+    if (browserPublicDocument && !postPageOnly && !(Number(url.searchParams.get('replies')) > 0)) return heldPost({ number: numberedPost[1] });
   }
 
   let ssrPath = pathname;

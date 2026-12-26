@@ -7,6 +7,10 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { SEOHead } from '@/components/SEOHead';
+import CareersPage from '@/pages/app/CareersPage';
+import en from '@/i18n/locales/en.json';
 
 // ---- Heavy mocks to avoid pulling in wallets, supabase, etc. ----
 
@@ -29,6 +33,10 @@ vi.mock('@/contexts/SidebarCollapseContext', () => ({
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, fallback?: string | Record<string, unknown>) => {
+      if (key.startsWith('careers.')) {
+        const field = key.slice('careers.'.length) as keyof typeof en.careers;
+        return en.careers[field] ?? key;
+      }
       if (typeof fallback === 'string') return fallback;
       return key;
     },
@@ -238,6 +246,32 @@ vi.mock('@/assets/features-lightbulb.png', () => ({ default: '' }));
 vi.mock('@/assets/glossary-icon.png', () => ({ default: '' }));
 
 
+// The directory composes its description from several translated strings.
+const captureHead = vi.hoisted(() => vi.fn((_props: React.ComponentProps<typeof SEOHead>) => null));
+vi.mock('@/components/SEOHead', () => ({ SEOHead: captureHead }));
+vi.mock('react-router-dom', () => ({ Link: 'a', useNavigate: () => vi.fn() }));
+vi.mock('@/components/ui/cut-icons/add', () => ({ default: () => null }));
+vi.mock('@/components/app/page-kit/PageKit', () => ({ KitButton: () => null }));
+vi.mock('@/components/app/page-kit/Showroom', () => ({ ShowPage: () => null, ShowHero: () => null }));
+vi.mock('@/components/app/careers/CareersParts', () => ({ CompanyCover: () => null, CompanyLogo: () => null, RIFTN_SLUG: 'riftn' }));
+vi.mock('@/components/app/careers/RiftnRoles', () => ({ RIFTN_ROLES: 2 }));
+vi.mock('@/lib/api/dehub/careers', () => ({ getCompanies: vi.fn() }));
+
+function careersHead() {
+  captureHead.mockClear();
+  renderToStaticMarkup(<CareersPage />);
+  expect(captureHead).toHaveBeenCalledOnce();
+  return captureHead.mock.calls[0][0];
+}
+
+it('uses the localized Careers directory metadata for /jobs and its WebPage schema', () => {
+  const { title, description, url, jsonLd } = careersHead();
+  expect(title).toBe(en.careers.pageTitle);
+  expect(description).toContain(en.careers.pageSubtitle);
+  expect(url).toBe('https://riftn.com/jobs');
+  expect(jsonLd).toMatchObject({ '@type': 'WebPage', name: title, description, url });
+});
+
 // List of pages that should have SEOHead + hidden H1
 const PAGE_CASES: { name: string; path: string; h1Substring: string }[] = [
   { name: 'Home', path: 'src/pages/app/HomePage.tsx', h1Substring: 'Home' },
@@ -327,13 +361,14 @@ describe('SEO: Title and description length constraints', () => {
       const filePath = PAGE_CASES.find(p => p.name === name)!.path;
       const source = fs.readFileSync(filePath, 'utf-8');
 
-      const title = seoProp(source, 'title');
+      const rendered = name === 'Careers' ? careersHead() : undefined;
+      const title = rendered?.title ?? seoProp(source, 'title');
       expect(title, `${name}: SEOHead title not found`).toBeTruthy();
 
       // Title should be under 60 chars (SEO best practice)
       expect(title!.length, `${name}: title "${title}" is ${title!.length} chars, should be < 60`).toBeLessThan(60);
 
-      const desc = seoProp(source, 'description');
+      const desc = rendered?.description ?? seoProp(source, 'description');
       expect(desc, `${name}: SEOHead description not found`).toBeTruthy();
 
       // Description should be > 100 chars (SEO best practice)
@@ -349,7 +384,7 @@ describe('SEO: No page title contains "Page" suffix', () => {
       const filePath = PAGE_CASES.find(p => p.name === name)!.path;
       const source = fs.readFileSync(filePath, 'utf-8');
       
-      const title = seoProp(source, 'title');
+      const title = name === 'Careers' ? careersHead().title : seoProp(source, 'title');
       if (title) {
         expect(title).not.toMatch(/Page/i);
       }

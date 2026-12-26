@@ -683,6 +683,11 @@
               return sent ? sent.then(function (d) { return d || ask(); }) : ask();
             }
             var feedPath = "feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all";
+            // Immersive's Home is videos only (videoHome in HomeFeed.tsx).
+            if (document.documentElement.dataset.theme === "immersive" && localStorage.getItem("dhb_kids_mode") !== "1") {
+              window.__DEHUB_FEED_TYPE__ = "video";
+              feedPath += "&postType=video";
+            }
             function askFeed() {
               var feedAbort = new AbortController();
               var feedTimer = setTimeout(function () { feedAbort.abort(); }, 6000);
@@ -708,7 +713,8 @@
               : fetchFirstFeed();
             // The boosted post stands on top of these, so the first cards wait
             // for this answer too (src/boot/first-posts.ts).
-            if (document.documentElement.dataset.homeIntro === "off" && !/^(immersive|scroller)$/.test(document.documentElement.dataset.theme)) {
+            if (document.documentElement.dataset.homeIntro === "off" && document.documentElement.dataset.theme !== "scroller" &&
+                !(window.__DEHUB_FEED_TYPE__ && window.matchMedia("(min-width: 640px)").matches)) {
               window.__DEHUB_SLOTS__ = first("superpowers/slots", function () {
                 return fetch("https://api.dehub.io/api/superpowers/slots", { headers: h })
                   .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
@@ -979,6 +985,7 @@
       html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) .bprof-line { text-shadow: 0 1px 3px rgb(0 0 0 / 0.6), 0 0 8px rgb(0 0 0 / 0.35); }
       .bprof i.bprof-line { height: 16px; margin-bottom: 6px; }
       .bprof i.bprof-line + i.bprof-line { width: 75%; margin-bottom: 16px; }
+      .bprof-time { display: block; width: 192px; height: 12px; margin: -8px 0 20px; }
       .bprof-stats { display: flex; gap: 16px; }
       .bprof-stats i { width: 96px; height: 16px; }
       .bprof-stats + .bprof-stats { margin-top: 14px; }
@@ -1269,6 +1276,7 @@
         /* The row sits under the floating top buttons, as the real one does. */
         html[data-theme="immersive"]:not([data-boot-shelf="off"]) .bskel-shelf { margin: calc(env(safe-area-inset-top, 0px) + 101px) 0 8px; }
         html[data-theme="immersive"] .bskel-island { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); width: 148px; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(16,16,18,.9); z-index: 120; }
+        html[data-theme="immersive"][data-system-tone="light"] .bskel-island { border-color: rgba(11,11,13,.1); background: rgba(255,255,255,.9); }
       }
       @media (max-width: 639px) {
         html[data-theme="immersive"] .bskel-feed-card { display: flex; flex-direction: column; margin: 0 -8px; padding: 22px 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 0; background: transparent; }
@@ -1277,6 +1285,29 @@
         html[data-theme="immersive"] .bskel-feed-card[data-skeleton-first] .bskel-media { aspect-ratio: 9/16; }
         html[data-theme="immersive"] .bskel-feed-card :is(.bskel-header,.bskel-caption,.bskel-actions) { margin-left: 16px; margin-right: 16px; }
         html[data-theme="immersive"] .bskel-media { border-radius: 0; }
+        /* The first posts (src/boot/first-posts.ts): pictures from edge to edge, words 14px in, the
+           author under the picture. All are videos, but for a boosted post on top. */
+        html[data-theme="immersive"] .bfirst { position: relative; margin-bottom: 12px; }
+        html[data-theme="immersive"] .bfirst > :not(.bskel-media) { margin-left: 14px; margin-right: 14px; }
+        html[data-theme="immersive"] .bfirst[data-skeleton-first] > .bskel-media { aspect-ratio: var(--ratio, 16/9); }
+        html[data-theme="immersive"] .bfirst-of-comic[data-skeleton-first] > .bskel-media { order: 0; aspect-ratio: auto; }
+        html[data-theme="immersive"] .bfirst-of-video > .bskel-media { order: -1; }
+        html[data-theme="immersive"] .bfirst-of-image[data-skeleton-first] > .bskel-header { margin-top: 10px; }
+        html[data-theme="immersive"] .bfirst-of-wide > .bskel-header { margin: 10px 28px 0; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-image, .bfirst-of-comic, .bfirst-of-wide) > .bfirst-words { padding-top: 14px; }
+        html[data-theme="immersive"] .bfirst-of-image > .bfirst-words:empty { padding-top: 16px; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) > .bskel-header { gap: 8px; height: 37px; margin-top: 13px; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bskel-avatar { width: 30px; height: 30px; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bfirst-who { margin-top: -5.5px; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bfirst-name { font-size: 14px; line-height: 17px; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bfirst-handle { margin-top: 4.5px; font-size: 12px; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) > .bfirst-words { padding-top: 0; }
+        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-wide, .bfirst-of-live, .bfirst-of-song) .bfirst-body { margin-bottom: 2px; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-video, .bfirst-of-wide, .bfirst-of-live, .bfirst-of-song) > .bskel-actions { margin-top: 9.6px; }
+        html[data-theme="immersive"] .bfirst:not(.bfirst-of-text) > .bfirst-meta { margin-top: 8px; }
+        html[data-theme="immersive"] :is(.bfirst-of-live, .bfirst-of-song) .bfirst-title:last-child { margin-bottom: 2px; }
+        html[data-theme="immersive"] .bfirst .bfirst-song { aspect-ratio: 16/9; padding: 0; border-radius: 0; background: #000; box-shadow: none; }
+        html[data-theme="immersive"] .bfirst-song > * { display: none; }
       }
       @media (min-width: 768px) { .bskel-shelf { gap: 8px; } }
       @media (min-width: 640px) {
@@ -1439,7 +1470,7 @@
       html[data-theme="minimal"] { --bskel: rgba(255,255,255,.10); --bskel-surface: transparent; --bskel-card: transparent; }
       html:is([data-theme="minimal"],[data-theme="war"],[data-theme="hacker"]) .bskel * { border-radius: 0; }
       /* The drawn posts wear each theme the way the real cards do. */
-      html[data-system-tone="light"] .bfirst { border: 1px solid rgba(11,11,13,.11); border-radius: 16px; }
+      html[data-system-tone="light"]:not([data-theme="immersive"]) .bfirst { border: 1px solid rgba(11,11,13,.11); border-radius: 16px; }
       html[data-system-tone="light"] .bfirst-handle { color: rgba(11,11,13,.76); }
       html:is([data-theme="war"],[data-theme="hacker"]) .bfirst .bskel-avatar { border-radius: 20%; }
       html:is([data-theme="war"],[data-theme="hacker"]) .bfirst .bskel-media { border-radius: 16px; }

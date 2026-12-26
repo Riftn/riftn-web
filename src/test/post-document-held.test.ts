@@ -60,6 +60,24 @@ it('gives the next visitor the held page, and builds it once', async () => {
   expect(html).toContain('content="my-post:42"');
 });
 
+it('holds a post that has only a number for an address, apart from the slugs', async () => {
+  const at = new URL('https://riftn.com/app/post/42');
+  const page = (over = {}) => heldPostDocument(ctx, { url: at, number: '42', shell, render: async () => built(over) });
+  const first = await (await page({ post: null }))!.text();
+  expect(first).toContain('<title>My post</title>');
+  expect(first).not.toContain('name="riftn-post"');
+  await settle();
+  const render = vi.fn(async () => built());
+  expect(await (await heldPostDocument(ctx, { url: at, number: '42', shell, render }))!.text()).toContain('<title>My post</title>');
+  expect(render).not.toHaveBeenCalled();
+  // One that has a title after all moves to it.
+  const titled = () => heldPostDocument(ctx, { url: new URL('https://riftn.com/app/post/43'), number: '43', shell,
+    render: async () => new Response(null, { status: 301, headers: { Location: 'https://riftn.com/app/post/my-post' } }) });
+  await (await titled())!.text();
+  await settle();
+  expect((await titled())!.headers.get('Location')).toBe('https://riftn.com/app/post/my-post');
+});
+
 it('keeps the site title when the page is too slow', async () => {
   vi.useFakeTimers();
   const opened = open(() => new Promise(() => {}));

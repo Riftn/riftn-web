@@ -4,28 +4,22 @@
  * from the card itself; Settings > Privacy brings it back (Requests c131a094).
  */
 import { useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { getCreatorPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
+import { saveMyPet } from '@/lib/api/dehub/stream-pet';
 import { useLateArrival } from '@/hooks/use-late-arrival';
 import { PetCard } from './PetCard';
+import { creatorPetKey, useCreatorPet } from './profile-pet';
 
 export default function ProfilePetCard({ address, own, className }: { address?: string | null; own?: boolean; className?: string }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
-  const key = ['creator-pet', (address || '').toLowerCase()];
-  const { data } = useQuery({
-    queryKey: key,
-    queryFn: () => getCreatorPet(address || ''),
-    enabled: !!address,
-    staleTime: 60_000,
-    retry: false,
-  });
+  const { data } = useCreatorPet(address);
   const hide = useMutation({
     mutationFn: () => saveMyPet({ showOnProfile: false }),
     onSuccess: () => {
-      qc.setQueryData(key, null);
+      qc.setQueryData(creatorPetKey(address), null);
       void qc.invalidateQueries({ queryKey: ['my-stream-pet'] });
       toast.success(t('profileCards.hidden'));
     },
