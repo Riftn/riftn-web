@@ -202,7 +202,7 @@
           var tok = ls.getItem('dehub_token');
           // What everybody gets to see of it is enough to draw a member's first
           // card from, also when their sign-in has to be renewed first.
-          if (tok && window.__firstAnswer) window.__postSent = window.__firstAnswer('nft_info/' + postId, true);
+          if (window.__firstAnswer) window.__postSent = window.__firstAnswer('nft_info/' + postId, true);
           if (tok) {
             var exp = parseInt(ls.getItem('dehub_token_expires_at') || '', 10);
             if (!(exp > Date.now() + 5000)) return;
@@ -215,7 +215,7 @@
             var sent = window.__firstAnswer && window.__firstAnswer(path);
             var ask = function () {
               return fetch('https://api.dehub.io/api/' + path, { headers: h, cache: 'no-store' })
-                .then(function (r) { return r.ok ? r.json() : null; });
+                .then(function (r) { return r.ok ? r.json() : /^(40[134]|410)$/.test(r.status) ? { gone: true } : null; });
             };
             return sent ? sent.then(function (j) { return j || ask(); }) : ask();
           };

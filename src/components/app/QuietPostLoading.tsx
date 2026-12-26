@@ -37,8 +37,9 @@ export function PostPageLoading() {
   if (typeof window !== 'undefined' && opensLiveRoom(window.location.pathname, window.history.state?.usr)) {
     return <LiveRoomLoading />;
   }
-  // No side space here: the drawn card brings its own (`.bfirst-post`).
-  if (post) return <div data-post-loading className={inShell ? 'pt-1 pb-8' : 'pt-24 pb-8'}>{post}</div>;
+  // No side space here: the drawn card brings its own (`.bfirst-post`). Its own
+  // key: a post that comes late is a new part of the page, not the empty one moved down.
+  if (post) return <div key="post" data-post-loading className={inShell ? 'pt-1 pb-8' : 'pt-24 pb-8'}>{post}</div>;
   return (
     <div data-post-loading data-startup-skeleton className="px-2 pt-14 lg:px-3">
       <QuietPostLoading />

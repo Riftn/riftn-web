@@ -42,15 +42,22 @@ export type ProfileWindow = Window & {
   __firstProfile__?: FirstProfileState;
   /** What the edge sent along with the page, as everybody gets it. Members only get it with `drawing`. */
   __firstAnswer?: (path: string, drawing?: boolean) => Promise<unknown> | null;
+  /** What it sent some hours ago at most, once the server gave no answer. Only to draw from. */
+  __lastAnswers?: Record<string, unknown>;
 };
 
 const MAX_AGE = 20_000;
+/** The answer that there is no such profile. */
+const GONE = {};
 /** The file names of the default covers, with spaces between them: the build knows them last (first-posts-plugin.ts). */
 const DEFAULT_COVERS = '%DEFAULT_COVERS%';
 /** The address and public key of the database, with a space between them: filled in by the build as well. */
 const DATABASE = '%PUBLIC_DATABASE%';
 export const COVER_WIDTHS = [480, 736, 1100, 1500];
 export const COVER_SIZES = '(min-width: 1024px) 700px, 100vw';
+
+/** Said when an older copy comes late, or goes again: the app's own grey profile looks at the seed once more. */
+export const LATE_PROFILE = 'riftn:late-profile';
 
 /** The profile this visit opened on, for as long as its page is still loading. */
 export function firstProfileSeed(w: ProfileWindow = window): FirstProfile | undefined {
@@ -64,7 +71,8 @@ export async function takeFirstProfile(name: string, viewer: string | undefined,
   if (!first || first.name !== name || first.viewer !== (viewer?.toLowerCase() || null) || first.signedIn !== signedIn
     || Date.now() - first.at > MAX_AGE) return null;
   first.at = 0;
-  return first.answer;
+  const answer = await first.answer;
+  return answer === GONE ? null : answer;
 }
 
 /** Same request as getAccountByUsername. When the sign-in has to be renewed first, the app asks. */
@@ -79,7 +87,7 @@ export function askProfile(w: ProfileWindow, viewer: string | null): FirstProfil
   if (renew && !everybodys) return null;
   const ask = () => fetch('https://api.dehub.io/api/' + path, {
     headers: { Accept: 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
-  }).then(r => (r.ok ? r.json() : null));
+  }).then(r => (r.ok ? r.json() : r.status === 404 ? GONE : null));
   // The edge sends it along with the page when it can (firstAnswers in CLOUDFLARE_WORKER_SEO.js).
   const sent = w.__firstAnswer?.(path);
   const first: FirstProfileState = {
@@ -211,6 +219,25 @@ export function startProfile(w: ProfileWindow, viewer: string | null, drawn: (ph
     if (first.seed) drawn(card.isConnected ? draw(card, first.seed) : undefined);
     else refused = !!answer;
   };
+  const open = 'account_info/' + encodeURIComponent(first.name);
+  const grey = card.innerHTML;
+  // The edge had 2.5 seconds, or an error: the profile as it was a while ago.
+  void w.__firstAnswer?.(open, true)?.then((sent) => {
+    const last = w.__lastAnswers?.[open];
+    if (sent || !last || first.seed) return;
+    show(last);
+    const older = first.seed;
+    if (!older) return;
+    window.dispatchEvent(new Event(LATE_PROFILE));
+    void first.answer.then((answer) => {
+      if (!answer || first.seed !== older) return;
+      first.seed = seedFrom(answer, hidden);
+      window.dispatchEvent(new Event(LATE_PROFILE));
+      if (!card.isConnected) return;
+      card.innerHTML = grey;
+      if (first.seed) draw(card, first.seed);
+    });
+  });
   // Whichever comes first.
   Promise.allSettled([first.sent?.then(show), first.answer.then(show)]).then(() => { if (!first.seed) drawn(undefined); });
 }

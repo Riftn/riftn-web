@@ -1,5 +1,5 @@
 import { ProfileGridLoading } from '@/components/app/profile/ProfileGridLoading';
-import { COVER_SIZES, COVER_WIDTHS, firstProfileSeed } from '@/boot/first-profile';
+import { COVER_SIZES, COVER_WIDTHS, LATE_PROFILE, firstProfileSeed } from '@/boot/first-profile';
 import { cdnImageSrcSet } from '@/lib/media-url';
 /** Route fallbacks reserve space for the page chrome and its first content. */
 import { Skeleton } from '@/components/ui/skeleton';
@@ -303,9 +303,14 @@ export interface ProfileSkeletonSeed {
   customs?: Record<string, unknown>;
 }
 
+function onLateProfile(look: () => void) {
+  window.addEventListener(LATE_PROFILE, look);
+  return () => window.removeEventListener(LATE_PROFILE, look);
+}
+
 export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | null } = {}) {
   // A profile link: index.html already shows who it is.
-  const drawn = firstProfileSeed();
+  const drawn = useSyncExternalStore(onLateProfile, () => firstProfileSeed());
   const seed = given ?? drawn;
   const cover = seed?.coverUrl || drawn?.defaultCover;
   const handle = seed?.handle ? `@${seed.handle.replace(/^@/, '')}` : '';

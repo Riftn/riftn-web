@@ -74,6 +74,14 @@ export function DrawnComic({ id }: { id: string }) {
 
 /** The post of the link this visit started on, as index.html drew it, until the person moves on. */
 export function useDrawnPost(): ReactNode {
-  const [card] = useState(() => (historyIndex() === openedAt ? drawnCards().find(el => el.classList.contains('bfirst-post')) : undefined));
+  const drawn = () => (historyIndex() === openedAt ? drawnCards().find(el => el.classList.contains('bfirst-post')) : undefined);
+  const [card, setCard] = useState(drawn);
+  // While our server gives no answer, an older copy comes after 2.5 s (startPost in src/boot/first-posts.ts).
+  useEffect(() => {
+    if (card) return;
+    const look = () => setCard(drawn);
+    window.addEventListener('riftn:first-posts', look);
+    return () => window.removeEventListener('riftn:first-posts', look);
+  }, [card]);
   return card ? <DrawnCard card={card} /> : null;
 }

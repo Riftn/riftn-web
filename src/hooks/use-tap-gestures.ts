@@ -71,6 +71,8 @@ export interface UseTapGesturesOptions {
   reactionArea?: 'center' | 'surface';
   /** Keep feedback attached to a moving media surface. */
   feedbackLayer?: React.RefObject<HTMLElement | null>;
+  /** Shorts: a double tap draws a heart for each tap. */
+  twoHearts?: boolean;
   /** Navigable text opens on release; multi-tap reactions belong to its media. */
   singleTapOnly?: boolean;
   /**
@@ -127,6 +129,7 @@ export function useTapGestures({
   postId,
   reactionArea = 'surface',
   feedbackLayer,
+  twoHearts,
   singleTapOnly = false,
   touchLadder = false,
   onSingleTap,
@@ -364,7 +367,7 @@ export function useTapGestures({
         const preferred = !!from.finger;
         const reaction = getDoubleTapReaction();
         pendingReaction.current = reaction;
-        emitTapReactionFeedback(id, reaction, point, feedbackLayer?.current);
+        emitTapReactionFeedback(id, reaction, point, feedbackLayer?.current, twoHearts);
         const atOnce = reaction === 'love';
         if (atOnce) emitTapReaction(id, reaction, point, preferred);
         tapTimer.current = setTimeout(() => {
@@ -386,7 +389,7 @@ export function useTapGestures({
       emitTapReactionFeedback(id, 'love', point, feedbackLayer?.current);
       emitTapReaction(id, 'love', point);
     },
-    [disabled, id, feedbackLayer, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],
+    [disabled, id, feedbackLayer, twoHearts, singleTapOnly, onSingleTap, onUndoSingleTap, reset, endSpeedHold],
   );
 
   const onPointerCancel = useCallback(() => {

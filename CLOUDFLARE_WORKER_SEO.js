@@ -8036,7 +8036,9 @@ export function postSlugCachePut(ctx, tokenId, slug) {
  * `load` resolves to the value, or `undefined` when it could not be read,
  * which is never stored. `freshSeconds` and `keepSeconds` may be functions of
  * the value, so an answer that can flip (a handle nobody has taken yet) is
- * held only briefly.
+ * held only briefly. A copy past `keepSeconds` is not an answer any more, but
+ * for `lastSeconds` in all `onLast` still gets to see it, unless a read said
+ * `null` since: what it was about is gone, and so is the copy.
  */
 const EDGE_READ_FRESH_SECONDS = 300;
 const EDGE_READ_KEEP_SECONDS = 86400;
@@ -8054,11 +8056,11 @@ const NOT_THERE_SECONDS = 60;
  * @param {{ waitUntil?: (p: Promise<unknown>) => void } | undefined} ctx
  * @param {string} name
  * @param {() => Promise<T | undefined>} load
- * @param {{ freshSeconds?: number | ((value: T) => number), keepSeconds?: number | ((value: T) => number), waitMs?: number }} [hold]
+ * @param {{ freshSeconds?: number | ((value: T) => number), keepSeconds?: number | ((value: T) => number), waitMs?: number, lastSeconds?: number, onLast?: (value: T) => void }} [hold]
  * @returns {Promise<T | undefined>}
  */
 export async function edgeHeldRead(ctx, name, load, hold = {}) {
-  const { freshSeconds = EDGE_READ_FRESH_SECONDS, keepSeconds = EDGE_READ_KEEP_SECONDS, waitMs = 0 } = hold;
+  const { freshSeconds = EDGE_READ_FRESH_SECONDS, keepSeconds = EDGE_READ_KEEP_SECONDS, waitMs = 0, lastSeconds = 0, onLast } = hold;
   const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
   const key = new Request(`${APP_URL}/__edge-read/${encodeURIComponent(name)}`, { method: 'GET' });
   let held;
@@ -8071,6 +8073,10 @@ export async function edgeHeldRead(ctx, name, load, hold = {}) {
         held = (await stored.json()).value;
         ageSeconds = (Date.now() - Number(stored.headers.get(EDGE_READ_AT_HEADER))) / 1000;
         hit = Number.isFinite(ageSeconds);
+        if (hit && lastSeconds && ageSeconds >= secondsFor(keepSeconds, held)) {
+          hit = false;
+          onLast(held);
+        }
       }
     } catch {
       hit = false;
@@ -8080,12 +8086,14 @@ export async function edgeHeldRead(ctx, name, load, hold = {}) {
 
   const read = (async () => {
     const value = await load();
-    const keep = value === undefined ? 0 : secondsFor(keepSeconds, value);
+    const gone = value === null && lastSeconds > 0;
+    if (cache && gone) await cache.delete(key);
+    const keep = value === undefined || gone ? 0 : secondsFor(keepSeconds, value);
     if (cache && keep > 0) {
       await cache.put(key, new Response(JSON.stringify({ value }), {
         headers: {
           'Content-Type': 'application/json',
-          'Cache-Control': `public, s-maxage=${keep}`,
+          'Cache-Control': `public, s-maxage=${Math.max(keep, lastSeconds)}`,
           [EDGE_READ_AT_HEADER]: String(Date.now()),
         },
       }));
@@ -8117,11 +8125,20 @@ export async function edgeHeldRead(ctx, name, load, hold = {}) {
  * whatever did not come, so the page asks by itself as it always did
  * (index.html, src/boot/). With a second argument members get it as well: only
  * to draw the first cards from, while their own answer is on its way.
+ *
+ * With nothing held, Home gets the posts that were sent some hours ago at the
+ * top instead, as `__lastAnswers`: something to draw from when the API is slow.
+ * A post or a profile gets its older copy only at the end, once the API gave
+ * no answer at all, and never when it said that the thing is gone. The app
+ * itself takes neither for an answer.
  */
 const HOME_FEED_PATH = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all';
 const HOME_BOOSTS_PATH = 'superpowers/slots';
 const FIRST_ANSWER_FRESH_SECONDS = 10;
 const FIRST_ANSWER_KEEP_SECONDS = 60;
+const FIRST_ANSWER_LAST_SECONDS = 6 * 3600;
+/** Posts of an older list that go along: enough for a screen, with some left out. */
+const FIRST_ANSWER_LAST_ROWS = 4;
 /** The end of the document stays open this long at most. */
 const FIRST_ANSWER_TAIL_MS = 2500;
 /** Back to a page from longer ago can show it from the browser's own store: then it asks anew. */
@@ -8133,7 +8150,8 @@ async function publicAnswer(path) {
   });
   if (answer.ok) return answer.json();
   answer.body?.cancel().catch(() => {});
-  return undefined;
+  // Gone, or not for everybody. Anything else says nothing about it.
+  return [401, 403, 404, 410].includes(answer.status) ? null : undefined;
 }
 
 /** Home's posts, and the boosted post that stands on top of them. */
@@ -8192,42 +8210,61 @@ async function firstLinks(ctx, posts) {
   return known.length ? { links: Object.fromEntries(known) } : {};
 }
 
+/** Nothing on it is locked, hidden or for some people only. */
+export function openToAll(post) {
+  const gate = post?.streamInfo || {};
+  const safe = (rated) => !rated?.contentRating || rated.contentRating === 'safe' || rated.contentRating === 'general';
+  return !(gate.isLockContent || gate.isPayPerView || gate.isAddBounty || post?.plansDetails?.length || post?.spoilerText || post?.isHidden
+    || post?.stream?.privateLive || (post?.visibility && post.visibility !== 'public')) && safe(post) && safe(post?.stream) && safe(post?.quotedPost);
+}
+
+/** What may still be drawn of older answers: the first posts that everybody could see. */
+const olderOf = (answers) => Object.fromEntries(Object.entries(answers).flatMap(([path, answer]) => {
+  if (path.startsWith('nft_info/')) return openToAll(answer.result || answer) ? [[path, answer]] : [];
+  if (!path.startsWith('feed?')) return [[path, answer]];
+  return [[path, { ...answer, result: (answer.result || []).filter(openToAll).slice(0, FIRST_ANSWER_LAST_ROWS) }]];
+}));
+
 async function answerOf(path, read = publicAnswer(path)) {
   const value = await read;
-  return value && { [path]: value };
+  return value ? { [path]: value } : value;
 }
 
 /**
  * @param {{ waitUntil?: (p: Promise<unknown>) => void } | undefined} ctx
  * @param {string} name
  * @param {string[]} paths what the page is going to ask for
- * @param {() => Promise<Record<string, unknown> | undefined>} load
+ * @param {() => Promise<Record<string, unknown> | null | undefined>} load `null` when it is gone, `undefined` when there was no answer
  * @returns {Promise<{ head: string, tail: Promise<string> | null }>} for the start of `<head>`, and for the end of the document.
  */
 export async function firstAnswers(ctx, name, paths, load) {
   let running;
+  let older = '';
   const from = Date.now();
   const held = await edgeHeldRead(ctx, `first:${name}`, () => (running = load()), {
     freshSeconds: FIRST_ANSWER_FRESH_SECONDS, keepSeconds: FIRST_ANSWER_KEEP_SECONDS, waitMs: 1,
+    lastSeconds: FIRST_ANSWER_LAST_SECONDS, onLast: (answers) => { older = `__olderAnswers(${jsonLdScript(olderOf(answers))});`; },
   });
   const put = (answers) => `__firstAnswers(${jsonLdScript(answers || {})},${held ? 0 : Date.now() - from})`;
+  const atOnce = held ? put(held) : name === 'home' ? older : '';
   return {
     head: `<script>(function(w,a,r){var n=w.performance.getEntriesByType("navigation")[0],old=n&&n.type==="back_forward"&&Math.abs(Date.now()-${from})>${FIRST_ANSWER_OLD_MS};`
       + `w.__firstAnswer=function(p,m){try{var s=w.localStorage;return old||!m&&s.getItem("dehub_token")||s.getItem("dhb_kids_mode")==="1"?null:a[p]||null}catch(e){return null}};`
       + `w.__firstAnswers=function(v,ms){if(ms)w.__firstAnswerWait=ms;if(v.links)w.__firstLinks=v.links;for(var p in v)r[p]?r[p](v[p]):a[p]=Promise.resolve(v[p]);for(p in r)r[p](null)};`
+      + `w.__olderAnswers=function(v){if(!old)w.__lastAnswers=v};`
       + `${jsonLdScript(paths)}.forEach(function(p){a[p]=new Promise(function(f){r[p]=f})});`
-      + `document.addEventListener("DOMContentLoaded",function(){w.__firstAnswers({})})})(window,{},{});${held ? put(held) : ''}</script>`,
+      + `document.addEventListener("DOMContentLoaded",function(){w.__firstAnswers({})})})(window,{},{});${atOnce}</script>`,
     tail: held ? null : Promise.race([
       Promise.resolve(running).catch(() => undefined),
       new Promise((resolve) => setTimeout(resolve, FIRST_ANSWER_TAIL_MS)),
-    ]).then((answers) => `<script>${put(answers)}</script>`),
+    ]).then((answers) => `<script>${answers === undefined && !atOnce ? older : ''}${put(answers)}</script>`),
   };
 }
 
 const postAnswers = (ctx, id) => firstAnswers(ctx, `post:${id}`, [`nft_info/${id}`], async () => {
   const answers = await answerOf(`nft_info/${id}`);
   const post = answers?.[`nft_info/${id}`];
-  return post && { ...answers, ...await firstLinks(ctx, [post.result || post]) };
+  return post ? { ...answers, ...await firstLinks(ctx, [post.result || post]) } : answers;
 });
 
 const CODE_BY_NAME = /^\/assets\/by-name\/([\w-]{8})\/([\w~.-]+)$/;
@@ -9898,7 +9935,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
         // Asked once, for the check and for the page's first answer alike.
         let asked;
         const ask = () => (asked ??= fetch(DEHUB_API + '/account_info/' + encodeURIComponent(handle), {
-          signal: AbortSignal.timeout(1500),
+          signal: AbortSignal.timeout(FIRST_ANSWER_TAIL_MS),
         }).then(async (result) => {
           if (result.ok) return { there: true, account: await result.json() };
           result.body?.cancel().catch(() => {});
@@ -9906,7 +9943,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
         }).catch(() => ({})));
         if (/^[\w.-]+$/.test(handle)) {
           const path = 'account_info/' + handle;
-          first = firstAnswers(ctx, path, [path], async () => answerOf(path, ask().then(({ account }) => account)));
+          first = firstAnswers(ctx, path, [path], async () => answerOf(path, ask().then(({ there, account }) => (there === false ? null : account))));
         }
         const there = await edgeHeldRead(ctx, `profile:${handle.toLowerCase()}`, async () => (await ask()).there, checkHold);
         if (there === false) return missingInApp();
