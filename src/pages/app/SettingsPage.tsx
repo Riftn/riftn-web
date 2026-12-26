@@ -180,7 +180,7 @@ import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activit
 import { ChatOwnBubbleSetting, ChatPeopleColoursSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
 import { ChristmasIntroSetting } from '@/components/app/settings/ChristmasIntroSetting';
 import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
-import { NavBarColourSetting, NavCentreSetting, NavFivesSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
+import { BarOrderSetting, NavBarColourSetting, NavCentreSetting, NavFivesSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
 import { ChatDeleteChoiceSetting } from '@/components/app/settings/ChatDeleteChoiceSetting';
 import { ChatMediaSetting } from '@/components/app/settings/ChatMediaSetting';
@@ -3031,6 +3031,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <ShareIconSetting />
           <NavBarColourSetting />
           <NavCentreSetting />
+          <BarOrderSetting />
           <NavFivesSetting />
           <NavShrinkSetting />
           <TapVibrationSetting />

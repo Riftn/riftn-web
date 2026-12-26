@@ -253,6 +253,16 @@ function kidsBar(items: MobileNavItem[], locked: boolean): MobileNavItem[] {
   return locked ? items.filter(item => item.label === 'Explore' || isKidsModePath(item.path)) : items;
 }
 
+export function orderedBarItems(savedBarOrder: string[], kidsLocked: boolean) {
+  return applyNavOrder(kidsBar(BAR_ITEMS, kidsLocked), savedBarOrder, barItemId);
+}
+
+export function fixedBarIds(scroller: boolean) {
+  return [liveNavId('nav.home'), scroller ? NOTIFICATIONS_ID : EXPLORE_ID, CREATE_ID, liveNavId('nav.messages'), PROFILE_ID];
+}
+
+export { barItemId, NAV_LABEL_KEYS };
+
 /* Opening the folded bar puts the full bar's Home tab right under the finger,
    so the lift of that same touch would land on it and scroll the feed to the
    top. Swallow that one click; the feed stays where it was. */
@@ -300,7 +310,7 @@ export function MobileBottomNav() {
   // The person's own order (account when signed in, this device otherwise).
   const { order: savedBarOrder, save: saveBarOrder } = useNavOrderEditor('bar', DEFAULT_BAR_IDS);
   const barItems = useMemo(
-    () => applyNavOrder(kidsBar(BAR_ITEMS, kidsLocked), savedBarOrder, barItemId),
+    () => orderedBarItems(savedBarOrder, kidsLocked),
     [savedBarOrder, kidsLocked],
   );
   // Keep the fixed primary order while using each destination's artwork.
@@ -322,7 +332,7 @@ export function MobileBottomNav() {
   const barOrder = useMemo(() => {
     if (media) {
       // Scroller has Explore at its top right, so the bar carries notifications.
-      const first = [liveNavId('nav.home'), scroller ? NOTIFICATIONS_ID : EXPLORE_ID, CREATE_ID, liveNavId('nav.messages'), PROFILE_ID];
+      const first = fixedBarIds(scroller);
       return [...first, ...liveBarOrder.filter(id => !first.includes(id))];
     }
     const out = [...liveBarOrder];

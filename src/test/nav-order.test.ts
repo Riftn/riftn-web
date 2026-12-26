@@ -1,3 +1,4 @@
+import { barEditor } from '@/lib/barEditor';
 import { describe, expect, it } from 'vitest';
 import { applyMenuOrder, applyNavOrder, mergeMenuOrder, mergeNavOrder, sanitiseNavOrder } from '@/lib/nav-order';
 import { NAV_ITEMS } from '@/constants/app.constants';
@@ -65,4 +66,27 @@ it('moves Activity and old Market pins to NFTs & Fractions without hiding it for
     .toEqual(['fractions.tabCollect', 'nav.home']);
   expect(sanitiseNavOrder(['nav.activity'], false)).toEqual(['nav.activity']);
   expect(sanitiseNavOrder(['nav.market'], false)).toEqual(['fractions.title']);
+});
+
+describe('bottom bar editor', () => {
+  const editor = barEditor(['home', 'a', 'messages', 'b', 'c'], ['home', 'create', 'messages']);
+
+  it('keeps pinned slots and restores a hidden destination after a reorder', () => {
+    expect(editor.ids).toEqual(['a', 'b', 'c']);
+    const moved = editor.move('b', -1)!;
+    expect(moved).toEqual(['home', 'b', 'messages', 'a', 'c']);
+    expect(editor.restore(['b', 'a', 'c'])).toEqual(moved);
+    const saved = mergeNavOrder(['home', 'a', 'hidden', 'messages', 'b', 'c'], moved);
+    expect(applyNavOrder(['home', 'a', 'hidden', 'messages', 'b', 'c'], saved, id))
+      .toEqual(['home', 'b', 'messages', 'a', 'hidden', 'c']);
+  });
+
+  it('rejects stale drops, duplicates and moves past either end', () => {
+    expect(editor.restore(['a', 'create', 'c'])).toBeNull();
+    expect(editor.restore(['a', 'a', 'b'])).toBeNull();
+    expect(editor.restore(['a', 'b'])).toBeNull();
+    expect(editor.move('home', 1)).toBeNull();
+    expect(editor.move('a', -1)).toBeNull();
+    expect(editor.move('c', 1)).toBeNull();
+  });
 });

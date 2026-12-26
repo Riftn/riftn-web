@@ -2809,6 +2809,7 @@
     "chatOwnBubbleDesc": "Your own messages sit in a bubble, like in private chats",
     "messagesPills": "Pill tabs in Messages",
     "messagesPillsDesc": "The open tab is a filled pill and unread counts are round",
+    "navBarOrder": "Rearrange bottom bar",
     "navBarColour": "Bottom bar colour",
     "navBarColourDesc": "The bar at the bottom of the screen on phones",
     "navBarTheme": "Theme",

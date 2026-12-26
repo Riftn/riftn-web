@@ -4,13 +4,15 @@
  * default (lib/nav-bar-style).
  */
 
+import { lazy, Suspense } from 'react';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useTranslation } from 'react-i18next';
 import Camera from '@/components/ui/cut-icons/camera';
 import Plus from '@/components/ui/cut-icons/add';
 import { Switch } from '@/components/ui/switch';
-import { ArrowLeftRight, House, Palette } from 'lucide-react';
+import { ArrowLeftRight, House, LayoutGrid, Palette } from 'lucide-react';
 
-import { SettingsRow } from '@/components/app/settings/SettingsRow';
+import { SettingsFold, SettingsRow } from '@/components/app/settings/SettingsRow';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
 import {
   isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre, setNavShrink, useNavShrink, setNavFives, useNavFives,
@@ -96,5 +98,18 @@ export function NavCentreSetting() {
         />
       }
     />
+  );
+}
+
+const BarOrderGrid = lazy(() => import('./BarOrderGrid'));
+
+export function BarOrderSetting() {
+  const { t } = useTranslation();
+  const locked = useKidsModeLock();
+  if (locked) return null;
+  return (
+    <SettingsFold icon={<LayoutGrid />} title={t('settings.navBarOrder')}>
+      <Suspense fallback={null}><BarOrderGrid /></Suspense>
+    </SettingsFold>
   );
 }
