@@ -6,7 +6,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useSessionText } from '@/hooks/use-session-text';
 import { tokenLabel } from '@/lib/token-label';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { useState, useRef, useEffect, useCallback, useMemo, type CSSProperties } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, useDeferredValue, type CSSProperties } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
@@ -516,6 +516,24 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
     </>
   );
 
+  // The tab lights up right away, its settings follow a frame later.
+  const shownTab = useDeferredValue(activeTab);
+  const section = useMemo(() => (
+    <>
+      {shownTab === 'profile' && <ProfileSettings />}
+      {shownTab === 'notifications' && <NotificationSettings />}
+      {shownTab === 'privacy' && <PrivacySettings />}
+      {shownTab === 'appearance' && <AppearanceSettings theme={theme} themeChoice={themeChoice} setTheme={setTheme} />}
+      {shownTab === 'content' && <ContentSettings />}
+      {shownTab === 'messages' && <MessagesSettings />}
+      {shownTab === 'team' && <TeamSettings />}
+      {shownTab === 'assets' && <AssetsSettings />}
+      {shownTab === 'multipost' && <MultiPostSettings />}
+      {shownTab === 'skills' && <div data-setting-anchor="skills"><SkillsLibrary /></div>}
+      {shownTab === 'support' && <SupportSettings />}
+    </>
+  ), [shownTab, theme, themeChoice, setTheme]);
+
   // Block access for unauthenticated users (AuthGate handles loading state internally)
   if (!isAuthenticated) {
     return (
@@ -656,17 +674,7 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
       )}
       <PageBody>
       <div data-page-bento data-kit-section className="bg-zinc-900 p-4 sm:p-6">
-        {activeTab === 'profile' && <ProfileSettings />}
-        {activeTab === 'notifications' && <NotificationSettings />}
-        {activeTab === 'privacy' && <PrivacySettings />}
-        {activeTab === 'appearance' && <AppearanceSettings theme={theme} themeChoice={themeChoice} setTheme={setTheme} />}
-        {activeTab === 'content' && <ContentSettings />}
-        {activeTab === 'messages' && <MessagesSettings />}
-        {activeTab === 'team' && <TeamSettings />}
-        {activeTab === 'assets' && <AssetsSettings />}
-        {activeTab === 'multipost' && <MultiPostSettings />}
-        {activeTab === 'skills' && <div data-setting-anchor="skills"><SkillsLibrary /></div>}
-        {activeTab === 'support' && <SupportSettings />}
+        {section}
       </div>
       </PageBody>
       </div>
