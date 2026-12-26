@@ -2,6 +2,7 @@ import { useLocalizedBlogMetadata } from '@/hooks/useLocalizedBlogMetadata';
 import { useTranslation as _useCopy } from 'react-i18next';
 
 import { useState, useMemo, useCallback } from 'react';
+import { FRONT_GUIDE } from '@/lib/article-top';
 import { useSearchParams } from 'react-router-dom';
 import { getFeaturedPosts, getAllBlogListPosts } from '@/utils/blogUtils';
 import { BlogPost, BlogTag } from '@/types/blog';
@@ -12,7 +13,7 @@ import { newPostsMetadata as newPosts, excludedTitles } from '@/data/blog-metada
 // Posts pinned to the top of the Featured row, in this order. Everything else
 // that is featured follows, newest first.
 const PINNED_FEATURED_SLUGS = [
-  'open-appeal-binance-recover-876-bnb-pioneer-burn',
+  FRONT_GUIDE,
   'dehub-next-chapter-riftn-bnb-recovery-relaunch',
   'q4-development-overview',
 ];

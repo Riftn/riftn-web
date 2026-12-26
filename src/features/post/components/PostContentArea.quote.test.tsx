@@ -1,8 +1,9 @@
-import { createRef, type ComponentProps } from 'react';
+import { createRef, useRef, useState, type ComponentProps } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { PostContentArea } from './PostContentArea';
+import { MintPostToggle } from './MintPostToggle';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({
   t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue || key,
@@ -85,4 +86,46 @@ it('starts a regular post with a compact, naturally growing body and clears it a
   editor.replaceChildren(document.createElement('br'));
   fireEvent.input(editor, { inputType: 'deleteContentBackward' });
   expect(editor.matches(':empty')).toBe(true);
+});
+
+it.each(['page', 'drawer', 'drawer label'])('keeps the photo description active when clicking Mint post via the %s', layout => {
+  function PhotoPost() {
+    const editorRef = useRef<HTMLDivElement>(null);
+    const [text, setText] = useState('Draft');
+    const [mint, setMint] = useState(false);
+    const props = {
+      draftsOpen: false, onDraftsOpenChange: vi.fn(), text, setText, editorRef,
+      media: [{ type: 'image', preview: 'data:,' }], hasImage: true, destinations: [], liveMode: null,
+    } as unknown as ComponentProps<typeof PostContentArea>;
+    return (
+      <TooltipProvider>
+        <PostContentArea {...props} />
+        <MintPostToggle page={layout === 'page'} photoEditorRef={editorRef} shouldMint={mint}
+          setShouldMint={setMint} mintRequired={false} mintFeeLabel={mint ? 'Fee' : null} />
+        <output>{text}</output>
+      </TooltipProvider>
+    );
+  }
+
+  render(<PhotoPost />);
+  const editor = screen.getByRole('textbox');
+  const toggle = screen.getByRole('switch', { name: /Mint post/ });
+  const target = layout === 'drawer label' ? screen.getByText('Mint post') : toggle;
+  editor.focus();
+  window.getSelection()?.collapse(editor.firstChild, 3);
+  // jsdom does not perform the browser's default mousedown focus transfer.
+  expect(fireEvent.mouseDown(target, { button: 0 })).toBe(false);
+  fireEvent.click(target);
+  expect(toggle.getAttribute('aria-checked')).toBe('true');
+  expect(document.activeElement).toBe(editor);
+  expect(window.getSelection()?.anchorOffset).toBe(3);
+  editor.textContent = 'Dra ft';
+  fireEvent.input(editor, { data: ' ', inputType: 'insertText' });
+  expect(screen.getByRole('status').textContent).toBe('Dra ft');
+  toggle.focus();
+  expect(fireEvent.mouseDown(toggle)).toBe(true);
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute('aria-checked')).toBe('false');
+  expect(document.activeElement).toBe(toggle);
+  expect(editor.textContent).toBe('Dra ft');
 });

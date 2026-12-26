@@ -20,8 +20,8 @@ export const BlogFeaturedSection: React.FC<BlogFeaturedSectionProps> = ({
     <section>
       <h2 className="mb-6 text-2xl font-bold text-foreground font-exo">{_copy("copy.07041d8592a7", { defaultValue: "Featured posts" })}</h2>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {featuredPosts.slice(0, 2).map(post => (
-          <BlogCard key={post.id} post={post} />
+        {featuredPosts.slice(0, 2).map((post, index) => (
+          <BlogCard key={post.id} post={post} first={index === 0} />
         ))}
       </div>
     </section>

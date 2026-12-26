@@ -14,7 +14,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ArcadeSubmissionForm } from '@/components/app/arcade/ArcadeSubmissionForm';
 import { useArcadePlaces } from '@/components/app/arcade/arcade-places';
-import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageBusy, PageIsland } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -82,7 +82,7 @@ export default function ArcadePage() {
           />
           <PageBody className="mx-auto max-w-6xl">
             {!flat && <Button type="button" variant="secondary" className="mb-4 min-h-11" onClick={() => show('street')}>{t('arcade.walkStreet', 'Walk the street')}</Button>}
-            <Suspense fallback={null}><ArcadeList places={places} pending={pending} failed={failed} wallet={wallet} /></Suspense>
+            <Suspense fallback={<PageBusy />}><ArcadeList places={places} pending={pending} failed={failed} wallet={wallet} /></Suspense>
           </PageBody>
         </>
       ) : active && (pending ? <ArcadeNight /> : (

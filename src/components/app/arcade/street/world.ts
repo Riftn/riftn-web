@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { smallArt } from '../arcade-view';
 import { doorway, facade, glow, ground, passage, sign, spill, title, type Tint } from './paint';
 
 /** One building on the street. */
@@ -196,7 +197,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         dirty = true;
       },
       art: async () => {
-        const image = await picture(place.art);
+        // A phone paints them half as large.
+        const image = (narrow && await picture(smallArt(place.art))) || await picture(place.art);
         if (closed || !image) return;
         const pen = poster.getContext('2d')!, [fx, fy] = place.focus ?? [0.5, 0.5];
         const grow = Math.max(poster.width / image.width, poster.height / image.height), w = poster.width / grow, h = poster.height / grow;

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type ComponentType } from 'react';
 import { createPortal } from 'react-dom';
-import { can3D, prefersList } from './arcade-view';
+import { useTranslation } from 'react-i18next';
+import { NIGHT, STILL_STYLE, can3D, prefersList, streetStill } from './arcade-view';
 
 /** Where the street starts: right of the side menu and under a bar across the top, over everything else. */
 export function useEdges() {
@@ -20,10 +21,22 @@ export function useEdges() {
   return { left, top };
 }
 
-/** The night the street stands in, while it is on its way. */
+export function StreetStill({ src }: { src: string | undefined }) {
+  return src ? <img ref={(image) => { if (image) image.style.cssText = STILL_STYLE; }} src={src} alt="" /> : null;
+}
+
+/** The night the street stands in, while it is on its way. The page drew the same before the app was there (src/boot/page-start.ts). */
 export function ArcadeNight() {
+  const { t } = useTranslation();
   const edges = useEdges();
-  return createPortal(<div aria-busy="true" data-arcade-night className="fixed inset-0 z-40" style={{ ...edges, background: '#070912' }} />, document.body);
+  const [still] = useState(streetStill);
+  return createPortal(
+    <div aria-busy="true" data-arcade-night className="fixed inset-0 z-40" style={{ ...edges, background: NIGHT }}>
+      <StreetStill src={still} />
+      <b className="absolute start-4 top-[calc(6px+env(safe-area-inset-top))] text-lg font-semibold !leading-[44px] text-white md:start-9 md:top-[calc(14px+env(safe-area-inset-top))]">{t('arcade.title')}</b>
+    </div>,
+    document.body,
+  );
 }
 
 /** The Arcade while it loads: the night, or the shape of the list for whoever gets that. */

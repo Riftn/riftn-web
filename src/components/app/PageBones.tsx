@@ -12,7 +12,7 @@ import { useContext, useEffect, useLayoutEffect, useReducer, useState, useSyncEx
 import { AuthContext } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { listShapes } from '@/data/list-bones';
-import { SIZE_QUERIES, currentSize, entryFor, lookFor, wordStyle, type BonesLook, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
+import { SIZE_QUERIES, currentSize, entryFor, lookFor, wordStyle, type BonesLook, type BonesPicture, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
 import { isFullScreenPlay, routeBonesKey } from '@/lib/page-bones-routes';
 import type { PageStartWindow } from '@/boot/page-start';
 import { EarlyShape } from './PageBonesLoader';
@@ -81,8 +81,12 @@ function Shapes({ page, height, maxWidth, children }: { page: string; height: nu
   return <div data-page-bones={page} data-inbox-skeleton={page === 'messages' ? '' : undefined} aria-hidden="true" className="page-bones" style={{ height, maxWidth, animationDelay }}>{children}</div>;
 }
 
-function Heading({ word }: { word: BonesWords[number] }) {
+function Heading({ word }: { word: NonNullable<BonesWords[number]> }) {
   return <b ref={(line) => { if (line) line.style.cssText = wordStyle(word); }}>{word[0]}</b>;
+}
+
+function EarlyPicture({ picture: [src, , style] }: { picture: BonesPicture }) {
+  return <img ref={(image) => { if (image) image.style.cssText = style; }} src={src} alt="" />;
 }
 
 export function PageBones({ page, fallback: Fallback }: { page: string | null; fallback: ComponentType }) {
@@ -105,12 +109,12 @@ export function PageBones({ page, fallback: Fallback }: { page: string | null; f
   // A page without the side panels centres its content on a screen wider than
   // the one it was measured on, so its shapes stay centred too.
   const maxWidth = width >= 1200 ? width : undefined;
-  // Headings the early page has as words stay words.
-  const words = drawnEarly?.page === page && drawnEarly.look === look ? drawnEarly.words : {};
+  // What the early page has as words or as a picture stays that.
+  const { words, picture } = drawnEarly?.page === page && drawnEarly.look === look ? drawnEarly : { words: {} as BonesWords, picture: undefined };
   return (
     <Shapes page={page} height={height} maxWidth={maxWidth}>
       {pill ? <PhonePillSkeleton /> : null}
-      {shapes(raw).map(([x, y, w, h, r, kind], i) => words[i] ? <Heading key={i} word={words[i]} /> : (
+      {shapes(raw).map(([x, y, w, h, r, kind], i) => words[i] ? <Heading key={i} word={words[i]!} /> : words[i] === null ? null : picture?.[1] === i ? <EarlyPicture key={i} picture={picture} /> : (
         <i key={i} className={kind === 'b' && BIG_PICTURE < ((w as number) / 1000) * width * (h as number) ? 'b m' : (kind as string)}
           style={{ left: `${(x as number) / 10}%`, top: y as number, width: `${(w as number) / 10}%`, height: h as number, borderRadius: r as number }} />
       ))}

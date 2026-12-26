@@ -414,7 +414,8 @@ const ArcadeSpendPage = React.lazy(() => import("./pages/ArcadeSpendPage"));
 // Chestard: dice-drop arcade game, server-rolled dice and a top 10 (riftn-backend src/games).
 const ArcadeChestardPage = React.lazy(() => import("./pages/ArcadeChestardPage"));
 // The Arcade street alone, for the phone app's own Arcade screen.
-const ArcadeStreetPage = React.lazy(() => import("./pages/ArcadeStreetPage"));
+const ArcadeStreetPage = lazyWithRetry(() => import("./pages/ArcadeStreetPage"));
+export const preloadArcadeStreet = () => ArcadeStreetPage.preload();
 const ArcadeSplurgePage = React.lazy(() => import("./pages/ArcadeSplurgePage"));
 // Mini app player: standalone like the arcade player, because the app owns the
 // viewport and dehub draws only its own header above it.
@@ -1092,7 +1093,6 @@ function OpenApp() {
           <Route path="/arcade/spend" element={<HeldPage><ArcadeSpendPage /></HeldPage>} />
           <Route path="/arcade/chestard" element={<Suspense fallback={<PageLoader />}><ArcadeChestardPage /></Suspense>} />
           <Route path="/arcade/splurge" element={<HeldPage><ArcadeSplurgePage /></HeldPage>} />
-          <Route path="/arcade/street" element={<Suspense fallback={null}><ArcadeStreetPage /></Suspense>} />
           <Route path="/arcade/:slug" element={<Suspense fallback={<PageLoader />}><ArcadeGamePage /></Suspense>} />
 
           {/* Online chess: the King's Gambit lobby and live board. Standalone
@@ -1541,6 +1541,9 @@ const App = () => (
             {/* A creator's stream overlay, as an OBS browser source. index.html
                 makes these pages transparent before the bundle runs. */}
             <Route path="/overlay/:token" element={<Suspense fallback={null}><ObsOverlayPage /></Suspense>} />
+            {/* The Arcade street inside the phone app: by itself, without the
+                wallets and the scenery it would only cover. A browser is sent on to /arcade. */}
+            <Route path="/arcade/street" element={<Suspense fallback={null}><ArcadeStreetPage /></Suspense>} />
             {/* /r/<code>/<any/path> attributes the visit, then redirects to that
                 path — one shareable link that earns and lands somewhere specific. */}
             <Route path="/r/:code/*" element={<ReferralLanding />} />

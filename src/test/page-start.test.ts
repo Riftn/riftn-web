@@ -2,14 +2,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startPage, type PageStart, type PageStartWindow } from '@/boot/page-start';
 import { PAGE_CODE } from '@/build/page-list';
-import { wordsIn } from '@/build/page-words';
+import { pictureIn, wordsIn } from '@/build/page-words';
 import { listShapes } from '@/data/list-bones';
 import phone from '@/data/page-bones/phone.json';
 import scene from '@/data/page-bones/scene-phone.json';
 import { PAGES_ALONE, opensWithoutHome, standsAlone } from '@/lib/home-code-route';
-import type { PageShapes } from '@/lib/page-bones-look';
+import english from '@/i18n/locales/en.json';
+import type { BonesSize, PageShapes } from '@/lib/page-bones-look';
 import { ownAnswer, takePagePosts, takePageRow } from '@/lib/page-posts';
 import { getPeriodCutoff } from '@/lib/topic-period';
+import { TV_APP_COPY } from '@/lib/tv-app-copy';
 
 const page = (over: Partial<PageStart> = {}): PageStart => ({
   bones: 'explore',
@@ -189,9 +191,9 @@ describe('a page that opens over the whole screen for a member', () => {
 
 describe('the list of pages', () => {
   it('names files that are there', () => {
-    for (const { code, opens } of Object.values(PAGE_CODE)) {
-      for (const file of [code, ...opens?.code ?? []]) expect(existsSync(`src/${file}`), file).toBe(true);
-      for (const font of opens?.fonts ?? []) expect(existsSync(`public${font}`), font).toBe(true);
+    for (const { code, opens, night, picture } of Object.values(PAGE_CODE)) {
+      for (const file of [code, ...opens?.code ?? [], ...night?.code ?? []]) expect(existsSync(`src/${file}`), file).toBe(true);
+      for (const file of [...opens?.fonts ?? [], ...night?.pictures ?? [], ...picture ? [picture] : []]) expect(existsSync(`public${file}`), file).toBe(true);
     }
   });
 
@@ -238,12 +240,102 @@ describe('the one row a page is about', () => {
   });
 });
 
+describe('a page with its own words and picture from the start', () => {
+  const tvApp = (name: BonesSize, shapes: PageShapes) => page({
+    bones: 'tv-app', shapes: { [name]: shapes }, data: [], reads: [],
+    words: { [name]: wordsIn(shapes['tv-app'], PAGE_CODE['tv-app'].words!) },
+    picture: { [name]: pictureIn(shapes['tv-app'], PAGE_CODE['tv-app'].picture!) },
+  });
+  beforeEach(() => { document.documentElement.dataset.theme = 'system'; });
+
+  it('puts a paragraph in place of all its lines, and the picture where the page has it', () => {
+    const shapes = phone as unknown as PageShapes;
+    startPage(tvApp('phone', shapes));
+    const [heading, paragraph] = document.querySelectorAll<HTMLElement>('.page-bones b');
+    expect(heading.textContent).toBe('Riftn on your TV');
+    expect(paragraph.textContent).toMatch(/^Videos, Shorts.*to watch\.$/);
+    expect(paragraph.style.whiteSpace).toBe('normal');
+    expect([paragraph.style.left, paragraph.style.right]).toEqual(['16px', '16px']);
+    const picture = document.querySelector<HTMLImageElement>('.page-bones img')!;
+    expect(picture.getAttribute('src')).toBe('/tv-app/live.webp');
+    expect(picture.getAttribute('style')).toContain('top:181px;left:16px;width:calc(100% - 32px)');
+    // The heading, the three lines and the picture took the place of five bars.
+    expect(document.querySelectorAll('.page-bones i')).toHaveLength(shapes['tv-app'][3].split(';').length - 5);
+  });
+
+  it('keeps the picture for a reader of another language', () => {
+    localStorage.setItem('user-preferred-language', 'tr');
+    startPage(tvApp('phone', phone as unknown as PageShapes));
+    expect(document.querySelector('.page-bones b')).toBeNull();
+    expect(document.querySelector('.page-bones img')).not.toBeNull();
+  });
+
+  it('says what the page says', () => {
+    const said = (name: string) => PAGE_CODE[name].words!.map(({ text }) => text);
+    expect([...new Set(said('tv-app'))]).toEqual([TV_APP_COPY.heading, TV_APP_COPY.intro]);
+    expect([...new Set(said('converter'))]).toEqual([english.converter.copyrightNote]);
+  });
+});
+
+describe('the Arcade street before the app is there', () => {
+  const street = page({ bones: 'arcade', reads: [], night: { files: ['/assets/ArcadeStreet.js'], pictures: ['/arcade/a.w640.webp'] } });
+  const upright = (matches: (query: string) => boolean) => vi.stubGlobal('matchMedia', (query: string) => ({ matches: matches(query) }));
+  beforeEach(() => {
+    vi.stubGlobal('WebGL2RenderingContext', class {});
+    upright(() => true);
+    history.replaceState(null, '', '/arcade');
+  });
+  afterEach(() => { vi.unstubAllGlobals(); sessionStorage.clear(); delete (window as { ReactNativeWebView?: unknown }).ReactNativeWebView; });
+  const night = () => document.querySelector<HTMLElement>('#root [data-early]');
+
+  it('stands there unlit, with its code and first pictures on their way', () => {
+    expect(startPage(street)).toEqual(['/assets/ArcadeStreet.js']);
+    expect(night()?.querySelector('img')?.getAttribute('src')).toBe('/arcade/street-still.webp');
+    expect(night()?.textContent).toBe('Arcade');
+    expect(asked().at(-1)).toContain('/arcade/a.w640.webp');
+    expect(document.querySelector('.page-bones')).toBeNull();
+  });
+
+  it('asks for the answers with a view in the address too', () => {
+    history.replaceState(null, '', '/arcade?view=street');
+    startPage(street);
+    expect(asked()[0]).toContain('get_categories');
+  });
+
+  it('is only dark on a wide screen, or for somebody who stood further down the street', () => {
+    upright((query) => !query.includes('aspect-ratio'));
+    startPage(street);
+    expect(night()?.querySelector('img')).toBeNull();
+    night()!.remove();
+    upright(() => true);
+    sessionStorage.setItem('riftn.arcade.spot', 'faultline');
+    startPage(street);
+    expect(night()?.querySelector('img')).toBeNull();
+  });
+
+  it('draws nothing under the phone app\'s own screen', () => {
+    (window as { ReactNativeWebView?: unknown }).ReactNativeWebView = {};
+    expect(startPage(street)).toEqual(['/assets/ArcadeStreet.js']);
+    expect(night()).toBeNull();
+  });
+
+  it.each([
+    ['chose the list', () => localStorage.setItem('riftn.arcade.list', '1')],
+    ['opens a link to the list', () => history.replaceState(null, '', '/arcade?view=list')],
+    ['has no 3D', () => vi.stubGlobal('WebGL2RenderingContext', undefined) && Reflect.deleteProperty(window, 'WebGL2RenderingContext')],
+  ])('is the list for whoever %s', (_, choose) => {
+    choose();
+    expect(startPage(street)).toEqual(['/assets/ExplorePage.js']);
+    expect(night()).toBeNull();
+  });
+});
+
 describe('headings that are words from the start', () => {
   // Measured again with other words or another size? Then page-list.ts has to follow.
   const looks: Record<string, PageShapes> = { phone, scene } as never;
   it.each(Object.entries(PAGE_CODE).filter(([, { words }]) => words))('%s has a measured line for each', (name, { bones = name, words }) => {
     for (const shapes of Object.values(looks)) {
-      const found = Object.values(wordsIn(shapes[bones], words!)).map(([text]) => text);
+      const found = Object.values(wordsIn(shapes[bones], words!)).flatMap((word) => word?.[0] ?? []);
       expect(found.sort()).toEqual([...new Set(words!.map(({ text }) => text))].sort());
     }
   });

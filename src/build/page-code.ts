@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { bundleBoot } from './first-posts-plugin';
 import { PAGE_CODE } from './page-list';
-import { wordsIn } from './page-words';
+import { pictureIn, wordsIn } from './page-words';
 import { listShapes } from '../data/list-bones';
 import { PAGES_ALONE } from '../lib/home-code-route';
 import type { BonesEntry, BonesLook } from '../data/page-bones-types';
@@ -18,7 +18,7 @@ const LOOKS = ['', 'scene-', 'immersive-'];
  * index.html the list of its code (`__pageFiles`). A computer keeps its empty middle: its side panels are
  * drawn by the app. A page with none beside it (`wide`) is drawn there too.
  */
-export interface PageStartFiles { hash: string; names: string[]; files: Array<{ fileName: string; source: string }> }
+export interface PageStartFiles { hash: string; names: string[]; alone: string[]; files: Array<{ fileName: string; source: string }> }
 
 /** `filesOf` gives what a page needs beyond the app (and its frame, unless the page stands alone), or null when the build has no code for it. */
 export async function pageStartFiles(root: string, filesOf: (sources: string[], alone: boolean) => string[] | null, database: { url?: string; key?: string }): Promise<PageStartFiles> {
@@ -39,9 +39,11 @@ export async function pageStartFiles(root: string, filesOf: (sources: string[], 
   };
   const sources: Array<[string, string]> = [];
   for (const [name, page] of Object.entries(PAGE_CODE)) {
-    const files = filesOf([page.code], ALONE.has(name));
-    const full = page.opens && filesOf([page.code, ...page.opens.code], ALONE.has(name));
-    if (!files || (page.opens && !full)) throw new Error(`No code found for the page ${name} (${page.code})`);
+    const alone = ALONE.has(name) || !!page.alone;
+    const files = filesOf([page.code], alone);
+    const more = page.opens ?? page.night;
+    const full = more && filesOf([page.code, ...more.code], alone);
+    if (!files || (more && !full)) throw new Error(`No code found for the page ${name} (${page.code})`);
     const bones = page.bones ?? name;
     const start = await startWith(page.fill);
     const opens = page.opens && { look: page.opens.look, files: full, fonts: page.opens.fonts, mine: `https://api.dehub.io/api/${page.opens.mine}` };
@@ -56,13 +58,16 @@ export async function pageStartFiles(root: string, filesOf: (sources: string[], 
         return [look + at, Object.fromEntries([bones, `${bones}@in`].filter((key) => all[key]).map((key) => [key, all[key]]))];
       })));
       const words = size === 'phone' && page.words ? Object.fromEntries(['', 'scene-'].map((look) => [look + size, wordsIn(shapesOf(look + size)[bones] as BonesEntry, page.words!)])) : undefined;
-      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, row, posts: page.posts, opens, words, files })})})();`]);
+      const picture = size === 'phone' && page.picture ? Object.fromEntries(LOOKS.map((look) => [look + size, pictureIn(shapesOf(look + size)[bones] as BonesEntry, page.picture!)])) : undefined;
+      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, row, posts: page.posts, opens, words, picture, files,
+        night: page.night && { files: full, pictures: size === 'phone' ? page.night.pictures : [] } })})})();`]);
     }
   }
   const hash = createHash('sha256').update(JSON.stringify(sources)).digest('hex').slice(0, 8);
   return {
     hash,
     names: Object.keys(PAGE_CODE),
+    alone: Object.keys(PAGE_CODE).filter((name) => ALONE.has(name) || PAGE_CODE[name].alone),
     files: sources.map(([name, source]) => ({ fileName: `assets/page-${name}-${hash}.js`, source })),
   };
 }
