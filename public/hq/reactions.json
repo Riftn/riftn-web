@@ -1673,6 +1673,14 @@
    "Psst! Ask me when it is not red!",
    "Busy! I have four alarms in two ears!"
   ],
+  "filling": [
+   "The server is getting full! Stop giving it things! Except ideas!",
+   "Atlas! Your bar is going up! Is it meant to go up?"
+  ],
+  "sorting": [
+   "We are waiting for the system to come back! We are fixing it! I am helping by screaming!",
+   "Come back, system! Please! We are sorting it, I swear!"
+  ],
   "back": [
    "It is back! It is back! Can I breathe now?",
    "We fixed it! Somebody hold me!",
@@ -3351,6 +3359,14 @@
    "Darling. Please.",
    "Mm. Shoo.",
    "Between us. I mean it."
+  ],
+  "filling": [
+   "We are running out of space. Nobody save anything big.",
+   "The server is nearly full. I am deleting my feelings to make room."
+  ],
+  "sorting": [
+   "We are sorting it. I am not shaking. The desk is shaking.",
+   "Waiting for the system to come back. Breathing is optional."
   ],
   "back": [
    "It is back. I was never worried.",
@@ -5082,6 +5098,14 @@
    "Beep! Red means red!",
    "Beep! Beep!"
   ],
+  "filling": [
+   "The server is stuffed! It is like my sock drawer in there!",
+   "Somebody make some space! I will hold the door!"
+  ],
+  "sorting": [
+   "We are all on it! All of us! On the same cable!",
+   "Come on, system, wake up! We are trying everything!"
+  ],
   "back": [
    "Signal! Sweet, beautiful signal!",
    "We are back. Nobody ask me which cable it was.",
@@ -6761,6 +6785,14 @@
    "No interviews! Speak to my agent, he is also panicking!",
    "Ah! Out!"
   ],
+  "filling": [
+   "We are nearly out of room! Even the spotlight has to go!",
+   "The server is packed tonight! Standing room only!"
+  ],
+  "sorting": [
+   "Stay in your seats! We are getting the show back!",
+   "We are waiting for the system! The suspense is killing me!"
+  ],
   "back": [
    "And we are back on the air! Applause!",
    "What a comeback! I cried. Oil, mostly.",
@@ -8427,6 +8459,14 @@
    "I am carrying the building. Stand there, and glow less.",
    "Hear me. Go."
   ],
+  "filling": [
+   "My bar is climbing. I do not like it when my bar climbs.",
+   "Space is running out. And I say that as an expert on space."
+  ],
+  "sorting": [
+   "The system is down. We are sorting it now. I have sweated oil.",
+   "We wait for the system to come back. We wait very, very loudly."
+  ],
   "back": [
    "Systems restored. We shall never speak of this.",
    "The lights are white again. Good work, crew.",
@@ -8967,6 +9007,14 @@
    "Is this about the fire? No? Then later!",
    "I love you, I can't talk to you!",
    "You're standing in my emergency!"
+  ],
+  "filling": [
+   "Look at that bar. You see that bar? Somebody clean something up!",
+   "We're running out of room. I know the feeling. I'm from New York."
+  ],
+  "sorting": [
+   "We're sorting it! What does it look like? Don't answer that!",
+   "Am I worried? The system's out, we're waiting, and I'm eating my hat!"
   ],
   "back": [
    "We're back? Say it again. We're back. Okay. I'm fine.",

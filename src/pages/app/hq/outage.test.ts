@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { judge, lasted, watch, type Look } from './outage';
+import { judge, lasted, watch, works, type Look } from './outage';
 
 const after = (looks: Look[], from = watch()) => looks.reduce((state, look, i) => judge(state, look, 1000 + i * 6000), from);
 const good = { site: true, server: true, online: true }, noServer = { ...good, server: false }, nothing = { site: false, server: false, online: false };
@@ -23,5 +23,16 @@ describe('the HQ outage alarm', () => {
   it('counts the time', () => {
     expect(lasted(127000)).toBe('2:07');
     expect(lasted(3727000)).toBe('1:02:07');
+  });
+});
+
+describe('whether the server works', () => {
+  it('needs its database too', async () => {
+    const said = (body: unknown, status = 200) => works(new Response(JSON.stringify(body), { status }));
+    expect(await said({ status: 'ok', database: true })).toBe(true);
+    // A server from before it told us.
+    expect(await said({ status: 'ok' })).toBe(true);
+    expect(await said({ status: 'ok', database: false })).toBe(false);
+    expect(await said({ database: true }, 503)).toBe(false);
   });
 });

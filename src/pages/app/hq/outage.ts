@@ -32,10 +32,12 @@ const patient = (url: string, more: RequestInit = {}) => {
   const life = new AbortController(), timer = setTimeout(() => life.abort(), 8000);
   return fetch(url, { cache: 'no-store', credentials: 'omit', signal: life.signal, ...more }).finally(() => clearTimeout(timer));
 };
+/** The server can still answer while its database is gone, and then nothing works for anyone. */
+export const works = async (answer: Response) => answer.ok && (await answer.json().catch(() => null))?.database !== false;
 async function look(): Promise<Look> {
   const [site, server] = await Promise.all([
     patient('/version.json').then(answer => answer.ok && answer.json()).then(Boolean, () => false),
-    patient(DEHUB_API_BASE + '/api/health').then(answer => answer.ok, () => false),
+    patient(DEHUB_API_BASE + '/api/health').then(works).catch(() => false),
   ]);
   const online = site || server || (navigator.onLine && await patient(import.meta.env.VITE_SUPABASE_URL + '/auth/v1/health', { mode: 'no-cors' }).then(() => true, () => false));
   return { site, server, online };

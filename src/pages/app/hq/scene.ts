@@ -12,6 +12,7 @@ import { airBanner } from './banner';
 import { deskScreen, type Screen, type Snippet } from './screens';
 import { at, bake, block, crisp, RoomPass, ease, matte, put, surface } from './kit';
 import { celebration } from './celebrate';
+import { spaceGauge } from './gauge';
 import { gear, sharedGear } from './gear';
 import { cleaners } from './cleaners';
 import { dayPlan, minutesNow } from './day';
@@ -157,6 +158,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   people.forEach((actor,i)=>{if(plan[i].lunch){actor.state='lunch';actor.leg=actor.trip.length;actor.root.position.copy(places[i].spot);}});
   const eating=(i:number)=>people[i].state==='lunch' && people[i].leg>=people[i].trip.length;
   const displays=desks.map((desk,i)=>deskScreen(scene,desk,compact));
+  const gauge=spaceGauge(scene,desks[4]);
   const tech=new T.Group(), common=sharedGear();scene.add(tech);
   desks.forEach(({z},i)=>gear(tech,people[i].post.x,z,i,displays[i].page,common));
   bake(tech);
@@ -500,7 +502,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     if(smoking){const lit=(pull?inHand:inMouth).ember;lit.updateWorldMatrix(true,false);glowing.setFromMatrixPosition(lit.matrixWorld);}
     thread.step(dt,smoking?glowing:undefined,canvas.height);tv.step(dt);
     wall.step(dt,clock,!atWall && !still && !holding,camera.position.distanceTo(wall.pane.position));
-    displays.forEach((display,i)=>display.step(dt,p,people[i].state==='desk',still));
+    displays.forEach((display,i)=>display.step(dt,p,people[i].state==='desk',still));gauge.step(dt,clock);
     for(const [who,{text,until,about}] of missed){const left=(until-time)/1000;if(left>.4)others.words(who,people[who].root.position,text,left,about);}
     missed.clear();
     others.step(behind,camera);banner.step(behind,clock,camera,near);alert.step(dt,clock,near,still);
@@ -531,6 +533,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       alarm=on;alert.set(on);
       people.forEach((actor,i)=>{actor.until=on?clock+.6+i*.9:0;});
     },
+    /** How full the server is, on the bar over Atlas's screen. */
+    space:gauge.show,
     /** What the sign over the wall says. */
     status(rows:Status){alert.write(rows);},
     /** One of the team says something, to the room or `quiet`, just to you. */

@@ -17,7 +17,9 @@ export type Work = {
 /** The newest site version, and the newest update that has reached both iPhone and Android. */
 export type Release = { id: string; at?: string };
 export type Channel = 'site' | 'phones';
-export type Live = { asOf: string; releases?: Partial<Record<Channel, Release>>; apps: Record<App, { open: number; done: number }>; items: Work[] };
+export type Live = { asOf: string; releases?: Partial<Record<Channel, Release>>; apps: Record<App, { open: number; done: number }>; items: Work[];
+  /** How full the server's disk is, in percent. */
+  space?: { used: number } };
 export type Step = 'building' | 'review' | 'testing' | 'passed' | 'fixing' | 'merged' | 'live';
 
 /** The apps each desk looks after; Echo, Atlas and Alan see everything. */

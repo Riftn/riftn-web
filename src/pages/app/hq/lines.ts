@@ -1,5 +1,5 @@
 /** Everything the team can say. Each line is a recording in /sounds/hq/<name>/<moment>-<place in the list>.mp3, so keep the order. */
-export type Moment = 'hello' | 'tap' | 'work' | 'idle' | 'live' | 'party' | 'report' | 'wait' | 'lost' | 'down' | 'snap' | 'back' | 'close';
+export type Moment = 'hello' | 'tap' | 'work' | 'idle' | 'live' | 'party' | 'report' | 'wait' | 'lost' | 'down' | 'sorting' | 'snap' | 'back' | 'filling' | 'close';
 
 export const lines: Record<Moment, string[]>[] = [
   {
@@ -68,9 +68,19 @@ export const lines: Record<Moment, string[]>[] = [
       'Take a number! The number is later!',
       'Questions later! Panic first!',
     ],
+    // Still down: what is being done about it.
+    sorting: [
+      'We are waiting for the system to come back! We are fixing it! I am helping by screaming!',
+      'Come back, system! Please! We are sorting it, I swear!',
+    ],
     back: [
       'It is back! It is back! Can I breathe now?',
       'We fixed it! Somebody hold me!',
+    ],
+    // The server is filling up.
+    filling: [
+      'The server is getting full! Stop giving it things! Except ideas!',
+      'Atlas! Your bar is going up! Is it meant to go up?',
     ],
     // Whispered, when you stand far too close.
     close: [
@@ -157,9 +167,19 @@ export const lines: Record<Moment, string[]>[] = [
       'You want something new? I want something that works.',
       'Put it on the pile. The pile is on fire.',
     ],
+    // Still down: what is being done about it.
+    sorting: [
+      'We are sorting it. I am not shaking. The desk is shaking.',
+      'Waiting for the system to come back. Breathing is optional.',
+    ],
     back: [
       'It is back. I was never worried.',
       'We are up. My hair would be a mess, if I had any.',
+    ],
+    // The server is filling up.
+    filling: [
+      'We are running out of space. Nobody save anything big.',
+      'The server is nearly full. I am deleting my feelings to make room.',
     ],
     // Whispered, when you stand far too close.
     close: [
@@ -248,9 +268,19 @@ export const lines: Record<Moment, string[]>[] = [
       'Do not poke me! I am holding up a wall!',
       'Call back later! Everybody else is!',
     ],
+    // Still down: what is being done about it.
+    sorting: [
+      'We are all on it! All of us! On the same cable!',
+      'Come on, system, wake up! We are trying everything!',
+    ],
     back: [
       'Signal! Sweet, beautiful signal!',
       'We are back. Nobody ask me which cable it was.',
+    ],
+    // The server is filling up.
+    filling: [
+      'The server is stuffed! It is like my sock drawer in there!',
+      'Somebody make some space! I will hold the door!',
     ],
     // Whispered, when you stand far too close.
     close: [
@@ -337,9 +367,19 @@ export const lines: Record<Moment, string[]>[] = [
       'Do you heckle the firefighters too?',
       'Security! There is a human with ideas!',
     ],
+    // Still down: what is being done about it.
+    sorting: [
+      'Stay in your seats! We are getting the show back!',
+      'We are waiting for the system! The suspense is killing me!',
+    ],
     back: [
       'And we are back on the air! Applause!',
       'What a comeback! I cried. Oil, mostly.',
+    ],
+    // The server is filling up.
+    filling: [
+      'We are nearly out of room! Even the spotlight has to go!',
+      'The server is packed tonight! Standing room only!',
     ],
     // Whispered, when you stand far too close.
     close: [
@@ -426,9 +466,19 @@ export const lines: Record<Moment, string[]>[] = [
       'I contain the universe. I do not contain patience.',
       'Step away from the desk. Slowly.',
     ],
+    // Still down: what is being done about it.
+    sorting: [
+      'The system is down. We are sorting it now. I have sweated oil.',
+      'We wait for the system to come back. We wait very, very loudly.',
+    ],
     back: [
       'Systems restored. We shall never speak of this.',
       'The lights are white again. Good work, crew.',
+    ],
+    // The server is filling up.
+    filling: [
+      'My bar is climbing. I do not like it when my bar climbs.',
+      'Space is running out. And I say that as an expert on space.',
     ],
     // Whispered, when you stand far too close.
     close: [
@@ -517,9 +567,19 @@ export const lines: Record<Moment, string[]>[] = [
       'Can it wait? Say it can wait! Thank you!',
       'We\'re down here! I\'m sitting, but we\'re down!',
     ],
+    // Still down: what is being done about it.
+    sorting: [
+      "We're sorting it! What does it look like? Don't answer that!",
+      "Am I worried? The system's out, we're waiting, and I'm eating my hat!",
+    ],
     back: [
       'We\'re back? Say it again. We\'re back. Okay. I\'m fine.',
       'White lights! Beautiful! I never doubted it. I doubted it a little.',
+    ],
+    // The server is filling up.
+    filling: [
+      'Look at that bar. You see that bar? Somebody clean something up!',
+      "We're running out of room. I know the feeling. I'm from New York.",
     ],
     close: [
       'You\'re close. You\'re subway close. Can I help you?',

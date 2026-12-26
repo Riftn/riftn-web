@@ -260,6 +260,20 @@ html:has(.night-hq) { scrollbar-gutter:auto; }
 .night-hq .hq-listed .hq-listed-close { border:0;background:none;padding:0 6px;font-size:18px; }
 .night-hq .hq-pick button { justify-self:start;min-height:36px;margin-top:6px;padding:4px 14px;border-radius:10px;font-size:14px; }
 @media(max-width:840px) { .hq-listed { top:calc(var(--top) + 148px);flex-wrap:wrap; } .hq-listed .hq-listed-close { margin-left:auto; } .night-hq .hq-apps button { white-space:nowrap;padding-inline:9px; } }
+.night-hq .hq-full { border-color:#ff6a5e99;background:#2a0d0cf5; }
+.hq-full i { background:#ff6a5e;animation:none; }
+.hq-full span { color:#ffd9d4;font-variant-numeric:tabular-nums; }
+.night-hq nav button[data-full]::after { content:'';flex:none;width:7px;height:7px;margin-inline-start:7px;border-radius:50%;background:#ffa51f;display:inline-block;vertical-align:middle; }
+.night-hq nav button[data-full=high]::after { background:#ff6a5e; }
+/* The same bar as the one over Atlas's screen. */
+.hq-space { --tone:#35d6ff;flex:none;padding:12px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff1f; }
+.hq-space[data-full=warn] { --tone:#ffa51f; }
+.hq-space[data-full=high] { --tone:#ff6a5e; }
+.hq-space p { display:flex;align-items:baseline;gap:8px;margin:0 0 9px;font-size:13px; }
+.hq-space small { color:#b9c9d2;font-size:12px; }
+.hq-space strong { margin-inline-start:auto;font-size:18px;color:var(--tone);font-variant-numeric:tabular-nums; }
+.hq-space div { height:10px;border-radius:5px;background:#ffffff1a;overflow:hidden; }
+.hq-space i { display:block;height:100%;border-radius:5px;background:var(--tone);background-image:repeating-linear-gradient(90deg,#0000 0 10px,#0a0f16 10px 12px);box-shadow:0 0 14px var(--tone);transition:width .8s cubic-bezier(.25,.8,.25,1); }
 /* A request opened in the room. The page behind stays out of sight, and its menus and sheets come over the room. */
 .hq-request {
   position:fixed;z-index:46;right:3%;top:calc(max(env(safe-area-inset-top),14px) + 54px);bottom:max(env(safe-area-inset-bottom),18px);width:min(94%,620px);display:flex;flex-direction:column;gap:12px;padding:16px;
