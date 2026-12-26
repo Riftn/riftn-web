@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faultline | Riftn Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e4fff9;background:radial-gradient(ellipse at 30% 20%,#193331,#0a1718 60%,#071012);font:500 16px system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(94vw,540px);padding:10px 0;text-align:center}header,footer,.setup{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}header{justify-content:space-between}
+h1{font-size:clamp(20px,4vh,36px);letter-spacing:-.05em;margin:0}output{color:#8ff6d9;font-variant-numeric:tabular-nums}p{font-size:14px;color:#cadad6;margin:6px 0}button,input{font:inherit;background:#1a3031;border:1px solid #597774;color:#effffb;border-radius:8px;padding:7px;touch-action:manipulation}
+button{cursor:pointer;min-height:40px}input{width:3.7em}button:disabled{opacity:.5}#start{background:#a6f1d5;color:#103024;font-weight:700}
+canvas{display:block;width:auto;height:auto;max-height:53svh;max-width:95%;margin:8px auto;border:1px solid #47726b;border-radius:6px;background:#0d2021}
+footer button{min-width:44px}#state{min-height:20px}button:focus-visible,input:focus-visible{outline:2px solid #fff}
+@media(min-height:730px){canvas{max-height:60svh}}@media(max-height:460px){main{width:96vw;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5px}canvas{grid-column:2;grid-row:1/6;max-height:88svh}}
+</style>
+<main><header><h1>Faultline</h1><output id="score">0 points</output></header>
+<p>Steer the falling crystal pair. Join four crystals of one colour to break them. Chain breaks score more.</p>
+<div class="setup"><label>Columns <input id="cols" type="number" value="8" min="5" max="14"></label><label>Rows <input id="rows" type="number" value="14" min="8" max="24"></label><button id="start">Start</button></div>
+<canvas id="board" aria-label="Crystal field"></canvas>
+<footer><button data-action="left" aria-label="Move left">←</button><button data-action="rotate">Rotate</button><button data-action="right" aria-label="Move right">→</button><button data-action="drop">Drop</button><button id="pause">Pause</button><button id="exit" hidden>Exit</button></footer>
+<p id="state" role="status">Choose your grid, then start.</p></main>
+<script src="game.js"></script>
+</html>
