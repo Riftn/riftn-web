@@ -48,7 +48,7 @@ import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { hasStreamEnded } from '@/lib/live-status';
 import { knownLiveAspect, rememberLiveAspect } from '@/hooks/use-media-aspect';
 import { hasRealPicture } from '@/lib/live/whep-memory';
-import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
+import { nativeLiveEdge, openNativeLiveSteady, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { BIG_EVENT_HLS_CONFIG, isBigEventPlayback } from '@/lib/live-ingest';
 import { canPictureInPicture, catchUpToLiveEdge, onReturnToTab, togglePictureInPicture, useAutoPictureInPicture } from '@/lib/live-background';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
@@ -303,6 +303,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
     };
     video.addEventListener('error', onNativeError);
     video.addEventListener('ended', onNativeError);
+    const stopSteady = openNativeLiveSteady(video);
 
     const session = mini.session;
     const fallBack = () => {
@@ -350,6 +351,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
       disposed = true;
       clearTimeout(retry);
       stopWatch();
+      stopSteady();
       video.removeEventListener('error', onNativeError);
       video.removeEventListener('ended', onNativeError);
       session?.setStateListener(undefined);

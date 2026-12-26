@@ -31,7 +31,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
-import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
+import { nativeLiveEdge, openNativeLiveSteady, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked } from '@/lib/live/whep-memory';
 import { dropWarmLiveHls, hasWarmFragment, LIVE_BEHIND_SEC, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls } from '@/lib/live/hls-standby';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
@@ -71,7 +71,9 @@ import { rememberLiveAspect } from '@/hooks/use-media-aspect';
 import { useLivePlaybackFeedback } from '@/hooks/use-live-playback-feedback';
 
 /** Fetched when a live is first watched here, not with the feed. */
-const LiveVideoGifts = lazy(() => import('../live/LiveVideoGifts'));
+// Only decoration: after a deploy an open tab can no longer fetch it, and that
+// must not take the picture down with it.
+const LiveVideoGifts = lazy(() => import('../live/LiveVideoGifts').catch(() => ({ default: () => null })));
 
 interface LiveFeedPreviewProps {
   /** Above the fold: load the cover now (it can be the LCP). */
@@ -422,6 +424,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
     if (transport !== 'hls' || !el || !src || !visible || postOpen || failed || broadcastEnded || broadcastPaused) return;
     let cancelled = false;
     let stopWatch: (() => void) | undefined;
+    let stopSteady: (() => void) | undefined;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     setLoading(true);
 
@@ -432,6 +435,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
       // paints garbage rather than failing. The server's AAC copy — what a
       // browser without Opus is handed — plays natively like Livepeer's.
       if ((!selfHosted || isAacCopyUrl(src)) && el.canPlayType('application/vnd.apple.mpegurl')) {
+        stopSteady = openNativeLiveSteady(el);
         el.src = src;
         // Safari's native HLS never recovers a stalled live playlist on its
         // own: jump to the live edge, then reload, instead of a frozen tile.
@@ -521,6 +525,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
     return () => {
       cancelled = true;
       stopWatch?.();
+      stopSteady?.();
       clearTimeout(retryTimer);
       const hls = hlsRef.current;
       hlsRef.current = null;

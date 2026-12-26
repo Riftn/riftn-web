@@ -128,7 +128,7 @@ import {
   BIG_EVENT_HLS_CONFIG,
 } from '@/lib/live-ingest';
 import type { WhepState, WhepSubscription } from '@/lib/livepeer/whep';
-import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
+import { nativeLiveEdge, openNativeLiveSteady, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { useAutoLight } from '@/lib/live/use-auto-light';
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from '@/lib/live/light-copy';
 import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, preferAndroidHls, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
@@ -1581,6 +1581,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         else if (video.error || video.ended || retry.failures) loadCurrent();
       };
       window.addEventListener('online', onOnline);
+      // A viewer who paused or rewound goes back to their own place.
+      const stopSteady = openNativeLiveSteady(video, () => timeshiftRef.current.active);
       const stopWatch = watchLiveProgress(video, {
         stallMs: bigEvent ? 8000 : 4000,
         watchInPictureInPicture: true,
@@ -1612,6 +1614,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         disposed = true;
         retry.cancel();
         stopWatch();
+        stopSteady();
         stopResumeListeners();
         video.removeEventListener('error', onNativeError);
         window.removeEventListener('online', onOnline);

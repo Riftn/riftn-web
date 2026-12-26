@@ -10,7 +10,7 @@ import { leaveLastFrame, stashLiveSession, takeLiveSession } from '@/lib/live-ha
 import { BIG_EVENT_HLS_CONFIG, edgeWhepEndpointFor, fetchTurnServers, isBigEventPlayback, liveSourceFromHlsUrl, whepEndpointFor } from '@/lib/live-ingest';
 import { LIVE_HLS_CONFIG, playsNativeHls, takeWarmLiveHls } from '@/lib/live/hls-standby';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
-import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
+import { nativeLiveEdge, openNativeLiveSteady, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { firstWhepRoute, hasRealPicture, preferAndroidHls, whepRecentlySilent, type WhepRoute } from '@/lib/live/whep-memory';
 
 /** WebRTC either shows a picture in this long or HLS does it instead. */
@@ -71,6 +71,7 @@ export function useDuoPlayer(stream: LiveStream, videoRef: RefObject<HTMLVideoEl
     let urlIndex = 0;
     let attaching = false;
     const play = () => playRef.current();
+    const stopSteady = openNativeLiveSteady(video);
 
     const dropSession = () => {
       const session = sessionRef.current;
@@ -198,6 +199,7 @@ export function useDuoPlayer(stream: LiveStream, videoRef: RefObject<HTMLVideoEl
       gone = true;
       clearTimeout(retry);
       stopWatch();
+      stopSteady();
       video.removeEventListener('error', onError);
       video.removeEventListener('ended', onError);
       hlsRef.current?.destroy();

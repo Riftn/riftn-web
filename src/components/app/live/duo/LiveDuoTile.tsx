@@ -21,7 +21,9 @@ import type { DuoBox } from '@/lib/live/duo-layout';
 import type { LiveStream } from '@/types/feed.types';
 import { useDuoPlayer } from './use-duo-player';
 
-const LiveVideoGifts = lazy(() => import('@/components/app/live/LiveVideoGifts'));
+// Only decoration: after a deploy an open tab can no longer fetch it, and that
+// must not take the picture down with it.
+const LiveVideoGifts = lazy(() => import('@/components/app/live/LiveVideoGifts').catch(() => ({ default: () => null })));
 const ICON = 'grid h-10 w-10 shrink-0 place-items-center text-white';
 
 export interface DuoTileHandle {
