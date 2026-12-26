@@ -14,7 +14,7 @@
  *   ?w=<widgetId>   one widget, filling the whole source (one source per widget)
  *   ?diag=1         connection state on screen, for when something is not showing
  */
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,8 @@ import { createRuleBus, RuleAudio, RuleBusContext } from '@/components/app/live/
 import { PollContext, useStreamPoll } from '@/components/app/live/overlay/poll';
 import { OverlayCreatorContext, SubathonContext, useStreamSubathon } from '@/components/app/live/overlay/subathon';
 import { HypeContext, useStreamHype } from '@/components/app/live/overlay/hype-train';
+
+const ObsPet = lazy(() => import('@/components/app/pet/ObsPet'));
 
 /** How often to look for the creator going live, and for a stream ending. */
 const IDLE_POLL_MS = 10_000;
@@ -220,6 +222,11 @@ export default function ObsOverlayPage() {
               );
             })}
           </div>
+          {!onlyWidget && data && !notFound && (
+            <Suspense fallback={null}>
+              <ObsPet token={token} width={size.w} height={size.h} />
+            </Suspense>
+          )}
     
           {diag && (
             <pre

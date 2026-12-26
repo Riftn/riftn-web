@@ -26,9 +26,9 @@ import { isPositiveReaction, type PostReaction } from '@/lib/reactions';
 import { replyIsEmpty, replyMention } from '@/lib/reply-mention';
 import { cn } from '@/lib/utils';
 import {
-  loadRequest,
-  loadRequestComment,
   REQUEST_COMMENT_ACTIONABLE,
+  requestCommentQuery,
+  requestQuery,
 } from '@/lib/notification-request';
 import type { DeHubNotification } from '@/lib/api/dehub/notifications';
 
@@ -57,25 +57,15 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
   const requestId = row._customReferenceId;
   const commentId = row._customCommentId;
 
-  const commentQuery = useQuery({
-    queryKey: ['notification-request-comment', commentId, viewer],
-    queryFn: () => loadRequestComment(commentId!, viewer),
-    enabled: !isNew && !!commentId,
-    staleTime: 60_000,
-  });
-  const requestQuery = useQuery({
-    queryKey: ['notification-request', requestId],
-    queryFn: () => loadRequest(requestId!),
-    enabled: isNew && !!requestId,
-    staleTime: 60_000,
-  });
+  const commentQuery = useQuery(requestCommentQuery(isNew ? undefined : commentId, viewer));
+  const newRequestQuery = useQuery(requestQuery(isNew ? requestId : undefined));
   const { data: votes } = useUserVotes();
   const vote = useVoteFeatureRequest();
   const react = useReactToComment();
   const submit = useSubmitComment();
 
   const comment = commentQuery.data ?? null;
-  const request = requestQuery.data ?? null;
+  const request = newRequestQuery.data ?? null;
 
   const [myReaction, setMyReaction] = useState<PostReaction | null>(null);
   const [likes, setLikes] = useState(0);
@@ -98,7 +88,15 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
     box.setSelectionRange(box.value.length, box.value.length);
   }, [replyOpen]);
 
-  if (isNew ? !request : !comment) return null;
+  if (isNew ? !request : !comment) {
+    // Room for one line and the buttons, so the rows below barely move.
+    return (isNew ? newRequestQuery : commentQuery).isLoading ? (
+      <div data-feed-comment aria-hidden="true" className="mt-1.5">
+        <p className="text-[14.5px] leading-[1.42]">&nbsp;</p>
+        {!!viewer && <div className="mt-1.5 h-8" />}
+      </div>
+    ) : null;
+  }
 
   const author = isNew ? request!.authorAddress : comment!.walletAddress;
   const isOwn = !!viewer && author === viewer;

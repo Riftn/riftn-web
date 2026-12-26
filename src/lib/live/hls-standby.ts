@@ -23,7 +23,9 @@ import type Hls from 'hls.js';
 import type { HlsConfig } from 'hls.js';
 import { isAacCopyUrl, isBigEventPlayback, isLightCopyHlsUrl, liveSourceFromHlsUrl } from '@/lib/live-ingest';
 import { peekLiveSession } from '@/lib/live-handoff';
+import { watchTracks } from './early-picture';
 import { startOnKeyframe } from './keyframe-start';
+import { withPiecesAhead } from './pieces-ahead';
 
 type HlsCtor = typeof Hls;
 
@@ -62,6 +64,13 @@ export const LIVE_BEHIND_SEC = 3;
 
 /** hls.js settings for a live, shared by the standby and the player. */
 export const LIVE_HLS_CONFIG = { enableWorker: true, lowLatencyMode: true, backBufferLength: 60, liveSyncDuration: LIVE_BEHIND_SEC } as const;
+
+/** Every hls.js a live plays through: opens on a keyframe, and is quick after a jump. */
+export function createLiveHls(HlsClass: HlsCtor, config: Partial<HlsConfig>): Hls {
+  const hls = new HlsClass(withPiecesAhead(HlsClass, startOnKeyframe(HlsClass, config)));
+  watchTracks(hls, HlsClass.Events);
+  return hls;
+}
 
 /** Safari and iOS play these themselves; everything else goes through hls.js. */
 export const playsNativeHls = (video: HTMLVideoElement, url: string | undefined) =>
@@ -136,7 +145,7 @@ export function warmLiveHls(
     try {
       const { default: HlsClass } = await import('hls.js');
       if (entry.dropped || !HlsClass.isSupported()) return null;
-      const hls = new HlsClass(startOnKeyframe(HlsClass, { startFragPrefetch: true, ...config }));
+      const hls = createLiveHls(HlsClass, { startFragPrefetch: true, ...config });
       const onLevel = (_: unknown, data: { details?: { targetduration?: number } }) => {
         const seconds = data.details?.targetduration;
         if (entry.targetDuration != null || !seconds || !Number.isFinite(seconds)) return;
@@ -190,6 +199,12 @@ export function takeWarmLiveHls(url: string | undefined): Promise<LiveHlsStandby
     entry.release();
     return standby;
   });
+}
+
+/** The standby for this URL while it stays one: whoever takes it still gets it. */
+export function peekWarmLiveHls(url: string | undefined): Promise<LiveHlsStandby | null> | null {
+  const entry = url ? entries.get(url) : undefined;
+  return entry && !entry.dropped ? entry.ready : null;
 }
 
 /** WebRTC got its picture: the standby is not needed. */

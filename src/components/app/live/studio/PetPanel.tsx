@@ -16,6 +16,7 @@ import { Switch } from '@/components/ui/switch';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import {
@@ -173,6 +174,15 @@ export function PetPanel() {
               <Switch checked={pet.showOnStream} disabled={save.isPending} onCheckedChange={(v) => save.mutate({ showOnStream: v })} />
             </label>
             <label className="flex items-center justify-between gap-3 text-sm text-white">
+              <span className="min-w-0">
+                {t('streamPet.studio.showInObs', { defaultValue: 'Show in OBS' })}
+                <span className="mt-0.5 block text-xs text-zinc-500">
+                  {t('streamPet.studio.showInObsHint', { defaultValue: 'For streams to other sites. On Riftn, viewers would see it twice.' })}
+                </span>
+              </span>
+              <Switch checked={!!pet.showInObs} disabled={save.isPending} onCheckedChange={(v) => save.mutate({ showInObs: v })} />
+            </label>
+            <label className="flex items-center justify-between gap-3 text-sm text-white">
               <span>{t('streamPet.studio.feeding')}</span>
               <Switch
                 checked={pet.feeding.enabled}
@@ -206,7 +216,7 @@ export function PetPanel() {
               </div>
             )}
             <p className="text-xs text-zinc-500">{t('streamPet.studio.rules')}</p>
-            
+            <p className="text-xs text-zinc-500">{t('streamPet.studio.gifts', { defaultValue: 'Tips and gifts on your live are big meals for it.' })}</p>
             <p className="text-xs text-zinc-500">{t('streamPet.studio.chat', { defaultValue: 'Chatting feeds it too. Other people can tap it in chat to give it a treat.' })}</p>
           </div>
 
@@ -216,7 +226,7 @@ export function PetPanel() {
               <ol className="space-y-1.5">
                 {data.feeders.map((f) => (
                   <li key={f.address} className="flex items-center gap-3 text-sm">
-                    <img src={buildAvatarUrl(f.address, f.avatarImageUrl)} alt="" className="h-7 w-7 rounded-avatar object-cover" loading="lazy" />
+                    <LeaderboardUserAvatar avatarUrl={buildAvatarUrl(f.address, f.avatarImageUrl)} fallbackSeed={f.address} displayName={personName(f)} className="h-7 w-7" />
                     <span className="min-w-0 flex-1 truncate text-white">{personName(f)}</span>
                     <span className="tabular-nums text-zinc-300">
                       {t('streamPet.snacks', { count: f.snacks ?? 0, formatted: formatCount(f.snacks ?? 0) })}

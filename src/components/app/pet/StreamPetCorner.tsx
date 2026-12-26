@@ -1,26 +1,30 @@
 /**
  * The creator's pet in the corner of their live stream. Everyone watching sees
  * it bob along; a tap opens a small card where a viewer can buy it a snack with
- * the channel points they earned on this channel. When anyone feeds it, it
- * chomps and a line rises from it saying who did. Viewers can hold and drag it
+ * the channel points they earned on this channel, and see who fed it most today.
+ * When anyone feeds it or it grows up, it plays the moment and a line rises from
+ * it saying what happened (see PetOnAir). Viewers can hold and drag it
  * anywhere over the video, or flick it hard to throw it off the screen (see
  * usePetToss).
  *
  * Loaded on demand by the live card. Draws nothing when the creator has no pet
  * or keeps it off their stream.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getMyStreamPoints } from '@/lib/api/dehub/live-rewards';
-import { feedErrorKey, feedStreamPet, getStreamPet, watchStreamPet, type PetFeeder, type StreamPet, type StreamPetState } from '@/lib/api/dehub/stream-pet';
+import { feedErrorKey, feedStreamPet, getStreamPet, watchStreamPet, type StreamPet, type StreamPetState } from '@/lib/api/dehub/stream-pet';
+import { buildAvatarUrl } from '@/lib/media-url';
+import { LeaderboardUserAvatar } from '@/components/app/LeaderboardUserAvatar';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
-import { PetSprite } from './PetSprite';
+import { PetOnAir } from './PetOnAir';
 import { petMoodLine } from './PetCard';
 import { personName } from '@/lib/person-name';
+import { usePetMoments } from './pet-moments';
 import { usePetToss } from './usePetToss';
 
 interface Props {
@@ -33,8 +37,6 @@ interface Props {
   initiallyOpen?: boolean;
 }
 
-const who = (f: PetFeeder) => personName(f);
-
 export default function StreamPetCorner({ streamId, own = false, signedIn = false, onSignIn, className, initiallyOpen = false }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -43,26 +45,17 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
   const pet = data?.pet ?? null;
   const free = !!data?.freeSnack;
   const [open, setOpen] = useState(initiallyOpen);
-  const [chomp, setChomp] = useState(0);
-  const [fedLine, setFedLine] = useState<{ id: number; text: string } | null>(null);
-  const lineTimer = useRef<number>();
+  const top = data?.topToday ?? [];
+  const { queue, push } = usePetMoments();
   const toss = usePetToss();
 
   useEffect(() => {
     const sub = watchStreamPet(streamId, (u) => {
-      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: u.pet, freeSnack: !!prev?.freeSnack }));
-      if (u.fed) {
-        setChomp((n) => n + 1);
-        window.clearTimeout(lineTimer.current);
-        setFedLine({ id: Date.now(), text: t('streamPet.fedBy', { name: who(u.fed.by), pet: u.pet?.name ?? '' }) });
-        lineTimer.current = window.setTimeout(() => setFedLine(null), 2600);
-      }
+      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: u.pet, freeSnack: !!prev?.freeSnack, topToday: u.topToday ?? prev?.topToday ?? [] }));
+      if (u.pet) push(u);
     });
-    return () => {
-      sub.leave();
-      window.clearTimeout(lineTimer.current);
-    };
-  }, [streamId, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => sub.leave();
+  }, [streamId, signedIn, push]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const canFeed = !!pet && pet.feeding.enabled && !own;
   const points = useQuery({
@@ -74,7 +67,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
   const feed = useMutation({
     mutationFn: () => feedStreamPet(streamId),
     onSuccess: (res) => {
-      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: res.pet ?? prev?.pet ?? null, freeSnack: false }));
+      qc.setQueryData<StreamPetState>(key, (prev) => ({ pet: res.pet ?? prev?.pet ?? null, freeSnack: false, topToday: prev?.topToday ?? [] }));
       void qc.invalidateQueries({ queryKey: ['live-points', streamId] });
       toast.success(t('streamPet.fed', { pet: pet?.name ?? '' }));
     },
@@ -132,17 +125,23 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
               </p>
             </>
           )}
+          {top.length > 0 && (
+            <div data-stream-pet-top className="mt-3 border-t border-white/10 pt-2.5">
+              <p className="text-[10px] text-white/55">{t('streamPet.topToday', { defaultValue: 'Top feeders today' })}</p>
+              <ol className="mt-1.5 space-y-1.5">
+                {top.map((f) => (
+                  <li key={f.address} className="flex items-center gap-2 text-xs">
+                    <LeaderboardUserAvatar avatarUrl={buildAvatarUrl(f.address, f.avatarImageUrl)} fallbackSeed={f.address} displayName={personName(f)} className="h-5 w-5" />
+                    <span className="min-w-0 flex-1 truncate">{personName(f)}</span>
+                    <span className="tabular-nums text-white/70">{t('streamPet.snacks', { count: f.snacks ?? 0, formatted: formatCount(f.snacks ?? 0) })}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       )}
       <div className="relative">
-        {fedLine && (
-          <span
-            key={fedLine.id}
-            className="stream-pet-fed pointer-events-none absolute bottom-full right-0 mb-1 whitespace-nowrap rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md"
-          >
-            {fedLine.text}
-          </span>
-        )}
         <button
           type="button"
           aria-label={t('streamPet.open', { pet: pet.name })}
@@ -157,7 +156,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
             toss.dragging ? 'cursor-grabbing scale-110' : 'cursor-grab',
           )}
         >
-          <PetSprite color={pet.color} stage={pet.stage} mood={pet.mood} size={64} chomp={chomp} />
+          <PetOnAir pet={pet} queue={queue} />
         </button>
       </div>
       </div>

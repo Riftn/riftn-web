@@ -174,7 +174,7 @@ import { AltTextButton } from '@/features/post/components/AltTextEditor';
 import type { PollData } from '@/features/post/types';
 import { LiveClearedLayer } from '@/components/app/live/LiveClearedLayer';
 import { ImmersiveLiveChrome } from '@/components/app/live/ImmersiveLiveChrome';
-import type { LiveTimeshift } from '@/components/app/live/LiveTimeline';
+import type { LiveTimeshift } from '@/lib/live/timeshift-control';
 import { LivePostChat } from '@/components/app/cards/LivePostChat';
 import type { LiveStream } from '@/types/feed.types';
 import { LiveCard } from '@/components/app/cards/LiveCard';
@@ -1389,6 +1389,8 @@ import { formatCount } from '@/lib/format-count';
 import { PetCard } from '@/components/app/pet/PetCard';
 import { PetSprite } from '@/components/app/pet/PetSprite';
 import StreamPetCorner from '@/components/app/pet/StreamPetCorner';
+import { PetOnAir } from '@/components/app/pet/PetOnAir';
+import { PET_MOMENT_MS, type PetMoment } from '@/components/app/pet/pet-moments';
 import { PetInvite } from '@/components/app/pet/PetInvite';
 import { PetPanel, PetHatch } from '@/components/app/live/studio/PetPanel';
 import { primeChatPets, type StreamPet } from '@/lib/api/dehub/stream-pet';
@@ -3884,7 +3886,11 @@ const GALLERY_STREAM_ID = 'gallery-live-stream';
 // A live 50 s behind, so the timeline along the foot of the picture shows.
 const GALLERY_TIMESHIFT: LiveTimeshift = {
   snapshot: () => ({ behind: 50, ratio: 0.72, windowSec: 180, paused: false }),
+  subscribe: () => noop,
+  prepare: noop,
+  lookAt: noop,
   seek: noop,
+  jump: () => true,
   goLive: noop,
   togglePlay: noop,
 };
@@ -4299,10 +4305,38 @@ function PetInviteGallery({ pet }: { pet: typeof GALLERY_PET | null }) {
   );
 }
 
+/** What plays on the live: a treat, a gift eaten as a meal, and growing up. Tap one to play it again. */
+function PetMomentsGallery() {
+  const by = { address: '0x00000000000000000000000000000000000000c3', username: 'nova', displayName: 'Nova' };
+  const [run, setRun] = useState(1);
+  const grownUp: StreamPet = { ...GALLERY_PET, stage: 'grown', stageIndex: 4 };
+  return (
+    <button type="button" data-stream-pet-moments onClick={() => setRun((n) => n + 1)} className="mt-4 flex w-full flex-wrap items-end justify-around gap-6 rounded-2xl bg-[#2a1240] px-3 pb-4 pt-20">
+      {([
+        { pet: GALLERY_PET, moment: { id: run, ms: PET_MOMENT_MS.treat, kind: 'treat', by } },
+        { pet: GALLERY_PET, moment: { id: run, ms: PET_MOMENT_MS.meal, kind: 'meal', by } },
+        { pet: grownUp, moment: { id: run, ms: PET_MOMENT_MS.grew, kind: 'grew', from: 'teen', to: 'grown' } },
+      ] as Array<{ pet: StreamPet; moment: PetMoment }>).map(({ pet, moment }) => (
+        <span key={moment.kind} data-stream-pet-corner className="flex w-48 justify-end">
+          <PetOnAir pet={pet} queue={[moment]} />
+        </span>
+      ))}
+    </button>
+  );
+}
+
 function StreamPetGallery() {
   const queryClient = useQueryClient();
   useState(() => {
-    queryClient.setQueryData(['stream-pet', GALLERY_STREAM_ID, true], { pet: GALLERY_PET, freeSnack: true });
+    queryClient.setQueryData(['stream-pet', GALLERY_STREAM_ID, true], {
+      pet: GALLERY_PET,
+      freeSnack: true,
+      topToday: [
+        { address: '0x00000000000000000000000000000000000000c3', username: 'nova', displayName: 'Nova', snacks: 25 },
+        { address: '0x00000000000000000000000000000000000000c4', username: 'kai', snacks: 6 },
+        { address: '0x00000000000000000000000000000000000000c5', username: 'rafa', displayName: 'Rafa', snacks: 1 },
+      ],
+    });
     queryClient.setQueryData(['live-points', GALLERY_STREAM_ID], GALLERY_POINTS_BALANCE);
     queryClient.setQueryData(['my-stream-pet'], {
       pet: { ...GALLERY_PET, streamingNow: false },
@@ -4339,6 +4373,7 @@ function StreamPetGallery() {
           <PetCard pet={{ ...GALLERY_PET, name: 'Pip', color: 'coral', stage: 'kid', stageIndex: 2, food: 30, stageFood: 12, nextStageFood: 60, progress: 18 / 48, mood: 'asleep', streamingNow: false, sleepsAt: null, requestFoodToday: 0, requestsWaiting: 1, postMealToday: false }} own onHide={() => {}} />
         </div>
       </div>
+      <PetMomentsGallery />
       <AuthContext.Provider value={GALLERY_POINTS_AUTH}>
         <div className="mt-4 flex flex-wrap items-start justify-center gap-4">
           <div

@@ -1587,9 +1587,9 @@ html[data-theme='minimal'] :is([data-comment-tabs-pin], [data-comment-composer-p
    browser toolbar under the page, desktop). */
 :root {
   --home-swipe-lift: calc(env(safe-area-inset-bottom, 0px) + min(12px, env(safe-area-inset-bottom, 0px)));
-  /* Full-screen live: the room above the live timeline (12px tall), and above
-     a replay's 24px scrubber and its clock. Unchanged with no inset. */
-  --live-room-pb: max(0.75rem, calc(var(--home-swipe-lift) + min(1rem, var(--home-swipe-lift))));
+  /* Full-screen live: the room above the live timeline (28px, a thumb can
+     land on it), and above a replay's 24px scrubber and its clock. */
+  --live-room-pb: calc(var(--home-swipe-lift) + 1.75rem);
   --replay-room-pb: max(2rem, calc(var(--home-swipe-lift) + 2.25rem));
   --replay-clock-bottom: calc(1.25rem + var(--home-swipe-lift));
   /* Drawers that open full height stop this far down, so their grab strip is

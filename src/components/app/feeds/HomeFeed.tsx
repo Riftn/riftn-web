@@ -138,7 +138,7 @@ import { holdPostLanding, isPostLandingWaiting, onPostLandingBegin, releasePostL
 import { usePersistedFeedFilter, usePersistedContentFilters, clearPersistedFeedFilters } from '@/hooks/use-persisted-feed-filter';
 import { getMediaUrl, getNFTInfo, getCategories } from '@/lib/api/dehub';
 import { useBoostQueue } from '@/hooks/use-superpowers';
-import { useBoostCheck, useBoostHold, useSteadyBoost } from '@/hooks/use-boost-hold';
+import { useBoostCheck, useBoostHold, useLateBoost, useSteadyBoost } from '@/hooks/use-boost-hold';
 import { useFirstPostsMemory } from '@/hooks/use-first-posts-memory';
 import type { DeHubCategory } from '@/lib/api/dehub';
 import { getCuratedCarouselStations, type RadioStation } from '@/lib/api/radio-browser';
@@ -1543,7 +1543,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const boostCheckPending = useBoostCheck(isDefaultHomeView && !pinnedPostId);
   // Once posts are on screen the top slot stays as it was until a refresh.
   const postsShown = useRef(false);
-  const boostSlot = useSteadyBoost(liveBoosts, isDefaultHomeView, `${shuffleKey}:${shortsVisit}`, postsShown);
+  const boostRound = `${shuffleKey}:${shortsVisit}`;
+  const boostSlot = useSteadyBoost(liveBoosts, isDefaultHomeView, boostRound, postsShown);
 
   // An explicit ?post= link always wins. Somebody following a shared link came
   // for that post, and quietly showing them an advert instead would be the
@@ -1553,7 +1554,6 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   // filtered feed cannot carry that cached paid slot across the boundary.
   const boostedPostId = isDefaultHomeView && boostSlot ? String(boostSlot.tokenId) : undefined;
   const featuredPostId = pinnedPostId ?? boostedPostId;
-  const isBoosted = !pinnedPostId && !!boostedPostId;
 
   // Fetch the featured post — pinned by link, or dealt from the boost slot
   const { data: pinnedPost, isLoading: isPinnedLoading } = useQuery({
@@ -1564,15 +1564,19 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   });
 
   // Convert pinned post (DeHubNFT) to feed item format
-  const pinnedItem = useMemo(
+  const featuredItem = useMemo(
     (): FeedItemType | null => (pinnedPost && (pinnedPostId || publicPost(pinnedPost)) ? nftToFeedItem(pinnedPost) : null),
     [pinnedPost, pinnedPostId, publicPost],
   );
+  // A boost whose own post came after the feed was on screen waits further down.
+  const boostIsLate = useLateBoost(pinnedPostId ? undefined : boostedPostId, !!featuredItem, boostRound, postsShown);
+  const pinnedItem = boostIsLate ? null : featuredItem;
+  const isBoosted = !pinnedPostId && !!boostedPostId && !boostIsLate;
 
   // The rest of the queue, placed down the feed three posts apart.
   const queuedBoostIds = useMemo(
-    () => liveBoosts.map(b => String(b.tokenId)).filter(id => id !== String(boostSlot?.tokenId) && id !== String(pinnedPostId ?? '')),
-    [liveBoosts, boostSlot, pinnedPostId],
+    () => liveBoosts.map(b => String(b.tokenId)).filter(id => (boostIsLate || id !== String(boostSlot?.tokenId)) && id !== String(pinnedPostId ?? '')),
+    [liveBoosts, boostSlot, boostIsLate, pinnedPostId],
   );
   const queuedBoostPosts = useQueries({
     queries: queuedBoostIds.map(id => ({

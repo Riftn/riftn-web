@@ -19,7 +19,12 @@ export interface TimeshiftSnap {
   /** Seconds the timeline spans right now (shorter early in a broadcast). */
   windowSec: number;
   paused: boolean;
+  /** The viewer has picked this spot and its picture is still on the way. */
+  loading?: boolean;
 }
+
+/** Let go this close to the right end (0..1) and it means live, not a second ago. */
+export const LIVE_END_RATIO = 0.97;
 
 /**
  * Place on the timeline from the element's clock.
@@ -35,9 +40,15 @@ export function timelineSnap(currentTime: number, edge: number, seekStart: numbe
 }
 
 /** The timeline at the live edge, before any recorded part is loaded (WebRTC). */
-export function liveEdgeSnap(paused: boolean, behind = 0): TimeshiftSnap {
-  const b = Math.min(TIMESHIFT_WINDOW_SEC, Math.max(0, behind));
-  return { behind: b, ratio: 1 - b / TIMESHIFT_WINDOW_SEC, windowSec: TIMESHIFT_WINDOW_SEC, paused };
+export function liveEdgeSnap(paused: boolean, behind = 0, windowSec = TIMESHIFT_WINDOW_SEC): TimeshiftSnap {
+  const b = Math.min(windowSec, Math.max(0, behind));
+  return { behind: b, ratio: windowSec > 0 ? 1 - b / windowSec : 1, windowSec, paused };
+}
+
+/** How far back a broadcast that has run for `seconds` can be watched. */
+export function windowForAge(seconds: number | null | undefined): number {
+  if (seconds == null || !Number.isFinite(seconds) || seconds <= 0) return TIMESHIFT_WINDOW_SEC;
+  return Math.min(TIMESHIFT_WINDOW_SEC, Math.max(10, seconds));
 }
 
 /** Seconds behind live that a point on the timeline stands for. */

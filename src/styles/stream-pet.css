@@ -81,9 +81,68 @@
   100% { transform: translateY(-14px); opacity: 0; }
 }
 
+/* What falls, rises and bursts around the pet while a moment plays. */
+.stream-pet-fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.stream-pet-fx > * { position: absolute; left: 50%; opacity: 0; }
+
+.stream-pet-cookie { top: 52%; width: 13px; height: 13px; margin-left: -6.5px; animation: stream-pet-cookie 0.72s cubic-bezier(0.5, 0, 0.75, 0.6) both; }
+@keyframes stream-pet-cookie {
+  0% { transform: translate(var(--x), -54px) rotate(0deg) scale(0.8); opacity: 0; }
+  20% { opacity: 1; }
+  82% { transform: translate(calc(var(--x) * 0.12), 2px) rotate(200deg) scale(1); opacity: 1; }
+  100% { transform: translate(0, 6px) rotate(230deg) scale(0.2); opacity: 0; }
+}
+
+/* It swells a little more with every bite, then settles. */
+.stream-pet-feast { transform-origin: 50% 92%; animation: stream-pet-feast 3.2s ease-in-out both; }
+@keyframes stream-pet-feast {
+  0%, 16% { transform: scale(1); }
+  22%, 34%, 46%, 58%, 70%, 82% { transform: scale(1.1, 0.95); }
+  28%, 40%, 52%, 64%, 76% { transform: scale(1.04, 1.03); }
+  100% { transform: scale(1); }
+}
+
+.stream-pet-heart { top: 14%; width: 14px; height: 14px; margin-left: -7px; animation: stream-pet-heart 1.5s cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+@keyframes stream-pet-heart {
+  0% { transform: translate(0, 16px) scale(0.4); opacity: 0; }
+  30% { transform: translate(var(--x), 0) scale(1); opacity: 1; }
+  100% { transform: translate(calc(var(--x) * 1.5), -26px) scale(0.9); opacity: 0; }
+}
+
+.stream-pet-confetti { top: 52%; width: 6px; height: 8px; margin: -4px 0 0 -3px; border-radius: 2px; animation: stream-pet-confetti 1.9s cubic-bezier(0.15, 0.75, 0.35, 1) 0.75s both; }
+@keyframes stream-pet-confetti {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.3); opacity: 0; }
+  12% { opacity: 1; }
+  60% { transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(1); opacity: 1; }
+  100% { transform: translate(var(--x), calc(var(--y) + 20px)) rotate(calc(var(--turn) * 1.6)) scale(0.8); opacity: 0; }
+}
+
+/* The old look shivers and shrinks into the new one, which lands bigger and settles. */
+.stream-pet-grow-out,
+.stream-pet-grow-in { transform-origin: 50% 92%; }
+.stream-pet-grow-out { position: absolute; inset: 0; animation: stream-pet-grow-out 0.9s ease-in both; }
+.stream-pet-grow-in { animation: stream-pet-grow-in 1.5s cubic-bezier(0.25, 0.8, 0.25, 1) 0.7s both; }
+@keyframes stream-pet-grow-out {
+  0% { transform: rotate(0deg) scale(1); opacity: 1; }
+  15%, 45% { transform: rotate(-5deg) scale(1.03); }
+  30%, 60% { transform: rotate(5deg) scale(1.05); opacity: 1; }
+  100% { transform: rotate(0deg) scale(0.7); opacity: 0; }
+}
+@keyframes stream-pet-grow-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  35% { transform: scale(1.28); opacity: 1; }
+  70% { transform: scale(1.22); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stream-pet *,
-  .stream-pet-fed { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .stream-pet-grow-in,
+  .stream-pet-feast { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  /* The line still has to be read: it stays put until its moment is over. */
+  .stream-pet-fed { animation: none; }
+  .stream-pet-fx,
+  .stream-pet-grow-out { display: none; }
 }
 
 /* The corner card opening above the pet. */

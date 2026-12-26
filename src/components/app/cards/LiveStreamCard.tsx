@@ -132,14 +132,18 @@ import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { useAutoLight } from '@/lib/live/use-auto-light';
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from '@/lib/live/light-copy';
 import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
-import { BEHIND_LIVE_SEC, behindForRatio, liveEdgeSnap, timeForBehind, timelineSnap, type TimeshiftSnap } from '@/lib/live/timeshift';
-import { LiveTimelineBar, type LiveTimeshift } from '@/components/app/live/LiveTimeline';
-import { startOnKeyframe } from '@/lib/live/keyframe-start';
+import { BEHIND_LIVE_SEC, timeForBehind, windowForAge } from '@/lib/live/timeshift';
+import { createTimeshiftControl, freshTimeshift, type TimeshiftControl, type TimeshiftState } from '@/lib/live/timeshift-control';
+import { liveEdgeOf, openLiveAt, seekStartOf } from '@/lib/live/rewind';
+import { dropPiecesAhead, fetchPiecesAhead } from '@/lib/live/pieces-ahead';
+import { holdPicture } from '@/lib/live/hold-picture';
+import { openReadyWhep } from '@/lib/live/whep-ready';
+import { LiveTimelineBar, LiveTimelineTrack } from '@/components/app/live/LiveTimeline';
 import { trackEvent } from '@/lib/analytics';
 import { coldLandingMs, liveStartClock, MIN_QUIT_MS, waitedMs, type LiveStartClock } from '@/lib/live/start-clock';
 import { watchMeter, type WatchMeter } from '@/lib/live/watch-meter';
-import { dropWarmLiveHls, hasWarmFragment, LIVE_HLS_CONFIG, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
-import { peekLiveSession, snapshot as snapshotLiveFrame, takeLiveSession } from '@/lib/live-handoff';
+import { createLiveHls, dropWarmLiveHls, hasWarmFragment, LIVE_HLS_CONFIG, peekWarmLiveHls, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
+import { peekLiveSession, snapshot as snapshotLiveFrame, stashLiveSession, takeLiveSession } from '@/lib/live-handoff';
 import { claimLiveMini, getLiveMiniVideo, openLiveMini, type LiveMiniMode } from '@/lib/live-mini';
 import { useStreamActions, useStreamActivities } from '@/hooks/use-livestream';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -248,49 +252,6 @@ const WHEP_ANSWER_TIMEOUT_MS = 3500;
 const WHEP_CONNECT_TIMEOUT_MS = 2000;
 /** Connected: the first picture waits on the broadcast's next keyframe. */
 const WHEP_FRAME_TIMEOUT_MS = 2500;
-
-/** Where "live" is for this element: hls.js's sync point, or the native seekable end. */
-function liveEdgeOf(video: HTMLVideoElement, hls: Hls | null | undefined): number | null {
-  const sync = hls?.liveSyncPosition;
-  if (typeof sync === 'number' && Number.isFinite(sync)) return sync;
-  return nativeLiveEdge(video);
-}
-
-/**
- * The oldest moment that can still be played, i.e. the far left of the
- * timeline: the start of the server's playlist, or of what this player still
- * holds from before it if that reaches further back.
- */
-function seekStartOf(video: HTMLVideoElement, hls?: Hls | null): number {
-  const ranges = video.seekable;
-  let start = ranges && ranges.length ? ranges.start(0) : 0;
-  const windowStart = hls?.latestLevelDetails?.fragmentStart;
-  if (typeof windowStart === 'number' && Number.isFinite(windowStart)) {
-    start = windowStart;
-    const held = video.buffered;
-    for (let i = 0; i < held.length; i++) {
-      if (held.start(i) < start && held.end(i) >= start) start = held.start(i);
-    }
-  }
-  return start;
-}
-
-/**
- * Keep the picture the viewer paused on while the element swaps sources:
- * WebRTC's frame goes with its stream, so draw it into the poster first.
- */
-function holdFrame(video: HTMLVideoElement): void {
-  try {
-    if (!video.videoWidth || !video.videoHeight) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d')?.drawImage(video, 0, 0);
-    video.poster = canvas.toDataURL('image/jpeg', 0.8);
-  } catch {
-    /* A frame we may not read: the stream's cover stays the poster. */
-  }
-}
 
 /** What the player overlay says while playback is struggling; worded at render. */
 type PlaybackError = 'reconnecting' | 'alternateSource' | 'connecting' | 'unavailable' | 'playFailed';
@@ -528,11 +489,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   bigEventRef.current = bigEvent;
   /**
    * Watching behind the live edge on purpose: paused, or moved back along the
-   * timeline. `resume` is where to stand once the HLS copy is loaded (WebRTC
-   * keeps nothing to go back to, so a pause or a rewind there swaps to HLS),
-   * as seconds behind live at a moment in time; the wait since then is added.
+   * timeline. WebRTC keeps nothing to go back to, so either one there swaps
+   * to HLS and carries on from `resume` (lib/live/timeshift-control).
    */
-  const timeshiftRef = useRef<{ active: boolean; fromWhep: boolean; resume: { behind: number; at: number } | null }>({ active: false, fromWhep: false, resume: null });
+  const timeshiftRef = useRef<TimeshiftState>(freshTimeshift());
+  const timeshiftControlRef = useRef<TimeshiftControl | null>(null);
   // If stream.isLive is false, treat as ended immediately — don't try to play a dead HLS URL
   const [streamEnded, setStreamEnded] = useState(!liveNow);
   const { broadcastPaused, broadcastEnded, waitingTooLong } = useLivePlaybackFeedback(stream.streamId, isBuffering, liveNow && !streamEnded, stream.liveStatus);
@@ -1442,6 +1403,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     };
     video.addEventListener('resize', onPicture);
     video.addEventListener('loadeddata', onPicture);
+    const stopFollowing = timeshiftControlRef.current?.follow(video);
 
     void open();
 
@@ -1455,6 +1417,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       if (mediaUnavailableRef.current) dropWarmLiveHls(standbyUrl);
       video.removeEventListener('resize', onPicture);
       video.removeEventListener('loadeddata', onPicture);
+      stopFollowing?.();
       videoPlaybackManager.unregister(videoId);
       if (whepSessionRef.current === session) whepSessionRef.current = null;
       // Minimised: the corner window owns the session now.
@@ -1526,6 +1489,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     const wanted = () => !disposed && playbackRequestedRef.current && !broadcastPausedRef.current &&
       visualActivity.isLivePlaybackAllowed();
     const canRetry = () => wanted() && navigator.onLine !== false;
+    // A moment the viewer just picked is still downloading. Starting over
+    // after four seconds threw that away, for ever on a slow connection.
+    const stuckCounts = () => canRetry() && !timeshiftRef.current.aim;
     const retry = liveRetry(canRetry);
     const allowWarning = limitLiveWarnings();
     const attachedAt = Date.now();
@@ -1558,12 +1524,17 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       if (edge == null) return;
       timeshiftRef.current.resume = null;
       const behind = want.behind + (Date.now() - want.at) / 1000;
-      video.currentTime = timeForBehind(edge, seekStartOf(video, hlsForEdge), behind);
+      const time = timeForBehind(edge, seekStartOf(video, hlsForEdge), behind);
+      const { aim } = timeshiftRef.current;
+      if (aim && !aim.live) aim.time = time;
+      video.currentTime = time;
     };
     video.addEventListener('loadedmetadata', applyResume);
     video.addEventListener('loadeddata', applyResume);
     video.addEventListener('canplay', applyResume);
+    const stopFollowing = timeshiftControlRef.current?.follow(video);
     const stopResumeListeners = () => {
+      stopFollowing?.();
       video.removeEventListener('loadedmetadata', applyResume);
       video.removeEventListener('loadeddata', applyResume);
       video.removeEventListener('canplay', applyResume);
@@ -1615,7 +1586,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         watchInPictureInPicture: true,
         watchWhilePaused: true,
         preferVideoFrames: () => hasRealPicture(video),
-        shouldWatch: canRetry,
+        shouldWatch: stuckCounts,
         onProgress,
         onStall: (count) => {
           if (retry.pending || (!started && Date.now() - attachedAt < 12_000)) return;
@@ -1666,13 +1637,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     const { default: Hls } = warmed ? { default: warmed.Hls } : await import('hls.js');
     if (disposed) return;
     if (Hls.isSupported()) {
-      const hls = warmed?.hls ?? new Hls(startOnKeyframe(Hls, {
+      const hls = warmed?.hls ?? createLiveHls(Hls, {
         ...LIVE_HLS_CONFIG,
         ...(bigEvent ? BIG_EVENT_HLS_CONFIG : {}),
-      }));
+      });
 
       hlsForEdge = hls;
-      hls.on(Hls.Events.LEVEL_LOADED, applyResume);
       const reload = () => {
         if (!canRetry()) return;
         holdPlace();
@@ -1727,15 +1697,27 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         }
       });
       if (!warmed) hls.loadSource(currentUrl());
-      hls.attachMedia(video);
-      resumePlayback();
+      if (timeshiftRef.current.resume) {
+        // Looking back from WebRTC: open on that moment. Opening on live and
+        // stepping back from there downloads two moments to show one.
+        setIsBuffering(playbackRequestedRef.current);
+        openLiveAt(hls, Hls.Events, video, () => timeshiftControlRef.current?.takeMoment(hls) ?? null, () => {
+          if (disposed) return;
+          hls.on(Hls.Events.LEVEL_LOADED, applyResume);
+          resumePlayback();
+        });
+      } else {
+        hls.on(Hls.Events.LEVEL_LOADED, applyResume);
+        hls.attachMedia(video);
+        resumePlayback();
+      }
 
       stopHlsWatch = watchLiveProgress(video, {
         stallMs: bigEvent ? 10000 : 4000,
         watchInPictureInPicture: true,
         watchWhilePaused: true,
         preferVideoFrames: () => hasRealPicture(video),
-        shouldWatch: canRetry,
+        shouldWatch: stuckCounts,
         onProgress,
         onStall: (count) => {
           if (retry.pending || (!started && Date.now() - attachedAt < 12_000)) return;
@@ -1801,10 +1783,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         timeshiftRef.current = {
           active: true,
           fromWhep: onWhep || timeshiftRef.current.fromWhep,
-          resume: onWhep ? { behind: 0, at: Date.now() } : null,
+          // Paused on the way to a place just picked: still headed there.
+          resume: onWhep ? { behind: 0, at: Date.now() } : timeshiftRef.current.resume,
+          aim: onWhep || timeshiftRef.current.aim?.live ? null : timeshiftRef.current.aim,
         };
         if (onWhep) {
-          holdFrame(video);
+          holdPicture(video);
           setTransport('hls');
         }
       }
@@ -1825,74 +1809,99 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
 
   /**
    * Pause, rewind and back-to-live, for the timeline and the LIVE tag. Built
-   * once: the controls poll `snapshot` themselves, so moving along the
+   * once: the controls read `snapshot` themselves, so moving along the
    * timeline never re-renders this card around the playing video.
    */
   const togglePlayRef = useRef(togglePlay);
   togglePlayRef.current = togglePlay;
   const timeshiftLiveRef = useRef(false);
   timeshiftLiveRef.current = !!stream.isLive && !streamEnded && hasPlaybackUrl;
-  const timeshift = useMemo<LiveTimeshift>(() => {
-    const play = (video: HTMLVideoElement) => {
+  const startedAtRef = useRef(stream.startedAt);
+  startedAtRef.current = stream.startedAt;
+  const hlsUrlRef = useRef(urlsToTry[0]);
+  hlsUrlRef.current = urlsToTry[0];
+  const whepProviderRef = useRef(whepSource?.provider);
+  whepProviderRef.current = whepSource?.provider;
+  const timeshift = useMemo(() => createTimeshiftControl({
+    state: timeshiftRef,
+    video: () => (timeshiftLiveRef.current ? videoRef.current : null),
+    hls: () => hlsRef.current,
+    transport: () => transportRef.current,
+    wanted: () => playbackRequestedRef.current,
+    windowSec: () => windowForAge(startedAtRef.current ? (Date.now() - new Date(startedAtRef.current).getTime()) / 1000 : null),
+    toHls: (video) => {
+      holdPicture(video);
+      setTransport('hls');
+    },
+    play: (video) => {
       setPlaybackWanted(true);
       setError(null);
       videoPlaybackManager.play(videoId);
-      void video.play().catch(() => setIsBuffering(false));
-    };
-    return {
-      snapshot: (): TimeshiftSnap | null => {
+      void video.play().catch((error: unknown) => {
+        // Cut short by the next jump, which plays by itself.
+        if (!(error instanceof DOMException && error.name === 'AbortError')) setIsBuffering(false);
+      });
+    },
+    togglePlay: () => togglePlayRef.current(),
+    // On WebRTC there is no HLS yet: its playlists and headers are fetched
+    // while the finger is still on the line.
+    prepare: () => {
+      const url = hlsUrlRef.current;
+      const video = videoRef.current;
+      if (!url || !video?.srcObject || bigEventRef.current) return;
+      if (playsNativeHls(video, url)) {
+        warmNativeLiveHls(url);
+        return;
+      }
+      const known = peekWarmLiveHls(url);
+      warmLiveHls(url, { ...LIVE_HLS_CONFIG, startFragPrefetch: false });
+      if (known) return;
+      void peekWarmLiveHls(url)?.then((standby) => {
+        if (!standby) return;
+        const headers = () => fetchPiecesAhead(standby.hls);
+        standby.hls.once(standby.Hls.Events.LEVEL_LOADED, headers);
+        standby.hls.once(standby.Hls.Events.AUDIO_TRACK_LOADED, headers);
+      });
+    },
+    lookAt: (behind) => {
+      const fetchAt = (hls: Hls) => {
+        const edge = hls.liveSyncPosition;
         const video = videoRef.current;
-        if (!video || !timeshiftLiveRef.current) return null;
-        const paused = video.paused || !playbackRequestedRef.current;
-        const want = timeshiftRef.current.resume;
-        if (want) return liveEdgeSnap(paused, want.behind + (paused ? (Date.now() - want.at) / 1000 : 0));
-        if (video.srcObject) return liveEdgeSnap(paused);
-        const edge = liveEdgeOf(video, hlsRef.current);
-        if (edge == null) return liveEdgeSnap(paused);
-        const snap = timelineSnap(video.currentTime, edge, seekStartOf(video, hlsRef.current), paused);
-        // Caught back up by itself (a short freeze that cleared): live again.
-        if (!paused && snap.behind < 1) timeshiftRef.current.active = false;
-        return snap;
-      },
-      seek: (ratio: number) => {
-        const video = videoRef.current;
-        if (!video || !timeshiftLiveRef.current) return;
-        const edge = video.srcObject ? null : liveEdgeOf(video, hlsRef.current);
-        const windowSec = edge != null ? timelineSnap(video.currentTime, edge, seekStartOf(video, hlsRef.current), video.paused).windowSec : liveEdgeSnap(false).windowSec;
-        const behind = behindForRatio(ratio, windowSec);
-        if (transportRef.current === 'whep' || edge == null) {
-          // Nothing behind the edge here yet: swap to HLS and stand there once it loads.
-          timeshiftRef.current = { active: true, fromWhep: transportRef.current === 'whep' || timeshiftRef.current.fromWhep, resume: { behind, at: Date.now() } };
-          if (transportRef.current === 'whep') {
-            holdFrame(video);
-            setTransport('hls');
-          }
-        } else {
-          timeshiftRef.current.active = true;
-          video.currentTime = timeForBehind(edge, seekStartOf(video, hlsRef.current), behind);
+        if (edge == null || !video) return;
+        const time = timeForBehind(edge, seekStartOf(video, hls), behind);
+        for (let i = 0; i < video.buffered.length; i++) {
+          if (!video.srcObject && video.buffered.start(i) <= time && video.buffered.end(i) > time) return;
         }
-        if (playbackRequestedRef.current || !video.paused) play(video);
-      },
-      goLive: () => {
-        const video = videoRef.current;
-        if (!video) return;
-        const { fromWhep } = timeshiftRef.current;
-        timeshiftRef.current = { active: false, fromWhep: false, resume: null };
-        // Came off WebRTC to look back: go back to it, a second behind live
-        // instead of HLS's few.
-        if (fromWhep && transportRef.current === 'hls' && whepPlaybackIdRef.current && !whepFailedRef.current && !bigEventRef.current && !lightOnRef.current) {
-          setPlaybackWanted(true);
-          setIsBuffering(true);
-          setTransport('whep');
-          return;
-        }
-        const edge = liveEdgeOf(video, hlsRef.current);
-        if (edge != null && !video.srcObject) video.currentTime = edge;
-        play(video);
-      },
-      togglePlay: () => togglePlayRef.current(),
-    };
-  }, [videoId, setPlaybackWanted]);
+        fetchPiecesAhead(hls, time);
+      };
+      if (hlsRef.current) fetchAt(hlsRef.current);
+      else void peekWarmLiveHls(hlsUrlRef.current)?.then((standby) => { if (standby) fetchAt(standby.hls); });
+    },
+    // Back to live from HLS is on screen already. WebRTC, a second behind
+    // instead of a few, takes over once it has a picture of its own.
+    rejoinWhep: async (signal) => {
+      const playbackId = whepPlaybackIdRef.current;
+      const provider = whepProviderRef.current;
+      if (!playbackId || !provider || whepFailedRef.current || bigEventRef.current || lightOnRef.current) return;
+      if (firstWhepRoute(provider === 'mediamtx') !== 'direct') return;
+      const session = await openReadyWhep({ playbackId, provider, signal });
+      if (!session) return;
+      const video = videoRef.current;
+      if (!video || !timeshiftLiveRef.current || timeshiftRef.current.active || transportRef.current !== 'hls' || !playbackRequestedRef.current) {
+        void session.stop();
+        return;
+      }
+      holdPicture(video);
+      stashLiveSession(playbackId, session, video);
+      timeshiftRef.current = freshTimeshift();
+      setTransport('whep');
+    },
+  }), [videoId, setPlaybackWanted]);
+  timeshiftControlRef.current = timeshift;
+  useEffect(() => () => {
+    timeshift.dispose();
+    dropPiecesAhead();
+  }, [timeshift]);
   // A viewer who paused or rewound clips what they are looking at, not the edge.
   clipMomentRef.current = () => {
     if (streamEnded) return replayRef.current ? { at: replayRef.current.currentTime } : {};
@@ -2643,13 +2652,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       jumpReplay(direction);
       return true;
     }
-    const snap = timeshift.snapshot();
-    if (!snap || !snap.windowSec) return false;
-    if (direction > 0 && snap.behind <= 0) return false;
-    const behind = snap.behind - direction * SEEK_JUMP_SECONDS;
-    if (behind <= 0) timeshift.goLive();
-    else timeshift.seek(Math.max(0, 1 - behind / snap.windowSec));
-    return true;
+    return timeshift.jump(direction * SEEK_JUMP_SECONDS);
   };
   // No pause or skip buttons on the picture: one tap pauses or plays, a
   // double tap on the left or right of the middle jumps back or forward.
@@ -3011,7 +3014,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 else {
                   watchMeterRef.current?.stalled(performance.now());
                   const video = e.currentTarget;
-                  if (liveNow && !bigEvent && !broadcastPaused && !document.hidden && !timeshiftRef.current.active &&
+                  if (liveNow && !bigEvent && !broadcastPaused && !document.hidden && !timeshiftRef.current.active && !timeshiftRef.current.aim &&
                       playbackWanted && video.currentTime > 0 && video.videoWidth > 0) {
                     autoQuality.stall();
                     const hls = hlsRef.current;
@@ -3070,11 +3073,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             {/* The card's own control bar. Full-bleed replaces all of it:
                 the state moved to a pill, the audience to the header, and
                 mute to a chrome circle beside it. */}
-            <div data-video-controls className={cn('absolute bottom-0 left-0 right-0 px-2 pb-1.5 pt-8 bg-gradient-to-t from-black/60 to-transparent', immersive && 'hidden', isFullscreen && fullscreenChat && chatSlot && 'right-[min(380px,40%)]')}>
+            <div data-video-controls className={cn('absolute bottom-0 left-0 right-0 px-2 pt-8 bg-gradient-to-t from-black/60 to-transparent', immersive && 'hidden', isFullscreen && fullscreenChat && chatSlot && 'right-[min(380px,40%)]')}>
               <div className="flex items-center justify-between">
-                {/* Pause, the LIVE tag and the last few minutes as a timeline:
-                    behind live the tag goes white, and a click on it (or the
-                    red end of the line) is back to live. */}
+                {/* Pause and the LIVE tag: behind live the tag goes white, and
+                    a click on it (or the red end of the line) is back to live. */}
                 {!immersive && <LiveTimelineBar timeshift={timeshift} className="mr-3" />}
                 <div data-video-inline-tools className="flex items-center gap-1">
                   {/* Like (tap again and again, every tap floats one), the
@@ -3180,6 +3182,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                   </button>
                 </div>
               </div>
+              {/* The width of the picture, under the buttons, where a recorded
+                  video has its line too. */}
+              {!immersive && <LiveTimelineTrack timeshift={timeshift} className="-mx-2" />}
             </div>
 
             {/* The product the host has put "on air". Sits inside the player
@@ -3247,7 +3252,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               onSignIn={openLoginModal}
               className={cn(
                 'absolute right-3 z-20 transition-opacity duration-300',
-                immersive ? 'bottom-[calc(45%+0.75rem)]' : 'bottom-16',
+                immersive ? 'bottom-[calc(56%+0.75rem)]' : 'bottom-16',
                 chromeHidden && 'invisible pointer-events-none opacity-0',
               )}
             />
@@ -3260,7 +3265,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             <StreamWichMeterChip
               className={cn(
                 'absolute left-3 z-20 transition-opacity duration-300',
-                immersive ? 'bottom-[calc(45%+0.75rem)]' : 'bottom-16',
+                immersive ? 'bottom-[calc(56%+0.75rem)]' : 'bottom-16',
                 chromeHidden && 'invisible pointer-events-none opacity-0',
               )}
             />

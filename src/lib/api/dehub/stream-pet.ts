@@ -57,6 +57,8 @@ export interface StreamPet {
   postFood?: number;
   postMealToday?: boolean;
   postMealSnacks?: number;
+  /** Meals from tips and gifts on the owner's lives. */
+  giftFood?: number;
   /** The owner's waiting requests that can still feed it. */
   requestsWaiting: number;
   stageFood: number;
@@ -69,6 +71,8 @@ export interface StreamPet {
   streamedMinutes: number;
   showOnProfile: boolean;
   showOnStream: boolean;
+  /** Drawn in the owner's OBS page too. */
+  showInObs?: boolean;
   feeding: { enabled: boolean; cost: number };
 }
 
@@ -104,6 +108,10 @@ export function parsePet(raw: any): StreamPet | null {
     chatSnacksPerDay: num(raw.chatSnacksPerDay, 10),
     treatFood: num(raw.treatFood),
     coinFood: num(raw.coinFood),
+    postFood: num(raw.postFood),
+    postMealToday: raw.postMealToday === true,
+    postMealSnacks: num(raw.postMealSnacks),
+    giftFood: num(raw.giftFood),
     requestsWaiting: num(raw.requestsWaiting),
     stageFood: num(raw.stageFood),
     nextStageFood: raw.nextStageFood == null ? null : num(raw.nextStageFood),
@@ -115,6 +123,7 @@ export function parsePet(raw: any): StreamPet | null {
     streamedMinutes: num(raw.streamedMinutes),
     showOnProfile: raw.showOnProfile !== false,
     showOnStream: raw.showOnStream !== false,
+    showInObs: raw.showInObs === true,
     feeding: { enabled: raw.feeding?.enabled !== false, cost: num(raw.feeding?.cost, 10) },
   };
 }
@@ -127,9 +136,11 @@ const parseFeeder = (r: any): PetFeeder => ({
   snacks: r?.snacks == null ? undefined : num(r.snacks),
 });
 
+const parseFeeders = (rows: unknown): PetFeeder[] => (Array.isArray(rows) ? rows.map(parseFeeder) : []);
+
 export async function getMyPet(): Promise<{ pet: StreamPet | null; feeders: PetFeeder[] }> {
   const res: any = unwrap(await apiCall('/api/live-overlay/mine/pet', { requiresAuth: true }));
-  return { pet: parsePet(res?.pet), feeders: Array.isArray(res?.feeders) ? res.feeders.map(parseFeeder) : [] };
+  return { pet: parsePet(res?.pet), feeders: parseFeeders(res?.feeders) };
 }
 
 export async function hatchPet(name: string, color: PetColor, showOnStream = false): Promise<StreamPet | null> {
@@ -142,6 +153,7 @@ export interface PetSettings {
   color?: PetColor;
   showOnProfile?: boolean;
   showOnStream?: boolean;
+  showInObs?: boolean;
   feeding?: { enabled?: boolean; cost?: number };
 }
 
@@ -161,12 +173,21 @@ export interface StreamPetState {
   pet: StreamPet | null;
   /** This viewer's first snack on this live, still to give. Signed out counts as still to give. */
   freeSnack: boolean;
+  /** Who gave it the most in the last day. */
+  topToday: PetFeeder[];
 }
 
 export async function getStreamPet(streamId: string, signedIn = false): Promise<StreamPetState> {
-  if (!streamId) return { pet: null, freeSnack: false };
+  if (!streamId) return { pet: null, freeSnack: false, topToday: [] };
   const res: any = unwrap(await apiCall(`/api/live-overlay/stream/${encodeURIComponent(streamId)}/pet`, { requiresAuth: signedIn }));
-  return { pet: parsePet(res?.pet), freeSnack: res?.freeSnack === true };
+  return { pet: parsePet(res?.pet), freeSnack: res?.freeSnack === true, topToday: parseFeeders(res?.topToday) };
+}
+
+/** The pet for its owner's OBS page; null unless they show it there. */
+export async function getObsPet(token: string): Promise<StreamPet | null> {
+  if (!token) return null;
+  const res: any = unwrap(await apiCall(`/api/live-overlay/public/${encodeURIComponent(token)}/pet`));
+  return parsePet(res?.pet);
 }
 
 export async function feedStreamPet(streamId: string): Promise<{ pet: StreamPet | null; balance: number; fedToday: number }> {
@@ -188,7 +209,30 @@ export function feedErrorKey(err: unknown): string {
 
 export interface PetUpdate {
   pet: StreamPet | null;
-  fed?: { by: PetFeeder; cost: number };
+  /** Fed by someone: a snack, a treat from chat, or a meal from a tip or gift. */
+  fed?: { by: PetFeeder; cost: number; kind: 'snack' | 'treat' | 'meal'; snacks: number };
+  grew?: { from: PetStage; to: PetStage };
+  /** Who gave it the most in the last day; sent along with a feed. */
+  topToday?: PetFeeder[];
+}
+
+const isStage = (v: unknown): v is PetStage => (PET_STAGES as readonly unknown[]).includes(v);
+
+export function parsePetUpdate(data: any): PetUpdate {
+  const { fed, grew } = data ?? {};
+  return {
+    pet: parsePet(data?.pet),
+    fed: fed?.by
+      ? {
+          by: parseFeeder(fed.by),
+          cost: num(fed.cost),
+          kind: fed.kind === 'treat' || fed.kind === 'meal' ? fed.kind : 'snack',
+          snacks: num(fed.snacks, 1),
+        }
+      : undefined,
+    grew: isStage(grew?.from) && isStage(grew?.to) ? { from: grew.from, to: grew.to } : undefined,
+    topToday: Array.isArray(data?.topToday) ? parseFeeders(data.topToday) : undefined,
+  };
 }
 
 /** The pet changing or being fed: `stream.pet` in the stream's room. */
@@ -202,10 +246,7 @@ export function watchStreamPet(streamId: string, onUpdate: (update: PetUpdate) =
   };
   const onEvent = (data: any) => {
     if (String(data?.streamId ?? '') !== streamId) return;
-    onUpdate({
-      pet: parsePet(data?.pet),
-      fed: data?.fed?.by ? { by: parseFeeder(data.fed.by), cost: num(data.fed.cost) } : undefined,
-    });
+    onUpdate(parsePetUpdate(data));
   };
   s.on('connect', join);
   s.on('stream.pet', onEvent);
@@ -215,6 +256,30 @@ export function watchStreamPet(streamId: string, onUpdate: (update: PetUpdate) =
       if (left) return;
       left = true;
       s.off('connect', join);
+      s.off('stream.pet', onEvent);
+      releaseStreamSocket(conn);
+    },
+  };
+}
+
+/** The pet's news in its owner's control room, for their OBS page: null when it is not shown there. */
+export function watchObsPet(token: string, onUpdate: (update: PetUpdate) => void): StreamPresence {
+  if (!token) return { leave: () => undefined };
+  const conn = acquireStreamSocket();
+  const s = conn.socket;
+  let left = false;
+  // The page itself joins the control room (overlay-control.ts); this only listens.
+  // The stream room's copy names its stream and follows the other switch, so skip it.
+  const onEvent = (data: any) => {
+    if (data?.streamId != null) return;
+    const update = parsePetUpdate(data);
+    onUpdate(update.pet?.showInObs ? update : { pet: null });
+  };
+  s.on('stream.pet', onEvent);
+  return {
+    leave: () => {
+      if (left) return;
+      left = true;
       s.off('stream.pet', onEvent);
       releaseStreamSocket(conn);
     },
