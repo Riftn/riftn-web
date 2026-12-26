@@ -40,7 +40,7 @@ import { useTwoFactorPrompt } from '@/lib/two-factor-login';
 import { buildAvatarCdnFallbackUrl } from '@/lib/media-url';
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, warmDeferredSheets } from '@/components/ui/drawer';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { useAuth, useLoginSheet } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting, useLoginSheet } from '@/contexts/AuthContext';
 import { type LoginStep, resumingStep, isInlineLoginStep } from '@/components/app/login/steps';
 import riftnWordmark from '@/assets/riftn-wordmark-flat-white.png';
 import { holdPageStill } from '@/lib/page-stillness';
@@ -221,7 +221,8 @@ interface LoginModalProps {
 
 export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   const { style: keyboardStyle } = useKeyboardSafeSheet(open);
-  const { walletPhase, isProcessingRedirect, requiresUsername, isConnecting, isAuthenticated, isLoading } = useAuth();
+  const { walletPhase, isProcessingRedirect, requiresUsername, isAuthenticated, isLoading } = useAuth();
+  const isConnecting = useIsConnecting();
   const { loginIntent } = useLoginSheet();
   const { t } = useTranslation();
 

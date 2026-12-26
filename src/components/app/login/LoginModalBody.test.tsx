@@ -24,7 +24,7 @@ const auth = vi.hoisted(() => ({
   connectWithWallet: vi.fn(),
   supabaseUserId: null as string | null,
 }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth, useIsConnecting: () => auth.isConnecting }));
 vi.mock('@/hooks/use-surface-draft', () => ({ useSurfaceDraft: (_key: string, value: string) => useState(value) }));
 vi.mock('@/lib/web3auth', () => ({ getWalletDeepLink: vi.fn(), isMobileDevice: () => false, isWalletInAppBrowser: () => false }));
 vi.mock('@/lib/passkey-login', () => ({ PasskeyCancelledError: class extends Error {}, PasskeyLoginError: class extends Error {}, PasskeyUnsupportedError: class extends Error {} }));

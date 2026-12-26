@@ -19,7 +19,8 @@ vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { dismiss, error: vi.fn
 vi.mock('@/components/app/WagmiScope', () => ({ WagmiScope: ({ children }: { children: ReactNode }) => <>{children}</> }));
 vi.mock('@/contexts/AuthContext', async () => ({
   AuthContext: (await import('react')).createContext(null),
-  useAuth: () => ({ isConnecting: false, isAuthenticated: false, supabaseUserId: null, setWagmiAuthIntent }),
+  useIsConnecting: () => false,
+  useAuth: () => ({ isAuthenticated: false, supabaseUserId: null, setWagmiAuthIntent }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_key: string, fallback?: string) => fallback ?? _key }) }));
 vi.mock('@/lib/passkey-support', () => ({ usePasskeySupport: () => false }));

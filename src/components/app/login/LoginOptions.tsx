@@ -15,7 +15,7 @@ import { Fingerprint, KeyRound, Loader2, Mail, Phone } from 'lucide-react';
 import Wallet from '@/components/ui/cut-icons/wallet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { usePasskeySupport } from '@/lib/passkey-support';
 import { AppleIcon, GoogleIcon, TelegramIcon } from './login-icons';
@@ -206,7 +206,8 @@ export function LoginOptionList({ active, busy, passkey, onPick, onWalletIntent 
  */
 export function LoginEarlyOptions({ layout, early }: { layout: 'default' | 'stack'; early: MutableRefObject<EarlySignIn> }) {
   const [email, setEmail] = useLoginEmail();
-  const { isAuthenticated, isConnecting, switchToProfile } = useAuth();
+  const { isAuthenticated, switchToProfile } = useAuth();
+  const isConnecting = useIsConnecting();
   const passkey = usePasskeySupport();
   const [picked, setPicked] = useState(early.current.pick);
   const inputRef = useRef<HTMLInputElement>(null);

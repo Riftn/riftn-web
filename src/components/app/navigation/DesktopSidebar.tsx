@@ -36,7 +36,7 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { WarLogo } from '@/components/app/war/WarLogoLazy';
 import { CoinBalanceMenu } from '../CoinBalanceMenu';
 import { AuthPrompt } from '../AuthPrompt';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { openStageModal } from '@/contexts/StageContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
@@ -121,7 +121,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isAuthenticated, user, walletAddress, connect, isConnecting, needsSignature } = useAuth();
+  const { isAuthenticated, user, walletAddress, connect, needsSignature } = useAuth();
+  const isConnecting = useIsConnecting();
 
   
   const { isCollapsed, toggleCollapse } = useSidebarCollapse();

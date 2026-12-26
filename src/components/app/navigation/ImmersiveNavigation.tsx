@@ -8,7 +8,7 @@ import LayoutGrid from '@/components/ui/cut-icons/apps';
 import X from '@/components/ui/cut-icons/close';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import type { NavItem } from '@/types/app.types';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { canManageAgents } from '@/lib/agent-access';
 import { buildAvatarUrl } from '@/lib/media-url';
@@ -59,7 +59,8 @@ export function ImmersiveNavigation(props: Props) {
 
 function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { storage: string }) {
   const { t } = useTranslation();
-  const { user, walletAddress, isAuthenticated, connect, isConnecting, needsSignature } = useAuth();
+  const { user, walletAddress, isAuthenticated, connect, needsSignature } = useAuth();
+  const isConnecting = useIsConnecting();
   const kids = useKidsModeLock();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();

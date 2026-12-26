@@ -6,7 +6,7 @@ import { LoginModal } from './LoginModal';
 const auth = vi.hoisted(() => ({
   walletPhase: 'none', isProcessingRedirect: false, loginIntent: 'signin', requiresUsername: false,
 }));
-vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => auth, useLoginSheet: () => auth }));
+vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => auth, useIsConnecting: () => false, useLoginSheet: () => auth }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }), Trans: ({ defaults }: { defaults?: string }) => <>{defaults}</> }));
 vi.mock('@/hooks/use-keyboard-open', () => ({ useKeyboardSafeSheet: () => ({ style: null }) }));
 vi.mock('@/components/app/login/LoginModalBody', () => ({ LoginModalBody: () => <button>Sign in with Apple</button> }));

@@ -18,7 +18,7 @@ const auth = vi.hoisted(() => ({
   connectWithEmail: vi.fn(async () => ({ alreadySent: false, retryInSeconds: 60 })), connectWithProvider: vi.fn(async () => {}),
   connectWithTelegram: vi.fn(async () => true), cancelEmailMagicLink: vi.fn(),
 }));
-vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => auth, useLoginSheet: () => auth }));
+vi.mock('@/contexts/AuthContext', async () => ({ AuthContext: (await import('react')).createContext(null), useAuth: () => auth, useIsConnecting: () => auth.isConnecting, useLoginSheet: () => auth }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }), Trans: () => null }));
 vi.mock('@/hooks/use-surface-draft', async () => {
   const { useState: state } = await import('react');

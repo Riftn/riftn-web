@@ -16,13 +16,13 @@ Riftn publishes this guide and is one of the platforms in it, so our weak spots 
 | Platform | Best for | Who runs it | Size | Can you get paid there? |
 | --- | --- | --- | --- | --- |
 | Riftn | Video, live shows, earning from fans | One team runs the servers. The web and phone app code is public | The smallest audience here | Yes. Tips, subscriptions and paid posts, for a 10% fee, or 1% with the top badge |
-| Bluesky | A familiar feed like the old Twitter | Bluesky Social, a US company | About 46 million accounts | Not yet. It announced payments in October |
+| Bluesky | A familiar feed like the old Twitter | Bluesky Social, a US company | About 48.7 million accounts | Not yet. It announced payments in October |
 | Mastodon | A calm timeline with no adverts | 7,009 separate servers | 10.3 million accounts, 711,081 active in a month | Nothing built in |
 | Nostr | An account nobody can close | Nobody. It is a protocol with many apps | No reliable count | Bitcoin tips, called zaps |
 | Farcaster | Crypto talk and mini apps | Network School, since October 2026 | No current public count | Crypto tips |
 | Lens | Developers building a social app | Mask Network, since January 2026 | No current public count | Depends on the app you use |
 
-Sources: [Mastodon's own statistics](https://api.joinmastodon.org/statistics), [TechCrunch on Bluesky's audience](https://techcrunch.com/2026/08/11/blueskys-active-user-base-is-shrinking-as-its-focus-expands-beyond-the-app/), [BskyCheck on Bluesky payments](https://bskycheck.com/bluesky-payments.php), and The Block on [Farcaster](https://www.theblock.co/news/ecosystems/2026-10-15-network-school-acquires-farcaster-from-neynar-418720) and [Lens](https://www.theblock.co/post/386293).
+Sources: [Mastodon's own statistics](https://api.joinmastodon.org/statistics), [BskyCheck on Bluesky's accounts](https://bskycheck.com/stats.php), [TechCrunch on Bluesky's audience](https://techcrunch.com/2026/08/11/blueskys-active-user-base-is-shrinking-as-its-focus-expands-beyond-the-app/), [BskyCheck on Bluesky payments](https://bskycheck.com/bluesky-payments.php), and The Block on [Farcaster](https://www.theblock.co/news/ecosystems/2026-10-15-network-school-acquires-farcaster-from-neynar-418720) and [Lens](https://www.theblock.co/post/386293).
 
 ## How decentralized is each one really?
 
@@ -120,7 +120,7 @@ It is a social network where no single company controls every account and every 
 
 ### What is the most popular decentralized social network?
 
-Bluesky, with about 46 million accounts. Mastodon comes next with 10.3 million. Signed-up accounts always run far ahead of active users: Mastodon had 711,081 people active in the past month.
+Bluesky, with about 48.7 million accounts. Mastodon comes next with 10.3 million. Signed-up accounts always run far ahead of active users: Mastodon had 711,081 people active in the past month.
 
 ### What is the best decentralized alternative to X, Instagram or YouTube?
 
@@ -139,7 +139,7 @@ For the whole field, see the [top 50 decentralized social apps](/guides/top-50-d
   bannerImageAlt: 'Comparison of the best decentralised social media platforms in 2026 including Riftn, Bluesky, Farcaster, Lens and Mastodon',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-03-06T14:50:00.000Z',
-  updatedAt: '2026-12-25T13:30:00.000Z',
+  updatedAt: '2026-12-26T11:00:00.000Z',
   tags: ['decentralized social media', 'web3 social media', 'best platforms 2026', 'Bluesky', 'Mastodon', 'Nostr', 'Farcaster', 'Lens Protocol', 'Riftn'],
   readingTime: 8,
   featured: false,

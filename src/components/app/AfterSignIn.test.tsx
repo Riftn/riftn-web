@@ -8,7 +8,7 @@ const auth = vi.hoisted(() => ({
   openLoginModal: vi.fn(), isLoading: false, isAuthenticated: false, walletAddress: null as string | null,
   isConnecting: false, isProcessingRedirect: false, requiresUsername: false,
 }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth, useLoginSheet: () => ({ isLoginModalOpen: false }) }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth, useIsConnecting: () => auth.isConnecting, useLoginSheet: () => ({ isLoginModalOpen: false }) }));
 vi.mock('@/lib/two-factor-login', () => ({ useTwoFactorPrompt: () => null }));
 
 const tree = () => <MemoryRouter><AfterSignIn /></MemoryRouter>;
