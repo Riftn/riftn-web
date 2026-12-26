@@ -13,14 +13,11 @@ import { useNarrowSidebar } from '@/contexts/SidebarCollapseContext';
 import { useSquareNow } from '@/hooks/use-square-now';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
-import { useEdges } from './ArcadeNight';
+import { StreetStill, useEdges } from './ArcadeNight';
 import { SQUARE, type ArcadePlace } from './arcade-places';
+import { remember, remembered, streetStill } from './arcade-view';
 import { openStreet, type Street } from './street/world';
 import './arcade-street.css';
-
-const SPOT = 'riftn.arcade.spot';
-const remembered = () => { try { return sessionStorage.getItem(SPOT); } catch { return null; } };
-const remember = (id: string) => { try { sessionStorage.setItem(SPOT, id); } catch { /* a private window starts at the top of the street */ } };
 
 /** The words over the town hall: how many are in there, and who is speaking. */
 function SquareLine({ line }: { line: string }) {
@@ -135,6 +132,14 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
     return () => window.removeEventListener('keydown', key);
   }, []);
 
+  // The picture of the first view goes once the street has faded in over it.
+  const [unlit, setUnlit] = useState(streetStill);
+  useEffect(() => {
+    if (!ready || !unlit) return;
+    const timer = setTimeout(() => setUnlit(undefined), 600);
+    return () => clearTimeout(timer);
+  }, [ready, unlit]);
+
   // The words stay put while the next ones are on their way.
   const [shown, setShown] = useState(-1);
   useEffect(() => { if (at !== null) setShown(at); }, [at]);
@@ -150,6 +155,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
 
   return createPortal(
     <section data-arcade-street data-keep-dark data-app={open ? '' : undefined} aria-label={t('arcade.title')} style={edges}>
+      <StreetStill src={unlit} />
       <div ref={host} data-street-world data-ready={ready || undefined} aria-hidden="true" />
       <div data-street-top>
         {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}

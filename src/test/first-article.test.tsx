@@ -1,9 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, render, renderHook } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import { startFirstArticle } from '@/boot/first-article';
 import { DocsContentSkeleton } from '@/components/DocsLoadingSkeleton';
 import { blogPostsMetadata, newPostsMetadata } from '@/data/blog-metadata.generated';
-import { rewrittenGuides } from '@/build/rewritten-guides';
+import { frontGuide, rewrittenGuides } from '@/build/rewritten-guides';
+import { useBlogData } from '@/hooks/useBlogData';
+import { en } from '@/i18n/en';
+import english from '@/i18n/locales/en.json';
 import { articleDates } from '@/lib/article-top';
 import { getNewPostBySlug, getPostBySlug } from '@/utils/blogUtils';
 import { drawnArticle, firstPictureDecoding } from '@/lib/first-picture';
@@ -88,6 +93,45 @@ describe('a guide before the app is there', () => {
     rerender(<DocsContentSkeleton key="another" article />);
     expect(container.querySelector('.bart')).toBeNull();
     expect(container.querySelector('.docs-loading-cover')).toBeTruthy();
+  });
+});
+
+describe('the blog before the app is there', () => {
+  const front = frontGuide(process.cwd())!;
+  function openBlog(address = '/docs/blog', { wide = false } = {}) {
+    vi.stubGlobal('matchMedia', () => ({ matches: wide }));
+    window.history.replaceState(null, '', address);
+    root.dataset.bootDocs = 'page';
+    root.dataset.theme = 'system';
+    document.body.innerHTML = '<div id="root"><div class="bskel-docs"><div class="docs-loading-content"><span class="docs-loading-title"></span></div></div></div>';
+    startFirstArticle({}, front);
+    return document.querySelector('.bart');
+  }
+  afterEach(() => { vi.unstubAllGlobals(); sessionStorage.clear(); });
+
+  it('opens on its heading and first card, and the app keeps them until its page is there', () => {
+    const top = openBlog();
+    expect(words('title')).toEqual([`Riftn ${en.blog.communityBlog}`, front.title]);
+    expect(words('head')).toEqual([english.copy['07041d8592a7']]);
+    expect(words('by')).toEqual([`${front.date} · ${front.minutes} min read`]);
+    expect(words('text')).toEqual([front.text]);
+    expect(document.querySelector<HTMLImageElement>('.bart-cover img')?.srcset).toContain(front.cover.split('/').pop());
+    expect(render(<DocsContentSkeleton />).container.querySelector('.bart')).toBe(top);
+  });
+
+  it('is the card the page puts first', () => {
+    const { result } = renderHook(useBlogData, { wrapper: ({ children }) => <QueryClientProvider client={new QueryClient()}><MemoryRouter>{children}</MemoryRouter></QueryClientProvider> });
+    const [first] = result.current.featuredPosts;
+    expect(front).toMatchObject({ title: first.title, minutes: first.readingTime, text: first.excerpt, cover: first.bannerImage });
+  });
+
+  it.each([
+    ['a tag', () => openBlog('/docs/blog?tag=riftn')],
+    ['another docs page', () => openBlog('/docs/overview')],
+    ['a computer', () => openBlog('/docs/blog', { wide: true })],
+    ['somebody coming back further down', () => { sessionStorage.setItem('blogScrollPosition', '900'); return openBlog(); }],
+  ])('keeps the grey bars for %s', (_, opened) => {
+    expect(opened()).toBeNull();
   });
 });
 

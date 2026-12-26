@@ -553,6 +553,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         hasVideoOrAudio={computed.hasVideo || computed.hasAudio}
         categoryDrawerOpen={categoryDrawerOpen}
         setCategoryDrawerOpen={setCategoryDrawerOpen}
+        photoEditorRef={computed.hasImage ? refs.editorRef : undefined}
         shouldMint={state.shouldMint}
         setShouldMint={actions.setShouldMint}
         mintFeeLabel={computed.mintFeeLabel}

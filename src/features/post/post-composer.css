@@ -10,6 +10,12 @@
     min-height: calc(44px + 1.75rem);
   }
 
+  /* Keep caret and text repaints off the blurred drawer while typing.
+     The field still grows naturally as lines wrap. */
+  .post-compose-sheet[data-post-modal] [data-post-editor] [role="textbox"][contenteditable="true"]:focus {
+    will-change: transform;
+  }
+
   /* A photo or video gets the room: the sheet stands about 30% taller than
      its text-only limit, and the editor takes all of it. */
   .post-compose-sheet[data-post-modal][data-has-media] {

@@ -7,7 +7,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { englishCoreFallbacks } from "./src/i18n/plural-fallback";
 // @ts-expect-error plain .js module shared with the edge worker, no types
 import { ROUTE_SEGMENTS, WORKER_ASSET_ROUTES } from "./src/lib/reserved-usernames.js";
-import { PAGES_ALONE, PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
+import { PAGES_WITHOUT_HOME_PATTERN } from "./src/lib/home-code-route";
 import { pageStartFiles, type PageStartFiles } from './src/build/page-code';
 import { applicationGroup, POST_CARDS, sharedPartGroups, startNeeds } from "./src/build/feed-code-groups";
 import { iconImportsPlugin } from "./src/build/icon-imports-plugin";
@@ -514,7 +514,7 @@ function postLinkCodePlugin() {
           .replace('"__COMPUTER_MENU_CODE__"', () => JSON.stringify(menuCode))
           .replace('"__BOTTOM_NAV_CODE__"', () => JSON.stringify(bottomNavCode))
           .replace(HOME_MARKER, () => JSON.stringify(homeCode))
-          .replace('"__PAGE_CODE__"', () => JSON.stringify({ h: started.hash, n: started.names, a: PAGES_ALONE }))
+          .replace('"__PAGE_CODE__"', () => JSON.stringify({ h: started.hash, n: started.names, a: started.alone }))
           .replace('"__HOME_FEED_CODE__"', () => JSON.stringify(feedCode))
           .replace(NO_HOME_MARKER, () => JSON.stringify(PAGES_WITHOUT_HOME_PATTERN));
         console.log(`[post-link-code] layout ${layoutCode.length} files, Home ${homeCode.length} more, feed ${feedCode.length} more`);

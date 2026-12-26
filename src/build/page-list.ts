@@ -10,12 +10,12 @@
  * community (`/stages/60`) is `<part>-one`. A page that is missing here still
  * works, it only loads in turn as before.
  */
-/** One line of text. */
+/** One line of text, or one paragraph. */
 export interface PageWords {
   text: string;
   /** CSS `font` without the family: weight, size and line height as on the page. */
   type: string;
-  /** How wide it is there: that is how its line is found among the measured ones. */
+  /** How wide it is there: that is how its line is found among the measured ones. Of a paragraph, the first line. */
   width: number;
   /** CSS `letter-spacing`, when the page sets one. */
   spacing?: string;
@@ -23,6 +23,10 @@ export interface PageWords {
   centred?: true;
   /** The measured shapes are in whole pixels: how much lower the line really stands. */
   nudge?: number;
+  /** A paragraph: how many lines it takes. It breaks them itself, with the same margin on both sides. */
+  lines?: number;
+  /** Fainter than a heading: CSS `opacity`. */
+  faint?: number;
 }
 
 interface Page {
@@ -51,6 +55,12 @@ interface Page {
    * listed once for each size.
    */
   words?: PageWords[];
+  /** The picture everybody sees first on it: it stands where the shape has its largest one. */
+  picture?: string;
+  /** It needs nothing of the app's frame around it. */
+  alone?: true;
+  /** It opens on the Arcade street, for whoever has 3D (likelyStreet): in the dark, with this code besides, and on a phone these pictures. */
+  night?: { code: string[]; pictures: string[] };
   /** What a member sees on it the moment it opens, over the whole screen. */
   opens?: {
     /** On black, around their face (`img`), until the app draws the same. */
@@ -61,6 +71,9 @@ interface Page {
     mine: string;
   };
 }
+
+/** The street is shown once the pictures of its first four buildings are up (street/world.ts), on a phone the small ones. */
+export const STREET_FRONT = ['tide-crown-2', 'street-slayer', 'faultline', 'claude-of-duty'].map((art) => `/arcade/${art}.w640.webp`);
 
 export const PAGE_CODE: Record<string, Page> = {
   // /<link>/2026wrapup. The digits keep it apart from a member called "wrapup".
@@ -86,7 +99,15 @@ export const PAGE_CODE: Record<string, Page> = {
     code: 'pages/app/AppsPage.tsx',
     data: ['rest/v1/miniapp_scores?select=day&order=day.desc&limit=1'],
   },
-  arcade: { code: 'pages/app/ArcadePage.tsx', data: ['square', 'games/arcade-listings'] },
+  arcade: {
+    code: 'pages/app/ArcadePage.tsx', data: ['square', 'games/arcade-listings'],
+    night: { code: ['components/app/arcade/ArcadeStreet.tsx'], pictures: STREET_FRONT },
+  },
+  // /arcade/street, which the phone app shows inside its own Arcade screen.
+  'arcade-one': {
+    code: 'pages/ArcadeStreetPage.tsx', alone: true, data: ['square', 'games/arcade-listings'],
+    night: { code: [], pictures: STREET_FRONT },
+  },
   assistant: { code: 'pages/app/AssistantPage.tsx' },
   bookmarks: { code: 'pages/app/BookmarksPage.tsx' },
   books: { code: 'pages/app/BooksPage.tsx', data: ['books/home'] },
@@ -113,7 +134,14 @@ export const PAGE_CODE: Record<string, Page> = {
   },
   compare: { code: 'pages/app/ComparePage.tsx' },
   connect: { code: 'pages/ConnectPage.tsx' },
-  converter: { code: 'pages/YoutubeImportPage.tsx' },
+  converter: {
+    code: 'pages/YoutubeImportPage.tsx',
+    words: [
+      ...[346, 331].map((width) => ({
+        text: 'Imports follow our copyright policy: rights holders can ask us to take anything down.', type: '400 12px/16px', width, lines: 2, faint: 0.7,
+      })),
+    ],
+  },
   creator: { code: 'pages/app/CreatorPage.tsx', wide: true },
   dao: { code: 'pages/app/DaoPage.tsx' },
   debates: {
@@ -202,7 +230,16 @@ export const PAGE_CODE: Record<string, Page> = {
   superpowers: { code: 'pages/app/SuperPowersPage.tsx', data: ['superpowers/tiers'] },
   'top-100': { code: 'pages/app/Top100CryptosPage.tsx' },
   tv: { code: 'pages/app/TVPage.tsx' },
-  'tv-app': { code: 'pages/app/TvAppPage.tsx' },
+  'tv-app': {
+    code: 'pages/app/TvAppPage.tsx', picture: '/tv-app/live.webp',
+    words: [
+      { text: 'Riftn on your TV', type: '700 22px/27.5px', width: 168 },
+      ...[352, 336].map((width) => ({
+        text: 'Videos, Shorts, lives with chat, Stages and hundreds of free TV channels, made for your remote. No account needed to watch.',
+        type: '400 14px/19.25px', width, lines: 3, faint: 0.8,
+      })),
+    ],
+  },
   usernames: { code: 'pages/app/UsernamesPage.tsx' },
   videos: {
     code: 'components/app/feeds/VideosFeed.tsx',

@@ -3,6 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 import { BlogPost } from '@/types/blog';
+import { CARD_COVER } from '@/lib/article-top';
 import { formatDate } from '@/utils/blogUtils';
 import { getDocumentScrollTop } from '@/lib/document-scroll';
 import { BlogBanner } from '@/components/blog/BlogBanner';
@@ -12,6 +13,8 @@ import { localizedPageUrl } from '@/lib/seo/public-locales';
 interface BlogCardProps {
   post: BlogPost;
   featured?: boolean;
+  /** On the first screen: its cover doesn't wait. */
+  first?: boolean;
 }
 
 const generateExcerpt = (content: string, fallback: string) => {
@@ -56,7 +59,7 @@ const generateExcerpt = (content: string, fallback: string) => {
     return fallback;
 };
 
-const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false }) => {
+const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false, first = false }) => {
   const { t: _copy } = _useCopy();
   const translatedPage = usePublicPageLocale(`/guides/${post.slug}`);
   const title = translatedPage.data?.h1 || post.title;
@@ -98,9 +101,9 @@ const BlogCard: React.FC<BlogCardProps> = ({ post, featured = false }) => {
           <BlogBanner
             src={getBannerImage()}
             width={736}
-            widths={[360, 480, 736, 1100]}
-            // One column below lg, two above it.
-            sizes="(min-width: 1024px) 560px, 100vw"
+            {...CARD_COVER}
+            loading={first ? 'eager' : 'lazy'}
+            fetchPriority={first ? 'high' : undefined}
             alt={translatedPage.data?.h1 || post.bannerImageAlt}
             imgClassName="transition-transform duration-200 group-hover:scale-105"
           />

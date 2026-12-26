@@ -139,8 +139,8 @@
           // code (src/build/page-code.ts), so Home carries none of it.
           // /wallet is a member's handle; the wallet is only /app/wallet.
           var pageCode = "__PAGE_CODE__", page = location.pathname.match(/^\/(app\/)?([a-z][a-z\d-]*)\/?$/) || location.pathname.match(/^(\/)[^/]+\/(2026wrapup)\/?$/);
-          // One Stage, one community: `stages-one`, `communities-one`.
-          var one = location.pathname.match(/^\/(app\/)?(stages(?=\/\d+\/?$)|communities)\/[a-z\d-]+\/?$/);
+          // One Stage, one community: `stages-one`, `communities-one`. `arcade-one` is the street in the phone app.
+          var one = location.pathname.match(/^\/(app\/)?(stages(?=\/\d+\/?$)|communities|arcade(?=\/street\/?$))\/[a-z\d-]+\/?$/);
           if (one) page = [one[0], one[1], one[2] + '-one'];
           // A plain script, not a module: modules wait for the names of the
           // code files, further down (src/boot/code-names.ts).
@@ -1096,8 +1096,16 @@
       .bart-button { flex: none; width: 32px; height: 32px; border-radius: 8px; background: var(--bart-chip); }
       .bart-cover { position: relative; aspect-ratio: 40 / 21; overflow: hidden; border-radius: 16px; background: var(--bart-frame); }
       .bart-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      /* The blog: its pane is the page's own, closer to the edges (docs-glass.css). */
+      .bart-front { --bart-soft: #b3b3b3; --bart-glass-soft: #ccc; --bart-pad: clamp(1rem, 3.5vw, 2.5rem); --bart-round: 1rem; }
+      .bart-front .bart-page { margin: -24px -16px 0; padding: 24px 16px; }
+      .bart-head { margin: 48px 0 24px; font-size: 24px; line-height: 32px; font-weight: 700; }
+      .bart-card .bart-cover { border-radius: 12px; }
+      .bart-card .bart-by { margin: 12px 0 4px; font-size: 14px; line-height: 20px; }
+      .bart-card .bart-title { margin-bottom: 4px; font-size: 20px; line-height: 28px; }
+      .bart-text { line-height: 24px; color: var(--bart-soft); }
       .bart-cover .bart-back { transform: scale(1.1); filter: blur(40px); opacity: .6; }
-      html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) .bart-page { padding: clamp(1.25rem, 3.5vw, 2.5rem); border-radius: 20px; background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-regular)); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge); text-shadow: 0 1px 2px rgb(0 0 0 / .55); }
+      html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) .bart-page { --bart-soft: var(--bart-glass-soft, #fff); padding: var(--bart-pad, clamp(1.25rem, 3.5vw, 2.5rem)); border-radius: var(--bart-round, 20px); background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-regular)); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge); text-shadow: 0 1px 2px rgb(0 0 0 / .55); }
       @media (min-width: 1024px) { .bart-title { font-size: 48px; line-height: 48px; } }
       @media (min-width: 1024px) {
         .docs-loading-header { display: none; }

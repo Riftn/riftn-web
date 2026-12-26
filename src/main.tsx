@@ -223,7 +223,7 @@ const App = lazyWithRetry(async () => {
   if (homeEntry) performance.mark?.('home-app-ready');
   if (!(import.meta.env.DEV && location.pathname === '/app/state-gallery')) {
     // Let each lazy boundary handle its own failure, as on a client navigation.
-    await Promise.all([app.preloadWalletProviders(), preloadRoute(app), waitForPost(app.preloadPostPage)])
+    await Promise.all([!streetInApp && app.preloadWalletProviders(), preloadRoute(app), waitForPost(app.preloadPostPage)])
       .catch(() => undefined);
   }
   return app;
@@ -242,8 +242,11 @@ const bootThemeCss = loadThemeCss(document.documentElement.hasAttribute('data-co
 // The full-screen globe owns the viewport and never mounts the feed layout.
 const globePlayer = /^\/arcade\/gods-eye\/?$/i.test(location.pathname);
 const santaPlayer = /^\/arcade\/santa-dash\/?$/i.test(location.pathname);
+// The street in the phone app's own Arcade screen. No other page is opened from there.
+const streetInApp = 'ReactNativeWebView' in window && /^\/arcade\/street\/?$/i.test(location.pathname);
 function preloadRoute(app: typeof import('./App')) {
   if (santaPlayer) return app.preloadSantaDash();
+  if (streetInApp) return app.preloadArcadeStreet();
   if (globePlayer) return app.preloadArcadePlayer();
   if (document.documentElement.hasAttribute('data-boot-docs')) return app.preloadDocsSurface();
   if (/^\/chat\/?$/i.test(location.pathname)) return app.preloadFullScreenChat();
@@ -254,7 +257,7 @@ function preloadRoute(app: typeof import('./App')) {
     stagedHome && !isPhoneWelcome() ? () => import('./components/app/AppSidebar') : undefined,
     stagedHome && isPhoneWelcome() ? () => MobileBottomNav.preload() : undefined);
 }
-if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
+if (!globePlayer && !santaPlayer && !streetInApp && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.
   const warmHome = () => {
     if (standsAlone(location.pathname)) void import('./App.tsx').then(app => app.preloadAppLayout()).catch(() => undefined);

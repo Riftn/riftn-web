@@ -375,12 +375,14 @@ function queueCode(w: BootWindow): CodeQueue {
       document.head.append(link);
     }
   };
+  const queue = (files: DocumentFragment) => { waiting.push(...files.childNodes); next(); };
+  const closeQueue = () => { if (w.__queueCode === queue) w.__queueCode = undefined; };
   const entryHere = () => {
     entry = 'here';
-    if (open) w.__queueCode = undefined;
+    if (open) closeQueue();
     next();
   };
-  w.__queueCode = files => { waiting.push(...files.childNodes); next(); };
+  w.__queueCode = queue;
   void w.__codeReady?.then(mapped => {
     named = true;
     // An older browser runs the files from other addresses than these.
@@ -390,7 +392,7 @@ function queueCode(w: BootWindow): CodeQueue {
   const release = () => {
     if (open) return;
     open = true;
-    if (entry === 'here') w.__queueCode = undefined;
+    if (entry === 'here') closeQueue();
     photoShown();
     next();
   };

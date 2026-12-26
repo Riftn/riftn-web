@@ -5,11 +5,12 @@
  * so no other page carries it.
  */
 import { isCanvasTheme } from '@/lib/canvas-themes';
+import { NIGHT, STILL_STYLE, likelyStreet, streetStill } from '@/components/app/arcade/arcade-view';
 import { getPeriodCutoff } from '@/lib/topic-period';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
 import { holdPagePosts, holdPageRow, ownAnswer, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
 import type { RowFill } from './page-row';
-import { currentSize, entryFor, lookFor, wordStyle, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
+import { currentSize, entryFor, lookFor, wordStyle, type BonesPicture, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
 
 export interface PageStart {
   /** The page's name in src/data/page-bones. */
@@ -27,17 +28,23 @@ export interface PageStart {
   posts?: 'cards' | 'wall' | 'drawn';
   /** It opens over the whole screen for a member: on black, with more code and an answer only they get. */
   opens?: { look: string; files: string[]; fonts: string[]; mine: string };
+  /** The Arcade street, in the dark until it can be walked: for whoever has 3D, with the code and first pictures it needs. */
+  night?: { files: string[]; pictures: string[] };
   /** Headings that stand there as words from the start, per look. */
   words?: Record<string, BonesWords>;
+  /** Its first picture, per look. */
+  picture?: Record<string, BonesPicture>;
   files: string[];
 }
 
 /** The shape on screen, so the app's own placeholder carries on from it (PageBonesLoader, PageBones). */
 export type PageStartWindow = Window & { __pageShape?: {
-  page: string; path: string; at: number; shape: HTMLElement; look: string; words: BonesWords;
+  page: string; path: string; at: number; shape: HTMLElement; look: string; words: BonesWords; picture?: BonesPicture;
   /** It says what this very page is about (page-row.ts): grey bars in its place would be a step back. */
   filled?: true;
 } };
+
+const readsEnglish = () => /^en\b/i.test(new URLSearchParams(location.search).get('hl') || localStorage.getItem('user-preferred-language') || navigator.language);
 
 /**
  * The words are English, and stand where System and the themes with a picture
@@ -45,15 +52,39 @@ export type PageStartWindow = Window & { __pageShape?: {
  * but not its margins, and War sets its headings in its own type.
  */
 function readsWords(theme: string | undefined): boolean {
-  const language = new URLSearchParams(location.search).get('hl') || localStorage.getItem('user-preferred-language') || navigator.language;
-  return /^en\b/i.test(language) && (theme === 'system' || (theme !== 'war' && isCanvasTheme(theme)));
+  return readsEnglish() && (theme === 'system' || (theme !== 'war' && isCanvasTheme(theme)));
 }
 
-function draw({ bones, size, shapes, opens, words: headings }: PageStart, signedIn: boolean): void {
+/** What ArcadeNight draws once the app is there. The phone app has its own screen over it. */
+function drawNight(root: HTMLElement): void {
+  if ('ReactNativeWebView' in window) return;
+  const dark = document.createElement('div');
+  dark.dataset.early = '';
+  dark.setAttribute('aria-hidden', 'true');
+  dark.style.cssText = `position:fixed;inset:0;z-index:100;background:${NIGHT}`;
+  const src = streetStill();
+  if (src) {
+    const still = dark.appendChild(Object.assign(new Image(), { src, alt: '', fetchPriority: 'high' }));
+    still.style.cssText = STILL_STYLE;
+  }
+  if (readsEnglish() && matchMedia('(max-width: 767px)').matches) {
+    const title = dark.appendChild(document.createElement('b'));
+    title.textContent = 'Arcade';
+    title.style.cssText = "position:absolute;left:16px;top:calc(6px + env(safe-area-inset-top));font:600 18px/44px Manrope,'Manrope Fallback',sans-serif;color:#fff";
+  }
+  root.appendChild(dark);
+}
+
+function draw({ bones, size, shapes, opens, words: headings, picture, night }: PageStart, signedIn: boolean): void {
   const root = document.getElementById('root');
   const boot = root?.querySelector('.bskel');
   // No grey boot page any more means the app has drawn already.
   if (!root || !boot) return;
+  if (night && likelyStreet()) {
+    // Beside a computer's side menu there is nothing yet.
+    if (size !== 'desktop') drawNight(root);
+    return;
+  }
   if (opens && signedIn) {
     const black = document.createElement('div');
     black.dataset.early = '';
@@ -73,6 +104,7 @@ function draw({ bones, size, shapes, opens, words: headings }: PageStart, signed
   const entry = entryFor(shapes[look] ?? {}, bones, signedIn);
   if (!entry) return;
   const words = (readsWords(theme) && entry === shapes[look]?.[bones] && headings?.[look]) || {};
+  const shown = entry === shapes[look]?.[bones] ? picture?.[look] : undefined;
   const [width, height, pill, raw] = entry;
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
@@ -81,16 +113,19 @@ function draw({ bones, size, shapes, opens, words: headings }: PageStart, signed
   layer.innerHTML = `<div class="page-bones"${bones === 'messages' ? ' data-inbox-skeleton' : ''} style="height:${height}px${width >= 1200 ? `;max-width:${width}px` : ''}">${pill
     ? '<div data-feed-nav-outer data-kit-pill-outer data-pill-skeleton class="relative z-50 px-2 pt-1 pb-2 sm:px-3"><div data-feed-nav data-kit-pill class="relative z-10 flex flex-col rounded-xl bg-zinc-900" style="overflow-x:clip;overflow-clip-margin:8px"><span data-nav-glass-backdrop></span><div class="relative z-20 flex min-h-9 items-center"></div></div></div>'
     : ''}${raw.split(';').map((bone, i) => {
-    if (words[i]) return `<b style="${wordStyle(words[i])}">${words[i][0]}</b>`;
+    const word = words[i];
+    if (word) return `<b style="${wordStyle(word)}">${word[0]}</b>`;
+    if (word === null) return '';
+    if (shown?.[1] === i) return `<img src="${shown[0]}" alt="" fetchpriority="high" style="${shown[2]}">`;
     const [x, y, w, h, r, kind] = bone.split(',');
     return `<i class="${kind}" style="left:${+x / 10}%;top:${y}px;width:${+w / 10}%;height:${h}px;border-radius:${r}px"></i>`;
   }).join('')}</div>`;
   // What a browser first draws fully see-through is left out of its page timing for good.
-  if (Object.keys(words).length) (layer.firstElementChild as HTMLElement).style.animationName = 'page-in';
+  if (shown || Object.keys(words).length) (layer.firstElementChild as HTMLElement).style.animationName = 'page-in';
   // Immersive's grey page has a tab capsule at the top, which would shine through.
   for (const part of boot.children) (part as HTMLElement).style.visibility = 'hidden';
   root.appendChild(layer);
-  (window as PageStartWindow).__pageShape = { page: bones, path: location.pathname, at: performance.now(), shape: layer.firstElementChild as HTMLElement, look, words };
+  (window as PageStartWindow).__pageShape = { page: bones, path: location.pathname, at: performance.now(), shape: layer.firstElementChild as HTMLElement, look, words, picture: shown };
 }
 
 function ask(data: string[]): void {
@@ -171,7 +206,7 @@ export function startPage(page: PageStart, fill?: RowFill): string[] {
     const signedIn = !!localStorage.getItem('dehub_token');
     let row: Promise<unknown> | undefined;
     // An address with a question in it (a tab, a search) opens on other answers.
-    if (!location.search && localStorage.getItem('dhb_kids_mode') !== '1') {
+    if ((!location.search || page.night) && localStorage.getItem('dhb_kids_mode') !== '1') {
       // A member's answers carry their token, so only a visitor's can be asked for ahead.
       if (!signedIn) {
         ask(page.posts ? page.data.slice(1) : page.data);
@@ -190,6 +225,13 @@ export function startPage(page: PageStart, fill?: RowFill): string[] {
     if (document.getElementById('root')) show();
     else document.addEventListener('DOMContentLoaded', show, { once: true });
     if (signedIn && page.opens) files = page.opens.files;
+    if (page.night && likelyStreet()) {
+      files = page.night.files;
+      // After the code: they come first in line otherwise, and there is nothing to hang them on yet.
+      for (const href of page.night.pictures) {
+        document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', crossOrigin: 'anonymous', fetchPriority: 'low', href }));
+      }
+    }
   } catch { /* The app draws the page either way. */ }
   return files;
 }

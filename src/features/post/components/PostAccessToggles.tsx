@@ -18,7 +18,7 @@ import Eye from "@/components/ui/cut-icons/visibility";
 import EyeOff from "@/components/ui/cut-icons/hidden";
 import Check from "@/components/ui/cut-icons/check";
 import Users from "@/components/ui/cut-icons/communities";
-import Coins from "@/components/ui/cut-icons/coins";
+import { MintPostToggle } from './MintPostToggle';
 
 import MessageCircle from "@/components/ui/cut-icons/messages";
 import Search from "@/components/ui/cut-icons/search";
@@ -153,6 +153,7 @@ interface PostAccessTogglesProps {
   categoryDrawerOpen?: boolean;
   setCategoryDrawerOpen?: (value: boolean) => void;
   /** Put this post on-chain. Off by default on a built-in wallet. */
+  photoEditorRef?: React.RefObject<HTMLDivElement>;
   shouldMint: boolean;
   setShouldMint: (value: boolean) => void;
   /** e.g. "17 DHB" — omitted while the quote is loading, or when it is free. */
@@ -248,6 +249,7 @@ export function PostAccessToggles({
   hasVideoOrAudio,
   categoryDrawerOpen: categoryDrawerOpenProp,
   setCategoryDrawerOpen: setCategoryDrawerOpenProp,
+  photoEditorRef,
   shouldMint,
   setShouldMint,
   mintFeeLabel,
@@ -632,6 +634,10 @@ export function PostAccessToggles({
       <Save />
     </button>
   );
+  const mintToggle = (
+    <MintPostToggle page={!!page} shouldMint={shouldMint} setShouldMint={setShouldMint}
+      mintRequired={mintRequired} mintFeeLabel={mintFeeLabel} photoEditorRef={photoEditorRef} />
+  );
   /** The same settings as the rows above, as tiles in the create post page's side column. */
   const settingTiles = () => (
     <div className="cp-tiles">
@@ -715,11 +721,7 @@ export function PostAccessToggles({
           title={t(`postLicense.desc.${license}`)}
         />
       )}
-      <Tile toggles icon={<Coins />} label={_copy("copy.8059f6bc8ca0", { defaultValue: "Mint post" })}
-        value={shouldMint || mintRequired ? (mintFeeLabel || on) : off} on={shouldMint || mintRequired} disabled={mintRequired}
-        title={mintRequired ? _copy("copy.3bd09b121466", { defaultValue: "(required for bounty)" }) : undefined}
-        onClick={() => setShouldMint(!shouldMint)}
-      />
+      {mintToggle}
       {!quoteMode && page && !NO_PAYWALL.has(page.type) && (
         <Tile toggles icon={<Ticket />} label={_copy("copy.bd9e3879bc60", { defaultValue: "PPV" })}
           value={isPPV && ppvAmount ? <TokenAmount amount={ppvAmount} currency={ppvCurrency} /> : off} on={isPPV} onClick={() => handlePpvToggle(!isPPV)} />
@@ -797,29 +799,7 @@ export function PostAccessToggles({
           </label>
         )}
         {/* Mint post — off by default, so a first post needs no wallet at all */}
-        <label
-          className={cn(
-            'flex min-h-10 items-center justify-between py-0.5',
-            mintRequired ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
-          )}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <Coins className="w-4 h-4 text-white shrink-0" />
-            <span className="text-sm text-white">{_copy("copy.8059f6bc8ca0", { defaultValue: "Mint post" })}</span>
-            {shouldMint && mintFeeLabel && (
-              <span className="text-xs text-white/50 truncate">({mintFeeLabel})</span>
-            )}
-            {mintRequired && (
-              <span className="text-xs text-white/50 truncate">{_copy("copy.3bd09b121466", { defaultValue: "(required for bounty)" })}</span>
-            )}
-          </div>
-          <Switch aria-label={_copy("copy.8059f6bc8ca0", { defaultValue: "Mint post" })}
-            checked={shouldMint}
-            onCheckedChange={setShouldMint}
-            disabled={mintRequired}
-            className="data-[state=checked]:bg-white"
-          />
-        </label>
+        {mintToggle}
         {(shouldMint || mintRequired) && <MintHomeAllowance className="pl-6 -mt-0.5 pb-0.5" />}
 
         {/* Category */}
