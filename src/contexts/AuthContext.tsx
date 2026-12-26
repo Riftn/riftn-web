@@ -33,7 +33,7 @@ export interface AuthContextType {
   walletAddress: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  isConnecting: boolean;
+  // isConnecting is on its own (useIsConnecting below).
   isProcessingRedirect: boolean;
   requiresUsername: boolean;
   needsSignature: boolean;
@@ -175,6 +175,17 @@ export const LoginSheetContext = createContext<LoginSheetState>({ isLoginModalOp
 
 export function useLoginSheet(): LoginSheetState {
   return useContext(LoginSheetContext);
+}
+
+/**
+ * A sign-in is under way. On its own for the same reason: it changes inside the
+ * tap on "Continue with Google", which has to show its spinner right away, and
+ * only the sheet and the menus' own sign-in button look at it.
+ */
+export const ConnectingContext = createContext(false);
+
+export function useIsConnecting(): boolean {
+  return useContext(ConnectingContext);
 }
 
 export function useAuth() {

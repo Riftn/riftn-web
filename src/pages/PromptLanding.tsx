@@ -12,7 +12,7 @@ import Mic from "@/components/ui/cut-icons/mic";
 import { SEOHead } from '@/components/SEOHead';
 import { NebulaBackground } from '@/components/ui/NebulaBackground';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { warmLoginSheet } from '@/components/app/LoginModal';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +33,8 @@ export default function PromptLanding() {
   const [recording, setRecording] = useState(false);
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isAuthenticated, openLoginModal, isConnecting, needsSignature } = useAuth();
+  const { isAuthenticated, openLoginModal, needsSignature } = useAuth();
+  const isConnecting = useIsConnecting();
   const { theme } = useAppTheme();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<any>(null);

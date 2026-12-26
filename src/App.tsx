@@ -33,7 +33,7 @@ import { CoAuthorSheetHost } from "@/components/app/co-authors/CoAuthorSheetHost
 import { ViewingPreferencesSync } from "@/components/app/ViewingPreferencesSync";
 import { AccountLanguageSync } from "@/components/app/AccountLanguageSync";
 import { FeedDefaultsSync } from "@/components/app/FeedDefaultsSync";
-import { useAuth, useLoginSheet } from "@/contexts/AuthContext";
+import { useAuth, useIsConnecting, useLoginSheet } from "@/contexts/AuthContext";
 import { useNotificationClickRouting } from "@/hooks/use-notification-click-routing";
 import { useNotificationRealtime } from "@/hooks/use-notification-realtime";
 import { useLiveListRealtime } from "@/hooks/use-live-list-realtime";
@@ -689,7 +689,8 @@ if (typeof window !== "undefined") {
  */
 function LoginSheetHost() {
   const { isLoginModalOpen } = useLoginSheet();
-  const { closeLoginModal, isConnecting, isProcessingRedirect, requiresUsername } = useAuth();
+  const { closeLoginModal, isProcessingRedirect, requiresUsername } = useAuth();
+  const isConnecting = useIsConnecting();
   const twoFactor = useTwoFactorPrompt();
 
   // The login flow is "active" from the modal opening until any
@@ -773,26 +774,13 @@ function HideWhenBanned({ children }: { children: React.ReactNode }) {
   return isAuthenticated && user?.isBanned ? null : <>{children}</>;
 }
 
-/** The whole app, for everyone who is not banned. */
-function OpenApp() {
-  useSwipeBack();
-  const { t: _copy } = _useCopy();
-  const { user, walletAddress, isAuthenticated, isConnecting, isProcessingRedirect, requiresUsername } = useAuth();
-  const queryClient = useQueryClient();
-  // Views are recorded by <PageViewTracker /> above <Routes>; this only
-  // attaches the signed-in address to them.
-  usePageViewAddress(walletAddress);
-  // A pushed notification focuses this tab and posts where it wanted to go.
-  useNotificationClickRouting(walletAddress);
-  // Session-wide, not page-wide: the bell count and the cached notifications
-  // page both go stale while the reader is anywhere else in the app.
-  useNotificationRealtime();
-  // Someone going live (or ending) shows on every live surface at once.
-  useLiveListRealtime();
-
+/** Who brought this visitor, and sharing under the right account. On its own because it follows every step of a sign-in, and the page under it doesn't have to. */
+function SignInAttribution() {
+  const { user, walletAddress, isAuthenticated, isProcessingRedirect, requiresUsername } = useAuth();
+  const isConnecting = useIsConnecting();
+  const { search } = useLocation();
   const wallet = walletAddress ?? (user as { walletAddress?: string | null; address?: string | null } | null)?.walletAddress ?? (user as { address?: string | null } | null)?.address ?? null;
   const referralAccountCreatedAt = user?.username ? user.createdAt : undefined;
-  const { search } = useLocation();
 
   // Capture this navigation before trying to attribute its first-touch cookie.
   useEffect(() => {
@@ -842,9 +830,30 @@ function OpenApp() {
     if (!wallet || !isAuthenticated) import("@/lib/growth-session").then(m => m.syncGrowthSession(null)).catch(() => undefined);
   }, [wallet, isAuthenticated]);
 
+  return null;
+}
+
+/** The whole app, for everyone who is not banned. */
+function OpenApp() {
+  useSwipeBack();
+  const { t: _copy } = _useCopy();
+  const { walletAddress, isAuthenticated } = useAuth();
+  const queryClient = useQueryClient();
+  // Views are recorded by <PageViewTracker /> above <Routes>; this only
+  // attaches the signed-in address to them.
+  usePageViewAddress(walletAddress);
+  // A pushed notification focuses this tab and posts where it wanted to go.
+  useNotificationClickRouting(walletAddress);
+  // Session-wide, not page-wide: the bell count and the cached notifications
+  // page both go stale while the reader is anywhere else in the app.
+  useNotificationRealtime();
+  // Someone going live (or ending) shows on every live surface at once.
+  useLiveListRealtime();
+
   return (
     <>
       <WatchDock />
+      <SignInAttribution />
       <SelfBadgeSync />
       <DefaultChainSync />
       <QuickActionsHost />

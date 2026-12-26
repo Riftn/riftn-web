@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRouter } from './AppRouter';
@@ -13,6 +13,7 @@ function Place() {
       <Link to="/there">There</Link>
       <button onClick={() => { go('/a'); go('/b', { replace: true }); }}>Twice</button>
       <button onClick={() => go('/?tab=x')}>Tab</button>
+      <button onClick={() => go(-1)}>Back</button>
     </>
   );
 }
@@ -35,7 +36,7 @@ describe('the router answers a tap before it draws the next page', () => {
   it('shows the last page asked for when one tap asks for two', () => {
     render(<AppRouter><Place /></AppRouter>);
     fireEvent.click(screen.getByText('Twice'));
-    expect(shown()).toBe('REPLACE /b');
+    expect(shown()).toBe('POP /');
     frame();
     expect(shown()).toBe('REPLACE /b');
   });
@@ -50,7 +51,19 @@ describe('the router answers a tap before it draws the next page', () => {
     expect(shown()).toBe('PUSH /later');
   });
 
-  it('shows Back at once, also over a page that was still to come', () => {
+  it('answers a back arrow first too', async () => {
+    vi.useRealTimers();
+    window.history.replaceState(null, '', '/before');
+    window.history.pushState(null, '', '/now');
+    render(<AppRouter><Place /></AppRouter>);
+    const gone = new Promise((done) => window.addEventListener('popstate', () => done(shown()), { once: true }));
+    fireEvent.click(screen.getByText('Back'));
+    // The address has gone back, the page follows after the next frame.
+    expect(await act(() => gone)).toBe('POP /now');
+    await waitFor(() => expect(shown()).toBe('POP /before'));
+  });
+
+  it('shows the browser\'s own Back at once, also over a page that was still to come', () => {
     render(<AppRouter><Place /></AppRouter>);
     fireEvent.click(screen.getByText('There'));
     act(() => { window.history.replaceState(null, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')); });

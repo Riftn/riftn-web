@@ -18,7 +18,7 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
  *    unchanged.
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { startTransition, useState, useEffect, useCallback, useRef } from 'react';
 import i18n from 'i18next';
 import { createLogger } from '@/lib/logger';
 import { useQueryClient } from '@tanstack/react-query';
@@ -122,7 +122,7 @@ import {
 } from '@/lib/profiles';
 import { unregisterPushToken } from '@/lib/api/dehub/push';
 import { getDeviceId } from '@/lib/device-id';
-import { AuthContext, LoginSheetContext, type AuthContextType, type SocialProvider, type WalletProvider, type WalletPhase } from './AuthContext';
+import { AuthContext, ConnectingContext, LoginSheetContext, type AuthContextType, type SocialProvider, type WalletProvider, type WalletPhase } from './AuthContext';
 import { finishWalletUnlock, setWalletUnlockPrompt } from '@/lib/wallet-unlock-flow';
 import { isChunkLoadError, recoverFromChunkError } from '@/lib/lazy-with-retry';
 
@@ -2994,7 +2994,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const previousSource = readConnectionSource();
 
     setIsConnecting(true);
-    setConnectionSource('web3auth');
+    // Every part of the page reads this one: it must not hold up the button that was tapped.
+    startTransition(() => setConnectionSource('web3auth'));
     writeConnectionSource('web3auth');
     localStorage.setItem(SUPA_LOGIN_PENDING_KEY, '1');
     localStorage.setItem(SUPA_LOGIN_PENDING_AT_KEY, String(Date.now()));
@@ -3090,7 +3091,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const previousSource = readConnectionSource();
 
     setIsConnecting(true);
-    setConnectionSource('web3auth');
+    startTransition(() => setConnectionSource('web3auth'));
     writeConnectionSource('web3auth');
     localStorage.setItem(SUPA_LOGIN_PENDING_KEY, '1');
 
@@ -3810,7 +3811,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     walletAddress,
     isAuthenticated,
     isLoading,
-    isConnecting,
     isProcessingRedirect,
     requiresUsername,
     needsSignature,
@@ -3823,7 +3823,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     walletAddress,
     isAuthenticated,
     isLoading,
-    isConnecting,
     isProcessingRedirect,
     requiresUsername,
     needsSignature,
@@ -3836,7 +3835,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider value={value}>
-      <LoginSheetContext.Provider value={loginSheet}>{children}</LoginSheetContext.Provider>
+      <LoginSheetContext.Provider value={loginSheet}>
+        <ConnectingContext.Provider value={isConnecting}>{children}</ConnectingContext.Provider>
+      </LoginSheetContext.Provider>
     </AuthContext.Provider>
   );
 }

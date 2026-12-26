@@ -22,7 +22,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { lazy, startTransition, Suspense, useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { lazy, startTransition, Suspense, useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { LoadsAhead } from '@/components/app/LoadsAhead';
 import type { MutableRefObject } from 'react';
@@ -1266,6 +1266,41 @@ function BuildBoard() {
     onFeaturesCatScroll();
     onFeaturesSortScroll();
   }, [onFeaturesCatScroll, onFeaturesSortScroll]);
+  // Keep the opening view of Prompts on whole chips. The next chip stays
+  // in the same scroll row, including when fonts or translated labels change.
+  useLayoutEffect(() => {
+    const row = featuresCatFadeRef.current;
+    if (!row || activeTab !== 'requests' || typeof ResizeObserver === 'undefined') return;
+    const chips = Array.from(row.children) as HTMLElement[];
+    let edge: HTMLElement | undefined;
+    const fit = () => {
+      const width = row.clientWidth;
+      let remaining = width;
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      let next: HTMLElement | undefined;
+      for (const chip of chips) {
+        if (remaining <= 0) break;
+        const size = chip.getBoundingClientRect().width;
+        if (size > remaining) {
+          if (remaining < width) next = chip;
+          break;
+        }
+        remaining -= size + gap;
+      }
+      if (edge && edge !== next) edge.style.marginInlineStart = '';
+      edge = next;
+      if (edge) edge.style.marginInlineStart = remaining + 'px';
+      onFilterRowScroll();
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(row);
+    chips.forEach(chip => observer.observe(chip));
+    fit();
+    return () => {
+      observer.disconnect();
+      if (edge) edge.style.marginInlineStart = '';
+    };
+  }, [activeTab, showNotFeasible, featuresCatFadeRef, onFilterRowScroll]);
   const [searchInput, setSearchInput] = useSurfaceDraft("src/pages/app/FeaturesPage.tsx:searchInput", '');
   const searchLabel = t('common.search', 'Search');
   const search = useDebouncedValue(searchInput, 300);
@@ -1706,6 +1741,9 @@ function BuildBoard() {
                       <button
                         key={s.id}
                         ref={setFeaturesSortRef(s.id)}
+                        style={activeTab === 'requests' && s.id === 'most_voted'
+                          ? { flexShrink: 0, maxWidth: '100%', whiteSpace: 'normal', overflowWrap: 'anywhere' }
+                          : undefined}
                         type="button"
                         onClick={() => setSort(s.id)}
                         aria-pressed={sort === s.id}

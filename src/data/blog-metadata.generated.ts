@@ -816,7 +816,7 @@ export const blogPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-03-06T14:50:00.000Z",
-    "updatedAt": "2026-12-25T13:30:00.000Z",
+    "updatedAt": "2026-12-26T11:00:00.000Z",
     "tags": [
       "decentralized social media",
       "web3 social media",
@@ -5072,30 +5072,30 @@ export const newPostsMetadata: BlogPost[] = [
   {
     "id": "top-10-alternative-social-media-apps-2026",
     "slug": "top-10-alternative-social-media-apps-2026",
-    "title": "Top 10 Alternative Social Media Apps in 2026 (and Why Riftn Leads)",
-    "excerpt": "Tired of feeds built to sell your attention? Here are the 10 best alternatives to X, Instagram, TikTok and Reddit in 2026, from Bluesky and Mastodon to Nostr and Farcaster. Riftn takes the top spot because its users own it, run it and build it.",
+    "title": "Top 10 Alternative Social Media Apps in 2026, Compared",
+    "seoTitle": "Top 10 Alternative Social Media Apps in 2026 | Riftn",
+    "seoDescription": "Leaving X, Instagram, TikTok, YouTube or Reddit? Ten alternative apps compared: who runs each one, how many accounts are still active and what to watch for.",
+    "excerpt": "Leaving X, Instagram, TikTok, YouTube or Reddit? Ten alternatives compared on who runs them, how many of their accounts are still active and what to watch out for.",
     "content": "",
     "bannerImage": "/media/top-10-alternative-social-media-apps-card.jpg",
-    "bannerImageAlt": "Top 10 alternative social media apps in 2026, ranked, with Riftn at number one",
+    "bannerImageAlt": "Top 10 alternative social media apps for 2026",
     "author": {
       "name": "Mal Jan"
     },
     "publishedAt": "2026-11-20T15:00:00.000Z",
-    "updatedAt": "2026-11-20T15:30:00.000Z",
+    "updatedAt": "2026-12-26T11:00:00.000Z",
     "tags": [
       "Alternative Social Media",
       "Decentralized Social Media",
       "Bluesky",
       "Mastodon",
-      "Farcaster",
-      "Nostr",
+      "Pixelfed",
+      "UpScrolled",
       "Riftn"
     ],
-    "readingTime": 11,
+    "readingTime": 8,
     "featured": false,
-    "status": "published",
-    "seoTitle": "Top 10 Alternative Social Media Apps 2026: Ranked",
-    "seoDescription": "The 10 best alternatives to X, Instagram, TikTok and Reddit in 2026: Riftn, Bluesky, Mastodon, Nostr, Farcaster, Lens, Hive, Pixelfed, Lemmy and Zora, ranked by who owns them."
+    "status": "published"
   },
   {
     "id": "decentralization-spectrum-social-media",

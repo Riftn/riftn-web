@@ -1,5 +1,5 @@
 {
-  "version": "ce6bf1def034d45c",
+  "version": "a823264b1e09d16d",
   "routes": {
     "/": [
       "ar",
@@ -2141,7 +2141,8 @@
       "es",
       "fr",
       "nl",
-      "tr"
+      "tr",
+      "pt"
     ],
     "/guides/top-100-crypto-projects-2026": [
       "ar",

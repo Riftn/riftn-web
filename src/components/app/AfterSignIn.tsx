@@ -15,7 +15,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth, useLoginSheet } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting, useLoginSheet } from '@/contexts/AuthContext';
 import { useTwoFactorPrompt } from '@/lib/two-factor-login';
 import {
   clearAfterSignIn,
@@ -37,11 +37,11 @@ export function AfterSignIn() {
     isAuthenticated,
     isLoading,
     walletAddress,
-    isConnecting,
     isProcessingRedirect,
     requiresUsername,
     openLoginModal,
   } = useAuth();
+  const isConnecting = useIsConnecting();
   const { isLoginModalOpen } = useLoginSheet();
   const twoFactor = useTwoFactorPrompt();
   const navigate = useNavigate();

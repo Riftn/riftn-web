@@ -23,7 +23,7 @@ import X from "@/components/ui/cut-icons/close";
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { getWalletBrowserName, getWalletDeepLink, isMobileDevice, isWalletInAppBrowser } from '@/lib/web3auth';
 import { embeddedBrowserApp, systemBrowserUrl } from '@/lib/embedded-browser';
 import { isChunkLoadError, recoverFromChunkError } from '@/lib/lazy-with-retry';
@@ -105,9 +105,10 @@ interface LoginModalBodyProps {
 export function LoginModalBody({ open, step, setStep, layout = 'default', signingUp = false, early }: LoginModalBodyProps) {
   const {
     connectWithProvider, connectWithEmail, cancelEmailMagicLink, verifyEmailOtp, connectWithSMS, verifyPhoneOtp,
-    connectWithTelegram, connectWithPasskey, connectWithWallet, completeSmartWalletLogin, setWagmiAuthIntent, isConnecting,
+    connectWithTelegram, connectWithPasskey, connectWithWallet, completeSmartWalletLogin, setWagmiAuthIntent,
     supabaseUserId, disconnect, isAuthenticated, switchToProfile, closeLoginModal,
   } = useAuth();
+  const isConnecting = useIsConnecting();
   const {
     isConnected: isWagmiAlreadyConnected,
     address: wagmiCurrentAddress,

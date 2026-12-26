@@ -18,7 +18,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getAuthToken, isTokenExpired, ensureFreshToken, searchNFTs, getLiveStreams } from '@/lib/api/dehub';
 import { DEFAULT_DEHUB_LIVE_QUERY_OPTIONS } from '@/hooks/use-dehub-feed';
 import { getFeedViewer } from '@/hooks/use-unified-feed';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { getLiteMode } from '@/hooks/use-connection-quality';
 import { API_ORIGIN } from '@/lib/api/api-origin';
 
@@ -297,7 +297,8 @@ export async function prefetchAllFeeds(queryClient: ReturnType<typeof useQueryCl
  */
 export function useFeedPrefetch(isHomeFeedLoaded: boolean) {
   const queryClient = useQueryClient();
-  const { walletAddress, isConnecting } = useAuth();
+  const { walletAddress } = useAuth();
+  const isConnecting = useIsConnecting();
   const hasPrefetchedRef = useRef(false);
   
   useEffect(() => {
