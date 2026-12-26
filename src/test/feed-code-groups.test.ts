@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { countOtherUses, sharedPartGroups } from '@/build/feed-code-groups';
+import { applicationGroup, countOtherUses, sharedPartGroups } from '@/build/feed-code-groups';
 
 const app = '/src/components/app/';
 /** Module: what it needs, and what it loads later. */
@@ -44,4 +44,17 @@ it('puts each shared part in one file, and leaves the rest to the feed', () => {
   expect(taken('/src/ui/Menu.tsx')).toEqual([false, true]);
   expect(taken(app + 'cards/VideoCard.tsx')).toEqual([false, false]);
   expect(taken('/src/lib/views.ts')).toEqual([false, false]);
+});
+
+it('keeps guest referral cleanup out of the post bundles without preloading account code', () => {
+  const { test, priority } = applicationGroup;
+  expect(test.test('/src/App.tsx')).toBe(true);
+  expect(test.test('/src/lib/share-url.ts')).toBe(true);
+  expect(test.test('C:\\src\\lib\\share-url.ts')).toBe(true);
+  for (const part of sharedPartGroups([Infinity, 60, 30, 12, 1], 1)) {
+    expect(priority).toBeGreaterThan(part.priority);
+  }
+  for (const path of ['lib/growth-session.ts', 'lib/useAffiliateShareUrl.ts', 'components/app/feeds/HomeFeed.tsx']) {
+    expect(test.test('/src/' + path)).toBe(false);
+  }
 });
