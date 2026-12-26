@@ -1,0 +1,43 @@
+name: Desktop performance on production
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/desktop-performance.yml
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Measure the published homepage
+        run: |
+          curl --fail --silent --show-error https://riftn.com/version.json > version.json
+          npx --yes lighthouse@13.7.0 https://riftn.com/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=report.json --quiet
+          node <<'NODE' | tee -a "$GITHUB_STEP_SUMMARY"
+          const report = require('./report.json')
+          console.log('Production revision', require('./version.json').id)
+          console.log('Desktop performance', Math.round(report.categories.performance.score * 100))
+          for (const id of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift','interactive']) {
+            console.log('-', id, report.audits[id].displayValue)
+          }
+          for (const id of ['long-tasks','layout-shift-elements','forced-reflow-insight','cls-culprits-insight']) {
+            const entries = report.audits[id]?.details?.items
+            if (entries) console.log(id, JSON.stringify(entries.slice(0, 6)).slice(0, 1500))
+          }
+          if (report.runtimeError || report.categories.performance.score == null) process.exitCode = 1
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-performance
+          path: |
+            report.json
+            version.json
+          retention-days: 7
