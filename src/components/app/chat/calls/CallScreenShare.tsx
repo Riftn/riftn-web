@@ -49,12 +49,13 @@ export function ScreenShareBar() {
  * The other person's screen, filling the stage. `face` is their camera (a
  * video call); without it their picture sits in the corner instead.
  */
-export function PeerScreenStage({ peer, face }: { peer: PeerIdentity; face?: React.ReactNode }) {
+export function PeerScreenStage({ peer, face, target }: { peer: PeerIdentity; target?: React.ReactNode; face?: React.ReactNode }) {
   const { t } = useTranslation();
   const { attachPeerScreen } = useCall();
   return (
     <div className="call-screen">
       <div ref={attachPeerScreen} className="call-screen__video" />
+      {target}
       <div className="call-screen__label" data-on-media>
         <ScreenShare className="h-3.5 w-3.5" aria-hidden />
         <span>{t('calls.peerSharing', { defaultValue: '{{name}} is sharing', name: peer.name })}</span>
@@ -71,13 +72,14 @@ export function PeerScreenStage({ peer, face }: { peer: PeerIdentity; face?: Rea
 }
 
 /** A screen shared into a group call, on the town hall stage. */
-export function GroupScreenShot({ screen }: { screen: GroupScreen }) {
+export function GroupScreenShot({ screen, target }: { screen: GroupScreen; target?: React.ReactNode }) {
   const { t } = useTranslation();
   const { attachGroupScreen } = useCall();
   const sharer = usePeerIdentity(screen.wallet ?? '');
   return (
     <div className="th-shot th-shot--screen">
       <div ref={attachGroupScreen} className="call-screen__video" />
+      {target}
       <div className="call-screen__label call-screen__label--stage" data-on-media>
         <ScreenShare className="h-3.5 w-3.5" aria-hidden />
         <span>{screen.wallet

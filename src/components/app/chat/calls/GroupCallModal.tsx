@@ -1,3 +1,4 @@
+import { useShareControls } from './useShareControls';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutGrid, MessageCircle, Presentation, Phone, PhoneOff, SwitchCamera, User, Users } from 'lucide-react';
@@ -91,6 +92,11 @@ const GroupCallModal: React.FC = () => {
   const { t } = useTranslation();
   const caller = usePeerIdentity(isIncoming ? peerAddress : '');
   const self = usePeerIdentity(walletAddress ?? '');
+
+  const controls = useShareControls(
+    currentCall && isCallActive && !isMinimized && !isReconnecting && !fxOpen && groupScreen && !chatOpen
+      ? `${currentCall.id}:${groupScreen.uid}` : null,
+  );
 
   if (!currentCall?.group_id || isMinimized || !(isCallActive || isIncoming || isConnecting)) return null;
 
@@ -204,7 +210,7 @@ const GroupCallModal: React.FC = () => {
           attachGroupVideo={attachGroupVideo}
           readGroupLevels={readGroupLevels}
           onModerate={onModerate}
-          screen={groupScreen ? <GroupScreenShot screen={groupScreen} /> : undefined}
+          screen={groupScreen ? <GroupScreenShot target={controls.target} screen={groupScreen} /> : undefined}
         />
       ) : (
         <div className="group-call-grid" data-count={Math.min(count, 5)} data-video={isVideo ? 'true' : 'false'}>
@@ -229,27 +235,31 @@ const GroupCallModal: React.FC = () => {
           <CallBackgroundPanel value={callBackground} busy={callBackgroundBusy} onPick={setCallBackground} onClose={() => setFxOpen(false)} faceFilter={callMadeFilter ? 'none' : callFaceFilter} onPickFace={setCallFaceFilter} madeFilter={callMadeFilter} onPickMade={setCallMadeFilter} />
         ) : null}
         <CallDock crowded={isVideo}>
-          <CallControl
-            icon={isMuted ? MicOff : Mic}
-            label={isMuted ? t('calls.unmute') : t('calls.mute')}
-            onClick={toggleMute}
-            active={isMuted}
-          />
-          {isVideo ? (
+          {!controls.hidden && (
             <>
-              {/* Every camera slot taken: the button says so, and a tap explains how to get one. */}
               <CallControl
-                icon={isCameraOff ? VideoOff : Video}
-                label={isCameraOff && groupCamerasFull ? t('calls.camerasFull', 'Cameras full') : t('calls.camera')}
-                onClick={toggleCamera}
-                active={isCameraOff}
-                dimmed={isCameraOff && groupCamerasFull}
+                icon={isMuted ? MicOff : Mic}
+                label={isMuted ? t('calls.unmute') : t('calls.mute')}
+                onClick={toggleMute}
+                active={isMuted}
               />
-              <CallControl icon={SwitchCamera} label={t('calls.flip')} onClick={switchCamera} />
+              {isVideo ? (
+                <>
+                  {/* Every camera slot taken: the button says so, and a tap explains how to get one. */}
+                  <CallControl
+                    icon={isCameraOff ? VideoOff : Video}
+                    label={isCameraOff && groupCamerasFull ? t('calls.camerasFull', 'Cameras full') : t('calls.camera')}
+                    onClick={toggleCamera}
+                    active={isCameraOff}
+                    dimmed={isCameraOff && groupCamerasFull}
+                  />
+                  <CallControl icon={SwitchCamera} label={t('calls.flip')} onClick={switchCamera} />
+                </>
+              ) : null}
+              <ScreenShareControl />
+              <CallCaptionsControl />
             </>
-          ) : null}
-          <ScreenShareControl />
-          <CallCaptionsControl />
+          )}
           <CallControl icon={PhoneOff} label={t('calls.leave', 'Leave')} onClick={endCall} primary />
         </CallDock>
       </div>

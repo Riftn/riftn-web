@@ -24108,6 +24108,7 @@
     "joinedAgo": "se unió {{time}}",
     "nobodyYet": "Aún no hay nadie",
     "rotate": "Girar pantalla",
+    "hideCallControls": "Ocultar controles de llamada",
     "showControls": "Mostrar controles",
     "clearScreen": "Despejar pantalla"
   },

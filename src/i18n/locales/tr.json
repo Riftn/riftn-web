@@ -24115,6 +24115,7 @@
     "joinedAgo": "{{time}} katıldı",
     "nobodyYet": "Henüz kimse yok",
     "rotate": "Ekranı döndür",
+    "hideCallControls": "Arama kontrollerini gizle",
     "showControls": "Kontrolleri göster",
     "clearScreen": "Ekranı temizle"
   },

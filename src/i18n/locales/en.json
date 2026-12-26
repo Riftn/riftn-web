@@ -24081,6 +24081,7 @@
     "joinedAgo": "joined {{time}}",
     "nobodyYet": "No one yet",
     "rotate": "Rotate screen",
+    "hideCallControls": "Hide call controls",
     "showControls": "Show controls",
     "clearScreen": "Clear screen"
   },

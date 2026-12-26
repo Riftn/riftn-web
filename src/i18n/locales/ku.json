@@ -22633,6 +22633,7 @@
     "joinedAgo": "{{time}} tevlî bû",
     "nobodyYet": "Hîn kes tune",
     "rotate": "Ekranê bizivirîne",
+    "hideCallControls": "Kontrolên bangê veşêre",
     "showControls": "Kontrolan nîşan bide"
   },
   "postProcessing": {

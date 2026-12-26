@@ -24356,6 +24356,7 @@
     "joinedAgo": "deelgenomen {{time}}",
     "nobodyYet": "Nog niemand",
     "rotate": "Scherm draaien",
+    "hideCallControls": "Oproepbediening verbergen",
     "showControls": "Bediening tonen",
     "clearScreen": "Scherm leegmaken"
   },

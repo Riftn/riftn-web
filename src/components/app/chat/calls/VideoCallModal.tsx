@@ -1,3 +1,4 @@
+import { useShareControls } from './useShareControls';
 import React from 'react';
 import { CallDuration } from './CallDuration';
 import { PhoneOff, SwitchCamera } from 'lucide-react';
@@ -63,6 +64,11 @@ const VideoCallModal: React.FC = () => {
 
   const peer = usePeerIdentity(isIncoming ? currentCall?.caller_address || peerAddress : peerAddress);
 
+  const controls = useShareControls(
+    currentCall && isCallActive && !isMinimized && !isReconnecting && !fxOpen && peerScreenOn
+      ? currentCall.id : null,
+  );
+
   if (!walletAddress) return null;
 
   const isVisible = (isCallActive || isIncoming || isConnecting) && currentCall?.call_type === 'video';
@@ -100,7 +106,7 @@ const VideoCallModal: React.FC = () => {
       onMessage={isCallActive ? openMessages : undefined}
       messageLabel={t('messages.message')}
       live={isCallActive}
-      remote={peerScreenOn ? <PeerScreenStage peer={peer} face={<div ref={attachRemoteVideo} />} /> : <div ref={attachRemoteVideo} />}
+      remote={peerScreenOn ? <PeerScreenStage target={controls.target} peer={peer} face={<div ref={attachRemoteVideo} />} /> : <div ref={attachRemoteVideo} />}
       onMinimize={isIncoming ? undefined : minimizeCall}
       minimizeLabel={t('calls.minimize')}
     >
@@ -137,7 +143,7 @@ const VideoCallModal: React.FC = () => {
           <CallBackgroundPanel value={callBackground} busy={callBackgroundBusy} onPick={setCallBackground} onClose={() => setFxOpen(false)} faceFilter={callMadeFilter ? 'none' : callFaceFilter} onPickFace={setCallFaceFilter} madeFilter={callMadeFilter} onPickMade={setCallMadeFilter} />
         ) : null}
         {isRinging ? <CallPill icon={ChatIcon} label={t('messages.message')} onClick={openMessages} quiet /> : null}
-        <CallDock crowded={!isIncoming}>
+        <CallDock hidden={controls.hidden} crowded={!isIncoming}>
           <CallPlaybackControl />
           <CallControl
             icon={isMuted ? MicOff : Mic}

@@ -1,3 +1,4 @@
+import { useShareControls } from './useShareControls';
 import React, { useState } from 'react';
 import { CallDuration } from './CallDuration';
 import { Phone, PhoneOff } from 'lucide-react';
@@ -63,6 +64,11 @@ const VoiceCallModal: React.FC = () => {
 
   const isVisible = isCallActive || isIncoming || isConnecting;
 
+  const controls = useShareControls(
+    currentCall && isCallActive && !isMinimized && !isReconnecting && peerScreenOn
+      ? currentCall.id : null,
+  );
+
   if (!isVisible || !currentCall || currentCall.call_type !== 'audio' || isMinimized) {
     return null;
   }
@@ -90,7 +96,7 @@ const VoiceCallModal: React.FC = () => {
       onMessage={isCallActive ? openMessages : undefined}
       messageLabel={t('messages.message')}
       live={isCallActive && peerScreenOn}
-      remote={isCallActive && peerScreenOn ? <PeerScreenStage peer={peer} /> : undefined}
+      remote={isCallActive && peerScreenOn ? <PeerScreenStage target={controls.target} peer={peer} /> : undefined}
     >
       <audio
         ref={remoteAudioRef}
@@ -133,7 +139,7 @@ const VoiceCallModal: React.FC = () => {
           </button>
         )}
         {isRinging ? <CallPill icon={ChatIcon} label={t('messages.message')} onClick={openMessages} quiet /> : null}
-        <CallDock>
+        <CallDock hidden={controls.hidden}>
           <CallPlaybackControl />
           <CallControl
             icon={isMuted ? MicOff : Mic}
