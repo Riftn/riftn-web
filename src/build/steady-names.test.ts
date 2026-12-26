@@ -111,8 +111,24 @@ describe('the list in the page', () => {
     expect(document.head.querySelector('link')).toBeNull();
   });
 
-  it('finds a file by either name', () => {
+  it('is worked out after the frame that is due, and also when none comes', async () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => frames.push(run));
     list();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(w.__codeUrl).toBeUndefined();
+    frames[0](0);
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(w.__codeUrl).toBeDefined();
+    waitForNames(w = {});
+    list();
+    expect(await w.__codeReady).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  it('finds a file by either name', async () => {
+    list();
+    await w.__codeReady;
     for (const name of ['assets/Home.js', `assets/${home}`, 'Home.js']) expect(w.__codeUrl!(name)).toBe(`/assets/${home}`);
     expect(w.__codeUrl!('assets/Home.css')).toBe(`/assets/${style}`);
     expect(w.__codeUrl!(`assets/${react}`)).toBe(`/assets/${react}`);
@@ -133,19 +149,21 @@ describe('the list in the page', () => {
     expect(w.__codeUrl!('assets/Home.css')).toBe(`/assets/${style}`);
   });
 
-  it('starts over without the list when the browser turns it down', () => {
+  it('starts over without the list when the browser turns it down', async () => {
     const reload = vi.fn();
     vi.stubGlobal('location', { reload });
     list();
+    await w.__codeReady;
     document.head.querySelector('script')!.dispatchEvent(new Event('error'));
     vi.unstubAllGlobals();
     expect(reload).toHaveBeenCalledOnce();
     expect(Date.now() - Number(localStorage.getItem('riftn.codeByName'))).toBeLessThan(5_000);
   });
 
-  it('uses the names again once a failed start is long ago', () => {
+  it('uses the names again once a failed start is long ago', async () => {
     sessionStorage.setItem('entry-retry', `2:${Date.now() - 200_000}`);
     list();
+    await w.__codeReady;
     expect(document.head.querySelector('script')).not.toBeNull();
   });
 });

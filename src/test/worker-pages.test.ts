@@ -97,4 +97,9 @@ describe('Home from the phone\'s own memory', () => {
   it('makes room for an answer that is not our page', async () => {
     expect(await sw.visit('/', later(page('are you a person?', 403)))).toBe('last posts, <script>location.reload()</script>');
   });
+
+  it('does not wait for ever when there is no line and no last page either', async () => {
+    sw.fetch.mockRejectedValueOnce(new TypeError('offline'));
+    expect(await sw.visit('/', later<Response>(new TypeError('offline')))).toBe('last posts, <script>location.reload()</script>');
+  });
 });

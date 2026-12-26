@@ -341,7 +341,7 @@ export interface ProfileContentFilters {
   /** Category id, or null for every category. */
   category: string | null;
   date: DateFilterValue;
-  postType: PostTypeFilterValue;
+  postType: PostTypeFilterValue | 'live';
   /** Pay-per-view only. */
   ppv: boolean;
   /** Bounty (watch-to-earn) only. */
@@ -530,6 +530,12 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
   };
 }
 
+/** Someone further down than the first page keeps their place. */
+export function refreshOnReturn({ state }: { state: { data?: unknown; dataUpdatedAt: number } }): 'always' | false {
+  const pages = (state.data as { pages?: unknown[] } | undefined)?.pages?.length ?? 0;
+  return pages <= 1 && Date.now() - state.dataUpdatedAt >= 30_000 ? 'always' : false;
+}
+
 /**
  * Hook to fetch user's NFT content (videos/images)
  * Uses the /api/feed endpoint with minter filter for reliable content fetching
@@ -548,6 +554,8 @@ export function useDeHubUserContent({
 }: UseDeHubUserContentOptions = {}) {
   const queryClient = useQueryClient();
   const trimmedSearch = search.trim();
+  // A stream can start or end between two visits to the same Live tab.
+  const live = filters.postType === 'live';
   return useInfiniteQuery({
     queryKey: userContentKey({ userId, viewerAddress, sortMode, trimmedSearch, filters, includeOwnScheduled }),
     queryFn: ({ pageParam = 1 }) => fetchUserContentPage(queryClient, { userId, limit, sortMode, trimmedSearch, filters, includeOwnScheduled }, pageParam as number),
@@ -559,10 +567,13 @@ export function useDeHubUserContent({
     },
     initialPageParam: 1,
     enabled: enabled && !!userId,
-    staleTime: 1000 * 60 * 10, // 10 minutes - data is fresh for longer
+    staleTime: live ? 0 : 1000 * 60 * 10,
     gcTime: 1000 * 60 * 30, // Keep in cache for 30 minutes
-    refetchOnWindowFocus: false, // Don't refetch when tab switching
-    refetchOnMount: false, // Don't refetch when component remounts
+    // Back on the profile: a post made on another device should be there.
+    refetchOnWindowFocus: refreshOnReturn,
+    // Home, Posts and Live also recheck a list that is stale or was invalidated.
+    refetchOnMount: (query) =>
+      refreshOnReturn(query) || live || filters.postType === 'all' || filters.postType === 'feed-simple',
     retry: 2,
   });
 }
