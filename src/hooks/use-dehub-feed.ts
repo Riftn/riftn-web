@@ -257,7 +257,8 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     // a poster until somebody clicks through.
     isLivePost,
     liveStatus: (nft as any).stream?.status,
-    liveIsActive: (nft as any).stream?.isActive,
+    // The server can leave this flag on after a live has ended.
+    liveIsActive: (nft as any).stream?.isActive && isStreamLive((nft as any).stream),
     livePlaybackId: (nft as any).stream?.playbackId,
     livePlaybackUrl: (nft as any).stream?.playbackUrl,
     livePlaybackUrls: (() => {

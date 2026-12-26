@@ -1,3 +1,4 @@
+import { isStreamLive } from '@/lib/live-status';
 import { articleRestrictions } from '@/lib/article-translation';
 /**
  * Unified Feed Hook
@@ -416,7 +417,8 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     isLivePost: item.postType === 'live',
     isShort: (item.postType as string) === 'short',
     liveStatus: item.stream?.status,
-    liveIsActive: item.stream?.isActive,
+    // The server can leave this flag on after a live has ended.
+    liveIsActive: item.stream?.isActive && isStreamLive(item.stream),
     livePlaybackId: item.stream?.playbackId,
     livePlaybackUrl: item.stream?.playbackUrl,
     // The HLS ladder the feed card plays. `playbackUrl` off the API is often

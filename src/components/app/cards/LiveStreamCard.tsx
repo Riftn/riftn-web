@@ -1447,6 +1447,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       return !!video && !video.paused && !video.seeking && video.readyState >= 3 &&
         !timeshiftRef.current.active && !broadcastPausedRef.current && !document.hidden;
     },
+    () => {
+      const video = videoRef.current;
+      return !!video && playbackWanted && (video.readyState < 2 || !hasRealPicture(video)) && !broadcastPausedRef.current && !document.hidden;
+    },
   );
   frozenToLightRef.current = () => {
     if (!broadcastPausedRef.current && !timeshiftRef.current.active && !document.hidden) autoQuality.stall();

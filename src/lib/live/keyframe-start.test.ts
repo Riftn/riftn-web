@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type Hls from 'hls.js';
 import type { HlsConfig } from 'hls.js';
 import { keyframeOffsetIn, readLiveStart, startOnKeyframe } from './keyframe-start';
+import { setLightChoice } from './light-copy';
 
 const keyframeStartOffset = (text: string) => readLiveStart(text)?.keyframeAt ?? null;
 
@@ -127,7 +128,31 @@ describe('startOnKeyframe', () => {
   const open = [part(0.2, 20, true), ...Array.from({ length: 9 }, (_, i) => part(0.2, 21 + i))];
   const live = playlist(open);
 
-  it('leaves a player that is not low-latency as it was', () => {
+  it('starts low only on a weak link and leaves the next start and manual choices alone', () => {
+    const config = Object.freeze({ lowLatencyMode: false });
+    const connection = { downlink: 1 };
+    vi.stubGlobal('navigator', { connection });
+    vi.stubGlobal('localStorage', { getItem: () => 'auto' });
+    try {
+      expect(startOnKeyframe(FakeHls, config)).toEqual({ ...config, startLevel: 0 });
+      expect(startOnKeyframe(FakeHls, { lowLatencyMode: true })).toMatchObject({ startLevel: 0 });
+      expect(startOnKeyframe(FakeHls, { startLevel: 2 })).toEqual({ startLevel: 2 });
+      for (const choice of ['source', 'light'] as const) {
+        setLightChoice(choice);
+        expect(startOnKeyframe(FakeHls, config)).toBe(config);
+      }
+      setLightChoice('auto');
+      connection.downlink = 20;
+      expect(startOnKeyframe(FakeHls, config)).toBe(config);
+      vi.stubGlobal('navigator', {});
+      expect(startOnKeyframe(FakeHls, config)).toBe(config);
+    } finally {
+      setLightChoice('auto');
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('leaves a normal connection on whole segments unchanged', () => {
     const config = { lowLatencyMode: false, liveSyncDurationCount: 10 };
     expect(startOnKeyframe(FakeHls, config)).toBe(config);
   });
