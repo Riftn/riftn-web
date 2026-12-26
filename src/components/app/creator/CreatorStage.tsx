@@ -48,7 +48,8 @@ export function CreatorHeroWall() {
       ) : (
         <video
           className="h-full w-full object-cover"
-          poster={`/creator-hero/hero-${cut}-poster.jpg`}
+          // Its own first picture: any other one is swapped for it the moment it plays.
+          poster={`/creator-hero/hero-${cut}-start.jpg`}
           autoPlay
           muted
           loop

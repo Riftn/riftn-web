@@ -229,20 +229,23 @@ function ThemedBackgrounds({ preview = false }: { preview?: boolean }) {
   // (docs-dark.css), so docs content composites above it and stays readable.
   return (
     <Suspense fallback={null}>
-      {theme === "cosmic" && !preview && <CosmicBackground />}
-      {theme === 'glass' && <GlassBackground />}
-      {theme === "hazy" && <HazyNightsBackground />}
-      {theme === "swarms" && <SwarmsBackground />}
+      {/* The page is up before its scene is, so the scene fades in behind it. Winter's sky is in index.html from the start. */}
+      <div key={theme} data-scene-in>
+        {theme === "cosmic" && !preview && <CosmicBackground />}
+        {theme === 'glass' && <GlassBackground />}
+        {theme === "hazy" && <HazyNightsBackground />}
+        {theme === "swarms" && <SwarmsBackground />}
+        {theme === "lavalamp" && <LavaLampBackground />}
+        {theme === "island" && <IslandBackground />}
+        {theme === "hacker" && <HackerBackground />}
+        {theme === "horror" && <HorrorBackground />}
+        {theme === "war" && <WarBackground />}
+        {theme === "osaka" && <OsakaBackground />}
+        {theme === "jungle" && <JungleBackground />}
+      </div>
       {theme === "winter" && !preview && <WinterSnow />}
-      {theme === "lavalamp" && <LavaLampBackground />}
-      {theme === "island" && <IslandBackground />}
-      {theme === "hacker" && <HackerBackground />}
-      {theme === "horror" && <HorrorBackground />}
-      {theme === "war" && <WarBackground />}
       {theme === "war" && !preview && <WarPreloader />}
       {theme === "war" && !preview && <WarGameLauncher />}
-      {theme === "osaka" && <OsakaBackground />}
-      {theme === "jungle" && <JungleBackground />}
       {theme === "jungle" && !preview && <JungleGameLauncher />}
     </Suspense>
   );
@@ -333,7 +336,7 @@ const WorkEditPage = React.lazy(() => import("./pages/app/WorkEditPage"));
 const WorkDisputesPage = React.lazy(() => import("./pages/app/WorkDisputesPage"));
 const WorkHistoryPage = React.lazy(() => import("./pages/app/WorkHistoryPage"));
 const BountyLegacyRedirect = React.lazy(() => import("./pages/app/BountyLegacyRedirect"));
-const CreatorEditorHost = React.lazy(() => import("./pages/CreatorEditorHost"));
+const CreatorEditorHost = lazyWithRetry(() => import("./pages/CreatorEditorHost").then(async (host) => { await host.preloadSurface(window.location.pathname); return host; }));
 const VideoRemix = React.lazy(() => import("./pages/VideoRemix"));
 // Creator Flow (node canvas) is its own chunk: React Flow and its d3 deps are
 // only worth downloading once someone opens the canvas, not with /creator.
@@ -369,6 +372,7 @@ const ALONE: Record<typeof PAGES_ALONE[number], { preload: () => Promise<unknown
   depin: DePinPage,
   connect: ConnectPage,
   feedbuilder: PromptLanding,
+  creator: CreatorEditorHost,
 };
 export const preloadPageAlone = (pathname: string) => ALONE[pathname.split('/')[1] as keyof typeof ALONE]?.preload();
 // The town hall square: a 3D place anyone can walk into, standalone because it owns the viewport.

@@ -16,7 +16,7 @@ const LOOKS = ['', 'scene-', 'immersive-'];
  * so a page weighs nothing on the others. It puts the page's shape on the
  * screen, asks for its first answers (src/boot/page-start.ts) and hands
  * index.html the list of its code (`__pageFiles`). A computer keeps its empty middle: its side panels are
- * drawn by the app.
+ * drawn by the app. A page with none beside it (`wide`) is drawn there too.
  */
 export interface PageStartFiles { hash: string; names: string[]; files: Array<{ fileName: string; source: string }> }
 
@@ -50,10 +50,11 @@ export async function pageStartFiles(root: string, filesOf: (sources: string[], 
       .map((url) => `${database.url}/${url}${url.endsWith('?') ? '' : '&'}apikey=${database.key}`);
     const row = page.row && database.url && database.key ? `${database.url}/rest/v1/${page.row}&apikey=${database.key}` : undefined;
     for (const size of ['phone', 'tablet', 'desktop']) {
-      const own = size === 'desktop' ? {} : Object.fromEntries(LOOKS.map((look) => {
-        const all = shapesOf(look + size);
-        return [look + size, Object.fromEntries([bones, `${bones}@in`].filter((key) => all[key]).map((key) => [key, all[key]]))];
-      }));
+      const sizes = size !== 'desktop' ? [size] : page.wide ? ['desktop', 'wide'] : [];
+      const own = Object.fromEntries(sizes.flatMap((at) => LOOKS.map((look) => {
+        const all = shapesOf(look + at);
+        return [look + at, Object.fromEntries([bones, `${bones}@in`].filter((key) => all[key]).map((key) => [key, all[key]]))];
+      })));
       const words = size === 'phone' && page.words ? Object.fromEntries(['', 'scene-'].map((look) => [look + size, wordsIn(shapesOf(look + size)[bones] as BonesEntry, page.words!)])) : undefined;
       sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, row, posts: page.posts, opens, words, files })})})();`]);
     }

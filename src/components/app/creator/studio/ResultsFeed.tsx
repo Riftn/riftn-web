@@ -699,7 +699,7 @@ function ResultViewer({
               <>
                 {/* The render itself was paid for and usually finished; only the
                     polling gave up. Reconnecting is free, so offer it first. */}
-                {job.ticket && (
+                {job.ticket && !job.final && (
                   <button
                     type="button"
                     onClick={() => {

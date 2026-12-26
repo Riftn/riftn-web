@@ -15,6 +15,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 import { DeHubPageLoader } from "@/components/app/DeHubLoader";
+import { RouteBones } from "@/components/app/PageBonesLoader";
 import { SEOHead } from "@/components/SEOHead";
 import { emitSurfaceSwitch } from "@/hooks/use-surface-switch";
 import { useGenerationStore } from "@/store/generationStore";
@@ -23,6 +24,14 @@ import { useAuth } from "@/contexts/AuthContext";
 
 const CreatorPage = lazyWithRetry(() => import("@/pages/app/CreatorPage"));
 const EditorPage = lazyWithRetry(() => import("@/pages/Editor"));
+
+/**
+ * The page this address opens. The route waits for it together with this host
+ * (App.tsx): waiting for the host first and the page after drew the page's
+ * shape, then a list of grey rows, then the page.
+ */
+export const preloadSurface = (pathname: string) => (pathname.startsWith("/editor") ? EditorPage : CreatorPage).preload();
+const EditorWait = () => <DeHubPageLoader fullScreen />;
 
 export default function CreatorEditorHost() {
   const { t: _copy } = _useCopy();
@@ -114,14 +123,14 @@ export default function CreatorEditorHost() {
       )}
       {mounted.creator && (
         <div style={isCreator ? undefined : { display: "none" }}>
-          <Suspense fallback={isCreator ? <DeHubPageLoader fullScreen /> : null}>
+          <Suspense fallback={isCreator ? <RouteBones pathname="/creator" fallback={EditorWait} /> : null}>
             <CreatorPage />
           </Suspense>
         </div>
       )}
       {mounted.editor && (
         <div style={isEditor ? undefined : { display: "none" }}>
-          <Suspense fallback={isEditor ? <DeHubPageLoader fullScreen /> : null}>
+          <Suspense fallback={isEditor ? <EditorWait /> : null}>
             <EditorPage />
           </Suspense>
         </div>

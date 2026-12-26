@@ -30,6 +30,8 @@ interface Page {
   code: string;
   /** Its name in src/data/page-bones, when that isn't its address. */
   bones?: string;
+  /** Nothing of the app stands beside it, so its shape is drawn on computers too. */
+  wide?: true;
   /**
    * The first answers a visitor's page asks for, exactly as it asks (a
    * different spelling is only fetched twice). Under https://api.dehub.io/api/,
@@ -112,6 +114,7 @@ export const PAGE_CODE: Record<string, Page> = {
   compare: { code: 'pages/app/ComparePage.tsx' },
   connect: { code: 'pages/ConnectPage.tsx' },
   converter: { code: 'pages/YoutubeImportPage.tsx' },
+  creator: { code: 'pages/app/CreatorPage.tsx', wide: true },
   dao: { code: 'pages/app/DaoPage.tsx' },
   debates: {
     code: 'pages/app/DebatesPage.tsx',

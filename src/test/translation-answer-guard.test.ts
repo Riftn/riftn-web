@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answersInsteadOfTranslating } from '../../supabase/functions/translate-text/quality';
+import { answersInsteadOfTranslating, losesTurkishNever } from '../../supabase/functions/translate-text/quality';
 
 const REQUEST = 'Additionally, translations into other languages must be accurate and preserve the original meaning. For example, the phrase "kahbe rüzgârı" was incorrectly translated as "Mecca wind".';
 
@@ -24,5 +24,22 @@ describe('answersInsteadOfTranslating', () => {
 
   it('lets short Chinese text grow into English', () => {
     expect(answersInsteadOfTranslating('浏览时为什么老是重复内容呢朋友们大家好', 'Why does browsing always show repeated content? Hello friends and everyone, here we go')).toBe(false);
+  });
+});
+
+describe('losesTurkishNever', () => {
+  it.each(['Asla pes et!', 'Bugün güzeldi. Asla pes et! 💪', 'HİÇBİR ZAMAN VAZGEÇ'])('rejects "%s"', (output) => {
+    expect(losesTurkishNever(output, 'tr')).toBe(true);
+  });
+
+  it.each([
+    'Asla pes etme!', 'Asla vazgeçmeyin.', 'Bunu asla unutmam', 'Hiçbir zaman geç değil', 'Asla olmaz',
+    'Asla!', 'Asla, ama asla!', 'Hiç asla dedin mi?', 'Pes et!',
+  ])('accepts "%s"', (output) => {
+    expect(losesTurkishNever(output, 'tr')).toBe(false);
+  });
+
+  it('only reads Turkish', () => {
+    expect(losesTurkishNever('Asla pes et!', 'az')).toBe(false);
   });
 });

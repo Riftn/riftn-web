@@ -1,8 +1,9 @@
-import { memo } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Box, FileText } from 'lucide-react';
 import Music2 from '@/components/ui/cut-icons/music';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useLateArrival } from '@/hooks/use-late-arrival';
+import { writeShape } from '@/lib/remembered-shape';
 import { useGenerationStore, type GenerationJob } from '@/store/generationStore';
 
 /**
@@ -11,7 +12,7 @@ import { useGenerationStore, type GenerationJob } from '@/store/generationStore'
  * view without scrolling past the showcases to the full library.
  *
  * Reads the same store as the library, so it updates live: a new job lands at
- * the front as a skeleton and fills in when it finishes. Tapping a tile opens
+ * the front as a waiting tile and fills in when it finishes. Tapping a tile opens
  * the library's viewer (it lives in ResultsFeed, further down the page).
  */
 
@@ -32,10 +33,19 @@ export const RecentGenerationsStrip = memo(function RecentGenerationsStrip() {
   const focus = useGenerationStore((s) => s.focus);
   const visible = jobs.filter((job) => !job.hidden).slice(0, MAX_TILES);
 
-  if (visible.length === 0) return null;
+  const row = useRef<HTMLElement>(null);
+  const shown = visible.length > 0;
+  // Work made on another device lands after the page is up.
+  useLateArrival(row, shown);
+  // The page's loading shape leaves this much room next time (page-bones-look.ts).
+  useLayoutEffect(() => {
+    writeShape('creatorRow', row.current ? row.current.offsetHeight + parseFloat(getComputedStyle(row.current).marginTop) : 0);
+  }, [shown]);
+
+  if (!shown) return null;
 
   return (
-    <section aria-label={t('creator.yourGenerations')} className="mt-3">
+    <section ref={row} aria-label={t('creator.yourGenerations')} className="mt-3">
       <ul className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-4 sm:px-4 [&::-webkit-scrollbar]:hidden">
         {visible.map((job) => (
           <li key={job.id} className="shrink-0">
@@ -47,6 +57,14 @@ export const RecentGenerationsStrip = memo(function RecentGenerationsStrip() {
   );
 });
 
+/** Fades in once it is there; one the browser already has is there from the start. */
+function TilePicture({ src, alt }: { src: string; alt: string }) {
+  const picture = useRef<HTMLImageElement>(null);
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => { if (picture.current?.complete && picture.current.naturalWidth) setReady(true); }, []);
+  return <img ref={picture} src={src} alt={alt} loading="lazy" onLoad={() => setReady(true)} data-cr-picture={ready ? 'ready' : ''} className="h-full w-full object-cover" />;
+}
+
 const StripTile = memo(function StripTile({ job, onOpen }: { job: GenerationJob; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
   const style = { aspectRatio: tileAspect(job.aspect) };
@@ -55,7 +73,8 @@ const StripTile = memo(function StripTile({ job, onOpen }: { job: GenerationJob;
   if (job.status === 'running') {
     return (
       <div style={style} className={tile} aria-busy="true" title={job.prompt}>
-        <Skeleton className="absolute inset-0 rounded-none" />
+        {/* Not the page's own skeleton: a picture being made is no reason to keep the page back. */}
+        <span aria-hidden data-cr-making className="absolute inset-0" />
         <span className="absolute inset-x-0 bottom-0 truncate px-2 pb-1.5 text-[10px] font-medium text-white/70">
           {job.stage || t('creator.working')}
         </span>
@@ -81,7 +100,7 @@ const StripTile = memo(function StripTile({ job, onOpen }: { job: GenerationJob;
           </span>
         </span>
       ) : job.kind === 'image' && job.url ? (
-        <img src={job.url} alt={job.prompt || t('creator.generatedImageAlt')} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        <TilePicture src={job.url} alt={job.prompt || t('creator.generatedImageAlt')} />
       ) : job.kind === 'video' && job.url ? (
         <video
           src={job.url}
@@ -98,7 +117,7 @@ const StripTile = memo(function StripTile({ job, onOpen }: { job: GenerationJob;
           className="h-full w-full object-cover"
         />
       ) : job.kind === 'model3d' && job.posterUrl ? (
-        <img src={job.posterUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        <TilePicture src={job.posterUrl} alt="" />
       ) : (
         <span className="flex h-full w-full items-center justify-center">
           {job.kind === 'audio' ? (

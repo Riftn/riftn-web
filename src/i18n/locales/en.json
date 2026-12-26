@@ -8775,6 +8775,13 @@
     "freeClaim": "Free claim"
   },
   "creator": {
+    "refusedUnreadable": "The model could not read this picture. Try a JPG or PNG",
+    "refusedTooSmall": "This picture is too small for the model. Try a bigger one",
+    "refusedTooLarge": "This picture is too big for the model. Try a smaller one",
+    "refusedNotAllowed": "The model's safety rules blocked this one. Try other words or another picture",
+    "refusedOther": "The model could not make this one. Try again, or pick another model",
+    "failedTokensBack": "{{why}}. Your tokens are back.",
+    "renderFailedTokensBack": "The render failed. Your tokens are back.",
     "startFromLook": "Start from a look",
     "useThisLook": "Use this look",
     "trendingLooks": "Trending",

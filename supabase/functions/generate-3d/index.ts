@@ -17,7 +17,7 @@ import { corsHeaders, rateLimitByIp } from '../_shared/auth.ts';
 import { recordGeneration, settleGeneration } from '../_shared/generation-jobs.ts';
 import { authorizeGenerationPoll } from '../_shared/generation-poll-auth.ts';
 import { chargeForJob } from '../_shared/ai-payment-guard.ts';
-import { falQueueUrls } from '../_shared/fal-queue.ts';
+import { falQueueUrls, readFalQueue } from '../_shared/fal-queue.ts';
 
 type Mode = 'text-to-3d' | 'image-to-3d';
 
@@ -85,6 +85,9 @@ interface Generate3dResponse {
   responseUrl?: string;
   status: 'starting' | 'processing' | 'succeeded' | 'failed';
   error?: string;
+  /** Why it was refused: the site's own word for it, and fal's, kept with the job. */
+  reason?: string;
+  providerError?: { type: string; message: string };
 }
 
 // ─── fal.ai queue helpers (same shape as generate-video) ───
@@ -104,49 +107,6 @@ async function falSubmit(
     throw new Error(`fal.ai submit error (${res.status}): ${text}`);
   }
   return res.json();
-}
-
-async function falStatus(
-  falKey: string,
-  statusUrl: string,
-): Promise<{ status: string }> {
-  const res = await fetch(statusUrl, {
-    headers: { Authorization: `Key ${falKey}` },
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`fal.ai status error (${res.status}): ${text}`);
-  }
-  return res.json();
-}
-
-async function falResult(
-  falKey: string,
-  responseUrl: string,
-): Promise<Record<string, unknown>> {
-  const res = await fetch(responseUrl, {
-    headers: { Authorization: `Key ${falKey}` },
-  });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`fal.ai result error (${res.status}): ${text}`);
-  }
-  return res.json();
-}
-
-function mapFalStatus(s: string): Generate3dResponse['status'] {
-  switch (s) {
-    case 'COMPLETED':
-      return 'succeeded';
-    case 'FAILED':
-      return 'failed';
-    case 'IN_QUEUE':
-      return 'starting';
-    case 'IN_PROGRESS':
-      return 'processing';
-    default:
-      return 'processing';
-  }
 }
 
 /**
@@ -386,25 +346,15 @@ async function handleStatusCheck(
   if (!falAppId) throw new Error('falAppId is required to check a 3D render');
 
   const urls = falQueueUrls(falAppId, requestId, stored);
-  const statusData = await falStatus(FAL_KEY, urls.statusUrl);
-  const mapped = mapFalStatus(statusData.status);
-
-  let modelUrl: string | undefined;
-  let previewImageUrl: string | undefined;
-  if (mapped === 'succeeded') {
-    const result = await falResult(FAL_KEY, urls.responseUrl);
-    modelUrl = extractMeshUrl(result);
-    previewImageUrl = extractPreviewUrl(result);
-  }
+  const reading = await readFalQueue(FAL_KEY, urls);
 
   const response: Generate3dResponse = {
-    status: mapped,
-    modelUrl,
-    previewImageUrl,
+    status: reading.status,
     predictionId: requestId,
     provider: 'fal',
     falAppId,
-    ...(mapped === 'failed' && { error: '3D generation failed on fal.ai' }),
+    ...(reading.status === 'succeeded' && { modelUrl: extractMeshUrl(reading.result), previewImageUrl: extractPreviewUrl(reading.result) }),
+    ...(reading.status === 'failed' && { error: reading.error, reason: reading.reason, providerError: reading.providerError }),
   };
 
   return new Response(JSON.stringify(response), {

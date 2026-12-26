@@ -8780,6 +8780,13 @@
     "freeClaim": "Demande gratuite"
   },
   "creator": {
+    "refusedUnreadable": "Le modèle n'a pas pu lire cette image. Essayez un JPG ou un PNG",
+    "refusedTooSmall": "Cette image est trop petite pour le modèle. Essayez-en une plus grande",
+    "refusedTooLarge": "Cette image est trop grande pour le modèle. Essayez-en une plus petite",
+    "refusedNotAllowed": "Les règles de sécurité du modèle ont bloqué cette demande. Essayez d'autres mots ou une autre image",
+    "refusedOther": "Le modèle n'a pas pu créer ce résultat. Réessayez ou choisissez un autre modèle",
+    "failedTokensBack": "{{why}}. Vos tokens vous ont été rendus.",
+    "renderFailedTokensBack": "Le rendu a échoué. Vos tokens vous ont été rendus.",
     "startFromLook": "Partir d'un style",
     "useThisLook": "Utiliser ce style",
     "trendingLooks": "Tendances",

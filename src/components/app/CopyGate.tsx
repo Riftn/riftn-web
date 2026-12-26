@@ -175,7 +175,8 @@ export function CopyGate({ skeleton: Skeleton, children, skeletonShown }: {
       </div>
       {covered && (
         <div data-skeleton-reveal={phase === 'reveal' ? 'out' : undefined}
-          style={{ position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'none' }}>
+          // Level with a page that lifts itself over the scenery (z 1), or its ground hid the shape before a word was there.
+          style={{ position: 'absolute', zIndex: 1, top: 0, left: 0, right: 0, pointerEvents: 'none' }}>
           <SkeletonAppear since={since.current}><Skeleton /></SkeletonAppear>
         </div>
       )}

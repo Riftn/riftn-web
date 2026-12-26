@@ -9,7 +9,7 @@ import { getPeriodCutoff } from '@/lib/topic-period';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
 import { holdPagePosts, holdPageRow, ownAnswer, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
 import type { RowFill } from './page-row';
-import { entryFor, lookFor, wordStyle, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
+import { currentSize, entryFor, lookFor, wordStyle, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
 
 export interface PageStart {
   /** The page's name in src/data/page-bones. */
@@ -69,16 +69,16 @@ function draw({ bones, size, shapes, opens, words: headings }: PageStart, signed
   // A link to one chat opens on that chat, not on the list.
   if (bones === 'messages' && location.search) return;
   const { theme } = document.documentElement.dataset;
-  const look = lookFor(size, theme);
+  const look = lookFor(size === 'desktop' ? currentSize() : size, theme);
   const entry = entryFor(shapes[look] ?? {}, bones, signedIn);
   if (!entry) return;
   const words = (readsWords(theme) && entry === shapes[look]?.[bones] && headings?.[look]) || {};
-  const [, height, pill, raw] = entry;
+  const [width, height, pill, raw] = entry;
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
   layer.style.cssText = 'position:absolute;inset:0 0 auto;height:100dvh;overflow:hidden';
   // The empty top bar is PhonePillSkeleton's (PageSkeletons). It has nothing to stick to yet.
-  layer.innerHTML = `<div class="page-bones"${bones === 'messages' ? ' data-inbox-skeleton' : ''} style="height:${height}px">${pill
+  layer.innerHTML = `<div class="page-bones"${bones === 'messages' ? ' data-inbox-skeleton' : ''} style="height:${height}px${width >= 1200 ? `;max-width:${width}px` : ''}">${pill
     ? '<div data-feed-nav-outer data-kit-pill-outer data-pill-skeleton class="relative z-50 px-2 pt-1 pb-2 sm:px-3"><div data-feed-nav data-kit-pill class="relative z-10 flex flex-col rounded-xl bg-zinc-900" style="overflow-x:clip;overflow-clip-margin:8px"><span data-nav-glass-backdrop></span><div class="relative z-20 flex min-h-9 items-center"></div></div></div>'
     : ''}${raw.split(';').map((bone, i) => {
     if (words[i]) return `<b style="${wordStyle(words[i])}">${words[i][0]}</b>`;
