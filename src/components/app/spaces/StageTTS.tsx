@@ -22,6 +22,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCustomVoices } from '@/hooks/use-custom-voices';
 import { getBadgeName } from '@/lib/staking-badges';
 import { VoiceTrainingDrawer } from '@/components/app/shared/VoiceTrainingDrawer';
+import { VoiceKeyForm } from '@/components/app/assistant/VoiceKeyForm';
 
 interface VoiceOption {
   voice_id: string;
@@ -46,7 +47,6 @@ export function StageTTS() {
   const [customElevenLabsKey, setCustomElevenLabsKey] = useState(() => {
     try { return localStorage.getItem('dehub-custom-elevenlabs-key') || ''; } catch { return ''; }
   });
-  const [apiKeyInput, setApiKeyInput] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -230,8 +230,7 @@ export function StageTTS() {
       if (customElevenLabsKey) {
         setVoiceTrainingOpen(true);
       } else {
-        setApiKeyInput('');
-        setShowApiKeyPrompt(true);
+        setShowApiKeyPrompt((shown) => !shown);
       }
       return;
     }
@@ -351,12 +350,23 @@ export function StageTTS() {
 
         {/* Train Custom Voice */}
         <button
+          type="button"
+          aria-expanded={showApiKeyPrompt}
           onClick={handleTrainVoice}
           className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-white/70 hover:text-white transition-all"
         >
           <Mic className="w-3.5 h-3.5" />
           {t('stages.trainCustomVoice')}
         </button>
+        {showApiKeyPrompt && (
+          <VoiceKeyForm
+            onSaved={(key) => {
+              setCustomElevenLabsKey(key);
+              setShowApiKeyPrompt(false);
+              setVoiceTrainingOpen(true);
+            }}
+          />
+        )}
 
         {/* Text input + speech-to-text + send */}
         <div className="flex gap-2">
@@ -410,59 +420,6 @@ export function StageTTS() {
         customApiKey={isWhale ? undefined : customElevenLabsKey || undefined}
       />
 
-      {/* API Key Prompt for non-whale users */}
-      {showApiKeyPrompt && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          <div className="w-[90%] max-w-md rounded-2xl bg-black/95 border border-white/10 p-6 space-y-4">
-            <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-white">{t('stages.voiceCloningAccess')}</h3>
-              <p className="text-sm text-white/60">{t('stages.voiceCloningFree')}</p>
-              <p className="text-sm text-white/60">
-                {t('stages.voiceCloningByo')}{' '}
-                <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer" className="text-amber-400 underline hover:text-amber-300">{_copy("copy.e2d214894af7", { defaultValue: "elevenlabs.io" })}</a>
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs text-white/50">{t('stages.elevenLabsApiKey')}</label>
-              <Input
-                value={apiKeyInput}
-                onChange={(e) => setApiKeyInput(e.target.value)}
-                placeholder={_copy("copy.0d026bd69022", { defaultValue: "xi_..." })}
-                type="password"
-                className="bg-white/10 border-white/10 text-white placeholder:text-white/30 font-mono text-sm"
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setShowApiKeyPrompt(false)}
-                variant="outline"
-                className="flex-1 bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
-              >
-                {t('stages.cancel')}
-              </Button>
-              <Button
-                onClick={() => {
-                  if (!apiKeyInput.trim()) {
-                    toast.error(t('stages.enterApiKey'));
-                    return;
-                  }
-                  setCustomElevenLabsKey(apiKeyInput.trim());
-                  localStorage.setItem('dehub-custom-elevenlabs-key', apiKeyInput.trim());
-                  setShowApiKeyPrompt(false);
-                  setVoiceTrainingOpen(true);
-                }}
-                className="flex-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30"
-              >
-                {t('stages.continue')}
-              </Button>
-            </div>
-
-            <p className="text-[10px] text-white/25 text-center">{t('stages.keyStoredLocally')}</p>
-          </div>
-        </div>
-      )}
     </>
   );
 }

@@ -116,6 +116,7 @@ const PostProcessingDock = React.lazy(() => import('@/components/app/PostProcess
 const LiveMiniPlayer = React.lazy(() => import('@/components/app/live/LiveMiniPlayer'));
 import { useLiveMini } from '@/lib/live-mini';
 import { StageMiniPlayer } from '@/components/app/spaces/StageMiniPlayer';
+import { StoriesHost } from '@/components/app/stories/lazy-viewer';
 import { StageRecordingMiniPlayer } from '@/components/app/stages/StageRecordingMiniPlayer';
 import { useAudioPostPoppedOut } from '@/lib/audio-post-popout';
 import { loadPostPage } from '@/lib/preload-post-page';
@@ -184,7 +185,6 @@ const OnlinePresenceHost = React.lazy(() => import('@/components/app/OnlinePrese
 // and mounted only from the first swipe on: the viewer and its five feed
 // queries are nothing to anyone who never makes the gesture.
 const BrainrotFeedHost = React.lazy(() => import('@/components/app/BrainrotFeedHost'));
-const StoriesHost = React.lazy(() => import('@/components/app/stories/StoriesHost'));
 // Only while a team member is helping run someone's account (lib/team-session.ts).
 // Only after a refresh in the middle of a live.
 const LiveResumeHost = React.lazy(() => import('@/components/app/live/LiveResumeHost'));

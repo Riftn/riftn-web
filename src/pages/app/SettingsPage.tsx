@@ -74,6 +74,7 @@ import { BadgeMuseumSetting } from '@/components/app/settings/BadgeMuseumSetting
 import { ProfileSongSetting } from '@/components/app/settings/ProfileSongSetting';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
@@ -1982,7 +1983,7 @@ function PrivacySettings() {
   const { user } = useAuthContext();
   const [followRequestsOpen, setFollowRequestsOpen] = useState(false);
   const [goPublicModalOpen, setGoPublicModalOpen] = useState(false);
-  const [goPublicBusy, setGoPublicBusy] = useState(false);
+  const [goPublicBusy, setGoPublicBusy] = useState<'accept' | 'decline' | null>(null);
   const [pendingRequestCount, setPendingRequestCount] = useState(0);
   const {
     isNewMember,
@@ -2019,7 +2020,7 @@ function PrivacySettings() {
   }, [isPrivate, updateSettings]);
 
   const handleAcceptAllAndGoPublic = useCallback(async () => {
-    setGoPublicBusy(true);
+    setGoPublicBusy('accept');
     try {
       const { acceptAllFollowRequests } = await import('@/lib/api/dehub/social');
       await acceptAllFollowRequests();
@@ -2029,12 +2030,12 @@ function PrivacySettings() {
     } catch {
       toast.error(_copy("copy.6064f2a6586f", { defaultValue: "Failed to accept requests" }));
     } finally {
-      setGoPublicBusy(false);
+      setGoPublicBusy(null);
     }
   }, [updateSettings, _copy]);
 
   const handleDeclineAllAndGoPublic = useCallback(async () => {
-    setGoPublicBusy(true);
+    setGoPublicBusy('decline');
     try {
       const { rejectAllFollowRequests } = await import('@/lib/api/dehub/social');
       await rejectAllFollowRequests();
@@ -2044,7 +2045,7 @@ function PrivacySettings() {
     } catch {
       toast.error(_copy("copy.05a9b84aa310", { defaultValue: "Failed to decline requests" }));
     } finally {
-      setGoPublicBusy(false);
+      setGoPublicBusy(null);
     }
   }, [updateSettings, _copy]);
   
@@ -2394,40 +2395,29 @@ function PrivacySettings() {
         <GeoBlockingSelector />
       </div>
 
-      {/* Go Public Security Gate Modal — monochrome glass like every other
-          dialog; the blue/red pair it shipped with is not in the palette. */}
-      {goPublicModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="go-public-title" className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 bg-zinc-950/90 p-6 shadow-[0_8px_32px_rgba(0,0,0,0.3)] backdrop-blur-xl">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-white/10 bg-white/10">
-              <Users className="size-7 text-white" />
-            </div>
-            <h3 id="go-public-title" className="text-white font-bold text-lg text-center">{_copy("copy.e186aeeede46", { defaultValue: "Switch to public?" })}</h3>
-            <p className="text-zinc-300 text-sm text-center">{_copy("copy.1bd68dc16f30", { defaultValue: "You have " })}<span className="text-white font-semibold">{formatCount(pendingRequestCount)}</span>{_copy("copy.8342c8fd8b8e", { defaultValue: " pending follow " })}{pendingRequestCount === 1 ? _copy("copy.1f58b9145b24", { defaultValue: "request" }) : _copy("copy.ec72420df5df", { defaultValue: "requests" })}{_copy("copy.942059c59c39", { defaultValue: ". What would you like to do before going public?" })}</p>
-            <div className="space-y-2 pt-1">
-              <Button
-                type="button"
-                onClick={handleAcceptAllAndGoPublic}
-                loading={goPublicBusy}
-                className="h-11 w-full font-semibold"
-              >{_copy("copy.49a212b67b4d", { defaultValue: "Accept all & go public" })}</Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleDeclineAllAndGoPublic}
-                loading={goPublicBusy}
-                className={cn(SETTINGS_CONTROL_CLASS, 'h-11 w-full font-semibold')}
-              >{_copy("copy.4be2a1270a46", { defaultValue: "Decline all & go public" })}</Button>
-              <button
-                type="button"
-                onClick={() => setGoPublicModalOpen(false)}
-                disabled={goPublicBusy}
-                className="w-full py-3 rounded-xl text-zinc-400 hover:text-white text-sm transition-colors"
-              >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</button>
-            </div>
+      <Dialog open={goPublicModalOpen} onOpenChange={(open) => { if (!open && !goPublicBusy) setGoPublicModalOpen(false); }}>
+        <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-sm sm:pb-4">
+          <DialogTitle className="mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{_copy("copy.e186aeeede46", { defaultValue: "Switch to public?" })}</DialogTitle>
+          <p className="mt-2 text-sm leading-relaxed text-zinc-300">{_copy("copy.1bd68dc16f30", { defaultValue: "You have " })}<span className="text-white font-semibold">{formatCount(pendingRequestCount)}</span>{_copy("copy.8342c8fd8b8e", { defaultValue: " pending follow " })}{pendingRequestCount === 1 ? _copy("copy.1f58b9145b24", { defaultValue: "request" }) : _copy("copy.ec72420df5df", { defaultValue: "requests" })}{_copy("copy.942059c59c39", { defaultValue: ". What would you like to do before going public?" })}</p>
+          <div className="mt-4 space-y-2">
+            <Button
+              type="button"
+              onClick={handleAcceptAllAndGoPublic}
+              loading={goPublicBusy === 'accept'}
+              disabled={!!goPublicBusy}
+              className="h-11 w-full font-semibold"
+            >{_copy("copy.49a212b67b4d", { defaultValue: "Accept all & go public" })}</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleDeclineAllAndGoPublic}
+              loading={goPublicBusy === 'decline'}
+              disabled={!!goPublicBusy}
+              className={cn(SETTINGS_CONTROL_CLASS, 'h-11 w-full font-semibold')}
+            >{_copy("copy.4be2a1270a46", { defaultValue: "Decline all & go public" })}</Button>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

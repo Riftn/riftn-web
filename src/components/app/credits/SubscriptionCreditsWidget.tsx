@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Plus from "@/components/ui/cut-icons/add";
 
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useSubscriptionCredits } from '@/hooks/use-subscription-credits';
 import dehubCoin from '@/assets/dehub-coin.png';
@@ -110,47 +111,37 @@ export function SubscriptionCreditsPill() {
 
   return (
     <div className="relative mr-3">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-label={t('credits.canSpend', { defaultValue: 'Can spend {{usd}}', usd: usdFormat(usable.usd ?? usage.left) })}
-        className="flex h-7 items-center gap-1.5 rounded-lg bg-white/10 border border-white/10 px-2.5"
-      >
-        {/* One line: what the wallet can spend here, in dollars — Studio
-            balance, DHB and every coin a job can be paid with. A coin next to
-            a bare "≈ $" read as a token price (Requests eec48ee4), so it says
-            what it is instead. */}
-        <span className="text-xs font-semibold leading-none text-white tabular-nums">
-          {t('credits.canSpend', { defaultValue: 'Can spend {{usd}}', usd: usdFormat(usable.usd ?? usage.left) })}
-        </span>
-      </button>
-      {open && (
-        <>
-          <button
-            type="button"
-            aria-label={t('credits.close')}
-            className="fixed inset-0 z-[70] cursor-default"
-            onClick={() => setOpen(false)}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          type="button"
+          aria-label={t('credits.canSpend', { defaultValue: 'Can spend {{usd}}', usd: usdFormat(usable.usd ?? usage.left) })}
+          className="flex h-7 items-center gap-1.5 rounded-lg bg-white/10 border border-white/10 px-2.5"
+        >
+          {/* One line: what the wallet can spend here, in dollars — Studio
+              balance, DHB and every coin a job can be paid with. A coin next to
+              a bare "≈ $" read as a token price (Requests eec48ee4), so it says
+              what it is instead. */}
+          <span className="text-xs font-semibold leading-none text-white tabular-nums">
+            {t('credits.canSpend', { defaultValue: 'Can spend {{usd}}', usd: usdFormat(usable.usd ?? usage.left) })}
+          </span>
+        </PopoverTrigger>
+        <PopoverContent align="end" sideOffset={8} collisionPadding={12} className="w-64 p-3">
+          <p className="mb-3 text-[11px] leading-snug text-zinc-400">
+            {t('credits.canSpendHint', { defaultValue: 'What you can spend in Creator: your Studio balance plus tokens, USDT and USDC in your wallet.' })}
+          </p>
+          <UsageCard
+            usage={usage}
+            onOpenWallet={() => {
+              setOpen(false);
+              navigate('/app/wallet');
+            }}
+            onTopUp={() => {
+              setOpen(false);
+              setTopUpOpen(true);
+            }}
           />
-          <div data-glass-menu className="absolute right-0 top-full mt-2 z-[71] w-64 rounded-2xl bg-zinc-950/95 backdrop-blur-md border border-white/10 p-3 shadow-2xl">
-            <p className="mb-3 text-[11px] leading-snug text-zinc-400">
-              {t('credits.canSpendHint', { defaultValue: 'What you can spend in Creator: your Studio balance plus tokens, USDT and USDC in your wallet.' })}
-            </p>
-            <UsageCard
-              usage={usage}
-              onOpenWallet={() => {
-                setOpen(false);
-                navigate('/app/wallet');
-              }}
-              onTopUp={() => {
-                setOpen(false);
-                setTopUpOpen(true);
-              }}
-            />
-          </div>
-        </>
-      )}
+        </PopoverContent>
+      </Popover>
       <TopUp open={topUpOpen} onOpenChange={setTopUpOpen} />
     </div>
   );

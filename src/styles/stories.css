@@ -1620,8 +1620,10 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
 /* Still loading: whose it is, with the row's ring going round. A picture that
    is there at once never flashes it. */
 [data-sv-loading] { position: absolute; left: calc(50% - 40px); top: calc(50% - 40px); z-index: 1; width: 80px; height: 80px; pointer-events: none; animation: sv-loading-in 200ms ease-out 120ms both; }
-[data-sv-loading] img { position: absolute; inset: 7px; width: 66px; height: 66px; border-radius: 50%; object-fit: cover; }
-[data-sv-loading]::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgb(255 255 255 / 0.12) 90deg, #fff 355deg, transparent); mask: radial-gradient(closest-side, #0000 calc(100% - 3.5px), #000 calc(100% - 3px)); animation: st-wait 1.2s linear infinite; }
+[data-sv-loading][data-now] { animation: none; }
+/* Cut round, not rounded: a theme without corners made both of them square. */
+[data-sv-loading] img { position: absolute; inset: 7px; width: 66px; height: 66px; clip-path: circle(); object-fit: cover; }
+[data-sv-loading]::before { content: ''; position: absolute; inset: 0; background: conic-gradient(rgb(255 255 255 / 0.12) 90deg, #fff 355deg, transparent); mask: radial-gradient(closest-side, #0000 calc(100% - 3.5px), #000 calc(100% - 3px) 100%, #0000); animation: st-wait 1.2s linear infinite; }
 @keyframes sv-loading-in { from { opacity: 0; } }
 /* A picture shown whole fades into that blur instead of ending in a line. */
 [data-sv-around] ~ :is([data-sv-media], [data-sm-card][data-fill]) { mask-image: linear-gradient(transparent var(--sv-edge), #000 calc(var(--sv-edge) + 40px), #000 calc(100% - var(--sv-edge) - 40px), transparent calc(100% - var(--sv-edge))); }
@@ -1867,7 +1869,7 @@ html:is([data-theme='hazy'], [data-theme='osaka'], [data-theme='jungle'], [data-
 
 /* --m is the width a scene is measured in: 1 across a phone, and never more than the window is tall. */
 [data-year-page] { --activity-dark: #fff; --m: min(100cqw, 62cqh); container-type: size; background: #000 !important; color: #fff; }
-[data-sv-page][data-year-on], [data-sv-page][data-year-on] :is(b, strong, span, small, p, button) { font-family: 'JetBrains Mono', Manrope, ui-monospace, monospace; }
+[data-sv-page][data-year-on], [data-sv-page][data-year-on] :is(b, strong, span, small, p, i, button) { font-family: 'JetBrains Mono', Manrope, ui-monospace, monospace; }
 [data-sv-page][data-year-on] :is([data-year-big], [data-year-digits], [data-year-wishes], [data-year-big] span, [data-year-digits] span, [data-year-wishes] span) { font-family: Manrope, system-ui, sans-serif; }
 [data-sv-page][data-year-on] [data-sv-media-frame] [data-sv-shade] { display: none; }
 [data-year-scene], [data-year-scene] canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1897,7 +1899,7 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page][data
 [data-year-said], [data-year-shown] { display: contents; }
 [data-year-words] { display: flex; flex-direction: column; align-items: flex-start; width: 100%; animation: year-rise 520ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
 [data-year-noise] { font-style: normal; color: var(--year, #fff); }
-[data-year-later] { font-style: normal; opacity: 0; }
+[data-year-later] { font-style: normal; visibility: hidden; }
 [data-year-seat], [data-year-ring] { display: none; }
 [data-year-words] > b { text-wrap: balance; font-size: 25px; line-height: 31px; font-weight: 700; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 [data-year-words] > span { text-wrap: pretty; margin-top: 6px; font-size: 15px; line-height: 21px; color: rgb(255 255 255 / 0.9); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -2127,7 +2129,8 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-page][data
   [data-year-tiles], [data-year-rows]:not([data-plain]), [data-year-steps], [data-year-invite] { display: none; }
 }
 
-@keyframes year-rise { from { opacity: 0; translate: 0 18px; } }
+/* From .01: words first drawn at 0 never count as shown, so the page seemed ready only when the last letter was worked out. */
+@keyframes year-rise { from { opacity: 0.01; translate: 0 18px; } }
 @keyframes year-pop { from { opacity: 0; scale: 0.9; } }
 @keyframes year-widen { from { width: 64px; } }
 @keyframes year-meet { from { translate: var(--from) 0; } }

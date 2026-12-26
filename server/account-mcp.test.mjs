@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { redirectAllowed, validRedirect } from './account-mcp-auth.js';
+import { isClientDocument, redirectAllowed, validRedirect } from './account-mcp-auth.js';
 import { accountTools, callAccountTool, handleAccountMcp, pkce, RESOURCE, ORIGIN, SCOPES } from './account-mcp.js';
 import { A, B, approve, connect, exchange, fixture, jobId, pending, req, rpc } from './account-mcp-fixture.mjs';
 import './account-mcp-areas.test.mjs';
@@ -68,8 +68,9 @@ test('bookmark changes use the authenticated folder routes and retry creation on
     ['DELETE', '/api/bookmark-folders/folder-1/items/42', undefined, 'Bearer one'],
     ['DELETE', '/api/bookmark-folders/folder-1', undefined, 'Bearer one'],
     ['GET', `/api/users/${A}/playlists/folder-1`, undefined, null],
+    ['POST', '/api/account_info/batch', { addresses: [A] }, null],
   ]);
-  assert.equal(seen.at(-1).url.searchParams.get('cursor'), 'a+b');
+  assert.equal(seen.at(-2).url.searchParams.get('cursor'), 'a+b');
 });
 test('custom profile fields can only be set by a connected account with profile access', async () => {
   const f = fixture((url, init) => {
@@ -510,7 +511,7 @@ test('acting as an agent needs the agents permission and a server-issued session
   assert.equal(agents.result.structuredContent.agents[0].username, 'helper');
   const followed = await (await rpc(f, 'dehub_follow', { target_wallet: B, action: 'follow', as_agent: '@helper' }, full.access_token)).json();
   assert.equal(followed.result.structuredContent.auth, 'Bearer agent');
-  assert.equal(followed.result.structuredContent.acting_as.address, C);
+  assert.deepEqual(followed.result.structuredContent.acting_as, { username: 'helper' });
   assert.deepEqual(sessions, ['Bearer one']);
   const stranger = await (await rpc(f, 'dehub_follow', { target_wallet: B, action: 'follow', as_agent: 'stranger' }, full.access_token)).json();
   assert.equal(stranger.result.isError, true);
@@ -675,4 +676,98 @@ test('ads can be read, paused and resumed, but not resumed without money', async
   const dry = adsFixture({ balance: 0 }), other = await connect(dry.f, claude);
   dry.state.status = 'paused';
   assert.match((await dry.call('dehub_set_ad_status', { ad_id: jobId, action: 'resume' }, other)).structuredContent.error, /Add 69,000 Tokens/);
+});
+test('public answers name people, never their wallets, and still work when names cannot be read', async () => {
+  let down = false;
+  const lookups = [], upstream = async (url, init) => {
+    if (url.endsWith('/account_info/batch')) {
+      lookups.push(JSON.parse(init.body).addresses);
+      return down ? new Response('busy', { status: 503 }) : Response.json({ result: [{ address: A, username: 'ana', displayName: 'Ana' }, { address: B, displayName: 'Bo' }] });
+    }
+    const { name } = JSON.parse(init.body).params;
+    const structuredContent = name === 'dehub_profile'
+      ? { profile: { wallet: A, username: 'ana', avatar: `avatars/${A}.jpg`, banner: null, dhb_balance: 50 } }
+      : { posts: [{ token_id: 1, author: { wallet: A, display_name: 'Ana' } }, { token_id: 2, author: { wallet: A } }, { token_id: 3, author: { wallet: B, display_name: 'Bo' } }] };
+    return Response.json({ jsonrpc: '2.0', id: 1, result: { content: [], structuredContent } });
+  };
+  const read = async (name, args) => (await callAccountTool(name, args, { fetch: upstream, scopes: [], token: '' })).structuredContent;
+  const { posts } = await read('dehub_feed', {});
+  assert.deepEqual(posts.map(p => p.author), [{ display_name: 'Ana', username: 'ana' }, { username: 'ana', display_name: 'Ana' }, { wallet: B, display_name: 'Bo' }]);
+  assert.deepEqual(lookups, [[A, B]]);
+  const { profile } = await read('dehub_profile', { user: 'ana' });
+  assert.equal(profile.wallet, undefined);
+  assert.match(profile.avatar, /^https:\/\/.+\.jpg$/);
+  assert.equal(profile.tokens_held, 50);
+  assert.equal(lookups.length, 1);
+  down = true;
+  assert.equal((await read('dehub_feed', {})).posts.length, 3);
+});
+test('post links, plain numbers and numbers in quotes all work, and nothing else slips through', async () => {
+  const asked = [], upstream = async (url, init) => {
+    const { name, arguments: args } = JSON.parse(init.body).params;
+    asked.push(args);
+    if (args.user === 'nobody' || args.token_id === '9') return Response.json({ jsonrpc: '2.0', id: 1, result: { isError: true, content: [], structuredContent: { error: `${name} (404): Not Found` } } });
+    return Response.json({ jsonrpc: '2.0', id: 1, result: { content: [], structuredContent: { post: { token_id: 42 } } } });
+  };
+  const read = (name, args) => callAccountTool(name, args, { fetch: upstream, scopes: [], token: '' });
+  for (const token_id of ['42', 42, 'https://riftn.com/post/42', 'https://riftn.com/app/post/42?ref=ana', 'https://dehub.io/app?short=42'])
+    assert.equal((await read('dehub_post', { token_id })).structuredContent.post.token_id, 42, String(token_id));
+  assert.deepEqual(new Set(asked.map(a => a.token_id)), new Set(['42']));
+  asked.length = 0;
+  for (const token_id of ['https://riftn.com.evil.example/post/42', 'https://evil.example/post/42', 'https://riftn.com/post/42abc', '-42', 4.2, true, null, ['42']])
+    assert.equal((await read('dehub_post', { token_id })).isError, true, String(token_id));
+  assert.equal(asked.length, 0);
+  await read('dehub_comments', { token_id: 42, limit: '5' });
+  assert.deepEqual(asked.at(-1), { token_id: '42', limit: 5, page: 0 });
+  assert.equal((await read('dehub_comments', { token_id: '42', limit: '500' })).isError, true);
+  for (const user of ['ana', '@ana', 'https://riftn.com/ana']) { await read('dehub_profile', { user }); assert.equal(asked.at(-1).user, 'ana'); }
+  assert.equal((await read('dehub_profile', { user: '@nobody' })).structuredContent.error, 'No Riftn account called nobody.');
+  assert.match((await read('dehub_post', { token_id: '9' })).structuredContent.error, /^No post with that number/);
+});
+test('answers say Tokens, and leave what people wrote alone', async () => {
+  const { tidy } = await import('./account-mcp-shape.js');
+  assert.deepEqual(tidy({ priceDhb: 5, dhb_total: 2, currency: 'DHB', text: 'I like DHB', rows: [{ amountDHB: 1 }] }),
+    { priceTokens: 5, tokens_total: 2, currency: 'Tokens', text: 'I like DHB', rows: [{ amountTokens: 1 }] });
+});
+test('codes only go to web pages, the person\'s own computer or known desktop apps', () => {
+  for (const good of ['https://claude.ai/api/mcp/auth_callback', 'http://localhost:4312/callback', 'http://127.0.0.1/cb', 'cursor://anysphere.cursor-mcp/oauth/callback', 'vscode://vscode.github-authentication/did-authenticate'])
+    assert.equal(validRedirect(good), true, good);
+  for (const bad of ['http://example.com/cb', 'http://localhost.evil.example/cb', 'javascript:alert(1)', 'data:text/html,hi', 'file:///etc/passwd', 'myapp://cb', 'https://ana:pw@example.com/cb', 'https://example.com/cb#x', 'https://example.com:8443/cb', 5, null])
+    assert.equal(validRedirect(bad), false, String(bad));
+  assert.equal(redirectAllowed(['http://localhost:1/callback'], 'http://localhost:9999/callback'), true);
+  for (const other of ['http://localhost:9999/other', 'http://127.0.0.1:9999/callback', 'http://localhost:9999/callback?next=x', 'https://localhost/callback'])
+    assert.equal(redirectAllowed(['http://localhost:1/callback'], other), false, other);
+  assert.equal(redirectAllowed(['cursor://app/cb'], 'cursor://other/cb'), false);
+});
+test('an app can describe itself at its own web address, and only for itself', async () => {
+  const page = 'https://app.example/client.json', callback = 'https://app.example/callback';
+  for (const bad of ['http://app.example/client.json', 'https://app.example/', 'https://127.0.0.1/client.json', 'https://localhost/client.json', 'https://db.internal/client.json', 'https://riftn.com/client.json', 'https://app.example:8443/client.json', 'https://app.example/client.json?x=1'])
+    assert.equal(isClientDocument(bad), false, bad);
+  const ask = async (document, redirect = callback) => {
+    const f = fixture(url => { assert.equal(url, page); return typeof document === 'string' ? new Response(null, { status: 302, headers: { Location: document } }) : Response.json(document); });
+    const params = new URLSearchParams({ client_id: page, redirect_uri: redirect, resource: RESOURCE, response_type: 'code', code_challenge_method: 'S256', code_challenge: await pkce('a'.repeat(64)), scope: SCOPES.join(' ') });
+    return { f, response: await f.service.fetch(req('/mcp/oauth/authorize?' + params)) };
+  };
+  const real = { client_id: page, client_name: 'Example', redirect_uris: [callback] };
+  assert.equal((await ask({ ...real, client_id: 'https://other.example/client.json' })).response.status, 400);
+  assert.equal((await ask({ ...real, redirect_uris: ['http://example.com/cb'] })).response.status, 400);
+  assert.equal((await ask('https://127.0.0.1/secret')).response.status, 400);
+  assert.equal((await ask(real, 'https://evil.example/callback')).response.status, 400);
+  const { f, response } = await ask(real);
+  assert.equal(response.status, 302);
+  const flow = { client_id: page, redirect: callback, verifier: 'a'.repeat(64), request_id: new URL(response.headers.get('Location')).searchParams.get('authorization') };
+  // An approval that names no permissions leaves messages, paying and ads off for an app we don't know.
+  const target = new URL((await (await approve(f, flow, 'one', true, {})).json()).redirect);
+  assert.equal(target.searchParams.get('iss'), ORIGIN);
+  const { scope } = await (await exchange(f, flow, target.searchParams.get('code'))).json();
+  assert.match(scope, /dehub:read/);
+  assert.doesNotMatch(scope, /messages|spend|ads/);
+});
+test('a permission that is switched off is never given, and none can be added', async () => {
+  const f = fixture(), flow = await pending(f, { scope: 'dehub:read dehub:social', redirect: 'https://claude.ai/api/mcp/auth_callback' });
+  const { redirect } = await (await approve(f, flow, 'one', true, { scopes: ['dehub:read', 'dehub:spend'] })).json();
+  const { scope } = await (await exchange(f, flow, new URL(redirect).searchParams.get('code'))).json();
+  assert.equal(scope, 'dehub:read');
+  const empty = await pending(f, { scope: 'dehub:read', redirect: 'https://claude.ai/api/mcp/auth_callback' });
+  assert.equal((await approve(f, empty, 'one', true, { scopes: [] })).status, 400);
 });

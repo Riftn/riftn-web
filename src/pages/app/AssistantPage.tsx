@@ -23,7 +23,6 @@ import { LiquidOrb, type LiquidOrbMode } from '@/components/app/assistant/Liquid
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PILL_ACTION_CLASS, PILL_LEAD_ICON, PILL_ROW, PILL_TEXT, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { Suspense, useState, useRef, useEffect, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { useTranslation as useI18n } from 'react-i18next';
 import { Loader2, ImageIcon, XCircle, Zap, AudioLines, LifeBuoy, ArrowDown, Smile } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
@@ -60,6 +59,10 @@ import aiSparkleIcon from '@/assets/icons/ai-sparkle-icon.png';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { VoiceKeyForm } from '@/components/app/assistant/VoiceKeyForm';
+import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { supabase } from '@/integrations/supabase/client';
@@ -502,7 +505,6 @@ function AssistantPageForAccount() {
   const [customElevenLabsKey, setCustomElevenLabsKey] = useState(() => {
     try { return localStorage.getItem('dehub-custom-elevenlabs-key') || ''; } catch { return ''; }
   });
-  const [apiKeyInput, setApiKeyInput] = useState('');
   const [settingsSheetOpen, setSettingsSheetOpen] = useState(false);
   const [styleSheetOpen, setStyleSheetOpen] = useState(false);
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
@@ -2800,7 +2802,6 @@ function AssistantPageForAccount() {
                         if (customElevenLabsKey) {
                           setVoiceTrainingOpen(true);
                         } else {
-                          setApiKeyInput('');
                           setShowApiKeyPrompt(true);
                         }
                         return;
@@ -2850,66 +2851,18 @@ function AssistantPageForAccount() {
         })()}
       />
 
-      {/* API Key Prompt for non-whale users */}
-      {showApiKeyPrompt && createPortal(
-        <div 
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-sm"
-          onClick={() => setShowApiKeyPrompt(false)}
-        >
-          <div 
-            className="w-[90%] max-w-md rounded-2xl bg-black/95 border border-white/10 p-6 space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-white">{_copy("copy.ac70778414c8", { defaultValue: "Voice cloning access" })}</h3>
-              <p className="text-sm text-white/60">{_copy("copy.e3d5d00285f0", { defaultValue: "Voice cloning is free for " })}<span className="font-bold text-white">{_copy("copy.1479c63f37eb", { defaultValue: "Blue Whale" })}</span>{_copy("copy.e3ee915a8e8c", { defaultValue: " and " })}<span className="font-bold text-white">{_copy("copy.9580bdc9c3aa", { defaultValue: "Megalodon" })}</span>{_copy("copy.88fa2998e06a", { defaultValue: " badge holders." })}</p>
-              <p className="text-sm text-white/60">{_copy("copy.ac20a028137d", { defaultValue: "You can still clone voices by providing your own ElevenLabs API key. Get one free at" })}{' '}
-                <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer" className="text-white/80 underline hover:text-white">{_copy("copy.e2d214894af7", { defaultValue: "elevenlabs.io" })}</a>
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-xs text-white/50">{_copy("copy.d4275d91cc0b", { defaultValue: "ElevenLabs API key" })}</label>
-              <Input
-                value={apiKeyInput}
-                onChange={(e) => setApiKeyInput(e.target.value)}
-                placeholder={_copy("copy.0d026bd69022", { defaultValue: "xi_..." })}
-                type="password"
-                className="bg-white/10 border-white/10 text-white placeholder:text-white/30 font-mono text-sm"
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setShowApiKeyPrompt(false)}
-                variant="outline"
-                className="flex-1 bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
-              >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
-              <LiquidGlassBubble
-                shimmer
-                noBorder
-                onClick={() => {
-                  if (!apiKeyInput.trim()) {
-                    toast.error(_copy("copy.7c84390d76b4", { defaultValue: "Please enter your ElevenLabs API key" }));
-                    return;
-                  }
-                  setCustomElevenLabsKey(apiKeyInput.trim());
-                  localStorage.setItem('dehub-custom-elevenlabs-key', apiKeyInput.trim());
-                  setShowApiKeyPrompt(false);
-                  setVoiceTrainingOpen(true);
-                }}
-                className="flex-1 cursor-pointer [&>div]:!rounded-xl [&>div]:!h-full [&>div]:before:!rounded-xl [&>div]:after:!rounded-xl"
-                style={{ height: '40px' }}
-              >
-                <span className="flex items-center justify-center text-white text-sm font-medium h-full">{_copy("copy.31fbef162594", { defaultValue: "Continue" })}</span>
-              </LiquidGlassBubble>
-            </div>
-
-            <p className="text-[10px] text-white/25 text-center">{_copy("copy.ce9fd2753391", { defaultValue: "Your key is stored locally and never shared. It's only used for voice cloning requests." })}</p>
-          </div>
-        </div>,
-        document.body
-      )}
+      <Dialog open={showApiKeyPrompt} onOpenChange={setShowApiKeyPrompt}>
+        <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
+          <DialogTitle className="mb-2 mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{_copy("copy.ac70778414c8", { defaultValue: "Voice cloning access" })}</DialogTitle>
+          <VoiceKeyForm
+            onSaved={(key) => {
+              setCustomElevenLabsKey(key);
+              setShowApiKeyPrompt(false);
+              setVoiceTrainingOpen(true);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
 
 
       {showCommandCentre ? (
@@ -3597,130 +3550,63 @@ function AssistantPageForAccount() {
       {/* Skills Browser Modal (from slash `/` menu "Show all") */}
       <SkillsBrowserModal open={skillsBrowserOpen} onOpenChange={setSkillsBrowserOpen} />
 
-      {/* Fullscreen image lightbox for AI-generated images */}
-      <AnimatePresence>
-        {lightboxImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setLightboxImage(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-xl p-4 cursor-zoom-out"
-          >
-            <button
-              onClick={(e) => { e.stopPropagation(); setLightboxImage(null); }}
-              aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}
-              data-keep-dark
-              className="absolute top-4 right-4 flex items-center justify-center w-11 h-11 rounded-xl text-white bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 transition-all"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <motion.img
-              initial={{ scale: 0.95 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.95 }}
-              transition={{ duration: 0.2 }}
-              src={lightboxImage}
-              alt={_copy("copy.4f92f22f54f1", { defaultValue: "Generated (fullscreen)" })}
-              onClick={(e) => e.stopPropagation()}
-              className="max-w-full max-h-full object-contain rounded-lg cursor-default"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-
-
-
+      <FullscreenImageViewerLazy
+        images={lightboxImage ? [lightboxImage] : []}
+        initialIndex={0}
+        isOpen={!!lightboxImage}
+        onClose={() => setLightboxImage(null)}
+        downloadable
+      />
       {/* Auth Prompt for transaction simulation */}
       <AuthPrompt 
         isOpen={showAuthPrompt} 
         onClose={() => setShowAuthPrompt(false)} 
       />
 
-      {/* PIN Setup Modal */}
-      <AnimatePresence>
-        {showPinModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-            onClick={() => setShowPinModal(false)}
+      <Dialog open={showPinModal} onOpenChange={(open) => { setShowPinModal(open); if (!open) setPinInput(''); }}>
+        <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-sm sm:pb-4">
+          <DialogTitle className="mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{t('assistant.setTransferPin')}</DialogTitle>
+          <p className="mt-1 text-sm text-white/70">{t('assistant.requiredBeforeApproving')}</p>
+          <form
+            className="mt-4 space-y-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (pinInput.length < 4) return;
+              setTransferPin(pinInput);
+              setShowPinModal(false);
+              setPinInput('');
+              toast.success(t('assistant.pinSetSuccess'));
+            }}
           >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm bg-zinc-900 border border-white/10 rounded-2xl p-6"
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
-                  <Lock className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-white">{t('assistant.setTransferPin')}</h3>
-                  <p className="text-sm text-white/60">{t('assistant.requiredBeforeApproving')}</p>
-                </div>
-              </div>
-              
-              <input
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
-                placeholder={t('assistant.enterPin')}
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-center text-xl tracking-[0.5em] placeholder:text-white/30 placeholder:tracking-normal focus:outline-none mb-4"
-              />
-              
-              <div className="flex gap-3">
-                <button
-                  onClick={() => {
-                    setShowPinModal(false);
-                    setPinInput('');
-                  }}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 font-medium text-sm hover:bg-white/10 transition-all"
-                >
-                  {t('common.cancel')}
-                </button>
-                <button
-                  onClick={() => {
-                    if (pinInput.length >= 4) {
-                      setTransferPin(pinInput);
-                      setShowPinModal(false);
-                      setPinInput('');
-                      toast.success(t('assistant.pinSetSuccess'));
-                    } else {
-                      toast.error(t('assistant.pinTooShort'));
-                    }
-                  }}
-                  disabled={pinInput.length < 4}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white font-medium text-sm hover:bg-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {t('assistant.setPinButton')}
-                </button>
-              </div>
-              
-              {transferPin && (
-                <button
-                  onClick={() => {
-                    setTransferPin(null);
-                    setShowPinModal(false);
-                    setPinInput('');
-                    toast.success(t('assistant.pinRemoved'));
-                  }}
-                  className="w-full mt-3 px-4 py-2 rounded-xl text-white/50 text-sm hover:text-white/70 transition-colors"
-                >
-                  {t('assistant.removeExistingPin')}
-                </button>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <Input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={6}
+              placeholder={t('assistant.enterPin')}
+              aria-label={t('assistant.enterPin')}
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="h-12 text-center text-xl tracking-[0.5em] placeholder:text-base placeholder:tracking-normal"
+            />
+            <KitButton type="submit" disabled={pinInput.length < 4} className="w-full">{t('assistant.setPinButton')}</KitButton>
+            {transferPin && (
+              <KitButton
+                variant="quiet"
+                className="w-full"
+                onClick={() => {
+                  setTransferPin(null);
+                  setShowPinModal(false);
+                  setPinInput('');
+                  toast.success(t('assistant.pinRemoved'));
+                }}
+              >
+                {t('assistant.removeExistingPin')}
+              </KitButton>
+            )}
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

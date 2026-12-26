@@ -20,7 +20,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * The full composer stays in the document. A single-line bar takes over below
  * the navigation after scrolling past it, without changing the page height.
  */
-import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MOTION_TEMPLATE_PROMPT, type ViralTemplate } from '@/lib/creator/viralTemplates';
 import { appendCinemaDirection, normalizeCinemaDirection, type CinemaDirection } from '@/lib/creator/cinemaDirection';
 import { CinemaDirectionControls } from './CinemaDirectionControls';
@@ -438,10 +438,34 @@ function ModeToggle({
   compact?: boolean;
 }) {
   const { t } = useTranslation();
+  const groupRef = useRef<HTMLDivElement>(null);
+  // On the narrowest phones the row scrolls behind Create, whose width follows
+  // the price. The picked mode stays in sight as the price settles, until the
+  // row is scrolled by hand to reach the settings after it.
+  useLayoutEffect(() => {
+    const row = groupRef.current?.parentElement;
+    if (!row) return;
+    let left = row.scrollLeft;
+    const show = () => {
+      if (Math.abs(row.scrollLeft - left) > 1) return;
+      const on = groupRef.current?.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
+      const box = row.getBoundingClientRect();
+      if (!on) return;
+      if (on.right > box.right - 24) row.scrollLeft += on.right - box.right + 24;
+      else if (on.left < box.left) row.scrollLeft -= box.left - on.left;
+      left = row.scrollLeft;
+    };
+    show();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(show);
+    watch.observe(row);
+    return () => watch.disconnect();
+  }, [mode]);
   return (
     // Toggle buttons, not ARIA tabs: there is no tabpanel to control and no
     // arrow-key navigation, so aria-pressed is the honest semantic.
     <div
+      ref={groupRef}
       role="group"
       aria-label={t('creator.whatToCreate')}
       className="inline-flex shrink-0 items-center gap-0.5 rounded-[10px] border border-white/20 bg-white/10 p-0.5 backdrop-blur-xl"
@@ -522,7 +546,6 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
   const startVideo = useCallback((...args: Parameters<typeof startVideoJob>) => { const id = startVideoJob(...args); onJobStarted?.(id); return id; }, [startVideoJob, onJobStarted]);
   const startModel3d = useCallback((...args: Parameters<typeof startModel3dJob>) => { const id = startModel3dJob(...args); onJobStarted?.(id); return id; }, [startModel3dJob, onJobStarted]);
   const startAudio = useCallback((...args: Parameters<typeof startAudioJob>) => { const id = startAudioJob(...args); onJobStarted?.(id); return id; }, [startAudioJob, onJobStarted]);
-  const runningCount = useGenerationStore((s) => s.jobs.filter((j) => j.status === 'running').length);
 
   // One read of the cache, on mount, shared by every slice below.
   const [restored] = useState(() => readSnapshot(storageKey));
@@ -665,6 +688,13 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
     return () => observer.disconnect();
   }, [embedded, stickyTop]);
   useEffect(() => { onParkedChange?.(composerParked); }, [composerParked, onParkedChange]);
+  // The box grows with the words, up to its max height, then scrolls inside.
+  useLayoutEffect(() => {
+    const box = textareaRef.current;
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = `${box.scrollHeight}px`;
+  }, [prompt, mode, audioTask]);
   const effectMode = mode === 'video' && videoModel === VIRAL_EFFECT_MODEL;
   const selectedEffect = VIRAL_EFFECTS.find(effect => effect.name === prompts.video) ?? VIRAL_EFFECTS.find(effect => effect.id === 'earth-zoom')!;
   useEffect(() => {
@@ -877,10 +907,19 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
   }, [reference, setPresetId, t]);
 
   /**
-   * Switching mode now only switches mode. Each workspace keeps its own prompt,
-   * preset and attachment, so all three can be in progress at once.
+   * Each workspace keeps its own prompt, preset and attachment, so all of them
+   * can be in progress at once. An empty one takes the words already typed:
+   * "a fox in the snow" is as much a picture as a video, and landing on a blank
+   * box looks like it was lost. Audio is a script, not a scene, so it stays out.
    */
-  const switchMode = useCallback((next: Mode) => setMode(next), []);
+  const switchMode = useCallback((next: Mode) => {
+    // An effect's name and a template's instructions are ours, not the maker's.
+    if (next !== mode && next !== 'audio' && mode !== 'audio' && !effectMode) {
+      setPrompts((p) => (p[next].trim() || !p[mode].trim() || p[mode] === MOTION_TEMPLATE_PROMPT
+        ? p : { ...p, [next]: p[mode] } as ByMode<string>));
+    }
+    setMode(next);
+  }, [mode, effectMode]);
   useEffect(() => {
     setAttachmentMenuOpen(false);
     setReferenceLibraryOpen(false);
@@ -1043,7 +1082,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
     const onPick = (e: Event) => {
       const next = (e as CustomEvent<Mode>).detail;
       if (next === 'image' || next === 'video' || next === 'audio' || next === '3d') {
-        setMode(next);
+        switchMode(next);
         focusComposer();
       }
     };
@@ -1075,7 +1114,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
     window.addEventListener('creator:workflow', onWorkflow);
     window.addEventListener('creator:mode', onPick);
     return () => { window.removeEventListener('creator:character', onCharacter); window.removeEventListener('creator:mode', onPick); window.removeEventListener('creator:workflow', onWorkflow); window.removeEventListener('creator:preset', onPreset); };
-  }, [focusComposer, setPresetFor]);
+  }, [focusComposer, setPresetFor, switchMode]);
 
   // Runs once the mode switch has landed, so the picture joins the right prompt.
   useEffect(() => {
@@ -1308,7 +1347,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
     // Whole tokens with separators up to 100K ("2,150 DHB"), the short form above.
     : t('creator.priceDhbShort', { amount: generationQuote.priceDhb < 100_000 ? Math.round(generationQuote.priceDhb).toLocaleString() : formatDhb(generationQuote.priceDhb) });
   const priceSub = priceIsFree || priceFailed || priceLoading ? null
-    : `≈ $${usdText}${mode === '3d' ? ` · ${t('creator.priceStandardTexture')}` : ''}`;
+    : `≈ $${usdText}`;
   const priceLabel = freeImageEligible ? t('creator.freeImagesLeft', { count: freeImages.remaining })
     : mode === 'audio' && !activeAudioTask.paid ? t('creator.priceFreeRateLimited')
     : generationQuote.isLoading ? t('creator.priceChecking')
@@ -1796,7 +1835,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
       onClick={() => void openPaywall()}
       disabled={staging}
       aria-disabled={generateDisabled}
-      aria-label={_copy("copy.394df20de422", { defaultValue: "{{value1}}, est 2-5 mins, {{value2}}", value1: t(staging ? 'creator.preparing' : 'creator.create'), value2: priceLabel })}
+      aria-label={`${t(staging ? 'creator.preparing' : 'creator.create')}, ${priceLabel}`}
       title={compact ? priceLabel : undefined}
       data-creator-create
       className={cn(
@@ -1837,6 +1876,8 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
               {priceLoading
                 ? t('common.loading')
                 : priceSub ? `${priceMain} · ${priceSub}` : priceMain}
+              {/* On a phone the note made the button push the mode switch out of the row. */}
+              {mode === '3d' && priceSub && <span className="hidden sm:inline">{` · ${t('creator.priceStandardTexture')}`}</span>}
             </span>
           </span>
         </>
@@ -1867,12 +1908,6 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
         <p className="mx-auto mt-3 max-w-xl text-[14px] text-white/75 sm:text-base">
           {t('creator.heroSubtitle')}
         </p>
-        {runningCount > 0 && (
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[12px] font-medium text-white/75 backdrop-blur-xl">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            {t('creator.countRunning', { count: runningCount })}
-          </span>
-        )}
       </section>}
 
 
@@ -1965,7 +2000,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
                       }}
                       rows={audioTask === 'dialogue' && mode === 'audio' ? 4 : 2}
                       placeholder={mode === 'image' && IMAGE_MODELS[imageModel]?.outpaint ? t('creator.expandPromptHint') : placeholder}
-                      className="min-h-[3.25rem] min-w-0 flex-1 resize-y bg-transparent py-1 text-[16px] leading-relaxed text-white outline-none placeholder:text-white/35 sm:text-[15px]"
+                      className="max-h-[40dvh] min-h-[3.25rem] min-w-0 flex-1 resize-none bg-transparent py-1 text-[16px] leading-relaxed text-white outline-none placeholder:text-white/35 sm:text-[15px]"
                     />
                   </>
                 )}

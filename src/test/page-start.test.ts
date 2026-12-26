@@ -4,7 +4,7 @@ import { startPage, type PageStart, type PageStartWindow } from '@/boot/page-sta
 import { PAGE_CODE } from '@/build/page-list';
 import phone from '@/data/page-bones/phone.json';
 import { PAGES_ALONE, opensWithoutHome, standsAlone } from '@/lib/home-code-route';
-import { takePagePosts } from '@/lib/page-posts';
+import { ownAnswer, takePagePosts } from '@/lib/page-posts';
 import { getPeriodCutoff } from '@/lib/topic-period';
 
 const page = (over: Partial<PageStart> = {}): PageStart => ({
@@ -108,9 +108,59 @@ describe('a tab that opens on a list of posts', () => {
   });
 });
 
+describe('a page that opens over the whole screen for a member', () => {
+  const mine = 'https://api.dehub.io/api/post-stats/year?year=2026&tz={tz}';
+  const url = mine.replace('{tz}', encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'));
+  const wrapup = page({ bones: 'explore', data: [], reads: [], opens: { look: '<i></i>', files: ['/assets/StoryViewer.js'], fonts: ['/fonts/mono.woff2'], mine } });
+  const signIn = (until: number) => {
+    localStorage.setItem('dehub_token', 't');
+    localStorage.setItem('dehub_token_expires_at', String(until));
+    localStorage.setItem('dehub_user', JSON.stringify({ address: '0x1', avatarImageUrl: 'avatars/0x1.jpg' }));
+  };
+  const answering = vi.fn(async (..._ask: [string, RequestInit]) => ({ ok: true, json: async () => ({ result: { year: 2026 } }) }));
+  beforeEach(() => { answering.mockClear(); vi.stubGlobal('fetch', answering); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('opens on their face, with the code and the answer that are theirs', async () => {
+    signIn(Date.now() + 3_600_000);
+    expect(startPage(wrapup)).toEqual(['/assets/StoryViewer.js']);
+    expect(document.querySelector<HTMLImageElement>('#root [data-early] img')!.src).toContain('0x1.jpg');
+    expect(document.querySelector('.page-bones')).toBeNull();
+    expect(asked()).toEqual([expect.stringContaining('/fonts/mono.woff2')]);
+    expect(answering).toHaveBeenCalledTimes(1);
+    expect(answering.mock.calls[0][0]).toBe(url);
+    expect(answering.mock.calls[0][1].headers).toMatchObject({ Authorization: 'Bearer t' });
+    expect(await takePagePosts(ownAnswer(url))).toEqual({ result: { year: 2026 } });
+  });
+
+  it('never hands the answer to another account', () => {
+    signIn(Date.now() + 3_600_000);
+    startPage(wrapup);
+    localStorage.setItem('dehub_token', 'someone else');
+    expect(takePagePosts(ownAnswer(url))).toBeNull();
+  });
+
+  it('leaves the answer to the app when the token is about to run out', () => {
+    signIn(Date.now() + 5_000);
+    startPage(wrapup);
+    expect(answering).not.toHaveBeenCalled();
+    expect(document.querySelector('#root [data-early]')).not.toBeNull();
+  });
+
+  it('is an ordinary page for a visitor', () => {
+    expect(startPage(wrapup)).toEqual(['/assets/ExplorePage.js']);
+    expect(answering).not.toHaveBeenCalled();
+    expect(document.querySelector('#root .page-bones')).not.toBeNull();
+    expect(document.querySelector('[data-early]')).toBeNull();
+  });
+});
+
 describe('the list of pages', () => {
   it('names files that are there', () => {
-    for (const { code } of Object.values(PAGE_CODE)) expect(existsSync(`src/${code}`), code).toBe(true);
+    for (const { code, opens } of Object.values(PAGE_CODE)) {
+      for (const file of [code, ...opens?.code ?? []]) expect(existsSync(`src/${file}`), file).toBe(true);
+      for (const font of opens?.fonts ?? []) expect(existsSync(`public${font}`), font).toBe(true);
+    }
   });
 
   it('starts a page outside the frame without the frame and Home', () => {

@@ -52,7 +52,6 @@ import { useBannedAccount } from '@/hooks/use-banned-account';
 import { BannedAccountNotice } from '@/components/app/BannedAccountNotice';
 import { WalletRecoveryTools } from '@/components/app/settings/WalletRecoveryTools';
 
-import { getGiveawayPrizeFor } from '@/lib/worldCupGiveaway';
 import { useWalletAddresses } from '@/hooks/use-wallet-addresses';
 import { CopyAddressRows } from '@/components/app/wallet/CopyAddressRows';
 import { TradeSheet } from '@/components/app/wallet/TradeSheet';
@@ -133,7 +132,7 @@ export default function FullWalletPage() {
     return () => window.removeEventListener('focus', refresh);
   }, [peerOpen, refetch]);
 
-  // Wallet + staked + giveaway, defined once in the hook so this page, the
+  // Wallet + staked, defined once in the hook so this page, the
   // Settings row and the badge ladder cannot drift apart again.
   const holdings = useDhbHoldings();
 
@@ -146,11 +145,6 @@ export default function FullWalletPage() {
   const assetSearch = searchQuery.trim().toLowerCase();
   const showAppTokens = appTokensOn && `dhb dehub $rift riftn tokens ${tokenLabel()}`.toLowerCase().includes(assetSearch);
   const [appSendOpen, setAppSendOpen] = useState(false);
-
-  // Twitter World Cup giveaway credit — folded into the DHB balance for winners
-  // (shown like staked DHB: part of the total, itemised as a locked line in the
-  // breakdown). Held custodially; transfers once the DHB contract goes live.
-  const giveaway = getGiveawayPrizeFor(walletAddress);
 
   // Collect auto-detected tokens (not in TOKEN_ICONS) for dynamic price lookups
   const extraTokensForPricing = useMemo(() => {
@@ -174,10 +168,9 @@ export default function FullWalletPage() {
 
   // Compute total USD across all chains.
   //
-  // Staked and giveaway DHB are part of the holding, not separate from it: the
-  // DHB figure above this line already reads wallet + staked + giveaway, so a
-  // total that counted only liquid wallet tokens read lower than the balance it
-  // sat under. Both are DHB, so both price off the DHB quote.
+  // Staked DHB is part of the holding, not separate from it: the DHB figure
+  // above this line already reads wallet + staked, so a total that counted only
+  // liquid wallet tokens read lower than the balance it sat under.
   const totalUsd = useMemo(() => {
     const walletUsd = allTokens.reduce((sum, token) => {
       if (appTokensOn && token.symbol === 'DHB') return sum;
@@ -187,11 +180,11 @@ export default function FullWalletPage() {
     }, 0);
     const dhbPrice = prices.DHB ?? 0;
     // `walletUsd` already priced the DHB sitting in the wallet, so only the
-    // off-wallet halves are added here.
-    const offWalletDhb = appTokensOn ? appDhb : holdings.staked + holdings.giveaway;
+    // off-wallet part is added here.
+    const offWalletDhb = appTokensOn ? appDhb : holdings.staked;
     const offWalletUsd = offWalletDhb * dhbPrice;
     return walletUsd + (isNaN(offWalletUsd) ? 0 : offWalletUsd);
-  }, [allTokens, prices, holdings.staked, holdings.giveaway, appTokensOn, appDhb]);
+  }, [allTokens, prices, holdings.staked, appTokensOn, appDhb]);
 
   // Group tokens by symbol across chains
   // Tokens may have different decimals across chains (e.g. USDT: 6 on Base, 18 on BNB)
@@ -387,12 +380,6 @@ export default function FullWalletPage() {
                     <span className="text-zinc-500">{_copy("copy.6b8a9141538a", { defaultValue: "Staked" })}</span>
                     <span className="text-white font-medium">{Math.floor(stakedVal).toLocaleString('en-US')} <DhbCoin /></span>
                   </div>
-                  {giveaway && (
-                    <div className="flex justify-between text-xs">
-                      <span className="text-zinc-500">{_copy("copy.228fc4afbce4", { defaultValue: "Giveaway (locked)" })}</span>
-                      <span className="text-white font-medium">{Math.floor(giveaway.amount).toLocaleString('en-US')} <DhbCoin /></span>
-                    </div>
-                  )}
                 </>
               );
             })()}

@@ -19,10 +19,10 @@ import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStoriesStore } from '@/store/storiesStore';
+import { StoryViewer } from './lazy-viewer';
 import { StoryOpening } from './StoryLoading';
 
-export const loadStoryViewer = () => import('./StoryViewer');
-const StoryViewer = lazy(() => loadStoryViewer().then(m => ({ default: m.StoryViewer })));
+export const loadStoryViewer = () => StoryViewer.preload();
 export const loadStoryCreator = () => import('./StoryCreator');
 const StoryCreator = lazy(() => loadStoryCreator().then(m => ({ default: m.StoryCreator })));
 
@@ -64,7 +64,7 @@ export default function StoriesHost() {
   return (
     <>
       {viewer && (
-        <Suspense fallback={covered ? null : <StoryOpening entry={viewer.entries[viewer.author]} item={viewer.item} onClose={closeViewer} />}>
+        <Suspense fallback={covered ? null : <StoryOpening entry={viewer.entries[viewer.author]} item={viewer.item} plain={!!viewer.entries[viewer.author]?.items[viewer.item]?.activity?.year} onClose={closeViewer} />}>
           <StoryViewer
             key={`${viewer.entries[viewer.author]?.author.address}-${viewer.item}-${viewer.entries[viewer.author]?.items[viewer.item]?.id ?? ''}-${viewer.openComments}`}
             entries={viewer.entries}

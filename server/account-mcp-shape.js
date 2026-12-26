@@ -11,7 +11,7 @@ const parse = value => { if (typeof value !== 'string') return value || {}; try 
 const cut = (value, max) => typeof value === 'string' && value.length > max ? `${value.slice(0, max)}…` : value;
 
 export const person = u => u && only({
-  username: u.username, display_name: u.displayName ?? u.display_name, address: u.address ?? u.wallet ?? u.account, bio: cut(u.aboutMe ?? u.bio, 300),
+  username: u.username, display_name: u.displayName ?? u.display_name, address: u.username ? undefined : u.address ?? u.wallet ?? u.account, bio: cut(u.aboutMe ?? u.bio, 300),
   followers: Array.isArray(u.followers) ? u.followers.length : u.followers, following: u.isFollowing ?? undefined, private: u.isPrivate || undefined,
   url: u.username || u.address ? `${ORIGIN}/${u.username || u.address}` : undefined,
 });
@@ -38,14 +38,19 @@ export const comment = c => c && only({
 // Bookkeeping that means nothing to a reader.
 const NOISE = new Set(['__v', 'badgeLock', 'customs', 'minterStaked', 'storyboard', 'hlsUrl', 'newPostId', 'transcodingStatus', 'progress', 'communityAlertStatus', 'chainId', 'videoInfo', 'livepeerId',
   'dmPublicKey', 'followersList', 'followingsList', 'balanceData', 'profileOrderAt', 'ownBadgeBalance', 'legacyDhbBalance', 'detectedLanguage', 'avatarImageUrl', 'coverImageUrl', 'minterAvatarUrl', 'articleSlug', 'ppvBuyerCount', 'contractAddress', 'blockchainStatus']);
+// Someone with a username goes by that name. The address only stays for people who have none.
+const WALLET = new Set(['address', 'wallet', 'walletAddress', 'wallet_address']);
+/** People only know them as Tokens: priceDhb reads as priceTokens. */
+const inTokens = key => key.replace(/dhb/i, name => name === 'dhb' ? 'tokens' : 'Tokens');
 const MAX_CHARS = 60_000;
 function walk(value, depth, keep) {
   if (Array.isArray(value)) return depth > 8 ? [] : value.map(item => walk(item, depth + 1, keep));
   if (value && typeof value === 'object') {
     if (depth > 8) return undefined;
     if (value.tokenId !== undefined && value.minter !== undefined && (value.postType !== undefined || value.createdAt !== undefined)) return post(value);
-    return Object.fromEntries(Object.entries(value).filter(([key, item]) => (keep || !NOISE.has(key)) && item !== null && item !== undefined).map(([key, item]) => [key, walk(item, depth + 1, keep)]));
+    return Object.fromEntries(Object.entries(value).filter(([key, item]) => (keep || !NOISE.has(key)) && !(value.username && WALLET.has(key)) && item !== null && item !== undefined).map(([key, item]) => [inTokens(key), walk(item, depth + 1, keep)]));
   }
+  if (value === 'DHB') return 'Tokens';
   return typeof value === 'string' ? cut(value, 20_000) : value;
 }
 const longestList = value => {

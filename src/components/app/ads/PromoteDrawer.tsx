@@ -237,7 +237,11 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
                 <AdSizes />
                 <p className="ads-muted">{t('ads.sizesHint', 'Any size works and is never cut. Square fits best everywhere. Videos up to 100 MB. Keep words and logos away from the edges.')}</p>
                 <p className="ads-strong">{t('ads.orPost', 'Or use one of your posts')}</p>
-                {posts.isLoading ? <div className="flex justify-center py-8"><Loader2 className="size-6 animate-spin" /></div>
+                {posts.isLoading ? (
+                  <div className="ads-posts" aria-hidden>
+                    {[0, 1, 2, 3].map((n) => <div key={n} className="theme-skeleton aspect-video rounded-xl" />)}
+                  </div>
+                )
                   : !mine.length ? <PageEmpty icon="ads" title={posts.isError ? t('ads.postsFailed', 'Your posts did not load') : t('ads.noPosts', 'You have no posts yet')}
                     action={posts.isError ? <KitButton onClick={() => void posts.refetch()}>{t('ads.retry')}</KitButton> : undefined} />
                     : (

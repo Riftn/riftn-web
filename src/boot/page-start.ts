@@ -5,8 +5,8 @@
  * so no other page carries it.
  */
 import { getPeriodCutoff } from '@/lib/topic-period';
-import { buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
-import { holdPagePosts, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
+import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
+import { holdPagePosts, ownAnswer, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
 import { entryFor, lookFor, type BonesSize, type PageShapes } from '@/lib/page-bones-look';
 
 export interface PageStart {
@@ -21,17 +21,31 @@ export interface PageStart {
   reads: string[];
   /** The first of `data` is a list of posts, shown as cards or as the wall of photos. */
   posts?: 'cards' | 'wall';
+  /** It opens over the whole screen for a member: on black, with more code and an answer only they get. */
+  opens?: { look: string; files: string[]; fonts: string[]; mine: string };
   files: string[];
 }
 
 /** The shape on screen, so the app's own placeholder carries on from it (PageBonesLoader, PageBones). */
 export type PageStartWindow = Window & { __pageShape?: { page: string; path: string; at: number; shape: HTMLElement } };
 
-function draw({ bones, size, shapes }: PageStart, signedIn: boolean): void {
+function draw({ bones, size, shapes, opens }: PageStart, signedIn: boolean): void {
   const root = document.getElementById('root');
   const boot = root?.querySelector('.bskel');
   // No grey boot page any more means the app has drawn already.
   if (!root || !boot) return;
+  if (opens && signedIn) {
+    const black = document.createElement('div');
+    black.dataset.early = '';
+    black.setAttribute('aria-hidden', 'true');
+    black.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000';
+    black.innerHTML = opens.look;
+    root.appendChild(black);
+    const me = JSON.parse(localStorage.getItem('dehub_user') || '{}');
+    const face = me.avatarImageUrl && buildAvatarUrl(me.address, me.avatarImageUrl, deviceWidth(52));
+    if (face) black.appendChild(Object.assign(new Image(), { src: face, alt: '' }));
+    return;
+  }
   const entry = entryFor(shapes[lookFor(size, document.documentElement.dataset.theme)] ?? {}, bones, signedIn);
   if (!entry) return;
   const [, height, pill, raw] = entry;
@@ -62,6 +76,19 @@ function ask(data: string[]): void {
   }
 }
 
+/** The app takes the answer over (getYearNumbers), or asks again when it did not come. */
+function askMine({ fonts, mine }: NonNullable<PageStart['opens']>): void {
+  for (const href of fonts) {
+    document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href }));
+  }
+  // A token about to run out is renewed by the app first.
+  if (!(Number(localStorage.getItem('dehub_token_expires_at')) > Date.now() + 30_000)) return;
+  const url = mine.replace('{tz}', () => encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'));
+  holdPagePosts(ownAnswer(url), fetch(url, {
+    headers: { Accept: 'application/json', Authorization: `Bearer ${localStorage.getItem('dehub_token')}` }, cache: 'no-store', signal: AbortSignal.timeout?.(8000),
+  }).then((response) => (response.ok ? response.json() : null)).catch(() => null));
+}
+
 /** The first posts are read here too, so their pictures don't wait for the app. The app takes the answer over. */
 function askPosts(url: string, look: 'cards' | 'wall'): void {
   const answer = fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout?.(8000) })
@@ -90,6 +117,7 @@ function askPosts(url: string, look: 'cards' | 'wall'): void {
 }
 
 export function startPage(page: PageStart): string[] {
+  let files = page.files;
   try {
     const signedIn = !!localStorage.getItem('dehub_token');
     // An address with a question in it (a tab, a search) opens on other answers.
@@ -99,10 +127,12 @@ export function startPage(page: PageStart): string[] {
         ask(page.posts ? page.data.slice(1) : page.data);
         if (page.posts) askPosts(page.data[0], page.posts);
       }
+      if (signedIn && page.opens) askMine(page.opens);
       if (!Object.keys(localStorage).some((key) => /^sb-.+-auth-token$/.test(key))) ask(page.reads);
     }
     if (document.getElementById('root')) draw(page, signedIn);
     else document.addEventListener('DOMContentLoaded', () => draw(page, signedIn), { once: true });
+    if (signedIn && page.opens) files = page.opens.files;
   } catch { /* The app draws the page either way. */ }
-  return page.files;
+  return files;
 }

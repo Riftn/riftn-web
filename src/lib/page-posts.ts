@@ -17,6 +17,9 @@ export function takePagePosts(url: string): Posts | null {
   return held.answer;
 }
 
+/** The name a member's own answer is held under. Their token is in it, so it is never handed to another account. */
+export const ownAnswer = (url: string) => `${url}#${localStorage.getItem('dehub_token')}`;
+
 /** What the picture of a video card and a tile of the photo wall choose from. The early picture has to be the same file. */
 export const VIDEO_POSTER_WIDTHS = [320, 480, 640, 960, 1280];
 export const VIDEO_POSTER_SIZES = '(min-width: 1024px) 600px, 100vw';

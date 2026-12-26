@@ -1,7 +1,7 @@
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { useTranslation } from 'react-i18next';
 import { Check, Heart, Search, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { formatUnits } from 'ethers';
 import { CHAIN_LABEL, listingPostTokenId, type MarketCollection, type MarketOrder } from '@/lib/market/market';
 import { assetKey, quote, type MarketBook } from '@/lib/market/useMarketBook';
@@ -10,6 +10,7 @@ import { NftArt, formatPrice } from './NftCard';
 import { OrderSeller } from './OrderSeller';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { KitButton } from '@/components/app/page-kit/PageKit';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 const nameOf = (o: MarketOrder) => o.nftName || (o.isCollection ? o.collectionName : null) || '#' + o.tokenId;
 const price = (o?: MarketOrder) => o ? formatPrice(quote(o).toString(), o.currencyDecimals) + ' ' + ppvTokenLabel(o.currencySymbol) : '—';
@@ -194,25 +195,18 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
 
 export function SweepReview({ cart, busy, close, buy }: { cart: MarketOrder[]; busy: boolean; close: () => void; buy: () => void }) {
   const { t } = useTranslation();
-  const modal = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = modal.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
   const first = cart[0];
   const amount = (n: bigint) => formatUnits(n, first.currencyDecimals) + ' ' + ppvTokenLabel(first.currencySymbol);
   return (
-    <dialog ref={modal} onCancel={e => { e.preventDefault(); if (!busy) close(); }}
-      className="fixed inset-0 z-[90] m-auto w-[94vw] max-w-md rounded-2xl bg-zinc-950 p-5 text-white backdrop:bg-black/70">
-      <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">{t('market.review', { defaultValue: 'Review sweep' })}</h2>
-        <button type="button" aria-label={t('nftMarket.cancel', { defaultValue: 'Cancel' })} disabled={busy} onClick={close}><X size={20} /></button>
-      </div>
+    <Dialog open onOpenChange={(open) => { if (!open && !busy) close(); }}>
+      <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
+      <DialogTitle className="mt-4 pr-8 text-lg font-semibold text-white sm:mt-0">{t('market.review', { defaultValue: 'Review sweep' })}</DialogTitle>
       <div className="my-4 max-h-[45vh] overflow-auto">
         {cart.map(o => <div className="flex justify-between gap-2 py-2 text-sm" key={o.orderHash}><span className="min-w-0 break-words">{nameOf(o)} ×{o.amount}{o.items && o.items.length > 1 && <small className="block">{o.items.map(i => '#' + i.tokenId + ' ×' + i.amount).join(', ')}</small>}</span><span>{amount(BigInt(o.price))}</span></div>)}
       </div>
       <p className="mb-4 text-sm">{CHAIN_LABEL[first.chainId]} · {t('market.max', { defaultValue: 'Maximum before gas' })} {amount(cart.reduce((a, o) => a + BigInt(o.price), 0n))}</p>
       <KitButton disabled={busy} onClick={buy} className="w-full">{busy ? '…' : t('nftMarket.buyAll', { defaultValue: 'Buy all' })}</KitButton>
-    </dialog>
+      </DialogContent>
+    </Dialog>
   );
 }

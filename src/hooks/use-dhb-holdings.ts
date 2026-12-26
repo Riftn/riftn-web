@@ -32,7 +32,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAllChainsTokens } from '@/hooks/use-wallet-tokens';
 import { getAccountInfo } from '@/lib/api/dehub';
-import { getGiveawayPrizeFor } from '@/lib/worldCupGiveaway';
 import { tokenAmount } from '@/lib/wallet/token-amount';
 
 export const DHB_STAKED_QUERY_KEY = 'dhb-staked';
@@ -42,8 +41,6 @@ export interface DhbHoldings {
   wallet: number;
   /** DHB staked — the legacy BNB contract plus the transfer pool. From the API. */
   staked: number;
-  /** Custodial giveaway credit, counted but not yet transferable. */
-  giveaway: number;
   /** Everything above. The figure to render as "your DHB". */
   total: number;
   /** True until the wallet half has resolved. */
@@ -98,13 +95,11 @@ export function useDhbHoldings(): DhbHoldings {
   });
 
   const wallet = useMemo(() => walletDhbFrom(allTokens), [allTokens]);
-  const giveaway = getGiveawayPrizeFor(walletAddress)?.amount ?? 0;
 
   return {
     wallet,
     staked,
-    giveaway,
-    total: wallet + staked + giveaway,
+    total: wallet + staked,
     isLoading,
   };
 }

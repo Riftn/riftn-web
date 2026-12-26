@@ -12,10 +12,10 @@
 
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useDeHubUserContent, separateUserContent } from '@/hooks/use-dehub-profile';
 import type { UnifiedFeedItem } from '@/hooks/use-unified-feed';
+import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { VideoCard } from '@/components/app/cards/VideoCard';
@@ -122,8 +122,8 @@ export function ProfileFormatFeed({ origin, currentPostId, fallback }: {
         {after.map((item, i) => (
           <FeedEntry key={tokenIdOf(item)} item={item} index={i} />
         ))}
-        <div ref={sentinel} className="h-20 flex items-center justify-center">
-          {isFetchingNextPage && <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />}
+        <div ref={sentinel} className="min-h-20">
+          {isFetchingNextPage && <FeedCardSkeleton />}
         </div>
       </div>
     </ProfileFeedOriginContext.Provider>
