@@ -6949,6 +6949,17 @@
     "coopInviteText": "Bats-toi à mes côtés dans {{title}} sur Riftn"
   },
   "arcade": {
+    "play": "Jouer",
+    "allGames": "Tous les jeux",
+    "makeGame": "Créer un jeu",
+    "walkTouch": "Balaie vers le haut pour marcher. Touche un bâtiment pour t’y rendre.",
+    "walkMouse": "Fais défiler pour marcher. Clique sur un bâtiment pour t’y rendre.",
+    "startWalking": "Commencer à marcher",
+    "walkStreet": "Parcourir la rue",
+    "previousGame": "Jeu précédent",
+    "nextGame": "Jeu suivant",
+    "playOnline": "Jouer en ligne",
+    "moreWays": "Autres façons de jouer",
     "studioSignInTitle": "Connecte-toi pour créer des jeux",
     "runOver": "Partie terminée",
     "studioSignInBody": "Décris un jeu avec tes mots et joue-y quelques minutes plus tard. Tes brouillons restent privés jusqu’à la publication.",

@@ -7134,6 +7134,17 @@
     "coopInviteText": "Vecht naast mij in {{title}} op Riftn"
   },
   "arcade": {
+    "play": "Spelen",
+    "allGames": "Alle games",
+    "makeGame": "Maak een game",
+    "walkTouch": "Veeg omhoog om te lopen. Tik op een gebouw om erheen te gaan.",
+    "walkMouse": "Scroll om te lopen. Klik op een gebouw om erheen te gaan.",
+    "startWalking": "Begin met lopen",
+    "walkStreet": "Loop door de straat",
+    "previousGame": "Vorige game",
+    "nextGame": "Volgende game",
+    "playOnline": "Speel online",
+    "moreWays": "Meer manieren om te spelen",
     "studioSignInTitle": "Log in om games te maken",
     "runOver": "Spel voorbij",
     "studioSignInBody": "Beschrijf een game in je eigen woorden en speel hem een paar minuten later. Concepten blijven privé tot je ze publiceert.",

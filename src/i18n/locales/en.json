@@ -6945,6 +6945,17 @@
     "coopInviteText": "Fight next to me in {{title}} on Riftn"
   },
   "arcade": {
+    "play": "Play",
+    "allGames": "All games",
+    "makeGame": "Make a game",
+    "walkTouch": "Swipe up to walk. Tap a building to go to it.",
+    "walkMouse": "Scroll to walk. Click a building to go to it.",
+    "startWalking": "Start walking",
+    "walkStreet": "Walk the street",
+    "previousGame": "Previous game",
+    "nextGame": "Next game",
+    "playOnline": "Play online",
+    "moreWays": "More ways to play",
     "studioSignInTitle": "Sign in to build games",
     "runOver": "Run over",
     "studioSignInBody": "Describe a game in your own words and play it a few minutes later. Your drafts stay private until you publish them.",

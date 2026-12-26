@@ -6973,6 +6973,17 @@
     "coopInviteText": "قاتل بجانبي في {{title}} على Riftn"
   },
   "arcade": {
+    "play": "العب",
+    "allGames": "كل الألعاب",
+    "makeGame": "اصنع لعبة",
+    "walkTouch": "اسحب لأعلى لتمشي. اضغط على مبنى لتصل إليه.",
+    "walkMouse": "مرّر لتمشي. انقر على مبنى لتصل إليه.",
+    "startWalking": "ابدأ المشي",
+    "walkStreet": "تمشَّ في الشارع",
+    "previousGame": "اللعبة السابقة",
+    "nextGame": "اللعبة التالية",
+    "playOnline": "العب أونلاين",
+    "moreWays": "طرق أخرى للعب",
     "studioSignInTitle": "سجّل الدخول لصنع الألعاب",
     "runOver": "انتهت الجولة",
     "studioSignInBody": "صف لعبة بكلماتك والعبها بعد دقائق. تبقى مسوداتك خاصة حتى تنشرها.",

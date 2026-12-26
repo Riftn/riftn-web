@@ -6945,6 +6945,17 @@
     "coopInviteText": "{{title}} oyununda Riftn'de yanımda savaş"
   },
   "arcade": {
+    "play": "Oyna",
+    "allGames": "Tüm oyunlar",
+    "makeGame": "Oyun yap",
+    "walkTouch": "Yürümek için yukarı kaydır. Gitmek için bir binaya dokun.",
+    "walkMouse": "Yürümek için kaydır. Gitmek için bir binaya tıkla.",
+    "startWalking": "Yürümeye başla",
+    "walkStreet": "Sokakta yürü",
+    "previousGame": "Önceki oyun",
+    "nextGame": "Sonraki oyun",
+    "playOnline": "Çevrimiçi oyna",
+    "moreWays": "Diğer oynama yolları",
     "studioSignInTitle": "Oyun yapmak için giriş yap",
     "runOver": "Oyun bitti",
     "studioSignInBody": "Bir oyunu kendi sözlerinle anlat, birkaç dakika sonra oyna. Taslakların sen yayınlayana kadar gizli kalır.",

@@ -398,6 +398,8 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const isBooksRoute = /^\/(?:app\/)?(?:books|book\/[^/]+)\/?$/.test(location.pathname);
   // Stores, Ads and Careers use the whole width, with no right rail.
   const isShowroomRoute = /^\/(?:app\/)?(?:stores|ads|jobs|careers)(?:\/|$)/.test(location.pathname);
+  // The Arcade street runs from the menu to the far edge of the screen.
+  const isArcadeRoute = /^\/(?:app\/)?arcade\/?$/.test(location.pathname);
   // Avoid inheriting resize-driven variables through every feed card. One
   // rule also covers portals and overlays opened after the last resize.
   const boundsStyle = useRef<CSSStyleDeclaration | null>(null);
@@ -590,7 +592,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const scrollerShell = useImmersiveShellDesktop(theme === 'scroller');
   const feedWideShell = !!immersive || scrollerShell || (!!tablet && onHomeFeed) || (feedWide && (isHomeFeedRoute(location.pathname) || showHomePagePersisted));
 
-  const hideFeedRail = !!shortsEntry || isWideMainRoute || isBooksRoute || isShowroomRoute || feedWideShell;
+  const hideFeedRail = !!shortsEntry || isWideMainRoute || isBooksRoute || isShowroomRoute || isArcadeRoute || feedWideShell;
 
   // A Wide/Grid feed widens <main> the same way: sheets, the login modal and
   // dialogs keep the normal column width, centred on the feed.
@@ -704,7 +706,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
           // second — during the navigation that most needs to feel immediate.
           // `will-change` could not help either, since the property is not
           // compositable. The width now changes on the same frame as the route.
-          maxWidth: immersive ? '100%' : isWideMainRoute ? '112rem' : feedWideShell || (isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted)) ? '100%' : '80rem',
+          maxWidth: immersive ? '100%' : isWideMainRoute ? '112rem' : feedWideShell || isArcadeRoute || (isCollapsed && (isHomeFeedRoute(location.pathname) || showHomePagePersisted)) ? '100%' : '80rem',
         }}
       >
         {!shortsEntry && <SidebarHost />}
