@@ -1,0 +1,213 @@
+"""Exercise timing and voice isolation without downloading speech weights."""
+import os
+import sys
+import tempfile
+import unittest
+from unittest.mock import MagicMock, patch
+
+import numpy as np
+
+sys.modules.setdefault('torch', MagicMock())
+import handler
+
+
+class DubTests(unittest.TestCase):
+    def test_original_audio_never_enters_dub_track(self):
+        original = np.full(handler.SR * 5, 0.8, dtype=np.float32)
+        lines = [{'start': 1, 'end': 2, 'text': 'Hello', 'speaker': 'a'}]
+        with patch.object(handler, 'synth', return_value=np.full(handler.SR, 0.25, dtype=np.float32)):
+            speech, spoken = handler.render(original, lines, {'a': 'speaker.wav'}, 'en', '')
+        self.assertEqual(spoken, 1)
+        self.assertTrue(np.all(speech[:handler.SR] == 0))
+        self.assertTrue(np.all(speech[2 * handler.SR:] == 0))
+        self.assertAlmostEqual(float(speech[handler.SR]), handler.TARGET_RMS, places=4)
+
+    def test_quiet_and_loud_lines_land_at_one_level(self):
+        quiet = handler.level(np.full(handler.SR, 0.03, dtype=np.float32))
+        loud = handler.level(np.full(handler.SR, 0.6, dtype=np.float32))
+        self.assertAlmostEqual(float(quiet[100]), float(loud[100]), places=4)
+
+    def test_one_unreadable_line_does_not_lose_the_dub(self):
+        lines = [{'start': 0, 'end': 1, 'text': 'bad', 'speaker': 'a'}, {'start': 2, 'end': 3, 'text': 'good', 'speaker': 'a'}]
+        voices = [IndexError('index out of range in self'), np.full(handler.SR // 2, 0.2, dtype=np.float32)]
+        with patch.object(handler, 'synth', side_effect=voices):
+            _, spoken = handler.render(np.zeros(handler.SR * 4, dtype=np.float32), lines, {'a': None}, 'en', '')
+        self.assertEqual(spoken, 1)
+
+    def test_long_text_is_read_in_sentences(self):
+        text = ' '.join(['This is one sentence of the passage.'] * 20)
+        parts = handler.split_text(text)
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(len(part) <= handler.MAX_LINE_CHARS for part in parts))
+        self.assertEqual(' '.join(parts), text)
+        self.assertEqual(handler.split_text('Short line.'), ['Short line.'])
+
+    def test_voice_is_learned_once_per_sample(self):
+        engine = MagicMock()
+        spoken = engine.generate.return_value.squeeze.return_value.detach.return_value.cpu.return_value.numpy.return_value
+        spoken.astype.return_value = np.full(handler.SR // 4, 0.2, dtype=np.float32)
+        handler._voices.clear()
+        with patch.object(handler, 'tts', return_value=engine):
+            handler.synth('one', 'a.wav', 'es')
+            handler.synth('two', 'a.wav', 'es')
+            handler.synth('three', 'b.wav', 'es')
+        self.assertEqual(engine.prepare_conditionals.call_count, 2)
+        self.assertNotIn('audio_prompt_path', engine.generate.call_args.kwargs)
+        handler._voices.clear()
+
+    def test_each_speaker_uses_their_own_reference(self):
+        lines = [{'start': 0, 'end': 1, 'text': 'Hi', 'speaker': 'a'}, {'start': 2, 'end': 3, 'text': 'Hi', 'speaker': 'b'}]
+        with patch.object(handler, 'synth', return_value=np.zeros(100)) as synth:
+            handler.render(np.zeros(handler.SR * 4), lines, {'a': 'a.wav', 'b': 'b.wav'}, 'es', '')
+        self.assertEqual([call.args[1] for call in synth.call_args_list], ['a.wav', 'b.wav'])
+
+    def test_insufficient_attributable_speech_uses_stock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, voice = handler.build_reference(np.ones(handler.SR * 20), [{'start': 1, 'end': 2}], tmp)
+        self.assertIsNone(path)
+        self.assertEqual(voice, 'stock')
+
+    def test_a_few_short_lines_are_enough_to_copy_a_voice(self):
+        lines = [{'start': 1, 'end': 2.6}, {'start': 4, 'end': 5.1}, {'start': 7, 'end': 7.8}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path, voice = handler.build_reference(np.ones(handler.SR * 20, dtype=np.float32), lines, tmp)
+            self.assertIsNotNone(path)
+        self.assertEqual(voice, 'cloned')
+
+    def test_long_render_renews_its_upload_url(self):
+        job = {'uploadUrl': 'https://example.test/old', 'callbackUrl': 'https://example.test/callback', 'dubId': 'dub', 'jobId': 'attempt', 'secret': 'test', 'acceptedAt': 0}
+        fresh = MagicMock(ok=True)
+        fresh.json.return_value = {'uploadUrl': 'https://example.test/new'}
+        with patch.object(handler.requests, 'post', return_value=fresh) as post:
+            self.assertEqual(handler.upload_url(job, 0), 'https://example.test/new')
+        self.assertEqual(post.call_args.kwargs['json']['action'], 'upload')
+        with patch.object(handler.requests, 'post', return_value=MagicMock(ok=False, status_code=403)):
+            self.assertEqual(handler.upload_url(job, 0), 'https://example.test/old')
+        with patch.object(handler.requests, 'post') as post:
+            self.assertEqual(handler.upload_url({**job, 'acceptedAt': handler.time.time()}, 0), 'https://example.test/old')
+        post.assert_not_called()
+
+    def test_short_lines_do_not_merge_across_speakers(self):
+        lines = [{'start': 0, 'end': 1, 'text': 'one', 'speaker': 'a'}, {'start': 1.1, 'end': 2, 'text': 'two', 'speaker': 'b'}]
+        self.assertEqual(len(handler.merge_lines(lines)), 2)
+
+    def test_callback_identifies_the_attempt(self):
+        job = {'callbackUrl': 'https://example.test/callback', 'dubId': 'dub', 'jobId': 'attempt', 'secret': 'test'}
+        with patch.object(handler.requests, 'post', return_value=MagicMock(ok=True)) as post:
+            handler.report(job, {'ok': True, 'path': 'dub/attempt.m4a'})
+        self.assertEqual(post.call_args.kwargs['json']['jobId'], 'attempt')
+
+
+class FinishedLinesTests(unittest.TestCase):
+    """Runs whole jobs with ffmpeg and the network replaced, cutting them off part way."""
+
+    def setUp(self):
+        self.cache = tempfile.TemporaryDirectory()
+        self.addCleanup(self.cache.cleanup)
+        self.addCleanup(setattr, handler, '_lines_dir', None)
+        self.read = []
+        self.cut_at = None
+        self.voice = 0.2
+        segments = [{'start': i * 5, 'end': i * 5 + 4, 'text': f'line {i}', 'speaker': 'a'} for i in range(6)]
+        self.job = {'lang': 'pt', 'sourceKind': 'stage', 'cloneSpeakers': ['a'], 'segments': segments, 'dubId': 'dub', 'jobId': 'one',
+                    'videoUrl': 'https://example.test/in', 'uploadUrl': 'https://example.test/up', 'path': 'dub/one.m4a'}
+
+    def synth(self, text, ref, lang):
+        if self.cut_at is not None and len(self.read) == self.cut_at:
+            raise KeyboardInterrupt  # like a stopped worker, nothing below handles it
+        self.read.append(text)
+        return np.full(handler.SR, 0.1 + int(text.split()[1]) / 100, dtype=np.float32)
+
+    def run_job(self, upload=True, **changes):
+        download = MagicMock()
+        download.__enter__.return_value.iter_content.return_value = [b'x']
+        mixes = []
+
+        def ffmpeg(*cmd):
+            mixes.append(handler.read_wav(cmd[cmd.index('-i') + 1]))
+            open(cmd[-1], 'wb').close()
+
+        original = np.full(handler.SR * 32, self.voice, dtype=np.float32)
+        original[::2] *= -1
+        read_wav = handler.read_wav
+        with patch.dict(os.environ, {'XDG_CACHE_HOME': self.cache.name}), \
+                patch.object(handler.requests, 'get', return_value=download), \
+                patch.object(handler.requests, 'put', return_value=MagicMock(ok=upload, status_code=200 if upload else 400)), \
+                patch.object(handler, 'extract_audio'), patch.object(handler, 'sh', side_effect=ffmpeg), \
+                patch.object(handler, 'read_wav', side_effect=lambda p: original if p.endswith('orig.wav') else read_wav(p)), \
+                patch.object(handler, 'synth', side_effect=self.synth):
+            handler.process({**self.job, **changes})
+        return mixes[-1]
+
+    def cut_off_after(self, lines):
+        self.cut_at = lines
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_job()
+        self.cut_at = None
+        self.read.clear()
+
+    def test_a_cut_dub_carries_on_and_sounds_the_same(self):
+        whole = self.run_job(dubId='uncut')
+        self.read.clear()
+        self.cut_off_after(4)
+        resumed = self.run_job(jobId='two')
+        self.assertEqual(self.read, ['line 4', 'line 5'])
+        np.testing.assert_array_equal(resumed, whole)
+
+    def test_a_failed_upload_keeps_the_lines(self):
+        with self.assertRaises(RuntimeError):
+            self.run_job(upload=False)
+        self.read.clear()
+        self.run_job()
+        self.assertEqual(self.read, [])
+
+    def test_a_delivered_dub_leaves_nothing_behind(self):
+        self.run_job()
+        self.assertEqual(os.listdir(os.path.join(self.cache.name, 'dub-lines')), [])
+        self.read.clear()
+        self.run_job()
+        self.assertEqual(len(self.read), 6)
+
+    def test_changed_text_language_or_voice_is_read_again(self):
+        self.cut_off_after(6 - 1)
+        segments = [dict(s) for s in self.job['segments']]
+        segments[0]['text'] = 'line 9'
+        self.run_job(segments=segments, sourceSegments=self.job['segments'])
+        self.assertEqual(self.read, ['line 9', 'line 5'])
+        self.read.clear()
+        self.cut_off_after(3)
+        self.run_job(lang='es')
+        self.assertEqual(len(self.read), 6)
+        self.read.clear()
+        self.cut_off_after(3)
+        self.run_job(cloneSpeakers=[])
+        self.assertEqual(len(self.read), 6)
+
+    def test_a_damaged_line_is_read_again(self):
+        self.cut_off_after(3)
+        folder = handler._lines_dir
+        name = os.listdir(folder)[0]
+        with open(os.path.join(folder, name), 'r+b') as f:
+            f.truncate(200)
+        self.run_job()
+        self.assertEqual(len(self.read), 4)
+
+    def test_a_dub_still_finishes_when_lines_cannot_be_kept(self):
+        with patch.object(handler.os, 'makedirs', side_effect=PermissionError):
+            self.run_job()
+        self.assertEqual(len(self.read), 6)
+        self.read.clear()
+        with patch.object(handler.np, 'save', side_effect=OSError(28, 'No space left on device')):
+            self.run_job(dubId='full')
+        self.assertEqual(len(self.read), 6)
+
+    def test_forgotten_lines_are_cleared(self):
+        self.cut_off_after(3)
+        old = handler._lines_dir
+        os.utime(old, (0, 0))
+        self.run_job(dubId='other')
+        self.assertFalse(os.path.exists(old))
+
+
+if __name__ == '__main__':
+    unittest.main()
