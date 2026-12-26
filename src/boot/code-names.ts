@@ -58,6 +58,21 @@ function startOver(): void {
   location.reload();
 }
 
+/**
+ * After the frame that is due, so the first posts are on the screen before it:
+ * working the list out keeps a slow phone busy for 60 ms.
+ */
+function afterFrame(run: () => void): void {
+  let ran = false;
+  const once = () => {
+    if (ran) return;
+    ran = true;
+    run();
+  };
+  requestAnimationFrame(() => setTimeout(once));
+  setTimeout(once, 300); // No frames come while the page is out of sight.
+}
+
 export function waitForNames(w: CodeWindow): void {
   let here: (mapped: boolean) => void;
   const ready = w.__codeReady = new Promise(resolve => { here = resolve; });
@@ -75,7 +90,7 @@ export function waitForNames(w: CodeWindow): void {
     if (w.__queueCode === early) w.__queueCode = mapped ? undefined : () => {};
   });
 
-  w.__codeNames = (scripts, styles, hashes, id) => {
+  w.__codeNames = (scripts, styles, hashes, id) => afterFrame(() => {
     const mapped = knowsImportMaps();
     const full: Record<string, string> = {};
     const short: Record<string, string> = {};
@@ -100,5 +115,5 @@ export function waitForNames(w: CodeWindow): void {
       document.head.append(map);
     }
     here(mapped);
-  };
+  });
 }

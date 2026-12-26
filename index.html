@@ -1665,7 +1665,7 @@
         <div class="bskel-post-loader"><div class="bskel-wash bskel-avatar"></div><div class="bskel-wash"></div></div>
         <div class="bskel-card" data-home-intro-slot></div>
         <div class="bskel-feed">
-          <div class="bskel-shelf" aria-hidden="true"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><script>document.querySelectorAll('.bskel-shelf i').forEach(function (seat, at) { seat.getAnimations && seat.getAnimations({ subtree: true }).forEach(function (light) { light.startTime = at * 120 - 3000; }); });</script></div>
+          <div class="bskel-shelf" aria-hidden="true"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><script>requestAnimationFrame(function () { document.querySelectorAll('.bskel-shelf i').forEach(function (seat, at) { seat.getAnimations && seat.getAnimations({ subtree: true }).forEach(function (light) { light.startTime = at * 120 - 3000; }); }); });</script></div>
           <div class="bskel-feed-card" data-feed-item data-skeleton-first>
             <div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div><div class="bskel-wash bskel-menu"></div></div>
             <div class="bskel-wash bskel-media"></div>

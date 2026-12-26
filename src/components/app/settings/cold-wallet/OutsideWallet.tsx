@@ -19,6 +19,7 @@ import { coldWalletChallenge, type ColdWalletChallenge, type ColdWalletProof, ty
 import {
   connectByWalletConnect, findBrowserWallets, outsideAddress, outsideWalletLink, signOutside, type BrowserWallet, type OutsideProvider,
 } from '@/lib/wallet/cold-wallet';
+import { pairingLink, PHONE_WALLETS } from '@/lib/wallet/wallet-app-links';
 
 export const quietClass = 'w-full h-11 bg-white/10 hover:bg-white/15 border border-white/10 text-white font-medium rounded-xl';
 export const fieldClass = 'h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl';
@@ -27,13 +28,6 @@ export const fieldClass = 'h-12 bg-white/10 border-white/10 text-white placehold
 export function PrimaryButton(props: ButtonProps) {
   return <Button {...props} className="h-12 w-full rounded-xl bg-white font-semibold text-black hover:bg-white/90" />;
 }
-
-/** Opens the pairing inside the wallet app on the same phone. */
-const PHONE_WALLETS = [
-  { name: 'MetaMask', link: 'https://metamask.app.link/wc?uri=' },
-  { name: 'Trust Wallet', link: 'https://link.trustwallet.com/wc?uri=' },
-  { name: 'SafePal', link: 'https://link.safepal.io/wc?uri=' },
-];
 
 export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 
@@ -161,7 +155,7 @@ export function WalletPicker({ onProvider, onOffline, previewUri }: {
         {isMobile && uri && (
           <div className="grid w-full grid-cols-3 gap-2">
             {PHONE_WALLETS.map(app => (
-              <a key={app.name} href={`${app.link}${encodeURIComponent(uri)}`} className="grid h-11 place-items-center rounded-xl border border-white/10 bg-white/10 px-2 text-center text-xs font-medium text-white">{app.name}</a>
+              <a key={app.name} href={pairingLink(app, uri)} className="grid h-11 place-items-center rounded-xl border border-white/10 bg-white/10 px-2 text-center text-xs font-medium text-white">{app.name}</a>
             ))}
           </div>
         )}

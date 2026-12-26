@@ -45,7 +45,7 @@ const PAGE_SIZE = 30;
 function MemberRow({ member, anonymous, showPresence, onIndex }: { member: CommunityMember; anonymous: boolean; showPresence: boolean; onIndex: (address: string, text: string) => void }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { data: profile } = useDeHubProfile({ userId: member.wallet_address });
+  const { data: profile, isPending } = useDeHubProfile({ userId: member.wallet_address });
   useEffect(() => {
     if (profile) onIndex(member.wallet_address, `${profile.name ?? ''} ${profile.handle ?? ''}`.toLowerCase());
   }, [profile, member.wallet_address, onIndex]);
@@ -84,7 +84,7 @@ function MemberRow({ member, anonymous, showPresence, onIndex }: { member: Commu
             username={handle}
             className="text-white text-sm font-medium"
           >
-            {displayName}
+            {isPending ? <span className="block h-3.5 w-28 my-[3px] rounded theme-skeleton" /> : displayName}
           </BadgedName>
           {showPresence && <OnlineDot address={member.wallet_address} />}
           {roleIcon}
@@ -95,7 +95,7 @@ function MemberRow({ member, anonymous, showPresence, onIndex }: { member: Commu
             </span>
           )}
         </div>
-        {handle && <span className="text-zinc-500 text-xs">{handle}</span>}
+        {isPending ? <span className="block h-3 w-20 my-1.5 rounded theme-skeleton" /> : handle && <span className="text-zinc-500 text-xs">{handle}</span>}
         {showPresence && <LastSeenLine address={member.wallet_address} customs={profile?.customs} />}
       </div>
       {title ? (

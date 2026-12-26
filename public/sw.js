@@ -174,10 +174,10 @@ async function withHomeStart(event, page) {
   const { readable, writable } = new TransformStream();
   const send = (async () => {
     await start.body.pipeTo(writable, { preventClose: true });
-    const res = await page;
-    if (isShellResponse(res)) return res.body.pipeTo(writable);
-    // An error page, or a check whether this is a person: that needs the whole
-    // window, and the start is gone now.
+    const res = await page.catch(() => null);
+    if (res && isShellResponse(res)) return res.body.pipeTo(writable);
+    // No line and no last page, an error page, or a check whether this is a
+    // person: that needs the whole window, and the start is gone now.
     const writer = writable.getWriter();
     await writer.write(new TextEncoder().encode('<script>location.reload()</script>'));
     return writer.close();

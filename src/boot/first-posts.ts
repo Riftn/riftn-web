@@ -239,23 +239,31 @@ function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): El
   actions.className = 'bskel-actions';
   for (let i = 0; i < 4; i++) actions.append(text('bskel-wash', ''));
   el.append(actions);
+  if (card.link) words.append(linkBox(card.link, first));
   slot.replaceWith(el);
+  return el;
+}
 
-  // Words that run on have "Show more" under them, and a caption shows its
-  // lines without the blank ones between them, like FeedCaptionExpander does.
-  const body = words.querySelector<HTMLElement>('.bfirst-body');
-  const runsOn = () => !!body && body.scrollHeight > body.clientHeight + 1;
-  if (body && card.body && runsOn()) {
+/**
+ * Words that run on have "Show more" under them, and a caption shows its lines
+ * without the blank ones between them, like FeedCaptionExpander does. For all
+ * cards together once they stand there: measured one by one, the phone laid
+ * the page out again for each of them before it showed any.
+ */
+function measure(cards: [Element, FirstPostCard][]): void {
+  const long = cards.flatMap(([el, card]) => {
+    const body = card.body && el.querySelector<HTMLElement>('.bfirst-body');
+    return body ? [{ card, body, runsOn: () => body.scrollHeight > body.clientHeight + 1 }] : [];
+  }).filter(({ runsOn }) => runsOn());
+  for (const { card, body, runsOn } of long) {
     const say = (value: string) => body.replaceChildren(...wordsOf('', value).childNodes);
-    if (card.kind !== 'text') say(squeezeBlankLines(card.body));
-    if (runsOn()) words.append(text('bfirst-more', ''));
+    if (card.kind !== 'text') say(squeezeBlankLines(card.body!));
+    if (runsOn()) body.after(text('bfirst-more', ''));
     else {
-      say(card.body);
+      say(card.body!);
       body.style.display = 'block';
     }
   }
-  if (card.link) words.append(linkBox(card.link, first));
-  return el;
 }
 
 /** A drawn card's photo, when any of it is on the screen. */
@@ -453,6 +461,7 @@ function startPost(w: BootWindow, viewer: string | null): void {
     // By then the app's own loading page can be up: it takes the card in (useDrawnPost).
     if (card && (late || place.isConnected)) {
       const el = fill(place, card, true, ' bfirst-post');
+      measure([[el, card]]);
       older = undefined;
       drawn(w, [el], queue);
       stylesNext();
@@ -563,7 +572,9 @@ function drawFirst(w: BootWindow): void {
     shown = key;
     // Under a post of only words, the next one's photo is the first photo.
     const lead = cards.findIndex(card => card.media || card.link?.image);
+    document.documentElement.dataset.firstPosts = '';
     cards.forEach((card, i) => { slots[i] = fill(slots[i], card, i === lead); });
+    measure(cards.map((card, i) => [slots[i], card]));
     drawn(w, slots, queue);
     stylesNext();
   };
