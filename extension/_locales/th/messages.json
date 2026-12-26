@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "แชร์โพสต์ วิดีโอ ลิงก์ และคำพูดจากทุกที่ไปยัง Riftn และดูการแจ้งเตือนของคุณ"
+  },
+  "riftIt": {
+    "message": "ไป Riftn"
+  },
+  "shareToRiftn": {
+    "message": "แชร์ไปยัง Riftn"
+  },
+  "riftThisPage": {
+    "message": "แชร์หน้านี้"
+  },
+  "openRiftn": {
+    "message": "เปิด Riftn"
+  },
+  "unread": {
+    "message": "การแจ้งเตือนที่ยังไม่อ่าน $COUNT$ รายการ",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "ลงชื่อเข้าใช้ที่ riftn.com เพื่อดูการแจ้งเตือน"
+  }
+}
