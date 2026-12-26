@@ -3,6 +3,7 @@ import UserPlus from '@/components/ui/cut-icons/add-account';
 import Check from '@/components/ui/cut-icons/check';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PanelSheet } from '@/components/app/page-kit/PanelSheet';
 import { cn } from '@/lib/utils';
 
 export type FollowBackAllStage = 'confirm' | 'working' | 'done' | 'failed';
@@ -52,71 +53,66 @@ export function FollowBackAllSheet({ stage, count, completed, followed, failed, 
   const progress = count > 0 ? Math.min(100, Math.round((completed / count) * 100)) : 0;
 
   return (
-    <div data-follow-back-sheet={stage} data-vaul-no-drag className="absolute inset-0 z-30 flex flex-col justify-end md:justify-center">
-      <button
-        type="button"
-        aria-label={t('follow.followBackNotNow', 'Not now')}
-        className="absolute inset-0 bg-black/45 animate-in fade-in duration-200"
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="follow-back-sheet-title"
-        className="relative mx-2 mb-2 md:mx-auto md:mb-0 md:w-full md:max-w-sm flex flex-col items-center gap-4 rounded-[28px] border border-white/10 bg-zinc-950/85 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 text-center shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-8 fade-in duration-300"
+    <PanelSheet
+      bare
+      title={title}
+      labelledBy="follow-back-sheet-title"
+      closeLabel={t('follow.followBackNotNow', 'Not now')}
+      onClose={onClose}
+      className="items-center gap-4 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 text-center"
+      data-follow-back-sheet={stage}
+    >
+      <span aria-hidden className="h-1 w-9 rounded-full bg-white/25 md:hidden" />
+      <span
+        data-follow-back-icon
+        className="flex h-16 w-16 items-center justify-center rounded-[20px] border border-white/15 bg-white/[0.08] text-white"
       >
-        <span aria-hidden className="h-1 w-9 rounded-full bg-white/25 md:hidden" />
-        <span
-          data-follow-back-icon
-          className="flex h-16 w-16 items-center justify-center rounded-[20px] border border-white/15 bg-white/[0.08] text-white"
-        >
-          {stage === 'working'
-            ? <Loader2 className="h-7 w-7 animate-spin" />
-            : stage === 'done'
-            ? <Check className="h-8 w-8 animate-in zoom-in-50 duration-300" />
-            : <UserPlus className="h-8 w-8" />}
-        </span>
-        <h3 id="follow-back-sheet-title" className="text-lg font-semibold text-white">{title}</h3>
-        <p className="-mt-2 max-w-xs text-sm text-zinc-400" aria-live="polite">{body}</p>
-        {stage === 'working' && (
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-white/80 transition-[width] duration-500" style={{ width: `${progress}%` }} />
-          </div>
+        {stage === 'working'
+          ? <Loader2 className="h-7 w-7 animate-spin" />
+          : stage === 'done'
+          ? <Check className="h-8 w-8 animate-in zoom-in-50 duration-300" />
+          : <UserPlus className="h-8 w-8" />}
+      </span>
+      <h3 id="follow-back-sheet-title" className="text-lg font-semibold text-white">{title}</h3>
+      <p className="-mt-2 max-w-xs text-sm text-zinc-400" aria-live="polite">{body}</p>
+      {stage === 'working' && (
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full bg-white/80 transition-[width] duration-500" style={{ width: `${progress}%` }} />
+        </div>
+      )}
+      <div className="flex w-full flex-col gap-1.5">
+        {stage === 'confirm' && (
+          <>
+            <Button size="lg" data-follow-back-confirm className="w-full" onClick={onConfirm}>
+              {t('follow.followBackConfirm', 'Follow back')}
+            </Button>
+            <Button variant="ghost" className="w-full" onClick={onClose}>
+              {t('follow.followBackNotNow', 'Not now')}
+            </Button>
+          </>
         )}
-        <div className="flex w-full flex-col gap-1.5">
-          {stage === 'confirm' && (
-            <>
-              <Button size="lg" data-follow-back-confirm className="w-full" onClick={onConfirm}>
-                {t('follow.followBackConfirm', 'Follow back')}
-              </Button>
-              <Button variant="ghost" className="w-full" onClick={onClose}>
-                {t('follow.followBackNotNow', 'Not now')}
-              </Button>
-            </>
-          )}
-          {stage === 'working' && (
-            <Button variant="ghost" data-follow-back-hide className="w-full" onClick={onClose}>
+        {stage === 'working' && (
+          <Button variant="ghost" data-follow-back-hide className="w-full" onClick={onClose}>
+            {t('common.close', 'Close')}
+          </Button>
+        )}
+        {stage === 'failed' && (
+          <>
+            <Button size="lg" data-follow-back-retry className="w-full" onClick={onConfirm}>
+              {t('common.tryAgain', 'Try again')}
+            </Button>
+            <Button variant="ghost" className="w-full" onClick={onClose}>
               {t('common.close', 'Close')}
             </Button>
-          )}
-          {stage === 'failed' && (
-            <>
-              <Button size="lg" data-follow-back-retry className="w-full" onClick={onConfirm}>
-                {t('common.tryAgain', 'Try again')}
-              </Button>
-              <Button variant="ghost" className="w-full" onClick={onClose}>
-                {t('common.close', 'Close')}
-              </Button>
-            </>
-          )}
-          {stage === 'done' && (
-            <Button size="lg" className="w-full" onClick={onClose}>
-              {t('follow.followBackDone', 'Done')}
-            </Button>
-          )}
-        </div>
+          </>
+        )}
+        {stage === 'done' && (
+          <Button size="lg" className="w-full" onClick={onClose}>
+            {t('follow.followBackDone', 'Done')}
+          </Button>
+        )}
       </div>
-    </div>
+    </PanelSheet>
   );
 }
 

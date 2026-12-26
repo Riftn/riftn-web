@@ -20,7 +20,7 @@ import { useImmersiveShellDesktop, useIsDesktopViewport } from '@/hooks/use-is-d
 // so a phone never downloads it. Desktop kicks the fetch off here, at module
 // evaluation, so the chunk is in flight before React mounts and the rail
 // arrives a beat behind the rest of the shell instead of a round trip later.
-import { isPhoneWelcome, isWelcomeFocused, useWelcomeFocus } from '@/hooks/use-welcome-focus';
+import { isPhoneWelcome, supportsPhoneWelcome, isWelcomeFocused, useWelcomeFocus } from '@/hooks/use-welcome-focus';
 import { HomeRightSidebarSkeleton } from './PageSkeletons';
 const loadRightSidebar = () => import('./RightSidebar').then(m => ({ default: m.RightSidebar }));
 const RightSidebar = React.lazy(loadRightSidebar);
@@ -303,7 +303,7 @@ const SidebarHost = React.memo(function SidebarHost() {
   if (viewerOpen && theme === 'immersive') return null;
   const header = <MobileHeader isOpen={false} onOpenChange={setSidebarOpen}>{null}</MobileHeader>;
   if (phoneGuest && !desktop && !isAuthenticated && !sidebarOpen &&
-      theme === 'system' && themeChoice !== 'colourful') return header;
+      supportsPhoneWelcome(theme) && themeChoice !== 'colourful') return header;
   const fallback = desktop && theme === 'scroller' ? <div aria-hidden="true" className="scroller-menu-host" /> : desktop
     ? <div aria-hidden="true" className={isCollapsed ? 'w-[68px] shrink-0' : 'w-[231px] shrink-0'} />
     : header;

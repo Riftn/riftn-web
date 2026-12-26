@@ -66,7 +66,7 @@ function TemplateTile({ template, aspect = template.aspect, busy, disabled, onPi
       <span className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.03] p-2 transition group-hover:border-white/30 group-hover:bg-white/[0.06]">
         <TemplateMiniature ops={ops} aspect={aspect} />
         {busy && (
-          <span className="absolute inset-0 flex items-center justify-center bg-black/50">
+          <span data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/50">
             <Loader2 className="h-4 w-4 animate-spin text-white" />
           </span>
         )}

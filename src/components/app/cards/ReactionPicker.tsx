@@ -266,6 +266,7 @@ export function ReactionPicker({
                 here as outside and closes. */}
             <motion.div
               aria-hidden="true"
+              data-dim=""
               className="absolute inset-0 bg-black/60"
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}

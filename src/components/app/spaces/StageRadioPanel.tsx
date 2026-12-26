@@ -150,7 +150,7 @@ function SourceArt({
         <Fallback className="w-4 h-4 text-white/40" />
       )}
       {busy && (
-        <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+        <div data-keep-dark="" className="absolute inset-0 bg-black/60 flex items-center justify-center">
           <Loader2 className="w-4 h-4 animate-spin text-white" />
         </div>
       )}

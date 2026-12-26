@@ -11,7 +11,7 @@
  * direct message; likes and views show only to the owner. Your own moments
  * show who watched instead of a reply bar.
  */
-import { lazy, Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { suspendPageMediaSessions } from '@/lib/media-session';
 import { pauseMediaOutside } from '@/lib/pause-media-in';
 import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -80,7 +80,7 @@ import { personName, initialOf } from '@/lib/person-name';
 import { setMediaMuted, useMediaMuted } from '@/lib/video-preferences';
 import { useYearSong } from './year/year-song';
 import { YearShareSheet } from './year/YearShareSheet';
-import { cubeFace, turnCube } from './story-cube';
+import { type Cube, cubeFace, holdCube, turnCube } from './story-cube';
 
 interface Props {
   entries: ShelfEntry[];
@@ -147,29 +147,6 @@ const REPORT_REASONS = [
   ['other', 'Something else'],
 ] as const;
 
-// Keep frame updates local to the fill and its accessible seek control.
-function StoryProgress({ progressRef, itemIdx, count, seek }: {
-  progressRef: React.Ref<(fraction: number) => void>;
-  itemIdx: number;
-  count: number;
-  seek: (fraction: number) => void;
-}) {
-  const { t } = useTranslation();
-  const [progress, setProgress] = useState(0);
-  useImperativeHandle(progressRef, () => setProgress, []);
-  return (
-    <>
-      <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
-      <input type="range" min={0} max={1000} value={Math.round(progress * 1000)}
-        aria-label={t('stories.seek', { defaultValue: 'Story progress' })}
-        aria-valuetext={count > 1
-          ? `${t('stories.nOfM', { n: itemIdx + 1, m: count, defaultValue: '{{n}} of {{m}}' })}, ${Math.round(progress * 100)}%`
-          : `${Math.round(progress * 100)}%`}
-        onChange={e => seek(e.currentTarget.valueAsNumber / 1000)} />
-    </>
-  );
-}
-
 export function StoryViewer({ entries: initial, startAuthor, startItem, openComments = false, covered = false, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -181,7 +158,9 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [authorIdx, setAuthorIdx] = useState(startAuthor);
   const [itemIdx, setItemIdx] = useState(() => (startItem >= 0 ? startItem : startIndex(initial[startAuthor])));
   const [videoSize, setVideoSize] = useState<{ id: string; width: number; height: number } | null>(null);
-  const progressRef = useRef<((fraction: number) => void) | null>(null);
+  // Only the bar itself redraws as it fills, not this whole page 60 times a second.
+  const bar = useRef<((p: number) => void) | null>(null);
+  const setProgress = useCallback((p: number) => bar.current?.(p), []);
   const [held, setHeld] = useState(false);
   const [typing, setTyping] = useState(false);
   // What the reader is doing with an activity's own controls at the foot.
@@ -313,6 +292,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const pageRef = useRef<HTMLDivElement>(null);
   /** The page being left, copied just before the next person's draws over it. */
   const leavingFace = useRef<HTMLElement | null>(null);
+  /** The next person coming round under a finger, and the way back if it lets go early. */
+  const pull = useRef<{ dir: 1 | -1; back: { authorIdx: number; itemIdx: number; elapsed: number }; x: number; at: number; speed: number; width: number; cube?: Cube; still?: HTMLElement | null; landing?: boolean } | null>(null);
   const goAuthor = useCallback((dir: 1 | -1) => {
     const next = authorIdx + dir;
     if (next < 0 || next >= entries.length) {
@@ -323,6 +304,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     leavingFace.current = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
       ? null
       : cubeFace(pageRef.current);
+    pull.current = null;
     setAuthorIdx(next);
     setItemIdx(dir === 1 ? startIndex(entries[next]) : 0);
   }, [authorIdx, entries, close]);
@@ -346,7 +328,20 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (motion?.matches) return;
 
-    const cancel = turnCube(page, leaving, direction as 1 | -1);
+    let cancel: () => void;
+    if (pull.current?.landing) {
+      // Back to the person it started from: their still copy covers their page until it is drawn.
+      if (!leaving || !page.parentElement) return;
+      page.after(leaving);
+      const id = window.setTimeout(() => leaving.remove(), 250);
+      pull.current = null;
+      cancel = () => { window.clearTimeout(id); leaving.remove(); };
+    } else if (pull.current) {
+      const cube = holdCube(page, leaving, direction as 1 | -1);
+      pull.current.cube = cube;
+      cube.pose(0);
+      cancel = cube.cancel;
+    } else cancel = turnCube(page, leaving, direction as 1 | -1);
     motion?.addEventListener?.('change', cancel);
     return () => {
       motion?.removeEventListener?.('change', cancel);
@@ -355,10 +350,13 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   }, [authorIdx]);
 
   const elapsedRef = useRef(0);
+  /** Where a Story carries on after a swipe that was let go early. */
+  const resume = useRef(0);
   const previousPosition = useRef({ authorIdx, itemIdx });
   useEffect(() => {
-    elapsedRef.current = 0;
-    progressRef.current?.(0);
+    elapsedRef.current = resume.current;
+    resume.current = 0;
+    setProgress(0);
     if (previousPosition.current.authorIdx !== authorIdx || previousPosition.current.itemIdx !== itemIdx) {
       previousPosition.current = { authorIdx, itemIdx };
       setSheet(s => (s === 'viewers' ? s : null));
@@ -388,10 +386,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   // ── Counting the view ─────────────────────────────────────────────
   // Its tile in the activity bar loses its ring, for every kind and signed out too.
   useEffect(() => {
-    if (item && loaded) markActivityViewed([viewedKey(item)]);
-  }, [item, loaded]);
+    if (item && loaded && !held) markActivityViewed([viewedKey(item)]);
+  }, [item, loaded, held]);
   useEffect(() => {
-    if (!item || !loaded || own || !isAuthenticated || viewedRef.current.has(item.id)) return;
+    if (!item || !loaded || held || own || !isAuthenticated || viewedRef.current.has(item.id)) return;
     viewedRef.current.add(item.id);
     changedRef.current = true;
     setEntries(list => list.map((e, i) => i !== authorIdx ? e : {
@@ -400,7 +398,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       seen: e.items.every(it => it.id === item.id || it.viewed),
     }));
     if (!item.activity) markStoryViewed(item.id).catch(() => {});
-  }, [item, loaded, own, isAuthenticated, authorIdx]);
+  }, [item, loaded, held, own, isAuthenticated, authorIdx]);
 
   // ── The clock ─────────────────────────────────────────────────────
   useEffect(() => {
@@ -412,7 +410,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       elapsedRef.current += now - last;
       last = now;
       const p = elapsedRef.current / Math.max(1000, item.durationMs || 5000);
-      progressRef.current?.(Math.min(1, p));
+      setProgress(Math.min(1, p));
       if (p >= 1) {
         goItem(1);
         return;
@@ -421,7 +419,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [item, paused, goItem]);
+  }, [item, paused, goItem, setProgress]);
 
   // Video drives its own progress.
   useEffect(() => {
@@ -446,11 +444,13 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     }
   }, [item]);
 
-  // ── Preload the next picture ──────────────────────────────────────
+  // ── Preload the next pictures, both ways ──────────────────────────
   useEffect(() => {
     const after = entries[authorIdx + 1];
-    const next = entry?.items[itemIdx + 1] ?? (after ? after.items[startIndex(after)] : undefined);
-    if (next?.posterUrl) new Image().src = next.posterUrl;
+    for (const next of [entry?.items[itemIdx + 1], after?.items[startIndex(after)], entries[authorIdx - 1]?.items[0]]) {
+      const picture = next?.type === 'photo' ? next.mediaUrl ?? next.posterUrl : next?.posterUrl;
+      if (picture) new Image().src = picture;
+    }
   }, [entry, entries, authorIdx, itemIdx]);
 
   // Covered by the post: the tap that opened it lets go, so Back finds the
@@ -509,7 +509,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   };
   const onPointerDown = (e: React.PointerEvent) => {
     const target = e.target as Element;
-    if (sheet || openingOriginal || typing || focus === 'typing' || !e.isPrimary || e.button !== 0
+    if (pull.current || sheet || openingOriginal || typing || focus === 'typing' || !e.isPrimary || e.button !== 0
       || target.closest('button:not([data-sv-viewers-trigger], [data-sm-open]), input, a, [data-sv-slide]')) return;
     const timer = window.setTimeout(() => setHeld(true), HOLD_MS);
     press.current = { x: e.clientX, y: e.clientY, t: performance.now(), timer,
@@ -531,6 +531,15 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         yearTurn.pull = pullOf(dx, hand.way, hand.width);
         return;
       }
+      const pulled = pull.current;
+      if (pulled) {
+        if (pulled.landing) return;
+        const now = performance.now();
+        const speed = (-(e.clientX - pulled.x) * pulled.dir) / Math.max(8, now - pulled.at);
+        Object.assign(pulled, { x: e.clientX, at: now, speed: pulled.speed * 0.6 + speed * 0.4 });
+        pulled.cube?.pose(Math.min(1, Math.max(0, (-dx * pulled.dir - 10) / pulled.width)));
+        return;
+      }
       const way = dx < 0 ? 1 : -1;
       if (item?.activity?.year && yearTurn.live && Math.abs(dx) > Math.abs(dy) && entry?.items[itemIdx + way]) {
         Object.assign(yearTurn, { way, pull: 0, undo: null });
@@ -540,12 +549,42 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         setItemIdx(itemIdx + way);
         return;
       }
+      const near = entries[authorIdx + way];
+      if (near && !docked && !drag && !item?.activity?.year && Math.abs(dx) > Math.abs(dy)
+        && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && pageRef.current?.animate) {
+        pull.current = { dir: way, back: { authorIdx, itemIdx, elapsed: elapsedRef.current }, x: e.clientX, at: performance.now(), speed: 0, width: pageRef.current.clientWidth };
+        leavingFace.current = pull.current.still = cubeFace(pageRef.current);
+        setHeld(true);
+        setAuthorIdx(authorIdx + way);
+        setItemIdx(way === 1 ? startIndex(near) : 0);
+        return;
+      }
       setDrag({ x: Math.abs(dx) > Math.abs(dy) ? dx : 0, y: Math.abs(dy) >= Math.abs(dx) ? Math.max(0, dy) : 0 });
     }
+  };
+  /** The finger is off: on to the next person, or back to the one before. */
+  const releasePull = (over: boolean) => {
+    const pulled = pull.current;
+    if (!pulled || pulled.landing) return;
+    if (over || !pulled.cube) {
+      pull.current = null;
+      setHeld(false);
+      pulled.cube?.land(true);
+      return;
+    }
+    pulled.landing = true;
+    pulled.cube.land(false, () => {
+      leavingFace.current = pulled.still ?? null;
+      resume.current = pulled.back.elapsed;
+      setAuthorIdx(pulled.back.authorIdx);
+      setItemIdx(pulled.back.itemIdx);
+      setHeld(false);
+    });
   };
   const cancelPress = () => {
     if (press.current) window.clearTimeout(press.current.timer);
     press.current = null;
+    if (pull.current) return releasePull(false);
     letGo(false);
     setHeld(false);
     setDrag(null);
@@ -557,6 +596,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     window.clearTimeout(p.timer);
     const dx = e.clientX - p.x;
     const dy = e.clientY - p.y;
+    const pulled = pull.current;
+    if (pulled) {
+      const speed = performance.now() - pulled.at > 120 ? 0 : pulled.speed;
+      return releasePull((-dx * pulled.dir > 70 && speed > -0.1) || (-dx * pulled.dir > 24 && speed > 0.35));
+    }
     const wasHold = held;
     setHeld(false);
     setDrag(null);
@@ -865,7 +909,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     if (audio && item.song && Number.isFinite(audio.duration) && audio.duration > 0) {
       audio.currentTime = ((item.song.startMs || 0) / 1000 + seconds) % audio.duration;
     }
-    progressRef.current?.(fraction);
+    setProgress(fraction);
   };
   const linkedKind = item.postKind ?? linkedPost.data?.kind ?? (item.type === 'video' ? 'video' : 'photo');
   const boxedPhoto = linkedPostId != null && item.type === 'photo' && linkedKind !== 'text' && !item.postFill;
@@ -929,7 +973,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       onLoadedData={() => setLoaded()}
       onTimeUpdate={e => {
         const v = e.currentTarget;
-        if (v.duration) progressRef.current?.(v.currentTime / v.duration);
+        if (v.duration) setProgress(v.currentTime / v.duration);
       }}
       onEnded={() => { if (!paused) goItem(1); }}
       onError={() => setLoaded()}
@@ -1038,7 +1082,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           {entry.items.map((story, index) => (
             <span key={story.id} data-played={index < itemIdx}>
               {index === itemIdx ? (
-                <StoryProgress progressRef={progressRef} itemIdx={itemIdx} count={entry.items.length} seek={seek} />
+                <StoryBar key={item.id} fill={bar} at={itemIdx + 1} of={entry.items.length} onSeek={seek} />
               ) : (
                 <button type="button" onClick={() => setItemIdx(index)}
                   aria-label={t('stories.jumpTo', { defaultValue: 'Go to story {{number}}', number: index + 1 })} />
@@ -1388,6 +1432,26 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   );
 
   return createPortal(body, document.body);
+}
+
+/** The bar of the Story on screen. `fill` moves it. */
+function StoryBar({ fill, at, of, onSeek }: { fill: React.MutableRefObject<((p: number) => void) | null>; at: number; of: number; onSeek: (fraction: number) => void }) {
+  const { t } = useTranslation();
+  const [progress, setProgress] = useState(0);
+  useLayoutEffect(() => {
+    fill.current = setProgress;
+    return () => { if (fill.current === setProgress) fill.current = null; };
+  }, [fill]);
+  const percent = `${Math.round(progress * 100)}%`;
+  return (
+    <>
+      <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
+      <input type="range" min={0} max={1000} value={Math.round(progress * 1000)}
+        aria-label={t('stories.seek', { defaultValue: 'Story progress' })}
+        aria-valuetext={of > 1 ? `${t('stories.nOfM', { n: at, m: of, defaultValue: '{{n}} of {{m}}' })}, ${percent}` : percent}
+        onChange={e => onSeek(e.currentTarget.valueAsNumber / 1000)} />
+    </>
+  );
 }
 
 const CTA_ICONS = {

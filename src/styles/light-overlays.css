@@ -87,6 +87,12 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
   box-shadow: var(--light-card-shadow) !important;
 }
 
+/* The same dim laid inside a panel or a page instead of over the whole screen
+   (`data-dim`). A cover over a picture is not one: that is `data-keep-dark`. */
+html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_) [data-dim] {
+  background-color: var(--light-scrim-strong) !important;
+}
+
 /* Settings > Appearance > After you sign in: the cards play each arrival on
    their own dark preview well, so the marks stay drawn there (the full-screen
    arrival hides them on light). */

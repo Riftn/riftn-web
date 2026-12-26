@@ -282,7 +282,7 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
       </div>
 
       {signInAsk ? (
-        <div className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
+        <div data-dim="" className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
           <div className="w-full max-w-sm rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
             <p className="text-base font-semibold text-white">{t('miniApps.signIn.title', { name: app.name })}</p>
             <p className="mt-1 font-mono text-xs text-zinc-400">{signInAsk.domain}</p>
@@ -308,7 +308,7 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
       ) : null}
 
       {addAsk ? (
-        <div className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
+        <div data-dim="" className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
           <div className="w-full max-w-sm rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
             <p className="text-base font-semibold text-white">{t('miniApps.add.title', { name: app.name })}</p>
             <p className="mt-1 font-mono text-xs text-zinc-400">{app.url.host}</p>
@@ -333,7 +333,7 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
         </div>
       ) : null}
       {payAsk ? (
-        <div className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
+        <div data-dim="" className="absolute inset-0 z-20 flex items-end justify-center bg-black/70 p-4 sm:items-center">
           <div className="w-full max-w-sm rounded-2xl bg-zinc-950 p-5 ring-1 ring-white/10">
             {testMode ? (
               <p className="mb-2 inline-block rounded-lg bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">{t('miniApps.pay.testBadge')}</p>

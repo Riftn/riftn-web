@@ -346,7 +346,7 @@ export function TVSurf() {
         </div>
       )}
       {status === 'error' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/90 px-6 text-center">
+        <div data-keep-dark="" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/90 px-6 text-center">
           <p className="text-sm text-zinc-300">{t('tv.geoBlocked')}</p>
           <div className="flex items-center gap-2">
             <button type="button" onClick={retry} className="flex h-9 items-center gap-2 rounded-[10px] bg-white/10 px-3 text-sm font-semibold text-white transition-transform active:scale-[0.97]">

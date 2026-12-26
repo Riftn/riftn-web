@@ -149,7 +149,7 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
       ) : (
         <div className="w-full h-full bg-white/5 relative">
           <video src={item.url} className="w-full h-full object-cover" muted preload="metadata" />
-          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+          <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/30">
             <Play className="w-6 h-6 text-white fill-white" />
           </div>
         </div>

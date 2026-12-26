@@ -400,7 +400,8 @@ export function MobileBottomNav() {
       if (el.scrollLeft > 0) return;
       const lean = document.documentElement.dir === 'rtl' ? 34 : -34;
       const easing = 'cubic-bezier(0.45,0,0.1,1)';
-      for (const icon of el.children) {
+      // The five on screen and the next ones; the bar holds forty more past its edge.
+      for (const icon of [...el.children].slice(0, 7)) {
         icon.animate?.(
           [{ transform: 'none', easing }, { transform: `translateX(${lean}px)`, offset: 0.5, easing }, { transform: 'none' }],
           1100,

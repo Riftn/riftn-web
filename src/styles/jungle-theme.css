@@ -688,7 +688,9 @@ html[data-theme='jungle'] :is([data-media-full], [data-video-controls], [data-ke
   backdrop-filter: none !important;
 }
 
-html[data-theme='jungle'] [data-keep-dark] {
+/* Not a see-through cover over a picture (locked, loading, play): solid, it
+   hid the picture it lies on. */
+html[data-theme='jungle'] [data-keep-dark]:not([class~='absolute'][class~='inset-0'][class*='bg-black/']) {
   background-color: rgb(var(--jungle-loam)) !important;
   background-image: none !important;
   box-shadow: none !important;

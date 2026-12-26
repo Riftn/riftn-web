@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createElement } from 'react';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WinterSnow } from '@/components/app/WinterSnow';
 import { frostKind } from '@/lib/menu-frost';
@@ -39,6 +39,44 @@ describe('Winter', () => {
     page.unmount();
     vi.advanceTimersByTime(100);
     expect(frames).toHaveLength(0);
+  });
+
+  it('draws in a worker where the browser can, and in the page again when that fails', () => {
+    where.theme = 'winter';
+    where.pathname = '/';
+    const workers: { url: string; told: string[]; ended: boolean; onerror?: () => void }[] = [];
+    vi.stubGlobal('Worker', class {
+      told: string[] = [];
+      ended = false;
+      onerror?: () => void;
+      constructor(public url: URL) { workers.push(this as never); }
+      postMessage(message: { type: string; mode?: string }) { this.told.push(message.mode ?? message.type); }
+      terminate() { this.ended = true; }
+    });
+    Object.defineProperty(navigator, 'userAgentData', { configurable: true, value: {} });
+    HTMLCanvasElement.prototype.transferControlToOffscreen = () => ({}) as OffscreenCanvas;
+    const inPage = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    try {
+      const page = render(createElement(WinterSnow));
+      expect(workers).toHaveLength(1);
+      expect(String(workers[0].url)).toContain('snow.worker');
+      expect(workers[0].told).toEqual(['canvas', 'size', 'still']);
+      where.pathname = '/app/explore';
+      page.rerender(createElement(WinterSnow));
+      expect(workers[0].told.at(-1)).toBe('blow');
+      expect(inPage).not.toHaveBeenCalled();
+
+      const first = page.container.querySelector('[data-winter-snow]');
+      act(() => workers[0].onerror!());
+      expect(workers).toHaveLength(1);
+      expect(workers[0].ended).toBe(true);
+      expect(page.container.querySelector('[data-winter-snow]')).not.toBe(first);
+      expect(inPage).toHaveBeenCalled();
+      page.unmount();
+    } finally {
+      Reflect.deleteProperty(navigator, 'userAgentData');
+      Reflect.deleteProperty(HTMLCanvasElement.prototype, 'transferControlToOffscreen');
+    }
   });
 
   it('keeps the snow field proportional on narrow screens and bounded on large ones', () => {

@@ -229,7 +229,7 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
               {t('costream.you', { defaultValue: 'You' })}
             </span>
             {connecting && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+              <div data-keep-dark="" className="absolute inset-0 flex items-center justify-center bg-black/50">
                 <Loader2 className="h-5 w-5 animate-spin" />
               </div>
             )}

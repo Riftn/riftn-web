@@ -1,3 +1,4 @@
+import { isAutoLiveTitle } from '@/lib/live-title';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { CharCount } from '@/components/ui/CharCount';
@@ -784,10 +785,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     )?.focus({ preventScroll: true });
   };
   const caption = stream.title?.trim();
-  const automatic = [stream.creatorUsername, stream.streamer].some(name =>
-    name && caption?.toLowerCase() === name.trim().replace(/^@/, '').toLowerCase() + ' is live'
-  );
-  const displayTitle = watchRoom && automatic ? '' : caption;
+  const displayTitle = watchRoom && isAutoLiveTitle(caption, stream.creatorUsername, stream.streamer) ? '' : caption;
   // Records the view once the player has been on screen long enough to mean it.
   const viewRef = useFeedViewTracking(stream.tokenId || stream.id);
   // Read here rather than below the presence hook: whether this viewer is the

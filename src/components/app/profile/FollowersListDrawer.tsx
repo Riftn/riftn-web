@@ -26,6 +26,8 @@ import DeleteIcon from '@/components/ui/cut-icons/delete';
 import MinusIcon from '@/components/ui/cut-icons/minus';
 import Users from '@/components/ui/cut-icons/communities';
 import ShareIcon from '@/components/ui/cut-icons/share';
+import { AnimatePresence } from 'framer-motion';
+import { PanelOnPage, PanelSheet } from '@/components/app/page-kit/PanelSheet';
 import { ListBroadcastSheet } from '@/components/app/profile/ListBroadcastSheet';
 import type { BroadcastKind } from '@/lib/list-broadcast';
 
@@ -313,50 +315,7 @@ interface SheetAction {
   onSelect: () => void;
 }
 
-/**
- * The small sheet that slides up inside the panel for row actions, the sort
- * pick and list edits. Inside the panel rather than a second drawer, which
- * would fight the open one for focus and drag.
- */
 const listActionClass = 'flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-white/10 bg-white/[0.05] px-2 text-[13px] font-semibold text-zinc-100 transition-colors [@media(hover:hover)]:hover:bg-white/[0.1] [@media(hover:hover)]:hover:text-white';
-
-function PanelSheet({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
-  const { t } = useTranslation();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [onClose]);
-  return (
-    <div data-network-sheet data-vaul-no-drag className="absolute inset-0 z-50 flex flex-col justify-end md:justify-center">
-      <button
-        type="button"
-        aria-label={t('common.close', 'Close')}
-        className="absolute inset-0 bg-black/45 animate-in fade-in duration-200"
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="relative mx-2 mb-2 flex max-h-[80%] flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/90 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-8 fade-in duration-300 md:mx-auto md:mb-0 md:w-full md:max-w-sm"
-      >
-        <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-3">
-          <h3 className="min-w-0 truncate text-[15px] font-semibold text-white">{title}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('common.close', 'Close')}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/[0.08] [@media(hover:hover)]:hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="overflow-y-auto px-2 pb-1">{children}</div>
-      </div>
-    </div>
-  );
-}
 
 function SheetRows({ actions }: { actions: SheetAction[] }) {
   return (
@@ -1073,7 +1032,7 @@ export function FollowersListDrawer({
     if (sheet.kind === 'bulkAddToList') {
       const others = groups.filter(g => g.id !== activeListId);
       return (
-        <PanelSheet title={t('network.addSelectedToList', { count: selected.length, defaultValue: 'Add {{count}} to a list' })} onClose={close}>
+        <PanelSheet key="sheet" data-network-sheet="" title={t('network.addSelectedToList', { count: selected.length, defaultValue: 'Add {{count}} to a list' })} onClose={close}>
           <div role="menu" className="flex flex-col">
             {others.length === 0 && <p className="px-3 py-3 text-[13px] text-zinc-400">{t('network.noOtherLists', 'No other lists yet. Make one on the Lists tab.')}</p>}
             {others.map(group => (
@@ -1098,7 +1057,7 @@ export function FollowersListDrawer({
     }
     if (sheet.kind === 'row') {
       return (
-        <PanelSheet title={nameOf(sheet.user)} onClose={close}>
+        <PanelSheet key="sheet" data-network-sheet="" title={nameOf(sheet.user)} onClose={close}>
           <SheetRows actions={rowActions(sheet.user)} />
         </PanelSheet>
       );
@@ -1107,7 +1066,7 @@ export function FollowersListDrawer({
       const user = sheet.user;
       const lower = user.address.toLowerCase();
       return (
-        <PanelSheet title={t('network.addToList', 'Add to list')} onClose={close}>
+        <PanelSheet key="sheet" data-network-sheet="" title={t('network.addToList', 'Add to list')} onClose={close}>
           <div role="group" className="flex flex-col">
             {groups.map(group => {
               const member = group.members.includes(lower);
@@ -1162,7 +1121,7 @@ export function FollowersListDrawer({
       const name = nameOf(user);
       const block = action === 'block';
       return (
-        <PanelSheet title={block ? t('network.blockTitle', { name, defaultValue: 'Block {{name}}?' }) : t('network.removeFollowerTitle', { name, defaultValue: 'Remove {{name}} as a follower?' })} onClose={close}>
+        <PanelSheet key="sheet" data-network-sheet="" title={block ? t('network.blockTitle', { name, defaultValue: 'Block {{name}}?' }) : t('network.removeFollowerTitle', { name, defaultValue: 'Remove {{name}} as a follower?' })} onClose={close}>
           <p className="px-3 pb-3 text-[14px] leading-5 text-zinc-400">
             {block
               ? t('network.blockBody', "They won't be able to message you or see your posts. You can unblock them in Settings.")
@@ -1185,7 +1144,7 @@ export function FollowersListDrawer({
     }
     if (sheet.kind === 'sort') {
       return (
-        <PanelSheet title={t('network.sort', 'Sort')} onClose={close}>
+        <PanelSheet key="sheet" data-network-sheet="" title={t('network.sort', 'Sort')} onClose={close}>
           <div role="radiogroup" className="flex flex-col">
             {SORTS.map(option => (
               <button
@@ -1209,7 +1168,7 @@ export function FollowersListDrawer({
       const group = sheet.group;
       const index = groups.findIndex(g => g.id === group.id);
       return (
-        <PanelSheet title={listName(group)} onClose={close}>
+        <PanelSheet key="sheet" data-network-sheet="" title={listName(group)} onClose={close}>
           {group.id !== FAVORITES_GROUP_ID && (
             <div className="flex gap-2 px-1 pb-2">
               <input
@@ -1236,7 +1195,7 @@ export function FollowersListDrawer({
     }
     const group = sheet.group;
     return (
-      <PanelSheet title={t('network.deleteListTitle', { name: listName(group), defaultValue: 'Delete {{name}}?' })} onClose={close}>
+      <PanelSheet key="sheet" data-network-sheet="" title={t('network.deleteListTitle', { name: listName(group), defaultValue: 'Delete {{name}}?' })} onClose={close}>
         <p className="px-3 pb-3 text-[14px] leading-5 text-zinc-400">{t('network.deleteListBody', 'You keep following everyone in it. Only the list goes.')}</p>
         <div className="flex flex-col gap-1.5 px-1 pb-2">
           <Button
@@ -1570,27 +1529,33 @@ export function FollowersListDrawer({
           </div>
         )}
 
-        {renderSheet()}
-        {broadcast && (
-          <ListBroadcastSheet
-            kind={broadcast.kind}
-            audience={broadcast.audience}
-            recipients={broadcast.recipients}
-            me={currentUserAddress}
-            onClose={() => setBroadcast(null)}
-          />
-        )}
-        {followBackSheet && (
-          <FollowBackAllSheet
-            stage={followBackSheet.stage}
-            count={followBackSheet.candidates.length}
-            completed={bulkFollowProgress.completed}
-            followed={followBackSheet.followed}
-            failed={followBackSheet.failed}
-            onConfirm={() => void confirmFollowBack(followBackSheet.candidates)}
-            onClose={closeFollowBackSheet}
-          />
-        )}
+        <AnimatePresence>{renderSheet()}</AnimatePresence>
+        <AnimatePresence>
+          {broadcast && (
+            <ListBroadcastSheet
+              key="broadcast"
+              kind={broadcast.kind}
+              audience={broadcast.audience}
+              recipients={broadcast.recipients}
+              me={currentUserAddress}
+              onClose={() => setBroadcast(null)}
+            />
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {followBackSheet && (
+            <FollowBackAllSheet
+              key="follow-back"
+              stage={followBackSheet.stage}
+              count={followBackSheet.candidates.length}
+              completed={bulkFollowProgress.completed}
+              followed={followBackSheet.followed}
+              failed={followBackSheet.failed}
+              onConfirm={() => void confirmFollowBack(followBackSheet.candidates)}
+              onClose={closeFollowBackSheet}
+            />
+          )}
+        </AnimatePresence>
         <ReportModal
           open={!!reportUser}
           onOpenChange={(next) => { if (!next) setReportUser(null); }}
@@ -1602,9 +1567,11 @@ export function FollowersListDrawer({
 
   if (inline) {
     return (
-      <div data-network-panel className="relative isolate flex h-[calc(100dvh-10rem)] min-h-[22rem] flex-col text-white md:h-[calc(100dvh-7rem)]">
-        {content}
-      </div>
+      <PanelOnPage.Provider value>
+        <div data-network-panel className="relative isolate flex h-[calc(100dvh-10rem)] min-h-[22rem] flex-col text-white md:h-[calc(100dvh-7rem)]">
+          {content}
+        </div>
+      </PanelOnPage.Provider>
     );
   }
 

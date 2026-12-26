@@ -16,7 +16,7 @@ export function PPVFeed() {
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <div key={i} data-page-bento className="bg-zinc-900 rounded-2xl overflow-hidden group cursor-pointer">
             <div className="aspect-video bg-zinc-800 relative">
-              <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+              <div data-keep-dark="" className="absolute inset-0 bg-black/60 flex items-center justify-center">
                 <div className="text-center">
                   <Ticket className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
                   <span className="text-white font-semibold">$4.99</span>

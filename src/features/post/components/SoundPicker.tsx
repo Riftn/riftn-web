@@ -615,7 +615,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
                           className="relative flex-shrink-0 w-11 h-11 overflow-hidden rounded-lg bg-white/10"
                         >
                           <SoundArt bare src={track.artwork} className="absolute inset-0 h-full w-full" />
-                          <span className={cn('absolute inset-0 grid place-items-center bg-black/35 text-white', track.artwork ? '' : 'bg-transparent')}>
+                          <span data-keep-dark="" className={cn('absolute inset-0 grid place-items-center bg-black/35 text-white', track.artwork ? '' : 'bg-transparent')}>
                             {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 ml-0.5 fill-current" />}
                           </span>
                         </button>

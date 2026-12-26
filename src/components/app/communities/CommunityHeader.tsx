@@ -91,7 +91,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
           ? <img src={storageImage(community.banner_url, deviceWidth(isMdUp() ? 680 : 430))} alt="" className="w-full h-full object-cover" fetchPriority="high" />
           : <EntityCover kind="community" source={{ id: community.id, title: community.name }} variant="scene" />}
         {canEdit && (
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <div data-keep-dark="" className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
             <Camera className="w-6 h-6 text-white" />
           </div>
         )}
@@ -120,7 +120,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
           </button>
         )}
         {uploading === 'banner' && (
-          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+          <div data-keep-dark="" className="absolute inset-0 bg-black/60 flex items-center justify-center">
             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
           </div>
         )}
@@ -153,7 +153,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
           )}
           {canEdit && (
             <>
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <div data-keep-dark="" className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                 <Camera className="w-5 h-5 text-white" />
               </div>
               <input
@@ -182,7 +182,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
             </button>
           )}
           {uploading === 'avatar' && (
-            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+            <div data-keep-dark="" className="absolute inset-0 bg-black/60 flex items-center justify-center">
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
             </div>
           )}
