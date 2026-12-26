@@ -8,7 +8,7 @@ import { colors, timeLeft } from './activity';
 import { CardMelt, CardWords } from './CardWords';
 import { YearPage } from './lazy-viewer';
 import { useStageSpeakers } from './useStageSpeakers';
-import { CHAIN_LABEL } from '@/lib/market/market';
+import { CHAIN_LABEL } from '@/lib/market/market-data';
 import { personName } from '@/lib/person-name';
 import { getLiveChatMessagePage, streamChatRoomId } from '@/lib/api/dehub/livechat';
 import { buildAvatarUrl, buildAvatarCdnFallbackUrl } from '@/lib/media-url';

@@ -19,7 +19,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getEarnings, getEarningsTransactions } from '@/lib/api/dehub/earnings';
 import { getFractionEarnings, type FractionEarningsRole } from '@/lib/api/dehub/fraction-earnings';
 import { mergeLedger, paidRows, receivedRows, soldRows, type LedgerRow } from '@/lib/fraction-ledger';
-import { CHAIN_LABEL, fetchOrders, listingPostTokenId, type MarketOrder } from '@/lib/market/market';
+import { CHAIN_LABEL, fetchOrders, listingPostTokenId, type MarketOrder } from '@/lib/market/market-data';
 import { orderNet, soldOrders } from '@/lib/market/nft-sales';
 import type { NftTarget } from './FractionsOverview';
 import { FractionThumb } from './FractionThumb';

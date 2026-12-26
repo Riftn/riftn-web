@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { checkAnswers, checkWorkerConfig, contract, readProductionVersion } from './production-routing.mjs';
+import { checkAnswers, checkWorkerConfig, contract, patient, readProductionVersion } from './production-routing.mjs';
 
 const dns = (addresses, type = 1) => ({ Status: 0, Answer: addresses.map(data => ({ type, data })) });
 test('accepts a direct version response and the exact canonical redirect', async () => {
@@ -17,6 +17,15 @@ test('accepts a direct version response and the exact canonical redirect', async
   };
   assert.deepEqual(await readProductionVersion(request), version);
   assert.deepEqual(calls, [[`https://${contract.hostname}/version.json`, 'manual'], [canonical, 'error']]);
+});
+test('asks again only when nothing answered', async () => {
+  let asked = 0;
+  const lost = times => async () => { if (++asked <= times) throw new TypeError('fetch failed'); return new Response('no', { status: 503 }); };
+  assert.equal((await patient(lost(2), { pause: 0 })('https://example.com/')).status, 503);
+  assert.equal(asked, 3);
+  asked = 0;
+  await assert.rejects(patient(lost(9), { pause: 0 })('https://example.com/'), /example.com: no answer/);
+  assert.equal(asked, 4);
 });
 test('rejects other version redirects', async () => {
   const request = async () => new Response(null, { status: 301, headers: { location: 'https://example.com/version.json' } });

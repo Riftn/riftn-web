@@ -7,7 +7,7 @@ import { ppvTokenLabel } from '@/lib/token-label';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NftArt, formatPrice } from '@/components/app/nft-market/NftCard';
-import { CHAIN_LABEL } from '@/lib/market/market';
+import { CHAIN_LABEL } from '@/lib/market/market-data';
 
 export interface SpotlightItem {
   key: string;

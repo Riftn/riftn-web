@@ -16,7 +16,7 @@ import { CreateNftPanel } from '@/components/app/nft-market/CreateNftPanel';
 import type { MarketSort } from '@/hooks/use-fraction-marketplace';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { CHAIN_ORDER } from '@/lib/market/chain-dot';
-import { CHAIN_LABEL } from '@/lib/market/market';
+import { CHAIN_LABEL } from '@/lib/market/market-data';
 import { ActivityTab } from './ActivityTab';
 import { BrowseFractionsTab } from './BrowseFractionsTab';
 import type { NftTarget } from './FractionsOverview';

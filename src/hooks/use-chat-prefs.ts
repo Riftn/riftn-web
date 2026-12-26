@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { onDmReactionUpdated } from '@/lib/api/dehub/dm-socket';
 import { getChatPrefs, setChatPref, type ChatPref, type ChatPrefPatch } from '@/lib/api/dehub/chat-prefs';
 import { deleteConversation as clearConversationMessages } from '@/lib/api/dehub/dm';
-import { messagesKeys, peerAddressForConversation } from '@/hooks/use-messages';
+import { messagesKeys, peerAddressForConversation } from '@/lib/message-keys';
 import { clearEncryptedChats, registerConversationPeerResolver, setEncryptedChats } from '@/lib/dm-e2ee/encrypt-choice';
 import { setTranslateOutChats } from '@/lib/dm-translate-out';
 import type { DeHubConversation } from '@/lib/api/dehub';

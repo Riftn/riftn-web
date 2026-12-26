@@ -39,6 +39,8 @@ const heldRow = () => {
 };
 /** That row, when it is here. */
 export const pageRow = <T>() => (heldRow()?.row ?? undefined) as T | undefined;
+/** The same row while it is still on its way, for code that depends on what it says. */
+export const pageRowAhead = <T>() => heldRow()?.answer as Promise<T | null> | undefined;
 /** That row once it comes, for whoever asks first. Null inside it means: ask again. */
 export function takePageRow<T>(): Promise<T | null> | null {
   const held = heldRow();

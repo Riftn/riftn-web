@@ -113,9 +113,10 @@ const AppLayout = lazyWithRetry(() =>
 let loadPage: ((pathname: string) => Promise<unknown> | undefined) | undefined;
 export const preloadAppLayout = () => AppLayout.preload();
 /** The frame's own page for an address (PersistentPageCache); the frame has to be there first. */
-export const preloadAppPage = (pathname: string) => (/^\/[^/]+\/2026wrapup\/?$/.test(pathname) ? YearPage
-  : /^\/stages\/\d+\/?$/.test(pathname) ? StageDeepLinkPage
-    : /^\/(?:app\/)?communities\/[^/]+\/?$/.test(pathname) ? CommunityPage : { preload: () => loadPage?.(pathname) }).preload();
+export const preloadAppPage = (pathname: string) => (/^\/[^/]+\/2026wrapup\/?$/.test(pathname) ? {
+  preload: () => YearPage.preload().then(() => import("./pages/app/YourYearPage")).then((page) => page.yearHere),
+} : /^\/stages\/\d+\/?$/.test(pathname) ? StageDeepLinkPage
+  : /^\/(?:app\/)?communities\/[^/]+\/?$/.test(pathname) ? CommunityPage : { preload: () => loadPage?.(pathname) }).preload();
 
 // Update notices can load after the app paints; their watcher starts on mount.
 const NewVersionToast = lazyWithRetry(() =>
