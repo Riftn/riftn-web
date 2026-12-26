@@ -32,3 +32,12 @@ export function withLinkWithin(content: string, link: string, limit?: number): s
   if (!limit || withLink.length <= limit) return withLink;
   return clip(content, limit - (link ? link.length + 2 : 0)) + (link ? `\n\n${link}` : '');
 }
+
+/**
+ * What a cross-post says on one platform. The link back to Riftn goes
+ * everywhere except X, which charges $0.20 for a post with a link and $0.015
+ * for one without. Anything the member typed stays as they typed it.
+ */
+export function crosspostText(platform: string, content: string, link: string): string {
+  return withLinkWithin(content, platform === 'twitter' ? '' : link, TEXT_LIMIT[platform]);
+}

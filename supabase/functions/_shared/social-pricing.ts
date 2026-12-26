@@ -3,7 +3,8 @@
 //
 // Credits are priced at roughly 2x what a delivery costs dehub:
 // - Zernio bills ~$3 per connected account per month (~$0.15/post at 20 posts).
-// - X adds $0.20 per post carrying a link, and every cross-post carries one.
+// - X adds $0.20 per post carrying a link and $0.015 without. Riftn's own link
+//   stays off X, but a member can still type one, so the price covers it.
 // - Farcaster goes through Neynar at well under $0.01 per cast.
 // The largest bundle discount still leaves every platform above cost.
 

@@ -106,6 +106,9 @@ project_id = "aigxuutjaqsywioxjefr"
   # Admin hub Own keys card; callers are checked against api.dehub.io /api/admin/me.
   [functions.admin-provider-keys]
     verify_jwt = false
+  # Admin hub Suggest categories button; same admin check.
+  [functions.admin-suggest-categories]
+    verify_jwt = false
   [functions.builder-serve]
     verify_jwt = false
   # Auth is the DeHub token in x-dehub-token, verified by requireDeHubAuth.

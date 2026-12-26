@@ -36,33 +36,39 @@ export interface ImageOutput {
 }
 
 const blockedUntil = new Map<string, number>();
-const gatewayModel = 'google/gemini-3.1-flash-image';
+const backupModel = 'google/gemini-3.1-flash-image';
+/** Gemini image models, served on fal (FAL_KEY). Lovable bills only for Supabase now. */
+const FAL_GEMINI: Record<string, string> = {
+  'google/gemini-3.1-flash-image': 'fal-ai/nano-banana-2',
+  'google/gemini-3-pro-image-preview': 'fal-ai/nano-banana-pro',
+  // GPT-5 image requests: the closest model on fal.
+  'openai/gpt-5': 'fal-ai/nano-banana-pro',
+};
+const FAL_ASPECTS = new Set(['1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3', '4:5', '5:4', '21:9']);
 const references = (request: ImageRequest): string[] =>
   [...new Set([request.sourceImage, ...(request.referenceImageUrls ?? [])].filter((url): url is string => !!url))];
 
-export async function gatewayImage(request: ImageRequest, signal: AbortSignal, model = gatewayModel): Promise<ImageOutput> {
-  const key = Deno.env.get('LOVABLE_API_KEY');
-  if (!key) throw new ImageProviderError(503, 'Gateway not configured', true);
+/** A Gemini image model on fal; edits whenever the request carries images. */
+export async function geminiImage(request: ImageRequest, signal: AbortSignal, model = backupModel): Promise<ImageOutput> {
+  const key = Deno.env.get('FAL_KEY');
+  if (!key) throw new ImageProviderError(503, 'Fal not configured', true);
+  const appBase = FAL_GEMINI[model] ?? FAL_GEMINI[backupModel];
   const images = references(request);
-  const content = images.length ? [
-    ...images.map(url => ({ type: 'image_url', image_url: { url } })),
-    { type: 'text', text: request.prompt },
-  ] : request.prompt;
-  const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+  const app = images.length ? `${appBase}/edit` : appBase;
+  const input: Record<string, unknown> = { prompt: request.prompt, num_images: 1 };
+  if (images.length) input.image_urls = images;
+  if (request.aspectRatio && FAL_ASPECTS.has(request.aspectRatio)) input.aspect_ratio = request.aspectRatio;
+  const response = await fetch(`https://fal.run/${app}`, {
     method: 'POST', signal,
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages: [{ role: 'user', content }], modalities: ['image', 'text'] }),
+    headers: { Authorization: `Key ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
   });
   if (!response.ok) throw new ImageProviderError(response.status, await response.text());
   const payload = await response.json();
-  const choice = payload.choices?.[0];
-  if (choice?.error || /safety|content_filter/i.test(`${choice?.finish_reason ?? ''} ${choice?.native_finish_reason ?? ''}`)) {
-    throw new ImageProviderError(400, 'content policy');
-  }
-  const imageUrl = choice?.message?.images?.[0]?.image_url?.url;
+  const imageUrl = payload.images?.[0]?.url;
   if (!imageUrl) throw new ImageProviderError(502, 'No image returned');
-  return { imageUrl, text: typeof choice.message.content === 'string' ? choice.message.content : '',
-    provider: 'lovable', model, usage: payload.usage };
+  return { imageUrl, text: typeof payload.description === 'string' ? payload.description : '',
+    provider: 'fal', model: app };
 }
 
 async function replicateImage(request: ImageRequest, signal: AbortSignal): Promise<ImageOutput> {
@@ -104,8 +110,9 @@ export async function resilientImage(
   const attempts = [primary];
   // Preserve vector output and every image reference rather than silently
   // producing a raster or dropping the rest of an editing request.
-  if (!request.vector && primary.provider !== 'lovable') {
-    attempts.push({ provider: 'lovable', model: gatewayModel, generate: signal => gatewayImage(request, signal) });
+  const backupApp = FAL_GEMINI[backupModel];
+  if (!request.vector && !primary.model.startsWith(backupApp) && FAL_GEMINI[primary.model] !== backupApp) {
+    attempts.push({ provider: 'fal', model: backupApp, generate: signal => geminiImage(request, signal) });
   }
   if (!request.vector && references(request).length <= 1 && primary.provider !== 'replicate') {
     attempts.push({ provider: 'replicate', model: references(request).length
@@ -120,7 +127,7 @@ export async function resilientImage(
       }
       const started = Date.now();
       const accounting = (status: number, outcome: string) => ({ provider: attempt.provider,
-        route: attempt.provider === 'lovable' ? 'gateway' as const : 'direct' as const,
+        route: 'direct' as const,
         model: attempt.model, status, outcome, fallback: fallbackReason, elapsedMs: Date.now() - started });
       try {
         const result = await attempt.generate(signal);

@@ -36,9 +36,7 @@ const native = (text = translated, finishReason = 'STOP') => new Response(JSON.s
   modelVersion: 'gemini-fixture-version', candidates: [{ finishReason, content: { parts: [{ text }] } }],
   usageMetadata: { promptTokenCount: 20, candidatesTokenCount: 5, thoughtsTokenCount: 2, cachedContentTokenCount: 3 },
 }));
-const gateway = () => new Response(JSON.stringify({ model: 'google/gemini-2.5-flash-lite',
-  choices: [{ message: { content: translated } }], usage: { prompt_tokens: 21, completion_tokens: 6 },
-}));
+const falOutput = (output = translated) => Response.json({ output, usage: { prompt_tokens: 21, completion_tokens: 6 } });
 const lunaUrl = 'https://api.openai.com/v1/chat/completions';
 const luna = (content = translated, finishReason = 'stop') => Response.json({
   model: 'gpt-6-luna', choices: [{ finish_reason: finishReason, message: { content } }],
@@ -51,12 +49,12 @@ const request = (text = source, options: { targetLang?: string; public?: boolean
 beforeEach(() => {
   vi.resetModules(); hooks.handler = undefined; hooks.cache.clear(); requests = []; batches = []; pending = [];
   env = { SUPABASE_URL: 'https://fixture.invalid', SUPABASE_SERVICE_ROLE_KEY: 'fixture-service-key',
-    GEMINI_API_KEY: 'fixture-google-key', LOVABLE_API_KEY: 'fixture-gateway-key' };
+    GEMINI_API_KEY: 'fixture-google-key', LOVABLE_API_KEY: 'fixture-lovable-key' };
   vi.stubGlobal('Deno', { env: { get: (name: string) => env[name] } });
   vi.stubGlobal('EdgeRuntime', { waitUntil: (work: Promise<unknown>) => pending.push(work) });
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
-  provider = url => url.includes('googleapis') ? native() : gateway();
+  provider = url => url.includes('googleapis') ? native() : falOutput();
   reserve = () => Response.json(true);
   vaultKey = null;
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
@@ -184,17 +182,18 @@ it('leaves partial and invalid native token reports missing', async () => {
     .toMatchObject({ input: 0, output: null });
 });
 
-it('counts rejected direct output and fal failure in one batch before gateway success', async () => {
+it('counts rejected direct output and fal failure in one batch and never calls the Lovable gateway', async () => {
   env.FAL_KEY = 'fixture-fal-key';
   provider = url => url.includes('googleapis') ? native('I cannot translate this text')
-    : url.includes('fal.run') ? new Response('private provider error', { status: 403 }) : gateway();
+    : url.includes('fal.run') ? new Response('private provider error', { status: 403 }) : falOutput();
   await import('../../supabase/functions/translate-text/index');
-  expect(await (await hooks.handler!(request())).json()).toMatchObject({ translatedText: translated });
+  const response = await hooks.handler!(request());
+  expect(response.ok).toBe(false);
   await Promise.all(pending);
+  expect(requests.some(url => url.includes('lovable'))).toBe(false);
   expect(batches).toHaveLength(1);
-  expect(batches[0].map(row => row.outcome)).toEqual(['unusable_output', 'http_error', 'accepted']);
+  expect(batches[0].map(row => row.outcome)).toEqual(['unusable_output', 'http_error']);
   expect(batches[0][0].output_tokens).toBe(7);
-  expect(batches[0][2]).toMatchObject({ route: 'gateway', fallback_reason: 'fal_http_403', input_tokens: 21 });
   expect(JSON.stringify(batches)).not.toContain('private provider error');
 });
 
@@ -292,19 +291,20 @@ it.each(['mymemory-segments', 'mymemory', 'free-llm:groq/gpt-oss-20b'])('replace
 
 it('rejects truncated text and altered handles before recording provider success', async () => {
   env.OPENAI_API_KEY = 'fixture-openai-key';
+  env.FAL_KEY = 'fixture-fal-key';
   const tagged = `${source} @Riftn @Riftn https://example.net/post`;
   const accepted = `${translated} @Riftn @Riftn https://example.net/post`;
   provider = url => url === lunaUrl
     ? Response.json({ choices: [{ finish_reason: 'stop', message: { content: `${translated} @Riftn https://example.net/post` } }] })
     : url.includes('googleapis') ? native(accepted, 'MAX_TOKENS')
-    : Response.json({ choices: [{ finish_reason: 'stop', message: { content: accepted } }] });
+    : falOutput(accepted);
   await import('../../supabase/functions/translate-text/index');
   expect(await (await hooks.handler!(request(tagged))).json()).toMatchObject({ translatedText: accepted });
   await Promise.all(pending);
   expect(batches[0][0]).toMatchObject({ provider: 'openai', outcome: 'unusable_output' });
   expect(batches[0].slice(0, -1).every(row => row.outcome === 'unusable_output')).toBe(true);
   expect(batches[0]).toContainEqual(expect.objectContaining({ provider: 'google', outcome: 'unusable_output' }));
-  expect(batches[0].at(-1)).toMatchObject({ route: 'gateway', outcome: 'accepted' });
+  expect(batches[0].at(-1)).toMatchObject({ provider: 'fal', outcome: 'accepted' });
   expect([...hooks.cache.values()]).toHaveLength(1);
   expect([...hooks.cache.values()][0].translated_text).toBe(accepted);
 });
