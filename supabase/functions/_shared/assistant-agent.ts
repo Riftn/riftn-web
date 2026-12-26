@@ -23,7 +23,6 @@ import { OPENAI_CHAT_MODEL, openAiChat } from './openai-chat.ts';
 
 const DEHUB_API_BASE = (Deno.env.get('DEHUB_API_BASE') || 'https://api.dehub.io').replace(/\/$/, '');
 const SERVICE_SECRET = Deno.env.get('ASSISTANT_SERVICE_SECRET') || '';
-export const GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
 
 /** The default tier — nearly all assistant traffic. */
 export const DEFAULT_MODEL = 'google/gemini-2.5-flash';

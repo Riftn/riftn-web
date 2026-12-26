@@ -499,3 +499,5 @@ verify_jwt = false
 
 [functions.assistant-error-logs]
 verify_jwt = false
+[functions.admin-suggest-categories]
+  verify_jwt = false

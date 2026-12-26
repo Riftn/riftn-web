@@ -7,18 +7,14 @@
 //
 // So: Google first, on GEMINI_API_KEY, through their OpenAI-compatible
 // endpoint. Same request body, same response shape — only the billing route
-// moves. The gateway stays wired underneath, so an unset key, a retired model
-// id or a bad day at Google degrades to exactly the behaviour these functions
-// had before instead of failing the request.
-//
-// This is the pattern translate-text proved: it was the only AI function still
-// answering 200 the day the gateway started returning 402.
+// moves. Riftn's own OpenAI account answers whatever Google can't. Nothing in
+// here calls the Lovable gateway any more: Lovable bills only for Supabase.
 
 import { tryFree } from './free-models.ts';
-import { createUsageMeter, meteredCompletionFetch, type UsageMeter } from './ai-usage.ts';
+import { createUsageMeter, type UsageMeter } from './ai-usage.ts';
 import { openAiKey, openAiMessages } from './openai-chat.ts';
 
-const GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
+const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
 
 /** The cheap tier — what the free models in free-models.ts stand in for. */
 const FREE_ELIGIBLE = new Set([
@@ -35,7 +31,7 @@ const GOOGLE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat
  * Copied from translate-text, which has been answering live traffic on these
  * for weeks — that is the only evidence available, since the key's model list
  * cannot be read from here. Everything else is a guess, and a guess that 404s
- * silently pins a call site back onto the gateway forever, which is exactly
+ * silently pins a call site onto the paid fallback forever, which is exactly
  * what happened on the first cut of this file: `gemini-2.5-flash` 404s for this
  * key, so every function asking for it fell straight back to Lovable.
  */
@@ -51,7 +47,7 @@ const KNOWN_GOOD = [
  * The gateway's own name is tried first so a call site that asks for a
  * stronger model gets it where Google agrees to serve it, then the ladder
  * above catches the far more common case where it does not. Anything not
- * listed here goes to the gateway untouched, which is why adding a model at a
+ * listed here goes to the OpenAI fallback, which is why adding a model at a
  * call site can never break it.
  */
 const DIRECT_MODELS: Record<string, string[]> = {
@@ -59,66 +55,53 @@ const DIRECT_MODELS: Record<string, string[]> = {
   'google/gemini-2.5-flash-lite': ['gemini-2.5-flash-lite', ...KNOWN_GOOD],
   'google/gemini-2.5-pro': ['gemini-2.5-pro'],
   'google/gemini-3-flash-preview': ['gemini-3-flash-preview', ...KNOWN_GOOD],
-  // The assistant picker's Gemini choices. The gateway may not know these
-  // ids yet, so the ladder ends on models this key is known to serve.
+  // The assistant picker's Gemini choices. This key may not serve these
+  // ids yet, so the ladder ends on models it is known to serve.
   'google/gemini-4-hydrogen': ['gemini-4-hydrogen', 'gemini-3.8-flash', ...KNOWN_GOOD],
   'google/gemini-4-neon': ['gemini-4-neon', 'gemini-3.8-flash', ...KNOWN_GOOD],
   'google/gemini-4-carbon': ['gemini-4-carbon', 'gemini-4-neon', 'gemini-3.8-flash', ...KNOWN_GOOD],
-  // KNOWN_GOOD's own head, asked for by name. Direct-only: the gateway has no
+  // KNOWN_GOOD's own head, asked for by name. Direct-only: no other provider has
   // such id, so there is nothing to fall back to beyond the ladder.
   'google/gemini-3.5-flash-lite': [...KNOWN_GOOD],
 };
 
-/**
- * Ids the gateway retired on 2026-10-20. It still accepts them, but answers
- * and bills them as Gemini 3.8 Flash (about 3x the price, and Google doubles
- * it on 2027-01-01). These go to Luna on Riftn's OpenAI account first, which
- * is already the cheap paid tier for translation; the gateway stays as the
- * last resort only.
- */
-const GATEWAY_RETIRED = new Set([
-  'google/gemini-2.5-flash',
-  'google/gemini-2.5-flash-lite',
-]);
-const STAND_IN_MODEL = 'gpt-6-luna';
+/** Luna: the cheap tier, already proven on translation. Takes tools only at effort "none". */
+const OPENAI_CHEAP = 'gpt-6-luna';
+/** For requests that ask for a stronger model by name (Pro, Gemini 4, GPT-5). */
+const OPENAI_STRONG = ['gpt-5.5', 'gpt-5.4'];
 
-/**
- * One call to Luna. Effort "none" is the only setting it accepts together
- * with tools and temperature, so it is always sent. Any failure returns null
- * and the gateway answers as before; nothing is remembered between calls.
- */
-async function tryStandIn(body: Record<string, unknown>, opts: AiChatOptions): Promise<Response | null> {
-  const key = await openAiKey();
-  if (!key) return null;
-  const payload: Record<string, unknown> = {
-    ...body,
-    model: STAND_IN_MODEL,
-    messages: openAiMessages(body.messages),
-    reasoning_effort: 'none',
-    ...(body.stream === true ? { stream_options: { include_usage: true } } : {}),
-  };
+/** OpenAI models to try for a requested id, best match first. */
+export function openAiLadder(requested: string): string[] {
+  const own = requested.startsWith('openai/') ? [requested.slice('openai/'.length)] : [];
+  const strong = own.length > 0 || /(^|\/)gemini-4-|-pro\b/.test(requested);
+  return [...new Set([...own, ...(strong ? OPENAI_STRONG : []), OPENAI_CHEAP])];
+}
+
+/** The body OpenAI accepts for this model, from an OpenAI-shaped request. */
+function openAiBody(body: Record<string, unknown>, model: string): Record<string, unknown> {
+  const payload: Record<string, unknown> = { ...body, model, messages: openAiMessages(body.messages) };
   if (payload.max_tokens !== undefined && payload.max_completion_tokens === undefined) {
     payload.max_completion_tokens = payload.max_tokens;
   }
   delete payload.max_tokens;
-  try {
-    const res = await meteredCompletionFetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: opts.signal,
-    }, { feature: opts.label ?? 'chat', model: STAND_IN_MODEL, provider: 'openai', stream: body.stream === true });
-    if (!res.ok) {
-      await res.body?.cancel().catch(() => {});
-      return null;
-    }
-    if (body.stream === true || !opts.expectToolCall) return res;
-    const text = await res.text();
-    return hasToolCall(text, opts.expectToolCall) ? jsonResponse(text, res.status) : null;
-  } catch (e) {
-    if (opts.signal?.aborted) throw e;
-    return null;
+  // Gateway-only extras.
+  delete payload.modalities;
+  delete payload.reasoning;
+  if (model === OPENAI_CHEAP) {
+    payload.reasoning_effort = 'none';
+  } else {
+    // Reasoning models take only the default temperature.
+    delete payload.temperature;
+    delete payload.top_p;
+    if (!Array.isArray(body.tools) || body.tools.length === 0) payload.reasoning_effort = 'low';
   }
+  if (body.stream === true) payload.stream_options = { include_usage: true };
+  return payload;
+}
+
+function modelRejected(status: number, text: string): boolean {
+  return status === 404
+    || (status === 400 && /model|reasoning_effort|not supported|unsupported/i.test(text));
 }
 
 /** Ids Google has 404'd in this isolate — not worth asking twice. */
@@ -127,7 +110,7 @@ const deadDirectModels = new Set<string>();
 /**
  * Until when this isolate skips Google after a 429. A key over its quota stays
  * over it for minutes to a day, and asking again on every call only adds a
- * round trip before the gateway answers anyway. Short enough that raising the
+ * round trip before the fallback answers anyway. Short enough that raising the
  * quota takes effect without a redeploy.
  */
 const QUOTA_BACKOFF_MS = 5 * 60 * 1000;
@@ -138,7 +121,7 @@ export interface AiChatOptions {
    * Name of the function the caller forced with `tool_choice`. A model that
    * answers 200 with prose instead of the tool call is useless to a caller
    * that only knows how to read arguments, so that counts as a failed tier and
-   * falls through to the gateway rather than surfacing as a 502.
+   * falls through to the next one rather than surfacing as a 502.
    */
   expectToolCall?: string;
   /** Prefixes log lines so a slow or failing tier is attributable. */
@@ -147,11 +130,11 @@ export interface AiChatOptions {
   signal?: AbortSignal;
   /** Public text only — lets free tiers that train on input answer. See free-models.ts. */
   publicContent?: boolean;
-  /** Stop before the metered gateway, so the caller can try a cheaper paid tier first. */
+  /** Stop before the metered OpenAI tier, so the caller can try a cheaper paid tier first. */
   skipGateway?: boolean;
   /** Never ask a free tier. For calls whose output moves money. */
   noFree?: boolean;
-  /** Preserve a caller's existing gateway credential when routing shared rounds. */
+  /** No longer used: the Lovable gateway is not called. Kept so existing callers compile. */
   gatewayKey?: string;
   /**
    * The signed-in creator's wallet. When they saved their own chat key
@@ -228,7 +211,7 @@ async function tryDirect(
         // 402 is a key with no paid quota at all; it will not recover in minutes.
         if (res.status === 429) directQuotaUntil = Date.now() + QUOTA_BACKOFF_MS;
         if (res.status === 402) directQuotaUntil = Date.now() + 60 * 60 * 1000;
-        console.log(`${tag} gemini direct ${res.status} on ${model}, falling back to gateway`);
+        console.log(`${tag} gemini direct ${res.status} on ${model}, falling back to openai`);
         await res.body?.cancel().catch(() => {});
         return { reason: `direct_http_${res.status}` };
       }
@@ -253,22 +236,22 @@ async function tryDirect(
       return { response: new Response(text, { status: res.status, headers: meter.headersFor(res, accepted) }), reason: 'none' };
     } catch (e) {
       meter.record(attempt(0, opts.signal?.aborted ? 'aborted' : 'transport_error'));
-      // The caller gave up; asking the gateway now would answer nobody.
+      // The caller gave up; asking another provider now would answer nobody.
       if (opts.signal?.aborted) throw e;
       console.log(`${tag} gemini direct transport failed`);
       return { reason: 'direct_transport_error' };
     }
   }
 
-  console.log(`${tag} no direct model served this request, falling back to gateway`);
+  console.log(`${tag} no direct model served this request, falling back to openai`);
   return { reason: 'direct_no_usable_model' };
 }
 
 /**
  * POSTs an OpenAI-shaped chat completion, Google-direct where possible and via
- * the Lovable gateway otherwise.
+ * Riftn's OpenAI account otherwise.
  *
- * Preserves upstream bodies and status handling, including gateway 402s.
+ * Preserves upstream bodies and status handling, including provider 402s.
  * Provider headers and daily usage counters make the billing route visible.
  */
 export async function aiChat(
@@ -294,48 +277,52 @@ export async function aiChat(
     if (direct.response) return direct.response;
 
     if (opts.skipGateway) {
-      return jsonResponse(JSON.stringify({ error: { message: 'Gateway skipped by caller' } }), 503);
+      return jsonResponse(JSON.stringify({ error: { message: 'Paid tier skipped by caller' } }), 503);
     }
 
-    if (typeof body.model === 'string' && GATEWAY_RETIRED.has(body.model)) {
-      const standIn = await tryStandIn(body, opts);
-      if (standIn) return standIn;
-    }
-
-    const gatewayKey = opts.gatewayKey ?? Deno.env.get('LOVABLE_API_KEY');
-    if (!gatewayKey) {
-      // Nothing is configured at all. Mimic the gateway's own shape so callers
-      // that branch on status keep working.
+    const key = await openAiKey();
+    if (!key) {
+      // Nothing is configured at all. Keep the error shape callers branch on.
       return jsonResponse(JSON.stringify({ error: { message: 'No AI provider configured' } }), 500);
     }
 
-    const started = Date.now();
-    const gatewayAttempt = (status: number, outcome: string) => ({
-      provider: 'lovable', route: 'gateway' as const, model: typeof body.model === 'string' ? body.model : 'unknown',
-      status, outcome, fallback: direct.reason, elapsedMs: Date.now() - started,
-    });
-    let response: Response;
-    try {
-      response = await fetch(GATEWAY_URL, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${gatewayKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-        signal: opts.signal,
+    const tag = opts.label ? `[${opts.label}]` : '[ai-chat]';
+    let last: Response | null = null;
+    for (const model of openAiLadder(typeof body.model === 'string' ? body.model : '')) {
+      const started = Date.now();
+      const attempt = (status: number, outcome: string) => ({
+        provider: 'openai', route: 'direct' as const, model, status, outcome,
+        fallback: direct.reason, elapsedMs: Date.now() - started,
       });
-    } catch (error) {
-      meter.record(gatewayAttempt(0, opts.signal?.aborted ? 'aborted' : 'transport_error'));
-      throw error;
+      let response: Response;
+      try {
+        response = await fetch(OPENAI_URL, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(openAiBody(body, model)),
+          signal: opts.signal,
+        });
+      } catch (error) {
+        meter.record(attempt(0, opts.signal?.aborted ? 'aborted' : 'transport_error'));
+        throw error;
+      }
+      if (body.stream === true && response.ok) return meter.stream(response, attempt(response.status, 'accepted'));
+      const text = await response.text();
+      let payload: unknown;
+      try { payload = JSON.parse(text); } catch { /* Preserve the upstream body even if it is not JSON. */ }
+      if (response.ok && opts.expectToolCall && !hasToolCall(text, opts.expectToolCall)) {
+        meter.record(attempt(response.status, 'unusable_output'), payload);
+        console.log(`${tag} openai ${model} answered without ${opts.expectToolCall}, trying next`);
+        last = jsonResponse(text, response.status);
+        continue;
+      }
+      const recorded = attempt(response.status, response.ok ? 'accepted' : 'http_error');
+      meter.record(recorded, payload);
+      last = new Response(text, { status: response.status, headers: meter.headersFor(response, recorded) });
+      if (response.ok || !modelRejected(response.status, text)) return last;
+      console.log(`${tag} openai ${model} rejected the request (${response.status}), trying next`);
     }
-    if (body.stream === true && response.ok) return meter.stream(response, gatewayAttempt(response.status, 'accepted'));
-    const text = await response.text();
-    let payload: unknown;
-    try { payload = JSON.parse(text); } catch { /* Preserve the upstream body even if it is not JSON. */ }
-    const attempt = gatewayAttempt(response.status, response.ok ? 'accepted' : 'http_error');
-    meter.record(attempt, payload);
-    return new Response(text, { status: response.status, headers: meter.headersFor(response, attempt) });
+    return last ?? jsonResponse(JSON.stringify({ error: { message: 'No AI provider answered' } }), 503);
   } finally {
     if (!meter.streaming) meter.flush();
   }

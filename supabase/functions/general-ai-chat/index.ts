@@ -896,9 +896,6 @@ async function loadUserMemories(walletAddress: string, question: string): Promis
 // Extract and save new memories from the conversation
 async function extractAndSaveMemories(walletAddress: string, userMessages: string[]): Promise<void> {
   try {
-    const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
-    if (!lovableApiKey) return;
-
     // Only extract from meaningful conversations (at least 2 user messages)
     if (userMessages.length < 2) return;
     // Every third turn, not every turn. The window below is the last four
@@ -1117,7 +1114,8 @@ serve(async (req) => {
       if (limited) return limited;
     }
 
-    const lovableApiKey = Deno.env.get('LOVABLE_API_KEY');
+    // Passed through for older call signatures; the router no longer uses it.
+    const lovableApiKey = Deno.env.get('LOVABLE_API_KEY') ?? '';
     // A signed-in creator who saved their own keys runs on them: chat on their
     // chat key, web search on their Perplexity key. Riftn's keys otherwise.
     const ownKeyWallet = verifiedWallet ? verifiedWallet.toLowerCase() : null;
@@ -1127,10 +1125,6 @@ serve(async (req) => {
     
     console.log('Chat request:', { model, hasXaiKey: !!xaiApiKey, hasPerplexityKey: !!perplexityKey, hasVeniceKey: !!Deno.env.get('VENICE_API_KEY'), isAuthenticated });
     
-    if (!lovableApiKey) {
-      throw new Error('LOVABLE_API_KEY not configured');
-    }
-
     // Get the latest user message
     const latestUserMessage = messages.filter(m => m.role === 'user').pop();
     const userQuery = typeof latestUserMessage?.content === 'string' 
@@ -1169,7 +1163,7 @@ serve(async (req) => {
     // answered from the checked rules alone, or handed to the team. The full
     // assistant (web search, tools, the whole product map) kept filling gaps in
     // those rules with plausible inventions: escrow, a treasury, fingerprinting.
-    if (isThreadReply && lovableApiKey && isRuleQuestion(userQuery)) {
+    if (isThreadReply && isRuleQuestion(userQuery)) {
       const ruled = await answerRuleQuestion(threadContext!, userQuery, maxReplyChars ?? 700, lovableApiKey);
       if (ruled) {
         return new Response(
@@ -1742,11 +1736,8 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
       modelName = effectiveModel; // 'grok-3' or 'grok-3-mini'
       console.log('Using Grok API with model:', modelName);
     } else {
-      // Use Lovable AI Gateway
-      if (!lovableApiKey) {
-        throw new Error('LOVABLE_API_KEY not configured');
-      }
-      apiEndpoint = 'https://ai.gateway.lovable.dev/v1/chat/completions';
+      // Shared router: free tiers, then Gemini direct, then Riftn's OpenAI account.
+      apiEndpoint = 'ai-chat router';
       apiKey = lovableApiKey;
       
       // Map model IDs to full model paths
@@ -1772,7 +1763,7 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
         modelName = 'google/gemini-2.5-flash-lite';
         console.log('[AI Request] Video attached — overriding model to gemini-2.5-flash-lite');
       }
-      console.log('Using Lovable AI Gateway with model:', modelName, '| Tier:', modelTier, '| Reason:', modelReason);
+      console.log('Using the AI router with model:', modelName, '| Tier:', modelTier, '| Reason:', modelReason);
     }
 
     // Add timeout to prevent hanging requests

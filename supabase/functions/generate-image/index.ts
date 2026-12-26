@@ -9,7 +9,8 @@ import { recordGeneration } from '../_shared/generation-jobs.ts';
 import { publishFreePoster } from '../_shared/creator-gallery.ts';
 import { chargeForJob } from '../_shared/ai-payment-guard.ts';
 import { aiChat } from '../_shared/ai-chat.ts';
-import { gatewayImage, resilientImage, ImageProviderError, IMAGE_UNAVAILABLE } from '../_shared/image-provider-fallback.ts';
+import { openAiKey } from '../_shared/openai-chat.ts';
+import { geminiImage, resilientImage, ImageProviderError, IMAGE_UNAVAILABLE } from '../_shared/image-provider-fallback.ts';
 import { CREATOR_FAL_IMAGE_MODELS } from '../_shared/creator-fal-catalog.ts';
 import { buildCreatorFalImageRequest, creatorFalImageResult } from '../_shared/creator-fal-input.ts';
 // The shared list — the only one that names x-wallet-address and x-dehub-token,
@@ -616,18 +617,19 @@ ART DIRECTION: ${enhancedUserRequest}`;
 
       // Try GPT-image-2 (medium) first — dramatically better typography than Gemini
       // for the Riftn wordmark and brand text. Falls through to Gemini path below on failure.
-      if (lovableApiKey) {
+      const openAiImageKey = await openAiKey();
+      if (openAiImageKey) {
         try {
 
-          console.log('[dehub-poster] Trying openai/gpt-image-2 (medium) for brand request');
-          const gptRes = await fetch('https://ai.gateway.lovable.dev/v1/images/generations', {
+          console.log('[dehub-poster] Trying gpt-image-2 (medium) for brand request');
+          const gptRes = await fetch('https://api.openai.com/v1/images/generations', {
             method: 'POST',
             headers: {
-              'Authorization': `Bearer ${lovableApiKey}`,
+              'Authorization': `Bearer ${openAiImageKey}`,
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              model: 'openai/gpt-image-2',
+              model: 'gpt-image-2',
               prompt: brandPromptOverride,
               quality: 'medium',
               size: posterSize,
@@ -690,33 +692,16 @@ ART DIRECTION: ${enhancedUserRequest}`;
 - Size it so its width is roughly 18-26% of the canvas width. Keep min 8% clear space on every side.
 - Keep the wordmark PURE WHITE, crisp, sharp, perfectly horizontal, unaltered. Use the attached pixels as-is.
 - Do NOT modify any other part of the scene. Output the composited image.`;
-                  const compRes = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${lovableApiKey}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                      model: 'google/gemini-3.1-flash-image',
-                      messages: [{
-                        role: 'user',
-                        content: [
-                          { type: 'image_url', image_url: { url: sceneDataUrl } },
-                          { type: 'image_url', image_url: { url: geminiCompositeLogo } },
-                          { type: 'text', text: compositePrompt },
-                        ],
-                      }],
-                      modalities: ['image', 'text'],
-                    }),
-                  });
-                  if (compRes.ok) {
-                    const compData = await compRes.json();
-                    const compUrl = compData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-                    if (compUrl) {
-                      console.log('[dehub-poster] Gemini composite fallback success');
-                      return new Response(
-                        JSON.stringify({ imageUrl: compUrl, text: '', success: true }),
-                        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-                      );
-                    }
-                  }
+                  const composite = await geminiImage({
+                    requestedModel: 'google/gemini-3.1-flash-image',
+                    prompt: compositePrompt,
+                    referenceImageUrls: [sceneDataUrl, geminiCompositeLogo],
+                  }, AbortSignal.timeout(60_000));
+                  console.log('[dehub-poster] Gemini composite fallback success');
+                  return new Response(
+                    JSON.stringify({ imageUrl: composite.imageUrl, text: '', success: true }),
+                    { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+                  );
                 } catch (e) {
                   console.warn('[dehub-poster] Gemini composite fallback error:', (e as Error).message);
                 }
@@ -820,8 +805,8 @@ ART DIRECTION: ${enhancedUserRequest}`;
     const apiModel = model === 'gemini-3-pro-image' ? 'google/gemini-3-pro-image-preview'
       : model === 'gpt-5' ? 'openai/gpt-5' : 'google/gemini-3.1-flash-image';
     return success(await resilientImage(imageRequest, {
-      provider: 'lovable', model: apiModel,
-      generate: signal => gatewayImage(imageRequest, signal, apiModel),
+      provider: 'fal', model: apiModel,
+      generate: signal => geminiImage(imageRequest, signal, apiModel),
     }));
   } catch (error) {
     console.error('Error in generate-image:', error);

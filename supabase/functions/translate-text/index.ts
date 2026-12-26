@@ -11,7 +11,6 @@
  *   P2  Gemini direct       — GEMINI_API_KEY, parked on 402/429
  *   P3  fal / OpenRouter    — FAL_KEY, routed to a non-Google model on purpose,
  *                             parked on 401/402/403/429
- *   P4  AI gateway          — metered reseller, last resort
  *
  * Which paid account is out of credit changes from week to week, so it is not
  * written down here: the breakers skip a dead tier on their own, and the
@@ -541,9 +540,6 @@ let geminiQuotaUntil = 0;
  * This used to go through ai.gateway.lovable.dev, which resells the same class
  * of model at a markup. Same prompt, so output is unchanged — only the billing
  * route moves, onto GEMINI_API_KEY.
- *
- * The gateway stays wired as a fallback below, so an unset or rejected
- * GEMINI_API_KEY degrades to the old path instead of failing the request.
  */
 async function translateWithGemini(
   text: string,
@@ -644,7 +640,7 @@ async function translateWithGemini(
 
 // Same idea as geminiQuotaUntil. fal reports an empty balance as 403, and
 // without a breaker every paid translation waited on that refusal before
-// reaching the gateway. An account problem (401/402/403) parks it for an hour;
+// failing over. An account problem (401/402/403) parks it for an hour;
 // a 429 is usually momentary, so it parks for five minutes and the cheaper tier
 // comes back by itself.
 let falParkedUntil = 0;
@@ -652,7 +648,7 @@ let falParkedUntil = 0;
 /**
  * fal, via its OpenRouter router endpoint.
  *
- * Sits between Gemini and the gateway because FAL_KEY is already provisioned
+ * Last paid tier, after Gemini, because FAL_KEY is already provisioned
  * for this project (generate-image, generate-video and generate-3d all use it).
  * It was put here while the gateway was out of credit; from mid-September 2026
  * it was the other way round — fal answering 403 with its balance gone and the
@@ -728,74 +724,6 @@ async function translateWithFal(
   } catch (error) {
     record(0, 'transport_error');
     console.log('fal failed:', error instanceof Error ? error.message : 'Unknown error');
-    return null;
-  }
-}
-
-/**
- * Lovable AI Translation - gateway fallback for when GEMINI_API_KEY is absent
- */
-async function translateWithAI(
-  text: string,
-  systemPrompt: string,
-  accepts: (output: unknown) => boolean,
-  maxOutputTokens: number,
-  usage: TranslationUsage,
-): Promise<TranslateResponse | null> {
-  const record = usage.start('lovable', 'google/gemini-2.5-flash-lite', 'gateway');
-  try {
-    console.log('Attempting translation with Lovable AI');
-
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      console.log('LOVABLE_API_KEY not configured');
-      return null;
-    }
-
-    const response = await usage.fetchProvider('lovable/translation', 'https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash-lite',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: text },
-        ],
-        temperature: 0.1,
-        max_tokens: maxOutputTokens,
-      }),
-    });
-
-    if (!response.ok) {
-      record(response.status, 'http_error');
-      await response.body?.cancel().catch(() => {});
-      console.log(`Lovable AI returned status: ${response.status}`);
-      return null;
-    }
-
-    const data = await response.json();
-    const translatedText = chatTranslation(data);
-    if (!translatedText || !accepts(translatedText)) {
-      record(response.status, 'unusable_output', data);
-      return null;
-    }
-
-    console.log('Translation successful from Lovable AI');
-    record(response.status, 'accepted', data);
-    
-    return {
-      translatedText,
-      detectedLanguage: {
-        language: 'auto',
-        confidence: 0.9,
-      },
-    };
-  } catch (error) {
-    record(0, 'transport_error');
-    console.log('Lovable AI failed:', error instanceof Error ? error.message : 'Unknown error');
     return null;
   }
 }
@@ -938,11 +866,6 @@ serve(async (req) => {
 
     const fal = await translateWithFal(text, systemPrompt, accepts, maxOutputTokens, usage);
     if (fal) return respond(fal, 'fal');
-    if (reworded) return alreadyInTarget();
-
-    const gatewayReason = usage.fallback;
-    const gateway = await translateWithAI(text, systemPrompt, accepts, maxOutputTokens, usage);
-    if (gateway) return respond(gateway, `lovable-gateway${isPublicText ? '' : ':private'} [${gatewayReason}]`);
     if (reworded) return alreadyInTarget();
 
     // All endpoints failed
