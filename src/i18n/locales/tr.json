@@ -8779,6 +8779,13 @@
     "freeClaim": "Ücretsiz talep"
   },
   "creator": {
+    "refusedUnreadable": "Model bu resmi okuyamadı. JPG veya PNG deneyin",
+    "refusedTooSmall": "Bu resim model için çok küçük. Daha büyük bir resim deneyin",
+    "refusedTooLarge": "Bu resim model için çok büyük. Daha küçük bir resim deneyin",
+    "refusedNotAllowed": "Modelin güvenlik kuralları bunu engelledi. Başka kelimeler veya başka bir resim deneyin",
+    "refusedOther": "Model bunu oluşturamadı. Tekrar deneyin veya başka bir model seçin",
+    "failedTokensBack": "{{why}}. Token'larınız iade edildi.",
+    "renderFailedTokensBack": "İşleme başarısız oldu. Token'larınız iade edildi.",
     "startFromLook": "Bir görünümle başla",
     "useThisLook": "Bu görünümü kullan",
     "trendingLooks": "Trend",

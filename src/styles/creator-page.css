@@ -85,4 +85,16 @@ html[data-focus-keys][data-theme] [data-cr-field]:not(#_):not(#_):not(#_):not(#_
 [data-cr-more] > summary::after { content: ''; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 160ms ease-out; }
 [data-cr-more][open] > summary::after { margin-top: 3px; transform: rotate(225deg); }
 
-@media (prefers-reduced-motion: reduce) { [data-cr-tile], [data-cr-more] > summary::after { transition: none; } }
+/* The row of latest work: a picture arrives softly, one being made breathes. */
+[data-cr-picture] { opacity: 0; transition: opacity 200ms ease-out; }
+[data-cr-picture='ready'] { opacity: 1; }
+[data-cr-making] { background: var(--cr-tile); animation: cr-making 1.8s ease-in-out infinite alternate; }
+@keyframes cr-making { from { opacity: .55; } to { opacity: 1; } }
+
+/* The price on its way: as wide as the last one, so the button keeps its size. */
+[data-cr-price-wait] { border-radius: 4px; color: transparent; background: color-mix(in srgb, var(--cr-accent-ink) 20%, transparent); }
+/* The balance lands after the page is up. */
+[data-cr-balance] { animation: cr-arrive 200ms ease-out backwards; }
+@keyframes cr-arrive { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) { [data-cr-tile], [data-cr-more] > summary::after, [data-cr-picture] { transition: none; } [data-cr-making], [data-cr-balance] { animation: none; } }

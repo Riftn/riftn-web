@@ -25,7 +25,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { rateLimitByIp } from "../_shared/auth.ts";
 import { languageNameFor } from "../_shared/language-names.ts";
 import { hasUnexpectedHan } from '../_shared/translation-target-script.ts';
-import { answersInsteadOfTranslating, comparableLanguage, preservesProtectedText, translationProse } from './quality.ts';
+import { answersInsteadOfTranslating, comparableLanguage, losesTurkishNever, preservesProtectedText, translationProse } from './quality.ts';
 import { createTranslationUsage, type TranslationUsage } from './usage.ts';
 import { controlRpc, ProviderControlError } from '../_shared/provider-control.ts';
 
@@ -298,6 +298,8 @@ Rules:
 
 // Set phrasings native readers asked for, keyed by comparable target language.
 const TARGET_LANGUAGE_RULES: Record<string, string> = {
+  tr: `
+- "asla" and "hiçbir zaman" always take a negative verb: "Never give up" is "Asla pes etme".`,
   ku: `
 - "Good morning" and "GM" are "Roj Baş" in Kurdish.`,
   es: `
@@ -789,7 +791,8 @@ serve(async (req) => {
         reworded = true;
         return false;
       }
-      return isUsableTranslation(text, output, sourceLang) && !hasUnexpectedHan(text, output, targetLang);
+      return isUsableTranslation(text, output, sourceLang) && !hasUnexpectedHan(text, output, targetLang)
+        && !losesTurkishNever(output, comparableTarget);
     };
     const alreadyInTarget = () => json({ translatedText: text, sameLanguage: true });
     const acceptsCached = (output: string, provider: string) => {

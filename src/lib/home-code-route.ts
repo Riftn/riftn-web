@@ -28,7 +28,7 @@ export const PAGES_WITHOUT_HOME = [
  * their own code alone; the frame and Home come once the page has settled.
  */
 export const PAGES_ALONE = [
-  'premium', 'pricing', 'advertise', 'download', 'compare', 'guide', 'raffle', 'depin', 'connect', 'feedbuilder',
+  'premium', 'pricing', 'advertise', 'download', 'compare', 'guide', 'raffle', 'depin', 'connect', 'feedbuilder', 'creator',
 ] as const;
 
 export function standsAlone(pathname: string): boolean {

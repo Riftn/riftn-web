@@ -110,7 +110,7 @@ export function SubscriptionCreditsPill() {
   if (!usage) return null;
 
   return (
-    <div className="relative mr-3">
+    <div data-cr-balance className="relative mr-3">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           type="button"

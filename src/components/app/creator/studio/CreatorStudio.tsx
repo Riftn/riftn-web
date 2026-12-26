@@ -102,6 +102,7 @@ import {
   enhancePrompt,
   hostDataUrl,
   hostCreatorFile,
+  hostModel3dPicture,
   type AudioRequest,
 } from '@/lib/creator/generationEngine';
 import { useGenerationStore, type GenerationJob } from '@/store/generationStore';
@@ -225,6 +226,10 @@ const DEFAULT_SNAPSHOT: StudioSnapshot = {
   dubTargetLang: 'es',
   speechLang: '',
 };
+
+const LAST_PRICE = 'riftn.creatorPrice';
+const readLastPrice = () => { try { return localStorage.getItem(LAST_PRICE); } catch { return null; } };
+const keepLastPrice = (price: string) => { try { localStorage.setItem(LAST_PRICE, price); } catch { /* private mode */ } };
 
 /** A reference small enough to be worth writing to localStorage. */
 function persistableReference(ref: Reference): Reference {
@@ -1348,6 +1353,15 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
     : t('creator.priceDhbShort', { amount: generationQuote.priceDhb < 100_000 ? Math.round(generationQuote.priceDhb).toLocaleString() : formatDhb(generationQuote.priceDhb) });
   const priceSub = priceIsFree || priceFailed || priceLoading ? null
     : `≈ $${usdText}`;
+  // While a price is on its way its place is as wide as the last one: a button
+  // that grew with the answer squeezed the settings beside it.
+  const lastPrice = useRef<string | null>(null);
+  lastPrice.current ??= readLastPrice() ?? `${t('creator.priceDhbShort', { amount: '1,000' })} · ≈ $1.00`;
+  useEffect(() => {
+    if (!priceSub) return;
+    lastPrice.current = `${priceMain} · ${priceSub}`;
+    keepLastPrice(lastPrice.current);
+  }, [priceMain, priceSub]);
   const priceLabel = freeImageEligible ? t('creator.freeImagesLeft', { count: freeImages.remaining })
     : mode === 'audio' && !activeAudioTask.paid ? t('creator.priceFreeRateLimited')
     : generationQuote.isLoading ? t('creator.priceChecking')
@@ -1545,14 +1559,13 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
       return;
     }
 
-    // No 3D endpoint accepts a data URL, so an attached reference has to be
-    // hosted before the mesh can be queued. Do it HERE, before the paywall
-    // opens — staging it after the transfer would mean an upload failure burned
-    // the DHB with nothing queued at the provider and no ticket to reconnect to.
-    if (reference?.url.startsWith('data:')) {
+    // A 3D model fetches its picture itself and reads only JPG and PNG, so the
+    // reference is hosted in a type it takes. Do it HERE, before the paywall
+    // opens: after it, an upload that failed would have been paid for.
+    if (reference) {
       setStaging(true);
       try {
-        const hosted = await hostDataUrl(reference.url);
+        const hosted = await hostModel3dPicture(reference.url);
         setReferenceFor('3d', { ...reference, url: hosted });
       } catch (e) {
         toast.error(
@@ -1874,7 +1887,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
             </span>
             <span aria-hidden className="mt-1 truncate text-[11px] font-semibold tabular-nums opacity-80">
               {priceLoading
-                ? t('common.loading')
+                ? <span data-cr-price-wait>{lastPrice.current}</span>
                 : priceSub ? `${priceMain} · ${priceSub}` : priceMain}
               {/* On a phone the note made the button push the mode switch out of the row. */}
               {mode === '3d' && priceSub && <span className="hidden sm:inline">{` · ${t('creator.priceStandardTexture')}`}</span>}

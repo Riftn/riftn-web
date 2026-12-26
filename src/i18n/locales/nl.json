@@ -8965,6 +8965,13 @@
     "freeClaim": "Gratis claim"
   },
   "creator": {
+    "refusedUnreadable": "Het model kon deze afbeelding niet lezen. Probeer een JPG of PNG",
+    "refusedTooSmall": "Deze afbeelding is te klein voor het model. Probeer een grotere",
+    "refusedTooLarge": "Deze afbeelding is te groot voor het model. Probeer een kleinere",
+    "refusedNotAllowed": "De veiligheidsregels van het model hebben dit geblokkeerd. Probeer andere woorden of een andere afbeelding",
+    "refusedOther": "Het model kon dit niet maken. Probeer het opnieuw of kies een ander model",
+    "failedTokensBack": "{{why}}. Je tokens zijn terug.",
+    "renderFailedTokensBack": "Het renderen is mislukt. Je tokens zijn terug.",
     "startFromLook": "Begin met een look",
     "useThisLook": "Gebruik deze look",
     "trendingLooks": "Trending",

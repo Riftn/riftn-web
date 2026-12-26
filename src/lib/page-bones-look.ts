@@ -36,10 +36,35 @@ const VISITOR_ONLY = new Set<string>(['week', 'wrapup', 'live-studio', 'planned'
 /** A visitor meets the sign-in window on these (src/data/list-bones.ts). */
 const MEMBERS_ONLY = new Set<string>(['messages', 'notifications', 'bookmarks']);
 
+/**
+ * Creator has a row of your latest work under the prompt box, once there is
+ * any. How tall it was last time is kept on the device (RecentGenerationsStrip),
+ * so the measured shape opens up by that much and nothing below the row moves
+ * when the page takes over. Its boxes stay in every theme, System too (`k`).
+ */
+function withOwnRow(entry: BonesEntry): BonesEntry {
+  const room = Number(localStorage.getItem('riftn.shape.creatorRow'));
+  const [width, height, pill, raw] = entry;
+  const bones = raw.split(';').map((bone) => bone.split(','));
+  const box = bones.find(([, y, w, h]) => +y > 100 && +w > 600 && +h > 150);
+  if (!box) return entry;
+  const end = +box[1] + +box[3];
+  const kept = bones.map(([x, y, w, h, r, kind]) => [x, room > 0 && +y >= end ? +y + room : y, w, h, r, kind === 's' && +y > 0 ? 's k' : kind].join());
+  if (!(room > 0)) return [width, height, pill, kept.join(';')];
+  const tile = room - 16;
+  const wide = ((tile * 16) / 9 / width) * 1000;
+  const right = width < 640 ? 1000 : +box[0] + +box[2];
+  const row: string[] = [];
+  for (let x = +box[0]; x < right; x += wide + 8000 / width) row.push([Math.round(x), end + 12, Math.round(Math.min(wide, right - x)), tile, 12, 'b m'].join());
+  // At the end: headings that are words are counted from the start.
+  return [width, height + room, pill, [...kept, ...row].join(';')];
+}
+
 /** A page only members can open has just the one shape. */
 export function entryFor(data: PageShapes, page: string, signedIn: boolean): BonesEntry | undefined {
   if ((signedIn ? VISITOR_ONLY : MEMBERS_ONLY).has(page)) return undefined;
-  return (signedIn && data[`${page}@in`]) || data[page] || data[`${page}@in`];
+  const entry = (signedIn && data[`${page}@in`]) || data[page] || data[`${page}@in`];
+  return entry && page === 'creator' ? withOwnRow(entry) : entry;
 }
 
 /** A heading in place of its grey bar, as an inline style: the early page has no stylesheet of the app yet. */

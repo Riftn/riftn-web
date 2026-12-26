@@ -139,9 +139,6 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   }
   & [data-main-panel] [data-discovery-surface]:not(:where([data-cached-page='home']) *) [data-tab-btn].text-zinc-500 { color: var(--lo-mute) !important; }
 
-  /* The shapes a page shows while it loads: no boxes there either. */
-  & .page-bones > i:is(.p, .s) { background: transparent; box-shadow: none; }
-
   /* ── Buttons: words, not blocks ──────────────────────────────────────── */
   & [data-kit-button] {
     padding-inline: 4px;

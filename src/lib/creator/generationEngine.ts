@@ -16,7 +16,9 @@ import { invokeAi, dehubAuthHeaders } from '@/lib/ai-invoke';
 import { forgetPayment } from '@/lib/ai-payment';
 import { ensureFreshToken } from '@/lib/api/dehub/core';
 import { isImageProviderUnavailable } from '@/lib/image-provider-error';
+import i18n from '@/i18n';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { RenderRefused, refusalIn, refusalText } from './refusal';
 import { audioResultIssue, MAX_AUDIO_RESULT_BYTES } from './audioResult';
 
 export type GenerationKind = 'image' | 'video' | 'audio' | 'model3d';
@@ -382,6 +384,36 @@ export async function hostCreatorFile(file: File): Promise<string> {
   return supabase.storage.from('ai-media-uploads').getPublicUrl(path).data.publicUrl;
 }
 
+/** Longest side of a picture turned into a PNG: plenty for a mesh. */
+const PLAIN_PICTURE_SIDE = 2048;
+
+/**
+ * A picture for a 3D model: hosted, since the model fetches it itself, and a
+ * JPG or PNG, the only types their guides list. A WebP or AVIF is redrawn as a
+ * PNG. One already hosted that can't be opened from here goes as it is.
+ */
+export async function hostModel3dPicture(url: string): Promise<string> {
+  const hosted = /^https?:/.test(url);
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(String(res.status));
+    const blob = await res.blob();
+    if (blob.type === 'image/jpeg' || blob.type === 'image/png') return hosted ? url : await hostDataUrl(url);
+    const image = await createImageBitmap(blob);
+    const scale = Math.min(1, PLAIN_PICTURE_SIDE / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const plain = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!plain) throw new Error('png');
+    return await hostCreatorFile(new File([plain], 'picture.png', { type: 'image/png' }));
+  } catch (error) {
+    if (hosted) return url;
+    throw error;
+  }
+}
+
 /** Text to image, or image plus instruction to edited image. Resolves to a URL. */
 export async function generateImage(
   req: ImageRequest,
@@ -539,10 +571,12 @@ async function pollRender(
     if (poll.error) {
       // The render is already paid for and still running upstream, so a single
       // bad poll is not a reason to throw it away. Back off and try again.
+      const message = await describeInvokeError(poll.error, _translateCopy("copy.27e456ef598c", { defaultValue: "Lost contact with the render" }));
+      // Unless the model has turned the job down: asking again gets the same answer.
+      const refused = refusalIn(message);
+      if (refused) throw new RenderRefused(refusalText(refused)!);
       consecutiveErrors += 1;
-      if (consecutiveErrors >= MAX_CONSECUTIVE_POLL_ERRORS) {
-        throw new Error(await describeInvokeError(poll.error, _translateCopy("copy.27e456ef598c", { defaultValue: "Lost contact with the render" })));
-      }
+      if (consecutiveErrors >= MAX_CONSECUTIVE_POLL_ERRORS) throw new Error(message);
       interval = Math.min(VIDEO_POLL_MAX_MS, Math.round(interval * 1.6));
       continue;
     }
@@ -556,15 +590,16 @@ async function pollRender(
           previewImageUrl?: string;
           paymentRestored?: boolean;
           error?: string;
+          reason?: string;
         }
       | null;
 
     if (status && ['failed', 'canceled', 'cancelled'].includes(status.status ?? '')) {
-      throw new Error(status.paymentRestored
-        ? status.error
-          ? _translateCopy("copy.62c53e45cc41", { defaultValue: "{{value1}}. Your payment is available for another generation.", value1: status.error })
-          : _translateCopy("copy.6e01e7e543f0", { defaultValue: "The render failed. Your payment is available for another generation." })
-        : status.error || _translateCopy("copy.3839b655fcee", { defaultValue: "The render failed" }));
+      const why = refusalText(status.reason) ?? status.error;
+      if (!status.paymentRestored) throw new RenderRefused(why || _translateCopy("copy.3839b655fcee", { defaultValue: "The render failed" }));
+      throw new RenderRefused(why
+        ? i18n.t('creator.failedTokensBack', { why: why.replace(/[.\s]+$/, ''), defaultValue: '{{why}}. Your tokens are back.', interpolation: { escapeValue: false } })
+        : i18n.t('creator.renderFailedTokensBack', { defaultValue: 'The render failed. Your tokens are back.' }));
     }
     if (status?.status === 'succeeded') {
       if (status.previewImageUrl) handlers.onPreview?.(status.previewImageUrl);
@@ -625,14 +660,11 @@ export async function generate3d(
 ): Promise<string> {
   throwIfAborted(handlers.signal);
 
-  // fal.ai fetches the reference over HTTP, so a base64 attachment has to be
-  // hosted first. Unlike the image and video paths there is no inline fallback:
-  // no 3D endpoint accepts a data URL, so anything base64 is staged regardless
-  // of size.
-  let sourceImage = req.sourceImage;
-  if (sourceImage?.startsWith('data:')) {
+  let { sourceImage, referenceImageUrls } = req;
+  if (sourceImage || referenceImageUrls?.length) {
     handlers.onStage?.(_translateCopy("copy.c3bc61da3cd9", { defaultValue: "Preparing the reference" }));
-    sourceImage = await hostDataUrl(sourceImage);
+    if (sourceImage) sourceImage = await hostModel3dPicture(sourceImage);
+    if (referenceImageUrls?.length) referenceImageUrls = await Promise.all(referenceImageUrls.map(hostModel3dPicture));
     throwIfAborted(handlers.signal);
   }
 
@@ -643,7 +675,7 @@ export async function generate3d(
       model: req.model,
       ...(req.prompt ? { prompt: req.prompt } : {}),
       ...(sourceImage ? { sourceImage } : {}),
-      ...(req.referenceImageUrls?.length ? { referenceImageUrls: req.referenceImageUrls } : {}),
+      ...(referenceImageUrls?.length ? { referenceImageUrls } : {}),
       ...(req.negativePrompt ? { negativePrompt: req.negativePrompt } : {}),
       ...(req.textureQuality ? { textureQuality: req.textureQuality } : {}),
       ...(req.pbr !== undefined ? { pbr: req.pbr } : {}),

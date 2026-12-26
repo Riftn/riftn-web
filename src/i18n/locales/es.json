@@ -8776,6 +8776,13 @@
     "freeClaim": "Reclamo gratis"
   },
   "creator": {
+    "refusedUnreadable": "El modelo no pudo leer esta imagen. Prueba con un JPG o PNG",
+    "refusedTooSmall": "Esta imagen es demasiado pequeña para el modelo. Prueba con una más grande",
+    "refusedTooLarge": "Esta imagen es demasiado grande para el modelo. Prueba con una más pequeña",
+    "refusedNotAllowed": "Las reglas de seguridad del modelo bloquearon esta petición. Prueba con otras palabras u otra imagen",
+    "refusedOther": "El modelo no pudo crear este resultado. Inténtalo de nuevo o elige otro modelo",
+    "failedTokensBack": "{{why}}. Tus tokens han vuelto.",
+    "renderFailedTokensBack": "El renderizado falló. Tus tokens han vuelto.",
     "startFromLook": "Empieza con un estilo",
     "useThisLook": "Usar este estilo",
     "trendingLooks": "Tendencias",
