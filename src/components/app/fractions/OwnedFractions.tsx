@@ -18,6 +18,7 @@ import Check from '@/components/ui/cut-icons/check';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { PageTabs } from '@/components/app/page-kit/PageKit';
 import { AskTag } from '@/components/app/market/AskTag';
+import { formatPrice } from '@/components/app/nft-market/NftCard';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import type { PortfolioPosition } from '@/hooks/use-fraction-portfolio';
@@ -26,7 +27,7 @@ import { useRowLongPress } from '@/hooks/use-row-long-press';
 import { getEarningPosts } from '@/lib/api/dehub/earnings';
 import { formatCount } from '@/lib/format-count';
 import { cardKey } from '@/lib/hidden-cards';
-import { fractionAsks } from '@/lib/market/my-asks';
+import { fractionAsks, type NftAsk } from '@/lib/market/my-asks';
 import { filterOwned, type OwnedFilter } from '@/lib/owned-fractions';
 import { cn } from '@/lib/utils';
 import { BulkDeleteDrawer } from './BulkDeleteDrawer';
@@ -52,8 +53,8 @@ function PositionCard({
   onHide,
 }: {
   position: PortfolioPosition;
-  /** Asking price per fraction when it is for sale. */
-  ask?: number;
+  /** Asking price when it is for sale: of one fraction, or of the post on the NFT market. */
+  ask?: number | NftAsk;
   onSell: () => void;
   onSend: () => void;
   onOpen: () => void;
@@ -91,7 +92,9 @@ function PositionCard({
           />
           {ask !== undefined && (
             <span className={cn('absolute left-2 top-2 flex', position.isCreator ? 'max-w-[62%]' : 'right-2')}>
-              <AskTag amount={ask.toLocaleString()} currency="DHB" />
+              {typeof ask === 'number'
+                ? <AskTag amount={ask.toLocaleString()} currency="DHB" />
+                : <AskTag amount={formatPrice(ask.amount, ask.decimals)} currency={ask.symbol} />}
             </span>
           )}
           {position.isCreator && (
@@ -185,12 +188,14 @@ function DeletedCard({ position, onDelete }: { position: PortfolioPosition; onDe
 
 const BAR_BUTTON = 'flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold text-white transition-colors disabled:pointer-events-none disabled:opacity-40 [@media(hover:hover)]:hover:bg-white/10 [&>svg]:h-4 [&>svg]:w-4 [&>svg]:shrink-0';
 
-export function OwnedFractions({ wallet, positions, deletedPosts = [], listings, onSell, onSend, onOpen }: {
+export function OwnedFractions({ wallet, positions, deletedPosts = [], listings, nftPrices, onSell, onSend, onOpen }: {
   wallet: string | null | undefined;
   positions: PortfolioPosition[];
   /** Deleted posts you hold every fraction of. */
   deletedPosts?: PortfolioPosition[];
   listings: FractionListing[];
+  /** Prices of these posts on the NFT market, by card key. */
+  nftPrices?: Map<string, NftAsk>;
   onSell: (position: PortfolioPosition) => void;
   onSend: (position: PortfolioPosition) => void;
   onOpen: (position: PortfolioPosition) => void;
@@ -199,7 +204,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
   const [chip, setFilter] = useState<OwnedFilter>('all');
   const [deleting, setDeleting] = useState<PortfolioPosition | null>(null);
   const { hidden, setHidden, saving } = useHiddenCards(wallet);
-  const asks = useMemo(() => fractionAsks(listings), [listings]);
+  const asks = useMemo(() => new Map<string, number | NftAsk>([...(nftPrices ?? []), ...fractionAsks(listings)]), [nftPrices, listings]);
   const visible = positions.filter((p) => !hidden.has(cardKey(p)));
   const onSale = visible.filter((p) => asks.has(cardKey(p))).length;
   // A chip goes away with the last deleted post, or the last one for sale.

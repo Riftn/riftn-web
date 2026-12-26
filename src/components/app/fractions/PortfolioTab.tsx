@@ -12,7 +12,7 @@ import { tokenLabel } from '@/lib/token-label';
  * did not mean to take.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { HandCoins } from "lucide-react";
@@ -24,6 +24,9 @@ import { PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { AppState } from '@/components/app/AppState';
 import { OwnedFractions } from './OwnedFractions';
+import { useMyNftAsks } from '@/hooks/use-my-nft-asks';
+import { DEHUB_CONTRACTS } from '@/lib/api/token-holders';
+import { postAsks } from '@/lib/market/my-asks';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasDeletedPosition } from '@/lib/fraction-post-status';
 import { useFractionPortfolio, livePositions, wholeDeletedPositions, type PortfolioPosition } from '@/hooks/use-fraction-portfolio';
@@ -92,6 +95,8 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
     refetch: refetchPositions,
   } = useFractionPortfolio(walletAddress, { refreshOnMount: held, includeWallet: isAuthenticated && held });
   const { data: listings = [] } = useMyListings(walletAddress);
+  const { asks } = useMyNftAsks(String(walletAddress ?? '').toLowerCase(), isAuthenticated && !!walletAddress && held);
+  const nftPrices = useMemo(() => postAsks(asks, DEHUB_CONTRACTS), [asks]);
   const { data: offers } = useMyOffers(walletAddress);
   const cancelListing = useCancelListing();
   const cancelOffer = useCancelOffer();
@@ -183,6 +188,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
             positions={positions}
             deletedPosts={deletedPosts}
             listings={activeListings}
+            nftPrices={nftPrices}
             onSell={setSelling}
             onSend={setSending}
             onOpen={(position) => navigate(`/app/post/${position.tokenId}/info`)}
