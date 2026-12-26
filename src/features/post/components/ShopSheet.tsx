@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 /**
@@ -29,7 +30,7 @@ import { useDraftState } from '@/hooks/use-draft-state';
 
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ImageIcon, Loader2 } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Check from "@/components/ui/cut-icons/check";
 import Store from "@/components/ui/cut-icons/store";
@@ -159,9 +160,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
             <p className="text-sm text-white/70">{_copy("copy.dbb1cbf6e98b", { defaultValue: "From your shop" })}</p>
 
             {listingsLoading ? (
-              <div className="flex justify-center py-6">
-                <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-              </div>
+              <PageRowsLoading rows={2} className="p-2.5" />
             ) : sellable.length === 0 ? (
               <p className="text-xs text-white/40 py-2">{_copy("copy.f9dc9e29b0d7", { defaultValue: "Nothing in your shop yet" })}</p>
             ) : (

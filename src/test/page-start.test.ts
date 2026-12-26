@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startPage, type PageStart, type PageStartWindow } from '@/boot/page-start';
 import { PAGE_CODE } from '@/build/page-list';
+import { listShapes } from '@/data/list-bones';
 import phone from '@/data/page-bones/phone.json';
 import { PAGES_ALONE, opensWithoutHome, standsAlone } from '@/lib/home-code-route';
 import { ownAnswer, takePagePosts } from '@/lib/page-posts';
@@ -42,6 +43,19 @@ describe('a page opened by its own address', () => {
     document.querySelector('.bskel')!.remove();
     startPage(page());
     expect(document.querySelector('.page-bones')).toBeNull();
+  });
+
+  it('draws a member\'s chats, but not for a visitor or over a link to one chat', () => {
+    const chats = page({ bones: 'messages', shapes: { phone: listShapes('phone') }, data: [], reads: [] });
+    startPage(chats);
+    expect(document.querySelector('.page-bones')).toBeNull();
+    localStorage.setItem('dehub_token', 't');
+    history.replaceState(null, '', '/app/messages?conversation=c1');
+    startPage(chats);
+    expect(document.querySelector('.page-bones')).toBeNull();
+    history.replaceState(null, '', '/app/messages');
+    startPage(chats);
+    expect(document.querySelectorAll('.page-bones[data-inbox-skeleton] i').length).toBeGreaterThan(30);
   });
 
   it('asks for a visitor\'s first answers', () => {

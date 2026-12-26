@@ -1,3 +1,4 @@
+import { PageRowsLoading, PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 /**
@@ -169,7 +170,7 @@ function PutForward() {
       </p>
       {open ? (
         posts.isLoading ? (
-          <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+          <PageRowsLoading rows={4} bare oneLine className="mt-4" />
         ) : minted.length ? (
           <div className="mt-3 flex flex-col gap-2">
             {minted.slice(0, 12).map((p) => {
@@ -224,7 +225,7 @@ export function DropsTab({ preview }: { preview?: { drop: Drop; stats: MarketSta
         ) : null}
       >
         {drop.isLoading && !preview ? (
-          <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+          <PageTilesLoading className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4" tile="aspect-[3/4] rounded-xl" />
         ) : d?.items.length ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {d.items.map((item) => <DropCard key={item.tokenId} item={item} />)}

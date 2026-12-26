@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
@@ -440,7 +441,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
                 );
               })}
               {search.loadingMore ? (
-                <div className="flex justify-center py-3"><Loader2 className="h-4 w-4 animate-spin text-zinc-400" /></div>
+                <PageRowsLoading rows={1} round noTail className="px-4 py-2" />
               ) : null}
             </>
           ) : null}

@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -327,7 +328,7 @@ export default function AnyCoinPay({
       </label>
       <div className="flex max-h-[44vh] flex-col gap-1.5 overflow-y-auto [scrollbar-width:none]">
         {!preview && coinsQuery.isLoading ? (
-          <div className="flex justify-center py-8 text-zinc-400"><Loader2 className="h-5 w-5 animate-spin" /></div>
+          <PageRowsLoading rows={6} round className="gap-6 px-3 py-2.5" />
         ) : coinsQuery.isError && !preview ? (
           <p className="py-6 text-center text-sm text-zinc-400">{t('anyCoin.loadFailed', { defaultValue: 'Could not load coins. Try again shortly.' })}</p>
         ) : rows.length === 0 ? (

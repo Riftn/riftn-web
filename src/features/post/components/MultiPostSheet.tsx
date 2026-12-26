@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, Loader2 } from 'lucide-react';
@@ -91,7 +92,7 @@ export function MultiPostSheetView({
               {using > 0 && <span className="normal-case tracking-normal">{t('multiPost.creditsUsed', { count: using, balance })}</span>}
             </div>
             {loading ? (
-              <div className="flex justify-center py-4"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>
+              <PageRowsLoading rows={2} picture="h-8 w-8" className="px-4 py-3" />
             ) : failed ? (
               <p className="text-sm text-red-300">{t('multiPost.loadFailed')}</p>
             ) : accounts.length === 0 ? (

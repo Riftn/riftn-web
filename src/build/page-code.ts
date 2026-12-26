@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { bundleBoot } from './first-posts-plugin';
 import { PAGE_CODE } from './page-list';
+import { listShapes } from '../data/list-bones';
 import { PAGES_ALONE } from '../lib/home-code-route';
+import type { BonesLook } from '../data/page-bones-types';
 
 const ALONE = new Set<string>(PAGES_ALONE);
 const LOOKS = ['', 'scene-', 'immersive-'];
@@ -24,7 +26,7 @@ export async function pageStartFiles(root: string, filesOf: (sources: string[], 
   if (!start.endsWith('(')) throw new Error('[page-code] src/boot/page-start.ts lost its export');
   const shapes = new Map<string, Record<string, unknown>>();
   const shapesOf = (look: string) => {
-    if (!shapes.has(look)) shapes.set(look, JSON.parse(readFileSync(path.join(root, `src/data/page-bones/${look}.json`), 'utf8')));
+    if (!shapes.has(look)) shapes.set(look, { ...JSON.parse(readFileSync(path.join(root, `src/data/page-bones/${look}.json`), 'utf8')), ...listShapes(look as BonesLook) });
     return shapes.get(look)!;
   };
   const sources: Array<[string, string]> = [];

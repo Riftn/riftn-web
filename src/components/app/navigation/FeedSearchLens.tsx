@@ -9,7 +9,6 @@
  * the pill and the results grid ripples out below it.
  *
  *   [feed icon] [filters] [search box .........] [↑]
- *                      in Images · Drag up to close
  *
  * Closing: the ↑ button, dragging the lens up, tapping the blur, Esc, or
  * tapping the dashed tab. Holding the feed icon picks another feed.
@@ -311,13 +310,8 @@ export function FeedSearchLens({ tab, hasActiveFilters, filtersOpen, onToggleFil
             </svg>
           </button>
         </div>
-        <p className="mt-1.5 text-center text-[11px] text-zinc-400" aria-hidden="true">
-          {_copy("copy.1d7234ff1b79", { defaultValue: "in {{feed}}", feed: feed?.label ?? '' })}
-          {' · '}
-          {_copy("copy.e122e5c2b563", { defaultValue: "Drag up to close" })}
-        </p>
         {picking && (
-          <div role="menu" data-feed-search-picker className="mx-auto mt-1 flex w-fit gap-1 rounded-full border border-white/[0.14] bg-zinc-900/95 p-1">
+          <div role="menu" data-feed-search-picker className="mx-auto mt-2 flex w-fit gap-1 rounded-full border border-white/[0.14] bg-zinc-900/95 p-1">
             {FEED_SEARCH_TABS.map((value) => {
               const T = rowTabs.find((t) => t.value === value);
               if (!T) return null;

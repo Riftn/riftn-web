@@ -563,9 +563,7 @@ function ResultViewer({
               <div className="h-[60dvh] max-h-[70dvh] w-full overflow-hidden rounded-xl bg-black/40 lg:h-[70dvh]">
                 <Suspense
                   fallback={
-                    <div className="flex h-full w-full items-center justify-center">
-                      <Loader2 className="h-5 w-5 animate-spin text-white/60" />
-                    </div>
+                    <div aria-hidden="true" className="theme-skeleton h-full w-full" />
                   }
                 >
                   <Model3dViewer url={job.url} />

@@ -9,8 +9,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Square, RotateCcw, Loader2 } from "lucide-react";
-import Check from "@/components/ui/cut-icons/check";
-import Trash2 from "@/components/ui/cut-icons/delete";
 import Camera from "@/components/ui/cut-icons/camera";
 
 import Mute from "@/components/ui/cut-icons/mute";
@@ -266,25 +264,26 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
       {/* Header */}
       <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-gradient-to-b from-black/60 to-transparent">
         <button
+          type="button"
           onClick={handleClose}
+          aria-label={_copy('common.close')}
           className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-sm flex items-center justify-center"
         >
           <X className="w-5 h-5 text-white" />
         </button>
         
-        {/* Timer */}
-        <div className="flex items-center gap-2">
-          {isRecording && (
-            <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
-          )}
-          <span className="text-white font-mono text-lg">
+        {isRecording && (
+          <div role="timer" className="flex items-center gap-2 text-base font-semibold tabular-nums text-white">
+            <span aria-hidden className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />
             {formatTime(recordingTime)} / {formatTime(MAX_DURATION)}
-          </span>
-        </div>
+          </div>
+        )}
 
         {/* Flip camera button */}
         {hasMultipleCameras && !recordedBlob && (
           <button
+            type="button"
+            aria-label={_copy('stories.flip')}
             onClick={flipCamera}
             disabled={isRecording}
             className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-sm flex items-center justify-center disabled:opacity-50"
@@ -323,9 +322,7 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
       {/* Video preview */}
       <div className="flex-1 relative">
         {isInitializing && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black">
-            <Loader2 className="w-8 h-8 text-white animate-spin" />
-          </div>
+          <div data-page-loading className="absolute inset-0 animate-pulse bg-zinc-900" />
         )}
         
         {!recordedBlob ? (
@@ -361,6 +358,8 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
             <div className="flex items-center gap-4">
               {/* Capture photo button */}
               <button
+                type="button"
+                aria-label={_copy('dm.opened.takePhoto')}
                 onClick={capturePhoto}
                 disabled={isInitializing || isRecording}
                 className={cn(
@@ -374,6 +373,8 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
               
               {/* Record video button */}
               <button
+                type="button"
+                aria-label={isRecording ? _copy('assistant.stopRecording') : _copy('copy.5cb2b16872cb')}
                 onClick={isRecording ? stopRecording : startRecording}
                 disabled={isInitializing}
                 className={cn(
@@ -395,18 +396,18 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
               <button
                 disabled={exporting}
                 onClick={retake}
-                className="flex-1 h-14 rounded-xl bg-red-500/20 backdrop-blur-[24px] backdrop-saturate-[180%] border border-red-500/40 flex items-center justify-center gap-2 hover:bg-red-500/30 transition-all"
+                className="h-12 flex-1 rounded-[10px] border border-white/35 bg-black/40 text-sm font-semibold text-white backdrop-blur-sm disabled:opacity-50"
               >
-                <Trash2 className="w-5 h-5 text-red-400" />
-                <span className="text-red-400 font-medium">{_copy("copy.e2d0a54968ea", { defaultValue: "Delete" })}</span>
+                {_copy('stages.recordAgain')}
               </button>
               <button
                 disabled={exporting}
                 onClick={confirmVideo}
-                className="flex-1 h-14 rounded-xl bg-white/10 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20 flex items-center justify-center gap-2 hover:bg-white/20 transition-all"
+                aria-busy={exporting}
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[10px] bg-white text-sm font-semibold text-[#111114] disabled:opacity-50"
               >
-                {exporting ? <Loader2 className="w-5 h-5 text-white animate-spin" /> : <Check className="w-5 h-5 text-white" />}
-                <span className="text-white font-medium">{_copy("copy.30be3ea2fb19", { defaultValue: "Use video" })}</span>
+                {exporting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {_copy("copy.30be3ea2fb19", { defaultValue: "Use video" })}
               </button>
             </div>
           )}

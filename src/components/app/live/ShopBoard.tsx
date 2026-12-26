@@ -39,10 +39,11 @@
  * any player or card.
  */
 
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShoppingBag, ImageIcon, Loader2 } from "lucide-react";
+import { ShoppingBag, ImageIcon } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import X from "@/components/ui/cut-icons/close";
@@ -225,9 +226,7 @@ export function ShopBoard({
 
             <div className="px-3 pb-4 space-y-1.5">
               {claimedListings > 0 && isLoading && (
-                <div className="flex justify-center py-4">
-                  <Loader2 className="w-4 h-4 animate-spin text-zinc-500" />
-                </div>
+                <PageRowsLoading rows={Math.min(claimedListings, 3)} className="px-2 py-2" />
               )}
 
               {sellable.map(product => (

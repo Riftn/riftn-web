@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -582,9 +583,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
             {/* Track list */}
             <div className="flex-1 overflow-y-auto max-h-[50vh] pb-4">
               {isLoading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 text-white/40 animate-spin" />
-                </div>
+                <PageRowsLoading rows={7} noTail picture="h-11 w-11" className="gap-5 px-4 py-2.5" />
               ) : tracks.length === 0 ? (
                 <AppState
                   icon={debouncedSearch ? 'search' : 'audio'}

@@ -11,6 +11,7 @@
  * So the drawer first checks that this account has such a sign-in and that
  * this browser is signed in with it, and explains the next step when not.
  */
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -126,7 +127,7 @@ export function ResetWalletDrawer({ open, onOpenChange, preview }: {
       </div>
     );
   } else if (readiness === 'checking') {
-    body = <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-white/60" /></div>;
+    body = <PageTilesLoading tiles={2} className="space-y-4" tile="h-12 rounded-xl" />;
   } else if (readiness === 'no-login') {
     body = (
       <div className="space-y-4">

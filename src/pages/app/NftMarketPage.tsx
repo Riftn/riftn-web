@@ -1,3 +1,4 @@
+import { PageRowsLoading, PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { formatCount } from '@/lib/format-count';
 import { TokenAmount } from '@/components/app/DhbAmount';
 /**
@@ -663,7 +664,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
             !me ? signedOut : (
               <>
                 {wallet.isLoading ? (
-                  <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+                  <PageTilesLoading onPage tiles={6} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4" tile="aspect-[4/5] rounded-xl" />
                 ) : wallet.isError ? (
                   <PageEmpty icon="nfts" title={t('nftMarket.walletError', { defaultValue: 'Could not read your wallet' })} body={t('nftMarket.tryAgain', { defaultValue: 'Try again in a moment.' })} />
                 ) : wallet.data?.items.length ? (
@@ -718,7 +719,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
 
           {tab === 'mine' ? (
             !me ? signedOut : mine.isLoading ? (
-              <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+              <PageSection flush><PageRowsLoading rows={4} bare className="gap-6 px-4 py-4" /></PageSection>
             ) : mine.data?.length ? (
               <PageSection flush>
                 {mine.data.map((o) => (
@@ -745,7 +746,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
 
           {tab === 'activity' ? (
             activity.isLoading ? (
-              <div className="flex justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+              <PageSection flush><PageRowsLoading picture="h-11 w-11" className="gap-5 px-3 py-3" /></PageSection>
             ) : activityRows.length ? (
               <PageSection flush>
                 {activityRows.map(({ type, at, o }) => (

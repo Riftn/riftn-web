@@ -57,8 +57,9 @@ html[data-theme='glass'] .page-bones > i.p { background: var(--glass-pane); box-
 html:is([data-theme="war"], [data-theme="minimal"], [data-theme="light"]) .page-bones > i { border-radius: 0 !important; }
 @media (prefers-reduced-motion: no-preference) {
   .page-bones { animation: skeleton-in .12s ease-out both; }
-  /* A page placeholder fades in only once a load has taken a moment (CopyGate SKELETON_APPEAR_MS). */
-  [data-skeleton-appear] { animation: skeleton-in .12s ease-out both; animation-delay: var(--appear-delay, 120ms); }
+  /* A page placeholder fades in only once a load has taken a moment (CopyGate SKELETON_APPEAR_MS).
+     Not `both`: an animation that holds on keeps the glass inside it from seeing the picture behind. */
+  [data-skeleton-appear] { animation: skeleton-in .12s ease-out backwards; animation-delay: var(--appear-delay, 120ms); }
   [data-skeleton-reveal="out"] { animation: skeleton-out .32s ease-out both; }
   [data-skeleton-reveal="in"] { animation: page-in .32s ease-out both; }
 }

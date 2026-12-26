@@ -20,11 +20,10 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2 } from "lucide-react";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { useQueryClient } from '@tanstack/react-query';
-import { FollowCardsPlaceholder, FollowCoverCard } from '@/components/app/FollowCoverCard';
+import { FollowCardPlaceholder, FollowCardsPlaceholder, FollowCoverCard } from '@/components/app/FollowCoverCard';
 const NewMemberRows = lazy(() => import('@/components/app/explore/NewMemberRows'));
 import { SwipeableCarousel } from '@/components/app/SwipeableCarousel';
 import { useAuth } from '@/contexts/AuthContext';
@@ -177,11 +176,7 @@ export function NewMembersCarousel({ surface = 'feed', rows }: NewMembersCarouse
             />
           );
         })}
-        {isFetchingNextPage && (
-          <div className="flex-shrink-0 w-16 flex items-center justify-center">
-            <Loader2 className="w-4 h-4 text-zinc-500 animate-spin" />
-          </div>
-        )}
+        {isFetchingNextPage && <FollowCardPlaceholder />}
       </SwipeableCarousel>
     </section>
   );

@@ -12,7 +12,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Loader2, PartyPopper, Drum, Bug, Laugh, Ghost, Wand2, Hand, AlertTriangle, Timer, FileAudio } from "lucide-react";
+import { Loader2, PartyPopper, Drum, Bug, Laugh, Ghost, Wand2, Hand, AlertTriangle, Timer, Square } from "lucide-react";
 import Music from "@/components/ui/cut-icons/music";
 import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
@@ -22,13 +22,14 @@ import Megaphone from "@/components/ui/cut-icons/advertising";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import ThumbsDown from "@/components/ui/cut-icons/dislike";
 
-import X from "@/components/ui/cut-icons/close";
 import User from "@/components/ui/cut-icons/profile";
 import ThumbsUp from "@/components/ui/cut-icons/like";
 
 import { Button } from '@/components/ui/button';
-import { AppState } from '@/components/app/AppState';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { askConfirm } from '@/lib/ask';
 import { Slider } from '@/components/ui/slider';
+import { HostToolFold, HostToolPanel } from '@/components/app/shared/HostTool';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { walletScopedClient } from '@/lib/supabase-wallet-client';
@@ -102,8 +103,7 @@ export interface SoundboardPanelProps {
   /** What to tell the host when playClip rejects; surfaces fail differently. */
   errorMessage?: string;
   /**
-   * When given, the header shows a Hide/Show toggle in place of the close
-   * button and the body folds away while collapsed.
+   * When given, the title row folds the board away and there is no cross.
    */
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -118,7 +118,7 @@ export function SoundboardPanel({
   collapsed = false,
   onToggleCollapsed,
 }: SoundboardPanelProps) {
-  const { t: _copy } = _useCopy();
+  const { t: _copy, t } = _useCopy();
   const errorMessage = errorMessageProp ?? _copy("copy.ad6ad16e9ae0", { defaultValue: "Could not play that sound" });
   const { walletAddress } = useAuth();
   const [volume, setVolume] = useState(70);
@@ -200,13 +200,15 @@ export function SoundboardPanel({
 
   const handleDelete = async (sound: CustomSound) => {
     if (!walletAddress) return;
+    if (!(await askConfirm(t('stages.deleteSoundBody', { name: sound.name }), { action: t('common.delete'), danger: true }))) return;
     // Storage has no per-call header, so the delete goes through a client
     // pinned to this wallet for the bucket's delete policy to check.
-    const { error } = await walletScopedClient(walletAddress).storage
+    // A refused delete comes back as an empty list, not as an error.
+    const { data, error } = await walletScopedClient(walletAddress).storage
       .from('soundboard-sounds')
       .remove([sound.path]);
 
-    if (error) {
+    if (error || !data?.length) {
       toast.error(_copy("copy.f625b14e1b2c", { defaultValue: "Failed to delete" }));
       return;
     }
@@ -276,59 +278,34 @@ export function SoundboardPanel({
 
   if (!isVisible) return null;
 
-  return (
-    <div className="space-y-3 p-3 bg-white/5 rounded-xl border border-white/10 animate-in slide-in-from-bottom-2 duration-200">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-white flex items-center gap-2">
-          <Music className="w-4 h-4" />{_copy("copy.07ff885c843a", { defaultValue: "Soundboard" })}</h3>
-        <div className="flex items-center gap-1">
-          {!collapsed && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowCustom(!showCustom)}
-            className={cn(
-              'h-6 px-2 text-[10px] rounded-lg',
-              showCustom
-                ? 'bg-white/15 text-white'
-                : 'text-white/50 hover:text-white hover:bg-white/10'
-            )}
-          >
-            {showCustom ? _copy("copy.1f43948106d1", { defaultValue: "Built-in" }) : _copy("copy.fb57e7863d72", { defaultValue: "My sounds" })}
-          </Button>
-          )}
-          {onToggleCollapsed ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onToggleCollapsed}
-              aria-expanded={!collapsed}
-              className={cn(
-                'h-6 px-2 text-[10px] rounded-lg',
-                !collapsed
-                  ? 'bg-white/15 text-white'
-                  : 'text-white/50 hover:text-white hover:bg-white/10'
-              )}
-            >
-              {collapsed ? _copy('stages.show') : _copy('stages.hide')}
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="w-6 h-6 text-white/50 hover:text-white hover:bg-white/10 rounded-lg"
-            >
-              <X className="w-3 h-3" />
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {!collapsed && (<>
-
+  const icon = <Music className="h-4 w-4 shrink-0" />;
+  const title = _copy("copy.07ff885c843a", { defaultValue: "Soundboard" });
+  // Stop stands in for the switch while a sound plays, so nothing in the row moves on.
+  const aside = playingId ? (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={stopSound}
+      aria-label={t('stages.stopSound')}
+      className="h-9 gap-1.5 rounded-lg bg-white/10 px-2.5 text-xs text-white hover:bg-white/15"
+    >
+      <Square className="h-3 w-3 fill-current" />
+      {t('stages.stop')}
+    </Button>
+  ) : (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => setShowCustom(!showCustom)}
+      className="h-9 rounded-lg px-2 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+    >
+      {showCustom ? _copy("copy.1f43948106d1", { defaultValue: "Built-in" }) : _copy("copy.fb57e7863d72", { defaultValue: "My sounds" })}
+    </Button>
+  );
+  const body = (
+    <>
       <div className="flex items-center gap-2">
-        <VolumeX className="w-3 h-3 text-white/40 shrink-0" />
+        <VolumeX className="h-4 w-4 shrink-0 text-white/60" />
         <Slider
           value={[volume]}
           onValueChange={([v]) => setVolume(v)}
@@ -337,8 +314,8 @@ export function SoundboardPanel({
           step={5}
           className="flex-1"
         />
-        <Volume2 className="w-3 h-3 text-white/40 shrink-0" />
-        <span className="text-xs text-white/40 w-8 text-right">{volume}%</span>
+        <Volume2 className="h-4 w-4 shrink-0 text-white/60" />
+        <span className="w-9 text-right text-xs tabular-nums text-white/60">{volume}%</span>
       </div>
 
       {!showCustom && (
@@ -346,35 +323,24 @@ export function SoundboardPanel({
           {BUILT_IN_EFFECTS.map((effect) => {
             const isPlaying = playingId === effect.id;
             return (
-              <div key={effect.id} className="relative">
-                <button
-                  aria-pressed={isPlaying}
-                  type="button"
-                  onClick={() => playBuiltIn(effect)}
-                  className={cn(
-                    'w-full flex flex-col items-center gap-1 p-2 rounded-xl text-center transition-all duration-100',
-                    'border border-white/10 hover:border-white/20 active:scale-95',
-                    isPlaying
-                      ? 'bg-black/40 border-white/30 scale-95'
-                      : 'bg-white/10 hover:bg-white/15'
-                  )}
-                >
-                  <div className={cn('text-white/70', isPlaying && 'text-white animate-pulse')}>
-                    {effect.icon}
-                  </div>
-                  <span className="text-[10px] text-white/60 leading-tight">{effect.label}</span>
-                </button>
-                {isPlaying && (
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); stopSound(); }}
-                    aria-label={_copy("copy.774442f41e85", { defaultValue: "Stop {{value1}}", value1: effect.label })}
-                    className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 hover:bg-red-600 rounded-md flex items-center justify-center shadow-lg ring-2 ring-black/30"
-                  >
-                    <X className="w-3 h-3 text-white" />
-                  </button>
+              <button
+                key={effect.id}
+                aria-pressed={isPlaying}
+                type="button"
+                onClick={() => playBuiltIn(effect)}
+                className={cn(
+                  'w-full flex flex-col items-center gap-1 p-2 rounded-xl text-center transition-all duration-100',
+                  'border border-white/10 hover:border-white/20 active:scale-95',
+                  isPlaying
+                    ? 'bg-black/40 border-white/30 scale-95'
+                    : 'bg-white/10 hover:bg-white/15'
                 )}
-              </div>
+              >
+                <div className={cn('text-white/70', isPlaying && 'text-white animate-pulse')}>
+                  {effect.icon}
+                </div>
+                <span className="text-xs leading-tight text-white/70">{effect.label}</span>
+              </button>
             );
           })}
         </div>
@@ -389,78 +355,49 @@ export function SoundboardPanel({
             onChange={handleUpload}
             className="hidden"
           />
-          <button
-            type="button"
+          <KitButton
+            variant="quiet"
+            className="w-full"
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading || customSounds.length >= MAX_CUSTOM_SOUNDS}
-            className={cn(
-              'w-full flex items-center justify-center gap-2 p-3 rounded-xl border border-dashed transition-all',
-              'border-white/20 text-white/50 hover:text-white hover:border-white/30 hover:bg-white/5',
-              (isUploading || customSounds.length >= MAX_CUSTOM_SOUNDS) && 'opacity-40 cursor-not-allowed'
-            )}
           >
-            {isUploading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Upload className="w-4 h-4" />
-            )}
-            <span className="text-xs">
-              {isUploading ? _copy("copy.72cb29c90ccd", { defaultValue: "Uploading..." }) : _copy("copy.1cae8c565861", { defaultValue: "Upload sound ({{value1}}/{{value2}})", value1: customSounds.length, value2: MAX_CUSTOM_SOUNDS })}
-            </span>
-          </button>
+            {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            {_copy("copy.1cae8c565861", { defaultValue: "Upload sound ({{value1}}/{{value2}})", value1: customSounds.length, value2: MAX_CUSTOM_SOUNDS })}
+          </KitButton>
 
           {customSounds.length === 0 ? (
-            <AppState
-              icon="audio"
-              title={_copy("copy.8a1543aa7550", { defaultValue: "No custom sounds yet" })}
-              description={_copy("copy.af1f0acbd565", { defaultValue: "Upload MP3, WAV, or OGG files up to {{value1}}MB.", value1: MAX_FILE_SIZE_MB })}
-              size="compact"
-            />
+            <p className="text-xs text-white/60">
+              {_copy("copy.af1f0acbd565", { defaultValue: "Upload MP3, WAV, or OGG files up to {{value1}}MB.", value1: MAX_FILE_SIZE_MB })}
+            </p>
           ) : (
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {customSounds.map((sound) => {
                 const soundId = `custom-${sound.path}`;
                 const isPlaying = playingId === soundId;
                 return (
-                  <div key={sound.path} className="relative group">
+                  <div
+                    key={sound.path}
+                    className={cn(
+                      'flex h-11 items-center rounded-xl border transition-colors',
+                      isPlaying ? 'border-white/30 bg-white/20' : 'border-white/10 bg-white/10 hover:bg-white/15',
+                    )}
+                  >
                     <button
                       aria-pressed={isPlaying}
                       type="button"
                       onClick={() => playCustomSound(sound)}
-                      className={cn(
-                        'w-full flex flex-col items-center gap-1 p-2 rounded-xl text-center transition-all duration-100',
-                        'border border-white/10 hover:border-white/20 active:scale-95',
-                        isPlaying
-                          ? 'bg-white/20 border-white/30 scale-95'
-                          : 'bg-white/5 hover:bg-white/10'
-                      )}
+                      className="h-full min-w-0 flex-1 truncate pl-3 text-left text-xs text-white"
                     >
-                      <div className={cn('text-white/70', isPlaying && 'text-white animate-pulse')}>
-                        <FileAudio className="w-4 h-4" />
-                      </div>
-                      <span className="text-[10px] text-white/50 leading-tight truncate w-full">
-                        {sound.name}
-                      </span>
+                      {sound.name}
                     </button>
-                    {isPlaying ? (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); stopSound(); }}
-                        aria-label={_copy("copy.774442f41e85", { defaultValue: "Stop {{value1}}", value1: sound.name })}
-                        className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 hover:bg-red-600 rounded-md flex items-center justify-center shadow-lg ring-2 ring-black/30"
-                      >
-                        <X className="w-3 h-3 text-white" />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); handleDelete(sound); }}
-                        aria-label={_copy("copy.264fa40661cb", { defaultValue: "Delete {{value1}}", value1: sound.name })}
-                        className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded items-center justify-center hidden group-hover:flex"
-                      >
-                        <Trash2 className="w-2.5 h-2.5 text-white" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(sound)}
+                      aria-label={_copy("copy.264fa40661cb", { defaultValue: "Delete {{value1}}", value1: sound.name })}
+                      className="flex h-full w-10 shrink-0 items-center justify-center text-white/50 hover:text-white"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 );
               })}
@@ -468,7 +405,15 @@ export function SoundboardPanel({
           )}
         </div>
       )}
-      </>)}
-    </div>
+    </>
+  );
+
+  if (!onToggleCollapsed) {
+    return <HostToolPanel icon={icon} title={title} aside={aside} onClose={onClose}>{body}</HostToolPanel>;
+  }
+  return (
+    <HostToolFold icon={icon} title={title} aside={(!collapsed || playingId) && aside} open={!collapsed} onOpenChange={onToggleCollapsed}>
+      {!collapsed && body}
+    </HostToolFold>
   );
 }

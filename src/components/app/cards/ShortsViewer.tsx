@@ -503,12 +503,8 @@ const PEEK_START_PX = 8;
 const CommentsSection = lazyWithRetry(() => import('./CommentsSection').then((m) => ({ default: m.CommentsSection })));
 const ShareToDmModal = lazySheet(() => import('@/components/app/modals/ShareToDmModal').then((m) => ({ default: m.ShareToDmModal })));
 const COMMENTS_AFTER_MS = 1200;
-/** On phones the same wheel turns while the sheet slides in. */
-const CommentsArriving = () => (
-  <div className="flex h-full items-start justify-center pt-8">
-    <Loader2 className="w-5 h-5 animate-spin text-white/40" />
-  </div>
-);
+/** On phones the same shape stands there while the sheet slides in. */
+const CommentsArriving = CommentsLoading;
 const BoostModal = lazy(() =>
   import('../modals/BoostModal').then((m) => ({ default: m.BoostModal }))
 );

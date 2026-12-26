@@ -885,9 +885,12 @@ export function AudioSpacesModalBody() {
               the Start Stage button never flashes on the way into a room
               someone else is already hosting. ── */}
           {view === 'live' && !currentSpace && isLoading && (
-            <div className="flex flex-col items-center justify-center gap-3 py-16 text-white/60">
-              <Loader2 className="w-6 h-6 animate-spin" />
-              <p className="text-sm">{t('stages.joiningStageRoom')}</p>
+            <div data-page-loading role="status" aria-label={t('stages.joiningStageRoom')} className="flex flex-col items-center">
+              <div className="flex items-center justify-center" style={{ height: heroCanvasH }}>
+                <div className={cn('theme-skeleton rounded-full', wideRoom ? 'h-[150px] w-[150px]' : 'h-[108px] w-[108px]')} />
+              </div>
+              <div className="theme-skeleton mt-2 h-6 w-52 max-w-full rounded lg:h-7" />
+              <div className="theme-skeleton mt-3 h-3 w-28 rounded" />
             </div>
           )}
 
@@ -994,7 +997,7 @@ export function AudioSpacesModalBody() {
 
               {/* Hand Requests (Host only) */}
               {myRole === 'host' && handRequests.length > 0 && (
-                <div className="max-lg:!order-3 space-y-2 p-3 bg-white/5 rounded-xl border border-white/10">
+                <div className="max-lg:!order-3 space-y-2 border-t border-white/10 pt-3">
                   <h3 className="text-sm font-medium text-white flex items-center gap-2">
                     <Hand className="w-4 h-4" />{_copy("copy.f829dbe0ed70", { defaultValue: "Requests to speak ({{value1}})", value1: handRequests.length })}
                   </h3>
@@ -1013,20 +1016,17 @@ export function AudioSpacesModalBody() {
 
               {/* The whole room, folded behind the face-pile chip. */}
               {showPeople && (
-                <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3">
+                <div className="border-t border-white/10 pt-3">
               {(listeners.length > 0 || waitingTotal > 0) && (
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-white/60 flex items-center gap-2">
                     <Users className="w-4 h-4" />{_copy("copy.bdf7c3345a42", { defaultValue: "Listeners ({{value1}})", value1: listeners.length })}
                     {waitingTotal > 0 && (
                       <span
-                        className="text-[10px] text-white/40"
+                        className="text-xs text-white/60"
                         title={_copy("copy.dd3013799d07", { defaultValue: "Expected listeners who set a reminder: {{value1}}", value1: waitingTotal, value2: waitingTotal === 1 ? _copy("copy.fa51fd49abf6", { defaultValue: "is" }) : _copy("copy.ba78973ddcf9", { defaultValue: "are" }) })}
                       >
                         · {_copy("copy.0a9693fcf6bc", { defaultValue: "{{value1}} going", value1: waitingTotal })}</span>
-                    )}
-                    {myRole === 'host' && (
-                      <span className="text-[10px] text-white/30 ml-1">{_copy("copy.6bf856426149", { defaultValue: "(tap + to invite as speaker)" })}</span>
                     )}
                   </h3>
                   <div className="flex flex-wrap gap-3 max-h-64 overflow-y-auto overscroll-contain">
@@ -1487,7 +1487,7 @@ function ListenerItem({
           </button>
         )}
       </div>
-      <span className="text-[10px] text-white/40 truncate max-w-[60px]">
+      <span className="max-w-[60px] truncate text-[11px] text-white/60">
         @{participant.username || _copy("copy.5430eeed859c", { defaultValue: "anon" })}
       </span>
     </div>
@@ -1525,7 +1525,7 @@ function PreAudienceItem({ face }: { face: StageReminderFace }) {
           <Bell className="w-2.5 h-2.5 text-white/70" />
         </div>
       </div>
-      <span className="text-[10px] text-white/40 truncate max-w-[60px]">
+      <span className="max-w-[60px] truncate text-[11px] text-white/60">
         @{face.username || _copy("copy.5430eeed859c", { defaultValue: "anon" })}
       </span>
     </div>
@@ -1544,7 +1544,7 @@ function HandRequestItem({
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   return (
-    <div className="flex items-center justify-between gap-2 p-2 bg-white/5 rounded-xl">
+    <div className="flex items-center justify-between gap-2 py-1">
       <div className="flex items-center gap-2 min-w-0">
         {/* The stored value is a CDN path, not a URL; handed to <img> raw it
             resolved against the page and 404d, so every raised hand showed an
@@ -1554,7 +1554,7 @@ function HandRequestItem({
           avatar={request.avatar}
           name={request.username}
           size={32}
-          className="w-8 h-8 rounded-lg bg-white/10 text-xs"
+          className="w-8 h-8 rounded-full bg-white/10 text-xs"
         />
         <span className="text-sm text-white truncate">{request.username || t('stages.anonymous')}</span>
       </div>

@@ -1418,7 +1418,9 @@ function NotificationFollowBack({ address, notification, onEngaged }: {
   const { data: status, isLoading } = useFollowStatus(address);
   const following = override ?? status?.isFollowing ?? notification.actor?.isFollowing;
   const requested = status?.isFollowRequestPending ?? notification.actor?.isFollowRequestPending;
-  if (following || requested || (isLoading && override === undefined)) return null;
+  // The list's own answer (`actor`) counts until the fresh one is there: a button
+  // that comes later pushes every row under it down.
+  if (following || requested || (isLoading && following === undefined)) return null;
 
   return (
     <button
@@ -3089,13 +3091,15 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
           {loadingRows || holdingRows || (notifications.length === 0 && !isRequestsTab && (customLoading || isPlaceholderData)) ? (
             // Row skeletons that mirror the real list layout — a lone spinner
             // reads as "empty page" instead of "content on the way".
-            <div className="pt-3">
+            <div className="pt-2.5">
+              {/* The day over the first ones. */}
+              <div className="mb-2 ml-[18px] h-2 w-9 animate-pulse rounded bg-[var(--skeleton-fill)]" />
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-3 py-3 pl-[18px] pr-4 animate-pulse">
-                  <div className="w-[46px] h-[46px] rounded-full bg-zinc-800 flex-shrink-0" />
+                  <div className="w-[46px] h-[46px] rounded-avatar bg-[var(--skeleton-fill)] flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className="h-3.5 w-2/3 bg-zinc-800 rounded mb-2" />
-                    <div className="h-3 w-1/3 bg-zinc-800 rounded" />
+                    <div className="h-3.5 w-2/3 bg-[var(--skeleton-fill)] rounded mb-2" />
+                    <div className="h-3 w-1/3 bg-[var(--skeleton-fill)] rounded" />
                   </div>
                 </div>
               ))}

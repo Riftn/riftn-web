@@ -439,7 +439,7 @@ export function NotificationRowsSkeleton() {
     <div className="pt-6">
       {Array.from({ length: 9 }, (_, i) => (
         <div key={i} className="flex items-center gap-3 py-3 pl-[18px] pr-4">
-          <div className={`h-[46px] w-[46px] shrink-0 rounded-full ${SK}`} />
+          <div className={`h-[46px] w-[46px] shrink-0 rounded-avatar ${SK}`} />
           <div className="min-w-0 flex-1">
             <div className={`mb-2 h-3.5 w-2/3 rounded ${SK}`} />
             <div className={`h-3 w-1/3 rounded ${SK}`} />

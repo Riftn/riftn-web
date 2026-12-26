@@ -5,10 +5,11 @@
  * already takes GIFs takes these with no changes of its own.
  */
 
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bookmark, Loader2 } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
 
 import { cn } from '@/lib/utils';
@@ -147,9 +148,7 @@ export function StickerPanel({ onSelect }: { onSelect: (url: string) => void }) 
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-10">
-        <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-      </div>
+      <PageTilesLoading tiles={8} className="grid grid-cols-4 gap-1.5 p-2" tile="aspect-square rounded-lg" />
     );
   }
   if (!packs.length) return <EmptyPacks kind="sticker" />;

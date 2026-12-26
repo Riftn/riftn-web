@@ -1,7 +1,8 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Square, Loader2 } from "lucide-react";
+import { Square } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
 import Search from "@/components/ui/cut-icons/search";
@@ -167,9 +168,7 @@ export function ElevenLabsVoicePicker({
 
         {/* ElevenLabs Library */}
         {isLoadingVoices && voices.length === 0 ? (
-          <div className="flex items-center justify-center h-full">
-            <Loader2 className="w-4 h-4 animate-spin text-white/40" />
-          </div>
+          <PageRowsLoading rows={6} bare noTail className="px-2.5 py-2" />
         ) : voices.length === 0 ? (
           <AppState icon="search" title={_copy("copy.78da576e6550", { defaultValue: "No voices found" })} kind="search-empty" size="compact" />
         ) : (

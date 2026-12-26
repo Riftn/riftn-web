@@ -1,3 +1,4 @@
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -114,7 +115,7 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
         </form>
         <div className="min-h-[12rem] overflow-y-auto p-4">
           {loading ? (
-            <div className="flex h-40 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+            <PageTilesLoading tiles={12} className="grid grid-cols-3 gap-2 sm:grid-cols-4" />
           ) : items.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">{t('freeImages.empty', { defaultValue: 'No photos found. Try another word.' })}</p>
           ) : (

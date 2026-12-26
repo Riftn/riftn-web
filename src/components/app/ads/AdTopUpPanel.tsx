@@ -1,3 +1,4 @@
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -86,7 +87,7 @@ export interface AdTopUpPanelProps {
 /** Pays from the app balance or a card. The on-chain route stays for when app tokens are off. */
 export function AdTopUpPanel(props: AdTopUpPanelProps) {
   const config = useAppTokensConfig();
-  if (config.isLoading) return <div className="flex justify-center py-10"><Loader2 className="size-6 animate-spin text-white" /></div>;
+  if (config.isLoading) return <PageTilesLoading tiles={3} className="space-y-3 py-2" tile="h-12 rounded-xl" />;
   return config.data?.enabled ? <AdPayPanel {...props} adsTopup={config.data.adsTopup === true} /> : <ChainTopUpPanel {...props} />;
 }
 

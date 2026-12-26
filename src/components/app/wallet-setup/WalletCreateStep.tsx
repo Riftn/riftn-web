@@ -1,3 +1,4 @@
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Wallet creation flow (embedded in the LoginModal drawer).
@@ -275,9 +276,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
 
   if (securing && !securingSeed) {
     return (
-      <div className="flex justify-center py-6">
-        <Loader2 className="w-5 h-5 animate-spin text-white/60" />
-      </div>
+      <PageTilesLoading tiles={3} className="space-y-4" tile="h-12 rounded-xl" />
     );
   }
 

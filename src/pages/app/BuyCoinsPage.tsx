@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { tokenLabel } from '@/lib/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -754,9 +755,7 @@ function BuyCoinsCheckout() {
           </div>
 
           {historyLoading ? (
-            <div className="flex items-center justify-center py-6">
-              <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
-            </div>
+            <PageRowsLoading rows={5} bare noTail />
           ) : purchaseHistory.length === 0 ? (
             <AppState icon="command" title={_copy("copy.1daf8129262e", { defaultValue: "No purchases yet" })} size="section" />
           ) : (() => {
@@ -815,9 +814,7 @@ function BuyCoinsCheckout() {
                   );
                 })}
                 {isFetchingNextPage && (
-                  <div className="flex items-center justify-center py-3">
-                    <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
-                  </div>
+                  <PageRowsLoading rows={1} bare noTail className="py-3" />
                 )}
                 {hasNextPage && !isFetchingNextPage && (
                   <button

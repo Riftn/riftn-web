@@ -46,6 +46,8 @@ function draw({ bones, size, shapes, opens }: PageStart, signedIn: boolean): voi
     if (face) black.appendChild(Object.assign(new Image(), { src: face, alt: '' }));
     return;
   }
+  // A link to one chat opens on that chat, not on the list.
+  if (bones === 'messages' && location.search) return;
   const entry = entryFor(shapes[lookFor(size, document.documentElement.dataset.theme)] ?? {}, bones, signedIn);
   if (!entry) return;
   const [, height, pill, raw] = entry;
@@ -53,7 +55,7 @@ function draw({ bones, size, shapes, opens }: PageStart, signedIn: boolean): voi
   layer.setAttribute('aria-hidden', 'true');
   layer.style.cssText = 'position:absolute;inset:0 0 auto;height:100dvh;overflow:hidden';
   // The empty top bar is PhonePillSkeleton's (PageSkeletons). It has nothing to stick to yet.
-  layer.innerHTML = `<div class="page-bones" style="height:${height}px">${pill
+  layer.innerHTML = `<div class="page-bones"${bones === 'messages' ? ' data-inbox-skeleton' : ''} style="height:${height}px">${pill
     ? '<div data-feed-nav-outer data-kit-pill-outer data-pill-skeleton class="relative z-50 px-2 pt-1 pb-2 sm:px-3"><div data-feed-nav data-kit-pill class="relative z-10 flex flex-col rounded-xl bg-zinc-900" style="overflow-x:clip;overflow-clip-margin:8px"><span data-nav-glass-backdrop></span><div class="relative z-20 flex min-h-9 items-center"></div></div></div>'
     : ''}${raw.split(';').map((bone) => {
     const [x, y, w, h, r, kind] = bone.split(',');

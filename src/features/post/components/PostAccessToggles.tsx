@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -1283,9 +1284,7 @@ export function PostAccessToggles({
             {/* Category list */}
             <div className="max-h-[40vh] overflow-y-auto space-y-1 scrollbar-hide">
               {loadingCategories ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                </div>
+                <PageRowsLoading rows={7} bare oneLine noTail className="gap-8 px-4 py-4" />
               ) : (
                 <>
                 {/* Custom category option when search doesn't exactly match */}

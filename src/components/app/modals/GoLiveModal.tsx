@@ -1793,9 +1793,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
               <BroadcasterBoundary onEnd={() => setConfirmEnd(true)}>
                 <Suspense
                   fallback={
-                    <div className="flex items-center justify-center py-16">
-                      <Loader2 className="w-6 h-6 animate-spin text-white" />
-                    </div>
+                    <div aria-hidden="true" className="theme-skeleton aspect-video w-full rounded-xl" />
                   }
                 >
                   <GoLiveBroadcaster

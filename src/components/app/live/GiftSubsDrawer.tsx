@@ -7,6 +7,7 @@
  * and the API reads it off the chain before granting, so a gift is never
  * granted unpaid and a paid one is never lost to a dropped confirmation.
  */
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -197,9 +198,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
   return (
         <div data-vaul-no-drag data-drawer-pull className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
           {isLoading ? (
-            <div className="flex justify-center py-6">
-              <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-            </div>
+            <PageTilesLoading tiles={3} className="grid gap-2" tile="h-11 rounded-xl" />
           ) : !buyable.length ? (
             <p className="text-sm text-zinc-400">{t('liveHype.gift.noPlans', { name: creatorName || t('liveOverlay.someone') })}</p>
           ) : (

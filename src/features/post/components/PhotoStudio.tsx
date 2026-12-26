@@ -585,7 +585,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
             </button>
           </div>
         ) : <span />}
-        <button type="button" onClick={done} disabled={saving} className="min-w-[64px] rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold text-black disabled:opacity-70">
+        <button type="button" onClick={done} disabled={saving} className="min-w-[64px] rounded-[10px] bg-white px-4 py-2 text-[13px] font-semibold text-black disabled:opacity-70">
           {saving ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : _copy('copy.studio.done', { defaultValue: 'Done' })}
         </button>
       </div>
@@ -593,7 +593,7 @@ export function PhotoStudio({ photos, startIndex, startTab = 'looks', lockRatio,
       {/* Stage */}
       <div ref={stageRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
         {!pic || !box ? (
-          <Loader2 className="h-6 w-6 animate-spin text-white/60" />
+          <div data-page-loading aria-hidden className="absolute inset-4 animate-pulse rounded-lg bg-white/5" />
         ) : (
           <div
             ref={boxRef}
