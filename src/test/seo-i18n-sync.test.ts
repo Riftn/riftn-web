@@ -18,12 +18,15 @@ import {
   SEO_I18N_LOCALES,
   SITEMAP_ALTERNATE_LIMIT,
   hrefLanguage,
+  markReaderOnly,
+  NEWS_READER_ONLY_BEFORE,
+  searchLanguages,
   SEO_I18N_ROUTES,
   withSitemapAlternates,
 } from '../../scripts/build-seo-i18n.mjs';
 
 const ROOT = resolve(__dirname, '../..');
-type Row = { title: string; description: string; h1?: string; body?: string; lede?: string; asset?: string };
+type Row = { title: string; description: string; h1?: string; body?: string; lede?: string; asset?: string; readerOnly?: boolean };
 const committed = JSON.parse(readFileSync(resolve(ROOT, 'public/seo-i18n.json'), 'utf8')) as Record<
   string,
   Record<string, Row>
@@ -134,7 +137,7 @@ describe('sitemap-static.xml alternates', () => {
   it('give every translated route a full, reciprocal set in the sitemap', () => {
     for (const [route, langs] of Object.entries(committed)) {
       if (route === '/events' || route === '/launchpad') continue;
-      const served = Object.keys(langs).filter((l) => l !== 'en');
+      const served = searchLanguages(langs);
       if (!served.length) continue;
       const bare = `https://riftn.com${route}`;
       for (const loc of [bare, ...served.map((l) => `${bare}?hl=${l}`)]) {
@@ -144,6 +147,33 @@ describe('sitemap-static.xml alternates', () => {
         expect(hreflangs, loc).toEqual(served.length > SITEMAP_ALTERNATE_LIMIT ? [] : [...served.map(hrefLanguage), 'en', 'x-default'].sort());
       }
     }
+  });
+
+  it('leaves out translations of old company news, and only those', () => {
+    const posts = JSON.parse(readFileSync(resolve(ROOT, 'public/blog-manifest.json'), 'utf8')) as { slug: string; publishedAt: string }[];
+    const published = new Map(posts.map((post) => [`/guides/${post.slug}`, post.publishedAt]));
+    let readerOnly = 0;
+    for (const [route, langs] of Object.entries(committed)) {
+      for (const [lang, page] of Object.entries(langs)) {
+        if (!page.readerOnly) continue;
+        readerOnly += 1;
+        expect(lang, route).not.toBe('en');
+        expect(published.get(route)! < NEWS_READER_ONLY_BEFORE, route).toBe(true);
+        expect(sitemap).not.toContain(`<loc>https://riftn.com${route}?hl=${lang}</loc>`);
+      }
+      if (published.has(route)) expect(sitemap).toContain(`<loc>https://riftn.com${route}</loc>`);
+    }
+    expect(readerOnly).toBeGreaterThan(0);
+  });
+
+  it('keeps a new guide and a translation people found in search', () => {
+    const page = () => ({ en: {}, es: {}, fr: {} });
+    const table = markReaderOnly({ '/guides/old': page(), '/guides/new': page() }, [
+      { slug: 'old', publishedAt: '2023-05-01T00:00:00.000Z' },
+      { slug: 'new', publishedAt: '2026-12-01T00:00:00.000Z' },
+    ], { old: ['es'] });
+    expect(searchLanguages(table['/guides/old'])).toEqual(['es']);
+    expect(searchLanguages(table['/guides/new'])).toEqual(['es', 'fr']);
   });
 
   it('lists all URLs when the crawler HTML carries a large cluster', () => {
