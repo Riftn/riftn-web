@@ -2,9 +2,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startPage, type PageStart, type PageStartWindow } from '@/boot/page-start';
 import { PAGE_CODE } from '@/build/page-list';
+import { wordsIn } from '@/build/page-words';
 import { listShapes } from '@/data/list-bones';
 import phone from '@/data/page-bones/phone.json';
+import scene from '@/data/page-bones/scene-phone.json';
 import { PAGES_ALONE, opensWithoutHome, standsAlone } from '@/lib/home-code-route';
+import type { PageShapes } from '@/lib/page-bones-look';
 import { ownAnswer, takePagePosts } from '@/lib/page-posts';
 import { getPeriodCutoff } from '@/lib/topic-period';
 
@@ -27,7 +30,7 @@ beforeEach(() => {
   localStorage.clear();
   history.replaceState(null, '', '/explore');
 });
-afterEach(() => { vi.useRealTimers(); localStorage.clear(); document.head.innerHTML = ''; document.body.innerHTML = ''; });
+afterEach(() => { vi.useRealTimers(); delete document.documentElement.dataset.theme; localStorage.clear(); document.head.innerHTML = ''; document.body.innerHTML = ''; });
 
 describe('a page opened by its own address', () => {
   it('puts its measured shape on the screen and hands over its code', () => {
@@ -36,6 +39,21 @@ describe('a page opened by its own address', () => {
     expect(document.querySelector('#root [data-pill-skeleton]')).not.toBeNull();
     expect(document.querySelector<HTMLElement>('.bskel p')!.style.visibility).toBe('hidden');
     expect((window as PageStartWindow).__pageShape).toMatchObject({ page: 'explore', path: '/explore' });
+  });
+
+  it('has its headings as words in English, and as grey bars in any other language', () => {
+    const words = { phone: { 0: ['Trending', '700 17px/21px', '58px', 50] } } satisfies PageStart['words'];
+    document.documentElement.dataset.theme = 'system';
+    startPage(page({ words }));
+    const heading = document.querySelector<HTMLElement>('.page-bones b')!;
+    expect(heading.textContent).toBe('Trending');
+    expect(heading.getAttribute('style')).toMatch(/top:50px;left:58px.*700 17px\/21px/);
+    expect(document.querySelectorAll('.page-bones i')).toHaveLength(1);
+    document.querySelector('.page-bones')!.parentElement!.remove();
+    localStorage.setItem('user-preferred-language', 'tr');
+    startPage(page({ words }));
+    expect(document.querySelector('.page-bones b')).toBeNull();
+    expect(document.querySelectorAll('.page-bones i')).toHaveLength(2);
   });
 
   it('draws nothing once the app is there, or for a page without a shape', () => {
@@ -197,4 +215,15 @@ describe('the list of pages', () => {
 
 it('starts a period of the trending topics on the hour', () => {
   expect(getPeriodCutoff('1w')).toBe('2026-12-18T23:00:00.000Z');
+});
+
+describe('headings that are words from the start', () => {
+  // Measured again with other words or another size? Then page-list.ts has to follow.
+  const looks: Record<string, PageShapes> = { phone, scene } as never;
+  it.each(Object.entries(PAGE_CODE).filter(([, { words }]) => words))('%s has a measured line for each', (name, { bones = name, words }) => {
+    for (const shapes of Object.values(looks)) {
+      const found = Object.values(wordsIn(shapes[bones], words!)).map(([text]) => text);
+      expect(found.sort()).toEqual([...new Set(words!.map(({ text }) => text))].sort());
+    }
+  });
 });

@@ -1,3 +1,4 @@
+import { isHomeFeedRequest } from './home-feed-request.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -17,7 +18,7 @@ async function auditPhoneWelcome(path = '/') {
   else report.localizedPhoneFeedRequests = requests;
   let phase = 'welcome';
   phone.on('request', request => {
-    if (/\/assets\/HomeFeed-[^/]+\.js$/.test(request.url())) requests.push(phase);
+    if (isHomeFeedRequest(request)) requests.push(phase);
   });
   try {
     await phone.goto(origin + path, { waitUntil: 'domcontentloaded' });
@@ -27,7 +28,7 @@ async function auditPhoneWelcome(path = '/') {
     assert.deepEqual(requests, [], 'Offscreen phone posts started before interaction');
     phase = 'dismiss';
     await Promise.all([
-      phone.waitForRequest(/\/assets\/HomeFeed-[^/]+\.js$/),
+      phone.waitForRequest(isHomeFeedRequest),
       (path === '/' ? phone.getByRole('button', { name: 'Dismiss welcome', exact: true })
         : phone.locator('button[data-dismiss-welcome]:visible')).first().tap(),
     ]);
@@ -45,7 +46,7 @@ async function auditWelcome() {
   let phase = 'covered';
   home.on('pageerror', error => welcome.errors.push(error.message));
   home.on('request', request => {
-    if (/\/assets\/HomeFeed-[^/]+\.js$/.test(request.url())) welcome.feedRequests.push(phase);
+    if (isHomeFeedRequest(request)) welcome.feedRequests.push(phase);
   });
   await home.addInitScript(() => {
     window.placeholderStarts = 0;

@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { bundleBoot } from './first-posts-plugin';
 import { PAGE_CODE } from './page-list';
+import { wordsIn } from './page-words';
 import { listShapes } from '../data/list-bones';
 import { PAGES_ALONE } from '../lib/home-code-route';
-import type { BonesLook } from '../data/page-bones-types';
+import type { BonesEntry, BonesLook } from '../data/page-bones-types';
 
 const ALONE = new Set<string>(PAGES_ALONE);
 const LOOKS = ['', 'scene-', 'immersive-'];
@@ -44,7 +45,8 @@ export async function pageStartFiles(root: string, filesOf: (sources: string[], 
         const all = shapesOf(look + size);
         return [look + size, Object.fromEntries([bones, `${bones}@in`].filter((key) => all[key]).map((key) => [key, all[key]]))];
       }));
-      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, posts: page.posts, opens, files })})})();`]);
+      const words = size === 'phone' && page.words ? Object.fromEntries(['', 'scene-'].map((look) => [look + size, wordsIn(shapesOf(look + size)[bones] as BonesEntry, page.words!)])) : undefined;
+      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, posts: page.posts, opens, words, files })})})();`]);
     }
   }
   const hash = createHash('sha256').update(JSON.stringify(sources)).digest('hex').slice(0, 8);
