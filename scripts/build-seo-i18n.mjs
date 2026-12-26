@@ -66,6 +66,28 @@ export const SEO_I18N_ROUTES = {
  */
 export const SEO_I18N_LOCALES = ['ar', 'es', 'fr', 'nl', 'tr'];
 
+/**
+ * Company news from before this date keeps its translations for readers but
+ * stops offering them to search engines: 95 old updates in five languages were
+ * a fifth of the sitemap and earned no clicks. A translation people did see in
+ * search is listed in news-translations-in-search.json and stays.
+ */
+export const NEWS_READER_ONLY_BEFORE = '2026-01-01';
+
+/** Marks the translations of old company news as pages for readers only. */
+export function markReaderOnly(table, posts, inSearch) {
+  for (const { slug, publishedAt } of posts) {
+    if (!publishedAt || publishedAt >= NEWS_READER_ONLY_BEFORE) continue;
+    for (const [lang, page] of Object.entries(table[`/guides/${slug}`] || {})) {
+      if (lang !== 'en' && !inSearch[slug]?.includes(lang)) page.readerOnly = true;
+    }
+  }
+  return table;
+}
+
+/** The languages of a route that search engines are told about, besides English. */
+export const searchLanguages = (langs) => Object.keys(langs).filter((l) => l !== 'en' && !langs[l].readerOnly);
+
 const clean = (s) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '');
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -92,7 +114,9 @@ export function buildSeoI18n(localesDir, copyDir = join(HERE, 'seo-i18n-copy')) 
       out[route][lang] = { title, description, h1, body, ...(page.lede ? { lede: clean(page.lede) } : {}) };
     }
   }
-  Object.assign(out, buildPublicLocales(resolve(localesDir, '../../..')).table);
+  const root = resolve(localesDir, '../../..');
+  Object.assign(out, buildPublicLocales(root).table);
+  markReaderOnly(out, readJson(join(root, 'public/blog-manifest.json')), readJson(join(HERE, 'news-translations-in-search.json')));
   return Object.fromEntries(
     Object.keys(out)
       .sort()
@@ -121,7 +145,7 @@ export function withSitemapAlternates(xml, table) {
     out = out.replace(/<urlset xmlns="[^"]*"/, (m) => `${m} xmlns:xhtml="http://www.w3.org/1999/xhtml"`);
   }
   for (const [route, langs] of Object.entries(table)) {
-    const served = Object.keys(langs).filter((l) => l !== 'en');
+    const served = searchLanguages(langs);
     if (!served.length) continue;
     const loc = xmlEsc(locUrl(route, 'en'));
     const block = out.match(new RegExp(`\\n([ \\t]*)<url>\\s*<loc>${loc.replace(/[.?*+^$[\]\\(){}|-]/g, '\\$&')}</loc>[\\s\\S]*?</url>`));

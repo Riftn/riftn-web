@@ -68,11 +68,15 @@ function Decode({ text, wait = 0 }: { text: string; wait?: number }) {
   // Scripts whose letters join, or are wider than our noise, simply appear.
   if (p >= 1 || !/^[\u0020-\u024f\u2000-\u206f]*$/.test(text)) return <>{text}</>;
   const done = Math.floor(p * (text.length + 6)) - 6;
-  const noisy = [...text.slice(Math.max(0, done), Math.max(0, done + 6))].map((c, i) => (/[\p{L}\p{N}]/u.test(c) ? NOISE[(i * 5 + Math.floor(p * 40)) % NOISE.length] : c)).join('');
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span aria-hidden>{text.slice(0, Math.max(0, done))}<i data-year-noise>{noisy}</i><i data-year-later>{text.slice(Math.max(0, done + 6))}</i></span>
+      {/* A place of its own for every letter: a run of noise that wanders along the line counts as the page moving. */}
+      <span aria-hidden>
+        {[...text].map((c, i) => (i < done ? <i key={i}>{c}</i>
+          : i >= done + 6 ? <i key={i} data-year-later>{c}</i>
+            : <i key={i} data-year-noise>{/[\p{L}\p{N}]/u.test(c) ? NOISE[((i - Math.max(0, done)) * 5 + Math.floor(p * 40)) % NOISE.length] : c}</i>))}
+      </span>
     </>
   );
 }
@@ -81,7 +85,16 @@ function Decode({ text, wait = 0 }: { text: string; wait?: number }) {
 function Said({ text, wait, name, badge }: { text: string; wait: number; name: string; badge?: string | null }) {
   const spot = badge ? badgeSpot(text, name) : null;
   if (!spot) return <Decode text={text} wait={wait} />;
-  return <><Decode text={spot[0]} wait={wait} />{'\u2060'}<span data-year-tick><NameBadgeStill src={badge} /></span>{spot[1] && <Decode text={spot[1]} wait={wait} />}</>;
+  // A picture lets the line break on both sides of it: the end of the name, the badge and the comma stay in one piece.
+  const [, before, end] = /^(.*\s|)(\S{1,14})$/su.exec(spot[0]) ?? ['', spot[0], ''];
+  const [, comma, after] = /^([^\s\p{L}\p{N}]*)(.*)$/su.exec(spot[1])!;
+  return (
+    <>
+      {before && <Decode text={before} wait={wait} />}
+      <span data-year-end><Decode text={end} wait={wait} /><span data-year-tick><NameBadgeStill src={badge} /></span>{comma}</span>
+      {after && <Decode text={after} wait={wait} />}
+    </>
+  );
 }
 
 /** A small number running up to where it lands. */

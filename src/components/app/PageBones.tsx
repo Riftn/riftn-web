@@ -12,7 +12,7 @@ import { useContext, useEffect, useLayoutEffect, useReducer, useState, useSyncEx
 import { AuthContext } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { listShapes } from '@/data/list-bones';
-import { SIZE_QUERIES, currentSize, entryFor, lookFor, type BonesLook, type BonesSize, type PageShapes } from '@/lib/page-bones-look';
+import { SIZE_QUERIES, currentSize, entryFor, lookFor, wordStyle, type BonesLook, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
 import { isFullScreenPlay, routeBonesKey } from '@/lib/page-bones-routes';
 import type { PageStartWindow } from '@/boot/page-start';
 import { PhonePillSkeleton } from './PageSkeletons';
@@ -80,6 +80,10 @@ function Shapes({ page, height, maxWidth, children }: { page: string; height: nu
   return <div data-page-bones={page} data-inbox-skeleton={page === 'messages' ? '' : undefined} aria-hidden="true" className="page-bones" style={{ height, maxWidth, animationDelay }}>{children}</div>;
 }
 
+function Heading({ word }: { word: BonesWords[number] }) {
+  return <b ref={(line) => { if (line) line.style.cssText = wordStyle(word); }}>{word[0]}</b>;
+}
+
 export function PageBones({ page, fallback: Fallback }: { page: string | null; fallback: ComponentType }) {
   const size = useSyncExternalStore(subscribeSize, currentSize, () => 'desktop' as BonesSize);
   const look = lookFor(size, useAppTheme().theme);
@@ -98,10 +102,12 @@ export function PageBones({ page, fallback: Fallback }: { page: string | null; f
   // A page without the side panels centres its content on a screen wider than
   // the one it was measured on, so its shapes stay centred too.
   const maxWidth = width >= 1200 ? width : undefined;
+  // Headings the early page has as words stay words.
+  const words = drawnEarly?.page === page && drawnEarly.look === look ? drawnEarly.words : {};
   return (
     <Shapes page={page} height={height} maxWidth={maxWidth}>
       {pill ? <PhonePillSkeleton /> : null}
-      {shapes(raw).map(([x, y, w, h, r, kind], i) => (
+      {shapes(raw).map(([x, y, w, h, r, kind], i) => words[i] ? <Heading key={i} word={words[i]} /> : (
         <i key={i} className={kind === 'b' && BIG_PICTURE < ((w as number) / 1000) * width * (h as number) ? 'b m' : (kind as string)}
           style={{ left: `${(x as number) / 10}%`, top: y as number, width: `${(w as number) / 10}%`, height: h as number, borderRadius: r as number }} />
       ))}

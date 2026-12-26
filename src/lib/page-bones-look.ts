@@ -4,9 +4,9 @@
  * is there (src/boot/page-start.ts).
  */
 import { isCanvasTheme } from '@/lib/canvas-themes';
-import type { BonesEntry, BonesLook, BonesSize, PageShapes } from '../data/page-bones-types';
+import type { BonesEntry, BonesLook, BonesSize, BonesWords, PageShapes } from '../data/page-bones-types';
 
-export type { BonesEntry, BonesLook, BonesSize, PageShapes };
+export type { BonesEntry, BonesLook, BonesSize, BonesWords, PageShapes };
 
 export const SIZE_QUERIES: [BonesSize, string][] = [
   ['phone', '(max-width: 600px)'],
@@ -41,3 +41,7 @@ export function entryFor(data: PageShapes, page: string, signedIn: boolean): Bon
   if ((signedIn ? VISITOR_ONLY : MEMBERS_ONLY).has(page)) return undefined;
   return (signedIn && data[`${page}@in`]) || data[page] || data[`${page}@in`];
 }
+
+/** A heading in place of its grey bar, as an inline style: the early page has no stylesheet of the app yet. */
+export const wordStyle = ([, type, left, top, spacing]: BonesWords[number]): string =>
+  `position:absolute;top:${top}px;${left === 'center' ? 'left:0;right:0;text-align:center' : `left:${left}`};white-space:nowrap;font:${type} Manrope,'Manrope Fallback',sans-serif;color:var(--boot-fg,#fff)${spacing ? `;letter-spacing:${spacing}` : ''}`;

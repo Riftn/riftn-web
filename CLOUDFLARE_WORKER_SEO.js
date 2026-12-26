@@ -3250,9 +3250,9 @@ function servedLocales(route, table) {
     .sort();
 }
 
-/** One <link rel="alternate"> per served language, English as the bare URL, plus x-default. */
+/** One <link rel="alternate"> per language search engines are offered, English as the bare URL, plus x-default. */
 function hreflangLinks(route, table) {
-  const langs = servedLocales(route, table);
+  const langs = servedLocales(route, table).filter((l) => !table[route][l].readerOnly);
   if (!langs.length) return '';
   return [...langs, 'en']
     .sort()
@@ -3320,8 +3320,14 @@ function jsonLdText(s) {
 function localizePage(html, route, hl, table) {
   const langs = servedLocales(route, table);
   if (!langs.length) return html;
-  const noindex = NOINDEX_META.test(html);
   const row = hl && langs.includes(hl) ? table[route][hl] : null;
+  // An old news translation stays readable but is not offered to search.
+  if (row?.readerOnly) {
+    html = html
+      .replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g, '')
+      .replace(/(<meta name="robots" content=")[^"]*(">)/i, '$1noindex, follow$2');
+  }
+  const noindex = NOINDEX_META.test(html);
   const t = row && route === '/jobs' ? jobsDirectoryCopy(hl) : row;
   if (noindex && !t) return html;
   let out = noindex ? html : html.replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?/g, '').replace('</head>', () => `${hreflangLinks(route, table)}\n</head>`);
