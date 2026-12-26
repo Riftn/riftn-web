@@ -1,0 +1,72 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  looksUntranslated, MAX_SPLITS, readReply, translateBatch, type Ask,
+} from '../../supabase/functions/translate-transcript/lines';
+
+const items = (n: number) => Array.from({ length: n }, (_, i) => ({ text: `source line ${i + 1}` }));
+const linesOf = (numbered: string) => numbered.split('\n').map((l) => l.replace(/^\d+\. /, ''));
+const reply = (numbered: string) => linesOf(numbered).map((text, i) => ({ line: i + 1, text: `es ${text}` }));
+const silent: Ask = async () => null;
+
+describe('readReply', () => {
+  it('puts lines back by number', () => {
+    expect(readReply([{ line: 2, text: 'dos' }, { line: 1, text: 'uno' }], items(2))).toEqual(['uno', 'dos']);
+  });
+
+  it('refuses missing, repeated, unnumbered and empty lines', () => {
+    expect(readReply([{ line: 1, text: 'uno dos' }], items(2))).toBeNull();
+    expect(readReply([{ line: 1, text: 'uno' }, { line: 1, text: 'dos' }], items(2))).toBeNull();
+    expect(readReply(['uno', 'dos'], items(2))).toBeNull();
+    expect(readReply([{ line: 1, text: 'uno dos' }, { line: 2, text: ' ' }], items(2))).toBeNull();
+  });
+
+  it('reads numbered strings, and drops a number copied into the text', () => {
+    expect(readReply(['1. uno', '2. dos'], items(2))).toEqual(['uno', 'dos']);
+    expect(readReply([{ line: 1, text: '1. uno' }, { line: 2, text: 'dos' }], items(2))).toEqual(['uno', 'dos']);
+  });
+});
+
+describe('translateBatch', () => {
+  it('halves a batch whose lines were merged and keeps every line in step', async () => {
+    const merging: Ask = async (numbered, count) => (count > 4 ? reply(numbered).slice(0, count - 3) : reply(numbered));
+    const out = await translateBatch(items(16), { usual: [merging, silent], lastResort: silent }, { splits: MAX_SPLITS });
+    expect(out).toEqual(items(16).map((i) => `es ${i.text}`));
+  });
+
+  it('fails rather than returning the original when a line never comes back', async () => {
+    const gap: Ask = async (numbered) => (numbered.includes('source line 3')
+      ? [{ line: 1, text: '' }]
+      : reply(numbered));
+    await expect(translateBatch(items(4), { usual: [gap], lastResort: silent }, { splits: MAX_SPLITS }))
+      .rejects.toThrow('translation incomplete');
+  });
+
+  it('stops splitting at the cap', async () => {
+    const short = vi.fn(async (_numbered: string, _count: number): Promise<unknown[] | null> => [{ line: 1, text: 'uno' }]);
+    await expect(translateBatch(items(60), { usual: [short], lastResort: silent }, { splits: 5 }))
+      .rejects.toThrow('translation incomplete');
+    expect(short.mock.calls.length).toBeLessThanOrEqual(11);
+  });
+
+  it('asks the last resort once, and does not split, when nobody answers', async () => {
+    const last = vi.fn(async (_numbered: string, _count: number): Promise<unknown[] | null> => null);
+    await expect(translateBatch(items(10), { usual: [silent, silent], lastResort: last }, { splits: MAX_SPLITS }))
+      .rejects.toThrow('provider returned no translations');
+    expect(last).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('looksUntranslated', () => {
+  const source = Array.from({ length: 10 }, (_, i) => ({ text: `This is a longer spoken line number ${i}` }));
+  const withOriginals = (n: number) => source.map((s, i) => (i < n ? s : { text: `Una línea traducida ${i}` }));
+
+  it('flags a row with more than a fifth of its longer lines unchanged', () => {
+    expect(looksUntranslated(source, withOriginals(3))).toBe(true);
+    expect(looksUntranslated(source, withOriginals(2))).toBe(false);
+  });
+
+  it('ignores short lines, which can be the same in both languages', () => {
+    const short = [{ text: 'OK' }, { text: 'Riftn' }];
+    expect(looksUntranslated(short, short)).toBe(false);
+  });
+});
