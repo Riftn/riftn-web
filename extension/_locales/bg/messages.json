@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Споделяйте публикации, видеа, връзки и цитати отвсякъде в Riftn и следете известията си."
+  },
+  "riftIt": {
+    "message": "Към Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Сподели в Riftn"
+  },
+  "riftThisPage": {
+    "message": "Сподели тази страница"
+  },
+  "openRiftn": {
+    "message": "Отвори Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ непрочетени известия",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Влезте в riftn.com, за да виждате известията си."
+  }
+}
