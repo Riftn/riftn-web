@@ -190,11 +190,30 @@ function heart(t,o){const {beats,burst}=HEART,cy=-172,c='255,70,115';floorDark('
  glow(0,cy,230*(1+beat*1.4),c,(.42+beat*1.6)*o*grow);stand(c,120*(1+beat),o*grow*(1-u(t,3.1,3.7)));
  // Each beat sends an echo of the heart outwards.
  for(const[i,b]of[...beats,burst].entries()){const p=u(t,b,b+(i===4?1.1:.8));if(p>0&&p<1)spr('heart',7,0,cy-up,k*(1+out(p)*(i===4?1.5:.55)),(1-p)**2*(i===4?.42:i%2?.14:.24)*o,0,1.06,.96,true)}
- // Little hearts, some behind it and some in front.
- const kids=(a,b)=>{for(let i=a;i<b;i++){const st=i<8?beats[i%4]+.02:burst+(i-8)*.006,q=t-st,l=1.1+rnd(i,12)*.7;if(q<=0||q>l)continue;const an=-Math.PI/2+mid(i,13)*(i<8?1.1:2.7),v=(i<8?230:640)*(.4+.8*rnd(i,14)),dr=(1-Math.exp(-q*2.4))/2.4,px=Math.cos(an)*v*dr*1.15+Math.sin(q*4+i)*8,py=cy+Math.sin(an)*v*dr-46*q*q+18*q,s=(.13+.3*rnd(i,15)**2)*back(q/.2,2);spr('heart',t*14+i*7,px,py,s,o*(1-inn(q/l)),Math.sin(q*3+i)*.35)}};
- kids(0,34);spr('heart',7.5+Math.round(9*Math.sin(t*2.1)),0,cy-up,k,o*(1-u(t,3.2,3.75)),0,1.06,.96);
- for(const[i,b]of[...beats,burst].entries())if(i!==1&&i!==3)glint(-46,cy-52,60+(i===4?70:0),ring(t,b+.02,.42)*.9*o);
- kids(34,58);sparks(t,burst,0,cy,56,31,{v:1050,g:300,life:1.05,col:'255,150,180'});flare(0,cy,190,ring(t,burst,.45)*.9*o,'255,120,160');motes(t,18,'255,120,160',o*.8);wash('255,120,160',ring(t,burst,.22)*.12*o)}
+ // Launch into a volume. Distance controls perspective, light and draw order.
+ const kids=[];
+ for(let i=0;i<58;i++){
+  const st=i<8?beats[i%4]+.02:burst+(i-8)*.006,q=t-st,l=1.1+rnd(i,12)*.7;
+  if(q<=0||q>l)continue;
+  const an=-Math.PI/2+mid(i,13)*(i<8?1.1:2.7),v=(i<8?230:640)*(.4+.8*rnd(i,14));
+  const travel=v*(1-Math.exp(-q*2.4))/2.4,z=mid(i,16)*.88;
+  const depth=z*travel,scale=900/(900-depth),radius=travel*Math.sqrt(1-z*z);
+  const px=Math.cos(an)*radius*1.15+Math.sin(q*4+i)*8,py=Math.sin(an)*radius-46*q*q+18*q;
+  const size=(.13+.3*rnd(i,15)**2)*back(q/.2,2)*scale;
+  const light=depth>0?u(radius,18,85):scale*scale;
+  kids.push({depth,draw:()=>spr('heart',i*7+q*(11+6*rnd(i,17)),px*scale,cy+py*scale,
+   size,o*(1-inn(q/l))*light,Math.sin(q*3+i)*.35)});
+ }
+ // The highlight travels across the turning lobe and follows its lift.
+ kids.push({depth:0,draw:()=>{
+  const yaw=Math.sin(t*2.1);
+  turn('heart',7.5+9*yaw,0,cy-up,k,o*(1-u(t,3.2,3.75)),0,1.06,.96);
+  for(const[i,b]of[...beats,burst].entries())if(i!==1&&i!==3)
+   glint((-46+24*yaw)*k,cy-up-52*k,60+(i===4?70:0),ring(t,b+.02,.42)*.9*o);
+ }});
+ kids.sort((a,b)=>a.depth-b.depth);
+ for(const kid of kids)kid.draw();
+ sparks(t,burst,0,cy,56,31,{v:1050,g:300,life:1.05,col:'255,150,180'});flare(0,cy,190,ring(t,burst,.45)*.9*o,'255,120,160');motes(t,18,'255,120,160',o*.8);wash('255,120,160',ring(t,burst,.22)*.12*o)}
 
 /** Crown: it comes down through its own light onto a cushion, then flies to the streamer's head. */
 const CROWN={land:.95,lift:2.55,on:3.4};

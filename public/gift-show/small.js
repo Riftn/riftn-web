@@ -161,8 +161,18 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
     const side = lean * soft(v * 2) + Math.sin(v * Math.PI * 2 * way.swings + random(seed, 8) * 6.28) * way.sway * soft(v / 0.2);
     return [from.x + side * k, from.y - rise * up];
   };
+  // Trail pieces move away from the release point in depth. Draw the near
+  // ones after the icon so a petal or droplet can cross its silhouette.
+  const layers = [];
+  let depth = 0, releaseX, releaseY;
   const put = (image, x, y, width, alpha = 1, { turn = 0, lit = false, flip = 1 } = {}) => {
     if (!image || alpha <= 0.01 || width <= 0.3) return;
+    if (depth) {
+      const scale = perspective(depth);
+      layers.push({ image, x: releaseX + (x - releaseX) * scale, y: releaseY + (y - releaseY) * scale,
+        width: width * scale, alpha: alpha * Math.min(1, scale * scale), turn, lit, depth });
+      return;
+    }
     const w = width * k;
     // A picture that is not square keeps its shape inside the same box.
     const shape = (image.naturalWidth || image.width) / (image.naturalHeight || image.height);
@@ -186,7 +196,11 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
       if (age < 0 || age >= life) continue;
       const [x, y] = at(left);
       const own = seed + i * 7.13;
+      releaseX = x;
+      releaseY = y;
+      if (!into) depth = (random(own, 11) * 2 - 1) * (1 - Math.exp(-age * 4));
       draw(i, age, x, y, (salt) => random(own, salt), age / life);
+      depth = 0;
     }
   };
   const burst = (start, x, y, count, images, { reach, width, life, turn = 0, fall = 0, grow = false, lit = true, salt = 0 }) => {
@@ -233,7 +247,12 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
 
   (EFFECT[key] ?? shine(colour))({ ctx, k, t, x, y, fade: glow, put, trail, from, foot });
 
-  if (flying) drawIcon(key, { k, t, u, x, y, width, fade, seed, put });
+  if (flying) layers.push({ depth: 0 });
+  layers.sort((a, b) => a.depth - b.depth);
+  for (const bit of layers) {
+    if (bit.depth === 0) drawIcon(key, { k, t, u, x, y, width, fade, seed, put, live: !into });
+    else put(bit.image, bit.x, bit.y, bit.width, bit.alpha, bit);
+  }
 
   if (into) {
     burst(TURN * climb + DROP_S, into.x, into.y, 10, [spark(colour), glint(colour)], { reach: 30, width: 12, life: 0.5, salt: 90 });
@@ -252,27 +271,39 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
 
 /** What a gift bursts into: how many bits, how big, how hard they are thrown and how fast they fall. */
 const FINALE = {
-  rose: { count: 22, width: 19, speed: 150, fall: 95, spin: 3, flip: 6, image: (i) => petal(['#f0264b', '#ff7d98', '#c9103a'][i % 3]) },
+  rose: { count: 22, width: 19, speed: 150, fall: 95, spin: 3, image: (i) => petal(['#f0264b', '#ff7d98', '#c9103a'][i % 3]) },
   wave: { count: 30, width: 14, speed: 185, fall: 270, spin: 1, image: () => drop() },
-  star: { count: 11, width: 25, speed: 160, fall: 60, spin: 2.4, image: () => ART.star },
-  maple: { count: 12, width: 25, speed: 135, fall: 70, spin: 2.2, flip: 4, image: () => ART.maple },
+  star: { count: 11, width: 25, speed: 160, fall: 60, spin: 2.4, image: (i, age) => ART['star-turn'] ? turned('star', age + i) : ART.star },
+  maple: { count: 12, width: 25, speed: 135, fall: 70, spin: 2.2, image: () => ART.maple },
   earth: { count: 26, width: 13, speed: 175, fall: 10, lit: true, image: (i) => spark(['#7fd0ff', '#8dffb0', '#ffffff'][i % 3]) },
   planet: { count: 22, width: 12, speed: 180, fall: 0, flat: 0.32, lit: true, image: (i) => spark(['#ffcf6b', '#c79bff'][i % 2]) },
   clover: { count: 12, width: 24, speed: 145, fall: 100, spin: 2.6, image: () => ART.clover },
-  posy: { count: 6, width: 30, speed: 115, fall: -45, flip: 24, image: () => ART.posy },
+  posy: { count: 6, width: 30, speed: 115, fall: -45, image: (i, age) => ART['posy-turn'] ? turned('posy', age + i) : ART.posy },
   rocket: { count: 44, width: 15, speed: 215, fall: 75, lit: true, image: (i) => [spark('#ffd36b'), spark('#ff6a5a'), glint('#ffffff'), spark('#6bc7ff')][i % 4] },
 };
 /** Throws those bits out from (x, y): fast at first, then they drift down and go. */
-function scatter({ count, width, speed, fall, spin = 0, flip = 0, flat = 1, lit = false, image }, { k, age, seed, put, x, y, life }) {
+function scatter({ count, width, speed, fall, spin = 0, flat = 1, lit = false, image }, { k, age, seed, put, x, y, life }) {
+  const pieces = [];
   for (let i = 0; i < count; i++) {
     const own = seed + i * 3.7;
     const p = age / (life * (0.7 + 0.3 * random(own, 1)));
     if (p >= 1) continue;
     const angle = (i / count) * 6.283 + (random(own, 2) - 0.5) * 0.6;
     const d = (speed * (0.45 + 0.55 * random(own, 3)) * (1 - Math.exp(-3.4 * age))) / 3.4 * 1.35;
-    put(image(i), x + Math.cos(angle) * d * k, y + (Math.sin(angle) * d * flat + fall * age * age) * k,
-      width * (0.65 + 0.6 * random(own, 4)) * Math.min(1, age / 0.08), GONE(p, 0.55),
-      { lit, turn: angle * (spin ? 1 : 0) + age * spin * (i % 2 ? 1 : -1), flip: flip ? Math.cos(age * flip + i) : 1 });
+    // The planet throws a tilted ring. Other particles spread through a sphere.
+    const z = flat < 1 ? Math.sin(angle) * Math.sqrt(1 - flat * flat) : random(own, 6) * 2 - 1;
+    const radial = flat < 1 ? d : d * Math.sqrt(1 - z * z);
+    pieces.push({ i, own, angle, p, radial, depth: z * d / 86 });
+  }
+  pieces.sort((a, b) => a.depth - b.depth);
+  for (const { i, own, angle, p, radial, depth } of pieces) {
+    const scale = perspective(depth);
+    const dx = Math.cos(angle) * radial;
+    const dy = Math.sin(angle) * radial * flat + fall * age * age;
+    const turn = spin ? angle + spin * (1 - Math.exp(-age * 1.8)) * (i % 2 ? 1 : -1) : 0;
+    put(image(i, age), x + dx * k * scale, y + dy * k * scale,
+      width * (0.65 + 0.6 * random(own, 4)) * Math.min(1, age / 0.08) * scale,
+      GONE(p, 0.55) * Math.min(1, scale * scale), { lit, turn });
   }
 }
 
@@ -363,8 +394,38 @@ const EFFECT = {
   },
 };
 
-/** The icon itself: it leans into its swing, and the round ones turn. */
-function drawIcon(key, { k, t, u, x, y, width, fade, seed, put }) {
+// Depth is in [-1, 1], with the camera four units in front of the icon.
+export const perspective = (depth) => 4 / (4 - depth);
+
+// A moving key light and cool edge shade, clipped to the original silhouette.
+// Reuse one small surface even when several gifts are flying together.
+let lightBox;
+function lightView(view, phase, key) {
+  if (!view) return view;
+  lightBox ??= document.createElement('canvas');
+  const w = 128, h = 128;
+  if (lightBox.width !== w) lightBox.width = lightBox.height = w;
+  const g = lightBox.getContext('2d');
+  g.clearRect(0, 0, w, h);
+  const fit = w / Math.max(view.width, view.height);
+  const iw = view.width * fit, ih = view.height * fit;
+  g.drawImage(view, (w - iw) / 2, (h - ih) / 2, iw, ih);
+  g.save();
+  g.globalCompositeOperation = 'source-atop';
+  const cx = w * (.38 + .23 * phase), cy = h * (key === 'rocket' ? .8 : .28);
+  const light = g.createRadialGradient(cx, cy, 0, cx, cy, w * .73);
+  light.addColorStop(0, key === 'rocket' ? 'rgba(255,181,72,.44)' : 'rgba(255,253,232,.38)');
+  light.addColorStop(.34, 'rgba(255,250,239,0)');
+  light.addColorStop(1, 'rgba(21,12,56,.36)');
+  g.fillStyle = light;
+  g.fillRect(0, 0, w, h);
+  g.restore();
+  return lightBox;
+}
+
+function drawIcon(key, { k, t, u, x, y, width, fade, seed, put, live }) {
+  const phase = Math.sin(u * Math.PI * 2 * (PATH[key]?.swings ?? 1.05) + seed);
+  if (live) width *= perspective(.35 * phase * Math.sin(Math.PI * u));
   const lean = key === 'maple' ? Math.sin(u * 9) * 0.42
     : key === 'wave' ? Math.sin(u * 13) * 0.2
       : key === 'rocket' ? Math.sin(u * 5) * 0.05
@@ -372,15 +433,18 @@ function drawIcon(key, { k, t, u, x, y, width, fade, seed, put }) {
   /** A small moon round the Earth: behind it on the way back, in front on the way over. */
   const moon = (front) => {
     const angle = t * 4.2;
-    if (key !== 'earth' || Math.sin(angle) > 0 !== front) return;
+    if (key !== 'earth' || (!live && (Math.sin(angle) > 0) !== front)) return;
     for (let i = 5; i >= 0; i--) {
       const b = angle - i * 0.13;
-      put(spark(i ? '#bfe4ff' : '#ffffff'), x + Math.cos(b) * width * 0.72 * k, y + Math.sin(b) * width * 0.2 * k, i ? 9 - i : 13, fade * (1 - i * 0.15), { lit: true });
+      if (live && (Math.sin(b) > 0) !== front) continue;
+      const scale = live ? perspective(.72 * Math.sin(b)) : 1;
+      put(spark(i ? '#bfe4ff' : '#ffffff'), x + Math.cos(b) * width * 0.72 * k * scale,
+        y + Math.sin(b) * width * 0.2 * k * scale, (i ? 9 - i : 13) * scale, fade * (1 - i * 0.15), { lit: true });
     }
   };
   moon(false);
   const view = TURNS[key] && ART[`${key}-turn`] ? turned(key, t) : ART[key];
-  put(view, x, y, width, fade, { turn: lean });
+  put(live ? lightView(view, phase, key) : view, x, y, width, fade, { turn: lean });
   moon(true);
 }
 

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GIFT_TIERS } from './gift-tiers';
 // The drawing file the site and the app both play.
 import { GIFT_KEYS, GIFT_SECONDS, GIFT_STILL_SECONDS, playGift } from '../../../public/gift-show/engine.js';
-import { SMALL_KEYS, SMALL_SECONDS, drawSmall, flySmall, smallPlace } from '../../../public/gift-show/small.js';
+import { SMALL_KEYS, SMALL_SECONDS, drawSmall, flySmall, perspective, smallPlace } from '../../../public/gift-show/small.js';
 import { GIFT_SHOW_ENGINE } from './gift-engine';
 import engineSource from '../../../public/gift-show/engine.js?raw';
 import giftPage from '../../../public/gift-show/index.html?raw';
@@ -29,6 +29,21 @@ describe('gift show', () => {
     expect(card.from.y).toBeLessThan(250);
     expect(card.from.y - card.rise).toBeGreaterThan(card.size / 2);
     expect(card.from.x).toBeGreaterThanOrEqual(card.size / 2);
+  });
+
+  it('keeps the icon plane at actual size and bounds near and far trail pieces', () => {
+    expect(perspective(0)).toBe(1);
+    expect(perspective(-1)).toBeCloseTo(0.8);
+    expect(perspective(1)).toBeCloseTo(4 / 3);
+    for (const z of [-1, -.5, 0, .5]) expect(perspective(z)).toBeLessThan(perspective(z + .5));
+  });
+
+  it('keeps the heart timing and still option after the small flights', () => {
+    expect(GIFT_SECONDS.heart).toBe(3.9);
+    const canvas = { getContext: () => ({ setTransform() {}, clearRect() {} }), style: {}, width: 300, height: 150 } as unknown as HTMLCanvasElement;
+    const still = playGift(canvas, 'heart', { calm: true });
+    expect(still.seconds).toBe(GIFT_STILL_SECONDS);
+    still.stop();
   });
 
   it('gives up quietly on a gift it cannot draw', () => {
