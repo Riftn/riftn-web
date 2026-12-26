@@ -1,0 +1,52 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { bundleBoot } from './first-posts-plugin';
+import { PAGE_CODE } from './page-list';
+import { PAGES_ALONE } from '../lib/home-code-route';
+
+const ALONE = new Set<string>(PAGES_ALONE);
+const LOOKS = ['', 'scene-', 'immersive-'];
+
+/**
+ * One small file per page and screen size, `assets/page-<name>-<size>-<hash>.js`,
+ * so a page weighs nothing on the others. It puts the page's shape on the
+ * screen, asks for its first answers (src/boot/page-start.ts) and hands back
+ * the list of its code. A computer keeps its empty middle: its side panels are
+ * drawn by the app.
+ */
+export interface PageStartFiles { hash: string; names: string[]; files: Array<{ fileName: string; source: string }> }
+
+/** `filesOf` gives what a page needs beyond the app (and its frame, unless the page stands alone), or null when the build has no code for it. */
+export async function pageStartFiles(root: string, filesOf: (source: string, alone: boolean) => string[] | null, database: { url?: string; key?: string }): Promise<PageStartFiles> {
+  const code = await bundleBoot(root, "import { startPage } from './src/boot/page-start'; export { startPage };", 'esm');
+  const start = code.replace(/export\s*\{\s*([\w$]+) as startPage\s*\};?\s*$/, 'export default $1(');
+  if (!start.endsWith('(')) throw new Error('[page-code] src/boot/page-start.ts lost its export');
+  const shapes = new Map<string, Record<string, unknown>>();
+  const shapesOf = (look: string) => {
+    if (!shapes.has(look)) shapes.set(look, JSON.parse(readFileSync(path.join(root, `src/data/page-bones/${look}.json`), 'utf8')));
+    return shapes.get(look)!;
+  };
+  const sources: Array<[string, string]> = [];
+  for (const [name, page] of Object.entries(PAGE_CODE)) {
+    const files = filesOf(page.code, ALONE.has(name));
+    if (!files) throw new Error(`No code found for the page ${name} (${page.code})`);
+    const bones = page.bones ?? name;
+    const data = (page.data ?? []).filter((url) => !url.startsWith('rest/')).map((url) => `https://api.dehub.io/api/${url}`);
+    const reads = !database.url || !database.key ? [] : (page.data ?? []).filter((url) => url.startsWith('rest/'))
+      .map((url) => `${database.url}/${url}${url.endsWith('?') ? '' : '&'}apikey=${database.key}`);
+    for (const size of ['phone', 'tablet', 'desktop']) {
+      const own = size === 'desktop' ? {} : Object.fromEntries(LOOKS.map((look) => {
+        const all = shapesOf(look + size);
+        return [look + size, Object.fromEntries([bones, `${bones}@in`].filter((key) => all[key]).map((key) => [key, all[key]]))];
+      }));
+      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, files })});`]);
+    }
+  }
+  const hash = createHash('sha256').update(JSON.stringify(sources)).digest('hex').slice(0, 8);
+  return {
+    hash,
+    names: Object.keys(PAGE_CODE),
+    files: sources.map(([name, source]) => ({ fileName: `assets/page-${name}-${hash}.js`, source })),
+  };
+}
