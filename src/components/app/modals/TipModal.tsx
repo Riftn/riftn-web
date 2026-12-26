@@ -95,6 +95,10 @@ interface TipModalProps {
   requestId?: string;
   /** Tipping a Public Chat line: pays whoever wrote it. */
   chatMessageId?: string;
+  /** A diamond that is not a post's, like a story's (`storyGem`): the same gifts, and the one sent flies into it. */
+  gemSpot?: string;
+  /** Opened from inside a story, which fills the window above every ordinary sheet. */
+  aboveMoment?: boolean;
   /** Tipping a live that is on air: the gift plays on the stream. Posts sell the same gifts. */
   liveGift?: boolean;
   /** The tip went through, in tokens. Not called for a tip paid in USDC or USDT. */
@@ -120,6 +124,8 @@ function TipModalBody({
   commentId,
   requestId,
   chatMessageId,
+  gemSpot,
+  aboveMoment = false,
   onTipped,
 }: TipModalProps) {
   const { t: _copy } = _useCopy();
@@ -149,8 +155,8 @@ function TipModalBody({
   // A message goes with a tip on a post, not on a comment or a chat.
   const canMessage = !commentId && /^[1-9]\d*$/.test(String(resolvedTokenId ?? ''));
   /** A tip on a post that is not on air, or on a Public Chat line: the same gifts, and the one sent flies into the diamond there. */
-  const postGift = !liveGift && !requestId && (!!chatMessageId || canMessage);
-  const gemId = chatMessageId ? chatLineGem(chatMessageId) : String(resolvedTokenId ?? '');
+  const postGift = !liveGift && !requestId && (!!chatMessageId || !!gemSpot || canMessage);
+  const gemId = gemSpot ?? (chatMessageId ? chatLineGem(chatMessageId) : String(resolvedTokenId ?? ''));
   const gifts = liveGift || postGift;
   /** The gift is in the air: the post's count waits for it to land. */
   const flying = useRef(false);
@@ -523,7 +529,8 @@ function TipModalBody({
            only ever broke on mobile. */
         scrollable
         data-tip-sheet
-        className="max-h-[85dvh]"
+        overlayClassName={aboveMoment ? "z-[2147482009]" : undefined}
+        className={aboveMoment ? "max-h-[85dvh] z-[2147482010]" : "max-h-[85dvh]"}
       >
         <div className="mx-auto w-full max-w-[520px] px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {sent ? (

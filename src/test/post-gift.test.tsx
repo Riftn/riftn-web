@@ -6,7 +6,7 @@ import { giftPicture as enginePicture, landsAfter } from '../../public/gift-show
 const engine = { flyInto: vi.fn() };
 vi.mock('@/lib/live/gift-engine', () => ({ loadGiftEngine: () => Promise.resolve(engine) }));
 
-import { canFlyToPost, flyGiftToPost, giftPicture, usePostGift, wearPostGift } from '@/lib/post-gift';
+import { canFlyToPost, flyGiftToPost, giftPicture, storyGem, useGiftInAir, usePostGift, wearPostGift } from '@/lib/post-gift';
 import { TipGemIcon } from '@/components/app/cards/TipGemIcon';
 
 const diamond = (id: string, box: Partial<DOMRect> = {}) => {
@@ -51,6 +51,22 @@ describe('a gift sent to a post', () => {
     await act(async () => { finish(); });
     expect(document.querySelector('canvas[data-post-gift-flight]')).toBeNull();
     expect(landed).toHaveBeenCalledTimes(1);
+    button.remove();
+  });
+
+  it('holds a story until its gift has landed', async () => {
+    const id = storyGem('s1');
+    const button = diamond(id);
+    let land: () => void = () => {};
+    engine.flyInto.mockImplementation((_c, _k, opts) => { land = opts.onLand; return { done: new Promise<void>(() => {}), stop() {} }; });
+    const Seen = ({ of }: { of: string }) => <i data-air={String(useGiftInAir(of))} />;
+    const { container } = render(<><Seen of={id} /><Seen of={storyGem('s2')} /></>);
+    const held = () => [...container.querySelectorAll('i')].map((i) => i.dataset.air);
+    act(() => flyGiftToPost(id, 'rose', () => {}));
+    expect(held()).toEqual(['true', 'false']);
+    await settle();
+    act(() => land());
+    expect(held()).toEqual(['false', 'false']);
     button.remove();
   });
 

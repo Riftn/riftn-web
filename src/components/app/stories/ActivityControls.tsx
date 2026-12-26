@@ -259,7 +259,7 @@ function LiveControl({ play, live, tokenId, author, own, onFocus }: { play: Acti
         {play.heart && <HeartKey tokenId={play.heart} />}
       </SayField>
       <OverViewer>
-        <TipModalLazy open={tipping} onOpenChange={open => { setTipping(open); onFocus(open ? 'sheet' : null); }}
+        <TipModalLazy aboveMoment open={tipping} onOpenChange={open => { setTipping(open); onFocus(open ? 'sheet' : null); }}
           creatorAddress={author.address} creatorName={name} tokenId={play.heart} liveGift />
       </OverViewer>
     </>
@@ -482,7 +482,7 @@ function PostControl({ play, tokenId, giftTo, onFocus }: { play: ActivityPlay; t
       </SayField>
       {giftTo && (
         <OverViewer>
-          <TipModalLazy open={tipping} onOpenChange={open => { setTipping(open); onFocus(open ? 'sheet' : null); }}
+          <TipModalLazy aboveMoment open={tipping} onOpenChange={open => { setTipping(open); onFocus(open ? 'sheet' : null); }}
             creatorAddress={giftTo.address} creatorName={personName(giftTo)} tokenId={tokenId} />
         </OverViewer>
       )}
