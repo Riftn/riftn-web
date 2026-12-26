@@ -1,0 +1,471 @@
+/* Legacy dark, every page but Home: no boxes.
+   A plain page title, underlined tabs, bare icons and open rows on black.
+
+   Only `system` in its dark tone (Colourful is built on it, with its own
+   cards and filled tabs, so it is left out). Legacy light and the canvas themes keep
+   their panes, because those have a live background to show through. Home,
+   the side panels, the phone bottom bar and the desktop profile card are not
+   matched here on purpose.
+
+   The run of :not(#_) sits one step above desktop-kit.css (ten) and
+   system-rim.css, which this sheet has to replace. */
+html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  --lo-line: rgb(255 255 255 / 0.08);
+  --lo-mute: #a1a1aa;
+
+  /* ── Page header ─────────────────────────────────────────────────────── */
+  & [data-kit-island-outer] { padding: 0 !important; background: #000 !important; }
+  & [data-kit-island] {
+    padding: 14px 12px 0 !important;
+    border-radius: 0 !important;
+    background: #000 !important;
+    box-shadow: none !important;
+  }
+  & :is([data-kit-island], [data-kit-pill], [data-profile-tabs] > [data-feed-nav])::before,
+  & :is([data-kit-island], [data-kit-pill], [data-profile-tabs] > [data-feed-nav])::after,
+  & :is([data-kit-island], [data-kit-pill], [data-profile-tabs] > [data-feed-nav], [data-kit-search-drawer]) > [data-nav-glass-backdrop] { display: none !important; }
+  & [data-kit-island-icon] { display: none; }
+  /* The assistant keeps its mark; its title starts where every title does. */
+  @media (min-width: 1024px) {
+    & [data-assistant-page] > div:first-of-type:has(h1[data-kit-title]) { padding: 14px 12px 0; }
+    & [data-assistant-page] > div:first-of-type button > h1[data-kit-title] { margin-top: 0; }
+    & [data-assistant-page] > div:first-of-type [data-assistant-home] > :first-child { width: 32px; height: 32px; }
+  }
+  & [data-kit-island] [data-kit-title] { font-size: 30px; line-height: 38px; letter-spacing: -0.02em; }
+  /* The arrow and the buttons stay level with the title when a line sits under it. */
+  & [data-kit-island] > [data-kit-two-lines] { align-items: flex-start; }
+  /* A mark on the row, not :has() with a star after it: that made the browser
+     restyle the whole page each time anything was added to it. */
+  & [data-kit-island] > [data-kit-two-lines] > :not(.flex-1) { margin-top: 1px; }
+  & [data-kit-subtitle] { font-size: 13px; line-height: 18px; color: var(--lo-mute) !important; }
+
+  /* ── Bare icons ──────────────────────────────────────────────────────── */
+  & [data-kit-square] {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    color: var(--lo-mute) !important;
+  }
+  & [data-kit-square][data-active='true'] { color: #fff !important; }
+  & [data-kit-island] > .min-h-9 > .shrink-0:last-child { margin-right: -8px; }
+  @media (hover: hover) {
+    & [data-kit-square]:hover { color: #fff !important; }
+  }
+
+  /* ── Tabs ────────────────────────────────────────────────────────────── */
+  & [data-kit-tabs]:not([data-kit-pill-tabs]) { gap: 0 24px; margin-inline: 0; padding-inline: 0; }
+  & [data-kit-chip] {
+    position: relative;
+    height: 40px;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--lo-mute) !important;
+    font-size: 15px;
+  }
+  & [data-kit-chip][data-size='sm'] { height: 34px; font-size: 13px; }
+  & [data-kit-chip][data-active='true'] { color: #fff !important; }
+  & [data-kit-chip][data-active='true']:not([data-size='sm'])::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+  }
+  /* The word is the tab; a glyph stays only where there is no visible word.
+     A mark on the chip, not :has() with a tag after it: that made the browser
+     redo every icon and picture on the page each time a post was added. */
+  & [data-kit-chip][data-kit-worded] > :is(svg, img) { display: none; }
+  @media (hover: hover) {
+    & [data-kit-chip]:hover { color: #fff !important; }
+  }
+  & :is([data-glow-tabs], [data-chat-tabs]) [data-chat-tab][aria-selected='true']::after,
+  & [data-msg-cards-tab][aria-selected='true']::after,
+  & [data-profile-tab-beam] { box-shadow: none !important; }
+
+  /* Filter words: the market pages, Stores, Ads, Books and Files. */
+  & :is([role='group'], [role='tablist'], div):has(> :is([data-market-chip], [data-book-chip])),
+  & :is([data-files-filters], [data-market-pulse] > [role='tablist']) { gap: 20px; }
+  & :is([data-market-chip], [data-book-chip], [data-files-filters] > button, [data-market-pulse] > [role='tablist'] > button) {
+    position: relative;
+    padding-inline: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--lo-mute) !important;
+    font-size: 14px;
+  }
+  & :is([data-market-chip][aria-pressed='true'], [data-book-chip][aria-pressed='true'], [data-files-filters] > button[data-selected='true'], [data-market-pulse] > [role='tablist'] > button[aria-selected='true']) { color: #fff !important; }
+  & :is([data-market-chip][aria-pressed='true'], [data-book-chip][aria-pressed='true'], [data-files-filters] > button[data-selected='true'], [data-market-pulse] > [role='tablist'] > button[aria-selected='true'])::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+  }
+
+  /* Files on desktop: the chosen folder starts where the others do. */
+  & [data-main-panel] aside > nav.flex-col > button { padding-inline: 0; }
+
+  /* ── Stores, Ads, Careers ────────────────────────────────────────────── */
+  & .show-words > [data-kit-button] { padding-inline: 0; }
+  & .show-page .careers-note[data-kit-section] { padding-bottom: 14px !important; }
+
+  & .show-hero { background: #000; }
+
+  /* An NFT card is its picture with the words under it, on one edge. */
+  & [data-main-panel] [data-nft-card] > .p-2\.5 { padding-inline: 0; }
+
+  /* Explore: open sections, and people as a cover with words under it. */
+  & [data-main-panel] section[data-explore-list-section].bg-zinc-900 { padding-inline: 0; border-radius: 0; background: transparent; }
+  & [data-follow-surface^='explore'] [data-follow-card] { --fc-pad: 0px; border-radius: 0; background: transparent !important; box-shadow: none !important; }
+  & [data-follow-surface^='explore'] [data-follow-card] [data-fc-cover] { border-radius: 12px; }
+  & [data-follow-surface^='explore'] [data-follow-card] [data-fc-avatar] { margin-inline-start: 12px; }
+  & [data-follow-surface^='explore'] [data-fc-follow] { padding-inline: 0; border: 0; background: transparent !important; box-shadow: none !important; backdrop-filter: none; text-shadow: none; }
+  & [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe]:has(> button[aria-pressed]) { gap: 22px; }
+  &:not(#_) [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed] { position: relative; padding-inline: 0 !important; border: 0 !important; color: var(--lo-mute); }
+  &:not(#_) [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed='true'] { color: #fff; }
+  & [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+  }
+  & [data-main-panel] [data-discovery-surface]:not(:where([data-cached-page='home']) *) [data-tab-btn].text-zinc-500 { color: var(--lo-mute) !important; }
+
+  /* The shapes a page shows while it loads: no boxes there either. */
+  & .page-bones > i:is(.p, .s) { background: transparent; box-shadow: none; }
+
+  /* ── Buttons: words, not blocks ──────────────────────────────────────── */
+  & [data-kit-button] {
+    padding-inline: 4px;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #fff !important;
+  }
+  & [data-kit-button='quiet'] { color: var(--lo-mute) !important; }
+  /* A settings row's action is the row's point: white, ending on the row's edge. */
+  & [data-settings-button] { padding-inline: 0 !important; color: #fff !important; }
+  @media (hover: hover) {
+    & [data-kit-button='quiet']:hover { color: #fff !important; }
+    & [data-kit-button='primary']:hover { opacity: 0.75; }
+  }
+
+  /* A pop-up is one task: its buttons are soft keys, never bare words that
+     read like text and never a white slab. */
+  & [data-tip-chips] { gap: 22px; }
+  & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) [data-kit-button] {
+    padding-inline: 16px;
+    background: rgb(255 255 255 / 0.08) !important;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important;
+  }
+  & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) [data-kit-button='primary'] { background: rgb(255 255 255 / 0.2) !important; }
+  /* Making and paying for an ad: the same soft key. */
+  & .ads-form > [data-kit-button='primary'] {
+    background: rgb(255 255 255 / 0.14) !important;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important;
+  }
+
+  /* ── Sections ────────────────────────────────────────────────────────── */
+  & [data-kit-section] :is(h2, h3) { letter-spacing: -0.01em; }
+  & [data-kit-section] > header h2 { font-size: 18px; line-height: 24px; }
+
+  /* ── Page bodies ─────────────────────────────────────────────────────────
+     Pages draw their own cards with the same few utility classes (a rounded
+     box, a white hairline, a white wash), so they are opened up by those.
+     Posts, dialogs, drawers, controls on photos and Home are left alone. */
+
+  /* A card: its text runs from the page edge and a hairline closes it. */
+  & [data-main-panel] :is(div, section, article, li, a, button, blockquote, figure).border:is([class*='rounded-xl'], [class*='rounded-2xl'], [class*='rounded-3xl'], [class*='rounded-[10px]'], [class*='rounded-[1'], [class*='rounded-[2'], .rounded-lg):is([class*='border-white'], [class*='border-zinc-'], [class*='border-foreground/'], .border-border):not([data-assistant-input], [data-comment-field], [data-search-surface], :has(> :is(input, textarea))):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    padding-inline: 0;
+    border: 0 solid var(--lo-line) !important;
+    border-bottom-width: 1px !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  & [data-main-panel] :is(button, a, [role='radio'], [role='option']).border[class*='rounded']:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-state='on']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    border-bottom-color: #fff !important;
+  }
+
+  /* A small tag: icon and word, no pill. */
+  & [data-main-panel] :is(div, span):is([class*='bg-white/5'], [class*='bg-white/10'], [class*='bg-white/[0.0']).rounded-lg:is(.py-1, [class*='py-1.5'], [class*='py-0.5']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  /* The square behind an icon. */
+  & [data-main-panel] :is(div, span):is([class*='bg-white/'], [class*='bg-zinc-']):is(.w-8, .w-9, .w-10, .w-11, .w-12, .size-8, .size-9, .size-10, .size-11):has(> svg:only-child):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Buttons drawn by hand or by ui/button.tsx. */
+  & [data-main-panel] :is(button, a):is([data-theme-button]:not([data-button-variant='destructive'], [data-button-variant='ghost'], [data-button-variant='link']), [class*='from-white/20'], [class*='bg-zinc-8'], [class*='bg-zinc-9'], [class*='bg-white/[0.0'], .bg-white, .bg-white\/5, .bg-white\/10, [class*='bg-foreground/'], [data-network-follow]):not([role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  & [data-main-panel] :is(button, a):is([data-theme-button]:not([data-button-variant='destructive'], [data-button-variant='ghost'], [data-button-variant='link']), .bg-white):not([role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    color: #fff !important;
+  }
+  @media (hover: hover) {
+    & [data-main-panel] :is(button, a):is([data-theme-button], .bg-white, [class*='from-white/20']):hover:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { opacity: 0.75; }
+  }
+  & [data-main-panel] [data-theme-control-surface]:not([data-glass-indicator]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* A button is only its words: no outline and no closing line. */
+  &:not(#_) [data-main-panel] :is(button, a):is([data-theme-button], .bg-white, [class*='from-white/20'], .justify-center, .items-center.flex-col, [data-network-follow]):not(.text-left, .text-start, [aria-pressed], [role='radio'], [role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    border-color: transparent !important;
+    border-width: 0 !important;
+  }
+  & [data-main-panel] [data-theme-control-surface]:not([data-glass-indicator]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { padding-inline: 0; margin-inline-end: 12px; }
+
+  /* Boxes a page paints from its own sheet. */
+  & [data-main-panel] :is([data-podcasters-invite-link], .pack-card):not(code):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] div:has(> [data-podcasters-invite-link]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] [data-discovery-surface],
+  & [data-main-panel] [data-page-bento]:not([data-kit-island], [data-kit-section], [data-feed-nav], [data-chat-composer-input], [data-bento-flat]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    padding-inline: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  & [data-main-panel] [data-discovery-surface]::before,
+  & [data-main-panel] [data-discovery-surface]::after { display: none !important; }
+  & [data-main-panel] .pack-card[aria-pressed='true'] { box-shadow: inset 0 -2px 0 #fff !important; }
+  /* A header that stays put has lost its box above, so the page has to be
+     solid behind it or the list scrolls through its words. */
+  & [data-main-panel] [data-feed-nav-outer]:has(> [data-page-bento]:not([data-kit-island], [data-feed-nav])) { background: #000 !important; }
+  & [data-stats-sections] { padding-inline: 0; background: #000 !important; }
+  /* The strip's own retry, shown when the community read fails. */
+  & [data-stats-sections] ~ button[data-kit-button] { margin: 12px; }
+  & [data-main-panel] [data-discovery-surface] :is([data-active-tab-indicator], [data-side-panel-tabs]) { background: transparent !important; box-shadow: none !important; }
+
+  & [data-main-panel] :is(div, button, blockquote)[class*='rounded-[10px]'][style*='background']:not([data-jackpot-hero] *):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] section.rounded-2xl[class*='bg-white/']:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] div[class*='rounded-'].p-1:is([class*='bg-white/'], [class*='bg-zinc-8']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] div.rounded-full[class*='bg-white/']:has(> button):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] select:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+  & [data-main-panel] :is([data-book-chip], [data-book-rowbutton]) {
+    padding-inline: 0;
+    border-color: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  & [data-main-panel] [data-book-chip]:not([data-active='true']) { color: var(--lo-mute) !important; }
+  & [data-main-panel] div:has(> [data-book-chip]) { gap: 20px; margin-inline: 0; }
+  & [data-main-panel] span.rounded-md:is([class*='bg-white/5'], [class*='bg-white/10']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { padding-inline: 0; background: transparent; }
+
+  /* Notifications tabs: icons, with a line under the open one. */
+  & .notification-tabs { gap: 8px; }
+  & .notification-tabs > [data-active='true'] {
+    border-radius: 0 !important;
+    background: linear-gradient(#fff, #fff) 50% 100% / calc(100% - 16px) 2px no-repeat !important;
+    box-shadow: none !important;
+  }
+
+  /* Pages with a hand-made title row: same size as the shared header. */
+  & [data-main-panel] :is([data-assistant-page] > div:first-of-type, [data-cached-page='buy'], [data-apps-page], [data-cached-page='features'] [data-feed-nav-outer], [data-page-bento]:not([data-kit-section])) h1:not(.sr-only, [data-kit-pill] *) { font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; }
+
+  /* ── Posts and game cards away from Home ───────────────────────────────
+     An opened post keeps its card, the same as the one on Home. */
+  & [data-main-panel] [data-feed-item]:not([data-cached-page='home'] *, [data-post-page] *) {
+    --g-post-line: transparent;
+    border: 0 !important;
+    border-bottom: 1px solid var(--lo-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  & [data-arcade-card] { border-bottom: 0 !important; }
+  & [data-arcade-card] > .p-4 { padding-inline: 0; }
+  & [data-arcade-card] > :first-child { border-radius: 12px; overflow: hidden; }
+  & [data-arcade-card] :is(a, button):is(.bg-white, .bg-zinc-800) {
+    justify-content: flex-start;
+    padding: 4px 0;
+    background: transparent !important;
+    color: #fff !important;
+    font-size: 13px;
+  }
+  & [data-arcade-card] :is(a, button).bg-zinc-800 { color: var(--lo-mute) !important; }
+
+  /* The sliding tab box becomes a line under the open tab. */
+  & [data-main-panel] [data-glass-indicator]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    /* The box measures the whole tab; the line is only as wide as its word. */
+    background: linear-gradient(#fff, #fff) 50% 100% / calc(100% - 2 * var(--lo-tab-pad, 12px)) 2px no-repeat !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  & [data-main-panel] div:has(> [data-glass-indicator] ~ button[role='tab']) { gap: 16px; padding-inline: 0; }
+  /* Tabs that shared the row equally sit at their own width, so the line has a word to match. */
+  & [data-main-panel] [data-glass-indicator] ~ .flex > button.flex-1,
+  & [data-main-panel] [data-glass-indicator] ~ button[role='tab'],
+  & [data-main-panel] [data-filter-option]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *),
+  & [data-main-panel] button[aria-pressed].flex-1:is(.rounded-lg, .rounded-full) { flex: 0 0 auto; }
+  & [data-main-panel] .grid > button[aria-pressed]:is(.px-3, .py-2):is(.rounded-lg, .rounded-full) { justify-self: center; }
+  & [data-main-panel] [data-audio-chart-sort]:not(:where([data-cached-page='home'] *)) button[aria-pressed='true']::after {
+    inset-inline: 10px;
+    width: auto;
+    transform: none;
+    box-shadow: none;
+  }
+  /* Filter rows and tabs with their own padding draw the line under their text. */
+  & [data-main-panel] [data-filter-option][data-active='true']:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *),
+  & [data-main-panel] [data-settings-tabs] > [aria-selected='true'],
+  & [data-main-panel] [data-glass-indicator] ~ button[role='tab'][aria-selected='true'] {
+    border-radius: 0;
+    background: linear-gradient(#fff, #fff) content-box 0 calc(100% + 6px) / 100% 2px no-repeat;
+    background-clip: border-box;
+  }
+  & [data-main-panel] [data-filter-indicator]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *) > [data-glass-indicator],
+  & [data-main-panel] [data-glass-indicator]:has(~ button[role='tab'], ~ [data-settings-tabs]) { display: none; }
+  & [data-main-panel] [data-glass-indicator]:is(*, #_)::before,
+  & [data-main-panel] [data-glass-indicator]:is(*, #_)::after { content: none; }
+
+  /* Fields: one line to type on. */
+  & [data-main-panel] :is([data-search-surface], [data-kit-island] input, input[type='search'], .relative:has(> svg, > span > svg) > input):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  & [data-main-panel] button:is([data-no-navigate].bg-white\/10, [role='group'] > [aria-pressed]):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--lo-mute);
+  }
+  & [data-main-panel] [role='group'].rounded-full:has(> [aria-pressed]) { background: transparent !important; box-shadow: none !important; }
+  & [data-main-panel] [role='group'] > button[aria-pressed='true'] { color: #fff !important; }
+
+  & [data-main-panel] span.rounded[class~='bg-white/10'][class~='text-[10px]']:not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { padding-inline: 0; background: transparent !important; color: var(--lo-mute); }
+
+  /* Two or three choices side by side: words, with a line under the chosen one. */
+  & [data-main-panel] button[aria-pressed]:is(.px-3, .py-2):is(.rounded-lg, .rounded-full):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--lo-mute) !important;
+  }
+  & [data-main-panel] button[aria-pressed='true']:is(.px-3, .py-2):is(.rounded-lg, .rounded-full):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
+    background: linear-gradient(#fff, #fff) content-box 0 calc(100% + 6px) / 100% 2px no-repeat !important;
+    background-clip: border-box !important;
+    color: #fff !important;
+  }
+
+  & [data-network-follow='following'] { color: var(--lo-mute) !important; }
+
+  /* ── Chat list ───────────────────────────────────────────────────────── */
+  & [data-msg-cards] [data-chat-list-body] { gap: 0; }
+  & [data-msg-cards] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) {
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: inset 0 -1px 0 var(--lo-line) !important;
+  }
+  /* Phones keep the 16px sides from messages-phone-list.css. */
+  @media (min-width: 1024px) {
+    & [data-msg-cards] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button) { padding-inline: 0 !important; }
+  }
+  & [data-msg-cards-select] { background: transparent !important; }
+  & [data-msg-cards] [data-kit-island] > .min-h-9 { padding-left: 0; }
+
+  /* ── Profile tabs (the header card above keeps its box) ──────────────── */
+  & [data-profile-tabs] > [data-feed-nav] {
+    border-radius: 0 !important;
+    background: #000 !important;
+    box-shadow: none !important;
+  }
+
+  /* A tab strip only ever moves sideways. */
+  & :is([data-kit-tabs], [data-chat-tabs], [data-glow-tabs]) { overflow-y: hidden; overscroll-behavior-y: auto; }
+
+  /* ── Phones and tablets ──────────────────────────────────────────────────
+     The floating pill becomes the page's title row, with its tabs as words on
+     the row below. The app bar above and the bottom bar are not touched. */
+  @media (max-width: 1023px) {
+    & [data-kit-pill-outer] { padding: 0 12px 4px !important; background: #000 !important; }
+    & [data-kit-pill] {
+      border-radius: 0 !important;
+      background: #000 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    & [data-kit-pill] > .h-9 { height: auto; min-height: 44px; }
+    & [data-kit-pill] > .h-9:has(> [data-kit-pill-tabs-slot]) { flex-wrap: wrap; }
+    & [data-kit-pill] span[data-kit-pill-lead] { display: none; }
+    & [data-kit-pill] button[data-kit-pill-lead] { width: 32px; min-width: 0; min-height: 44px; margin-inline-start: -8px; padding-inline: 8px; }
+    & [data-kit-pill] > .h-9 > h1:is([data-kit-title], .sr-only:has(~ [data-kit-pill-tabs-slot])) {
+      position: static;
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      clip: auto;
+      font-size: 24px;
+      line-height: 44px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #fff;
+    }
+    & [data-kit-pill] > .h-9 > :not(h1) h1[data-kit-title] { font-size: 24px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; }
+    & [data-kit-pill] > .h-9 > div > button:has(> h1[data-kit-title]) { padding-inline-start: 0; gap: 6px; }
+    & [data-kit-pill-actions] { margin-inline-end: -10px; }
+    & [data-kit-pill-tabs-slot] { flex: 1 0 100%; order: 3; }
+    & [data-kit-pill-tabs] { gap: 22px; }
+    & [data-kit-pill-tabs] > [role='tab'] {
+      flex: 0 0 auto;
+      min-width: 0;
+      padding-inline: 0;
+      border-radius: 0 !important;
+      background: transparent !important;
+    }
+    & [data-kit-pill-tabs] > [role='tab'] > span:first-child:not(.sr-only):has(~ .sr-only) { display: none; }
+    & [data-kit-pill-tabs] > [role='tab'] > .sr-only {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+      white-space: nowrap;
+    }
+    & [data-kit-pill-count] { position: static !important; margin-inline-start: 5px; font-size: 12px !important; }
+    /* Drawn by the tab itself: the sliding box is measured a little narrower than its word. */
+    & [data-kit-pill] :is([data-glass-indicator], [data-profile-tab-beam]) { display: none !important; }
+    & [data-kit-pill-tabs] > [role='tab'][data-active='true']::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      border-radius: 2px;
+      background: #fff;
+    }
+    & [data-kit-search-drawer] { padding-inline: 0 !important; background: #000 !important; box-shadow: none !important; }
+    & [data-kit-search-drawer] > [data-feed-new-posts-shade] { display: none; }
+  }
+}

@@ -1,0 +1,168 @@
+name: Desktop app
+
+# Builds Riftn for Windows, macOS and Linux from desktop/ and, on main,
+# publishes them as a GitHub release when desktop/package.json has a version
+# that has not been released yet. riftn.com/download links to the files with
+# `releases/latest/download/<name>`, so the names below are a contract: keep
+# them exactly as they are.
+#
+# To ship a new app build: bump "version" in desktop/package.json and merge.
+# Installed apps see the new latest.json and offer the update themselves.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-app.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis,msi
+          - name: mac
+            os: macos-latest
+            target: universal-apple-darwin
+            bundles: app,dmg
+          - name: linux
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if [ "${{ matrix.name }}" = "mac" ]; then
+            rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          else
+            rustup target add ${{ matrix.target }}
+          fi
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            desktop/src-tauri/target
+          key: desktop-${{ matrix.name }}-${{ hashFiles('desktop/src-tauri/Cargo.lock') }}
+          restore-keys: desktop-${{ matrix.name }}-
+
+      - name: Linux libraries
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Test
+        working-directory: desktop/src-tauri
+        run: cargo test --locked
+
+      - name: Build
+        run: npx tauri build --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+
+      - name: Collect
+        run: |
+          set -euo pipefail
+          B=src-tauri/target/${{ matrix.target }}/release/bundle
+          mkdir -p out
+          case "${{ matrix.name }}" in
+            windows)
+              cp "$(ls $B/nsis/*.exe | head -1)" out/Riftn-Setup-x64.exe
+              cp "$(ls $B/msi/*.msi | head -1)" out/Riftn-x64.msi
+              ;;
+            mac)
+              cp "$(ls $B/dmg/*.dmg | head -1)" out/Riftn-mac-universal.dmg
+              ;;
+            linux)
+              cp "$(ls $B/appimage/*.AppImage | head -1)" out/Riftn-x86_64.AppImage
+              cp "$(ls $B/deb/*.deb | head -1)" out/Riftn-amd64.deb
+              ;;
+          esac
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.name }}
+          path: desktop/out/*
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish release
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./desktop/package.json').version")
+          TAG="desktop-v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Riftn desktop $VERSION is already released. Bump desktop/package.json to publish a new build."
+            exit 0
+          fi
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG"
+          sum() { sha256sum "files/$1" | cut -d' ' -f1; }
+          cat > files/latest.json <<EOF
+          {
+            "version": "$VERSION",
+            "pub_date": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "windows": { "url": "$BASE/Riftn-Setup-x64.exe", "sha256": "$(sum Riftn-Setup-x64.exe)" },
+            "mac": { "url": "$BASE/Riftn-mac-universal.dmg", "sha256": "$(sum Riftn-mac-universal.dmg)" },
+            "linux": { "url": "$BASE/Riftn-x86_64.AppImage", "sha256": "$(sum Riftn-x86_64.AppImage)" }
+          }
+          EOF
+          (cd files && sha256sum Riftn-* > SHA256SUMS.txt)
+          cat files/latest.json
+          gh release create "$TAG" files/* \
+            --target "$GITHUB_SHA" \
+            --title "Riftn for desktop $VERSION" \
+            --latest \
+            --notes "Riftn for Windows, macOS and Linux. Download from https://riftn.com/download"
