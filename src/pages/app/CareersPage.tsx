@@ -20,15 +20,27 @@ export default function CareersPage() {
   const navigate = useNavigate();
   const { data: companies = [], isSuccess } = useQuery({ queryKey: ['careers', 'companies'], queryFn: getCompanies, staleTime: 60_000, retry: 1 });
   const title = t('careers.pageTitle', 'Careers');
+  const description = [
+    `${t('careers.pageSubtitle', 'Jobs at Riftn and verified companies')}.`,
+    t('careers.interviewsOnVideo', 'Interviews happen on Riftn video.'),
+    t('careers.hiringLine', 'Hiring? Get your own Careers page, free.'),
+  ].join(' ');
   const roles = (total: number) => t('careers.openRoles', { defaultValue: 'Open roles: {{total}}', total });
 
   return (
     <div className="min-h-screen">
       <SEOHead
-        title={t('copy.90f2963ac688', { defaultValue: 'Careers: Join the Riftn Team' })}
-        description={t('copy.55075065cfc5', { defaultValue: 'Join the team building the future of decentralized media. Explore open positions at Riftn and help shape Web3 social.' })}
+        title={title}
+        description={description}
         url="https://riftn.com/jobs"
-        jsonLd={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Careers at Riftn', url: 'https://riftn.com/jobs', description: t('copy.668281a1d0d0', { defaultValue: 'Open positions at Riftn: building the future of decentralized media.' }), isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' } }}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: title,
+          url: 'https://riftn.com/jobs',
+          description,
+          isPartOf: { '@type': 'WebSite', name: 'Riftn', url: 'https://riftn.com' },
+        }}
       />
       <h1 className="sr-only">{title}</h1>
       <ShowPage
