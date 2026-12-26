@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Делитесь постами, видео, ссылками и цитатами откуда угодно в Riftn и следите за уведомлениями."
+  },
+  "riftIt": {
+    "message": "В Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Поделиться в Riftn"
+  },
+  "riftThisPage": {
+    "message": "Поделиться страницей"
+  },
+  "openRiftn": {
+    "message": "Открыть Riftn"
+  },
+  "unread": {
+    "message": "Непрочитанных уведомлений: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Войдите на riftn.com, чтобы видеть уведомления."
+  }
+}
