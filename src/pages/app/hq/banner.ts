@@ -19,7 +19,7 @@ export function airBanner(scene: T.Scene) {
       }`,
   }));
   mesh.renderOrder = 9; mesh.visible = false; mesh.frustumCulled = false; scene.add(airy(mesh));
-  const waiting: string[] = [], ahead = new T.Vector3(), turn = new T.Euler(0, 0, 0, 'YXZ');
+  const waiting: { text: string; hold: number }[] = [], ahead = new T.Vector3(), turn = new T.Euler(0, 0, 0, 'YXZ');
   let left = 0, shown = 0, yaw = 0, pitch = 0;
 
   function write(text: string) {
@@ -38,9 +38,12 @@ export function airBanner(scene: T.Scene) {
   }
 
   return {
-    say(text: string) { if (!waiting.includes(text)) waiting.push(text); },
+    /** One after the other. Several share the party, so each stays up a little shorter. */
+    say(lines: string[]) { for (const text of lines) if (!waiting.some(next => next.text === text)) waiting.push({ text, hold: lines.length > 1 ? 7.5 : 11 }); },
+    /** Something is in the air, or about to be. */
+    up: () => left > 0 || waiting.length > 0,
     step(dt: number, time: number, camera: T.PerspectiveCamera, near: number) {
-      if (left <= 0 && shown < 0.02 && waiting.length) { write(waiting.shift()!); left = 11; yaw = camera.rotation.y; pitch = camera.rotation.x; }
+      if (left <= 0 && shown < 0.02 && waiting.length) { const next = waiting.shift()!; write(next.text); left = next.hold; yaw = camera.rotation.y; pitch = camera.rotation.x; }
       left -= dt;
       shown += ((left > 0 ? 1 : 0) - shown) * ease(left > 0 ? 4 : 5, dt);
       mesh.visible = shown > 0.01;

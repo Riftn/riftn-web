@@ -131,7 +131,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     onTalk:turns=>heard.current.onTalk(turns),onParty:who=>heard.current.onParty(who),onCue:cue=>heard.current.onCue(cue),onSaid:(text,key,own)=>heard.current.onSaid(text,key,own)});
   const sound=useSound(), busyDesks=useRef<boolean[]>([]);
   const keyed=useRef(sound.tap);keyed.current=sound.tap;
-  const {around}=sound, [facing,setFacing]=useState(-1), front=useRef((): number=>-1);
+  const {around,open:letIn}=sound, [facing,setFacing]=useState(-1), front=useRef((): number=>-1);
   useEffect(()=>{
     if(arriving)return;
     const timer=setInterval(()=>{const room=game.current;if(room){around(room.heard(),room.voices(),front.current(),room.screen(),room.radio());setFacing(room.close());}},120);
@@ -259,13 +259,13 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   // The team dances when a new site version or phone update goes live, and only then.
   const seen=useRef<Set<string> | null>(null);
   useEffect(()=>{
-    if(!live.data)return;
+    // Behind the way in nobody would see it, and in an emergency nobody dances: it waits for both.
+    if(!live.data || arriving || alarm)return;
     const first=!seen.current, channels=landed(live.data,seen.current ??= new Set(),first), news=channels.map(channel=>
       channel==='site'?t('hq.siteLive','New site version live'):t('hq.phonesLive','New app update live on all phones'));
     const what=channels.map(channel=>live.data.releases?.[channel]?.id).join();
-    for(const line of news)game.current?.announce(line,what);
-    if(news.length){setNews(news.join('. '));launch.current(channels,what);}
-  },[live.data,t]);
+    if(news.length){game.current?.announce(news,what);setNews(news.join('. '));launch.current(channels,what);}
+  },[live.data,arriving,alarm,t]);
   const progress=t('hq.inProgress','In progress'), today=t('hq.today','Done in 24 hours');
   const fullness=full==='high'?t('hq.nearlyFull','Nearly full'):full==='warn'?t('hq.fillingUp','Filling up'):t('hq.roomLeft','Plenty of room');
   const code=work.length?work.map(item=>appNames[item.app]+' · '+steps[step(item)]+' · '+label(item)):[idle];
@@ -477,7 +477,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   return createPortal(<><dialog ref={modal} className="night-hq" tabIndex={-1} aria-label="Riftn HQ"
     onCancel={e=>{e.preventDefault();if(desk>=0)select(-1);else close();}}>
     <div className="hq-world" ref={host}/>
-    {arriving && <Arrival loaded={ready || failed?1:.85} leave={close} done={()=>setArriving(false)}/>}
+    {arriving && <Arrival loaded={ready || failed?1:.85} leave={close} opening={letIn} done={()=>setArriving(false)}/>}
     <p className="sr-only" role="status">{news}</p>
     <header><img className="hq-logo" src="/hq/logo-door-plate.svg" alt="Riftn HQ" width="159" height="38"/><div><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
       {sound.on?<Volume aria-hidden="true"/>:<VolumeX aria-hidden="true"/>}</button>
