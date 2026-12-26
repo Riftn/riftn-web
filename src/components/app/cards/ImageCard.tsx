@@ -356,9 +356,7 @@ function ImageSlide({
       {(backdrop || (tallCrop && !!ratio && ratio < 0.95)) && retainBitmap && (
         // A single tall photo only letterboxes on phones (index.css,
         // data-tall-crop); on wider screens it keeps hugging the left.
-        <div aria-hidden="true" data-keep-dark className={cn('pointer-events-none absolute inset-0 overflow-hidden rounded-2xl bg-black', !backdrop && 'md:hidden')}>
-          <img data-image-backdrop src={cdnImage(img, { width: 160 })} alt="" decoding="async" data-ambient-glow className="h-full w-full scale-125 object-cover opacity-60" />
-        </div>
+        <PhotoGlow key={img} img={img} data-image-backdrop className={cn('rounded-2xl', !backdrop && 'md:hidden')} />
       )}
       <TapReactionBurst postId={postId} />
       <AltTextBadge text={description} className="absolute left-2 top-2" />
@@ -402,6 +400,19 @@ function ImageSlide({
           }
         }}
       />
+    </div>
+  );
+}
+
+/**
+ * The photo itself, blurred and dimmed, behind it. Holds the grey of the
+ * loading card until it is in, so the frame never blinks black in between.
+ */
+function PhotoGlow({ img, className, ...marks }: { img: string; className?: string; 'data-image-backdrop'?: boolean }) {
+  const [settled, setSettled] = useState(false);
+  return (
+    <div aria-hidden="true" data-keep-dark className={cn('pointer-events-none absolute inset-0 overflow-hidden', settled ? 'bg-black' : 'bg-[var(--skeleton-fill)]', className)}>
+      <img {...marks} src={cdnImage(img, { width: 160 })} alt="" decoding="async" data-ambient-glow onLoad={() => setSettled(true)} onError={() => setSettled(true)} className="h-full w-full scale-125 object-cover opacity-60" />
     </div>
   );
 }
@@ -641,9 +652,7 @@ function ImageCarousel({
       style={wideRails && singleRatio ? { flex: 'none', width: `min(calc(${wideCap} * ${singleRatio.toFixed(4)}), calc(100% - 272px))` } : undefined} data-gallery-frame={framed || undefined} data-sound-playing={soundPlaying || undefined} className={cn('relative overflow-hidden', immersive && !wideRails && !wideAmbient ? 'rounded-none' : 'rounded-2xl')} onWheel={handleWheel} data-no-navigate data-no-swipe={hasMultiple ? true : undefined}>
       {wideAmbient && (
         // The photo itself, blurred and dimmed, fills the space beside it.
-        <div aria-hidden="true" data-keep-dark className="pointer-events-none absolute inset-0 overflow-hidden bg-black">
-          <img src={cdnImage(images[0], { width: 160 })} alt="" decoding="async" data-ambient-glow className="h-full w-full scale-125 object-cover opacity-60" />
-        </div>
+        <PhotoGlow key={images[0]} img={images[0]} />
       )}
       {/* Carousel container */}
       <div

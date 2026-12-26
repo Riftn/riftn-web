@@ -90,7 +90,8 @@ export function NativeTitleTooltips() {
       const target = e.target as Element | null;
       const el = target?.closest?.('[title]') as HTMLElement | null;
       if (!el || el === current) return;
-      if (el.hasAttribute('data-native-tooltip')) return;
+      // A frame's title is its name for screen readers, not a hint: no label over a game.
+      if (el.hasAttribute('data-native-tooltip') || el.tagName === 'IFRAME') return;
       const text = el.getAttribute('title');
       if (!text || !text.trim()) return;
 
@@ -121,6 +122,7 @@ export function NativeTitleTooltips() {
     document.addEventListener('pointerdown', hide, true);
     window.addEventListener('scroll', hide, true);
     window.addEventListener('blur', hide);
+    window.addEventListener('popstate', hide);
 
     return () => {
       document.removeEventListener('pointerover', onOver, true);
@@ -128,6 +130,7 @@ export function NativeTitleTooltips() {
       document.removeEventListener('pointerdown', hide, true);
       window.removeEventListener('scroll', hide, true);
       window.removeEventListener('blur', hide);
+      window.removeEventListener('popstate', hide);
       window.clearTimeout(timer);
       restore(current);
       bubble.remove();

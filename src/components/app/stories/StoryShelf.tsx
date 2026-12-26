@@ -482,7 +482,6 @@ const PAINT_STEP_MS = 60;
 const PAINT_MS = 750;
 /** A slow picture, and a slow name badge, hold the row back no longer than this. */
 const FACES_MS = 1200;
-const BADGES_MS = 600;
 let painted = false;
 
 const activityTiles = (row: HTMLElement) => [...row.querySelectorAll<HTMLElement>('[data-story-tile][data-activity]')];
@@ -553,7 +552,7 @@ function useDrawnIn(rowRef: RefObject<HTMLDivElement>, holding: boolean) {
     row.dataset.facesLoading = '';
     let stop: (() => void) | null = () => { delete row.dataset.facesLoading; clear(); };
     const badges = async () => {
-      const until = Date.now() + BADGES_MS;
+      const until = Date.now() + FACES_MS;
       do await pause(50);
       while (Date.now() < until && client?.isFetching({ predicate: query => /^(badge-balance|premium-status)$/.test(String(query.queryKey[0])) }));
     };
