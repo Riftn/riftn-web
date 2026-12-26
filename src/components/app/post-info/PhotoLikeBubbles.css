@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  .photo-like-bubble {
+    animation: photo-like-rise 1.4s ease-out backwards;
+  }
+
+  @keyframes photo-like-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
