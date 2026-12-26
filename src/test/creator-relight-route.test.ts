@@ -8,7 +8,7 @@ vi.mock('../../supabase/functions/_shared/creator-gallery.ts', () => ({ publishF
 vi.mock('../../supabase/functions/_shared/ai-payment-guard.ts', () => ({ chargeForJob: vi.fn(async () => ({ ok: true, priceDhb: 120, refund: vi.fn() })) }));
 vi.mock('../../supabase/functions/_shared/ai-chat.ts', () => ({ aiChat: vi.fn() }));
 vi.mock('../../supabase/functions/_shared/image-provider-fallback.ts', () => ({
-  gatewayImage: vi.fn(), resilientImage: vi.fn(), IMAGE_UNAVAILABLE: 'Unavailable',
+  resilientImage: vi.fn(), IMAGE_UNAVAILABLE: 'Unavailable',
   ImageProviderError: class extends Error { constructor(public status: number, message: string) { super(message); } },
 }));
 vi.mock('../../supabase/functions/_shared/auth.ts', () => ({ corsHeaders: {}, serviceClient: vi.fn() }));
@@ -39,9 +39,9 @@ it.each([undefined, 'data:image/png;base64,unused'])('keeps the original relight
   expect(fetcher.mock.calls[0][0]).toBe('https://fal.run/fal-ai/iclight-v2');
   const sent = JSON.parse(String(fetcher.mock.calls[0][1]!.body));
   expect(sent).toMatchObject({ prompt, image_url: sourceImage, image_size: { width: 1280, height: 720 }, num_images: 1 });
-  const { resilientImage, gatewayImage } = await import('../../supabase/functions/_shared/image-provider-fallback');
+  const { resilientImage } = await import('../../supabase/functions/_shared/image-provider-fallback');
   const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
-  expect(resilientImage).not.toHaveBeenCalled(); expect(gatewayImage).not.toHaveBeenCalled(); expect(aiChat).not.toHaveBeenCalled();
+  expect(resilientImage).not.toHaveBeenCalled(); expect(aiChat).not.toHaveBeenCalled();
 });
 it('never lets a template flag waive the required relighting source or bypass validation', async () => {
   vi.resetModules();
