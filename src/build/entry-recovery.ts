@@ -10,7 +10,9 @@
  * answering "missing" is from a page that is out of date, so that reloads too.
  * No connection only waits. A lost part of the start file fails the same way
  * without being named, so each of the six tries waits twice as long as the last:
- * about a minute in all, the time a release takes to settle.
+ * about a minute in all, the time a release takes to settle. From the third
+ * try on, the page does without the browser's own list of names
+ * (knowsImportMaps in src/boot/code-names.ts reads the count).
  *
  * Plain ES5 text: it runs inline, before any of the app's code.
  */

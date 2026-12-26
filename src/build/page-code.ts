@@ -11,8 +11,8 @@ const LOOKS = ['', 'scene-', 'immersive-'];
 /**
  * One small file per page and screen size, `assets/page-<name>-<size>-<hash>.js`,
  * so a page weighs nothing on the others. It puts the page's shape on the
- * screen, asks for its first answers (src/boot/page-start.ts) and hands back
- * the list of its code. A computer keeps its empty middle: its side panels are
+ * screen, asks for its first answers (src/boot/page-start.ts) and hands
+ * index.html the list of its code (`__pageFiles`). A computer keeps its empty middle: its side panels are
  * drawn by the app.
  */
 export interface PageStartFiles { hash: string; names: string[]; files: Array<{ fileName: string; source: string }> }
@@ -20,7 +20,7 @@ export interface PageStartFiles { hash: string; names: string[]; files: Array<{ 
 /** `filesOf` gives what a page needs beyond the app (and its frame, unless the page stands alone), or null when the build has no code for it. */
 export async function pageStartFiles(root: string, filesOf: (source: string, alone: boolean) => string[] | null, database: { url?: string; key?: string }): Promise<PageStartFiles> {
   const code = await bundleBoot(root, "import { startPage } from './src/boot/page-start'; export { startPage };", 'esm');
-  const start = code.replace(/export\s*\{\s*([\w$]+) as startPage\s*\};?\s*$/, 'export default $1(');
+  const start = `(()=>{${code.replace(/export\s*\{\s*([\w$]+) as startPage\s*\};?\s*$/, 'window.__pageFiles=$1(')}`;
   if (!start.endsWith('(')) throw new Error('[page-code] src/boot/page-start.ts lost its export');
   const shapes = new Map<string, Record<string, unknown>>();
   const shapesOf = (look: string) => {
@@ -40,7 +40,7 @@ export async function pageStartFiles(root: string, filesOf: (source: string, alo
         const all = shapesOf(look + size);
         return [look + size, Object.fromEntries([bones, `${bones}@in`].filter((key) => all[key]).map((key) => [key, all[key]]))];
       }));
-      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, posts: page.posts, files })});`]);
+      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, posts: page.posts, files })})})();`]);
     }
   }
   const hash = createHash('sha256').update(JSON.stringify(sources)).digest('hex').slice(0, 8);

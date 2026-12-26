@@ -54,6 +54,8 @@ interface BootWindow extends Window {
   /** The running boosts, asked for together with the feed (index.html). */
   __DEHUB_SLOTS__?: Promise<{ result: BootBoost['slots'] }>;
   __DEHUB_BOOST__?: Promise<BootBoost | null> | null;
+  /** The names of the code files are here: nothing may be asked for before that (src/boot/code-names.ts). */
+  __codeReady?: Promise<boolean>;
   /** Where the page hands in the code files it wants early (index.html, vite.config.ts), while the first posts load. */
   __queueCode?: (files: DocumentFragment) => void;
   /** While the first photo loads: resolves once it is there. The app starts after it (vite.config.ts). */
@@ -280,6 +282,7 @@ function queueCode(w: BootWindow): CodeQueue {
   let loading = 0;
   let open = false;
   let held = false;
+  let named = !w.__codeReady;
   /** The app's first file, last of those it starts with (index.html's boot-preloads). */
   let entry: 'waiting' | 'asked' | 'here' = 'waiting';
   let photoShown = () => {};
@@ -287,7 +290,7 @@ function queueCode(w: BootWindow): CodeQueue {
     const most = held ? 0 : slowLine() ? CODE_AT_ONCE_SLOW : CODE_AT_ONCE;
     // With the photo there, what the app starts with goes at once, and the rest
     // after it: side by side they made its start half a second later.
-    while (waiting.length && (open ? entry !== 'asked' : loading < most)) {
+    while (named && waiting.length && (open ? entry !== 'asked' : loading < most)) {
       const link = waiting.shift()!;
       const first = (link as HTMLElement).dataset?.entry !== undefined;
       if (first) entry = 'asked';
@@ -308,6 +311,12 @@ function queueCode(w: BootWindow): CodeQueue {
     next();
   };
   w.__queueCode = files => { waiting.push(...files.childNodes); next(); };
+  void w.__codeReady?.then(mapped => {
+    named = true;
+    // An older browser runs the files from other addresses than these.
+    if (!mapped) waiting.length = 0;
+    next();
+  });
   const release = () => {
     if (open) return;
     open = true;

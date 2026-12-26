@@ -23,6 +23,7 @@ import { builtInWordsPlugin } from "./src/build/built-in-words-plugin";
 import { sharedTranslationPlugin } from "./src/build/shared-translation-plugin";
 import { releaseNote } from "./src/lib/release-note";
 import { pageFileLists } from "./src/build/page-file-lists";
+import { steadyNamesPlugin } from "./src/build/steady-names-plugin";
 
 const fileLists = pageFileLists();
 
@@ -180,10 +181,10 @@ function resolveBuildVersion() {
 
 /**
  * Publishes the build identity two ways so a running tab can tell it has gone
- * stale: compiled into the bundle as `__BUILD_ID__`, and written to
+ * stale: in index.html as `window.__BUILD_ID__`, and written to
  * dist/version.json for the client to poll.
  *
- * Only the ID is compiled in. The summary and link belong to whatever build is
+ * Only the ID goes in the page. The summary and link belong to whatever build is
  * live NOW, not to the one the user happens to be running, so they are read
  * from the fetched manifest instead.
  */
@@ -195,8 +196,10 @@ function buildVersionPlugin() {
       if (!version.id) {
         console.warn('[build-version] no commit sha resolved — the update toast stays off for this build');
       }
-      return { define: { __BUILD_ID__: JSON.stringify(version.id) } };
     },
+    // In the page, not in the code: the two files that read it came to 200 KB,
+    // and every release made everybody download them again for eight letters.
+    transformIndexHtml: () => [{ tag: 'script', children: `window.__BUILD_ID__=${JSON.stringify(version.id)}`, injectTo: 'head' as const }],
     // writeBundle, not emitFile: dist/ is already on disk here, and this keeps
     // the plugin off Rollup's typed context (see scripts/check-entry-bundle.mjs
     // for the same post-build-on-disk approach).
@@ -916,6 +919,8 @@ function startEntryAfterFirstPaintPlugin() {
           `<template id="boot-preloads">${preloads.join('')}</template>`,
           '<script>(function(){var s=0,d=document,e=' + JSON.stringify(entry) + ';',
           'function mark(n){try{performance.mark(n);}catch(x){}}',
+          // No module may start before the names are here (src/boot/code-names.ts).
+          'function load(f){return window.__codeReady.then(function(){return import(window.__codeUrl(f));});}',
           'mark("boot-vis:"+d.visibilityState);',
           'function add(q){var t=d.getElementById("boot-preloads");if(!t||!t.content)return;var l=t.content.querySelectorAll(q),k=0,phone=d.documentElement.dataset.phoneWelcome==="on";',
           'function batch(){var frag=d.createDocumentFragment(),end=phone?Math.min(k+12,l.length):l.length;',
@@ -929,13 +934,13 @@ function startEntryAfterFirstPaintPlugin() {
           'function routes(){if(window.__preloadRouteCode)window.__preloadRouteCode();add("link[data-prefetch-only]");}',
           'var stages=[],i=0;if(/^\\/(?:app\\/?)?$/.test(location.pathname)&&(d.documentElement.dataset.phoneWelcome==="on"||matchMedia("(min-width:1024px)").matches)){',
           'stages=' + JSON.stringify(stages) + ';',
-          JSON.stringify(libraries) + '.forEach(function(f){import("/"+f).catch(function(){});});',
+          JSON.stringify(libraries) + '.forEach(function(f){load(f).catch(function(){});});',
           'setTimeout(routes,0);}else routes();',
           // All files are already downloading. A task between imports lets
           // the browser paint and process input even on a warm cache.
-          'function run(){if(i<stages.length){var f=stages[i++];mark("entry-stage:"+f);import("/"+f).then(function(){setTimeout(run,0);},entry);return;}entry();}',
+          'function run(){if(i<stages.length){var f=stages[i++];mark("entry-stage:"+f);load(f).then(function(){setTimeout(run,0);},entry);return;}entry();}',
           ENTRY_RECOVERY,
-          'function entry(){mark("entry-import");import(e).catch(function(x){entryLost(e,x);});}',
+          'function entry(){mark("entry-import");load(e.slice(1)).catch(function(x){entryLost(e,x);});}',
           // The first photo goes first (src/boot/first-posts.ts): starting the
           // app asks for all of its files at once.
           'function start(){if(window.__firstPhoto)window.__firstPhoto.then(run);else run();}',
@@ -996,6 +1001,8 @@ export default defineConfig(({ mode, command }) => ({
     tvLiteAssetsPlugin(),
     warGameCorsPlugin(),
     mcpPlugin(),
+    // Last: it names the files after what the steps above left in them.
+    steadyNamesPlugin(__dirname),
   ].filter(Boolean),
 
   resolve: {
@@ -1055,17 +1062,10 @@ export default defineConfig(({ mode, command }) => ({
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
-        // A stylesheet's name is fixed from its text before
-        // dropLegacyAnySelectorsPlugin trims it, so the day that step shipped
-        // the trimmed sheets kept the names of the untrimmed ones and the CDN,
-        // which holds /assets/* for a year, went on serving the old bytes.
-        // The suffix names the trimmed generation. Raise it whenever a build
-        // step starts changing stylesheet text after the name is taken.
-        // s3: indexClassAttributeSelectorsPlugin.
-        // s4: the same step wraps rules for looks that are not in use.
-        // s5: wide utility rules ship inline beside the main sheet.
-        assetFileNames: (asset: { names?: string[] }) =>
-          asset.names?.some((name) => name.endsWith('.css')) ? 'assets/[name]-[hash].s5[extname]' : 'assets/[name]-[hash][extname]',
+        // Files import each other's parts by their own names, not by a letter
+        // that goes by their order: one more part taken from React gave all the
+        // others another letter, and every file that uses React another text.
+        minifyInternalExports: false,
         // Vite 8 bundles with Rolldown, which (unlike Rollup under Vite 5) does
         // not fold modules shared between the entry and lazy routes back into
         // the entry. Left on its own it split the boot path into ~280 chunks,
