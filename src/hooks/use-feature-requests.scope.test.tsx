@@ -25,7 +25,8 @@ it('scopes all three status tabs and counts to the active wallet, including ever
       return new Response(null, { headers: { 'content-range': '*/' + (status ? 1 : 503) } });
     }
     const offset = Number(params.get('offset'));
-    const count = wallet === 'ilike.0xa' && status.includes('shipped') && !status.startsWith('not.') && !offset ? 500 : 1;
+    const total = wallet === 'ilike.0xa' && status.includes('shipped') && !status.startsWith('not.') ? 501 : 1;
+    const count = Math.max(0, Math.min(Number(params.get('limit') ?? 500), total - offset));
     const data = Array.from({ length: count }, (_, i) => ({ id: wallet + (offset + i), category: 'new_feature' }));
     return new Response(JSON.stringify(data));
   });
@@ -41,9 +42,10 @@ it('scopes all three status tabs and counts to the active wallet, including ever
   });
   expect(view.result.current.shipped.data).toBeUndefined();
   await waitFor(() => expect(view.result.current.shipped.data).toHaveLength(501));
+  expect(view.result.current.shipped.complete).toBe(true);
   expect(view.result.current.open.data?.pages[0][0].id).toBe('ilike.0xa0');
   expect(view.result.current.queued.data?.[0].id).toBe('ilike.0xa0');
-  expect(view.result.current.counts.data).toEqual({ open: 1, total: 503 });
+  expect(view.result.current.counts.data).toEqual({ open: 1, total: 503, shipped: 1 });
   view.rerender({ wallet: '0xb' });
   expect(view.result.current.shipped.data).toBeUndefined();
   await waitFor(() => expect(view.result.current.shipped.data?.[0].id).toBe('ilike.0xb0'));
@@ -51,6 +53,36 @@ it('scopes all three status tabs and counts to the active wallet, including ever
   view.unmount();
   client.clear();
   sessionStorage.removeItem(sessionKey);
+});
+
+it('reads the whole of Shipped only when something needs it', async () => {
+  const board = Array.from({ length: 700 }, (_, id) => ({ id: String(id), category: 'new_feature' }));
+  const reads: string[] = [];
+  fetchMock.mockImplementation(async url => {
+    const params = new URL(String(url)).searchParams;
+    const offset = Number(params.get('offset')), limit = Number(params.get('limit'));
+    reads.push(offset + '+' + limit);
+    return Response.json(board.slice(offset, offset + limit));
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = renderHook(({ all }) => useShippedFeatures(undefined, all), {
+    initialProps: { all: false },
+    wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+  });
+  try {
+    await waitFor(() => expect(view.result.current.data).toHaveLength(60));
+    expect(view.result.current.complete).toBe(false);
+    expect(reads).toEqual(['0+60']);
+    view.rerender({ all: true });
+    // The newest rows stay on screen meanwhile.
+    expect(view.result.current).toMatchObject({ isLoading: false, complete: false });
+    await waitFor(() => expect(view.result.current.complete).toBe(true));
+    expect(view.result.current.data).toHaveLength(700);
+  } finally {
+    view.unmount();
+    client.clear();
+    sessionStorage.removeItem('feature-requests-shipped-cache');
+  }
 });
 
 it('batches saved requests in bookmark order and drops private placeholders on wallet changes', async () => {

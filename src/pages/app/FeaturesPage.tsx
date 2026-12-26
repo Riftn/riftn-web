@@ -1317,7 +1317,16 @@ function BuildBoard() {
   const { data: featuresData, isLoading, isLoadingError: isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
   const { data: privateData } = usePrivateFeatureRequests();
   const allFeatures = useMemo(() => featuresData?.pages.flat() ?? [], [featuresData]);
-  const { data: shippedFeatures, isLoading: isLoadingShipped, isLoadingError: isShippedLoadError, refetch: refetchShipped } = useShippedFeatures(authorWallet);
+  // Set once someone looks for a person: the names come from the whole board.
+  const [pickingPerson, setPickingPerson] = useState(false);
+  // While a search or category chip is on, Queued and Shipped count only what
+  // matches, so a prompt that moved off Prompts shows where it went.
+  const countsFollowFilters = search.trim().length > 0 || listCategory !== 'all';
+  const { data: shippedFeatures, complete: hasAllShipped, isLoading: isLoadingFirstShipped, isLoadingError: isShippedLoadError, refetch: refetchShipped } =
+    useShippedFeatures(authorWallet, activeTab === 'shipped' || countsFollowFilters || pickingPerson || wantsOffice);
+  // The newest rows alone can't answer a search, a category or Most voted.
+  const needsAllShipped = !hasAllShipped && (countsFollowFilters || sort === 'most_voted');
+  const isLoadingShipped = isLoadingFirstShipped || (needsAllShipped && !isShippedLoadError);
   const { data: inProgressFeatures, isLoading: isLoadingInProgress, isError: isErrorInProgress, refetch: refetchInProgress } = useInProgressFeatures(authorWallet);
   const { data: optionFeatures, isLoading: isLoadingOptions, isLoadingError: isOptionsLoadError, refetch: refetchOptions } = useOptionFeatures();
   const { data: notFeasibleFeatures, isLoading: isLoadingNotFeasible, isError: isErrorNotFeasible, refetch: refetchNotFeasible } = useNotFeasibleFeatures(authorWallet);
@@ -1497,13 +1506,13 @@ function BuildBoard() {
   const { data: counts } = useFeatureCounts(authorWallet);
 
   const remainingCount = (counts?.open ?? features.length) + privateByStatus.requests.length;
-  // While a search or category chip is on, Queued and Shipped count only what
-  // matches, so a prompt that moved off Prompts shows where it went.
-  const countsFollowFilters = search.trim().length > 0 || listCategory !== 'all';
   const tabCount = (rows: FeatureRequest[] | undefined, privateRows: FeatureRequest[]) => countsFollowFilters
     ? (rows ?? []).filter(matchesFilters).length + privateRows.filter(matchesFilters).length
     : (rows?.length ?? 0) + privateRows.length;
-  const shippedCount = tabCount(shippedFeatures, privateByStatus.shipped);
+  // The newest rows alone say nothing about how many there are.
+  const shippedCount = countsFollowFilters
+    ? tabCount(shippedFeatures, privateByStatus.shipped)
+    : (counts?.shipped ?? 0) + privateByStatus.shipped.length;
   const inProgressCount = tabCount(inProgressFeatures, privateByStatus.shipping);
   const optionsCount = tabCount(optionFeatures?.filter(matchesPerson), NO_ROWS);
 
@@ -1540,7 +1549,7 @@ function BuildBoard() {
       <h1 className="sr-only">{_copy("copy.64ce9ca9f7d1", { defaultValue: "Build: shape Riftn by talking to it" })}</h1>
       {wantsOffice && (embedded || isAuthenticated) && (
         <Suspense fallback={createPortal(<Arrival loaded={0.4} leave={leaveOffice} />, document.body)}>
-          <NightOffice lists={[featuresData ? allFeatures : undefined, inProgressFeatures, shippedFeatures]}
+          <NightOffice lists={[featuresData ? allFeatures : undefined, inProgressFeatures, hasAllShipped ? shippedFeatures : undefined]}
             errors={[isError, isErrorInProgress, isShippedLoadError]} close={leaveOffice} embedded={embedded}
             request={id => <OfficeRequest id={id} vote={handleVote} voting={voteMutation.isPending} />}
             draft={value => {
@@ -1677,6 +1686,7 @@ function BuildBoard() {
               <BuildPersonPicker
                 person={person}
                 onPick={(next) => { setPerson(next); if (next) { setMineOnly(false); setSavedOnly(false); } }}
+                onOpen={() => setPickingPerson(true)}
                 rows={[...(shippedFeatures ?? []), ...(inProgressFeatures ?? []), ...allFeatures]}
               />
             )}
@@ -2018,7 +2028,7 @@ function BuildBoard() {
         <>
           {isLoadingShipped ? (
             <FeatureSkeletons />
-          ) : isShippedLoadError ? (
+          ) : isShippedLoadError && (needsAllShipped || !shippedFeatures) ? (
             <RequestLoadError retry={() => refetchShipped()} />
           ) : visibleShipped.length > 0 || privateRequests.length > 0 || focusedId ? (
             <div className="space-y-3">
@@ -2034,13 +2044,13 @@ function BuildBoard() {
                   />
                 </SharedTranslationProvider>
               ))}
-              {renderedShipped.length < visibleShipped.length && (
+              {renderedShipped.length < visibleShipped.length ? (
                 <LoadsAhead onReach={showMoreShipped} shown={renderedShipped.length}>
                   <Button type="button" variant="outline" className="w-full" onClick={showMoreShipped}>
                     {t('common.loadMore')}
                   </Button>
                 </LoadsAhead>
-              )}
+              ) : hasAllShipped ? null : isShippedLoadError ? <RequestLoadError retry={() => refetchShipped()} /> : <FeatureSkeletons />}
             </div>
           ) : (
             <div data-page-bento className="bg-zinc-900 rounded-2xl p-8 text-center">

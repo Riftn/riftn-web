@@ -2,10 +2,14 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { getAccountSummaries } from '@/lib/api/dehub/users';
+import { readAllRows } from '@/lib/read-all-rows';
 import {
-  fetchBuilderRows, rankBuilders, periodStart,
+  rankBuilders, periodStart,
   type BuilderPeriod, type BuilderRequestRow, type BuilderCommentRow, type TopBuilder,
 } from '@/lib/top-builders';
+
+/** The most the database hands out at once. */
+const ROWS_PER_READ = 1000;
 
 /** Read the activity needed to rank both periods. */
 export function useTopBuilderRows(enabled = true, since = 0) {
@@ -16,30 +20,25 @@ export function useTopBuilderRows(enabled = true, since = 0) {
       // Older database deployments still serve the board during rollout.
       let legacy = false;
       const [requests, commentRows]: [BuilderRequestRow[], BuilderCommentRow[]] = await Promise.all([
-        fetchBuilderRows(async (limit, afterId) => {
+        readAllRows(async (from, to) => {
           if (!legacy) {
-            const activity = supabase.rpc('builder_request_activity', {
+            const result = await supabase.rpc('builder_request_activity', {
               p_since: since ? new Date(since).toISOString() : null,
-            }, { get: since > 0 }).order('id').limit(limit);
-            const result = await (afterId === null ? activity : activity.gt('id', afterId));
+            }, { get: since > 0 }).order('id').range(from, to);
             if (result.error?.code !== 'PGRST202') return result;
             legacy = true;
           }
-          const query = supabase
+          return supabase
             .from('feature_requests')
             .select('id,author_wallet_address,status,vote_count,created_at,updated_at')
             .order('id')
-            .limit(limit);
-          return afterId === null ? query : query.gt('id', afterId);
-        }),
-        fetchBuilderRows((limit, afterId) => {
-          const query = supabase
-            .from('feature_request_comments')
-            .select('id,wallet_address,feature_request_id,created_at')
-            .order('id')
-            .limit(limit);
-          return afterId === null ? query : query.gt('id', afterId);
-        }),
+            .range(from, to);
+        }, ROWS_PER_READ),
+        readAllRows((from, to) => supabase
+          .from('feature_request_comments')
+          .select('wallet_address,feature_request_id,created_at')
+          .order('id')
+          .range(from, to), ROWS_PER_READ),
       ]);
       const profiles = await getAccountSummaries([
         ...requests.map(row => row.author_wallet_address),

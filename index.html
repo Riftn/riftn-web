@@ -1014,7 +1014,7 @@
       html[data-boot-docs] .bskel-docs { display: block; }
       .docs-loading-shell { min-height: 100dvh; }
       .docs-loading-header, .docs-loading-sidebar, .docs-loading-frame { box-sizing: border-box; }
-      .docs-loading-header { display: flex; align-items: center; gap: .75rem; height: 3.5rem; padding: 0 .75rem; border-bottom: 1px solid var(--bskel-b); }
+      .docs-loading-header { display: flex; align-items: center; gap: .75rem; height: 57px; padding: 0 .75rem; border-bottom: 1px solid var(--bskel-b); }
       .docs-loading-header span:first-child { width: 2rem; height: 2rem; }
       .docs-loading-header span:nth-child(2) { width: 5.5rem; height: 1.25rem; }
       .docs-loading-header span:last-child { width: 2rem; height: 2rem; margin-inline-start: auto; }
@@ -1030,6 +1030,24 @@
       :is([data-boot-docs="article"], [data-docs-loading-article]) .docs-loading-cover { display: block; }
       .docs-loading-line { width: 100%; height: 1rem; margin-bottom: .75rem; }
       .docs-loading-line:last-child { width: 72%; }
+      /* A guide's top with its own words and cover (src/boot/first-article.ts), in
+         the places of BreadcrumbNavigation, BlogPostHeader and BlogBanner. */
+      .bart { --bart-soft: #fff; --bart-chip: #141414; --bart-frame: #1f1f1f; color: #fff; overflow-wrap: break-word; }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bart { --bart-soft: rgba(33,33,33,.7); --bart-chip: rgba(117,117,117,.1); --bart-frame: #f4f4f5; color: #212121; }
+      .bart-crumb { display: flex; align-items: center; margin-bottom: 24px; font-size: 14px; line-height: 20px; color: var(--bart-soft); }
+      .bart-crumb svg { width: 16px; height: 16px; margin-inline-end: 4px; }
+      .bart-crumb .bart-next { margin-inline: 16px 8px; }
+      .bart-title { margin-bottom: 24px; font-size: 36px; line-height: 45px; font-weight: 700; }
+      .bart-by { margin-bottom: 24px; line-height: 24px; color: var(--bart-soft); }
+      .bart-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+      .bart-tag { padding: 4px 12px; border-radius: 9999px; background: var(--bart-chip); font-size: 14px; line-height: 20px; font-weight: 500; }
+      .bart-share { display: flex; align-items: center; gap: 16px; height: 32px; margin-bottom: 32px; font-weight: 600; color: var(--bart-soft); }
+      .bart-button { flex: none; width: 32px; height: 32px; border-radius: 8px; background: var(--bart-chip); }
+      .bart-cover { position: relative; aspect-ratio: 40 / 21; overflow: hidden; border-radius: 16px; background: var(--bart-frame); }
+      .bart-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .bart-cover .bart-back { transform: scale(1.1); filter: blur(40px); opacity: .6; }
+      html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) .bart-page { padding: clamp(1.25rem, 3.5vw, 2.5rem); border-radius: 20px; background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-regular)); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge); text-shadow: 0 1px 2px rgb(0 0 0 / .55); }
+      @media (min-width: 1024px) { .bart-title { font-size: 48px; line-height: 48px; } }
       @media (min-width: 1024px) {
         .docs-loading-header { display: none; }
         .docs-loading-sidebar { display: block; flex: 0 0 16rem; min-height: 100dvh; padding: 1.375rem .75rem; border-inline-end: 1px solid var(--bskel-b); }

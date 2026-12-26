@@ -19,6 +19,7 @@ import { MAX_FEATURE_ATTACHMENTS } from '@/lib/feature-attachments';
 import { waitingOptionsSince, type OptionComment } from '@/lib/request-options';
 import { collectWebDeviceInfo } from '@/lib/device-info';
 import { isNetworkError } from '@/lib/network-error';
+import { readAllRows } from '@/lib/read-all-rows';
 import i18n from '@/i18n';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
@@ -341,40 +342,49 @@ export function useFeatureCounts(authorWallet?: string) {
         const query = supabase.from('feature_requests').select('*', { count: 'exact', head: true });
         return authorWallet ? query.ilike('author_wallet_address', authorWallet) : query;
       };
-      const [totalRes, openRes] = await Promise.all([
+      const [totalRes, openRes, shippedRes] = await Promise.all([
         count(),
         count().not('status', 'in', '("completed","shipped","declined","in_progress")'),
+        count().in('status', SHIPPED),
       ]);
       if (totalRes.error) throw totalRes.error;
       if (openRes.error) throw openRes.error;
-      return { total: totalRes.count ?? 0, open: openRes.count ?? 0 };
+      if (shippedRes.error) throw shippedRes.error;
+      return { total: totalRes.count ?? 0, open: openRes.count ?? 0, shipped: shippedRes.count ?? 0 };
     },
     staleTime: 60_000,
     gcTime: 5 * 60_000,
   });
 }
 
-async function fetchStatusRows(statuses: FeatureStatus[], authorWallet?: string): Promise<FeatureRequest[]> {
-  const rows: FeatureRequest[] = [];
-  const pageSize = 500;
-  // The REST API caps each response. Apply status and author on every page.
-  for (let offset = 0; ; offset += pageSize) {
-    let query = supabase.from('feature_requests').select('*').in('status', statuses);
-    if (authorWallet) query = query.ilike('author_wallet_address', authorWallet);
-    const { data, error } = await query.order(statuses.includes('shipped') ? 'created_at' : 'updated_at', { ascending: false })
-      .order('id', { ascending: false }).range(offset, offset + pageSize - 1);
-    if (error) throw error;
-    const page = (data ?? []) as FeatureRequest[];
-    rows.push(...page);
-    if (page.length < pageSize) return normalizeRows(rows);
-  }
+function readStatusRows(statuses: FeatureStatus[], authorWallet: string | undefined, from: number, to: number) {
+  let query = supabase.from('feature_requests').select('*').in('status', statuses);
+  if (authorWallet) query = query.ilike('author_wallet_address', authorWallet);
+  return query.order(statuses.includes('shipped') ? 'created_at' : 'updated_at', { ascending: false })
+    .order('id', { ascending: false }).range(from, to);
 }
 
-export function useShippedFeatures(authorWallet?: string) {
-  return useQuery({
-    queryKey: ['feature-requests-shipped', authorWallet],
+// The REST API caps each response, so the whole list comes in pages.
+const fetchStatusRows = async (statuses: FeatureStatus[], authorWallet?: string): Promise<FeatureRequest[]> =>
+  normalizeRows(await readAllRows((from, to) => readStatusRows(statuses, authorWallet, from, to) as PromiseLike<{ data: FeatureRequest[] | null; error: unknown }>, 500));
+
+const SHIPPED: FeatureStatus[] = ['completed', 'shipped'];
+/** The newest shipped requests that come with the page. */
+const FIRST_SHIPPED = 60;
+
+/**
+ * Shipped holds nearly the whole board, about 3 MB. The page comes with the
+ * newest rows, so the tab opens at once; the rest is only read with `all`
+ * (the tab is open, or something counts, searches or sorts the whole list).
+ * `complete` says whether the rows are all of them.
+ */
+export function useShippedFeatures(authorWallet?: string, all = true) {
+  const first = useQuery({
+    queryKey: ['feature-requests-shipped', authorWallet, 'first'],
     queryFn: async () => {
-      const result = await fetchStatusRows(['completed', 'shipped'], authorWallet);
+      const { data, error } = await readStatusRows(SHIPPED, authorWallet, 0, FIRST_SHIPPED - 1);
+      if (error) throw error;
+      const result = normalizeRows((data ?? []) as FeatureRequest[]);
       if (!authorWallet) setSessionCache(SHIPPED_CACHE_KEY, result);
       return result;
     },
@@ -390,6 +400,21 @@ export function useShippedFeatures(authorWallet?: string) {
     staleTime: 60_000,
     gcTime: 5 * 60_000,
   });
+  const few = !!first.data && first.data.length < FIRST_SHIPPED;
+  const rest = useQuery({
+    queryKey: ['feature-requests-shipped', authorWallet],
+    queryFn: () => fetchStatusRows(SHIPPED, authorWallet),
+    enabled: all && !few,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+  });
+  return {
+    data: rest.data ?? first.data,
+    complete: !!rest.data || few,
+    isLoading: !rest.data && first.isLoading,
+    isLoadingError: !rest.data && (first.isLoadingError || rest.isLoadingError),
+    refetch: () => Promise.all([first.refetch(), ...(all && !few ? [rest.refetch()] : [])]),
+  };
 }
 
 export function useInProgressFeatures(authorWallet?: string) {
