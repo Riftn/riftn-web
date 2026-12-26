@@ -1005,7 +1005,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
                 aria-label={t(`stories.backdrops.${key}`, { defaultValue: key })}
                 className="size-10 shrink-0 rounded-full border-2"
                 style={{ borderColor: backdrop === key ? '#fff' : 'rgba(255,255,255,.25)', background: backdropCss(key) ?? 'rgba(255,255,255,.15)' }}>
-                {key === 'blur' && <span className="text-[10px] text-white">{t('stories.backdrops.blur', { defaultValue: 'Blur' })}</span>}
+                {key === 'blur' && <span className="text-[11px] text-white">{t('stories.backdrops.blur', { defaultValue: 'Blur' })}</span>}
               </button>
             ))}
           </div>

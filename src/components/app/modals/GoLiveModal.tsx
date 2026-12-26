@@ -74,7 +74,7 @@ import { useStreamerProgress } from '@/hooks/use-streamer-progress';
 import { hlsUrlFor } from '@/lib/live-ingest';
 import { CaptureCardSetup } from '@/components/app/live/CaptureCardSetup';
 import { PetInvite } from '@/components/app/pet/PetInvite';
-import { requestDisplayCapture } from '@/lib/livepeer/display-capture';
+import { noSoundMessage, requestDisplayCapture } from '@/lib/livepeer/display-capture';
 
 // The host's view of the room while streaming from an encoder. Lazy: it is
 // heavy and only needed once the stream exists.
@@ -910,7 +910,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         const capture = await requestDisplayCapture(SCREEN_CONSTRAINTS, { preferCurrentTab: gameDock });
         pendingScreenRef.current = capture;
         // The browser leaves sound off for a whole screen until it is ticked, and says nothing.
-        if (!capture.getAudioTracks().length) toast.info(t('goLive.shareNoSound', { defaultValue: "No sound is being shared. To add it, share again and turn on sound in your browser's window, or share the tab that is playing." }), { duration: 10_000 });
+        if (!capture.getAudioTracks().length) toast.info(noSoundMessage(t), { duration: 10_000 });
       } catch (error) {
         logger.info('Screen picker dismissed', error);
         toast.error(t('goLive.screenShareCancelled'));

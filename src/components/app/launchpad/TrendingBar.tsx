@@ -38,7 +38,7 @@ function CoinCard({
             loading="lazy"
           />
         ) : (
-          <div className="h-full w-full flex items-center justify-center text-white/40 text-[10px] font-bold">
+          <div className="h-full w-full flex items-center justify-center text-white/55 text-[11px] font-bold">
             —
           </div>
         )}
@@ -47,7 +47,7 @@ function CoinCard({
         <span className="text-white text-xs font-semibold leading-tight">
           {`$${t.symbol}`}
         </span>
-        <span className="text-white/50 text-[10px] tabular-nums flex items-center gap-1 leading-tight">
+        <span className="text-white/50 text-[11px] tabular-nums flex items-center gap-1 leading-tight">
           <TrendingUp className="h-2.5 w-2.5" />
           {fmtUsd(t.volume_24h)}
         </span>
@@ -133,7 +133,7 @@ export function TrendingBar() {
         <span className="text-white text-xs font-semibold">
           {t('launchpad.trending')}
         </span>
-        <span className="text-white/40 text-[10px]">
+        <span className="text-white/55 text-[11px]">
           {t('launchpad.trendingHint')}
         </span>
       </div>

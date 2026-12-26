@@ -40,7 +40,7 @@ import { dehubLinkFor } from '@/lib/dehub-links';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
 import { COLOURFUL, useAppTheme } from '@/contexts/ThemeContext';
-import { useStage } from '@/contexts/StageContext';
+import { useLiveSpacesFailed, useSpacesLoading, useStage } from '@/contexts/StageContext';
 import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
 import { useAuth } from '@/contexts/AuthContext';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
@@ -64,6 +64,8 @@ import type { AudioSpace } from '@/types/audio-spaces.types';
 import { formatCount } from '@/lib/format-count';
 import { isRadioShow } from '@/lib/stage-radio-show';
 import { PersonName } from '@/components/app/person/PersonName';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 type StagesTab = 'live' | 'upcoming' | 'recorded' | 'hosting';
 
 type StagesTabDef = { icon: typeof Radio; labelKey: string; value: StagesTab };
@@ -181,7 +183,7 @@ const ScheduledStageCard = walledRow(function ScheduledStageCard({
               className="w-10 h-10 rounded-lg ring-2 ring-white/20 text-sm"
             />
             <div className="min-w-0 flex-1">
-              <p className="text-zinc-500 text-[10px]">{t('stages.hostedBy')}</p>
+              <p className="text-zinc-500 text-[11px]">{t('stages.hostedBy')}</p>
               <BadgedName
                 address={space.host_wallet_address}
                 lookupId={space.host_username || space.host_wallet_address}
@@ -418,6 +420,7 @@ export default function StagesPage() {
     liveSpaces,
     scheduledSpaces,
     currentSpace,
+    refreshSpaces,
     joinSpace,
     openModal,
     startScheduledSpace,
@@ -426,6 +429,8 @@ export default function StagesPage() {
   } = useStage();
   const { ask: askFirst, dialog: confirmDialog } = useStageConfirm();
   const { isAuthenticated, walletAddress } = useAuth();
+  const listsLoading = useSpacesLoading();
+  const liveFailed = useLiveSpacesFailed();
   const queryClient = useQueryClient();
   const [joiningId, setJoiningId] = useState<string | null>(null);
   const [busyScheduledId, setBusyScheduledId] = useState<string | null>(null);
@@ -627,6 +632,11 @@ export default function StagesPage() {
     const resume =
       currentSpace && !liveSpaces.some((s) => s.id === currentSpace.id) ? currentSpace : null;
     const hasAny = liveSpaces.length > 0 || !!resume;
+
+    if (!hasAny && listsLoading) return <PageRowsLoading rows={4} />;
+    if (!hasAny && liveFailed) {
+      return <><div data-page-bento data-kit-section className="bg-zinc-900"><LoadFailed onRetry={refreshSpaces} size="section" /></div>{recentRecordings}</>;
+    }
 
     if (!hasAny) {
       // Nothing live is the common case, so don't dead-end here: offer the

@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Share2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { AppState } from '@/components/app/AppState';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 import { ShowAction, ShowEmpty, ShowHero, ShowPage } from '@/components/app/page-kit/Showroom';
@@ -16,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getAppliedJobs, getCompany, type Job } from '@/lib/api/dehub/careers';
 import { jobFacts } from '@/lib/careers';
 import { jobPath } from '@/lib/careers-links';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Long posts open on a tap, so a page of jobs stays a list. */
 const PREVIEW = 220;
@@ -96,7 +96,7 @@ export default function CompanyCareersPage() {
             action={<KitButton variant="quiet" onClick={() => navigate('/jobs')}>{t('careers.allCompanies', 'See all companies')}</KitButton>}
           />
         ) : (
-          <AppState kind="error" icon="careers" title={t('common.somethingWentWrong')} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
+          <LoadFailed icon="careers" size="section" onRetry={refetch} busy={isFetching} />
         ))}
         {company && (
           <>

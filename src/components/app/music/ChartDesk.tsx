@@ -25,6 +25,7 @@ import '@/components/app/audio/audio-studio.css';
 
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { fitImage } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export interface ChartDeskRow {
   id: string;
@@ -56,6 +57,7 @@ export function ChartDesk<S extends string>({
   sortLabel,
   rows,
   isLoading,
+  onRetry,
   empty,
   thumbs = 'none',
   renderSelected,
@@ -74,6 +76,8 @@ export function ChartDesk<S extends string>({
   sortLabel: string;
   rows: ChartDeskRow[];
   isLoading: boolean;
+  /** Given only when the selected order could not be read. */
+  onRetry?: () => unknown;
   /** Shown when the selected order has nothing in it. */
   empty: { icon: 'audio' | 'videos' | 'stages'; title: string };
   /** Artwork shape in the list: 16:9 posters, square logos, or none. */
@@ -212,6 +216,8 @@ export function ChartDesk<S extends string>({
         </div>
       ) : query && !selected && isSearchingMore ? (
         <div data-listening-desk-searching className="py-6 text-center text-sm opacity-70">{t('explorePage.searching', { defaultValue: 'Searching...' })}</div>
+      ) : rows.length === 0 && !query && onRetry ? (
+        <LoadFailed onRetry={onRetry} />
       ) : (rows.length === 0 && !query) || !selected ? (
         <AppState icon={empty.icon} title={query ? t('explorePage.noResults', { defaultValue: 'No results found' }) : empty.title} size="compact" />
       ) : (

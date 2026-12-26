@@ -24,6 +24,7 @@ import type { DeHubUser } from '@/lib/api/dehub/types';
 import { fetchChessLadder, fetchRunBoard, type ArcadeBoardRow } from '@/lib/api/arcade-leaderboard';
 import { getArcadeGame } from '@/config/arcade-games';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Gold, silver, bronze, then nothing — the rank chip's colour. */
 const PODIUM = ['text-amber-300', 'text-zinc-300', 'text-amber-600'];
@@ -107,7 +108,7 @@ export function ArcadeLeaderboard({
   const game = getArcadeGame(slug);
   const board = game?.leaderboard;
 
-  const { data: rows = [], isLoading } = useQuery({
+  const { data: rows = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['arcade-board', slug, limit],
     queryFn: () => (board?.kind === 'ladder' ? fetchChessLadder(limit) : fetchRunBoard(slug, limit)),
     enabled: Boolean(board),
@@ -140,6 +141,8 @@ export function ArcadeLeaderboard({
             <div key={i} className="h-12 animate-pulse rounded-xl theme-skeleton" />
           ))}
         </div>
+      ) : isError && !rows.length ? (
+        <LoadFailed onRetry={refetch} />
       ) : rows.length === 0 ? (
         <p className="rounded-xl bg-zinc-900 px-4 py-6 text-center text-xs text-zinc-500">
           {t(board.emptyLineKey)}

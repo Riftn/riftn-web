@@ -11,10 +11,11 @@ import { useLaunchpadTrades } from '@/hooks/use-launchpad-trades';
 import { TradePanel } from '@/components/app/launchpad/TradePanel';
 import { BondingCurveProgress } from '@/components/app/launchpad/BondingCurveProgress';
 import { FeeBreakdown } from '@/components/app/launchpad/FeeBreakdown';
-import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { formatCount } from '@/lib/format-count';
 import { PersonName } from '@/components/app/person/PersonName';
 import { usePersonName } from '@/hooks/use-person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Curve type and status are database slugs; the panel wants the reader's language. */
 const CURVE_KEYS: Record<string, string> = {
@@ -41,7 +42,7 @@ export default function LaunchpadCoinPage() {
   const location = useLocation();
   const base = getLaunchpadBase(location.pathname);
   const { data: token, isLoading, isError, refetch } = useLaunchpadToken(mintId);
-  const { data: trades = [] } = useLaunchpadTrades(mintId);
+  const { data: trades = [], isLoading: tradesLoading, isError: tradesFailed, refetch: refetchTrades } = useLaunchpadTrades(mintId);
   const creatorName = usePersonName(token?.creator_address);
 
   const island = (
@@ -69,7 +70,7 @@ export default function LaunchpadCoinPage() {
             <PageSection as="div" className="h-64"><div className="theme-skeleton h-full animate-pulse rounded-lg" /></PageSection>
           </div>
         ) : isError ? (
-          <PageEmpty icon="search" title={t('launchpad.coinLoadFailed')} action={<KitButton onClick={() => refetch()}>{t('launchpad.retry')}</KitButton>} />
+          <PageSection><LoadFailed onRetry={refetch} size="section" icon="market" /></PageSection>
         ) : (
           <PageEmpty icon="search" title={t('launchpad.coinNotFound')} />
         )}
@@ -126,7 +127,8 @@ export default function LaunchpadCoinPage() {
 
             <PageSection title={t('launchpad.recentTrades')} flush>
               <div className="max-h-80 divide-y divide-white/10 overflow-y-auto">
-                {trades.length === 0 && <div className="px-4 pb-4 text-sm text-white/60">{t('launchpad.noTrades')}</div>}
+                {tradesFailed && !trades.length && <LoadFailed onRetry={refetchTrades} />}
+                {trades.length === 0 && !tradesLoading && !tradesFailed && <div className="px-4 pb-4 text-sm text-white/60">{t('launchpad.noTrades')}</div>}
                 {/* Named `trade`, not `t` — the row now translates its own side
                     label, and `t` here is the translator. */}
                 {trades.map(trade => (

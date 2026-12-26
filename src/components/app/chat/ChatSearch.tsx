@@ -15,6 +15,7 @@ import { searchLiveChat, type LiveChatMessage, type LiveChatSearchPerson } from 
 
 import { formatCount } from '@/lib/format-count';
 import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /*
  * Search inside one chat room, in one box.
  *
@@ -85,6 +86,7 @@ export type ChatSearchSource = (
 /** The room's matches for what is in the box, re-read as it changes. */
 export function useChatSearch(roomId: string | null, enabled: boolean, text: string, from: string | null, source: ChatSearchSource = searchLiveChat) {
   const [state, setState] = useState<SearchState>(EMPTY);
+  const [attempt, setAttempt] = useState(0);
   const run = useRef(0);
   const q = text.trim();
 
@@ -115,7 +117,7 @@ export function useChatSearch(roomId: string | null, enabled: boolean, text: str
       }
     }, q ? 260 : 0);
     return () => window.clearTimeout(timer);
-  }, [enabled, roomId, q, from, source]);
+  }, [enabled, roomId, q, from, source, attempt]);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -136,7 +138,7 @@ export function useChatSearch(roomId: string | null, enabled: boolean, text: str
     }
   }, [roomId, q, from, source]);
 
-  return { ...state, loadMore };
+  return { ...state, loadMore, retry: () => setAttempt((n) => n + 1) };
 }
 
 /** The typed words picked out wherever they appear in a line. */
@@ -383,7 +385,7 @@ export function ChatSearchPanel({ filters, text, person, search, signedIn, activ
           </div>
         ))
       ) : search.failed ? (
-        <AppState icon="search" title={_copy('chatSearch.failed', { defaultValue: 'Search could not load' })} description={_copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." })} kind="error" size="compact" className="h-full" />
+        <LoadFailed onRetry={search.retry} className="h-full" />
       ) : nothing ? (
         <AppState icon="search" title={_copy('publicChat.noResults', { defaultValue: 'No messages found' })} description={_copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." })} kind="search-empty" size="compact" className="h-full" />
       ) : (

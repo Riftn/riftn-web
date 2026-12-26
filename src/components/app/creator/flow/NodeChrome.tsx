@@ -328,7 +328,7 @@ export function PillMenu<T extends string>({ open, onClose, options, value, onSe
           )}
         >
           <span className="truncate">{o.label}</span>
-          {o.hint && <span className="shrink-0 text-[10px] text-zinc-500">{o.hint}</span>}
+          {o.hint && <span className="shrink-0 text-[11px] text-zinc-500">{o.hint}</span>}
         </button>
       ))}
     </div>

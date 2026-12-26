@@ -31,9 +31,14 @@ import { Input } from '@/components/ui/input';
 import { AppState } from '@/components/app/AppState';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface CommunityMembersProps {
   members: CommunityMember[];
+  loading?: boolean;
+  /** Set when the members could not load. */
+  onRetry?: () => unknown;
   community: Community;
   membership: CommunityMember | null | undefined;
   onManage: () => void;
@@ -107,7 +112,7 @@ function MemberRow({ member, anonymous, showPresence, onIndex }: { member: Commu
   );
 }
 
-export function CommunityMembers({ members, community, membership, onManage, showPresence = false }: CommunityMembersProps) {
+export function CommunityMembers({ members, loading, onRetry, community, membership, onManage, showPresence = false }: CommunityMembersProps) {
   const { t } = useTranslation();
   const abilities = useCommunityAbilities(community, membership);
   const [query, setQuery] = useSurfaceDraft("components/app/communities/CommunityMembers.tsx:query", '', draftIdentity(community));
@@ -179,7 +184,9 @@ export function CommunityMembers({ members, community, membership, onManage, sho
         ))}
       </div>
 
-      {filtered.length === 0 && !searching && (
+      {loading && <PageRowsLoading rows={6} round noTail />}
+      {onRetry && <LoadFailed onRetry={onRetry} />}
+      {filtered.length === 0 && !searching && !loading && !onRetry && (
         <AppState
           icon={query ? 'search' : 'subscriptions'}
           title={community.is_private && members.length === 0

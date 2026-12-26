@@ -28,6 +28,7 @@ import MessageSquare from '@/components/ui/cut-icons/messages';
 import { useAuth } from '@/contexts/AuthContext';
 import { openDmDock } from '@/hooks/use-dm-dock';
 import { useSellerTakesMessages } from '@/hooks/use-seller-messages';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Category slugs in the order a store page lists them. */
 const CATEGORY_ORDER = ['merch', 'art', 'digital', 'service', 'other'] as const;
@@ -52,7 +53,7 @@ export default function StoreDetailPage() {
     isFetching: storeFetching,
     refetch: refetchStore,
   } = useStoreById(storeId);
-  const { data: listings = [], isLoading: listingsLoading } = useStoreListings(storeId);
+  const { data: listings = [], isLoading: listingsLoading, isError: listingsFailed, refetch: refetchListings } = useStoreListings(storeId);
   const [selectedListing, setSelectedListing] = useState<any>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [failedBanner, setFailedBanner] = useState<string | null>(null);
@@ -101,7 +102,7 @@ export default function StoreDetailPage() {
         <AppState
           kind="error"
           icon="stores"
-          title={t('common.somethingWentWrong')}
+          title={t('common.failedToLoad')}
           primaryAction={{ label: t('common.retry'), onClick: () => void refetchStore(), loading: storeFetching }}
           secondaryAction={{ label: t('common.goBack'), onClick: () => navigate(-1) }}
         />
@@ -179,6 +180,8 @@ export default function StoreDetailPage() {
               </div>
             ))}
           </div>
+        ) : listingsFailed && !listings.length ? (
+          <LoadFailed onRetry={refetchListings} size="section" />
         ) : listings.length === 0 ? (
           <p className="text-center py-12 text-zinc-400 text-sm">{t('stores.noListingsYet')}</p>
         ) : categoryGroups.length > 1 ? (

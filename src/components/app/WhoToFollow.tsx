@@ -16,6 +16,7 @@ import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
 import { openFollowAllOffer } from '@/lib/follow-all-streak';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const BATCH_SIZE = 10;
 const MAX_PAGES = 10;
@@ -170,20 +171,16 @@ export function WhoToFollow() {
     );
   }
 
+  if (filteredSuggestions.length === 0 && error) {
+    return <LoadFailed onRetry={refetch} busy={isFetching} size="section" />;
+  }
+
   if (filteredSuggestions.length === 0) {
     return (
       <AppState
         icon="subscriptions"
-        title={error ? _copy("copy.30321743d913", { defaultValue: "Suggestions could not load" }) : _copy("copy.52f341e961cd", { defaultValue: "No suggestions yet" })}
-        description={error ? _copy("copy.b5e8c269e811", { defaultValue: "Try loading account suggestions again." }) : undefined}
-        kind={error ? 'error' : 'empty'}
+        title={_copy("copy.52f341e961cd", { defaultValue: "No suggestions yet" })}
         size="section"
-        primaryAction={error ? {
-          label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }),
-          onClick: () => refetch(),
-          disabled: isFetching,
-          loading: isFetching,
-        } : undefined}
       />
     );
   }

@@ -27,6 +27,7 @@ import { runOnPosts, selectRange, togglePost, visibilityChange } from '@/lib/pos
 import { loadArrangeRows, type ArrangeRow } from './ProfileArrangeSheet';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './profile-arrange.css';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Far more than the arrange sheet: clearing out an old channel is the point here. */
 const SELECT_LIMIT = 2000;
@@ -50,6 +51,7 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
   const queryClient = useQueryClient();
   const [rows, setRows] = useState<ArrangeRow[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
   const [asking, setAsking] = useState(false);
   const [working, setWorking] = useState<{ on: 'hide' | 'show' | 'delete'; done: number; total: number } | null>(null);
@@ -67,7 +69,7 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
       .then((loaded) => { if (!abort.signal.aborted) { setRows(loaded); setState('ready'); } })
       .catch(() => { if (!abort.signal.aborted) setState('failed'); });
     return () => abort.abort();
-  }, [open, address, preview]);
+  }, [open, address, preview, attempt]);
 
   const order = useMemo(() => rows.map((row) => row.tokenId), [rows]);
   const chosen = selected.size;
@@ -171,7 +173,7 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
       </div>
       <div data-vaul-no-drag className="pa-scroll">
         {state === 'loading' && rows.length === 0 && <PageRowsLoading rows={5} label={t('common.loading', 'Loading...')} className="py-3" />}
-        {state === 'failed' && <p className="pa-note">{t('profile.arrange.loadFailed', 'Could not load your posts. Close this and try again.')}</p>}
+        {state === 'failed' && <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />}
         {state === 'ready' && rows.length === 0 && <p className="pa-note">{t('profile.select.empty', 'You have no posts yet.')}</p>}
         {rows.length > 0 && (
           <ul className="pa-grid pa-grid--select">

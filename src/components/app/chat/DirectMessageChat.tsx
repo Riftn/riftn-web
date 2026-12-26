@@ -1888,7 +1888,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                   <ReactionGlyph messageId={message._id} emoji={emoji} addresses={addresses} me={currentUserAddress} className="h-4 m-0" />
                   {mine ? (
                     <><RollingCount value={addresses.length} className="text-[10px] group-hover/reaction:hidden" /><X className="hidden w-3 h-3 group-hover/reaction:block" /></>
-                  ) : <RollingCount value={addresses.length} className="text-[10px]" />}
+                  ) : <RollingCount value={addresses.length} className="text-[11px]" />}
                 </button>
               );
             })}

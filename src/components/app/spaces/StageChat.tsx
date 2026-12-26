@@ -52,6 +52,8 @@ export function StageChat({
     messages,
     isLoading,
     unavailable,
+    failed,
+    refetch,
     isHost,
     sendMessage,
     editMessage,
@@ -101,6 +103,7 @@ export function StageChat({
       }
       placeholder={ended ? t('stages.chatPlaceholderEnded') : t('stages.chatPlaceholderLive')}
       signInLabel={ended ? t('stages.chatSignInComment') : t('stages.chatSignInChat')}
+      onRetry={failed ? refetch : undefined}
       error={
         unavailable
           ? t('stages.chatUnavailable')

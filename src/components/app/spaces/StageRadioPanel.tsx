@@ -69,6 +69,7 @@ import {
   type RadioGenreId,
 } from '@/lib/api/radio-browser';
 import type { StageRadioStation } from '@/lib/stage-radio';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const MUSIC_BUCKET = 'soundboard-sounds';
 const MAX_MUSIC_CLIPS = 12;
@@ -199,14 +200,14 @@ export function StageRadioPanel() {
   const musicFolder = walletAddress ? `${walletAddress.toLowerCase()}/music` : null;
 
   // Keys match RadioSection's exactly so the two surfaces share one cache.
-  const { data: genreStations, isLoading: loadingGenre } = useQuery({
+  const { data: genreStations, isLoading: loadingGenre, isError: genreFailed, refetch: refetchGenre } = useQuery({
     queryKey: ['radio-stations', genre],
     queryFn: () => getStationsByGenre(genre, 50),
     staleTime: 5 * 60 * 1000,
     enabled: browseOpen && tab === 'stations' && !isSearching,
   });
 
-  const { data: searchResults, isLoading: loadingSearch } = useQuery({
+  const { data: searchResults, isLoading: loadingSearch, isError: searchFailed, refetch: refetchSearch } = useQuery({
     queryKey: ['radio-search', debouncedQuery],
     queryFn: () =>
       searchStationsAdvanced({
@@ -485,7 +486,7 @@ export function StageRadioPanel() {
                       ? _copy("copy.1320a0e8db37", { defaultValue: "“{{value1}}” in {{value2}}", value1: parsed.name, value2: parsed.countryName })
                       : _copy("copy.9e3f664ecc42", { defaultValue: "All stations in {{value1}}", value1: parsed.countryName })
                     : parsed.name ? `“${parsed.name}”` : t('stages.allStations')}
-                  {!isLoadingStations && _copy("copy.7cb1d7585a38", { defaultValue: " · {{value1}} found", value1: stations.length })}
+                  {!isLoadingStations && stations.length > 0 && _copy("copy.7cb1d7585a38", { defaultValue: " · {{value1}} found", value1: stations.length })}
                 </p>
               )}
             </>
@@ -535,7 +536,9 @@ export function StageRadioPanel() {
                 </div>
               ))}
 
-            {!isLoadingList && list.length === 0 && (
+            {!isLoadingList && list.length === 0 && (tab === 'stations' && (isSearching ? searchFailed : genreFailed) ? (
+              <LoadFailed onRetry={isSearching ? refetchSearch : refetchGenre} />
+            ) : (
               <p className="py-3 text-xs leading-relaxed text-white/60">
                 {tab === 'music'
                   ? t('stages.noClipsYet')
@@ -543,7 +546,7 @@ export function StageRadioPanel() {
                     ? t('stages.noStationsMatch')
                     : t('stages.noStationsAvailable')}
               </p>
-            )}
+            ))}
 
             {!isLoadingList &&
               list.map((source) => {

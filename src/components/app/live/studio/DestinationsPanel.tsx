@@ -33,6 +33,8 @@ import {
   type DestinationState,
   type StreamDestination,
 } from '@/lib/api/dehub/live-destinations';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 const QUERY_KEY = ['live-destinations'];
 
@@ -57,11 +59,11 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
   const queryClient = useQueryClient();
   const [adding, setAdding] = useState(false);
 
-  const { data: rows = [], isLoading, isError } = useQuery({
+  const { data: rows = [], isLoading, isError, refetch } = useQuery({
     queryKey: QUERY_KEY,
     queryFn: listDestinations,
     enabled: !!address,
-    refetchInterval: 5_000,
+    refetchInterval: pollLoaded(5_000),
   });
 
   const replaceRow = (row: StreamDestination) =>
@@ -107,7 +109,7 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
       {isLoading ? (
         <PageRowsLoading rows={2} label={t('common.loading')} />
       ) : isError ? (
-        <p role="alert" className="text-sm text-red-400">{t('common.failedToLoad')}</p>
+        <LoadFailed onRetry={refetch} />
       ) : rows.length === 0 ? (
         !adding && <p className="text-sm text-zinc-500">{t('liveStudio.destinations.empty')}</p>
       ) : (

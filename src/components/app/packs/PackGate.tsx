@@ -144,7 +144,7 @@ export function PackTargetField({ target, kind }: { target: PackTarget; kind: Pa
         />
       )}
       {!target.creating && target.selected && target.room === 0 && (
-        <p className="text-[10px] text-amber-400 leading-snug">{t('creatorPacks.errors.itemLimit')}</p>
+        <p className="text-[11px] text-amber-400 leading-snug">{t('creatorPacks.errors.itemLimit')}</p>
       )}
     </div>
   );

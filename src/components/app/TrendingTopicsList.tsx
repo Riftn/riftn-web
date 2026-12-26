@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { setFilterValue } from '@/hooks/use-persisted-feed-filter';
 import { cn } from '@/lib/utils';
 import { useTrendingCategories, useAllTrendingCategories, type TopicPeriod, type CategoryCount } from '@/hooks/use-trending-categories';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const TOPIC_PERIODS: { value: TopicPeriod; label: string }[] = [
   { value: '1d', label: '1D' },
@@ -50,10 +51,10 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
   const dirRef = useRef(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const { data: limitedCategories = [], isPending: limitedPending } = useTrendingCategories(topicPeriod);
+  const { data: limitedCategories = [], isPending: limitedPending, isLoadingError: limitedFailed, refetch: refetchLimited } = useTrendingCategories(topicPeriod);
   
   // Fetch ALL categories for the "all" period (unlimited)
-  const { data: allCategories = [], isPending: allPending } = useAllTrendingCategories();
+  const { data: allCategories = [], isPending: allPending, isLoadingError: allFailed, refetch: refetchAll } = useAllTrendingCategories();
 
   // Use unlimited data for "all" period, limited for others
   const categories: CategoryCount[] = topicPeriod === 'all' ? allCategories : limitedCategories;
@@ -186,6 +187,8 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
                 <div key={i} className="h-9 rounded-xl bg-zinc-800/30" />
               ))}
             </div>
+          ) : (topicPeriod === 'all' ? allFailed : limitedFailed) ? (
+            <LoadFailed onRetry={topicPeriod === 'all' ? refetchAll : refetchLimited} />
           ) : (
             <div className="flex flex-col items-center justify-center py-6 text-center">
               <div className="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center mb-2.5">

@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Share2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { AppState } from '@/components/app/AppState';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 import { ShowAction, ShowPage } from '@/components/app/page-kit/Showroom';
@@ -15,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getAppliedJobs, getCompany } from '@/lib/api/dehub/careers';
 import { jobFacts, jobPictureUrl } from '@/lib/careers';
 import { findJob, jobCardUrl, jobPath } from '@/lib/careers-links';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export default function JobPage() {
   const { t } = useTranslation();
@@ -81,7 +81,7 @@ export default function JobPage() {
           </div>
         )}
         {error && !company && !missing && (
-          <AppState kind="error" icon="careers" title={t('common.somethingWentWrong')} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
+          <LoadFailed icon="careers" size="section" onRetry={refetch} busy={isFetching} />
         )}
         {missing && (
           <PageEmpty

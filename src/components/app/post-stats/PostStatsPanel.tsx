@@ -534,7 +534,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
 
       {show('audience') && blocks ? (
         <StatsSection title={t('postStats.bestTime', 'When your people watch')} aside={t('postStats.last30', 'last 30 days')}>
-          <div className="grid grid-cols-[28px_repeat(8,minmax(0,1fr))] gap-[3px] text-[9px] text-white/50 items-center">
+          <div className="grid grid-cols-[28px_repeat(8,minmax(0,1fr))] gap-[3px] text-[10px] text-white/50 items-center">
             <span />
             {['00', '03', '06', '09', '12', '15', '18', '21'].map((h) => <span key={h} className="text-center">{h}</span>)}
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (

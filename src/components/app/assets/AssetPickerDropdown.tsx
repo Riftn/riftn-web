@@ -126,7 +126,7 @@ export function AssetPickerDropdown({
                 {change != null && (
                   <p
                     className={cn(
-                      'flex items-center justify-end gap-0.5 text-[10px]',
+                      'flex items-center justify-end gap-0.5 text-[11px]',
                       positive ? 'text-emerald-400' : 'text-red-400',
                     )}
                   >

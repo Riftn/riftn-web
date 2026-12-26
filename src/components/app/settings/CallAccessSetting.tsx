@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { ChoiceDot } from './ChoiceDot';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS } from './SettingsRow';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** "Who can call me": the value on the row, and the sheet that changes it. */
 export function CallAccessSetting() {
@@ -121,12 +122,7 @@ function CallList({ people, loading, failed, retry }: { people: CallListPerson[]
       {waiting ? (
         <PageRowsLoading rows={3} round picture="size-9" className="py-2" />
       ) : broken ? (
-        <div className="flex flex-col items-center gap-2 py-6 text-sm text-zinc-400">
-          {t('common.failedToLoad', "Couldn't load")}
-          <Button type="button" variant="outline" size="sm" className={SETTINGS_CONTROL_CLASS} onClick={() => { if (searching) void matches.refetch(); else retry(); }}>
-            {t('common.retry', 'Retry')}
-          </Button>
-        </div>
+        <LoadFailed onRetry={() => { if (searching) void matches.refetch(); else retry(); }} />
       ) : rows.length === 0 ? (
         <p role="status" className="py-6 text-center text-sm text-zinc-400">
           {searching ? t('settings.freeDmNoMatches', 'No matching users.') : t('callList.empty', 'Nobody can call you yet. Search for someone to add.')}

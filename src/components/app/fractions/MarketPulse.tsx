@@ -83,7 +83,7 @@ export function MarketPulse() {
             <span className="mt-1 flex items-baseline gap-2">
               <span className="text-lg font-semibold text-white tabular-nums">{formatCount(s.value)}</span>
               {s.change?.kind === 'new' ? (
-                <span className="text-[10px] font-medium text-white/50">{t('fractions.pulse.new')}</span>
+                <span className="text-[11px] font-medium text-white/50">{t('fractions.pulse.new')}</span>
               ) : s.change && s.change.kind !== 'same' ? (
                 <span className={cn('flex items-center text-[11px] font-medium tabular-nums', s.change.kind === 'up' ? 'text-emerald-400' : 'text-red-400')}>
                   {s.change.kind === 'up' ? <ArrowUpRight className="h-3 w-3" aria-hidden /> : <ArrowDownRight className="h-3 w-3" aria-hidden />}

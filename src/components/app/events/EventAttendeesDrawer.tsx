@@ -22,6 +22,7 @@ import { getAccountSummaries } from '@/lib/api/dehub/users';
 import { NameBadge } from '@/components/app/NameBadge';
 import { profilePath } from '@/lib/profile-path';
 import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface Attendee {
   id: string;
@@ -47,6 +48,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
   const { t } = useTranslation();
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(0);
   const navigate = useNavigate();
@@ -73,6 +75,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
 
   const loadPage = useCallback(async (pageNum: number) => {
     setLoading(true);
+    setFailed(false);
     try {
       const { data, error } = await supabase
         .from('community_event_rsvps')
@@ -94,6 +97,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
         : prev.map(item => withProfiles.find(profile => profile.id === item.id) || item));
     } catch (err) {
       console.error('[EventAttendees] Load error:', err);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -125,7 +129,8 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
         </DrawerHeader>
 
         <div className="px-4 pb-6 overflow-y-auto max-h-[60vh] space-y-1">
-          {attendees.length === 0 && !loading && (
+          {attendees.length === 0 && !loading && failed && <LoadFailed onRetry={() => loadPage(0)} size="drawer" />}
+          {attendees.length === 0 && !loading && !failed && (
             <p className="text-center text-zinc-500 text-sm py-8">{t('events.noOneYet')}</p>
           )}
 
@@ -152,7 +157,7 @@ export function EventAttendeesDrawer({ eventId, type, open, onOpenChange }: Even
                     <p className="text-xs text-zinc-500">@{handle}</p>
                   )}
                 </div>
-                <span className="text-[10px] text-zinc-600 shrink-0">{formatTimeAgo(a.created_at)}</span>
+                <span className="text-[11px] text-zinc-400 shrink-0">{formatTimeAgo(a.created_at)}</span>
               </button>
             );
           })}

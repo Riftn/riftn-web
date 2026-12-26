@@ -455,12 +455,12 @@ setModelSearch('');
                             <div className="flex items-center gap-1.5">
                               <p className="font-medium text-white text-xs">{option.name}</p>
                               {option.hasAudio && (
-                                <span className="flex items-center gap-0.5 px-1 py-0.5 bg-zinc-700/60 text-zinc-300 text-[9px] rounded">
+                                <span className="flex items-center gap-0.5 px-1 py-0.5 bg-zinc-700/60 text-zinc-300 text-[11px] rounded">
                                   <Volume2 className="w-2 h-2" />
                                 </span>
                               )}
                             </div>
-                            <p className="text-[10px] text-zinc-500">{option.description}</p>
+                            <p className="text-[11px] text-zinc-500">{option.description}</p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
@@ -470,7 +470,7 @@ setModelSearch('');
                               : `$${optionCostUsd.toFixed(2)}`
                             }
                           </p>
-                          {optionModel.provider !== 'venice' && <p className="text-[10px] text-zinc-500">{formatDhb(optionCostDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} /></p>}
+                          {optionModel.provider !== 'venice' && <p className="text-[11px] text-zinc-500">{formatDhb(optionCostDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} /></p>}
                         </div>
                       </button>
                     );
@@ -518,7 +518,7 @@ setModelSearch('');
                       step={1}
                       className="py-1"
                     />
-                    <div className="flex justify-between text-[10px] text-zinc-500">
+                    <div className="flex justify-between text-[11px] text-zinc-500">
                       <span>{model.minDuration}s</span>
                       <span>{model.maxDuration}s</span>
                     </div>
@@ -549,7 +549,7 @@ setModelSearch('');
                         }`}
                       >
                         {res}
-                        {res === '480p' && <span className="ml-0.5 text-[9px] opacity-60">{_copy("copy.115dc3606fbf", { defaultValue: "fast" })}</span>}
+                        {res === '480p' && <span className="ml-0.5 text-[11px] opacity-60">{_copy("copy.115dc3606fbf", { defaultValue: "fast" })}</span>}
                       </button>
                     ))}
                   </div>
@@ -603,7 +603,7 @@ setModelSearch('');
                       <div>
                         <p className="text-sm text-zinc-300 font-medium">
                           {_copy("copy.1f218e788605", { defaultValue: "Reference images" })}</p>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">
+                        <p className="text-[11px] text-zinc-500 mt-0.5">
                           {/* The @Image tokens are what the model reads in the prompt, so they stay untranslated. */}
                           {(() => {
                             const [before, after] = _copy("copy.1bb9b6960e55", { defaultValue: "Use {{value1}} in prompt", value1: '\u0001' }).split('\u0001');
@@ -655,7 +655,7 @@ setModelSearch('');
                       <div>
                         <p className="text-sm text-zinc-300 font-medium">
                           {_copy("copy.30fd40fd22fd", { defaultValue: "End frame" })}</p>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.2cc3e03f4453", { defaultValue: "The video ends on this picture" })}</p>
+                        <p className="text-[11px] text-zinc-500 mt-0.5">{_copy("copy.2cc3e03f4453", { defaultValue: "The video ends on this picture" })}</p>
                       </div>
                       {!endFrameFile && (
                         <button
@@ -694,7 +694,7 @@ setModelSearch('');
                       <div>
                         <p className="text-sm text-zinc-300 font-medium">
                           {_copy("copy.44d3ad658904", { defaultValue: "Audio input" })}</p>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.5152ac7a5f5b", { defaultValue: "For lip sync or moving to music, up to 3" })}</p>
+                        <p className="text-[11px] text-zinc-500 mt-0.5">{_copy("copy.5152ac7a5f5b", { defaultValue: "For lip sync or moving to music, up to 3" })}</p>
                       </div>
                       {audioFiles.length < 3 && (
                         <button
@@ -736,7 +736,7 @@ setModelSearch('');
                       <div>
                         <p className="text-sm text-zinc-300 font-medium">
                           {_copy("copy.4116f98065fd", { defaultValue: "Video input" })}</p>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.d38bd93df9c5", { defaultValue: "Restyle a video you have, up to 3" })}</p>
+                        <p className="text-[11px] text-zinc-500 mt-0.5">{_copy("copy.d38bd93df9c5", { defaultValue: "Restyle a video you have, up to 3" })}</p>
                       </div>
                       {videoFiles.length < 3 && (
                         <button
@@ -779,7 +779,7 @@ setModelSearch('');
                         <p className="text-sm text-zinc-300 font-medium">
                           {_copy("copy.0802bcab258d", { defaultValue: "Seed " })}<span className="text-zinc-600 text-xs font-normal">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span>
                         </p>
-                        <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.fefa3c8ec824", { defaultValue: "Same seed and prompt, same result" })}</p>
+                        <p className="text-[11px] text-zinc-500 mt-0.5">{_copy("copy.fefa3c8ec824", { defaultValue: "Same seed and prompt, same result" })}</p>
                       </div>
                       <input
                         type="number"
@@ -840,7 +840,7 @@ setModelSearch('');
                 <span className="grid min-w-0 text-left leading-none">
                   <span className="font-exo text-[14px] font-black tracking-tight">{_copy("copy.49e49bb4401e", { defaultValue: "Generate" })}</span>
                   {costDhb > 0 && (
-                    <span className="mt-1 truncate text-[10px] font-semibold tabular-nums opacity-80">
+                    <span className="mt-1 truncate text-[11px] font-semibold tabular-nums opacity-80">
                       {_copy("creator.generateCost", { defaultValue: "{{tokens}} tokens · ≈ ${{usd}}", tokens: costDhb.toLocaleString(), usd: costUsd.toFixed(2) })}
                     </span>
                   )}

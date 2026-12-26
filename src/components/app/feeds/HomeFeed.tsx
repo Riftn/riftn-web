@@ -190,6 +190,7 @@ import {
 } from '@/lib/feed-presets';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 import { postVideoSet } from '@/features/post/lib/video-set';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // ============================================================================
 // TYPES & CONSTANTS
@@ -504,23 +505,23 @@ function RadioCarouselSection({ stations, loading }: { stations: RadioStation[];
 
 function EmptyState({ isFollowing, failed, onRetry }: { isFollowing: boolean; failed: boolean; onRetry: () => void }) {
   const { t } = useI18n();
-  let title = failed ? t('common.failedToLoad') : t('feed.emptyTitle');
-  let description: string | undefined = failed ? t('feed.loadFailed') : undefined;
+  if (failed) return <LoadFailed icon="home" size="page" onRetry={onRetry} />;
+
+  let title = t('feed.emptyTitle');
+  let description: string | undefined;
 
   // Custom message for Following feed
-  if (isFollowing && !failed) {
+  if (isFollowing) {
     title = t('feed.followingEmptyTitle');
     description = t('feed.followingEmptyDescription');
   }
 
   return (
     <AppState
-      icon={failed ? 'notifications' : 'home'}
+      icon="home"
       title={title}
       description={description}
-      kind={failed ? 'error' : 'empty'}
       size="page"
-      primaryAction={failed ? { label: t('common.tryAgain'), onClick: onRetry } : undefined}
     />
   );
 }

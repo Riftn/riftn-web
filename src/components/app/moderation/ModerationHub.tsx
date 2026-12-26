@@ -37,6 +37,7 @@ import {
   type ModerationPerson,
 } from '@/lib/moderation';
 import type { ImagePost, TextPost, VideoItem } from '@/types/feed.types';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export type ModerationTab = 'appeals' | 'posts' | 'chat' | 'banned';
 
@@ -146,7 +147,7 @@ function ListState({ loading, error, onRetry }: { loading: boolean; error: boole
     );
   }
   if (error) {
-    return <PageEmpty title={tx('loadFailed')} action={<KitButton variant="quiet" onClick={onRetry}>{tx('retry')}</KitButton>} />;
+    return <LoadFailed size="section" onRetry={onRetry} />;
   }
   return null;
 }

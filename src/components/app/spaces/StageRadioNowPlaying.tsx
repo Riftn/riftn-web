@@ -63,7 +63,7 @@ export function StageRadioNowPlaying({ spaceId, className }: StageRadioNowPlayin
         <p className="text-xs text-white/55">{isTrack ? t('stages.nowPlaying') : t('stages.onTheRadio')}</p>
         <p className="text-xs font-medium text-white truncate">{station.name}</p>
         {(tags || station.country) && (
-          <p className="text-[10px] text-white/40 truncate">
+          <p className="text-[11px] text-white/55 truncate">
             {flag} {tags || station.country}
           </p>
         )}

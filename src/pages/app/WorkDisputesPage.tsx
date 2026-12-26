@@ -14,6 +14,7 @@ import type { WorkCurrency, WorkJob } from '@/features/work/types';
 import { bountyPath } from '@/features/work/seo';
 import { WorkUser } from '@/features/work/components/WorkUser';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type DisputeRow = {
   id: string;
@@ -28,7 +29,7 @@ type DisputeRow = {
 export default function WorkDisputesPage() {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
-  const { data: disputes = [], isLoading } = useAdminDisputes();
+  const { data: disputes = [], isLoading, isError, refetch } = useAdminDisputes();
   const resolve = useAdminResolveDispute();
   const [draft, setDraft] = useDraftState<Record<string, { worker: number; poster: number; notes: string; workerAddr: string; pay: boolean }>>(`form:src/pages/app/WorkDisputesPage.tsx:draft:${'disputes'}`, {});
 
@@ -65,6 +66,8 @@ export default function WorkDisputesPage() {
 
       {isLoading ? (
         <PageRowsLoading rows={4} bare label={t('work.loading')} />
+      ) : isError && !disputes.length ? (
+        <LoadFailed onRetry={refetch} />
       ) : disputes.length === 0 ? (
         <div className="text-white/60 text-sm">{t('work.noDisputes')}</div>
       ) : (disputes as DisputeRow[]).map(d => {

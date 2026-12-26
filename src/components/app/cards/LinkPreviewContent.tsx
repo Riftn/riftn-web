@@ -50,7 +50,7 @@ export function LinkPreviewContent({ preview, chat = false, composer = false }: 
         />}
       </div>}
       <div className="min-w-0 flex-1">
-        <div className={`flex items-center gap-1.5 ${hasTitle ? `text-white/50 mb-1 ${chat ? 'text-[10px]' : 'text-xs'}` : 'text-sm font-medium text-white'}`}>
+        <div className={`flex items-center gap-1.5 ${hasTitle ? `text-white/50 mb-1 ${chat ? 'text-[11px]' : 'text-xs'}` : 'text-sm font-medium text-white'}`}>
           <ExternalLink className="w-3 h-3 shrink-0" />
           <span className="truncate">{showImage ? preview.siteName || domain : domain}</span>
         </div>

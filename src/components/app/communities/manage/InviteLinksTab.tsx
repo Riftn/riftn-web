@@ -47,6 +47,7 @@ import {
   type CommunityInviteLink,
 } from '@/hooks/use-community-admin';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface InviteLinksTabProps {
   community: Community;
@@ -231,7 +232,7 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
   const abilities = useCommunityAbilities(community, membership);
   const canInvite = abilities.can('invite_users');
 
-  const { data: invites = [], isLoading } = useCommunityInvites(community.id, canInvite);
+  const { data: invites = [], isLoading, isError, refetch } = useCommunityInvites(community.id, canInvite);
   const createMutation = useCreateInvite();
 
   const [name, setName] = useSurfaceDraft("components/app/communities/manage/InviteLinksTab.tsx:name", '', draftIdentity(community));
@@ -387,6 +388,8 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
 
         {isLoading ? (
           <PageRowsLoading rows={3} label={t('communities.manage.invites.loading', { defaultValue: 'Loading invite links…' })} className="px-3 py-3" />
+        ) : isError && !invites.length ? (
+          <LoadFailed onRetry={refetch} size="section" />
         ) : invites.length === 0 ? (
           <AppState
             icon="messages"

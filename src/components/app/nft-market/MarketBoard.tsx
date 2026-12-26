@@ -10,6 +10,8 @@ import { NftArt, formatPrice } from './NftCard';
 import { OrderSeller } from './OrderSeller';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { KitButton } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading, PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 const nameOf = (o: MarketOrder) => o.nftName || (o.isCollection ? o.collectionName : null) || '#' + o.tokenId;
@@ -53,7 +55,7 @@ function Analytics({ book }: { book: MarketBook }) {
             {[6, 41, 76].map(y => <path key={y} d={'M0 ' + y + 'h300'} stroke="currentColor" opacity=".12" />)}
             <polyline points={points} stroke="#438aff" strokeWidth="2" strokeLinejoin="round" fill="none" />
           </svg>
-        ) : <p className="pt-2 text-xs text-zinc-400">{book.sales.isLoading ? '…' : book.sales.isError ? t('market.noData', { defaultValue: 'Data unavailable' }) : t('market.noHistory', { defaultValue: 'Waiting for more sales' })}</p>}
+        ) : <p className="pt-2 text-xs text-zinc-400">{book.sales.isLoading ? <span aria-hidden="true" className="theme-skeleton mt-1 block h-3 w-32 rounded" /> : book.sales.isError ? t('market.noData', { defaultValue: 'Data unavailable' }) : t('market.noHistory', { defaultValue: 'Waiting for more sales' })}</p>}
       </section>
       <section data-page-bento className="rounded-2xl bg-zinc-900 p-4">
         <h3 className="mb-2 text-sm font-semibold">{t('market.depth', { defaultValue: 'Bid depth' })}</h3>
@@ -63,7 +65,7 @@ function Analytics({ book }: { book: MarketBook }) {
             <span className="relative pl-1"><TokenAmount amount={formatPrice(amount, top.currencyDecimals)} currency={top.currencySymbol} /></span>
             <span>{t('market.bidCount', { defaultValue: '{{n}} bids', n: count })}</span>
           </div>
-        )) : <p className="text-xs text-zinc-400">{book.bids.isLoading ? '…' : book.bids.isError ? t('market.noData', { defaultValue: 'Data unavailable' }) : t('market.noBids', { defaultValue: 'No open bids' })}</p>}
+        )) : <p className="text-xs text-zinc-400">{book.bids.isLoading ? <span aria-hidden="true" className="theme-skeleton block h-3 w-28 rounded" /> : book.bids.isError ? t('market.noData', { defaultValue: 'Data unavailable' }) : t('market.noBids', { defaultValue: 'No open bids' })}</p>}
       </section>
     </aside>
   );
@@ -142,7 +144,9 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
       <div className={pro ? 'flex min-w-0 flex-wrap items-start gap-3' : ''}>
         {pro && <div className="min-w-0 flex-[1_1_220px] sm:order-2"><Analytics book={book} /></div>}
         <div data-page-bento={table ? '' : undefined} className={(pro ? 'min-w-0 flex-[3_1_520px]' : 'min-w-0') + (table ? ' rounded-2xl px-3 py-1' : '')}>
-          {loading ? <p className="py-4 text-center">…</p> : book.query?.isError ? <button type="button" onClick={() => book.query?.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</button> : null}
+          {loading ? (
+            table ? <PageRowsLoading rows={5} picture="h-9 w-9" className="py-3" /> : <PageTilesLoading tile="aspect-[4/5] rounded-2xl" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4" />
+          ) : book.query?.isError && !visible.length ? <LoadFailed onRetry={book.query.refetch} /> : null}
           {!visible.length && (savedOnly || section !== 'items' || !!book.search || pro) && !loading && !book.query?.isError && <p className="py-4 text-center text-sm text-zinc-400">{t('market.noMatches', { defaultValue: 'No matching orders' })}</p>}
           {table && visible.length > 0 && <div className="flex gap-2 px-1 py-2 text-xs text-zinc-400">
             <span className="flex-1">{t('market.item', { defaultValue: 'Item' })}</span>
@@ -205,7 +209,7 @@ export function SweepReview({ cart, busy, close, buy }: { cart: MarketOrder[]; b
         {cart.map(o => <div className="flex justify-between gap-2 py-2 text-sm" key={o.orderHash}><span className="min-w-0 break-words">{nameOf(o)} ×{o.amount}{o.items && o.items.length > 1 && <small className="block">{o.items.map(i => '#' + i.tokenId + ' ×' + i.amount).join(', ')}</small>}</span><span>{amount(BigInt(o.price))}</span></div>)}
       </div>
       <p className="mb-4 text-sm">{CHAIN_LABEL[first.chainId]} · {t('market.max', { defaultValue: 'Maximum before gas' })} {amount(cart.reduce((a, o) => a + BigInt(o.price), 0n))}</p>
-      <KitButton disabled={busy} onClick={buy} className="w-full">{busy ? '…' : t('nftMarket.buyAll', { defaultValue: 'Buy all' })}</KitButton>
+      <KitButton disabled={busy} onClick={buy} className="w-full">{t('nftMarket.buyAll', { defaultValue: 'Buy all' })}</KitButton>
       </DialogContent>
     </Dialog>
   );

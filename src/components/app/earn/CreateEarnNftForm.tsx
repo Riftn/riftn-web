@@ -16,6 +16,7 @@ import { createEarnNft, MAX_EARN_COPIES, type EarnAction, type EarnNft } from '@
 import { renderTextArt, TEXT_ART_STYLE } from '@/lib/nft/text-art';
 import { EarnNftRow, earnHowLine } from './EarnNft';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const RESALE_CHOICES = [0, 250, 500, 1000];
@@ -152,7 +153,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
   }
 
   const targets = action === 'join_community' ? myGroups : myProducts;
-  const targetsLoading = action === 'join_community' ? groups.isLoading : listings.isLoading;
+  const source = action === 'join_community' ? groups : listings;
 
   return (
     <div data-nft-create data-earn-create data-step="form" className="mx-auto w-full max-w-[920px]">
@@ -227,8 +228,10 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
                 />
               ) : (
                 <div className="mt-2 flex max-h-[232px] flex-col overflow-y-auto" role="radiogroup">
-                  {targetsLoading ? (
+                  {source.isLoading ? (
                     <PageRowsLoading rows={3} className="py-2" />
+                  ) : source.isLoadingError ? (
+                    <LoadFailed onRetry={source.refetch} />
                   ) : targets.length ? targets.map((g) => {
                     const on = target?.id === g.id;
                     return (

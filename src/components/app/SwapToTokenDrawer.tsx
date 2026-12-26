@@ -395,7 +395,7 @@ export function SwapToTokenDrawer({
                 )}
                 <div className="text-left flex-1 min-w-0">
                   <span className="text-sm font-medium text-white">{tokenLabel(token.symbol)}</span>
-                  {isSelected && <span className="text-[10px] text-emerald-400 ml-2">{_copy("copy.57fd7a0cf33f", { defaultValue: "Selected" })}</span>}
+                  {isSelected && <span className="text-[11px] text-emerald-400 ml-2">{_copy("copy.57fd7a0cf33f", { defaultValue: "Selected" })}</span>}
                 </div>
                 <span className={`text-sm ${hasBalance ? 'text-white' : 'text-zinc-600'}`}>
                   {/* From the raw balance, not formattedBalance: the wallet renders a

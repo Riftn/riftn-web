@@ -90,7 +90,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                 <div className="flex flex-col items-center justify-center min-w-[72px]">
                   <span className="text-3xl font-bold text-foreground">{avgRating.toFixed(1)}</span>
                   <StarRating value={avgRating} readonly size="sm" />
-                  <span className="text-[10px] text-muted-foreground mt-0.5">{reviews.length}{_copy("copy.68338686d5cd", { defaultValue: " review" })}{reviews.length !== 1 ? 's' : ''}</span>
+                  <span className="text-[11px] text-muted-foreground mt-0.5">{reviews.length}{_copy("copy.68338686d5cd", { defaultValue: " review" })}{reviews.length !== 1 ? 's' : ''}</span>
                 </div>
                 {/* Distribution bars */}
                 <div className="flex-1 flex flex-col justify-center gap-1">
@@ -139,7 +139,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                   maxLength={500}
                 />
                 <div className="flex items-center justify-between">
-                  <CharCount length={comment.length} max={500} className="text-[10px] text-muted-foreground" />
+                  <CharCount length={comment.length} max={500} className="text-[11px] text-muted-foreground" />
                   <div className="flex gap-2">
                     <LiquidGlassBubble2
                       label={t('stores.cancel')}
@@ -178,7 +178,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                           <PersonName address={review.reviewer_address} />
                         </span>
                       </div>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-[11px] text-muted-foreground">
                         {formatDistanceToNow(new Date(review.created_at), { addSuffix: true })}
                       </span>
                     </div>

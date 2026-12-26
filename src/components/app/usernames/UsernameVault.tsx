@@ -51,6 +51,7 @@ import {
   useUsernameHoldings,
 } from '@/hooks/use-username-market';
 import type { UsernameHolding } from '@/lib/api/dehub/username-market';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface Props {
   /**
@@ -63,7 +64,7 @@ interface Props {
 export function UsernameVault({ onSell }: Props) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const { data: held, isLoading } = useUsernameHoldings();
+  const { data: held, isLoading, isError, refetch } = useUsernameHoldings();
   const [releasing, setReleasing] = useState<string | null>(null);
 
   if (!isAuthenticated) {
@@ -83,6 +84,8 @@ export function UsernameVault({ onSell }: Props) {
       </div>
     );
   }
+
+  if (isError && !held) return <LoadFailed onRetry={refetch} size="section" />;
 
   const names = held || [];
   const owned = names.filter(h => h.acquiredVia !== 'original').length;

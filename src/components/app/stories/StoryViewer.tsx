@@ -1067,7 +1067,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
               </SharedMomentCard>
             </>
           ) : item.activity ? (
-            <ActivityPage play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted || (own && !!item.activity.live)} covered={covered} onReady={setLoaded} onSoundRefused={refuseSound} />
+            <ActivityPage key={item.id} play={item.activity} cover={item.posterUrl} author={a} face={face} muted={muted || (own && !!item.activity.live)} covered={covered} onReady={setLoaded} onSoundRefused={refuseSound} />
           ) : media}
           {item.overlayUrl && <img data-sv-media src={item.overlayUrl} alt="" draggable={false} style={{ pointerEvents: 'none' }} />}
           {item.song && (

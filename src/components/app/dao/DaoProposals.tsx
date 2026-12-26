@@ -39,6 +39,7 @@ import { CHAIN_CONFIGS } from '@/lib/contracts/dhb-token';
 import { isWalletLockedError } from '@/lib/contracts/aa-utils';
 import { toastTxError } from '@/lib/tx-error-toast';
 import { PersonName } from '@/components/app/person/PersonName';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const money = { format: (value: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD' }).format(value) };
 const number = { format: (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 4 }).format(value) };
@@ -474,7 +475,7 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
   onProposeOpenChange: (open: boolean) => void;
 }) {
   const { t: _copy } = _useCopy();
-  const { proposals, myVotes, myEligibility, isLoading, isError } = useDaoProposals();
+  const { proposals, myVotes, myEligibility, isLoading, isError, refetch } = useDaoProposals();
   const placeholderCards = useRememberedCount('dao-proposals', isLoading || isError ? null : proposals.length, 2, 3);
   const [searchParams] = useSearchParams();
   const focusedId = searchParams.get('proposal');
@@ -491,7 +492,7 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
             <h2 className="text-lg font-semibold text-white">{_copy("copy.554f86eedd6d", { defaultValue: "DAO proposals" })}</h2>
             <p className="text-xs text-zinc-500">{_copy("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}</p>
           </div>
-          <span className="shrink-0 whitespace-nowrap text-xs text-zinc-500">{isLoading ? '\u00a0' : <>{proposals.length}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</>}</span>
+          <span className="shrink-0 whitespace-nowrap text-xs text-zinc-500">{isLoading || isError ? '\u00a0' : <>{proposals.length}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</>}</span>
         </div>
         {isLoading ? (
           placeholderCards === 0 ? (
@@ -502,7 +503,7 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
             </div>
           )
         ) : isError ? (
-          <p className="py-8 text-center text-sm text-rose-300">{_copy("copy.794c8cef5f67", { defaultValue: "Could not load DAO proposals." })}</p>
+          <LoadFailed onRetry={refetch} />
         ) : ordered.length === 0 ? (
           <div className="py-10 text-center">
             <ShoppingCart className="mx-auto h-6 w-6 text-zinc-600" />

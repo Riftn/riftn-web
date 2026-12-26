@@ -23,6 +23,7 @@ import { fetchChatMedia, type ChatMediaItem, type ChatMediaKind } from '@/lib/co
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { formatMessageTime } from '@/i18n/date-locale';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CHIP = 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors';
 
@@ -142,6 +143,8 @@ function ChatMediaGallery({ open, onOpenChange, communityId = null }: ChatMediaS
                 <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                   {Array.from({ length: 12 }, (_, i) => <div key={i} className="aspect-square animate-pulse rounded-lg bg-white/[0.06]" />)}
                 </div>
+              ) : memberships.isLoadingError || media.isLoadingError ? (
+                <LoadFailed onRetry={() => (memberships.isLoadingError ? memberships.refetch() : media.refetch())} size="drawer" />
               ) : !items.length ? (
                 <AppState
                   icon="images"

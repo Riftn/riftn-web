@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { personName } from '@/lib/person-name';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_HEADING_CLASS } from './SettingsRow';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface NotInterestedAccount {
   address: string;
@@ -40,7 +41,7 @@ export function NotInterestedAccountsSection() {
   const { isAuthenticated } = useAuth();
   const [busy, setBusy] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['not-interested-accounts'],
     queryFn: getNotInterestedAccounts,
     enabled: isAuthenticated,
@@ -76,7 +77,9 @@ export function NotInterestedAccountsSection() {
       <p className="mb-3 text-sm text-zinc-500">
         {t('hiddenAccounts.notInterestedHint', 'You see fewer posts from these people. They are never told.')}
       </p>
-      {isLoading ? null : items.length === 0 ? (
+      {isLoading ? null : isError && !data ? (
+        <LoadFailed onRetry={refetch} />
+      ) : items.length === 0 ? (
         <p className="py-2 text-sm text-zinc-500">{t('hiddenAccounts.notInterestedEmpty', 'Nobody here yet.')}</p>
       ) : (
         <div className="divide-y divide-white/10">

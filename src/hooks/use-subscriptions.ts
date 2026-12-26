@@ -81,6 +81,8 @@ export function useCreatorPlans(creatorAddress?: string, enabled: boolean = true
     plans: plansQuery.data || [],
     isLoading: plansQuery.isLoading,
     isError: plansQuery.isError,
+    /** Nothing to show yet, and the last try failed. */
+    failed: plansQuery.isLoadingError,
     error: plansQuery.error,
     refetch: plansQuery.refetch,
     hasPlans: (plansQuery.data?.length || 0) > 0,

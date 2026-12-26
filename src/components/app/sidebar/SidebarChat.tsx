@@ -623,7 +623,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                       </button>
                       <div data-chat-bubble className="min-w-0 flex-1">
                         {assistantView.replyToName && (
-                          <div className="flex items-center gap-1 text-[10px] text-zinc-500 mb-0.5">
+                          <div className="flex items-center gap-1 text-[11px] text-zinc-500 mb-0.5">
                             <CornerDownRight className="w-2.5 h-2.5" />
                             <span className="font-medium">{assistantView.replyToName}</span>
                           </div>
@@ -636,7 +636,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                           <span className="text-[11px] px-1 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
                             AI
                           </span>
-                          <span className="text-zinc-600 text-[10px]">{formatTimeAgo(assistantView.at)}</span>
+                          <span className="text-zinc-400 text-[11px]">{formatTimeAgo(assistantView.at)}</span>
                         </span>
                         <SidebarMessageBody content={assistantView.content} className="whitespace-pre-wrap" />
                         {line && (
@@ -703,7 +703,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                           setTimeout(() => (target as HTMLElement).classList.remove('bg-white/10'), 1500);
                         }
                       }}
-                      className="flex max-w-[calc(100%-2rem)] overflow-hidden items-center gap-1 text-[10px] text-zinc-500 ml-8 mb-0.5 hover:text-zinc-300 transition-colors cursor-pointer"
+                      className="flex max-w-[calc(100%-2rem)] overflow-hidden items-center gap-1 text-[11px] text-zinc-500 ml-8 mb-0.5 hover:text-zinc-300 transition-colors cursor-pointer"
                     >
                       <CornerDownRight className="w-2.5 h-2.5" />
                       <span className="font-medium">{msg.reply_to.sender_name}</span>
@@ -724,7 +724,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                           <button data-chat-name onClick={goToProfile} disabled={!handle} className={`text-xs font-semibold text-white truncate ${handle ? 'hover:underline cursor-pointer' : 'cursor-default'}`}>{name}</button>
                           <NameBadge address={msg.sender_address} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
                         </span>
-                        <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
+                        <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         {msg.client_key && (
                           <SendStatus
                             state={msg.send_state}
@@ -810,10 +810,10 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
         <div className="flex items-center gap-1.5 mx-3 mb-1 px-2 py-1 bg-zinc-800/70 rounded-lg">
           <Reply className="w-3 h-3 text-white flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-medium text-white">
+            <span className="text-[11px] font-medium text-white">
               {replyTo.sender_display_name || replyTo.sender_username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}
             </span>
-            <p className="text-[10px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
+            <p className="text-[11px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
           <button aria-label={_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })} onClick={() => setReplyTo(null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3 h-3" />

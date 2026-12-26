@@ -33,6 +33,7 @@ import medal9 from '@/assets/medal-9.png';
 import medal10 from '@/assets/medal-10.png';
 import { profilePath } from '@/lib/profile-path';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PERIODS = ['1D', '1W', '1M', '1Y', 'All'] as const;
 type PeriodLabel = typeof PERIODS[number];
@@ -64,7 +65,7 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
   const apiPeriod = PERIOD_MAP[period] || 'all';
   const isTimeDelta = apiPeriod !== 'all';
 
-  const { data, isError } = useQuery({
+  const { data, isError, refetch } = useQuery({
     queryKey: holdingsKey(apiPeriod),
     queryFn: () => getLeaderboard('holdings', apiPeriod),
     // The all-time board is live from the API (rebuilt once a minute); the
@@ -86,7 +87,7 @@ const PeriodList = memo(function PeriodList({ period, isActive }: { period: Peri
   // server actually answered with nothing.
   if (!data) {
     if (isError) {
-      return <AppState icon="trophy" title={t('leaderboard.failedToLoad')} size="compact" />;
+      return <LoadFailed onRetry={refetch} />;
     }
     return (
       <PageRowsLoading rows={3} round label={t('leaderboard.loadingBoard')} className="py-3" />

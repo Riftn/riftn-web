@@ -161,7 +161,7 @@ export default function PromptNode({ id, data, selected }: NodeProps<FlowNode>) 
           {mode === 'yaml' ? _copy("copy.9b6e8abe425e", { defaultValue: "YAML" }) : 'JSON'}
         </button>
         {mode === 'json' && errorPos !== null && (
-          <span className="text-[10px] text-white/60">{t('creatorFlow.invalidJsonAt', { pos: errorPos })}</span>
+          <span className="text-[11px] text-white/60">{t('creatorFlow.invalidJsonAt', { pos: errorPos })}</span>
         )}
         {mentionable.length > 0 && !readOnly && (
           <span className="ml-auto flex items-center gap-1 overflow-hidden">

@@ -30,6 +30,7 @@ import {
   type UsernameOffer,
 } from '@/lib/api/dehub/username-offers';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 /**
  * Write the server's answer into the list straight away, so the row flips
@@ -67,7 +68,7 @@ export function useMyUsernameOffers() {
     // The other side acts from another device: an owner accepting has to reach
     // the bidder's screen quickly, and a paid offer has to leave it.
     staleTime: 5 * 1000,
-    refetchInterval: 30 * 1000,
+    refetchInterval: pollLoaded(30 * 1000),
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
   });

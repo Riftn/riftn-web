@@ -15,6 +15,7 @@ import { formatCount } from '@/lib/format-count';
 import { buildImageUrl } from '@/lib/media-url';
 import { getRemixCounts, listRemixes, type RemixLink } from '@/lib/remix-links';
 import { usePersonHandle } from '@/hooks/use-person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 function ReactionRow({ link }: { link: RemixLink }) {
   const { t } = useTranslation();
@@ -109,6 +110,8 @@ export default function PostReactionsPage() {
         <PageSection flush>
           {reactions.isLoading ? (
             <PageRowsLoading rows={4} className="p-3" />
+          ) : reactions.isLoadingError ? (
+            <LoadFailed onRetry={reactions.refetch} size="section" />
           ) : rows.length === 0 ? (
             <PageEmpty icon={<MonitorPlay className="h-10 w-10" aria-hidden="true" />} title={t('reactions.empty', 'No reactions yet.')} />
           ) : (

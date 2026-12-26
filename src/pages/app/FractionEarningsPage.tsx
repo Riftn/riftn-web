@@ -29,6 +29,7 @@ import {
   type FractionEarningsRole,
 } from '@/lib/api/dehub/fraction-earnings';
 import { personName as nameOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Money keeps exact numbers: grouped, never shortened. */
 export function exactTokens(amount: string, locale: string): string {
@@ -183,11 +184,7 @@ export default function FractionEarningsPage() {
                   <PageSection><PageRowsLoading /></PageSection>
                 ) : !first ? (
                   <PageSection>
-                    <PageEmpty
-                      icon="fractions"
-                      title={t('fractionEarnings.loadFailed', { defaultValue: "Couldn't load your fraction earnings" })}
-                      action={<KitButton variant="quiet" onClick={() => void query.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
-                    />
+                    <LoadFailed onRetry={query.refetch} size="section" icon="fractions" />
                   </PageSection>
                 ) : (
                   <>

@@ -39,6 +39,7 @@ import {
   useUsernameMarketConfig,
 } from '@/hooks/use-username-market';
 import type { MyUsernameListing, UsernameSale } from '@/lib/api/dehub/username-market';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface Props {
   /** Which owned name to open on. Null means the handle being worn. */
@@ -50,7 +51,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const { data: config } = useUsernameMarketConfig();
-  const { data: mine, isLoading } = useMyUsernameMarket();
+  const { data: mine, isLoading, isError, refetch } = useMyUsernameMarket();
   const createListing = useCreateUsernameListing();
   const cancelListing = useCancelUsernameListing();
 
@@ -91,6 +92,8 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
   if (isLoading) {
     return <PageRowsLoading rows={4} />;
   }
+
+  if (isError && !mine) return <LoadFailed onRetry={refetch} size="section" />;
 
   if (!mine?.currentUsername) {
     return (

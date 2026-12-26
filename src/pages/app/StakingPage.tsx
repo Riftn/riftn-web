@@ -46,11 +46,11 @@ import { useTokenPrices } from '@/hooks/use-token-prices';
 import { formatCount } from '@/lib/format-count';
 import { AppTokenStaking } from '@/components/app/wallet/AppTokenStaking';
 import { FanBadgeEntry } from '@/components/app/fan-badge/FanBadgeEntry';
-import { Button } from '@/components/ui/button';
 import { confirmStake, recoverStake, readStakeEvidence, refreshConfirmedStake, stakeFromReplacement, type StakeAttempt } from '@/lib/stake-confirmation';
 import { createLogger } from '@/lib/logger';
 import { retiredStakeMessage } from '@/lib/stake-recovery-messages';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const stakeLog = createLogger('Staking');
 const pendingStakeKey = (wallet: string) => `dehub:pending-stake:${wallet.toLowerCase()}`;
 const recordStakeEvent = (message: string, attempt: StakeAttempt, outcome?: string) => {
@@ -139,10 +139,12 @@ export default function StakingPage() {
   if (config.isPending) return <PageBusy />;
   if (config.isError && !config.data) {
     return (
-      <PageBody>
-        <p role="alert">{t('staking.configError', 'Could not load staking.')}</p>
-        <Button variant="glass" onClick={() => void config.refetch()}>{t('common.retry', 'Retry')}</Button>
-      </PageBody>
+      <div className="min-h-screen max-w-5xl mx-auto">
+        <PageIsland icon="staking" title={t('staking.title')} />
+        <PageBody>
+          <PageSection><LoadFailed onRetry={config.refetch} size="section" /></PageSection>
+        </PageBody>
+      </div>
     );
   }
   if (!config.data?.staking) return <LegacyStakingPage withdrawalsOnly={config.data?.enabled === true} />;

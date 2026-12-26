@@ -27,7 +27,7 @@ describe('universal app state coverage', () => {
   it('keeps high-traffic empty and error surfaces on AppState', () => {
     for (const file of MIGRATED_SURFACES) {
       const source = readFileSync(resolve(__dirname, '../..', file), 'utf8');
-      expect(source, file).toContain('<AppState');
+      expect(source, file).toMatch(/<(AppState|LoadFailed)\b/);
     }
   });
 

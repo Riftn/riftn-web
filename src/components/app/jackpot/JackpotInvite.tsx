@@ -7,6 +7,8 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Check, Search } from 'lucide-react';
 import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { PersonAvatar } from '@/components/app/jackpot/JackpotParts';
 import { personName, personUsername } from '@/lib/person-name';
 import { useInviteToJackpot, useJackpotCopy, useJackpotFriends } from '@/lib/jackpot';
@@ -55,8 +57,8 @@ export function JackpotInvite({ onClose }: { onClose: () => void }) {
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tx('search')} className="h-10 min-w-0 flex-1 bg-transparent text-[16px] outline-none sm:text-[14px]" />
         </label>
       ) : null}
-      {friends.isLoading ? <p className="py-4 text-[13px] opacity-70">…</p> : null}
-      {friends.isError ? <p className="py-4 text-[13px] opacity-75">{tx('inviteFailed')}</p> : null}
+      {friends.isLoading ? <PageRowsLoading rows={4} round oneLine className="py-4" /> : null}
+      {friends.isLoadingError ? <LoadFailed onRetry={friends.refetch} /> : null}
       {friends.data && !friends.data.people.length ? <p className="py-4 text-[13px] opacity-75">{tx('inviteNone')}</p> : null}
       <div className="mt-2 max-h-[360px] divide-y divide-[var(--kit-hairline)] overflow-y-auto">
         {list.map((p) => {

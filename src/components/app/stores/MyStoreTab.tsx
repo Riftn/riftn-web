@@ -40,6 +40,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { AppState } from '@/components/app/AppState';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type StoreSubTab = 'listings' | 'orders' | 'purchases';
 
@@ -56,8 +57,8 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   const { isAuthenticated, openLoginModal } = useAuth();
   const { data: stores = [], isLoading: loadingStores, isError: storesFailed, isFetching: storesFetching, refetch: refetchStores } = useMyStores();
   const { data: listings = [] } = useMyListings();
-  const { data: sellerOrders = [] } = useMyOrders('seller');
-  const { data: buyerOrders = [] } = useMyOrders('buyer');
+  const { data: sellerOrders = [], isLoading: salesLoading, isError: salesFailed, refetch: refetchSales } = useMyOrders('seller');
+  const { data: buyerOrders = [], isLoading: purchasesLoading, isError: purchasesFailed, refetch: refetchPurchases } = useMyOrders('buyer');
   const updateListing = useUpdateListing();
   const updateOrderStatus = useUpdateOrderStatus();
   const { data: prices } = useTokenPrices();
@@ -259,7 +260,11 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
       )}
 
       {subTab === 'orders' && (
-        sellerOrders.length === 0 ? (
+        salesFailed && !sellerOrders.length ? (
+          <LoadFailed onRetry={refetchSales} />
+        ) : salesLoading ? (
+          <PageRowsLoading rows={3} />
+        ) : sellerOrders.length === 0 ? (
           <ShowEmpty small object="coin-bag" title={t('stores.noOrders')} />
         ) : (
           <PageSection flush>
@@ -271,7 +276,11 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
       )}
 
       {subTab === 'purchases' && (
-        buyerOrders.length === 0 ? (
+        purchasesFailed && !buyerOrders.length ? (
+          <LoadFailed onRetry={refetchPurchases} />
+        ) : purchasesLoading ? (
+          <PageRowsLoading rows={3} />
+        ) : buyerOrders.length === 0 ? (
           <ShowEmpty small object="card" title={t('stores.noPurchases')} />
         ) : (
           <PageSection flush>

@@ -105,7 +105,7 @@ export function StageCaptionsOverlay({ spaceId, className, speakers, scope = 'st
           >
             <span
               className={cn(
-                'mr-1.5 text-[10px] sm:text-xs font-medium',
+                'mr-1.5 text-[11px] sm:text-xs font-medium',
                 line.kind === 'ai' ? 'text-white/50 italic' : 'text-white/60',
               )}
             >
@@ -227,7 +227,7 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
           <DropdownMenuItem onSelect={() => dubbing.stop()}>
             <Volume2 className="w-4 h-4 mr-2 shrink-0 text-primary" />
             <span className="flex-1">{t('stages.stopDubbing')}</span>
-            <span className="ml-2 text-[10px] text-muted-foreground tabular-nums">
+            <span className="ml-2 text-[11px] text-muted-foreground tabular-nums">
               {t('stages.minutesShort', { count: dubbing.minutes })}
             </span>
           </DropdownMenuItem>
@@ -253,13 +253,13 @@ export function StageCaptionsButton({ isSpeaker, spaceId, wallet, className, set
             <Headphones className="w-4 h-4 mr-2 shrink-0" />
             <span className="flex-1">{t('stages.hearItIn', { language: active?.name ?? language })}</span>
             {dubQuote && (
-              <span className="ml-2 text-[10px] text-muted-foreground tabular-nums">
+              <span className="ml-2 text-[11px] text-muted-foreground tabular-nums">
                 {dubQuote.pricePerMinuteDhb}{_copy("copy.ad17a742ccdb", { defaultValue: "/min" })}</span>
             )}
           </DropdownMenuItem>
         )}
         {dubQuote && !dubQuote.clonedVoice && language && (
-          <DropdownMenuLabel className="text-[10px] font-normal text-muted-foreground pt-0">
+          <DropdownMenuLabel className="text-[11px] font-normal text-muted-foreground pt-0">
             {t('stages.stockVoiceNote')}
           </DropdownMenuLabel>
         )}

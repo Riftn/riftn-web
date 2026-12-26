@@ -54,6 +54,7 @@ import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection }
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { usePersonName } from '@/hooks/use-person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const KIND_LABEL: Record<PackKind, string> = {
   emoji: 'creatorPacks.kind.emoji',
@@ -68,7 +69,7 @@ export default function PackPage() {
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
   const invalidate = useInvalidatePacks();
 
-  const { data: pack, isLoading } = useQuery({
+  const { data: pack, isLoading, isError, refetch } = useQuery({
     queryKey: packKeys.slug(slug),
     queryFn: () => fetchPackBySlug(slug),
     enabled: !!slug,
@@ -93,12 +94,12 @@ export default function PackPage() {
         <SEOHead title={t('creatorPacks.notFound')} noindex />
         <PageIsland className="max-w-2xl mx-auto" back onBack={() => navigate('/packs')} title={t('creatorPacks.title')} />
         <PageBody measure className="mx-auto">
-          <PageEmpty
+          {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
             title={t('creatorPacks.notFound')}
             action={
               <Link to="/packs" data-kit-button="quiet">{t('creatorPacks.browse')}</Link>
             }
-          />
+          />}
         </PageBody>
       </div>
     );

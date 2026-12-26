@@ -24,6 +24,7 @@ import {
 import { quote } from '@/lib/market/useMarketBook';
 import { isDhbSymbol } from '@/lib/market/dhb-symbols';
 import type { MarketActivityEvent } from '@/hooks/use-market-activity';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export type ProBoard = 'trending' | 'volume' | 'gainers' | 'losers' | 'floor' | 'saved';
 export type ProPeriod = '1h' | '24h' | '7d' | '30d';
@@ -176,7 +177,7 @@ export function useRankings(board: ProBoard, period: ProPeriod, chain: ProChain,
     queryFn: () => discover<{ rows: Ranked[] }>({ mode, period: window, chain, rich: '1', ...(mode === 'search' ? { search } : {}) }),
     enabled: active && mode !== 'saved',
     staleTime: 60_000,
-    refetchInterval: active ? 90_000 : false,
+    refetchInterval: pollLoaded(active ? 90_000 : false),
     refetchOnWindowFocus: false,
     placeholderData: (prev) => prev,
   });
@@ -208,6 +209,7 @@ export interface Desk {
   lots: Lot[];
   loading: boolean;
   error: boolean;
+  refetch: () => unknown;
   book: OfferBook | null;
   /** OpenSea collections: name and picture from the collection itself. */
   head: { name: string; image: string | null; verified?: boolean } | null;
@@ -235,7 +237,7 @@ export function useDesk(slug: string, chainId: number, period: ProPeriod, viewer
     },
     enabled: active && !!slug,
     staleTime: 15_000,
-    refetchInterval: active ? 30_000 : false,
+    refetchInterval: pollLoaded(active ? 30_000 : false),
     refetchOnWindowFocus: false,
   });
   const offers = useQuery({
@@ -245,7 +247,7 @@ export function useDesk(slug: string, chainId: number, period: ProPeriod, viewer
       : (await discover<{ book: OfferBook }>({ mode: 'offers', slug })).book,
     enabled: active && !!slug,
     staleTime: 30_000,
-    refetchInterval: active ? 45_000 : false,
+    refetchInterval: pollLoaded(active ? 45_000 : false),
     refetchOnWindowFocus: false,
   });
   const history = useQuery({
@@ -268,7 +270,7 @@ export function useDesk(slug: string, chainId: number, period: ProPeriod, viewer
   }, [os, history.data, lots]);
   const c = history.data?.collection;
   const head = c ? { name: c.name, image: c.image, verified: c.verified } : null;
-  return { lots, loading: listings.isLoading, error: listings.isError, book: offers.data ?? null, head, stats };
+  return { lots, loading: listings.isLoading, error: listings.isError, refetch: listings.refetch, book: offers.data ?? null, head, stats };
 }
 
 /** The live tape: Riftn's own market (sales, listings, offers, mints, shares). */
@@ -286,7 +288,7 @@ export function useTape(active: boolean) {
     queryFn: () => apiCall<{ items: MarketActivityEvent[] }>('/api/market/activity', { params: { limit: 40 } }),
     enabled: active,
     staleTime: 10_000,
-    refetchInterval: active ? 15_000 : false,
+    refetchInterval: pollLoaded(active ? 15_000 : false),
     refetchOnWindowFocus: false,
   });
 }

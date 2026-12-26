@@ -1052,7 +1052,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
               aria-label={attachment.file.type.startsWith('video/') ? t('upload.editVideo', 'Edit video') : t('features.cropDraw', 'Crop & draw')}
               title={attachment.file.type.startsWith('video/') ? t('upload.editVideo', 'Edit video') : t('features.cropDraw', 'Crop & draw')}
               data-keep-dark className="absolute left-1 top-1 w-6 h-6 rounded-full bg-black/80 ring-1 ring-white/50 text-white flex items-center justify-center"><Pencil className="w-3.5 h-3.5" /></button>
-            <p className="text-[10px] text-zinc-400 truncate mt-1">{attachment.file.name}</p>
+            <p className="text-[11px] text-zinc-400 truncate mt-1">{attachment.file.name}</p>
           </div>)}
         </div>}
         {markupIndex !== null && attachments[markupIndex]?.file.type.startsWith('video/') ? (

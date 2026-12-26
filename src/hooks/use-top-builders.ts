@@ -58,5 +58,5 @@ export function useTopBuilders(period: BuilderPeriod, enabled = true) {
     () => (query.data ? rankBuilders(query.data.requests, query.data.comments, since, query.data.profiles) : []),
     [query.data, since],
   );
-  return { builders, isLoading: query.isLoading };
+  return { builders, isLoading: query.isLoading, failed: query.isLoadingError, retry: query.refetch };
 }

@@ -35,6 +35,7 @@ import { DiscArt, songCover } from './DiscArt';
 import { fitImage } from '@/lib/media-url';
 import { SongHeart } from './SongHeart';
 import './immersive-music.css';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export type ImmersiveMusicTab = 'all' | 'tracks' | 'videos' | 'radio' | 'stages';
 export type SongChartSort = 'trending' | 'popular' | 'new';
@@ -42,7 +43,7 @@ export type SongChartSort = 'trending' | 'popular' | 'new';
 /** Songs under the phone deck before "See all". */
 const SHORT_CHART = 8;
 
-interface Chart<S> { items: VideoItem[]; isLoading: boolean; sort: S; onSort: (sort: S) => void }
+interface Chart<S> { items: VideoItem[]; isLoading: boolean; /** Given only when the chart could not be read. */ onRetry?: () => unknown; sort: S; onSort: (sort: S) => void }
 
 interface RankedSong { id: string; artist?: string; item: VideoItem; rank: number | null }
 
@@ -108,7 +109,7 @@ export function ImmersiveMusic({ tab, onTab, tabs, songs, videos, stations, radi
       <SearchField value={songSearch} onChange={setSongSearch} label={t('music.tracks', { defaultValue: 'Tracks' })} />
       <Sorts options={sorts} value={songs.sort} onChange={songs.onSort} label={t('music.chartOrder', { defaultValue: 'Audio chart order' })} />
       <div data-song-rows>
-        {songs.isLoading ? <RowSkeletons /> : rows.length === 0 ? (
+        {songs.isLoading ? <RowSkeletons /> : rows.length === 0 && !songQuery && songs.onRetry ? <LoadFailed onRetry={songs.onRetry} /> : rows.length === 0 ? (
           <p data-music-none>{songsFound.isSearching ? t('explorePage.searching', { defaultValue: 'Searching...' }) : t('explorePage.noResults', { defaultValue: 'No results found' })}</p>
         ) : rows.map(({ id, item, rank }) => {
           const current = id === song?.id;
@@ -157,7 +158,9 @@ export function ImmersiveMusic({ tab, onTab, tabs, songs, videos, stations, radi
                   onPlayingChange: setPlaying,
                 }}
               />
-            ) : songs.isLoading ? <DeckSkeleton /> : (
+            ) : songs.isLoading ? <DeckSkeleton /> : songs.onRetry ? (
+              <LoadFailed onRetry={songs.onRetry} size="section" />
+            ) : (
               <AppState icon="audio" title={t('copy.cccec0619e2d', { defaultValue: 'No audio uploads yet' })} size="section" />
             )}
           </div>
@@ -203,7 +206,9 @@ function VideosTab({ videos, views, more }: { videos: Chart<MusicVideoChartSort>
         <SearchField value={search} onChange={setSearch} label={title} />
         <Sorts options={MUSIC_VIDEO_CHART_SORTS} value={videos.sort} onChange={videos.onSort} label={t('music.videoChartOrder', { defaultValue: 'Music video chart order' })} />
       </div>
-      {!videos.isLoading && items.length === 0
+      {!videos.isLoading && items.length === 0 && !query && videos.onRetry
+        ? <LoadFailed onRetry={videos.onRetry} />
+        : !videos.isLoading && items.length === 0
         ? <p data-music-none>{found.isSearching ? t('explorePage.searching', { defaultValue: 'Searching...' }) : t('explorePage.noResults', { defaultValue: 'No results found' })}</p>
         : <div data-music-grid>
           {videos.isLoading ? Array.from({ length: 8 }, (_, i) => <VideoTileSkeleton key={i} />)

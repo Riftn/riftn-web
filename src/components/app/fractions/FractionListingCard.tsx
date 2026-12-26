@@ -90,16 +90,16 @@ export const FractionListingCard = memo(function FractionListingCard({
         {free ? (
           <>
             <p className="text-sm font-semibold text-white pt-0.5">{t('fractions.claim')}</p>
-            <p className="text-[10px] text-zinc-500">{t('fractions.freeShare', { pct: sharePct.toFixed(1) })}</p>
+            <p className="text-[11px] text-zinc-500">{t('fractions.freeShare', { pct: sharePct.toFixed(1) })}</p>
           </>
         ) : (
           <>
         <p className="text-sm font-semibold text-white flex items-center gap-1 pt-0.5">
           <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
           {listing.price_per_fraction.toLocaleString(undefined, { maximumFractionDigits: 4 })}
-          <span className="text-[10px] font-normal text-zinc-500">{t('fractions.perFractionShort')}</span>
+          <span className="text-[11px] font-normal text-zinc-500">{t('fractions.perFractionShort')}</span>
         </p>
-        <p className="text-[10px] text-zinc-500">
+        <p className="text-[11px] text-zinc-500">
           {totalDhb.toLocaleString(undefined, { maximumFractionDigits: 2 })} <DhbCoin /> {t('fractions.forShareOfPost', { pct: sharePct.toFixed(1) })}
           {dhbUsd > 0 && ` · $${(totalDhb * dhbUsd).toLocaleString(undefined, { maximumFractionDigits: 2 })}`}
         </p>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronLeft, ChevronRight, Bookmark, Download, ImageOff, Maximize, Sparkles } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Bookmark, Download, Maximize, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { CardHeader } from '@/components/app/cards/CardHeader';
@@ -14,6 +14,8 @@ import { GenerationDiscussion } from '@/components/app/creator/GenerationDiscuss
 import { generationPath, readGenerations, writeGeneration } from '@/lib/creator/gallery';
 import { downloadMedia } from '@/lib/download-media';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { AppState } from '@/components/app/AppState';
 
 export default function CreatorGalleryPage() {
   const { id } = useParams();
@@ -69,9 +71,9 @@ export default function CreatorGalleryPage() {
     {!id ? <div className="mx-auto max-w-[1800px]"><GenerationMosaic hideHeading /></div>
       : detail.isLoading ? <div className="mx-auto grid max-w-[1800px] gap-4 px-3 pb-6 sm:px-4 lg:grid-cols-[minmax(0,1fr)_400px]" role="status" aria-label={t('common.loading')}>
         <div data-gallery-skeleton className="h-[60dvh]" /><div data-gallery-skeleton className="h-[40dvh]" /></div>
-      : detail.isError ? <div className="px-3 sm:px-4"><div data-gallery-empty><ImageOff size={28} /><p>{t('creator.gallery.loadFailed', { defaultValue: "Couldn't load this. Check your connection." })}</p><button data-gallery-pill onClick={() => void detail.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</button></div></div>
-      : !item ? <div className="px-3 sm:px-4"><div data-gallery-empty><ImageOff size={28} /><p>{t('creator.gallery.missing', { defaultValue: 'This generation is unavailable.' })}</p>
-        <Link data-gallery-pill to="/creator/gallery">{t('creator.gallery.browse', { defaultValue: 'Browse generations' })}</Link></div></div> :
+      : detail.isError ? <div className="px-3 sm:px-4"><LoadFailed size="section" onRetry={detail.refetch} busy={detail.isFetching} /></div>
+      : !item ? <div className="px-3 sm:px-4"><div data-scene-pane><AppState icon="wand" title={t('creator.gallery.missing', { defaultValue: 'This generation is unavailable.' })}
+        primaryAction={{ label: t('creator.gallery.browse', { defaultValue: 'Browse generations' }), onClick: () => navigate('/creator/gallery') }} /></div></div> :
       <div className="mx-auto grid max-w-[1800px] gap-4 px-3 pb-8 sm:px-4 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 lg:sticky lg:top-[88px] lg:self-start">
           <div data-gallery-stage className="min-h-[30dvh] lg:h-[calc(100dvh-180px)]" style={{ touchAction: 'pan-y pinch-zoom' }}

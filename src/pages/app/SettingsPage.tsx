@@ -200,6 +200,7 @@ import { FeedPostBgSetting } from '@/components/app/settings/FeedPostBgSetting';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const TAB_KEYS: Record<string, string> = {
   profile: 'settings.profile',
@@ -2427,7 +2428,7 @@ function BlockedUsersSection() {
   const { isAuthenticated } = useAuthContext();
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
 
-  const { data: blockData, isLoading } = useQuery({
+  const { data: blockData, isLoading, isError, refetch } = useQuery({
     queryKey: ['block-list-settings'],
     queryFn: () => getBlockListPaginated(1, 50),
     enabled: isAuthenticated,
@@ -2456,6 +2457,8 @@ function BlockedUsersSection() {
         <Ban className="size-4" />{_copy("copy.34e1447eb1e2", { defaultValue: "Blocked users" })}</h3>
       {isLoading ? (
         <PageRowsLoading rows={3} label={_copy("copy.47d2a515ef2f", { defaultValue: "Loading..." })} className="py-3" />
+      ) : isError && !blockData ? (
+        <LoadFailed onRetry={refetch} />
       ) : items.length === 0 ? (
         <p className="text-zinc-500 text-sm py-2">{_copy("copy.3aac05abe9c2", { defaultValue: "You haven't blocked anyone." })}</p>
       ) : (
@@ -3959,9 +3962,7 @@ function OwnershipList({ query, rows, empty, unavailable = false }: {
   const [limit, setLimit] = useState(5);
   if (unavailable) return <p>{t('postInfo.unavailable')}</p>;
   if (query.isError) return (
-    <p>{t('common.somethingWentWrong')}{' '}
-      <button type="button" className="underline" onClick={() => query.refetch()}>{t('common.retry')}</button>
-    </p>
+    <LoadFailed onRetry={query.refetch} />
   );
   if (!rows) return <PageRowsLoading rows={2} bare oneLine label={t('common.loading')} className="mt-2 gap-3 py-1" />;
   if (!rows.length) return <>{empty}</>;
@@ -4006,7 +4007,8 @@ function AssetsSettings() {
   const coinBalance = appTokensOn
     ? Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0)
     : chainBalance;
-  const balanceLoading = appTokensOn ? appLoading : chainLoading;
+  // Failed counts too: an unread balance is not a balance of 0.
+  const balanceUnknown = appTokensOn ? appLoading || !appTokens : chainLoading;
 
   const truncatedAddress = walletAddress 
     ? `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`
@@ -4048,7 +4050,7 @@ function AssetsSettings() {
           as="button"
           anchor="dhb-balance"
           icon={<img src={dehubCoin} alt={tokenLabel()} />}
-          title={balanceLoading && !coinBalance ? '—' : Math.floor(coinBalance).toLocaleString()}
+          title={balanceUnknown && !coinBalance ? '—' : Math.floor(coinBalance).toLocaleString()}
           description={t('settings.dhbBalanceIncludesStaked')}
           onClick={() => setWalletDrawerOpen(true)}
           action={<span className="text-sm text-zinc-500">{t('settings.manage')}</span>}

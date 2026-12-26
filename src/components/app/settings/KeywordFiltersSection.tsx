@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
-import { KEYWORD_FILTERS_QUERY_KEY, useKeywordFilters } from '@/hooks/use-keyword-filters';
+import { KEYWORD_FILTERS_QUERY_KEY, useKeywordFilterList } from '@/hooks/use-keyword-filters';
 import {
   createKeywordFilter,
   deleteKeywordFilter,
@@ -17,6 +17,8 @@ import {
   type KeywordFilter,
 } from '@/lib/api/dehub/keyword-filters';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /** "For how long" choices, in seconds; null keeps the filter until removed. */
 const DURATIONS: Array<{ key: string; seconds: number | null }> = [
@@ -35,7 +37,7 @@ const DURATIONS: Array<{ key: string; seconds: number | null }> = [
 export function KeywordFiltersSection() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const filters = useKeywordFilters();
+  const { filters, isLoading, failed, refetch } = useKeywordFilterList();
   const [phrase, setPhrase] = useState('');
   const [wholeWord, setWholeWord] = useState(true);
   const [action, setAction] = useState<FilterAction>('warn');
@@ -176,7 +178,11 @@ export function KeywordFiltersSection() {
         </fieldset>
       </div>
 
-      {filters.length === 0 ? (
+      {isLoading ? (
+        <PageRowsLoading rows={2} bare />
+      ) : failed ? (
+        <LoadFailed onRetry={refetch} />
+      ) : filters.length === 0 ? (
         <p className="py-3 text-sm text-zinc-500">{t('keywordFilters.empty')}</p>
       ) : (
         <ul className="mt-1 divide-y divide-white/10">

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -50,17 +50,21 @@ export function ActivityPage({ play, cover, author, face, muted, covered = false
 }) {
   const show = play.show;
   const tint = colors[play.kind];
+  // Until its picture is in, the card is see-through: the sender's blurred face
+  // stays behind it. Dark in between read as an empty page.
+  const [arrived, setArrived] = useState(false);
+  const ready = useCallback(() => { setArrived(true); onReady(); }, [onReady]);
   if (play.year) {
     return <Suspense fallback={null}><YearPage slide={play.year} name={personName(author)} badge={play.badge} face={face} year={play.detail ?? ''} onReady={onReady} /></Suspense>;
   }
   return (
-    <div data-sv-activity data-activity-kind={play.kind} data-show={show?.type ?? (play.live ? 'live' : 'cover')} style={{ '--activity-dark': tint[0], '--activity-deep': tint[1] } as React.CSSProperties}>
+    <div data-sv-activity data-arrived={arrived || undefined} data-activity-kind={play.kind} data-show={show?.type ?? (play.live ? 'live' : 'cover')} style={{ '--activity-dark': tint[0], '--activity-deep': tint[1] } as React.CSSProperties}>
       {play.live ? (
-        <LiveSlide play={play} cover={cover} author={author} muted={muted} onReady={onReady} />
+        <LiveSlide play={play} cover={cover} author={author} muted={muted} onReady={ready} />
       ) : show ? (
-        <ShowSlide show={show} play={play} cover={cover} author={author} face={face} muted={muted} covered={covered} onReady={onReady} onSoundRefused={onSoundRefused} />
+        <ShowSlide show={show} play={play} cover={cover} author={author} face={face} muted={muted} covered={covered} onReady={ready} onSoundRefused={onSoundRefused} />
       ) : (
-        <CoverSlide play={play} cover={cover} face={face} onReady={onReady} />
+        <CoverSlide play={play} cover={cover} face={face} onReady={ready} />
       )}
     </div>
   );

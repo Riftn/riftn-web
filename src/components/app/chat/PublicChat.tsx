@@ -5,7 +5,7 @@ import { outsidePosition } from '@/lib/global-chat-reactions';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from "@/hooks/use-draft-state";
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, Fragment, type ReactNode } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useContext, lazy, Suspense, Fragment, type ReactNode } from 'react';
 import { UnreadMarker, UnreadJumpButton } from './UnreadJump';
 import type { UnreadAnchor } from '@/lib/chat-unread-anchor';
 import { anchorFromReadSpot, newestLineOnScreen } from '@/lib/chat-read-position';
@@ -34,6 +34,8 @@ import { TranslatableText, SharedTranslationContext } from '../TranslatableText'
 import { ChatInput, type ChatInputSendArgs } from './ChatInput';
 import { CreateTopicRoomModal } from './CreateTopicRoomModal';
 import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
+import { useAppTokensEnabled } from '@/hooks/use-app-tokens';
+import { GROUP_GIFT_MESSAGE_TYPE, groupGiftId, lineWords } from '@/lib/group-gift';
 import { canPickLine, PublicPickRow, usePublicChatPicking } from './PublicChatPicking';
 import { usePublicChatDelete } from './PublicChatDeleteDialog';
 import { useHiddenLines } from '@/lib/public-chat-hidden';
@@ -135,7 +137,8 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
     badgeBalance: msg.sender_badge_balance,
     badgeLock: msg.sender_badge_lock,
     chatColor: msg.sender_chat_color,
-    content: msg.content || '',
+    content: lineWords(msg.content),
+    giftId: groupGiftId(msg),
     timestamp: new Date(msg.created_at),
     type: (msg.message_type as Message['type']) || 'text',
     imageUrl: msg.image_url ? getMediaUrl(msg.image_url) : (msg.message_type === 'gif' && msg.content ? getMediaUrl(msg.content) : undefined),
@@ -175,6 +178,8 @@ function toLocalMessage(msg: SupabaseLiveChatMessage): Message {
  * that work.
  */
 const ROOM_MANAGEMENT_ENABLED = false;
+
+const GroupGiftSheet = lazy(() => import('./GroupGiftSheet'));
 
 /**
  * The chat opens on the newest lines and reads further back a page at a time
@@ -792,6 +797,9 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
     }
   };
 
+  const giftsOn = useAppTokensEnabled();
+  const [giftOpen, setGiftOpen] = useState(false);
+
   const handleBanUser = useCallback(async (userId: string, userName: string) => {
     if (!isAuthenticated) {
       toast.error(_copy("copy.7a523e7dc8a3", { defaultValue: "Sign in to moderate" }));
@@ -1264,7 +1272,6 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             <AppState
               icon="messages"
               title={_copy("copy.a802859daeb1", { defaultValue: "Chat could not load" })}
-              description={roomsError}
               kind="error"
               size="section"
               className="h-full"
@@ -1401,6 +1408,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           allowTimer={false}
           replyTo={replyTo}
           onCancelReply={handleCancelReply}
+          onGiftClick={giftsOn && selectedRoomId === 'global' ? () => { if (!isAuthenticated) { promptSignIn(); return; } setGiftOpen(true); } : undefined}
           draftKey={selectedRoomId ? `room:${selectedRoomId}` : null}
           sharedInKey={!embedded && isAuthenticated && selectedRoomId && selectedRoomId === rooms[0]?.id ? PUBLIC_SHARE_KEY : null}
           incomingLink={selectedRoomId && selectedRoomId === rooms[0]?.id ? sharedLiveUrl : undefined}
@@ -1423,6 +1431,15 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
         creatorAddress={tipLine?.userId}
         creatorName={tipLine?.userName}
       />
+      {giftOpen && walletAddress && (
+        <Suspense fallback={null}>
+          <GroupGiftSheet communityId="global" walletAddress={walletAddress} onClose={() => setGiftOpen(false)}
+            post={async (line) => {
+              if (hasNewer) await goToLatest();
+              await send(line, GROUP_GIFT_MESSAGE_TYPE);
+            }} />
+        </Suspense>
+      )}
       <ForwardMessageDialog
         open={!!forwardLine}
         onOpenChange={(open) => { if (!open) setForwardLine(null); }}

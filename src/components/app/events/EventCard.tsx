@@ -53,7 +53,7 @@ export const EventCard = walledRow(function EventCard({ event, onClick }: EventC
         {event.is_private && (
           <div data-keep-dark className="absolute top-2 left-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/60 backdrop-blur-sm">
             <Lock className="w-2.5 h-2.5 text-zinc-300" />
-            <span className="text-[9px] font-medium text-zinc-300">{t('events.private')}</span>
+            <span className="text-[11px] font-medium text-zinc-300">{t('events.private')}</span>
           </div>
         )}
         <FriendsAtEvent eventId={event.id} mode="overlay" />

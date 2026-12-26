@@ -221,7 +221,7 @@ export function ListBroadcastSheet({ kind, audience, recipients, me, onClose }: 
                 aria-label={kind === 'message' ? t('network.broadcast.writeMessage') : t('network.broadcast.addNote')}
                 className="w-full resize-none rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5 pb-5 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm"
               />
-              <CharCount length={text.length} max={LIST_MESSAGE_MAX} className="pointer-events-none absolute bottom-2 right-3 text-[10px] text-zinc-500" />
+              <CharCount length={text.length} max={LIST_MESSAGE_MAX} className="pointer-events-none absolute bottom-2 right-3 text-[11px] text-zinc-500" />
             </div>
 
             <p className="text-[12px] text-zinc-400">

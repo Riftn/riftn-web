@@ -31,6 +31,7 @@ import type { LiveAudience, LiveAudienceAccount } from '@/lib/api/dehub/livestre
 import { profilePath } from '@/lib/profile-path';
 import { LiveAudienceProfileContext } from './live-audience-profile';
 import { personName, initialOf } from '@/lib/person-name';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const compact = (n: number) => {
   try {
@@ -101,10 +102,9 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   audience: LiveAudience | undefined;
-  loading: boolean;
 }
 
-export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Props) {
+export function LiveAudienceSheet({ open, onOpenChange, audience }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const openLiveAudienceProfile = useContext(LiveAudienceProfileContext);
@@ -211,8 +211,10 @@ export function LiveAudienceSheet({ open, onOpenChange, audience, loading }: Pro
                     meta={t('liveAudience.joinedAgo', { time: ago(p.joinedAt) ?? '', defaultValue: 'joined {{time}}' })}
                   />
                 ))
+              ) : audience ? (
+                <p className="py-2 text-[13px]" data-live-audience-muted>{t('liveAudience.nobodyYet', 'No one yet')}</p>
               ) : (
-                <p className="py-2 text-[13px]" data-live-audience-muted>{loading ? '…' : t('liveAudience.nobodyYet', 'No one yet')}</p>
+                <PageRowsLoading rows={4} round noTail className="py-2" />
               )}
             </section>
           </div>

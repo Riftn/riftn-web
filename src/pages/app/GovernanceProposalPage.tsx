@@ -26,6 +26,8 @@ import { ProposalOptions, isMultipleChoice } from '@/components/app/governance/P
 import { useProposalRepost } from '@/hooks/use-proposal-repost';
 import { dehubLinkFor, proposalPath } from '@/lib/dehub-links';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 
 // Quoting a proposal is posting its link: the composer cards it up, and the
 // post carries the proposal card into followers' feeds.
@@ -57,7 +59,7 @@ export default function GovernanceProposalPage() {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
 
-  const { data: proposal, isLoading } = useGovernanceProposal(proposalKey);
+  const { data: proposal, isLoading, isError, error, refetch } = useGovernanceProposal(proposalKey);
   // Votes, discussion and caches are all keyed by the uuid, whichever form
   // the address bar holds.
   const proposalId = proposal?.id;
@@ -148,13 +150,13 @@ export default function GovernanceProposalPage() {
           icon="governance"
           title={t('governance.title', 'Governance')}
         />
-        <PageEmpty
+        {isError && !isMissing(error) ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
           icon="governance"
           title={_copy("copy.01d2c83f38c6", { defaultValue: "Proposal not found" })}
           action={
             <KitButton variant="quiet" onClick={() => navigate('/app/governance')}>{_copy("copy.ff18b6454a3b", { defaultValue: "Back to governance" })}</KitButton>
           }
-        />
+        />}
       </div>
     );
   }
@@ -200,16 +202,16 @@ export default function GovernanceProposalPage() {
             {verdict && (
               <>
                 <ProposalVerdictLabel verdict={verdict} />
-                <span className="text-zinc-500 text-[10px]">·</span>
+                <span className="text-zinc-500 text-[11px]">·</span>
               </>
             )}
             {timeLeft && (
               <>
-                <span className="text-white text-[10px] font-semibold">{timeLeft}</span>
-                <span className="text-zinc-500 text-[10px]">·</span>
+                <span className="text-white text-[11px] font-semibold">{timeLeft}</span>
+                <span className="text-zinc-500 text-[11px]">·</span>
               </>
             )}
-            <span className="text-zinc-500 text-[10px]">{formatTimeAgo(proposal.created_at, t)}</span>
+            <span className="text-zinc-500 text-[11px]">{formatTimeAgo(proposal.created_at, t)}</span>
           </div>
         </div>
 
@@ -228,7 +230,7 @@ export default function GovernanceProposalPage() {
           />
         ) : (
         <div className="space-y-1 mb-3">
-          <div className="flex justify-between text-[10px]">
+          <div className="flex justify-between text-[11px]">
             <span className="text-emerald-400 font-medium">{forPct}% {t('governance.forLabel')}</span>
             <span className="text-red-400 font-medium">{againstPct}% {t('governance.againstLabel')}</span>
           </div>

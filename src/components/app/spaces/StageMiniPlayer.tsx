@@ -113,7 +113,7 @@ export function StageMiniPlayer() {
           {/* Role label - top right */}
           {myRole && (
             <span className={cn(
-              "ml-auto text-[9px] font-medium",
+              "ml-auto text-[11px] font-medium",
               myRole === 'host' ? "text-yellow-400" :
               myRole === 'speaker' ? "text-blue-400" :
               "text-white/50"
@@ -128,7 +128,7 @@ export function StageMiniPlayer() {
         </div>
 
         {/* Stats row */}
-        <div className="flex items-center gap-3 px-3 py-1 text-white/50 text-[10px]">
+        <div className="flex items-center gap-3 px-3 py-1 text-white/50 text-[11px]">
           <span className="flex items-center gap-1">
             <Volume2 className="w-3 h-3" />
             {speakers.length}

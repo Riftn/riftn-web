@@ -30,6 +30,7 @@ import {
   type GamePlayer, type PlayCoin, type PlayCoinsOverview,
 } from '@/lib/api/dehub/games';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // Shared as the Arcade address: the SEO worker draws its card there.
 const PAGE_URL = 'https://riftn.com/arcade/playcoins';
@@ -268,7 +269,7 @@ export default function PlayCoinsPage() {
   const { walletAddress, connect } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
   const queryKey = ['playcoins', wallet];
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey,
     queryFn: () => playCoinsOverview(!!wallet),
     staleTime: 15_000,
@@ -314,6 +315,8 @@ export default function PlayCoinsPage() {
           <div className="flex flex-col gap-3">
             {isLoading ? (
               <PageSection><PageRowsLoading /></PageSection>
+            ) : isError && !data ? (
+              <PageSection><LoadFailed onRetry={refetch} /></PageSection>
             ) : null}
 
             {!wallet && !isLoading ? (
@@ -387,7 +390,7 @@ export default function PlayCoinsPage() {
 
             {/* With the page, not before it: under the spinner it sat mid-screen and
                 was pushed a screen down when the lists arrived. */}
-            {isLoading ? null : <p data-on-scene className="px-1 text-center text-[12px] leading-relaxed text-zinc-400">
+            {isLoading ? null : <p data-scene-pane className="px-1 text-center text-[12px] leading-relaxed text-zinc-400">
               {t('games.playcoins.disclaimer', { defaultValue: 'PlayCoins are just for fun and have no value. They are not a cryptocurrency, never touch your wallet, and cannot be bought, sold or cashed out.' })}
             </p>}
           </div>

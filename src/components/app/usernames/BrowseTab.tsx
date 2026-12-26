@@ -40,6 +40,7 @@ import { UsernameCard } from './UsernameCard';
 import { BuyUsernameDrawer } from './BuyUsernameDrawer';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { profilePath } from '@/lib/profile-path';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const SORTS: { value: UsernameSort; labelKey: string }[] = [
   { value: 'newest', labelKey: 'usernames.sortNewest' },
@@ -198,7 +199,7 @@ export function BrowseTab() {
       {isLoading ? (
         <PageSection flush><PageRowsLoading className="px-4 py-3" /></PageSection>
       ) : isError && listings.length === 0 ? (
-        <div className="text-center py-12 text-sm text-zinc-500">{t('common.failedToLoad')}</div>
+        <LoadFailed onRetry={query.refetch} size="section" />
       ) : listings.length === 0 ? (
         <div className="text-center py-12 text-sm text-zinc-500">
           {t(debouncedSearch ? 'usernames.noSearchMatch' : 'usernames.noneForSale')}

@@ -10,6 +10,7 @@ import { NftArt } from '@/components/app/nft-market/NftCard';
 import { priceText, tapeKindOf, unitText, useTape, type TapeKind } from '@/lib/market/proMarket';
 import type { MarketActivityEvent } from '@/hooks/use-market-activity';
 import { PersonName } from '@/components/app/person/PersonName';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 function ago(iso: string, t: TFunction): string {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -99,7 +100,8 @@ export function LiveTape({ compact, active = true }: { compact?: boolean; active
             </li>
           ))
           : null}
-        {!tape.isLoading && !rows.length ? (
+        {tape.isLoadingError ? <li><LoadFailed onRetry={tape.refetch} /></li> : null}
+        {!tape.isLoading && !tape.isLoadingError && !rows.length ? (
           <li className="nft-pro-muted px-3 py-8 text-center text-[12.5px]">{t('nftPro.tapeEmpty', { defaultValue: 'Quiet right now.' })}</li>
         ) : null}
       </ol>

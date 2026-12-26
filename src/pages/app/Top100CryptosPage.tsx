@@ -8,7 +8,6 @@ import { Droplet, TrendingUp, TrendingDown, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
 import { TickerLogo } from '@/components/app/TickerLogo';
-import { AppState } from '@/components/app/AppState';
 import { PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
 import { useCleanPhone } from '@/components/app/clean/CleanKit';
 import appleLogoImg from '@/assets/logo-apple.png';
@@ -18,6 +17,7 @@ import berkshireLogoImg from '@/assets/logo-berkshire.png';
 import tsmcLogoImg from '@/assets/logo-tsmc.png';
 import broadcomLogoImg from '@/assets/logo-broadcom.png';
 import jpmcLogoImg from '@/assets/logo-jpmc.png';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PAGE_SIZE = 25;
 
@@ -257,14 +257,7 @@ export default function Top100CryptosPage() {
       )}
 
       {!isLoading && (cryptoError || assetsError || allAssets.length === 0) && (
-        <AppState
-          icon={cryptoError || assetsError ? 'notifications' : 'stats'}
-          title={cryptoError || assetsError ? _copy("copy.706b4d2da0bf", { defaultValue: "Couldn't load market data" }) : _copy("copy.12c2486eb469", { defaultValue: "No market data available" })}
-          description={cryptoError || assetsError ? _copy("copy.481859b689b0", { defaultValue: "Check your connection and try again." }) : _copy("copy.b98cb2290638", { defaultValue: "Try again in a minute." })}
-          kind={cryptoError || assetsError ? 'error' : 'empty'}
-          size="page"
-          primaryAction={{ label: _copy("copy.942087cc2d41", { defaultValue: "Retry" }), onClick: () => { refetchCrypto(); refetchAssets(); } }}
-        />
+        <LoadFailed icon="stats" size="page" onRetry={() => { void refetchCrypto(); void refetchAssets(); }} />
       )}
 
       {clean && !isLoading && visibleAssets.length > 0 && (

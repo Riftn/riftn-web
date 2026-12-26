@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight, Loader2 } from 'lucide-react';
 import { useFeatureDeviceInfo } from '@/hooks/use-feature-requests';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Field order and labels for the owner's view. Unknown keys follow at the end. */
 const FIELDS: [key: string, label: string][] = [
@@ -56,7 +57,7 @@ function show(value: unknown): string {
 export function FeatureDeviceInfo({ featureId }: { featureId: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { data, isLoading, error } = useFeatureDeviceInfo(featureId, open);
+  const { data, isLoading, error, refetch } = useFeatureDeviceInfo(featureId, open);
 
   const rows = data
     ? [
@@ -78,14 +79,14 @@ export function FeatureDeviceInfo({ featureId }: { featureId: string }) {
       >
         <ChevronRight className={cn('h-3.5 w-3.5 shrink-0 transition-transform', open && 'rotate-90')} aria-hidden />
         <span className="font-medium">{t('features.deviceInfo', 'Device info')}</span>
-        <span className="ml-auto text-[10px] text-zinc-500">{t('features.deviceInfoOwners', 'Only board owners see this')}</span>
+        <span className="ml-auto text-[11px] text-zinc-500">{t('features.deviceInfoOwners', 'Only board owners see this')}</span>
       </button>
       {open && (
         <div className="border-t border-white/10 px-2.5 py-2">
           {isLoading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-400" />
           ) : error ? (
-            <p className="text-red-400">{t('features.deviceInfoError', "Couldn't load device info")}</p>
+            <LoadFailed onRetry={refetch} />
           ) : !data ? (
             <p className="text-zinc-500">{t('features.deviceInfoNone', 'No device info for this request')}</p>
           ) : (

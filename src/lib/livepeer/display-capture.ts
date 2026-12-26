@@ -23,6 +23,8 @@
  *   a song and pumps its volume. It is taken untouched, in stereo.
  */
 
+import type { TFunction } from 'i18next';
+
 export type DisplaySurface = 'browser' | 'window' | 'monitor' | 'unknown';
 
 const MIN_DISPLAY_FRAME_RATE = 5;
@@ -120,6 +122,19 @@ export function tuneDisplayAudio(track: MediaStreamTrack | null | undefined, mus
   }
 }
 
+/** Safari shares a screen or a window without sound and has no setting for it. */
+export function browserSharesSound(): boolean {
+  const ua = navigator.userAgent;
+  return !/Safari\//.test(ua) || /Chrome|Chromium|Edg/.test(ua);
+}
+
+/** What to tell a creator whose share came back without sound. */
+export function noSoundMessage(t: TFunction): string {
+  return browserSharesSound()
+    ? t('goLive.shareNoSound', { defaultValue: "No sound is being shared. To add it, share again and turn on sound in your browser's window, or share the tab that is playing." })
+    : t('goLive.shareNoSoundSafari', { defaultValue: 'Safari shares no sound. To share it, go live from Chrome.' });
+}
+
 /**
  * Opens the share picker. Must be called straight from a click (the picker
  * needs the click's user activation), before any other await.
@@ -159,6 +174,8 @@ export async function requestDisplayCapture(
     // without ending the share.
     surfaceSwitching: 'include' as const,
     systemAudio: 'include' as const,
+    // Without it the picker offers no sound for a shared window.
+    windowAudio: 'window' as const,
     ...(controller ? { controller } : {}),
   };
 

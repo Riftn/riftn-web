@@ -16,7 +16,7 @@ import type { Book, BookPerson } from '@/lib/api/dehub/books';
 export function useBooksCopy() {
   const { t } = useTranslation();
   return (key: BooksCopyKey, opts?: Record<string, unknown>) =>
-    t(`books.${key}`, { defaultValue: BOOKS_COPY[key], ...opts }) as string;
+    t(`books.${key}`, { defaultValue: BOOKS_COPY[key], defaultValue_one: (BOOKS_COPY as Record<string, string>)[`${key}_one`], ...opts }) as string;
 }
 export type BooksTx = ReturnType<typeof useBooksCopy>;
 

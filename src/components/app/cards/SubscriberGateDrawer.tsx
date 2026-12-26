@@ -30,6 +30,7 @@ import { PlanCard } from '@/components/app/subscriptions/PlanCard';
 import { DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { isPlanPublished, type SubscriptionPlan } from '@/lib/api/dehub';
 import type { SubscriberPlan } from '@/lib/content-gate';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface SubscriberGateDrawerProps {
   creatorAddress: string;
@@ -57,7 +58,7 @@ export function SubscriberGateDrawer({
   onSubscribed,
 }: SubscriberGateDrawerProps) {
   const { t } = useTranslation();
-  const { plans, isLoading } = useCreatorPlans(creatorAddress);
+  const { plans, isLoading, failed, refetch } = useCreatorPlans(creatorAddress);
   // PlanCard's buy flow invalidates this key when a purchase lands, so the
   // gate opens on its own without the sheet having to know it happened.
   const { isSubscribed } = useIsSubscribed(creatorAddress);
@@ -116,6 +117,8 @@ export function SubscriberGateDrawer({
             <PlanCard key={plan.id ?? plan._id} plan={plan} onConfirmOpenChange={setConfirming} />
           ))}
         </div>
+      ) : failed ? (
+        <LoadFailed onRetry={refetch} size="drawer" />
       ) : (
         // The gate is stamped by the server from the plan ids on the post, so
         // an empty list here means the creator deleted the plan after posting.

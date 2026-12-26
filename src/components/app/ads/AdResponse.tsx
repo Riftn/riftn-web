@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CharCount } from '@/components/ui/CharCount';
@@ -37,7 +38,7 @@ export function AdResponse({ serve, advertiser, pause }: {
         {!f.report && <div className="grid grid-cols-2 gap-2">
           {choices.map(reason => <button key={reason} type="button" disabled={f.sending}
             aria-pressed={reason === f.reaction} onClick={() => f.setReaction(reason)}
-            className="min-h-11 rounded-lg border border-white/15 bg-white/[0.04] px-2 text-sm font-medium aria-pressed:bg-white aria-pressed:text-black">
+            className={cn('min-h-11 rounded-lg border border-white/15 px-2 text-sm font-medium', reason === f.reaction ? 'bg-white text-black' : 'bg-white/[0.04]')}>
             {reasonLabel(reason)}
           </button>)}
         </div>}

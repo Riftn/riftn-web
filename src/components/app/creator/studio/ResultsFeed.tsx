@@ -250,7 +250,7 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
           {t(job.status === 'cancelled' ? 'creator.cancelled' : 'creator.failed')}
         </span>
         {job.status === 'failed' && (
-          <span className="line-clamp-2 max-w-full break-words text-[10px] leading-snug text-white/55">
+          <span className="line-clamp-2 max-w-full break-words text-[11px] leading-snug text-white/55">
             {jobErrorText(job.error, t('buyCoins.tokensUnit')) || t('creator.somethingWentWrong')}
           </span>
         )}
@@ -329,7 +329,7 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
       <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-2 pt-6 text-left">
         {/* A mesh made from a photo alone has no prompt, so name it by what it
             is rather than leaving the caption blank. */}
-        <span className="line-clamp-1 text-[10px] font-medium text-white/85">
+        <span className="line-clamp-1 text-[11px] font-medium text-white/85">
           {job.prompt || (job.kind === 'model3d' ? t('creator.fromReferenceImage') : '')}
         </span>
       </span>

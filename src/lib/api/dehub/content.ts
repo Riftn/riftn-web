@@ -3,6 +3,7 @@ import { sendAgainWhenLost } from './send-again';
 import { ResumableUnsupportedError, resumableUpload } from './resumable-upload';
 import type { ContentRating, PostVisibility, QuotePolicy, ReplyPolicy, ShopLink } from './types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { isMissing } from '@/lib/missing';
 
 export interface StreamInfo {
   /** A live only the people its streamer lets in can watch. */
@@ -499,8 +500,9 @@ export async function resolveArticleSlug(slug: string): Promise<ArticleSlugResol
   try {
     const res = await apiCall<any>(`/api/article/${encodeURIComponent(slug)}`);
     return res && typeof res.tokenId === 'number' ? (res as ArticleSlugResolution) : null;
-  } catch {
-    return null;
+  } catch (error) {
+    if (isMissing(error)) return null;
+    throw error;
   }
 }
 
@@ -519,8 +521,9 @@ export async function resolveNewPost(n: number | string): Promise<NewPostResolut
   try {
     const res = await apiCall<any>(`/api/newpost/${encodeURIComponent(String(n))}`);
     return res && typeof res.tokenId === 'number' ? (res as NewPostResolution) : null;
-  } catch {
-    return null;
+  } catch (error) {
+    if (isMissing(error)) return null;
+    throw error;
   }
 }
 

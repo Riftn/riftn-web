@@ -32,6 +32,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { AccountCard } from './AccountCard';
 import { BuyAccountDrawer } from './BuyAccountDrawer';
 import type { AccountListing } from '@/lib/api/dehub/account-market';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const SORTS: { value: AccountSort; labelKey: string }[] = [
   { value: 'newest', labelKey: 'accounts.sortNewest' },
@@ -66,7 +67,7 @@ export function BrowseTab() {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const debouncedSearch = useDebouncedValue(search, 300);
-  const { data, isLoading, isFetching } = useBrowseAccounts({
+  const { data, isLoading, isFetching, isError, refetch } = useBrowseAccounts({
     search: debouncedSearch,
     sort,
     minPriceDhb,
@@ -185,6 +186,8 @@ export function BrowseTab() {
       {/* List */}
       {isLoading ? (
         <PageSection flush><PageRowsLoading className="px-4 py-3" /></PageSection>
+      ) : isError && !data ? (
+        <LoadFailed onRetry={refetch} size="section" />
       ) : listings.length === 0 ? (
         <div className="text-center py-12 text-sm text-zinc-500">
           {t(debouncedSearch ? 'accounts.noSearchMatch' : 'accounts.noneForSale')}

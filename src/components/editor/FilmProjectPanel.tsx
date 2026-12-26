@@ -23,7 +23,7 @@ export function FilmProjectPanel() {
   const [issue, setIssue] = useState(false);
   const film = validFilmProject(settings.filmProject) ? settings.filmProject : undefined;
   const update = (next: FilmProject) => { useEditorStore.getState().updateSettings({ filmProject: next }); setIssue(false); };
-  const button = 'rounded-lg border border-white/20 px-3 py-2 text-xs disabled:opacity-40';
+  const button = 'rounded-lg border border-white/20 px-3 py-2 text-xs disabled:opacity-40 aria-pressed:border-white/60 aria-pressed:bg-white/15 aria-pressed:text-white';
   const input = 'w-full rounded-xl border border-white/20 bg-transparent p-2 text-sm';
   if (!film) return <section className="my-4 rounded-2xl border border-white/15 p-3">
     <h3 className="font-semibold">{t('editor.film.title')}</h3>

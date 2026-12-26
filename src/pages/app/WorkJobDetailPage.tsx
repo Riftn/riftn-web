@@ -29,6 +29,8 @@ import { ApplicationComments } from '@/features/work/components/ApplicationComme
 import { useJobApplicationComments } from '@/features/work/hooks/use-application-comments';
 import type { WorkJob, WorkSubmission } from '@/features/work/types';
 import { PersonName } from '@/components/app/person/PersonName';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const TYPE_KEYS: Record<WorkJob['job_type'], string> = {
   shill: 'work.typeShill',
@@ -62,11 +64,11 @@ export default function WorkJobDetailPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { walletAddress, openLoginModal } = useAuth();
-  const { data: job, isLoading } = useWorkJob(jobKey);
+  const { data: job, isLoading, isError, refetch } = useWorkJob(jobKey);
   const jobId = job?.id;
-  const { data: applications = [] } = useJobApplications(jobId);
+  const { data: applications = [], isLoading: applicationsLoading, isError: applicationsFailed, refetch: refetchApplications } = useJobApplications(jobId);
   const applicationComments = useJobApplicationComments(job?.job_type === 'contract' ? jobId : undefined);
-  const { data: submissions = [] } = useJobSubmissions(jobId);
+  const { data: submissions = [], isLoading: submissionsLoading, isError: submissionsFailed, refetch: refetchSubmissions } = useJobSubmissions(jobId);
   const { data: reviews = [] } = useJobReviews(jobId);
 
   const applyMutation = useApplyToJob();
@@ -95,11 +97,11 @@ export default function WorkJobDetailPage() {
     <div>
       <PageIsland back icon="bounties" backFallback="/work" title={t('work.title')} />
       <PageBody measure>
-        <PageEmpty
+        {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
           icon="bounties"
           title={t('work.bountyNotFound')}
           action={<KitButton variant="quiet" onClick={() => navigate('/work')}>{t('work.backToBounties')}</KitButton>}
-        />
+        />}
       </PageBody>
     </div>
   );
@@ -229,7 +231,11 @@ export default function WorkJobDetailPage() {
               </KitButton>
             </div>
           )}
-          {applications.length === 0 ? (
+          {applicationsFailed && !applications.length ? (
+            <LoadFailed onRetry={refetchApplications} />
+          ) : applicationsLoading ? (
+            <PageRowsLoading rows={2} round bare />
+          ) : applications.length === 0 ? (
             <p className="text-sm text-white/50">{t('work.noApplicants')}</p>
           ) : applications.map(a => (
             <div key={a.id} className="border-t border-white/10 py-3 last:pb-0 [h2+&]:border-t-0 [h2+&]:pt-0">
@@ -277,7 +283,11 @@ export default function WorkJobDetailPage() {
               </KitButton>
             </div>
           )}
-          {submissions.length === 0 ? (
+          {submissionsFailed && !submissions.length ? (
+            <LoadFailed onRetry={refetchSubmissions} />
+          ) : submissionsLoading ? (
+            <PageRowsLoading rows={2} round bare />
+          ) : submissions.length === 0 ? (
             <p className="text-sm text-white/50">{t('work.noSubmissions')}</p>
           ) : submissions.map(s => (
             <SubmissionCard

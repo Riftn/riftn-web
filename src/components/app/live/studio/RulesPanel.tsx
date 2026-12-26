@@ -39,6 +39,7 @@ import {
   type RulePreset,
   type RuleTriggerType,
 } from '@/lib/live-overlay/rules';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export const myRulesKey = ['my-overlay-rules'] as const;
 
@@ -65,7 +66,7 @@ interface Props {
 export function RulesPanel({ hasAlertWidget }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, isError } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
+  const { data, isLoading, isError, refetch } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
   const [rules, setRules] = useState<LiveRule[]>([]);
   const [dirty, setDirty] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -143,7 +144,7 @@ export function RulesPanel({ hasAlertWidget }: Props) {
       {isLoading ? (
         <PageRowsLoading rows={2} bare label={t('common.loading')} />
       ) : isError ? (
-        <p className="text-sm text-zinc-400">{t('liveStudio.rules.loadFailed')}</p>
+        <LoadFailed onRetry={refetch} />
       ) : rules.length === 0 ? (
         <p className="text-sm text-zinc-500">{t('liveStudio.rules.empty')}</p>
       ) : (

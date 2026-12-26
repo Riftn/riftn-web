@@ -29,6 +29,7 @@ import { saveProfileOrder, PROFILE_ORDER_MAX } from '@/lib/api/dehub/profile-ord
 import { separateUserContent } from '@/hooks/use-dehub-profile';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './profile-arrange.css';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export interface ArrangeRow {
   tokenId: number;
@@ -111,6 +112,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
   const queryClient = useQueryClient();
   const [rows, setRows] = useState<ArrangeRow[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -123,7 +125,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
       .then((loaded) => { setRows(loaded); setState('ready'); })
       .catch(() => { if (!abort.signal.aborted) setState('failed'); });
     return () => abort.abort();
-  }, [open, address, preview]);
+  }, [open, address, preview, attempt]);
 
   const ids = useMemo(() => rows.map((r) => String(r.tokenId)), [rows]);
   const byId = useMemo(() => new Map(rows.map((r) => [String(r.tokenId), r])), [rows]);
@@ -169,7 +171,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
     <>
       <div data-vaul-no-drag className="pa-scroll">
         {state === 'loading' && <PageRowsLoading rows={5} label={t('common.loading', 'Loading...')} className="py-3" />}
-        {state === 'failed' && <p className="pa-note">{t('profile.arrange.loadFailed', 'Could not load your posts. Close this and try again.')}</p>}
+        {state === 'failed' && <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />}
         {state === 'ready' && rows.length === 0 && <p className="pa-note">{t('profile.arrange.empty', 'Nothing to arrange yet. Post something first.')}</p>}
         {state === 'ready' && rows.length > 0 && (
           <ul className="pa-grid" data-arrange-dragging={draggingId ? 'true' : undefined}>

@@ -20,6 +20,7 @@ import { findMotionClip, type MotionClip } from '@/lib/creator/motionLibrary';
 import { maboroshiStudioUrl } from '@/lib/maboroshi-studio';
 import { isMaboroshiDelivery, maboroshiAssetId, maboroshiAspect } from '@/lib/maboroshi-delivery';
 import { saveCloudGeneration } from '@/lib/creator/cloudLibrary';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const ORIGIN = 'https://live.dehub.io';
 const STUDIO_WAIT_MS = 12_000;
@@ -150,9 +151,9 @@ export default function MaboroshiPage({ remake = false }: { remake?: boolean }) 
       {deliveryStatus && <p role="status" className="px-4 py-3 text-sm">{deliveryStatus} <Link to="/creator" className="underline">{t('creator.referenceLibrary')}</Link>{savedAsset && <> · <Link to="/editor" state={{ remakeAssetId: savedAsset.id, wallet: savedAsset.wallet }} className="underline">{t('creator.editInTimeline')}</Link></>}</p>}
       <div className="relative flex flex-1">
       {!connected && (
-        <div role="status" className="absolute inset-x-0 top-0 flex h-[60dvh] flex-col items-center justify-center gap-4 text-sm text-white/80">
-          <p>{silent ? t('common.somethingWentWrong') : t('common.loading', 'Loading…')}</p>
-          {silent && <button type="button" onClick={reload} className="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-black">{t('common.tryAgain')}</button>}
+        <div role="status" className="absolute inset-x-0 top-0 p-3">
+          {silent ? <div data-scene-pane><LoadFailed size="section" onRetry={reload} /></div>
+            : <div aria-label={t('common.loading', 'Loading…')} className="theme-skeleton h-[60dvh] rounded-2xl" />}
         </div>
       )}
       <iframe key={`${walletAddress || 'guest'}:${attempt}:${remake}`} ref={frame} src={studioUrl} title={studioName}

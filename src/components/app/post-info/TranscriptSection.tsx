@@ -162,7 +162,7 @@ function TranscriptLine({
           <p className="text-white/90 leading-relaxed">
             <Highlight text={segment.text} query={query} />
             {isCorrected && (
-              <span className="ml-1.5 text-[10px] text-white/40 align-middle" title={_copy("copy.f4da0c915a26", { defaultValue: "Corrected by viewers" })}>{_copy("copy.992a93455c71", { defaultValue: "fixed" })}</span>
+              <span className="ml-1.5 text-[11px] text-white/55 align-middle" title={_copy("copy.f4da0c915a26", { defaultValue: "Corrected by viewers" })}>{_copy("copy.992a93455c71", { defaultValue: "fixed" })}</span>
             )}
             <button
               type="button"

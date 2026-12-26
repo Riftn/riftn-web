@@ -13,6 +13,7 @@ import { MomentComment } from './moment-icons';
 import { BoldText } from '@/lib/bold-markup';
 import { askConfirm } from '@/lib/ask';
 import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Public comments under a moment: everyone who can see it can read them. */
 export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCount }: {
@@ -33,18 +34,21 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
   // The comment a reply goes under, while the person is answering one.
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    setFailed(false);
     getStoryComments(item.id, undefined, signedIn, true).then(r => {
       if (!alive) return;
       setRows(r.comments);
       setNext(r.next);
       setCount(r.commentCount);
       setAllow(r.allowComments);
-    }).catch(() => alive && setRows([]));
+    }).catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
-  }, [item.id, signedIn]);
+  }, [item.id, signedIn, attempt]);
 
   const more = async () => {
     if (!next) return;
@@ -142,7 +146,9 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
         </button>
       </div>
       <div className="max-h-[min(22cqh,200px)] overflow-y-auto overscroll-contain">
-        {rows === null ? (
+        {rows === null && failed ? (
+          <LoadFailed onRetry={() => setAttempt(n => n + 1)} />
+        ) : rows === null ? (
           <PageRowsLoading rows={3} round className="py-3" />
         ) : rows.length === 0 ? (
           <p className="py-4 text-[14px] opacity-70">{t('stories.noCommentsYet', { defaultValue: 'No comments yet.' })}</p>

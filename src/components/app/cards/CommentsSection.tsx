@@ -186,6 +186,7 @@ import { usePostActivity } from '@/hooks/use-post-activity';
 import { PostActivityLine } from '@/components/app/post-activity/PostActivityLine';
 import type { PostActivityLine as PostActivityLineData } from '@/lib/api/dehub/post-activity';
 import { dropReplyMention } from '@/lib/reply-mention';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // The comment data shape and its API mapper live in @/lib/comment-mapper so
 // non-component consumers can share them. Re-exported here for the surfaces
@@ -1967,7 +1968,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   // Fetch reposters when tab is active. Follow buttons in the list use the
   // shared optimistic override store — instant flip, cross-surface consistent.
   const followOverrides = useFollowOverrides();
-  const { data: repostersData, isLoading: isLoadingReposters } = useQuery({
+  const { data: repostersData, isLoading: isLoadingReposters, isError: repostersFailed, refetch: refetchReposters } = useQuery({
     queryKey: ['post-reposters', tokenId],
     queryFn: () => getPostReposters(tokenId),
     enabled: activeTab === 'reposts',
@@ -1975,7 +1976,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
   });
 
   // Fetch quotes when quotes tab is active (#13)
-  const { data: quotesData, isLoading: isLoadingQuotes } = useQuery({
+  const { data: quotesData, isLoading: isLoadingQuotes, isError: quotesFailed, refetch: refetchQuotes } = useQuery({
     queryKey: ['post-quotes', tokenId],
     queryFn: () => getPostQuotes(tokenId),
     enabled: activeTab === 'quotes',
@@ -3537,6 +3538,8 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingQuotes ? (
               <PageRowsLoading rows={3} round className="py-3" />
+            ) : quotesFailed && !quotesData ? (
+              <LoadFailed onRetry={refetchQuotes} />
             ) : quotesData?.result && quotesData.result.length > 0 ? (
               <div className="space-y-2">
                 {quotesData.result.map((post: any) => {
@@ -3598,6 +3601,8 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
           <div className={page ? "pb-2" : "absolute inset-0 overflow-y-auto pt-2 pb-2 [&:has(>[data-app-state])]:flex flex-col [&>[data-app-state]]:my-auto [&>[data-app-state]]:shrink-0"}>
             {isLoadingReposters ? (
               <PageRowsLoading rows={3} round className="py-3" />
+            ) : repostersFailed && !repostersData ? (
+              <LoadFailed onRetry={refetchReposters} />
             ) : repostersData?.items && repostersData.items.length > 0 ? (
               <div className="space-y-2">
                 {repostersData.items.map((user) => {

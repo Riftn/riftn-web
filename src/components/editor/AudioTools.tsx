@@ -42,8 +42,8 @@ export function AudioTools({ clip }: { clip: MediaClip }) {
     {AUDIO_TOOL_MODES.map(value => <Button key={value} size="sm" variant="ghost" disabled={!!mode || !!clip.locked || clip.duration > 600} className="h-7 w-full border border-white/10 text-[11px]" onClick={() => void run(value)}>{t(`editor.audioTools.${value}`)}</Button>)}
     <Button size="sm" variant="ghost" disabled={!!mode || !!clip.locked || clip.duration > 600} className="h-7 w-full border border-white/10 text-[11px]" onClick={() => void runBeats(false)}>{t("editor.beats.markers")}</Button>
     <Button size="sm" variant="ghost" disabled={!!mode || !!clip.locked || clip.duration > 600} className="h-7 w-full border border-white/10 text-[11px]" onClick={() => void runBeats(true)}>{t("editor.beats.sync")}</Button>
-    <p className="text-[10px] text-white/50">{t("editor.video.speed")} · 0.25–4×</p>
+    <p className="text-[11px] text-white/50">{t("editor.video.speed")} · 0.25–4×</p>
     {mode && <div className="flex items-center justify-between gap-2"><span className="text-xs text-white/70">{t("editor.audioTools.working", { percent: Math.round(progress * 100) })}</span><Button size="sm" variant="ghost" onClick={() => controller.current?.abort()}>{t("common.cancel")}</Button></div>}
-    <p className="text-[10px] text-white/50">{t("editor.audioTools.hint")}</p>
+    <p className="text-[11px] text-white/50">{t("editor.audioTools.hint")}</p>
   </div>;
 }

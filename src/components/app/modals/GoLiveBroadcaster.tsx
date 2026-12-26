@@ -54,6 +54,7 @@ import {
   displaySurfaceOf,
   hearSharedAudioLocally,
   isSharedTabAudioSuppressed,
+  noSoundMessage,
   requestDisplayCapture,
   tuneDisplayAudio,
   tuneDisplayTrack,
@@ -1447,7 +1448,7 @@ export function GoLiveBroadcaster({
       watchForShareStop(track);
       const shared = display.getAudioTracks()[0] ?? null;
       await applySystemAudio(shared);
-      if (!shared) toast.info(t('goLive.shareNoSound', { defaultValue: "No sound is being shared. To add it, share again and turn on sound in your browser's window, or share the tab that is playing." }), { duration: 10_000 });
+      if (!shared) toast.info(noSoundMessage(t), { duration: 10_000 });
 
       setMirror(false);
       setVideoOn(true);

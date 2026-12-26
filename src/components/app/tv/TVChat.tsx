@@ -34,6 +34,8 @@ export function TVChat({ channelId, enabled = true, listClassName = 'h-56', clas
   const {
     messages,
     isLoading,
+    failed,
+    refetch,
     sendMessage,
     editMessage,
     deleteMessage,
@@ -51,6 +53,7 @@ export function TVChat({ channelId, enabled = true, listClassName = 'h-56', clas
     <RealtimeChatPanel
       messages={messages}
       isLoading={isLoading}
+      onRetry={failed ? refetch : undefined}
       onSend={handleSend}
       onEdit={editMessage}
       onDelete={deleteMessage}

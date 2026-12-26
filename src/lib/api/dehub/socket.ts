@@ -254,7 +254,7 @@ export function leaveRoom(roomId?: string) {
 export function emitSendMessage(payload: {
   roomId?: string;
   content: string;
-  messageType?: 'text' | 'media' | 'gif' | 'audio';
+  messageType?: 'text' | 'media' | 'gif' | 'audio' | 'gift';
   imageUrl?: string;
   audioUrl?: string;
   audioDuration?: number;

@@ -649,10 +649,16 @@ const queryClient = new QueryClient({
       // tried to refresh by the time it throws AuthenticationError.
       // Nor a "too many requests": asking again a second later only adds to
       // the count that caused it and keeps the limit from clearing.
+      // Without a connection a page asks once, says it couldn't load, and asks
+      // again when the connection is back. Left to wait instead, a list with
+      // nothing in it reads as "nothing here yet".
+      networkMode: 'always',
+      refetchOnReconnect: true,
       retry: (failureCount, error) =>
         !(error instanceof AuthenticationError)
         && (error as { httpStatus?: number } | null)?.httpStatus !== 429
-        && failureCount < 1,
+        && failureCount < 1
+        && navigator.onLine,
     },
   },
 });

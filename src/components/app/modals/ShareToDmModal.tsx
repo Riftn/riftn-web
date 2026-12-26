@@ -58,6 +58,7 @@ import { reportCommunityChatMessage } from '@/lib/community-chat-notify';
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { groupCanTake, postCanTake, type SharedIn } from '@/lib/shared-in';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Where something shared from another app should go. */
 export type SharePick =
@@ -106,7 +107,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
   const search = useDebouncedValue(searchInput, 300);
   const [rowStatus, setRowStatus] = useState<Record<string, RowStatus>>({});
 
-  const { conversations, isLoading: convosLoading } = useConversations('', open);
+  const { conversations, isLoading: convosLoading, isError: convosFailed, refetch: refetchConvos } = useConversations('', open);
   const { data: userSearchResults, isLoading: isSearchingUsers } = useUserSearchForDM(search, open);
   const { walletAddress, user } = useAuth();
   const { data: memberships } = useUserCommunities();
@@ -460,7 +461,9 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               <PageRowsLoading rows={3} round bare />
             )}
 
-            {!convosLoading && !isSearchingUsers && !hasResults && (
+            {convosFailed && !conversations.length && !search.trim() ? (
+              <LoadFailed onRetry={refetchConvos} size="drawer" />
+            ) : !convosLoading && !isSearchingUsers && !hasResults && (
               <AppState icon={search.trim() ? 'search' : 'messages'} title={search.trim() ? _copy("copy.ea574034aa5a", { defaultValue: "No people found" }) : _copy("copy.0d60084f056e", { defaultValue: "No conversations yet" })} description={search.trim() ? _copy("copy.2e6d79de50dc", { defaultValue: "Try a different search." }) : _copy("copy.47ca5ef7eac6", { defaultValue: "Search for someone above to start a conversation." })} kind={search.trim() ? 'search-empty' : 'empty'} size="compact" />
             )}
           </div>

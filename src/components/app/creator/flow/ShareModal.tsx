@@ -85,7 +85,7 @@ export default function ShareModal({ flowId, open, onOpenChange, canPublish, onS
             disabled={loading || !canPublish}
             className="h-8 shrink-0 rounded-lg border border-white/20 bg-white/10 px-3.5 text-[12px] font-medium backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 disabled:opacity-50"
           >
-            {loading ? '…' : isPublic ? t('creatorFlow.makePrivate') : t('creatorFlow.makePublic')}
+            {isPublic ? t('creatorFlow.makePrivate') : t('creatorFlow.makePublic')}
           </button>
         </div>
 

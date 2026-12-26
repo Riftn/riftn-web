@@ -48,7 +48,7 @@ export function useTVChat(channelId: string | undefined, enabled = true) {
   const queryClient = useQueryClient();
   const active = !!channelId && enabled;
 
-  const { data: rawMessages = [], isLoading } = useQuery({
+  const { data: rawMessages = [], isLoading, isLoadingError, refetch } = useQuery({
     queryKey: [QUERY_KEY, channelId],
     queryFn: async () => {
       if (!channelId) return [];
@@ -241,5 +241,5 @@ export function useTVChat(channelId: string | undefined, enabled = true) {
     }
   }, [walletAddress, channelId, queryClient, _copy]);
 
-  return { messages, isLoading, sendMessage, editMessage, deleteMessage, addReaction, removeReaction };
+  return { messages, isLoading, failed: isLoadingError, refetch, sendMessage, editMessage, deleteMessage, addReaction, removeReaction };
 }

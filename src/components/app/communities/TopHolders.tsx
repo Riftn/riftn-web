@@ -11,6 +11,7 @@ import dehubCoin from '@/assets/dehub-coin.png';
 import { formatHolderAmount, holderGateOf, isDehubToken, useCommunityHolders } from '@/hooks/use-holder-gate';
 import { PersonName } from '@/components/app/person/PersonName';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PODIUM = ['text-amber-300', 'text-zinc-200', 'text-orange-300'];
 
@@ -18,7 +19,7 @@ export function TopHolders({ community, limit = 10 }: { community: Community; li
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const gate = holderGateOf(community);
-  const { data: holders, isLoading } = useCommunityHolders(community.id, !!gate);
+  const { data: holders, isLoading, isError, refetch } = useCommunityHolders(community.id, !!gate);
   const eligible = (holders ?? []).filter(h => !gate || h.balance >= gate.min).slice(0, limit);
 
   if (!gate) return null;
@@ -30,6 +31,8 @@ export function TopHolders({ community, limit = 10 }: { community: Community; li
       </h3>
       {isLoading ? (
         <PageRowsLoading rows={3} round oneLine label={t('common.loading', 'Loading…')} className="mt-3" />
+      ) : isError && !holders ? (
+        <LoadFailed onRetry={refetch} />
       ) : eligible.length === 0 ? (
         <p className="text-zinc-500 text-xs mt-1">
           {t('communities.holderGate.noHolders', { defaultValue: 'Holders appear here once they join.' })}

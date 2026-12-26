@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { KitButton, PageEmpty, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { openDmDock } from '@/hooks/use-dm-dock';
@@ -21,6 +21,7 @@ import { faceSize, wallOrder } from '@/lib/earnings-insights';
 import { getSupporters, type SupportersRange, type TipPerson, type TipRow, type Tipper } from '@/lib/api/dehub/earnings';
 import { cn } from '@/lib/utils';
 import { PostPicture } from './EarningsHighlights';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const SUB = 'text-[12px] leading-snug text-zinc-400';
 const TITLE = 'text-[14px] font-semibold leading-snug text-white';
@@ -210,7 +211,7 @@ export function SupportersTab() {
           ]}
         />
         {isLoading ? <PageRowsLoading rows={3} /> : isError || !data ? (
-          <PageEmpty icon="stats" title={t('supporters.loadFailed', "Couldn't load your supporters")} action={<KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', 'Retry')}</KitButton>} />
+          <LoadFailed onRetry={refetch} size="section" icon="stats" />
         ) : !people.length ? (
           <p className="pt-4 text-[13px] text-zinc-400">{t('supporters.empty', 'Nobody tipped in this time.')}</p>
         ) : (

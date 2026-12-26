@@ -15,6 +15,7 @@ import {
   BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundleDiscount, bundlePriceUsd, creditsFor,
 } from '@/lib/social-pricing';
 import { PlatformIcon, useMultipostSetup } from '@/components/app/settings/MultiPostSettings';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CARD = 'rounded-2xl border border-white/10 bg-white/[0.06] p-4';
 const LABEL = 'mb-2 text-xs font-medium text-white/50';
@@ -25,7 +26,8 @@ interface MultiPostSheetViewProps {
   accounts: SocialAccount[];
   balance: number;
   loading?: boolean;
-  failed?: boolean;
+  /** Set when the accounts could not load. */
+  onRetry?: () => unknown;
   selected: readonly string[];
   onToggle: (accountId: string) => void;
   connecting: string | null;
@@ -49,7 +51,7 @@ export function MultiPostSheet({ open, onOpenChange }: { open: boolean; onOpenCh
       accounts={status.data?.accounts ?? []}
       balance={status.data?.credits ?? 0}
       loading={status.isLoading}
-      failed={status.isError}
+      onRetry={status.isError ? status.refetch : undefined}
       selected={selected}
       onToggle={toggle}
       connecting={connecting}
@@ -61,7 +63,7 @@ export function MultiPostSheet({ open, onOpenChange }: { open: boolean; onOpenCh
 }
 
 export function MultiPostSheetView({
-  open, onOpenChange, accounts, balance, loading, failed, selected, onToggle, connecting, onConnect, buying, onBuy,
+  open, onOpenChange, accounts, balance, loading, onRetry, selected, onToggle, connecting, onConnect, buying, onBuy,
 }: MultiPostSheetViewProps) {
   const { t } = useTranslation();
   const [stopIndex, setStopIndex] = useState(2);
@@ -93,8 +95,8 @@ export function MultiPostSheetView({
             </div>
             {loading ? (
               <PageRowsLoading rows={2} picture="h-8 w-8" className="px-4 py-3" />
-            ) : failed ? (
-              <p className="text-sm text-red-300">{t('multiPost.loadFailed')}</p>
+            ) : onRetry ? (
+              <LoadFailed onRetry={onRetry} />
             ) : accounts.length === 0 ? (
               <p className="text-sm text-white/60">{t('multiPost.noAccounts')}</p>
             ) : (

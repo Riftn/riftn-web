@@ -60,7 +60,7 @@ function PercentBadge({ value, label }: { value: number | null | undefined; labe
   const isPositive = value >= 0;
   return (
     <div className="flex flex-col items-center gap-0.5">
-      <span className="text-zinc-500 text-[10px]">{label}</span>
+      <span className="text-zinc-500 text-[11px]">{label}</span>
       <span className={cn("text-xs font-medium", isPositive ? "text-emerald-400" : "text-red-400")}>
         {formatPercent(value)}
       </span>
@@ -308,19 +308,19 @@ export function CashtagPriceCard({ pair, symbol, cmcData }: CashtagPriceCardProp
                   <p className="text-zinc-500 text-xs mb-2">{_copy("copy.b10fb966d720", { defaultValue: "Volume" })}</p>
                   <div className="grid grid-cols-4 gap-2">
                     <div className="text-center">
-                      <span className="text-zinc-500 text-[10px]">5m</span>
+                      <span className="text-zinc-500 text-[11px]">5m</span>
                       <p className="text-white text-xs font-medium">{formatCompact(pair.volume.m5)}</p>
                     </div>
                     <div className="text-center">
-                      <span className="text-zinc-500 text-[10px]">1h</span>
+                      <span className="text-zinc-500 text-[11px]">1h</span>
                       <p className="text-white text-xs font-medium">{formatCompact(pair.volume.h1)}</p>
                     </div>
                     <div className="text-center">
-                      <span className="text-zinc-500 text-[10px]">6h</span>
+                      <span className="text-zinc-500 text-[11px]">6h</span>
                       <p className="text-white text-xs font-medium">{formatCompact(pair.volume.h6)}</p>
                     </div>
                     <div className="text-center">
-                      <span className="text-zinc-500 text-[10px]">24h</span>
+                      <span className="text-zinc-500 text-[11px]">24h</span>
                       <p className="text-white text-xs font-medium">{formatCompact(pair.volume.h24)}</p>
                     </div>
                   </div>

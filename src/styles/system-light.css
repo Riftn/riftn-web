@@ -63,6 +63,12 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
    nothing and the button looked empty. */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="hover:bg-white/"]:not([class^="bg-white/"]):not([class*=" bg-white/"]):not(.bg-white) { background-color: transparent !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) [class*="hover:bg-white/"]:not([class^="bg-white/"]):not([class*=" bg-white/"]):not(.bg-white):hover { background-color: rgba(11,11,13,.045) !important; }
+/* Same trap for every other state utility (focus:, aria-pressed:, active:,
+   data-[state=open]:): all menu rows sat in a grey box, and a picked button
+   looked like the ones next to it. Clear at rest, washed only in its state. */
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_) :is([class*=":bg-white/"], [class*=":!bg-white/"]):not([class*="hover:bg-white/"]):not([class^="bg-white/"]):not([class^="!bg-white/"]):not([class*=" bg-white/"]):not([class*=" !bg-white/"]):not(.bg-white) { background-color: transparent !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_):not(#_) :is([class*="focus:bg-white/"]:focus, [class*="focus-visible:bg-white/"]:focus-visible, [class*="active:bg-white/"]:active, [class*="data-[highlighted]:bg-white/"][data-highlighted], [class*="even:bg-white/"]:nth-child(even)):not([class^="bg-white/"]):not([class^="!bg-white/"]):not([class*=" bg-white/"]):not([class*=" !bg-white/"]):not(.bg-white) { background-color: rgba(11,11,13,.045) !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]):not(#_):not(#_):not(#_):not(#_) :is([class*="aria-pressed:bg-white/"][aria-pressed="true"], [class*="aria-selected:bg-white/"][aria-selected="true"], [class*="data-[state=open]:bg-white/"][data-state="open"]):not([class^="bg-white/"]):not([class^="!bg-white/"]):not([class*=" bg-white/"]):not([class*=" !bg-white/"]):not(.bg-white) { background-color: rgba(11,11,13,.1) !important; }
 /* Bento cards: soft grey plates, no glow */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_) [data-feed-item] { background: var(--sl-card) !important; border-color: transparent !important; box-shadow: none !important; }
 /* Liquid glass pills: frosted white */
@@ -260,6 +266,9 @@ html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_
 html[data-system-tone="light"] [data-dark-decor] { display: none !important; }
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#root, [data-vaul-drawer], [role="dialog"]):not(#_):not(#_):not(#_) :is([class*="text-[#fff]"], [class*="text-[#ffffff]"], [class*="text-[#FFF]"]):not([data-media-full] *):not([data-keep-dark]):not([data-keep-dark] *):not([data-on-media] *) { color: var(--sl-ink) !important; }
 html[data-system-tone="light"] [data-builder-backdrop] header img { filter: invert(1); }
+/* The editor's own bars and rulers are neutral-950, not zinc: they stayed black
+   under ink labels. The project itself keeps its colours. */
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] [data-glass-editor]:not(#_):not(#_) :is(.bg-neutral-950, .bg-neutral-950\/90, .bg-neutral-950\/95):not([role="status"]):not([data-keep-dark]):not([data-keep-dark] *) { background-color: var(--sl-page) !important; }
 /* Desktop shorts viewer: the light themes thin every black scrim to 5%, which
    left the feed, chat and trending panels showing straight through the viewer
    and its comments. Here the scrim is the page itself, frosted. */

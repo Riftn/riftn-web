@@ -51,6 +51,7 @@ import {
   formatCompact, formatUsd, tierLabel,
   type AdCreative, type AdTargeting, type CreativeKind, type ServedAd,
 } from '@/lib/ads/povr';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // ---------------------------------------------------------------------------
 // Campaign detail
@@ -59,8 +60,8 @@ import {
 export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { data: campaign, isLoading } = useAdCampaign(id);
-  const { data: creatives = [] } = useAdCreatives(id);
+  const { data: campaign, isLoading, isError, refetch } = useAdCampaign(id);
+  const { data: creatives = [], isLoading: creativesLoading, isError: creativesFailed, refetch: refetchCreatives } = useAdCreatives(id);
   const { data: stats = [] } = useCampaignStats(id);
   const { data: account, isLoading: loadingAccount } = useAdAccount();
   const updateCampaign = useUpdateCampaign();
@@ -106,6 +107,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
     return (
       isLoading
         ? <PageRowsLoading rows={5} className="py-3" />
+        : isError ? <LoadFailed onRetry={refetch} size="section" />
         : <p className="py-16 text-center text-sm text-muted-foreground">{t('ads.campaignNotFound')}</p>
     );
   }
@@ -309,7 +311,9 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
 
         <AbTestCard campaign={campaign} creatives={creatives} stats={stats} />
 
-        {creatives.length === 0 && !addingCreative ? (
+        {creativesFailed && !creatives.length ? (
+          <LoadFailed onRetry={refetchCreatives} />
+        ) : creativesLoading ? null : creatives.length === 0 && !addingCreative ? (
           <p className="text-sm text-muted-foreground py-3 text-center">{t('ads.noCreatives')}</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

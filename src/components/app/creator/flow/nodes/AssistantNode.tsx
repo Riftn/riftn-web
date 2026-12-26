@@ -101,7 +101,7 @@ export default function AssistantNode({ id, data, selected }: NodeProps<FlowNode
       <div className="flex shrink-0 items-center gap-1 px-2.5 pb-1 pt-2" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex rounded-full border border-white/10 bg-white/5 p-0.5 text-[10px] font-medium">
           {(['input', 'output'] as const).map((v) => (
-            <button key={v} type="button" onClick={() => setView(v)} className={cn('rounded-lg px-2 py-0.5 transition', view === v ? 'bg-white text-black' : 'text-white/55 hover:text-white')}>
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn('rounded-lg px-2 py-0.5 transition', view === v ? 'bg-white text-black' : 'text-white/55 hover:text-white')}>
               {t(v === 'input' ? 'creatorFlow.input' : 'creatorFlow.output')}
             </button>
           ))}

@@ -188,7 +188,7 @@ export default function LaunchpadCreatePage() {
                 <Field label={t('launchpad.fieldChain')}>
                   <div className="grid grid-cols-2 gap-2">
                     {([[8453,'Base'],[56,'BNB']] as const).map(([id,label]) => (
-                  <button key={id} onClick={() => setChainId(id)} className="shrink-0">
+                  <button key={id} type="button" aria-pressed={chainId === id} onClick={() => setChainId(id)} className="shrink-0">
                     <LiquidGlassBubble
                       shimmer={false}
                       noBorder={chainId !== id}
@@ -207,7 +207,7 @@ export default function LaunchpadCreatePage() {
                 <Field label={t('launchpad.fieldCurve')}>
                   <div className="grid grid-cols-3 gap-2">
                     {(['standard','fair','stealth'] as const).map(c => (
-                  <button key={c} onClick={() => setCurveType(c)} className="shrink-0">
+                  <button key={c} type="button" aria-pressed={curveType === c} onClick={() => setCurveType(c)} className="shrink-0">
                     <LiquidGlassBubble
                       shimmer={false}
                       noBorder={curveType !== c}
@@ -291,7 +291,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <div>
       <div className="flex items-center justify-between mb-1">
         <label className="text-xs text-white/50">{label}</label>
-        {hint && <span className="text-[10px] text-white/30">{hint}</span>}
+        {hint && <span className="text-[11px] text-white/55">{hint}</span>}
       </div>
       {children}
     </div>

@@ -124,7 +124,7 @@ export default function PostJobPage() {
         )}
         {isAuthenticated && isLoading && <PageSection className="h-48 animate-pulse"><span className="sr-only">{t('common.loading', 'Loading...')}</span></PageSection>}
         {isAuthenticated && isError && (
-          <AppState kind="error" icon="careers" title={t('common.somethingWentWrong')} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
+          <AppState kind="error" icon="careers" title={t('common.failedToLoad')} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
         )}
 
         {mine && !theCompany && !sent && (

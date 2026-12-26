@@ -38,6 +38,7 @@ import { profilePath } from '@/lib/profile-path';
 import AgentFeeSheet, { agentFeesQueryKey } from '@/components/app/agents/AgentFeeSheet';
 import AgentFeeRow from '@/components/app/agents/AgentFeeRow';
 import { fetchAgentFees, feeTokens, type AgentFeeState } from '@/lib/agent-fees';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface AIAgent {
   id: string;
@@ -324,7 +325,7 @@ export default function AgentsPage() {
         </PageSection>
 
         <AgentWorkspacePanel wallet={walletAddress} />
-        <AgentTasksPanel wallet={walletAddress} agents={listedAgents ?? []} team={team} />
+        <AgentTasksPanel wallet={walletAddress} agents={listedAgents ?? []} agentsKnown={!!agents} team={team} />
 
         {agentAllowance && <p data-scene-pane className="rounded-xl px-4 py-3 text-sm text-white/75">{t('agents.capacity', { used: agents?.length ?? 0, limit: agentAllowance.limit, badge: agentAllowance.badge ?? t('agents.noBadge') })}{feesOn && fees ? ` · ${t('agents.fee.capacityPrice', { defaultValue: 'Each agent runs for {{amount}} tokens a month.', amount: feeTokens(fees.price.tokens) })}` : ''}</p>}
 
@@ -401,15 +402,7 @@ export default function AgentsPage() {
             ))}
           </>
         ) : isError ? (
-          <PageEmpty
-            icon="assistant"
-            title={t('agents.loadFailed', "Couldn't load agents")}
-            action={
-              <KitButton variant="quiet" onClick={() => refetch()}>
-                {t('common.retry', 'Retry')}
-              </KitButton>
-            }
-          />
+          <PageSection><LoadFailed onRetry={refetch} size="section" icon="assistant" /></PageSection>
         ) : agents?.length === 0 ? (
           <PageEmpty icon="assistant" title={t('agents.noAgents')} />
         ) : (

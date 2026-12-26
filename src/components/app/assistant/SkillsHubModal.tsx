@@ -33,6 +33,7 @@ import {
   useDeleteSkill,
   type UserSkill,
 } from '@/hooks/use-user-skills';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface SkillsHubModalProps {
   open: boolean;
@@ -54,7 +55,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const wallet = walletAddress?.toLowerCase();
-  const { data: skills = [], isLoading } = useUserSkills();
+  const { data: skills = [], isLoading, isLoadingError, refetch } = useUserSkills();
   const createSkill = useCreateSkill();
   const deleteSkill = useDeleteSkill();
 
@@ -172,6 +173,8 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
             <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-3">
               {isLoading ? (
                 <PageRowsLoading rows={5} className="py-3" />
+              ) : isLoadingError ? (
+                <LoadFailed onRetry={refetch} size="section" />
               ) : filtered.length === 0 ? (
                 <div className="text-center py-12 text-white/50 text-sm">
                   {t('skills.noneYet')} <button className="underline hover:text-white" onClick={() => setTab('create')}>{t('skills.createTheFirst')}</button>

@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export type DaoProposalKind = 'spend' | 'buy';
 export type DaoProposalStatus =
@@ -146,7 +147,7 @@ export function useDaoProposals() {
       return ((data ?? []) as Record<string, unknown>[]).map(normaliseProposal);
     },
     staleTime: 15_000,
-    refetchInterval: active ? 30_000 : false,
+    refetchInterval: pollLoaded(active ? 30_000 : false),
   });
 
   const myVotes = useQuery({

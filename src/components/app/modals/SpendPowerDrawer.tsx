@@ -2,6 +2,7 @@ import { parsePostTarget } from '@/lib/post-target';
 import { resolvePostTarget } from '@/lib/resolve-post-target';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /**
  * Spend one SuperPower, from the SuperPowers page
  * ==============================================
@@ -141,7 +142,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
   });
 
   /** My recent comments, for the Anchor. */
-  const { data: comments, isFetching: loadingComments } = useQuery({
+  const { data: comments, isFetching: loadingComments, isError: commentsFailed, refetch: refetchComments } = useQuery({
     queryKey: ['spend-power-comments', me],
     queryFn: () => getUserComments(me!, 1, 30),
     enabled: open && home === 'comment' && !!me,
@@ -149,7 +150,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
   });
 
   /** Stages I host that have not ended, for the Front Row. */
-  const { data: stages, isFetching: loadingStages } = useQuery({
+  const { data: stages, isFetching: loadingStages, isError: stagesFailed, refetch: refetchStages } = useQuery({
     queryKey: ['spend-power-stages', me],
     queryFn: async () => {
       const { data } = await supabase
@@ -448,7 +449,9 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
               {loadingComments && (
                 <PageRowsLoading rows={4} round className="py-2" />
               )}
-              {!loadingComments && (comments?.data ?? []).length === 0 && (
+              {!loadingComments && commentsFailed && !comments ? (
+                <LoadFailed onRetry={refetchComments} />
+              ) : !loadingComments && (comments?.data ?? []).length === 0 && (
                 <p className="text-[12px] text-zinc-500 px-1 py-4">
                   {t('superpowers.noComments', { defaultValue: 'You have not commented yet.' })}
                 </p>
@@ -484,7 +487,9 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
               {loadingStages && (
                 <PageRowsLoading rows={4} className="py-2" />
               )}
-              {!loadingStages && (stages ?? []).length === 0 && (
+              {!loadingStages && stagesFailed && !stages ? (
+                <LoadFailed onRetry={refetchStages} />
+              ) : !loadingStages && (stages ?? []).length === 0 && (
                 <p className="text-[12px] text-zinc-500 px-1 py-4">
                   {t('superpowers.noStages', {
                     defaultValue: 'No Stage of yours is live or scheduled right now.',

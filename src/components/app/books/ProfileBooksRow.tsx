@@ -38,7 +38,7 @@ export default function ProfileBooksRow({ address }: { address: string }) {
             <BookCover book={b} width={44} rounded={5} />
             <span className="min-w-0">
               <span className="line-clamp-2 text-[12px] font-semibold leading-4 text-white">{b.title}</span>
-              <span className="block truncate text-[11px] text-zinc-400">{tx('chaptersCount', { n: formatCount(b.chapterCount) })}</span>
+              <span className="block truncate text-[11px] text-zinc-400">{tx('chaptersCount', { count: b.chapterCount, n: formatCount(b.chapterCount) })}</span>
             </span>
           </button>
         ))}

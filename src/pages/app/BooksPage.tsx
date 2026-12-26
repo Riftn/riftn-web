@@ -21,6 +21,7 @@ import {
   BOOK_COLUMNS, BookChip, BookCover, PeopleStack, ProgressBar, RowButton, SERIF, bookByline, genreLabel, leftText, useAgo, useBookFonts, useBooksCopy,
 } from '@/components/app/books/BookParts';
 import { ChapterCard } from '@/components/app/books/ChapterCard';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PAGE_URL = 'https://riftn.com/app/books';
 type Tab = 'foryou' | 'library' | 'serials' | 'classics';
@@ -31,7 +32,7 @@ const BAR = { background: 'var(--kit-chip-bg)' } as const;
 function priceText(tx: ReturnType<typeof useBooksCopy>, b: Book): string {
   if (b.classic || b.mode === 'free') return b.classic ? tx('freeClassic') : tx('free');
   if (b.mode === 'book' && b.bookPrice) return tx('tokens', { n: formatCount(b.bookPrice) });
-  return b.freeChapters > 0 ? tx('free') + ` · ${tx('chaptersCount', { n: b.freeChapters })}` : tx('tokens', { n: formatCount(b.earlyPrice) });
+  return b.freeChapters > 0 ? tx('free') + ` · ${tx('chaptersCount', { count: b.freeChapters, n: b.freeChapters })}` : tx('tokens', { n: formatCount(b.earlyPrice) });
 }
 
 export default function BooksPage() {
@@ -51,6 +52,10 @@ export default function BooksPage() {
   const list = lists[shelf] ?? null;
   const [feed, setFeed] = useState<FeedChapter[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [shelfFailed, setShelfFailed] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt((n) => n + 1);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [found, setFound] = useState<ShelfItem[] | null>(null);
@@ -65,9 +70,10 @@ export default function BooksPage() {
 
   useEffect(() => {
     let live = true;
+    setFailed(false);
     booksApi.home().then((h) => live && setHome(h)).catch(() => live && setFailed(true));
     return () => { live = false; };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, attempt]);
 
   // My library belongs to the person signed in.
   useEffect(() => { setLists({}); }, [isAuthenticated]);
@@ -76,19 +82,21 @@ export default function BooksPage() {
     let live = true;
     if (tab === 'foryou' && !genre) return;
     const apiTab = tab === 'foryou' ? undefined : tab;
-    booksApi.list({ tab: apiTab, genre: genre || undefined, limit: 48 }).then((r) => live && setLists((all) => ({ ...all, [shelf]: r.items }))).catch(() => live && setLists((all) => ({ ...all, [shelf]: all[shelf] ?? [] })));
+    setShelfFailed(false);
+    booksApi.list({ tab: apiTab, genre: genre || undefined, limit: 48 }).then((r) => live && setLists((all) => ({ ...all, [shelf]: r.items }))).catch(() => live && setShelfFailed(true));
     if (tab === 'serials') booksApi.feed().then((r) => live && setFeed(r.items)).catch(() => live && setFeed([]));
     return () => { live = false; };
-  }, [tab, genre, shelf, isAuthenticated]);
+  }, [tab, genre, shelf, isAuthenticated, attempt]);
 
   useEffect(() => {
     const q = query.trim();
+    setSearchFailed(false);
     if (q.length < 2) { setFound(null); return; }
     const t = window.setTimeout(() => {
-      booksApi.list({ q, limit: 30 }).then((r) => setFound(r.items)).catch(() => setFound([]));
+      booksApi.list({ q, limit: 30 }).then((r) => setFound(r.items)).catch(() => { setFound([]); setSearchFailed(true); });
     }, 250);
     return () => window.clearTimeout(t);
-  }, [query]);
+  }, [query, attempt]);
 
   const openBook = useCallback((b: Book) => navigate(`/app/book/${b.slug}`), [navigate]);
   const sample = useCallback((b: Book) => navigate(`/app/book/${b.slug}/1`), [navigate]);
@@ -128,7 +136,7 @@ export default function BooksPage() {
           <p className="mt-0.5 truncate text-[13px] text-zinc-400">
             {bookByline(heroBook)} · {current
               ? tx('chapterOf', { n: heroChapter, total: heroBook.chapterCount })
-              : [tx('chaptersCount', { n: formatCount(heroBook.chapterCount) }), heroBook.readers > 0 ? tx('readersCount', { n: formatCount(heroBook.readers) }) : ''].filter(Boolean).join(' · ')}
+              : [tx('chaptersCount', { count: heroBook.chapterCount, n: formatCount(heroBook.chapterCount) }), heroBook.readers > 0 ? tx('readersCount', { count: heroBook.readers, n: formatCount(heroBook.readers) }) : ''].filter(Boolean).join(' · ')}
           </p>
           {current ? (
             <>
@@ -208,11 +216,11 @@ export default function BooksPage() {
               : tx('friendsOne', { name: f.readers[0]?.displayName || f.readers[0]?.username || '', n: f.chapterNo }),
             <PeopleStack people={f.readers} size={16} />,
           ))
-        : home.classics.map((b) => bookRow(b, [bookByline(b), tx('chaptersCount', { n: b.chapterCount })].filter(Boolean).join(' · ')))}
+        : home.classics.map((b) => bookRow(b, [bookByline(b), tx('chaptersCount', { count: b.chapterCount, n: b.chapterCount })].filter(Boolean).join(' · ')))}
     </section>
   ) : null;
 
-  const listBlock = list === null ? <RowsSkeleton /> : list.length ? (
+  const listBlock = list === null && shelfFailed ? <LoadFailed icon="books" size="section" onRetry={retry} /> : list === null ? <RowsSkeleton /> : list.length ? (
     <div className="mt-2">
       {list.map(({ book: b, progress }) => bookRow(
         b,
@@ -228,7 +236,9 @@ export default function BooksPage() {
   );
 
   const body = failed && !home ? (
-    <PageEmpty icon="books" title={tx('errGeneric')} />
+    <LoadFailed icon="books" size="section" onRetry={retry} />
+  ) : found && searchFailed ? (
+    <LoadFailed icon="books" size="section" onRetry={retry} />
   ) : found ? (
     <div className="mt-2">
       {found.length ? found.map(({ book: b }) => bookRow(b, `${bookByline(b)} · ${priceText(tx, b)}`)) : <PageEmpty icon="books" title={tx('nothingFound')} />}
@@ -393,9 +403,9 @@ function BookSidePanel({ book, onOpen, onSample }: { book: Book; onOpen: (b: Boo
         <BookCover book={book} width={72} />
         <div className="min-w-0">
           <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">{book.title}</p>
-          <p className="mt-1 truncate text-[12px] text-zinc-400">{bookByline(book)} · {tx('chaptersCount', { n: book.chapterCount })}</p>
+          <p className="mt-1 truncate text-[12px] text-zinc-400">{bookByline(book)} · {tx('chaptersCount', { count: book.chapterCount, n: book.chapterCount })}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {book.readers > 0 ? <span className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{tx('readersCount', { n: formatCount(book.readers) })}</span> : null}
+            {book.readers > 0 ? <span className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{tx('readersCount', { count: book.readers, n: formatCount(book.readers) })}</span> : null}
             {book.genres.slice(0, 2).map((g) => (
               <span key={g} className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{genreLabel(tx, g)}</span>
             ))}

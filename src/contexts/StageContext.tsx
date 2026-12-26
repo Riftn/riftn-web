@@ -424,6 +424,19 @@ function markSpacesAsked() {
   liveSpacesSubscribers.forEach(cb => cb());
 }
 
+/** The last read of the live list failed, so an empty list proves nothing. */
+let liveSpacesFailed = false;
+
+function markLiveSpacesRead(failed: boolean) {
+  if (liveSpacesFailed === failed) return;
+  liveSpacesFailed = failed;
+  liveSpacesSubscribers.forEach(cb => cb());
+}
+
+export function useLiveSpacesFailed(): boolean {
+  return useSyncExternalStore(subscribeLiveSpaces, () => liveSpacesFailed);
+}
+
 /** True until the live and upcoming lists have been read once. */
 export function useSpacesLoading(): boolean {
   return useSyncExternalStore(subscribeLiveSpaces, () => !spacesAsked);
@@ -1348,7 +1361,9 @@ export function StageProvider({ children }: { children: ReactNode }) {
       const spaces = (data as AudioSpace[]) || [];
       setLiveSpaces(prev => sameSpaces(prev, spaces));
       publishLiveSpaces(sameSpaces(liveSpacesStore, spaces));
+      markLiveSpacesRead(false);
     } catch (err) {
+      markLiveSpacesRead(true);
       console.error('Error fetching stages:', err);
     }
   }, []);

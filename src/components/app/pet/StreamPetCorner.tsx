@@ -153,7 +153,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
                   )}
                 </span>
               </button>
-              <p className="mt-1.5 text-center text-[10px] text-white/55">
+              <p className="mt-1.5 text-center text-[11px] text-white/55">
                 {!signedIn
                   ? t('streamPet.signIn')
                   : free
@@ -166,7 +166,7 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
           )}
           {top.length > 0 && (
             <div data-stream-pet-top className="mt-3 border-t border-white/10 pt-2.5">
-              <p className="text-[10px] text-white/55">{t('streamPet.topToday', { defaultValue: 'Top feeders today' })}</p>
+              <p className="text-[11px] text-white/55">{t('streamPet.topToday', { defaultValue: 'Top feeders today' })}</p>
               <ol className="mt-1.5 space-y-1.5">
                 {top.map((f) => (
                   <li key={f.address} className="flex items-center gap-2 text-xs">

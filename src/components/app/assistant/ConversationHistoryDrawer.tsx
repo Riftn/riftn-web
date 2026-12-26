@@ -1,5 +1,5 @@
 import { askConfirm } from '@/lib/ask';
-import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { PageRowsLoading, PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -39,6 +39,7 @@ import { AppState } from '@/components/app/AppState';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 interface Conversation {
   id: string;
   title: string | null;
@@ -122,7 +123,7 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
         </div>
         <div className="flex-1 min-w-0 text-left">
           <p className="text-xs text-white/80 font-medium truncate">{displayTitle}</p>
-          <p className="text-[10px] text-white/35">{formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}</p>
+          <p className="text-[11px] text-white/55">{formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}</p>
         </div>
         <a
           href={item.url}
@@ -155,7 +156,7 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
         </div>
       )}
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1.5">
-        <p className="text-[9px] text-white/60">
+        <p className="text-[11px] text-white/60">
           {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
         </p>
       </div>
@@ -183,6 +184,7 @@ export function ConversationHistoryDrawer({
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [activeTab, setActiveTab] = useState<'chats' | 'media'>('chats');
   const [isLoading, setIsLoading] = useState(false);
+  const [mediaState, setMediaState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [failed, setFailed] = useState(false);
   const [mediaFilter, setMediaFilter] = useState<'all' | 'image' | 'video' | 'audio'>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -304,6 +306,7 @@ export function ConversationHistoryDrawer({
   const fetchMedia = async () => {
     if (!walletAddress) return;
 
+    setMediaState('loading');
     try {
       // Get all conversation IDs for this user
       const { data: convos, error: convError } = await withWalletHeader(
@@ -314,7 +317,11 @@ export function ConversationHistoryDrawer({
         walletAddress
       );
 
-      if (convError || !convos?.length) return;
+      if (convError) throw convError;
+      if (!convos?.length) {
+        setMediaState('ready');
+        return;
+      }
 
       const convoIds = convos.map((c) => c.id);
 
@@ -373,8 +380,10 @@ export function ConversationHistoryDrawer({
       });
 
       setMediaItems(items);
+      setMediaState('ready');
     } catch (error) {
       console.error('Error fetching media:', error);
+      setMediaState('failed');
     }
   };
 
@@ -541,7 +550,7 @@ export function ConversationHistoryDrawer({
                   }`}
                 >
                   <ImageIcon className="w-3.5 h-3.5" />{_copy("copy.d357175cfe89", { defaultValue: "Media" })}{mediaItems.length > 0 && (
-                    <span className="text-[10px] text-white/40">({mediaItems.length})</span>
+                    <span className="text-[11px] text-white/55">({mediaItems.length})</span>
                   )}
                 </button>
               </div>
@@ -561,7 +570,11 @@ export function ConversationHistoryDrawer({
               <PageRowsLoading rows={5} className="py-3" />
             ) : activeTab === 'media' ? (
               /* ---- MEDIA TAB ---- */
-              mediaItems.length === 0 ? (
+              mediaItems.length === 0 && mediaState === 'loading' ? (
+                <PageTilesLoading tiles={6} className="grid grid-cols-3 gap-2 p-3" />
+              ) : mediaItems.length === 0 && mediaState === 'failed' ? (
+                <LoadFailed onRetry={fetchMedia} size="drawer" />
+              ) : mediaItems.length === 0 ? (
                 <AppState
                   icon="images"
                   title={_copy("copy.d30f57c76653", { defaultValue: "No media generated yet" })}
@@ -580,7 +593,9 @@ export function ConversationHistoryDrawer({
                           type="button"
                           aria-pressed={mediaFilter === filter}
                           onClick={() => setMediaFilter(filter)}
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 text-white/60 hover:bg-white/10 transition-colors"
+                          data-kit-chip
+                          data-size="sm"
+                          data-active={mediaFilter === filter}
                         >
                           {filter === 'all' ? _copy("copy.c80312252586", { defaultValue: "All" }) : filter === 'image' ? _copy("copy.221dff1bea78", { defaultValue: "Images" }) : filter === 'video' ? _copy("copy.633c80a3ecf2", { defaultValue: "Videos" }) : _copy("copy.95956a639e7a", { defaultValue: "Audio" })}
                           <span className="ml-1 text-white/30">{formatCount(count)}</span>

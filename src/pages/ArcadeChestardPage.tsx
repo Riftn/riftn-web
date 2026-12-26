@@ -34,6 +34,8 @@ import { COLS, ROWS, drop, emptyBoard, perDrop, type ChestardBoard } from '@/lib
 import { chestardRoll, chestardStart, chestardState, type ChestardState, type GamePlayer } from '@/lib/api/dehub/games';
 import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const PAGE_URL = 'https://riftn.com/arcade/chestard';
 const OG_IMAGE = 'https://riftn.com/og/arcade-chestard.jpg';
@@ -211,7 +213,7 @@ const STYLE = `
 @media (prefers-reduced-motion: reduce) { .chestard-fall, .chestard-shake { animation: none; } }
 `;
 
-function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string | null; data: ChestardState | undefined; onSignIn: () => void; snapshotRef: SnapshotRef }) {
+function ChestardGame({ wallet, data, retry, onSignIn, snapshotRef }: { wallet: string | null; data: ChestardState | undefined; /** Set once the scores could not load. */ retry?: () => unknown; onSignIn: () => void; snapshotRef: SnapshotRef }) {
   const [terminal, setTerminal] = useState(() =>
     new URLSearchParams(window.location.search).get('display') === 'terminal' || readLocal('chestard.display') === 'terminal'
   );
@@ -507,6 +509,8 @@ function ChestardGame({ wallet, data, onSignIn, snapshotRef }: { wallet: string 
                 </li>
               ))}
             </ol>
+          ) : !data ? (
+            retry ? <LoadFailed onRetry={retry} /> : <PageRowsLoading rows={5} round oneLine picture="h-7 w-7" />
           ) : (
             <p className="text-xs text-zinc-500">{t('games.chestard.boardEmpty', { defaultValue: 'No scores yet.' })}</p>
           )}
@@ -525,7 +529,7 @@ export default function ArcadeChestardPage() {
   const { t } = useTranslation();
   const { walletAddress, connect } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
-  const { data, isLoading, refetch } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['chestard', wallet],
     queryFn: () => chestardState(!!wallet),
     staleTime: 15_000,
@@ -577,7 +581,7 @@ export default function ArcadeChestardPage() {
         {isLoading && wallet ? (
           <GameLoading board="h-[520px]" />
         ) : (
-          <ChestardGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} snapshotRef={snapshotRef} />
+          <ChestardGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isError ? refetch : undefined} onSignIn={() => void connect()} snapshotRef={snapshotRef} />
         )}
       </div>
     </div>

@@ -25,6 +25,8 @@ import {
 } from '@/lib/multipost';
 import { MULTIPOST_CHANNEL, MULTIPOST_POPUP_PARAM, openMultipostWindow, type MultipostPopupResult } from '@/lib/multipost-popup';
 import { useCrossPostStore } from '@/store/crossPostStore';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const ICON_KEY: Record<string, string> = {
   twitter: 'twitterLink', instagram: 'instagramLink', tiktok: 'tiktokLink',
@@ -277,9 +279,9 @@ export function MultiPostSettings() {
       <section>
         <h3 className={SETTINGS_HEADING_CLASS}><Link2 className="h-4 w-4" />{t('multiPost.connectedHeading')}</h3>
         {status.isLoading ? (
-          <p className="text-sm text-zinc-500">…</p>
+          <PageRowsLoading rows={2} />
         ) : status.isError ? (
-          <p className="text-sm text-red-400">{t('multiPost.loadFailed')}</p>
+          <LoadFailed onRetry={status.refetch} />
         ) : accounts.length === 0 ? (
           <p className="text-sm text-zinc-500">{t('multiPost.noAccounts')}</p>
         ) : (
@@ -332,7 +334,7 @@ export function MultiPostSettings() {
               <span className="min-w-0 flex-1 truncate">{PLATFORM_NAMES[platform]}</span>
               {connectedPlatforms.has(platform)
                 ? <Check className="h-4 w-4 shrink-0" aria-label={t('multiPost.connectedLabel')} />
-                : <span className="shrink-0 text-xs text-zinc-400">{connecting === platform ? '…' : t('multiPost.connect')}</span>}
+                : <span className="shrink-0 text-xs text-zinc-400">{t('multiPost.connect')}</span>}
             </button>
           ))}
         </div>

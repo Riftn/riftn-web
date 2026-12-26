@@ -21,11 +21,13 @@ export default function CreatorLearningPage() {
   return <main data-glass-page className="mx-auto min-h-screen max-w-5xl bg-black px-4 py-8 text-white sm:px-6">
     <SEOHead title={t('creator.learn.title')} description={t('creator.learn.intro')} />
     <Link to="/creator" className="text-sm underline">{t('creator.learn.back')}</Link>
-    <h1 data-on-scene className="mt-5 text-3xl font-bold">{t('creator.learn.title')}</h1>
-    <p data-on-scene className="mt-2 text-sm opacity-60">{t('creator.learn.progress', { completed: progress.length, total: CREATOR_LESSONS.length })}</p>
-    <nav className="my-6 flex flex-wrap gap-2" aria-label={t('creator.learn.lessons')}>
+    <PageSection as="section" className="mb-3 mt-4 max-w-3xl">
+    <h1 className="text-2xl font-bold">{t('creator.learn.title')}</h1>
+    <p className="mt-1 text-sm opacity-60">{t('creator.learn.progress', { completed: progress.length, total: CREATOR_LESSONS.length })}</p>
+    <nav className="mt-4 flex flex-wrap gap-2" aria-label={t('creator.learn.lessons')}>
       {CREATOR_LESSONS.map((item, index) => <button type="button" key={item.id} data-kit-chip data-active={item.id === lesson.id || undefined} aria-pressed={item.id === lesson.id} onClick={() => setSelection(item.id)}>{index + 1}. {t(lessonKey(item.id, 'title'))}{progress.includes(item.id) && <Check aria-hidden className="ms-1.5 inline h-3.5 w-3.5" />}</button>)}
     </nav>
+    </PageSection>
     <PageSection as="section" className="max-w-3xl">
       <h2 className="text-xl font-semibold">{t(lessonKey(lesson.id, 'title'))}</h2>
       {[1, 2, 3].map(index => <p key={index} className="mt-4 leading-relaxed opacity-80">{t(lessonKey(lesson.id, `body${index}`))}</p>)}

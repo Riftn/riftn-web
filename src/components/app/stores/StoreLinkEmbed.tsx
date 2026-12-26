@@ -67,7 +67,7 @@ function ListingEmbed({ listingId, fallback }: { listingId: string; fallback?: R
         )}
         {listing.stock_quantity === 0 && (
           <div data-keep-dark className="absolute inset-0 bg-black/60 flex items-center justify-center">
-            <span className="text-[10px] font-bold text-white/80">{t('stores.soldOut')}</span>
+            <span className="text-[11px] font-bold text-white/80">{t('stores.soldOut')}</span>
           </div>
         )}
       </div>
@@ -86,7 +86,7 @@ function ListingEmbed({ listingId, fallback }: { listingId: string; fallback?: R
           ) : (
             `$${priceUsd.toLocaleString()}`
           )}
-          <span className="text-[10px] text-zinc-500 font-normal ml-1">
+          <span className="text-[11px] text-zinc-500 font-normal ml-1">
             ${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </p>

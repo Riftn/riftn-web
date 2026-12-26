@@ -42,6 +42,7 @@ import { DockWindow } from './DmDock';
 import { DirectMessageChat } from './DirectMessageChat';
 import { PublicChat } from './PublicChat';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const RoomChatPane = lazy(() => import('./RoomChatPane').then(m => ({ default: m.RoomChatPane })));
 
@@ -82,7 +83,7 @@ function ChatInboxPanel() {
   }, [minimize]);
   const toList = useCallback(() => setView({ kind: 'list' }), []);
 
-  const { conversations, isLoading } = useConversations(debounced);
+  const { conversations, isLoading, isError, refetch } = useConversations(debounced);
   const { byId: chatPrefs } = useChatPrefs();
   const { data: memberships } = useUserCommunities();
   const groups = useMemo(() => {
@@ -210,7 +211,8 @@ function ChatInboxPanel() {
         <div data-chat-list-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain [&_[data-chat-list-row]]:px-3 [&_[data-chat-list-row]]:py-2.5">
           {rows.map(row => row.render())}
           {isLoading && dms.length === 0 && <PageRowsLoading rows={5} round className="px-3 py-2.5" />}
-          {!isLoading && dms.length === 0 && groups.length === 0 && (
+          {!isLoading && isError && dms.length === 0 && groups.length === 0 && <LoadFailed onRetry={refetch} />}
+          {!isLoading && !isError && dms.length === 0 && groups.length === 0 && (
             <p className="px-4 py-8 text-center text-sm text-zinc-500">{t('messages.noConversationsYet')}</p>
           )}
         </div>

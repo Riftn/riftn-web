@@ -21,6 +21,7 @@ import { formatCount } from '@/lib/format-count';
 import { BroadcasterViewersSheet } from '../BroadcasterViewersSheet';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 interface Props {
   /** The creator's address, to find their last finished stream. */
   address: string | null | undefined;
@@ -105,7 +106,7 @@ export function RecapPanel({ address, streamId }: Props) {
         {target.isLoading || recap.isLoading ? (
           <PageTilesLoading tiles={6} tile="h-14 rounded-xl" className="grid grid-cols-2 gap-3 sm:grid-cols-3" />
         ) : recap.isError || !r ? (
-          <p className="text-sm text-zinc-400">{t('liveRecap.loadFailed')}</p>
+          <LoadFailed onRetry={recap.refetch} busy={recap.isFetching} />
         ) : (
           <div className="space-y-4">
             <div>

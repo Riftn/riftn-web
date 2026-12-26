@@ -39,6 +39,8 @@ import { getMyPet } from '@/lib/api/dehub/stream-pet';
 import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const PAGE_URL = 'https://riftn.com/arcade/streamwich';
 const OG_IMAGE = 'https://riftn.com/og/arcade-streamwich.jpg';
@@ -101,7 +103,7 @@ function PlayerAvatar({ player, skin }: { player: GamePlayer; skin: SwSkin }) {
   );
 }
 
-function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; data: StreamWichState | undefined; onSignIn: () => void }) {
+function StreamWichGame({ wallet, data, retry, onSignIn }: { wallet: string | null; data: StreamWichState | undefined; /** Set once the game could not load. */ retry?: () => unknown; onSignIn: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const signedIn = !!wallet;
@@ -117,7 +119,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
   const now = useNow(!!live?.earning);
   const btn: CSSProperties = { background: skin.buttonBg, color: skin.buttonInk, boxShadow: skin.id === 'neon' || skin.id === 'synthwave' ? skin.glow : undefined };
 
-  const { data: myPet } = useQuery({
+  const { data: myPet, isLoading: petLoading, isError: petFailed, refetch: refetchPet } = useQuery({
     queryKey: ['stream-pet', 'mine', wallet],
     queryFn: getMyPet,
     enabled: signedIn,
@@ -351,6 +353,10 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
                 {t('games.streamwich.petButton', { defaultValue: 'Snack · {{n}}', n: short(me?.pet.cost ?? 300) })}
               </button>
             </div>
+          ) : petLoading ? (
+            <PageRowsLoading rows={1} picture="h-[72px] w-[72px]" />
+          ) : petFailed ? (
+            <LoadFailed onRetry={refetchPet} />
           ) : (
             <p className="text-sm" style={{ color: skin.dim }}>
               {t('games.streamwich.petNone', { defaultValue: 'Hatch a stream pet in Live Studio, then buy it snacks here any time.' })}{' '}
@@ -419,6 +425,8 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
               </li>
             ))}
           </ol>
+        ) : !data ? (
+          retry ? <LoadFailed onRetry={retry} /> : <PageRowsLoading rows={5} round oneLine picture="h-7 w-7" />
         ) : (
           <p className="text-xs" style={{ color: skin.faint }}>{t('games.streamwich.boardEmpty', { defaultValue: 'Nobody has earned yet.' })}</p>
         )}
@@ -440,7 +448,7 @@ export default function ArcadeStreamWichPage() {
   const { t } = useTranslation();
   const { walletAddress, connect } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['streamwich', wallet],
     queryFn: () => streamWichState(!!wallet),
     staleTime: 10_000,
@@ -484,7 +492,7 @@ export default function ArcadeStreamWichPage() {
         {isLoading && wallet ? (
           <GameLoading />
         ) : (
-          <StreamWichGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} />
+          <StreamWichGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isError ? refetch : undefined} onSignIn={() => void connect()} />
         )}
       </div>
     </div>

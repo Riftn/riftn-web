@@ -15,6 +15,7 @@ import { NameBadge } from '@/components/app/NameBadge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTopBuilders } from '@/hooks/use-top-builders';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { COMMENT_CAP, REPLY_POINTS, REPLY_CAP, COMMENT_POINTS, SHIPPED_POINTS, VOTE_POINTS, type BuilderPeriod, type TopBuilder } from '@/lib/top-builders';
@@ -179,7 +180,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
   const { walletAddress } = useAuth();
   const [period, setPeriod] = useState<BuilderPeriod>('month');
   const [openKey, setOpenKey] = useState<string | null>(null);
-  const { builders, isLoading } = useTopBuilders(period);
+  const { builders, isLoading, failed, retry } = useTopBuilders(period);
 
   const me = walletAddress?.toLowerCase() ?? null;
   const myIndex = me ? builders.findIndex((b) => b.wallet === me) : -1;
@@ -202,7 +203,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
   }, [me, myIndex, builders, limit]);
 
   // A new month starts empty: keep the card (and its All time switch) up.
-  if (!isLoading && builders.length === 0 && period === 'all') return null;
+  if (!isLoading && !failed && builders.length === 0 && period === 'all') return null;
 
   const pinText = pin?.gap && pin.target
     ? t('features.topBuilders.gap', '{{n}} pts to pass {{name}}', { n: formatCount(pin.gap), name: `@${displayName(pin.target)}` })
@@ -267,7 +268,8 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
                 onToggle={() => setOpenKey((k) => (k === b.wallet ? null : b.wallet))}
               />
             ))}
-          {!isLoading && builders.length === 0 && !pin && (
+          {failed && <LoadFailed onRetry={retry} />}
+          {!isLoading && !failed && builders.length === 0 && !pin && (
             <p className="py-3 text-center text-[12.5px] text-zinc-400">{t('features.topBuilders.join', 'Post a prompt that ships to join the board')}</p>
           )}
           {pin && !isLoading && builders.length > 0 && <div className={cn('mt-1.5 border-t border-white/10 py-2', compact ? 'block' : 'hidden md:block')}>{pinBody}</div>}
@@ -300,7 +302,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
           )}
         </div>
       </section>
-      {pin && !isLoading && !compact && (
+      {pin && !isLoading && !failed && !compact && (
         <div
           data-top-builders-pin
           className="fixed inset-x-3 z-30 rounded-2xl border border-white/10 bg-zinc-900/80 p-2.5 backdrop-blur-xl md:hidden"

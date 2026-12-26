@@ -48,6 +48,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useMyListings } from '@/hooks/use-stores';
 import type { ShopLink } from '@/lib/api/dehub';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export interface ShopBoardDraft {
   links: ShopLink[];
@@ -98,7 +99,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
 
   // `any` matches how the rest of the stores surfaces type listing rows: the
   // generated Row types `images` as Json, which fights every consumer.
-  const { data: listings = [], isLoading: listingsLoading } = useMyListings();
+  const { data: listings = [], isLoading: listingsLoading, isError: listingsFailed, refetch: refetchListings } = useMyListings();
   const sellable = useMemo(
     () => (listings as any[]).filter(l => l.status === 'active'),
     [listings],
@@ -161,6 +162,8 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
 
             {listingsLoading ? (
               <PageRowsLoading rows={2} className="p-2.5" />
+            ) : listingsFailed && !listings.length ? (
+              <LoadFailed onRetry={refetchListings} />
             ) : sellable.length === 0 ? (
               <p className="text-xs text-white/40 py-2">{_copy("copy.f9dc9e29b0d7", { defaultValue: "Nothing in your shop yet" })}</p>
             ) : (

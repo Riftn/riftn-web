@@ -30,6 +30,7 @@ import { useTranslation } from 'react-i18next';
 import { useCommunityNotifications, useCommunityUnreadCounts } from '@/hooks/use-community-notifications';
 import { communityNotificationRef, type CommunityRef } from '@/lib/community-notifications';
 import communitiesTitleIcon from '@/assets/communities-title-icon.webp';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export default function CommunitiesPage() {
   const { t: _copy } = _useCopy();
@@ -39,8 +40,8 @@ export default function CommunitiesPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const { data: userCommunities = [], isLoading: loadingUser } = useUserCommunities();
-  const { data: allCommunities = [], isLoading: loadingAll } = useDiscoverCommunities();
+  const { data: userCommunities = [], isLoading: loadingUser, isError: mineFailed, refetch: refetchMine } = useUserCommunities();
+  const { data: allCommunities = [], isLoading: loadingAll, isError: allFailed, refetch: refetchAll } = useDiscoverCommunities();
   const { data: activityScores = {} } = useCommunityActivityScores();
   const [sortMode, setSortMode] = useState<'top' | 'new' | 'hot'>('top');
 
@@ -209,7 +210,7 @@ export default function CommunitiesPage() {
       </PageIsland>
 
       {phone && tab === 'communities' && (
-        <div className="px-3">
+        <div data-scene-pane className="mx-2 px-1">
           <CleanWords<'top' | 'new' | 'hot'>
             layoutId="communities-sort"
             value={sortMode}
@@ -227,22 +228,22 @@ export default function CommunitiesPage() {
       <PageBody measure className="mx-auto">
       {tab === 'groups' ? (
         <div data-community-directory data-has-groups={(!directory.isLoading && groups.length > 0) || undefined} className="space-y-2">
-          <CleanWords<GroupSort>
-            layoutId="community-groups-sort"
-            value={groupSort}
-            onChange={setGroupSort}
-            items={[
-              { id: 'trending', label: t('explorePage.trending') },
-              { id: 'new', label: t('copy.18fdd549b2ed') },
-              { id: 'favorites', label: t('nav.groups.favorites') },
-            ]}
-          />
+          <div data-scene-pane className="px-1">
+            <CleanWords<GroupSort>
+              layoutId="community-groups-sort"
+              value={groupSort}
+              onChange={setGroupSort}
+              items={[
+                { id: 'trending', label: t('explorePage.trending') },
+                { id: 'new', label: t('copy.18fdd549b2ed') },
+                { id: 'favorites', label: t('nav.groups.favorites') },
+              ]}
+            />
+          </div>
           {directory.isLoading ? (
             <div className="h-20 rounded-xl theme-skeleton animate-pulse" />
           ) : directory.isError && !directory.data ? (
-            <button type="button" className="w-full py-6 text-sm" onClick={() => void directory.refetch()}>
-              {t('common.somethingWentWrong')} · {t('common.tryAgain')}
-            </button>
+            <LoadFailed onRetry={directory.refetch} size="section" />
           ) : groups.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">{t('filters.noMatches')}</p>
           ) : groups.map(group => {
@@ -327,6 +328,8 @@ export default function CommunitiesPage() {
                 />
               ))}
             </div>
+          ) : filteredMine.length === 0 && (allFailed || mineFailed) ? (
+            <LoadFailed onRetry={() => { void refetchAll(); if (mineFailed) void refetchMine(); }} size="section" />
           ) : filteredMine.length === 0 ? (
             <div className="text-center py-12">
               <ThemedIcon icon="communities" alt="" className="w-14 h-14 object-contain mx-auto mb-3 opacity-65" />

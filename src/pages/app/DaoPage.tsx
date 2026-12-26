@@ -39,6 +39,7 @@ import { isWalletLockedError } from '@/lib/contracts/aa-utils';
 import { toastTxError } from '@/lib/tx-error-toast';
 import { personName, personHandle } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const QUICK_AMOUNTS = [100, 1_000, 10_000];
 
@@ -389,14 +390,14 @@ export default function DaoPage() {
           </div>
 
           {isError && !data && (
-            <p className="text-sm text-red-400 mt-3">{t('dao.loadFailed')}</p>
+            <LoadFailed onRetry={refetch} />
           )}
         </section>
 
         <DaoProposalExperience proposeOpen={proposalDrawerOpen} onProposeOpenChange={setProposalDrawerOpen} />
 
         {/* Your share */}
-        {isAuthenticated && data && (
+        {isAuthenticated && data && (ownRow || !data.partial) && (
           <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
             <div className="text-xs text-zinc-500 mb-2">{t('dao.yourPower')}</div>
             {ownRow ? (
@@ -430,7 +431,7 @@ export default function DaoPage() {
         <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-semibold text-white">{t('dao.contributors')}</h2>
-            {data && (
+            {data && !data.partial && (
               <span className="text-xs text-zinc-500">
                 {t('dao.pooledTotal', { amount: formatDhb(data.totalContributed) })}
               </span>
@@ -446,8 +447,10 @@ export default function DaoPage() {
                 <ContributorRow key={row.address} row={row} rank={i + 1} isSelf={row.address === self} />
               ))}
             </div>
+          ) : data?.partial || (isError && !data) ? (
+            <LoadFailed onRetry={refetch} />
           ) : (
-            <p className="text-sm text-zinc-500">{t('dao.noContributors')}</p>
+            data && <p className="text-sm text-zinc-500">{t('dao.noContributors')}</p>
           )}
         </section>
 

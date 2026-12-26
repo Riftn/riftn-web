@@ -115,7 +115,7 @@ function StreamTile({ stream, onClick }: { stream: LiveStream; onClick: () => vo
           <LiveTileBadge isLive={false} className="absolute left-1.5 top-1.5" />
         ) : null}
         <span data-on-media className="absolute bottom-1.5 right-1.5 rounded-[5px] bg-black/60 px-1.5 py-0.5">
-          <LiveTileStats stream={stream} className="gap-2 text-[10px] leading-4" />
+          <LiveTileStats stream={stream} className="gap-2 text-[11px] leading-4" />
         </span>
       </span>
       <span className="mt-1.5 flex gap-1.5">

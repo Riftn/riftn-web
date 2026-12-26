@@ -204,7 +204,7 @@ export function BuyAlertCard({ content, timestamp, onHide }: BuyAlertCardProps) 
 
           {/* Timestamp bottom-right */}
           <div className="flex justify-end mt-2">
-            <span className="text-zinc-500 text-[10px]">{formatTimeAgo(timestamp)}</span>
+            <span className="text-zinc-500 text-[11px]">{formatTimeAgo(timestamp)}</span>
           </div>
         </div>
       </LiquidGlassBubble>

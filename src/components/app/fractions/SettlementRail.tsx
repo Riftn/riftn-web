@@ -82,7 +82,7 @@ function TradeRow({
         {text && (
           <span
             className={cn(
-              'text-[10px] flex items-center gap-1 shrink-0',
+              'text-[11px] flex items-center gap-1 shrink-0',
               overdue ? 'text-amber-300' : 'text-white/40',
             )}
           >

@@ -24,6 +24,7 @@ import { clock, suggestedSoundStart } from '@/lib/sound-window';
 import { cn } from '@/lib/utils';
 import { ChoiceDot } from './ChoiceDot';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS } from './SettingsRow';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** One preview at a time; opening another, or closing the sheet, stops it. */
 function useRingPreview() {
@@ -364,6 +365,8 @@ function SongList({ preview, busy, onPick }: { preview: Preview; busy: boolean; 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 scrollbar-hide">
         {songs.isLoading ? (
           <PageRowsLoading rows={7} round noTail className="py-2" />
+        ) : songs.isLoadingError ? (
+          <LoadFailed onRetry={songs.refetch} size="section" />
         ) : rows.length === 0 ? (
           <p role="status" className="py-10 text-center text-sm text-zinc-400">{t('ringtone.noMusic', 'No songs found')}</p>
         ) : (

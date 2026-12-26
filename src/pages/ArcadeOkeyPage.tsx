@@ -28,6 +28,8 @@ import {
 import { personHandle } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/okey';
 const OPEN_POINTS = 101;
@@ -325,7 +327,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t('games.okey.password', { defaultValue: 'Table password' })}
               type="password"
-              className="rounded-lg bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
+              className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
           ) : null}
           <button
@@ -478,7 +480,7 @@ function Lobby({ wallet }: { wallet: string | null }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const requestInFlight = useRef(false);
-  const { data, isLoading } = useQuery({ queryKey: ['okey-lobby', wallet], queryFn: () => okeyLobby(!!wallet), refetchInterval: 5000 });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['okey-lobby', wallet], queryFn: () => okeyLobby(!!wallet), refetchInterval: pollLoaded(5000) });
 
   const create = async (withBots: boolean) => {
     if (!wallet) { void connect(); return; }
@@ -500,14 +502,14 @@ function Lobby({ wallet }: { wallet: string | null }) {
   return (
     <div className="flex flex-col gap-5">
       <section className="grid gap-3 sm:grid-cols-2">
-        <button type="button" disabled={busy} onClick={() => void create(true)} className="flex flex-col items-start gap-1 rounded-2xl p-4 text-left ring-1 ring-white/10 disabled:opacity-60" style={{ background: 'linear-gradient(135deg, #1f6b4a, #0d3524)' }}>
+        <button type="button" data-keep-dark disabled={busy} onClick={() => void create(true)} className="flex flex-col items-start gap-1 rounded-2xl p-4 text-left ring-1 ring-white/10 disabled:opacity-60" style={{ background: 'linear-gradient(135deg, #1f6b4a, #0d3524)' }}>
           <span className="flex items-center gap-2 text-sm font-semibold text-white"><Bot className="h-4 w-4" />{t('games.okey.quickPlay', { defaultValue: 'Play now with bots' })}</span>
           <span className="text-xs text-emerald-100/80">{t('games.okey.quickPlayHint', { defaultValue: 'Starts straight away. Friends can take a bot seat later.' })}</span>
         </button>
         <div className="flex flex-col gap-2 rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
           <span className="flex items-center gap-2 text-sm font-semibold text-white"><Users className="h-4 w-4" />{t('games.okey.newTable', { defaultValue: 'Open a table for friends' })}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('games.okey.tableName', { defaultValue: 'Table name (optional)' })} className="rounded-lg bg-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
-          <input value={password} onChange={(e) => setPassword(e.target.value)} maxLength={40} type="password" placeholder={t('games.okey.lockPassword', { defaultValue: 'Password to lock it (optional)' })} className="rounded-lg bg-zinc-800 px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('games.okey.tableName', { defaultValue: 'Table name (optional)' })} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
+          <input value={password} onChange={(e) => setPassword(e.target.value)} maxLength={40} type="password" placeholder={t('games.okey.lockPassword', { defaultValue: 'Password to lock it (optional)' })} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
           <button type="button" disabled={busy} onClick={() => void create(false)} className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-black disabled:opacity-50">
             {password.trim() ? t('games.okey.openLocked', { defaultValue: 'Open locked table' }) : t('games.okey.openTable', { defaultValue: 'Open table' })}
           </button>
@@ -516,9 +518,9 @@ function Lobby({ wallet }: { wallet: string | null }) {
 
       <section className="flex flex-col gap-2">
         <h2 data-on-scene className="text-sm font-medium text-zinc-400">{t('games.okey.rooms', { defaultValue: 'Tables' })}</h2>
-        {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
+        {isLoading ? <div data-scene-pane><PageRowsLoading rows={3} round className="py-2" /></div> : null}
         {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => setSearchParams({ table: r.id })} />)}
-        {!isLoading && !tables.length ? <p data-scene-pane className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
+        {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !tables.length ? <p data-scene-pane className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
       </section>
 
       <details className="rounded-2xl bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-400 ring-1 ring-white/[0.06]">

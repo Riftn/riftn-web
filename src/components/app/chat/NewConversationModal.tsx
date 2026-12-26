@@ -58,6 +58,7 @@ import { settleChatPayment } from '@/lib/chat-token-pay';
 import { sendTip } from '@/lib/contracts/stream-controller';
 import { emitSendMessage } from '@/lib/api/dehub/dm-socket';
 import { prepareOutgoing } from '@/lib/dm-e2ee/keys';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** One payment opens one chat, however many tries that takes. */
 const startRef = (address?: string) => `start:${(address ?? '').toLowerCase()}`;
@@ -428,7 +429,7 @@ function FeePaymentStep({
       </div>
 
       {customAmount && isValidAmount && tipAmount > fee && (
-        <p className="text-[10px] text-zinc-400 text-center">
+        <p className="text-[11px] text-zinc-400 text-center">
           <Trans
             i18nKey="copy.0f8f49bd32e6"
             defaults="Tipping {{value1}} <coin></coin> will rank you higher in {{value2}}'s inbox"
@@ -462,7 +463,7 @@ export function NewConversationModal({
     }
   }, [open, initialFeeUser]);
   
-  const { data: searchResults, isLoading: isSearching } = useUserSearchForDM(searchQuery);
+  const { data: searchResults, isLoading: isSearching, isError: searchFailed, refetch: searchAgain } = useUserSearchForDM(searchQuery);
   const savedLabel = _copy('dm.savedMessages', { defaultValue: 'Saved messages' });
   const term = searchQuery.trim().replace(/^@/, '').toLowerCase();
   const showSaved = !!myAddress && !!onSaved && (!term || [myAddress, myUsername, myDisplayName, savedLabel].some(s => s?.toLowerCase().includes(term)));
@@ -588,6 +589,8 @@ export function NewConversationModal({
                 </div>
               ) : isSearching ? (
                 <PageRowsLoading rows={3} round className="py-3" />
+              ) : searchFailed && !searchResults ? (
+                <LoadFailed onRetry={searchAgain} />
               ) : !showSaved && searchResults?.items?.length === 0 ? (
                 <AppState icon="search" title={_copy("copy.bf1e104fb3c8", { defaultValue: "No users found" })} description={_copy("copy.36b89662c2f6", { defaultValue: "Try a different search term." })} kind="search-empty" size="compact" />
               ) : (

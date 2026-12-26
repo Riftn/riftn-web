@@ -27,6 +27,7 @@ import { rememberPendingAd } from '@/lib/ads/pending-ad';
 import { spreadBudget, viewsFor } from '@/lib/ads/plan';
 import { AD_CPM_USD, formatCompact, type AdCampaign, type AdCreative, type ServedAd } from '@/lib/ads/povr';
 import './ads-manager.css';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const DAY = 86_400_000;
 const money = (usd: number) => `$${Number(usd.toFixed(2))}`;
@@ -242,8 +243,8 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
                     {[0, 1, 2, 3].map((n) => <div key={n} className="theme-skeleton aspect-video rounded-xl" />)}
                   </div>
                 )
-                  : !mine.length ? <PageEmpty icon="ads" title={posts.isError ? t('ads.postsFailed', 'Your posts did not load') : t('ads.noPosts', 'You have no posts yet')}
-                    action={posts.isError ? <KitButton onClick={() => void posts.refetch()}>{t('ads.retry')}</KitButton> : undefined} />
+                  : !mine.length ? posts.isError ? <LoadFailed onRetry={posts.refetch} busy={posts.isFetching} />
+                    : <PageEmpty icon="ads" title={t('ads.noPosts', 'You have no posts yet')} />
                     : (
                       <div className="ads-posts">
                         {mine.map((item) => (

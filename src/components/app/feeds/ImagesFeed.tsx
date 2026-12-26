@@ -25,7 +25,6 @@ import { toast } from 'sonner';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
 import { Ticket } from "lucide-react";
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
@@ -58,6 +57,7 @@ import { useUnifiedFeed, mapToImagePost } from '@/hooks/use-unified-feed';
 import type { ImagePost } from '@/types/feed.types';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /** Number of pages to pre-fetch for random mode cross-page shuffling */
 const RANDOM_PREFETCH_PAGES = 5;
 
@@ -603,16 +603,9 @@ export function ImagesFeed({
   }, [showFeedView]);
 
   // Empty state component
-  const EmptyState = () => (
-    <AppState
-      icon={isError ? 'notifications' : 'images'}
-      title={isError ? _translateCopy("copy.37c7145de50e", { defaultValue: "Images could not load" }) : _translateCopy("copy.0318e75932f9", { defaultValue: "No images yet" })}
-      description={isError ? _translateCopy("copy.0ab44d0aca8a", { defaultValue: "Try loading the image feed again." }) : undefined}
-      kind={isError ? 'error' : 'empty'}
-      size="page"
-      primaryAction={isError ? { get label() { return _translateCopy("copy.d8b8392e2c54", { defaultValue: "Try again" }); }, onClick: () => refetch(), icon: <RefreshCw /> } : undefined}
-    />
-  );
+  const EmptyState = () => isError
+    ? <LoadFailed icon="images" size="page" onRetry={refetch} />
+    : <AppState icon="images" title={_translateCopy("copy.0318e75932f9", { defaultValue: "No images yet" })} size="page" />;
 
   const { isAutoRetrying } = useAutoRetryFeed({
     itemCount: imagePosts.length,

@@ -57,6 +57,7 @@ import { profileAvatar, profileName, useWalletProfiles } from '@/hooks/use-walle
 import type { DeHubUser } from '@/lib/api/dehub/types';
 import { setBackgroundPaused, scheduleBackgroundResume } from '@/lib/background-gate';
 import { ARCADE_SANDBOX } from '@/config/arcade-games';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CHESS_URL = (import.meta.env.VITE_CHESS_GAME_URL as string | undefined) || '/chess-game/crown.html';
 /** `#online` holds the game's own menu back — the lobby out here is the menu. */
@@ -292,7 +293,7 @@ export default function ArcadeChessOnlinePage() {
   const inMatch = match !== null && match.status !== 'cancelled';
 
   // ------------------------------------------------------------- lobby data
-  const { data: openChallenges = [], isLoading: lobbyLoading } = useQuery({
+  const { data: openChallenges = [], isLoading: lobbyLoading, isError: lobbyFailed, refetch: refetchLobby } = useQuery({
     queryKey: [OPEN_QUERY_KEY],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -769,6 +770,8 @@ export default function ArcadeChessOnlinePage() {
               <h2 className="mb-3 text-sm font-semibold text-white">{_copy("copy.ed0a60f493af", { defaultValue: "Open challenges" })}</h2>
               {lobbyLoading ? (
                 <p className="text-xs text-zinc-500">{_copy("copy.e27e62232360", { defaultValue: "Reading the notice board…" })}</p>
+              ) : lobbyFailed && !openChallenges.length ? (
+                <LoadFailed onRetry={refetchLobby} />
               ) : openChallenges.length === 0 ? (
                 <p className="text-xs text-zinc-500">{_copy("copy.d663e7f748c1", { defaultValue: "No one is waiting. Open a challenge and hold the board." })}</p>
               ) : (

@@ -30,7 +30,6 @@ import { toast } from 'sonner';
 import { useTranslation as useI18n } from 'react-i18next';
 import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
 import { usePersistedFeedFilter } from '@/hooks/use-persisted-feed-filter';
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import Play from "@/components/ui/cut-icons/play";
 
@@ -75,6 +74,7 @@ import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, useWidthColumns, wideShortsColumnsFor } from '@/lib/feed-view-mode';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 import { X } from 'lucide-react';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // ============================================================================
 // CONSTANTS
@@ -633,16 +633,9 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
 
   const isLoading = isApiLoading || isRefreshing;
 
-  const EmptyState = () => (
-    <AppState
-      icon={isError ? 'notifications' : 'videos'}
-      title={isError ? _translateCopy("copy.5cd6047c4b96", { defaultValue: "Shorts could not load" }) : _translateCopy("copy.1a67b14aa38a", { defaultValue: "No shorts yet" })}
-      description={isError ? _translateCopy("copy.0b4e78022a4a", { defaultValue: "Try loading the shorts feed again." }) : undefined}
-      kind={isError ? 'error' : 'empty'}
-      size="page"
-      primaryAction={isError ? { get label() { return _translateCopy("copy.d8b8392e2c54", { defaultValue: "Try again" }); }, onClick: () => refetch(), icon: <RefreshCw /> } : undefined}
-    />
-  );
+  const EmptyState = () => isError
+    ? <LoadFailed icon="videos" size="page" onRetry={refetch} />
+    : <AppState icon="videos" title={_translateCopy("copy.1a67b14aa38a", { defaultValue: "No shorts yet" })} size="page" />;
 
   const FilteredEmptyState = () => (
     <div className="flex flex-col items-center justify-center py-12 text-center">

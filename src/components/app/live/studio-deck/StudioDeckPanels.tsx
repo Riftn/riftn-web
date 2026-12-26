@@ -133,7 +133,7 @@ export function ScenesPanel({
         </div>
         <div className="flex flex-wrap gap-1.5">
           {SCENE_IDS.filter((id) => SCENES[id].kind === 'card').map((id) => (
-            <button key={id} type="button" className={chip(editing === id)} onClick={() => setEditing(editing === id ? null : id)}>
+            <button key={id} type="button" aria-pressed={editing === id} className={chip(editing === id)} onClick={() => setEditing(editing === id ? null : id)}>
               {t('studioDeck.scenes.edit', { name: customs[id]?.title?.trim() || t(`studioDeck.scenes.names.${id}`) })}
             </button>
           ))}
@@ -168,7 +168,7 @@ export function ScenesPanel({
                 style={{ background: c }}
               />
             ))}
-            <button type="button" className={chip(Boolean(custom.image))} onClick={() => fileRef.current?.click()}>
+            <button type="button" aria-pressed={Boolean(custom.image)} className={chip(Boolean(custom.image))} onClick={() => fileRef.current?.click()}>
               <ImageIcon className="mr-1 inline h-3.5 w-3.5" />
               {t('studioDeck.scenes.picture')}
             </button>
@@ -391,7 +391,7 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
             <Film className="mr-1 inline h-3.5 w-3.5" />
             {t('studioDeck.sources.addClip')}
           </button>
-          <button type="button" disabled={full} className={chip(reactLink !== null)} onClick={() => setReactLink(reactLink === null ? '' : null)}>
+          <button type="button" disabled={full} aria-pressed={reactLink !== null} className={chip(reactLink !== null)} onClick={() => setReactLink(reactLink === null ? '' : null)}>
             <MonitorPlay className="mr-1 inline h-3.5 w-3.5" />
             {t('studioDeck.sources.addReaction', 'React to a video')}
           </button>
@@ -441,20 +441,20 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {SOURCE_POSITIONS.map((p) => (
-                    <button key={p} type="button" className={chip(position === p)} onClick={() => move(c, p, size)}>
+                    <button key={p} type="button" aria-pressed={position === p} className={chip(position === p)} onClick={() => move(c, p, size)}>
                       {t(`studioDeck.sources.positions.${p}`)}
                     </button>
                   ))}
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {SOURCE_SIZES.map((s) => (
-                    <button key={s} type="button" className={chip(size === s)} onClick={() => move(c, position, s)}>
+                    <button key={s} type="button" aria-pressed={size === s} className={chip(size === s)} onClick={() => move(c, position, s)}>
                       {t(`studioDeck.sources.sizes.${s}`)}
                     </button>
                   ))}
                   {c.kind === 'camera' &&
                     (['circle', 'rounded', 'rect'] as const).map((shape) => (
-                      <button key={shape} type="button" className={chip(c.shape === shape)} onClick={() => sources.update(c.id, { shape, rect: placeSource(position, size, shape === 'circle' ? 1 : 16 / 9, frameAspect) })}>
+                      <button key={shape} type="button" aria-pressed={c.shape === shape} className={chip(c.shape === shape)} onClick={() => sources.update(c.id, { shape, rect: placeSource(position, size, shape === 'circle' ? 1 : 16 / 9, frameAspect) })}>
                         {t(`studioDeck.sources.shapes.${shape}`)}
                       </button>
                     ))}
@@ -476,7 +476,7 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
                     </select>
                   )}
                   {c.kind === 'video' && (
-                    <button type="button" className={chip(c.loop !== false)} onClick={() => sources.update(c.id, { loop: c.loop === false })}>
+                    <button type="button" aria-pressed={c.loop !== false} className={chip(c.loop !== false)} onClick={() => sources.update(c.id, { loop: c.loop === false })}>
                       {t('studioDeck.sources.loop')}
                     </button>
                   )}
@@ -655,7 +655,7 @@ export function AudioPanel({
         <Section title={t('studioDeck.audio.gate')}>
           <div className="flex gap-1.5">
             {(['off', 'low', 'high'] as const).map((g) => (
-              <button key={g} type="button" className={chip(state.gate === g)} onClick={() => onGate(g)}>
+              <button key={g} type="button" aria-pressed={state.gate === g} className={chip(state.gate === g)} onClick={() => onGate(g)}>
                 {t(`studioDeck.audio.gateLevels.${g}`)}
               </button>
             ))}
@@ -696,11 +696,11 @@ export function BackgroundPicker({
       <p className="text-xs font-semibold text-white/60">{t('studioDeck.background.title')}</p>
       <div className="flex flex-wrap gap-1.5">
         {(['none', 'blur', 'color'] as const).map((m) => (
-          <button key={m} type="button" className={chip(mode === m)} onClick={() => onChange(m, m === 'color' ? { color } : undefined)}>
+          <button key={m} type="button" aria-pressed={mode === m} className={chip(mode === m)} onClick={() => onChange(m, m === 'color' ? { color } : undefined)}>
             {t(`studioDeck.background.modes.${m}`)}
           </button>
         ))}
-        <button type="button" className={chip(mode === 'image')} onClick={() => fileRef.current?.click()}>
+        <button type="button" aria-pressed={mode === 'image'} className={chip(mode === 'image')} onClick={() => fileRef.current?.click()}>
           {t('studioDeck.background.modes.image')}
         </button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => void pickImage(e.target.files?.[0])} />

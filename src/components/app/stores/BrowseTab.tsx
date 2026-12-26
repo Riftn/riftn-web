@@ -25,6 +25,7 @@ import { StoreFront } from './StoreFront';
 import { StoreListingCard } from './StoreListingCard';
 import { ListingDetailDrawer } from './ListingDetailDrawer';
 import Search from '@/components/ui/cut-icons/search';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CATEGORIES = [
   { value: 'all', labelKey: 'stores.catAll' },
@@ -174,7 +175,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
             {/* Custom inputs */}
             <div className="flex items-center gap-2">
               <div className="flex-1">
-                <Label className="text-[10px] text-zinc-400">{t('stores.min')}</Label>
+                <Label className="text-[11px] text-zinc-400">{t('stores.min')}</Label>
                 <Input
                   type="number"
                   placeholder="0"
@@ -185,7 +186,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
               </div>
               <span className="text-zinc-500 mt-4">–</span>
               <div className="flex-1">
-                <Label className="text-[10px] text-zinc-400">{t('stores.max')}</Label>
+                <Label className="text-[11px] text-zinc-400">{t('stores.max')}</Label>
                 <Input
                   type="number"
                   placeholder={t('stores.anyPlaceholder')}
@@ -244,6 +245,8 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
             </div>
           ))}
         </div>
+      ) : isError && !listings.length ? (
+        <LoadFailed icon="stores" onRetry={refetch} size="section" />
       ) : filteredListings.length === 0 ? (
         // The large picture already says it when there is nothing at all.
         !front && <PageEmpty icon="stores" title={hasPriceFilter ? t('stores.emptyPriceRange') : t('stores.emptyNoListings')} />
@@ -264,7 +267,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
         <div className="store-grid">{filteredListings.map(card)}</div>
       )}
 
-      {isError && <KitButton variant="quiet" onClick={() => refetch()}>{t('common.retry')}</KitButton>}
+      {isError && listings.length > 0 && <KitButton variant="quiet" onClick={() => refetch()}>{t('common.retry')}</KitButton>}
       {hasNextPage && <KitButton variant="quiet" disabled={isFetching} onClick={() => fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</KitButton>}
 
       <ListingDetailDrawer

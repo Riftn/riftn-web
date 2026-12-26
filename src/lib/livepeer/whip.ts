@@ -157,8 +157,7 @@ export interface PublishOptions {
   iceServers?: RTCIceServer[];
   onStateChange?: (state: WhipState, detail?: string) => void;
   /**
-   * Sampled every few seconds while the session is connected. Purely
-   * observational: nothing in the publish path reads it back, and the call is
+   * Sampled every few seconds while the session is connected. The call is
    * wrapped, so a throwing callback can never take a broadcast down.
    */
   onHealth?: (health: WhipHealth) => void;
@@ -177,6 +176,49 @@ export interface VideoEncoding {
 
 /** How often the sender is asked what it is really sending. */
 const HEALTH_SAMPLE_MS = 3000;
+
+/** Room for music in stereo; speech never gets near it. */
+const AUDIO_FULL_BPS = 256_000;
+/** Still clean for speech and fine for music, at a quarter of the line. */
+const AUDIO_LEAN_BPS = 64_000;
+/** Below this a line-limited picture is losing frames, not just detail. */
+const STARVED_VIDEO_KBPS = 1000;
+const LEAN_AFTER_SAMPLES = 2;
+const FULL_AFTER_SAMPLES = 10;
+
+/**
+ * Sound gives way to the picture on a weak uplink.
+ *
+ * The browser serves sound first, so full-quality sound took 256 kbit/s of a
+ * 350 kbit/s line and left the picture a frame every few seconds, which every
+ * viewer then saw as a freeze. Feed it each health sample; it answers the new
+ * sound ceiling when that should change, and null otherwise. Going back up
+ * waits for half a minute of a healthy line, so it cannot flap.
+ */
+export function createAudioYield(): (health: Pick<WhipHealth, 'videoKbps' | 'limitation'>) => number | null {
+  let lean = false;
+  let streak = 0;
+  return ({ videoKbps, limitation }) => {
+    const squeezed = limitation === 'bandwidth';
+    const turn = lean ? !squeezed || videoKbps >= STARVED_VIDEO_KBPS * 2 : squeezed && videoKbps < STARVED_VIDEO_KBPS;
+    streak = turn ? streak + 1 : 0;
+    if (streak < (lean ? FULL_AFTER_SAMPLES : LEAN_AFTER_SAMPLES)) return null;
+    streak = 0;
+    lean = !lean;
+    return lean ? AUDIO_LEAN_BPS : AUDIO_FULL_BPS;
+  };
+}
+
+async function setAudioCeiling(sender: RTCRtpSender | undefined, maxBitrate: number): Promise<void> {
+  try {
+    const params = sender?.getParameters();
+    if (!sender || !params?.encodings?.length) return;
+    params.encodings[0].maxBitrate = maxBitrate;
+    await sender.setParameters(params);
+  } catch (error) {
+    logger.warn('Could not change the sound bitrate', error);
+  }
+}
 
 /**
  * Ask the Opus encoder for in-band forward error correction and stereo. The
@@ -391,6 +433,8 @@ export async function publishToWhip({
   let previous: { at: number; videoBytes: number; audioBytes: number; frames: number } | null =
     null;
 
+  const audioYield = createAudioYield();
+
   const sampleHealth = async () => {
     if (stopped || !onHealth) return;
     let report: RTCStatsReport;
@@ -434,14 +478,18 @@ export async function publishToWhip({
     const seconds = (now - last.at) / 1000;
     if (seconds <= 0) return;
 
+    const health: WhipHealth = {
+      videoKbps: Math.round(((videoBytes - last.videoBytes) * 8) / seconds / 1000),
+      audioKbps: Math.round(((audioBytes - last.audioBytes) * 8) / seconds / 1000),
+      fps: Math.round(((frames - last.frames) / seconds) * 10) / 10,
+      limitation,
+      rttMs,
+    };
+    const audioCeiling = audioYield(health);
+    if (audioCeiling != null) void setAudioCeiling(transceivers.audio?.sender, audioCeiling);
+
     try {
-      onHealth({
-        videoKbps: Math.round(((videoBytes - last.videoBytes) * 8) / seconds / 1000),
-        audioKbps: Math.round(((audioBytes - last.audioBytes) * 8) / seconds / 1000),
-        fps: Math.round(((frames - last.frames) / seconds) * 10) / 10,
-        limitation,
-        rttMs,
-      });
+      onHealth(health);
     } catch {
       /* a broken indicator must never end a broadcast */
     }
@@ -511,8 +559,7 @@ export async function publishToWhip({
       transceivers.audio = pc.addTransceiver(audioTrack, {
         direction: 'sendonly',
         streams: [stream],
-        // Room for music in stereo; speech never gets near it.
-        sendEncodings: [{ maxBitrate: 256_000 }],
+        sendEncodings: [{ maxBitrate: AUDIO_FULL_BPS }],
       });
     }
 

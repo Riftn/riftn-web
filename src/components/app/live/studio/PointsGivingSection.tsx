@@ -26,6 +26,8 @@ import {
   type PointsGiving,
 } from '@/lib/api/dehub/live-rewards';
 import { PointsIcon } from '../points/PointsIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export function PointsGivingSection() {
   const { t } = useTranslation();
@@ -50,7 +52,7 @@ export function PointsGivingSection() {
     queryKey: ['my-points-gifts'],
     queryFn: getMyGifts,
     enabled: !!draft?.enabled || !!saved.data?.enabled,
-    refetchInterval: 15_000,
+    refetchInterval: pollLoaded(15_000),
   });
 
   if (saved.isLoading || !saved.data || !draft) return <PageRowsLoading rows={2} bare className="mt-5" label={t('common.loading')} />;
@@ -98,6 +100,8 @@ export function PointsGivingSection() {
           <h4 className="mb-2 mt-4 text-sm font-semibold text-white">{t('livePoints.give.studio.log')}</h4>
           {gifts.isLoading ? (
             <PageRowsLoading rows={3} bare label={t('common.loading')} />
+          ) : gifts.isLoadingError ? (
+            <LoadFailed onRetry={gifts.refetch} />
           ) : !gifts.data?.length ? (
             <p className="text-sm text-zinc-500">{t('livePoints.give.studio.logEmpty')}</p>
           ) : (

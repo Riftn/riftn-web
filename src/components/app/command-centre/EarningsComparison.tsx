@@ -38,6 +38,7 @@ import { resolveViewCount } from '@/lib/engagement';
 
 import { formatCount } from '@/lib/format-count';
 import { formatCount as formatShortCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /**
  * Per-1000-view creator payout, in USD, before tax.
  *
@@ -95,7 +96,7 @@ export function EarningsComparison() {
     Object.fromEntries(PLATFORMS.map((p) => [p.key, p.defaultRpm])));
   const [estimatorViews, setEstimatorViews] = useSurfaceDraft("components/app/command-centre/EarningsComparison.tsx:estimatorViews", '');
 
-  const { data: profile, isLoading: profileLoading } = useQuery({
+  const { data: profile, isLoading: profileLoading, isLoadingError: profileFailed, refetch: refetchProfile } = useQuery({
     queryKey: ['account-info', walletAddress],
     queryFn: () => getAccountInfo(walletAddress!),
     enabled: !!walletAddress,
@@ -105,7 +106,7 @@ export function EarningsComparison() {
   // Views aren't aggregated on the account, so they're summed from the
   // creator's own posts. One page of 100 covers the overwhelming majority of
   // creators; the caption says so rather than quietly under-reporting.
-  const { data: postsData, isLoading: postsLoading } = useQuery({
+  const { data: postsData, isLoading: postsLoading, isLoadingError: postsFailed, refetch: refetchPosts } = useQuery({
     queryKey: ['my-posts-views', walletAddress],
     queryFn: () => getMyPosts(1, 100),
     enabled: !!walletAddress,
@@ -163,6 +164,8 @@ export function EarningsComparison() {
 
       {isLoading ? (
         <PageRowsLoading rows={4} className="py-3" />
+      ) : profileFailed || postsFailed ? (
+        <LoadFailed onRetry={() => { if (profileFailed) void refetchProfile(); if (postsFailed) void refetchPosts(); }} />
       ) : (
         <>
           {/* Your actual numbers */}

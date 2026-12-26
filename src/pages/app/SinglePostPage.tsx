@@ -55,7 +55,7 @@ import { useOpenedOnce } from '@/hooks/use-opened-once';
 import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
 import { initialPostSlug, takePrefetchedPost } from '@/lib/post-prefetch';
 import { loadPostData } from '@/lib/post-warm';
-import { Clock, Code } from "lucide-react";
+import { Code } from "lucide-react";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Flag from "@/components/ui/cut-icons/report";
@@ -66,7 +66,6 @@ import Trash2 from "@/components/ui/cut-icons/delete";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 import Gem from "@/components/ui/cut-icons/diamond";
 
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useTranslation as useI18n } from 'react-i18next';
 import { formatPostAge, parsePostTimestamp } from '@/i18n/post-timestamp';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -142,6 +141,9 @@ import { displayPostTitle } from '@/lib/post-caption';
  */
 import { LiveShelf } from './LiveShelf';
 import { postVideoSet } from '@/features/post/lib/video-set';
+import { AppState } from '@/components/app/AppState';
+import { PostMissing } from '@/components/app/PostMissing';
+import { isMissing } from '@/lib/missing';
 const LiveStreamCard = lazyWithRetry(() =>
   import('@/components/app/cards/LiveStreamCard').then((m) => ({ default: m.LiveStreamCard })),
 );
@@ -801,27 +803,12 @@ function LivePostWithStatus({ liveData, post, chatSlot, immersive, partner, onPa
 function ProcessingState() {
   const { t: _copy } = _useCopy();
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <div className="w-16 h-16 rounded-xl bg-zinc-800 flex items-center justify-center mb-4">
-        <Clock className="w-8 h-8 text-zinc-400 animate-pulse" />
-      </div>
-      <h2 className="text-xl font-semibold text-white mb-2">{_copy("copy.5ef5143d3481", { defaultValue: "Post is processing" })}</h2>
-      <p className="text-zinc-400 max-w-md">{_copy("copy.ed0b7f073c24", { defaultValue: "This post is still being minted. Try again in a minute." })}</p>
-    </div>
-  );
-}
-
-/**
- * Error state component for posts not found
- */
-function NotFoundState() {
-  const { t: _copy } = _useCopy();
-  return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-      <ThemedIcon icon="posts" alt="" className="w-16 h-16 object-contain mb-4 opacity-80" />
-      <h2 className="text-xl font-semibold text-white mb-2">{_copy("copy.0a78f0f5908f", { defaultValue: "Post not found" })}</h2>
-      <p className="text-zinc-400 max-w-md">{_copy("copy.cc0a24992143", { defaultValue: "This post may have been removed or the link is incorrect." })}</p>
-    </div>
+    <AppState
+      icon="posts"
+      size="page"
+      title={_copy("copy.5ef5143d3481", { defaultValue: "Post is processing" })}
+      description={_copy("copy.ed0b7f073c24", { defaultValue: "This post is still being minted. Try again in a minute." })}
+    />
   );
 }
 
@@ -1011,18 +998,12 @@ function useSlugTokenId(slug?: string) {
   });
 }
 
-function SlugNotFound() {
-  const { t: _copy } = _useCopy();
+function SlugNotFound({ onRetry }: { onRetry?: () => unknown }) {
   const navigate = useNavigate();
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center">
+    <div data-empty-panes className="p-3">
       <SEOHead title="Post not found | Riftn" noindex noCanonical />
-      <h1 className="text-foreground font-medium">{_copy("copy.fb44f57948b0", { defaultValue: "This post doesn't exist" })}</h1>
-      <p className="text-muted-foreground text-sm">{_copy("copy.23b0c7979c69", { defaultValue: "The link may be wrong, or the post was deleted." })}</p>
-      <button
-        onClick={() => navigate('/app')}
-        className="mt-2 px-6 py-2.5 bg-white/10 hover:bg-white/15 text-foreground rounded-xl text-sm font-medium transition-colors"
-      >{_copy("copy.4027386e8d11", { defaultValue: "Go to feed" })}</button>
+      <PostMissing onRetry={onRetry} onHome={() => navigate('/app')} />
     </div>
   );
 }
@@ -1084,7 +1065,7 @@ export default function SinglePostPage(props: SinglePostPageProps = {}) {
       </>
     );
   }
-  if (slug && !slugQuery.data) return <SlugNotFound />;
+  if (slug && !slugQuery.data) return <SlugNotFound onRetry={slugQuery.isError ? slugQuery.refetch : undefined} />;
 
   const overrideId = slug ? String(slugQuery.data!.tokenId) : props.overrideId;
   const id = overrideId || postId || tokenId;
@@ -1255,7 +1236,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     scrollDocumentTo(0);
   }, [id, inOverlay]);
 
-  const { data: post, isLoading, isFetching } = useQuery({
+  const { data: post, isLoading, isFetching, error: postError, refetch: refetchPost } = useQuery({
     queryKey: ['single-post', id],
     queryFn: async () => {
       // What we're already showing: the seed the feed card wrote on click, the
@@ -1302,15 +1283,18 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
         return merged;
       };
 
+      let postFailure: unknown;
       if (!isStreamId) {
         try {
           return await loadPost(id!);
-        } catch {
+        } catch (error) {
           // Older stream links may not have the standard ObjectId shape.
+          postFailure = error;
         }
       }
       // Resolve stream links directly, or fall back after an NFT lookup fails.
-      const liveRes = await getLiveStream(id!);
+      // When neither knows it, the post's own answer says why.
+      const liveRes = await getLiveStream(id!).catch(error => { throw postFailure ?? error; });
       const stream: any = (liveRes as any)?.result || liveRes;
       if (!stream) throw new Error('Post not found');
 
@@ -1657,7 +1641,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
     // blip, request aborted on quick nav, cert/5xx hiccup) would otherwise flip
     // to "Post Not Found" even though we still hold valid data — the classic
     // "not found on back-nav, fine after refresh" bug. If `post` exists, render it.
-    if (!post) return <NotFoundState />;
+    if (!post) return <PostMissing onRetry={postError && !isMissing(postError) ? refetchPost : undefined} />;
 
     // Handle processing posts. 'signed' is NOT transient: it is the for-life
     // status of a post published with mint opt-out, and those must render.
@@ -1671,7 +1655,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       case 'image':
         return <ImageCard post={toImagePost(post)} aboveFold postPage isImmersive={isImmersiveImage} onOpenComments={openPageComments} />;
       case 'live': {
-        if (!liveData) return <NotFoundState />;
+        if (!liveData) return <PostMissing />;
         return (
           <LivePostWithStatus
             liveData={liveData}
@@ -2235,6 +2219,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           <div
             data-feed-item={isMobileView && !feedLookPhone ? undefined : true}
             data-post-flat={(isMobileView && !feedLookPhone) || undefined}
+            data-empty-panes={(isMobileView && !feedLookPhone && !isLoading && (!post || post.status === 'pending')) || undefined}
             className={isMobileView && !feedLookPhone ? 'px-1 sm:px-0 pt-1' : 'rounded-2xl border border-white/[0.12] bg-white/[0.03] p-3'}
           >
             <div data-read-body>{renderContent()}</div>
