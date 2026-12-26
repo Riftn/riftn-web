@@ -14,7 +14,8 @@ import { MULTIPOST_PLATFORMS, PLATFORM_NAMES, type SocialAccount } from '@/lib/m
 import {
   BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundleDiscount, bundlePriceUsd, creditsFor,
 } from '@/lib/social-pricing';
-import { PlatformIcon, useMultipostSetup } from '@/components/app/settings/MultiPostSettings';
+import { useMultipostSetup } from '@/components/app/settings/MultiPostSettings';
+import { PlatformIcon } from '@/components/app/settings/platform-icon';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CARD = 'rounded-2xl border border-white/10 bg-white/[0.06] p-4';

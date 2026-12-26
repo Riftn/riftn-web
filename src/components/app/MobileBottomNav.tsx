@@ -106,6 +106,16 @@ function popNavGlyph(tab: HTMLElement) {
   );
 }
 
+/** The composer's code is on its way after a first tap: the + breathes until it is there. */
+function ComposerOnItsWay() {
+  useEffect(() => {
+    const plus = document.querySelector<HTMLElement>('[data-bottom-nav] [data-nav-create]');
+    const breath = plus?.animate?.([{ opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }], { duration: 900, delay: 250, iterations: Infinity });
+    return () => breath?.cancel();
+  }, []);
+  return null;
+}
+
 // Every link in this bar is an icon and nothing else, so without a name each
 // one reads to a screen reader as "link" — 25 of them on the 2026-09-02
 // Lighthouse run. The English `label` below is the lookup key for the
@@ -716,7 +726,7 @@ export function MobileBottomNav() {
 
       {!media && navColour === 'badge' && <Suspense fallback={null}><NavBadgeTint /></Suspense>}
       {postModalMounted && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<ComposerOnItsWay />}>
           <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} />
         </Suspense>
       )}

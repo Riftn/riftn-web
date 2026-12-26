@@ -19,8 +19,7 @@ import { TranslatedDraftNote } from './components/TranslatedDraftNote';
 import { PostCharCounter } from './components/PostCharCounter';
 import { PostAccessToggles } from './components/PostAccessToggles';
 import { PostActionBar } from './components/PostActionBar';
-import { ArticleComposer } from './components/ArticleComposer';
-import { ComicPagesEditor } from './components/ComicPagesEditor';
+import { ArticleComposer, CameraCaptureModal, ComicPagesEditor, SoundPicker, useWarmParts } from './components/on-use';
 import { ComicBorderPicker } from './components/ComicBorderPicker';
 import { getComicImageLimitForBadge } from '@/lib/post-image-allowance';
 import { useAuth } from '@/contexts/AuthContext';
@@ -28,8 +27,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { postFilesReady } from '@/lib/api/dehub/post-files';
 import { preloadGoLive } from '@/lib/go-live-preload';
 import { CrossPostPicker } from './components/CrossPostPicker';
-import { CameraCaptureModal } from './components/CameraCaptureModal';
-import { SoundPicker } from './components/SoundPicker';
 import { soundMix, withSoundMix } from '@/lib/sound-window';
 import { cn } from '@/lib/utils';
 import { useKeyboardSafeSheet } from '@/hooks/use-keyboard-open';
@@ -571,6 +568,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const { theme } = useAppTheme();
   const immersiveDesktop = useImmersiveShellDesktop(theme === 'immersive');
   const asPage = immersiveDesktop && isOpen && !!document.querySelector('[data-im-guide]');
+  useWarmParts(isOpen && !isBanned, asPage);
   const { pathname, search, state: routeState } = useLocation();
   const navigate = useNavigate();
   // At its own address the page follows ?type=, and picking a type updates it.

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -7,9 +7,9 @@ import { askConfirm } from '@/lib/ask';
 import { useAuth } from '@/contexts/AuthContext';
 import { builderApi, builderPricingApi, formatMicrosUsd } from '@/lib/builder/api';
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from '@/lib/builder/arcade';
-import { Button } from '@/components/ui/button';
-import { KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
-import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { Textarea } from '@/components/ui/textarea';
 
 const prefix = 'Build a playable arcade game with touch and keyboard controls. ';
 const busy = new Set(['queued', 'generating', 'publishing', 'updating']);
@@ -19,9 +19,7 @@ export default function GameStudioPage() {
   const { t } = useTranslation();
   const wallet = walletAddress?.toLowerCase();
   return <>
-    <PageIsland title="Game Studio" icon="arcade" className="mx-auto max-w-4xl">
-      <Link to="/arcade" className="text-sm underline underline-offset-4">Back to Arcade</Link>
-    </PageIsland>
+    <PageIsland back backFallback="/arcade" title={t('arcade.studioTitle')} icon="arcade" className="top-0 mx-auto max-w-4xl" />
     <PageBody className="mx-auto max-w-4xl">
       {wallet ? <Workspace key={wallet} wallet={wallet} /> : (
         <PageEmpty
@@ -36,14 +34,16 @@ export default function GameStudioPage() {
 }
 
 function Workspace({ wallet }: { wallet: string }) {
+  const { t } = useTranslation();
   const cache = useQueryClient();
+  const field = useRef<HTMLTextAreaElement>(null);
   const [prompt, setPrompt] = useState('');
   const [target, setTarget] = useState('');
   const [pending, setPending] = useState(false);
   const [all, setAll] = useState(false);
   const [model, setModel] = useState('');
   const pricing = useQuery({ queryKey: ['game-pricing', wallet], queryFn: builderPricingApi.pricing });
-  const quote = pricing.data?.models.find(m => m.id === (model || pricing.data?.model));
+  const quote = pricing.data?.models?.find(m => m.id === (model || pricing.data?.model));
   const projects = useQuery({
     queryKey: ['game-projects', wallet],
     queryFn: async () => {
@@ -61,7 +61,7 @@ function Workspace({ wallet }: { wallet: string }) {
       await fn();
       await Promise.all(['game-projects', 'builder-space', 'arcade-builds'].map(key =>
         cache.invalidateQueries({ queryKey: [key] })));
-    } catch (e) { toast.error(e instanceof Error ? e.message : 'Could not update your game.'); }
+    } catch (e) { toast.error(e instanceof Error ? e.message : t('arcade.studioFailed')); }
     finally { setPending(false); }
   };
   const submit = () => {
@@ -71,60 +71,71 @@ function Workspace({ wallet }: { wallet: string }) {
       else await builderApi.createGame(prefix + prompt.trim(), quote.id);
       setPrompt('');
       setTarget('');
-      toast.success('Build requested');
+      toast.success(t('arcade.studioRequested'));
     });
   };
-  return <div className="space-y-5 text-foreground">
-    <section className="space-y-3 rounded-2xl border border-border p-4">
-      <h2 className="font-semibold">{selected ? 'Edit ' + selected.name : 'New game'}</h2>
-      <textarea aria-label="Game prompt" className="min-h-28 w-full resize-y bg-transparent text-base" disabled={pending}
-        placeholder={target ? 'What should the assistant change?' : 'Describe the goal, controls and look of your game…'}
+  const games = projects.data?.filter(p => all || p.listed || /\b(game|arcade|games)\b/i.test(p.name + ' ' + p.prompt));
+  return <>
+    <PageSection title={selected ? t('arcade.studioEditing', { name: selected.name }) : t('arcade.studioNew')}>
+      <Textarea ref={field} aria-label={t('arcade.studioAsk')} className="min-h-28 rounded-xl border-white/15 bg-zinc-800 text-white placeholder:text-zinc-500" disabled={pending}
+        placeholder={target ? t('arcade.studioAskEdit') : t('arcade.studioAsk')}
         maxLength={2000 - prefix.length} value={prompt} onChange={e => setPrompt(e.target.value)} />
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        {pricing.data && <select aria-label="Model" className="max-w-full rounded-lg bg-background p-2"
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-zinc-400">
+        {pricing.data?.models && <select aria-label={t('builder.modelLabel')} className="h-10 max-w-full rounded-xl border border-white/15 bg-zinc-800 px-3 text-sm text-white"
           value={quote?.id ?? ''} onChange={e => setModel(e.target.value)}>
           {pricing.data.models.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
         </select>}
-        {quote && <span>Up to {formatMicrosUsd(quote.maxMicros)} per prompt</span>}
-        {pricing.isError && <button onClick={() => void pricing.refetch()}>Retry pricing</button>}
-        {target && <Button variant="ghost" disabled={pending} onClick={() => { setTarget(''); setPrompt(''); }}>Cancel</Button>}
-        <Button disabled={!quote || !prompt.trim() || pending || (!!target && (!selected || busy.has(selected.status)))} onClick={submit}>
-          {target ? 'Apply changes' : 'Build game'}
-        </Button>
+        {quote && <span>{t('arcade.studioUpTo', { price: formatMicrosUsd(quote.maxMicros) })}</span>}
       </div>
-    </section>
-    <div className="flex items-center justify-between">
-      <h2 className="font-semibold">{all ? 'All projects' : 'My games'}</h2>
-      <button className="text-sm underline underline-offset-4" onClick={() => setAll(!all)}>{all ? 'Games only' : 'Find older projects'}</button>
-    </div>
-    {projects.isLoading && <PageRowsLoading rows={4} label={"Loading projects…"} className="py-2" />}
-    {projects.isError && <button onClick={() => void projects.refetch()}>Retry projects</button>}
-    {projects.data?.filter(p => all || p.listed || /\b(game|arcade|games)\b/i.test(p.name + ' ' + p.prompt)).map(p =>
-      <article key={p.id} className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
-        <div className="min-w-0 flex-1 basis-44">
-          <h3 className="truncate font-medium">{p.emoji} {p.name || 'New game'}</h3>
-          <p className="text-xs text-muted-foreground">{p.listed ? 'On Arcade' : p.status_detail || p.status} · v{p.version}</p>
-        </div>
-        {!!p.version && <Link className="p-2 text-sm underline" to={'/builder/preview/' + p.id}>Preview</Link>}
-        <Button size="sm" variant="ghost" disabled={pending || busy.has(p.status)} onClick={async () => {
-          if (target !== p.id && prompt && !(await askConfirm('Discard your current draft?', { action: 'Discard', danger: true }))) return;
-          if (target !== p.id) setPrompt('');
-          setTarget(p.id);
-          document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Game prompt"]')?.focus();
-        }}>Edit</Button>
-        <Button size="sm" variant="secondary" disabled={pending || !p.version || busy.has(p.status)} onClick={async () => {
-          if (p.listed) void run(() => setBuildOnArcade(p.id, wallet, false));
-          else if (await askConfirm('Make “' + p.name + '” public and publish it to Arcade?', { action: 'Publish' })) void run(() => publishToArcade(p.id, wallet));
-        }}>{p.listed ? 'Unlist' : 'Publish'}</Button>
-        <Button size="sm" variant="ghost" className="text-red-500" disabled={pending || busy.has(p.status)} onClick={async () => {
-          if (!(await askConfirm('Permanently delete “' + (p.name || 'New game') + '”, all versions, play counts and scores? This cannot be undone.', { action: 'Delete', danger: true }))) return;
-          void run(async () => {
-            const result = await builderApi.remove(p.id);
-            if (!result.ok || (await builderApi.list()).projects.some(row => row.id === p.id)) throw new Error('Deletion could not be verified.');
-            if (target === p.id) { setTarget(''); setPrompt(''); }
-            toast.success('Project deleted');
-          });
-        }}>Delete</Button>
-      </article>)}
-  </div>;
+      {pricing.isLoadingError && <LoadFailed onRetry={pricing.refetch} busy={pricing.isFetching} />}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <KitButton disabled={!quote || !prompt.trim() || pending || (!!target && (!selected || busy.has(selected.status)))} onClick={submit}>
+          {target ? t('arcade.studioApply') : t('arcade.studioBuild')}
+        </KitButton>
+        {target && <KitButton variant="quiet" disabled={pending} onClick={() => { setTarget(''); setPrompt(''); }}>{t('common.cancel')}</KitButton>}
+      </div>
+    </PageSection>
+    <PageSection>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" data-kit-chip data-size="sm" data-active={!all || undefined} aria-pressed={!all} onClick={() => setAll(false)}>{t('arcade.studioMine')}</button>
+        <button type="button" data-kit-chip data-size="sm" data-active={all || undefined} aria-pressed={all} onClick={() => setAll(true)}>{t('arcade.studioAll')}</button>
+      </div>
+      {projects.isLoading && <PageRowsLoading rows={4} bare className="pt-4" />}
+      {projects.isLoadingError && <LoadFailed onRetry={projects.refetch} busy={projects.isFetching} />}
+      {games && !games.length && <PageEmpty icon="arcade" title={t('arcade.studioEmpty')} />}
+      {!!games?.length && <div className="mt-2 divide-y divide-white/10">
+        {games.map(p => {
+          const name = p.name || t('arcade.studioNew');
+          return <article key={p.id} className="flex flex-wrap items-center gap-2 py-3">
+            <div className="min-w-0 flex-1 basis-44">
+              <h3 className="truncate text-sm font-semibold text-white">{p.emoji} {name}</h3>
+              <p className="truncate text-xs text-zinc-400">{p.listed ? t('arcade.studioOnArcade') : p.status_detail || p.status} · v{p.version}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {!!p.version && <Link data-kit-chip data-size="sm" to={'/builder/preview/' + p.id}>{t('arcade.studioPreview')}</Link>}
+              <button type="button" data-kit-chip data-size="sm" disabled={pending || busy.has(p.status)} onClick={async () => {
+                if (target !== p.id && prompt && !(await askConfirm(t('arcade.studioDiscardAsk'), { action: t('arcade.studioDiscard'), danger: true }))) return;
+                if (target !== p.id) setPrompt('');
+                setTarget(p.id);
+                field.current?.focus();
+              }}>{t('common.edit')}</button>
+              <button type="button" data-kit-chip data-size="sm" disabled={pending || !p.version || busy.has(p.status)} onClick={async () => {
+                if (p.listed) void run(() => setBuildOnArcade(p.id, wallet, false));
+                else if (await askConfirm(t('arcade.studioPublishAsk', { name }), { action: t('arcade.studioPublish') })) void run(() => publishToArcade(p.id, wallet));
+              }}>{p.listed ? t('arcade.studioUnlist') : t('arcade.studioPublish')}</button>
+              <button type="button" data-kit-chip data-size="sm" disabled={pending || busy.has(p.status)} onClick={async () => {
+                if (!(await askConfirm(t('arcade.studioDeleteAsk', { name }), { action: t('common.delete'), danger: true }))) return;
+                void run(async () => {
+                  const result = await builderApi.remove(p.id);
+                  if (!result.ok || (await builderApi.list()).projects.some(row => row.id === p.id)) throw new Error(t('arcade.studioDeleteUnsure'));
+                  if (target === p.id) { setTarget(''); setPrompt(''); }
+                  toast.success(t('arcade.studioDeleted'));
+                });
+              }}><span className="text-red-400">{t('common.delete')}</span></button>
+            </div>
+          </article>;
+        })}
+      </div>}
+    </PageSection>
+  </>;
 }

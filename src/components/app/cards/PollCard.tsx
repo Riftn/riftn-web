@@ -212,7 +212,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
         <button
           onClick={handleMultipleChoiceVote}
           disabled={voteMutation.isPending}
-          className={cn('w-full text-white font-medium transition-colors disabled:opacity-50', shorts ? 'h-[42px] rounded-[10px] bg-white text-[#111114] text-sm font-semibold' : 'py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm')}
+          className={cn('w-full text-white font-medium transition-colors disabled:opacity-50', shorts ? 'h-[42px] rounded-[10px] bg-white text-zinc-950 text-sm font-semibold' : 'py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm')}
         >
           {voteMutation.isPending ? _copy("copy.41795881c984", { defaultValue: "Voting..." }) : _copy("copy.cd5588db6fc6", { defaultValue: "Vote" })}
         </button>

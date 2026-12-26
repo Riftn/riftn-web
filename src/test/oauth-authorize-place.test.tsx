@@ -1,9 +1,14 @@
+import type React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 
 const describeRequest = vi.hoisted(() => vi.fn());
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, words?: { place?: string }) => (words?.place ? `${key}:${words.place}` : key) }) }));
+vi.mock('@/components/app/page-kit/PageKit', () => ({
+  PageSection: ({ children }: { children?: React.ReactNode }) => <section>{children}</section>,
+  PageRowsLoading: () => null,
+}));
 vi.mock('@/components/SEOHead', () => ({ SEOHead: () => null }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, user: { username: 'sam' } }) }));
 vi.mock('@/lib/api/dehub/mastodon-apps', () => ({

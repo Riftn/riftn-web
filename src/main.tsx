@@ -10,7 +10,7 @@ import { capturePublicThreadHead } from "./lib/head-meta";
 import { startTransition } from "react";
 import { createRoot } from "react-dom/client";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { isChunkLoadError, lazyWithRetry, recoverFromChunkError } from "./lib/lazy-with-retry";
+import { failedQuietly, isChunkLoadError, lazyWithRetry, recoverFromChunkError } from "./lib/lazy-with-retry";
 import { registerServiceWorker } from "./lib/register-sw";
 import "./lib/pwa-install"; // Catch the browser's one-time install offer for the Install Riftn button.
 import { installScrollFreezeWatchdog } from "./lib/scroll-freeze-watchdog";
@@ -186,7 +186,8 @@ if (dhHost !== "riftn.com" && dhHost !== "localhost" && dhHost !== "127.0.0.1") 
 window.addEventListener('vite:preloadError', (event) => {
   const payload = (event as Event & { payload?: unknown }).payload;
   if (!isChunkLoadError(payload)) return;
-  recoverFromChunkError(payload);
+  // A task later, when whoever asked has said whether it was only `quietly`.
+  setTimeout(() => { if (!failedQuietly(payload)) recoverFromChunkError(payload); });
 });
 
 // Two things are awaited before the first render, both so that the HTML shell

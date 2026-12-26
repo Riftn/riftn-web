@@ -37,7 +37,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { cn } from '@/lib/utils';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { AI_STYLE_OPTIONS } from '@/constants/ai-styles.constants';
-import { GoLiveModal } from '@/components/app/modals';
+import { GoLiveModal } from './on-use';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import type { LiveMode, LiveStreamHandoff } from '../types';
 import { clock, soundMix, soundWindow, type SoundMix } from '@/lib/sound-window';

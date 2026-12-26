@@ -229,8 +229,6 @@ export interface ArcadeGameBoard {
   kind: 'run' | 'ladder';
   /** i18n key: heading, and the name of the figure in the right-hand column. */
   valueLabelKey: string;
-  /** i18n key: one line on what the board measures and how to move up it. */
-  blurbKey: string;
   /** i18n key: what an empty board says. A prompt, not an apology. */
   emptyLineKey: string;
   /**
@@ -519,7 +517,6 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     leaderboard: {
       kind: 'run',
       valueLabelKey: 'arcade.streetSlayerBoardTitle',
-      blurbKey: 'arcade.streetSlayerBoardBlurb',
       emptyLineKey: 'arcade.streetSlayerBoardEmpty',
       runSource: 'street-slayer',
     },
@@ -560,7 +557,6 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     leaderboard: {
       kind: 'ladder',
       valueLabelKey: 'arcade.kingsGambitBoardTitle',
-      blurbKey: 'arcade.kingsGambitBoardBlurb',
       emptyLineKey: 'arcade.kingsGambitBoardEmpty',
     },
   },

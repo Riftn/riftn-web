@@ -9,8 +9,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCrossPostStore } from '@/store/crossPostStore';
 import { PLATFORM_NAMES, getMultipostStatus } from '@/lib/multipost';
 import { creditsFor } from '@/lib/social-pricing';
-import { MULTIPOST_QUERY_KEY, PlatformIcon } from '@/components/app/settings/MultiPostSettings';
-import { MultiPostSheet } from './MultiPostSheet';
+import { MULTIPOST_QUERY_KEY, PlatformIcon } from '@/components/app/settings/platform-icon';
+import { MultiPostSheet } from './on-use';
 
 export function useCrossPostAccountCount(enabled: boolean) {
   const { isAuthenticated } = useAuth();

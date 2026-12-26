@@ -445,7 +445,7 @@ export default function DePinPage() {
                   fetchPriority="high"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/70 via-transparent to-transparent" />
-                <figcaption className="absolute bottom-0 left-0 max-w-sm p-5 text-sm leading-6 text-zinc-300 sm:p-7">
+                <figcaption data-on-media className="absolute bottom-0 left-0 max-w-sm p-5 text-sm leading-6 text-zinc-300 sm:p-7">
                   {t('depin.heroCaption')}
                 </figcaption>
               </motion.figure>
@@ -502,7 +502,7 @@ export default function DePinPage() {
                       loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                    <div data-on-media className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
                       <Cpu aria-hidden="true" className="h-7 w-7 text-white" strokeWidth={1.6} />
                       <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em]">{t('depin.transcode')}</h3>
                       <p className="mt-3 max-w-lg text-sm leading-6 text-zinc-300 sm:text-base">

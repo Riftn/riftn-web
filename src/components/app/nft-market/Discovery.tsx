@@ -124,7 +124,7 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
         : d.status === 'error' ? !d.rows.length && <LoadFailed onRetry={() => feed.refetch()} size="section" icon="nftmarket" />
         : d.status && !d.rows.length && <PageEmpty icon="nftmarket" title={t(`market.discovery.status.${d.status}`, { defaultValue: STATUS[d.status] })} />}
       {feed.isError && mode !== 'saved' && !!d.rows.length && <button type="button" data-kit-chip onClick={() => feed.isFetchNextPageError ? feed.fetchNextPage() : feed.refetch()}>{t('market.retry', { defaultValue: 'Retry' })}</button>}
-      {feed.hasNextPage && mode !== 'saved' && !d.busy && <div ref={sentinel} className="flex justify-center"><button type="button" data-kit-chip disabled={feed.isFetching} onClick={d.more}>{feed.isFetchingNextPage ? t('market.discovery.loading', { defaultValue: 'Loading…' }) : t('nftMarket.loadMore', { defaultValue: 'Load more' })}</button></div>}
+      {feed.hasNextPage && mode !== 'saved' && !d.busy && <div ref={sentinel} className="flex justify-center">{feed.isFetchingNextPage ? <PageRowsLoading rows={2} /> : <button type="button" data-kit-chip disabled={feed.isFetching} onClick={d.more}>{t('nftMarket.loadMore', { defaultValue: 'Load more' })}</button>}</div>}
     </>}
   </section>;
 }
