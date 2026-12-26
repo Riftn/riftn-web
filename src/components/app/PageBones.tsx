@@ -15,6 +15,7 @@ import { listShapes } from '@/data/list-bones';
 import { SIZE_QUERIES, currentSize, entryFor, lookFor, wordStyle, type BonesLook, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
 import { isFullScreenPlay, routeBonesKey } from '@/lib/page-bones-routes';
 import type { PageStartWindow } from '@/boot/page-start';
+import { EarlyShape } from './PageBonesLoader';
 import { PhonePillSkeleton } from './PageSkeletons';
 import '@/styles/skeleton.css';
 
@@ -95,6 +96,8 @@ export function PageBones({ page, fallback: Fallback }: { page: string | null; f
     if (!data) void loadBones(look).then(redraw, () => undefined);
   }, [data, look]);
   if (!page) return <Fallback />;
+  // It says what the page is about already.
+  if (drawnEarly?.filled && drawnEarly.page === page && drawnEarly.look === look && drawnEarly.path === window.location.pathname) return <EarlyShape early={drawnEarly} />;
   if (!data) return null;
   const entry = entryFor(data, page, signedIn);
   if (!entry) return <Fallback />;

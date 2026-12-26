@@ -39,8 +39,10 @@ interface Page {
   data?: string[];
   /** The one row of the database it is about: `{id}` is the last part of the address. Handed over by src/lib/page-posts.ts. */
   row?: string;
-  /** Its first answer is a list of posts: their first pictures are asked for the moment it is there. */
-  posts?: 'cards' | 'wall';
+  /** What puts that row's words into the page's early shape (src/boot/page-row.ts). */
+  fill?: 'fillStage' | 'fillCommunity';
+  /** Its first answer is a list of posts: their first pictures are asked for the moment it is there. `drawn`: `fill` draws them. */
+  posts?: 'cards' | 'wall' | 'drawn';
   /**
    * Headings that are the same for everybody: these stand there as words from
    * the start, not as a grey bar. A heading that is larger in some themes is
@@ -103,7 +105,10 @@ export const PAGE_CODE: Record<string, Page> = {
   },
   cinema: { code: 'pages/CinemaPage.tsx' },
   communities: { code: 'pages/app/CommunitiesPage.tsx', data: ['rest/v1/communities?select=*&order=member_count.desc&limit=100'] },
-  'communities-one': { code: 'pages/app/CommunityPage.tsx', bones: 'community', row: 'communities?select=*&slug=eq.{id}' },
+  'communities-one': {
+    code: 'pages/app/CommunityPage.tsx', bones: 'community', row: 'communities?select=*&slug=eq.{id}', fill: 'fillCommunity',
+    data: ['feed?page=1&limit=20&sortBy=createdAt&sortOrder=desc&category={id}&status=all'], posts: 'drawn',
+  },
   compare: { code: 'pages/app/ComparePage.tsx' },
   connect: { code: 'pages/ConnectPage.tsx' },
   converter: { code: 'pages/YoutubeImportPage.tsx' },
@@ -187,7 +192,7 @@ export const PAGE_CODE: Record<string, Page> = {
     ],
   },
   stages: { code: 'pages/app/StagesPage.tsx', data: ['square'] },
-  'stages-one': { code: 'pages/app/StageDeepLinkPage.tsx', bones: 'stage', row: 'audio_spaces?select=*&short_id=eq.{id}' },
+  'stages-one': { code: 'pages/app/StageDeepLinkPage.tsx', bones: 'stage', row: 'audio_spaces?select=*&short_id=eq.{id}', fill: 'fillStage' },
   stake: { code: 'pages/app/StakingPage.tsx', data: ['app-tokens/config', 'app-tokens/staking/stats'] },
   stats: { code: 'pages/app/StatsPage.tsx', data: ['stats/users'] },
   stores: { code: 'pages/app/StoresPage.tsx' },

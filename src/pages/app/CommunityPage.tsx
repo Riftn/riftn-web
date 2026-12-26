@@ -106,7 +106,7 @@ export default function CommunityPage() {
   const { t } = useTranslation();
 
   const { data: community, isLoading, isError, isFetching, refetch } = useCommunity(slug);
-  const { data: members = [] } = useCommunityMembers(community?.id);
+  const { data: members = [], isLoading: membersLoading } = useCommunityMembers(community?.id);
   const preferences = useChatPrefs();
   const membershipQuery = useIsCommunityMember(community?.id);
   const membership = membershipQuery.data;
@@ -368,6 +368,7 @@ export default function CommunityPage() {
                   canModerate={abilities.can('delete_messages')}
                   communitySlug={community.slug}
                   memberAddresses={memberAddresses}
+                  membersLoading={membersLoading}
                   isMember={isMember}
                   tickerSymbol={community.ticker_symbol}
                   tickerContractAddress={community.ticker_contract_address}

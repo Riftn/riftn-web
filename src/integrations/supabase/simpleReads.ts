@@ -19,6 +19,8 @@
  * preflight (Prefer for counts, Range, a non-public schema...).
  */
 
+import { takePageRead } from '@/lib/page-posts';
+
 type FetchFn = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 /** Headers a browser sends cross-origin without asking first. */
@@ -54,6 +56,8 @@ export function withSimpleAnonReads(next: FetchFn, anonKey: string): FetchFn {
     }
 
     url.searchParams.set('apikey', anonKey);
-    return next(url.href, { ...init, headers });
+    const ask = () => next(url.href, { ...init, headers });
+    const early = takePageRead(url.href);
+    return early ? early.then((answer) => answer ?? ask()) : ask();
   };
 }
