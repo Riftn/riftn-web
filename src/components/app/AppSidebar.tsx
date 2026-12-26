@@ -14,7 +14,9 @@ import { useTranslation } from 'react-i18next';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { AfterPaint } from './AfterPaint';
 import { MobileHeader } from './navigation/MobileHeader';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { DesktopSidebar, ImmersiveNavigation } from '@/lib/sidebar-code';
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
@@ -49,9 +51,8 @@ import { useSearchHistory } from '@/hooks/use-search-history';
 // Lazy for the same reason: @/lib/profiles reaches the wallet vault, and a
 // static import from this eager component would put the wallet stack in the
 // entry bundle.
-const loadAccountSwitcher = () => import('./navigation/MenuAccountSwitcher');
-const MenuAccountSwitcher = React.lazy(() =>
-  loadAccountSwitcher().then(m => ({ default: m.MenuAccountSwitcher }))
+const MenuAccountSwitcher = lazyWithRetry(() =>
+  import('./navigation/MenuAccountSwitcher').then(m => ({ default: m.MenuAccountSwitcher }))
 );
 const FollowersListDrawer = React.lazy(() =>
   import('./profile/FollowersListDrawer').then((m) => ({ default: m.FollowersListDrawer })),
@@ -66,10 +67,15 @@ import { canManageAgents } from '@/lib/agent-access';
 
 // Loaded on first empty search: it pulls in the Requests board's submit code.
 // The phone menu's tiles and tab row: only drawn once the menu opens, so they
-// load then (and on idle before that), off the first paint.
+// load then (and on idle before that), off the first paint. Once their code is
+// here they are drawn with the menu: a plain lazy() shows an empty sheet first
+// and comes back for its tiles a second later on a busy phone.
 const loadMenuLayout = () => import('./navigation/MobileMenuLayout');
-const MobileMenuLayout = lazy(() => loadMenuLayout().then((m) => ({ default: React.memo(m.MobileMenuLayout) })));
-const MenuTabs = lazy(() => loadMenuLayout().then((m) => ({ default: m.MenuTabs })));
+const MobileMenuLayout = lazyWithRetry(() => loadMenuLayout().then((m) => ({ default: React.memo(m.MobileMenuLayout) })));
+const MenuTabs = lazyWithRetry(() => loadMenuLayout().then((m) => ({ default: m.MenuTabs })));
+const warmMenu = () => {
+  for (const part of [MobileMenuLayout, MenuTabs, MenuAccountSwitcher]) part.preload().catch(() => {});
+};
 const SearchRequestPrompt = lazy(() => import('./navigation/SearchRequestPrompt').then((m) => ({ default: m.SearchRequestPrompt })));
 
 interface AppSidebarProps {
@@ -217,7 +223,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     // initial phone welcome has finished painting.
     if (isDesktop || isPhoneWelcome()) return;
     const idle = (window as any).requestIdleCallback as ((cb: () => void) => number) | undefined;
-    const id = idle ? idle(() => { void loadMenuLayout(); void loadAccountSwitcher(); }) : window.setTimeout(() => { void loadMenuLayout(); void loadAccountSwitcher(); }, 2000);
+    const id = idle ? idle(warmMenu) : window.setTimeout(warmMenu, 2000);
     return () => {
       const cancel = (window as any).cancelIdleCallback as ((id: number) => void) | undefined;
       if (idle && cancel) cancel(id); else window.clearTimeout(id);
@@ -415,6 +421,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
         }}
         className="-mx-1 -mt-1 pt-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2 [touch-action:pan-y]">
       {/* Navigation tiles */}
+      <AfterPaint now={restoreTop.current !== null}>
       <Suspense fallback={null}>
       <MobileMenuLayout
         layout={menuLayout}
@@ -429,6 +436,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
         onNavigate={closeMenu}
       />
       </Suspense>
+      </AfterPaint>
 
       {menuQuery && (
         <>
@@ -509,7 +517,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     <>
       {signOutDialog}
       {/* Mobile Header with Drawer */}
-      <MobileHeader isOpen={isOpen} onOpenChange={onOpenChange}>
+      <MobileHeader isOpen={isOpen} onOpenChange={onOpenChange} onPress={warmMenu}>
         {mobileNavContent}
       </MobileHeader>
 

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { useSwipeBack } from '@/hooks/use-swipe-back';
 
-vi.mock('@/lib/overlay-open', () => ({ useAnyOverlayOpen: () => false }));
+vi.mock('@/lib/overlay-open', () => ({ isAnyOverlayOpen: () => false, onOverlayChange: () => () => {} }));
 
 // A touch listener on the whole page that may cancel the touch makes every
 // swipe in the app wait for the page before the list can move.

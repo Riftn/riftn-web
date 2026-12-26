@@ -265,8 +265,12 @@ html[data-system-tone="light"] .login-stack__title {
     & .login-stack__headline { display: none; }
     & .login-stack__title { margin-top: -30px; }
     & .login-stack__logo-mark { width: 220px; }
-    & .login-stack-method > * > * + * { margin-top: 8px; }
-    & .login-stack-method :is(form, .space-y-3) > * + * { margin-top: 8px; }
+  }
+  /* Not under the :has() above: with no name after it, the browser styles the
+     whole page again each time anything appears or goes away. */
+  .login-stack-scroll .login-stack-form .login-stack-method:is([data-login-method="email-waiting"], [data-login-method="wallets"]) {
+    & > * > * + * { margin-top: 8px; }
+    & :is(form, .space-y-3) > * + * { margin-top: 8px; }
   }
 }
 

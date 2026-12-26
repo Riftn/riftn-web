@@ -113,7 +113,7 @@ export function MessagesPageSkeleton() {
   const phone = useIsTabletOrMobile();
   const plain = useFeedSeparator() === 'line';
   return (
-    <div aria-hidden="true" data-messages-skeleton data-inbox-skeleton className="pointer-events-none h-[calc(100dvh_-_var(--app-top-bar))] overflow-hidden lg:h-full lg:pb-3 lg:pt-2">
+    <div aria-hidden="true" data-messages-skeleton data-inbox-skeleton data-clears-top-bar className="pointer-events-none h-[calc(100dvh_-_var(--app-top-bar))] overflow-hidden lg:h-full lg:pb-3 lg:pt-2">
       <div className="h-full max-h-full lg:h-[calc(100dvh-32px)]">
         <div
           data-page-bento

@@ -93,7 +93,12 @@ export function PillRouteMotion(): null {
     let skeleton: HTMLElement | null = null;
     let skeletonTop = 0;
     const glide = (el: HTMLElement, fromTop: number) => {
-      const dy = fromTop - el.getBoundingClientRect().top;
+      const top = el.getBoundingClientRect().top;
+      // On the way home the pill comes from under the header: starting higher
+      // laid an empty bar over the logo for the first half of the move.
+      const header = document.querySelector<HTMLElement>('[data-mobile-header]')?.getBoundingClientRect();
+      const under = header && header.height > 0 && header.bottom > 0 && top >= header.bottom ? header.bottom : -Infinity;
+      const dy = Math.max(fromTop, under) - top;
       if (Math.abs(dy) > 1 && Math.abs(dy) < 160) {
         // A page pill moves with the row under it (search, filters).
         const mover = el.closest<HTMLElement>('[data-kit-pill-outer]') ?? el;

@@ -459,7 +459,7 @@ html[data-theme="scroller"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(
 }
 @media (min-width: 1024px) {
   html[data-theme="scroller"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .scroller-affiliate {
-   &:has(> [data-invite-panel]), & [data-feed-swallow-content] {
+   &[data-im-body], & [data-feed-swallow-content] {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start;
     & > * { margin: 0; min-width: 0; }
     & > [data-page-numbers] { grid-column: 1 / -1; order: -1; grid-template-columns: repeat(6, minmax(0, 1fr)); }

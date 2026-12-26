@@ -2499,6 +2499,7 @@ function AssistantPageForAccount() {
   return (
     <div 
       data-assistant-page
+      data-clears-top-bar
       // h-full can't resolve against <main>, which only has a min-height
       // floor — so it computed as auto and let the shell grow past the
       // viewport, scrolling into dead space below short content. dvh is

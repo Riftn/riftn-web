@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useAnyOverlayOpen } from '@/lib/overlay-open';
+import { isAnyOverlayOpen, onOverlayChange } from '@/lib/overlay-open';
 import { browserLeavesSideways, isPageZoomed, watchPageZoom } from '@/lib/sideways-touch';
 import { canGoBackInApp, findSwipeBackControl, completesSwipeBack, pageSwipeAllowed, SWIPE_BACK_EDGE, SWIPE_BACK_PAGE_DISTANCE } from '@/lib/swipe-back';
 
@@ -54,7 +54,6 @@ function createCue(rtl: boolean) {
 /** One listener for the shell; cached pages never install competing listeners. */
 export function useSwipeBack() {
   const location = useLocation();
-  const overlayOpen = useAnyOverlayOpen();
   useEffect(watchPageZoom, []);
   useEffect(() => {
     let start: { id: number; x: number; y: number; at: number; control: HTMLElement | null; edge: boolean } | null = null;
@@ -98,8 +97,8 @@ export function useSwipeBack() {
       if (edge ? target?.closest('input,textarea,[contenteditable="true"],[role="slider"],[data-swipe-back-ignore]') : !pageSwipeAllowed(target)) return;
       // The visible arrow when there is one (it may be a local step back);
       // otherwise plain history back, so every page that can go back does.
-      const control = findSwipeBackControl(target, overlayOpen);
-      if (!control && (overlayOpen || !canGoBackInApp(window.location.pathname))) return;
+      const control = findSwipeBackControl(target, isAnyOverlayOpen());
+      if (!control && (isAnyOverlayOpen() || !canGoBackInApp(window.location.pathname))) return;
       if (control?.hasAttribute('data-swipe-back-protect-sideways') && target?.closest('[data-no-swipe]')) return;
       start = { id: touch.identifier, x: touch.clientX, y: touch.clientY, at: performance.now(), control, edge };
       held = event.target;
@@ -143,7 +142,7 @@ export function useSwipeBack() {
       // touch (popstate also cancels). Never apply the same gesture twice.
       if (window.location.pathname !== location.pathname) return;
       // A re-render may have swapped the arrow for an identical new one.
-      const control = origin.control?.isConnected ? origin.control : findSwipeBackControl(null, overlayOpen);
+      const control = origin.control?.isConnected ? origin.control : findSwipeBackControl(null, isAnyOverlayOpen());
       if (!control && !(origin.control === null && canGoBackInApp(window.location.pathname))) return;
       if (event.cancelable) event.preventDefault();
       locked = true;
@@ -159,7 +158,16 @@ export function useSwipeBack() {
     document.addEventListener('touchend', end, { passive: false, capture: true });
     document.addEventListener('touchcancel', cancel, true);
     window.addEventListener('popstate', cancel);
+    // A sheet that opens or closes ends the swipe under it. Listened to here,
+    // not as state: this hook lives at the root, and state would redraw the
+    // whole app each time a sheet or menu opens.
+    const unwatch = onOverlayChange(() => {
+      reset();
+      clearTimeout(timer);
+      locked = false;
+    });
     return () => {
+      unwatch();
       document.removeEventListener('touchstart', onStart, true);
       document.removeEventListener('touchmove', move, true);
       document.removeEventListener('touchend', end, true);
@@ -169,5 +177,5 @@ export function useSwipeBack() {
       release();
       cue.remove();
     };
-  }, [location.pathname, location.key, overlayOpen]);
+  }, [location.pathname, location.key]);
 }
