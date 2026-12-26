@@ -139,7 +139,7 @@ export function CommunityMembers({ members, community, membership, onManage, sho
             {pendingMembers.length > 0 && (
               <div className="text-zinc-500 text-xs">
                 {t('communities.pendingRequestsShort', {
-                  defaultValue: '{{count}} request(s) waiting for approval',
+                  defaultValue: 'Waiting for approval: {{count}}',
                   count: pendingMembers.length,
                 })}
               </div>

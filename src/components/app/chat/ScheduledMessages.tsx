@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { formatMessageTime } from '@/i18n/date-locale';
 /**
  * Scheduled messages for one direct chat: the strip above the composer that
@@ -216,7 +217,7 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
 
           <div className="mx-auto w-full max-w-[520px] space-y-2.5">
             {isLoading && (
-              <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-white/60" /></div>
+              <PageRowsLoading rows={4} />
             )}
 
             {!isLoading && items.length === 0 && (

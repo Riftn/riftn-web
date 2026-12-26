@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useVoiceSampleRecorder } from '@/hooks/use-voice-sample-recorder';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -161,9 +162,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-5 h-5 animate-spin text-white/40" />
-      </div>
+      <PageRowsLoading rows={3} className="py-4" />
     );
   }
 

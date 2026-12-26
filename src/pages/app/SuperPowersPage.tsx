@@ -22,7 +22,7 @@ import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { localizeSuperPower } from '@/i18n/superpower-copy';
 import { Link, useSearchParams } from 'react-router-dom';
 import { TEAM_UP_PARAM } from '@/lib/team-up-link';
-import { Loader2, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 import History from "@/components/ui/cut-icons/history";
 
@@ -185,7 +185,10 @@ export default function SuperPowersPage() {
             onSelect={power => setSelectedKey(power.key)}
             core={
               loadingStatus ? (
-                <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
+                <>
+                  <span aria-hidden className="theme-skeleton h-16 w-16 rounded-2xl sm:h-24 sm:w-24" />
+                  <span aria-hidden className="theme-skeleton mt-3 h-4 w-24 rounded" />
+                </>
               ) : status?.tier ? (
                 <>
                   {badgeImage(status.tier) && (
@@ -341,8 +344,14 @@ export default function SuperPowersPage() {
           </div>
 
           {loadingLadder ? (
-            <div className="flex justify-center py-6">
-              <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
+            <div aria-hidden className="-mx-1 flex gap-2 overflow-hidden px-1 pb-1">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((tier) => (
+                <div key={tier} className="flex min-w-[76px] flex-1 flex-col items-center gap-2 px-1.5 py-2.5">
+                  <div className="theme-skeleton h-8 w-8 rounded-lg" />
+                  <div className="theme-skeleton h-2.5 w-12 rounded" />
+                  <div className="theme-skeleton h-2.5 w-8 rounded" />
+                </div>
+              ))}
             </div>
           ) : (
             <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">

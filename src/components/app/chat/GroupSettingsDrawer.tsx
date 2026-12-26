@@ -304,9 +304,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                       />
                     </div>
                     {isSearching && (
-                      <div className="flex items-center justify-center py-3">
-                        <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
-                      </div>
+                      <PageRowsLoading rows={2} round className="py-1" />
                     )}
                     {searchResults.length > 0 && (
                       <div className="space-y-1 max-h-32 overflow-y-auto">

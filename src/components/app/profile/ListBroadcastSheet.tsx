@@ -179,7 +179,9 @@ export function ListBroadcastSheet({ kind, audience, recipients, me, onClose }: 
                       />
                       <p className="text-[12px] font-medium text-zinc-400">{t('network.broadcast.yourPosts')}</p>
                       {mine.isLoading ? (
-                        <div className="flex justify-center py-3"><Loader2 className="h-5 w-5 animate-spin text-zinc-500" /></div>
+                        <div aria-hidden className="grid grid-cols-3 gap-2">
+                          {[0, 1, 2].map((i) => <div key={i} className="theme-skeleton aspect-square rounded-xl" />)}
+                        </div>
                       ) : posts.length === 0 ? (
                         <p className="text-[13px] text-zinc-500">{t('network.broadcast.noPosts')}</p>
                       ) : (

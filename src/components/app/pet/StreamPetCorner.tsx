@@ -1,7 +1,8 @@
 /**
  * The creator's pet in the corner of their live stream. Everyone watching sees
- * it bob along; a tap opens a small card where a viewer can buy it a snack with
- * the channel points they earned on this channel, and see who fed it most today.
+ * it wander out into the picture and back; a tap calls it home and opens a small
+ * card where a viewer can buy it a snack with the channel points they earned on
+ * this channel, and see who fed it most today.
  * When anyone feeds it or it grows up, it plays the moment and a line rises from
  * it saying what happened (see PetOnAir). Viewers can hold and drag it
  * anywhere over the video, or flick it hard to throw it off the screen (see
@@ -10,7 +11,7 @@
  * Loaded on demand by the live card. Draws nothing when the creator has no pet
  * or keeps it off their stream.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -23,9 +24,14 @@ import { cn } from '@/lib/utils';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { PetOnAir } from './PetOnAir';
 import { petMoodLine } from './PetCard';
+import { CARD_WIDTH, petCardSpot, type CardSpot } from './pet-card-spot';
 import { personName } from '@/lib/person-name';
 import { usePetMoments } from './pet-moments';
+import { usePetScale } from './use-pet-walk';
 import { usePetToss } from './usePetToss';
+
+/** The card's air from the edges of the live. */
+const EDGE = 12;
 
 interface Props {
   streamId: string;
@@ -33,11 +39,13 @@ interface Props {
   signedIn?: boolean;
   onSignIn?: () => void;
   className?: string;
+  /** How far the live's own top bar reaches down; the card stays below it. */
+  clearTop?: number;
   /** The state gallery shows the card already open. */
   initiallyOpen?: boolean;
 }
 
-export default function StreamPetCorner({ streamId, own = false, signedIn = false, onSignIn, className, initiallyOpen = false }: Props) {
+export default function StreamPetCorner({ streamId, own = false, signedIn = false, onSignIn, className, clearTop = EDGE, initiallyOpen = false }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const key = ['stream-pet', streamId, signedIn];
@@ -47,7 +55,15 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
   const [open, setOpen] = useState(initiallyOpen);
   const top = data?.topToday ?? [];
   const { queue, push } = usePetMoments();
-  const toss = usePetToss();
+  const settle = useRef<(() => { x: number; y: number }) | null>(null);
+  const onWalk = useCallback((fn: () => { x: number; y: number }) => {
+    settle.current = fn;
+  }, []);
+  const toss = usePetToss(settle);
+  const [ref, scale] = usePetScale();
+  const homeRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [spot, setSpot] = useState<CardSpot | null>(null);
 
   useEffect(() => {
     const sub = watchStreamPet(streamId, (u) => {
@@ -74,17 +90,40 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
     onError: (err) => toast.error(t(feedErrorKey(err))),
   });
 
+  const cardOpen = open && !toss.dragging && !toss.flung;
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    const home = homeRef.current;
+    const live = ref.current?.offsetParent;
+    if (!cardOpen || !card || !home || !live) return;
+    const place = () => {
+      const box = live.getBoundingClientRect();
+      const at = home.getBoundingClientRect();
+      const x = at.left - box.left - EDGE;
+      const y = at.top - box.top - clearTop;
+      const next = petCardSpot({ width: box.width - EDGE * 2, height: box.height - clearTop - EDGE }, { x, y, size: at.width }, card.scrollHeight + 2);
+      setSpot({ ...next, left: next.left - x, top: next.top - y });
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(card);
+    watch.observe(live);
+    return () => watch.disconnect();
+  }, [cardOpen, clearTop, ref, scale, pet?.stage]);
+
   if (!pet || toss.gone) return null;
   const balance = points.data?.balance ?? null;
   const short = !free && balance != null && balance < pet.feeding.cost;
 
   return (
-    <div data-no-navigate data-keep-dark data-on-media data-stream-pet-corner onClick={(e) => e.stopPropagation()} className={cn('pointer-events-auto flex flex-col items-end', className)}>
-      <div data-stream-pet-toss={toss.flung ? 'flung' : toss.dragging ? 'dragging' : undefined} className="flex flex-col items-end" style={toss.style}>
-      {open && !toss.dragging && !toss.flung && (
+    <div ref={ref} data-no-navigate data-keep-dark data-on-media data-stream-pet-corner onClick={(e) => e.stopPropagation()} className={cn('pointer-events-auto flex flex-col items-end', className)}>
+      <div ref={homeRef} data-stream-pet-toss={toss.flung ? 'flung' : toss.dragging ? 'dragging' : undefined} className="relative flex flex-col items-end" style={toss.style}>
+      {cardOpen && (
         <div
+          ref={cardRef}
           data-stream-pet-panel
-          className="mb-2 w-56 rounded-2xl border border-white/15 bg-black/55 p-3 text-white shadow-lg backdrop-blur-[24px] backdrop-saturate-[180%] stream-pet-fed-in"
+          style={spot ?? { visibility: 'hidden', width: CARD_WIDTH }}
+          className="absolute z-10 overflow-y-auto rounded-2xl border border-white/15 bg-black/55 p-3 text-white shadow-lg backdrop-blur-[24px] backdrop-saturate-[180%] stream-pet-fed-in"
         >
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-sm font-semibold">{pet.name}</span>
@@ -152,11 +191,11 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
             setOpen((v) => !v);
           }}
           className={cn(
-            'flex h-16 w-16 touch-none select-none items-end justify-center transition-transform duration-200 active:scale-95',
+            'flex min-h-11 min-w-11 touch-none select-none items-end justify-center transition-transform duration-200 active:scale-95',
             toss.dragging ? 'cursor-grabbing scale-110' : 'cursor-grab',
           )}
         >
-          <PetOnAir pet={pet} queue={queue} />
+          <PetOnAir pet={pet} queue={queue} scale={scale} hold={open || toss.dragging || toss.flung} onWalk={onWalk} />
         </button>
       </div>
       </div>

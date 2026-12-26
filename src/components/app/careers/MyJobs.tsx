@@ -27,7 +27,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
       <DrawerContent column glass className="max-h-[88dvh]">
         <DrawerHeader className="text-left">
           <DrawerTitle className="text-white">{job.title}</DrawerTitle>
-          <DrawerDescription className="text-white/80">{t('careers.applicantsHint', 'Message someone to set up the interview, then call them on Riftn video from that chat.')}</DrawerDescription>
+          <DrawerDescription className="sr-only">{t('careers.applicantsHint', 'Message someone to set up the interview, then call them on Riftn video from that chat.')}</DrawerDescription>
         </DrawerHeader>
         <div className="overflow-y-auto pb-6">
           {isLoading && <PageRowsLoading rows={4} label={t('common.loading', 'Loading...')} className="px-4 py-4" />}

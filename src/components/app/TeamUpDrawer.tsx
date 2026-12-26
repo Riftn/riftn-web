@@ -1,10 +1,10 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useDeferredValue, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
-import { Loader2 } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 import Users from "@/components/ui/cut-icons/communities";
 
@@ -502,7 +502,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
                 />
               </div>
               {teams.isLoading ? (
-                <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-zinc-500" /></div>
+                <PageRowsLoading rows={3} className="py-2" />
               ) : (teams.data ?? []).length === 0 ? (
                 <div className="rounded-xl border border-white/10 px-4 py-7 text-center">
                   <Users className="w-6 h-6 text-zinc-600 mx-auto" aria-hidden="true" />

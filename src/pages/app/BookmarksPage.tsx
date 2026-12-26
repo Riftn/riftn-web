@@ -1,3 +1,4 @@
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { askConfirm } from '@/lib/ask';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { PageSearch } from '@/components/app/navigation/ImmersiveSearch';
@@ -8,7 +9,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useEffect, useRef, useCallback, type TouchEvent } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
@@ -377,10 +378,8 @@ export default function BookmarksPage() {
           ))}
           
           {/* Infinite scroll trigger */}
-          <div ref={loadMoreRef} className="h-10 flex items-center justify-center">
-            {isFetchingNextPage && (
-              <Loader2 className="w-6 h-6 text-zinc-500 animate-spin" />
-            )}
+          <div ref={loadMoreRef} className="min-h-10">
+            {isFetchingNextPage && <FeedCardSkeletonList count={1} />}
           </div>
           
           {/* End of list indicator */}

@@ -15,6 +15,7 @@
  * The page wears the skin you picked in every Riftn theme, so its colours are
  * set inline from `streamwich-skins`.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -328,9 +329,7 @@ function StreamWichGame({ wallet, data, onSignIn }: { wallet: string | null; dat
         <Panel skin={skin} title={t('games.streamwich.petTitle', { defaultValue: 'Feed your pet' })}>
           {myPet?.pet ? (
             <div className="flex items-center gap-3">
-              <div className="flex h-16 w-16 flex-none items-end justify-center rounded-xl" style={{ background: skin.field, boxShadow: `0 0 0 1px ${skin.panelEdge}` }}>
-                <PetSprite color={myPet.pet.color} stage={myPet.pet.stage} mood={myPet.pet.mood} size={60} title={myPet.pet.name} />
-              </div>
+              <PetSprite look={myPet.pet.look} color={myPet.pet.color} stage={myPet.pet.stage} mood={myPet.pet.mood} size={72} alive title={myPet.pet.name} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold" style={{ color: skin.ink }}>{myPet.pet.name}</p>
                 <p className="text-xs" style={{ color: skin.dim }}>
@@ -483,7 +482,7 @@ export default function ArcadeStreamWichPage() {
         </div>
 
         {isLoading && wallet ? (
-          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>
+          <GameLoading />
         ) : (
           <StreamWichGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} />
         )}

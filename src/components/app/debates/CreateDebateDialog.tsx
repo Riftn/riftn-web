@@ -39,7 +39,7 @@ export function CreateDebateDialog({ open, onOpenChange, me, onCreated, initialT
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{heading ?? t('debates.startTitle', { defaultValue: 'Start a debate' })}</DialogTitle>
-          <DialogDescription>{body ?? t('debates.startBody', { defaultValue: 'Pick a topic and its two sides. People put their face on a side and challenge each other.' })}</DialogDescription>
+          <DialogDescription className={body ? undefined : 'sr-only'}>{body ?? t('debates.startBody', { defaultValue: 'Pick a topic and its two sides. People put their face on a side and challenge each other.' })}</DialogDescription>
         </DialogHeader>
         <DebateForm draft={draft} change={change} me={me} onCreated={onCreated} submitLabel={submitLabel} />
       </DialogContent>

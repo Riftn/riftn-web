@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
@@ -112,7 +113,7 @@ export function VoiceCloneDialog({ open, onOpenChange, onCloned }: { open: boole
           <DialogDescription className="text-white/60">{t("editor.voiceClone.description")}</DialogDescription>
         </DialogHeader>
         {!walletAddress ? <p className="text-sm text-white/70">{t("editor.signInToGenerate")}</p> : loading || !status ? (
-          <Loader2 className="mx-auto h-5 w-5 animate-spin text-white/60" aria-label={t("common.loading")} />
+          <PageRowsLoading rows={2} label={t("common.loading")} />
         ) : (
           <div className="space-y-3">
             {status.owned ? (

@@ -171,7 +171,19 @@ function AppStakingBadgeProgress() {
   const position = data ? Number(data.balance) + Number(data.staked ?? 0) : undefined;
   const balance = preferLiveBalance(user?.badgeBalance, Number.isFinite(position) ? position : undefined);
   if (isAuthenticated && walletAddress && isPending && !balance) {
-    return <Loader2 aria-label="Loading badge" className="mx-auto h-5 w-5 animate-spin" />;
+    return (
+      <div aria-hidden data-page-loading>
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div className="theme-skeleton h-12 w-12 shrink-0 rounded-xl sm:h-14 sm:w-14" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="theme-skeleton h-3.5 w-28 rounded" />
+            <div className="theme-skeleton h-2.5 w-20 rounded" />
+          </div>
+        </div>
+        <div className="theme-skeleton mt-4 h-2.5 w-full rounded-full" />
+        <div className="theme-skeleton mt-3 h-2.5 w-40 rounded" />
+      </div>
+    );
   }
   return <BadgeProgress balance={balance} />;
 }

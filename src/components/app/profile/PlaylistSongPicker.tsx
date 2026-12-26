@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -78,7 +79,7 @@ export function PlaylistSongPicker({ playlistId, open, onOpenChange }: {
         />
         <div className="min-h-[200px] flex-1 overflow-y-auto -mx-1 px-1" data-testid="playlist-song-results">
           {results.isFetching && !items.length ? (
-            <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+            <PageRowsLoading rows={4} className="p-2" />
           ) : !items.length ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
               {t('bookmarks.playlist.noSongs', { defaultValue: 'No songs or music videos found.' })}

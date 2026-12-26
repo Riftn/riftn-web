@@ -9,7 +9,6 @@
 
 import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { searchNFTs } from '@/lib/api/dehub';
 import { grownPage } from '@/lib/grown-page';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
@@ -111,10 +110,8 @@ function LatestImagesFeed({ currentPostId }: RelatedImagesFeedProps) {
       ))}
 
       {/* Load More Trigger */}
-      <div ref={loadMoreRef} className="h-20 flex items-center justify-center">
-        {isFetchingNextPage && (
-          <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-        )}
+      <div ref={loadMoreRef} className="min-h-20">
+        {isFetchingNextPage && <FeedCardSkeletonList count={1} />}
       </div>
     </div>
   );

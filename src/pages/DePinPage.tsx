@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowRight, Boxes, CircleDollarSign, Cpu, Gauge, HardDrive, Loader2, Network, Server, WifiOff } from "lucide-react";
+import { ArrowDown, ArrowRight, Boxes, CircleDollarSign, Cpu, Gauge, HardDrive, Network, Server, WifiOff } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
 import Check from "@/components/ui/cut-icons/check";
 import LockKeyhole from "@/components/ui/cut-icons/privacy";
@@ -66,7 +66,7 @@ function DepinStatsStrip() {
         <div key={labelKey} className="border-t border-white/10 pt-4">
           <p className="text-xs font-semibold text-zinc-500">{t(`depin.${labelKey}`)}</p>
           <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-white">
-            {isLoading ? <Loader2 className="h-5 w-5 animate-spin text-zinc-500" /> : value ?? '—'}
+            {isLoading ? <span aria-hidden className="theme-skeleton inline-block h-6 w-20 rounded align-middle" /> : value ?? '—'}
           </p>
           {unavailable && (
             <p className="mt-1 text-xs text-zinc-500">

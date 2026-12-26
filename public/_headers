@@ -76,6 +76,10 @@ https://riftn.com/*
 /media/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The stream pets' paintings; the app loads them from here too.
+/pets/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Icons + install art. manifest.json deliberately stays short-lived: it is the
 # one file a PWA re-reads to notice icon/name changes.
 /favicon.ico

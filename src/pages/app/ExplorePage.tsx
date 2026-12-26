@@ -1046,12 +1046,9 @@ export default function ExplorePage() {
                       </button>
                     )}
                     {activeTab === 'people' && (
-                      <div ref={loadMoreRef} className="h-10 flex items-center justify-center">
+                      <div ref={loadMoreRef} className="min-h-10">
                         {isFetchingNextPage && (
-                          <div className="flex items-center gap-2 text-zinc-400">
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span className="text-sm">{t('explorePage.loadingMore')}</span>
-                          </div>
+                          <PageRowsLoading rows={2} label={t('explorePage.loadingMore')} className="px-3 py-3" />
                         )}
                       </div>
                     )}
@@ -1091,15 +1088,12 @@ export default function ExplorePage() {
                     </div>}
 
                     {/* Infinite scroll trigger */}
-                    <div ref={loadMoreRef} className="h-10 flex items-center justify-center">
+                    <div ref={loadMoreRef} className="min-h-10">
                       {isFetchingNextPage && (
-                        <div className="flex items-center gap-2 text-zinc-400">
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span className="text-sm">{t('explorePage.loadingMore')}</span>
-                        </div>
+                        <PageRowsLoading rows={2} label={t('explorePage.loadingMore')} className="px-3 py-3" />
                       )}
                       {!hasNextPage && !video.notice && mappedFeedItems.length > 0 && (
-                        <p className="text-zinc-500 text-sm">{t('explorePage.noMoreResults')}</p>
+                        <p className="py-2 text-center text-zinc-500 text-sm">{t('explorePage.noMoreResults')}</p>
                       )}
                     </div>
                   </div>
@@ -1273,15 +1267,12 @@ export default function ExplorePage() {
                           return <div key={image.id} style={cvStyle}>{drawn && <ImageCard post={image} />}</div>;
                         }
                       })}
-                      <div ref={categoryLoaderRef} className="h-10 flex items-center justify-center">
+                      <div ref={categoryLoaderRef} className="min-h-10">
                         {categoryBrowseFeed.isFetchingNextPage && (
-                          <div className="flex items-center gap-2 text-zinc-400">
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span className="text-sm">{t('explorePage.loadingMore')}</span>
-                          </div>
+                          <PageRowsLoading rows={2} label={t('explorePage.loadingMore')} className="px-3 py-3" />
                         )}
                         {!categoryBrowseFeed.hasNextPage && categoryFeedItems.length > 0 && (
-                          <p className="text-zinc-500 text-sm">{t('explorePage.noMoreResults')}</p>
+                          <p className="py-2 text-center text-zinc-500 text-sm">{t('explorePage.noMoreResults')}</p>
                         )}
                       </div>
                     </div>

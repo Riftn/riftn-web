@@ -2,7 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { Loader2, TrendingUp } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getMyAnalytics } from '@/lib/api/dehub';
 import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
@@ -68,9 +68,7 @@ export function EngagementChart() {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center h-36">
-            <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
-          </div>
+          <div aria-hidden className="theme-skeleton h-36 w-full rounded-lg" />
         ) : isError || chartData.length === 0 ? (
           <div className="flex items-center justify-center h-36 text-zinc-500 text-sm">{_copy("copy.dfdd39a6da39", { defaultValue: "No data for this period" })}</div>
         ) : (

@@ -8,9 +8,8 @@ import { getObsPet, watchObsPet, type StreamPet } from '@/lib/api/dehub/stream-p
 import { PetOnAir } from './PetOnAir';
 import { usePetMoments } from './pet-moments';
 
-/** The pet's share of the scene's short side, and the size its bubble is drawn for. */
-const SHARE = 0.14;
-const BASE = 64;
+/** The scene's short side, in the pixels the pet and its bubble are drawn for on a phone. */
+const SCENE = 560;
 
 export default function ObsPet({ token, width, height }: { token: string; width: number; height: number }) {
   const qc = useQueryClient();
@@ -31,14 +30,14 @@ export default function ObsPet({ token, width, height }: { token: string; width:
   }, [token, qc, push]);
 
   if (!pet) return null;
-  const scale = (Math.min(width, height) * SHARE) / BASE;
+  const scale = Math.min(width, height) / SCENE;
   return (
     <div
       data-obs-pet
       data-stream-pet-corner
       style={{ position: 'fixed', right: '2.5%', bottom: '3%', transform: `scale(${scale})`, transformOrigin: '100% 100%', zIndex: 5 }}
     >
-      <PetOnAir pet={pet} queue={queue} size={BASE} />
+      <PetOnAir pet={pet} queue={queue} />
     </div>
   );
 }

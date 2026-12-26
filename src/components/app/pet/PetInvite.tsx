@@ -1,6 +1,6 @@
 /**
- * "Bring a pet?" while someone sets up a live. One tap hatches an egg and puts
- * it on the stream; someone whose pet is hidden is asked to show it instead.
+ * "Bring a pet?" while someone sets up a live. They pick one of three eggs and
+ * one tap puts it on the stream; someone whose pet is hidden is asked to show it instead.
  * The pet is never put on a live without that tap. "Not now" keeps the question
  * away for a month on this device.
  */
@@ -9,7 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { getMyPet, hatchPet, PET_COLORS, saveMyPet, type PetFeeder, type StreamPet } from '@/lib/api/dehub/stream-pet';
+import { getMyPet, hatchPet, PET_COLORS, saveMyPet, type MyPet, type PetLook, type StreamPet } from '@/lib/api/dehub/stream-pet';
+import { PetLookPicker } from './PetLookPicker';
 import { PetSprite } from './PetSprite';
 
 const KEY = ['my-stream-pet'];
@@ -36,26 +37,30 @@ export function PetInvite() {
   const [starter] = useState(() => ({ name: pick(NAMES), color: pick(PET_COLORS) }));
   const { data } = useQuery({ queryKey: KEY, queryFn: getMyPet, staleTime: 30_000, retry: false, enabled: !hidden });
   const mine = data?.pet ?? null;
+  const eggs = data?.eggs ?? [];
+  const [picked, setPicked] = useState<PetLook | null>(null);
+  const look = picked ?? eggs[0] ?? 'halo';
 
   const bring = useMutation({
     mutationFn: async () => {
-      const pet = mine ?? (await hatchPet(starter.name, starter.color, true));
+      const pet = mine ?? (await hatchPet({ ...starter, look, showOnStream: true }));
       return pet && !pet.showOnStream ? saveMyPet({ showOnStream: true }) : pet;
     },
     onSuccess: (pet) => {
       if (!pet) return;
       setBrought(pet);
-      qc.setQueryData(KEY, (prev: { pet: StreamPet | null; feeders: PetFeeder[] } | undefined) => ({ feeders: prev?.feeders ?? [], pet }));
+      qc.setQueryData<MyPet>(KEY, (prev) => ({ feeders: prev?.feeders ?? [], eggs: prev?.eggs ?? [], pet }));
     },
     onError: () => toast.error(t('streamPet.errors.failed')),
   });
 
   if (hidden || !data || (mine?.showOnStream && !brought)) return null;
   const pet = brought ?? mine;
+  const choosing = !pet && eggs.length > 0;
 
   return (
     <div data-pet-invite className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-      <PetSprite color={pet?.color ?? starter.color} stage={pet?.stage ?? 'egg'} mood={pet?.mood ?? 'egg'} size={52} className="flex-none" />
+      {!choosing && <PetSprite look={pet?.look ?? look} color={pet?.color ?? starter.color} stage={pet?.stage ?? 'egg'} mood={pet?.mood ?? 'egg'} size={64} />}
       <div className="min-w-0 flex-1" aria-live="polite">
         <p className="text-sm font-medium text-white">
           {brought
@@ -70,6 +75,11 @@ export function PetInvite() {
               <p className="mt-0.5 text-xs leading-snug text-zinc-400">
                 {t('streamPet.invite.body', { defaultValue: 'It lives on your live and grows as you stream. Viewers can feed it.' })}
               </p>
+            )}
+            {choosing && (
+              <div className="my-3">
+                <PetLookPicker looks={eggs} value={look} onChange={setPicked} disabled={bring.isPending} />
+              </div>
             )}
             <div className="mt-2 flex flex-wrap gap-2">
               <Button size="sm" disabled={bring.isPending} onClick={() => bring.mutate()}>

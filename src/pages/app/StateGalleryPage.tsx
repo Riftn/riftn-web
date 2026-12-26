@@ -1393,7 +1393,7 @@ import { PetOnAir } from '@/components/app/pet/PetOnAir';
 import { PET_MOMENT_MS, type PetMoment } from '@/components/app/pet/pet-moments';
 import { PetInvite } from '@/components/app/pet/PetInvite';
 import { PetPanel, PetHatch } from '@/components/app/live/studio/PetPanel';
-import { primeChatPets, type StreamPet } from '@/lib/api/dehub/stream-pet';
+import { PET_COLORS, PET_LOOKS, PET_STAGES, primeChatPets, type MyPet, type PetLook, type StreamPet } from '@/lib/api/dehub/stream-pet';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { CoStreamInviteCard } from '@/components/app/live/costream/CoStreamInviteCard';
 import { CoStreamAskButton } from '@/components/app/live/costream/CoStreamAskButton';
@@ -4214,9 +4214,11 @@ function LivePointsGallery({ initiallyOpen = false }: { initiallyOpen?: boolean 
   );
 }
 
+const PET_EGGS: PetLook[] = ['dragon', 'serpent', 'wolf'];
 const GALLERY_PET: StreamPet = {
   owner: '0x00000000000000000000000000000000000000a1',
   name: 'Mochi',
+  look: 'halo',
   color: 'violet',
   hatchedAt: '2026-11-01T12:00:00.000Z',
   stage: 'teen',
@@ -4250,15 +4252,15 @@ const GALLERY_PET: StreamPet = {
 
 /** Stream pets: every stage and mood, the profile card, the stream corner, and Live Studio. */
 const PET_NAME_ROWS = [
-  { owner: '0x00000000000000000000000000000000000000e1', name: 'Mochi', color: 'violet', stage: 'baby', mood: 'happy', user: 'Luna', handle: 'xluna', balance: 60_000 },
-  { owner: '0x00000000000000000000000000000000000000e2', name: 'Bean', color: 'mint', stage: 'grown', mood: 'hungry', user: 'Rafa', handle: 'rafa', balance: 3_000_000 },
-  { owner: '0x00000000000000000000000000000000000000e3', name: 'Halo', color: 'sun', stage: 'legend', mood: 'happy', user: 'Kai', handle: 'kai', balance: 900_000_000 },
-  { owner: '0x00000000000000000000000000000000000000e4', name: 'Eggy', color: 'sky', stage: 'egg', mood: 'egg', user: 'Nova', handle: 'nova', balance: 12_000_000 },
+  { owner: '0x00000000000000000000000000000000000000e1', name: 'Mochi', look: 'dragon', color: 'violet', stage: 'baby', mood: 'happy', user: 'Luna', handle: 'xluna', balance: 60_000 },
+  { owner: '0x00000000000000000000000000000000000000e2', name: 'Bean', look: 'halo', color: 'mint', stage: 'grown', mood: 'hungry', user: 'Rafa', handle: 'rafa', balance: 3_000_000 },
+  { owner: '0x00000000000000000000000000000000000000e3', name: 'Finn', look: 'serpent', color: 'sun', stage: 'legend', mood: 'happy', user: 'Kai', handle: 'kai', balance: 900_000_000 },
+  { owner: '0x00000000000000000000000000000000000000e4', name: 'Eggy', look: 'wolf', color: 'sky', stage: 'egg', mood: 'egg', user: 'Nova', handle: 'nova', balance: 12_000_000 },
 ] as const;
 
 /** Pets by a name sit level with the badge beside it, at the badge's size. */
 function PetByNameGallery() {
-  useState(() => primeChatPets(PET_NAME_ROWS.map((r) => ({ owner: r.owner, name: r.name, color: r.color, stage: r.stage, mood: r.mood }))));
+  useState(() => primeChatPets(PET_NAME_ROWS.map((r) => ({ owner: r.owner, name: r.name, look: r.look, color: r.color, stage: r.stage, mood: r.mood }))));
   const ago = new Date(Date.now() - 3 * 60_000);
   const noop = () => {};
   return (
@@ -4295,7 +4297,7 @@ function PetByNameGallery() {
 function PetInviteGallery({ pet }: { pet: typeof GALLERY_PET | null }) {
   const [client] = useState(() => {
     const c = new QueryClient();
-    c.setQueryData(['my-stream-pet'], { pet, feeders: [] });
+    c.setQueryData<MyPet>(['my-stream-pet'], { pet, feeders: [], eggs: PET_EGGS });
     return c;
   });
   return (
@@ -4309,7 +4311,7 @@ function PetInviteGallery({ pet }: { pet: typeof GALLERY_PET | null }) {
 function PetMomentsGallery() {
   const by = { address: '0x00000000000000000000000000000000000000c3', username: 'nova', displayName: 'Nova' };
   const [run, setRun] = useState(1);
-  const grownUp: StreamPet = { ...GALLERY_PET, stage: 'grown', stageIndex: 4 };
+  const grownUp: StreamPet = { ...GALLERY_PET, look: 'dragon', stage: 'grown', stageIndex: 4 };
   return (
     <button type="button" data-stream-pet-moments onClick={() => setRun((n) => n + 1)} className="mt-4 flex w-full flex-wrap items-end justify-around gap-6 rounded-2xl bg-[#2a1240] px-3 pb-4 pt-20">
       {([
@@ -4338,32 +4340,37 @@ function StreamPetGallery() {
       ],
     });
     queryClient.setQueryData(['live-points', GALLERY_STREAM_ID], GALLERY_POINTS_BALANCE);
-    queryClient.setQueryData(['my-stream-pet'], {
+    queryClient.setQueryData<MyPet>(['my-stream-pet'], {
       pet: { ...GALLERY_PET, streamingNow: false },
+      eggs: PET_EGGS,
       feeders: [
         { address: '0x00000000000000000000000000000000000000c3', username: 'nova', displayName: 'Nova', snacks: 14 },
         { address: '0x00000000000000000000000000000000000000c4', username: 'kai', snacks: 6 },
       ],
     });
   });
-  const stages = ['egg', 'baby', 'kid', 'teen', 'grown', 'legend'] as const;
-  const colors = ['violet', 'pink', 'mint', 'sky', 'sun', 'coral'] as const;
   return (
     <section data-page-bento data-stream-pet-gallery className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
       <h2 className="mb-3 text-sm font-semibold">Stream pet</h2>
-      <div data-stream-pet-stages className="flex flex-wrap items-end justify-center gap-3">
-        {stages.map((stage, i) => (
-          <div key={stage} className="flex flex-col items-center gap-1">
-            <PetSprite color={colors[i]} stage={stage} mood={stage === 'egg' ? 'egg' : 'happy'} size={84} />
-            <span className="text-[11px] text-white/60">{stage}</span>
-          </div>
+      <div data-stream-pet-stages className="grid grid-cols-3 justify-items-center gap-x-3 gap-y-5 sm:grid-cols-6">
+        {PET_LOOKS.flatMap((look) =>
+          PET_STAGES.map((stage) => (
+            <div key={`${look}-${stage}`} className="flex flex-col items-center gap-1">
+              <PetSprite look={look} color="violet" stage={stage} mood={stage === 'egg' ? 'egg' : 'happy'} size={104} alive />
+              <span className="text-[11px] text-white/60">
+                {look} {stage}
+              </span>
+            </div>
+          )),
+        )}
+      </div>
+      <div className="mt-5 grid grid-cols-3 justify-items-center gap-3 sm:grid-cols-6">
+        {PET_COLORS.map((color) => (
+          <PetSprite key={color} look="halo" color={color} stage="grown" mood="happy" size={88} />
         ))}
-        {(['happy', 'hungry', 'asleep'] as const).map((mood) => (
-          <div key={mood} className="flex flex-col items-center gap-1">
-            <PetSprite color="mint" stage="grown" mood={mood} size={84} />
-            <span className="text-[11px] text-white/60">{mood}</span>
-          </div>
-        ))}
+      </div>
+      <div className="mt-5 grid grid-cols-4 justify-items-center gap-3">
+        {PET_LOOKS.flatMap((look) => (['hungry', 'asleep'] as const).map((mood) => <PetSprite key={`${look}-${mood}`} look={look} color="mint" stage="teen" mood={mood} size={88} alive />))}
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div data-stream-pet-profile>
@@ -4385,7 +4392,7 @@ function StreamPetGallery() {
           </div>
           <div data-stream-pet-studio className="w-[420px] max-w-full space-y-4">
             <PetPanel />
-            <PetHatch onHatched={() => undefined} />
+            <PetHatch eggs={PET_EGGS} onHatched={() => undefined} />
             <PetInviteGallery pet={null} />
             <PetInviteGallery pet={{ ...GALLERY_PET, showOnStream: false }} />
           </div>

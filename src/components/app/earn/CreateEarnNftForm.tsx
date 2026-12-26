@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -227,7 +228,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
               ) : (
                 <div className="mt-2 flex max-h-[232px] flex-col overflow-y-auto" role="radiogroup">
                   {targetsLoading ? (
-                    <span className="flex justify-center py-4"><Loader2 className="h-4 w-4 animate-spin text-white/50" /></span>
+                    <PageRowsLoading rows={3} className="py-2" />
                   ) : targets.length ? targets.map((g) => {
                     const on = target?.id === g.id;
                     return (

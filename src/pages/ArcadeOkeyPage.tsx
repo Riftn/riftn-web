@@ -9,11 +9,12 @@
  * page keeps only your own rack order and the groups you are building before
  * you lay them down. Nothing here moves money.
  */
+import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bot, Layers, Loader2, Lock, LogOut, Play, Plus, Share2, Users } from 'lucide-react';
+import { ArrowLeft, Bot, Layers, Lock, LogOut, Play, Plus, Share2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -145,7 +146,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
   const act = (action: OkeyAction, after?: () => void) => run(() => okeyAct(id, action), after);
 
   if (error && !table) return <p className="py-16 text-center text-sm text-zinc-400">{t('games.okey.notFound', { defaultValue: 'This table could not be found.' })}</p>;
-  if (!table) return <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-zinc-500" /></div>;
+  if (!table) return <GameLoading board="h-[420px]" />;
 
   const base = me ?? 0;
   const seatAt = (shift: number) => table.seats[(base + shift) % 4];

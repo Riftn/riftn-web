@@ -2,7 +2,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import type { PricePoint, ChartTimeframe } from '@/hooks/use-token-chart';
-import { Loader2 } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import { cn } from '@/lib/utils';
@@ -92,9 +91,7 @@ export function TokenPriceChart({ data, isLoading, timeframe = '7D', onTimeframe
   const color = isPositive ? '#34d399' : '#f87171';
 
   const chartContent = isLoading ? (
-    <div className="w-full h-[180px] bg-zinc-900/50 flex items-center justify-center">
-      <Loader2 className="w-5 h-5 animate-spin text-zinc-500" />
-    </div>
+    <div aria-hidden className="w-full h-[180px] bg-zinc-900/50 p-3"><div className="theme-skeleton h-full w-full rounded-lg" /></div>
   ) : !data || data.length === 0 ? (
     <FlatLine />
   ) : (

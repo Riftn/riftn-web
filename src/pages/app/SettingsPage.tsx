@@ -3732,7 +3732,7 @@ function ChannelSpeedRow() {
       description={
         count === 0
           ? t('settings.channelSpeedNone', 'Change the speed while watching someone and it stays that way for their videos.')
-          : t('settings.channelSpeedCount', '{{count}} channel(s) play at their own speed.', { count })
+          : t('settings.channelSpeedCount', 'Channels with their own speed: {{count}}', { count })
       }
       action={
         <Button

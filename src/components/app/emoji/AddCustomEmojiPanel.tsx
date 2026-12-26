@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { askSignIn } from '@/lib/ask-sign-in';
 /**
@@ -178,7 +179,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
       </div>
 
       {target.loading ? (
-        <div className="flex justify-center py-6"><Loader2 className="w-4 h-4 animate-spin text-zinc-500" /></div>
+        <PageRowsLoading rows={2} className="py-3" />
       ) : target.locked ? (
         <PackLocked compact />
       ) : (

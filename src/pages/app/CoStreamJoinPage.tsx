@@ -97,7 +97,12 @@ export default function CoStreamJoinPage() {
       />
 
       {state === undefined ? (
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-white/60" />
+        <div aria-hidden data-page-loading className="flex flex-col items-center gap-3">
+          <div className="theme-skeleton h-6 w-20 rounded-lg" />
+          <div className="theme-skeleton h-6 w-3/4 rounded" />
+          <div className="theme-skeleton h-3.5 w-1/2 rounded" />
+          <div className="theme-skeleton mt-2 h-11 w-full rounded-xl" />
+        </div>
       ) : !room || !live ? (
         <div className="space-y-4 text-center">
           <h1 className="text-xl font-semibold">{t('costream.linkEnded', { defaultValue: 'This live has ended' })}</h1>
