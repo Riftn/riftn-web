@@ -3244,6 +3244,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               streamId={stream.streamId}
               own={isOwnStream}
               signedIn={!!isAuthenticated}
+              onSignIn={openLoginModal}
               className={cn(
                 'absolute right-3 z-20 transition-opacity duration-300',
                 immersive ? 'bottom-[calc(45%+0.75rem)]' : 'bottom-16',

@@ -79,6 +79,9 @@ def tts():
         _tts = ChatterboxMultilingualTTS.from_pretrained(device=device, t3_model="v3")
         if _tts.sr != SR:
             raise RuntimeError(f"unexpected sample rate {_tts.sr}")
+        # One line can take minutes on a CPU, so waiting between lines is not
+        # enough. The model runs once for every sliver of speech: wait there.
+        _tts.t3.tfmr.register_forward_pre_hook(lambda *_: step_aside())
     return _tts
 
 
@@ -263,13 +266,13 @@ def read_line(text: str, ref: str | None, lang: str) -> np.ndarray:
 _voices: dict[str, Any] = {}
 
 
-def before_line() -> None:
-    """Called before each line is read. The server swaps in a wait, so a dub
-    steps aside while a viewer's clip is being cut."""
+def step_aside() -> None:
+    """Called all through reading a line. The server swaps in a wait, so a dub
+    makes room while a viewer's clip is being cut."""
 
 
 def synth(text: str, ref: str | None, lang: str) -> np.ndarray:
-    before_line()
+    step_aside()
     engine = tts()
     stock = engine.conds
     try:

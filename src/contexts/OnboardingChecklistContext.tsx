@@ -18,6 +18,7 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 
+import { useSteadyObject } from '@/hooks/use-steady-object';
 import {
   useOnboardingChecklist,
   type OnboardingChecklistState,
@@ -26,7 +27,7 @@ import {
 const OnboardingChecklistContext = createContext<OnboardingChecklistState | null>(null);
 
 export function OnboardingChecklistProvider({ children }: { children: ReactNode }) {
-  const value = useOnboardingChecklist();
+  const value = useSteadyObject(useOnboardingChecklist());
   return (
     <OnboardingChecklistContext.Provider value={value}>
       {children}

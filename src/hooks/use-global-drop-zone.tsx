@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
+import { useSteadyObject } from '@/hooks/use-steady-object';
 import type { AttachedSound } from '@/features/post/hooks/usePostSound';
 
 interface GlobalDropZoneContextType {
@@ -160,24 +161,26 @@ export function GlobalDropZoneProvider({ children }: { children: ReactNode }) {
     };
   }, [isSuppressed]);
 
+  const value = useSteadyObject({
+    isPostModalOpen,
+    openPostModal,
+    openPostModalWithFiles,
+    openPostModalWithSound,
+    initialSound,
+    clearInitialSound,
+    closePostModal,
+    pendingFiles,
+    clearPendingFiles,
+    initialText,
+    clearInitialText,
+    initialCategory,
+    clearInitialCategory,
+    suppressGlobalDrop,
+    unsuppressGlobalDrop,
+  });
+
   return (
-    <GlobalDropZoneContext.Provider value={{ 
-      isPostModalOpen, 
-      openPostModal,
-      openPostModalWithFiles,
-      openPostModalWithSound,
-      initialSound,
-      clearInitialSound,
-      closePostModal, 
-      pendingFiles, 
-      clearPendingFiles,
-      initialText,
-      clearInitialText,
-      initialCategory,
-      clearInitialCategory,
-      suppressGlobalDrop,
-      unsuppressGlobalDrop,
-    }}>
+    <GlobalDropZoneContext.Provider value={value}>
       {children}
       
       {/* Global drop overlay */}

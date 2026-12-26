@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { useSteadyObject } from '@/hooks/use-steady-object';
 
 interface CoinPlacementContextType {
   stickToBanner: boolean;
@@ -19,17 +20,18 @@ export function CoinPlacementProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  const setStickToBanner = (value: boolean) => {
+  const setStickToBanner = useCallback((value: boolean) => {
     setStickToBannerState(value);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
     } catch {
       // Ignore storage errors
     }
-  };
+  }, []);
+  const value = useSteadyObject({ stickToBanner, setStickToBanner });
 
   return (
-    <CoinPlacementContext.Provider value={{ stickToBanner, setStickToBanner }}>
+    <CoinPlacementContext.Provider value={value}>
       {children}
     </CoinPlacementContext.Provider>
   );

@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
+import { useCardHold } from '@/hooks/use-card-hold';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
 import { bindSoundWindow } from '@/lib/sound-window';
 import { canWarmMedia, directStreamUrl, forgetDirectStream, resolveStreamUrl } from '@/lib/stream-direct';
@@ -21,6 +22,7 @@ export function useImageSoundtrack(url: string | undefined, anchor: RefObject<HT
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  useCardHold(playing || loading);
 
   useLayoutEffect(() => {
     if (!key || !surfaceActive) return;

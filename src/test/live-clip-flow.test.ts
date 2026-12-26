@@ -50,10 +50,10 @@ describe('waiting on a cut', () => {
     try {
       const started = Date.now();
       invoke.mockImplementation(async () => ({
-        data: { clip: { id: 'c', status: Date.now() - started < 200_000 ? 'rendering' : 'ready' } }, error: null,
+        data: { clip: { id: 'c', status: Date.now() - started < 400_000 ? 'rendering' : 'ready' } }, error: null,
       }));
       const done = waitForClip('c', 'rendering', { timeoutMs: CLIP_WAIT_MS.rendering });
-      await vi.advanceTimersByTimeAsync(210_000);
+      await vi.advanceTimersByTimeAsync(410_000);
       expect((await done).status).toBe('ready');
     } finally {
       vi.useRealTimers();

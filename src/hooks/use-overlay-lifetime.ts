@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
+import { useCardHold } from '@/hooks/use-card-hold';
 
 /** Interactive portals exist only while their owner is open. */
 export const OverlayContentPresent = createContext(true);
@@ -14,6 +15,7 @@ export function useOverlayLifetime(
   const [internalOpen, setInternalOpen] = useState(defaultOpen ?? false);
   const open = pageActive && (controlledOpen ?? internalOpen);
   const controlled = controlledOpen !== undefined;
+  useCardHold(open);
   const [exitPresent, setExitPresent] = useState(open && exitDurationMs > 0);
   useEffect(() => {
     // Only an animated exit needs to retain a separate presence state.

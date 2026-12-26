@@ -18,6 +18,7 @@ import {
   useEffect, 
   type ReactNode 
 } from 'react';
+import { useSteadyObject } from '@/hooks/use-steady-object';
 import type { RadioStation } from '@/lib/api/radio-browser';
 import { registerStationClick } from '@/lib/api/radio-browser';
 import { apiCall, getAuthToken } from '@/lib/api/dehub/core';
@@ -359,7 +360,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     }
   }, [state.isPlaying, state.currentStation, pause, resume]);
   
-  const value: RadioPlayerContextValue = {
+  const value = useSteadyObject<RadioPlayerContextValue>({
     ...state,
     play,
     pause,
@@ -368,7 +369,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     setVolume,
     togglePlayPause,
     getAnalyser,
-  };
+  });
   
   return (
     <RadioPlayerContext.Provider value={value}>

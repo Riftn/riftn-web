@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { CardPage } from '@/components/app/feeds/CardPage';
 import { isFeedScrolling, isFeedTouched, subscribeFeedScrollSettled } from '@/lib/feed-scroll-activity';
 import { useDislikeVanish } from '@/hooks/use-dislike-vanish';
 import { useRetainedPostPinned } from '@/lib/retained-post-surface';
@@ -325,6 +326,6 @@ export function WindowedFeedItem({ children, estimatedHeight, eager = false, sty
   const keepMounted = mounted || pinned;
   return <div {...props} ref={root} data-feed-mounted={keepMounted ? 'true' : 'false'}
     style={keepMounted ? style : { ...style, height: height.current ?? estimatedHeight, boxSizing: 'border-box', overflow: 'hidden', ...(bones ? { contentVisibility: 'auto' as const } : null) }}>
-    {keepMounted ? children : bones}
+    {keepMounted ? <CardPage card={root}>{children}</CardPage> : bones}
   </div>;
 }
