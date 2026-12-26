@@ -104,7 +104,7 @@ export function BuyAlertCard({ content, timestamp, onHide }: BuyAlertCardProps) 
         <div className="text-xs">
           {/* Confirmation overlay */}
           {confirming && (
-            <div className="mb-2.5 p-2.5 rounded-lg bg-white/5 border border-white/10">
+            <div className="mb-2.5 border-b border-white/10 pb-2.5">
               <p className="text-zinc-300 text-[11px] leading-relaxed mb-2">{_copy("copy.60e7431f98a2", { defaultValue: "Are you sure you want to hide all past and future buy bot messages?" })}</p>
               <div className="flex items-center gap-2">
                 <button

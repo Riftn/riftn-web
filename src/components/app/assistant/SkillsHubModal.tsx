@@ -132,7 +132,6 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
             <Wand2 className="w-4 h-4 text-white/80" />
             {t(tab === 'create' ? 'skills.createASkill' : 'skills.skillsLibrary')}
           </DialogTitle>
-          <p className="text-xs text-white/50 mt-1">{t('skills.libraryHint')}</p>
         </DialogHeader>
 
         {tab !== 'create' && (

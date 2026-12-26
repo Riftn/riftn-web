@@ -413,7 +413,7 @@ export function TVPreviewCard({ channel }: TVPreviewCardProps) {
 
         {/* Bottom controls */}
         {showVideo && (
-          <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="absolute bottom-2 right-2 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
             <button
               onClick={handleMuteToggle}
               className="w-8 h-8 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 flex items-center justify-center hover:bg-black/60 transition-colors"

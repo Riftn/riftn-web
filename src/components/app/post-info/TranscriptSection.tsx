@@ -384,7 +384,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
               </div>
 
               {(overview || overviewLoading) && (
-                <div className="rounded-lg bg-white/5 border border-white/10 px-3 py-2 flex gap-2">
+                <div className="flex gap-2">
                   <Sparkles className="w-3.5 h-3.5 text-white/60 mt-0.5 shrink-0" />
                   {overviewLoading && !overview ? (
                     <p className="text-xs text-white/60 flex items-center gap-1.5">
@@ -396,7 +396,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
               )}
 
               {chapters.length > 0 && !q && (
-                <div className="rounded-lg bg-white/5 border border-white/10 px-3 py-2">
+                <div>
                   <p className="text-[11px] text-white/50 flex items-center gap-1.5 mb-1.5">
                     <ListTree className="w-3 h-3" />{_copy("copy.7adf0298ab5e", { defaultValue: " Chapters" })}</p>
                   <div className="space-y-1">

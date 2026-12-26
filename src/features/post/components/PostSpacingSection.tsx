@@ -69,17 +69,12 @@ export function PostSpacingSection() {
     <section data-post-spacing className="space-y-2.5">
       <label className="flex cursor-pointer items-center gap-3">
         <AlignLeft className="h-4 w-4 shrink-0 text-white/70" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-semibold text-white">{t('postSpacing.title', { defaultValue: 'Space my posts' })}</span>
-          {!on && (
-            <span className="text-xs text-white/60">{t('postSpacing.offHint', { defaultValue: 'Each post waits its turn after your last one.' })}</span>
-          )}
-        </span>
+        <span className="min-w-0 flex-1 text-sm font-semibold text-white">{t('postSpacing.title', { defaultValue: 'Space out my posts' })}</span>
         <Switch
           checked={on}
           disabled={controlsDisabled}
           onCheckedChange={(v) => save.mutate(v ? (gap || 60) : 0)}
-          aria-label={t('postSpacing.title', { defaultValue: 'Space my posts' })}
+          aria-label={t('postSpacing.title', { defaultValue: 'Space out my posts' })}
         />
       </label>
       {on && (

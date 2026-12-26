@@ -58,7 +58,7 @@ export function BrandSection() {
                   type="button"
                   onClick={() => removeColor(c)}
                   aria-label={t('editor.brand.removeColor', { color: c })}
-                  className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-black text-white ring-1 ring-white/40 group-hover:flex"
+                  className="absolute -right-1 -top-1 hidden h-4 w-4 items-center justify-center rounded-full bg-black text-white ring-1 ring-white/40 group-hover:flex [@media(hover:none)]:flex"
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>

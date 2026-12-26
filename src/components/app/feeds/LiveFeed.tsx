@@ -310,7 +310,7 @@ function PastStagesSection({ stages }: { stages: AudioSpace[] }) {
     <div className="space-y-3">
       <div className="flex items-center gap-2 px-1">
         <span className="w-2 h-2 bg-white/40 rounded-full" />
-        <h2 className="font-bold text-white">{_copy("copy.154370bd2e98", { defaultValue: "Past Stages" })}</h2>
+        <h2 className="font-bold text-white">{_copy("copy.b1700068ccf2", { defaultValue: "Past stages" })}</h2>
       </div>
       <div className="space-y-2">
         {stages.map(stage => {

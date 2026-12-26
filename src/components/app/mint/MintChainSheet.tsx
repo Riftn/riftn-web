@@ -123,7 +123,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
       <DrawerContent column glass className="border-t border-white/10" hideHandle data-mint-chain-sheet>
         <DrawerHeader className="border-b border-white/10 text-left">
           <DrawerTitle className="text-white">{title ?? t('mintChain.title', { defaultValue: 'Mint post' })}</DrawerTitle>
-          <p className="text-white/50 text-sm">{t('mintChain.subtitle', { defaultValue: 'Choose a chain. Prices are live and update every minute.' })}</p>
+          <p className="text-white/50 text-sm">{t('mintChain.subtitle', { defaultValue: 'Prices are live and update every minute.' })}</p>
         </DrawerHeader>
         <div className="p-4 space-y-2" role="radiogroup" aria-label={t('mintChain.title', { defaultValue: 'Mint post' })}>
           {chains.map((chain, i) => {

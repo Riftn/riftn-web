@@ -20,6 +20,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { askConfirm } from '@/lib/ask';
 import { cn } from '@/lib/utils';
 import {
   DESTINATION_PLATFORMS,
@@ -130,7 +131,10 @@ export function DestinationsPanel({ address }: { address: string | null | undefi
                 aria-label={t('liveStudio.destinations.toggle')}
               />
               <button
-                onClick={() => remove.mutate(row.id)}
+                onClick={async () => {
+                  const name = row.label || DESTINATION_PRESETS[row.platform]?.name || row.platform;
+                  if (await askConfirm(t('skills.deleteConfirm', { name: name }), { action: t('common.delete'), danger: true })) remove.mutate(row.id);
+                }}
                 aria-label={t('liveStudio.remove')}
                 className="rounded-md p-1 text-zinc-500 hover:bg-zinc-700 hover:text-white"
               >

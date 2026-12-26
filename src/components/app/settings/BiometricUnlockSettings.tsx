@@ -337,14 +337,14 @@ export function BiometricUnlockSettings() {
         
 
         {wraps.length > 0 && (
-          <ul className="space-y-2 pl-8">
+          <ul className="pl-8">
             {wraps.map((wrap) => {
               const added = formatWhen(wrap.createdAt);
               const used = formatWhen(wrap.lastUsedAt);
               return (
                 <li
                   key={wrap.credentialId}
-                  className="flex items-center justify-between gap-3 rounded-lg bg-zinc-900/60 border border-zinc-800 px-3 py-2"
+                  className="flex items-center justify-between gap-3 border-b border-white/[0.08] py-2 last:border-b-0"
                 >
                   <div className="min-w-0">
                     <p className="text-white text-sm truncate">{wrap.label || _copy("copy.06c4a77e4b3e", { defaultValue: "Unknown device" })}</p>

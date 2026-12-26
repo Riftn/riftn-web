@@ -33,6 +33,7 @@ import { ProfileExperience } from '@/components/app/profile/ProfileExperience';
 import { ProfileSong } from './ProfileSong';
 import { ListeningCard } from './ListeningCard';
 import { MomentArchive } from './MomentArchive';
+import { StoryHighlights } from './StoryHighlights';
 import { TotalReachPill } from '@/components/app/profile/TotalReachPill';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
 import { MutualFollowers } from '@/components/app/profile/MutualFollowers';
@@ -866,6 +867,7 @@ export function ProfileHeader({
 
           {stage ? <div data-profile-bio-row>{!(wideStage && expanded) && bio}{expandButton}</div> : media && expandButton}
           {showDetails && !stage && aboutBottom}
+          {profile.walletAddress && <StoryHighlights key={`highlights-${profile.walletAddress}`} profileAddress={profile.walletAddress} />}
         </div>
       </div>
 

@@ -113,9 +113,6 @@ export function PostPreviewSheet({ open, onOpenChange, text, title, media, file,
           >
             {card}
           </div>
-          <p className="mt-3 text-center text-xs text-white/60">
-            {t('upload.preview.hint', { defaultValue: 'This is how your post will look in the feed.' })}
-          </p>
         </div>
       </DrawerContent>
     </Drawer>

@@ -182,7 +182,9 @@ export function CommunityMembers({ members, community, membership, onManage, sho
       {filtered.length === 0 && !searching && (
         <AppState
           icon={query ? 'search' : 'subscriptions'}
-          title={t('communities.noMembersFound', { defaultValue: 'No members found' })}
+          title={community.is_private && members.length === 0
+            ? t('communities.joinToSeeMembers', { defaultValue: 'Join this community to see its members' })
+            : t('communities.noMembersFound', { defaultValue: 'No members found' })}
           kind={query ? 'search-empty' : 'empty'}
           size="compact"
         />

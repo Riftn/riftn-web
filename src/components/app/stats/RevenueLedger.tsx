@@ -188,15 +188,8 @@ export function RevenueLedger({
         className="w-full flex items-center gap-3 px-4 py-3 text-left"
       >
         <ReceiptText className="w-4 h-4 text-zinc-400 shrink-0" />
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold text-white">
-            {tax ? t('stats.taxLedger.title', 'Token tax ledger') : t('stats.ledger.title', 'Revenue ledger')}
-          </div>
-          <div className="text-xs text-zinc-500">
-            {tax
-              ? t('stats.taxLedger.subtitle', 'Every burn, holder payout and operations payout from 2021–23, with a link to check it')
-              : t('stats.ledger.subtitle', 'Every entry behind the revenue figure, with a link to check it')}
-          </div>
+        <div className="flex-1 min-w-0 text-sm font-semibold text-white">
+          {tax ? t('stats.taxLedger.title', 'Token tax ledger') : t('stats.ledger.title', 'Revenue ledger')}
         </div>
         <ChevronDown className={cn('w-4 h-4 text-zinc-500 transition-transform shrink-0', open && 'rotate-180')} />
       </button>

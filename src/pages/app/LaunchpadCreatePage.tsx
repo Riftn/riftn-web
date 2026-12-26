@@ -223,7 +223,7 @@ export default function LaunchpadCreatePage() {
                     ))}
                   </div>
                 </Field>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-xs text-white/60 space-y-1">
+                <div className="text-xs text-white/60 space-y-1">
                   <div>{t('launchpad.basePair')} <span className="text-white">{tokenLabel()}</span></div>
                   <div>{t('launchpad.graduationTarget')} <span className="text-white">{t('launchpad.graduationTargetValue')}</span></div>
                   <div>{t('launchpad.fee')} <span className="text-white">{t('launchpad.feePerTrade')}</span> {t('launchpad.feeSplitInline')}</div>
@@ -233,7 +233,7 @@ export default function LaunchpadCreatePage() {
             {step === 3 && (
               <>
                 <div className="text-white text-sm font-semibold">{t('launchpad.review')}</div>
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3 text-sm space-y-1.5">
+                <div className="text-sm space-y-1.5">
                   <Row k={t('launchpad.fieldName')} v={name} />
                   <Row k={t('launchpad.fieldTicker')} v={`$${symbol}`} />
                   <Row k={t('launchpad.fieldChain')} v={chainId === 8453 ? 'Base' : 'BNB'} />

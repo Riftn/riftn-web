@@ -186,7 +186,7 @@ import { ChatDeleteChoiceSetting } from '@/components/app/settings/ChatDeleteCho
 import { ChatMediaSetting } from '@/components/app/settings/ChatMediaSetting';
 import { ChatReactionStyleSetting } from '@/components/app/settings/ChatReactionStyleSetting';
 import { PublicChatAlertsSetting } from '@/components/app/settings/PublicChatAlertsSetting';
-import { WalletMenuContent } from '@/components/app/CoinBalanceMenu';
+import { WalletMenuContent } from '@/components/app/WalletMenuContent';
 import { useDhbHoldings } from '@/hooks/use-dhb-holdings';
 import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
 import { FollowRequestsDrawer } from '@/components/app/profile/FollowRequestsDrawer';
@@ -2976,7 +2976,6 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             <SettingsRow
               icon={<JungleMoodIcon />}
               title={t('jungleMood.title')}
-              description={t('jungleMood.desc')}
               action={<JungleMoodToggle />}
             />
           </div>
@@ -3831,9 +3830,9 @@ function MenuLayoutRow() {
         }}
         title={t('settings.menuLayout', 'Menu layout')}
         options={[
-          { value: 'tabs', label: t('settings.menuLayoutTabs', 'Tabs'), description: t('settings.menuLayoutTabsDesc', 'One group at a time, with big icons') },
-          { value: 'sections', label: t('settings.menuLayoutSections', 'Sections'), description: t('settings.menuLayoutSectionsDesc', 'Every page at once, under group headers') },
-          { value: 'folders', label: t('settings.menuLayoutFolders', 'Folders'), description: t('settings.menuLayoutFoldersDesc', 'Your main pages, then a folder for each group') },
+          { value: 'tabs', label: t('settings.menuLayoutTabs', 'Tabs') },
+          { value: 'sections', label: t('settings.menuLayoutSections', 'Sections') },
+          { value: 'folders', label: t('settings.menuLayoutFolders', 'Folders') },
         ]}
       />}
     />

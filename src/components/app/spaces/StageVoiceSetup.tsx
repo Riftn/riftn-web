@@ -222,7 +222,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
 
       {needsSample && (
         <div className="space-y-3">
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-3">
+          <div className="space-y-3">
             <p className="text-xs text-white/50">
               {t('stages.readAnything', { seconds: MIN_SECONDS })}
             </p>

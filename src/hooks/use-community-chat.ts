@@ -19,6 +19,7 @@ import { adminErrorMessage } from '@/hooks/use-community-admin';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { notifyCommunityMentions } from '@/lib/community-mention-notify';
 import { reportCommunityChatMessage, reportCommunityChatReaction } from '@/lib/community-chat-notify';
+import { lineWords } from '@/lib/group-gift';
 import { insertCommunityChatMessage } from '@/lib/community-chat-send';
 import { toast } from 'sonner';
 import { useCommunityChatHistory } from './use-community-chat-history';
@@ -212,7 +213,7 @@ export function useCommunityChat(
         ...msg,
         reply_to: {
           id: parent.id,
-          content: parent.content || (parent.message_type === 'gif' ? 'GIF' : _translateCopy("copy.d357175cfe89", { defaultValue: "Media" })),
+          content: lineWords(parent.content) || (parent.message_type === 'gif' ? 'GIF' : _translateCopy("copy.d357175cfe89", { defaultValue: "Media" })),
           sender_name: parent.display_name || parent.username || _translateCopy("copy.b512d97e7cbf", { defaultValue: "User" }),
         },
       };

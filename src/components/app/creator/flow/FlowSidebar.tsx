@@ -123,7 +123,7 @@ export default function FlowSidebar({ syncStatus, lastSyncedAt, signedIn, onSign
               )}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button type="button" aria-label={t('creatorFlow.flowOptions')} className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/40 opacity-0 transition hover:bg-white/10 hover:text-white group-hover:opacity-100 data-[state=open]:opacity-100">
+                  <button type="button" aria-label={t('creatorFlow.flowOptions')} className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white/40 opacity-0 transition hover:bg-white/10 hover:text-white group-hover:opacity-100 [@media(hover:none)]:opacity-100 data-[state=open]:opacity-100">
                     <MoreHorizontal size={13} />
                   </button>
                 </DropdownMenuTrigger>

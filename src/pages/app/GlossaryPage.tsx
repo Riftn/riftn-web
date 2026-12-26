@@ -87,8 +87,8 @@ interface GlossarySection {
 
 function GlossaryCard({ icon, title, description }: GlossaryEntry) {
   return (
-    <div className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.04] border border-white/[0.06] hover:bg-white/[0.07] transition-colors">
-      <div className="shrink-0 w-9 h-9 rounded-lg bg-white/[0.08] flex items-center justify-center text-zinc-300">
+    <div className="flex items-start gap-3">
+      <div className="flex w-6 shrink-0 justify-center pt-0.5 text-zinc-300">
         {icon}
       </div>
       <div className="min-w-0">
@@ -105,7 +105,7 @@ function SectionBlock({ title, entries, id }: GlossarySection & { id?: string })
       <h2 className="text-base font-bold text-white mb-3 flex items-center gap-2">
         {title}
       </h2>
-      <div className="grid gap-2">
+      <div className="grid gap-3.5">
         {entries.map((entry, i) => (
           <GlossaryCard key={i} {...entry} />
         ))}
@@ -140,7 +140,7 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const sections: (GlossarySection & { id?: string })[] = useMemo(() => [
     {
-      title: t('glossary.sections.postInteractions', 'Post Interactions'),
+      title: t('glossary.sections.postInteractions', 'Post interactions'),
       entries: [
         { icon: <ThumbsUp size={iconSize} />, title: t('glossary.thumbsUp', 'Like'), description: t('glossary.thumbsUpDesc', 'Shows you like or agree with a post. Increases the post\'s engagement score and helps it rank higher in the feed.') },
         { icon: <ThumbsDown size={iconSize} />, title: t('glossary.thumbsDown', 'Dislike'), description: t('glossary.thumbsDownDesc', 'Shows you dislike or disagree with a post. This feedback helps improve content recommendations.') },
@@ -149,94 +149,94 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
         { icon: <Bookmark size={iconSize} />, title: t('glossary.bookmark', 'Bookmark'), description: t('glossary.bookmarkDesc', 'Save a post to your bookmarks for later. Access all saved posts from the Bookmarks page in the sidebar.') },
         { icon: <Gem size={iconSize} />, title: t('glossary.tip', 'Tip'), description: t('glossary.tipDesc') },
         { icon: <Flag size={iconSize} />, title: t('glossary.report', 'Report'), description: t('glossary.reportDesc', 'Flag inappropriate or harmful content for review. Reports help keep the community safe.') },
-        { icon: <MoreHorizontal size={iconSize} />, title: t('glossary.moreOptions', 'More Options (⋯)'), description: t('glossary.moreOptionsDesc', 'Opens additional actions like editing, deleting, or reporting a post.') },
+        { icon: <MoreHorizontal size={iconSize} />, title: t('glossary.moreOptions', 'More options (⋯)'), description: t('glossary.moreOptionsDesc', 'Opens additional actions like editing, deleting, or reporting a post.') },
       ],
     },
     {
       title: t('glossary.sections.translation', 'Translation'),
       entries: [
-        { icon: <Languages size={iconSize} />, title: t('glossary.translateButton', 'Translate Button'), description: t('glossary.translateButtonDesc', 'Translates post text, bios, and comments into your preferred language. The app auto-detects your browser language or you can set one manually in Settings.') },
-        { icon: <RotateCcw size={iconSize} />, title: t('glossary.showOriginal', 'Show Original'), description: t('glossary.showOriginalDesc', 'After translating, tap this to revert back to the original language of the content.') },
+        { icon: <Languages size={iconSize} />, title: t('glossary.translateButton', 'Translate button'), description: t('glossary.translateButtonDesc', 'Translates post text, bios, and comments into your preferred language. The app auto-detects your browser language or you can set one manually in Settings.') },
+        { icon: <RotateCcw size={iconSize} />, title: t('glossary.showOriginal', 'Show original'), description: t('glossary.showOriginalDesc', 'After translating, tap this to revert back to the original language of the content.') },
       ],
     },
     {
-      title: t('glossary.sections.contentTypes', 'Content Types'),
+      title: t('glossary.sections.contentTypes', 'Content types'),
       entries: [
-        { icon: <Image size={iconSize} />, title: t('glossary.imagePost', 'Image Post'), description: t('glossary.imagePostDesc', 'A post containing one or more images. Images are stored on-chain as NFTs with a unique Token ID.') },
-        { icon: <Video size={iconSize} />, title: t('glossary.videoPost', 'Video Post'), description: t('glossary.videoPostDesc', 'A post containing a video. Videos can be set to public, private, or pay-per-view (PPV).') },
-        { icon: <Radio size={iconSize} />, title: t('glossary.liveStream', 'Live Stream'), description: t('glossary.liveStreamDesc', 'A real-time broadcast. Viewers can watch, comment, and tip the streamer. Streams use low-latency HLS technology.') },
+        { icon: <Image size={iconSize} />, title: t('glossary.imagePost', 'Image post'), description: t('glossary.imagePostDesc', 'A post containing one or more images. Images are stored on-chain as NFTs with a unique Token ID.') },
+        { icon: <Video size={iconSize} />, title: t('glossary.videoPost', 'Video post'), description: t('glossary.videoPostDesc', 'A post containing a video. Videos can be set to public, private, or pay-per-view (PPV).') },
+        { icon: <Radio size={iconSize} />, title: t('glossary.liveStream', 'Live stream'), description: t('glossary.liveStreamDesc', 'A real-time broadcast. Viewers can watch, comment, and tip the streamer. Streams use low-latency HLS technology.') },
         { icon: <Clock size={iconSize} />, title: t('glossary.story', 'Story'), description: t('glossary.storyDesc', 'Short video content that expires after 24 hours. Tap a user\'s avatar ring on the home feed to view their story.') },
         { icon: <Play size={iconSize} />, title: t('glossary.audio', 'Audio'), description: t('glossary.audioDesc', 'An audio post with a visual waveform player. Creators can upload music, podcasts, or voice recordings.') },
-        { icon: <Mic size={iconSize} />, title: t('glossary.audioSpace', 'Audio Space'), description: t('glossary.audioSpaceDesc', 'A live audio room where users can speak, listen, and raise their hand to join the conversation.') },
+        { icon: <Mic size={iconSize} />, title: t('glossary.audioSpace', 'Audio space'), description: t('glossary.audioSpaceDesc', 'A live audio room where users can speak, listen, and raise their hand to join the conversation.') },
       ],
     },
     {
-      title: t('glossary.sections.visibility', 'Visibility & Access'),
+      title: t('glossary.sections.visibility', 'Visibility & access'),
       entries: [
         { icon: <Unlock size={iconSize} />, title: t('glossary.public', 'Public'), description: t('glossary.publicDesc', 'Content visible to everyone. Anyone can view, like, and comment on public posts.') },
         { icon: <Lock size={iconSize} />, title: t('glossary.private', 'Private'), description: t('glossary.privateDesc', 'Content only visible to you. Private posts are hidden from other users and the public feed.') },
         { icon: <Ticket size={iconSize} />, title: t('glossary.ppv', 'Pay-Per-View (PPV)'), description: t('glossary.ppvDesc') },
-        { icon: <Crown size={iconSize} />, title: t('glossary.subscriberOnly', 'Subscriber Only'), description: t('glossary.subscriberOnlyDesc', 'Content restricted to users who have subscribed to the creator\'s channel.') },
+        { icon: <Crown size={iconSize} />, title: t('glossary.subscriberOnly', 'Subscriber only'), description: t('glossary.subscriberOnlyDesc', 'Content restricted to users who have subscribed to the creator\'s channel.') },
       ],
     },
     {
       id: 'post-info',
-      title: t('glossary.sections.postInfo', 'Post Info Page'),
+      title: t('glossary.sections.postInfo', 'Post info page'),
       entries: [
-        { icon: <Info size={iconSize} />, title: t('glossary.postInfoPage', 'Post Info'), description: t('glossary.postInfoPageDesc', 'A detailed view of any post showing its on-chain data, engagement stats, ownership fractions, and creator info. Access it by tapping the "ⓘ" icon on any post.') },
+        { icon: <Info size={iconSize} />, title: t('glossary.postInfoPage', 'Post info'), description: t('glossary.postInfoPageDesc', 'A detailed view of any post showing its on-chain data, engagement stats, ownership fractions, and creator info. Access it by tapping the "ⓘ" icon on any post.') },
         { icon: <Hash size={iconSize} />, title: t('glossary.tokenIdInfo', 'Token ID'), description: t('glossary.tokenIdInfoDesc', 'The unique on-chain identifier a post gets once it is minted as an NFT. Shown at the top of the Post Info page for minted posts.') },
-        { icon: <ExternalLink size={iconSize} />, title: t('glossary.txHash', 'Transaction Hash'), description: t('glossary.txHashInfoDesc', 'The blockchain transaction hash from when the post was minted. Click it to open the block explorer (BaseScan or BscScan) and verify the on-chain record.') },
-        { icon: <Eye size={iconSize} />, title: t('glossary.engagementStats', 'Engagement Stats'), description: t('glossary.engagementStatsDesc', 'The Post Info page shows total likes, dislikes, views, comments, and tips received, giving a complete snapshot of how the post is performing.') },
-        { icon: <Globe size={iconSize} />, title: t('glossary.visibilityControl', 'Visibility Control'), description: t('glossary.visibilityControlDesc', 'Post owners can change their post\'s visibility between Public (anyone can see), Unlisted (only via direct link), and Private (only you). Accessible from the Post Info page.') },
+        { icon: <ExternalLink size={iconSize} />, title: t('glossary.txHash', 'Transaction hash'), description: t('glossary.txHashInfoDesc', 'The blockchain transaction hash from when the post was minted. Click it to open the block explorer (BaseScan or BscScan) and verify the on-chain record.') },
+        { icon: <Eye size={iconSize} />, title: t('glossary.engagementStats', 'Engagement stats'), description: t('glossary.engagementStatsDesc', 'The Post Info page shows total likes, dislikes, views, comments, and tips received, giving a complete snapshot of how the post is performing.') },
+        { icon: <Globe size={iconSize} />, title: t('glossary.visibilityControl', 'Visibility control'), description: t('glossary.visibilityControlDesc', 'Post owners can change their post\'s visibility between Public (anyone can see), Unlisted (only via direct link), and Private (only you). Accessible from the Post Info page.') },
         { icon: <EyeOff size={iconSize} />, title: t('glossary.unlisted', 'Unlisted'), description: t('glossary.unlistedDesc', 'A visibility setting where the post won\'t appear in feeds or search, but anyone with the direct link can still view it.') },
-        { icon: <Pencil size={iconSize} />, title: t('glossary.editFromInfo', 'Edit Post (from Info)'), description: t('glossary.editFromInfoDesc', 'Post owners can edit the title and description of their post directly from the Post Info page by tapping the edit button.') },
-        { icon: <HandCoins size={iconSize} />, title: t('glossary.totalTips', 'Total Tips Received'), description: t('glossary.totalTipsDesc') },
-        { icon: <Ticket size={iconSize} />, title: t('glossary.ppvPurchases', 'PPV Purchases'), description: t('glossary.ppvPurchasesDesc', 'For pay-per-view posts, shows the number of users who have purchased access and the total revenue earned by the creator.') },
+        { icon: <Pencil size={iconSize} />, title: t('glossary.editFromInfo', 'Edit post (from info)'), description: t('glossary.editFromInfoDesc', 'Post owners can edit the title and description of their post directly from the Post Info page by tapping the edit button.') },
+        { icon: <HandCoins size={iconSize} />, title: t('glossary.totalTips', 'Total tips received'), description: t('glossary.totalTipsDesc') },
+        { icon: <Ticket size={iconSize} />, title: t('glossary.ppvPurchases', 'PPV purchases'), description: t('glossary.ppvPurchasesDesc', 'For pay-per-view posts, shows the number of users who have purchased access and the total revenue earned by the creator.') },
       ],
     },
     {
       id: 'fractions',
-      title: t('glossary.sections.fractions', 'Fractions & Ownership'),
+      title: t('glossary.sections.fractions', 'Fractions & ownership'),
       entries: [
         { icon: <PieChart size={iconSize} />, title: t('glossary.fractions', 'Fractions'), description: t('glossary.fractionsDesc', 'A post minted on Riftn becomes an NFT split into 1,000 fractions, and the creator starts with all 1,000: 100% ownership of the content. Minting is optional and can happen when you publish or later.') },
         { icon: <Users size={iconSize} />, title: t('glossary.holders', 'Holders'), description: t('glossary.holdersDesc', 'The list of wallet addresses that own fractions of a post. Shown on the Post Info page with each holder\'s balance and ownership percentage.') },
-        { icon: <BarChart3 size={iconSize} />, title: t('glossary.ownershipBar', 'Ownership Bar'), description: t('glossary.ownershipBarDesc', 'A progress bar on the Post Info page showing how many of the 1,000 fractions the creator still holds vs. how many have been distributed or sold.') },
-        { icon: <Tag size={iconSize} />, title: t('glossary.listFractions', 'List Fractions'), description: t('glossary.listFractionsDesc') },
-        { icon: <Coins size={iconSize} />, title: t('glossary.fractionMarketplace', 'Fraction Marketplace'), description: t('glossary.fractionMarketplaceDesc', 'The marketplace tab on the Post Info page where fraction holders can list their fractions for sale and buyers can make offers. Enables trading of content ownership.') },
-        { icon: <Plus size={iconSize} />, title: t('glossary.makeOffer', 'Make Offer'), description: t('glossary.makeOfferDesc', 'Submit a buy offer for fractions of a post at a price you choose. The fraction holder can accept or reject your offer.') },
+        { icon: <BarChart3 size={iconSize} />, title: t('glossary.ownershipBar', 'Ownership bar'), description: t('glossary.ownershipBarDesc', 'A progress bar on the Post Info page showing how many of the 1,000 fractions the creator still holds vs. how many have been distributed or sold.') },
+        { icon: <Tag size={iconSize} />, title: t('glossary.listFractions', 'List fractions'), description: t('glossary.listFractionsDesc') },
+        { icon: <Coins size={iconSize} />, title: t('glossary.fractionMarketplace', 'Fraction marketplace'), description: t('glossary.fractionMarketplaceDesc', 'The marketplace tab on the Post Info page where fraction holders can list their fractions for sale and buyers can make offers. Enables trading of content ownership.') },
+        { icon: <Plus size={iconSize} />, title: t('glossary.makeOffer', 'Make offer'), description: t('glossary.makeOfferDesc', 'Submit a buy offer for fractions of a post at a price you choose. The fraction holder can accept or reject your offer.') },
       ],
     },
     {
-      title: t('glossary.sections.wallet', 'Wallet & Tokens'),
+      title: t('glossary.sections.wallet', 'Wallet & tokens'),
       entries: [
         { icon: <img src={dhbCoinIcon} alt={tokenLabel()} className="w-6 h-6" />, title: t('glossary.dhbToken'), description: t('glossary.dhbTokenDesc') },
         { icon: <Wallet size={iconSize} />, title: t('glossary.wallet', 'Wallet'), description: t('glossary.walletDesc') },
         { icon: <ArrowUpDown size={iconSize} />, title: t('glossary.swap', 'Swap'), description: t('glossary.swapDesc', 'Exchange one token for another directly within the app. Swaps happen on-chain using decentralized exchanges.') },
         { icon: <TrendingUp size={iconSize} />, title: t('glossary.staking', 'Staking'), description: t('glossary.stakingDesc') },
-        { icon: <Copy size={iconSize} />, title: t('glossary.txHash', 'Transaction Hash'), description: t('glossary.txHashDesc', 'A unique identifier for any on-chain transaction. Click it to view the full transaction details on a blockchain explorer.') },
+        { icon: <Copy size={iconSize} />, title: t('glossary.txHash', 'Transaction hash'), description: t('glossary.txHashDesc', 'A unique identifier for any on-chain transaction. Click it to view the full transaction details on a blockchain explorer.') },
       ],
     },
     {
-      title: t('glossary.sections.social', 'Social Features'),
+      title: t('glossary.sections.social', 'Social features'),
       entries: [
-        { icon: <Users size={iconSize} />, title: t('glossary.followers', 'Followers / Following'), description: t('glossary.followersDesc', 'Follow other users to see their posts in your feed. Your follower count is displayed on your profile.') },
+        { icon: <Users size={iconSize} />, title: t('glossary.followers', 'Followers / following'), description: t('glossary.followersDesc', 'Follow other users to see their posts in your feed. Your follower count is displayed on your profile.') },
         { icon: <Bell size={iconSize} />, title: t('glossary.notifications', 'Notifications'), description: t('glossary.notificationsDesc', 'Alerts for likes, comments, tips, follows, and other activity related to your account.') },
-        { icon: <Send size={iconSize} />, title: t('glossary.dm', 'Direct Messages'), description: t('glossary.dmDesc', 'Private messages between users. Currently available on the mobile app with web support coming soon.') },
+        { icon: <Send size={iconSize} />, title: t('glossary.dm', 'Direct messages'), description: t('glossary.dmDesc', 'Private messages between users. Currently available on the mobile app with web support coming soon.') },
         { icon: <AtSign size={iconSize} />, title: t('glossary.mention', 'Mentions (@)'), description: t('glossary.mentionDesc', 'Tag another user in a post or comment by typing @ followed by their username. They will receive a notification.') },
       ],
     },
     {
       title: t('glossary.sections.navigation', 'Navigation'),
       entries: [
-        { icon: <Home size={iconSize} />, title: t('glossary.homeFeed', 'Home Feed'), description: t('glossary.homeFeedDesc', 'Your main feed showing posts from people you follow and trending content.') },
+        { icon: <Home size={iconSize} />, title: t('glossary.homeFeed', 'Home feed'), description: t('glossary.homeFeedDesc', 'Your main feed showing posts from people you follow and trending content.') },
         { icon: <Search size={iconSize} />, title: t('glossary.explore', 'Explore'), description: t('glossary.exploreDesc', 'Discover new content and users. Browse by category: videos, images, live streams, and more.') },
         { icon: <Trophy size={iconSize} />, title: t('glossary.leaderboard', 'Leaderboard'), description: t('glossary.leaderboardDesc', 'Rankings of top users by balance, tips sent, tips received, followers, and more. Updated periodically.') },
-        { icon: <Sparkles size={iconSize} />, title: t('glossary.assistant', 'AI Assistant'), description: t('glossary.assistantDesc', 'An AI-powered chat assistant that can answer questions, generate images, create videos, and help with platform features.') },
+        { icon: <Sparkles size={iconSize} />, title: t('glossary.assistant', 'AI assistant'), description: t('glossary.assistantDesc', 'An AI-powered chat assistant that can answer questions, generate images, create videos, and help with platform features.') },
         { icon: <Settings size={iconSize} />, title: t('glossary.settings', 'Settings'), description: t('glossary.settingsDesc', 'Manage your account preferences, language, privacy settings, and appearance.') },
       ],
     },
     {
-      title: t('glossary.sections.governance', 'Governance & Community'),
+      title: t('glossary.sections.governance', 'Governance & community'),
       entries: [
         { icon: <ShieldCheck size={iconSize} />, title: t('glossary.governance', 'Governance'), description: t('glossary.governanceDesc') },
         { icon: <Lightbulb size={iconSize} />, title: t('glossary.featureRequests', 'Build'), description: t('glossary.featureRequestsDesc', 'Suggest new features and vote on community ideas. Popular requests get prioritized for development.') },
@@ -246,9 +246,9 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
     },
     {
       id: 'badges',
-      title: t('glossary.sections.badges', 'Badges & Ranking'),
+      title: t('glossary.sections.badges', 'Badges & ranking'),
       entries: [
-        { icon: <CheckCircle2 size={iconSize} />, title: t('glossary.stakingBadge', 'Staking Badges'), description: t('glossary.stakingBadgeDesc') },
+        { icon: <CheckCircle2 size={iconSize} />, title: t('glossary.stakingBadge', 'Staking badges'), description: t('glossary.stakingBadgeDesc') },
         ...badgeLadder.map((b, i) => {
           const fee = platformFeeForIndex(i);
           return {
@@ -257,8 +257,8 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
             description: t('glossary.badgeRequires', { amount: b.min.toLocaleString(), fee }),
           };
         }),
-        { icon: <Trophy size={iconSize} />, title: t('glossary.leaderboardRanking', 'Leaderboard Ranking'), description: t('glossary.leaderboardRankingDesc') },
-        { icon: <TrendingUp size={iconSize} />, title: t('glossary.delta', 'Ranking Delta (▲▼)'), description: t('glossary.deltaDesc', 'The green or red arrow next to a leaderboard entry shows how much a user\'s balance changed over the selected time period (1 day, 1 week, etc.).') },
+        { icon: <Trophy size={iconSize} />, title: t('glossary.leaderboardRanking', 'Leaderboard ranking'), description: t('glossary.leaderboardRankingDesc') },
+        { icon: <TrendingUp size={iconSize} />, title: t('glossary.delta', 'Ranking delta (▲▼)'), description: t('glossary.deltaDesc', 'The green or red arrow next to a leaderboard entry shows how much a user\'s balance changed over the selected time period (1 day, 1 week, etc.).') },
         ...MEDALS.map((medal, i) => ({
           icon: (
             <span
@@ -275,12 +275,12 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
       ],
     },
     {
-      title: t('glossary.sections.postActions', 'Post Management'),
+      title: t('glossary.sections.postActions', 'Post management'),
       entries: [
-        { icon: <Pencil size={iconSize} />, title: t('glossary.edit', 'Edit Post'), description: t('glossary.editDesc', 'Modify the title or description of a post you created. Only the original creator can edit their posts.') },
-        { icon: <Trash2 size={iconSize} />, title: t('glossary.delete', 'Delete Post'), description: t('glossary.deleteDesc', 'Permanently remove a post from the feed. The on-chain record remains but the content is no longer displayed.') },
-        { icon: <Pin size={iconSize} />, title: t('glossary.pin', 'Pin Post'), description: t('glossary.pinDesc', 'Pin a post to the top of your profile so visitors see it first.') },
-        { icon: <ExternalLink size={iconSize} />, title: t('glossary.viewOnExplorer', 'View on Explorer'), description: t('glossary.viewOnExplorerDesc', 'Opens the blockchain explorer (BaseScan) to view the on-chain transaction details for a post or transfer.') },
+        { icon: <Pencil size={iconSize} />, title: t('glossary.edit', 'Edit post'), description: t('glossary.editDesc', 'Modify the title or description of a post you created. Only the original creator can edit their posts.') },
+        { icon: <Trash2 size={iconSize} />, title: t('glossary.delete', 'Delete post'), description: t('glossary.deleteDesc', 'Permanently remove a post from the feed. The on-chain record remains but the content is no longer displayed.') },
+        { icon: <Pin size={iconSize} />, title: t('glossary.pin', 'Pin post'), description: t('glossary.pinDesc', 'Pin a post to the top of your profile so visitors see it first.') },
+        { icon: <ExternalLink size={iconSize} />, title: t('glossary.viewOnExplorer', 'View on explorer'), description: t('glossary.viewOnExplorerDesc', 'Opens the blockchain explorer (BaseScan) to view the on-chain transaction details for a post or transfer.') },
       ],
     },
   ], [t, _copy]);

@@ -34,7 +34,6 @@ import { canManageAgents } from '@/lib/agent-access';
 import { useSearchHistory } from '@/hooks/use-search-history';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { WarLogo } from '@/components/app/war/WarLogoLazy';
-import { CoinBalanceMenu } from '../CoinBalanceMenu';
 import { AuthPrompt } from '../AuthPrompt';
 import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { isOwnProfilePath } from '@/lib/own-profile-path';

@@ -54,7 +54,6 @@ function ShareLink({ link }: { link: string }) {
           {copied ? <Check className="size-5" /> : <Copy className="size-5" />}
         </button>
       </div>
-      <p className="careers-muted">{t('careers.shareHint', 'Put it on your profile or your own website.')}</p>
     </PageSection>
   );
 }

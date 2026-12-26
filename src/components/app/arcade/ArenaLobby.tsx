@@ -232,11 +232,11 @@ export function ArenaLobby({
               </>
             )}
             {problem ? <p role="alert" className="text-[13px] leading-snug text-amber-300">{problem}</p> : null}
-            <p className="text-xs leading-snug text-zinc-500">
-              {coop
-                ? t('arena.coopNote', { defaultValue: 'Your partner can drop in at any point on the street.' })
-                : t('arena.loadNote', { defaultValue: 'The level builds on your device first. That takes up to a minute.' })}
-            </p>
+            {coop ? null : (
+              <p className="text-xs leading-snug text-zinc-500">
+                {t('arena.loadNote', { defaultValue: 'The level builds on your device first. That takes up to a minute.' })}
+              </p>
+            )}
           </div>
 
           {coop ? (

@@ -19,6 +19,7 @@ import { useCallback, useState, useEffect } from "react";
 import { useCloseOnSurfaceSwitch, useSurfaceEpoch } from "@/hooks/use-surface-switch";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { askConfirm } from "@/lib/ask";
 import { listProjects, deleteProject, setLastProjectId } from "@/lib/editor/projectStore";
 import type { ProjectSnapshot } from "@/lib/editor/types";
 import { ExportDialog } from "@/components/editor/ExportDialog";
@@ -118,6 +119,8 @@ export function EditorTopBar() {
                   </button>
                   <button
                     onClick={async () => {
+                      const name = p.title || _copy("copy.f59ab8d1331b", { defaultValue: "Untitled" });
+                      if (!(await askConfirm(_copy('skills.deleteConfirm', { name }), { action: _copy('common.delete'), danger: true }))) return;
                       await deleteProject(p.id);
                       discardEditorRecovery(recoveryScope, p.id);
                       setList(current => current?.scope === recoveryScope
@@ -125,7 +128,7 @@ export function EditorTopBar() {
                         : current);
                     }}
                     aria-label={_copy("copy.9c0b617e79e9", { defaultValue: "Delete project" })}
-                    className="rounded p-1 text-white/30 opacity-0 hover:bg-white/10 hover:text-white group-hover:opacity-100"
+                    className="rounded p-1 text-white/30 opacity-0 hover:bg-white/10 hover:text-white group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                   >
                     ×
                   </button>
