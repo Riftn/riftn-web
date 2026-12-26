@@ -31,7 +31,7 @@ function constant(name: string): string {
   return line![0];
 }
 
-type Row = { title: string; description: string; h1?: string; body?: string; lede?: string; asset?: string };
+type Row = { title: string; description: string; h1?: string; body?: string; lede?: string; asset?: string; readerOnly?: boolean };
 type Table = Record<string, Record<string, Row>>;
 const api = new Function('jobsDirectoryCopy', 'localizePublicChrome', 'localizeStructuredData', `
   ${constant('APP_URL')}
@@ -300,6 +300,29 @@ describe('a noindex page', () => {
     expect(localized).toContain('<html lang="de">');
     expect(localized).toContain('Deutscher Text über Riftn TV.');
     expect(localized).not.toContain('hreflang=');
+  });
+});
+
+describe('a translation kept for readers only', () => {
+  const table: Table = { '/tv': { ...TABLE['/tv'], de: { ...TABLE['/tv'].de, readerOnly: true } } };
+  const indexable = noindexPage.replace('noindex, follow', 'index, follow, max-image-preview:large');
+
+  it('still opens, asks search engines to leave it out, and names no siblings', () => {
+    const url = new URL('https://riftn.com/tv?hl=de');
+    expect(api.unservedLocaleRedirect(url, '/tv', table)).toBeNull();
+    const out = api.localizePage(indexable, '/tv', 'de', table);
+    expect(out).toContain('<meta name="robots" content="noindex, follow">');
+    expect(out).toContain('Deutscher Text über Riftn TV.');
+    expect(out).not.toContain('hreflang=');
+  });
+
+  it('leaves the English page and the other languages in search, without naming it', () => {
+    for (const lang of ['', 'es']) {
+      const out = api.localizePage(indexable, '/tv', lang, table);
+      expect(out).toContain('<meta name="robots" content="index, follow, max-image-preview:large">');
+      expect(out).toContain('hreflang="es"');
+      expect(out).not.toContain('hreflang="de"');
+    }
   });
 });
 
