@@ -48,7 +48,7 @@ import { UserMentionDropdown } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { useDraft } from '@/hooks/use-draft';
 import { LiveClearedLine, newestSpokenLine } from '@/components/app/live/LiveClearedLine';
-import { LiveChatFlowContext, LiveClearScreenContext, LiveClearedLineContext, LiveRoomOfflineContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
+import { LiveChatFlowContext, LiveClearScreenContext, LiveClearedLineContext, LiveRoomOfflineContext, LiveTabChatContext, LiveWatchPanelContext, ReplayChatOverlayContext, useLiveViewerActions } from '@/components/app/live/live-viewer-actions';
 import { PointsIcon } from '@/components/app/live/points/PointsIcon';
 import { starterRewardName } from '@/components/app/live/points/useRewardNames';
 import { GivePointsSheet, type GiveTarget } from '@/components/app/live/points/GivePointsSheet';
@@ -552,6 +552,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // this chat. They share the composer's row — see live-viewer-actions.
   const viewerActions = useLiveViewerActions();
   const watchPanel = useContext(LiveWatchPanelContext);
+  const underTab = useContext(LiveTabChatContext);
   const clearScreen = useContext(LiveClearScreenContext);
   const { t } = useI18n();
   const streamId = tokenId ? streamChatRoomId(tokenId) : '';
@@ -814,7 +815,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     return !!giving && !isHost && !!a && a !== (walletAddress || '').toLowerCase() && a !== givingCreator;
   };
   const canPickEmoji = isAuthenticated && !isOffline && !bannedHere && !muted;
-  const showInlinePoints = overlay && !isHost && !isOffline && isAuthenticated && !!liveStreamId && !showSend;
+  const showInlinePoints = (overlay || underTab) && !isHost && !isOffline && isAuthenticated && !!liveStreamId && !showSend;
   // Lines already in the chat when it loaded sit still; anything after glides
   // in, and your own line or gift lands with its text softly glowing (no ring).
   const settledIdsRef = useRef<Set<string> | null>(null);
@@ -902,6 +903,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // Link cards, photos and translations make a line taller after it is drawn.
   // Someone at the newest line stays on it.
   const hasLines = messages.length > 0 && !isLoading;
+  // The room's first lines are drawn at the newest one, not scrolled to it.
+  useLayoutEffect(() => {
+    const list = messagesContainerRef.current;
+    if (hasLines && list && followingRef.current && !heldRef.current) list.scrollTop = list.scrollHeight;
+  }, [hasLines, followingRef]);
   useEffect(() => {
     const box = linesRef.current;
     if (!hasLines || !box || typeof ResizeObserver === 'undefined') return;
@@ -919,6 +925,8 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       else stay();
     });
     ro.observe(box);
+    // The room itself can change height (the keyboard, a second live).
+    if (messagesContainerRef.current) ro.observe(messagesContainerRef.current);
     return () => { ro.disconnect(); window.clearTimeout(timer); };
   }, [hasLines, followingRef]);
   const settledTimerRef = useRef<number | undefined>(undefined);
@@ -1380,7 +1388,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       {/* Header — the overlay has none. The host already has the room's
           numbers over the picture, and a title bar is the panel this layout
           is trying not to be. */}
-      <div className={cn('flex items-center justify-between', overlay && 'hidden',
+      <div className={cn('flex items-center justify-between', (overlay || underTab) && 'hidden',
         watchPanel ? 'mb-2 shrink-0 flex-wrap gap-2 border-b border-white/[0.08] pb-2.5 pt-1' : 'mb-3')}>
         <div className="flex min-w-0 items-center gap-2">
           <MessageSquare className="w-4 h-4 shrink-0 text-zinc-400" aria-hidden="true" />
@@ -1790,7 +1798,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             )}
           </div>
         </div>
-        {overlay && viewerActions ? (
+        {(overlay || underTab) && viewerActions ? (
           // No padding of its own: the row is `items-end` and the buttons are
           // the box's height, so anything here lifts them off its baseline.
           // While typing they fold into the box (width to 0, sliding into

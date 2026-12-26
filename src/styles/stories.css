@@ -278,15 +278,40 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   border-radius: 2px;
   background: linear-gradient(90deg, var(--st-key) var(--st-upload-progress), rgb(127 127 135 / 0.3) var(--st-upload-progress));
 }
-/* The row's first pictures are on their way: every tile is still an empty seat,
-   in its final place, so nothing moves when they are drawn in. */
-html [data-story-shelf][data-faces-loading] [data-story-tile][data-activity] [data-st-avatar] { border-color: transparent; object-position: -200px 0; mask: none; }
-[data-story-shelf][data-faces-loading] [data-story-tile][data-activity] :is([data-st-face-tag], [data-st-text]) { visibility: hidden; }
-/* Loading pill: a face and two bars, as wide as the real one. */
-[data-story-tile][data-st-loading] [data-st-avatar] { border-color: transparent; }
-[data-story-tile][data-st-loading] [data-st-text] { gap: 6px; }
-[data-story-tile][data-st-loading] [data-st-text] > span { display: block; height: 8px; border-radius: 4px; background: rgb(127 127 135 / 0.2); width: 64px; }
-[data-story-tile][data-st-loading] [data-st-text] > span:nth-child(n+2) { width: 44px; }
+/* An empty seat: an out-of-focus circle (and two soft lines on a full pill)
+   with a light passing over the row. The seat a tile has while the lists load,
+   while its picture loads and while it is drawn in is this same one, on the
+   same clock, so nothing swaps. index.html has a copy for before the app runs. */
+[data-st-seat] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--st-pill-ink) 17%, transparent);
+  mask: radial-gradient(circle at 25px 50%, #000 13px, #0000 23px), linear-gradient(90deg, #0000, #000 6px 58px, #0000) 53px calc(50% - 7px) / 64px 8px no-repeat, linear-gradient(90deg, #0000, #000 6px 38px, #0000) 53px calc(50% + 7px) / 44px 8px no-repeat;
+}
+html[dir='rtl'] [data-st-seat] { transform: scaleX(-1); }
+html [data-story-shelf][data-avatars-only] [data-st-seat] { mask: radial-gradient(closest-side, #000 60%, #0000); }
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-st-seat] { mask: linear-gradient(#000 0 0) 7px 50% / 36px 36px no-repeat, linear-gradient(#000 0 0) 53px calc(50% - 7px) / 64px 8px no-repeat, linear-gradient(#000 0 0) 53px calc(50% + 7px) / 44px 8px no-repeat; }
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-shelf][data-avatars-only] [data-st-seat] { mask: linear-gradient(#000 0 0) 50% 50% / 44px 44px no-repeat; }
+[data-st-seat]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / 0.34) 50%, transparent 85%);
+  transform: translateX(-100%);
+  animation: st-sheen 1.5s cubic-bezier(0.3, 0.1, 0.7, 0.9) calc(var(--st-i, 0) * 120ms - 3s) infinite;
+}
+html:is([data-theme='light'], [data-system-tone='light']) [data-st-seat]::after { background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / 0.6) 50%, transparent 85%); }
+@keyframes st-sheen { to { transform: translateX(100%); } }
+/* With system animations off nothing travels: the seats breathe instead. */
+@media (prefers-reduced-motion: reduce) {
+  [data-st-seat]::after { background: rgb(255 255 255 / 0.2); transform: none; animation-name: st-breathe; animation-duration: 1.5s !important; animation-iteration-count: infinite !important; }
+  html:is([data-theme='light'], [data-system-tone='light']) [data-st-seat]::after { background: rgb(255 255 255 / 0.6); }
+}
+@keyframes st-breathe { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* Waiting for their pictures: the real tiles are in place, under their seats. */
+[data-story-shelf][data-faces-loading] [data-story-tile][data-activity] > :not([data-st-seat]) { opacity: 0; transition: none !important; }
 /* Where a tile's face is, for the rings drawn round it. */
 [data-story-tile] {
   --st-face-x: 25px;
@@ -294,48 +319,14 @@ html [data-story-shelf][data-faces-loading] [data-story-tile][data-activity] [da
 }
 html[dir='rtl'] [data-story-tile] { --st-face-x: calc(100% - 25px); }
 html [data-story-shelf][data-avatars-only] > [data-story-tile] { --st-face-x: 50%; }
-/* On its way: a ring goes round every seat, one after the other, so an empty
-   row never looks like nothing. The same ring is then drawn in for real. */
-[data-story-tile]:is([data-st-loading], [data-story-shelf][data-faces-loading] > [data-activity]:not([data-kind='create']))::before {
-  content: '';
-  position: absolute;
-  left: calc(var(--st-face-x) - var(--st-ringed) / 2);
-  top: calc(50% - var(--st-ringed) / 2);
-  width: var(--st-ringed);
-  height: var(--st-ringed);
-  border-radius: 50%;
-  background: conic-gradient(color-mix(in srgb, var(--st-pill-ink) 10%, transparent) 90deg, color-mix(in srgb, var(--st-pill-ink) 85%, transparent) 355deg, transparent);
-  mask: radial-gradient(closest-side, #0000 calc(100% - var(--st-ring-width) - 0.5px), #000 calc(100% - var(--st-ring-width)));
-  pointer-events: none;
-  animation: st-wait 1.2s linear calc(var(--st-clock, 0ms) + var(--st-i, 0) * 90ms - 2.4s) infinite;
-}
 @keyframes st-wait { to { transform: rotate(1turn); } }
-/* The themes that square every picture get a square frame: the light runs round
-   it while the frame stays put, so nothing turns from round to square. */
-html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-tile]:is([data-st-loading], [data-story-shelf][data-faces-loading] > [data-activity]:not([data-kind='create']))::before {
-  box-sizing: border-box;
-  padding: var(--st-ring-width);
-  border-radius: 0;
-  background: conic-gradient(from var(--st-turn), color-mix(in srgb, var(--st-pill-ink) 10%, transparent) 90deg, color-mix(in srgb, var(--st-pill-ink) 85%, transparent) 355deg, transparent);
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation-name: st-wait-square;
-}
-@keyframes st-wait-square { to { --st-turn: 1turn; } }
-@media (prefers-reduced-motion: reduce) {
-  [data-story-tile]::before, [data-sv-loading]::before { animation: none; }
-}
+@media (prefers-reduced-motion: reduce) { [data-sv-loading]::before { animation: none; } }
 /* Drawing the row in, once per visit: a brush goes round each ring, the face
    comes up inside it, the word tag lands last. --st-i is the tile's place; the moving values are
    registered in index.css. */
 [data-story-tile][data-paint] { --st-at: calc(var(--st-i, 0) * 60ms); }
-html [data-story-shelf] > [data-story-tile][data-activity][data-paint]:not([data-kind='create']) {
-  /* The empty seat and its ring's track, until this tile's turn comes. */
-  background-image: radial-gradient(circle at var(--st-face-x) 50%,
-    var(--st-seat) calc(var(--st-avatar-size) / 2 - 0.5px), transparent calc(var(--st-avatar-size) / 2) calc(var(--st-ringed) / 2 - var(--st-ring-width) - 0.5px),
-    var(--st-seat) calc(var(--st-ringed) / 2 - var(--st-ring-width)) calc(var(--st-ringed) / 2 - 0.5px), transparent calc(var(--st-ringed) / 2));
-  animation: st-seat-out 290ms linear calc(var(--st-at) + 170ms) both, st-notch 280ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 470ms) both;
-}
+[data-story-tile][data-paint] > [data-st-seat] { animation: st-seat-out 380ms ease-out calc(var(--st-at) + 200ms) both; }
+html [data-story-shelf] > [data-story-tile][data-activity][data-paint] { animation: st-notch 280ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 470ms) both; }
 [data-story-tile][data-paint]::before {
   content: '';
   position: absolute;
@@ -364,15 +355,7 @@ html [data-story-shelf] > [data-story-tile][data-activity][data-paint]:not([data
   pointer-events: none;
   animation: st-brush 640ms cubic-bezier(0.45, 0, 0.1, 1) var(--st-at) both, st-brush-ink 640ms linear var(--st-at) both;
 }
-/* Square themes: a square seat, and no round brush tip cutting across its corners. */
-html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-shelf] > [data-story-tile][data-activity][data-paint]:not([data-kind='create']) {
-  background-image: linear-gradient(var(--st-seat) 0 0);
-  background-position: calc(var(--st-face-x) - var(--st-avatar-size) / 2) 50%;
-  background-size: var(--st-avatar-size) var(--st-avatar-size);
-  background-repeat: no-repeat;
-}
-html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-shelf][data-avatars-only] > [data-story-tile][data-activity][data-paint]:not([data-kind='create']) { background-position-x: 50%; }
-html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war'])[dir='rtl'] [data-story-shelf]:not([data-avatars-only]) > [data-story-tile][data-activity][data-paint] { background-position-x: calc(100% - 25px + var(--st-avatar-size) / 2); }
+/* Square themes: no round brush tip cutting across the corners. */
 html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-tile][data-paint]::after { display: none; }
 [data-story-tile][data-paint][data-close-friends][data-seen='false']::before { border-color: #22c55e; }
 [data-story-tile][data-paint][data-close-friends][data-seen='false']::after { background: #22c55e; box-shadow: 0 0 3px #22c55e; }
@@ -397,33 +380,26 @@ html[data-theme='war'] [data-story-shelf][data-avatars-only]:not([data-tags-hidd
   mask-composite: subtract;
 }
 [data-story-tile][data-paint] [data-st-face-tag] { animation: st-tag 280ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 470ms) both; }
-/* Full pills: the two bars of the empty seat give way to the words. */
+/* Full pills: the words come in where the two lines were. */
 [data-story-tile][data-paint] [data-st-text] > * { animation: st-words 380ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 300ms) both; }
-:is([data-story-shelf][data-faces-loading] [data-story-tile][data-activity], [data-story-tile][data-paint]) [data-st-text] { position: relative; }
-:is([data-story-shelf][data-faces-loading] [data-story-tile][data-activity], [data-story-tile][data-paint]) [data-st-text]::before,
-:is([data-story-shelf][data-faces-loading] [data-story-tile][data-activity], [data-story-tile][data-paint]) [data-st-text]::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: calc(50% - 11px);
-  width: 64px;
-  height: 8px;
-  border-radius: 4px;
-  background: rgb(127 127 135 / 0.2);
-  visibility: visible;
+/* With system animations off the seats melt into the tiles, all in place and
+   all at once. (index.css cuts every other animation to nothing there.) */
+@media (prefers-reduced-motion: reduce) {
+  [data-story-tile][data-paint]::before { mask: none; }
+  [data-story-tile][data-paint]::after { display: none; }
+  html [data-story-shelf] [data-story-tile][data-activity][data-paint] :is([data-st-avatar], [data-st-face-tag], [data-st-text] > *),
+  [data-story-tile][data-paint]::before { animation: st-appear 400ms ease-out both !important; }
+  [data-story-tile][data-paint] > [data-st-seat] { animation: st-seat-out 400ms ease-out both !important; }
 }
-:is([data-story-shelf][data-faces-loading] [data-story-tile][data-activity], [data-story-tile][data-paint]) [data-st-text]::after { top: calc(50% + 3px); width: 44px; }
-[data-story-tile][data-paint] [data-st-text]::before,
-[data-story-tile][data-paint] [data-st-text]::after { animation: st-bars-out 240ms linear calc(var(--st-at) + 300ms) both; }
+@keyframes st-appear { from { opacity: 0; } }
 @keyframes st-draw { from { --st-draw: -1.5deg; } to { --st-draw: 360deg; } }
-@keyframes st-seat-out { from { --st-seat: rgb(127 127 135 / 0.25); } to { --st-seat: transparent; } }
+@keyframes st-seat-out { to { opacity: 0; } }
 @keyframes st-notch { from { --st-notch: 0; } to { --st-notch: 1; } }
 @keyframes st-brush { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes st-brush-ink { 0%, 100% { opacity: 0; } 9%, 78% { opacity: 1; } }
 @keyframes st-face { from { opacity: 0; transform: scale(0.82); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes st-tag { from { opacity: 0; transform: translateX(-50%) translateY(3px) scale(0.55); } 55% { opacity: 1; } to { opacity: 1; transform: translateX(-50%); } }
 @keyframes st-words { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-@keyframes st-bars-out { to { opacity: 0; } }
 
 [data-st-glass] {
   background: var(--st-glass);

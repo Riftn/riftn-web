@@ -11621,6 +11621,12 @@
   },
   "live": {
     "swipeHint": "Desliza hacia arriba para el siguiente directo",
+    "duoOpen": "Ver dos directos",
+    "duoPick": "Elige un segundo directo",
+    "duoAdd": "Ver junto a este directo",
+    "duoSwap": "Cambiar por otro directo",
+    "duoChat": "Chat de {{name}}",
+    "duoListen": "Escuchar a {{name}}",
     "tapForSound": "Toca para activar el sonido",
     "chatJoined": "se unió",
     "chatSentGift": "envió",

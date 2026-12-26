@@ -32,6 +32,9 @@ export function useLiveViewerActions(): React.ReactNode {
 /** Only the side-by-side desktop room fills the discussion column. */
 export const LiveWatchPanelContext = createContext(false);
 
+/** One of two chats under its own tab: no title row, and the live's buttons sit beside the box. */
+export const LiveTabChatContext = createContext(false);
+
 /** Only saved streams in the full-bleed viewer need an inline chat toggle. */
 export const ReplayChatOverlayContext = createContext(false);
 

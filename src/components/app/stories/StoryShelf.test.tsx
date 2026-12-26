@@ -52,16 +52,19 @@ vi.mock('@/hooks/use-story-shelf', () => ({
 // race a cold import against findByRole's one-second wait on slow machines.
 beforeAll(() => import('./ActivityShelfMenu'));
 
-it('draws the first row of a visit in once, then leaves the plain tiles', () => {
+it('keeps empty seats over the first row of a visit, draws it in once, then leaves the plain tiles', async () => {
   vi.useFakeTimers();
   try {
     const first = render(<StoryShelf />);
     const drawn = () => document.querySelectorAll('[data-story-tile][data-paint]');
-    act(() => { vi.advanceTimersByTime(1200); });
+    const seats = () => document.querySelectorAll('[data-activity] > [data-st-seat]');
+    expect(seats().length).toBeGreaterThan(0);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1250); });
     expect(drawn().length).toBeGreaterThan(0);
     expect((drawn()[1] as HTMLElement).style.getPropertyValue('--st-i')).toBe('1');
     act(() => { vi.advanceTimersByTime(2000); });
     expect(drawn()).toHaveLength(0);
+    expect(seats()).toHaveLength(0);
     first.unmount();
     // Coming back to Home shows it at once.
     render(<StoryShelf />).unmount();

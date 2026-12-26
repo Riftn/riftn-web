@@ -1,10 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { useAuth } from '@/contexts/AuthContext';
-import { mapApiLiveStreamToLocal, useDeHubLive } from '@/hooks/use-dehub-feed';
-import { getBlockList } from '@/lib/api/dehub';
-import { liveSwipeRoomIds } from '@/lib/live/room-swipe';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import Plus from '@/components/ui/cut-icons/add';
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
+import { openDuo } from '@/lib/live/duo';
+import { cn } from '@/lib/utils';
+import { useOtherLives } from '@/hooks/use-other-lives';
 import { BadgedName } from '@/components/app/BadgedName';
 import { ShortAvatar } from '@/components/app/cards/ShortsReel';
 import { LiveTileBadge, LiveTileStats } from '@/components/app/cards/LiveReel';
@@ -12,14 +13,27 @@ import { cdnImage, deviceWidth } from '@/lib/media-url';
 import type { LiveStream } from '@/types/feed.types';
 
 /** One stream or replay: the full picture, with who made it and its numbers along the bottom. */
-export function LiveShelfTile({ item }: { item: LiveStream }) {
+export function LiveShelfTile({ item, onPick, onAdd, className }: {
+  item: LiveStream;
+  /** Pressing it picks it instead of opening it. */
+  onPick?: () => void;
+  /** Puts it next to the live on screen, from a button of its own. */
+  onAdd?: () => void;
+  className?: string;
+}) {
+  const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
   const picture = item.thumbnail && !failed ? item.thumbnail : '';
   const name = item.streamer || item.creatorUsername || '';
+  const press = {
+    'aria-label': [item.title, name].filter(Boolean).join(', '),
+    title: item.title || undefined,
+    className: 'absolute inset-0',
+  };
+  const addLabel = t('live.duoAdd', { defaultValue: 'Watch next to this live' });
   return (
-    <Link to={`/app/post/${item.id}`} state={{ liveRoom: true }} title={item.title || undefined}
-      aria-label={[item.title, name].filter(Boolean).join(', ')} data-live-shelf-tile data-media-scrim
-      className="group relative min-w-0 snap-start overflow-hidden rounded-xl text-white" style={{ backgroundColor: '#111114' }}>
+    <div data-live-shelf-tile data-media-scrim style={{ backgroundColor: '#111114' }}
+      className={cn('group relative min-w-0 snap-start overflow-hidden rounded-xl text-white', className)}>
       {picture ? (
         <img alt="" src={cdnImage(picture, { width: deviceWidth(420) })} decoding="async" onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transform-none" />
@@ -39,36 +53,23 @@ export function LiveShelfTile({ item }: { item: LiveStream }) {
           <LiveTileStats stream={item} className="gap-3 leading-4 text-white/85" />
         </span>
       </span>
-    </Link>
+      {onPick
+        ? <button type="button" {...press} onClick={onPick} />
+        : <Link to={`/app/post/${item.id}`} state={{ liveRoom: true }} {...press} />}
+      {onAdd && (
+        <button type="button" data-media-icon data-on-media onClick={onAdd} aria-label={addLabel} title={addLabel}
+          className="absolute right-0.5 top-0.5 grid h-10 w-10 place-items-center text-white">
+          <MediaControlIcon icon={Plus} />
+        </button>
+      )}
+    </div>
   );
 }
 
-export function LiveShelf({ current }: { current: string }) {
-  const { isAuthenticated } = useAuth();
-  const { data } = useDeHubLive();
-  const { data: blocks } = useQuery({
-    queryKey: ['block-list'],
-    queryFn: getBlockList,
-    enabled: isAuthenticated,
-    staleTime: 300_000,
-  });
-  const items = useMemo(() => {
-    if (!data || (isAuthenticated && !blocks)) return [];
-    const rows = data.pages.flatMap(page => page.data);
-    const blocked = new Set(blocks?.map(user => user.address.toLowerCase()));
-    const ids = new Set(liveSwipeRoomIds(rows, blocked, true));
-    ids.delete(current);
-    const result = [];
-    for (const [index, row] of rows.entries()) {
-      const id = (row as { _id?: string })._id ?? row.streamId;
-      if (!id || !ids.delete(id)) continue;
-      const item = mapApiLiveStreamToLocal(row, index);
-      if (item.thumbnail || item.avatar) result.push(item);
-      if (result.length === 6) break;
-    }
-    return result;
-  }, [blocks, current, data, isAuthenticated]);
-
+/** `pairs`: the live above can be watched next to another one. */
+export function LiveShelf({ current, pairs = false }: { current: string; pairs?: boolean }) {
+  const navigate = useNavigate();
+  const { lives: items } = useOtherLives([current], { replays: true });
   const shelf = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const strip = shelf.current;
@@ -99,7 +100,8 @@ export function LiveShelf({ current }: { current: string }) {
     <div ref={shelf} data-watch-related
       className="mt-3 hidden grid-flow-col gap-3 overflow-x-auto snap-x [scrollbar-width:none] lg:grid">
       {items.map(item => (
-        <LiveShelfTile key={item.id} item={item} />
+        <LiveShelfTile key={item.id} item={item}
+          onAdd={pairs && item.isLive && item.streamId ? () => { void openDuo(navigate, item.streamId!); } : undefined} />
       ))}
     </div>
   );
