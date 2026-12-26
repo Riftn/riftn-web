@@ -1,0 +1,72 @@
+# Riftn welcomes search engines, link previews, AI assistants and the major
+# AI crawlers (OpenAI, Anthropic, Apple, Common Crawl). A few aggressive
+# scrapers stay limited to what Riftn publishes about itself (home, docs,
+# guides, blog, product pages, llms.txt) and nothing that members post.
+# Google-Extended is not in that list: it also decides whether Gemini may use
+# Riftn pages to ground its answers, so it follows the rules for everyone.
+
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+User-agent: FacebookBot
+User-agent: Diffbot
+User-agent: Omgilibot
+User-agent: Omgili
+User-agent: ImagesiftBot
+User-agent: Timpibot
+User-agent: AI2Bot
+User-agent: PanguBot
+User-agent: img2dataset
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: Webzio-Extended
+User-agent: Scrapy
+Allow: /$
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /rss.xml
+Allow: /docs
+Allow: /guides/
+Allow: /blog
+Allow: /compare$
+Allow: /compare?
+Allow: /glossary$
+Allow: /glossary?
+Allow: /pricing$
+Allow: /pricing?
+Allow: /premium$
+Allow: /premium?
+Allow: /bridge$
+Allow: /bridge?
+Allow: /creator$
+Allow: /creator?
+Allow: /converter$
+Allow: /converter?
+Allow: /migrate-youtube$
+Allow: /migrate-youtube?
+Allow: /dehub-app$
+Allow: /dehub-app?
+Allow: /connect$
+Allow: /connect?
+Allow: /connect/
+Disallow: /
+
+# X receives the public card even for a link copied from the app shell.
+User-agent: Twitterbot
+Allow: /
+Disallow: /_api/
+Disallow: /_sb/
+Disallow: /api/
+
+User-agent: *
+# Public pages send their content preferences in the HTTP response.
+Allow: /
+Disallow: /_api/
+Disallow: /_sb/
+Disallow: /api/
+# ?app=1 is the "open in the app" copy of a page: the same URL as the real one,
+# served as the bare app shell and marked noindex. Every page links one, so
+# crawlers were spending hundreds of fetches a day on copies they may not index.
+Disallow: /*?app=1
+Disallow: /*&app=1
+
+Sitemap: https://riftn.com/sitemap.xml

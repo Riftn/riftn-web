@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Діліться дописами, відео, посиланнями й цитатами звідусіль у Riftn і стежте за сповіщеннями."
+  },
+  "riftIt": {
+    "message": "У Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Поділитися в Riftn"
+  },
+  "riftThisPage": {
+    "message": "Поділитися сторінкою"
+  },
+  "openRiftn": {
+    "message": "Відкрити Riftn"
+  },
+  "unread": {
+    "message": "Непрочитаних сповіщень: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Увійдіть на riftn.com, щоб бачити сповіщення."
+  }
+}
