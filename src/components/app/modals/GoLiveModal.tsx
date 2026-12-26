@@ -30,6 +30,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { fundBountyWithAppTokens, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
+import { removeIfNeverAired } from '@/lib/live-never-aired';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
@@ -37,7 +38,6 @@ import {
   mintPost,
   getPostQuota,
   getMintFee,
-  deletePost,
   type PostQuotaStatus,
   type MintFeeQuoteResponse,
 } from '@/lib/api/dehub/content';
@@ -598,8 +598,13 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   // launch leaves today, a stranded row.
   const discardFailedLaunch = (tokenId: string, streamId?: string) => {
     logger.info('Discarding live post from failed launch', { tokenId, streamId });
-    deletePost(tokenId).catch((e) => logger.warn('Failed to discard dead live post', e));
-    if (streamId) endLiveStream(streamId).catch(() => undefined);
+    void removeIfNeverAired(tokenId, streamId)
+      .then((removed) => {
+        // It did air: close it like any other live, so its replay is made.
+        if (!removed && streamId) return import('@/lib/api/dehub/stream-presence').then(({ endStreamNow }) => endStreamNow(streamId));
+      })
+      .catch((e) => logger.warn('Failed to discard dead live post', e))
+      .finally(() => { if (streamId) endLiveStream(streamId).catch(() => undefined); });
     clearLiveSession(tokenId);
   };
 
@@ -628,7 +633,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     // Navigating away from a broadcast that never connected follows the same
     // rule as an explicit end: the post advertises a stream that never existed.
     if (data.tokenId && !wentLiveRef.current) {
-      deletePost(data.tokenId).catch(() => undefined);
+      void removeIfNeverAired(data.tokenId, data.streamId).catch(() => undefined);
     }
     if (data.streamId) {
       endLiveStream(data.streamId).catch(() => undefined);

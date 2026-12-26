@@ -17,9 +17,9 @@ vi.mock('@/components/app/modals/GoLiveBroadcaster', () => ({
   GoLiveBroadcaster: ({ cameraEnabled, cameraSide, micEnabled, onLive, onEnd }: { cameraEnabled: boolean; cameraSide: string; micEnabled: boolean; onLive: () => void; onEnd: () => void }) =>
     <div data-testid="on-air" data-side={cameraSide} onClick={onLive} onDoubleClick={onEnd}>{`${cameraEnabled}:${micEnabled}`}</div>,
 }));
-const api = vi.hoisted(() => ({ endStreamNow: vi.fn(), endLiveStream: vi.fn(() => Promise.resolve({ result: true })), deletePost: vi.fn(() => Promise.resolve({ result: true })) }));
+const api = vi.hoisted(() => ({ getLiveStream: vi.fn(async () => ({ result: { address: '0xabc' } as { address: string; startedAt?: string } })), endStreamNow: vi.fn(), endLiveStream: vi.fn(() => Promise.resolve({ result: true })), deletePost: vi.fn(() => Promise.resolve({ result: true })) }));
 vi.mock('@/lib/api/dehub/stream-presence', async (load) => ({ ...(await load<object>()), endStreamNow: api.endStreamNow }));
-vi.mock('@/lib/api/dehub/livestream', async (load) => ({ ...(await load<object>()), endLiveStream: api.endLiveStream }));
+vi.mock('@/lib/api/dehub/livestream', async (load) => ({ ...(await load<object>()), endLiveStream: api.endLiveStream, getLiveStream: api.getLiveStream }));
 vi.mock('@/lib/api/dehub/content', async (load) => ({ ...(await load<object>()), deletePost: api.deletePost }));
 vi.mock('@/lib/api/dehub', async (load) => ({ ...(await load<object>()), deletePost: api.deletePost }));
 vi.mock('@/components/app/cards/LivePostChat', () => ({ LivePostChat: () => null }));
@@ -74,6 +74,14 @@ it('takes the post down when it never got on air', async () => {
   fireEvent.doubleClick(await screen.findByTestId('on-air'));
   await waitFor(() => expect(api.deletePost).toHaveBeenCalledWith('1'));
   expect(api.endStreamNow).not.toHaveBeenCalled();
+});
+
+it('keeps the post when the server saw it on air, whatever this screen thinks', async () => {
+  api.getLiveStream.mockResolvedValueOnce({ result: { address: '0xabc', startedAt: '2026-12-26T15:08:00Z' } });
+  open({ camera: true, mic: true });
+  fireEvent.doubleClick(await screen.findByTestId('on-air'));
+  await waitFor(() => expect(api.endStreamNow).toHaveBeenCalledWith('s1'));
+  expect(api.deletePost).not.toHaveBeenCalled();
 });
 
 it('keeps the post of a live continued after a refresh, even if it never gets back on air', async () => {

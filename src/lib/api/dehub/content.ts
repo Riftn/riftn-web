@@ -1,4 +1,5 @@
 import { apiCall, authedUpload } from './core';
+import { sendAgainWhenLost } from './send-again';
 import { ResumableUnsupportedError, resumableUpload } from './resumable-upload';
 import type { ContentRating, PostVisibility, QuotePolicy, ReplyPolicy, ShopLink } from './types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -428,12 +429,13 @@ export async function mintPost(
     formData.append('quotedTokenId', String(params.quotedTokenId));
   }
 
-  return authedUpload<MintResponse>('/api/user_mint', formData, {
+  const send = () => authedUpload<MintResponse>('/api/user_mint', formData, {
     onProgress,
     // 8-minute timeout for large video files on slow mobile connections
     timeoutMs: 8 * 60 * 1000,
     unwrapResult: true,
   });
+  return params.idempotencyKey ? sendAgainWhenLost(send) : send();
 }
 
 export interface MintFeeQuoteResponse {

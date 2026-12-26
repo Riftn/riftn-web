@@ -246,7 +246,7 @@
          as ugly black boxes until the effect ran. Must be a classic (non-module)
          script so it runs inline at parse time, not deferred. Keys/migration/
          defaults mirror ThemeContext.tsx — keep them in sync. -->
-    <script>
+    <script data-look>
       (function () {
         try {
           var d = document.documentElement;
@@ -1593,7 +1593,7 @@
          render, so React replaces this in the same commit that paints the app.
          aria-hidden because it is decorative scaffolding; the no-JS fallback
          below is what non-rendering fetchers get. -->
-    <script>
+    <script data-boot-path>
       try {
         var bootPath = location.pathname.replace(/\/+$/, '');
         if (bootPath === '' || bootPath === '/app') document.documentElement.setAttribute('data-boot-home', '');

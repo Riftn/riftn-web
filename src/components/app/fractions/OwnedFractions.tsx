@@ -17,6 +17,7 @@ import Trash2 from '@/components/ui/cut-icons/delete';
 import Check from '@/components/ui/cut-icons/check';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { PageTabs } from '@/components/app/page-kit/PageKit';
+import { AskTag } from '@/components/app/market/AskTag';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import type { PortfolioPosition } from '@/hooks/use-fraction-portfolio';
@@ -25,6 +26,7 @@ import { useRowLongPress } from '@/hooks/use-row-long-press';
 import { getEarningPosts } from '@/lib/api/dehub/earnings';
 import { formatCount } from '@/lib/format-count';
 import { cardKey } from '@/lib/hidden-cards';
+import { fractionAsks } from '@/lib/market/my-asks';
 import { filterOwned, type OwnedFilter } from '@/lib/owned-fractions';
 import { cn } from '@/lib/utils';
 import { BulkDeleteDrawer } from './BulkDeleteDrawer';
@@ -38,6 +40,7 @@ const positionActionClass =
 
 function PositionCard({
   position,
+  ask,
   onSell,
   onSend,
   onOpen,
@@ -49,6 +52,8 @@ function PositionCard({
   onHide,
 }: {
   position: PortfolioPosition;
+  /** Asking price per fraction when it is for sale. */
+  ask?: number;
   onSell: () => void;
   onSend: () => void;
   onOpen: () => void;
@@ -84,9 +89,11 @@ function PositionCard({
             postType={position.postType}
             width={300}
           />
-          <span data-on-media className="absolute top-2 left-2 text-[10px] font-semibold bg-black/70 text-white/90 px-1.5 py-0.5 rounded backdrop-blur-sm">
-            {position.balance} / {TOTAL_FRACTIONS}
-          </span>
+          {ask !== undefined && (
+            <span className={cn('absolute left-2 top-2 flex', position.isCreator ? 'max-w-[62%]' : 'right-2')}>
+              <AskTag amount={ask.toLocaleString()} currency="DHB" />
+            </span>
+          )}
           {position.isCreator && (
             <span data-keep-white className="absolute top-2 right-2 text-[10px] font-semibold bg-white text-black px-1.5 py-0.5 rounded">
               {t('fractions.yours')}
@@ -107,7 +114,7 @@ function PositionCard({
         <div className={cn('p-3 pb-1.5', !selecting && 'pr-10')}>
           <h3 className="text-sm font-medium text-white truncate">{name}</h3>
           <FractionPostNumber title={position.title} tokenId={position.tokenId} />
-          <p className="text-xs text-zinc-400">{t('fractions.pctOfPost', { pct: position.percentage.toFixed(1) })}</p>
+          <p className="text-xs tabular-nums text-zinc-400">{position.balance.toLocaleString()} / {TOTAL_FRACTIONS.toLocaleString()}</p>
         </div>
       </button>
       <div className="relative mt-auto grid grid-cols-2 gap-1.5 px-2 pb-2">
@@ -191,13 +198,16 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
   const { t } = useTranslation();
   const [chip, setFilter] = useState<OwnedFilter>('all');
   const [deleting, setDeleting] = useState<PortfolioPosition | null>(null);
-  // The chip goes away with the last deleted post.
-  const filter = chip === 'deleted' && !deletedPosts.length ? 'all' : chip;
+  const { hidden, setHidden, saving } = useHiddenCards(wallet);
+  const asks = useMemo(() => fractionAsks(listings), [listings]);
+  const visible = positions.filter((p) => !hidden.has(cardKey(p)));
+  const onSale = visible.filter((p) => asks.has(cardKey(p))).length;
+  // A chip goes away with the last deleted post, or the last one for sale.
+  const filter = (chip === 'deleted' && !deletedPosts.length) || ((chip === 'sale' || chip === 'unsold') && !onSale) ? 'all' : chip;
   /** Null = not selecting. */
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [selling, setSelling] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const { hidden, setHidden, saving } = useHiddenCards(wallet);
   const { data: earners } = useQuery({
     queryKey: ['earning-posts', wallet?.toLowerCase()],
     queryFn: getEarningPosts,
@@ -205,7 +215,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
     staleTime: 5 * 60_000,
   });
   const earning = useMemo(() => (earners ? new Set(earners.map((e) => String(e.tokenId))) : null), [earners]);
-  const shown = useMemo(() => filterOwned(positions, filter, hidden, earning), [positions, filter, hidden, earning]);
+  const shown = useMemo(() => filterOwned(positions, filter, hidden, earning, asks), [positions, filter, hidden, earning, asks]);
   const hiddenCount = useMemo(() => positions.filter((p) => hidden.has(cardKey(p))).length, [positions, hidden]);
   const chosen = picked ? shown.filter((p) => picked.has(cardKey(p))) : [];
   const inHidden = filter === 'hidden';
@@ -228,6 +238,10 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
         className="flex-wrap overflow-visible"
         tabs={[
           { id: 'all', label: t('fractions.all') },
+          ...(onSale ? [
+            { id: 'sale' as const, label: t('fractions.forSaleTab', { defaultValue: 'For sale' }), count: onSale },
+            { id: 'unsold' as const, label: t('fractions.notForSale', { defaultValue: 'Not for sale' }), count: visible.length - onSale || undefined },
+          ] : []),
           { id: 'photos', label: t('fractions.ownPhotos', { defaultValue: 'Photos' }) },
           { id: 'videos', label: t('fractions.ownVideos', { defaultValue: 'Videos' }) },
           { id: 'music', label: t('fractions.ownMusic', { defaultValue: 'Music' }) },
@@ -262,6 +276,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
               <PositionCard
                 key={key}
                 position={position}
+                ask={asks.get(key)}
                 onSell={() => onSell(position)}
                 onSend={() => onSend(position)}
                 onOpen={() => onOpen(position)}

@@ -11,6 +11,8 @@
 
 /** The worker fetches a page of its own: not beside the code the app starts with. */
 const AFTER_LOAD_MS = 2000;
+/** Well after everything this visit needs itself. */
+const KEEP_HOME_AFTER_MS = 6000;
 
 export function registerServiceWorker(): void {
   if (typeof window === 'undefined') return;
@@ -24,6 +26,7 @@ export function registerServiceWorker(): void {
         // Registration failure is non-fatal — the app works exactly as before,
         // just without offline/instant-repeat caching.
       });
+      window.setTimeout(() => void import('./keep-home-start').then(m => m.keepHomeStart()).catch(() => {}), KEEP_HOME_AFTER_MS);
     }, AFTER_LOAD_MS);
   };
   // The app's code comes after the first posts, and by then the page has often

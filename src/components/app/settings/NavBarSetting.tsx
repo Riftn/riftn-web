@@ -4,13 +4,15 @@
  * default (lib/nav-bar-style).
  */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Camera from '@/components/ui/cut-icons/camera';
 import Plus from '@/components/ui/cut-icons/add';
 import { Switch } from '@/components/ui/switch';
-import { ArrowLeftRight, House, Palette } from 'lucide-react';
+import { ArrowLeftRight, Grip, House, Palette } from 'lucide-react';
 
-import { SettingsRow } from '@/components/app/settings/SettingsRow';
+import { NavIconsSheet } from '@/components/app/settings/NavIconsSheet';
+import { SettingsButton, SettingsRow } from '@/components/app/settings/SettingsRow';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
 import {
   isNavBarColour, isNavCentre, setNavBarColour, setNavCentre, useNavBarColour, useNavCentre, setNavShrink, useNavShrink, setNavFives, useNavFives,
@@ -94,6 +96,24 @@ export function NavCentreSetting() {
             { value: 'camera', label: t('settings.navCentreCamera', 'Camera') },
           ]}
         />
+      }
+    />
+  );
+}
+
+export function NavIconsSetting() {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <SettingsRow
+      icon={<Grip />}
+      anchor="bottom-bar-icons"
+      title={t('settings.navIcons', 'Bottom bar icons')}
+      action={
+        <>
+          <SettingsButton aria-haspopup="dialog" onClick={() => setOpen(true)}>{t('settings.navIconsArrange', 'Arrange')}</SettingsButton>
+          <NavIconsSheet open={open} onOpenChange={setOpen} />
+        </>
       }
     />
   );
