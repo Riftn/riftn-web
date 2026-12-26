@@ -7,6 +7,7 @@ import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle 
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
+import { wait } from './beat';
 import { looks, pace, type Way } from './pace';
 import { fading } from './fading';
 import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
@@ -148,6 +149,11 @@ describe('the light show', () => {
   it('is on for the same 47 seconds for everybody, every three minutes', () => {
     const { show, light, at } = run(); at(180 * 7 + 20); expect(show.on).toBe(true); expect(show.into).toBeCloseTo(20, 3); expect(light.flash.value.r).toBeGreaterThan(0.02);
     at(180 * 7 + 48); at(180 * 7 + 60); expect(show.on).toBe(false); expect(show.into).toBeNull(); expect(show.beams.visible).toBe(false); expect(light.flash.value.r).toBe(0);
+  });
+  it('is counted down to at the door, by the same clock', () => {
+    const light = { flash: { value: new Color() } } as unknown as Lights, show = lightshow(light, 0);
+    for (const hosting of [false, true]) for (let at = 0; at < 1800; at += 7) { show.step(at * 1000, 0.1, hosting); const left = wait(at * 1000, hosting); if (!left) continue; show.step((at + left) * 1000 + 1, 0.1, hosting); if (!hosting) expect(show.into).toBeLessThan(0.01); expect(wait((at + left) * 1000, hosting)).toBe(0); }
+    expect(wait(100_000, false)).toBe(80); expect(wait(100_000, true)).toBe(800); expect(wait(20_000, false)).toBe(0);
   });
   it('leaves whoever is speaking alone but for the quarters, and then without a tune', () => {
     const { show, at } = run(); at(180 * 7 + 20, true); expect(show.on).toBe(false);
