@@ -11534,6 +11534,8 @@
     "replayAllowanceUsed": "Je hebt vandaag je uploadlimiet gebruikt, dus deze stream krijgt geen replay. De limiet wordt om middernacht UTC opnieuw ingesteld.",
     "replayFreeTier": "Gratis accounts behouden de eerste {{size}} van een stream als replay — badges inleggen verhoogt de limiet.",
     "replayTiered": "Tot {{size}} van deze stream wordt als replay bewaard ({{tier}} dagelijkse limiet).",
+    "replayTwoHours": "De eerste 2 uur van deze livestream blijven als herhaling bewaard.",
+    "replayTwoHoursMore": "Minstens de eerste 2 uur van deze livestream blijven als herhaling bewaard, en tot {{size}} als hij langer duurt.",
     "streamTitle": "Stream Titel *",
     "titlePlaceholder": "Waar gaat je stream over?",
     "description": "Beschrijving",

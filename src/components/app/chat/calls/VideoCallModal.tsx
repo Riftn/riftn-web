@@ -17,6 +17,7 @@ import {
   CallDock,
   CallPill,
   usePeerIdentity,
+  useClearView,
 } from './CallChrome';
 import { CallPlaybackControl } from './CallPlaybackControl';
 import { CallCaptionsControl, CallCaptionsOverlay } from './CallCaptions';
@@ -58,6 +59,7 @@ const VideoCallModal: React.FC = () => {
 
   const { t } = useTranslation();
   const messageCallPeer = useMessageCallPeer();
+  const clear = useClearView(isCallActive && peerScreenOn);
   const fxAvailable = useCallBackgroundAvailable();
   const [fxOpen, setFxOpen] = React.useState(false);
 
@@ -97,6 +99,7 @@ const VideoCallModal: React.FC = () => {
       peer={peer}
       video
       direct
+      clear={clear}
       onMessage={isCallActive ? openMessages : undefined}
       messageLabel={t('messages.message')}
       live={isCallActive}

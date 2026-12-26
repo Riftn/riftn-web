@@ -17,6 +17,7 @@ import {
   CallPill,
   CallWave,
   usePeerIdentity,
+  useClearView,
 } from './CallChrome';
 import { CallPlaybackControl } from './CallPlaybackControl';
 import { PeerScreenStage, ScreenShareBar, ScreenShareControl } from './CallScreenShare';
@@ -46,6 +47,7 @@ const VoiceCallModal: React.FC = () => {
 
   const { t } = useTranslation();
   const messageCallPeer = useMessageCallPeer();
+  const clear = useClearView(isCallActive && peerScreenOn);
   const [audioNeedsInteraction, setAudioNeedsInteraction] = useState(false);
 
   const peer = usePeerIdentity(isIncoming ? currentCall?.caller_address || peerAddress : peerAddress);
@@ -85,6 +87,7 @@ const VoiceCallModal: React.FC = () => {
     <CallStage
       peer={peer}
       direct
+      clear={clear}
       onMinimize={isIncoming ? undefined : minimizeCall}
       minimizeLabel={t('calls.minimize')}
       onMessage={isCallActive ? openMessages : undefined}

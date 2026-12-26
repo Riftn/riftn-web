@@ -76,6 +76,26 @@ export function peerInitial(name: string): string {
  * person's picture, blurred and tinted by the theme, or their camera once a
  * video call is live (`remote`).
  */
+/**
+ * Tap a shared screen to see all of it, tap again for the controls. Any key
+ * brings them back too, and it starts over when the sharing stops.
+ */
+export function useClearView(sharing: boolean): { cleared: boolean; onTap?: () => void } {
+  const [on, setOn] = useState(false);
+  const cleared = sharing && on;
+  useEffect(() => { if (!sharing) setOn(false); }, [sharing]);
+  useEffect(() => {
+    if (!cleared) return;
+    const show = () => setOn(false);
+    window.addEventListener('keydown', show);
+    return () => window.removeEventListener('keydown', show);
+  }, [cleared]);
+  return { cleared, onTap: sharing ? () => setOn(value => !value) : undefined };
+}
+
+/** Taps on these are meant for them, not for the shared screen behind. */
+const NOT_THE_SCREEN = 'button, a, input, select, label, .call-stage__foot, .call-share-bar';
+
 export function CallStage({
   peer,
   video = false,
@@ -87,6 +107,7 @@ export function CallStage({
   onMessage,
   messageLabel,
   aside,
+  clear,
   children,
 }: {
   peer: PeerIdentity;
@@ -101,13 +122,21 @@ export function CallStage({
   messageLabel?: string;
   /** Beside the call window on computers, over its lower part on phones (a group's chat). */
   aside?: React.ReactNode;
+  /** From `useClearView`: a tap beside the controls hides or shows them. */
+  clear?: { cleared: boolean; onTap?: () => void };
   children: React.ReactNode;
 }) {
   return (
-    <div className="call-stage" data-video={video ? 'true' : 'false'} data-live={live ? 'true' : 'false'} data-direct={direct || undefined} data-message={!!onMessage || undefined} data-aside={aside ? 'true' : undefined} role="dialog" aria-modal="true" aria-label={peer.name}>
+    <div className="call-stage" data-video={video ? 'true' : 'false'} data-live={live ? 'true' : 'false'} data-direct={direct || undefined} data-message={!!onMessage || undefined} data-aside={aside ? 'true' : undefined} data-clear={clear?.cleared || undefined} role="dialog" aria-modal="true" aria-label={peer.name}>
       <CallConnectionStatus />
       <div className="call-stage__scrim hidden md:block" />
-      <div className="call-stage__win">
+      <div
+        className="call-stage__win"
+        onClick={clear?.onTap ? (event) => {
+          const target = event.target as Element;
+          if (event.currentTarget.contains(target) && !target.closest(NOT_THE_SCREEN)) clear.onTap?.();
+        } : undefined}
+      >
         {live && remote ? (
           <div className="call-stage__remote">{remote}</div>
         ) : (

@@ -641,10 +641,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     if (data.tokenId) clearLiveSession(data.tokenId);
   }, []);
 
-  // What today's allowance still permits as a replay. Replays draw from the
-  // same daily media pool uploads do, and the backend truncates the recording
-  // to whatever is left — so the ceiling is shown HERE, before going live,
-  // rather than discovered as a mysteriously short replay afterwards.
+  // How much of the live is kept as a replay. The server keeps the first two
+  // hours of every live, and past that whatever is left of the daily media pool
+  // uploads draw from. Shown HERE, before going live, rather than discovered as
+  // a mysteriously short replay afterwards.
   const [quota, setQuota] = useState<PostQuotaStatus | null>(null);
   useEffect(() => {
     if (!isOpen) return;
@@ -1625,19 +1625,11 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   </div>
                 )}
                 {replayBudget && (
-                  replayBudget.remaining <= 0 ? (
-                    <p className="text-[11px] text-amber-400/90">
-                      {t('goLive.replayAllowanceUsed')}
-                    </p>
-                  ) : replayBudget.tier == null ? (
-                    <p className="text-[11px] text-amber-400/90">
-                      {t('goLive.replayFreeTier', { size: formatGb(replayBudget.remaining) })}
-                    </p>
-                  ) : (
-                    <p className="text-[11px] text-zinc-500">
-                      {t('goLive.replayTiered', { size: formatGb(replayBudget.remaining), tier: replayBudget.tier })}
-                    </p>
-                  )
+                  <p className="text-[11px] text-zinc-500">
+                    {replayBudget.remaining <= 0
+                      ? t('goLive.replayTwoHours')
+                      : t('goLive.replayTwoHoursMore', { size: formatGb(replayBudget.remaining) })}
+                  </p>
                 )}
               </div>
 

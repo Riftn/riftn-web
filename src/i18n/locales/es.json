@@ -11345,6 +11345,8 @@
     "replayAllowanceUsed": "Ya has agotado el límite de subida de hoy, así que esta retransmisión no guardará repetición. El límite se reinicia a medianoche UTC.",
     "replayFreeTier": "Las cuentas gratuitas guardan los primeros {{size}} de una retransmisión como repetición; hacer staking de insignias amplía el límite.",
     "replayTiered": "Se guardan como repetición hasta {{size}} de esta retransmisión (límite diario {{tier}}).",
+    "replayTwoHours": "Se guardan como repetición las primeras 2 horas de este directo.",
+    "replayTwoHoursMore": "Se guardan como repetición al menos las primeras 2 horas de este directo, y hasta {{size}} si dura más.",
     "streamTitle": "Título de la retransmisión *",
     "titlePlaceholder": "¿De qué va tu retransmisión?",
     "description": "Descripción",

@@ -21,6 +21,12 @@ function parseEndedCallNote(content: string): CallNote | null {
   return { kind: 'ended', video: match[1].toLowerCase() === 'video', duration: match[2] ?? null };
 }
 
+// Written when a call is placed, before anyone has answered.
+function parseStartedCallNote(content: string): CallNote | null {
+  const match = /^[📞📹]\uFE0F?\s*(Voice|Video) call$/iu.exec(content.trim());
+  return match ? { kind: 'started', video: match[1].toLowerCase() === 'video', duration: null } : null;
+}
+
 export function callTypeLabel(note: CallNote, t: TFunction): string {
   return note.video ? t('copy.7b79b4f67293', { defaultValue: 'Video call' }) : t('copy.8b968cce31a0', { defaultValue: 'Voice call' });
 }
@@ -45,9 +51,10 @@ export function localizeDmCallPreview(
     }
   }
 
-  const note = parseEndedCallNote(message.content);
+  const note = parseEndedCallNote(message.content) ?? parseStartedCallNote(message.content);
   if (!note) return undefined;
   const icon = note.video ? '📹' : '📞';
+  if (note.kind === 'started') return icon + ' ' + callTypeLabel(note, t);
   const label = t('calls.ended', 'Call ended');
   const preview = icon + ' ' + callTypeLabel(note, t) + ' · ' + label;
   return note.duration ? preview + ' · ' + note.duration : preview;

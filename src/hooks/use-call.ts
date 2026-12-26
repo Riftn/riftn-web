@@ -265,6 +265,8 @@ export const useCall = (): UseCallReturn => {
   const mediaRef = useRef<CallMedia | null>(null);
   const localVideoTrack = useRef<any>(null);
   const callMessageHandlerRef = useRef<((content: string) => void) | null>(null);
+  /** The chat this call was placed from. Its notes go there even if that chat is closed, or another one is open, by the end. */
+  const callNoteRef = useRef<((content: string) => void) | null>(null);
   const callTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pollingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const localVideoRef = useRef<HTMLDivElement>(null);
@@ -363,10 +365,12 @@ export const useCall = (): UseCallReturn => {
     moderationRef.current = NO_CALL_MODERATION; setGroupModeration(NO_CALL_MODERATION);
     modMutedRef.current = false; setModMuted(false);
     visualActivity.setCall(false, false);
-    // The chat note handler belongs to whichever direct chat is open, so a
-    // group call never writes into it.
+    // Only the person who placed the call writes the note, into the chat they
+    // placed it from. A group call never has one.
+    const writeNote = callNoteRef.current;
+    callNoteRef.current = null;
     if (call && startedAt != null && !call.group_id) {
-      callMessageHandlerRef.current?.(`📞 ${call.call_type === 'video' ? 'Video' : 'Voice'} call ended · ${formatCallDuration(startedAt)}`);
+      writeNote?.(`📞 ${call.call_type === 'video' ? 'Video' : 'Voice'} call ended · ${formatCallDuration(startedAt)}`);
     }
     const outcome: CallOutcome | null = startedAt != null ? 'ended' : reason ?? null;
     if (call && outcome) {
@@ -396,7 +400,7 @@ export const useCall = (): UseCallReturn => {
     }
     if (startedAtRef.current != null || call.status !== 'ringing' || joiningRef.current) { void finishCall(); return; }
     if (call.caller_address.toLowerCase() === userAddress?.toLowerCase()) {
-      callMessageHandlerRef.current?.(call.call_type === 'video' ? '📵 Video call declined' : '📵 Voice call declined');
+      callNoteRef.current?.(call.call_type === 'video' ? '📵 Video call declined' : '📵 Voice call declined');
       void finishCall('declined');
     } else void finishCall('missed');
   }, [finishCall, userAddress]);
@@ -1049,7 +1053,8 @@ export const useCall = (): UseCallReturn => {
         return apiCall('/api/push/call-ring', { method: 'POST', body: { sessionId: call.id, walletSession: session.token }, requiresAuth: true });
       })
         .catch(error => console.warn('Call ring push failed', error));
-      callMessageHandlerRef.current?.(callType === 'video' ? '📹 Video call' : '📞 Voice call');
+      callNoteRef.current = callMessageHandlerRef.current;
+      callNoteRef.current?.(callType === 'video' ? '📹 Video call' : '📞 Voice call');
       const joined = await joinAgoraChannel(call, generation);
       if (generationRef.current !== generation) return;
       if (!joined) { await endCall(); return; }
@@ -1057,7 +1062,7 @@ export const useCall = (): UseCallReturn => {
       const finishUnanswered = () => {
         if (generationRef.current !== generation || startedAtRef.current != null || currentCallRef.current?.status !== 'ringing') return;
         setCallFailureReason('user_offline'); setIsUserOffline(true);
-        callMessageHandlerRef.current?.(callType === 'video' ? '📵 Missed video call' : '📵 Missed voice call');
+        callNoteRef.current?.(callType === 'video' ? '📵 Missed video call' : '📵 Missed voice call');
         void finishCall('no_answer');
       };
       let checking = false;

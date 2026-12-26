@@ -47,6 +47,10 @@ describe('localized ended-call previews', () => {
     });
     const notice = { content: '📞 Voice call ended · 00:07' };
     expect(localizeDmCallPreview(notice, i18n.t)).toBe('📞 Llamada de voz · Llamada terminada · 00:07');
+    expect(localizeDmCallPreview({ content: '📞 Voice call' }, i18n.t)).toBe('📞 Llamada de voz');
+    expect(localizeDmCallPreview({ content: '📵 Missed voice call' }, i18n.t)).toBe('📵 Llamada de voz · ' + es.calls.missed);
+    expect(localizeDmCallPreview({ content: '📵 Video call declined' }, i18n.t)).toBe('📵 Videollamada · ' + es.calls.declined);
+    expect(localizeDmCallPreview({ content: '📞 See you soon' }, i18n.t)).toBeUndefined();
     await i18n.changeLanguage('en');
     expect(localizeDmCallPreview(notice, i18n.t)).toBe('📞 Voice call · Call ended · 00:07');
   });
@@ -117,11 +121,12 @@ it('localizes unanswered call previews without rewriting the message or translat
   expect(localizeDmCallPreview(notice, i18n.t)).toBe('📵 Voice call · Missed call');
 });
 
-it('keeps both emitted start labels and excludes ordinary text and private previews', () => {
+it('translates both emitted start labels and excludes ordinary text and private previews', () => {
   for (const content of ['📞 Voice call', '📹 Video call']) {
     expect(shouldShowCallCard({ content, msgType: 'msg' })).toBe(true);
     expect(describeCallNote(content)).toMatchObject({ kind: 'started', video: content.includes('Video') });
-    expect(localizeDmCallPreview({ content }, createInstance().t)).toBeUndefined();
+    const t = ((_key: string, options: { defaultValue: string }) => options.defaultValue) as never;
+    expect(localizeDmCallPreview({ content }, t)).toBe(content);
   }
   expect(shouldShowCallCard({ content: '📵 Missed voice call yesterday' })).toBe(false);
   const content = '📵 Video call declined';
