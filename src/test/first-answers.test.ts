@@ -109,6 +109,41 @@ it('sends a post and a profile with their page, asking for the profile once', as
   expect(asked.filter(path => path === 'account_info/ann')).toHaveLength(1);
 });
 
+describe('a live opened by the id of its stream', () => {
+  const ID = '6b3010253f6ac3994db0050a';
+  const LIVE = `live/${ID}?activities=0`;
+  const robot = { 'User-Agent': 'Twitterbot/1.0' };
+  beforeEach(() => {
+    answers[LIVE] = { _id: ID, status: 'LIVE', tokenId: 42, activities: [{ status: 'JOINED' }] };
+  });
+
+  it('comes with its page, without what happened in the room, and is no page of its own to search engines', async () => {
+    const page = await open('/app/post/' + ID);
+    expect(page.status).toBe(200);
+    expect(page.headers.get('X-Robots-Tag')).toContain('noindex');
+    const answer = read(await page.text());
+    expect(await answer(LIVE)).toEqual({ _id: ID, status: 'LIVE', tokenId: 42 });
+    expect(await answer('nft_info/42')).toEqual(answers['nft_info/42']);
+  });
+
+  it('is not sent as it was hours ago: it can be over', async () => {
+    await (await open('/app/post/' + ID)).text();
+    await Promise.all(waits);
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 3600_000 });
+    const later = await (await open('/app/post/' + ID)).text();
+    vi.useRealTimers();
+    expect(later.split('__olderAnswers({')[1] ?? '').not.toContain(ID);
+  });
+
+  it('sends link cards and search engines to its post', async () => {
+    const page = await open(`/app/post/${ID}?ref=ann`, robot);
+    expect(page.status).toBe(301);
+    expect(page.headers.get('Location')).toMatch(/\/app\/post\/42\?ref=ann$/);
+    delete answers[LIVE];
+    expect((await open('/app/post/6b3010253f6ac3994db0050b', robot)).status).toBe(404);
+  });
+});
+
 it('sends what the first links lead to, once that is known, and signed in too', async () => {
   answers['nft_info/42'] = { result: { tokenId: 42, postType: 'feed-simple', description: 'Read https://example.com/a' } };
   answers['fetch-link-preview'] = { url: 'https://example.com/a', title: 'A', image: null };

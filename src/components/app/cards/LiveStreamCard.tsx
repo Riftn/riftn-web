@@ -6,6 +6,7 @@ import { usePostMenuContext } from '@/lib/post-menu';
 import { externalPlaylist } from '@/lib/external-playlist';
 import { rewindEndedVideo } from '@/lib/browser-playback-recovery';
 import { hasStreamEnded } from '@/lib/live-status';
+import { livePhonePicture } from '@/lib/media-url';
 import { getStreamMomentTokenId } from '@/lib/moment-share';
 import { canScreenshotPost } from '@/lib/post-shot';
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
@@ -19,7 +20,7 @@ import { tokensWord } from '@/lib/token-label';
  * Wired to Riftn API for likes, gifts, ending streams, and activity logs.
  */
 
-import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { lazy, Suspense, useState, useCallback, useRef, useEffect, useMemo, useLayoutEffect } from 'react';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { useFeedFrameAspect } from '@/hooks/use-feed-frame-aspect';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
@@ -302,6 +303,40 @@ const GIFT_LADDER = [...GIFT_TIERS].reverse();
 
 /** A tip stays for as long as its coins take to fly. */
 const coinFlightDuration = (amount: number) => coinFlightPlan(amount).totalMs;
+
+/** The shade is drawn this tall, and stretched from there. */
+const SHADE_PX = 96;
+/** How far it reaches above the lines. */
+const SHADE_OVER_PX = 48;
+
+/**
+ * A soft shade exactly as tall as the lines, so chat reads over a bright or
+ * busy picture (a shared screen) and an empty room leaves the picture alone.
+ * It fades out towards the picture's right side. It is stretched to its height:
+ * as a box that grows with every line, it moved half of the screen each time.
+ */
+function ChatShade() {
+  const shade = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const lines = shade.current?.parentElement;
+    if (!lines || typeof ResizeObserver === 'undefined') return;
+    // Before the frame that shows the new line.
+    const sizes = new ResizeObserver(() => {
+      if (shade.current) shade.current.style.transform = `scaleY(${(lines.offsetHeight + SHADE_OVER_PX) / SHADE_PX})`;
+    });
+    sizes.observe(lines);
+    return () => sizes.disconnect();
+  }, []);
+  return (
+    <div
+      ref={shade}
+      aria-hidden
+      data-live-chat-shade
+      style={{ height: SHADE_PX }}
+      className="pointer-events-none absolute -inset-x-3 bottom-0 -z-10 origin-bottom bg-[linear-gradient(to_top,rgb(0_0_0/0.75),rgb(0_0_0/0.66)_55%,rgb(0_0_0/0.58)_86%,transparent)] [mask-image:linear-gradient(to_right,#000_70%,rgb(0_0_0/0.35))] [-webkit-mask-image:linear-gradient(to_right,#000_70%,rgb(0_0_0/0.35))]"
+    />
+  );
+}
 
 export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersive = false, swipeFeed, roomPreview }: LiveStreamCardProps) {
   const { t: _copy } = _useCopy();
@@ -2749,6 +2784,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const pictureRatio = streamEnded ? (replaySize?.key === replayKey ? replaySize?.ratio : stream.replayAspect) : shownRatio;
   const replayMeasured = !!replaySize && replaySize.key === replayKey;
   const coverAspect = watchRoom && replayKey && !replayMeasured ? streamPostAspect(replayKey, stream.replayAspect) : measuredReplayAspect;
+  const cover = (immersive && stream.thumbnail ? livePhonePicture(stream.thumbnail) : stream.thumbnail) || undefined;
   const fillReplayPoster = stream.thumbnail && !isFullscreen && fitReplayPoster(coverAspect, replayPlaying, replayClock?.position);
   const roomLimit = pictureRatio && pictureRatio > 1 && !cropToVertical && rotation === 'none'
     ? `clamp(7.5rem, calc(50% - ${50 / pictureRatio}vw - 6px), 45%)`
@@ -2903,7 +2939,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                  button could flip `isMuted` all day and the recording would
                  keep playing at whatever it started at. */
               muted={isMuted}
-              poster={stream.thumbnail || undefined}
+              poster={cover}
               /* Never the browser's bar: the card gets the house transport
                  below, full-bleed draws its own scrub line. */
               controls={false}
@@ -3012,7 +3048,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               playsInline
               {...{"webkit-playsinline": ""}}
               muted={isMuted}
-              poster={handoff?.poster || lastFrame || stream.thumbnail || undefined}
+              poster={handoff?.poster || lastFrame || cover}
               onPlay={(e) => {
                 if (!playbackRequestedRef.current || visualActivity.isPublishingLive() || (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget))) { e.currentTarget.pause(); return; }
                 setIsPlaying(true); setIsBuffering(true);
@@ -3451,14 +3487,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             chromeHidden && clearedChat && rotation !== 'css' && 'z-[45] right-16'
           )}
         >
-          {/* A soft shade exactly as tall as the lines, so chat reads over a
-              bright or busy picture (a shared screen) and an empty room leaves
-              the picture alone. It fades out towards the picture's right side. */}
-          <div
-            aria-hidden
-            data-live-chat-shade
-            className="pointer-events-none absolute -inset-x-3 -top-12 bottom-0 -z-10 bg-[linear-gradient(to_top,rgb(0_0_0/0.75),rgb(0_0_0/0.66)_55%,rgb(0_0_0/0.58)_86%,transparent)] [mask-image:linear-gradient(to_right,#000_70%,rgb(0_0_0/0.35))] [-webkit-mask-image:linear-gradient(to_right,#000_70%,rgb(0_0_0/0.35))]"
-          />
+          <ChatShade />
           <LiveViewerActionsProvider
             value={
               // Chat opened over a cleared screen sits beside the round chat and

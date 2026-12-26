@@ -11,7 +11,8 @@ import { startFirstPosts } from '@/boot/first-posts';
 import { useDrawnPost } from '@/components/app/feeds/FirstPostBones';
 import { mapToImagePost, mapToTextPost, mapToVideoItem, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { COMIC_FOILS } from '@/lib/comic-look';
-import { cdnImage, deviceWidth } from '@/lib/media-url';
+import { drawnLive, opensLiveRoom } from '@/lib/live-room-route';
+import { buildImageUrl, cdnImage, deviceWidth, livePhonePicture } from '@/lib/media-url';
 import { forgetFirstPosts, saveFirstPosts } from '@/lib/save-first-posts';
 
 let next = 100;
@@ -615,7 +616,7 @@ describe('the page', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const open = (answer: any, last?: unknown, sent: Promise<unknown> = Promise.resolve(null)) => {
       page();
-      document.querySelector('.bskel-feed')!.outerHTML = '<div class="bskel-post-loader"></div>';
+      document.querySelector('.bskel-feed')!.outerHTML = '<div class="bskel"><div class="bskel-post-loader"></div></div>';
       delete document.documentElement.dataset.bootHome;
       document.documentElement.dataset.bootPost = '';
       const w = window as any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -690,12 +691,54 @@ describe('the page', () => {
     });
 
     it.each([
-      ['a live', { postType: 'live' }],
+      ['a live without a picture', { postType: 'live' }],
       ['a mature post', { contentRating: 'mature' }],
       ['a post still uploading', { status: 'pending' }],
     ])('leaves %s to the app', async (_, extra) => {
       await open({ result: row(extra) });
       expect(drawn()).toEqual([]);
+    });
+
+    describe('to a live', () => {
+      const stream = { status: 'LIVE', isActive: true, startedAt: new Date(Date.now() - 3_725_000).toISOString(), frameSize: { w: 720, h: 1280 } };
+      const live = (extra: FeedRow = {}) => row({ postType: 'live', imageUrl: 'live/thumbnails/a-1.jpg', stream, ...extra });
+      const room = () => document.querySelector('.bskel > .blive');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      afterEach(() => { delete (window as any).__firstLive__; });
+
+      it.each([['phone', true], ['computer', false]])('on a %s', async (_, small) => {
+        phone(small);
+        const post = live();
+        await open({ result: post });
+        expect(drawn()).toEqual([]);
+        expect(!!room()).toBe(small);
+        expect(!!drawnLive()).toBe(small);
+        expect(opensLiveRoom('/app/post/some-live-1', null)).toBe(small);
+        if (!small) return;
+        expect(room()!.className).toContain('blive-fills');
+        expect(room()!.querySelector('img')!.src).toBe(livePhonePicture(buildImageUrl(post.tokenId, post.imageUrl)!));
+        expect(room()!.textContent).toMatch(new RegExp(`^${post.minterDisplayName}LIVE1:02:\\d\\d$`));
+      });
+
+      it('that is over, without the mark', async () => {
+        await open({ result: live({ stream: { ...stream, status: 'ENDED', isActive: false, endedAt: new Date().toISOString() } }) });
+        expect(room()!.querySelector('.blive-line')).toBeNull();
+      });
+
+      it.each([
+        ['is for some people only', { streamInfo: { isPayPerView: true } }],
+        ['has no picture yet', { imageUrl: undefined }],
+        ['is mature', { contentRating: 'mature' }],
+      ])('leaves one to the app that %s', async (_, extra) => {
+        await open({ result: live(extra) });
+        expect(room()).toBeNull();
+      });
+
+      it('never from an older copy: it can be over', async () => {
+        const post = live();
+        await open(new Promise(() => {}), { result: post });
+        expect(room()).toBeNull();
+      });
     });
 
     it('opens an article with its cover and the title on it', async () => {

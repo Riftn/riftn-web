@@ -383,6 +383,9 @@ export function deviceWidth(cssPx: number): number {
   return WIDTH_LADDER.find((w) => w >= needed) ?? WIDTH_LADDER[WIDTH_LADDER.length - 1];
 }
 
+/** A live's picture where it has a phone's whole screen, the same file its card in the feed shows. */
+export const livePhonePicture = (url: string): string => cdnImage(url, { width: deviceWidth(360) });
+
 /**
  * Tailwind's `md` breakpoint, for call sites whose element has a responsive
  * width (`w-[120px] md:w-[180px]`) and so cannot state one CSS size.

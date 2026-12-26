@@ -7,7 +7,7 @@
  * does not line up (another post, another sign-in state, older than 20 s, a
  * failed request) falls through to the normal request.
  */
-import type { DeHubNFT } from '@/lib/api/dehub';
+import type { DeHubNFT, LiveStream } from '@/lib/api/dehub';
 import { getAuthToken } from '@/lib/api/dehub/core';
 import { noteImageSizes } from '@/lib/image-size-hints';
 import { noteCoAuthors } from '@/lib/co-author-store';
@@ -31,11 +31,11 @@ export function initialPostSlug(slug?: string) {
   return { tokenId: Number(hint.id), articleSlug: hint.slug };
 }
 
-export async function takePrefetchedPost(tokenId: string): Promise<DeHubNFT | null> {
-  const w = window as Window & { __postPrefetch?: PostPrefetch };
-  const pre = w.__postPrefetch;
-  if (!pre || pre.id !== tokenId) return null;
-  w.__postPrefetch = undefined;
+async function take(name: '__postPrefetch' | '__livePrefetch', id: string): Promise<object | null> {
+  const w = window as Window & { __postPrefetch?: PostPrefetch; __livePrefetch?: PostPrefetch };
+  const pre = w[name];
+  if (!pre || pre.id !== id) return null;
+  w[name] = undefined;
   if (Date.now() - pre.at > MAX_AGE_MS) return null;
   // Signed in or out since the request went: its viewer fields are wrong.
   if (pre.signedIn !== !!getAuthToken()) return null;
@@ -46,9 +46,20 @@ export async function takePrefetchedPost(tokenId: string): Promise<DeHubNFT | nu
     new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), waitLeft); }),
   ]);
   clearTimeout(timer);
-  if (!data || typeof data !== 'object') return null;
+  return data && typeof data === 'object' ? data : null;
+}
+
+export async function takePrefetchedPost(tokenId: string): Promise<DeHubNFT | null> {
+  const data = await take('__postPrefetch', tokenId);
+  if (!data) return null;
   noteImageSizes(data);
   noteCoAuthors(data);
   const nft = ('result' in (data as object) ? (data as { result: unknown }).result : data) as DeHubNFT | null;
   return nft && typeof nft === 'object' && String((nft as DeHubNFT).tokenId) === tokenId ? nft : null;
+}
+
+/** The same for a live opened by its stream id: what the stream itself says. Its post is then `takePrefetchedPost`'s. */
+export async function takePrefetchedLive(streamId: string): Promise<LiveStream | null> {
+  const live = await take('__livePrefetch', streamId.toLowerCase()) as (LiveStream & { _id?: string }) | null;
+  return live?._id ? live : null;
 }

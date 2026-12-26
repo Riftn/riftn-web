@@ -12,7 +12,7 @@
  * Built into index.html by src/build/first-posts-plugin.ts. Nothing here may
  * stop the page from starting: any surprise leaves the grey boxes as they are.
  */
-import { LINK_SIGN, WIDE_FROM, firstPostCard, firstPostCards, FEED_IMAGE_SIZES, type FeedRow, type FirstLinks, type FirstPostCard } from './first-post-card';
+import { LINK_SIGN, WIDE_FROM, firstLive, firstPostCard, firstPostCards, FEED_IMAGE_SIZES, type FeedRow, type FirstLinks, type FirstLive, type FirstPostCard } from './first-post-card';
 import { homePostVisible } from '@/lib/home-post-visibility';
 import { compactPreview, getLinkPreviewFavicon, type LinkCard } from '@/lib/link-card';
 import { cdnImageSource } from '@/lib/media-url';
@@ -28,6 +28,8 @@ const FEED_PATH = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=a
 const FRESH_WAIT_MS = 600;
 /** How long a new post's photo may keep the posts from the phone's own memory on top. */
 const START_LIMIT_MS = 2000;
+/** The clock of a live runs this long: by then the app has its own. */
+const LIVE_CLOCK_MS = 30_000;
 /** Phones show at most this many cards on the first screen. */
 const CARDS = 2;
 
@@ -85,6 +87,8 @@ interface BootWindow extends Window {
   /** The drawn cards, which the app keeps up until the real ones are ready (FirstPostBones). */
   __firstPosts__?: Element[];
   __drawPosts?: PostsDrawer;
+  /** The live of a link, which the app keeps up until its room is ready (src/lib/live-room-route.ts). */
+  __firstLive__?: Element;
 }
 
 function text(className: string, value: string, tag = 'div'): HTMLElement {
@@ -434,16 +438,65 @@ function drawn(w: BootWindow, cards: Element[], queue: CodeQueue): void {
 
 const postAnswers = (w: BootWindow) => [w.__postSent, w.__postPrefetch?.p].filter(Boolean) as Promise<unknown>[];
 
-function postCard(w: BootWindow, viewer: string | null, answer: unknown): FirstPostCard | null {
+/** The post in an answer, if this person sees it. */
+function postOf(viewer: string | null, answer: unknown): FeedRow | null {
   const row = ((answer as { result?: FeedRow } | null)?.result || answer) as FeedRow | null;
   const hidden = readFirstPosts(viewer)?.hidden || [];
-  return row && row.postType !== 'live' && row.status !== 'pending' && homePostVisible(row, false)
-    && !hidden.includes(String(row.minter).toLowerCase()) ? firstPostCard(row, true, w.__firstLinks) : null;
+  return row && row.status !== 'pending' && homePostVisible(row, false) && !hidden.includes(String(row.minter).toLowerCase()) ? row : null;
+}
+
+function postCard(w: BootWindow, viewer: string | null, answer: unknown): FirstPostCard | null {
+  const row = postOf(viewer, answer);
+  return row && row.postType !== 'live' ? firstPostCard(row, true, w.__firstLinks) : null;
+}
+
+const two = (n: number) => String(n).padStart(2, '0');
+
+/** The top of a live's room, over its picture. */
+function liveRoom(live: FirstLive): HTMLElement {
+  const room = text('blive' + (live.fills ? ' blive-fills' : ''), '');
+  const head = text('blive-head', '');
+  const face = text('blive-face', '');
+  if (live.avatar) face.append(picture(live.avatar, false));
+  head.append(face, text('', live.name, 'b'));
+  room.append(picture(live.picture, true), head);
+  if (live.startedAt) {
+    const tag = text('blive-tag', 'LIVE', 'span');
+    const clock = text('', '', 'span');
+    const tick = () => {
+      const s = Math.max(0, Math.floor((Date.now() - live.startedAt!) / 1000));
+      const m = Math.floor(s / 60) % 60;
+      clock.textContent = (s < 3600 ? m : Math.floor(s / 3600) + ':' + two(m)) + ':' + two(s % 60);
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    setTimeout(() => clearInterval(timer), LIVE_CLOCK_MS);
+    const line = text('blive-line', '');
+    // The app has this word in the visitor's language.
+    if (!/^en\b/i.test(new URLSearchParams(location.search).get('hl') || localStorage.getItem('user-preferred-language') || navigator.language)) tag.textContent = '';
+    line.append(tag, clock);
+    room.append(line);
+  }
+  return room;
+}
+
+/** A live has a phone's or tablet's whole screen, in every look. */
+function startLive(w: BootWindow, viewer: string | null, answer: unknown, queue = NO_QUEUE): boolean {
+  const row = postOf(viewer, answer);
+  const live = !w.__firstLive__ && row && matchMedia('(max-width: 1023px)').matches && firstLive(row);
+  if (!live) return !!w.__firstLive__;
+  const room = w.__firstLive__ = liveRoom(live);
+  document.querySelector('#root > .bskel')?.append(room);
+  queue.hold();
+  whenShown(room.querySelector('img'), queue.release);
+  w.dispatchEvent(new Event('riftn:first-posts'));
+  return true;
 }
 
 /** Where no post is drawn early (computers): its photo is on its way before the app. */
 function warmPost(w: BootWindow, viewer: string | null): void {
   void Promise.race(postAnswers(w)).then(answer => {
+    if (startLive(w, viewer, answer)) return;
     const card = postCard(w, viewer, answer);
     if (card?.article) picture(card.article.cover, true);
     else if (card?.media) picture(card.media.src, true, card.media.srcset);
@@ -461,6 +514,8 @@ function startPost(w: BootWindow, viewer: string | null): void {
   let older: Element | undefined;
   let gone = false;
   const draw = (answer: unknown, late = false) => {
+    // An older copy can't say that a live is still on.
+    if (!late && startLive(w, viewer, answer, queue)) return void stylesNext();
     const card = postCard(w, viewer, answer);
     const place = older || slot;
     // By then the app's own loading page can be up: it takes the card in (useDrawnPost).
@@ -547,7 +602,7 @@ function drawFirst(w: BootWindow): void {
   });
   if (otherKind || !(phone || computer)) {
     if ('bootProfile' in look) warmProfile(w, viewer, askPosts);
-    if ('bootPost' in look && !('bootLive' in look)) warmPost(w, viewer);
+    if ('bootPost' in look) warmPost(w, viewer);
     return;
   }
   if ('bootProfile' in look) {
@@ -562,7 +617,7 @@ function drawFirst(w: BootWindow): void {
       });
     });
   }
-  if ('bootPost' in look) return 'bootLive' in look ? undefined : startPost(w, viewer);
+  if ('bootPost' in look) return startPost(w, viewer);
   const early = document.getElementById(HOME_START_ID);
   const root = document.getElementById('root') ?? early;
   const slots = Array.from(root?.querySelectorAll('.bskel-feed > .bskel-feed-card:not(.bskel-im)') ?? []).slice(0, CARDS);

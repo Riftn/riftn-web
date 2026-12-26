@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useStreamChatJoins } from '@/hooks/use-stream-chat-joins';
+import { useStreamChatJoins, useStreamChatMoments } from '@/hooks/use-stream-chat-joins';
 
 const mock = vi.hoisted(() => ({ fetch: vi.fn(), watch: vi.fn(), watchGifts: vi.fn(), watchRoom: vi.fn(), leave: vi.fn() }));
 vi.mock('@/lib/api/dehub/livestream', () => ({ getStreamActivities: mock.fetch }));
@@ -8,6 +8,19 @@ vi.mock('@/lib/api/dehub/stream-presence', () => ({ watchStreamJoins: mock.watch
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('stream chat arrivals', () => {
+  it('says when the recorded ones are in, also when they can not be read', async () => {
+    const answers: ((value: unknown) => void)[] = [];
+    mock.fetch.mockImplementation(() => new Promise(done => { answers.push(done); }));
+    const { result, rerender } = renderHook(({ id }) => useStreamChatMoments(id), { initialProps: { id: 'stream-a' } });
+    expect(result.current.loaded).toBe(false);
+    mock.fetch.mockRejectedValue(new Error('no answer'));
+    await act(async () => { answers.forEach(done => done({ result: [] })); });
+    expect(result.current.loaded).toBe(true);
+    rerender({ id: 'stream-b' });
+    expect(result.current).toEqual({ joins: [], loaded: false });
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+  });
+
   it('keeps a display name through confirmation and never unmasks an anonymous tip', async () => {
     mock.fetch.mockResolvedValue({ result: [] });
     const { result } = renderHook(() => useStreamChatJoins('stream-a'));

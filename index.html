@@ -192,17 +192,26 @@
             postId = resolved[1];
             window.__initialPostSlug = { slug: resolved[0], id: postId, at: Date.now() };
           }
-          if (!postId) return;
+          // A live's own address has the id of its stream: that answer says which post it is.
+          var liveId = !postId && (location.pathname.match(/^\/(?:app\/)?(?:post|video)\/((?=\d*[a-f])[a-f\d]{24})\/?$/i) || [])[1];
+          if (!postId && !liveId) return;
           // Phones draw the post before its code arrives, so the code waits for
           // that script (src/build/first-posts-plugin.ts).
-          if (code && window.matchMedia('(max-width: 639px)').matches) window.__postCode = function () { want(code.r); };
-          else if (code) want(code.r);
+          var linkCode = code && (liveId ? code.r.concat(code.l) : code.r);
+          if (code && window.matchMedia('(max-width: 639px)').matches) window.__postCode = function () { want(linkCode); };
+          else if (code) want(linkCode);
           if (!window.fetch) return;
           var ls = window.localStorage, h = { Accept: 'application/json' };
           var tok = ls.getItem('dehub_token');
           // What everybody gets to see of it is enough to draw a member's first
           // card from, also when their sign-in has to be renewed first.
-          if (window.__firstAnswer) window.__postSent = window.__firstAnswer('nft_info/' + postId, true);
+          var livePath = liveId && 'live/' + liveId.toLowerCase() + '?activities=0';
+          var sentLive = livePath && window.__firstAnswer && window.__firstAnswer(livePath, true);
+          var numberOf = function (live) { return live && live.tokenId ? String(live.tokenId) : null; };
+          if (sentLive) window.__postSent = sentLive.then(function (live) {
+            return numberOf(live) && window.__firstAnswer('nft_info/' + numberOf(live), true);
+          });
+          else if (postId && window.__firstAnswer) window.__postSent = window.__firstAnswer('nft_info/' + postId, true);
           if (tok) {
             var exp = parseInt(ls.getItem('dehub_token_expires_at') || '', 10);
             if (!(exp > Date.now() + 5000)) return;
@@ -219,11 +228,19 @@
             };
             return sent ? sent.then(function (j) { return j || ask(); }) : ask();
           };
-          window.__postPrefetch = {
-            id: postId,
-            at: Date.now(),
-            signedIn: !!tok,
-            p: first('nft_info/' + postId)
+          var post = window.__postPrefetch = { id: postId, at: Date.now(), signedIn: !!tok };
+          if (liveId) {
+            var live = window.__livePrefetch = { id: liveId.toLowerCase(), at: post.at, signedIn: !!tok };
+            live.p = first(livePath).then(function (j) {
+              j = j && (j.result || j);
+              // Before anyone who waits for the live asks for its post.
+              if (numberOf(j)) post.id = numberOf(j);
+              return j;
+            }).catch(function () { return null; });
+          }
+          post.p = (postId ? first('nft_info/' + postId) : Promise.resolve(sentLive).then(function (sent) {
+              return numberOf(sent) || live.p.then(numberOf);
+            }).then(function (id) { return id && first('nft_info/' + id); }))
               .then(function (j) {
                 try {
                   var n = j && (j.result || j);
@@ -233,8 +250,7 @@
                 } catch (e) {}
                 return j;
               })
-              .catch(function () { return null; })
-          };
+              .catch(function () { return null; });
         } catch (e) {}
       })();
     </script>
@@ -971,6 +987,19 @@
       @media (max-width: 1023px) {
         html[data-boot-live] #root > .bskel::after { content: ''; position: fixed; inset: 0; z-index: 100; background: #000; }
       }
+      /* A live has the whole screen on a phone: its picture, whose it is and LIVE, where ImmersiveLiveChrome has them. */
+      .blive { position: fixed; inset: 0; z-index: 101; overflow: hidden; background: #000; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0/.8), 0 0 8px rgb(0 0 0/.4); }
+      .blive > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+      .blive-fills > img { object-fit: cover; }
+      .blive::before, .blive::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 176px; background: linear-gradient(rgb(0 0 0/.75), rgb(0 0 0/.55) 55%, transparent); }
+      .blive::after { inset: auto 0 0; height: 50%; background: linear-gradient(to top, rgb(0 0 0/.6), rgb(0 0 0/.2), transparent); }
+      .blive-head { position: absolute; z-index: 1; top: max(16px, env(safe-area-inset-top)); left: 13px; right: 56px; height: 48px; display: flex; align-items: center; gap: 11px; }
+      .blive-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 14px; font-size: 14px; line-height: 17.5px; font-weight: 800; }
+      .blive-face { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #3f3f46; box-shadow: 0 0 0 1.5px rgb(255 255 255/.85); overflow: hidden; }
+      .blive-face img { width: 100%; height: 100%; object-fit: cover; }
+      .blive-line { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top, 0px) + 68px); left: 12px; height: 28px; display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 16.5px; font-weight: 600; color: rgb(255 255 255/.9); }
+      .blive-tag { display: flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 5px; background: rgb(0 0 0/.8); color: #fff; font-size: 9.5px; line-height: 14.25px; font-weight: 900; letter-spacing: .05em; }
+      .blive-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; }
       html[data-boot-post] .bskel-main > :not(.bskel-island, .bskel-tabs, .bskel-post-loader, .bfirst) { display: none; }
       html[data-boot-post] .bskel-post-loader { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
       .bskel-post-loader > :last-child { width: 112px; height: 12px; }
