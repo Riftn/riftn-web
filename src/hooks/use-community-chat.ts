@@ -12,6 +12,7 @@ import { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBlockedPeople } from '@/hooks/use-blocked-people';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { getAccountSummaries } from '@/lib/api/dehub';
 import { adminErrorMessage } from '@/hooks/use-community-admin';
@@ -101,11 +102,12 @@ export function useCommunityChat(
     enabled: !!communityId && !!walletAddress,
     staleTime: 5 * 60_000,
   });
+  const blocked = useBlockedPeople();
   const rawMessages = useMemo(() => {
-    if (!hiddenIds?.length) return storedMessages;
+    if (!hiddenIds?.length && !blocked.size) return storedMessages;
     const hidden = new Set(hiddenIds);
-    return storedMessages.filter(m => !hidden.has(m.id));
-  }, [storedMessages, hiddenIds]);
+    return storedMessages.filter(m => !hidden.has(m.id) && !blocked.has(m.wallet_address?.toLowerCase()));
+  }, [storedMessages, hiddenIds, blocked]);
 
   // Your lines that are still going out (or failed). Drawn at once, exactly as
   // they will look once stored, and kept outside the query cache so a history

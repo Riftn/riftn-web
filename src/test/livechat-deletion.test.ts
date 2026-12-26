@@ -4,6 +4,8 @@ import { useLiveChatMessages } from '@/hooks/use-livechat';
 
 const events = vi.hoisted(() => new Map<string, (data: unknown) => void>());
 const history = vi.hoisted(() => vi.fn());
+const nobody = vi.hoisted(() => new Set<string>());
+vi.mock('@/hooks/use-blocked-people', () => ({ useBlockedPeople: () => nobody }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: false }) }));
 vi.mock('@/lib/api/dehub', () => ({ getLiveChatMessages: history }));
 vi.mock('@/lib/api/dehub/socket', () => {

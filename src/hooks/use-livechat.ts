@@ -2,7 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { globalReactions } from '@/lib/global-chat-reactions';
 import { confirmChatDelivery, liveTextConfirmation, roomMessageMatches } from '@/lib/chat-delivery';
-import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
 import {
   getLiveChatRooms,
@@ -21,6 +21,7 @@ import {
   onLiveChatError, debugSocketEvents,
 } from '@/lib/api/dehub/socket';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBlockedPeople } from '@/hooks/use-blocked-people';
 import type { ReactionData, ReplyToData } from '@/components/app/chat/ChatMessage';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { chatRefusalText, communityMuteText, isAuthRefusal, ShownChatError, wasShownToUser } from '@/lib/chat-refusal';
@@ -1329,8 +1330,16 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   // each render redrew every line on screen while scrolling.
   const refetch = useCallback(() => fetchMessages(true), [fetchMessages]);
 
+  // A block hides each other's lines. The server leaves them out of history;
+  // this covers the ones that arrive live and the ones already on screen.
+  const blocked = useBlockedPeople();
+  const shown = useMemo(
+    () => (blocked.size ? messages.filter((m) => !blocked.has(m.sender_address?.toLowerCase())) : messages),
+    [messages, blocked],
+  );
+
   return {
-    messages, deletedMessageIds, isLoading, historyError, isSending, isConnected, isBanned, isModerator, mutedUntil, staff, isSuperModerator,
+    messages: shown, deletedMessageIds, isLoading, historyError, isSending, isConnected, isBanned, isModerator, mutedUntil, staff, isSuperModerator,
     communityMute, toggleDownvote,
     send, retrySend, discardSend, addReaction, removeReaction, editMessage, deleteMessage,
     refetch, catchUp,
