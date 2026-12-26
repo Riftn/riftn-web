@@ -17,6 +17,7 @@ import { homePostVisible } from '@/lib/home-post-visibility';
 import { compactPreview, getLinkPreviewFavicon, type LinkCard } from '@/lib/link-card';
 import { cdnImageSource } from '@/lib/media-url';
 import { outsideImage } from '@/lib/outside-image';
+import { plainAddress } from '@/lib/plain-address';
 import { squeezeBlankLines } from '@/lib/post-caption';
 import { hasFreshRows, readFirstPosts } from './first-posts-record';
 import { HOME_START_ID } from './home-start';
@@ -623,7 +624,7 @@ function drawFirst(w: BootWindow): void {
   const early = document.getElementById(HOME_START_ID);
   const root = document.getElementById('root') ?? early;
   const slots = Array.from(root?.querySelectorAll('.bskel-feed > .bskel-feed-card:not(.bskel-im)') ?? []).slice(0, CARDS);
-  if (!slots.length || !('bootHome' in look) || look.phoneWelcome === 'on' || location.search || location.hash) return;
+  if (!slots.length || !('bootHome' in look) || look.phoneWelcome === 'on' || !plainAddress() || location.hash) return;
   const store = localStorage;
   const tab = store.getItem('dehub:defaultFeedTab');
   if (tab && tab !== 'home' && tab !== '"home"') return;

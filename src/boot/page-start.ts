@@ -11,6 +11,7 @@ import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSr
 import { holdPagePosts, holdPageRow, ownAnswer, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
 import type { RowFill } from './page-row';
 import { currentSize, entryFor, lookFor, wordStyle, type BonesPicture, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
+import { plainAddress } from '@/lib/plain-address';
 
 export interface PageStart {
   /** The page's name in src/data/page-bones. */
@@ -98,7 +99,7 @@ function draw({ bones, size, shapes, opens, words: headings, picture, night }: P
     return;
   }
   // A link to one chat opens on that chat, not on the list.
-  if (bones === 'messages' && location.search) return;
+  if (bones === 'messages' && !plainAddress()) return;
   const { theme } = document.documentElement.dataset;
   const look = lookFor(size === 'desktop' ? currentSize() : size, theme);
   const entry = entryFor(shapes[look] ?? {}, bones, signedIn);
@@ -206,7 +207,7 @@ export function startPage(page: PageStart, fill?: RowFill): string[] {
     const signedIn = !!localStorage.getItem('dehub_token');
     let row: Promise<unknown> | undefined;
     // An address with a question in it (a tab, a search) opens on other answers.
-    if ((!location.search || page.night) && localStorage.getItem('dhb_kids_mode') !== '1') {
+    if ((plainAddress() || page.night) && localStorage.getItem('dhb_kids_mode') !== '1') {
       // A member's answers carry their token, so only a visitor's can be asked for ahead.
       if (!signedIn) {
         ask(page.posts ? page.data.slice(1) : page.data);

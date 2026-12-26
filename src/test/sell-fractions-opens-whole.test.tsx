@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
@@ -66,4 +66,28 @@ it('waits for the contract when nothing is known yet', async () => {
   expect(amount()).toBeNull();
   await act(async () => { read.answer(150); await Promise.resolve(); });
   await vi.waitFor(() => expect(amount()?.max).toBe('150'));
+});
+
+it('keeps the listing action outside the scrollable fields across quantity and duration changes', () => {
+  open(1000);
+  const checkFooter = () => {
+    const body = document.querySelector('[data-drawer-scroll]')!;
+    expect(body).toHaveClass('min-h-0', 'overflow-y-auto');
+    const footer = body.nextElementSibling!;
+    expect(footer).toHaveClass('shrink-0');
+    const action = footer.querySelector('button')!;
+    expect(action).toHaveClass('whitespace-normal', 'h-auto');
+    return action;
+  };
+  expect(checkFooter()).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: /all/i }));
+  expect(amount()?.value).toBe('1000');
+  fireEvent.click(screen.getByRole('tab', { name: /whole post|wholeSale.tab/i }));
+  expect(checkFooter()).toBeDisabled();
+  const days = screen.getAllByRole('tablist')[1].querySelectorAll('button');
+  fireEvent.click(days[1]);
+  expect(days[1]).toHaveAttribute('aria-selected', 'true');
+  expect(days[1]).toHaveClass('min-h-12');
+  fireEvent.change(screen.getAllByRole('spinbutton')[0], { target: { value: '2' } });
+  expect(checkFooter()).toBeEnabled();
 });
