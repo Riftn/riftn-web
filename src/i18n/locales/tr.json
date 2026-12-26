@@ -11320,6 +11320,8 @@
     "streamReady": "Yayın hazır",
     "drawerDescription": "Canlı yayınını ayarla",
     "howToStream": "Nasıl yayın yapmak istiyorsunuz?",
+    "frontCamera": "Ön kamera",
+    "backCamera": "Arka kamera",
     "sourceCamera": "Kamera",
     "sourceCameraHint": "Doğrudan bu cihazdan",
     "sourceScreen": "Ekran",

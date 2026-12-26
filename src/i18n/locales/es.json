@@ -11317,6 +11317,8 @@
     "streamReady": "Retransmisión lista",
     "drawerDescription": "Prepara tu directo",
     "howToStream": "¿Cómo quieres retransmitir?",
+    "frontCamera": "Cámara frontal",
+    "backCamera": "Cámara trasera",
     "sourceCamera": "Cámara",
     "sourceCameraHint": "Directamente desde este dispositivo",
     "sourceScreen": "Pantalla",

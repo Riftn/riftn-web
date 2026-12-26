@@ -11506,6 +11506,8 @@
     "streamReady": "Stream Gereed",
     "drawerDescription": "Stel je live in",
     "howToStream": "Hoe wil je streamen?",
+    "frontCamera": "Voorcamera",
+    "backCamera": "Achtercamera",
     "sourceCamera": "Camera",
     "sourceCameraHint": "Rechtstreeks vanaf dit apparaat",
     "sourceScreen": "Scherm",

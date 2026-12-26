@@ -1,3 +1,4 @@
+import type { CameraSide } from '@/features/post/types';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 /**
@@ -200,6 +201,8 @@ const POSTER_WIDTH = 640;
 
 interface GoLiveBroadcasterProps {
   cameraEnabled: boolean;
+  /** Which phone camera opens the live; the flip button takes over from there. */
+  cameraSide?: CameraSide;
   micEnabled: boolean;
   fillViewport?: boolean;
   streamKey: string;
@@ -522,6 +525,7 @@ export function GoLiveBroadcaster({
   playbackId,
   provider,
   cameraEnabled,
+  cameraSide = 'front',
   micEnabled,
   initialScreenStream = null,
   captureCard = false,
@@ -552,7 +556,7 @@ export function GoLiveBroadcaster({
   const [micOn, setMicOn] = useState(micEnabled);
   const [hasMic, setHasMic] = useState(micEnabled);
   const [videoOn, setVideoOn] = useState(hasVideo);
-  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>(cameraSide === 'back' ? 'environment' : 'user');
   // Seeded from the prop so the first paint already reads as a screen share
   // (no mirrored self-view frame, no "Starting camera…" on a desktop capture).
   const [captureMode, setCaptureMode] = useState<CaptureMode>(
@@ -671,7 +675,7 @@ export function GoLiveBroadcaster({
   // Mirrors for the async swap paths, which run long after their closures were
   // created and must not act on a stale toggle.
   const videoOnRef = useRef(hasVideo);
-  const facingModeRef = useRef<'user' | 'environment'>('user');
+  const facingModeRef = useRef<'user' | 'environment'>(facingMode);
   const videoLookRef = useRef<VideoEffectId>('none');
   const captureModeRef = useRef<CaptureMode>(
     initialScreenStream ? 'screen' : captureCard ? 'card' : 'camera'

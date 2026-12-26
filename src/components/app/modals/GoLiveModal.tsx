@@ -59,7 +59,8 @@ import {
 // otherwise). BASE_CHAIN_ID comes from the light dhb-token module.
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import { buildStreamInfo, privateLiveInfo } from '@/features/post/lib/stream-info';
-import type { Currency } from '@/features/post/types';
+import type { CameraSide, Currency, LiveDevices } from '@/features/post/types';
+import { CameraSideSwitch } from '@/features/post/components/CameraSideSwitch';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { useCreatorPlansLite } from '@/hooks/use-creator-plans';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
@@ -158,7 +159,7 @@ interface GoLiveModalProps {
     playbackId?: string;
     provider?: string;
     /** Picked in the composer: go on air at once with these. */
-    devices?: { camera: boolean; mic: boolean };
+    devices?: LiveDevices;
     /** Already on air before the page was refreshed: back on at once. */
     resume?: { screen: MediaStream | null; capture: boolean; startedAt: number };
   } | null;
@@ -258,6 +259,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [externalInput, setExternalInput] = useState('');
   // Always off until the creator turns them on, every time.
   const [cameraEnabled, setCameraEnabled] = useState(false);
+  const [cameraSide, setCameraSide] = useState<CameraSide>('front');
   const [micEnabled, setMicEnabled] = useState(false);
   const [source, setSource] = useState<StreamSource>(startSource);
   // Phone browsers have no screen capture at all; the tile explains and points to the app.
@@ -487,6 +489,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     const picked = initialStream.devices;
     if (picked) {
       setCameraEnabled(picked.camera);
+      setCameraSide(picked.side ?? 'front');
       setMicEnabled(picked.mic);
     }
     const resume = initialStream.resume;
@@ -741,6 +744,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     setExternalInput('');
     setSource(startSource);
     setCameraEnabled(false);
+    setCameraSide('front');
     setMicEnabled(false);
     setTitle('');
     setDescription('');
@@ -1379,6 +1383,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
           {t('goLive.sourceCamera')}
         </label>
       )}
+      {source === 'camera' && isMobile && cameraEnabled && <CameraSideSwitch value={cameraSide} onChange={setCameraSide} />}
       <label className="flex items-center gap-3">
         <input type="checkbox" checked={micEnabled} onChange={e => setMicEnabled(e.target.checked)} />
         {t('goLive.microphone')}
@@ -1806,6 +1811,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     playbackId={streamData.playbackId}
                     provider={streamData.provider}
                     cameraEnabled={cameraEnabled}
+                    cameraSide={cameraSide}
                     micEnabled={micEnabled}
                     initialScreenStream={screenStream}
                     captureCard={source === 'capture'}
