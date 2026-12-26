@@ -20,7 +20,7 @@ export function useFractionBalance(
   tokenId: string | number | undefined,
   chainId: number = 8453,
   address?: string | null,
-  /** What the list this was opened from says is held: shown until the contract has answered. */
+  /** What the list this was opened from read a moment ago: used until the contract answers, and when it can't. */
   known?: number,
 ) {
   const { walletAddress } = useAuth();
@@ -32,6 +32,7 @@ export function useFractionBalance(
     enabled: !!owner && tokenId !== undefined && tokenId !== null && tokenId !== '',
     staleTime: 60_000,
     placeholderData: known || undefined,
+    select: (balance) => balance ?? (known || null),
     // A failed read is "unknown", not zero. Retrying once covers a flaky RPC
     // without making the drawer sit on a spinner.
     retry: 1,

@@ -211,6 +211,13 @@ function fill(slot: Element, card: FirstPostCard, first: boolean, more = ''): El
     el.append(media);
   }
 
+  if (card.article) {
+    const media = document.createElement('div');
+    media.className = 'bskel-media bfirst-cover';
+    media.append(picture(card.article.cover, first), text('', card.article.title, 'b'));
+    el.append(media);
+  }
+
   const words = document.createElement('div');
   words.className = 'bfirst-words bfirst-words-' + card.kind;
   if (card.title) words.append(wordsOf('bfirst-title', card.title));
@@ -391,18 +398,33 @@ function drawn(w: BootWindow, cards: Element[], queue: CodeQueue): void {
   w.dispatchEvent(new Event('riftn:first-posts'));
 }
 
+const postAnswers = (w: BootWindow) => [w.__postSent, w.__postPrefetch?.p].filter(Boolean) as Promise<unknown>[];
+
+function postCard(w: BootWindow, viewer: string | null, answer: unknown): FirstPostCard | null {
+  const row = ((answer as { result?: FeedRow } | null)?.result || answer) as FeedRow | null;
+  const hidden = readFirstPosts(viewer)?.hidden || [];
+  return row && row.postType !== 'live' && row.status !== 'pending' && homePostVisible(row, false)
+    && !hidden.includes(String(row.minter).toLowerCase()) ? firstPostCard(row, true, w.__firstLinks) : null;
+}
+
+/** Where no post is drawn early (computers): its photo is on its way before the app. */
+function warmPost(w: BootWindow, viewer: string | null): void {
+  void Promise.race(postAnswers(w)).then(answer => {
+    const card = postCard(w, viewer, answer);
+    if (card?.article) picture(card.article.cover, true);
+    else if (card?.media) picture(card.media.src, true, card.media.srcset);
+  });
+}
+
 /** A post link: the post itself, with all of its words, where the page will show it. */
 function startPost(w: BootWindow, viewer: string | null): void {
   const slot = document.querySelector('#root .bskel-post-loader');
-  const answers = [w.__postSent, w.__postPrefetch?.p].filter(Boolean) as Promise<unknown>[];
+  const answers = postAnswers(w);
   if (!slot || !answers.length) return;
   const queue = queueCode(w);
   const stylesNext = holdStyles(w);
   const draw = (answer: unknown) => {
-    const row = ((answer as { result?: FeedRow } | null)?.result || answer) as FeedRow | null;
-    const hidden = readFirstPosts(viewer)?.hidden || [];
-    const card = row && row.postType !== 'live' && row.status !== 'pending' && homePostVisible(row, false)
-      && !hidden.includes(String(row.minter).toLowerCase()) ? firstPostCard(row, true, w.__firstLinks) : null;
+    const card = postCard(w, viewer, answer);
     if (!card || !slot.isConnected) return;
     drawn(w, [fill(slot, card, true, ' bfirst-post')], queue);
     stylesNext();
@@ -433,6 +455,7 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   });
   if (otherKind || !(phone || computer)) {
     if ('bootProfile' in look) warmProfile(w, viewer, askPosts);
+    if ('bootPost' in look && !('bootLive' in look)) warmPost(w, viewer);
     return;
   }
   if ('bootProfile' in look) {
