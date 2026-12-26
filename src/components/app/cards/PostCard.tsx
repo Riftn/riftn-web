@@ -181,6 +181,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   const [showBoostModal, setShowBoostModal] = useState(false);
 
   const [showOptionsDrawer, setShowOptionsDrawer] = useState(false);
+  const canTip = !!post.author.id && !post.author.paymentsDisabled;
   const [showTipModal, setShowTipModal] = useState(false);
   const [showPollCreator, setShowPollCreator] = useState(false);
   const [pollQuestion, setPollQuestion] = useSurfaceDraft("components/app/cards/PostCard.tsx:pollQuestion", '', draftIdentity(post));
@@ -465,7 +466,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     screenshot: canScreenshotPost(post),
     myReaction: post.myReaction,
     isReposted: post.isReposted,
-    noTip: !!post.author.paymentsDisabled,
+    noTip: !canTip,
     why: { boosted, createdAt: post.createdAt, likes: post.stats?.likes, comments: post.stats?.comments, views: post.views, categories: post.categories },
     actions: {
       comments: () => {
@@ -838,7 +839,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                 setCommentsInitialTab(undefined);
                 setShowComments(true);
               }}
-              onTip={post.author.paymentsDisabled ? undefined : () => setShowTipModal(true)}
+              onTip={canTip ? () => setShowTipModal(true) : undefined}
             >
               {summaryRepeatsOpening ? null : summary}
             </ArticleReader>
@@ -962,7 +963,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             isReposted={post.isReposted}
             isOptimistic={post.isOptimistic}
             tipCount={tipCount}
-            onTip={post.author.paymentsDisabled ? undefined : () => setShowTipModal(true)}
+            onTip={canTip ? () => setShowTipModal(true) : undefined}
             onSeeEngagements={() => {
               if (onOpenComments) {
                 onOpenComments('reposts');
