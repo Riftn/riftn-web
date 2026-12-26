@@ -1470,7 +1470,6 @@
       "rotateConfirm": "Оё калиди нави ҷараёнро бароред? Ҳар як кодере, ки калиди кӯҳнаро истифода мебарад, то он даме ки калиди навро дар он гузоред, кор намекунад.",
       "rotated": "Калиди нави ҷараён бароварда шуд",
       "rotateFailed": "Калиди навро бароварда нашуд",
-      "unavailable": "Ҷараён аз кодер дар айни замон дар суратҳисоби шумо дастрас нест.",
       "serverCopied": "Сервер нусхабардорӣ шудааст",
       "keyCopied": "Калиди ҷараён нусхабардорӣ шудааст"
     },
@@ -21231,7 +21230,6 @@
     "disconnected": "GitHub ҷудо шуд",
     "taken": "Inshakhs, hesob GitHubi dar profili Riftni baʼziy roʻy berde ast.",
     "failed": "Qayd rosh qilib boʿd GitHub. Yana urinish konid.",
-    "unavailable": "Тасдиқи GitHub ба зудӣ меояд.",
     "connect": "Пайваст кардани GitHub",
     "disconnect": "Парокандашавондан."
   },

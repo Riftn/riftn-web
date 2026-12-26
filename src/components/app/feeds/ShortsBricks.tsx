@@ -63,7 +63,7 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
       data-media-scrim
       {...postTileMenuProps(() => shortMenuTarget(short))}
       onClick={onOpen}
-      className={cn("relative bg-zinc-900 rounded-xl overflow-hidden cursor-pointer group", className ?? "aspect-[9/16]")}
+      className={cn("relative bg-[var(--skeleton-fill)] rounded-xl overflow-hidden cursor-pointer group", className ?? "aspect-[9/16]")}
     >
       {/* Autoplay when 70% visible, stops when <70% visible */}
       {covered ? <MatureTileCover preview={short.thumbnail} /> : short.videoUrl ? (
@@ -160,7 +160,7 @@ export function WideShortTile({ short, viewerOpen, onOpen, className, still, her
       data-short-shape="wide"
       {...postTileMenuProps(() => shortMenuTarget(short))}
       onClick={onOpen}
-      className={cn("relative bg-zinc-900 rounded-xl overflow-hidden cursor-pointer", className)}
+      className={cn("relative bg-[var(--skeleton-fill)] rounded-xl overflow-hidden cursor-pointer", className)}
     >
       {/* Media sits absolutely so the tile takes its size from the row, never from the poster. */}
       <div className="absolute inset-0">

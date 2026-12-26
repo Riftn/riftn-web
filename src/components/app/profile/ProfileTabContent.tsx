@@ -1,7 +1,7 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { walledRow } from '@/components/ErrorBoundary';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
-import { DeHubPageLoader } from '@/components/app/DeHubLoader';
+import { ProfileGridLoading } from '@/components/app/profile/ProfileGridLoading';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
@@ -307,6 +307,8 @@ export function ProfileTabContent({
   const feedSource = useRef<ProfileFeedSource>({ current: null });
   feedSource.current.current = feedOrigin;
 
+  const gridView = useProfileViewMode() === 'grid';
+
   // Private account gate - shown instead of all tabs
   if (isTargetPrivate && !isFollowing && !isViewingOwnProfile) {
     return (
@@ -330,9 +332,9 @@ export function ProfileTabContent({
     <div style={{ position: 'relative' }}>
       {/* Loading overlay for content tabs on first load */}
       {showLoading && ['home', 'posts', 'images', 'videos', 'songs', 'live', 'articles'].includes(activeTab) && (
-        // The same mark, in the same box, as the profile skeleton's content
-        // area, so the hand-off from skeleton to header is one loader, not two.
-        <DeHubPageLoader minHeight="38vh" />
+        // The same tiles as the profile skeleton's, so the hand-off from
+        // skeleton to header to posts is one shape all the way.
+        gridView && ['home', 'images', 'videos'].includes(activeTab) ? <ProfileGridLoading /> : <PageRowsLoading rows={5} className="py-3" />
       )}
 
       {/* HOME TAB */}

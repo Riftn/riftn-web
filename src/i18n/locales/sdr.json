@@ -1541,7 +1541,6 @@
       "rotateConfirm": "नावा स्ट्रीम की जारी करेक? पुरान की वाला सेभे एनकोडर तब तइक काम नी करी जब तइक तोंय नावा की नी चिपकाबा।",
       "rotated": "नावा स्ट्रीम की जारी होय गेलक",
       "rotateFailed": "नावा की जारी नी होलक",
-      "unavailable": "तोहर खाता में अभी एनकोडर से स्ट्रीम करेक नी मिलेला।",
       "serverCopied": "सर्वर कॉपी होय गेलक",
       "keyCopied": "स्ट्रीम की कॉपी होय गेलक"
     },
@@ -21222,7 +21221,6 @@
     "disconnected": "GitHub bağlantısı kesildi",
     "taken": "Oturduğunuz GitHub hesabı başka bir Riftn profilinde zaten var.",
     "failed": "GitHub'a bağlanmaya çalışırken hata oluştu. Lütfen tekrar deneyin.",
-    "unavailable": "GitHub doğrulaması yakında gelecek.",
     "connect": "GitHub",
     "disconnect": "Bağlantıyı kes"
   },

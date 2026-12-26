@@ -68,13 +68,15 @@ export function GithubLinkSetting({ address }: { address?: string } = {}) {
 
   const data = status.data;
   const linked = !!data?.connected && !!data.login;
+  // Switched off and nothing linked: no row, rather than a button that can't be pressed.
+  if (data && !data.available && !linked) return null;
   return (
     <div id="github-link">
       <SettingsRow
         anchor="github-link"
         icon={<GithubMark className="size-5" />}
         title="GitHub"
-        description={status.isPending ? t('common.loading') : linked ? (
+        description={linked ? (
           <a
             href={githubProfileUrl(data!.login!)}
             target="_blank"
@@ -84,11 +86,11 @@ export function GithubLinkSetting({ address }: { address?: string } = {}) {
             <span className="truncate">@{data!.login}</span>
             <BadgeCheck className="size-4 shrink-0 text-emerald-400" aria-label={t('githubLink.verifiedAria')} />
           </a>
-        ) : data && !data.available ? t('githubLink.unavailable') : null}
+        ) : null}
         action={status.isPending ? null : linked ? (
           <SettingsButton disabled={busy} onClick={() => void disconnect()}>{t('githubLink.disconnect')}</SettingsButton>
         ) : (
-          <SettingsButton disabled={busy || (data ? !data.available : status.isError)} onClick={() => void connect()}>
+          <SettingsButton disabled={busy} onClick={() => void connect()}>
             {busy ? <Loader2 className="size-3.5 animate-spin" /> : null}
             {t('githubLink.connect')}
           </SettingsButton>

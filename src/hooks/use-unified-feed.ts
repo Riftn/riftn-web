@@ -14,7 +14,7 @@ import { isSignInWall, noteSignInWall } from '@/lib/sign-in-wall';
 import { useEffect, useMemo, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
 import { getAuthToken, isTokenExpired, ensureFreshToken, DEHUB_CDN_BASE, getMediaUrl, type DeHubNFT, getBlockList, getNFTInfo } from '@/lib/api/dehub';
-import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls, extractAvatarPath } from '@/lib/media-url';
+import { cdnImage, buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, buildFeedImageUrls, extractAvatarPath } from '@/lib/media-url';
 import { formatDuration, formatViews, formatTimeAgo } from '@/lib/feed-utils';
 import { resolveLikeCount, resolveDislikeCount, resolveMyReaction, resolveReactionCounts, resolveViewCount } from '@/lib/engagement';
 import { mergeLiveCounts, type RawFeedRow } from '@/lib/live-counts';
@@ -29,6 +29,7 @@ import { growingPage } from '@/lib/growing-page';
 import { memoizeFeedRow } from '@/lib/memoize-feed-row';
 import { displayPostTitle } from '@/lib/post-caption';
 import { isAnonymousFeedResponse } from '@/lib/feed-response-auth';
+import { settleNewPhotoShapes } from '@/lib/image-size-hints';
 
 const DEHUB_API_BASE = API_ORIGIN;
 
@@ -804,6 +805,16 @@ interface UseUnifiedFeedOptions extends Omit<UnifiedFeedParams, 'page'> {
  * Core page loader shared by useUnifiedFeed and prefetchUnifiedFeed so the
  * boot-time prefetch caches exactly what the hook would fetch.
  */
+/** Width / height of a photo, read from its smallest copy. */
+function measurePhotoShape(url: string): Promise<number | undefined> {
+  return new Promise(resolve => {
+    const probe = new Image();
+    probe.onload = () => resolve(probe.naturalHeight ? probe.naturalWidth / probe.naturalHeight : undefined);
+    probe.onerror = () => resolve(undefined);
+    probe.src = cdnImage(buildFeedImageUrls([url])?.[0] ?? url, { width: 160 });
+  });
+}
+
 async function loadUnifiedFeedPage(args: {
   params: Omit<UnifiedFeedParams, 'page' | 'limit'>;
   limit: number;
@@ -983,6 +994,7 @@ export function useUnifiedFeed(options: UseUnifiedFeedOptions = {}) {
     queryFn: async ({ pageParam = 1 }) => {
       const asked = growingPage(pageParam, limit, mostPerPage);
       const page = await loadUnifiedFeedPage({ params, limit: asked.limit, pageParam: asked.page, viewer, blockedAddresses, shuffleSeedRef, sideRow });
+      if (pageParam === 1) await settleNewPhotoShapes(page.items, measurePhotoShape);
       mergeLiveCounts(queryClient, page.items);
       return { ...page, page: pageParam };
     },

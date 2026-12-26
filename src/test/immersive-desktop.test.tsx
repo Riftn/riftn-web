@@ -214,8 +214,8 @@ it('keeps the directory after pinned links and distinguishes browse topics from 
   const nav = read('components/app/navigation/ImmersiveNavigation.tsx').split('<nav ref={menu}')[1].split('</nav>')[0];
   expect(nav.indexOf('pinned).map')).toBeLessThan(nav.indexOf('showModal()'));
   const explore = read('pages/app/ExplorePage.tsx');
-  expect(explore).toContain("(phonePill || immersive) && !scrollerWall && exploreCategories.length");
-  expect(explore).toContain("(scrollerWall || (!phonePill && !immersive)) && exploreCategories.length");
+  expect(explore).toContain("(phonePill || immersive) && !scrollerWall && showCategories");
+  expect(explore).toContain("(scrollerWall || (!phonePill && !immersive)) && showCategories");
   expect(explore).toMatch(/theme === 'immersive' && phonePill\s+\? t\('common.search'\)/);
 });
 

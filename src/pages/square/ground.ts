@@ -19,7 +19,7 @@ export function settle(x: number, z: number, corners: Corner[]): [number, number
 }
 
 /** How far out a place is: 1 on the rim. */
-const out = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz);
+export const out = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz);
 /** The lawn lies a kerb higher than the stones. */
 export const lawn = (x: number, z: number) => 0.16 * Math.min(1, Math.max(0, (out(x, z) - 1.005) / 0.025));
 

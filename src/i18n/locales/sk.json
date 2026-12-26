@@ -1472,7 +1472,6 @@
       "rotateConfirm": "Vydáte nový streamovací kľúč? Každý kódovač používajúci starý prestane fungovať, kým nevložíte nový kľúč.",
       "rotated": "Nový streamovací kľúč vydaný",
       "rotateFailed": "Nepodarilo sa vydať nový kľúč",
-      "unavailable": "Streamovanie z kódovača nie je momentálne na vašom účte dostupné.",
       "serverCopied": "Server skopírovaný",
       "keyCopied": "Kľúč streamu bol skopírovaný"
     },
@@ -21339,7 +21338,6 @@
     "disconnected": "GitHub odpojený",
     "taken": "Tento účet GitHub je už na inom profile Riftn.",
     "failed": "Nepodarilo sa pripojiť GitHub. Skúste znova.",
-    "unavailable": "Overenie GitHub čoskoro príde.",
     "connect": "Pripojiť GitHub",
     "disconnect": "Rozpojenie"
   },

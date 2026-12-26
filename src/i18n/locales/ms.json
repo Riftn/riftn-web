@@ -1369,7 +1369,6 @@
       "rotateConfirm": "Keluarkan kunci strim baharu? Setiap pengekod yang menggunakan yang lama akan berhenti berfungsi sehingga anda menampal kunci baharu di sana.",
       "rotated": "Kunci strim baharu dikeluarkan",
       "rotateFailed": "Tidak dapat mengeluarkan kunci baharu",
-      "unavailable": "Strim daripada pengekod tidak tersedia pada akaun anda buat masa ini.",
       "serverCopied": "Pelayan disalin",
       "keyCopied": "Kunci strim disalin"
     },
@@ -21382,7 +21381,6 @@
     "disconnected": "GitHub tidak disambungkan",
     "taken": "Akaun GitHub itu sudah ada pada profil Riftn lain.",
     "failed": "Tidak dapat menyambungkan GitHub. Cuba lagi.",
-    "unavailable": "Pengesahan GitHub akan datang tidak lama lagi.",
     "connect": "Sambungkan GitHub",
     "disconnect": "Putuskan sambungan"
   },

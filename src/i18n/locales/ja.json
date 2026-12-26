@@ -1490,7 +1490,6 @@
       "rotateConfirm": "新しいストリームキーを発行しますか？古いキーを使用しているすべてのエンコーダーは、新しいキーを貼り付けるまで動作しなくなります。",
       "rotated": "新しいストリームキーが発行されました",
       "rotateFailed": "新しいキーを発行できませんでした",
-      "unavailable": "現在、アカウントではエンコーダーからのストリーミングは利用できません。",
       "serverCopied": "サーバーがコピーされました",
       "keyCopied": "ストリームキーがコピーされました"
     },
@@ -21263,7 +21262,6 @@
     "disconnected": "GitHubが切断されました",
     "taken": "そのGitHubアカウントはすでに別のRiftnプロファイルにあります。",
     "failed": "GitHubに接続できませんでした。もう一度お試しください。",
-    "unavailable": "GitHubの検証がまもなく開始されます。",
     "connect": "GitHubを接続",
     "disconnect": "GitHubを切断"
   },

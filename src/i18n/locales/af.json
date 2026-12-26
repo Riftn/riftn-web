@@ -1467,7 +1467,6 @@
       "rotateConfirm": "Uitreik van 'n nuwe stroom sleutel? Elke enkoder wat die ou een gebruik, sal ophou werk totdat jy die nuwe sleutel insit.",
       "rotated": "Nuwe stroom sleutel uitgereik",
       "rotateFailed": "Kon nie 'n nuwe sleutel uitreik nie",
-      "unavailable": "Stroom vanaf 'n enkoder is tans nie op jou rekening beskikbaar nie.",
       "serverCopied": "Bediener gekopieer",
       "keyCopied": "Stroom sleutel gekopieer"
     },
@@ -21327,7 +21326,6 @@
     "disconnected": "GitHub ontkoppel",
     "taken": "Die GitHub-rekening is reeds op 'n ander Riftn-profiel.",
     "failed": "Kon nie GitHub koppel nie. Probeer weer.",
-    "unavailable": "GitHub is soon.",
     "connect": "Verbind met GitHub",
     "disconnect": "Ontkoppel"
   },

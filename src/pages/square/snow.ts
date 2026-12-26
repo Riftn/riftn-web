@@ -1,4 +1,5 @@
 import * as T from 'three';
+import type { Landed } from './gait';
 import { ground } from './ground';
 import type { Lights } from './light';
 import { lying } from './season';
@@ -36,13 +37,12 @@ export function snowfall(time: { value: number }, high: { value: number }, light
   flakes.frustumCulled = false; flakes.renderOrder = 8; return flakes;
 }
 
-type Walker = { x: number; z: number; asideX: number; asideZ: number; face: number; speed: number; hidden: boolean; seat?: unknown };
 /** How long it takes the snow to fill a footprint again, in seconds. */
 const FILLS = 240;
 
 /** The prints people leave behind them in the snow, each a dent in it that darkens the ground it lies on. The oldest makes way for the next. */
 export function tracks(time: { value: number }, light: Lights, many: number) {
-  const prints = new Float32Array(many * 4).fill(-1e4), at = new T.InstancedBufferAttribute(prints, 4), shape = new T.InstancedBufferGeometry(), last = new Map<number, [x: number, z: number, foot: number]>();
+  const prints = new Float32Array(many * 4).fill(-1e4), at = new T.InstancedBufferAttribute(prints, 4), shape = new T.InstancedBufferGeometry();
   shape.setAttribute('position', new T.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], 3)); shape.setIndex([0, 2, 1, 0, 3, 2]); shape.setAttribute('print', at); shape.instanceCount = 0;
   const mesh = new T.Mesh(shape, new T.ShaderMaterial({
     uniforms: { time, places: { value: light.places }, reaches: { value: light.reaches } }, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor,
@@ -60,17 +60,12 @@ export function tracks(time: { value: number }, light: Lights, many: number) {
   mesh.frustumCulled = false; mesh.renderOrder = 6; let next = 0;
   return {
     mesh,
-    step(people: Map<number, Walker>, eye: T.Vector3) {
+    step(landed: Landed[], eye: T.Vector3) {
       let from = many, to = -1;
-      for (const [n, one] of people) {
-        if (one.speed < 0.4 || one.hidden || one.seat) continue;
-        const x = one.x + one.asideX, z = one.z + one.asideZ, was = last.get(n); if (Math.abs(x - eye.x) + Math.abs(z - eye.z) > 60) continue;
-        if (!was) { last.set(n, [x, z, 1]); continue; }
-        const long = Math.hypot(x - was[0], z - was[1]); if (long < (one.speed > 2 ? 1.05 : 0.66)) continue;
-        const foot = -was[2]; was[0] = x; was[1] = z; was[2] = foot; if (long > 3) continue;
-        prints.set([x + Math.cos(one.face) * 0.1 * foot, z - Math.sin(one.face) * 0.1 * foot, one.face - 0.12 * foot, time.value], next * 4); from = Math.min(from, next); to = Math.max(to, next); next = (next + 1) % many; shape.instanceCount = Math.max(shape.instanceCount, to + 1);
+      for (const { x, z, face, foot, last } of landed) {
+        if (last || Math.abs(x - eye.x) + Math.abs(z - eye.z) > 60) continue;
+        prints.set([x, z, face + 0.12 * foot, time.value], next * 4); from = Math.min(from, next); to = Math.max(to, next); next = (next + 1) % many; shape.instanceCount = Math.max(shape.instanceCount, to + 1);
       }
-      if (last.size > people.size * 2 + 50) for (const n of last.keys()) if (!people.has(n)) last.delete(n);
       if (to >= 0) { at.addUpdateRange(from * 4, (to - from + 1) * 4); at.needsUpdate = true; }
     },
   };

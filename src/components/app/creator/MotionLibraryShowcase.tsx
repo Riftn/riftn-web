@@ -102,7 +102,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
   const [hero, setHero] = useState(0);
   const looks = clips.filter(clip => clip.variants.length && (category === 'All' || clip.category === category)).slice(0, 30);
   const countLink = <button type="button" onClick={() => setLibrary(true)} className="min-h-11 text-[13px] font-semibold text-white/70 [@media(hover:hover)]:hover:text-white">
-    {clips.length ? t('creator.looksCount', { count: total, formatted: formatCount(total), defaultValue: '{{formatted}} clips' }) : t('common.loading')}
+    {clips.length ? t('creator.looksCount', { count: total, formatted: formatCount(total), defaultValue: '{{formatted}} clips' }) : ''}
   </button>;
   const chips = <div className="flex gap-1.5 overflow-x-auto pb-3 [scrollbar-width:none]">
     {extra}

@@ -1466,7 +1466,6 @@
       "rotateConfirm": "Guddata yaa dhangalaasaa haaraa baasuufi? Encoder hundii kan duraan itti fayyadama ture kan haaraa san encoder keessaniitti osoo hin galchin hojii irraa ni dhabama.",
       "rotated": "Guddata yaa dhangalaasaa haaraa baafame",
       "rotateFailed": "Guddata yaa dhangalaasaa baasuufi hin dandeenye",
-      "unavailable": "Dhangalaasuun encoder irraa yeroo ammaa kana maamiloota keessaniif hin danda’amu.",
       "serverCopied": "Sarvariin waraabame",
       "keyCopied": "Furtuun yaa'aa waraabame"
     },
@@ -21248,7 +21247,6 @@
     "disconnected": "GitHub addaan ba'eera",
     "taken": "Waa GitHub accounttiin isaa Riftn profilettiin walitti bu'ura.",
     "failed": "GitHub walqabsiisuu hin dandeenye. Ammas yaali.",
-    "unavailable": "Mirkaneessi GitHub dhiyootti dhufa.",
     "connect": "GitHub walqabsiisi",
     "disconnect": "Addaan kuti"
   },

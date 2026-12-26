@@ -1503,7 +1503,6 @@
       "rotateConfirm": "Emettere una nuova chiave di streaming? Ogni encoder che utilizza quella vecchia smetterà di funzionare finché non incollerai la nuova chiave.",
       "rotated": "Nuova chiave di streaming emessa",
       "rotateFailed": "Impossibile emettere una nuova chiave",
-      "unavailable": "Lo streaming da un encoder non è attualmente disponibile sul tuo account.",
       "serverCopied": "Server copiato",
       "keyCopied": "Chiave di flusso copiata"
     },
@@ -21280,7 +21279,6 @@
     "disconnected": "GitHub disconnesso",
     "taken": "Quell' account GitHub è già su un altro profilo Riftn.",
     "failed": "Impossibile collegare GitHub. Riprova.",
-    "unavailable": "La verifica di GitHub è in arrivo.",
     "connect": "Connetti GitHub",
     "disconnect": "Disconnetti"
   },

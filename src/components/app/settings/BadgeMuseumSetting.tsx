@@ -34,10 +34,10 @@ export function BadgeMuseumSetting({ previewAddress }: { /** State gallery: draw
   const queryClient = useQueryClient();
   const [previewShown, setPreviewShown] = useState(false);
   const [open, setOpen] = useState(false);
-  const { data, isFetching, isError } = useMilestones(address, { refreshOnMount: !previewAddress });
+  const { data, isError } = useMilestones(address, { refreshOnMount: !previewAddress });
   const mutationKey = ['badge-museum-visibility', address?.toLowerCase()];
   const saving = useIsMutating({ mutationKey }) > 0;
-  const busy = !previewAddress && (isFetching || saving);
+  const busy = !previewAddress && saving;
   const disabled = !previewAddress && (busy || isError || typeof data?.hidden !== 'boolean');
   const shown = previewAddress ? previewShown : data?.hidden === false;
   const { mutate } = useMutation({
@@ -91,16 +91,21 @@ export function BadgeMuseumSetting({ previewAddress }: { /** State gallery: draw
           as="button"
           icon={<Eye />}
           title={t('badgeMuseum.viewMine', 'View my Badge Museum')}
-          description={data
-            ? data.total > 0 ? t('badgeMuseum.summary', {
-                defaultValue: '{{earned}} of {{total}} badges earned',
-                earned: formatCount(data.earned),
-                total: formatCount(data.total),
-              }) : undefined
-            : t('badgeMuseum.loading', 'Loading badges…')}
           onClick={() => setOpen(true)}
           action={
             <span className="flex items-center gap-2">
+              {data && data.total > 0 && (
+                <span
+                  className="text-sm tabular-nums text-zinc-400"
+                  aria-label={t('badgeMuseum.summary', {
+                    defaultValue: '{{earned}} of {{total}} badges earned',
+                    earned: formatCount(data.earned),
+                    total: formatCount(data.total),
+                  })}
+                >
+                  {formatCount(data.earned)}/{formatCount(data.total)}
+                </span>
+              )}
               {earned.length > 0 && <span className="hidden sm:block"><MedalPodium medals={earned.slice(0, 3)} sizes={[24, 30]} /></span>}
               <ChevronRight aria-hidden className="size-4 text-zinc-400" />
             </span>

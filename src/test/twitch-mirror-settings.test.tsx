@@ -26,12 +26,12 @@ describe('Twitch mirroring controls', () => {
     fireEvent.click(toggle);
     await waitFor(() => expect(mocks.enable).toHaveBeenCalledWith(false));
   });
-  it('does not offer an active connect button before the backend is available', async () => {
+  it('leaves the row out while there is nothing to connect to', async () => {
     mocks.status.mockResolvedValue({ available: false, connected: false, enabled: false });
     show();
-    await screen.findByText('twitchMirror.unavailable');
-    expect(screen.getByRole('button', { name: 'twitchMirror.connect' })).toBeDisabled();
-    expect(mocks.connect).not.toHaveBeenCalled();
+    expect(screen.getByText('twitchMirror.title')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('twitchMirror.title')).toBeNull());
+    expect(screen.queryByRole('button', { name: 'twitchMirror.connect' })).toBeNull();
   });
   it('hides cached live status and playback after a failed refresh', async () => {
     mocks.status.mockResolvedValueOnce({ available: true, connected: true, enabled: true, live: true, postUrl: '/live' })

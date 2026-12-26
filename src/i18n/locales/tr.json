@@ -3178,7 +3178,6 @@
       "rotateConfirm": "Yeni bir yayın anahtarı mı verilecek? Eski anahtarı kullanan her kodlayıcı, yeni anahtarı yapıştırdığınızda çalışmayı durduracaktır.",
       "rotated": "Yeni yayın anahtarı verildi",
       "rotateFailed": "Yeni anahtar verilemedi",
-      "unavailable": "Hesabınızda şu anda bir kodlayıcıdan yayın yapmak kullanılamıyor.",
       "serverCopied": "Sunucu kopyalandı",
       "keyCopied": "Akış anahtarı kopyalandı"
     },
@@ -25418,7 +25417,6 @@
     "disconnected": "GitHub bağlantısı kesildi",
     "taken": "O Riftn profilinde zaten bu GitHub hesabı var.",
     "failed": "GitHub'a bağlanamadı. Lütfen tekrar deneyin.",
-    "unavailable": "GitHub doğrulaması yakında gelecek.",
     "connect": "Bağlan GitHub'a",
     "disconnect": "Bağlantıyı kes"
   },

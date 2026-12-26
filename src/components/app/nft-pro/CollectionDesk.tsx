@@ -160,7 +160,6 @@ export function CollectionDesk({
             <h2 className="flex items-center gap-1.5 text-[17px] font-extrabold">
               <span className="truncate">{name}</span>
               {verified ? <BadgeCheck className="nft-pro-ink h-4 w-4 shrink-0" /> : null}
-              {riftn ? <span className="nft-pro-tag">Riftn</span> : null}
             </h2>
             {riftn && chains.length > 1 ? (
               <div className="mt-1.5 flex gap-1.5">

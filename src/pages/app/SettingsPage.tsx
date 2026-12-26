@@ -1445,10 +1445,10 @@ function ProfileSettings() {
       <SettingsGroup title={t('settings.groupStreaming')}>
         {/* Permanent encoder credentials: set OBS, a capture app or a console
             up once and never re-key it again. */}
-        <div data-setting-anchor="stream-key">
+        <div data-setting-anchor="stream-key" className="empty:hidden">
           <StreamKeySettings />
         </div>
-        <div data-setting-anchor="twitch-mirror" id="twitch-mirror">
+        <div data-setting-anchor="twitch-mirror" id="twitch-mirror" className="empty:hidden">
           <TwitchMirrorSettings />
         </div>
         <SettingsRow

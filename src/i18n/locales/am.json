@@ -1467,7 +1467,6 @@
       "rotateConfirm": "አዲስ የዥረት ቁልፍ መስጠት? የድሮውን የሚጠቀሙ ሁሉም ኢንኮደሮች አዲሱን ቁልፍ እስኪለጥፉ ድረስ መስራት ያቆማሉ።",
       "rotated": "አዲስ የዥረት ቁልፍ ተሰጥቷል",
       "rotateFailed": "አዲስ ቁልፍ መስጠት አልተቻለም",
-      "unavailable": "ከኢንኮደር ዥረት በአሁኑ ጊዜ በእርስዎ መለያ ላይ አይገኝም።",
       "serverCopied": "አገልጋይ ተገለበጠ",
       "keyCopied": "ዥረት ቁልፍ ተገለበጠ"
     },
@@ -21272,7 +21271,6 @@
     "disconnected": "GitHub ተሰናክሏል",
     "taken": "ያ የ GitHub መለያ ቀድሞውኑ በሌላ የ Riftn መገለጫ ላይ ነው ።",
     "failed": "GitHub ን ማገናኘት አልተቻለም. እንደገና ይሞክሩ.",
-    "unavailable": "GitHub ማረጋገጫ በቅርቡ ይመጣል ።",
     "connect": "GitHub ን ያገናኙ",
     "disconnect": "አገናኝን ያቋርጡ"
   },

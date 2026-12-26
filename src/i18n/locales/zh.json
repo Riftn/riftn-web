@@ -1490,7 +1490,6 @@
       "rotateConfirm": "要生成新的推流密钥吗？所有使用旧密钥的编码器将停止工作，直到您粘贴新密钥。",
       "rotated": "已生成新推流密钥",
       "rotateFailed": "无法生成新密钥",
-      "unavailable": "您的帐户目前无法从编码器进行直播。",
       "serverCopied": "服务器已复制",
       "keyCopied": "流密钥已复制"
     },
@@ -21269,7 +21268,6 @@
     "disconnected": "GitHub 已断开连接",
     "taken": "该 GitHub 账户已在另一个 Riftn 资料上。",
     "failed": "无法连接 GitHub。请重试。",
-    "unavailable": "GitHub 验证即将推出。",
     "connect": "连接 GitHub",
     "disconnect": "断开连接"
   },

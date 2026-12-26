@@ -1466,7 +1466,6 @@
       "rotateConfirm": "Akym açaryny çykarmaly? Köne açary ulanýan islendik kodlaýjy täze açary ýapyşdyrýançaňyz işlemegi bes eder.",
       "rotated": "Täze akym açary berildi",
       "rotateFailed": "Täze açary berip bolmady",
-      "unavailable": "Kodlaýjyda ýaýlyma çykmak şu wagt siziň hasabyňyzda elýeterli däl.",
       "serverCopied": "Serwer nusgalady",
       "keyCopied": "Kopyalan akma açary"
     },
@@ -21227,7 +21226,6 @@
     "disconnected": "GitHub aýryldy",
     "taken": "Bu GitHub hasaby eýýäm başga bir Riftn profilinde.",
     "failed": "GitHub-y birikdirip bolmady. Gaýtadan synanyşyň.",
-    "unavailable": "GitHub tassyklamasy ýakynda geler.",
     "connect": "GitHub-y birikdir",
     "disconnect": "Baglan"
   },

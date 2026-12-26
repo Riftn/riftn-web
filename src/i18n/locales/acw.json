@@ -1470,7 +1470,6 @@
       "rotateConfirm": "إصدار مفتاح بث جديد؟ سيتوقف كل مشفر يستخدم المفتاح القديم عن العمل حتى تقوم بلصق المفتاح الجديد.",
       "rotated": "تم إصدار مفتاح بث جديد",
       "rotateFailed": "تعذر إصدار مفتاح جديد",
-      "unavailable": "البث من مشفر غير متاح في حسابك حاليًا.",
       "serverCopied": "تم نسخ السيرفر",
       "keyCopied": "تم نسخ مفتاح البث"
     },
@@ -21246,7 +21245,6 @@
     "disconnected": "GitHub منقطّع",
     "taken": "الحساب ده على حساب GitHub تاني على Riftn",
     "failed": "ما بيسوّد GitHub. حاول تاني.",
-    "unavailable": "GitHub verification (التحقق من GitHub) بتجي قريب.",
     "connect": "اتصل بـ GitHub",
     "disconnect": "انقطّع"
   },

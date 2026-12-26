@@ -1469,7 +1469,6 @@
       "rotateConfirm": "Yeni yayım açarı verilsin? Köhnə açardan istifadə edən hər bir kodlayıcı yeni açarı yapışdırana qədər işləməyi dayandıracaq.",
       "rotated": "Yeni yayım açarı verildi",
       "rotateFailed": "Yeni açar verilə bilmədi",
-      "unavailable": "Hesabınızda hazırda kodlayıcıdan yayımlamaq mümkün deyil.",
       "serverCopied": "Server kopyalandı",
       "keyCopied": "Axın açarı kopyalandı"
     },
@@ -21243,7 +21242,6 @@
     "disconnected": "GitHub bağlantısı kəsildi",
     "taken": "GitHub hesabı artıq başqa Riftn profilindədir.",
     "failed": "GitHub-a qoşulmaq mümkün olmadı. Yenidən cəhd edin.",
-    "unavailable": "GitHub təsdiqləməsi tezliklə göndəriləcək.",
     "connect": "GitHub-ı qoşun",
     "disconnect": "Əlaqəni kəs"
   },

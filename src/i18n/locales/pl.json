@@ -1488,7 +1488,6 @@
       "rotateConfirm": "Wydać nowy klucz strumienia? Każdy enkoder używający starego przestanie działać, dopóki nie wkleisz nowego klucza.",
       "rotated": "Wydano nowy klucz strumienia",
       "rotateFailed": "Nie udało się wydać nowego klucza",
-      "unavailable": "Strumieniowanie z enkodera nie jest obecnie dostępne na Twoim koncie.",
       "serverCopied": "Skopiowano serwer",
       "keyCopied": "Skopiowano klucz strumienia"
     },
@@ -21316,7 +21315,6 @@
     "disconnected": "GitHub odłączył się",
     "taken": "Ten kont GitHub jest już przypisany do innego profilu Riftn.",
     "failed": "Nie udało się połączyć z GitHub. Spróbuj ponownie.",
-    "unavailable": "Weryfikacja GitHub będzie wkrótce dostępna.",
     "connect": "Połącz z GitHub",
     "disconnect": "Rozłącz"
   },

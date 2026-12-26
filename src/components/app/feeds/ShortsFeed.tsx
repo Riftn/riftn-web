@@ -54,6 +54,7 @@ const ShortsViewer = lazy(() =>
 import { useDeHubFeed, useDeHubLive, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { LiveShortTile } from '@/components/app/feeds/LiveShortTile';
 import { interleaveLive, isVerticalFeedLive, liveToShort } from '@/lib/live-shorts';
+import { useLiveLead } from '@/hooks/use-live-lead';
 import { useUnifiedFeed } from '@/hooks/use-unified-feed';
 import { FeedSearchResults } from '@/components/app/feeds/FeedSearchResults';
 import { getCategories, type DeHubCategory, type DeHubNFT } from '@/lib/api/dehub';
@@ -512,10 +513,11 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
   }, [liveQuery.data, publicPost]);
   const candidateIds = useMemo(() => liveCandidates.map((s) => s.streamId).filter((id): id is string => !!id), [liveCandidates]);
   const verticalOff = useVerticalOptOuts(candidateIds);
-  const liveShorts = useMemo(
+  const onAir = useMemo(
     () => liveCandidates.filter((s) => !s.streamId || !verticalOff.has(s.streamId)).slice(0, 6),
     [liveCandidates, verticalOff],
   );
+  const { live: liveShorts, holding: waitingForLive } = useLiveLead(onAir, !isApiLoading && !isRefreshing, liveQuery.isLoading);
   // Apply date filter on raw NFTs, then sort and map to ShortVideo array
   const allShorts = useMemo(() => {
     const dateFiltered = isFollowingMode ? allRawNFTs : filterByDate(allRawNFTs, selectedUploadDate.value);
@@ -686,7 +688,7 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
     </Suspense>;
   }
 
-  if ((isLoading || isAutoRetrying) && !showFilters && !searchQuery) {
+  if ((isLoading || isAutoRetrying || waitingForLive) && !showFilters && !searchQuery) {
     return (
       <div data-grid-feed className="px-2 pb-2 sm:px-3 sm:pb-3">
         <ShortsFeedSkeleton />
@@ -737,7 +739,7 @@ export function ShortsFeed({ stage, topicsHost = null, showFilters = false, isRe
             is working with stay on screen and clickable while the request runs. */}
         {searchQuery ? (
           <FeedSearchResults tab="shorts" query={searchQuery} />
-        ) : isLoading || isAutoRetrying || filterTransition.active ? (
+        ) : isLoading || isAutoRetrying || waitingForLive || filterTransition.active ? (
           <ShortsFeedSkeleton />
         ) : allShorts.length === 0 ? (
           <EmptyState />

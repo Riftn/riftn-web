@@ -180,7 +180,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
       ) : (
         <>
           {/* Streams */}
-          <div className="space-y-3">
+          <div data-scene-pane data-live-row className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <h2 className="font-bold text-white flex items-center gap-2">
                 {shownStreams.some(s => s.isLive) && <span data-live-pulse className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />}{game ? game.name : _copy("copy.bfd297afbf9e", { defaultValue: "Streams" })}</h2>
@@ -218,11 +218,13 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
           </div>
 
           {/* Stages Carousel - between Streams and TV */}
-          <StagesCarousel onOpenStages={() => openStageModal('browse')} />
+          <div data-scene-pane data-live-row>
+            <StagesCarousel onOpenStages={() => openStageModal('browse')} />
+          </div>
 
           {/* TV Carousel */}
           {tvChannels.length > 0 && (
-            <div className="space-y-3">
+            <div data-scene-pane data-live-row className="space-y-3">
               <div className="flex items-center justify-between px-1">
                 <h2 className="font-bold text-white flex items-center gap-2">
                   <Tv className="w-4 h-4" />
@@ -248,7 +250,7 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
           )}
 
           {/* Categories Carousel - at bottom */}
-          <div className="space-y-3">
+          <div data-scene-pane data-live-row className="space-y-3">
             <div className="flex items-center justify-between px-1">
               <h2 className="font-bold text-white">{_copy("copy.b8b1d894c683", { defaultValue: "Categories" })}</h2>
             </div>

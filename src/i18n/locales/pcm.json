@@ -1435,7 +1435,6 @@
       "rotateConfirm": "Wah go create new stream key? All dem encoder use old one go stop work until you copy-paste new key in.",
       "rotated": "New stream key don come",
       "rotateFailed": "Can no dey give new key for me",
-      "unavailable": "You no fit stream from encoder for your account right now.",
       "serverCopied": "Server don copy",
       "keyCopied": "Stream key don copy"
     },
@@ -21182,7 +21181,6 @@
     "disconnected": "GitHub disconnected",
     "taken": "That GitHub account don already dey another Riftn profile.",
     "failed": "Couldn't connect GitHub. Try again.",
-    "unavailable": "GitHub verification dey come soon.",
     "connect": "Connect GitHub",
     "disconnect": "Disconnect"
   },

@@ -1470,7 +1470,6 @@
       "rotateConfirm": "Ngetokake tombol siaran anyar? Saben encoder sing nggunakake sing lawas bakal mandheg digunakake nganti kowe nempelake tombol anyar.",
       "rotated": "Tombol siaran anyar wis ditokake",
       "rotateFailed": "Ora bisa ngetokake tombol anyar",
-      "unavailable": "Siaran saka encoder ora kasedhiya ing akunmu saiki.",
       "serverCopied": "Server disalin",
       "keyCopied": "Kunci stream disalin"
     },
@@ -21241,7 +21240,6 @@
     "disconnected": "GitHub nganggo",
     "taken": "Github account keneh udah dadi di profil Riftn lanang.",
     "failed": "Gak bisa koneksi ke GitHub. Coba lagi.",
-    "unavailable": "GitHub verification kanggo dadi dekat.",
     "connect": "Hubungin GitHub",
     "disconnect": "Ngapus hubungan"
   },

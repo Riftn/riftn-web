@@ -1468,7 +1468,6 @@
       "rotateConfirm": "Neuen Stream-Schlüssel usgä? Jeder Encoder wo de alte bruucht, hört uf z'funktioniere, bis du de neue Schlüssel iipäschtesch.",
       "rotated": "Neuer Stream-Schlüssel usgä",
       "rotateFailed": "Konnt de neue Schlüssel nöd usgä",
-      "unavailable": "Vom Encoder us z'strahle isch grad nöd uf dim Konto verfügbar.",
       "serverCopied": "Server kopiert",
       "keyCopied": "Stream-Key kopiert"
     },
@@ -21272,7 +21271,6 @@
     "disconnected": "GitHub verbunden",
     "taken": "GitHub getrennt",
     "failed": "Dieses GitHub-Konto ist bereits mit einem anderen Riftn-Profil verbunden.",
-    "unavailable": "GitHub-Verifizierung ist bald verfügbar. Konnte GitHub nicht verbinden. Versuche es erneut.",
     "connect": "Verifiziertes GitHub-Konto",
     "disconnect": "GitHub verbinden"
   },
