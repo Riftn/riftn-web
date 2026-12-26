@@ -11321,6 +11321,8 @@
     "streamReady": "Flux prêt",
     "drawerDescription": "Préparer votre live",
     "howToStream": "Comment voulez-vous diffuser ?",
+    "frontCamera": "Caméra avant",
+    "backCamera": "Caméra arrière",
     "sourceCamera": "Caméra",
     "sourceCameraHint": "Directement depuis cet appareil",
     "sourceScreen": "Écran",

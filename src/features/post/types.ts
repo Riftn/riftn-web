@@ -258,10 +258,14 @@ export interface LiveStreamHandoff {
   devices?: LiveDevices;
 }
 
+export type CameraSide = 'front' | 'back';
+
 /** What a phone or browser livestream goes on air with. */
 export interface LiveDevices {
   camera: boolean;
   mic: boolean;
+  /** Which phone camera opens the live. Unset means the front one. */
+  side?: CameraSide;
 }
 
 /**

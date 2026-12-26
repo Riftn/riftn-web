@@ -29,6 +29,8 @@ import Calendar from "@/components/ui/cut-icons/events";
 import Mic from "@/components/ui/cut-icons/mic";
 import Video from "@/components/ui/cut-icons/video";
 import { Switch } from '@/components/ui/switch';
+import { CameraSideSwitch } from './CameraSideSwitch';
+import { useIsMobile } from '@/hooks/use-mobile';
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
 
@@ -288,6 +290,7 @@ export function PostContentArea({
   onRemoveExtraVideo,
   onMoveExtraVideo,
 }: PostContentAreaProps) {
+  const isMobile = useIsMobile();
   // A fresh composer starts with emoji going into the post text.
   useEffect(() => { emojiTarget.current = 'body'; }, []);
   const { t: _copy } = _useCopy();
@@ -1058,6 +1061,9 @@ export function PostContentArea({
                   </label>
                 ))}
               </div>
+            )}
+            {liveMode === 'video' && isMobile && liveDevices?.camera && onLiveDevicesChange && !scheduledDate && (
+              <CameraSideSwitch className="mt-2" value={liveDevices.side ?? 'front'} onChange={(side) => onLiveDevicesChange({ ...liveDevices, side })} />
             )}
           </div>
         )}

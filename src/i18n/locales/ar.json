@@ -11353,6 +11353,8 @@
     "streamReady": "البث جاهز",
     "drawerDescription": "إعداد البث المباشر",
     "howToStream": "كيف تريد أن تبثّ؟",
+    "frontCamera": "الكاميرا الأمامية",
+    "backCamera": "الكاميرا الخلفية",
     "sourceCamera": "الكاميرا",
     "sourceCameraHint": "مباشرةً من هذا الجهاز",
     "sourceScreen": "الشاشة",

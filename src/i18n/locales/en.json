@@ -11315,6 +11315,8 @@
     "streamReady": "Stream ready",
     "drawerDescription": "Set up your live",
     "howToStream": "How do you want to stream?",
+    "frontCamera": "Front camera",
+    "backCamera": "Back camera",
     "sourceCamera": "Camera",
     "sourceCameraHint": "Straight from this device",
     "sourceScreen": "Screen",
