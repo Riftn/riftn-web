@@ -1,10 +1,7 @@
 import * as T from 'three';
-import { BEAT, PART } from './beat';
+import { BEAT, EVERY, LONG, PART, SELDOM } from './beat';
 import type { Lights } from './light';
 import { festive } from './season';
-
-/** Seconds from one show to the next: often while nobody speaks, and only at the quarters while somebody does. How long one lasts, and each of its five parts. */
-const EVERY = 180, SELDOM = 900, LONG = PART * 5 + 2;
 
 const HUE = `vec3 hue(float h) { h = fract(h + show.w * .2) * 5.; ${festive ? 'vec3 a = vec3(1., .03, .03), b = vec3(1., .42, .05), c = vec3(.02, .62, .1), d = vec3(.55, .8, 1.), e = vec3(1., .82, .6);' : 'vec3 a = vec3(.02, .4, 1.), b = vec3(.3, .08, 1.), c = vec3(1., .05, .38), d = vec3(1., .34, .03), e = vec3(.02, .8, .42);'} return h < 1. ? mix(a, b, h) : h < 2. ? mix(b, c, h - 1.) : h < 3. ? mix(c, d, h - 2.) : h < 4. ? mix(d, e, h - 3.) : mix(e, a, h - 4.); }`;
 

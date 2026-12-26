@@ -14,7 +14,9 @@ import { API_ORIGIN } from '@/lib/api/api-origin';
 import { formatCount } from '@/lib/format-count';
 import { listen } from './air';
 import { Entrance } from './Entrance';
-import { winter } from './season';
+import { filmed, remember } from './film';
+import { Gate, type Bound, type Now } from './Gate';
+import { scene } from './season';
 import { loudness, REACH } from './ground';
 import { HostPanel } from './HostPanel';
 import { randomLook, wear } from './look';
@@ -25,7 +27,6 @@ import type { Walk } from './walk';
 import { reactions, type Corner } from './wire';
 import './square.css';
 
-type Now = { people: number; halls: { name: string; title: string; here: number }[] };
 type Bridge = { postMessage: (message: string) => void };
 /** Two lines of someone's words stay over their head this long. */
 const BUBBLE_MS = 7000;
@@ -35,7 +36,9 @@ export default function SquarePage() {
   const [params] = useSearchParams();
   const bridge = (window as Window & { ReactNativeWebView?: Bridge }).ReactNativeWebView, embedded = params.has('app') && !!bridge;
   const { walletAddress, isAuthenticated, openLoginModal } = useAuth(), kids = useKidsModeLock();
-  const [inside, setInside] = useState(embedded);
+  const [inside, setInside] = useState(embedded), [passed, setPassed] = useState(embedded), [film, setFilm] = useState(filmed);
+  /** Where they said they were going at the door, until they are there. */
+  const bound = useRef<Bound>('in');
   const [near, setNear] = useState({ corner: -1, close: false, reach: false });
   const [hosting, setHosting] = useState(-1);
   const [copied, setCopied] = useState(false);
@@ -78,6 +81,8 @@ export default function SquarePage() {
     const timer = setTimeout(() => void import('./walk').then(({ loadSquare }) => loadSquare()).catch(() => undefined), 1200);
     return () => clearTimeout(timer);
   }, [inside, kids]);
+  // The words at the door go as somebody walks through it.
+  useEffect(() => { const timer = setTimeout(setPassed, inside ? 450 : 0, inside); return () => clearTimeout(timer); }, [inside]);
   // Everyone's giants, as stills, wherever you stand.
   useEffect(() => { halls.forEach((one, i) => { if (one?.still) void walk.current?.stages[i]?.holo.still(stillUrl(one.still)); }); }, [halls, walk]);
   // Close to a corner its host moves and speaks.
@@ -131,24 +136,25 @@ export default function SquarePage() {
   };
   const rest = (event: React.PointerEvent<HTMLButtonElement>) => { walk.current?.stick(0, 0); event.currentTarget.style.removeProperty('--dx'); event.currentTarget.style.removeProperty('--dy'); };
   const title = t('square.title', 'Town Hall Square'), up = inside && !kids && arrived === 2 && state === 'in';
+  // Straight to where they were going: a hall that is on, or the nearest corner that is free.
+  useEffect(() => {
+    const to = bound.current; if (!up || to === 'in') return; bound.current = 'in';
+    const corner = to === 'free' ? corners.map(({ x, z, s }, i) => ({ i, away: halls[i] || s > 1.1 ? Infinity : Math.hypot(x, z - 9) })).sort((a, b) => a.away - b.away)[0] : { i: halls.findIndex(one => one?.title === to.title && one.name === to.name), away: 0 };
+    if (!corner || corner.i < 0 || corner.away === Infinity) return;
+    walk.current?.visit(corner.i); if (to === 'free' && me.signedIn) setHosting(corner.i);
+  }, [up, corners, halls, walk, me.signedIn]);
 
-  return <div className="square" data-keep-dark="" data-snow={winter || undefined}>
+  return <div className="square" data-keep-dark="" data-scene={scene || undefined}>
     <SEOHead title={t('square.seoTitle', 'Town Hall Square: Walk In and Host in Live 3D | Riftn')}
       description={t('square.seoDescription', 'Walk into a live 3D square with up to 1,000 people. Step up to a corner, turn your camera on and host a town hall as a giant hologram.')}
       url="https://riftn.com/square" image="https://riftn.com/og/square.jpg?v=3" />
     <div className="square-world" ref={place} aria-hidden="true" />
-    <Entrance film={!embedded && !kids} up={up} />
+    <Entrance film={film && !embedded && !kids} going={inside && !kids} up={up} />
     {inside && !kids && <div className="square-door" data-up={up || undefined} aria-hidden="true"><b><i style={{ transform: `scaleX(${Math.min(1, arrived)})` }} /></b></div>}
     <video ref={ear} playsInline autoPlay hidden />
-    {!inside || kids ? <main className="square-gate">
-      <button className="square-icon square-back" aria-label={t('common.back', 'Back')} onClick={leave}><Back /></button>
-      <div>
-        <h1>{title}</h1>
-        <p>{kids ? t('square.kids', 'The square is closed in Kids Mode.') : t('square.intro', 'Walk in, stand with other people, and listen to whoever is talking. Any free corner is yours to host.')}</p>
-        {!kids && <button className="square-main" onClick={() => setInside(true)} onPointerEnter={() => void import('./walk')}>{t('square.enter', 'Walk in')}</button>}
-        {!!now.data?.halls.length && !kids && <ul>{now.data.halls.slice(0, 4).map(one => <li key={one.name + one.title}><b>{one.title}</b><span>{one.name} · {words.here(one.here)}</span></li>)}</ul>}
-      </div>
-    </main> : <>
+    {(!inside || !passed || kids) && <Gate kids={kids} now={now.data} going={inside && !kids} film={film} copied={copied} onLeave={leave} onShare={() => void share()}
+      onFilm={() => { remember(!film); setFilm(!film); }} onEnter={to => { bound.current = to; setInside(true); }} />}
+    {inside && !kids && <>
       <div ref={over} className="square-tags" aria-hidden="true" hidden={state !== 'in'} />
       <header className="square-top">
         <button className="square-icon" aria-label={t('square.leave', 'Leave the square')} onClick={leave}><Back /></button>
