@@ -10,6 +10,7 @@ import { away } from './away';
 import { desks, LEGAL } from './floor';
 import { enter } from './scene';
 import type { Screen } from './screens';
+import { levelOf } from './gauge';
 import { code as codeFor } from './code';
 import { briefing, type Evidence } from './briefing';
 import { ago, apps, beats, covering, isOpen, landed, newest, step, tint, useCode, useLiveWork, type App, type Work } from './live';
@@ -53,7 +54,7 @@ const UNSENT = 'riftn.hqUnsent';
 const unsent = () => { try { return localStorage.getItem(UNSENT) ?? ''; } catch { return ''; } };
 /** Marks a request among the work on the wall. */
 const ASKED = 'ask:';
-const emergency = spoken.flatMap((moments, who) => (['down', 'snap', 'back'] as const).flatMap(moment =>
+const emergency = spoken.flatMap((moments, who) => (['down', 'sorting', 'snap', 'back'] as const).flatMap(moment =>
   moments[moment].map((_, i) => '/sounds/hq/voices/' + desks[who].name.toLowerCase() + '/' + moment + '-' + i + '.mp3')));
 
 export default function Office({lists,errors,close,draft,request,embedded}: Props) {
@@ -146,9 +147,11 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   inspecting.current=inspect;
   tvTapped.current=()=>{if(!kids)tv.toggle();};
   useEffect(()=>{if(!arriving)game.current?.welcome();},[arriving]);
+  const used=live.data?.space?.used, full=used===undefined?'fine':levelOf(used), spaceName=t('hq.space','Server space');
+  useEffect(()=>game.current?.space(used,spaceName),[used,spaceName]);
   const team=useTeam({game,sound,plan,tv:kids||arriving?null:tv,near:section<0 && !arriving?near:-1,desk,close:partying?-1:facing,busy:busyDesks.current,
     known:facts(live.data?.items??[],[wished ?? lists[0], ...lists.slice(1)].map(list=>((list??[]) as Row[]).filter(row=>!row.is_private && row.title).slice(0,8).map(({id,title})=>({id,title})))),
-    alarm,crowd:together.people.length>0,people:together.people.length,embedded,elsewhere:together.state==='moved',lead:together.cue});
+    alarm,space:used,crowd:together.people.length>0,people:together.people.length,embedded,elsewhere:together.state==='moved',lead:together.cue});
   // Whoever you are with is the one you hear best.
   front.current=()=>desk>=0?desk:team.company.current.until>Date.now()?team.company.current.who:-1;
   const cheering=(channels:string[],what:string)=>{
@@ -217,7 +220,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   useEffect(()=>{
     if(mine<=answered.current)return;
     answered.current=mine;
-    if(alarm)void team.tell(near>=0?near:Math.floor(Math.random()*LEGAL),'snap');
+    if(alarm)void team.snap(near>=0?near:Math.floor(Math.random()*LEGAL));
   },[mine,alarm,near,team]);
   // Words that could not be sent are still here next time, until they are.
   useEffect(()=>{
@@ -264,6 +267,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     if(news.length){setNews(news.join('. '));launch.current(channels,what);}
   },[live.data,t]);
   const progress=t('hq.inProgress','In progress'), today=t('hq.today','Done in 24 hours');
+  const fullness=full==='high'?t('hq.nearlyFull','Nearly full'):full==='warn'?t('hq.fillingUp','Filling up'):t('hq.roomLeft','Plenty of room');
   const code=work.length?work.map(item=>appNames[item.app]+' · '+steps[step(item)]+' · '+label(item)):[idle];
   const overview=[...(live.data?totals.map(({app,open,done})=>appNames[app]+' · '+progress+' '+formatCount(open)+' · '+today+' '+formatCount(done)):[idle]),
     ...items.map((list,i)=>names[i]+' · '+(errors[i]?unavailable:list?.length??waiting)),
@@ -368,7 +372,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     speech.stop();
     if (alarm && question.trim()) {
       // They snap at you first. With the server up, a real answer still follows.
-      const line = team.tell(desk,'snap');
+      const line = team.snap(desk);
       if (noServer || !robot || kids) {
         setAnswer({lines:[],text:later});
         if (requestId) tellApp(later,true);
@@ -481,13 +485,15 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
       <button onClick={close}>{t('hq.leave','Exit HQ')} ×</button></div></header>
     {desk<0 && <>
       <nav aria-label={t('hq.travel','Visit a desk')}>{desks.map((d,i)=>
-        <button key={d.name} aria-pressed={section<0 && near===i} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}
+        <button key={d.name} aria-pressed={section<0 && near===i} data-full={i===4 && full!=='fine'?full:undefined} onClick={()=>visit(i)}><span aria-hidden="true">0{i+1}</span>{d.name}</button>)}
         {!failed && <button aria-pressed={section>=0} onClick={()=>game.current?.wall()}><span aria-hidden="true">0{desks.length+1}</span>{t('hq.wall','Wall')}</button>}</nav>
       {section>=0 && <nav className="hq-apps" aria-label={t('hq.wall','Wall')}>{lots.map(({name,lines},i)=>
         <button key={name} aria-pressed={section===i} onClick={()=>game.current?.wall(i)}>{name} <b>{formatCount(lines.length)}</b></button>)}</nav>}
       {alarm && section<0 && <p className="hq-ticker hq-alert" role="alert"><i aria-hidden="true"/><b>{broken}</b><span aria-hidden="true">{clock}</span>
         {outage.drill && <small>{t('hq.drill','Preview, only you see this')}</small>}</p>}
-      {latest && !alarm && section<0 && <button className="hq-ticker" key={latest.id+latest.at} data-stale={live.isError || undefined}
+      {full==='high' && !alarm && section<0 && <button className="hq-ticker hq-full" onClick={()=>inspect(4)}>
+        <i aria-hidden="true"/><b>{fullness}</b><span>{spaceName} {Math.round(used!)}%</span></button>}
+      {latest && !alarm && full!=='high' && section<0 && <button className="hq-ticker" key={latest.id+latest.at} data-stale={live.isError || undefined}
         aria-label={names[3]+' · '+progress+' '+formatCount(openTotal)} onClick={()=>inspect(4)}>
         <i aria-hidden="true"/><b>{live.isError?t('hq.reconnecting','Reconnecting'):names[3]} {openTotal>0 && formatCount(openTotal)}</b>
         <span>{appNames[latest.app]} · {steps[step(latest)]} · {label(latest)}</span>{!launched.length && <small>{age(latest)}</small>}</button>}
@@ -553,6 +559,10 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
         if(i!==desk)turn(i);
       }}>{d.name}</button>)}</nav>
       <nav>{names.map((name,i)=><button key={i} aria-pressed={feed===i} onClick={()=>{speech.stop();asked.current++;setAnswer(null);show(i);}}>{name}</button>)}</nav>
+      {desk===4 && used!==undefined && <div className="hq-space" data-full={full} role="meter" aria-label={spaceName} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used)}>
+        <p><b>{spaceName}</b><small>{fullness}</small><strong>{Math.round(used)}%</strong></p>
+        <div><i style={{width:Math.min(100,used)+'%'}}/></div>
+      </div>}
       {answer ? <div className="hq-list hq-answer" ref={answerRef} aria-live="polite">
         <small>{person.name} · {t('messages.reply')}</small>
         {!answer.lines.length && <p>{answer.text}</p>}
