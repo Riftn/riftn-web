@@ -14,6 +14,7 @@ import { iconImportsPlugin } from "./src/build/icon-imports-plugin";
 import { quietSheetsPlugin } from "./src/build/quiet-sheets-plugin";
 import { inlineStartupStyle } from "./src/lib/inline-startup-style";
 import { activateStyles, phoneStyleLoader, phoneStyles } from "./src/build/phone-styles";
+import { firstFrameLooks } from './src/build/first-frame-looks';
 import { createHash } from "node:crypto";
 import { stylesForLook, wrapColourfulRules } from "./src/build/look-styles";
 import { compactBootHead } from "./src/build/boot-html";
@@ -732,8 +733,10 @@ function indexClassAttributeSelectorsPlugin() {
  * blocking external stylesheet, ours or anyone's, and paints at once without.)
  *
  * Only for the looks the inlined rules were picked for: a new visitor, Winter
- * Drops (the default) or System, dark tone, default settings. Anything else (a saved theme, dimmed
- * lights, line separators, an OBS overlay) keeps the blocking stylesheet,
+ * Drops (the default) or System, dark tone, default settings. On a phone every other look does the same
+ * with the full sheet: src/build/first-frame-looks.ts adds what its first frame
+ * needs. On a wide screen anything else (a saved theme, dimmed lights, line
+ * separators), and an OBS overlay everywhere, keeps the blocking stylesheet,
  * written by the same inline script, so nobody ever sees a restyle.
  *
  * window.__mainCss() starts the full sheet and resolves when it has applied.
@@ -788,19 +791,21 @@ function inlineCriticalCssPlugin() {
             phoneParts[theme] = parts.map(part => part.file);
           }
           const loader = [
-            `<style data-critical>${critical}</style>`,
+            `<style data-critical>${critical}${firstFrameLooks(css)}</style>`,
             '<script>(function(){var d=document,s=d.documentElement.dataset,h=' + JSON.stringify(href) + ',p;',
-            'if((s.theme==="winter"||s.theme==="system")&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s)&&!("obsOverlay" in s)){',
+            'var made=(s.theme==="winter"||s.theme==="system")&&s.systemTone==="dark"&&s.shortsEnabled==="true"&&s.sidebarCollapsed==="false"&&s.dimLights==="false"&&!("feedSep" in s)&&!("chatOwnBubble" in s);',
+            // On a phone, index.html alone draws the first frame of every look.
+            'if(!("obsOverlay" in s)&&(made||matchMedia("(max-width:767px)").matches)){',
             activateStyles,
-            'var v=' + JSON.stringify(looks) + '[s.theme];',
-            phoneStyleLoader(phoneParts),
+            'var v=made?' + JSON.stringify(looks) + '[s.theme]:h;',
+            'if(made){' + phoneStyleLoader(phoneParts) + '}',
             // Reserve the first transfer for the inline welcome and its art.
             'if(s.feedLoading!=="on"&&!d.hidden&&!(navigator.connection&&navigator.connection.saveData)){var hint=d.createElement("link");hint.rel="preload";hint.as="style";hint.crossOrigin="";hint.fetchPriority="low";hint.href=v;hint.setAttribute("data-shell-style","");d.head.appendChild(hint);}',
-            'window.__mainCss=function(prepare){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=v;l.setAttribute("data-main-css","");l.dataset.sheetLook=s.theme;',
+            'window.__mainCss=function(prepare){if(p)return p;var l=d.createElement("link"),c=d.querySelector("style[data-critical]");l.rel="stylesheet";l.crossOrigin="";l.href=v;l.setAttribute("data-main-css","");if(made)l.dataset.sheetLook=s.theme;',
             // Vite looks for the sheet under its own name before a route loads it again.
-            'var own=d.createElement("link");own.rel="stylesheet";own.crossOrigin="";own.href=h;own.setAttribute("disabled","");',
+            'var own=made&&d.createElement("link");if(own){own.rel="stylesheet";own.crossOrigin="";own.href=h;own.setAttribute("disabled","");}',
             'if(prepare){l.media="not all";l.fetchPriority="high";}',
-            'p=new Promise(function(r){l.onload=l.onerror=r;}).then(function(){if(prepare)return activate([l],prepare);retire([l]);});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);l.insertAdjacentElement("beforebegin",own);return p;};}',
+            'p=new Promise(function(r){l.onload=l.onerror=r;}).then(function(){if(prepare)return activate([l],prepare);retire([l]);});if(c)c.insertAdjacentElement("afterend",l);else d.head.appendChild(l);if(own)l.insertAdjacentElement("beforebegin",own);return p;};}',
             `else{d.write('<link rel="stylesheet" crossorigin href="'+h+'">');}})();</script>`,
             `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`,
           ].join('');
