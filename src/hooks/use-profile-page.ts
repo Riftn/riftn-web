@@ -18,7 +18,7 @@ import MessageSquare from "@/components/ui/cut-icons/messages";
 import Play from "@/components/ui/cut-icons/play";
 import DraftsIcon from "@/components/ui/cut-icons/edit";
 import ScheduledIcon from "@/components/ui/cut-icons/clock";
-import { useMyDrafts, useMyScheduledPosts } from "@/components/app/profile/OwnerQueueTabs";
+import { useMyDrafts, useMyScheduledPosts } from "@/hooks/use-owner-queue";
 
 import { useQuery, useInfiniteQuery as useInfiniteQueryTQ, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';

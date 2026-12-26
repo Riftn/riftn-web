@@ -59,7 +59,6 @@ async function fetchUnifiedFeed(params: {
     token = await ensureFreshToken().catch(() => null);
   }
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
     'Accept': 'application/json',
   };
   if (token) {

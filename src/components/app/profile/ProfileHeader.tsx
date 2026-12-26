@@ -58,7 +58,6 @@ import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
 import { EarlySupporterChip } from '@/components/app/EarlySupporterChip';
 import { showEarlySupporterBadge } from '@/lib/early-supporter-pref';
-import { BadgeMuseumPanel } from '@/components/app/profile/BadgeMuseum';
 import { CategoryBadge } from '@/components/app/profile/ProfileNameBadges';
 import { readBadgeLayout, type NameBadgeId } from '@/lib/badge-order';
 import { useMilestones } from '@/hooks/use-milestones';
@@ -79,6 +78,7 @@ import './immersive-profile.css';
 import { formatCount } from '@/lib/format-count';
 import { usesRoundProfileAvatar } from '@/lib/theme-light';
 import { useAppTheme } from '@/contexts/ThemeContext';
+const BadgeMuseumPanel = lazy(() => import('@/components/app/profile/BadgeMuseum').then(m => ({ default: m.BadgeMuseumPanel })));
 const ProfilePetCard = lazy(() => import('@/components/app/pet/ProfilePetCard'));
 export interface ProfileHeaderProps {
   profile: ProfileData;
@@ -530,7 +530,7 @@ export function ProfileHeader({
 
       {/* Badge Museum: the rarest earned medals under the counts, only
           when the owner has switched it on in Settings (off by default). */}
-      {profile.walletAddress && <BadgeMuseumPanel address={profile.walletAddress} />}
+      {profile.walletAddress && showBadgeChips && <Suspense fallback={null}><BadgeMuseumPanel address={profile.walletAddress} /></Suspense>}
 
       {isViewingOwnProfile && profile.walletAddress && <MomentArchive key={profile.walletAddress} profileAddress={profile.walletAddress} />}
 

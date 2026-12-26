@@ -18,7 +18,8 @@ import { Button } from '@/components/ui/button';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useMyListings } from '@/hooks/use-fraction-marketplace';
 import { useCardBinder, useRefreshCards } from '@/hooks/use-card-binder';
-import { offerCardTrade, type TradingCardData } from '@/lib/cards/cards';
+import type { TradingCardData } from '@/lib/cards/card-data';
+import { offerCardTrade } from '@/lib/cards/cards';
 import { TradingCard } from './TradingCard';
 
 interface CardTradeDrawerProps {

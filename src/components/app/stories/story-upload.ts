@@ -5,6 +5,8 @@ import { useStoriesStore } from '@/store/storiesStore';
 import { translateCopy } from '@/i18n/copy';
 
 export interface MomentToShare {
+  /** Recheck the exact audience after video preparation and on every retry. */
+  verifyCloseFriends?: () => Promise<void>;
   kind: 'photo' | 'video';
   /** Photo: the flattened JPEG. Video: the clip as picked or recorded, or null for a video post (the server cuts it). */
   file: Blob | null;
@@ -34,6 +36,9 @@ export function shareMoment(moment: MomentToShare, onDone: () => void) {
     running = true;
     setPending({ key, preview: moment.preview, progress: 2, state: 'uploading' });
     try {
+      const verify = moment.verifyCloseFriends;
+      if (moment.fields.audience === 'close_friends' && !verify) throw new Error();
+      if (verify) await verify();
       let created;
       if (moment.kind === 'photo') {
         created = await createStory(moment.fields, { photo: moment.file ?? undefined }, { onProgress: p => update({ progress: Math.max(2, p) }) });
@@ -52,6 +57,7 @@ export function shareMoment(moment: MomentToShare, onDone: () => void) {
       } else {
         const file = moment.file instanceof File ? moment.file : new File([moment.file], `moment.${moment.file.type.includes('mp4') ? 'mp4' : 'webm'}`, { type: moment.file.type || 'video/webm' });
         const draft = await createDraftVideo(file, 'short', { onProgress: p => update({ progress: Math.max(2, Math.round(p * 0.92)) }) });
+        if (verify) await verify();
         created = await createStory({ ...moment.fields, draftVideoId: draft.draftId }, { overlay: moment.overlay ?? null });
         update({ state: 'processing', progress: 100 });
         const started = Date.now();

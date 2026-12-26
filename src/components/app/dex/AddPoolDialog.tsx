@@ -159,7 +159,7 @@ export function AddPoolDialog({ open, onOpenChange, onCreated }: { open: boolean
       </>}
       {error && <div role="alert" className="dex-alert dex-error">{error}</div>}
       <button type="button" className="dex-submit" disabled={!!busy || !check?.token || !!check?.exists || (!!walletAddress && !paid && !covers)} onClick={() => void submit()}>
-        {busy ? busyLabel : !walletAddress ? t('dex.connectWallet') : paid ? t('dex.pools.finish') : !covers && check?.token ? t('dex.pools.notEnough') : t('dex.pools.payAndOpen', { amount: POOL_FEE_USD })}
+        {busy ? busyLabel : !walletAddress ? t('accounts.signIn') : paid ? t('dex.pools.finish') : !covers && check?.token ? t('dex.pools.notEnough') : t('dex.pools.payAndOpen', { amount: POOL_FEE_USD })}
       </button>
       {paid && !busy && <button type="button" className="dex-link-button" onClick={() => { writePaid(null); setAddress.complete(address, ''); onOpenChange(false); }}>{t('dex.pools.discardPaid')}</button>}
     </DialogContent>

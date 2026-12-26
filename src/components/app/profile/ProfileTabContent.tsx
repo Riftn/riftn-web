@@ -59,7 +59,6 @@ import type { DeHubNFT } from '@/lib/api/dehub';
 import { useUserPins } from '@/hooks/use-pins';
 import { useProfileDislikes } from '@/hooks/use-profile-dislikes';
 import { useProfileLikes } from '@/hooks/use-profile-likes';
-import { DraftsTabPanel, ScheduledTabPanel } from '@/components/app/profile/OwnerQueueTabs';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
 import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButtons';
 import { loadAllPublicPlaylistItems } from '@/lib/playlist-play';
@@ -79,12 +78,16 @@ import type { UserCommentItem, UserCommentParent } from '@/lib/api/dehub/users';
 import { mapToTextPost, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { QuotedPostMedia } from '@/components/app/cards/QuotedPostEmbed';
 
-import { ProfileFractionsPanel } from '@/components/app/fractions/ProfileFractionsPanel';
 import { personName } from '@/lib/person-name';
 
 const EditPostModal = lazy(() => import('../modals/EditPostModal').then(m => ({ default: m.EditPostModal })));
 // NFTs held on every chain; lazy so profiles that never open the tab skip it.
 const CollectedNfts = lazy(() => import('@/components/app/wallet/CollectedNfts'));
+// Selling and trading cards brings the wallet code along, more than half of
+// what a profile used to load before it could open.
+const ProfileFractionsPanel = lazy(() => import('@/components/app/fractions/ProfileFractionsPanel').then(m => ({ default: m.ProfileFractionsPanel })));
+const DraftsTabPanel = lazy(() => import('@/components/app/profile/OwnerQueueTabs').then(m => ({ default: m.DraftsTabPanel })));
+const ScheduledTabPanel = lazy(() => import('@/components/app/profile/OwnerQueueTabs').then(m => ({ default: m.ScheduledTabPanel })));
 import live3dIcon from '@/assets/icons/live-3d-icon.webp';
 import audio3dIcon from '@/assets/icons/audio-3d-icon.webp';
 import subs3dIcon from '@/assets/icons/subs-3d-icon.webp';
@@ -487,7 +490,9 @@ export function ProfileTabContent({
 
       {/* FRACTIONS TAB */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="fractions">
-        <ProfileFractionsPanel profileAddress={profileAddress} />
+        <Suspense fallback={<PageRowsLoading rows={5} className="py-3" />}>
+          <ProfileFractionsPanel profileAddress={profileAddress} />
+        </Suspense>
       </TabPanel>
 
       {/* COLLECTED TAB: NFTs the wallet holds on every chain, Polygon included */}
@@ -521,10 +526,14 @@ export function ProfileTabContent({
 
       {/* DRAFTS + SCHEDULED: your own profile only */}
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="drafts">
-        <DraftsTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        <Suspense fallback={<PageRowsLoading rows={5} className="py-3" />}>
+          <DraftsTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        </Suspense>
       </TabPanel>
       <TabPanel activeTab={activeTab} visitedTabs={visitedTabs.current} tab="scheduled">
-        <ScheduledTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        <Suspense fallback={<PageRowsLoading rows={5} className="py-3" />}>
+          <ScheduledTabPanel profileAddress={profileAddress} isOwnProfile={!!isViewingOwnProfile} />
+        </Suspense>
       </TabPanel>
 
       {/* On-scroll loading for content-backed tabs */}

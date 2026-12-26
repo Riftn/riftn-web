@@ -2051,7 +2051,7 @@ function PrivacySettings() {
   // Only new posts start with this. A post's audience is fixed once it is out.
   const handlePostVisibilityChange = (newVisibility: 'public' | 'private') => {
     if (!user?.address) {
-      toast.error(t('settings.connectWalletFirst'));
+      toast.error(t('settings.solanaNeedsSignIn'));
       return;
     }
     updateSettings({ default_post_visibility: newVisibility });

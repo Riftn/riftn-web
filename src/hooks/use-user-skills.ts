@@ -56,7 +56,7 @@ export function useCreateSkill() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: NewSkillInput): Promise<UserSkill> => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.2c16b97ffc50", { defaultValue: "Connect your wallet to create skills." }));
+      if (!walletAddress) throw new Error(_translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }));
       const wallet = walletAddress.toLowerCase();
       const baseSlug = input.slug ? slugify(input.slug) : slugify(input.name);
       let slug = baseSlug;

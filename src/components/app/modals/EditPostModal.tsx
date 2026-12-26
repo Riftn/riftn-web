@@ -29,7 +29,6 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
-  DrawerDescription,
 } from '@/components/ui/drawer';
 import { editPost, replaceVideoFile, getPostQuota } from '@/lib/api/dehub';
 import { BASE_POST_TEXT_CHARS, postTextLimit } from '@/lib/post-text-limit';
@@ -643,8 +642,6 @@ export function EditPostModal({
                 ? _copy("copy.89fb9227db8c", { defaultValue: "{{value1}} on the Shop board", value1: shopLinks.length + pickedListingIds.length })
                 : _copy("copy.9b6b30cafe48", { defaultValue: "Add to the Shop board" })}
             </span>
-            <span className="block text-zinc-500 text-xs mt-0.5">{_copy("copy.66e6143db45a", { defaultValue: "You can add {{value1}}.", value1: shopAllowance.allowance })}
-            </span>
           </span>
           <ShoppingBag className="w-4 h-4 text-zinc-400 shrink-0" />
         </button>
@@ -808,7 +805,6 @@ export function EditPostModal({
         <DrawerHeader className="text-left">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <Pencil className="w-5 h-5" />{_copy("copy.cc54b50c5162", { defaultValue: "Edit post" })}</DrawerTitle>
-          <DrawerDescription className="text-zinc-400">{_copy("copy.39d69f92a679", { defaultValue: "Update your post details" })}</DrawerDescription>
         </DrawerHeader>
 
         {/* Sized by the drawer (flex + min-h-0), not by its own cap: the old

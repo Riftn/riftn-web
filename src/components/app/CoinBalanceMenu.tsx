@@ -211,7 +211,7 @@ export function CoinBalanceMenu({ balance, variant, onAuthRequired }: CoinBalanc
         </div>
         <div className="flex flex-col">
           <span className="text-white font-medium">{_copy("copy.f322a587e79e", { defaultValue: "Receive tokens" })}</span>
-          <span className="text-xs text-zinc-400">{formattedWalletAddress ?? _copy("copy.7b1f118169bc", { defaultValue: "Connect wallet" })}</span>
+          {formattedWalletAddress && <span className="text-xs text-zinc-400">{formattedWalletAddress}</span>}
         </div>
       </button>
       <button
@@ -532,7 +532,7 @@ export function WalletMenuContent({ balance, onClose }: WalletMenuContentProps) 
         </div>
         <div className="flex flex-col">
           <span className="text-white font-medium">{_copy("copy.f322a587e79e", { defaultValue: "Receive tokens" })}</span>
-          <span className="text-xs text-zinc-400">{formattedWalletAddress ?? _copy("copy.7b1f118169bc", { defaultValue: "Connect wallet" })}</span>
+          {formattedWalletAddress && <span className="text-xs text-zinc-400">{formattedWalletAddress}</span>}
         </div>
       </button>
       <button

@@ -34,7 +34,7 @@ import { useNavigate } from 'react-router-dom';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { formatCount } from '@/lib/feed-utils';
 import { useQuery, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Skeleton } from "@/components/ui/skeleton";
+import { CommentsLoading } from './CommentsLoading';
 import { Square, Loader2, RotateCcw, Anchor, Baby, Pin, PinOff, Handshake, SpellCheck, Palette, Gauge, ChevronLeft, EyeOff } from "lucide-react";
 import Quote from "@/components/ui/cut-icons/quote";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -3505,17 +3505,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
             {isLoadingReplies ? (
               hideEmptyInline ? null : (
                 // The shape of the thread while it arrives, not a spinner.
-                <div className="px-3 py-2 space-y-5" aria-busy="true" data-comments-skeleton>
-                  {[0.72, 0.5, 0.62].map((w, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <Skeleton className="w-8 h-8 rounded-avatar bg-white/[0.06] shrink-0" />
-                      <div className="flex-1 space-y-2 pt-1">
-                        <Skeleton className="h-3 w-24 rounded bg-white/[0.06]" />
-                        <Skeleton className="h-3 rounded bg-white/[0.06]" style={{ width: `${w * 100}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <CommentsLoading />
               )
             ) : error ? (
               <p className="text-zinc-500 text-sm py-6 text-center">{t('comments.loadFailed')}</p>

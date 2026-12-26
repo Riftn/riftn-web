@@ -6,9 +6,9 @@ export function BondingCurveProgress({ progressBps, size = 48 }: Props) {
   const off = c * (1 - pct / 100);
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size/2} cy={size/2} r={r} stroke="rgba(255,255,255,0.1)" strokeWidth={3} fill="none" />
-        <circle cx={size/2} cy={size/2} r={r} stroke="white" strokeWidth={3} fill="none"
+      <svg width={size} height={size} className="-rotate-90 text-white">
+        <circle cx={size/2} cy={size/2} r={r} stroke="currentColor" strokeOpacity={0.12} strokeWidth={3} fill="none" />
+        <circle cx={size/2} cy={size/2} r={r} stroke="currentColor" strokeWidth={3} fill="none"
           strokeDasharray={c} strokeDashoffset={off} strokeLinecap="round"
           style={{ transition: 'stroke-dashoffset 600ms ease' }} />
       </svg>

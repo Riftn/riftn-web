@@ -4,6 +4,9 @@
 }
 /* Off-screen feed slots keep their loading shape still. */
 [data-feed-mounted="false"] .home-skeleton-block { animation: none; }
+/* On phones a list of them reaches far below the screen, and each block that
+   pulses is work for every frame of a start. */
+@media (max-width: 767px) { [data-home-skeleton-card]:nth-child(n+4) .home-skeleton-block { animation: none; } }
 .home-skeleton-island { display: none; }
 @media (max-width: 1023px) {
   html[data-theme="immersive"] [data-home-skeleton-nav] { display: none; }

@@ -7,9 +7,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Star, AlertTriangle, Clock } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
-import Check from "@/components/ui/cut-icons/check";
 import Pencil from "@/components/ui/cut-icons/edit";
-import Wallet from "@/components/ui/cut-icons/wallet";
 
 import { KitButton, PageBody, PageBusy, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import X from "@/components/ui/cut-icons/close";
@@ -207,7 +205,7 @@ export default function WorkJobDetailPage() {
 
       {/* Contract: applications */}
       {job.job_type === 'contract' && (
-        <PageSection title={t('work.applicants', { count: applications.length })}>
+        <PageSection title={applications.length > 0 && t('work.applicants', { count: applications.length })}>
           {applicationComments.isError && (
             <div role="alert" className="mb-3 text-sm text-white/60">
               {t('comments.loadFailed')}
@@ -261,7 +259,7 @@ export default function WorkJobDetailPage() {
 
       {/* Submissions / proof feed */}
       {(job.job_type !== 'contract' || isAwarded || canManage) && (
-        <PageSection title={t('work.submissions', { count: submissions.length })}>
+        <PageSection title={submissions.length > 0 && t('work.submissions', { count: submissions.length })}>
           {((job.job_type !== 'contract' && !isPoster) || isAwarded) && accepting && (
             <div className="mb-4 space-y-2">
               <input value={proofUrl} onChange={(e) => setProofUrl(e.target.value)} placeholder={t('work.proofUrlPlaceholder')} className={inputCls} />
@@ -472,14 +470,14 @@ function SubmissionCard({
         {/* The address rides along under the name here: this is the wallet the
             payout transfer goes to, and the poster should be able to check it. */}
         <WorkUser address={s.worker_address} showAddress={isPoster} />
-        <span className={`shrink-0 text-xs px-2 py-0.5 rounded-md ${
+        {(!isPoster || s.approval_status !== 'pending') && <span className={`shrink-0 text-xs px-2 py-0.5 rounded-md ${
           paid ? 'bg-emerald-500/20 text-emerald-300' :
           awaiting ? 'bg-amber-400/20 text-amber-200' :
           s.approval_status === 'rejected' ? 'bg-red-500/20 text-red-300' :
           'bg-white/10 text-white/60'
         }`}>
           {paid ? t('work.statusPaid') : awaiting ? t('work.statusAwaitingPayment') : t(statusLabelKey(s.approval_status))}
-        </span>
+        </span>}
       </div>
 
       <a href={s.proof_url} target="_blank" rel="noreferrer" className="text-xs text-white/60 hover:text-white inline-flex items-center gap-1 break-all">
@@ -520,29 +518,23 @@ function SubmissionCard({
       {job.fund_tx_hash && <p className="mt-2 text-xs text-white/60">{t('work.integrity.feeNotice',{net:due,currency:tokenLabel(job.currency),gross})}</p>}
       {/* Poster: accept + pay */}
       {isPoster && s.approval_status === 'pending' && !rejecting && (
-        <div className="flex flex-wrap gap-2 mt-3">
-          <button
-            hidden={!canPay} onClick={() => onApprove(true, clipping ? verifiedViews : undefined, clipping ? viewEvidence : undefined)}
-            disabled={busy || !affordable || !validViews}
-            title={affordable ? undefined : t('work.budgetExhausted')}
-            className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-semibold inline-flex items-center gap-1 transition-colors disabled:opacity-40"
-          >
-            <Wallet className="w-3 h-3" /> {t('work.approveAndPay', { amount: amount(due, job.currency) })}
-          </button>
-          <button
+        <div className="mt-3 flex flex-wrap gap-2">
+          {canPay && (
+            <KitButton
+              onClick={() => onApprove(true, clipping ? verifiedViews : undefined, clipping ? viewEvidence : undefined)}
+              disabled={busy || !affordable || !validViews}
+            >
+              {t('work.approveAndPay', { amount: amount(due, job.currency) })}
+            </KitButton>
+          )}
+          <KitButton
+            variant="quiet"
             onClick={() => onApprove(false, clipping ? verifiedViews : undefined, clipping ? viewEvidence : undefined)}
             disabled={busy || !validViews || !affordable}
-            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white/70 text-xs font-medium inline-flex items-center gap-1 transition-colors disabled:opacity-40"
           >
-            <Check className="w-3 h-3" /> {t('work.approveOnly')}
-          </button>
-          <button
-            onClick={() => setRejecting(true)}
-            disabled={busy}
-            className="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-semibold inline-flex items-center gap-1 transition-colors disabled:opacity-40"
-          >
-            <X className="w-3 h-3" /> {t('work.reject')}
-          </button>
+            {t('work.approveOnly')}
+          </KitButton>
+          <KitButton variant="quiet" onClick={() => setRejecting(true)} disabled={busy}>{t('work.reject')}</KitButton>
         </div>
       )}
 
@@ -561,14 +553,9 @@ function SubmissionCard({
       {s.payout_state === 'broadcast' && <p className="mt-2 text-xs text-white/60">{t('work.integrity.paymentPending')}</p>}
       {isPoster && job.status==='disputed' && awaiting && s.payout_state==='unpaid' && <button onClick={()=>setRejecting(true)} className="mt-2 text-xs text-red-300">{t('work.reject')}</button>}
       {isPoster && canPay && awaiting && (
-        <button
-          onClick={() => onPay(recoveryHash || undefined)}
-          disabled={busy || !affordable}
-          title={affordable ? undefined : t('work.budgetExhausted')}
-          className="mt-3 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-semibold inline-flex items-center gap-1 transition-colors disabled:opacity-40"
-        >
-          <Wallet className="w-3 h-3" /> {submittedPayment ? t('work.integrity.checkPayment') : t('work.payAmount', { amount: amount(due, job.currency) })}
-        </button>
+        <KitButton onClick={() => onPay(recoveryHash || undefined)} disabled={busy || !affordable} className="mt-3">
+          {submittedPayment ? t('work.integrity.checkPayment') : t('work.payAmount', { amount: amount(due, job.currency) })}
+        </KitButton>
       )}
 
       {/* An inline reason beats window.prompt: it is themed, it survives a

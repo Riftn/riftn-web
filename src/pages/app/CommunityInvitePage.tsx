@@ -4,16 +4,16 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * ========================
  * What somebody sees when they open /app/communities/join/:code. The preview
  * RPC is public — it answers for signed-out visitors too — so the page can
- * show the community before asking anyone to connect a wallet.
+ * show the community before asking anyone to sign in.
  */
 
+import type { ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from "lucide-react";
 import { EntityCover } from '@/components/app/covers/EntityCover';
 import Users from "@/components/ui/cut-icons/communities";
-
-import { PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { formatCount } from '@/lib/format-count';
 import { SEOHead } from '@/components/SEOHead';
@@ -32,12 +32,28 @@ export default function CommunityInvitePage() {
   const { data: preview, isLoading, isError, isFetching, refetch } = useInvitePreview(code);
   const joinMutation = useJoinViaInvite();
 
+  const frame = (children: ReactNode) => (
+    <div className="mx-auto max-w-2xl pb-6">
+      <PageIsland back backFallback="/app/communities" icon="communities" title={t('communities.title')} />
+      <PageBody>{children}</PageBody>
+    </div>
+  );
+
   if (isLoading) {
-    return (
-      <div className="max-w-2xl mx-auto px-3 py-4 space-y-4">
-        <div className="h-32 rounded-xl theme-skeleton animate-pulse" />
-        <div className="h-16 rounded-xl theme-skeleton animate-pulse" />
-      </div>
+    return frame(
+      <PageSection as="div" flush className="overflow-hidden" aria-hidden>
+        <div className="h-24 theme-skeleton animate-pulse" />
+        <div className="p-3.5 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="relative -mt-10 h-14 w-14 rounded-lg theme-skeleton animate-pulse" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3.5 w-2/5 rounded theme-skeleton animate-pulse" />
+              <div className="h-3 w-1/4 rounded theme-skeleton animate-pulse" />
+            </div>
+          </div>
+          <div className="h-10 rounded-[10px] theme-skeleton animate-pulse" />
+        </div>
+      </PageSection>,
     );
   }
 
@@ -45,30 +61,15 @@ export default function CommunityInvitePage() {
   // is always the lookup failing (offline, timeout, server) -- never proof the
   // link is dead. Offer a retry instead of calling the invite invalid.
   if (isError && !preview) {
-    return (
-      <div className="max-w-2xl mx-auto px-3 py-4">
+    return frame(
+      <>
         <SEOHead title={_copy("copy.62918f8e0390", { defaultValue: "{{value1}} - Riftn Community", value1: t('common.somethingWentWrong') })} description={t('common.somethingWentWrong')} noindex />
-        <PageSection as="div" role="alert" className="text-center space-y-3">
-          <p className="text-white font-medium text-sm">{t('common.somethingWentWrong')}</p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => void refetch()}
-              disabled={isFetching}
-            >
-              {isFetching && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {t('common.retry')}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => navigate('/app/communities')}
-            >
-              {t('communities.backButton')}
-            </Button>
-          </div>
-        </PageSection>
-      </div>
+        <PageEmpty
+          icon="communities"
+          title={t('common.somethingWentWrong')}
+          action={<KitButton onClick={() => void refetch()} disabled={isFetching}>{t('common.retry')}</KitButton>}
+        />
+      </>,
     );
   }
 
@@ -85,23 +86,18 @@ export default function CommunityInvitePage() {
           })
         : t('communities.invite.notFound', { defaultValue: 'This invite link is not valid.' });
 
-    return (
-      <div className="max-w-2xl mx-auto px-3 py-4">
+    return frame(
+      <>
         <SEOHead
           title={t('communities.invite.invalidTitle', { defaultValue: 'Invite link - Riftn Community' })}
           description={message}
         />
-        <PageSection as="div" className="text-center space-y-3">
-          <p className="text-white font-medium text-sm">{message}</p>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => navigate('/app/communities')}
-          >
-            {t('communities.invite.browse', { defaultValue: 'Browse communities' })}
-          </Button>
-        </PageSection>
-      </div>
+        <PageEmpty
+          icon="communities"
+          title={message}
+          action={<KitButton onClick={() => navigate('/app/communities')}>{t('communities.invite.browse', { defaultValue: 'Browse communities' })}</KitButton>}
+        />
+      </>,
     );
   }
 
@@ -122,13 +118,13 @@ export default function CommunityInvitePage() {
   };
 
   const joinLabel = !isAuthenticated
-    ? t('communities.invite.connect', { defaultValue: 'Connect to join' })
+    ? t('communities.invite.connect', { defaultValue: 'Sign in to join' })
     : requiresApproval
     ? t('communities.invite.requestToJoin', { defaultValue: 'Request to join' })
     : t('communities.invite.join', { defaultValue: 'Join' });
 
-  return (
-    <div className="max-w-2xl mx-auto px-3 py-4">
+  return frame(
+    <>
       <SEOHead
         title={_copy("copy.62918f8e0390", { defaultValue: "{{value1}} - Riftn Community", value1: communityName })}
         description={preview.description || _copy("copy.2dc2e3027208", { defaultValue: "Join {{value1}} on Riftn", value1: communityName })}
@@ -143,21 +139,23 @@ export default function CommunityInvitePage() {
 
         <div className="p-3.5 space-y-3">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-lg bg-white/[0.08] flex items-center justify-center overflow-hidden flex-shrink-0 -mt-10 border border-white/10">
+            <div className="relative w-14 h-14 rounded-lg bg-zinc-900 flex items-center justify-center overflow-hidden flex-shrink-0 -mt-10 border border-white/10">
               {preview.avatar_url ? (
                 <img src={storageImage(preview.avatar_url, deviceWidth(56))} alt="" className="w-full h-full object-cover" />
               ) : (
-                <Users className="w-5 h-5 text-zinc-500" />
+                <Users className="w-5 h-5 text-white" />
               )}
             </div>
             <div className="flex-1 min-w-0">
               <h1 className="text-white font-medium text-sm truncate">{communityName}</h1>
-              <p className="text-zinc-500 text-xs">
-                {t('communities.invite.memberCount', {
-                  defaultValue: '{{n}} members',
-                  n: formatCount(preview.member_count ?? 0),
-                })}
-              </p>
+              {!!preview.member_count && preview.member_count > 1 && (
+                <p className="text-zinc-500 text-xs">
+                  {t('communities.invite.memberCount', {
+                    defaultValue: '{{n}} members',
+                    n: formatCount(preview.member_count),
+                  })}
+                </p>
+              )}
             </div>
           </div>
 
@@ -183,6 +181,6 @@ export default function CommunityInvitePage() {
           )}
         </div>
       </PageSection>
-    </div>
+    </>,
   );
 }

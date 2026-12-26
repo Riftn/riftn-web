@@ -15,7 +15,7 @@ import { ChevronRight, Eye, EyeOff, ExternalLink, Tag } from 'lucide-react';
 import Send from '@/components/ui/cut-icons/send';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { formatCount } from '@/lib/format-count';
-import type { TradingCardData } from '@/lib/cards/cards';
+import type { TradingCardData } from '@/lib/cards/card-data';
 import { TOTAL_FRACTIONS } from '@/hooks/use-fraction-marketplace';
 import { FractionThumb } from './FractionThumb';
 

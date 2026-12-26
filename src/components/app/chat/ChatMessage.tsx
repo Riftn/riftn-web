@@ -47,7 +47,7 @@ import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
-import { seedProfileCache } from '@/lib/profile-cache-seed';
+import { readyProfile } from '@/lib/open-profile';
 import type { BadgeLock } from '@/lib/staking-badges';
 import { NameBadge } from '@/components/app/NameBadge';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
@@ -411,7 +411,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
       return;
     }
     if (message.userHandle) {
-      seedProfileCache(queryClient, { address: message.userId, username: message.userHandle, displayName: message.userName, avatarUrl: message.userAvatar }, currentUserAddress || undefined);
+      readyProfile(queryClient, { address: message.userId, username: message.userHandle, displayName: message.userName, avatarUrl: message.userAvatar }, currentUserAddress || undefined);
       navigate(profilePath(message.userHandle));
     }
   };

@@ -428,7 +428,6 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
     const token = getAuthToken();
     const response = await fetch(url.toString(), {
       headers: {
-        'Content-Type': 'application/json',
         Accept: 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
@@ -471,8 +470,9 @@ async function fetchUserContentPage(queryClient: QueryClient, { userId, limit, s
   // address param is deprecated - viewer context comes from JWT token
 
   const token = getAuthToken();
+  // No Content-Type on a read: it makes the browser ask for leave first, a
+  // whole round trip before the posts are even requested.
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
     'Accept': 'application/json',
   };
   if (token) {
@@ -626,14 +626,16 @@ const warmedProfiles = new Map<string, number>();
 const PROFILE_WARM_MS = 60_000;
 
 /**
- * Start the two reads a profile page opens with (the account, then its first
- * page of posts) before the click lands, into the exact cache entries the page
- * reads. The page then paints from cache instead of waiting on two round trips
- * in a row. Best-effort: any failure is left for the page's own fetch.
+ * Start the two reads a profile page opens with (the account and its first
+ * page of posts) before the page is there, into the exact cache entries the
+ * page reads. The page then paints from cache instead of waiting on two round
+ * trips in a row. With the account's `address` in hand both go out together,
+ * otherwise the posts follow the account. Best-effort: any failure is left for
+ * the page's own fetch.
  */
 export function prefetchProfileOpen(
   queryClient: QueryClient,
-  { username, userId, viewer }: { username?: string; userId?: string; viewer?: string },
+  { username, userId, viewer, address }: { username?: string; userId?: string; viewer?: string; address?: string },
 ): void {
   const lookup = username || userId;
   if (!lookup) return;
@@ -641,6 +643,18 @@ export function prefetchProfileOpen(
   const now = Date.now();
   if (now - (warmedProfiles.get(warmKey) ?? 0) < PROFILE_WARM_MS) return;
   warmedProfiles.set(warmKey, now);
+  const warmPosts = (wallet: string | undefined, sortMode: ProfileSortMode) => {
+    // Your own profile lists scheduled posts from another endpoint.
+    if (!wallet || (viewer && wallet.toLowerCase() === viewer.toLowerCase())) return;
+    const args = { userId: wallet, sortMode, trimmedSearch: '', filters: EMPTY_PROFILE_FILTERS, includeOwnScheduled: false };
+    return queryClient.prefetchInfiniteQuery({
+      queryKey: userContentKey({ ...args, viewerAddress: viewer }),
+      queryFn: ({ pageParam }) => fetchUserContentPage(queryClient, { ...args, limit: 10 }, pageParam as number),
+      initialPageParam: 1,
+      staleTime: 1000 * 60 * 10,
+    });
+  };
+  void warmPosts(address, 'newest');
   void queryClient
     .fetchQuery({
       queryKey: ['dehub-profile', lookup, viewer],
@@ -648,23 +662,6 @@ export function prefetchProfileOpen(
       staleTime: 1000 * 60 * 5,
       retry: false,
     })
-    .then((profile) => {
-      const wallet = profile?.walletAddress;
-      // Your own profile lists scheduled posts from another endpoint.
-      if (!wallet || (viewer && wallet.toLowerCase() === viewer.toLowerCase())) return;
-      const args = {
-        userId: wallet,
-        sortMode: (profile.hasCustomOrder === true ? 'custom' : 'newest') as ProfileSortMode,
-        trimmedSearch: '',
-        filters: EMPTY_PROFILE_FILTERS,
-        includeOwnScheduled: false,
-      };
-      return queryClient.prefetchInfiniteQuery({
-        queryKey: userContentKey({ ...args, viewerAddress: viewer }),
-        queryFn: ({ pageParam }) => fetchUserContentPage(queryClient, { ...args, limit: 10 }, pageParam as number),
-        initialPageParam: 1,
-        staleTime: 1000 * 60 * 10,
-      });
-    })
+    .then((profile) => warmPosts(profile?.walletAddress, profile?.hasCustomOrder === true ? 'custom' : 'newest'))
     .catch(() => { warmedProfiles.delete(warmKey); });
 }

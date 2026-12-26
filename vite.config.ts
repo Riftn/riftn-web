@@ -21,6 +21,9 @@ import { ENTRY_RECOVERY } from "./src/build/entry-recovery";
 import { builtInWordsPlugin } from "./src/build/built-in-words-plugin";
 import { sharedTranslationPlugin } from "./src/build/shared-translation-plugin";
 import { releaseNote } from "./src/lib/release-note";
+import { pageFileLists } from "./src/build/page-file-lists";
+
+const fileLists = pageFileLists();
 
 /**
  * Serve /war-game/* with `Access-Control-Allow-Origin: *` in dev and preview.
@@ -978,6 +981,7 @@ export default defineConfig(({ mode, command }) => ({
     react(),
     blogManifestPlugin(),
     buildVersionPlugin(),
+    fileLists.plugin,
     preloadApplicationPlugin(),
     preloadWalletChunkPlugin(),
     postLinkCodePlugin(),
@@ -1036,6 +1040,7 @@ export default defineConfig(({ mode, command }) => ({
   },
   build: {
     target: ['es2020', 'safari14'],
+    modulePreload: { resolveDependencies: fileLists.resolveDependencies },
     // Gzip-size reporting over this many chunks exhausted the build heap.
     reportCompressedSize: false,
     // Several WebP icons in src/assets/icons are under the 4 KB default and

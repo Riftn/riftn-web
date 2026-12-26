@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useContext } from 'react';
-import { fetchCardBinder, fetchCardCount, fetchCardTrades } from '@/lib/cards/cards';
+import { fetchCardBinder, fetchCardCount, fetchCardTrades } from '@/lib/cards/card-data';
 import { AuthContext } from '@/contexts/AuthContext';
 
 /** Someone's trading cards: every post they hold fractions of, their sets and set badges. */

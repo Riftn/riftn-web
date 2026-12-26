@@ -19,6 +19,7 @@
 import { getSubscriptionCredits } from '@/lib/api/dehub/credits';
 import { getAppTokensConfig, getMyAppTokens } from '@/lib/api/dehub/app-tokens';
 import { largestJobReceipt } from './job-payment-balance';
+import { VOICE_EXCHANGE_DHB, VOICE_SESSION_EXCHANGES } from './voice-price';
 import { Interface } from 'ethers';
 import { useQuery } from '@tanstack/react-query';
 import i18n from '@/i18n';
@@ -562,12 +563,6 @@ interface ServerPayment {
   purpose: string;
   createdAt: string;
 }
-
-/** DHB per voice exchange: Whisper 60 + Dia 80, at the server's prices. */
-export const VOICE_EXCHANGE_DHB = 140;
-
-/** Exchanges one voice session buys. Sized to a real conversation, not a demo. */
-export const VOICE_SESSION_EXCHANGES = 20;
 
 /**
  * Pay for a voice session up front.

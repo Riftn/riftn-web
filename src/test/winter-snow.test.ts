@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createElement } from 'react';
 import { render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WinterSnow } from '@/components/app/WinterSnow';
 import { frostKind } from '@/lib/menu-frost';
 import { snowCount } from '@/lib/winterSky';
@@ -14,6 +14,33 @@ vi.mock('react-router-dom', () => ({ useLocation: () => ({ pathname: where.pathn
 const source = (path: string) => readFileSync(resolve(process.cwd(), 'src', path), 'utf8');
 
 describe('Winter', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('asks the page only for the frames the snow draws', () => {
+    where.theme = 'winter';
+    where.pathname = '/';
+    vi.useFakeTimers();
+    const frames: ((now: number) => void)[] = [];
+    vi.stubGlobal('requestAnimationFrame', (run: (now: number) => void) => frames.push(run));
+    vi.stubGlobal('cancelAnimationFrame', () => { frames.length = 0; });
+    const paint = new Proxy({}, { get: () => () => {}, set: () => true });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(paint as never);
+    const page = render(createElement(WinterSnow));
+    vi.advanceTimersByTime(3000);
+    expect(frames).toHaveLength(1);
+    frames.shift()!(5000);
+    expect(frames).toHaveLength(0);
+    vi.advanceTimersByTime(20);
+    expect(frames).toHaveLength(1);
+    page.unmount();
+    vi.advanceTimersByTime(100);
+    expect(frames).toHaveLength(0);
+  });
+
   it('keeps the snow field proportional on narrow screens and bounded on large ones', () => {
     expect(snowCount(390, 844)).toBe(snowCount(844, 390));
     expect(snowCount(390, 844)).toBeLessThan(snowCount(1360, 852) / 2);

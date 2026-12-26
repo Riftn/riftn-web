@@ -22,7 +22,7 @@ import { BrandIcon, ThemedIcon, type ThemeIconKey } from '@/components/app/war/W
 import { LiquidOrb, type LiquidOrbMode } from '@/components/app/assistant/LiquidOrb';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { PILL_ACTION_CLASS, PILL_LEAD_ICON, PILL_ROW, PILL_TEXT, usePhonePill } from '@/components/app/page-kit/PageKit';
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { Suspense, useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation as useI18n } from 'react-i18next';
 import { Loader2, ImageIcon, XCircle, Zap, AudioLines, LifeBuoy, ArrowDown, Smile } from "lucide-react";
@@ -67,7 +67,6 @@ import { invokeAi, dehubAuthHeaders } from '@/lib/ai-invoke';
 import { isImageProviderUnavailable } from '@/lib/image-provider-error';
 import { createLogger } from '@/lib/logger';
 import { fetchJobQuote, formatDhb } from '@/hooks/use-ai-quote';
-import { payForJob } from '@/lib/ai-payment';
 import {
   detectAiToolRequest,
   isDeHubBrandedImageRequest,
@@ -89,16 +88,15 @@ import { VOICE_PREFERENCE_OPTIONS, type VoicePreferenceKey } from '@/constants/v
 import { ElevenLabsVoicePicker } from '@/components/app/shared/ElevenLabsVoicePicker';
 import { VoiceTrainingDrawer } from '@/components/app/shared/VoiceTrainingDrawer';
 import { CHAT_MODEL_OPTIONS } from '@/constants/chat-models.constants';
-import { PostModal } from '@/features/post';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { useOpenedOnce } from '@/hooks/use-opened-once';
+import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useQueryClient } from '@tanstack/react-query';
 import type { DeHubNFT } from '@/lib/api/dehub';
 import { lyricAuthor, readLyrics } from '@/lib/lyric-songs';
 import { getBadgeName } from '@/lib/staking-badges';
-import { VideoPaywallModal, type VideoGenerationOptions } from '@/components/app/video/VideoPaywallModal';
-import { ImagePaywallModal } from '@/components/app/image/ImagePaywallModal';
-import { AiToolPaywallModal } from '@/components/app/ai-tools/AiToolPaywallModal';
+import type { VideoGenerationOptions } from '@/components/app/video/VideoPaywallModal';
 import { AI_TOOL_MODELS, type AiToolCategory } from '@/constants/ai-tools.constants';
-import { OverviewTab } from '@/components/app/command-centre';
 import { AuthPrompt } from '@/components/app/AuthPrompt';
 import { useUserSkills, incrementSkillUsage, type UserSkill } from '@/hooks/use-user-skills';
 import { matchSkill, extractSlashSkill } from '@/lib/skills/matchTriggerPhrases';
@@ -114,7 +112,6 @@ import { MusicConfirmDialog, type MusicParams } from '@/components/app/assistant
 import { PosterConfigDialog, type PosterConfig } from '@/components/app/assistant/PosterConfigDialog';
 import { SkillsHubModal } from '@/components/app/assistant/SkillsHubModal';
 import { SupportTicketDrawer, useMySupportTickets } from '@/components/app/assistant/SupportTicketDrawer';
-import { SwapActionCard } from '@/components/app/chat/SwapActionCard';
 import { useAIConversation } from '@/hooks/use-ai-conversation';
 import { streamChat } from '@/lib/stream-chat';
 import { useVoiceAssistant } from '@/hooks/use-voice-assistant';
@@ -125,6 +122,14 @@ import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { speechText } from '@/lib/speech-text';
 
 import { formatCount } from '@/lib/format-count';
+// The composer, the charts, the paywalls and the swap card bring most of this
+// page's code, wallet included, and most visits use none of them.
+const PostModal = lazyWithRetry(() => import('@/features/post').then(m => ({ default: m.PostModal })));
+const VideoPaywallModal = lazyWithRetry(() => import('@/components/app/video/VideoPaywallModal').then(m => ({ default: m.VideoPaywallModal })));
+const ImagePaywallModal = lazyWithRetry(() => import('@/components/app/image/ImagePaywallModal').then(m => ({ default: m.ImagePaywallModal })));
+const AiToolPaywallModal = lazyWithRetry(() => import('@/components/app/ai-tools/AiToolPaywallModal').then(m => ({ default: m.AiToolPaywallModal })));
+const OverviewTab = lazyWithRetry(() => import('@/components/app/command-centre').then(m => ({ default: m.OverviewTab })));
+const SwapActionCard = lazyWithRetry(() => import('@/components/app/chat/SwapActionCard').then(m => ({ default: m.SwapActionCard })));
 const imageGenLogger = createLogger('AssistantPage.imageGen');
 
 const DEHUB_BRAND_IMAGE_MODEL: ImageModelKey = 'gemini-3.1-flash-image';
@@ -506,6 +511,7 @@ function AssistantPageForAccount() {
   const [preparingSong, setPreparingSong] = useState(false);
   const [lyricsSource, setLyricsSource] = useState<DeHubNFT | null>(null);
   const [postModalOpen, setPostModalOpen] = useState(false);
+  const postModalOnce = useOpenedOnce(postModalOpen);
   const [postModalFiles, setPostModalFiles] = useState<FileList | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [pendingVideoRequest, setPendingVideoRequest] = useState<{
@@ -2908,7 +2914,7 @@ function AssistantPageForAccount() {
       {showCommandCentre ? (
         /* Command Centre View */
         <ScrollArea className="flex-1 px-4 pb-24 lg:pb-4">
-          <OverviewTab />
+          <Suspense fallback={<PageRowsLoading rows={5} className="py-3" />}><OverviewTab /></Suspense>
         </ScrollArea>
       ) : (
         showVoiceStage ? (
@@ -3294,7 +3300,7 @@ function AssistantPageForAccount() {
                               )}
                               {/* Swap action card */}
                               {message.swapAction && (
-                                <SwapActionCard action={message.swapAction} autoQuote />
+                                <Suspense fallback={null}><SwapActionCard action={message.swapAction} autoQuote /></Suspense>
                               )}
                               {message.isError && (
                                 <button
@@ -3377,55 +3383,61 @@ function AssistantPageForAccount() {
         )
       )}
 
-      <PostModal
-        isOpen={postModalOpen}
-        onClose={() => { setPostModalOpen(false); setSongPost(null); }}
-        quotedPost={songPost?.source}
-        lyricSongFile={songPost?.file}
-        initialText={songPost ? _copy('lyricSongs.credit', {
-          defaultValue: 'Lyrics by @{{author}}', author: lyricAuthor(songPost.source),
-        }) : undefined}
-        onPosted={songPost ? () => {
-          void queryClient.invalidateQueries({ queryKey: ['lyric-songs', String(songPost.source.tokenId)] });
-        } : undefined}
-        initialFiles={postModalFiles}
-        onFilesProcessed={() => setPostModalFiles(null)}
-      />
+      {postModalOnce && <Suspense fallback={null}>
+        <PostModal
+          isOpen={postModalOpen}
+          onClose={() => { setPostModalOpen(false); setSongPost(null); }}
+          quotedPost={songPost?.source}
+          lyricSongFile={songPost?.file}
+          initialText={songPost ? _copy('lyricSongs.credit', {
+            defaultValue: 'Lyrics by @{{author}}', author: lyricAuthor(songPost.source),
+          }) : undefined}
+          onPosted={songPost ? () => {
+            void queryClient.invalidateQueries({ queryKey: ['lyric-songs', String(songPost.source.tokenId)] });
+          } : undefined}
+          initialFiles={postModalFiles}
+          onFilesProcessed={() => setPostModalFiles(null)}
+        />
+      </Suspense>}
 
       {/* Video Paywall Modal */}
       {pendingVideoRequest && (
-        <VideoPaywallModal
-          open={paywallOpen}
-          onOpenChange={(open) => {
-            setPaywallOpen(open);
-            if (!open) setPendingVideoRequest(null);
-          }}
-          model={VIDEO_MODELS[pendingVideoRequest.model]}
-          selectedModelKey={pendingVideoRequest.model}
-          onModelChange={(modelKey) => {
-            setPendingVideoRequest(prev => prev ? { ...prev, model: modelKey } : null);
-          }}
-          onConfirm={handleVideoGenerationConfirm} avatarPrompt={pendingVideoRequest.prompt}
-          isGenerating={isVideoLoading}
-        />
+        <Suspense fallback={null}>
+          <VideoPaywallModal
+            open={paywallOpen}
+            onOpenChange={(open) => {
+              setPaywallOpen(open);
+              if (!open) setPendingVideoRequest(null);
+            }}
+            model={VIDEO_MODELS[pendingVideoRequest.model]}
+            selectedModelKey={pendingVideoRequest.model}
+            onModelChange={(modelKey) => {
+              setPendingVideoRequest(prev => prev ? { ...prev, model: modelKey } : null);
+            }}
+            onConfirm={handleVideoGenerationConfirm} avatarPrompt={pendingVideoRequest.prompt}
+            isGenerating={isVideoLoading}
+          />
+        </Suspense>
       )}
 
       {/* Image Paywall Modal */}
       {pendingImageRequest && (
-        <ImagePaywallModal
-          open={imagePaywallOpen}
-          onOpenChange={(open) => {
-            setImagePaywallOpen(open);
-            if (!open) setPendingImageRequest(null);
-          }}
-          model={IMAGE_MODELS[pendingImageRequest.model]}
-          selectedModelKey={pendingImageRequest.model}
-          onModelChange={(modelKey) => {
-            setPendingImageRequest(prev => prev ? { ...prev, model: modelKey as ImageModelKey } : null);
-          }}
-          onConfirm={handleImageGenerationConfirm}
-          isGenerating={isImageLoading}
-        />
+        <Suspense fallback={null}>
+          <ImagePaywallModal
+            open={imagePaywallOpen}
+            onOpenChange={(open) => {
+              setImagePaywallOpen(open);
+              if (!open) setPendingImageRequest(null);
+            }}
+            model={IMAGE_MODELS[pendingImageRequest.model]}
+            selectedModelKey={pendingImageRequest.model}
+            onModelChange={(modelKey) => {
+              setPendingImageRequest(prev => prev ? { ...prev, model: modelKey as ImageModelKey } : null);
+            }}
+            onConfirm={handleImageGenerationConfirm}
+            isGenerating={isImageLoading}
+          />
+        </Suspense>
       )}
 
       {/* Skills library */}
@@ -3483,6 +3495,7 @@ function AssistantPageForAccount() {
             if (bannerRenderer === 'scene') {
               const { priceDhb } = await fetchJobQuote({ kind: 'image', modelId: DEHUB_BRAND_IMAGE_MODEL });
               toast.loading(t('assistant.payingTokens', { amount: formatDhb(priceDhb) }), { id: 'poster-payment' });
+              const { payForJob } = await import('@/lib/ai-payment');
               txHash = await payForJob(priceDhb);
               toast.dismiss('poster-payment');
             }
@@ -3541,22 +3554,24 @@ function AssistantPageForAccount() {
 
       {/* AI Tool Paywall Modal */}
       {pendingAiToolRequest && (
-        <AiToolPaywallModal
-          open={aiToolPaywallOpen}
-          onOpenChange={(open) => {
-            setAiToolPaywallOpen(open);
-            if (!open) setPendingAiToolRequest(null);
-          }}
-          model={AI_TOOL_MODELS[selectedAiToolId]}
-          selectedModelId={selectedAiToolId}
-          onModelChange={(modelId) => {
-            setSelectedAiToolId(modelId);
-            setPendingAiToolRequest(prev => prev ? { ...prev, tool: modelId } : null);
-          }}
-          onConfirm={handleAiToolConfirm}
-          isProcessing={isAiToolProcessing}
-          category={aiToolCategory}
-        />
+        <Suspense fallback={null}>
+          <AiToolPaywallModal
+            open={aiToolPaywallOpen}
+            onOpenChange={(open) => {
+              setAiToolPaywallOpen(open);
+              if (!open) setPendingAiToolRequest(null);
+            }}
+            model={AI_TOOL_MODELS[selectedAiToolId]}
+            selectedModelId={selectedAiToolId}
+            onModelChange={(modelId) => {
+              setSelectedAiToolId(modelId);
+              setPendingAiToolRequest(prev => prev ? { ...prev, tool: modelId } : null);
+            }}
+            onConfirm={handleAiToolConfirm}
+            isProcessing={isAiToolProcessing}
+            category={aiToolCategory}
+          />
+        </Suspense>
       )}
 
       {/* Conversation History Drawer */}

@@ -310,6 +310,18 @@ html [data-story-shelf][data-avatars-only] > [data-story-tile] { --st-face-x: 50
   animation: st-wait 1.2s linear calc(var(--st-clock, 0ms) + var(--st-i, 0) * 90ms - 2.4s) infinite;
 }
 @keyframes st-wait { to { transform: rotate(1turn); } }
+/* The themes that square every picture get a square frame: the light runs round
+   it while the frame stays put, so nothing turns from round to square. */
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-tile]:is([data-st-loading], [data-story-shelf][data-faces-loading] > [data-activity]:not([data-kind='create']))::before {
+  box-sizing: border-box;
+  padding: var(--st-ring-width);
+  border-radius: 0;
+  background: conic-gradient(from var(--st-turn), color-mix(in srgb, var(--st-pill-ink) 10%, transparent) 90deg, color-mix(in srgb, var(--st-pill-ink) 85%, transparent) 355deg, transparent);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation-name: st-wait-square;
+}
+@keyframes st-wait-square { to { --st-turn: 1turn; } }
 @media (prefers-reduced-motion: reduce) {
   [data-story-tile]::before, [data-sv-loading]::before { animation: none; }
 }
@@ -352,6 +364,16 @@ html [data-story-shelf] > [data-story-tile][data-activity][data-paint]:not([data
   pointer-events: none;
   animation: st-brush 640ms cubic-bezier(0.45, 0, 0.1, 1) var(--st-at) both, st-brush-ink 640ms linear var(--st-at) both;
 }
+/* Square themes: a square seat, and no round brush tip cutting across its corners. */
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-shelf] > [data-story-tile][data-activity][data-paint]:not([data-kind='create']) {
+  background-image: linear-gradient(var(--st-seat) 0 0);
+  background-position: calc(var(--st-face-x) - var(--st-avatar-size) / 2) 50%;
+  background-size: var(--st-avatar-size) var(--st-avatar-size);
+  background-repeat: no-repeat;
+}
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-shelf][data-avatars-only] > [data-story-tile][data-activity][data-paint]:not([data-kind='create']) { background-position-x: 50%; }
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war'])[dir='rtl'] [data-story-shelf]:not([data-avatars-only]) > [data-story-tile][data-activity][data-paint] { background-position-x: calc(100% - 25px + var(--st-avatar-size) / 2); }
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-tile][data-paint]::after { display: none; }
 [data-story-tile][data-paint][data-close-friends][data-seen='false']::before { border-color: #22c55e; }
 [data-story-tile][data-paint][data-close-friends][data-seen='false']::after { background: #22c55e; box-shadow: 0 0 3px #22c55e; }
 [data-story-tile][data-paint][data-seen='true']::before,

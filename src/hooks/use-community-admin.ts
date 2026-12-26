@@ -205,7 +205,7 @@ export async function callRpc<T = unknown>(
 }
 
 const ERROR_COPY: Record<string, () => string> = {
-  not_authenticated: () => _translateCopy("copy.d4eb6104ebd9", { defaultValue: "Connect your wallet first" }),
+  not_authenticated: () => _translateCopy("settings.solanaNeedsSignIn", { defaultValue: "Sign in first" }),
   cannot_moderate_yourself: () => _translateCopy("copy.018c5aecd6c3", { defaultValue: "You cannot do that to yourself" }),
   cannot_moderate_the_owner: () => _translateCopy("copy.04fcef5b5b26", { defaultValue: "The owner cannot be moderated" }),
   only_the_owner_can_moderate_an_admin: () => _translateCopy("copy.c0cafd3f4fda", { defaultValue: "Only the owner can moderate another admin" }),
