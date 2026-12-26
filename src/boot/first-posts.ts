@@ -19,7 +19,7 @@ import { cdnImageSource } from '@/lib/media-url';
 import { outsideImage } from '@/lib/outside-image';
 import { squeezeBlankLines } from '@/lib/post-caption';
 import { hasFreshRows, readFirstPosts } from './first-posts-record';
-import { askProfile, startProfile } from './first-profile';
+import { askProfileDetails, firstProfileSeed, startProfile, warmProfile, type FirstProfile } from './first-profile';
 
 /** The request index.html makes for Home's first posts. */
 const FEED_PATH = 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all';
@@ -426,8 +426,13 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
   // several columns, or Settings > Media shows films in another frame.
   const wideFilms = localStorage.getItem('dehub.wideVideoMode.v2') ?? (localStorage.getItem('dehub.wideVideoMode') === 'rails' ? 'rails' : 'ambient');
   const computer = matchMedia('(min-width: 1024px)').matches && 'bootHome' in look && look.homeIntro === 'off' && look.sidebarCollapsed !== 'true' && !('feedWide' in look) && wideFilms === 'ambient';
+  // The top photo of a profile's posts is on its way before the app draws them.
+  const askPosts = (seed: FirstProfile | undefined) => void askProfileDetails(seed, viewer)?.then(([row]) => {
+    const photo = row && firstPostCard(row)?.media;
+    if (photo) picture(photo.src, false, photo.srcset);
+  });
   if (otherKind || !(phone || computer)) {
-    if ('bootProfile' in look) askProfile(w, viewer);
+    if ('bootProfile' in look) warmProfile(w, viewer, askPosts);
     return;
   }
   if ('bootProfile' in look) {
@@ -436,7 +441,10 @@ export function startFirstPosts(w: BootWindow = window as BootWindow): void {
     return startProfile(w, viewer, photo => {
       stylesNext();
       if (photo) queue.hold();
-      whenShown(photo, queue.release);
+      whenShown(photo, () => {
+        queue.release();
+        askPosts(firstProfileSeed(w));
+      });
     });
   }
   if ('bootPost' in look) return 'bootLive' in look ? undefined : startPost(w, viewer);

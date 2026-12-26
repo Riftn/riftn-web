@@ -13,7 +13,7 @@ import MessageSquare from "@/components/ui/cut-icons/message-envelope";
 import MoreVertical from "@/components/ui/cut-icons/morevertical";
 
 import { Skeleton } from '@/components/ui/skeleton';
-import { lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AuthContext } from '@/contexts/AuthContext';
 import { saveOwnProfileImage, type ProfileImageKind } from '@/lib/profile-image-edit';
@@ -79,7 +79,8 @@ import './immersive-profile.css';
 import { formatCount } from '@/lib/format-count';
 import { usesRoundProfileAvatar } from '@/lib/theme-light';
 import { useAppTheme } from '@/contexts/ThemeContext';
-const BadgeMuseumPanel = lazy(() => import('@/components/app/profile/BadgeMuseum').then(m => ({ default: m.BadgeMuseumPanel })));
+import { BadgeMuseumPanel } from './badge-panel';
+
 export interface ProfileHeaderProps {
   profile: ProfileData;
   apiProfile: ProfileData | undefined;

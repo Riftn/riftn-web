@@ -54,6 +54,7 @@ import { formatTimeAgo, formatViews } from '@/lib/feed-utils';
 import { resolveViewCount } from '@/lib/engagement';
 import { buildAvatarUrl, extractAvatarPath, buildImageUrl, buildFeedImageUrls, buildVideoUrl, buildHlsUrl } from '@/lib/media-url';
 import { ProfileHeader } from '@/components/app/profile/ProfileHeader';
+import { badgePanelReady, loadBadgePanel } from '@/components/app/profile/badge-panel';
 import { ProfileTabContent } from '@/components/app/profile/ProfileTabContent';
 import { ProfileContentToolbar } from '@/components/app/profile/ProfileContentToolbar';
 import { ProfileSkeleton } from '@/components/app/PageSkeletons';
@@ -257,7 +258,9 @@ export default function ProfilePage() {
   const revealAddress = data.apiProfile?.walletAddress;
   const { isFetched: pinsFetched } = usePinnedCommunities(revealAddress);
   // The badge card sits above the tabs: wait for it with the rest.
-  const { isFetched: badgesFetched } = useMilestones(revealAddress);
+  const { data: museum, isFetched: badgesFetched } = useMilestones(revealAddress);
+  const [panelReady, setPanelReady] = useState(badgePanelReady);
+  useEffect(() => { void loadBadgePanel().then(() => setPanelReady(true)).catch(() => {}); }, []);
   // So do the people you both follow and the pet.
   const { isLoading: mutualsLoading } = useMutualFollowers({ profileAddress: revealAddress });
   const { isFetched: petFetched } = useCreatorPet(revealAddress);
@@ -269,7 +272,7 @@ export default function ProfilePage() {
     return () => clearTimeout(timer);
   }, [revealAddress]);
   const holdForDetails = !data.isProfileFromCache && revealCapAddress !== revealAddress
-    && !(data.isCountsSettled && pinsFetched && badgesFetched && petFetched && !mutualsLoading);
+    && !(data.isCountsSettled && pinsFetched && badgesFetched && (panelReady || !museum || museum.hidden) && petFetched && !mutualsLoading);
   const holdForReveal = !!data.profile && !!revealAddress && revealedAddress !== revealAddress
     && (data.isAuthLoading || data.isLoadingContent || holdForDetails);
   useEffect(() => {

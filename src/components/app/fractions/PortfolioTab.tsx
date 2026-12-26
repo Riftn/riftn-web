@@ -130,6 +130,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
             imageUrl: selling.imageUrl || undefined,
             type: selling.postType || undefined,
           }}
+          held={selling.balance}
           open
           onOpenChange={(v) => { if (!v) setSelling(null); }}
         />
