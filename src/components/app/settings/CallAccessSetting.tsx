@@ -122,7 +122,7 @@ function CallList({ people, loading, failed, retry }: { people: CallListPerson[]
         <PageRowsLoading rows={3} round picture="size-9" className="py-2" />
       ) : broken ? (
         <div className="flex flex-col items-center gap-2 py-6 text-sm text-zinc-400">
-          {t('common.failedToLoad', 'Failed to load')}
+          {t('common.failedToLoad', "Couldn't load")}
           <Button type="button" variant="outline" size="sm" className={SETTINGS_CONTROL_CLASS} onClick={() => { if (searching) void matches.refetch(); else retry(); }}>
             {t('common.retry', 'Retry')}
           </Button>

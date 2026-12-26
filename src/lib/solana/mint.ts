@@ -39,7 +39,7 @@ export interface SolanaMintResult {
 export async function broadcastSolanaMint(params: SolanaMintParams): Promise<SolanaMintResult> {
   const provider = getSolanaProvider();
   if (!provider) {
-    throw new Error(_translateCopy('copy.edf7a2e01496', { defaultValue: 'Phantom wallet required for Solana posts. Please install Phantom.' }));
+    throw new Error(_translateCopy('copy.edf7a2e01496', { defaultValue: 'Phantom wallet required for Solana posts. Install Phantom.' }));
   }
 
   const { Connection, Transaction } = await import('@solana/web3.js');
@@ -55,7 +55,7 @@ export async function broadcastSolanaMint(params: SolanaMintParams): Promise<Sol
     const raw = Uint8Array.from(atob(params.transactionBase64), (c) => c.charCodeAt(0));
     tx = Transaction.from(raw);
   } catch {
-    throw new Error(_translateCopy('copy.1666243e94f1', { defaultValue: 'Invalid mint transaction from server. Please try again.' }));
+    throw new Error(_translateCopy('copy.1666243e94f1', { defaultValue: "Couldn't finish the mint. Try again." }));
   }
 
   let signed: Transaction;
@@ -64,7 +64,7 @@ export async function broadcastSolanaMint(params: SolanaMintParams): Promise<Sol
   } catch (err: unknown) {
     const code = (err as { code?: number })?.code;
     if (code === 4001) throw new Error(_translateCopy('copy.3f035aa59f46', { defaultValue: 'Transaction signing was rejected' }));
-    throw new Error(err instanceof Error ? err.message : _translateCopy('copy.b397b6d54c82', { defaultValue: 'Failed to sign Solana transaction' }));
+    throw new Error(err instanceof Error ? err.message : _translateCopy('copy.b397b6d54c82', { defaultValue: "Couldn't sign Solana transaction" }));
   }
 
   let signature: string;
@@ -80,7 +80,7 @@ export async function broadcastSolanaMint(params: SolanaMintParams): Promise<Sol
       throw new Error(_translateCopy('copy.83ff243820f8', { defaultValue: 'Insufficient SOL for transaction fees. Add SOL to your Phantom wallet.' }));
     }
     if (lower.includes('blockhash') || lower.includes('expired') || lower.includes('timeout')) {
-      throw new Error(_translateCopy('copy.10f35f8e47ce', { defaultValue: 'Solana transaction expired. Please try posting again.' }));
+      throw new Error(_translateCopy('copy.10f35f8e47ce', { defaultValue: 'Solana transaction expired. Try posting again.' }));
     }
     throw new Error(_translateCopy('copy.51386f3a6a6a', { defaultValue: 'Solana broadcast failed: {{value1}}', value1: msg }));
   }

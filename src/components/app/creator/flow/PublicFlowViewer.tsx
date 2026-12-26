@@ -115,6 +115,7 @@ export default function PublicFlowViewer({ id, onLoaded }: Props) {
               title={tl === 'select' ? t('creatorFlow.toolSelect') : t('creatorFlow.toolHand')}
               aria-label={tl === 'select' ? t('creatorFlow.toolSelect') : t('creatorFlow.toolHand')}
               onClick={() => setTool(tl)}
+              aria-pressed={tool === tl}
               className={cn('flex h-[34px] w-[34px] items-center justify-center rounded-[10px] transition', tool === tl ? 'bg-white text-black' : 'text-white/60 hover:bg-white/10 hover:text-white')}
             >
               {tl === 'select' ? <MousePointer2 size={15} strokeWidth={1.8} /> : <Hand size={15} strokeWidth={1.8} />}

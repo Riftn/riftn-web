@@ -239,7 +239,7 @@ export function useCreatePlan() {
       setStage('preparing');
       const plan = await createPlan(planData);
       if (!plan?.id && !plan?._id) {
-        throw new Error(_translateCopy("copy.801658c8e591", { defaultValue: "The plan was not created. Please try again" }));
+        throw new Error(_translateCopy("copy.801658c8e591", { defaultValue: "The plan was not created. Try again" }));
       }
       const planId = plan.id || plan._id;
       const target = planData.chains[0];
@@ -327,7 +327,7 @@ export function useUpdatePlan() {
       );
     },
     onError: (error: Error) => {
-      toast.error(error.message || _translateCopy("copy.eabb5c136be4", { defaultValue: "Failed to update plan" }));
+      toast.error(error.message || _translateCopy("copy.eabb5c136be4", { defaultValue: "Couldn't update plan" }));
     },
   });
 }
@@ -356,7 +356,7 @@ export function useBuyPlan() {
       setStage('preparing');
       const intent = await buyPlan(String(planId), chainId);
       if (!intent?.id) {
-        throw new Error(_translateCopy("copy.c0a8bba560b1", { defaultValue: "Could not start the subscription. Please try again" }));
+        throw new Error(_translateCopy("copy.c0a8bba560b1", { defaultValue: "Could not start the subscription. Try again" }));
       }
 
       if (withTokens) {

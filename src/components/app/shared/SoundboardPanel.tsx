@@ -209,7 +209,7 @@ export function SoundboardPanel({
       .remove([sound.path]);
 
     if (error || !data?.length) {
-      toast.error(_copy("copy.f625b14e1b2c", { defaultValue: "Failed to delete" }));
+      toast.error(_copy("copy.f625b14e1b2c", { defaultValue: "Couldn't delete" }));
       return;
     }
 
@@ -272,7 +272,7 @@ export function SoundboardPanel({
       await playBlob(await res.blob(), soundId, sound.name);
     } catch {
       setPlayingId((cur) => (cur === soundId ? null : cur));
-      toast.error(_copy("copy.b36b7ab19ada", { defaultValue: "Failed to load sound" }));
+      toast.error(_copy("copy.b36b7ab19ada", { defaultValue: "Couldn't load sound" }));
     }
   }, [playBlob, _copy]);
 

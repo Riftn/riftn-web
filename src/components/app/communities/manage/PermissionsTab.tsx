@@ -130,24 +130,18 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
   const slowModeLabel = currentOption?.label ?? `${slowMode}s`;
 
   return (
-    <div className="space-y-3">
-      <section className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+    <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+      <section>
         <h3 className="text-white font-medium text-sm">
           {t('communities.manage.defaultMemberPermissions', {
             defaultValue: 'Default member permissions',
           })}
         </h3>
-        <p className="text-zinc-500 text-xs mt-1">
-          {t('communities.manage.defaultMemberPermissionsHint', {
-            defaultValue: 'Applies to everyone without an admin role.',
-          })}
-        </p>
-
         <div className="mt-2 divide-y divide-white/10">
           {MEMBER_RIGHTS.map(right => (
             <label
               key={right.key}
-              className="flex min-h-12 cursor-pointer items-center gap-3 px-2.5"
+              className="flex min-h-12 cursor-pointer items-center gap-3"
             >
               <span className="min-w-0 flex-1 text-sm text-white">{right.label}</span>
               {savingRight === right.key && (
@@ -165,7 +159,7 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
+      <section>
         <h3 className="text-white font-medium text-sm flex items-center gap-2">
           <Timer className="w-4 h-4 text-zinc-400" />
           {t('communities.manage.slowMode', { defaultValue: 'Slow mode' })}
@@ -193,18 +187,6 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
           </Select>
           {savingSlowMode && <Loader2 className="w-3.5 h-3.5 text-zinc-400 animate-spin" />}
         </div>
-
-        <p className="text-zinc-400 text-sm mt-2.5">
-          {slowMode === 0
-            ? t('communities.manage.slowModeOff', {
-                defaultValue: 'Members can send messages without a delay.',
-              })
-            : t('communities.manage.slowModeOn', {
-                defaultValue:
-                  'Members can send one message every {{label}}. Admins are exempt.',
-                label: slowModeLabel,
-              })}
-        </p>
       </section>
     </div>
   );

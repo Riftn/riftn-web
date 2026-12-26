@@ -433,7 +433,7 @@ function Choices({ label, options, isOn, onPick }: {
             onClick={() => onPick(option.value)}
             className={cn(
               'min-h-9 rounded-lg border px-3 text-[13px] font-medium transition-colors',
-              isOn(option.value) ? 'border-foreground bg-foreground text-background' : 'border-border bg-muted text-foreground',
+              isOn(option.value) ? 'border-foreground bg-foreground text-background' : 'border-white/10 bg-white/[0.05] text-foreground',
             )}
           >
             {option.label}

@@ -107,7 +107,7 @@ describe('searchSettings', () => {
   });
 
   it('carries the tab, so a hit can switch to it before scrolling', () => {
-    expect(top('geo')?.tab).toBe('privacy');
+    expect(top('private account')?.tab).toBe('privacy');
     expect(top('gas')?.tab).toBe('assets');
     expect(top('report a bug')?.tab).toBe('support');
   });

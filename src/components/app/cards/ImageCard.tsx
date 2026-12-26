@@ -1128,7 +1128,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       reportPostDownload(post.id);
       toast.success(_copy("copy.efece5dd1933", { defaultValue: "Download started" }), { id: toastId });
     } catch {
-      toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Please try again." }), { id: toastId });
+      toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Try again." }), { id: toastId });
     } finally {
       setIsDownloading(false);
     }
@@ -1212,7 +1212,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch (err) {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw err; // let ActionBar roll back its optimistic repost state
     }
   }, [post.id, walletAddress, openLoginModal, queryClient, _copy]);
@@ -1513,7 +1513,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                         await updateTokenVisibility(post.id, next);
                         setVisibility(next);
                         toast.success(next === 'private' ? _copy("copy.bc3aabd76a18", { defaultValue: "Post set to private" }) : _copy("copy.30a9e349befb", { defaultValue: "Post set to public" }));
-                      } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Failed to update visibility" })); }
+                      } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Couldn't update visibility" })); }
                     }}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >

@@ -228,7 +228,7 @@ export function useCreateJob() {
       qc.invalidateQueries({ queryKey: ['work-my-posted'] });
       toast.success(_copy("copy.314844f99c7e", { defaultValue: "Bounty published" }));
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.4a9b1d39db85", { defaultValue: "Failed to post job" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.4a9b1d39db85", { defaultValue: "Couldn't post job" }))),
   });
 }
 
@@ -300,7 +300,7 @@ export function useUpdateJob() {
       qc.invalidateQueries({ queryKey: ['work-my-posted'] });
       toast.success(_copy("copy.99e4e233be59", { defaultValue: "Bounty updated" }));
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.62deff71d074", { defaultValue: "Failed to update bounty" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.62deff71d074", { defaultValue: "Couldn't update bounty" }))),
   });
 }
 
@@ -366,7 +366,7 @@ export function useApplyToJob() {
       qc.invalidateQueries({ queryKey: ['work-apps', v.job_id] });
       toast.success(_copy("copy.f4e93d19a0fc", { defaultValue: "Application sent" }));
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.b3ec56659c25", { defaultValue: "Failed to apply" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.b3ec56659c25", { defaultValue: "Couldn't apply" }))),
   });
 }
 
@@ -386,7 +386,7 @@ export function useAwardApplicant() {
       // nothing else. The money moves when the submission is approved and paid.
       toast.success(_copy("copy.3f0abb77152a", { defaultValue: "Awarded. They can start work" }));
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.b979cda45ed2", { defaultValue: "Failed to award" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.b979cda45ed2", { defaultValue: "Couldn't award" }))),
   });
 }
 
@@ -430,7 +430,7 @@ export function useSubmitProof() {
       qc.invalidateQueries({ queryKey: ['work-job'] });
       toast.success(_copy("copy.d48be1bf1414", { defaultValue: "Proof submitted" }));
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.5a10bd65eb3a", { defaultValue: "Failed to submit proof" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.5a10bd65eb3a", { defaultValue: "Couldn't submit proof" }))),
   });
 }
 
@@ -477,7 +477,7 @@ export function useApproveSubmission() {
       qc.invalidateQueries({ queryKey: ['work-subs', variables.job_id] });
       qc.invalidateQueries({ queryKey: ['work-job'] });
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.de0c2e40fd7a", { defaultValue: "Failed to approve" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.de0c2e40fd7a", { defaultValue: "Couldn't approve" }))),
   });
 }
 
@@ -540,7 +540,7 @@ export function useRejectSubmission() {
       qc.invalidateQueries({ queryKey: ['work-subs', v.job_id] });
       toast.success(_copy("copy.be61c03c480e", { defaultValue: "Submission rejected" }));
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.46960413b9a8", { defaultValue: "Failed to reject" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.46960413b9a8", { defaultValue: "Couldn't reject" }))),
   });
 }
 
@@ -596,7 +596,7 @@ export function useLeaveReview() {
       qc.invalidateQueries({ queryKey: ['work-reviews-user', v.reviewee_address.toLowerCase()] });
       toast.success(_copy("copy.e3df893ed812", { defaultValue: "Review posted" }));
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.843991d1d9b3", { defaultValue: "Failed to leave review" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.843991d1d9b3", { defaultValue: "Couldn't leave review" }))),
   });
 }
 
@@ -615,7 +615,7 @@ export function useOpenDispute() {
       qc.invalidateQueries({ queryKey: ['work-disputes-admin'] });
       toast.success(_copy("copy.ef16819dcd3e", { defaultValue: "Dispute opened. Admin will review" }));
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.f3749b3c1a06", { defaultValue: "Failed to open dispute" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.f3749b3c1a06", { defaultValue: "Couldn't open dispute" }))),
   });
 }
 
@@ -672,7 +672,7 @@ export function useAdminResolveDispute() {
       qc.invalidateQueries({queryKey:['work-subs']});
       qc.invalidateQueries({queryKey:['work-jobs-browse']});
     },
-    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.6aa460e0875d", { defaultValue: "Failed to resolve" }))),
+    onError: (e: any) => toast.error(workErrorText(e, _translateCopy("copy.6aa460e0875d", { defaultValue: "Couldn't resolve" }))),
   });
 }
 

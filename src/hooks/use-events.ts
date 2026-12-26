@@ -285,7 +285,7 @@ export function useCreateEvent() {
       toast.success(_copy("copy.0de0253da6f1", { defaultValue: "Event created!" }));
     },
     onError: () => {
-      toast.error(_copy("copy.d980d2b4ac8b", { defaultValue: "Failed to create event" }));
+      toast.error(_copy("copy.d980d2b4ac8b", { defaultValue: "Couldn't create event" }));
     },
   });
 }
@@ -327,7 +327,7 @@ export function useUpdateEvent() {
       toast.success(_copy("copy.1603d5423679", { defaultValue: "Event updated!" }));
     },
     onError: () => {
-      toast.error(_copy("copy.ab77f2abb3ae", { defaultValue: "Failed to update event" }));
+      toast.error(_copy("copy.ab77f2abb3ae", { defaultValue: "Couldn't update event" }));
     },
   });
 }

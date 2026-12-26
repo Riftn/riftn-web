@@ -61,7 +61,7 @@ export function ConnectLinkedWalletModal() {
       setOpen(false);
     } catch (err) {
       console.error('Logout failed:', err);
-      toast.error(_copy("copy.a5c91991fef9", { defaultValue: "Could not log out. Please try again." }));
+      toast.error(_copy("copy.a5c91991fef9", { defaultValue: "Could not log out. Try again." }));
     } finally {
       setLoggingOut(false);
     }

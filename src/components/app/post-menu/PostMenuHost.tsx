@@ -196,7 +196,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
       queryClient.invalidateQueries({ queryKey: ['dehub-user-content'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['single-post', target.id] });
     } catch {
-      toast.error(t('copy.520424cf959c', 'Failed to react. Please try again.'));
+      toast.error(t('copy.520424cf959c', "Couldn't react. Try again."));
     }
   }, [needLogin, target.id, tokenId, myReaction, queryClient, t]);
 
@@ -213,7 +213,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch {
       if (undo) markReposted(target.id); else unmarkReposted(target.id);
-      toast.error(t('copy.7527dc6722fc', 'Failed to repost'));
+      toast.error(t('copy.7527dc6722fc', "Couldn't repost"));
     }
   }, [needLogin, target.id, tokenId, reposted, queryClient, t]);
 

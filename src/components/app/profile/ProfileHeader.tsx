@@ -55,7 +55,6 @@ import { PROFILE_BADGE_SIZE } from '@/lib/badge-poster-bounds';
 import { buildAvatarCdnFallbackUrl, cdnImageSrcSet } from '@/lib/media-url';
 import { NameBadge } from '@/components/app/NameBadge';
 import { NewMemberChip } from '@/components/app/NewMemberChip';
-import { OnboardingCompleteChip } from '@/components/app/OnboardingCompleteChip';
 import { EarlySupporterChip } from '@/components/app/EarlySupporterChip';
 import { showEarlySupporterBadge } from '@/lib/early-supporter-pref';
 import { CategoryBadge } from '@/components/app/profile/ProfileNameBadges';
@@ -796,15 +795,9 @@ export function ProfileHeader({
                 <span key={id} className="inline-flex h-8 flex-none items-center self-end">{nameBadge(id)}</span>
               ))}
               {showBadgeChips && (
-                <>
-                  {/* Temporary — gone NEW_MEMBER_WINDOW_DAYS after signup, and
-                      immediately if they switch it off in Settings › Privacy. */}
-                  <NewMemberChip address={profile.walletAddress} />
-                  {/* Your own profile only, and only once the walkthrough is
-                      finished — it is derived from your progress row, not from
-                      anything stored on the profile. */}
-                  <OnboardingCompleteChip address={profile.walletAddress} />
-                </>
+                // Gone NEW_MEMBER_WINDOW_DAYS after signup, and immediately if
+                // they switch it off in Settings › Privacy.
+                <NewMemberChip address={profile.walletAddress} />
               )}
             </div>
             <div data-profile-handle-row className="flex flex-wrap items-center gap-x-2 gap-y-1">

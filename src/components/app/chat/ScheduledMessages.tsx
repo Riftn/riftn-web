@@ -235,7 +235,7 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
               const editing = editingId === row._id;
               const failed = row.status === 'failed';
               return (
-                <div key={row._id} data-scheduled-row className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                <div key={row._id} data-scheduled-row className="border-t border-white/10 py-3 first:border-t-0">
                   <div className="flex items-center gap-1.5 text-xs font-semibold">
                     <Clock className={cn('h-3.5 w-3.5', failed ? 'text-amber-400' : 'text-white/70')} />
                     <span className={failed ? 'text-amber-400' : 'text-white'}>

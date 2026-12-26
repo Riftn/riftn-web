@@ -787,7 +787,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       return true;
     } catch (err) {
       console.error('[PublicChat] Send failed:', err);
-      if (!wasShownToUser(err)) toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }));
+      if (!wasShownToUser(err)) toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }));
       return false;
     }
   };
@@ -804,7 +804,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       refetch();
     } catch (err) {
       console.error('[PublicChat] Ban failed:', err);
-      toast.error(err instanceof Error ? err.message : _copy("copy.d0cae9640dc7", { defaultValue: "Failed to ban user" }));
+      toast.error(err instanceof Error ? err.message : _copy("copy.d0cae9640dc7", { defaultValue: "Couldn't ban user" }));
     }
   }, [selectedRoomId, isAuthenticated, refetch, _copy]);
 
@@ -820,7 +820,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       refetch();
     } catch (err) {
       console.error('[PublicChat] Unban failed:', err);
-      toast.error(err instanceof Error ? err.message : _copy("copy.29166786d637", { defaultValue: "Failed to unban user" }));
+      toast.error(err instanceof Error ? err.message : _copy("copy.29166786d637", { defaultValue: "Couldn't unban user" }));
     }
   }, [selectedRoomId, isAuthenticated, refetch, _copy]);
 
@@ -1359,7 +1359,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
             type="button"
             data-chat-latest
             onClick={() => { reaction.cancel(); void goToLatest(); }}
-            className="absolute right-3 z-10 flex h-9 items-center gap-1.5 rounded-full bg-white pl-3 pr-2.5 text-xs font-semibold text-black shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+            className="absolute right-3 z-10 flex h-9 items-center gap-1.5 rounded-lg bg-white pl-3 pr-2.5 text-xs font-semibold text-black shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
             style={{ bottom: '3.75rem' }}
           >
             {_copy('chatSearch.latest', { defaultValue: 'Latest' })}

@@ -3538,7 +3538,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         } else if (isSessionExpired) {
           toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "Session expired" }), {
             id: 'dm-fee-send',
-            description: _copy("copy.b216dbf4649b", { defaultValue: "Please sign in again to send this message" }),
+            description: _copy("copy.b216dbf4649b", { defaultValue: "Sign in again to send this message" }),
             action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => openLoginModal() },
             duration: 10000,
           });
@@ -3628,7 +3628,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             : err instanceof Error && err.message ? err.message : '';
           // Cancelled with the X on the photo: nothing went wrong.
           if (isUploadAbort(err)) return true;
-          toast.error(reason || _copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }), { id: 'dm-send-failed' });
+          toast.error(reason || _copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }), { id: 'dm-send-failed' });
           // The composer already let go of the text; it lives on the bubble now.
           return true;
         },
@@ -3642,7 +3642,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     // The chat unmounts on back, so handle rejection outside the mutation observer.
     scheduleDelete(id, () => {
       deleteConversationMutation.mutateAsync(target).catch(() => {
-        toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Failed to delete conversation" }));
+        toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Couldn't delete conversation" }));
       });
     });
     showUndoToast(tr('toasts.conversation_deleted'), {
@@ -3669,7 +3669,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       }
     } catch (err) {
       console.error('Block/unblock error:', err);
-      toast.error(isBlocked ? _copy("copy.576a5b77b7f1", { defaultValue: "Failed to unblock" }) : _copy("copy.4fe0d0facd1a", { defaultValue: "Failed to block" }));
+      toast.error(isBlocked ? _copy("copy.576a5b77b7f1", { defaultValue: "Couldn't unblock" }) : _copy("copy.4fe0d0facd1a", { defaultValue: "Couldn't block" }));
     } finally {
       setIsBlockProcessing(false);
     }
@@ -3690,7 +3690,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       }
     } catch (err) {
       console.error('Free access toggle error:', err);
-      toast.error(_copy("copy.90e384e43793", { defaultValue: "Failed to update free access" }));
+      toast.error(_copy("copy.90e384e43793", { defaultValue: "Couldn't update free access" }));
     } finally {
       setIsFreeAccessProcessing(false);
     }
@@ -4178,7 +4178,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
               : encryptionNeedsWalletConnection
                 ? tr('messages.encryptionReconnect', { defaultValue: 'Reconnect your wallet to turn on encryption.' })
                 : encryptionStatus === 'error'
-                  ? tr('messages.encryptionSetupFailed', { defaultValue: 'Encryption setup failed. Please try again.' })
+                  ? tr('messages.encryptionSetupFailed', { defaultValue: 'Encryption setup failed. Try again.' })
                   : tr('messages.encryptionOff')}
           </span>
           <button
@@ -4210,7 +4210,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       ) : messagesError ? (
         <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
           <AlertCircle className="w-12 h-12 text-zinc-500 mb-3" />
-          <p className="text-zinc-300 mb-2">{_copy("copy.eeaaa7b4d5d7", { defaultValue: "Failed to load messages" })}</p>
+          <p className="text-zinc-300 mb-2">{_copy("copy.eeaaa7b4d5d7", { defaultValue: "Couldn't load messages" })}</p>
           <Button variant="glass" size="sm" onClick={() => refetchMessages()}>
             <RefreshCw className="w-3 h-3 mr-2" />{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>
         </div>

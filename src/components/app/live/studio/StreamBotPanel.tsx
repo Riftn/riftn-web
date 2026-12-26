@@ -9,12 +9,12 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
 import { cn } from '@/lib/utils';
 import {
@@ -31,16 +31,13 @@ export const myStreamBotKey = ['my-stream-bot'] as const;
 const PERSONALITIES: StreamBotPersonality[] = ['chill', 'hype', 'funny', 'formal'];
 const CHATTINESS: StreamBotChattiness[] = ['quiet', 'normal', 'lots'];
 
-function Toggle({ label, hint, checked, onChange, disabled }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
+function Toggle({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   const id = useId();
   return (
-    <div className={cn('flex items-start justify-between gap-4', disabled && 'opacity-50')}>
-      <div className="min-w-0">
-        <label htmlFor={id} className="block text-sm font-medium text-white">
-          {label}
-        </label>
-        {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
-      </div>
+    <div className={cn('flex items-center justify-between gap-4', disabled && 'opacity-50')}>
+      <label htmlFor={id} className="min-w-0 text-sm font-medium text-white">
+        {label}
+      </label>
       <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} />
     </div>
   );
@@ -106,7 +103,7 @@ export function StreamBotPanel() {
   if (isLoading) {
     return (
       <PageSection title={t('liveStudio.bot.title')}>
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={4} bare label={t('common.loading')} />
       </PageSection>
     );
   }
@@ -153,9 +150,7 @@ export function StreamBotPanel() {
                 onChange={(e) => change({ about: e.target.value })}
                 className="text-sm"
               />
-              <p className="mt-1.5 text-xs text-zinc-500">
-                {t('liveStudio.bot.aboutHint')} <CharCount length={settings.about.length} max={STREAM_BOT_ABOUT_MAX} />
-              </p>
+              <CharCount className="mt-1.5 block text-xs text-zinc-500" length={settings.about.length} max={STREAM_BOT_ABOUT_MAX} />
             </div>
             <Segments
               label={t('liveStudio.bot.personality')}
@@ -174,19 +169,17 @@ export function StreamBotPanel() {
           </Block>
 
           <Block>
-            <Toggle label={t('liveStudio.bot.greet')} hint={t('liveStudio.bot.greetHint')} checked={settings.greet} onChange={(greet) => change({ greet })} />
-            <Toggle label={t('liveStudio.bot.answer')} hint={t('liveStudio.bot.answerHint')} checked={settings.answer} onChange={(answer) => change({ answer })} />
-            <Toggle label={t('liveStudio.bot.catchUp')} hint={t('liveStudio.bot.catchUpHint')} checked={settings.catchUp} onChange={(catchUp) => change({ catchUp })} />
+            <Toggle label={t('liveStudio.bot.greet')} checked={settings.greet} onChange={(greet) => change({ greet })} />
+            <Toggle label={t('liveStudio.bot.answer')} checked={settings.answer} onChange={(answer) => change({ answer })} />
+            <Toggle label={t('liveStudio.bot.catchUp')} checked={settings.catchUp} onChange={(catchUp) => change({ catchUp })} />
             <Toggle
               label={t('liveStudio.bot.wakeQuiet')}
-              hint={t('liveStudio.bot.wakeQuietHint')}
               checked={settings.wakeQuiet && settings.chattiness !== 'quiet'}
               disabled={settings.chattiness === 'quiet'}
               onChange={(wakeQuiet) => change({ wakeQuiet })}
             />
             <Toggle
               label={t('liveStudio.bot.commandButtons')}
-              hint={t('liveStudio.bot.commandButtonsHint')}
               checked={settings.commandButtons}
               onChange={(commandButtons) => change({ commandButtons })}
             />

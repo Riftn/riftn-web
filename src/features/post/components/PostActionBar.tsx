@@ -510,7 +510,7 @@ export function PostActionBar({
                 <button
                   type="button"
                   onClick={onAbandonMint}
-                  className="shrink-0 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] text-white/80 transition-colors hover:bg-white/[0.12]"
+                  className="shrink-0 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] text-white/80 transition-colors hover:bg-white/[0.12]"
                 >{_copy("copy.61a3f68e5e7d", { defaultValue: "Post without minting" })}</button>
               </div>
             )}
@@ -790,7 +790,7 @@ export function PostActionBar({
             type="button"
             onClick={onOpenSoundPicker}
             data-add-sound
-            className="flex h-8 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/15"
+            className="flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-xs font-semibold text-white transition-colors hover:bg-white/15"
           >
             <Music className="w-3.5 h-3.5" />
             {_copy("copy.d14064f80f52", { defaultValue: "Add sound" })}

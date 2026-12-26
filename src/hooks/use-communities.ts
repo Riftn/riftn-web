@@ -406,7 +406,7 @@ export function useCreateCommunity() {
       if (e?.message?.includes('duplicate')) {
         toast.error(_copy("copy.b9553afecdaa", { defaultValue: "That slug is already taken" }));
       } else {
-        toast.error(_copy("copy.fc11ae3b7945", { defaultValue: "Failed to create community" }));
+        toast.error(_copy("copy.fc11ae3b7945", { defaultValue: "Couldn't create community" }));
       }
     },
   });
@@ -439,7 +439,7 @@ export function useUpdateCommunity() {
       qc.invalidateQueries({ queryKey: ['community'] });
       toast.success(_copy("copy.b9e94842367e", { defaultValue: "Community updated" }));
     },
-    onError: (error) => toast.error(adminErrorMessage(error, _copy("copy.1b97419f8a5c", { defaultValue: "Failed to update community" }))),
+    onError: (error) => toast.error(adminErrorMessage(error, _copy("copy.1b97419f8a5c", { defaultValue: "Couldn't update community" }))),
   });
 }
 
@@ -506,7 +506,7 @@ export function useJoinCommunity() {
       ctx?.prevMembership?.forEach(([key, data]) => qc.setQueryData(key, data));
       if (ctx?.prevDiscover) qc.setQueryData(['communities', 'discover'], ctx.prevDiscover);
       ctx?.prevSlug?.forEach(([key, data]) => qc.setQueryData(key, data));
-      toast.error(_copy("copy.6d163522af89", { defaultValue: "Failed to join" }));
+      toast.error(_copy("copy.6d163522af89", { defaultValue: "Couldn't join" }));
     },
     onSuccess: (result, { communityId }) => {
       // Narrow refetches: real membership row (server id) + small per-community lists
@@ -577,7 +577,7 @@ export function useLeaveCommunity() {
       ctx?.prevSlug?.forEach(([key, data]) => qc.setQueryData(key, data));
       ctx?.prevUser?.forEach(([key, data]) => qc.setQueryData(key, data));
       if (ctx?.prevMembers) qc.setQueryData(['communities', 'members', communityId], ctx.prevMembers);
-      toast.error(_copy("copy.9b71f3f35f22", { defaultValue: "Failed to leave" }));
+      toast.error(_copy("copy.9b71f3f35f22", { defaultValue: "Couldn't leave" }));
     },
     onSuccess: (_data, communityId) => {
       // Caches already patched optimistically — mark the narrow keys stale without refetching
@@ -635,7 +635,7 @@ export function usePinCommunity() {
       qc.invalidateQueries({ queryKey: ['communities', 'pinned'] });
       toast.success(_copy("copy.0bb94dad879e", { defaultValue: "Community pinned to profile" }));
     },
-    onError: () => toast.error(_copy("copy.de6f13c6ad9b", { defaultValue: "Failed to pin community" })),
+    onError: () => toast.error(_copy("copy.de6f13c6ad9b", { defaultValue: "Couldn't pin community" })),
   });
 }
 
@@ -687,7 +687,7 @@ export function useUnpinCommunity() {
       qc.invalidateQueries({ queryKey: ['communities', 'pinned'] });
       toast.success(_copy("copy.a9f02f461177", { defaultValue: "Community unpinned" }));
     },
-    onError: () => toast.error(_copy("copy.b8d9e21d2ec0", { defaultValue: "Failed to unpin" })),
+    onError: () => toast.error(_copy("copy.b8d9e21d2ec0", { defaultValue: "Couldn't unpin" })),
   });
 }
 

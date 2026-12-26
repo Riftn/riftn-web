@@ -1135,7 +1135,7 @@ export function useSendMessage(conversationId: string) {
           }
         } catch (err) {
           console.error('[useSendMessage] createAndStart failed:', err);
-          throw new Error(_translateCopy("copy.e01fe7927536", { defaultValue: "Could not establish conversation. Please try again." }));
+          throw new Error(_translateCopy("copy.e01fe7927536", { defaultValue: "Couldn't open the chat. Try again." }));
         }
       }
 

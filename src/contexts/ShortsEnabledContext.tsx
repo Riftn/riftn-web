@@ -114,7 +114,7 @@ export function ShortsEnabledProvider({ children }: { children: ReactNode }) {
         await persist(value);
       } catch (err) {
         console.error('Failed to save Shorts preference:', err);
-        toast.error(_copy("copy.4c825e9095e7", { defaultValue: "Failed to save Shorts preference" }));
+        toast.error(_copy("copy.4c825e9095e7", { defaultValue: "Couldn't save Shorts preference" }));
         setShortsState(previous);
         writeCache(previous);
       } finally {

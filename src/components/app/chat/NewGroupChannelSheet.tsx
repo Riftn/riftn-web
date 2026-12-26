@@ -226,6 +226,7 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
                         key={p}
                         type="button"
                         onClick={() => setPrice(String(p))}
+                        aria-pressed={String(p) === price}
                         className={cn('rounded-lg border px-2.5 py-1 text-xs', String(p) === price ? 'border-white/60 bg-white/[0.1] text-white' : 'border-white/[0.08] text-zinc-400')}
                       >
                         {p.toLocaleString()}

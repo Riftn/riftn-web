@@ -80,7 +80,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
     },
     onSuccess: (_, requestId) => answered(requestId),
     onError: (_, requestId) => {
-      toast.error(_copy("copy.c97583fe9025", { defaultValue: "Failed to approve request" }));
+      toast.error(_copy("copy.c97583fe9025", { defaultValue: "Couldn't approve request" }));
       settle(requestId);
     },
   });
@@ -92,7 +92,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
     },
     onSuccess: (_, requestId) => answered(requestId),
     onError: (_, requestId) => {
-      toast.error(_copy("copy.ba4a26dec014", { defaultValue: "Failed to reject request" }));
+      toast.error(_copy("copy.ba4a26dec014", { defaultValue: "Couldn't reject request" }));
       settle(requestId);
     },
   });
@@ -106,7 +106,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
       setBulkProcessing(null);
     },
     onError: () => {
-      toast.error(_copy("copy.ad46eff2b5c5", { defaultValue: "Failed to accept all requests" }));
+      toast.error(_copy("copy.ad46eff2b5c5", { defaultValue: "Couldn't accept all requests" }));
       setBulkProcessing(null);
     },
   });
@@ -120,7 +120,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
       setBulkProcessing(null);
     },
     onError: () => {
-      toast.error(_copy("copy.b15062e529ef", { defaultValue: "Failed to reject all requests" }));
+      toast.error(_copy("copy.b15062e529ef", { defaultValue: "Couldn't reject all requests" }));
       setBulkProcessing(null);
     },
   });

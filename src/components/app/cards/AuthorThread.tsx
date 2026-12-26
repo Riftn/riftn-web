@@ -526,7 +526,7 @@ function ThreadReorder({
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="h-8 px-3.5 rounded-full text-sm text-white/80 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50"
+          className="h-8 px-3.5 rounded-lg text-sm text-white/80 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50"
         >
           {t('common.cancel')}
         </button>
@@ -534,7 +534,7 @@ function ThreadReorder({
           type="button"
           onClick={() => { void save(); }}
           disabled={saving}
-          className="h-8 px-4 rounded-full text-sm font-semibold bg-white text-black hover:bg-white/90 transition-colors disabled:opacity-60"
+          className="h-8 px-4 rounded-lg text-sm font-semibold bg-white text-black hover:bg-white/90 transition-colors disabled:opacity-60"
         >
           {t('comments.threadParts.save')}
         </button>
@@ -651,7 +651,7 @@ export function AuthorThread({ tokenId, authorAddress, highlightId }: AuthorThre
           <button
             type="button"
             onClick={addToThread}
-            className="inline-flex items-center gap-1.5 h-8 pl-2 pr-3 rounded-full text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors"
+            className="inline-flex items-center gap-1.5 h-8 pl-2 pr-3 rounded-lg text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors"
           >
             <span data-thread-plus className="author-thread-ring w-6 h-6 rounded-full border-[1.5px] border-white/[0.22] flex items-center justify-center">
               <AddIcon className="w-3.5 h-3.5" />
@@ -662,7 +662,7 @@ export function AuthorThread({ tokenId, authorAddress, highlightId }: AuthorThre
             <button
               type="button"
               onClick={() => setReordering(true)}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-[13px] font-medium text-white/75 hover:text-white hover:bg-white/10 transition-colors"
             >
               <SortIcon className="w-4 h-4" />
               {t('comments.threadParts.reorder')}

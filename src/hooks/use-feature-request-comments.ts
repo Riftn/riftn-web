@@ -246,7 +246,7 @@ export function useSubmitComment() {
       patchFeatureRow(queryClient, variables.featureRequestId, (fr) => ({ ...fr, comment_count: (fr.comment_count || 0) + 1 }));
     },
     onError: () => {
-      toast.error(_copy("copy.791ab06be905", { defaultValue: "Failed to post comment" }));
+      toast.error(_copy("copy.791ab06be905", { defaultValue: "Couldn't post comment" }));
     },
   });
 }
@@ -271,7 +271,7 @@ export function useEditComment() {
       queryClient.invalidateQueries({ queryKey: ['feature-request-comments', variables.featureRequestId] });
     },
     onError: () => {
-      toast.error(_copy("copy.78443791af16", { defaultValue: "Failed to save comment" }));
+      toast.error(_copy("copy.78443791af16", { defaultValue: "Couldn't save comment" }));
     },
   });
 }
@@ -302,7 +302,7 @@ export function useDeleteComment() {
       toast.success(_copy("copy.7199a134a339", { defaultValue: "Comment deleted" }));
     },
     onError: () => {
-      toast.error(_copy("copy.c65a5314ca9e", { defaultValue: "Failed to delete comment" }));
+      toast.error(_copy("copy.c65a5314ca9e", { defaultValue: "Couldn't delete comment" }));
     },
   });
 }
@@ -358,7 +358,7 @@ export function useReactToComment() {
       queryClient.invalidateQueries({ queryKey: ['feature-request-comments', variables.featureRequestId] });
     },
     onError: () => {
-      toast.error(_copy("copy.13931898084d", { defaultValue: "Failed to react" }));
+      toast.error(_copy("copy.13931898084d", { defaultValue: "Couldn't react" }));
     },
   });
 }

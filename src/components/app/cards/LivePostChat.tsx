@@ -1031,7 +1031,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       await pinLiveChatMessage(streamId, msg.id);
       setPinnedMessageId(msg.id);
     } catch {
-      toast.error(_copy("copy.675c5fe95089", { defaultValue: "Failed to pin message" }));
+      toast.error(_copy("copy.675c5fe95089", { defaultValue: "Couldn't pin message" }));
     } finally {
       setIsPinning(false);
     }
@@ -1044,7 +1044,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       await unpinLiveChatMessage(streamId, pinnedMessageId);
       setPinnedMessageId(null);
     } catch {
-      toast.error(_copy("copy.3b69de078742", { defaultValue: "Failed to unpin message" }));
+      toast.error(_copy("copy.3b69de078742", { defaultValue: "Couldn't unpin message" }));
     } finally {
       setIsPinning(false);
     }
@@ -1140,7 +1140,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       toast.success(_copy("copy.690c816e9745", { defaultValue: "Voice note sent!" }), { id: toastId });
     } catch (err: any) {
       console.error('[LiveChat] Voice upload failed:', err);
-      toast.error(err?.message || _copy("copy.615d555f779c", { defaultValue: "Failed to send voice note" }), { id: toastId });
+      toast.error(err?.message || _copy("copy.615d555f779c", { defaultValue: "Couldn't send voice note" }), { id: toastId });
     }
   }, [isAuthenticated, openLoginModal, send, _copy]);
 
@@ -1151,7 +1151,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     try {
       await send('', 'gif', gifUrl, replyToId);
     } catch {
-      toast.error(_copy('copy.f59dcbd274a8', { defaultValue: 'Failed to send GIF' }));
+      toast.error(_copy('copy.f59dcbd274a8', { defaultValue: "Couldn't send GIF" }));
     }
   };
 
@@ -1553,7 +1553,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
           type="button"
           aria-expanded={!chatCollapsed}
           data-keep-dark=""
-          className="mb-1 flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-black/70 px-3 text-sm font-medium text-white"
+          className="mb-1 flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg bg-black/70 px-3 text-sm font-medium text-white"
           onClick={() => setChatCollapsed(collapsed => !collapsed)}
         >
           <MessageSquare className="h-4 w-4" aria-hidden="true" />

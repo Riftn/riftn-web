@@ -66,7 +66,7 @@ export function PostEditHistoryViewer({ versions }: { versions: PostVersion[] })
             aria-selected={i === index}
             data-active={i === index ? 'true' : undefined}
             onClick={() => setSelected(i)}
-            className={`flex-none rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex-none rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
               i === index
                 ? 'border-transparent bg-white text-black'
                 : 'border-white/10 bg-transparent text-white/70 hover:bg-white/10'
@@ -77,7 +77,7 @@ export function PostEditHistoryViewer({ versions }: { versions: PostVersion[] })
         ))}
       </div>
 
-      <div className="mt-3 min-h-[140px] rounded-xl border border-white/10 bg-white/5 p-3">
+      <div className="mt-3 min-h-[140px] border-t border-white/10 pt-3">
         {when && <p className="mb-2 text-xs text-white/60">{when}</p>}
         {(version.name || (marks && previous?.name)) && (
           <p className="mb-1.5 break-words font-medium text-white">

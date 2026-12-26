@@ -91,13 +91,12 @@ export function ChatBubbleColorDrawer({ chatId, open, onOpenChange }: Props) {
       <DrawerContent column glass data-chat-bubble-color className="px-4 pb-6">
         <DrawerHeader className="px-0 pb-2">
           <DrawerTitle className="text-left text-lg text-white">{title}</DrawerTitle>
-          <p className="text-left text-sm text-white/70">{pub ? t('chatBubble.publicHint') : all ? t('chatBubble.allHint') : t('chatBubble.onlyYou')}</p>
+          {!pub && <p className="text-left text-sm text-white/70">{t('chatBubble.private', { defaultValue: 'Only you see it' })}</p>}
         </DrawerHeader>
         {pub && (
           <>
             <ChatColourModeSwitch label={title} />
-            <h3 className="mt-5 text-[15px] font-semibold text-white">{t('chatBubble.yourColour')}</h3>
-            <p className="mb-1.5 mt-0.5 text-sm text-white/70">{t('chatBubble.yourColourHint')}</p>
+            <h3 className="mb-1.5 mt-5 text-[15px] font-semibold text-white">{t('chatBubble.yourColour')}</h3>
           </>
         )}
         <div role="radiogroup" aria-label={pub ? t('chatBubble.yourColour') : title}>

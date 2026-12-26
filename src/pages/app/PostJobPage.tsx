@@ -43,7 +43,7 @@ function ShareLink({ link }: { link: string }) {
       await navigator.clipboard.writeText(`https://${link}`);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
-    } catch { toast.error(t('careers.errGeneric', 'Something went wrong. Please try again.')); }
+    } catch { toast.error(t('careers.errGeneric', 'Something went wrong. Try again.')); }
   };
   return (
     <PageSection className="space-y-1.5 text-white">

@@ -93,7 +93,7 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
         if (generation.current === id) setHasMultipleCameras((devices ?? []).filter(d => d.kind === 'videoinput').length > 1);
       } catch {
         if (generation.current !== id) return;
-        toast.error(_copy("copy.ac7a2d882664", { defaultValue: "Could not access camera. Please check permissions." }));
+        toast.error(_copy("copy.ac7a2d882664", { defaultValue: "Could not access camera. Check permissions." }));
         closeRef.current();
       }
     }

@@ -6,7 +6,7 @@
  * stats it already keeps; this draws them as a medal wall.
  *
  * The museum is off by default and lives in Settings (`BadgeMuseumSetting`).
- * Only someone who switches "Show Badge Museum on my profile" on gets it on
+ * Only someone who switches "Show my Badge Museum" on gets it on
  * their profile; while it is off the profile shows nothing museum-related to
  * anyone, the owner included (`customs.badgeMuseumVisibility`, server-side).
  *

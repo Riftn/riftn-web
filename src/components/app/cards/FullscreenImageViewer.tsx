@@ -169,7 +169,7 @@ export function FullscreenImageViewer({
       if (postId) reportPostDownload(postId);
       toast.success(_copy("copy.efece5dd1933", { defaultValue: "Download started" }), { id: toastId });
     } catch {
-      toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Please try again." }), { id: toastId });
+      toast.error(_copy("copy.d2bde7afd757", { defaultValue: "Download failed. Try again." }), { id: toastId });
     } finally {
       setIsDownloading(false);
     }

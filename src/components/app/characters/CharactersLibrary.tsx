@@ -68,7 +68,7 @@ export function CharactersLibrary({ onUse }: { onUse?: (character: UserCharacter
       await del.mutateAsync(c.id);
       toast.success(_copy("copy.05ac5243905f", { defaultValue: "Character deleted" }));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : _copy("copy.f625b14e1b2c", { defaultValue: "Failed to delete" }));
+      toast.error(err instanceof Error ? err.message : _copy("copy.f625b14e1b2c", { defaultValue: "Couldn't delete" }));
     }
   };
 

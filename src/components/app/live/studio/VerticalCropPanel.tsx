@@ -128,7 +128,6 @@ export function VerticalCropPanel({ crop, onChange }: Props) {
           {t('liveStudio.vertical.centre')}
         </Button>
       </div>
-      <p className="mt-2 text-xs text-zinc-500">{t('liveStudio.vertical.hint')}</p>
     </PageSection>
   );
 }

@@ -309,6 +309,7 @@ export function Model3dPaywallModal({
                         key={q}
                         type="button"
                         onClick={() => setTextureQuality(q)}
+                        aria-pressed={textureQuality === q}
                         className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${
                           textureQuality === q
                             ? 'bg-white/20 text-white border border-white/40'
@@ -333,6 +334,7 @@ export function Model3dPaywallModal({
                       key={preset.value}
                       type="button"
                       onClick={() => setFaceLimit(preset.value)}
+                      aria-pressed={faceLimit === preset.value}
                       className={`rounded-lg px-2.5 py-1.5 text-left transition-colors ${
                         faceLimit === preset.value
                           ? 'bg-white/20 border border-white/40'
@@ -379,6 +381,7 @@ export function Model3dPaywallModal({
                         key={format}
                         type="button"
                         onClick={() => setExportFormat(format as typeof exportFormat)}
+                        aria-pressed={exportFormat === format}
                         className={`px-2 py-1 text-xs font-medium rounded-lg uppercase transition-colors ${
                           exportFormat === format
                             ? 'bg-white/20 text-white border border-white/40'

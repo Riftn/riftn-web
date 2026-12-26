@@ -89,7 +89,7 @@ function NotInTheArcade({ slug }: { slug: string | undefined }) {
       <SEOHead title={_copy("copy.034c667c0011", { defaultValue: "Arcade | Riftn" })} noindex />
       <Gamepad2 className="h-8 w-8 text-zinc-600" />
       <p className="text-sm text-zinc-400">{_copy("copy.57960f216854", { defaultValue: "There is no game called " })}<span className="font-mono text-zinc-200">{slug}</span>{_copy("copy.939aece8b62c", { defaultValue: " in the arcade." })}</p>
-      <Button asChild size="sm" className="rounded-full text-xs">
+      <Button asChild size="sm" className="rounded-lg text-xs">
         <Link to="/arcade">{_copy("copy.1e6d2a6430c4", { defaultValue: "See what is here" })}</Link>
       </Button>
     </div>

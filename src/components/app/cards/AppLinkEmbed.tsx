@@ -64,7 +64,7 @@ export function AppLinkEmbed({ slug, path, fallback = null }: AppLinkEmbedProps)
       <button
         type="button"
         onClick={open}
-        className="shrink-0 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black hover:opacity-90"
+        className="shrink-0 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-black hover:opacity-90"
       >
         {t('miniApps.card.open')}
       </button>

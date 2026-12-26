@@ -429,7 +429,7 @@ export function CropRotateEditor({
           <span className="text-white font-semibold">{_copy("copy.a252253dd718", { defaultValue: "Crop & rotate" })}</span>
           <button
             onClick={handleApply}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-medium transition-all duration-300 hover:scale-105
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-all duration-300 hover:scale-105
               bg-white/10 backdrop-blur-xl border border-white/20
               hover:bg-white/20 hover:border-white/40"
           >
@@ -482,7 +482,7 @@ export function CropRotateEditor({
             />
             
             {/* Rule of thirds grid overlay */}
-            <div className="absolute inset-0 pointer-events-none border-2 border-white/50">
+            <div data-keep-white className="absolute inset-0 pointer-events-none border-2 border-white/50">
               <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
                 {[...Array(9)].map((_, i) => (
                   <div key={i} className="border border-white/20" />

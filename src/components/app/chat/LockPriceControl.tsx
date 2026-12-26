@@ -88,7 +88,7 @@ export function LockPriceControl({ value, onChange, kind }: LockPriceControlProp
               {formatLockUsd(p)}
             </button>
           ))}
-          <label className="inline-flex w-[4.5rem] items-center rounded-full bg-white/5 px-2.5 py-1 text-xs focus-within:bg-white/10">
+          <label className="inline-flex w-[4.5rem] items-center rounded-lg bg-white/5 px-2.5 py-1 text-xs focus-within:bg-white/10">
             <span className="opacity-60">$</span>
             <input
               inputMode="decimal"

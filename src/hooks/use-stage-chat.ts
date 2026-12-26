@@ -208,7 +208,7 @@ export function useStageChat(
       if (error) {
         console.error('[StageChat] Send error:', error);
         toast.error(
-          isMissingTable(error) ? _translateCopy("copy.bdca14f3e1d4", { defaultValue: "Stage chat is not set up yet" }) : _translateCopy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }),
+          isMissingTable(error) ? _translateCopy("copy.bdca14f3e1d4", { defaultValue: "Stage chat is not set up yet" }) : _translateCopy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }),
         );
         throw error;
       }
@@ -290,7 +290,7 @@ export function useStageChat(
         );
         if (error) {
           console.error('[StageChat] Edit error:', error);
-          toast.error(_copy("copy.da8e926af644", { defaultValue: "Failed to edit message" }));
+          toast.error(_copy("copy.da8e926af644", { defaultValue: "Couldn't edit message" }));
           void queryClient.invalidateQueries({ queryKey: [QUERY_KEY, spaceId] });
           return false;
         }
@@ -318,7 +318,7 @@ export function useStageChat(
         const { error } = await withWalletHeader(query, walletAddress);
         if (error) {
           console.error('[StageChat] Delete error:', error);
-          toast.error(_copy("copy.5ce4aeba4357", { defaultValue: "Failed to delete message" }));
+          toast.error(_copy("copy.5ce4aeba4357", { defaultValue: "Couldn't delete message" }));
           void queryClient.invalidateQueries({ queryKey: [QUERY_KEY, spaceId] });
         }
       })();

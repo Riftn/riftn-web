@@ -150,7 +150,7 @@ export function SwapToTokenDrawer({
       })
       .catch(() => {
         setQuoteResult(null);
-        setError(_copy("copy.37bcfc8af381", { defaultValue: "Failed to get quote" }));
+        setError(_copy("copy.37bcfc8af381", { defaultValue: "Couldn't get quote" }));
       })
       .finally(() => setQuoting(false));
   }, [debouncedAmount, selectedToken.address, targetAddress, targetDecimals, _copy]);

@@ -226,7 +226,7 @@ export function ShippingAddressForm({ onChange }: Props) {
 
       {/* Save address — only for new/edited addresses */}
       {selectedId === 'new' && (
-        <div className="rounded-lg border border-white/10 bg-white/5 p-3 space-y-2">
+        <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Checkbox id="save-addr" className={checkboxClass} checked={wantSave} onCheckedChange={v => setWantSave(!!v)} />
             <label htmlFor="save-addr" className="text-sm text-foreground cursor-pointer">{t('stores.saveAddressForNextTime')}</label>

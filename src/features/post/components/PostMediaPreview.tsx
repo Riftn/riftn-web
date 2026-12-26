@@ -592,7 +592,7 @@ export function PostMediaPreview({
     };
 
     audioEl.onerror = () => {
-      toast.error(_copy("copy.722a1406cd0d", { defaultValue: "Failed to load audio file" }));
+      toast.error(_copy("copy.722a1406cd0d", { defaultValue: "Couldn't load audio file" }));
       URL.revokeObjectURL(audioEl.src);
     };
 
@@ -617,7 +617,7 @@ export function PostMediaPreview({
     if (!file || index === null) return;
 
     if (!file.type.startsWith('image/')) {
-      toast.error(_copy("copy.024eff991771", { defaultValue: "Please select an image file" }));
+      toast.error(_copy("copy.024eff991771", { defaultValue: "Select an image file" }));
       return;
     }
 
@@ -890,7 +890,7 @@ export function PostMediaPreview({
           const f = e.target.files?.[0];
           e.target.value = '';
           if (!f) return;
-          if (!f.type.startsWith('image/')) { toast.error(_copy("copy.024eff991771", { defaultValue: "Please select an image file" })); return; }
+          if (!f.type.startsWith('image/')) { toast.error(_copy("copy.024eff991771", { defaultValue: "Select an image file" })); return; }
           const url = URL.createObjectURL(f);
           setVideoEdit((v) => (v ? { ...v, item: { ...v.item, coverUrl: url, options: { ...v.item.options, coverAt: undefined } } } : v));
         }}

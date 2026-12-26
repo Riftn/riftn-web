@@ -1117,7 +1117,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
       toast.success(_copy("copy.690c816e9745", { defaultValue: "Voice note sent!" }), { id: toastId });
     } catch (err: any) {
       console.error('[CommunityChat] Voice upload failed:', err);
-      toast.error(err?.message || _copy("copy.615d555f779c", { defaultValue: "Failed to send voice note" }), { id: toastId });
+      toast.error(err?.message || _copy("copy.615d555f779c", { defaultValue: "Couldn't send voice note" }), { id: toastId });
     }
   }, [isAuthenticated, walletAddress, sendMessage, replyTo, profileData, user, openLoginModal, startSlowModeCountdown, setReplyTo, _copy]);
 
@@ -1415,7 +1415,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               type="button"
               data-pin-return
               onClick={returnFromPin}
-              className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-card-foreground shadow"
+              className="absolute bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-card-foreground shadow"
             >
               {t('communities.chat.backToWhereYouWere', { defaultValue: 'Back to where you were' })}
             </button>

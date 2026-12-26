@@ -224,6 +224,7 @@ export function RevenueLedger({
                       onSourceChange(null);
                       setShown(PAGE);
                     }}
+                    aria-pressed={source == null}
                     className={cn(
                       'text-xs rounded-lg px-2.5 py-1 border transition-colors',
                       source == null
@@ -242,6 +243,7 @@ export function RevenueLedger({
                       onSourceChange(chip.id);
                       setShown(PAGE);
                     }}
+                    aria-pressed={view.active === chip.id}
                     className={cn(
                       'text-xs rounded-lg px-2.5 py-1 border transition-colors tabular-nums',
                       view.active === chip.id

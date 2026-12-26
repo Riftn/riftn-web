@@ -163,6 +163,7 @@ export function ScenesPanel({
                 type="button"
                 aria-label={c}
                 onClick={() => onCustomize(editable, { background: c })}
+                aria-pressed={(custom.background ?? SCENE_BACKGROUNDS[0]) === c}
                 className={cn('h-7 w-7 rounded-full border-2', (custom.background ?? SCENE_BACKGROUNDS[0]) === c ? 'border-white' : 'border-transparent')}
                 style={{ background: c }}
               />
@@ -712,6 +713,7 @@ export function BackgroundPicker({
               type="button"
               aria-label={c}
               onClick={() => onChange('color', { color: c })}
+              aria-pressed={color === c}
               className={cn('h-7 w-7 rounded-full border-2', color === c ? 'border-white' : 'border-white/20')}
               style={{ background: c }}
             />

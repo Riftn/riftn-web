@@ -590,7 +590,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
       await blockUser(user.address, 'Blocked from message list');
       toast.success(_copy("copy.2b7bd96d731a", { defaultValue: "User blocked" }));
     } catch {
-      toast.error(_copy("copy.d2b91e7b896f", { defaultValue: "Failed to block user" }));
+      toast.error(_copy("copy.d2b91e7b896f", { defaultValue: "Couldn't block user" }));
     }
   }, [_copy]);
 

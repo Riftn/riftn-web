@@ -1545,7 +1545,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
         if (action === 'reject') setFollowRequestRejected(true);
         toast.info(_copy("copy.2a14c0b8505d", { defaultValue: "Request already handled" }));
       } else {
-        toast.error(action === 'accept' ? _copy("copy.9a891fda4604", { defaultValue: "Failed to accept follow request" }) : _copy("copy.a6485001fd03", { defaultValue: "Failed to reject follow request" }));
+        toast.error(action === 'accept' ? _copy("copy.9a891fda4604", { defaultValue: "Couldn't accept follow request" }) : _copy("copy.a6485001fd03", { defaultValue: "Couldn't reject follow request" }));
       }
     } finally {
       setFollowRequestLoading(null);
@@ -2476,7 +2476,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     },
     onError: (_err, _vars, context) => {
       if (context?.prev) queryClient.setQueryData(notifPrefsKey, context.prev);
-      toast.error(_copy("copy.688844358512", { defaultValue: "Failed to update notification settings" }));
+      toast.error(_copy("copy.688844358512", { defaultValue: "Couldn't update notification settings" }));
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: notifPrefsKey }),
   });

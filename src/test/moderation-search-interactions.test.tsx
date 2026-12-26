@@ -11,6 +11,7 @@ vi.mock('@/hooks/use-community-admin', () => ({
 }));
 vi.mock('@/hooks/use-dehub-profile', () => ({ useDeHubProfile: ({ userId }: { userId: string }) => ({ data: { userId } }) }));
 vi.mock('@/lib/person-name', () => ({ personName: ({ userId }: { userId: string }) => userId }));
+vi.mock('@/components/app/person/PersonName', () => ({ PersonName: ({ address }: { address: string }) => address }));
 vi.mock('@/components/app/AppState', () => ({ AppState: () => null }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ i18n: { language: 'en' }, t: (_key: string, opt: { defaultValue: string }) => opt.defaultValue }),

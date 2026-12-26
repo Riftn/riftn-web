@@ -80,9 +80,6 @@ function OwnerRow({ member, identity }: { member: CommunityMember; identity?: Ca
           </BadgedName>
           <Crown className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
         </div>
-        <span className="text-zinc-500 text-xs">
-          {t('communities.manage.ownerBadge', { defaultValue: 'Owner' })}
-        </span>
       </div>
     </div>
   );
@@ -212,7 +209,7 @@ function CandidateRow({
           defaultValue: 'Promote {{name}}',
           name: displayName,
         })}
-        className="rounded-xl h-9 px-3 text-emerald-400 hover:bg-emerald-500/15 border border-white/[0.08] flex-shrink-0"
+        className="rounded-xl h-9 px-3 text-white hover:bg-white/[0.06] border border-white/[0.08] flex-shrink-0"
       >
         {t('communities.manage.promote', { defaultValue: 'Promote' })}
       </Button>
@@ -293,10 +290,10 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
   return (
     <div className="space-y-4">
       <section>
-        <h3 className="text-white font-medium text-sm mb-2 px-1">
+        <h3 className="text-white font-medium text-sm mb-1 px-2.5">
           {t('communities.manage.ownerSection', { defaultValue: 'Owner' })}
         </h3>
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+        <div>
           {owner ? (
             <OwnerRow member={owner} identity={profiles.get(owner.wallet_address.toLowerCase())} />
           ) : isLoading ? (
@@ -310,10 +307,10 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
       </section>
 
       <section>
-        <h3 className="text-white font-medium text-sm mb-2 px-1">
+        <h3 className="text-white font-medium text-sm mb-1 px-2.5">
           {t('communities.manage.administratorsSection', { defaultValue: 'Administrators' })}
         </h3>
-        <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+        <div>
           {admins.length === 0 ? (
             isLoading ? (
               <PageRowsLoading rows={3} label={t('communities.manage.loading', { defaultValue: 'Loading…' })} className="px-3 py-3" />
@@ -340,10 +337,10 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
 
       {canAddAdmins && (
         <section>
-          <h3 className="text-white font-medium text-sm mb-2 px-1">
+          <h3 className="text-white font-medium text-sm mb-1 px-2.5">
             {t('communities.manage.addAdministrator', { defaultValue: 'Add administrator' })}
           </h3>
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5 space-y-1">
+          <div className="space-y-1">
             <div className="relative mx-1 mb-1">
               <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input

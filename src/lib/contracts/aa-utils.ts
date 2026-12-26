@@ -285,7 +285,7 @@ export async function getWalletAddress(opts?: { silent?: boolean }): Promise<str
   if (!isWeb3Auth) return getAccount(wagmiConfig).address!;
   const accounts = await provider.request({ method: 'eth_accounts' }) as string[];
   if (accounts?.length) return accounts[0];
-  throw new Error(_translateCopy("copy.eea1874693b0", { defaultValue: "Could not read your wallet address. Please try again." }));
+  throw new Error(_translateCopy("copy.eea1874693b0", { defaultValue: "Could not read your wallet address. Try again." }));
 }
 
 /**

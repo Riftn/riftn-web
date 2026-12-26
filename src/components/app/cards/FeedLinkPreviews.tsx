@@ -138,7 +138,7 @@ export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
                     <p className="truncate text-sm font-semibold text-white">{app.name}</p>
                     <p className="truncate text-xs text-white/50">{domain}</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black">{t('miniApps.card.open')}</span>
+                  <span className="shrink-0 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-black">{t('miniApps.card.open')}</span>
                 </div>
               </motion.div>
             );

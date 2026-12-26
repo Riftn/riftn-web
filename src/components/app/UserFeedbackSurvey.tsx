@@ -200,7 +200,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
       setShow(false);
     } catch (err) {
       console.error('[Survey] Submit error:', err);
-      toast.error(_copy("copy.1f293aa8b15c", { defaultValue: "Failed to submit, try again" }));
+      toast.error(_copy("copy.1f293aa8b15c", { defaultValue: "Couldn't submit. Try again." }));
     } finally {
       setSubmitting(false);
     }

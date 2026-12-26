@@ -49,7 +49,7 @@ export function TokensSoonNote({ className }: { className?: string }) {
       <Info className="mt-0.5 h-4 w-4 shrink-0" />
       <div className="text-xs">
         <p className="font-semibold">{t('stores.tokensSoon', { defaultValue: 'Paying with tokens opens shortly' })}</p>
-        <p className="mt-0.5 opacity-80">{t('stores.tokensSoonHint', { defaultValue: 'Nothing has been charged. Please try again in a little while.' })}</p>
+        <p className="mt-0.5 opacity-80">{t('stores.tokensSoonHint', { defaultValue: 'Nothing has been charged. Try again in a little while.' })}</p>
       </div>
     </div>
   );

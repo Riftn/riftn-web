@@ -37,7 +37,7 @@ export function StitchAttribution({ tokenId, postPage = false, className, onNavi
   };
 
   if (!source && count === 0) return null;
-  const chip = 'inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-xs text-white hover:bg-white/15';
+  const chip = 'inline-flex max-w-full items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1 text-xs text-white hover:bg-white/15';
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)} data-no-navigate onClick={(e) => e.stopPropagation()}>
       {source && (

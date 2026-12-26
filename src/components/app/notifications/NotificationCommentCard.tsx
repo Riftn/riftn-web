@@ -111,7 +111,7 @@ export function NotificationCommentCard({ notification, onEngaged }: Props) {
       setReplies((n) => n + 1);
       toast.success(t('toasts.comment_posted', { defaultValue: 'Comment posted!' }));
     } catch (err) {
-      toast.error((err as Error)?.message || t('toasts.failed_to_post_comment', { defaultValue: 'Failed to post comment' }));
+      toast.error((err as Error)?.message || t('toasts.failed_to_post_comment', { defaultValue: "Couldn't post comment" }));
     } finally {
       setSending(false);
     }

@@ -117,7 +117,7 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
           <button
             type="button"
             onClick={() => setCardsOpen(true)}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs text-white/90 hover:bg-white/10 transition-colors"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs text-white/90 hover:bg-white/10 transition-colors"
           >
             <Layers className="w-3.5 h-3.5" />
             <span>{t('live.progress.viewCards')}</span>

@@ -276,7 +276,7 @@ export function AudioTrimmer({
       onApply(trimmedBlob, trimStart, trimEnd);
     } catch (err) {
       console.error('Failed to trim audio:', err);
-      toast.error(_copy("copy.e65120bcb2bb", { defaultValue: "Failed to trim audio" }));
+      toast.error(_copy("copy.e65120bcb2bb", { defaultValue: "Couldn't trim audio" }));
     } finally {
       setIsProcessing(false);
     }
@@ -308,7 +308,7 @@ export function AudioTrimmer({
           <button
             onClick={handleApply}
             disabled={isLoading || isProcessing || selectionDuration > maxDuration}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-medium transition-all duration-300 hover:scale-105
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-all duration-300 hover:scale-105
               bg-white/10 backdrop-blur-xl border border-white/20
               hover:bg-white/20 hover:border-white/40
               disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"

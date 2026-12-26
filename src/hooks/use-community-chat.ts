@@ -320,7 +320,7 @@ export function useCommunityChat(
       console.error('[CommunityChat] Send error:', error);
       // Slow mode, mute and revoked send rights all land here as raised
       // conditions -- say which one rather than a generic failure.
-      toast.error(adminErrorMessage(error, _translateCopy("copy.66b8e077d85f", { defaultValue: "Failed to send message" })));
+      toast.error(adminErrorMessage(error, _translateCopy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" })));
       throw error;
     }
 
@@ -388,7 +388,7 @@ export function useCommunityChat(
     }
 
     if (error) {
-      toast.error(adminErrorMessage(error, _translateCopy("copy.13931898084d", { defaultValue: "Failed to react" })));
+      toast.error(adminErrorMessage(error, _translateCopy("copy.13931898084d", { defaultValue: "Couldn't react" })));
       if (prev) queryClient.setQueryData(messagesKey, prev);
     } else if (msg.wallet_address && msg.wallet_address.toLowerCase() !== walletAddress.toLowerCase()) {
       void reportCommunityChatReaction(communityId, messageId, emoji, walletAddress);
@@ -427,7 +427,7 @@ export function useCommunityChat(
     }
 
     if (error) {
-      toast.error(adminErrorMessage(error, _translateCopy("copy.bf206a215a1f", { defaultValue: "Failed to remove reaction" })));
+      toast.error(adminErrorMessage(error, _translateCopy("copy.bf206a215a1f", { defaultValue: "Couldn't remove reaction" })));
       if (prev) queryClient.setQueryData(messagesKey, prev);
     } else if (msg.wallet_address && msg.wallet_address.toLowerCase() !== walletAddress.toLowerCase()) {
       void reportCommunityChatReaction(communityId, messageId, emoji, walletAddress, true);
@@ -457,7 +457,7 @@ export function useCommunityChat(
 
     if (error) {
       console.error('[CommunityChat] Edit error:', error);
-      toast.error(adminErrorMessage(error, _copy("copy.da8e926af644", { defaultValue: "Failed to edit message" })));
+      toast.error(adminErrorMessage(error, _copy("copy.da8e926af644", { defaultValue: "Couldn't edit message" })));
       queryClient.invalidateQueries({ queryKey: messagesKey });
       return false;
     }
@@ -479,7 +479,7 @@ export function useCommunityChat(
     );
     if (error) {
       console.error('[CommunityChat] Delete error:', error);
-      toast.error(adminErrorMessage(error, _translateCopy("copy.5ce4aeba4357", { defaultValue: "Failed to delete message" })));
+      toast.error(adminErrorMessage(error, _translateCopy("copy.5ce4aeba4357", { defaultValue: "Couldn't delete message" })));
       if (prev) queryClient.setQueryData(messagesKey, prev);
     }
   }, [walletAddress, communityId, queryClient, messagesKey]);
@@ -510,7 +510,7 @@ export function useCommunityChat(
       walletAddress
     );
     if (error) {
-      toast.error(adminErrorMessage(error, pinned ? _translateCopy("copy.675c5fe95089", { defaultValue: "Failed to pin message" }) : _translateCopy("copy.3b69de078742", { defaultValue: "Failed to unpin message" })));
+      toast.error(adminErrorMessage(error, pinned ? _translateCopy("copy.675c5fe95089", { defaultValue: "Couldn't pin message" }) : _translateCopy("copy.3b69de078742", { defaultValue: "Couldn't unpin message" })));
       return;
     }
     updateCommunityChatCache<CommunityChatMessage>(queryClient,

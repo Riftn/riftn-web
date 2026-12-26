@@ -31,7 +31,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
         </DrawerHeader>
         <div className="overflow-y-auto pb-6">
           {isLoading && <PageRowsLoading rows={4} label={t('common.loading', 'Loading...')} className="px-4 py-4" />}
-          {isError && <p className="careers-muted px-4 py-6 text-center text-white">{t('careers.errGeneric', 'Something went wrong. Please try again.')}</p>}
+          {isError && <p className="careers-muted px-4 py-6 text-center text-white">{t('careers.errGeneric', 'Something went wrong. Try again.')}</p>}
           <ul className="careers-list text-white">
             {people.map((person) => (
               <li key={person.id} className="careers-job">

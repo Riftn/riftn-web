@@ -407,7 +407,7 @@ export function ConversationHistoryDrawer({
       onOpenChange(false);
     } catch (error) {
       console.error('Error loading conversation:', error);
-      toast.error(_copy("copy.a7367485803a", { defaultValue: "Failed to load conversation" }));
+      toast.error(_copy("copy.a7367485803a", { defaultValue: "Couldn't load conversation" }));
     }
   };
 
@@ -431,7 +431,7 @@ export function ConversationHistoryDrawer({
       toast.success(_copy("copy.09d6990a101a", { defaultValue: "Conversation deleted" }));
     } catch (error) {
       console.error('Error deleting conversation:', error);
-      toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Failed to delete conversation" }));
+      toast.error(_copy("copy.d14b3e7b0776", { defaultValue: "Couldn't delete conversation" }));
     } finally {
       setDeletingId(null);
     }
@@ -454,7 +454,7 @@ export function ConversationHistoryDrawer({
       toast.success(_copy("copy.56008fc11600", { defaultValue: "All conversations cleared" }));
     } catch (error) {
       console.error('Error clearing conversations:', error);
-      toast.error(_copy("copy.cc293d408bdd", { defaultValue: "Failed to clear conversations" }));
+      toast.error(_copy("copy.cc293d408bdd", { defaultValue: "Couldn't clear conversations" }));
     } finally {
       setIsClearingAll(false);
     }
@@ -615,7 +615,7 @@ export function ConversationHistoryDrawer({
             ) : failed && displayedConversations.length === 0 ? (
               <AppState
                 icon="assistant"
-                title={_copy("copy.e141f9175006", { defaultValue: "Failed to load conversation history" })}
+                title={_copy("copy.e141f9175006", { defaultValue: "Couldn't load conversation history" })}
                 kind="error"
                 size="drawer"
                 primaryAction={{ label: _copy('common.retry', { defaultValue: 'Retry' }), onClick: () => void fetchConversations() }}

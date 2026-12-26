@@ -56,7 +56,7 @@ describe('useReauthHandler', () => {
     expect(mockRefreshSession).toHaveBeenCalledOnce();
     expect(mockToast.loading).toHaveBeenCalledWith('Refreshing session...');
     expect(mockToast.dismiss).toHaveBeenCalledWith('toast-id');
-    expect(mockToast.success).toHaveBeenCalledWith('Session refreshed! Please try again.');
+    expect(mockToast.success).toHaveBeenCalledWith('Session refreshed! Try again.');
   });
 
   it('falls back to login modal when refresh fails', async () => {
@@ -71,7 +71,7 @@ describe('useReauthHandler', () => {
     expect(mockToast.error).toHaveBeenCalledWith(
       'Session expired',
       expect.objectContaining({
-        description: 'Please sign in again to continue',
+        description: 'Sign in again to continue',
         duration: 8000,
       })
     );

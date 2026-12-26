@@ -372,7 +372,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
             type="button"
             onClick={confirm}
             disabled={busy}
-            className="flex-1 h-9 rounded-full bg-white text-black text-sm font-medium disabled:opacity-60"
+            className="flex-1 h-9 rounded-lg bg-white text-black text-sm font-medium disabled:opacity-60"
           >
             {confirmLabel}
           </button>

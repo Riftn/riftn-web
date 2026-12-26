@@ -293,7 +293,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     },
     onError: (error) => {
       console.error('Failed to update privacy settings:', error);
-      toast.error(_copy("copy.63f6bf5375c1", { defaultValue: "Failed to update settings" }));
+      toast.error(_copy("copy.63f6bf5375c1", { defaultValue: "Couldn't update settings" }));
     },
   });
 

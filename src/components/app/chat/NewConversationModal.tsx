@@ -226,7 +226,7 @@ function FeePaymentStep({
       return;
     }
     if (!messageText.trim()) {
-      toast.error(_copy("copy.bcc015afda01", { defaultValue: "Please enter a message" }));
+      toast.error(_copy("copy.bcc015afda01", { defaultValue: "Enter a message" }));
       return;
     }
 
@@ -472,7 +472,7 @@ export function NewConversationModal({
     const userAddress = user.address || user._id;
     const userSocketId = user._id || user.id;
     if (!userAddress) {
-      toast.error(_copy("copy.3c53e332cf13", { defaultValue: "Unable to start conversation with this user" }));
+      toast.error(_copy("copy.3c53e332cf13", { defaultValue: "Couldn't start conversation with this user" }));
       return;
     }
 
@@ -517,7 +517,7 @@ export function NewConversationModal({
       setSearchQuery.complete(searchQuery, '');
       setFeeUser(null);
     } catch (error: any) {
-      toast.error(error.message || _copy("copy.6ba48fbb4e23", { defaultValue: "Failed to start conversation" }));
+      toast.error(error.message || _copy("copy.6ba48fbb4e23", { defaultValue: "Couldn't start conversation" }));
     } finally {
       setSelectedUserId(null);
     }

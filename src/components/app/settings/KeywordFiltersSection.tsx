@@ -98,7 +98,7 @@ export function KeywordFiltersSection() {
       </h3>
       <p className="mb-4 text-sm text-zinc-500">{t('keywordFilters.description')}</p>
 
-      <div className="space-y-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3">
+      <div className="space-y-3">
         <div className="flex gap-2">
           <Input
             value={phrase}

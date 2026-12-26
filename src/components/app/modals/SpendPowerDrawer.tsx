@@ -396,6 +396,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                       key={id}
                       type="button"
                       onClick={() => setPickedPost(picked ? null : id)}
+                      aria-pressed={picked}
                       className={cn(
                         'flex items-center gap-3 rounded-xl border p-2 text-left transition-colors',
                         picked ? 'border-white/40 bg-white/10' : 'border-white/10 hover:bg-white/5',
@@ -459,6 +460,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                     key={comment.id}
                     type="button"
                     onClick={() => setPickedComment(picked ? null : comment.id)}
+                    aria-pressed={picked}
                     className={cn(
                       'flex items-start gap-3 rounded-xl border p-3 text-left transition-colors',
                       picked ? 'border-white/40 bg-white/10' : 'border-white/10 hover:bg-white/5',
@@ -496,6 +498,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                     key={stage.id}
                     type="button"
                     onClick={() => setPickedStage(picked ? null : stage.id)}
+                    aria-pressed={picked}
                     className={cn(
                       'flex items-center gap-3 rounded-xl border p-3 text-left transition-colors',
                       picked ? 'border-white/40 bg-white/10' : 'border-white/10 hover:bg-white/5',
@@ -547,8 +550,9 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                           prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name],
                         )
                       }
+                      aria-pressed={picked}
                       className={cn(
-                        'rounded-full border px-3 py-1 text-[12px] transition-colors',
+                        'rounded-lg border px-3 py-1 text-[12px] transition-colors',
                         picked
                           ? 'border-white/40 bg-white/15 text-white'
                           : 'border-white/10 text-zinc-400 hover:bg-white/5',

@@ -1352,7 +1352,7 @@ export default function ExplorePage() {
                       <MobileWhoToFollowCarousel surface="explore" />
 
                       {/* Trending Bento — same component as sidebar */}
-                      <WhatsHappening showCountrySelector surface="explore" />
+                      <WhatsHappening surface="explore" />
                     </>
                   )}
                   {(trendingReady || !phonePill) && <TrendingEarned phone={phonePill} />}

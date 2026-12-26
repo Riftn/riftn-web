@@ -267,7 +267,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       }
       await onComplete(derived.ethPrivateKey);
     } catch (err) {
-      setError(err instanceof Error ? err.message : _copy("copy.0f95141495c2", { defaultValue: "Failed to unlock wallet" }));
+      setError(err instanceof Error ? err.message : _copy("copy.0f95141495c2", { defaultValue: "Couldn't unlock wallet" }));
     } finally {
       setBusy(false);
     }
@@ -329,7 +329,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     try {
       await onComplete(privKey);
     } catch (err) {
-      setError(err instanceof Error ? err.message : _copy("copy.648b8b9af1fd", { defaultValue: "Failed to sign in" }));
+      setError(err instanceof Error ? err.message : _copy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" }));
     } finally {
       setBusy(false);
     }
@@ -350,7 +350,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     try {
       await onComplete(privKey);
     } catch (err) {
-      setError(err instanceof Error ? err.message : _copy("copy.648b8b9af1fd", { defaultValue: "Failed to sign in" }));
+      setError(err instanceof Error ? err.message : _copy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" }));
     } finally {
       setBusy(false);
     }
@@ -435,7 +435,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     try {
       await onComplete(pendingPrivKey);
     } catch (err) {
-      setError(err instanceof Error ? err.message : _copy("copy.648b8b9af1fd", { defaultValue: "Failed to sign in" }));
+      setError(err instanceof Error ? err.message : _copy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" }));
     } finally {
       setBusy(false);
     }

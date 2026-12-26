@@ -78,8 +78,6 @@ export function SubathonPanel({ subathon, onChange }: Props) {
   const left = running ? Math.max(0, Math.ceil((new Date(subathon!.endsAt!).getTime() - now) / 1000)) : 0;
   return (
     <PageSection title={t('liveStudio.subathon.title')}>
-      <p className="mb-3 text-xs text-zinc-500">{t('liveStudio.subathon.intro')}</p>
-
       {running && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 p-3">
           <span className="text-2xl font-bold tabular-nums text-white">{clockOf(left)}</span>

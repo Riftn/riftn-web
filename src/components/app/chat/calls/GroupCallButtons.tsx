@@ -78,7 +78,7 @@ function GroupCallControls({ groupId, groupName, groupTopic, walletAddress, call
         onClick={() => { void join(callType); }}
         aria-label={`${groupName} · ${label} · ${inCallText}`}
         title={full ? t('calls.callFullHint', "It already has the most people a call can take. You can join once someone leaves.") : [groupName, groupTopic].filter(Boolean).join(' · ')}
-        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.1] px-3 py-1 text-[12px] font-semibold text-white motion-safe:transition-transform motion-safe:enabled:hover:scale-105 disabled:opacity-50 data-[full=true]:bg-white/[0.06] data-[full=true]:text-white/70 data-[full=true]:opacity-100"
+        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white/[0.1] px-3 py-1 text-[12px] font-semibold text-white motion-safe:transition-transform motion-safe:enabled:hover:scale-105 disabled:opacity-50 data-[full=true]:bg-white/[0.06] data-[full=true]:text-white/70 data-[full=true]:opacity-100"
       >
         {full ? <Users className="h-3.5 w-3.5" /> : callType === 'video' ? <Video className="h-3.5 w-3.5" /> : <Phone className="h-3.5 w-3.5" />}
         {/* Phones: just the icon and how many are in (or "Full"), so the pill

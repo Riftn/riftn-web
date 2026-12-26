@@ -1357,6 +1357,7 @@ export function PostAccessToggles({
                     setSelectedCategory(next);
                     setCommunityDrawerOpen(false);
                   }}
+                  aria-pressed={isSelected}
                   className={cn(
                     "w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm transition-colors",
                     isSelected
@@ -1414,6 +1415,7 @@ export function PostAccessToggles({
                     key={cur}
                     type="button"
                     onClick={() => setTempPpvCurrency(cur)}
+                    aria-pressed={tempPpvCurrency === cur}
                     className={cn(
                       "flex-1 py-2.5 rounded-xl text-sm font-medium transition-colors border",
                       tempPpvCurrency === cur

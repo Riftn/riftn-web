@@ -427,7 +427,7 @@ export default function AgentsPage() {
                         <p className="text-sm leading-relaxed text-white/80">{agent.description}</p>
                       </div>
                     </Link>
-                    <Button size="sm" variant={agent.is_active ? 'default' : 'secondary'} className="rounded-full" aria-expanded={activityAgent === agent.id} aria-controls={`agent-activity-${agent.id}`}
+                    <Button size="sm" variant={agent.is_active ? 'default' : 'secondary'} className="rounded-lg" aria-expanded={activityAgent === agent.id} aria-controls={`agent-activity-${agent.id}`}
                       onClick={() => setActivityAgent(current => current === agent.id ? null : agent.id)}>
                       {agent.is_active ? t('agents.tasks.enabled') : t('agents.inactive')}
                     </Button>

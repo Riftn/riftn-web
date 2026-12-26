@@ -126,7 +126,7 @@ export function useEventChat(eventId: string | undefined, restricted = false) {
     );
     if (error) {
       console.error('[EventChat] Send error:', error);
-      toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Failed to send message" }));
+      toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }));
       throw error;
     }
     await queryClient.invalidateQueries({ queryKey: [QUERY_KEY, eventId, walletAddress.toLowerCase()] });
@@ -159,7 +159,7 @@ export function useEventChat(eventId: string | undefined, restricted = false) {
     );
     if (error) {
       console.error('[EventChat] Edit error:', error);
-      toast.error(_copy("copy.da8e926af644", { defaultValue: "Failed to edit message" }));
+      toast.error(_copy("copy.da8e926af644", { defaultValue: "Couldn't edit message" }));
       queryClient.invalidateQueries({ queryKey: [QUERY_KEY, eventId, walletAddress?.toLowerCase()] });
       return false;
     }

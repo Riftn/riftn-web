@@ -244,7 +244,7 @@ export function MultiPostSettings() {
             </>
           }
         />
-        <div className="mt-4 rounded-2xl border border-zinc-800 bg-zinc-800/40 p-4">
+        <div className="mt-4 border-t border-white/10 pt-4">
           <div className="mb-3 flex items-baseline justify-between">
             <span className="text-sm font-medium text-white">{t('multiPost.topUpTitle')}</span>
             <span className="text-sm text-emerald-400">

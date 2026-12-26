@@ -100,7 +100,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
       }
     } catch {
       setPending((prev) => ({ ...prev, [folderId]: !adding }));
-      setNotice({ message: _copy("copy.819e1b7af3c5", { defaultValue: "Failed to update folder" }), tone: 'error' });
+      setNotice({ message: _copy("copy.819e1b7af3c5", { defaultValue: "Couldn't update folder" }), tone: 'error' });
     }
   };
 
@@ -134,7 +134,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
         setNotice({ message: _copy("copy.c5abcffd4c32", { defaultValue: "Folder created, but the post wasn't added" }), tone: 'error' });
       }
     } catch {
-      setNotice({ message: _copy("copy.6e99e5419d22", { defaultValue: "Failed to create folder" }), tone: 'error' });
+      setNotice({ message: _copy("copy.6e99e5419d22", { defaultValue: "Couldn't create folder" }), tone: 'error' });
     }
   };
 

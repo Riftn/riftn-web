@@ -69,41 +69,41 @@ export function NonFollowerOfferSheet({ open, onOpenChange, stage, count, done =
       <div className="flex w-full flex-col gap-2">
         {stage === 'offer' && (
           <>
-            <Button size="lg" className="w-full rounded-full" onClick={onAsk}>
+            <Button size="lg" className="w-full" onClick={onAsk}>
               {t('follow.nonFollowers.cta', 'Unfollow all {{count}}', { count })}
             </Button>
-            <Button variant="ghost" className="w-full rounded-full" onClick={onNotNow}>
+            <Button variant="ghost" className="w-full" onClick={onNotNow}>
               {t('follow.nonFollowers.notNow', 'Not now')}
             </Button>
           </>
         )}
         {stage === 'confirm' && (
           <>
-            <Button size="lg" variant="destructive" data-non-follower-confirm className="w-full rounded-full" onClick={onConfirm}>
+            <Button size="lg" variant="destructive" data-non-follower-confirm className="w-full" onClick={onConfirm}>
               {t('follow.nonFollowers.confirm', 'Yes, unfollow {{count}}', { count })}
             </Button>
-            <Button variant="ghost" className="w-full rounded-full" onClick={onBack}>
+            <Button variant="ghost" className="w-full" onClick={onBack}>
               {t('follow.nonFollowers.cancel', 'Cancel')}
             </Button>
           </>
         )}
         {stage === 'working' && (
-          <Button variant="ghost" className="w-full rounded-full" onClick={() => onOpenChange(false)}>
+          <Button variant="ghost" className="w-full" onClick={() => onOpenChange(false)}>
             {t('follow.nonFollowers.background', 'Keep going in the background')}
           </Button>
         )}
         {stage === 'error' && (
           <>
-            <Button size="lg" className="w-full rounded-full" onClick={onConfirm}>
+            <Button size="lg" className="w-full" onClick={onConfirm}>
               {t('follow.tryAgain', 'Try again')}
             </Button>
-            <Button variant="ghost" className="w-full rounded-full" onClick={() => onOpenChange(false)}>
+            <Button variant="ghost" className="w-full" onClick={() => onOpenChange(false)}>
               {t('follow.nonFollowers.close', 'Close')}
             </Button>
           </>
         )}
         {stage === 'done' && (
-          <Button size="lg" className="w-full rounded-full" onClick={() => onOpenChange(false)}>
+          <Button size="lg" className="w-full" onClick={() => onOpenChange(false)}>
             {t('follow.nonFollowers.close', 'Close')}
           </Button>
         )}

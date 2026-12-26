@@ -174,7 +174,6 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'hidden-accounts', label: 'Muted, blocked and not interested', labelKey: 'hiddenAccounts.title', keywords: 'block unblock blocked mute unmute muted silence hide not interested fewer accounts' },
   { tab: 'privacy', anchor: 'allow-reactions', label: 'Allow reaction videos', labelKey: 'reactions.allow', keywords: 'react reaction remix live video creator duet stitch' },
   { tab: 'privacy', anchor: 'muted-words', label: 'Muted words', labelKey: 'keywordFilters.title', keywords: 'filter keyword word phrase hide spoiler mute' },
-  { tab: 'privacy', anchor: 'geo-blocking', label: 'Geo-blocking', labelKey: 'settings.geoBlocking', keywords: 'country region restrict' },
 
   // Content
   { tab: 'content', anchor: 'posting-chain', label: 'Posting chain', labelKey: 'settings.postingChain', keywords: 'post mint blockchain network base bnb ethereum solana database' },

@@ -362,11 +362,11 @@ export function EditPostModal({
       onSuccess?.({ name: name.trim(), description: description.trim(), articleBody: currentArticleBody !== undefined ? articleBody.trim() : undefined, categories, commentsDisabled, contentRating: nextRating, forKids: isForKids, shopLinks, shopListingCount: pickedListingIds.length, spoilerText: spoilerText.trim(), ...(audienceChanged ? { visibility } : {}), ...(licenseChanged ? { license } : {}) });
         onOpenChange(false);
       } else {
-        toast.error(_copy("copy.3cd8b962fe5d", { defaultValue: "Failed to update post" }));
+        toast.error(_copy("copy.3cd8b962fe5d", { defaultValue: "Couldn't update post" }));
       }
     } catch (error: any) {
       console.error('[EditPostModal] Submit error:', error);
-      toast.error(error.message || _copy("copy.3cd8b962fe5d", { defaultValue: "Failed to update post" }));
+      toast.error(error.message || _copy("copy.3cd8b962fe5d", { defaultValue: "Couldn't update post" }));
     } finally {
       setIsSubmitting(false);
     }

@@ -65,6 +65,7 @@ export function PackStrip({
         <button
           type="button"
           onClick={() => onChange(null)}
+          aria-pressed={active === null && !saved?.on}
           className={cn(
             'h-8 px-2.5 rounded-md text-[11px] font-semibold flex-shrink-0',
             active === null && !saved?.on ? 'bg-white/15 text-white' : 'text-zinc-400 hover:bg-white/10',
@@ -80,6 +81,7 @@ export function PackStrip({
           title={p.name}
           aria-label={p.name}
           onClick={() => onChange(p.id)}
+          aria-pressed={active === p.id && !saved?.on}
           className={cn(
             'w-8 h-8 rounded-md flex-shrink-0 overflow-hidden p-0.5',
             active === p.id && !saved?.on ? 'bg-white/15 ring-1 ring-white/40' : 'hover:bg-white/10',

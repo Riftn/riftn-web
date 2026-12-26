@@ -116,8 +116,8 @@ export function AccountTypeSetting() {
             className={cn(
               'flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] border px-2 text-sm font-medium transition-colors',
               type === id
-                ? 'border-foreground bg-accent text-accent-foreground'
-                : 'border-border bg-card text-card-foreground [@media(hover:hover)]:hover:bg-accent',
+                ? 'border-white/40 bg-white/[0.14] text-white'
+                : 'border-white/10 bg-white/[0.04] text-zinc-300',
             )}
           >
             <Icon className="hidden size-4 shrink-0 min-[380px]:block" />
@@ -138,8 +138,8 @@ export function AccountTypeSetting() {
                 className={cn(
                   'min-h-9 rounded-[8px] border px-3 text-sm transition-colors',
                   category === id
-                    ? 'border-foreground bg-accent text-accent-foreground'
-                    : 'border-border bg-card text-card-foreground hover:bg-accent',
+                    ? 'border-white/40 bg-white/[0.14] text-white'
+                    : 'border-white/10 bg-white/[0.04] text-zinc-300',
                 )}
               >
                 {t(`accountType.cat.${id}`)}

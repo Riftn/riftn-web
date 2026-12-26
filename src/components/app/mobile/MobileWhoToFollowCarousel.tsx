@@ -204,10 +204,10 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
         setPhase(user.address, null);
         unmarkFollowed(user.address);
         if (error instanceof AuthenticationError) {
-          handleApiError(error, _copy("copy.f5a7643bdaac", { defaultValue: "Failed to follow user" }));
+          handleApiError(error, _copy("copy.f5a7643bdaac", { defaultValue: "Couldn't follow user" }));
           return;
         }
-        toast.error(_copy("copy.f5a7643bdaac", { defaultValue: "Failed to follow user" }), {
+        toast.error(_copy("copy.f5a7643bdaac", { defaultValue: "Couldn't follow user" }), {
           id: `follow-retry-${user.address}`,
           description: name,
           action: {

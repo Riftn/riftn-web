@@ -27,7 +27,7 @@ export function useProposalShare(proposal: GovernanceProposal | null | undefined
       return Promise.reject(new Error('Sign in to repost'));
     }
     return repost.toggle().catch((error: unknown) => {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw error;
     });
   }, [isAuthenticated, openLoginModal, repost, _copy]);

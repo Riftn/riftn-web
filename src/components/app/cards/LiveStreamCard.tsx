@@ -2168,7 +2168,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       queryClient.invalidateQueries({ queryKey: ['unified-feed'], refetchType: 'none' });
       queryClient.invalidateQueries({ queryKey: ['user-reposts'], refetchType: 'none' });
     } catch (err) {
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
       throw err;
     }
   }, [postTokenId, walletAddress, openLoginModal, queryClient, _copy]);
@@ -2433,7 +2433,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       toast.success(_copy("copy.a5813ef6159a", { defaultValue: "Stream ended" }));
     } catch (err) {
       console.error('[LiveStream] End failed:', err);
-      toast.error(_copy("copy.567c78188a0c", { defaultValue: "Failed to end stream" }));
+      toast.error(_copy("copy.567c78188a0c", { defaultValue: "Couldn't end stream" }));
     }
   }, [stream.id, apiStreamId, isAuthenticated, end, walletAddress, _copy]);
 
@@ -2443,7 +2443,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       case 'alternateSource': return _copy("copy.664926fff019", { defaultValue: "Trying alternate source…" });
       case 'connecting': return _copy("copy.fcdb7e76af21", { defaultValue: "Connecting to stream…" });
       case 'unavailable': return _copy("copy.a018e81b341d", { defaultValue: "Stream unavailable" });
-      case 'playFailed': return _copy("copy.1b8ea5833a26", { defaultValue: "Failed to play stream" });
+      case 'playFailed': return _copy("copy.1b8ea5833a26", { defaultValue: "Couldn't play stream" });
     }
   };
 
@@ -2870,7 +2870,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/80 p-6 text-center text-white">
             <div className="max-w-xs">
               <p className="text-sm break-words">This video connects directly to {new URL(externalUrl).hostname}. The provider can see your IP address.</p>
-              <button type="button" className="mt-4 rounded-full bg-white px-5 py-2 text-sm font-semibold text-black"
+              <button type="button" className="mt-4 rounded-lg bg-white px-5 py-2 text-sm font-semibold text-black"
                 onClick={event => { event.stopPropagation(); setTrustedUrl(externalUrl); }}>Watch stream</button>
             </div>
           </div>

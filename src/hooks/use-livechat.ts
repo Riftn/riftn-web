@@ -98,7 +98,7 @@ export function useLiveChatRooms() {
       })
       .catch((err) => {
         console.error('[LiveChat] Failed to fetch rooms:', err);
-        setError(err?.message || _translateCopy("copy.ab29d84b39de", { defaultValue: "Failed to load chat rooms" }));
+        setError(err?.message || _translateCopy("copy.ab29d84b39de", { defaultValue: "Couldn't load chat rooms" }));
       })
       .finally(() => setIsLoading(false));
   }, []);
@@ -1179,9 +1179,9 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         if (!confirmed && signedOut) {
           signedOut = false;
           const fresh = await refreshTokenShared().catch(() => null);
-          if (!fresh) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Please sign in again." }));
+          if (!fresh) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
           confirmed = await deliver();
-          if (!confirmed && signedOut) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Please sign in again." }));
+          if (!confirmed && signedOut) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
         }
         if (!confirmed && refused) throw new ShownChatError('refused');
         if (!confirmed) throw new Error(_translateCopy("copy.b13c7f1738c8", { defaultValue: "Message was not confirmed. Your draft has been kept." }));
@@ -1214,7 +1214,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
           return next;
         });
         if (!wasShownToUser(err)) {
-          toast.error(_translateCopy("copy.9b9ec2e38a00", { defaultValue: "Failed to send: {{value1}}", value1: err?.message || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }) }));
+          toast.error(_translateCopy("copy.9b9ec2e38a00", { defaultValue: "Couldn't send: {{value1}}", value1: err?.message || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" }) }));
         }
         console.error('[LiveChat] Failed to send message:', err);
         throw err;

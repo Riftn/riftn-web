@@ -271,7 +271,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
                       aria-checked={selected}
                       disabled={out}
                       onClick={() => setVariantId(v.id)}
-                      className={`min-h-9 rounded-lg border px-3 text-sm transition-colors disabled:opacity-45 ${selected ? 'border-foreground bg-foreground text-background' : 'border-border bg-muted text-foreground [@media(hover:hover)]:hover:border-foreground/40'}`}
+                      className={`min-h-9 rounded-lg border px-3 text-sm transition-colors disabled:opacity-45 ${selected ? 'border-foreground bg-foreground text-background' : 'border-white/10 bg-white/[0.05] text-foreground [@media(hover:hover)]:hover:border-foreground/40'}`}
                     >
                       {v.label}
                       {v.price != null && <span className={selected ? 'ml-1.5 opacity-80' : 'ml-1.5 text-muted-foreground'}>${v.price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>}
@@ -349,7 +349,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           {/* DHB is ERC20Pausable and paused right now. Saying so beats letting
               the wallet open, charge gas, and revert. Recomputed per quote, so
               this disappears on its own once the token is unpaused. */}
-          {quote?.tokensSoon && <TokensSoonNote className="border-border bg-muted text-foreground" />}
+          {quote?.tokensSoon && <TokensSoonNote className="border-white/10 bg-white/[0.04] text-foreground" />}
 
           {quote?.paymentsFrozen && !quote.tokensSoon && (
             <div className="flex gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10">
@@ -371,7 +371,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
               )}
               <div>
                 <Label className="text-foreground">{t('stores.noteToSeller')}</Label>
-                <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('stores.notePlaceholder')} className="bg-muted border-border text-foreground placeholder:text-muted-foreground" />
+                <Input value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('stores.notePlaceholder')} className="text-foreground" />
               </div>
               <TokenBalanceLine quote={quote} className="text-foreground" />
             </>

@@ -50,7 +50,7 @@ export function BuildPersonPicker({ person, onPick, onOpen, rows }: {
         data-chip="by-person"
         onClick={() => onPick(null)}
         aria-label={t('features.clearPerson', 'Show everyone')}
-        className="relative z-40 flex min-h-[34px] max-w-[36vw] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground"
+        className="relative z-40 flex min-h-[34px] max-w-[36vw] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-white/[0.1] px-3 py-1.5 text-sm font-medium text-white"
       >
         <span className="truncate">{label(person)}</span>
         <X className="size-3.5 shrink-0" aria-hidden="true" />
@@ -70,7 +70,7 @@ export function BuildPersonPicker({ person, onPick, onOpen, rows }: {
           <span className="truncate">{t('features.byPerson', 'By person')}</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[min(300px,calc(100vw-32px))] bg-popover p-2 text-popover-foreground">
+      <PopoverContent align="start" className="w-[min(300px,calc(100vw-32px))] p-2">
         <Input
           autoFocus
           value={query}

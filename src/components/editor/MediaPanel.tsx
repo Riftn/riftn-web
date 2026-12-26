@@ -100,7 +100,7 @@ export function MediaPanel() {
     } catch (e) {
       console.error(e);
       const { toast } = await import("sonner");
-      toast.error(_copy("copy.1ce61f11df68", { defaultValue: "Failed to remove media" }));
+      toast.error(_copy("copy.14dbb1a43b49", { defaultValue: "Couldn't remove media" }));
     }
   }, [removeMediaFromStore, removeCloudAsset, cloudAssets, quota.walletAddress, _copy]);
 

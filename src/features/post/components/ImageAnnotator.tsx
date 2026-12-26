@@ -325,7 +325,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
           <button
             onClick={handleApply}
             disabled={isSaving}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-medium transition-all duration-300 hover:scale-105 disabled:opacity-50
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-all duration-300 hover:scale-105 disabled:opacity-50
               bg-white/10 backdrop-blur-xl border border-white/20
               hover:bg-white/20 hover:border-white/40"
           >
@@ -466,6 +466,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
                 type="button"
                 onClick={() => setColor(c)}
                 aria-label={_copy("copy.17b433022c57", { defaultValue: "Colour {{value1}}", value1: c })}
+                aria-pressed={color === c}
                 className={cn(
                   'w-7 h-7 shrink-0 rounded-full border-2 transition-transform',
                   color === c ? 'border-white scale-110' : 'border-white/20 hover:scale-105',

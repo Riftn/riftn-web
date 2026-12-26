@@ -5,8 +5,8 @@
 import { useTranslation } from 'react-i18next';
 import { personName } from '@/lib/person-name';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { getPointsBoard } from '@/lib/api/dehub/live-subathon';
 
@@ -24,7 +24,7 @@ export function PointsPanel({ address }: { address: string | null | undefined })
     <PageSection title={t('liveStudio.points.title')}>
       <p className="mb-3 text-xs text-zinc-500">{t('liveStudio.points.intro')}</p>
       {isLoading ? (
-        <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+        <PageRowsLoading rows={3} round oneLine picture="h-7 w-7" label={t('common.loading')} />
       ) : !data?.length ? (
         <p className="text-sm text-zinc-500">{t('liveStudio.points.empty')}</p>
       ) : (
@@ -39,7 +39,6 @@ export function PointsPanel({ address }: { address: string | null | undefined })
           ))}
         </ol>
       )}
-      <p className="mt-3 text-xs text-zinc-500">{t('liveStudio.points.widgetHint')}</p>
     </PageSection>
   );
 }

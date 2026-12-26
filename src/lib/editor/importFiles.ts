@@ -132,7 +132,7 @@ export async function importOneFile(file: File, ctx: ImportContext = {}): Promis
   } catch (e) {
     if (ctx.signal?.aborted) return null;
     console.error("[editor] import failed", file.name, e);
-    toast.error(translateCopy("copy.de36a8b9fcb2", { defaultValue: "Failed to import {{name}}", name: file.name }));
+    toast.error(translateCopy("copy.e0e2eebc61d0", { defaultValue: "Couldn't import {{name}}", name: file.name }));
     return null;
   }
 }

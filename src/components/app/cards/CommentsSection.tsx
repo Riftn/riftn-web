@@ -1254,13 +1254,6 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
-                  onClick={() => toast.info(i18n.t('toasts.repost_from_comments_coming_soon'))}
-                  className="text-zinc-300 rounded-lg cursor-pointer focus:bg-transparent focus:text-white gap-2"
-                >
-                  <Repeat2 className="w-4 h-4" />
-                  {i18n.t('comments.repost')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
                   onClick={() => {
                     navigator.clipboard.writeText(comment.text);
                     toast.success(i18n.t('comments.textCopied'));
@@ -1964,7 +1957,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
         type="button"
         onClick={() => fetchNextPage()}
         disabled={isFetchingNextPage || isPlaceholderData}
-        className="px-4 py-1.5 text-xs text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors disabled:opacity-50"
+        className="px-4 py-1.5 text-xs text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50"
       >
         {isFetchingNextPage ? t('common.loading') : t('common.loadMore')}
       </button>
@@ -2570,7 +2563,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
       <button
         type="button"
         onClick={() => setShowAllThreads(true)}
-        className="px-4 py-1.5 text-xs text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors"
+        className="px-4 py-1.5 text-xs text-zinc-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-lg transition-colors"
       >
         {t('comments.showAll', 'Show all comments')}
       </button>

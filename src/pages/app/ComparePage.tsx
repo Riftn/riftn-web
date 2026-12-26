@@ -292,7 +292,7 @@ export default function ComparePage() {
                           <span className={cn('grid h-7 w-7 place-items-center rounded-full', dehub ? 'bg-white text-black' : 'bg-white/[0.08] text-white')}>
                             <BrandMark id={col.id} className={dehub ? 'h-[18px] w-[18px]' : 'h-4 w-4'} />
                           </span>
-                          <span className={cn('max-w-[54px] truncate text-[10px] leading-none', dehub ? 'font-semibold text-white' : 'text-zinc-400')}>{col.short}</span>
+                          <span className={cn('-mb-0.5 max-w-[54px] truncate pb-0.5 text-[10px] leading-none', dehub ? 'font-semibold text-white' : 'text-zinc-400')}>{col.short}</span>
                           <span className={cn('tabular-nums leading-none', dehub ? 'text-[15px] font-bold text-white' : 'text-[13px] font-semibold text-zinc-200')}>{total.yes}</span>
                           <span className="text-[9.5px] tabular-nums leading-none text-zinc-500" title={copy('shareHint', 'Share of every feature in the chart')}>{percent(total.yes, filtered.length)}</span>
                           <span className="block h-1 w-9 overflow-hidden rounded-full bg-white/10" aria-hidden="true">

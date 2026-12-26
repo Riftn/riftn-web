@@ -34,14 +34,10 @@ export function QuickControls({ overlay, queryKey }: { overlay: CreatorOverlay; 
 
   return (
     <PageSection title={t('liveStudio.controls.title')}>
-      
       <ul className="space-y-3">
         {SWITCHES.map((key) => (
           <li key={key} className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-sm font-medium text-white">{t(`liveStudio.controls.${key}`)}</p>
-              <p className="text-xs text-zinc-500">{t(`liveStudio.controls.${key}Hint`)}</p>
-            </div>
+            <p className="min-w-0 text-sm font-medium text-white">{t(`liveStudio.controls.${key}`)}</p>
             <Switch
               checked={controls[key]}
               disabled={flip.isPending}

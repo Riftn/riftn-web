@@ -9,10 +9,11 @@ import { tokenLabel } from '@/lib/token-label';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, Share2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { formatDuration, getLastEndedStreamId, getStreamRecap, type StreamRecap } from '@/lib/api/dehub/stream-recap';
 
@@ -102,7 +103,7 @@ export function RecapPanel({ address, streamId }: Props) {
         }
       >
         {target.isLoading || recap.isLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+          <PageTilesLoading tiles={6} tile="h-14 rounded-xl" className="grid grid-cols-2 gap-3 sm:grid-cols-3" />
         ) : recap.isError || !r ? (
           <p className="text-sm text-zinc-400">{t('liveRecap.loadFailed')}</p>
         ) : (

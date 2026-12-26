@@ -39,7 +39,7 @@ export function OpenedBubble({
   const galleryRef = useRef<HTMLInputElement>(null);
   const when = openedAt ? formatMessageTime(new Date(openedAt)) : '';
   const label = deliveryStatus === 'sending' ? t('copy.b8ed5279e897', 'Sending…')
-    : deliveryStatus === 'failed' ? t('toasts.failed_to_send', 'Failed to send')
+    : deliveryStatus === 'failed' ? t('toasts.failed_to_send', "Couldn't send")
     : deliveryStatus === 'sent' ? t('dm.openTimer.sent', 'Sent')
     : t('dm.openTimer.opened', 'Opened');
   const KindIcon = kind === 'video' ? Video : ImageIcon;

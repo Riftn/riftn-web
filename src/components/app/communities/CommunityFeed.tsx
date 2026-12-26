@@ -14,8 +14,9 @@ import { resolveCommunityPosts, uniqueCommunityPosts } from '@/lib/community-pos
 import { toast } from 'sonner';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
 import type { FeedItem, TextPost, VideoItem, ImagePost, ShortVideo } from '@/types/feed.types';
-import { Skeleton } from '@/components/ui/skeleton';
+import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { LoadsAhead } from '@/components/app/LoadsAhead';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { CashtagPriceCard } from '@/components/app/CashtagPriceCard';
 import { useDexScreenerSearchMulti, type DexPair } from '@/hooks/use-dexscreener';
 import { useCmcMarketCap } from '@/hooks/use-cmc-market-cap';
@@ -110,21 +111,7 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
   const shares = new Map((data?.pages ?? []).flatMap(page=>page.shares).map(row=>[String(row.token_id),row]));
   const more = hasNextPage && <button className="w-full rounded-xl border border-white/15 p-3 text-sm text-white" disabled={isFetchingNextPage} onClick={()=>void fetchNextPage()}>{t('communities.existingPost.more')}</button>;
 
-  if (loading) {
-    return (
-      <div className="space-y-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="rounded-xl bg-white/[0.04] p-4 space-y-3">
-            <div className="flex items-center gap-2">
-              <Skeleton className="w-8 h-8 rounded-avatar bg-white/[0.06]" />
-              <Skeleton className="h-4 w-24 bg-white/[0.06]" />
-            </div>
-            <Skeleton className="h-16 w-full bg-white/[0.06]" />
-          </div>
-        ))}
-      </div>
-    );
-  }
+  if (loading) return <FeedCardSkeletonList count={3} columns={1} />;
 
   if (isLoadingError) return <AppState kind="error" title={t('common.failedToLoad')} primaryAction={{label:t('common.retry'),onClick:()=>void refetch()}} />;
   if (memberPosts.length === 0) {
@@ -144,7 +131,7 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
   }
 
   return (
-    <div className="space-y-3">
+    <div data-feed-root className="space-y-3">
       {tickerSymbol && !isDhbSymbol(tickerSymbol) && matchedPair && (
         <CashtagPriceCard pair={matchedPair} symbol={`$${tickerSymbol}`} cmcData={cmcData} />
       )}
@@ -164,7 +151,8 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
             return null;
         }
         return (
-          <div key={post.id} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3">
+          <div key={post.id} data-feed-item data-cinematic={post.type} className="rounded-2xl border border-white/[0.12] bg-white/[0.03] p-3">
+            <CardFrost />
             {wallet && shares.has(post.id) && (canModerate || shares.get(post.id)?.shared_by===wallet.toLowerCase()) && (
               <button className="mb-2 text-xs text-zinc-400 underline" onClick={async ()=> {
                 try { await removeCommunityPost(communityId,wallet,post.id); await qc.invalidateQueries({queryKey:['community-feed',communityId]}); }

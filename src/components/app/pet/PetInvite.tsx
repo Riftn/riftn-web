@@ -59,7 +59,7 @@ export function PetInvite() {
   const choosing = !pet && eggs.length > 0;
 
   return (
-    <div data-pet-invite className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+    <div data-pet-invite className="flex items-center gap-3">
       {!choosing && <PetSprite look={pet?.look ?? look} color={pet?.color ?? starter.color} stage={pet?.stage ?? 'egg'} mood={pet?.mood ?? 'egg'} size={64} />}
       <div className="min-w-0 flex-1" aria-live="polite">
         <p className="text-sm font-medium text-white">
@@ -71,11 +71,6 @@ export function PetInvite() {
         </p>
         {!brought && (
           <>
-            {!mine && (
-              <p className="mt-0.5 text-xs leading-snug text-zinc-400">
-                {t('streamPet.invite.body', { defaultValue: 'It lives on your live and grows as you stream. Viewers can feed it.' })}
-              </p>
-            )}
             {choosing && (
               <div className="my-3">
                 <PetLookPicker looks={eggs} value={look} onChange={setPicked} disabled={bring.isPending} />

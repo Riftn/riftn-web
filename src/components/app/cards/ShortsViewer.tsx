@@ -1133,7 +1133,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const handleFollow = useCallback(() => {
     const creatorAddress = currentShort?.creatorId;
     if (!creatorAddress) {
-      toast.error(_copy("copy.cf8b4e247840", { defaultValue: "Unable to follow - creator not found" }));
+      toast.error(_copy("copy.cf8b4e247840", { defaultValue: "Couldn't follow. Creator not found." }));
       return;
     }
 
@@ -1155,7 +1155,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
           next.delete(creatorAddress);
           return next;
         });
-        if (!info.handled) toast.error(_copy("copy.f5a7643bdaac", { defaultValue: "Failed to follow user" }));
+        if (!info.handled) toast.error(_copy("copy.f5a7643bdaac", { defaultValue: "Couldn't follow user" }));
       },
     });
   }, [currentShort, isAuthenticated, openLoginModal, isCreatorFollowed, queryClient, _copy]);
@@ -1322,7 +1322,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
           reactionCounts: localReactionCounts,
         }, true);
         queue.failures += 1;
-        toast.error(_copy("copy.520424cf959c", { defaultValue: "Failed to react. Please try again." }));
+        toast.error(_copy("copy.520424cf959c", { defaultValue: "Couldn't react. Try again." }));
       }
     };
     // If a request ahead of this tap fails, its revert puts the heart back
@@ -2222,7 +2222,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     } catch {
       setState(undo);
       setShareDelta(prev => prev + (undo ? 1 : -1));
-      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Failed to repost" }));
+      toast.error(_copy("copy.7527dc6722fc", { defaultValue: "Couldn't repost" }));
     }
   };
 
@@ -3844,7 +3844,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       await updateTokenVisibility(currentShort.id, next);
                       setVisibility(next);
                       toast.success(next === 'private' ? _copy("copy.bc3aabd76a18", { defaultValue: "Post set to private" }) : _copy("copy.30a9e349befb", { defaultValue: "Post set to public" }));
-                    } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Failed to update visibility" })); }
+                    } catch { toast.error(_copy("copy.67ca6fcb8233", { defaultValue: "Couldn't update visibility" })); }
                   }}
                   className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                 >

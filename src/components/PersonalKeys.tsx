@@ -90,7 +90,7 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
         <div className="mt-4"><SignInButton>{t('mcpKeys.signIn')}</SignInButton></div>
       ) : <>
         {made && (
-          <div className="mt-5 rounded-2xl border border-white/20 bg-white/[0.06] p-4" role="status">
+          <div className="mt-5 border-t border-white/10 pt-4" role="status">
             <p className="font-semibold">{t('mcpKeys.newTitle')}</p>
             <p className="mt-1 text-sm text-white/60">{t('mcpKeys.newBody')}</p>
             <CopyBox text={made.key} label={t('mcpKeys.newTitle')} />

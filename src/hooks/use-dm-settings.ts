@@ -103,7 +103,7 @@ export function useDmSettings() {
     },
     onError: (error) => {
       console.error('[useDmSettings] Failed to update DM settings:', error);
-      toast.error(_copy("copy.6191770d00b1", { defaultValue: "Failed to update DM settings" }));
+      toast.error(_copy("copy.6191770d00b1", { defaultValue: "Couldn't update DM settings" }));
     },
   });
 
@@ -124,7 +124,7 @@ export function useDmSettings() {
     },
     onError: (error) => {
       console.error('[useDmSettings] Failed to update fee:', error);
-      toast.error(_copy("copy.94dc5a91c82c", { defaultValue: "Failed to update message fee" }));
+      toast.error(_copy("copy.94dc5a91c82c", { defaultValue: "Couldn't update message fee" }));
     },
   });
 
@@ -143,7 +143,7 @@ export function useDmSettings() {
     },
     onError: (error) => {
       console.error('[useDmSettings] Failed to update call settings:', error);
-      toast.error(_copy("copy.6191770d00b1", { defaultValue: "Failed to update DM settings" }));
+      toast.error(_copy("copy.6191770d00b1", { defaultValue: "Couldn't update DM settings" }));
     },
   });
 
@@ -164,7 +164,7 @@ export function useDmSettings() {
     },
     updateDoNotDisturb: (enabled: boolean) => {
       if (!setDmMuted(enabled)) {
-        toast.error(_copy('copy.6191770d00b1', 'Failed to update DM settings'));
+        toast.error(_copy('copy.6191770d00b1', "Couldn't update DM settings"));
         return;
       }
     },

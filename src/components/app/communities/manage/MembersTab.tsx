@@ -129,7 +129,7 @@ function PendingRow({
           variant="ghost"
           onClick={() => approveMutation.mutate(vars)}
           disabled={busy}
-          className="rounded-xl h-9 px-3 gap-1.5 text-emerald-400 hover:bg-emerald-500/15 border border-white/[0.08]"
+          className="rounded-xl h-9 px-3 gap-1.5 text-white hover:bg-white/[0.06] border border-white/[0.08]"
         >
           {approveMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
           {t('communities.manage.approve', { defaultValue: 'Approve' })}
@@ -258,7 +258,7 @@ function BannedRow({
             variant="ghost"
             onClick={() => unbanMutation.mutate(vars)}
             disabled={unbanMutation.isPending}
-            className="rounded-xl h-9 px-3 gap-1.5 text-emerald-400 hover:bg-emerald-500/15 border border-white/[0.08]"
+            className="rounded-xl h-9 px-3 gap-1.5 text-white hover:bg-white/[0.06] border border-white/[0.08]"
           >
             {unbanMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Undo2 className="w-3.5 h-3.5" />}
             {t('communities.manage.unban', { defaultValue: 'Unban' })}
@@ -338,7 +338,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
             open={requestsOpen}
           />
           <CollapsibleContent>
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+            <div>
               {pending.map(member => (
                 <PendingRow key={member.id} community={community} member={member} onIndex={indexProfile} />
               ))}
@@ -354,7 +354,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
           open={membersOpen}
         />
         <CollapsibleContent>
-          <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5 space-y-1.5">
+          <div className="space-y-1.5">
             <div className="relative p-1">
               <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <Input
@@ -370,7 +370,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
               {rosterFilters.map(key => (
                 <button key={key} type="button" aria-pressed={filter === key}
                   onClick={() => choose(key)}
-                  className={`min-h-9 rounded-full border px-3 text-xs font-medium focus-visible:outline ${filter === key
+                  className={`min-h-9 rounded-lg border px-3 text-xs font-medium focus-visible:outline ${filter === key
                     ? 'border-white/60 bg-white/15 text-white' : 'border-white/10 text-zinc-300 hover:bg-white/10'}`}>
                   {labels[key]}
                 </button>
@@ -429,7 +429,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
             open={bannedOpen}
           />
           <CollapsibleContent>
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-1.5">
+            <div>
               {banned.map(member => (
                 <BannedRow
                   key={member.id}

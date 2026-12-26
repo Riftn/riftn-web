@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react';
 import { ChevronLeft, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { badgeImage } from '@/lib/staking-badges';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import {
   useBadgeDelegations,
   useGrantDelegation,
@@ -70,10 +71,7 @@ export function LendBadgeRows({ address, handle, onBack, onDone }: LendBadgeRows
       </button>
 
       {isLoading || !data ? (
-        <div className="flex items-center gap-2 px-3 py-3 text-sm text-white/60">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          {t('settings.badgeDelegationLoading')}
-        </div>
+        <PageRowsLoading rows={2} label={t('settings.badgeDelegationLoading')} className="px-3 py-3" />
       ) : lentToThem ? (
         <>
           <p className="px-3 py-2 text-sm leading-5 text-white/60">
