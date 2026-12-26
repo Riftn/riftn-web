@@ -1,0 +1,13 @@
+/* Headings that sit straight on the scenery, with no box behind them. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-on-scene],
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-on-scene] :is(h2, h3, span, button, a) {
+  color: #fff !important;
+  text-shadow: 0 0 2px rgb(0 0 0 / .9), 0 1px 6px rgb(0 0 0 / .75);
+}
+/* The sun crosses the page behind Island's lists. Filled buttons keep clean labels. */
+html[data-theme='island'] [data-main-panel] {
+  text-shadow: 0 0 2px rgb(0 0 0 / .7), 0 1px 5px rgb(0 0 0 / .5);
+}
+html[data-theme='island'] [data-main-panel] :is(button, input, textarea):not([data-on-scene]) {
+  text-shadow: none;
+}

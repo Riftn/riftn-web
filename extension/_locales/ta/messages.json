@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "எங்கிருந்தும் பதிவுகள், வீடியோக்கள், இணைப்புகள், மேற்கோள்களை Riftn-இல் பகிருங்கள், அறிவிப்புகளைப் பாருங்கள்."
+  },
+  "riftIt": {
+    "message": "Riftn-க்கு"
+  },
+  "shareToRiftn": {
+    "message": "Riftn-இல் பகிர்"
+  },
+  "riftThisPage": {
+    "message": "இந்தப் பக்கத்தைப் பகிர்"
+  },
+  "openRiftn": {
+    "message": "Riftn திற"
+  },
+  "unread": {
+    "message": "படிக்காத $COUNT$ அறிவிப்புகள்",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "அறிவிப்புகளைப் பார்க்க riftn.com-இல் உள்நுழையவும்."
+  }
+}
