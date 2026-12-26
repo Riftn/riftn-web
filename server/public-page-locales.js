@@ -1,3 +1,47 @@
+import { searchCopy } from './search-copy.js';
+
+// The versioned marketing translations predate the multi-employer directory.
+// Keep the worker and hydrated schema on the same careers.* copy as the app.
+const JOBS_LABELS = {
+  en: {
+    pageTitle: 'Careers', companiesHiring: 'Companies hiring', careersAt: 'Careers at {{company}}',
+    openRoles: 'Open roles: {{total}}', seeRoles: 'See roles', interviewBody: 'Verified companies only. Never pay to apply.',
+  },
+  ar: {
+    pageTitle: 'الوظائف', companiesHiring: 'شركات توظّف الآن', careersAt: 'الوظائف في {{company}}',
+    openRoles: 'الوظائف المتاحة: {{total}}', seeRoles: 'عرض الوظائف', interviewBody: 'شركات موثّقة فقط. لا تدفع أبدًا مقابل التقديم.',
+  },
+  es: {
+    pageTitle: 'Empleo', companiesHiring: 'Empresas que contratan', careersAt: 'Empleo en {{company}}',
+    openRoles: 'Puestos abiertos: {{total}}', seeRoles: 'Ver puestos', interviewBody: 'Solo empresas verificadas. Nunca pagues por postularte.',
+  },
+  fr: {
+    pageTitle: 'Carrières', companiesHiring: 'Entreprises qui recrutent', careersAt: 'Carrières chez {{company}}',
+    openRoles: 'Postes ouverts : {{total}}', seeRoles: 'Voir les postes', interviewBody: 'Entreprises vérifiées uniquement. Ne payez jamais pour postuler.',
+  },
+  nl: {
+    pageTitle: 'Vacatures', companiesHiring: 'Bedrijven met vacatures', careersAt: 'Werken bij {{company}}',
+    openRoles: 'Open functies: {{total}}', seeRoles: 'Bekijk functies', interviewBody: 'Alleen geverifieerde bedrijven. Betaal nooit om te solliciteren.',
+  },
+  tr: {
+    pageTitle: 'Kariyer', companiesHiring: 'İşe alan şirketler', careersAt: '{{company}} kariyer',
+    openRoles: 'Açık pozisyonlar: {{total}}', seeRoles: 'Pozisyonları gör', interviewBody: 'Yalnızca doğrulanmış şirketler. Başvurmak için asla ödeme yapma.',
+  },
+};
+
+export function jobsDirectoryCopy(lang) {
+  const language = Object.hasOwn(JOBS_LABELS, lang) ? lang : 'en';
+  const labels = JOBS_LABELS[language];
+  const { description } = searchCopy('/jobs', language, '', '');
+  return {
+    ...labels,
+    title: labels.pageTitle,
+    h1: labels.pageTitle,
+    description,
+    body: `<p>${escapeHtml(description)}</p>`,
+  };
+}
+
 const LABELS = {
   pt: ["Abrir Riftn", "Documentação", "Blog", "Explorar", "Feed inicial", "Feed de vídeos", "Shorts", "Música", "Explorar o Riftn", "Mais documentação", "Mais do blog do Riftn", "Todos os artigos do Riftn", "Página inicial do Riftn", "Abrir no Riftn", "Por", "Riftn: mídia de código aberto, controlada pelos usuários e resistente à censura."],
   de: ["Riftn öffnen", "Dokumentation", "Blog", "Entdecken", "Startseite", "Video-Feed", "Kurzvideos", "Musik", "Riftn entdecken", "Weitere Dokumentation", "Mehr aus dem Riftn-Blog", "Alle Riftn-Artikel", "Riftn-Startseite", "In Riftn öffnen", "Von", "Riftn: quelloffene, nutzereigene und zensurresistente Medien."],
@@ -38,7 +82,8 @@ export function localizePublicChrome(html, route, lang, table) {
     const translated = dictionary[trimmed];
     return translated ? `>${escapeHtml(translated)}<` : match;
   });
-  out = out.replace(/(<a\b[^>]*class="[^"]*dh-cta[^"]*"[^>]*>)[^<]*(<\/a>)/g, (_, open, close) => `${open}${escapeHtml(labels[13])}${close}`);
+  const cta = route === '/jobs' ? jobsDirectoryCopy(lang).seeRoles : labels[13];
+  out = out.replace(/(<a\b[^>]*class="[^"]*dh-cta[^"]*"[^>]*>)[^<]*(<\/a>)/g, (_, open, close) => `${open}${escapeHtml(cta)}${close}`);
   out = out.replace(/<em>By /g, `<em>${escapeHtml(labels[14])} `);
   out = out.replace(/(<a\b[^>]*href=")(https:\/\/(?:riftn\.com|dehub\.io)[^"#]*)([^"]*"[^>]*>)([^<]*)(<\/a>)/g, (match, before, href, after, text, close) => {
     const url = new URL(decodeHtml(href));
@@ -57,6 +102,7 @@ export function localizePublicChrome(html, route, lang, table) {
 
 /** Keep structured data attached to the localized document, including @graph. */
 export function localizePageJsonLd(value, route, lang, page) {
+  if (route === '/jobs') page = jobsDirectoryCopy(lang);
   const canonical = `https://riftn.com${route}?hl=${lang}`;
       const visit = (value, depth = 0, graphChild = false) => {
         if (Array.isArray(value)) return value.map(item => visit(item, depth, graphChild)).filter(item => item !== null);

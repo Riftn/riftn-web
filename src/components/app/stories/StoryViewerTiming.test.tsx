@@ -2,6 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
+import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
 import { StoryViewer } from './StoryViewer';
 import { addStoryComment, getStoryComments, type ShelfEntry } from '@/lib/api/dehub/stories';
 import { sendStoryReply } from './story-reply';
@@ -21,7 +22,7 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
 });
-vi.mock('@/hooks/use-story-shelf', () => ({ useRefreshStoryShelf: () => vi.fn() }));
+vi.mock('@/hooks/use-story-shelf', () => ({ useRefreshStoryShelf: vi.fn(() => vi.fn()) }));
 
 function entry(address: string, ids: string[]): ShelfEntry {
   const createdAt = new Date(Date.now() - 3600000).toISOString();
@@ -44,6 +45,7 @@ it.each([false, true])('animates only changes of author (reduced=%s)', reduced =
     <StoryViewer entries={[entry('first', ['one', 'two']), entry('second', ['three'])]}
       startAuthor={0} startItem={0} onClose={vi.fn()} />
   </QueryClientProvider></MemoryRouter>);
+  const snapshot = vi.spyOn(document.querySelector('[data-sv-page]')!, 'cloneNode');
   const cancel = vi.fn();
   const animate = vi.fn(() => ({ cancel }));
   Object.defineProperty(document.querySelector('[data-sv-page]')!, 'animate', { value: animate });
@@ -53,6 +55,7 @@ it.each([false, true])('animates only changes of author (reduced=%s)', reduced =
   expect(view.getByRole('dialog').getAttribute('aria-label')).toBe('second');
   fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
   expect(view.getByRole('dialog').getAttribute('aria-label')).toBe('first');
+  expect(snapshot).toHaveBeenCalledTimes(reduced ? 0 : 2);
   expect(animate).toHaveBeenCalledTimes(reduced ? 0 : 2);
   expect(cancel).toHaveBeenCalledTimes(reduced ? 0 : 1);
   view.unmount();
@@ -119,6 +122,24 @@ it.each([false, true])('keeps private replies and comments separate (docked=%s)'
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(view.queryByPlaceholderText(/^Add a comment/)).toBeNull();
   expect(view.getByRole('button', { name: 'Comments' })).toHaveFocus();
+  view.unmount();
+  client.clear();
+});
+
+it('updates the accessible progress control without rendering the viewer again', () => {
+  const client = new QueryClient();
+  const view = render(<MemoryRouter><QueryClientProvider client={client}>
+    <StoryViewer entries={[entry('first', ['one'])]} startAuthor={0} startItem={0} onClose={vi.fn()} />
+  </QueryClientProvider></MemoryRouter>);
+  const video = document.querySelector('video')!;
+  Object.defineProperty(video, 'duration', { value: 20 });
+  vi.mocked(useRefreshStoryShelf).mockClear();
+  for (const seconds of [2, 4, 6]) {
+    video.currentTime = seconds;
+    fireEvent.timeUpdate(video);
+    expect(view.getByRole('slider')).toHaveAttribute('aria-valuetext', `${seconds * 5}%`);
+  }
+  expect(useRefreshStoryShelf).not.toHaveBeenCalled();
   view.unmount();
   client.clear();
 });

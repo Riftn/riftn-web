@@ -1,6 +1,6 @@
 import { searchDocument } from '../../server/search-copy.js';
 import { localizedGuideRedirect } from '@/lib/blog-redirects.js';
-import { localizePublicChrome, localizeStructuredData } from '../../server/public-page-locales.js';
+import { jobsDirectoryCopy, localizePageJsonLd, localizePublicChrome, localizeStructuredData } from '../../server/public-page-locales.js';
 /**
  * dehub.io had 110 UI locales and one indexable language: every page said
  * lang="en", nothing carried hreflang, and there was no localised URL. The
@@ -33,7 +33,7 @@ function constant(name: string): string {
 
 type Row = { title: string; description: string; h1?: string; body?: string; lede?: string; asset?: string };
 type Table = Record<string, Record<string, Row>>;
-const api = new Function('localizePublicChrome', 'localizeStructuredData', `
+const api = new Function('jobsDirectoryCopy', 'localizePublicChrome', 'localizeStructuredData', `
   ${constant('APP_URL')}
   ${constant('OG_LOCALE')}
   ${constant('OG_LOCALES')}
@@ -50,8 +50,29 @@ const api = new Function('localizePublicChrome', 'localizeStructuredData', `
   ${decl('function withOgLocale(html, lang, langs) {')}
   ${decl('function jsonLdText(s) {')}
   ${decl('function localizePage(html, route, hl, table) {')}
-  return { requestedLocale, localizedUrl, servedLocales, hreflangLinks, unservedLocaleRedirect, localizePage };
-`)(localizePublicChrome, localizeStructuredData) as {
+  ${constant('HOME_CRUMB')}
+  ${constant('APP_ESCAPE_PARAM')}
+  ${decl('function jsonLdScript(value) {')}
+  ${decl('function breadcrumbLd(trail) {')}
+  ${decl('function breadcrumbScript(trail) {')}
+  ${decl('function twitterTextTags(title, description) {')}
+  ${decl('function appHref(url) {')}
+  ${decl('function truncate(text, max) {')}
+  ${decl('function buildMarketingHtml(key, meta) {')}
+  ${decl('function injectBeforeCta(html, sectionHtml) {')}
+  ${decl('function careersListHtml(')}
+  const ORG_JSONLD = { name: 'Riftn' };
+  const absolutize = url => url;
+  const primaryNavHtml = () => '';
+  const shareMetaTags = () => '';
+  function jobsHtml(meta, lang) {
+    const companies = [{ name: 'A & B', slug: 'a-b', openRoles: 2 }];
+    return injectBeforeCta(buildMarketingHtml('jobs', meta), careersListHtml(companies, lang));
+  }
+  return { jobsHtml, careersListHtml, requestedLocale, localizedUrl, servedLocales, hreflangLinks, unservedLocaleRedirect, localizePage };
+`)(jobsDirectoryCopy, localizePublicChrome, localizeStructuredData) as {
+  careersListHtml: (companies?: unknown[], lang?: string) => string;
+  jobsHtml: (meta: Row & { heading?: string }, lang: string) => string;
   requestedLocale: (url: URL) => string;
   localizedUrl: (route: string, lang: string) => string;
   servedLocales: (route: string, table: Table) => string[];
@@ -184,6 +205,13 @@ describe('?hl= that is not a served page', () => {
 });
 
 describe('jobs directory metadata', () => {
+  it('keeps the Riftn employer link when no other companies load', () => {
+    const doc = new DOMParser().parseFromString(api.careersListHtml(), 'text/html');
+    expect(doc.querySelectorAll('a')).toHaveLength(1);
+    expect(doc.querySelector('a')?.getAttribute('href')).toBe('https://riftn.com/careers/riftn');
+    expect(doc.querySelector('a')?.textContent).toBe('Careers at Riftn');
+  });
+
   it.each(['en', 'ar', 'es', 'fr', 'nl', 'tr'])('serves directory metadata on the first /jobs response in %s', lang => {
     const { careers } = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${lang}.json`), 'utf8'));
     const table = JSON.parse(readFileSync(resolve(ROOT, 'public/seo-i18n.json'), 'utf8')) as Table;
@@ -191,18 +219,32 @@ describe('jobs directory metadata', () => {
     const { asset } = jobs[lang];
     if (asset) jobs[lang] = JSON.parse(readFileSync(resolve(ROOT, 'public' + asset), 'utf8'));
     const canonical = 'https://riftn.com/jobs' + (lang === 'en' ? '' : `?hl=${lang}`);
-    const { title, description: summary } = jobs.en;
-    const html = `<html lang="en"><head><title>${title}</title>
-      <link rel="canonical" href="https://riftn.com/jobs">
-      <meta name="description" content="${summary}">
-      <meta property="og:title" content="${title}"><meta property="og:description" content="${summary}">
-      <meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${summary}">
-      </head><body></body></html>`;
+    const html = api.jobsHtml({ ...jobs.en, heading: jobs.en.h1 }, lang);
     const localized = api.localizePage(html, '/jobs', api.requestedLocale(new URL(canonical)), table);
     const result = searchDocument(localized, '/jobs', lang, '', '', false, true);
     const doc = new DOMParser().parseFromString(result, 'text/html');
     const description = `${careers.pageSubtitle}. ${careers.interviewsOnVideo} ${careers.hiringLine}`;
     expect(doc.documentElement.lang).toBe(lang);
+    expect(doc.querySelector('h1')?.textContent).toBe(careers.pageTitle);
+    expect(doc.querySelector('body > p')?.textContent).toBe(`Riftn › ${careers.pageTitle}`);
+    expect(doc.querySelector('body')?.textContent).toContain(description);
+    expect(doc.querySelector('.dh-cta')?.textContent).toBe(careers.seeRoles);
+    expect(doc.querySelector('h2')?.textContent).toBe(careers.companiesHiring);
+    expect(doc.body.textContent).toContain(careers.interviewBody);
+    expect(doc.body.textContent).toContain(careers.openRoles.replace('{{total}}', '2'));
+    for (const [slug, name] of [['riftn', 'Riftn'], ['a-b', 'A & B']]) {
+      expect(doc.querySelector(`a[href="https://riftn.com/careers/${slug}"]`)?.textContent)
+        .toBe(careers.careersAt.replace('{{company}}', name));
+    }
+    const nodes = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'), el => JSON.parse(el.textContent!));
+    const schema = nodes.find(node => node['@type'] === 'WebPage');
+    expect(schema).toMatchObject({ name: careers.pageTitle, description, url: canonical, isPartOf: { name: 'Riftn' } });
+    const crumbs = nodes.find(node => node['@type'] === 'BreadcrumbList');
+    expect(crumbs.itemListElement[1]).toMatchObject({ name: careers.pageTitle, item: canonical });
+    if (asset) {
+      const hydrated = localizePageJsonLd({ ...schema, url: 'https://riftn.com/jobs' }, '/jobs', lang, jobs[lang]);
+      expect(hydrated).toMatchObject({ name: careers.pageTitle, description, url: canonical });
+    }
     expect(doc.title).toContain(careers.pageTitle);
     expect(doc.title).toContain(careers.pageSubtitle);
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(canonical);

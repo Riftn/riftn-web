@@ -15,8 +15,10 @@ import { toast } from 'sonner';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, Globe, List, Lock, MessageCircle, Quote, Share2, StickyNote, Type } from 'lucide-react';
 import ArrowLeft from '@/components/ui/cut-icons/back';
+import Gift from '@/components/ui/cut-icons/gifts';
 import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
 import { useAuth } from '@/contexts/AuthContext';
 import { isLightChoice, useAppTheme } from '@/contexts/ThemeContext';
 import { useUserLanguage, LANGUAGE_NAMES } from '@/hooks/use-user-language';
@@ -24,7 +26,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { booksApi, bookErrorText, BOOK_COVER_URL, type ChapterRead, type ChapterRow, type Highlight, type HighlightColor } from '@/lib/api/dehub/books';
-import { BookCover, BooksSheet, COVER_PALETTES, FIT_BUTTON, SERIF, bookByline, useAhead, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
+import { BookCover, BooksSheet, COVER_PALETTES, FIT_BUTTON, SERIF, authorName, bookByline, useAhead, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
 import { PagedBook, type BookPlace, type PaperLook } from '@/components/app/books/PagedBook';
 import { overlayRoot } from '@/lib/overlay-root';
 import { isRtlBook } from '@/lib/book-pages';
@@ -109,7 +111,8 @@ export default function BookReaderPage() {
   useBookFonts();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
+  const [tipOpen, setTipOpen] = useState(false);
   const { language } = useUserLanguage();
   const { themeChoice } = useAppTheme();
   const [chapters, setChapters] = useState<Record<number, ChapterRead>>({});
@@ -149,6 +152,8 @@ export default function BookReaderPage() {
   }, [prefs]);
 
   const paged = prefs.mode === 'pages';
+  // Printed on a paper page, so buttons take the page's ink, not the theme's.
+  const onPaper = paged || !!look;
   // The open book covers the screen, so the page behind it keeps still.
   const bookUp = paged && !missing;
   useEffect(() => {
@@ -439,24 +444,28 @@ export default function BookReaderPage() {
   const askRecap = () => (isAuthenticated ? setAskOpen({}) : needSignIn(tx('signInToAsk')));
 
   const lockCard = ({ book: b, chapter: c }: ChapterRead) => (
-    <section className="mt-4 rounded-2xl p-4 text-center" style={paged ? PAPER_BOX : CHIP} data-book-locked>
+    <section className="mt-4 rounded-2xl p-4 text-center" style={onPaper ? PAPER_BOX : CHIP} data-book-locked data-keep-bento={onPaper ? '' : undefined}>
       <Lock className="mx-auto h-5 w-5" />
       <h2 className="mt-2 text-[17px] font-semibold">{tx('lockedTitle')}</h2>
       <p className="mt-1 text-[13px] leading-snug" style={mutedStyle}>
         {c.access === 'early' ? (b.mode === 'book' ? tx('lockedChapterSale') : c.freeAt ? tx('lockedEarly', { when: ahead(c.freeAt) }) : tx('lockedEarlyNoFree')) : tx('lockedBook')}
       </p>
       {c.access === 'early' ? (
-        <button type="button" data-kit-button={paged ? undefined : 'primary'} className={cn('mt-3 !h-auto min-h-[42px] w-full !py-2 leading-tight', paged && PAPER_BTN)} style={paged ? paperPrimary : undefined} onClick={() => setUnlock({ book: b, chapterNo: c.no, chapterTitle: c.title, freeAt: c.freeAt })}>
+        <button type="button" data-kit-button={onPaper ? undefined : 'primary'} className={cn('mt-3 !h-auto min-h-[42px] w-full !py-2 leading-tight', onPaper && PAPER_BTN)} style={onPaper ? paperPrimary : undefined} onClick={() => setUnlock({ book: b, chapterNo: c.no, chapterTitle: c.title, freeAt: c.freeAt })}>
           {tx('unlockChapter', { n: formatCount(c.price || b.earlyPrice) })}
         </button>
       ) : null}
       {b.bookPrice ? (
-        <button type="button" data-kit-button={paged ? undefined : c.access === 'early' ? 'quiet' : 'primary'} className={cn('mt-2 !h-auto min-h-[42px] w-full !py-2 leading-tight', paged && PAPER_BTN)} style={paged ? (c.access === 'early' ? PAPER_BOX : paperPrimary) : undefined} onClick={() => setUnlock({ book: b, chapterNo: 0 })}>
+        <button type="button" data-kit-button={onPaper ? undefined : c.access === 'early' ? 'quiet' : 'primary'} className={cn('mt-2 !h-auto min-h-[42px] w-full !py-2 leading-tight', onPaper && PAPER_BTN)} style={onPaper ? (c.access === 'early' ? PAPER_BOX : paperPrimary) : undefined} onClick={() => setUnlock({ book: b, chapterNo: 0 })}>
           {tx('buyWhole', { n: formatCount(b.bookPrice) })}
         </button>
       ) : null}
     </section>
   );
+
+  // A classic's writer has no account to pay, and nobody tips themselves.
+  const canTip = !!book && !book.classic && book.author.address.toLowerCase() !== walletAddress?.toLowerCase();
+  const openTip = () => setTipOpen(true);
 
   const endCard = (c: ChapterRead) => (
     <EndCard
@@ -466,12 +475,14 @@ export default function BookReaderPage() {
       nextTitle={c.next?.title}
       nextLocked={c.next?.access === 'early' || c.next?.access === 'locked'}
       muted={mutedStyle}
-      paper={paged ? paperPrimary : undefined}
+      paper={onPaper ? paperPrimary : undefined}
+      flush={paged}
       onNext={() => c.next && goChapter(c.next.no)}
       onPrev={c.prev && !paged ? () => goChapter(c.prev!.no) : undefined}
       onBook={toBook}
       onAsk={askRecap}
       onShare={shareChapter}
+      onTip={canTip ? openTip : undefined}
     />
   );
 
@@ -485,6 +496,7 @@ export default function BookReaderPage() {
       actions={
         <>
           {bookLang !== readerLang && ch && !ch.locked ? <IslandAction label={tx('translateTo')} onClick={translateChapter} active={showTranslated} disabled={translating}><Globe className="h-4 w-4" /></IslandAction> : null}
+          {canTip ? <IslandAction label={tx('tipAuthor')} onClick={openTip}><Gift className="h-4 w-4" /></IslandAction> : null}
           <IslandAction label={tx('contents')} onClick={() => setContentsOpen(true)}><List className="h-4 w-4" /></IslandAction>
           <IslandAction label={tx('readingSettings')} onClick={() => setSettingsOpen(true)}><Type className="h-4 w-4" /></IslandAction>
         </>
@@ -509,6 +521,7 @@ export default function BookReaderPage() {
               {book?.title}{showTranslated ? ` · ${LANGUAGE_NAMES[readerLang] || readerLang}` : ''}
             </h1>
             {bookLang !== readerLang && ch && !ch.locked ? <DeskButton label={tx('translateTo')} onClick={translateChapter} active={showTranslated} disabled={translating}><Globe className="h-[18px] w-[18px]" /></DeskButton> : null}
+            {canTip ? <DeskButton label={tx('tipAuthor')} onClick={openTip}><Gift className="h-[18px] w-[18px]" /></DeskButton> : null}
             <DeskButton label={tx('contents')} onClick={() => setContentsOpen(true)}><List className="h-[18px] w-[18px]" /></DeskButton>
             <DeskButton label={tx('readingSettings')} onClick={() => setSettingsOpen(true)}><Type className="h-[18px] w-[18px]" /></DeskButton>
           </div>
@@ -531,7 +544,7 @@ export default function BookReaderPage() {
             onPlace={savePlace}
             onChapter={goChapter}
             onNeed={(n) => fetchChapter(n, true)}
-            held={settingsOpen || contentsOpen || !!noteFor || !!askOpen || !!quote || !!snippet || !!unlock}
+            held={settingsOpen || contentsOpen || !!noteFor || !!askOpen || !!quote || !!snippet || !!unlock || tipOpen}
           />
         </div>, overlayRoot()) : (
       <div className="mx-auto w-full max-w-[760px]" data-book-reader data-look={prefs.look}>
@@ -660,6 +673,8 @@ export default function BookReaderPage() {
         </div>
       </BooksSheet>
 
+      {canTip && book ? <TipModalLazy open={tipOpen} onOpenChange={setTipOpen} creatorAddress={book.author.address} creatorName={authorName(book.author)} /> : null}
+
       <NoteSheet
         target={noteFor}
         onClose={() => setNoteFor(null)}
@@ -729,18 +744,18 @@ function MenuBtn({ icon, label, onClick }: { icon: ReactElement; label: string; 
   );
 }
 
-function EndCard({ no, isLast, title, nextTitle, nextLocked, muted, paper, onNext, onPrev, onBook, onAsk, onShare }: {
-  no: number; isLast: boolean; title: string; nextTitle?: string; nextLocked: boolean; muted?: CSSProperties; paper?: CSSProperties;
-  onNext: () => void; onPrev?: () => void; onBook: () => void; onAsk: () => void; onShare: () => void;
+function EndCard({ no, isLast, title, nextTitle, nextLocked, muted, paper, flush, onNext, onPrev, onBook, onAsk, onShare, onTip }: {
+  no: number; isLast: boolean; title: string; nextTitle?: string; nextLocked: boolean; muted?: CSSProperties; paper?: CSSProperties; flush?: boolean;
+  onNext: () => void; onPrev?: () => void; onBook: () => void; onAsk: () => void; onShare: () => void; onTip?: () => void;
 }) {
   const tx = useBooksCopy();
   const quiet = paper ? { className: cn(PAPER_BTN, 'min-h-10 !text-[13px] leading-tight'), style: PAPER_BOX } : { 'data-kit-button': 'quiet', className: cn(FIT_BUTTON, 'min-h-10') };
   return (
-    <section className={cn('text-center', !paper && 'mt-10 border-t pt-6')} style={{ borderColor: 'var(--kit-hairline)' }} data-book-endcard>
+    <section className={cn('text-center', !flush && 'mt-10 border-t pt-6')} style={{ borderColor: paper ? 'color-mix(in srgb, currentColor 18%, transparent)' : 'var(--kit-hairline)' }} data-book-endcard data-keep-bento={paper ? '' : undefined}>
       <p className="text-[13px] font-semibold uppercase tracking-wide" style={muted ?? { color: 'rgb(161 161 170)' }}>{isLast ? tx('theEnd') : tx('endOfChapter', { n: no })}</p>
       {isLast ? <p className="mt-1 text-[17px] font-semibold" style={{ fontFamily: SERIF }}>{tx('finishedBook', { title })}</p> : null}
       {!isLast ? (
-        <button type="button" data-kit-button="primary" className="mt-4 !h-auto min-h-[42px] w-full min-w-0 !py-2" onClick={onNext}>
+        <button type="button" data-kit-button={paper ? undefined : 'primary'} className={cn('mt-4 !h-auto min-h-[42px] w-full min-w-0 !py-2', paper && PAPER_BTN)} style={paper} onClick={onNext}>
           {nextLocked ? <Lock className="h-4 w-4 shrink-0" /> : null}
           <span className="min-w-0 truncate">{tx('nextChapter')}{nextTitle ? ` · ${nextTitle}` : ''}</span>
           <ChevronRight className="h-4 w-4 shrink-0" />
@@ -749,8 +764,9 @@ function EndCard({ no, isLast, title, nextTitle, nextLocked, muted, paper, onNex
       <div className="mt-4 grid grid-cols-2 gap-2">
         {onPrev ? <button type="button" {...quiet} onClick={onPrev}><ChevronLeft className="h-4 w-4 shrink-0" />{tx('prevChapter')}</button> : <button type="button" {...quiet} onClick={onBook}>{tx('backToBook')}</button>}
         <button type="button" {...quiet} onClick={onPrev ? onBook : onShare}>{onPrev ? tx('backToBook') : <><Share2 className="h-4 w-4 shrink-0" />{tx('share')}</>}</button>
-        <button type="button" {...quiet} className={cn(quiet.className, !onPrev && 'col-span-2')} onClick={onAsk}><MessageCircle className="h-4 w-4 shrink-0" />{tx('recapSoFar')}</button>
+        <button type="button" {...quiet} className={cn(quiet.className, !onPrev && !onTip && 'col-span-2')} onClick={onAsk}><MessageCircle className="h-4 w-4 shrink-0" />{tx('recapSoFar')}</button>
         {onPrev ? <button type="button" {...quiet} onClick={onShare}><Share2 className="h-4 w-4 shrink-0" />{tx('share')}</button> : null}
+        {onTip ? <button type="button" {...quiet} className={cn(quiet.className, onPrev && 'col-span-2')} onClick={onTip}><Gift className="h-4 w-4 shrink-0" />{tx('tipAuthor')}</button> : null}
       </div>
     </section>
   );
