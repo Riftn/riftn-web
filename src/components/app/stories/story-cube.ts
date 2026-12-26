@@ -12,13 +12,31 @@ export function cubeFace(page: HTMLElement | null): HTMLElement | null {
   const live = page.querySelectorAll('video');
   face.querySelectorAll('video').forEach((copy, i) => {
     const video = live[i];
-    const still = document.createElement('canvas');
+    let still: HTMLCanvasElement | HTMLImageElement | undefined;
+    if (video?.videoWidth && video.videoHeight && video.readyState >= 2) {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      try {
+        const context = canvas.getContext('2d');
+        if (context) {
+          context.drawImage(video, 0, 0);
+          still = canvas;
+        }
+      } catch { /* Fall back to the poster or the existing background. */ }
+    }
+    if (!still && video?.poster) {
+      still = document.createElement('img');
+      still.alt = '';
+      still.src = video.poster;
+    }
+    if (!still) {
+      copy.remove();
+      return;
+    }
     for (const attr of Array.from(copy.attributes)) {
       if (attr.name.startsWith('data-') || attr.name === 'class' || attr.name === 'style') still.setAttribute(attr.name, attr.value);
     }
-    still.width = video?.videoWidth || 0;
-    still.height = video?.videoHeight || 0;
-    try { if (still.width) still.getContext('2d')?.drawImage(video, 0, 0); } catch { /* the face stays dark */ }
     still.style.objectFit = video ? getComputedStyle(video).objectFit : 'cover';
     copy.replaceWith(still);
   });

@@ -302,7 +302,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   /** The page being left, copied just before the next person's draws over it. */
   const leavingFace = useRef<HTMLElement | null>(null);
   /** The next person coming round under a finger, and the way back if it lets go early. */
-  const pull = useRef<{ dir: 1 | -1; back: { authorIdx: number; itemIdx: number; elapsed: number }; x: number; at: number; speed: number; width: number; cube?: Cube; still?: HTMLElement | null; landing?: boolean } | null>(null);
+  const pull = useRef<{ dir: 1 | -1; back: { authorIdx: number; itemIdx: number; elapsed: number }; x: number; at: number; speed: number; width: number; progress: number; cube?: Cube; still?: HTMLElement | null; landing?: boolean } | null>(null);
   const goAuthor = useCallback((dir: 1 | -1) => {
     const next = authorIdx + dir;
     if (next < 0 || next >= entries.length) {
@@ -348,7 +348,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     } else if (pull.current) {
       const cube = holdCube(page, leaving, direction as 1 | -1);
       pull.current.cube = cube;
-      cube.pose(0);
+      cube.pose(pull.current.progress);
       cancel = cube.cancel;
     } else cancel = turnCube(page, leaving, direction as 1 | -1);
     motion?.addEventListener?.('change', cancel);
@@ -534,7 +534,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     if (!p) return;
     const dx = e.clientX - p.x;
     const dy = e.clientY - p.y;
-    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+    if (pull.current || Math.abs(dx) > 10 || Math.abs(dy) > 10) {
       window.clearTimeout(p.timer);
       const hand = turning.current;
       if (hand) {
@@ -550,7 +550,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         const now = performance.now();
         const speed = (-(e.clientX - pulled.x) * pulled.dir) / Math.max(8, now - pulled.at);
         Object.assign(pulled, { x: e.clientX, at: now, speed: pulled.speed * 0.6 + speed * 0.4 });
-        pulled.cube?.pose(Math.min(1, Math.max(0, (-dx * pulled.dir - 10) / pulled.width)));
+        pulled.progress = Math.min(1, Math.max(0, -dx * pulled.dir / pulled.width));
+        pulled.cube?.pose(pulled.progress);
         return;
       }
       const way = dx < 0 ? 1 : -1;
@@ -565,7 +566,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       const near = entries[authorIdx + way];
       if (near && !docked && !drag && !item?.activity?.year && Math.abs(dx) > Math.abs(dy)
         && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && pageRef.current?.animate) {
-        pull.current = { dir: way, back: { authorIdx, itemIdx, elapsed: elapsedRef.current }, x: e.clientX, at: performance.now(), speed: 0, width: pageRef.current.clientWidth };
+        const width = Math.max(1, pageRef.current.clientWidth);
+        pull.current = { dir: way, back: { authorIdx, itemIdx, elapsed: elapsedRef.current }, x: e.clientX, at: performance.now(), speed: 0, width, progress: Math.min(1, Math.abs(dx) / width) };
         leavingFace.current = pull.current.still = cubeFace(pageRef.current);
         setHeld(true);
         setAuthorIdx(authorIdx + way);
@@ -579,19 +581,30 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const releasePull = (over: boolean) => {
     const pulled = pull.current;
     if (!pulled || pulled.landing) return;
-    if (over || !pulled.cube) {
+    if (over) {
       pull.current = null;
       setHeld(false);
       pulled.cube?.land(true);
       return;
     }
-    pulled.landing = true;
-    pulled.cube.land(false, () => {
-      leavingFace.current = pulled.still ?? null;
-      resume.current = pulled.back.elapsed;
+    const restore = () => {
+      if (authorIdx !== pulled.back.authorIdx) resume.current = pulled.back.elapsed;
       setAuthorIdx(pulled.back.authorIdx);
       setItemIdx(pulled.back.itemIdx);
       setHeld(false);
+    };
+    if (!pulled.cube) {
+      // A cancel can beat the layout effect. There is no turn to animate back.
+      pull.current = null;
+      leavingFace.current = null;
+      previousAuthor.current = pulled.back.authorIdx;
+      restore();
+      return;
+    }
+    pulled.landing = true;
+    pulled.cube.land(false, () => {
+      leavingFace.current = pulled.still ?? null;
+      restore();
     });
   };
   const cancelPress = () => {
@@ -973,7 +986,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       ref={videoRef}
       data-sv-media
       src={item.mediaUrl ?? undefined}
-      poster={item.posterUrl ?? undefined}
+      poster={item.posterUrl || (pull.current && !loaded ? rowFace(entry, itemIdx) : null) || undefined}
       style={fit === 'contain' ? { objectFit: 'contain', objectPosition: 'center' } : undefined}
       onLoadedMetadata={({ currentTarget: video }) => {
         if (video.videoWidth && video.videoHeight) {
