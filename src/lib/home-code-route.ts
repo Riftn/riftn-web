@@ -33,9 +33,9 @@ export function standsAlone(pathname: string): boolean {
   return new RegExp(`^/(?:${PAGES_ALONE.join('|')})/?$`).test(pathname);
 }
 
-/** `/app/messages`, `/messages`, `/app/settings/privacy`; never `/wallet`, which is a member's handle. */
+/** `/app/messages`, `/messages`, `/app/settings/privacy`, someone's wrap up (it covers the screen); never `/wallet`, which is a member's handle. */
 export const PAGES_WITHOUT_HOME_PATTERN =
-  `^/(?:app/(?:${PAGES_WITHOUT_HOME.join('|')})|(?:${PAGES_WITHOUT_HOME.filter((page) => page !== 'wallet').join('|')})|build)(?:/|$)|^/(?:${PAGES_ALONE.join('|')})/?$`;
+  `^/(?:app/(?:${PAGES_WITHOUT_HOME.join('|')})|(?:${PAGES_WITHOUT_HOME.filter((page) => page !== 'wallet').join('|')})|build)(?:/|$)|^/(?:${PAGES_ALONE.join('|')})/?$|^/[^/]+/2026wrapup/?$`;
 
 export function opensWithoutHome(pathname: string): boolean {
   return new RegExp(PAGES_WITHOUT_HOME_PATTERN).test(pathname);

@@ -15,6 +15,11 @@ describe('pages that open without the Home feed code', () => {
     }
   });
 
+  it('opens a wrap up without it, whatever the link in front', () => {
+    for (const path of ['/MEa9kQETHjdbTnMJrx/2026wrapup', '/someone/2026wrapup/']) expect(opensWithoutHome(path), path).toBe(true);
+    for (const path of ['/2026wrapup', '/someone/2026wrapup/more', '/someone/followers']) expect(opensWithoutHome(path), path).toBe(false);
+  });
+
   it('only names addresses the page cache really serves as their own page', () => {
     const source = readFileSync('src/components/app/PersistentPageCache.tsx', 'utf8');
     const served = new Set<string>();

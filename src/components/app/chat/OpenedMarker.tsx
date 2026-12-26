@@ -8,10 +8,11 @@
  * Same pill as the app's components/DM/OpenedMarker.tsx.
  */
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Camera, CheckCheck, Image as ImageIcon, Upload, Video, X } from 'lucide-react';
+import { Camera, CheckCheck, Image as ImageIcon, Video } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { formatMessageTime } from '@/i18n/date-locale';
 
 const coarsePointer = () => {
@@ -143,12 +144,6 @@ function DmCameraCard({ onClose, onFile }: { onClose: () => void; onFile: (file:
     if (videoRef.current && stream) videoRef.current.srcObject = stream;
   }, [stream]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const snap = () => {
     const v = videoRef.current;
     if (!v || !v.videoWidth) return;
@@ -162,19 +157,15 @@ function DmCameraCard({ onClose, onFile }: { onClose: () => void; onFile: (file:
     c.toBlob((b) => { if (b) onFile(new File([b], `photo-${Date.now()}.jpg`, { type: 'image/jpeg' })); }, 'image/jpeg', 0.9);
   };
 
-  return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-4 sm:items-center" onClick={onClose} data-dm-camera-card="">
-      <div
-        className="w-full max-w-[360px] rounded-2xl border border-white/[0.12] bg-zinc-900/95 p-3 text-white shadow-2xl backdrop-blur-xl"
-        onClick={(e) => e.stopPropagation()}
-        data-keep-dark=""
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        data-dm-camera-card=""
+        aria-describedby={undefined}
+        overlayClassName="z-[80]"
+        className="z-[81] gap-0 p-3 pb-[max(12px,env(safe-area-inset-bottom))] text-white sm:max-w-[360px] sm:pb-3"
       >
-        <div className="mb-2.5 flex items-center justify-between">
-          <span className="text-[13px] font-bold">{t('dm.opened.cameraTitle', 'Reply to this photo')}</span>
-          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/10" aria-label={t('common.close', 'Close')}>
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+        <DialogTitle className="mb-3 mt-3 px-1 pr-10 text-sm font-bold sm:mt-1">{t('dm.opened.cameraTitle', 'Reply to this photo')}</DialogTitle>
         <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-black">
           {failed ? (
             <div className="flex h-full items-center justify-center px-6 text-center text-[13px] text-white/70">
@@ -196,14 +187,9 @@ function DmCameraCard({ onClose, onFile }: { onClose: () => void; onFile: (file:
           )}
         </div>
         <div className="mt-2.5 flex gap-2">
-          <button
-            type="button"
-            onClick={() => uploadRef.current?.click()}
-            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.08] text-[12.5px] font-bold hover:bg-white/[0.12]"
-          >
-            <Upload className="h-4 w-4" />
+          <KitButton variant="quiet" className="flex-1" onClick={() => uploadRef.current?.click()}>
             {t('dm.opened.uploadInstead', 'Upload instead')}
-          </button>
+          </KitButton>
           <input
             ref={uploadRef}
             type="file"
@@ -216,8 +202,7 @@ function DmCameraCard({ onClose, onFile }: { onClose: () => void; onFile: (file:
             }}
           />
         </div>
-      </div>
-    </div>,
-    document.body,
+      </DialogContent>
+    </Dialog>
   );
 }

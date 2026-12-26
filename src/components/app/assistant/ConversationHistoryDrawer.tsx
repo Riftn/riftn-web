@@ -33,6 +33,8 @@ import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { formatDistanceToNow } from 'date-fns';
 import { AppState } from '@/components/app/AppState';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
@@ -187,6 +189,8 @@ export function ConversationHistoryDrawer({
   const [isClearingAll, setIsClearingAll] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
+  // A clip or a sound plays in its own sheet, and this one steps aside for it.
+  const playing = !!selectedMedia && selectedMedia.type !== 'image';
   const [searchQuery, setSearchQuery] = useSurfaceDraft("components/app/assistant/ConversationHistoryDrawer.tsx:searchQuery", '');
   const [searchResults, setSearchResults] = useState<Conversation[] | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -467,7 +471,7 @@ export function ConversationHistoryDrawer({
         leaving the assistant does not tear its rows down either.
       */}
       <span ref={pageAnchorRef} hidden aria-hidden="true" />
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer open={open && !playing} onOpenChange={onOpenChange}>
         <DrawerContent column glass hideHandle className="h-[85dvh] overflow-hidden border-t border-white/10">
           <DrawerHeader className="shrink-0 border-b border-white/10">
             <div className="flex items-center justify-between">
@@ -694,46 +698,23 @@ export function ConversationHistoryDrawer({
         </DrawerContent>
       </Drawer>
 
-      {/* Media Preview Modal */}
-      <AnimatePresence>
-        {selectedMedia && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
-            onClick={() => setSelectedMedia(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="max-w-lg w-full max-h-[80vh] rounded-2xl overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {selectedMedia.type === 'image' ? (
-                <img
-                  src={selectedMedia.url}
-                  alt=""
-                  className="w-full h-auto max-h-[80vh] object-contain rounded-2xl"
-                />
-              ) : selectedMedia.type === 'audio' ? (
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6 flex flex-col items-center gap-4">
-                  <Music className="w-12 h-12 text-white/40" />
-                  <audio src={selectedMedia.url} controls autoPlay className="w-full" />
-                </div>
-              ) : (
-                <video
-                  src={selectedMedia.url}
-                  controls
-                  autoPlay
-                  className="w-full h-auto max-h-[80vh] rounded-2xl"
-                />
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <FullscreenImageViewerLazy
+        images={selectedMedia?.type === 'image' ? [selectedMedia.url] : []}
+        initialIndex={0}
+        isOpen={selectedMedia?.type === 'image'}
+        onClose={() => setSelectedMedia(null)}
+        downloadable
+      />
+      <Dialog open={playing} onOpenChange={(next) => { if (!next) setSelectedMedia(null); }}>
+        <DialogContent aria-describedby={undefined} className="gap-0 p-4 pt-10 sm:max-w-lg">
+          <DialogTitle className="sr-only">{selectedMedia?.title || (selectedMedia?.type === 'audio' ? _copy("copy.95956a639e7a", { defaultValue: "Audio" }) : _copy("copy.633c80a3ecf2", { defaultValue: "Videos" }))}</DialogTitle>
+          {selectedMedia?.type === 'audio' ? (
+            <audio src={selectedMedia.url} controls autoPlay className="w-full" />
+          ) : (
+            <video src={selectedMedia?.url} controls autoPlay playsInline className="max-h-[70vh] w-full rounded-xl" />
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

@@ -17,13 +17,16 @@ import { flushSync } from 'react-dom';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { loadYearViewer } from '@/components/app/stories/lazy-viewer';
+import { StoryOpening } from '@/components/app/stories/StoryLoading';
 import { prepareYearSlide, saveYearCard, yearThumb } from '@/components/app/stories/year/year-card';
 import { yearEntry, yearFaces, yearSlides, type YearSlide } from '@/components/app/stories/year/year';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { badgeUrls } from '@/hooks/use-badge-balance';
 import { useAuth } from '@/contexts/AuthContext';
 import { findAffiliateCode } from '@/lib/affiliate';
-import { getYourYear, shareYearLink } from '@/lib/api/dehub/your-year';
+import { getAuthToken } from '@/lib/api/dehub/core';
+import { getYearNumbers, getYearRows, shareYearLink } from '@/lib/api/dehub/your-year';
 import { buildInviteUrl } from '@/lib/inviteLink';
 import { buildAvatarCdnFallbackUrl, buildAvatarUrl } from '@/lib/media-url';
 import { personName } from '@/lib/person-name';
@@ -37,6 +40,27 @@ const PostModal = lazy(() => import('@/features/post').then(m => ({ default: m.P
 
 const YEAR = WRAP_YEAR;
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+async function load(me: string) {
+  const numbers = getYearNumbers(YEAR, timeZone());
+  const [year, rows, code, badges] = await Promise.all([
+    numbers, getYearRows(me, YEAR), findAffiliateCode(me).catch(() => null),
+    numbers.then(data => badgeUrls(yearFaces(data))).catch(() => ({})),
+  ]);
+  return { data: { ...year, ...rows }, code: code?.code ?? null, badges };
+}
+
+/** A member's year and what shows it are asked for with this page's code, before the app has drawn anything. */
+let early: { me: string; year: ReturnType<typeof load> } | null = null;
+if (getAuthToken()) {
+  void loadYearViewer();
+  const me = localStorage.getItem('dehub_wallet')?.toLowerCase();
+  if (me) {
+    early = { me, year: load(me) };
+    // Asked for again by the page, which has a way to say that it failed.
+    early.year.catch(() => { early = null; });
+  }
+}
 
 export default function YourYearPage() {
   const { username = '' } = useParams();
@@ -54,9 +78,10 @@ export default function YourYearPage() {
     queryKey: ['your-year', YEAR, me],
     enabled: !!me && (named || coded),
     staleTime: 10 * 60_000,
-    queryFn: async () => {
-      const [data, code] = await Promise.all([getYourYear(me!, YEAR, timeZone()), findAffiliateCode(me!).catch(() => null)]);
-      return { data, code: code?.code ?? null, badges: await badgeUrls(yearFaces(data)).catch(() => ({})) };
+    queryFn: () => {
+      const held = early?.me === me ? early!.year : null;
+      early = null;
+      return held ?? load(me!);
     },
   });
   // Only ever your own year is asked for, so a code is yours when it is the one that came with it.
@@ -81,6 +106,8 @@ export default function YourYearPage() {
     }, year.data.badges);
   }, [own, year.data, user, name, me]);
 
+  const author = useMemo(() => ({ address: me ?? '', username: user?.username ?? null, displayName: user?.displayName ?? null, avatarImageUrl: user?.avatarImageUrl ?? null }), [me, user]);
+
   const openViewer = useStoriesStore(s => s.openViewer);
   const closeViewer = useStoriesStore(s => s.closeViewer);
   const openPhotoMoment = useStoriesStore(s => s.openPhotoMoment);
@@ -88,6 +115,8 @@ export default function YourYearPage() {
   const creator = useStoriesStore(s => s.creator);
   const queryClient = useQueryClient();
   const [opened, setOpened] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => { if (me) void loadYearViewer().then(() => setLoaded(true)); }, [me]);
   /** The page they were on when a picture went to the composer or the story maker, to come back to. */
   const [sending, setSending] = useState<{ page: number; files: FileList | null } | null>(null);
   const startAt = useRef(0);
@@ -96,7 +125,7 @@ export default function YourYearPage() {
   useEffect(() => { linkShown.current = year.data?.data.shared === true; }, [year.data]);
 
   useEffect(() => {
-    if (!slides || opened || sending || !me || moving) return;
+    if (!slides || !loaded || opened || sending || !me || moving) return;
     const frame = { t, locale: i18n.language || 'en', year: String(YEAR), name, badge, face, tier: tierLabel };
     const picture = (slide: YearSlide) => prepareYearSlide(slide, frame);
     const toApp = (what: 'post' | 'story' | 'save', file: File, seconds?: number) => (file.type.startsWith('video/') ? filmToApp(what, file, seconds) : pictureToApp(what, file));
@@ -131,7 +160,6 @@ export default function YourYearPage() {
       queryClient.setQueryData<typeof year.data>(['your-year', YEAR, me], had => had && { ...had, data: { ...had.data, shared: linkShown.current } });
       return linkShown.current;
     };
-    const author = { address: me, username: user?.username ?? null, displayName: user?.displayName ?? null, avatarImageUrl: user?.avatarImageUrl ?? null };
     openViewer([yearEntry(author, YEAR, slides, {
       picture, post, story,
       film: canFilm() && (!yearInApp() || appTakesFilms()) ? {
@@ -148,7 +176,7 @@ export default function YourYearPage() {
       link: `https://riftn.com${wrapUpPath(link ?? (user?.username || me))}`, linkShown: () => linkShown.current,
     }, t, badge)], 0, { item: startAt.current });
     setOpened(true);
-  }, [slides, opened, sending, me, user, openViewer, closeViewer, openPhotoMoment, queryClient, navigate, t, i18n.language, name, badge, face, tierLabel, moving, link]);
+  }, [slides, loaded, opened, sending, me, user, openViewer, closeViewer, openPhotoMoment, queryClient, navigate, t, i18n.language, author, name, badge, face, tierLabel, moving, link]);
 
   useEffect(() => () => closeViewer(), [closeViewer]);
   useEffect(() => {
@@ -175,13 +203,17 @@ export default function YourYearPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyDone]);
 
+  // A year covers the screen, so a member waits for theirs on the viewer's own black. A visitor gets the page.
+  const opening = (waiting ? !!getAuthToken() : !!me && (own || (coded && year.isPending))) && !year.isError && !opened && !viewer && !sending;
+  const leave = () => (yearInApp() ? tellApp({ do: 'close' }) : navigate(profile, { replace: true }));
+
   const title = t('year.pageTitle', { year: YEAR, defaultValue: 'Your {{year}}' });
   const retry = (
     <PageEmpty icon="trophy" title={t('year.loadFailed', { defaultValue: "Couldn't load your year" })}
       action={<KitButton variant="quiet" onClick={() => void year.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>} />
   );
   const body = () => {
-    if (sending) return null;
+    if (sending || opening) return null;
     if (waiting || own || (coded && !!me && year.isPending)) {
       if (year.isError) return retry;
       return <PageRowsLoading />;
@@ -207,6 +239,7 @@ export default function YourYearPage() {
         <PageIsland back backFallback={own ? profile : '/app'} icon="trophy" title={title} />
         <PageBody><PageSection>{body()}</PageSection></PageBody>
       </div>
+      {opening && <StoryOpening entry={{ author, own: true, following: false, seen: false, latestAt: null, items: [] }} item={0} plain onClose={leave} />}
       {sending?.files && (
         <Suspense fallback={null}>
           <PostModal isOpen onClose={back} initialFiles={sending.files} initialText={t('year.shareText', { year: YEAR, defaultValue: 'My {{year}} on Riftn' })} />

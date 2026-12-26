@@ -23,9 +23,31 @@ interface Page {
   data?: string[];
   /** Its first answer is a list of posts: their first pictures are asked for the moment it is there. */
   posts?: 'cards' | 'wall';
+  /** What a member sees on it the moment it opens, over the whole screen. */
+  opens?: {
+    /** On black, around their face (`img`), until the app draws the same. */
+    look: string;
+    code: string[];
+    fonts: string[];
+    /** The one answer that is theirs, asked for with their token. `{tz}` is their time zone. */
+    mine: string;
+  };
 }
 
 export const PAGE_CODE: Record<string, Page> = {
+  // /<link>/2026wrapup. The digits keep it apart from a member called "wrapup".
+  '2026wrapup': {
+    code: 'pages/app/YourYearPage.tsx', bones: 'wrapup',
+    opens: {
+      // StoryLoading, whose styles come with the app ([data-sv-loading] in stories.css).
+      look: '<style>[data-early] img{position:absolute;left:calc(50% - 33px);top:calc(50% - 33px);width:66px;height:66px;clip-path:circle();object-fit:cover}'
+        + '[data-early]::before{content:"";position:absolute;left:calc(50% - 40px);top:calc(50% - 40px);width:80px;height:80px;background:conic-gradient(rgb(255 255 255/.12) 90deg,#fff 355deg,transparent);'
+        + 'mask:radial-gradient(closest-side,#0000 calc(100% - 3.5px),#000 calc(100% - 3px) 100%,#0000);animation:early 1.2s linear infinite}@keyframes early{to{transform:rotate(360deg)}}</style>',
+      code: ['components/app/stories/StoriesHost.tsx', 'components/app/stories/StoryViewer.tsx', 'components/app/stories/year/YearPage.tsx'],
+      fonts: ['/fonts/jetbrains-mono/latin.woff2'],
+      mine: 'post-stats/year?year=2026&tz={tz}',
+    },
+  },
   accounts: { code: 'pages/app/AccountsPage.tsx' },
   ads: { code: 'pages/app/AdsPage.tsx' },
   advertise: { code: 'pages/AdvertisePage.tsx' },

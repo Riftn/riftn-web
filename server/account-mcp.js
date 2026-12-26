@@ -1,7 +1,7 @@
 import { z } from 'zod/v3';
-import { AREAS, EDGE, LEGACY_ORIGIN, MCP_ORIGINS, ORIGIN, RESOURCE, SCOPE, SCOPES, VERSION, DAILY_LIMITS, accountTools, api, enc, file, findPerson, id, inArea, inlineImage, areasOf, clientIp, json, limit, media, nameOf, originOf, page, pkce, query, recordId, requestId, riftnDb, stop, streamForm, success, text, tool, unwrap, uuid, when, who } from './account-mcp-kit.js';
+import { AREAS, EDGE, LEGACY_ORIGIN, MCP_ORIGINS, ORIGIN, RESOURCE, SCOPE, SCOPES, VERSION, DAILY_LIMITS, accountTools, api, enc, file, findPerson, id, inArea, inlineImage, areasOf, clientIp, json, limit, media, nameIn, nameOf, originOf, page, pkce, query, recordId, requestId, riftnDb, stop, streamForm, success, text, tool, unwrap, uuid, when, who } from './account-mcp-kit.js';
 import { callAccountTool } from './account-mcp-call.js';
-import { person } from './account-mcp-shape.js';
+import { only, person, picture } from './account-mcp-shape.js';
 import { remoteState, serveMcp } from './account-mcp-serve.js';
 import './account-mcp-creator.js';
 import './account-mcp-pay.js';
@@ -36,6 +36,9 @@ const allowance = made => ({
   ...(made.quota?.amountDhb ? { owed_tokens: made.quota.amountDhb } : {}),
 });
 
+/** Whole picture links, and Tokens by their name. */
+const publicProfile = ({ dhb_balance, avatar, banner, ...profile }) => only({ ...profile, avatar: picture(avatar), banner: picture(banner), tokens_held: dhb_balance });
+
 inArea('explore');
 // Public reads continue through the existing server, including its view accounting.
 for (const [name, title, shape] of [
@@ -46,12 +49,16 @@ for (const [name, title, shape] of [
   ['dehub_profile', 'Look up a public profile', { user: text(100) }],
 ]) tool(name, title, `${title}. Public information; no account linking required.`, shape, null, async (args, ctx) => {
   const response = await ctx.fetch(`${EDGE}/dehub-mcp`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }) });
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args.user ? { ...args, user: nameIn(args.user) } : args } }) });
   if (!response.ok) throw new Error(`Public Riftn lookup returned HTTP ${response.status}.`);
   const raw = (await response.text()).trim();
   const frame = raw.startsWith('{') ? raw : raw.split(/\r?\n/).filter(line => line.startsWith('data:')).at(-1)?.slice(5).trim();
   const result = JSON.parse(frame || '{}');
   if (result.error || !result.result) throw new Error('Public Riftn lookup failed.');
+  const found = result.result.structuredContent;
+  if (result.result.isError && JSON.stringify(result.result).includes('(404)')) throw stop(args.user ? `No Riftn account called ${nameIn(args.user)}.` : 'No post with that number. It may have been deleted.');
+  if (found?.profile) found.profile = publicProfile(found.profile);
+  if (found?.users) found.users = found.users.map(publicProfile);
   return result.result;
 }, { open: true, read: true, others: true });
 
@@ -456,11 +463,11 @@ tool('dehub_delete_bookmark_folder', 'Delete a bookmark folder', 'Delete an owne
 tool('dehub_public_playlists', 'Browse public playlists', 'List a Riftn profile’s public playlists, or read one by its playlist ID. Private folders require account access.', {
   owner: who, playlist_id: recordId.optional(), limit, cursor: text(500).optional(),
 }, null, async (a, ctx) => {
-  const open = { ...ctx, token: undefined }, path = `/users/${(await findPerson(open, a.owner)).address}/playlists`;
-  if (!a.playlist_id) return success(await api(open, path));
+  const open = { ...ctx, token: undefined }, owner = await findPerson(open, a.owner), path = `/users/${owner.address}/playlists`;
   const params = new URLSearchParams({ limit: a.limit });
   if (a.cursor) params.set('cursor', a.cursor);
-  return success(await api(open, `${path}/${a.playlist_id}?${params}`));
+  const { address, status, ...found } = await api(open, a.playlist_id ? `${path}/${a.playlist_id}?${params}` : path);
+  return success({ owner: person(owner), ...found });
 }, { read: true, others: true, open: true, aliases: BY_WALLET });
 
 export function isAccountMcpRoute(path) {

@@ -60,14 +60,15 @@ function useRun(length: number, wait = 0) {
   return p;
 }
 
-const NOISE = '#%@&$*+=<>/?';
+// A line never breaks beside one of these. At a "/", "?" or "%" it may, and the words took a line more for a moment.
+const NOISE = '#@&*=<>';
 /** Words that are worked out letter by letter. Every letter keeps its place, so lines never move. */
 function Decode({ text, wait = 0 }: { text: string; wait?: number }) {
   const p = useRun(Math.min(1100, 280 + text.length * 16), wait);
   // Scripts whose letters join, or are wider than our noise, simply appear.
   if (p >= 1 || !/^[\u0020-\u024f\u2000-\u206f]*$/.test(text)) return <>{text}</>;
   const done = Math.floor(p * (text.length + 6)) - 6;
-  const noisy = [...text.slice(Math.max(0, done), Math.max(0, done + 6))].map((c, i) => (c === ' ' ? c : NOISE[(i * 7 + Math.floor(p * 40)) % NOISE.length])).join('');
+  const noisy = [...text.slice(Math.max(0, done), Math.max(0, done + 6))].map((c, i) => (/[\p{L}\p{N}]/u.test(c) ? NOISE[(i * 5 + Math.floor(p * 40)) % NOISE.length] : c)).join('');
   return (
     <>
       <span className="sr-only">{text}</span>

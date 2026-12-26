@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { askConfirm } from '@/lib/ask';
+import { jobErrorText } from '@/lib/creator/jobText';
 import { buildAvatarUrl } from "@/lib/media-url";
 import { useVideoDownload } from "@/hooks/use-video-download";
 import { LibraryManager } from './LibraryManager';
@@ -248,9 +249,11 @@ const ResultCard = memo(function ResultCard({ job, onOpen }: { job: GenerationJo
         <span className="text-[11px] font-medium text-white/65">
           {t(job.status === 'cancelled' ? 'creator.cancelled' : 'creator.failed')}
         </span>
-        <span className="line-clamp-2 text-[10px] leading-snug text-white/55">
-          {job.error?.replace(/\bDHB\b/g, t('buyCoins.tokensUnit')) || t('creator.somethingWentWrong')}
-        </span>
+        {job.status === 'failed' && (
+          <span className="line-clamp-2 max-w-full break-words text-[10px] leading-snug text-white/55">
+            {jobErrorText(job.error, t('buyCoins.tokensUnit')) || t('creator.somethingWentWrong')}
+          </span>
+        )}
       </button>
     );
   }
@@ -374,6 +377,8 @@ function ResultViewer({
     closeRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
+      // Already used by something open on top, like the "Remove this?" question.
+      if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
         onClose();
         return;
@@ -490,9 +495,11 @@ function ResultViewer({
               <p className="mt-3 text-sm font-medium text-white/80">
                 {t(job.status === 'cancelled' ? 'creator.youCancelledRun' : 'creator.runFailed')}
               </p>
-              <p className="mx-auto mt-1 max-w-sm text-[13px] leading-relaxed text-white/45">
-                {job.error?.replace(/\bDHB\b/g, t('buyCoins.tokensUnit')) || t('creator.noFurtherDetail')}
-              </p>
+              {job.status === 'failed' && (
+                <p className="mx-auto mt-1 max-w-sm break-words text-[13px] leading-relaxed text-white/60">
+                  {jobErrorText(job.error, t('buyCoins.tokensUnit')) || t('creator.noFurtherDetail')}
+                </p>
+              )}
             </div>
           ) : job.kind === 'video' ? (
             <video
@@ -722,7 +729,11 @@ function ResultViewer({
 
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
+                // A failed run has nothing in it to lose.
+                const ok = failed ||
+                  await askConfirm(t('creator.clearLibraryConfirm', { count: 1 }), { action: t('creator.removeFromLibrary'), danger: true });
+                if (!ok) return;
                 remove(job.id);
                 onClose();
               }}

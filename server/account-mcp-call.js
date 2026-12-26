@@ -1,4 +1,4 @@
-import { DAILY_LIMITS, ORIGIN, SCOPE, SPENDING_SCOPES, accountTools, failure, hash, random, refused, stop, success } from './account-mcp-kit.js';
+import { DAILY_LIMITS, ORIGIN, SCOPE, SPENDING_SCOPES, accountTools, failure, hash, random, refused, stop, success, withNames } from './account-mcp-kit.js';
 import { tidy } from './account-mcp-shape.js';
 
 /** Runs one tool for one connection: permission, daily limits, agents, retries and clear answers. */
@@ -73,13 +73,28 @@ const confirmFor = (ctx, name, args) => async describe => {
   if (answer.action !== 'accept' || answer.content?.confirm !== true) throw stop('The person said no. Nothing was done.');
 };
 
+/** Assistants write 5 as "5" and the other way round. Same value, right type; anything else stays refused. */
+function retyped(input, issues) {
+  const fixed = structuredClone(input);
+  for (const { code, path, expected } of issues) {
+    const key = path.at(-1), at = path.slice(0, -1).reduce((node, step) => node?.[step], fixed), value = at?.[key];
+    if (code !== 'invalid_type' || value === undefined) continue;
+    if (expected === 'string' && Number.isSafeInteger(value)) at[key] = String(value);
+    else if (expected === 'number' && typeof value === 'string' && /^\d{1,15}(\.\d{1,8})?$/.test(value)) at[key] = Number(value);
+    else if (expected === 'boolean' && ['true', 'false'].includes(value)) at[key] = value === 'true';
+  }
+  return fixed;
+}
+
 export async function callAccountTool(name, input, ctx) {
   const t = accountTools.find(item => item.name === name);
   if (!t) return failure('Unknown Riftn tool.');
   const known = t.aliases ? Object.fromEntries(Object.entries(input).map(([key, value]) => [t.aliases[key] ?? key, value])) : input;
-  let args;
-  try { args = t.schema.parse(known); } catch (error) {
-    const issues = error.issues?.map(({ path, message }) => ({ path, message })) || [];
+  let parsed = t.schema.safeParse(known);
+  if (!parsed.success && known && typeof known === 'object') parsed = t.schema.safeParse(retyped(known, parsed.error.issues));
+  const args = parsed.data;
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map(({ path, message }) => ({ path, message }));
     return failure(`Invalid tool arguments. ${issues.map(i => `${i.path.join('.') || 'input'}: ${i.message}`).join('; ')}`.slice(0, 600), { issues });
   }
   const missing = missingScope(name, args, ctx.token ? ctx.scopes : []);
@@ -100,8 +115,8 @@ export async function callAccountTool(name, input, ctx) {
     const { as_agent, ...rest } = args;
     const output = await t.handler(rest, run);
     if (output.isError || !output.structuredContent) return output;
-    const payload = as_agent ? { ...output.structuredContent, acting_as: { username: run.agentUsername, address: run.wallet } } : output.structuredContent;
-    const answer = success(t.descriptor.outputSchema ? payload : tidy(payload));
+    const payload = as_agent ? { ...output.structuredContent, acting_as: { username: run.agentUsername } } : output.structuredContent;
+    const answer = success(t.descriptor.outputSchema ? payload : tidy(t.descriptor.annotations.readOnlyHint ? await withNames(run, payload) : payload));
     if (t.others) answer.content.push({ type: 'text', text: WRITTEN_BY_OTHERS });
     // Pictures and links a tool adds next to its answer.
     answer.content.push(...output.content.slice(1));

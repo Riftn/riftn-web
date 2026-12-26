@@ -120,7 +120,7 @@
           // it draws the page's shape, asks for its first answers and lists its
           // code (src/build/page-code.ts), so Home carries none of it.
           // /wallet is a member's handle; the wallet is only /app/wallet.
-          var pageCode = "__PAGE_CODE__", page = location.pathname.match(/^\/(app\/)?([a-z]+)\/?$/);
+          var pageCode = "__PAGE_CODE__", page = location.pathname.match(/^\/(app\/)?([a-z]+)\/?$/) || location.pathname.match(/^(\/)[^/]+\/(2026wrapup)\/?$/);
           // A plain script, not a module: modules wait for the names of the
           // code files, further down (src/boot/code-names.ts).
           var pageList = page && pageCode.n && pageCode.n.indexOf(page[2]) >= 0 && (page[1] || page[2] !== 'wallet') &&

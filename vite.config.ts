@@ -495,9 +495,9 @@ function postLinkCodePlugin() {
         }
         const carried = new Set([...linked, ...layoutCode]);
         const database = loadEnv('production', __dirname, 'VITE_SUPABASE_');
-        const started = pages = await pageStartFiles(__dirname, (source, alone) => {
-          const page = chunkOf(source);
-          return page ? closure([page], alone ? linked : carried) : null;
+        const started = pages = await pageStartFiles(__dirname, (sources, alone) => {
+          const code = sources.map(chunkOf);
+          return code.every(chunk => chunk) ? closure(code, alone ? linked : carried) : null;
         }, { url: database.VITE_SUPABASE_URL, key: database.VITE_SUPABASE_PUBLISHABLE_KEY });
         html = html.replace(CHAT_MARKER, () => JSON.stringify(closure([fullScreenChat], linked)))
           .replace(APP_LAYOUT_MARKER, () => JSON.stringify(layoutCode))

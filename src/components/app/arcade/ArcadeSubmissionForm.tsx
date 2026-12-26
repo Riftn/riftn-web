@@ -1,8 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { useState, type FormEvent } from 'react';
-import { Loader2 } from "lucide-react";
-import X from "@/components/ui/cut-icons/close";
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 
 import { supabase } from '@/integrations/supabase/client';
 
@@ -45,23 +45,17 @@ export function ArcadeSubmissionForm({ onClose }: Props) {
     }
   }
 
-  const field = 'w-full rounded-lg border border-white/10 bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none';
+  const field = 'w-full rounded-lg border border-input bg-background px-3 py-2.5 text-base text-white placeholder:text-muted-foreground focus:outline-none md:text-sm';
 
   return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto px-3 py-8">
-      <div data-keep-dark aria-hidden="true" className="fixed inset-0 bg-black/80" />
-      <div className="relative mx-auto max-w-lg rounded-2xl border border-white/10 bg-zinc-900 p-5 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="arcade-submit-title">
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <div>
-            <h2 id="arcade-submit-title" className="text-xl font-semibold text-white">{_copy("copy.3bb8f2fe14a5", { defaultValue: "Submit a game" })}</h2>
-            <p className="mt-1 text-sm text-zinc-400">{_copy("copy.3e5561300c75", { defaultValue: "Send us a playable link. We review every game before adding it to the arcade." })}</p>
-          </div>
-          <button type="button" onClick={onClose} aria-label={_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })} className="rounded-lg p-1 text-zinc-400 hover:text-white"><X size={20} /></button>
-        </div>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-h-[90vh] sm:max-w-lg sm:pb-4">
+        <DialogTitle className="mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{_copy("copy.3bb8f2fe14a5", { defaultValue: "Submit a game" })}</DialogTitle>
+        <p className="mb-4 mt-1 text-sm text-zinc-400">{_copy("copy.3e5561300c75", { defaultValue: "Send us a playable link. We review every game before adding it to the arcade." })}</p>
         {submitted ? (
           <div className="space-y-4 text-sm text-zinc-300">
             <p>{_copy("copy.267b2e7d0261", { defaultValue: "Thanks! Your game is in the review queue. We’ll contact you at the email you provided if we need anything else." })}</p>
-            <button type="button" onClick={onClose} className="rounded-lg bg-white px-4 py-2 font-semibold text-black">{_copy("copy.11a6767d5674", { defaultValue: "Done" })}</button>
+            <KitButton onClick={onClose} className="w-full">{_copy("copy.11a6767d5674", { defaultValue: "Done" })}</KitButton>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
@@ -79,13 +73,12 @@ export function ArcadeSubmissionForm({ onClose }: Props) {
             <label className="flex items-start gap-2 text-sm text-zinc-300"><input name="mobile_support" type="checkbox" className="mt-1" />{_copy("copy.9df3732b38d6", { defaultValue: "It plays on phones with touch controls" })}</label>
             <label className="flex items-start gap-2 text-sm text-zinc-300"><input name="rights_confirmed" type="checkbox" required className="mt-1" />{_copy("copy.fb104838db48", { defaultValue: "I own this game or have permission to submit it for review" })}</label>
             {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-            <button type="submit" disabled={submitting} className="flex w-full items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50">
-              {submitting && <Loader2 size={16} className="animate-spin" />}
+            <KitButton type="submit" disabled={submitting} className="w-full">
               {submitting ? _copy("copy.b8ed5279e897", { defaultValue: "Sending…" }) : _copy("copy.f7cb7531a9bf", { defaultValue: "Send for review" })}
-            </button>
+            </KitButton>
           </form>
         )}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

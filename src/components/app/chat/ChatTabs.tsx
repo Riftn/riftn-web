@@ -1,12 +1,13 @@
 import { followSelection } from '@/lib/immersive-rail';
 import { CharCount } from '@/components/ui/CharCount';
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Eye, EyeOff, GripVertical, Palette, Pencil, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import * as Ctx from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { CHAT_MENU_CONTENT } from '@/components/app/chat/ChatOptionsMenu';
 import { MAX_TAB_NAME } from '@/lib/api/dehub/chat-tabs';
 import '@/styles/chat-tabs.css';
@@ -215,46 +216,32 @@ export function ChatTabBar(p: ChatTabBarProps) {
   );
 }
 
-/** A centred card on computers, a bottom sheet on phones, above the full-screen chat. */
-function TabSheet({ title, onClose, children, footer, narrow }: { title?: string; onClose: () => void; children: ReactNode; footer?: ReactNode; narrow?: boolean }) {
-  const { t } = useTranslation();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return createPortal(
-    <div data-chat-tab-sheet className="fixed inset-0 z-[160] flex items-end justify-center bg-black/55 backdrop-blur-sm md:items-center" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
+/** The shared pop-up, above the full-screen chat. */
+function TabSheet({ title, onClose, children, footer, narrow, focusRef }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; narrow?: boolean; focusRef?: RefObject<HTMLElement> }) {
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        data-chat-tab-sheet
+        aria-describedby={undefined}
+        overlayClassName="z-[159]"
         className={cn(
-          'flex max-h-[88dvh] w-full flex-col rounded-t-[26px] border border-white/10 bg-zinc-950 pb-[max(14px,env(safe-area-inset-bottom))] text-white shadow-2xl md:max-h-[640px] md:rounded-[22px] md:pb-3',
-          narrow ? 'md:w-[360px]' : 'md:w-[420px]',
+          'z-[160] flex max-h-[88dvh] flex-col gap-0 overflow-hidden p-0 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 sm:max-h-[640px] sm:pb-3',
+          narrow ? 'sm:max-w-[360px]' : 'sm:max-w-[420px]',
         )}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (focusRef?.current ?? (e.currentTarget as HTMLElement | null))?.focus();
+        }}
       >
-        <div className="mx-auto mt-2 h-[5px] w-10 rounded-full bg-white/20 md:hidden" />
-        {title && (
-          <div className="flex items-center gap-2 px-5 pb-2 pt-4">
-            <h2 className="flex-1 text-[18px] font-bold">{title}</h2>
-            <button type="button" onClick={onClose} aria-label={t('common.close', 'Close')} className="flex h-8 w-8 items-center justify-center rounded-full text-zinc-400 hover:bg-white/10 hover:text-white">
-              <X className="h-[18px] w-[18px]" />
-            </button>
-          </div>
-        )}
+        <DialogTitle className="px-5 pb-2 pr-12 pt-2 text-lg font-bold text-white">{title}</DialogTitle>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2">{children}</div>
         {footer && <div className="flex gap-2.5 px-5 pt-3">{footer}</div>}
-      </div>
-    </div>,
-    document.body,
+      </DialogContent>
+    </Dialog>
   );
 }
 
-const BTN = 'flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-[14px] font-bold transition-opacity disabled:opacity-35';
-const BTN_W = `${BTN} bg-white text-black`;
-const BTN_G = `${BTN} bg-white/[0.07] text-white hover:bg-white/[0.12]`;
-const BTN_R = `${BTN} bg-red-500/15 text-red-300 hover:bg-red-500/25`;
+const BTN_R = 'flex h-[42px] items-center justify-center rounded-[10px] bg-red-500/15 text-sm font-semibold text-red-300 hover:bg-red-500/25';
 
 /** A chat the tab editor can put in a tab. */
 export interface TabCandidate {
@@ -285,7 +272,6 @@ export function ChatTabEditor({ initial, candidates, onSave, onDelete, onClose }
   const [q, setQ] = useState('');
   const [emojiOpen, setEmojiOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (!editing) input.current?.focus(); }, [editing]);
   const ql = q.trim().toLowerCase();
   const shown = candidates.filter(c => !ql || c.name.toLowerCase().includes(ql));
   const ok = name.trim().length > 0;
@@ -296,6 +282,7 @@ export function ChatTabEditor({ initial, candidates, onSave, onDelete, onClose }
     <TabSheet
       title={editing ? t('chatTabs.editTab', 'Edit tab') : t('chatTabs.new', 'New tab')}
       onClose={onClose}
+      focusRef={editing ? undefined : input}
       footer={(
         <>
           {editing && onDelete && (
@@ -303,10 +290,9 @@ export function ChatTabEditor({ initial, candidates, onSave, onDelete, onClose }
               <Trash2 className="h-4 w-4" />
             </button>
           )}
-          <button type="button" onClick={onClose} className={BTN_G}>{t('common.cancel', 'Cancel')}</button>
-          <button type="button" data-chat-tab-save onClick={save} disabled={!ok} className={BTN_W}>
+          <KitButton data-chat-tab-save onClick={save} disabled={!ok} className="flex-1">
             {editing ? t('common.save', 'Save') : t('chatTabs.create', 'Create tab')}
-          </button>
+          </KitButton>
         </>
       )}
     >
@@ -348,7 +334,7 @@ export function ChatTabEditor({ initial, candidates, onSave, onDelete, onClose }
       )}
       <div className="mb-2 mt-5 flex items-baseline justify-between text-xs font-bold text-zinc-500">
         {t('chatTabs.chatsInTab', 'Chats in this tab')}
-        <span className="text-[12px] normal-case tracking-normal text-zinc-300">{t('chatTabs.picked', '{{n}} picked', { n: chats.length })}</span>
+        {chats.length > 0 && <span className="font-semibold text-zinc-300">{t('chatTabs.picked', '{{n}} picked', { n: chats.length })}</span>}
       </div>
       <div className="flex h-10 items-center gap-2 rounded-xl bg-white/[0.05] px-3">
         <Search className="h-4 w-4 text-zinc-500" />
@@ -383,18 +369,16 @@ export function ChatTabDeleteConfirm({ tab, onConfirm, onClose }: { tab: ChatTab
   return (
     <TabSheet
       narrow
+      title={t('chatTabs.deleteTitle', 'Delete “{{name}}”?', { name: tab.name })}
       onClose={onClose}
       footer={(
         <>
-          <button type="button" onClick={onClose} className={BTN_G}>{t('common.cancel', 'Cancel')}</button>
-          <button type="button" data-chat-tab-delete-confirm onClick={onConfirm} className={BTN_R}>{t('chatTabs.delete', 'Delete tab')}</button>
+          <KitButton variant="quiet" onClick={onClose} className="flex-1">{t('common.cancel', 'Cancel')}</KitButton>
+          <button type="button" data-chat-tab-delete-confirm onClick={onConfirm} className={cn(BTN_R, 'flex-1')}>{t('chatTabs.delete', 'Delete tab')}</button>
         </>
       )}
     >
-      <div className="pt-5">
-        <h2 className="text-[18px] font-bold">{t('chatTabs.deleteTitle', 'Delete “{{name}}”?', { name: tab.name })}</h2>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-zinc-400">{t('chatTabs.deleteBody', 'The tab goes away. Its chats stay in All and keep their messages.')}</p>
-      </div>
+      <p className="text-sm leading-relaxed text-zinc-400">{t('chatTabs.deleteBody', 'The tab goes away. Its chats stay in All and keep their messages.')}</p>
     </TabSheet>
   );
 }
@@ -425,7 +409,7 @@ export function ChatTabsManager({ tabs, onReorder, onHide, onEdit, onDelete, onN
     <TabSheet
       title={t('chatTabs.edit', 'Edit tabs')}
       onClose={onClose}
-      footer={<button type="button" onClick={onClose} className={BTN_W}>{t('common.done', 'Done')}</button>}
+      footer={<KitButton onClick={onClose} className="flex-1">{t('common.done', 'Done')}</KitButton>}
     >
       <p className="mb-3 text-[13px] text-zinc-500">{t('chatTabs.editHint', 'Drag to reorder. Hidden tabs keep their chats.')}</p>
       {tabs.map((tab, i) => (
@@ -468,7 +452,7 @@ export function ChatTabsManager({ tabs, onReorder, onHide, onEdit, onDelete, onN
         </div>
       ))}
       {canAdd && (
-        <button type="button" onClick={onNew} className={cn(BTN_G, 'mt-2 w-full flex-none')}><Plus className="h-4 w-4" />{t('chatTabs.new', 'New tab')}</button>
+        <KitButton variant="quiet" onClick={onNew} className="mt-2 w-full">{t('chatTabs.new', 'New tab')}</KitButton>
       )}
     </TabSheet>
   );

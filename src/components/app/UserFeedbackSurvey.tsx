@@ -24,18 +24,16 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import Check from "@/components/ui/cut-icons/check";
-
-import X from "@/components/ui/cut-icons/close";
-import ChevronRight from "@/components/ui/cut-icons/next";
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import { toast } from 'sonner';
-import { OverlayOpenTracker } from '@/lib/overlay-open';
 import { hasSignedInThisVisit } from '@/lib/sign-in-handoff';
 
 /** Bump to run a new round. Round 1 = the original five questions. */
@@ -213,132 +211,61 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
     setShow(false);
   };
 
+  const total = QUESTIONS.length;
   return (
-    <AnimatePresence>
-      {show && <motion.div
-        key="survey"
-        role="dialog"
-        aria-modal="true"
-        aria-label={_copy("copy.b1bfab35b286", { defaultValue: "Quick feedback" })}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-        onClick={handleDismiss}
-      >
-        <OverlayOpenTracker />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl"
-          onClick={e => e.stopPropagation()}
+    <Dialog open={show} onOpenChange={(open) => { if (!open) handleDismiss(); }}>
+      <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
+        <DialogTitle className="mt-4 pr-8 text-lg font-bold leading-snug text-white sm:mt-0">{_copy("copy.b1bfab35b286", { defaultValue: "Quick feedback" })}</DialogTitle>
+        <div
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={total}
+          aria-valuenow={step + 1}
+          aria-label={_copy("copy.ed9f6630d4b5", { defaultValue: "Question {{value1}} of {{value2}}", value1: step + 1, value2: total })}
+          className="mt-3 h-1 overflow-hidden rounded-full bg-white/10"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between px-5 pt-5 pb-2">
-            <div>
-              <h2 className="text-white font-bold text-lg">{_copy("copy.b1bfab35b286", { defaultValue: "Quick feedback" })}</h2>
-              <p className="text-zinc-500 text-xs mt-0.5">{_copy("copy.ed9f6630d4b5", { defaultValue: "Question {{value1}} of {{value2}}", value1: step + 1, value2: QUESTIONS.length })}
-              </p>
-            </div>
-            <button
-              onClick={handleDismiss}
-              className="text-zinc-500 hover:text-white transition-colors p-1"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          <div className="h-full rounded-full bg-white transition-[width] duration-300" style={{ width: `${((step + 1) / total) * 100}%` }} />
+        </div>
 
-          {/* Progress bar */}
-          <div className="px-5 pt-2 pb-4">
-            <div className="h-1 bg-zinc-800 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-white rounded-full"
-                initial={{ width: 0 }}
-                animate={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }}
-                transition={{ duration: 0.3 }}
-              />
-            </div>
+        <p className="mt-4 text-base font-medium text-white">{currentQuestion.question}</p>
+        {currentQuestion.type === 'text' ? (
+          <Textarea
+            key={currentQuestion.key}
+            value={answers[currentQuestion.key] ?? ''}
+            onChange={e => handleAnswer(e.target.value)}
+            placeholder={currentQuestion.placeholder}
+            aria-label={currentQuestion.question}
+            rows={4}
+            className="mt-3 resize-none"
+          />
+        ) : (
+          <div className="mt-2 divide-y divide-white/10">
+            {currentQuestion.options!.map(option => {
+              const isSelected = answers[currentQuestion.key] === option.value;
+              return (
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  key={option.value}
+                  onClick={() => handleAnswer(option.value)}
+                  className="flex min-h-11 w-full items-center gap-3 py-2.5 text-left text-sm font-medium text-white"
+                >
+                  <span className="min-w-0 flex-1">{option.label}</span>
+                  <Check className={cn('h-4 w-4 shrink-0', !isSelected && 'invisible')} />
+                </button>
+              );
+            })}
           </div>
+        )}
 
-          {/* Question */}
-          <div className="px-5 pb-5">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={step}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.2 }}
-              >
-                <p className="text-white font-medium text-base mb-4">
-                  {currentQuestion.question}
-                </p>
-                {currentQuestion.type === 'text' ? (
-                  <textarea
-                    value={answers[currentQuestion.key] ?? ''}
-                    onChange={e => handleAnswer(e.target.value)}
-                    placeholder={currentQuestion.placeholder}
-                    rows={4}
-                    autoFocus
-                    className="w-full resize-none px-4 py-3 rounded-xl border bg-zinc-800/50 text-white text-sm border-zinc-700/50 placeholder:text-zinc-500 focus:outline-none"
-                  />
-                ) : (
-                  <div className="flex flex-col gap-2">
-                    {currentQuestion.options!.map(option => {
-                      const isSelected = answers[currentQuestion.key] === option.value;
-                      return (
-                        <button
-                          aria-pressed={isSelected}
-                          key={option.value}
-                          onClick={() => handleAnswer(option.value)}
-                          className={cn(
-                            "w-full text-left px-4 py-3 rounded-xl border transition-all text-sm font-medium",
-                            isSelected
-                              ? "bg-white text-black border-white"
-                              : "bg-zinc-800/50 text-zinc-300 border-zinc-700/50 hover:bg-zinc-800 hover:border-zinc-600"
-                          )}
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Footer */}
-          <div className="px-5 pb-5 flex items-center justify-between">
-            <button
-              onClick={handleDismiss}
-              className="text-zinc-500 text-sm hover:text-white transition-colors"
-            >{_copy("copy.28d03596d24e", { defaultValue: "Skip" })}</button>
-            <button
-              onClick={handleNext}
-              disabled={!hasAnswer || submitting}
-              className={cn(
-                "flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all",
-                hasAnswer
-                  ? "bg-white text-black hover:bg-zinc-200"
-                  : "bg-white text-black opacity-45 cursor-not-allowed"
-              )}
-            >
-              {submitting ? (
-                _copy("copy.64115d5b9c79", { defaultValue: "Submitting..." })
-              ) : isLastStep ? (
-                <>{_copy("copy.1d5c2a48642c", { defaultValue: "Submit " })}<Check className="w-4 h-4" />
-                </>
-              ) : (
-                <>{_copy("copy.cd447acb4270", { defaultValue: "Next " })}<ChevronRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </div>
-        </motion.div>
-      </motion.div>}
-    </AnimatePresence>
+        <KitButton className="mt-4 w-full" onClick={() => void handleNext()} disabled={!hasAnswer || submitting}>
+          {submitting
+            ? _copy("copy.64115d5b9c79", { defaultValue: "Submitting..." })
+            : isLastStep
+              ? _copy("copy.1d5c2a48642c", { defaultValue: "Submit " })
+              : _copy("copy.cd447acb4270", { defaultValue: "Next " })}
+        </KitButton>
+      </DialogContent>
+    </Dialog>
   );
 }

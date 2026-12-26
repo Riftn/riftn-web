@@ -25,7 +25,6 @@ import { useSwipeBack } from '@/hooks/use-swipe-back';
 import { OptimisticPostsProvider } from "@/hooks/use-optimistic-posts";
 // Direct import (not the modals barrel) so the barrel's other modals stay out
 // of the entry bundle.
-import { GiveawayPrizeModal } from "@/components/app/GiveawayPrizeModal";
 import { ConnectLinkedWalletModal } from "@/components/app/wallet-setup/ConnectLinkedWalletModal";
 import { SelfBadgeSync } from "@/components/app/SelfBadgeSync";
 import { DefaultChainSync } from "@/components/app/DefaultChainSync";
@@ -114,7 +113,7 @@ const AppLayout = lazyWithRetry(() =>
 let loadPage: ((pathname: string) => Promise<unknown> | undefined) | undefined;
 export const preloadAppLayout = () => AppLayout.preload();
 /** The frame's own page for an address (PersistentPageCache); the frame has to be there first. */
-export const preloadAppPage = (pathname: string) => loadPage?.(pathname);
+export const preloadAppPage = (pathname: string) => (/^\/[^/]+\/2026wrapup\/?$/.test(pathname) ? YearPage.preload() : loadPage?.(pathname));
 
 // Update notices can load after the app paints; their watcher starts on mount.
 const NewVersionToast = lazyWithRetry(() =>
@@ -260,7 +259,7 @@ const CreatorsPage = React.lazy(() => import("./pages/app/CreatorsPage"));
 const SkillPage = React.lazy(() => import("./pages/SkillPage"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 const HandlePostRedirect = React.lazy(() => import("./pages/HandlePostRedirect"));
-const YearPage = React.lazy(() => import("./pages/app/YourYearPage"));
+const YearPage = lazyWithRetry(() => import("./pages/app/YourYearPage"));
 // One persistent docs/blog surface for both /docs/* and the canonical
 // /guides/<slug> blog posts — providers + sidebar mount ONCE and stay mounted
 // across the /docs ↔ /guides boundary (see DocsSurface + the shared parent
@@ -857,7 +856,6 @@ function OpenApp() {
       <ViewingPreferencesSync />
       <AccountLanguageSync />
       <FeedDefaultsSync />
-      <GiveawayPrizeModal />
       <ConnectLinkedWalletModal />
       <LoginSheetHost />
       <SignInHandoff />

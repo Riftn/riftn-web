@@ -19,15 +19,17 @@ export function rowFace(entry: ShelfEntry, item: number): string | null {
   return avatarImageUrl ? buildAvatarUrl(address, avatarImageUrl, deviceWidth(52)) : buildAvatarCdnFallbackUrl(address, undefined);
 }
 
-export function StoryLoading({ face }: { face: string | null }) {
+/** `now` leaves out the short wait before it shows, for a page that has had it on the screen already. */
+export function StoryLoading({ face, now }: { face: string | null; now?: boolean }) {
   return (
-    <div data-sv-loading aria-hidden="true">
+    <div data-sv-loading data-now={now || undefined} aria-hidden="true">
       {face && <img src={face} alt="" draggable={false} />}
     </div>
   );
 }
 
-export function StoryOpening({ entry, item, onClose }: { entry: ShelfEntry | undefined; item: number; onClose: () => void }) {
+/** `plain` is someone's year: black, as index.html already drew it (src/build/page-list.ts). */
+export function StoryOpening({ entry, item, plain, onClose }: { entry: ShelfEntry | undefined; item: number; plain?: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
@@ -40,8 +42,8 @@ export function StoryOpening({ entry, item, onClose }: { entry: ShelfEntry | und
     <div data-stories data-story-viewer data-keep-dark role="dialog" aria-modal="true" aria-busy="true" aria-label={nameOf(entry.author)}>
       <div data-sv-page>
         <div data-sv-media-frame>
-          {face && <img data-sv-face src={face} alt="" draggable={false} />}
-          <StoryLoading face={face} />
+          {face && !plain && <img data-sv-face src={face} alt="" draggable={false} />}
+          <StoryLoading face={face} now={plain} />
         </div>
         <div data-sv-head>
           <button type="button" data-sv-icon className="ms-auto" onClick={onClose} aria-label={t('common.close', { defaultValue: 'Close' })}>

@@ -6,6 +6,7 @@ import type { StoryAuthor } from '@/lib/api/dehub/stories';
 import type { ActivityPlay, ActivityShow } from './activity-play';
 import { colors, timeLeft } from './activity';
 import { CardMelt, CardWords } from './CardWords';
+import { YearPage } from './lazy-viewer';
 import { useStageSpeakers } from './useStageSpeakers';
 import { CHAIN_LABEL } from '@/lib/market/market';
 import { personName } from '@/lib/person-name';
@@ -20,7 +21,6 @@ import { RollingCount } from '@/components/ui/rolling-count';
 import { useShelfTv } from '@/lib/shelf-tv';
 import { warmLiveRoom } from '@/lib/preload-post-page';
 
-const YearPage = lazy(() => import('./year/YearPage').then(m => ({ default: m.YearPage })));
 const LiveFeedPreview = lazy(() => import('@/components/app/cards/LiveFeedPreview').then(m => ({ default: m.LiveFeedPreview })));
 
 const chainName = (id: number) => (id === 56 ? 'BNB Chain' : CHAIN_LABEL[id]);

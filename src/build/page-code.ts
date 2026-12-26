@@ -18,7 +18,7 @@ const LOOKS = ['', 'scene-', 'immersive-'];
 export interface PageStartFiles { hash: string; names: string[]; files: Array<{ fileName: string; source: string }> }
 
 /** `filesOf` gives what a page needs beyond the app (and its frame, unless the page stands alone), or null when the build has no code for it. */
-export async function pageStartFiles(root: string, filesOf: (source: string, alone: boolean) => string[] | null, database: { url?: string; key?: string }): Promise<PageStartFiles> {
+export async function pageStartFiles(root: string, filesOf: (sources: string[], alone: boolean) => string[] | null, database: { url?: string; key?: string }): Promise<PageStartFiles> {
   const code = await bundleBoot(root, "import { startPage } from './src/boot/page-start'; export { startPage };", 'esm');
   const start = `(()=>{${code.replace(/export\s*\{\s*([\w$]+) as startPage\s*\};?\s*$/, 'window.__pageFiles=$1(')}`;
   if (!start.endsWith('(')) throw new Error('[page-code] src/boot/page-start.ts lost its export');
@@ -29,9 +29,11 @@ export async function pageStartFiles(root: string, filesOf: (source: string, alo
   };
   const sources: Array<[string, string]> = [];
   for (const [name, page] of Object.entries(PAGE_CODE)) {
-    const files = filesOf(page.code, ALONE.has(name));
-    if (!files) throw new Error(`No code found for the page ${name} (${page.code})`);
+    const files = filesOf([page.code], ALONE.has(name));
+    const full = page.opens && filesOf([page.code, ...page.opens.code], ALONE.has(name));
+    if (!files || (page.opens && !full)) throw new Error(`No code found for the page ${name} (${page.code})`);
     const bones = page.bones ?? name;
+    const opens = page.opens && { look: page.opens.look, files: full, fonts: page.opens.fonts, mine: `https://api.dehub.io/api/${page.opens.mine}` };
     const data = (page.data ?? []).filter((url) => !url.startsWith('rest/')).map((url) => `https://api.dehub.io/api/${url}`);
     const reads = !database.url || !database.key ? [] : (page.data ?? []).filter((url) => url.startsWith('rest/'))
       .map((url) => `${database.url}/${url}${url.endsWith('?') ? '' : '&'}apikey=${database.key}`);
@@ -40,7 +42,7 @@ export async function pageStartFiles(root: string, filesOf: (source: string, alo
         const all = shapesOf(look + size);
         return [look + size, Object.fromEntries([bones, `${bones}@in`].filter((key) => all[key]).map((key) => [key, all[key]]))];
       }));
-      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, posts: page.posts, files })})})();`]);
+      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, posts: page.posts, opens, files })})})();`]);
     }
   }
   const hash = createHash('sha256').update(JSON.stringify(sources)).digest('hex').slice(0, 8);

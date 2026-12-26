@@ -86,31 +86,31 @@ export function FollowBackAllSheet({ stage, count, completed, followed, failed, 
         <div className="flex w-full flex-col gap-1.5">
           {stage === 'confirm' && (
             <>
-              <Button size="lg" data-follow-back-confirm className="w-full rounded-full" onClick={onConfirm}>
+              <Button size="lg" data-follow-back-confirm className="w-full" onClick={onConfirm}>
                 {t('follow.followBackConfirm', 'Follow back')}
               </Button>
-              <Button variant="ghost" className="w-full rounded-full" onClick={onClose}>
+              <Button variant="ghost" className="w-full" onClick={onClose}>
                 {t('follow.followBackNotNow', 'Not now')}
               </Button>
             </>
           )}
           {stage === 'working' && (
-            <Button variant="ghost" data-follow-back-hide className="w-full rounded-full" onClick={onClose}>
+            <Button variant="ghost" data-follow-back-hide className="w-full" onClick={onClose}>
               {t('common.close', 'Close')}
             </Button>
           )}
           {stage === 'failed' && (
             <>
-              <Button size="lg" data-follow-back-retry className="w-full rounded-full" onClick={onConfirm}>
+              <Button size="lg" data-follow-back-retry className="w-full" onClick={onConfirm}>
                 {t('common.tryAgain', 'Try again')}
               </Button>
-              <Button variant="ghost" className="w-full rounded-full" onClick={onClose}>
+              <Button variant="ghost" className="w-full" onClick={onClose}>
                 {t('common.close', 'Close')}
               </Button>
             </>
           )}
           {stage === 'done' && (
-            <Button size="lg" className="w-full rounded-full" onClick={onClose}>
+            <Button size="lg" className="w-full" onClick={onClose}>
               {t('follow.followBackDone', 'Done')}
             </Button>
           )}

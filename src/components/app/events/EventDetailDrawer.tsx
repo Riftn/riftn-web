@@ -1,3 +1,4 @@
+import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { personMenu } from '@/lib/item-menu';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -582,25 +583,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
         onLeave={() => onOpenChange(false)}
       />
 
-      {/* Fullscreen image lightbox */}
-      {showFullImage && event.cover_image_url && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center cursor-pointer"
-          onClick={() => setShowFullImage(false)}
-        >
-          <button
-            onClick={() => setShowFullImage(false)}
-            className="absolute top-4 right-4 p-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors"
-          >
-            <X className="w-5 h-5 text-white" />
-          </button>
-          <img
-            src={event.cover_image_url}
-            alt={event.title}
-            className="max-w-[90vw] max-h-[90vh] object-contain rounded-xl"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
+      {event.cover_image_url && (
+        <FullscreenImageViewerLazy images={[event.cover_image_url]} initialIndex={0} isOpen={showFullImage} onClose={() => setShowFullImage(false)} />
       )}
     </>
   );

@@ -18,6 +18,7 @@ import Plus from "@/components/ui/cut-icons/add";
 
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { jobErrorText } from '@/lib/creator/jobText';
 import { useEditorQuota } from '@/hooks/use-editor-quota';
 import { useGenerationStore, type GenerationJob } from '@/store/generationStore';
 import { cancelEditorImport, getEditorImportIds, sendJobToEditor, subscribeToEditorImports } from '@/lib/creator/sendToEditor';
@@ -147,7 +148,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
         <p className="text-[10px] font-medium text-white/60">
           {job.status === 'cancelled' ? _copy("copy.d353a99eb455", { defaultValue: "Cancelled" }) : _copy("copy.031a8f0f659d", { defaultValue: "Failed" })}
         </p>
-        <p className="line-clamp-2 text-[9px] leading-snug text-white/55">{job.error}</p>
+        {job.status !== 'cancelled' && <p className="line-clamp-2 max-w-full break-words text-[9px] leading-snug text-white/55">{jobErrorText(job.error, _copy('buyCoins.tokensUnit'))}</p>}
         {/* Only the polling gave up; the paid render is probably ready. */}
         {job.ticket && onRetry && (
           <button

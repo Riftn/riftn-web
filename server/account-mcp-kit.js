@@ -45,7 +45,9 @@ export function isChatGpt(redirect) {
 }
 
 export const text = (max = 2000) => z.string().trim().min(1).max(max);
-export const id = z.string().regex(/^\d{1,15}$/);
+const POST_LINK = /^https:\/\/(?:www\.)?(?:riftn\.com|dehub\.io)\/(?:(?:app\/)?post\/|app\/?\?short=)(\d{1,15})(?=$|[/?#&])/i;
+/** A post number, or the link to the post. */
+export const id = z.preprocess(value => typeof value === 'string' ? POST_LINK.exec(value.trim())?.[1] ?? value.trim() : value, z.string().regex(/^\d{1,15}$/, 'Use the post number or the link to the post.'));
 export const uuid = z.string().uuid();
 export const recordId = z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
 export const wallet = z.string().regex(/^0x[0-9a-fA-F]{40}$/);
@@ -81,9 +83,9 @@ export async function readJson(response) {
   }
   if (!response.ok || data?.error || data?.status === false || data?.result === false) {
     const said = [data.error, data.message].find(value => typeof value === 'string' && value !== 'Bad Request') || data.message?.message;
-    const error = new Error(String(said || `Service returned HTTP ${response.status}`).slice(0, 500));
+    const error = new Error(String(said || `Service returned HTTP ${response.status}`).replace(/\$?\bDHB\b/g, 'Tokens').slice(0, 500));
     error.status = response.status;
-    error.details = Object.fromEntries(['code', 'priceDhb', 'paymentRestored'].filter(k => data[k] !== undefined).map(k => [k, data[k]]));
+    error.details = Object.fromEntries([['code', 'code'], ['priceDhb', 'price_tokens'], ['paymentRestored', 'payment_restored']].filter(([k]) => data[k] !== undefined).map(([k, name]) => [name, data[k]]));
     throw error;
   }
   return data;
@@ -214,15 +216,36 @@ export function inlineImage(value) {
   return new Blob([bytes], { type: match[1] });
 }
 
+/** The name in "@ana" or "https://riftn.com/ana". */
+export const nameIn = value => String(value).trim().replace(/^https:\/\/(?:www\.)?(?:riftn\.com|dehub\.io)\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
 /** A Riftn account by @username, address or profile link. `lookup` reads the profile of an address too. */
 export async function findPerson(ctx, value, lookup = false) {
   const known = wallet.safeParse(value).success ? value.toLowerCase() : '';
   if (known && !lookup) return { address: known };
-  const name = String(value).trim().replace(/^https:\/\/(?:www\.)?(?:riftn\.com|dehub\.io)\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
+  const name = nameIn(value);
   const profile = unwrap(await api(ctx, `/account_info/${enc(name)}`));
   const address = String(profile?.address || known).toLowerCase();
   if (!/^0x[a-f0-9]{40}$/.test(address)) throw stop(`No Riftn account called ${name}.`);
   return { ...profile, address };
+}
+/** Puts usernames on people an answer only knows by address, with one lookup. The answer still stands when that fails. */
+export async function withNames(ctx, payload) {
+  const unnamed = [];
+  const look = node => {
+    if (!node || typeof node !== 'object') return;
+    if (!Array.isArray(node) && !node.username && /^0x[a-f0-9]{40}$/i.test(node.wallet ?? node.address ?? '')) unnamed.push(node);
+    Object.values(node).forEach(look);
+  };
+  look(payload);
+  const key = node => (node.wallet ?? node.address).toLowerCase(), addresses = [...new Set(unnamed.map(key))].slice(0, 100);
+  if (!addresses.length) return payload;
+  const people = await api({ ...ctx, token: undefined }, '/account_info/batch', 'POST', { addresses }).then(unwrap).catch(() => []);
+  const names = new Map((Array.isArray(people) ? people : []).map(p => [String(p.address).toLowerCase(), p]));
+  for (const node of unnamed) {
+    const found = names.get(key(node));
+    if (found?.username) Object.assign(node, { username: found.username, display_name: node.display_name || found.displayName });
+  }
+  return payload;
 }
 export const nameOf = person => person?.username ? `@${person.username}` : person?.displayName || person?.display_name || 'this person';
 export const amount = value => Number(String(value ?? 0).replaceAll(',', '')) || 0;

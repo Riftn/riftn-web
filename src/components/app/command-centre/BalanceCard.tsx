@@ -1,4 +1,3 @@
-import { Loader2 } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
 import { useNavigate } from 'react-router-dom';
@@ -13,7 +12,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { useAllChainsTokens } from '@/hooks/use-wallet-tokens';
 import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
-import { getGiveawayPrizeFor } from '@/lib/worldCupGiveaway';
 import { cn } from '@/lib/utils';
 
 const OTHER_SYMBOLS = ['ETH', 'BTC', 'USDT'] as const;
@@ -54,9 +52,6 @@ export function BalanceCard({ ownBalance, badgeLoading }: { ownBalance?: number;
     });
   }, [allTokens]);
 
-  // Include the World Cup giveaway credit (custodial; transfers when the DHB
-  // contract goes live) so the balance reads normally for winners.
-  const giveawayBal = getGiveawayPrizeFor(walletAddress)?.amount ?? 0;
   // With app tokens on, show what you hold yourself, like the menu does.
   // badgeBalance also counts tokens Teamed up / lent to you, so a Team up
   // member saw the whole team's pool here.
@@ -66,7 +61,7 @@ export function BalanceCard({ ownBalance, badgeLoading }: { ownBalance?: number;
   const ownApp = Number(appTokens?.balance);
   const rawBalance = appTokensOn
     ? (Number.isFinite(ownApp) ? ownApp : 0)
-    : (ownBalance ?? 0) + giveawayBal;
+    : (ownBalance ?? 0);
   const formattedBalance = rawBalance === 0 ? '0' : rawBalance > 0 && rawBalance < 0.01 ? '<0.01' : Math.round(rawBalance).toLocaleString();
   const isLoading = badgeLoading || tokensLoading || configLoading || (appTokensOn && appTokensLoading);
 
@@ -85,7 +80,7 @@ export function BalanceCard({ ownBalance, badgeLoading }: { ownBalance?: number;
         <div className="flex items-center gap-2 mt-1">
           <img src={dehubCoin} alt="Riftn" className="w-8 h-8 sm:w-9 sm:h-9" />
           {isLoading ? (
-            <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
+            <span className="theme-skeleton my-1 h-7 w-28 rounded-lg sm:h-8" aria-hidden />
           ) : (
             <span className="text-3xl sm:text-4xl font-bold text-white">{formattedBalance}</span>
           )}
@@ -106,7 +101,7 @@ export function BalanceCard({ ownBalance, badgeLoading }: { ownBalance?: number;
                 </div>
               </div>
               <span className="text-sm text-zinc-400">
-                {tokensLoading ? <Loader2 className="w-3 h-3 animate-spin inline" /> : c.balance}
+                {tokensLoading ? <span className="theme-skeleton inline-block h-3 w-12 rounded align-middle" aria-hidden /> : c.balance}
               </span>
             </div>
           ))}
