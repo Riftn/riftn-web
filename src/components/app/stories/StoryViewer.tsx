@@ -11,7 +11,7 @@
  * direct message; likes and views show only to the owner. Your own moments
  * show who watched instead of a reply bar.
  */
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { suspendPageMediaSessions } from '@/lib/media-session';
 import { pauseMediaOutside } from '@/lib/pause-media-in';
 import { type InfiniteData, type UseInfiniteQueryResult, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -147,6 +147,29 @@ const REPORT_REASONS = [
   ['other', 'Something else'],
 ] as const;
 
+// Keep frame updates local to the fill and its accessible seek control.
+function StoryProgress({ progressRef, itemIdx, count, seek }: {
+  progressRef: React.Ref<(fraction: number) => void>;
+  itemIdx: number;
+  count: number;
+  seek: (fraction: number) => void;
+}) {
+  const { t } = useTranslation();
+  const [progress, setProgress] = useState(0);
+  useImperativeHandle(progressRef, () => setProgress, []);
+  return (
+    <>
+      <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
+      <input type="range" min={0} max={1000} value={Math.round(progress * 1000)}
+        aria-label={t('stories.seek', { defaultValue: 'Story progress' })}
+        aria-valuetext={count > 1
+          ? `${t('stories.nOfM', { n: itemIdx + 1, m: count, defaultValue: '{{n}} of {{m}}' })}, ${Math.round(progress * 100)}%`
+          : `${Math.round(progress * 100)}%`}
+        onChange={e => seek(e.currentTarget.valueAsNumber / 1000)} />
+    </>
+  );
+}
+
 export function StoryViewer({ entries: initial, startAuthor, startItem, openComments = false, covered = false, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -158,7 +181,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [authorIdx, setAuthorIdx] = useState(startAuthor);
   const [itemIdx, setItemIdx] = useState(() => (startItem >= 0 ? startItem : startIndex(initial[startAuthor])));
   const [videoSize, setVideoSize] = useState<{ id: string; width: number; height: number } | null>(null);
-  const [progress, setProgress] = useState(0);
+  const progressRef = useRef<((fraction: number) => void) | null>(null);
   const [held, setHeld] = useState(false);
   const [typing, setTyping] = useState(false);
   // What the reader is doing with an activity's own controls at the foot.
@@ -296,7 +319,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       if (dir === 1) close();
       return;
     }
-    leavingFace.current = cubeFace(pageRef.current);
+    // Avoid cloning the page and copying video frames for a turn we won't show.
+    leavingFace.current = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+      ? null
+      : cubeFace(pageRef.current);
     setAuthorIdx(next);
     setItemIdx(dir === 1 ? startIndex(entries[next]) : 0);
   }, [authorIdx, entries, close]);
@@ -332,7 +358,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const previousPosition = useRef({ authorIdx, itemIdx });
   useEffect(() => {
     elapsedRef.current = 0;
-    setProgress(0);
+    progressRef.current?.(0);
     if (previousPosition.current.authorIdx !== authorIdx || previousPosition.current.itemIdx !== itemIdx) {
       previousPosition.current = { authorIdx, itemIdx };
       setSheet(s => (s === 'viewers' ? s : null));
@@ -386,7 +412,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       elapsedRef.current += now - last;
       last = now;
       const p = elapsedRef.current / Math.max(1000, item.durationMs || 5000);
-      setProgress(Math.min(1, p));
+      progressRef.current?.(Math.min(1, p));
       if (p >= 1) {
         goItem(1);
         return;
@@ -839,7 +865,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     if (audio && item.song && Number.isFinite(audio.duration) && audio.duration > 0) {
       audio.currentTime = ((item.song.startMs || 0) / 1000 + seconds) % audio.duration;
     }
-    setProgress(fraction);
+    progressRef.current?.(fraction);
   };
   const linkedKind = item.postKind ?? linkedPost.data?.kind ?? (item.type === 'video' ? 'video' : 'photo');
   const boxedPhoto = linkedPostId != null && item.type === 'photo' && linkedKind !== 'text' && !item.postFill;
@@ -903,7 +929,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
       onLoadedData={() => setLoaded()}
       onTimeUpdate={e => {
         const v = e.currentTarget;
-        if (v.duration) setProgress(v.currentTime / v.duration);
+        if (v.duration) progressRef.current?.(v.currentTime / v.duration);
       }}
       onEnded={() => { if (!paused) goItem(1); }}
       onError={() => setLoaded()}
@@ -1012,15 +1038,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           {entry.items.map((story, index) => (
             <span key={story.id} data-played={index < itemIdx}>
               {index === itemIdx ? (
-                <>
-                  <i style={{ transform: `scaleX(${Math.min(1, progress)})` }} />
-                  <input type="range" min={0} max={1000} value={Math.round(progress * 1000)}
-                    aria-label={t('stories.seek', { defaultValue: 'Story progress' })}
-                    aria-valuetext={entry.items.length > 1
-                      ? `${t('stories.nOfM', { n: itemIdx + 1, m: entry.items.length, defaultValue: '{{n}} of {{m}}' })}, ${Math.round(progress * 100)}%`
-                      : `${Math.round(progress * 100)}%`}
-                    onChange={e => seek(e.currentTarget.valueAsNumber / 1000)} />
-                </>
+                <StoryProgress progressRef={progressRef} itemIdx={itemIdx} count={entry.items.length} seek={seek} />
               ) : (
                 <button type="button" onClick={() => setItemIdx(index)}
                   aria-label={t('stories.jumpTo', { defaultValue: 'Go to story {{number}}', number: index + 1 })} />
