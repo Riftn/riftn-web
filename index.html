@@ -1092,21 +1092,29 @@
       html[data-boot-look="pills"] .bskel-shelf > div { width: 176px; border-radius: 26px; }
       html[data-boot-create] .bskel-shelf > div:first-child { width: 52px; border-radius: 50%; }
       html:not([data-boot-shelf="off"]):not([data-boot-chat]) .bskel-shelf { display: flex; }
-      /* Every seat has a ring going round it, as in the app's own loading row
-         (stories.css), so the row never looks like nothing. */
-      .bskel-shelf > div { position: relative; }
-      .bskel-shelf > div::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(127,127,135,.2) 90deg, var(--bskel-ring, rgba(255,255,255,.85)) 355deg, transparent); -webkit-mask: radial-gradient(closest-side, #0000 calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(closest-side, #0000 calc(100% - 2.5px), #000 calc(100% - 2px)); }
-      html:is([data-theme="light"], [data-system-tone="light"]) .bskel-shelf { --bskel-ring: rgba(17,17,20,.85); }
-      /* Square themes: a square seat and frame, like the pictures that land there. */
-      @property --bskel-at { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"]) .bskel-shelf > div,
-      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"]) .bskel-shelf > div::after { border-radius: 0; }
-      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"]) .bskel-shelf > div::after { box-sizing: border-box; padding: 2px; background: conic-gradient(from var(--bskel-at), rgba(127,127,135,.2) 90deg, var(--bskel-ring, rgba(255,255,255,.85)) 355deg, transparent); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-      html:not([data-boot-look="pills"]):not([data-boot-shelf="ask"]) .bskel-shelf > div { background: radial-gradient(circle, rgba(127,127,135,.25) 21.5px, transparent 22px); }
-      html[data-boot-look="pills"] .bskel-shelf > div::after { inset: 4.5px auto auto 3.5px; width: 43px; height: 43px; }
-      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"]):not([data-boot-look="pills"]):not([data-boot-shelf="ask"]) .bskel-shelf > div { background: linear-gradient(rgba(127,127,135,.25) 0 0) 50%/44px 44px no-repeat; }
-      :is(html[data-boot-create], html[data-boot-shelf="ask"]) .bskel-shelf > div:first-child { background: var(--bskel, rgba(255,255,255,.07)); }
-      :is(html[data-boot-create], html[data-boot-shelf="ask"]) .bskel-shelf > div:first-child::after { content: none; }
+      /* The empty seats of the app's own row (data-st-seat in stories.css), on
+         the same clock, so nothing changes when the app takes over. */
+      .bskel-shelf > div { position: relative; box-sizing: border-box; }
+      .bskel-shelf i { position: absolute; inset: 0; overflow: hidden; background: rgba(255,255,255,.17); mask: radial-gradient(closest-side, #000 60%, #0000); }
+      .bskel-shelf i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,.34) 50%, transparent 85%); transform: translateX(-100%); animation: bskel-sheen 1.5s cubic-bezier(.3,.1,.7,.9) infinite; }
+      @keyframes bskel-sheen { to { transform: translateX(100%); } }
+      @keyframes bskel-breathe { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+      html[data-boot-look="pills"] .bskel-shelf > div { border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.03); }
+      html[data-boot-look="pills"] .bskel-shelf i { mask: radial-gradient(circle at 25px 50%, #000 13px, #0000 23px), linear-gradient(90deg, #0000, #000 6px 58px, #0000) 53px calc(50% - 7px) / 64px 8px no-repeat, linear-gradient(90deg, #0000, #000 6px 38px, #0000) 53px calc(50% + 7px) / 44px 8px no-repeat; }
+      :is(html[data-theme="glass"], html[data-theme="cosmic"], html[data-theme="hazy"], html[data-theme="swarms"], html[data-theme="lavalamp"], html[data-theme="winter"], html[data-theme="osaka"], html[data-theme="jungle"], html[data-theme="island"], html[data-theme="hacker"], html[data-theme="horror"])[data-boot-look="pills"] .bskel-shelf > div { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.05); }
+      @media (pointer: fine) { :is(html[data-theme="glass"], html[data-theme="cosmic"], html[data-theme="hazy"], html[data-theme="swarms"], html[data-theme="lavalamp"], html[data-theme="winter"], html[data-theme="osaka"], html[data-theme="jungle"], html[data-theme="island"], html[data-theme="hacker"], html[data-theme="horror"])[data-boot-look="pills"] .bskel-shelf > div { backdrop-filter: blur(18px) saturate(1.4); } }
+      html:is([data-theme="light"], [data-system-tone="light"])[data-boot-look="pills"] .bskel-shelf > div { border-color: rgba(11,11,13,.08); background: transparent; }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bskel-shelf i { background: rgba(17,17,20,.17); }
+      html:is([data-theme="light"], [data-system-tone="light"]) .bskel-shelf i::after { background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,.6) 50%, transparent 85%); }
+      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"]) .bskel-shelf > div { border-radius: 0; }
+      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"]) .bskel-shelf i { mask: linear-gradient(#000 0 0) 50% 50% / 44px 44px no-repeat; }
+      html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"])[data-boot-look="pills"] .bskel-shelf i { mask: linear-gradient(#000 0 0) 7px 50% / 36px 36px no-repeat, linear-gradient(#000 0 0) 53px calc(50% - 7px) / 64px 8px no-repeat, linear-gradient(#000 0 0) 53px calc(50% + 7px) / 44px 8px no-repeat; }
+      @media (prefers-reduced-motion: reduce) {
+        .bskel-shelf i::after { background: rgba(255,255,255,.2); transform: none; animation-name: bskel-breathe; animation-duration: 1.5s !important; animation-iteration-count: infinite !important; }
+        html:is([data-theme="light"], [data-system-tone="light"]) .bskel-shelf i::after { background: rgba(255,255,255,.6); }
+      }
+      :is(html[data-boot-create], html[data-boot-shelf="ask"]) .bskel-shelf > div:first-child { border: 0; background: var(--bskel, rgba(255,255,255,.07)); }
+      :is(html[data-boot-create], html[data-boot-shelf="ask"]) .bskel-shelf > div:first-child i { display: none; }
       html[data-boot-shelf="ask"] .bskel-shelf { padding: 0; margin: 2px 0 12px; }
       html[data-boot-shelf="ask"] .bskel-shelf > div:first-child { flex: 1 1 auto; width: auto; height: 48px; border-radius: 12px; }
       html[data-boot-shelf="ask"] .bskel-shelf > div:nth-child(n+2) { display: none; }
@@ -1229,19 +1237,11 @@
       @media (prefers-reduced-motion: no-preference) {
         .bskel-wash, .bprof i { animation: bskel-pulse 2s ease-in-out infinite; }
         @keyframes bskel-pulse { 50% { opacity: .5; } }
-        .bskel-shelf > .bskel-wash { animation: none; }
-        .bskel-shelf > div::after { animation: bskel-turn 1.2s linear infinite; }
-        .bskel-shelf > div:nth-child(2n)::after { animation-delay: -.3s; }
-        .bskel-shelf > div:nth-child(3n)::after { animation-delay: -.6s; }
-        .bskel-shelf > div:nth-child(4n)::after { animation-delay: -.9s; }
-        @keyframes bskel-turn { to { transform: rotate(1turn); } }
-        html:is([data-theme="minimal"], [data-theme="light"], [data-theme="war"]) .bskel-shelf > div::after { animation-name: bskel-run; }
-        @keyframes bskel-run { to { --bskel-at: 1turn; } }
       }
       /* Keep the boot and React placeholders still under the desktop welcome
          sheet. Include its fade so dismissal doesn't start every pulse at once. */
       @media (min-width: 1024px) {
-        html[data-feed-loading] :is(.bskel-wash, .home-skeleton-block), html[data-feed-loading] .bskel-shelf > div::after { animation: none; }
+        html[data-feed-loading] :is(.bskel-wash, .home-skeleton-block) { animation: none; }
       }
       @media (max-width: 1023px) {
         html[data-boot-shelf="both"] .bskel-feed::before {
@@ -1553,7 +1553,7 @@
         <div class="bskel-post-loader"><div class="bskel-wash bskel-avatar"></div><div class="bskel-wash"></div></div>
         <div class="bskel-card" data-home-intro-slot></div>
         <div class="bskel-feed">
-          <div class="bskel-shelf" aria-hidden="true"><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div><div class="bskel-wash"></div></div>
+          <div class="bskel-shelf" aria-hidden="true"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><script>document.querySelectorAll('.bskel-shelf i').forEach(function (seat, at) { seat.getAnimations && seat.getAnimations({ subtree: true }).forEach(function (light) { light.startTime = at * 120 - 3000; }); });</script></div>
           <div class="bskel-feed-card" data-feed-item data-skeleton-first>
             <div class="bskel-header"><div class="bskel-wash bskel-avatar"></div><div class="bskel-identity"><div class="bskel-wash"></div><div class="bskel-wash"></div></div><div class="bskel-wash bskel-menu"></div></div>
             <div class="bskel-wash bskel-media"></div>

@@ -11625,6 +11625,12 @@
   },
   "live": {
     "swipeHint": "Balaie vers le haut pour le live suivant",
+    "duoOpen": "Regarder deux lives",
+    "duoPick": "Choisis un deuxième live",
+    "duoAdd": "Regarder à côté de ce live",
+    "duoSwap": "Remplacer par un autre live",
+    "duoChat": "Chat de {{name}}",
+    "duoListen": "Écouter {{name}}",
     "tapForSound": "Touche pour activer le son",
     "chatJoined": "a rejoint",
     "chatSentGift": "a envoyé",

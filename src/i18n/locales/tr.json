@@ -11624,6 +11624,12 @@
   },
   "live": {
     "swipeHint": "Sonraki canlı yayın için yukarı kaydır",
+    "duoOpen": "İki yayını birlikte izle",
+    "duoPick": "İkinci yayını seç",
+    "duoAdd": "Bu yayının yanında izle",
+    "duoSwap": "Başka bir yayınla değiştir",
+    "duoChat": "{{name}} sohbeti",
+    "duoListen": "{{name}} yayınını dinle",
     "tapForSound": "Ses için dokun",
     "chatJoined": "katıldı",
     "chatSentGift": "gönderdi",

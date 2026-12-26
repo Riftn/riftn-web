@@ -11619,6 +11619,12 @@
   },
   "live": {
     "swipeHint": "Swipe up for the next live",
+    "duoOpen": "Watch two lives",
+    "duoPick": "Pick a second live",
+    "duoAdd": "Watch next to this live",
+    "duoSwap": "Swap in another live",
+    "duoChat": "{{name}}'s chat",
+    "duoListen": "Listen to {{name}}",
     "tapForSound": "Tap for sound",
     "chatJoined": "joined",
     "chatSentGift": "sent",

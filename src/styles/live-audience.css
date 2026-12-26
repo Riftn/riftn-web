@@ -86,7 +86,7 @@ html[data-theme='system'] [data-live-audience-section] [data-live-audience-row] 
 }
 /* The live row's keys: 44 round, dark fill and a hairline, the same in every
    theme (theme glass painted a sheen gradient over them on some themes). */
-html[data-theme] [data-live-overlay] .live-row-actions button:is([data-room-tip], .backdrop-blur-md):not(#_):not(#_) {
+html[data-theme] :is([data-live-overlay], [data-live-duo-chat]) .live-row-actions button:is([data-room-tip], .backdrop-blur-md):not(#_):not(#_) {
   width: 44px;
   height: 44px;
   min-width: 44px;

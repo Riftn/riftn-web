@@ -11654,6 +11654,12 @@
   },
   "live": {
     "swipeHint": "اسحب لأعلى للبث المباشر التالي",
+    "duoOpen": "شاهد بثّين معًا",
+    "duoPick": "اختر بثًا ثانيًا",
+    "duoAdd": "شاهده بجانب هذا البث",
+    "duoSwap": "بدّل ببث آخر",
+    "duoChat": "دردشة {{name}}",
+    "duoListen": "استمع إلى {{name}}",
     "tapForSound": "انقر لتشغيل الصوت",
     "chatJoined": "انضم",
     "chatSentGift": "أرسل",

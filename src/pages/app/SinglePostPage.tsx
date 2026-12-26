@@ -28,6 +28,7 @@ import { opensLiveRoom } from '@/lib/live-room-route';
 import { Navigate, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getVoteCache } from '@/lib/vote-cache';
 import { scrollDocumentTo } from '@/lib/document-scroll';
+import { canPairLive, duoPartnerOf, searchWithDuo, warmDuoRoom } from '@/lib/live/duo';
 import { markBody } from '@/lib/body-mark';
 import { cn } from '@/lib/utils';
 import {
@@ -143,6 +144,7 @@ import { postVideoSet } from '@/features/post/lib/video-set';
 const LiveStreamCard = lazyWithRetry(() =>
   import('@/components/app/cards/LiveStreamCard').then((m) => ({ default: m.LiveStreamCard })),
 );
+const LiveDuo = lazyWithRetry(warmDuoRoom);
 const PrivateLivePost = lazyWithRetry(() =>
   import('@/components/app/live/private/PrivateLivePost').then((m) => ({ default: m.PrivateLivePost })),
 );
@@ -755,7 +757,7 @@ const LIVE_SHAPE_WAIT_MS = 700;
 /**
  * Live post wrapper: merges Supabase live status when api.dehub.io /start fails
  */
-function LivePostWithStatus({ liveData, post, chatSlot, immersive }: { liveData: LiveStream; post: DeHubNFT; chatSlot?: React.ReactNode; immersive?: boolean }) {
+function LivePostWithStatus({ liveData, post, chatSlot, immersive, partner, onPartnerGone }: { liveData: LiveStream; post: DeHubNFT; chatSlot?: React.ReactNode; immersive?: boolean; partner: string | null; onPartnerGone: () => void }) {
   const tokenId = String(post.tokenId ?? (post as any).tokenId ?? liveData.id);
   const { data: isLiveFromSupabase } = useStreamLiveStatus(tokenId);
   const mergedStream: LiveStream = {
@@ -782,6 +784,9 @@ function LivePostWithStatus({ liveData, post, chatSlot, immersive }: { liveData:
         <PrivateLivePost stream={mergedStream} immersive={immersive} onOpened={reload} />
       </Suspense>
     );
+  }
+  if (partner && partner !== mergedStream.streamId && canPairLive(mergedStream)) {
+    return <Suspense fallback={<LiveRoomLoading />}><LiveDuo main={mergedStream} partnerId={partner} onPartnerGone={onPartnerGone} /></Suspense>;
   }
   if (wait) return <LiveRoomLoading />;
   return <Suspense fallback={<LiveRoomLoading />}><LiveStreamCard key={liveData.streamId ?? tokenId} stream={mergedStream} postPage chatSlot={chatSlot} immersive={immersive} />
@@ -1670,6 +1675,8 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             liveData={liveData}
             post={post}
             immersive={isFullBleedLive}
+            partner={detailsOnly ? null : duoPartnerOf(location.search)}
+            onPartnerGone={() => navigate({ pathname: location.pathname, search: searchWithDuo(location.search, null) }, { replace: true, state: location.state })}
             chatSlot={
               id ? (
                 <Suspense fallback={<ChatLinesLoading size="live" />}>
@@ -2239,7 +2246,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
           {sidePanel}
           {/* A live post has one conversation, the room in LiveStreamCard. */}
           {showRelated && watchLive && liveData?.isLive && liveData.streamId && (
-            <LiveShelf current={liveData.streamId} />
+            <LiveShelf current={liveData.streamId} pairs={canPairLive(liveData) && post?.minter?.toLowerCase() !== walletAddress?.toLowerCase()} />
           )}
           {isMobileView && !isLivePost && !commentsSplit && pageComments}
           {!isLivePost && commentsSplitSheet}

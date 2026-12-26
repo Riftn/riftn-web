@@ -45,7 +45,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import MoreVertical from "@/components/ui/cut-icons/morevertical";
 import VideoIcon from "@/components/ui/cut-icons/video";
 import CheckIcon from "@/components/ui/cut-icons/check";
-import { Heart, StopCircle, Activity, Loader2, ChevronDown, Headphones, Eye, EyeOff } from "lucide-react";
+import { Heart, StopCircle, Activity, Loader2, ChevronDown, Headphones, Eye, EyeOff, Columns2 } from "lucide-react";
 import AssistantNavIcon from "@/components/ui/AssistantNavIcon";
 import Flag from "@/components/ui/cut-icons/report";
 import Ban from "@/components/ui/cut-icons/blocked";
@@ -131,7 +131,7 @@ import type { WhepState, WhepSubscription } from '@/lib/livepeer/whep';
 import { nativeLiveEdge, watchLiveProgress } from '@/lib/live/stall-watchdog';
 import { useAutoLight } from '@/lib/live/use-auto-light';
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from '@/lib/live/light-copy';
-import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
+import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, preferAndroidHls, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
 import { BEHIND_LIVE_SEC, timeForBehind, windowForAge } from '@/lib/live/timeshift';
 import { createTimeshiftControl, freshTimeshift, type TimeshiftControl, type TimeshiftState } from '@/lib/live/timeshift-control';
 import { liveEdgeOf, openLiveAt, seekStartOf } from '@/lib/live/rewind';
@@ -143,7 +143,9 @@ import { trackEvent } from '@/lib/analytics';
 import { coldLandingMs, liveStartClock, MIN_QUIT_MS, waitedMs, type LiveStartClock } from '@/lib/live/start-clock';
 import { watchMeter, type WatchMeter } from '@/lib/live/watch-meter';
 import { createLiveHls, dropWarmLiveHls, hasWarmFragment, LIVE_HLS_CONFIG, peekWarmLiveHls, playsNativeHls, SLOW_KEYFRAME_SEC, takeWarmLiveHls, warmLiveHls, warmNativeLiveHls } from '@/lib/live/hls-standby';
-import { peekLiveSession, snapshot as snapshotLiveFrame, stashLiveSession, takeLiveSession } from '@/lib/live-handoff';
+import { peekLiveSession, snapshot as snapshotLiveFrame, stashLiveSession, takeLastFrame, takeLiveSession } from '@/lib/live-handoff';
+import { canPairLive, offerDuoHandover } from '@/lib/live/duo';
+import { useOtherLives } from '@/hooks/use-other-lives';
 import { claimLiveMini, getLiveMiniVideo, openLiveMini, type LiveMiniMode } from '@/lib/live-mini';
 import { useStreamActions, useStreamActivities } from '@/hooks/use-livestream';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -175,6 +177,7 @@ const GiftSubsPanel = lazy(() => import('@/components/app/live/GiftSubsDrawer').
 const TipPayWith = lazy(() => import('@/components/app/tips/TipPayWith'));
 const EditPostModal = lazy(() => import('@/components/app/modals/EditPostModal').then(m => ({ default: m.EditPostModal })));
 // The creator's overlay; lazy, most streams have none.
+const LiveDuoPicker = lazy(() => import('@/components/app/live/duo/LiveDuoPicker'));
 const LiveOverlayLayer = lazy(() => import('@/components/app/live/overlay/LiveOverlayLayer'));
 const StreamPetCorner = lazy(() => import('@/components/app/pet/StreamPetCorner'));
 // StreamWich live meter: only on your own live stream.
@@ -256,14 +259,9 @@ const WHEP_FRAME_TIMEOUT_MS = 2500;
 /** What the player overlay says while playback is struggling; worded at render. */
 type PlaybackError = 'reconnecting' | 'alternateSource' | 'connecting' | 'unavailable' | 'playFailed';
 
-// Android's HLS path is the one used by the playing feed preview. Keep the
-// post on that path too: WHEP can attach a track without producing a frame.
 const LIVE_SWIPE_HINT_KEY = 'riftn.liveSwipeHint';
 /** Parts of the desktop live page whose wheel is their own: the chat, lists, open sheets and boxes to type in. */
 const LIVE_WHEEL_KEEP = '[data-watch-discussion], [role="dialog"], [role="menu"], [role="listbox"], input, textarea';
-
-const preferAndroidHls = () =>
-  typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
 interface LiveStreamCardProps {
   stream: LiveStream;
@@ -401,6 +399,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // and the first frame.
   const handoffPlaybackId = liveSourceFromHlsUrl(urlsToTry[0])?.playbackId;
   const [handoff, setHandoff] = useState(() => peekLiveSession(handoffPlaybackId));
+  const [lastFrame, setLastFrame] = useState(() => takeLastFrame(handoffPlaybackId));
   // Usually not there yet on the first render: this page renders in the same
   // commit as the route change, and the card only stashes its session in its
   // effect cleanup, which runs after that render. Effect cleanups all run
@@ -413,6 +412,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     if (handoff) return;
     const late = peekLiveSession(handoffPlaybackId);
     if (late) setHandoff(late);
+    else setLastFrame(takeLastFrame(handoffPlaybackId));
     // Mount only: a session is only ever handed to the page being opened.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -2016,6 +2016,37 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     else navigate('/app');
   }, [canHandOffLive, canMinimise, stream.streamId, stream.tokenId, stream.id, stream.title, stream.creatorUsername, stream.streamer, stream.avatar, isOwnStream, whepPlaybackId, urlsToTry, isFullscreen, toggleFullscreen, navigate, closeSwipeFeed, navigateToAudienceProfile]);
 
+  // A second live next to this one: offered while somebody else is on air.
+  const canPair = !!postPage && canMinimise && !isOwnStream && canPairLive(stream);
+  const { lives: otherLives } = useOtherLives([stream.streamId], { enabled: canPair });
+  const [pickingSecond, setPickingSecond] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!canPair || !stream.streamId) return;
+    return offerDuoHandover(stream.streamId, () => {
+      const video = videoRef.current;
+      if (!video) return { muted: false };
+      const session = transportRef.current === 'whep' ? whepSessionRef.current : null;
+      const poster = snapshotLiveFrame(video);
+      const { left, top, width, height } = video.getBoundingClientRect();
+      const ratio = video.videoWidth / video.videoHeight || width / height;
+      const w = Math.min(width, height * ratio);
+      const h = w / ratio;
+      if (session && whepPlaybackId) {
+        handedToMiniRef.current = session;
+        stashLiveSession(whepPlaybackId, session, video);
+      }
+      return { poster, muted: video.muted || video.volume === 0, rect: { x: left + (width - w) / 2, y: top + (height - h) / 2, w, h } };
+    });
+  }, [canPair, stream.streamId, whepPlaybackId]);
+  const secondLiveRow = (Item: typeof DropdownMenuItem | typeof LiveHoldRow) => canPair && otherLives.length > 0 && (
+    <Item
+      onClick={() => setPickingSecond(true)}
+      className="text-white hover:bg-zinc-700 cursor-pointer gap-2"
+    >
+      <Columns2 className="w-4 h-4" /> {t('live.duoOpen', { defaultValue: 'Watch two lives' })}
+    </Item>
+  );
+
   const openAudienceProfile = useCallback((path: string) => {
     void minimiseLive('video', path);
   }, [minimiseLive]);
@@ -2638,6 +2669,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       {optionsTrigger}
       <DropdownMenuContent align="end" className={optionsClassName}>
         {clearScreenRow(DropdownMenuItem)}
+        {secondLiveRow(DropdownMenuItem)}
         {chatOverlayRow(DropdownMenuItem)}
         {lightOption}
         {!walletAddress && (canToggleChatOverlay || lightOption || phoneRoom) ? signInRow(DropdownMenuItem) : optionRows(DropdownMenuItem)}
@@ -2979,7 +3011,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               playsInline
               {...{"webkit-playsinline": ""}}
               muted={isMuted}
-              poster={handoff?.poster || stream.thumbnail || undefined}
+              poster={handoff?.poster || lastFrame || stream.thumbnail || undefined}
               onPlay={(e) => {
                 if (!playbackRequestedRef.current || visualActivity.isPublishingLive() || (!visualActivity.isLivePlaybackAllowed() && !isVideoInPictureInPicture(e.currentTarget))) { e.currentTarget.pause(); return; }
                 setIsPlaying(true); setIsBuffering(true);
@@ -3543,6 +3575,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       {phoneRoom && (
         <LiveHoldDrawer open={holdMenuOpen} onOpenChange={setHoldMenuOpen} title={t('postOptions.options')}>
           {clearScreenRow(LiveHoldRow)}
+          {secondLiveRow(LiveHoldRow)}
           {swipeFeed?.onFilters && (
             <LiveHoldRow onSelect={swipeFeed.onFilters}>
               <ReelFilter className="w-4 h-4" /> {t('explorePage.filters')}
@@ -3558,6 +3591,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           ))}
           {walletAddress ? optionRows(LiveHoldRow) : signInRow(LiveHoldRow)}
         </LiveHoldDrawer>
+      )}
+
+      {pickingSecond !== null && stream.streamId && (
+        <Suspense fallback={null}>
+          <LiveDuoPicker current={stream.streamId} open={pickingSecond} onOpenChange={setPickingSecond} />
+        </Suspense>
       )}
 
       {/* Gift Drawer */}

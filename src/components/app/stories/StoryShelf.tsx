@@ -8,7 +8,8 @@ import { roomPlace, useGameLobbies, useGameLobbiesLoading } from '@/hooks/use-ga
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { personHandle, personName } from '@/lib/person-name';
 import Refresh from '@/components/ui/cut-icons/refresh';
@@ -191,12 +192,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `complete` is a new object on every redraw, its lists are not
   }, [!complete, owner, live, rooms, rows, tvUp?.id, storiesEnabled, data, seat]);
   const rowRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    // Every ring goes round to the same clock, so the real tiles take over from
-    // the empty seats without a jump.
-    rowRef.current?.style.setProperty('--st-clock', `${-(performance.now() % 1200)}ms`);
-  }, [holding]);
-  useFacesTogether(rowRef, holding);
+  useDrawnIn(rowRef, holding);
   // The loading skeletons read this to hold the right seat on the next visit.
   useEffect(() => {
     if (!holding) rememberShelfSeat(seat);
@@ -484,67 +480,95 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
 const PAINTED_TILES = 12;
 const PAINT_STEP_MS = 60;
 const PAINT_MS = 750;
+/** A slow picture, and a slow name badge, hold the row back no longer than this. */
+const FACES_MS = 1200;
+const BADGES_MS = 600;
 let painted = false;
 
-/** The first row of a visit is drawn in: ring, face, then word tag (stories.css). */
-function paintRow(row: HTMLElement) {
-  if (painted) return undefined;
-  painted = true;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-  const tiles = [...row.querySelectorAll<HTMLElement>('[data-story-tile][data-activity]')].slice(0, PAINTED_TILES);
-  tiles.forEach((tile, index) => {
+const activityTiles = (row: HTMLElement) => [...row.querySelectorAll<HTMLElement>('[data-story-tile][data-activity]')];
+
+/** Puts every light on the page's own clock, so it runs on from one seat to the next that takes its place. */
+function keepTime(row: HTMLElement) {
+  row.getAnimations?.({ subtree: true }).forEach(animation => {
+    if (/^st-(sheen|breathe)$/.test((animation as CSSAnimation).animationName)) animation.startTime = 0;
+  });
+}
+
+/** Lays the empty seats over the real tiles until they are drawn in. */
+function seatTiles(row: HTMLElement) {
+  const seats = activityTiles(row).map((tile, index) => {
+    const seat = document.createElement('i');
+    seat.dataset.stSeat = '';
+    seat.setAttribute('aria-hidden', 'true');
     tile.style.setProperty('--st-i', String(index));
+    tile.append(seat);
+    return seat;
+  });
+  keepTime(row);
+  return () => seats.forEach(seat => {
+    seat.parentElement?.style.removeProperty('--st-i');
+    seat.remove();
+  });
+}
+
+/** Draws the tiles in, one by one: ring, face, then word tag (stories.css). */
+function paintRow(row: HTMLElement, clear: () => void) {
+  const tiles = activityTiles(row);
+  tiles.forEach((tile, index) => {
+    tile.style.setProperty('--st-i', String(Math.min(index, PAINTED_TILES)));
     tile.dataset.paint = '';
   });
-  const done = () => tiles.forEach(tile => {
-    tile.style.removeProperty('--st-i');
-    delete tile.dataset.paint;
-  });
-  const id = window.setTimeout(done, PAINT_MS + PAINT_STEP_MS * tiles.length);
+  keepTime(row);
+  const done = () => {
+    tiles.forEach(tile => delete tile.dataset.paint);
+    clear();
+  };
+  const id = window.setTimeout(done, PAINT_MS + PAINT_STEP_MS * Math.min(tiles.length, PAINTED_TILES + 1));
   return () => { window.clearTimeout(id); done(); };
 }
 
+const loaded = (img: HTMLImageElement) => new Promise(done => {
+  img.addEventListener('load', done, { once: true });
+  img.addEventListener('error', done, { once: true });
+});
+const pause = (ms: number) => new Promise(done => window.setTimeout(done, ms));
+
 /**
- * The first faces start together. Until the pictures at the front of the row
- * are here (or a slow one has had its time) the tiles look like empty seats.
+ * The first row of a visit, and any row that has to wait for its pictures, is
+ * drawn in together: the tiles keep their empty seats until the faces at the
+ * front, and the badges beside their names, are here.
  */
-function useFacesTogether(rowRef: RefObject<HTMLDivElement>, holding: boolean) {
+function useDrawnIn(rowRef: RefObject<HTMLDivElement>, holding: boolean) {
+  const client = useContext(QueryClientContext);
   useLayoutEffect(() => {
     const row = rowRef.current;
-    if (holding || !row) return;
+    if (!row) return;
+    if (holding) return keepTime(row);
     const waiting = [...row.querySelectorAll<HTMLImageElement>('img[data-st-avatar]')].slice(0, PAINTED_TILES).filter(img => !img.complete);
-    if (!waiting.length) return paintRow(row);
+    if (painted && !waiting.length) return;
+    painted = true;
+    // Animations switched off in Settings: the row is simply there.
+    if (document.documentElement.classList.contains('reduce-motion')) return;
+    const clear = seatTiles(row);
     row.dataset.facesLoading = '';
-    row.querySelectorAll<HTMLElement>('[data-story-tile][data-activity]').forEach((tile, index) => tile.style.setProperty('--st-i', String(index)));
-    let stopPaint: (() => void) | undefined;
-    let shown = false;
-    const show = () => {
-      if (shown) return;
-      shown = true;
-      delete row.dataset.facesLoading;
-      stopPaint = paintRow(row);
+    let stop: (() => void) | null = () => { delete row.dataset.facesLoading; clear(); };
+    const badges = async () => {
+      const until = Date.now() + BADGES_MS;
+      do await pause(50);
+      while (Date.now() < until && client?.isFetching({ predicate: query => /^(badge-balance|premium-status)$/.test(String(query.queryKey[0])) }));
     };
-    const id = window.setTimeout(show, 1200);
-    void Promise.all(waiting.map(img => new Promise(done => {
-      img.addEventListener('load', done, { once: true });
-      img.addEventListener('error', done, { once: true });
-    }))).then(show);
-    return () => {
-      window.clearTimeout(id);
-      shown = true;
+    const named = !('avatarsOnly' in row.dataset);
+    void Promise.race([pause(FACES_MS), Promise.all([...waiting.map(loaded), named && badges()])]).then(() => {
+      if (!stop) return;
       delete row.dataset.facesLoading;
-      stopPaint?.();
-    };
-  }, [rowRef, holding]);
+      stop = paintRow(row, clear);
+    });
+    return () => { stop?.(); stop = null; };
+  }, [rowRef, holding, client]);
 }
 
 function LoadingPill({ index }: { index: number }) {
-  return (
-    <div data-story-tile data-st-loading aria-hidden="true" style={{ '--st-i': index } as CSSProperties}>
-      <span data-st-avatar />
-      <span data-st-text><span /><span /></span>
-    </div>
-  );
+  return <div data-story-tile data-st-loading aria-hidden="true" style={{ '--st-i': index } as CSSProperties}><i data-st-seat /></div>;
 }
 
 /** Tags a tile with its activity colours, used by its ring and its word tag. */

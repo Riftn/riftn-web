@@ -11810,6 +11810,12 @@
   },
   "live": {
     "swipeHint": "Veeg omhoog voor de volgende live",
+    "duoOpen": "Twee lives kijken",
+    "duoPick": "Kies een tweede live",
+    "duoAdd": "Naast deze live kijken",
+    "duoSwap": "Wissel naar een andere live",
+    "duoChat": "Chat van {{name}}",
+    "duoListen": "Luister naar {{name}}",
     "tapForSound": "Tik voor geluid",
     "chatJoined": "is erbij gekomen",
     "chatSentGift": "heeft gestuurd",
