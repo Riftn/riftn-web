@@ -68,7 +68,8 @@ import { pullOf, turnsOver, yearTurn } from './year/year-turn';
 import { ActivityPage, PeekPicture } from './ActivityPage';
 import { CardMelt, CardTag, CardWords } from './CardWords';
 import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
-import Gem from '@/components/ui/cut-icons/diamond';
+import { TipGemIcon } from '@/components/app/cards/TipGemIcon';
+import { storyGem, useGiftInAir, usePostGift } from '@/lib/post-gift';
 import { ActivityControls, HeartKey, type ActivityFocus } from './ActivityControls';
 import { markActivityViewed } from '@/lib/activity-viewed';
 import { hideLabel, peekTitle, viewedKey } from './activity-play';
@@ -250,7 +251,13 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     staleTime: 60_000,
     retry: false,
   });
-  const paused = covered || held || typing || focus !== null || sending || sheet !== null || openingOriginal || !loaded;
+  // The gift lands in the story it was sent to, before the next one comes.
+  const gemId = item ? storyGem(item.id) : '';
+  const gift = usePostGift(gemId);
+  const giftInAir = useGiftInAir(gemId);
+  const [giftLandings, setGiftLandings] = useState(0);
+  useEffect(() => { if (giftInAir) return () => setGiftLandings(n => n + 1); }, [giftInAir]);
+  const paused = covered || held || giftInAir || typing || focus !== null || sending || sheet !== null || openingOriginal || !loaded;
 
   const yearSong = useYearSong(!!item?.activity?.year && !covered);
 
@@ -1234,8 +1241,8 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             )}
             {/* Makes room for the words while a reply is being typed. */}
             {!own && !typing && !reply && !sending && (
-              <button type="button" data-sv-key data-sv-tip onClick={() => (isAuthenticated ? setSheet('tip') : openLoginModal())} aria-label={t('comments.tip', { defaultValue: 'Tip' })}>
-                <Gem className="w-[22px] h-[22px]" />
+              <button type="button" data-sv-key data-sv-tip data-tip-post={gemId} onClick={() => (isAuthenticated ? setSheet('tip') : openLoginModal())} aria-label={t('comments.tip', { defaultValue: 'Tip' })}>
+                <TipGemIcon tipped={false} burstKey={giftLandings} gift={gift} className="w-[22px] h-[22px]" />
               </button>
             )}
             {!own && (
@@ -1282,7 +1289,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
         )}
         {!own && (
           <TipModalLazy key={`tip-${a.address}`} open={sheet === 'tip'} onOpenChange={open => { if (!open) setSheet(null); }}
-            creatorAddress={a.address} creatorName={nameOf(a)} />
+            creatorAddress={a.address} creatorName={nameOf(a)} gemSpot={gemId} aboveMoment />
         )}
         {sheet && sheet !== 'share-dm' && sheet !== 'translate' && sheet !== 'tip' && (
           <div data-sv-sheet-backdrop data-inline-comments={sheet === 'comments' || undefined} onClick={dismissSheet}>
