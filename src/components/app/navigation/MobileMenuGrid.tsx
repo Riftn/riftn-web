@@ -1,0 +1,305 @@
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { House, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import type { LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { preloadRoute } from '@/lib/route-preload';
+import { isHomePath } from '@/lib/home-path';
+import { resolveHomeNavIntent } from '@/lib/home-nav-intent';
+import { scrollDocumentToSmooth } from '@/lib/document-scroll';
+import { openStageModal } from '@/contexts/StageContext';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
+import type { NavItem } from '@/types/app.types';
+import { NAV_LABEL_KEYS } from './SidebarNavItem';
+import { NAV_ITEMS } from '@/constants/app.constants';
+import { applyMenuOrder } from '@/lib/nav-order';
+import { useHomeShortcuts, useNavOrderEditor } from '@/hooks/use-nav-order';
+import { useDragReorder } from '@/hooks/use-drag-reorder';
+import { navItemId } from './nav-item-id';
+import { menuIconKey } from './nav-icon-keys';
+
+export { menuIconKey };
+import { defaultMenuGroupOf } from './menu-groups';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
+import { MENU_GROUP_MOVES_PREF_KEY, isMenuGroupId, moveMenuTile, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
+import { MENU_FAVORITES_PREF_KEY, toggleMenuFavorite, writeMenuFavorites } from '@/lib/menu-favorites';
+import { MENU_GROUP_ORDER_PREF_KEY, useMenuGroupOrder, writeMenuGroupOrder } from '@/lib/menu-group-order';
+
+const DEFAULT_MENU_IDS = NAV_ITEMS.map(navItemId);
+
+/**
+ * The mobile menu sheet's tile grid.
+ *
+ * Four columns of glossy 3D icons, the same per-theme artwork the feed tabs
+ * and empty states use (public/theme-icons/<theme>/<key>.webp), so the sheet
+ * reskins with the theme for free. Every rail row maps to a piece of that set:
+ * a flat glyph beside the glossy renders reads as a broken tile, so the glyph
+ * stays visible while artwork loads or if it fails.
+ */
+
+interface TileShellProps {
+  /** Three-column grids (tabs, folders) get bigger art and names. */
+  big?: boolean;
+  label: string;
+  iconKey?: ThemeIconKey;
+  glyph: LucideIcon;
+  active?: boolean;
+  badge?: number;
+}
+
+function TileIcon({ iconKey, glyph: Glyph, big, war }: Pick<TileShellProps, 'iconKey' | 'glyph' | 'big'> & { war: boolean }) {
+  const [loaded, setLoaded] = useState(false);
+  const size = big ? 'h-[58px] w-[58px]' : 'h-[44px] w-[44px]';
+  // The War theme paints its own artwork without an image load event.
+  if (iconKey && war) return <ThemedIcon icon={iconKey} alt="" className={size} />;
+  return (
+    <>
+      {!loaded && <Glyph data-menu-glyph className={cn('text-zinc-200', big ? 'h-9 w-9' : 'h-7 w-7')} strokeWidth={1.75} />}
+      {iconKey && (
+        <ThemedIcon
+          icon={iconKey}
+          alt=""
+          className={cn('absolute inset-0 object-contain', size, !loaded && 'invisible')}
+          loading="eager"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(false)}
+        />
+      )}
+    </>
+  );
+}
+
+function TileBody({ big = false, label, iconKey, glyph: Glyph, active, badge }: TileShellProps) {
+  const { theme, themeChoice } = useAppTheme();
+  const labelRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = labelRef.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = '';
+      if (el.scrollWidth > el.clientWidth + 0.5) {
+        el.style.fontSize = `${Math.max(10, ((big ? 13 : 11.5) * el.clientWidth) / el.scrollWidth).toFixed(2)}px`;
+      }
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el.parentElement ?? el); // the tile: its width, not the label height the fit changes
+    return () => ro.disconnect();
+  }, [label, theme, big]);
+  return (
+    <>
+      <span className={cn('relative flex items-center justify-center', big ? 'h-[58px] w-[58px]' : 'h-[44px] w-[44px]')}>
+        <TileIcon key={`${themeChoice}:${theme}:${iconKey}`} iconKey={iconKey} glyph={Glyph} big={big} war={theme === 'war'} />
+        {!!badge && badge > 0 && (
+          <span data-unread-chip data-menu-badge className="absolute -top-1 -right-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full leading-none">
+            {badge > 99 ? '99+' : badge}
+          </span>
+        )}
+      </span>
+      {/* Names fit instead of ending in "…": two words wrap onto a second
+          line, and only a single word too long for the tile eases down. */}
+      <span ref={labelRef} className={cn('w-full line-clamp-2 text-center leading-tight [text-wrap:balance]', big ? 'text-[13px]' : 'text-[11.5px]', active ? 'font-semibold text-white' : 'font-medium text-zinc-200')}>
+        {label}
+      </span>
+    </>
+  );
+}
+
+const tileClass = (active: boolean, big = false) => cn(
+  // justify-start: in a row where one name wraps, every icon stays on one line.
+  'flex flex-col items-center justify-start rounded-[14px] border transition-colors',
+  big ? 'gap-2 px-1 pt-3 pb-2.5 min-h-[104px]' : 'gap-1.5 px-1 py-2.5 min-h-[84px]',
+  active
+    ? 'bg-white/[0.12] border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+    : 'bg-white/[0.04] border-white/[0.08] active:bg-white/[0.08]',
+);
+
+interface MobileMenuGridProps {
+  /** Rail rows to show, already filtered by the menu search. */
+  items: NavItem[];
+  /** True while a search query is typed: order is by rank. */
+  searching?: boolean;
+  currentPath: string;
+  notificationCount: number;
+  messageCount?: number;
+  onNavigate: () => void;
+  /** 3 = big tiles (tabs and folders layouts), 4 = the classic grid. */
+  columns?: 3 | 4;
+  /** The Reset chip under the grid, once rearranged; one per menu, not per group. */
+  showHint?: boolean;
+  /** Part of a grouped menu: tiles can be dropped on another group. */
+  moveHint?: boolean;
+  /** The Favorites tab: its own order, and dropping elsewhere moves nothing. */
+  favorites?: boolean;
+  /** Keep the active tab when the first favorite changes the opening default. */
+  onFavoriteDrop?: () => void;
+}
+
+export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, favorites = false, onFavoriteDrop }: MobileMenuGridProps) {
+  const { themeChoice } = useAppTheme();
+  const big = columns === 3;
+  const { t } = useTranslation();
+  const onHome = isHomePath(currentPath);
+
+  // Hold a tile and drag it to rearrange. Off while searching: the results
+  // are ordered by how well they match, not by the person's order.
+  const { order: savedOrder, customised, save, reset } = useNavOrderEditor('menu', DEFAULT_MENU_IDS);
+  const ordered = useMemo(
+    () => (searching || favorites ? items : applyMenuOrder(items, savedOrder, navItemId)),
+    [items, savedOrder, searching, favorites],
+  );
+  const byId = useMemo(() => new Map(ordered.map((item) => [navItemId(item), item])), [ordered]);
+  const ids = useMemo(() => ordered.map(navItemId), [ordered]);
+  const { pins, toggle } = useHomeShortcuts();
+  const prefs = useUserPreferences();
+  const onCommit = useCallback((next: string[]) => {
+    if (!favorites) { save(next); return; }
+    prefs?.setPref(MENU_FAVORITES_PREF_KEY, [...writeMenuFavorites(next)]);
+  }, [save, favorites, prefs]);
+  const homeTarget = useRef<HTMLDivElement>(null);
+  const onDropOutside = (id: string, x: number, y: number) => {
+    // Dropped on another group's tab, section header or folder: move it there.
+    const target = (typeof document.elementsFromPoint === 'function' ? document.elementsFromPoint(x, y) : [])
+      .map((el) => (el as HTMLElement).closest?.('[data-menu-drop-group]') as HTMLElement | null)
+      .find(Boolean);
+    const groupId = target?.dataset.menuDropGroup;
+    // Dropped on Favorites: a copy goes there, the tile stays in its tab.
+    if (groupId === 'favorites') {
+      if (favorites || !byId.get(id)) return false;
+      onFavoriteDrop?.();
+      prefs?.setPref(MENU_FAVORITES_PREF_KEY, [...toggleMenuFavorite(id, true)]);
+      return true;
+    }
+    if (groupId && favorites) return false;
+    if (groupId && isMenuGroupId(groupId)) {
+      const item = byId.get(id);
+      if (!item || !items.some((i) => navItemId(i) === id)) return false;
+      const moves = moveMenuTile(id, groupId, defaultMenuGroupOf(item) ?? 'riftn');
+      if (!moves) return false;
+      prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
+      return true;
+    }
+    const rect = homeTarget.current?.getBoundingClientRect();
+    if (!rect || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return false;
+    toggle(id);
+    return true;
+  };
+  const { order, draggingId, animateNextChange, itemProps } = useDragReorder({ ids, onCommit, onDropOutside, disabled: searching });
+  const onReset = useCallback(() => { animateNextChange(); reset(); }, [animateNextChange, reset]);
+
+  const isActive = (item: NavItem) =>
+    item.path === '/app'
+      ? onHome
+      : !item.external && !item.action && currentPath.startsWith(item.path);
+
+  const renderNavTile = (item: NavItem) => {
+    const label = t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
+    const active = isActive(item);
+    const drag = itemProps(navItemId(item));
+    const lifted = draggingId === navItemId(item);
+    const body = (
+      <TileBody
+        big={big}
+        label={label}
+        iconKey={menuIconKey(item, themeChoice)}
+        glyph={item.icon}
+        active={active}
+        badge={item.path === '/app/notifications' ? notificationCount : item.path === '/app/messages' ? messageCount : undefined}
+      />
+    );
+
+    if (item.external) {
+      return (
+        <a key={item.label} {...drag} href={item.path} target="_blank" rel="noopener noreferrer" onClick={onNavigate} data-menu-tile="idle" className={cn(tileClass(false, big), lifted && liftedClass)}>
+          {body}
+        </a>
+      );
+    }
+    if (item.action) {
+      return (
+        <button
+          key={item.label}
+          {...drag}
+          type="button"
+          onClick={() => { if (item.action === 'open-stages') openStageModal(); onNavigate(); }}
+          data-menu-tile="idle" className={cn(tileClass(false, big), lifted && liftedClass)}
+        >
+          {body}
+        </button>
+      );
+    }
+    return (
+      <Link
+        key={item.label}
+        {...drag}
+        to={item.path}
+        aria-current={active ? 'page' : undefined}
+        onClick={(e) => {
+          if (item.path === '/app') {
+            // Same Home semantics as the rail: first tap on Home scrolls to
+            // the top, a second one refreshes (lib/home-nav-intent).
+            const intent = resolveHomeNavIntent(onHome);
+            if (intent === 'refresh') window.dispatchEvent(new CustomEvent('home-refresh'));
+            else if (intent === 'scrollToTop') scrollDocumentToSmooth();
+            if (onHome) e.preventDefault();
+          }
+          onNavigate();
+        }}
+        onTouchStart={() => preloadRoute(item.path)}
+        onFocus={() => preloadRoute(item.path)}
+        data-menu-tile={active ? 'active' : 'idle'} className={cn(tileClass(active, big), lifted && liftedClass)}
+      >
+        {body}
+      </Link>
+    );
+  };
+
+  // The person's own order (default: the rail's), one continuous grid.
+  return (
+    <>
+      {draggingId && createPortal(
+        <div ref={homeTarget} data-home-shortcut-drop role="status" className="pointer-events-none fixed inset-x-0 top-0 z-[10000] flex h-[14dvh] items-end justify-center pb-2">
+          <span className="flex min-h-11 items-center gap-2 rounded-[10px] border border-dashed border-foreground/25 bg-background px-3.5 text-sm font-semibold text-foreground">
+            <House aria-hidden className="size-4 shrink-0" />{t(pins.includes(draggingId) ? 'nav.dropToUnpinHome' : 'nav.dropToPinHome')}
+          </span>
+        </div>, document.body)}
+      <nav className={cn('grid gap-2', big ? 'grid-cols-3' : 'grid-cols-4')} data-menu-reorder={draggingId ? 'dragging' : 'idle'}>
+        {order.map((id) => byId.get(id)).filter((item): item is NavItem => !!item).map(renderNavTile)}
+      </nav>
+      {!searching && showHint && customised && (
+        <div data-menu-edit-actions className="mt-3 flex justify-center">
+          <button type="button" data-kit-chip data-menu-reset onClick={onReset}>
+            <RotateCcw aria-hidden className="size-4" strokeWidth={2} />
+            {t('nav.reorderReset', { defaultValue: 'Reset' })}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+const liftedClass = 'bg-white/[0.16] border-white/30 shadow-[0_12px_28px_rgba(0,0,0,0.45)]';
+
+/**
+ * Whether the person rearranged the grouped menu (tile order, tiles moved to
+ * another tab, tab order), and Reset: every tile and tab back in place.
+ */
+export function useMenuReset() {
+  const { customised: reordered, reset: resetOrder } = useNavOrderEditor('menu', DEFAULT_MENU_IDS);
+  const moves = useMenuGroupMoves();
+  const groupOrder = useMenuGroupOrder();
+  const prefs = useUserPreferences();
+  const moved = Object.keys(moves).length > 0;
+  const tabsMoved = groupOrder.length > 0;
+  const reset = () => {
+    resetOrder();
+    if (moved) { writeMenuGroupMoves({}); prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, {}); }
+    if (tabsMoved) { writeMenuGroupOrder([]); prefs?.setPref(MENU_GROUP_ORDER_PREF_KEY, []); }
+  };
+  return { customised: reordered || moved || tabsMoved, reset };
+}
