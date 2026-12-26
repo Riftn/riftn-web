@@ -932,7 +932,7 @@ return () => rail.removeEventListener('wheel', onWheel);
                   <NameBadge address={data.profile.walletAddress} src={data.badgeUrl} artworkSize={PINNED_BADGE_SIZE} />
                   <StreamerBadge address={data.profile.walletAddress} artworkSize={PINNED_BADGE_SIZE} />
                 </div>
-                <p className="truncate text-[10px] sm:text-xs leading-tight text-zinc-400">{data.profile.handle}</p>
+                <p className="truncate text-[11px] sm:text-xs leading-tight text-zinc-400">{data.profile.handle}</p>
               </div>
             </div>}
           </>}

@@ -45,6 +45,7 @@ import { AdminRightsDialog } from './AdminRightsDialog';
 
 import { formatCount } from '@/lib/format-count';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const PAGE_SIZE = 30;
 
 const ROLE_ORDER: Record<string, number> = { owner: 0, admin: 1, member: 2 };
@@ -285,7 +286,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   const abilities = useCommunityAbilities(community, membership);
   const canRestrict = abilities.can('restrict_members');
 
-  const { data: members = [], isLoading } = useCommunityMembers(community.id);
+  const { data: members = [], isLoading, isError, refetch } = useCommunityMembers(community.id);
   const { data: pending = [] } = usePendingCommunityMembers(canRestrict ? community.id : undefined);
   const { data: banned = [] } = useBannedCommunityMembers(canRestrict ? community.id : undefined);
 
@@ -388,6 +389,8 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                   </div>
                 ))}
               </div>
+            ) : isError && !members.length ? (
+              <LoadFailed onRetry={refetch} size="section" />
             ) : shown.length === 0 ? (
               <AppState
                 icon={narrowed ? 'search' : 'accounts'}

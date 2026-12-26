@@ -5,6 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { InPlaceEditField, editOnClick } from './InPlaceEdit';
 import { cn } from '@/lib/utils';
 import { useState, useCallback, useRef, memo } from 'react';
+import { GroupGiftCard } from './GroupGiftCard';
 import { walledRow } from '@/components/ErrorBoundary';
 import { toast } from 'sonner';
 import Copy from '@/components/ui/cut-icons/copy';
@@ -109,7 +110,9 @@ export interface Message {
   chatColor?: string | null;
   content: string;
   timestamp: Date;
-  type: 'text' | 'image' | 'gif' | 'audio';
+  type: 'text' | 'image' | 'gif' | 'audio' | 'gift';
+  /** The shared gift this line carries. */
+  giftId?: string | null;
   imageUrl?: string;
   audioUrl?: string;
   audioDuration?: number;
@@ -287,11 +290,11 @@ function ReactionBar({
             <ReactionGlyph messageId={messageId} emoji={emoji} addresses={addresses} me={currentUserAddress} className="h-4 m-0" />
             {myReaction && !ownLine ? (
               <>
-                <RollingCount value={addresses.length} className="text-[10px] group-hover/reaction:hidden" />
+                <RollingCount value={addresses.length} className="text-[11px] group-hover/reaction:hidden" />
                 <X className="w-3 h-3 hidden group-hover/reaction:block text-white" />
               </>
             ) : (
-              <RollingCount value={addresses.length} className="text-[10px]" />
+              <RollingCount value={addresses.length} className="text-[11px]" />
             )}
           </button>
         );
@@ -594,7 +597,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
     <ChatHoldSheet
       open={holdOpen}
       onOpenChange={setHoldOpen}
-      preview={{ sender: senderName, text: message.type === 'text' ? chatDisplayText : message.type }}
+      preview={{ sender: senderName, text: message.type === 'text' ? chatDisplayText : message.type === 'gift' ? message.content : message.type }}
       quickReactions={onReact ? QUICK_CHAT_REACTIONS.slice(0, 6) : null}
       mine={mineReactions}
       onReact={handleQuickReact}
@@ -740,13 +743,13 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
               <DehubLinkEmbeds links={chatDehubLinks} />
               <AssetRefCards refs={chatAssetRefs} />
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
+                <span className="text-zinc-500 text-[11px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
                 {actionRow}
                 {isTranslateLoading && <Loader2 className="w-2.5 h-2.5 text-zinc-500 animate-spin" />}
                 {translateError && (
-                  <span className="text-zinc-500 text-[10px]">{translateError}</span>
+                  <span className="text-zinc-500 text-[11px]">{translateError}</span>
                 )}
               </div>
             </div>
@@ -784,7 +787,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
               </p>
             )}
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
+              <span className="text-zinc-500 text-[11px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
                 {actionRow}
@@ -808,10 +811,24 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
           <div className="mt-1 flex flex-col gap-1">
             <VoiceWaveformPlayer src={message.audioUrl} />
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-zinc-500 text-[10px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
+              <span className="text-zinc-500 text-[11px] whitespace-nowrap">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}{message.isEdited ? ` · ${_copy('msgMenu.edited', { defaultValue: 'edited' })}` : ''}</span>
                 {sendMark}
                 {downvoteControl}
                 {actionRow}
+            </div>
+          </div>
+        )}
+
+        {message.type === 'gift' && (
+          <div>
+            {message.giftId
+              ? <GroupGiftCard id={message.giftId} communityId="global" walletAddress={currentUserAddress} canTake={!!currentUserAddress} />
+              : <p className="break-words text-sm text-zinc-300">{message.content}</p>}
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <span className="whitespace-nowrap text-[10px] text-zinc-500">{formatDate(message.timestamp)} {formatMessageTime(message.timestamp)}</span>
+              {sendMark}
+              {downvoteControl}
+              {actionRow}
             </div>
           </div>
         )}

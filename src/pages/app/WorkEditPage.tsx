@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SEOHead } from '@/components/SEOHead';
 import { bountyPath, bountyUrl } from '@/features/work/seo';
 import { statusLabelKey } from '@/features/work/components/TxLink';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PLATFORMS: WorkPlatform[] = ['x', 'youtube', 'instagram', 'tiktok', 'facebook', 'reddit', 'other'];
 
@@ -39,7 +40,7 @@ export default function WorkEditPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { walletAddress, isLoading: authLoading, openLoginModal } = useAuth();
-  const { data: job, isLoading } = useWorkJob(jobKey);
+  const { data: job, isLoading, isError, refetch } = useWorkJob(jobKey);
   const updateJob = useUpdateJob();
 
   const [title, setTitle] = useSurfaceDraft("pages/app/WorkEditPage.tsx:title", '');
@@ -78,6 +79,7 @@ export default function WorkEditPage() {
   if (isLoading || authLoading) {
     return <PageBusy />;
   }
+  if (isError && !job) return frame(<LoadFailed onRetry={refetch} size="section" />);
   if (!job) return frame(<PageEmpty icon="bounties" title={t('work.bountyNotFound')} />);
 
   const isPoster = !!walletAddress && walletAddress.toLowerCase() === job.poster_address.toLowerCase();

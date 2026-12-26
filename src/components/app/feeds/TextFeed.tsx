@@ -13,7 +13,6 @@ import { useHomePostFilter } from '@/hooks/use-home-post-filter';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
-import RefreshCw from '@/components/ui/cut-icons/refresh';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { FeedCardSkeleton } from '@/components/app/cards/FeedCardSkeleton';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
@@ -27,6 +26,7 @@ import { AppState } from '@/components/app/AppState';
 import { useUnifiedFeed, mapToTextPost } from '@/hooks/use-unified-feed';
 import { flattenFeedPages } from '@/lib/feed-pages';
 import { usePrefetchLinkPreviews } from '@/hooks/use-prefetch-link-previews';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** The frame Home gives each feed card, so themes style text posts the same here. */
 function frameFor(id: string | number) {
@@ -74,16 +74,9 @@ export function TextFeed({ refreshKey = 0 }: TextFeedProps) {
 
   if (feed.isLoading || isAutoRetrying) return <FeedBodySkeleton words />;
   if (!posts.length) {
-    return (
-      <AppState
-        icon={feed.isError ? 'notifications' : 'search'}
-        title={feed.isError ? t('textFeed.errorTitle', 'Posts could not load') : t('textFeed.emptyTitle', 'No text posts yet')}
-        description={feed.isError ? t('textFeed.errorBody', 'Try loading the text feed again.') : undefined}
-        kind={feed.isError ? 'error' : 'empty'}
-        size="page"
-        primaryAction={feed.isError ? { label: t('common.tryAgain', 'Try again'), onClick: () => refetch(), icon: <RefreshCw /> } : undefined}
-      />
-    );
+    return feed.isError
+      ? <LoadFailed icon="posts" size="page" onRetry={refetch} />
+      : <AppState icon="search" title={t('textFeed.emptyTitle', 'No text posts yet')} size="page" />;
   }
 
   return (

@@ -76,7 +76,7 @@ const StripTile = memo(function StripTile({ job, onOpen }: { job: GenerationJob;
       {failed ? (
         <span className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center">
           <AlertCircle className="h-4 w-4 text-white/45" />
-          <span className="text-[10px] font-medium text-white/60">
+          <span className="text-[11px] font-medium text-white/60">
             {t(job.status === 'cancelled' ? 'creator.cancelled' : 'creator.failed')}
           </span>
         </span>

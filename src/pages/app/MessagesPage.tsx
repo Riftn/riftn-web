@@ -1945,11 +1945,10 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
             {inboxError && (
               <AppState
                 icon="messages"
-                title={t('messages.failedToLoad')}
-                description={_copy("copy.be26771e6ef9", { defaultValue: "Your conversations are still safe. Try loading them again." })}
+                title={t('common.failedToLoad')}
                 kind="error"
                 size="drawer"
-                primaryAction={{ label: t('messages.tryAgain'), onClick: () => {
+                primaryAction={{ label: t('common.retry'), onClick: () => {
                   if (isError) void refetch();
                   if (membershipsFailed) void refetchMemberships();
                 } }}

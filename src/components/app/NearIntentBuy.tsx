@@ -311,7 +311,7 @@ export function NearIntentBuy({ tokensToReceive, active, onStarted, onDelivered,
           <span className="min-w-0 flex-1 break-words"><strong>{asset.symbol}</strong>
             <span className="block text-xs text-zinc-400">{paymentChainName(asset.blockchain)}</span>
             {picker.other && asset.contractAddress && (!packCheckout || search.trim() || !isPrimaryPayment(asset)) &&
-              <span className="block break-all text-[10px] text-zinc-400">{asset.contractAddress}</span>}
+              <span className="block break-all text-[11px] text-zinc-400">{asset.contractAddress}</span>}
           </span>
           <span className="max-w-[45%] break-words text-end text-xs tabular-nums">
             {picker.balances[asset.assetId] == null ? t('nearBuy.balanceUnknown') :

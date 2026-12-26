@@ -45,11 +45,12 @@ import type { UsernameOffer } from '@/lib/api/dehub/username-offers';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { BuyUsernameDrawer } from './BuyUsernameDrawer';
 import { PersonName } from '@/components/app/person/PersonName';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export function OffersTab() {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const { data, isLoading } = useMyUsernameOffers();
+  const { data, isLoading, isError, refetch } = useMyUsernameOffers();
   const [paying, setPaying] = useState<UsernameListing | null>(null);
 
   if (!isAuthenticated) {
@@ -64,6 +65,8 @@ export function OffersTab() {
   if (isLoading) {
     return <PageRowsLoading rows={4} />;
   }
+
+  if (isError && !data) return <LoadFailed onRetry={refetch} size="section" />;
 
   const incoming = data?.incoming.filter(isLive) ?? [];
   const outgoing = data?.outgoing.filter(isLive) ?? [];

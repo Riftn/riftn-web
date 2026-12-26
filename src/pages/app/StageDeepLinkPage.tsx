@@ -1,6 +1,7 @@
 import { stageRoomLabel } from '@/i18n/stage-room-copy';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /**
  * StageDeepLinkPage - Handles /stage/:id and /stages/:n invite links
  *
@@ -68,6 +69,8 @@ import { StageReminderFaces } from '@/components/app/stages/StageReminderFaces';
 import { StageScreenShare } from '@/components/app/spaces/StageScreenShare';
 import { StageRadioNowPlaying } from '@/components/app/spaces/StageRadioNowPlaying';
 import { StageChat } from '@/components/app/spaces/StageChat';
+import { KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { isMissing } from '@/lib/missing';
 import { StageTranscriptDrawer } from '@/components/app/spaces/StageTranscriptDrawer';
 import { StageRecordingLanguage } from '@/components/app/stages/StageRecordingLanguage';
 import { StaticWaveform } from '@/components/app/audio/StaticWaveform';
@@ -123,7 +126,7 @@ export default function StageDeepLinkPage() {
   })());
   const [starting, setStarting] = useState(false);
 
-  const { data: stage, isLoading } = useQuery({
+  const { data: stage, isLoading, error: stageError, refetch: refetchStage } = useQuery({
     queryKey: ['stage-by-param', id],
     enabled: !!id,
     // Asked for before the app was there (src/build/page-list.ts).
@@ -862,6 +865,20 @@ export default function StageDeepLinkPage() {
   }
 
   // ── Live ─────────────────────────────────────────────────────────────────
+
+  if (!stage && (stageError || !id)) {
+    return (
+      <div data-glass-page className="min-h-screen bg-black">
+        <SEOHead title={t('stages.joinSeoTitle')} noindex noCanonical />
+        <PageIsland back backFallback="/stages" icon="stages" title={t('stages.title')} />
+        <PageBody measure>
+          {isMissing(stageError) || !id
+            ? <PageEmpty icon="stages" title={_copy("copy.166e42a8aa5b", { defaultValue: "Stage not found" })} action={<KitButton variant="quiet" onClick={() => navigate('/stages')}>{t('stages.allStages')}</KitButton>} />
+            : <LoadFailed onRetry={refetchStage} size="section" />}
+        </PageBody>
+      </div>
+    );
+  }
 
   return (
     <div data-glass-page className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 text-white">

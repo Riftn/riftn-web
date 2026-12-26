@@ -1,5 +1,4 @@
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
-import { TranslationText } from '@/components/TranslationText';
 import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode } from '@/lib/feed-view-mode';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -49,6 +48,7 @@ import { usePersistedFeedFilter } from '@/hooks/use-persisted-feed-filter';
 import { LIVE_GAMES, streamMatchesGame } from '@/constants/live-games';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 // Only a stored game id or "all" is a valid saved category; ids from the old
 // placeholder list fall back to all.
 const CATEGORY_FILTER_VALUES: (string | null)[] = [null, ...LIVE_GAMES.map(g => g.id)];
@@ -120,19 +120,10 @@ export function LiveFeed({ isRefreshing = false, showFilters = false }: LiveFeed
   const isLoading = isApiLoading || isRefreshing || isAutoRetrying;
 
   // Empty state component
-  const EmptyState = () => (
+  const EmptyState = () => isError ? <LoadFailed icon="live" size="section" onRetry={refetch} /> : (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <ThemedIcon icon="live" alt="" className="w-16 h-16 object-contain mb-4 opacity-75" />
-      <h3 className="text-white font-semibold text-lg mb-2"><TranslationText name="copy.d8c1b1fc3a37" fallback={"No Live Streams"} /></h3>
-      <p className="text-zinc-400 text-sm max-w-xs mb-4">
-        {isError 
-          ? _copy("copy.c9eebd6e986b", { defaultValue: "Couldn't load streams. {{value1}}", value1: error?.message || _copy("copy.eea4fb33efd3", { defaultValue: "Try again." }) })
-          : _copy("copy.b0fa8ed37810", { defaultValue: "Nobody is live right now." })}
-      </p>
-      <button 
-        onClick={() => refetch()}
-        className="px-4 py-2 rounded-xl bg-white/10 text-white text-sm hover:bg-white/20 transition-colors"
-      ><TranslationText name="copy.0e9161011702" fallback={"Refresh"} /></button>
+      <h3 className="text-white font-semibold text-lg">{_copy("copy.b0fa8ed37810", { defaultValue: "Nobody is live right now." })}</h3>
     </div>
   );
 

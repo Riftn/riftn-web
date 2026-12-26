@@ -34,7 +34,7 @@ export function BuyShortcuts({ onCrypto, onPeer, onBack }: { onCrypto?: () => vo
   const { t } = useTranslation();
   const name = useBuyMethodName();
   const heading = onCrypto ? t('tokenPacks.payWith') : t('peerBuy.title');
-  return <div className="buy-shortcuts pt-1">
+  return <div data-scene-pane className="buy-shortcuts pt-1">
     <div className="flex min-h-11 items-center justify-between gap-3">
       {onBack ? <button type="button" onClick={onBack} className="flex min-h-11 items-center gap-2 text-sm font-semibold">
         <ArrowLeft size={17} className="rtl:rotate-180" />{heading}

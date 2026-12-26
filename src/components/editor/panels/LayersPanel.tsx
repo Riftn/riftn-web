@@ -120,7 +120,7 @@ export function LayersPanel() {
             <KindIcon clip={c} />
             {draft?.id === c.id ? <input autoFocus value={draft.value} onClick={e => e.stopPropagation()} onChange={e => setDraft(value => value ? { ...value, value: e.target.value } : null)} maxLength={80} aria-label={t("editor.layers.name", { defaultValue: "Layer name" })} onBlur={saveName} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); saveName(); } if (e.key === "Escape") { e.preventDefault(); cancelled.current = true; setDraft(null); } }} className="min-h-8 min-w-0 flex-1 rounded border border-white/30 bg-white/5 px-1 text-xs outline-none" /> : <span onDoubleClick={e => { e.stopPropagation(); cancelled.current = false; setDraft({ id: c.id, project: projectId, value: c.label ?? labelFor(c) }); }} className="min-w-0 flex-1 truncate">{labelFor(c)}</span>}
             {!draft && <button type="button" onClick={e => { e.stopPropagation(); cancelled.current = false; setDraft({ id: c.id, project: projectId, value: c.label ?? labelFor(c) }); }} className="rounded px-1 text-[10px] text-white/35 hover:text-white">{t("editor.layers.rename", { defaultValue: "Rename" })}</button>}
-            {c.groupId && <span className="text-[9px] text-white/35">{t("editor.groups.group", { defaultValue: "Group" })}</span>}
+            {c.groupId && <span className="text-[11px] text-white/55">{t("editor.groups.group", { defaultValue: "Group" })}</span>}
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); patchClip(c.id, { locked: !c.locked }); }}

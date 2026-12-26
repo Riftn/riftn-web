@@ -230,7 +230,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
             />
             <span className="text-zinc-500">:</span>
           </div>
-          <p className="text-[10px] text-zinc-500 leading-snug">{t('emojiPicker.singleHint')}</p>
+          <p className="text-[11px] text-zinc-500 leading-snug">{t('emojiPicker.singleHint')}</p>
           <button
             type="button"
             disabled={busy || !target.ready || !name || (!file && !source)}
@@ -248,7 +248,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
             placeholder={t('emojiPicker.packPlaceholder')}
             className={input}
           />
-          <p className="text-[10px] text-zinc-500 leading-snug">{t('emojiPicker.packHint')}</p>
+          <p className="text-[11px] text-zinc-500 leading-snug">{t('emojiPicker.packHint')}</p>
           <button
             type="button"
             disabled={busy || !target.ready || !pack.trim()}

@@ -19,6 +19,7 @@ import {
   RIFTN, buyLots, changeText, depth, pickSweep, priceText, useDesk, unitText,
   type Lot, type ProPeriod,
 } from '@/lib/market/proMarket';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Status = 'buy' | 'all';
 type Sort = 'price_asc' | 'price_desc' | 'rarity';
@@ -229,9 +230,11 @@ export function CollectionDesk({
                 );
               })}
             </div>
+          ) : desk.error ? (
+            <LoadFailed onRetry={desk.refetch} size="section" />
           ) : (
             <p className="nft-pro-muted py-12 text-center text-[13px]">
-              {desk.error ? t('nftPro.loadError', { defaultValue: 'Market data is busy. Try again in a moment.' }) : t('nftPro.noneListed', { defaultValue: 'Nothing for sale right now.' })}
+              {t('nftPro.noneListed', { defaultValue: 'Nothing for sale right now.' })}
             </p>
           )}
         </section>

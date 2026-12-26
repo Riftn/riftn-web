@@ -27,7 +27,7 @@ export function SceneStagePanel({ value, onChange, onFrame }: { value?: SceneSta
     return () => { clearTimeout(timeout); abort.abort(); };
   },[value]);
   const text=(key:string)=>t(`editor.stage.${key}`);
-  const button='min-h-11 rounded-lg border border-white/20 px-3 py-2 text-xs disabled:opacity-40';
+  const button='min-h-11 rounded-lg border border-white/20 px-3 py-2 text-xs disabled:opacity-40 aria-pressed:border-white/60 aria-pressed:bg-white/15 aria-pressed:text-white';
   if(!value) return <button type="button" className={`${button} mt-3`} onClick={()=>onChange(newSceneStage())}>{text('create')}</button>;
   const object=value.objects[Math.min(selected,value.objects.length-1)];
   const changeObject=(patch:Partial<StageObject>)=>onChange({...value,objects:value.objects.map((o,i)=>o===object?{...o,...patch}:o)});

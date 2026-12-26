@@ -43,6 +43,7 @@ import {
 import { toggleChannelStar, useStarredChannelIds } from '@/lib/tv-starred';
 import { TV_APP_COPY } from '@/lib/tv-app-copy';
 import { TV_APP_PAGE } from '@/lib/tv-app';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface TVFilterBarProps {
   filter: TVCountryFilter;
@@ -144,7 +145,7 @@ export function TVFilterBar({ filter, onFilterChange, currentId, onPick, onActiv
   };
   const optionLabel = (cat: TVCategory) => (cat.id === 'all' ? t('tv.filterAll') : label(cat.id));
 
-  const { data: found = [], isFetching } = useQuery({
+  const { data: found = [], isFetching, isLoadingError, refetch } = useQuery({
     queryKey: ['tv-search', debounced],
     queryFn: () => searchTVChannels(debounced, 200),
     staleTime: 2 * 60 * 1000,
@@ -207,7 +208,9 @@ export function TVFilterBar({ filter, onFilterChange, currentId, onPick, onActiv
           aria-label={t('tv.searchPlaceholder')}
           className="absolute inset-x-0 top-full z-40 mt-2 max-h-[min(60dvh,480px)] overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-zinc-950/95 py-1"
         >
-          {found.length === 0 ? (
+          {found.length === 0 && isLoadingError ? (
+            <LoadFailed onRetry={refetch} />
+          ) : found.length === 0 ? (
             <div className="px-6 py-8 text-center">
               {!isFetching && (
                 <>

@@ -125,7 +125,7 @@ export function SlashSkillDropdown({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-white truncate">{s.name}</span>
-                    <span className="text-[10px] text-white/40 font-mono truncate">/{s.slug}</span>
+                    <span className="text-[11px] text-white/55 font-mono truncate">/{s.slug}</span>
                     {s.is_featured && <span className="text-xs text-white/60 border border-white/15 rounded px-1">{t('skills.featShort')}</span>}
                   </div>
                   {s.description && <div className="text-[11px] text-white/50 truncate">{s.description}</div>}

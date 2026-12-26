@@ -12,6 +12,8 @@ import { cn } from '@/lib/utils';
 import { SETTINGS_CONTROL_CLASS, SETTINGS_HEADING_CLASS } from './SettingsRow';
 import { personName } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /**
  * Settings > Privacy > Muted Accounts: everyone muted from a profile, post or
@@ -25,7 +27,7 @@ export function MutedUsersSection() {
   const { isAuthenticated } = useAuth();
   const [busy, setBusy] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['mute-list'],
     queryFn: getMuteList,
     enabled: isAuthenticated,
@@ -60,7 +62,11 @@ export function MutedUsersSection() {
       <p className="mb-3 text-sm text-zinc-500">
         {t('mutedPosts.hint', 'Their posts stay out of your feeds. They are never told.')}
       </p>
-      {isLoading ? null : items.length === 0 ? (
+      {isLoading ? (
+        <PageRowsLoading rows={2} round />
+      ) : isLoadingError ? (
+        <LoadFailed onRetry={refetch} />
+      ) : items.length === 0 ? (
         <p className="py-2 text-sm text-zinc-500">{t('mutedPosts.empty', "You haven't muted anyone.")}</p>
       ) : (
         <div className="divide-y divide-white/10">

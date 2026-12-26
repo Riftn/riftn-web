@@ -25,6 +25,7 @@ import { getUserScheduledStreams } from '@/lib/api/dehub/livestream';
 import { getMyScheduledPosts, moveScheduledLive, moveScheduledPost } from '@/lib/api/dehub/scheduled';
 import { countdownParts, useMinuteTick } from '@/lib/schedule/countdown';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface PlannedItem {
   key: string;
@@ -166,6 +167,7 @@ export default function PlannedPage() {
   };
 
   const loading = !!walletAddress && (posts.isLoading || lives.isLoading);
+  const failed = posts.isError || lives.isError;
 
   return (
     <div className="min-h-screen">
@@ -205,6 +207,8 @@ export default function PlannedPage() {
           />
         ) : loading ? (
           <PageRowsLoading rows={6} label={t('planned.loading', { defaultValue: 'Loading…' })} />
+        ) : !days.length && failed ? (
+          <LoadFailed icon="events" size="section" onRetry={() => { if (posts.isError) void posts.refetch(); if (lives.isError) void lives.refetch(); }} />
         ) : !days.length ? (
           <PageEmpty
             icon="events"

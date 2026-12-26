@@ -166,8 +166,8 @@ export default function BookPage() {
           {[
             book.genres[0] ? genreLabel(tx, book.genres[0]) : null,
             book.mode === 'serial' ? tx('serialTag') : null,
-            tx('chaptersCount', { n: book.chapterCount }),
-            book.readers ? tx('readersCount', { n: formatCount(book.readers) }) : null,
+            tx('chaptersCount', { count: book.chapterCount, n: book.chapterCount }),
+            book.readers ? tx('readersCount', { count: book.readers, n: formatCount(book.readers) }) : null,
             book.mode === 'serial' && book.schedule ? tx('newEvery', { schedule: book.schedule }) : null,
           ].filter(Boolean).join(' · ')}
         </p>

@@ -264,7 +264,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                 return (
                   <div key={msg.id} className="group relative px-3">
                     {msg.reply_to && (
-                      <div className="flex items-center gap-1 text-[10px] text-zinc-500 ml-9 mb-0.5">
+                      <div className="flex items-center gap-1 text-[11px] text-zinc-500 ml-9 mb-0.5">
                         <CornerDownRight className="w-2.5 h-2.5" />
                         <span className="font-medium">{msg.reply_to.sender_name}</span>
                         <span className="truncate max-w-[200px]">{stripBold(msg.reply_to.content)}</span>
@@ -282,7 +282,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                             </button>
                             <NameBadge address={msg.wallet_address} badgeBalance={(msg as any).badge_balance} username={msg.username} />
                           </span>
-                          <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
+                          <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
                         {msg.message_type === 'gif' && msg.image_url ? (
                           <img src={outsideImage(msg.image_url)} alt="GIF" className="max-w-[280px] max-h-32 rounded mt-0.5" loading="lazy" />
@@ -386,8 +386,8 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
         <div className="flex items-center gap-1.5 mx-1 mb-1 px-2 py-1 bg-zinc-800/70 rounded-lg">
           <Reply className="w-3.5 h-3.5 text-white flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-medium text-white">{replyTo.display_name || replyTo.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}</span>
-            <p className="text-[10px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
+            <span className="text-[11px] font-medium text-white">{replyTo.display_name || replyTo.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}</span>
+            <p className="text-[11px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
           <button onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3.5 h-3.5" />
@@ -399,7 +399,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
       {isAuthenticated ? (
         <div className="px-2 py-2">
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 relative">
-            <CharCount length={newMessage.length} max={500} className="absolute top-2 right-3 text-[10px] text-zinc-400" />
+            <CharCount length={newMessage.length} max={500} className="absolute top-2 right-3 text-[11px] text-zinc-400" />
             {gifUrl && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
             <Textarea
               ref={textareaRef}

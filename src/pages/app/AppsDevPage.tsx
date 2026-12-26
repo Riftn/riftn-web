@@ -35,6 +35,7 @@ import { ownershipMessage, parseAppUrl } from '@/lib/miniapp/protocol';
 import { createDeveloperApp, deleteDeveloperApp, listDeveloperApps, rotateDeveloperSecret, type DeveloperSignInApp } from '@/lib/api/dehub/mastodon-apps';
 import { createCloudApp, createDeployKey, deleteCloudApp, getCloudApp, listCloudApps, setCloudSecrets, toCloudSlug, uploadCloudFiles, type CloudAppSummary } from '@/lib/cloud/api';
 import { checkManifest, fetchLatestRewards, createNotifyKey, fetchMyApps, fetchAppStats, fetchWebhookDeliveries, submitApp, testWebhook, type ManifestCheck } from '@/lib/miniapp/registry';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const QUICKSTART = `<script src="https://riftn.com/sdk/miniapp.js"></script>
 <script>
@@ -170,7 +171,7 @@ function StatsPanel({ slug }: { slug: string }) {
             </div>
           ))}
         </div>
-        <div className="mt-1 flex justify-between text-[10px] text-zinc-500">
+        <div className="mt-1 flex justify-between text-[11px] text-zinc-500">
           <span>{data.daily.length ? new Date(data.daily[0].day).toLocaleDateString() : ''}</span>
           <span>{t('miniApps.dev.stats.peak', { count: max })}</span>
           <span>{data.daily.length ? new Date(data.daily[data.daily.length - 1].day).toLocaleDateString() : ''}</span>
@@ -180,7 +181,7 @@ function StatsPanel({ slug }: { slug: string }) {
         {tiles.map(([label, value], i) => (
           <div key={i} className="rounded-lg bg-black/40 p-2">
             <p className="text-sm font-semibold text-white">{value}</p>
-            <p className="text-[10px] leading-tight text-zinc-400">{label}</p>
+            <p className="text-[11px] leading-tight text-zinc-400">{label}</p>
           </div>
         ))}
       </div>
@@ -192,7 +193,7 @@ function StatsPanel({ slug }: { slug: string }) {
 function WebhookPanel({ slug }: { slug: string }) {
   const { t } = useTranslation();
   const [testing, setTesting] = useState(false);
-  const { data, refetch } = useQuery({ queryKey: ['miniapp-deliveries', slug], queryFn: () => fetchWebhookDeliveries(slug) });
+  const { data, refetch, isError } = useQuery({ queryKey: ['miniapp-deliveries', slug], queryFn: () => fetchWebhookDeliveries(slug) });
   const test = async () => {
     setTesting(true);
     try {
@@ -231,7 +232,9 @@ function WebhookPanel({ slug }: { slug: string }) {
             </li>
           ))}
         </ul>
-      ) : (
+      ) : isError ? (
+        <LoadFailed onRetry={refetch} />
+      ) : data && (
         <p className="text-[11px] text-zinc-500">{t('miniApps.dev.webhook.none')}</p>
       )}
     </div>

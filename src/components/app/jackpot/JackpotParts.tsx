@@ -337,7 +337,7 @@ export function JackpotTree({ tree, me, winner, labels, emptyText }: {
         <div className="absolute inset-0 origin-top-left" style={{ fontSize: Math.min(16, 1.5 * diameter), transform: `translate(${view.x * 100}%, ${view.y * 100}%) scale(${zoom})` }}>
           <WinterScene />
           <span aria-hidden className="pointer-events-none absolute left-1/2 top-[8%] aspect-square w-1/4 -translate-x-1/2 -translate-y-1/2 motion-safe:animate-pulse" style={{ background: 'radial-gradient(#fff9be99, transparent 70%)' }} />
-          {!visible.length && <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-xl bg-black/70 p-3 text-center text-sm font-semibold">{emptyText}</p>}
+          {!visible.length && emptyText && <p className="absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-xl bg-black/70 p-3 text-center text-sm font-semibold">{emptyText}</p>}
           {ornaments}
         </div>
       </div>

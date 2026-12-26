@@ -120,7 +120,7 @@ export default function AdsPage() {
               : tab === 'feedback' ? <AdDashboard campaign={campaign} select={select} />
                 : tab === 'billing' ? <BillingTab />
                   : <AdsAdvanced controlSlot={slot} level={tab} data={data} onOpen={setOpenId} onNew={() => setWizardOpen(true)} />}
-            <p className="ads-between ads-muted">
+            <p data-scene-pane className="ads-between ads-muted">
               <Link className="underline underline-offset-4" to="/advertise">{t('ads.seePrices', 'See prices')}</Link>
               {!!revenue.data && <span>{t('ads.youEarned', { defaultValue: 'You earned {{amount}} from ads', amount: formatUsd(revenue.data) })}</span>}
             </p>

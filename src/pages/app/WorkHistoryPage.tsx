@@ -4,7 +4,6 @@ import { tokenLabel } from '@/lib/token-label';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 import Plus from "@/components/ui/cut-icons/add";
 
@@ -16,6 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Tab = 'posted' | 'worked';
 
@@ -139,11 +139,7 @@ export default function WorkHistoryPage() {
           ) : isError ? (
             /* Without this branch a failed query falls through to the empty
                state and tells a poster with 40 bounties they have none. */
-            <PageEmpty
-              icon={<AlertTriangle className="w-8 h-8 text-white/40" />}
-              title={t('work.loadFailed')}
-              action={<KitButton variant="quiet" onClick={() => refetch()}>{t('work.tryAgain')}</KitButton>}
-            />
+            <LoadFailed icon="bounties" size="section" onRetry={refetch} />
           ) : isEmpty ? (
             <EmptyState tab={tab} hasFilters={hasFilters} onClear={() => { setStatus('all'); setSearch.complete(search, ''); }} />
           ) : tab === 'posted' ? (

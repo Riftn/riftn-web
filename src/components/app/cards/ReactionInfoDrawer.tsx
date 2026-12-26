@@ -46,6 +46,7 @@ import { AppState } from '@/components/app/AppState';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const PAGE_SIZE = 50;
 
 interface ReactionInfoDrawerProps {
@@ -61,6 +62,8 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
   const {
     data,
     isLoading,
+    isLoadingError,
+    refetch,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -135,6 +138,8 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
         <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-6">
           {isLoading ? (
             <PageRowsLoading rows={5} round className="py-3" />
+          ) : isLoadingError ? (
+            <LoadFailed onRetry={refetch} size="drawer" />
           ) : !canView ? (
             <AppState icon="lock" title={t("reactionInfo.privateTitle")} description={t("reactionInfo.privateDescription")} kind="restricted" size="drawer" />
           ) : groups.length === 0 && anonymousCount === 0 ? (

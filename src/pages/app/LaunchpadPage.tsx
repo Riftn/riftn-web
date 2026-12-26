@@ -15,7 +15,8 @@ import { LiveActivityTicker } from '@/components/app/launchpad/LiveActivityTicke
 import { TrendingBar } from '@/components/app/launchpad/TrendingBar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRememberedCount } from '@/lib/remembered-shape';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageEmpty, PageIsland, PageTabs, PageSection } from '@/components/app/page-kit/PageKit';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const FILTERS: { id: LaunchpadFilter; labelKey: string }[] = [
   { id: 'new', labelKey: 'launchpad.filterNew' },
@@ -115,7 +116,7 @@ export default function LaunchpadPage() {
                 ))}
               </div>
             : isError
-              ? <PageEmpty icon="market" title={t('launchpad.loadFailed')} action={<KitButton variant="quiet" onClick={() => refetch()}>{t('launchpad.retry')}</KitButton>} />
+              ? <PageSection><LoadFailed onRetry={refetch} size="section" icon="market" /></PageSection>
               : filtered.length === 0
                 ? <PageEmpty icon="market" title={t('launchpad.noCoins')} />
                 : <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

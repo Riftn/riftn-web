@@ -16,7 +16,7 @@ describe('DAO proposal and direct-transfer flow', () => {
     expect(page).toContain('data?.totalBalance');
     expect(page).toContain('onClick={() => refetch()}');
     expect(page).not.toContain('data.balances.map');
-    expect(treasuryHook).toContain('refetchInterval: 30_000');
+    expect(treasuryHook).toContain('refetchInterval: pollLoaded(30_000)');
     expect(treasuryHook).toContain('refetchOnWindowFocus: true');
   });
 

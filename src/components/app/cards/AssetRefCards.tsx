@@ -269,7 +269,7 @@ function AssetCard({ asset }: { asset: ResolvedAsset }) {
           <div className="flex-1 min-w-0">
             <Sparkline points={series ?? []} positive={positive} />
           </div>
-          <span className="text-white/30 text-[10px] pb-1 shrink-0">{_copy("copy.0b509e6d4c97", { defaultValue: "24h" })}</span>
+          <span className="text-white/55 text-[11px] pb-1 shrink-0">{_copy("copy.0b509e6d4c97", { defaultValue: "24h" })}</span>
         </div>
       )}
 
@@ -279,7 +279,7 @@ function AssetCard({ asset }: { asset: ResolvedAsset }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="mt-1 inline-block font-mono text-[10px] text-white/30 hover:text-white/60 transition-colors"
+          className="mt-1 inline-block font-mono text-[11px] text-white/55 hover:text-white/60 transition-colors"
         >
           {shortAddress(asset.address as string)}
         </a>

@@ -5,6 +5,8 @@ import titles from '@/i18n/offline-connection-titles.json';
 import { resolveLanguage } from '@/lib/user-language-store';
 
 const OFFLINE_DEBOUNCE_MS = 4000;
+/** Long enough to read. It lies over the page's header, so it does not stay there. */
+const SHOWN_MS = 5000;
 const titlesByLanguage: Record<string, string> = titles;
 const hasTitle = (code: string) => Object.prototype.hasOwnProperty.call(titlesByLanguage, code);
 
@@ -17,10 +19,10 @@ function WifiOffGlyph() {
 }
 
 /**
- * A slim pill at the top of the screen while the device is really offline
+ * A slim pill at the top of the screen when the device has really gone offline
  * (4 s of no network, so a Wi-Fi handoff never shows it). Nothing is blocked:
  * loaded videos keep playing and pick up again by themselves when the
- * connection comes back. Bundled copy, because the first offline visit may
+ * connection comes back, and a page that cannot load says so itself. Bundled copy, because the first offline visit may
  * have no cached locale pack.
  */
 export function OfflineConnectionToast() {
@@ -31,7 +33,10 @@ export function OfflineConnectionToast() {
   useEffect(() => {
     if (isStreamOverlay) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const check = () => setOffline(!navigator.onLine);
+    const check = () => {
+      setOffline(!navigator.onLine);
+      if (!navigator.onLine) timer = setTimeout(() => setOffline(false), SHOWN_MS);
+    };
     const onOffline = () => {
       clearTimeout(timer);
       timer = setTimeout(check, OFFLINE_DEBOUNCE_MS);

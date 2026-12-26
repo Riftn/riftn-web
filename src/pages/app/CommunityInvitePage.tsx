@@ -21,6 +21,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useInvitePreview, useJoinViaInvite } from '@/hooks/use-community-admin';
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { DescriptionWithLinks } from '@/components/app/communities/DescriptionWithLinks';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export default function CommunityInvitePage() {
   const { t: _copy } = _useCopy();
@@ -64,11 +65,7 @@ export default function CommunityInvitePage() {
     return frame(
       <>
         <SEOHead title={_copy("copy.62918f8e0390", { defaultValue: "{{value1}} - Riftn Community", value1: t('common.somethingWentWrong') })} description={t('common.somethingWentWrong')} noindex />
-        <PageEmpty
-          icon="communities"
-          title={t('common.somethingWentWrong')}
-          action={<KitButton onClick={() => void refetch()} disabled={isFetching}>{t('common.retry')}</KitButton>}
-        />
+        <LoadFailed icon="communities" size="section" onRetry={refetch} busy={isFetching} />
       </>,
     );
   }

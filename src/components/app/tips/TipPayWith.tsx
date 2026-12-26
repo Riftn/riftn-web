@@ -279,7 +279,7 @@ export default function TipPayWith({ amountDhb, value, onChange, requireSource =
               <TokenBadge symbol={r.symbol} logo={r.logo} chainId={r.chainId} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm text-white">{r.symbol}</span>
-                <span className="text-[10px] text-white/40">{TIP_CHAIN_NAMES[r.chainId]}</span>
+                <span className="text-[11px] text-white/55">{TIP_CHAIN_NAMES[r.chainId]}</span>
               </span>
               <span className="text-xs tabular-nums text-white/50">${r.usd.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
             </button>

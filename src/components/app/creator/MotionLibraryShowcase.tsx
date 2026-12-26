@@ -37,9 +37,9 @@ function ClipPlayer({ clip }: { clip: MotionClip }) {
         className="min-h-11 min-w-0 flex-1 accent-white" onChange={event => { const value = Number(event.target.value); if (wipe.current) wipe.current.style.clipPath = `inset(0 ${100 - value}% 0 0)`; if (line.current) line.current.style.left = `${value}%`; }} /><span>{t('motionLibrary.remake')}</span>
     </label>}
     <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t('motionLibrary.versions')}>
-      <button type="button" aria-pressed={!compare && variant < 0} onClick={() => { setCompare(false); setVariant(-1); }} className="min-h-11 rounded-[10px] border border-white/20 px-4 text-sm">{t('motionLibrary.original')}</button>
-      {clip.variants.map((_, index) => <button key={index} type="button" aria-pressed={!compare && variant === index} onClick={() => { setCompare(false); setVariant(index); }} className="min-h-11 rounded-[10px] border border-white/20 px-4 text-sm">{t('motionLibrary.version', { count: index + 1 })}</button>)}
-      {!!clip.variants.length && <button type="button" aria-pressed={compare} onClick={() => setCompare(value => !value)} className="min-h-11 rounded-[10px] border border-white/20 px-4 text-sm">{t('motionLibrary.compare')}</button>}
+      <button type="button" aria-pressed={!compare && variant < 0} onClick={() => { setCompare(false); setVariant(-1); }} className="min-h-11 rounded-[10px] border border-white/20 px-4 text-sm aria-pressed:border-white/60 aria-pressed:bg-white/15">{t('motionLibrary.original')}</button>
+      {clip.variants.map((_, index) => <button key={index} type="button" aria-pressed={!compare && variant === index} onClick={() => { setCompare(false); setVariant(index); }} className="min-h-11 rounded-[10px] border border-white/20 px-4 text-sm aria-pressed:border-white/60 aria-pressed:bg-white/15">{t('motionLibrary.version', { count: index + 1 })}</button>)}
+      {!!clip.variants.length && <button type="button" aria-pressed={compare} onClick={() => setCompare(value => !value)} className="min-h-11 rounded-[10px] border border-white/20 px-4 text-sm aria-pressed:border-white/60 aria-pressed:bg-white/15">{t('motionLibrary.compare')}</button>}
     </div>
   </div>;
 }

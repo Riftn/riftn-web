@@ -29,6 +29,7 @@ export function AppLinkEmbed({ slug, path, fallback = null }: AppLinkEmbedProps)
     queryKey: ['miniapp-by-slug', slug],
     queryFn: () => fetchAppBySlug(slug),
     staleTime: 5 * 60_000,
+    retry: 1,
   });
 
   if (isLoading) return <div className="mt-2 h-[72px] animate-pulse rounded-xl theme-skeleton" />;

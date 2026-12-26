@@ -54,6 +54,7 @@ import { DayRow, EarningsCalendar, StoodOut, TopPosts, UsualKey, chartPins, useS
 import { SupportersTab, TippersOverview } from '@/components/app/earnings/Supporters';
 import { InsightsTab } from '@/components/app/earnings/InsightsTab';
 import { monthRange } from '@/lib/earnings-insights';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Preset = 'today' | 'yesterday' | '7' | '30' | '90' | 'month' | 'year' | 'all' | 'custom';
 const PRESETS: Preset[] = ['today', 'yesterday', '7', '30', '90', 'month', 'year', 'all', 'custom'];
@@ -922,11 +923,7 @@ export default function EarningsPage() {
                   <PageSection><PageRowsLoading /></PageSection>
                 ) : isError || !data ? (
                   <PageSection>
-                    <PageEmpty
-                      icon="stats"
-                      title={t('earnings.loadFailed', "Couldn't load your earnings")}
-                      action={<KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', 'Retry')}</KitButton>}
-                    />
+                    <LoadFailed onRetry={refetch} size="section" icon="stats" />
                   </PageSection>
                 ) : tab === 'overview' ? (
                   <Overview data={data} previous={previous.data ?? null} compare={compare} onCompare={setCompare} onSource={openSource} tz={tz} />
@@ -940,10 +937,10 @@ export default function EarningsPage() {
                 {data?.truncated ? (
                   <p className="text-center text-[12px] text-zinc-400">{t('earnings.truncated', 'Showing the latest 20K payments. Pick a shorter range for the rest.')}</p>
                 ) : null}
-                <p className="px-1 text-[12px] leading-snug text-zinc-400">
+                {data ? <p data-scene-pane className="px-1 text-[12px] leading-snug text-zinc-400">
                   {t('earnings.howCounted', 'Counted from your payment history: transfers, refunds, deposits and staking are not earnings. Amounts are in Tokens; the CSV has every payment to 6 decimals.')}{' '}
                   <Link to="/app/week" className="font-semibold text-white">{t('earnings.viewsLink', 'Views and likes: Your week')}</Link>
-                </p>
+                </p> : null}
                 {/* The spreadsheet export sits under the note that describes it,
                     not above the content where it pushed everything down. */}
                 {data ? (

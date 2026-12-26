@@ -166,16 +166,16 @@ export function MediaPanel() {
             />
           </div>
           {quota.overQuota ? (
-            <p className="mt-1 text-[10px] text-white/60">{t('editor.storageFullStake')}</p>
+            <p className="mt-1 text-[11px] text-white/60">{t('editor.storageFullStake')}</p>
           ) : (
-            <p className="mt-1 text-[10px] text-white/40">{_copy("copy.06961a97b57d", { defaultValue: "Assets unused for 12 months auto-delete unless posted." })}</p>
+            <p className="mt-1 text-[11px] text-white/55">{_copy("copy.06961a97b57d", { defaultValue: "Assets unused for 12 months auto-delete unless posted." })}</p>
           )}
         </div>
       ) : (
         <button
           type="button"
           onClick={() => askSignIn()}
-          className="mx-3 mb-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-[10px] text-white/60 transition-colors [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white"
+          className="mx-3 mb-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-[11px] text-white/60 transition-colors [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white"
         >
           <Lock className="h-3 w-3 shrink-0" />{_copy("copy.54489aa54a83", { defaultValue: "Sign in to store media in the cloud across devices." })}</button>
       )}
@@ -238,7 +238,7 @@ export function MediaPanel() {
                           rel="noreferrer"
                           onClick={(event) => event.stopPropagation()}
                           title={m.provenance.attributionText}
-                          className="mt-0.5 inline-flex max-w-full items-center gap-0.5 text-[9px] text-white/35 hover:text-white hover:underline"
+                          className="mt-0.5 inline-flex max-w-full items-center gap-0.5 text-[11px] text-white/55 hover:text-white hover:underline"
                         >
                           <span className="truncate">{m.provenance.source} / {m.provenance.license}</span>
                           <ExternalLink className="h-2.5 w-2.5 shrink-0" />
@@ -277,13 +277,13 @@ export function MediaPanel() {
         )}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-white/10 px-3 py-2 text-[10px] text-white/40">
+      <div className="flex items-center gap-2 border-t border-white/10 px-3 py-2 text-[11px] text-white/55">
         <span data-keys-hint className="min-w-0 flex-1">{_copy("copy.55e6c004f694", { defaultValue: "Drag, double-click, or hit " })}<kbd className="rounded bg-white/10 px-1">+</kbd>{_copy("copy.fca2e3c97275", { defaultValue: " to add." })}</span>
         {requiredCredits.length ? (
           <button
             type="button"
             onClick={() => void copyCredits()}
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-[9px] font-medium text-white/65 transition hover:bg-white/12 hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-white/65 transition hover:bg-white/12 hover:text-white"
           >
             <Copy className="h-3 w-3" />{_copy("copy.78f6e2ebacae", { defaultValue: " Copy credits" })}</button>
         ) : null}

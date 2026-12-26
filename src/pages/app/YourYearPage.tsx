@@ -35,6 +35,7 @@ import { isWrapUpCode, WRAP_YEAR, wrapUpPath } from '@/lib/year-wrap';
 import { canFilm } from '@/components/app/stories/year/year-film-picks';
 import { appTakesFilms, filmToApp, pictureToApp, tellApp, yearInApp } from '@/components/app/stories/year/year-app';
 import { useStoriesStore } from '@/store/storiesStore';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PostModal = lazy(() => import('@/features/post').then(m => ({ default: m.PostModal })));
 
@@ -215,8 +216,7 @@ export default function YourYearPage() {
 
   const title = t('year.pageTitle', { year: YEAR, defaultValue: 'Your {{year}}' });
   const retry = (
-    <PageEmpty icon="trophy" title={t('year.loadFailed', { defaultValue: "Couldn't load your year" })}
-      action={<KitButton variant="quiet" onClick={() => void year.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>} />
+    <PageSection><LoadFailed onRetry={year.refetch} size="section" icon="trophy" /></PageSection>
   );
   const body = () => {
     if (sending || opening) return null;

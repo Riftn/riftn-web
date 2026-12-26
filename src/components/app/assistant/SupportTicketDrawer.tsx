@@ -34,6 +34,7 @@ import {
   type SupportSeverity,
   type SupportTicket,
 } from '@/lib/api/dehub/support';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export const SUPPORT_TICKETS_QUERY_KEY = ['support', 'tickets'] as const;
 
@@ -329,7 +330,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
                 )}
 
                 {isError && !isLoading && (
-                  <p className="text-sm text-white/50 text-center py-6">{t('support.loadFailed')}</p>
+                  <LoadFailed onRetry={refetch} />
                 )}
 
                 {!isLoading && !isError && openTickets.length === 0 && closedTickets.length === 0 && (

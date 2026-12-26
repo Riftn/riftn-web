@@ -961,7 +961,7 @@ export function DmMediaStudio({
                       >
                         <span className={cn('block h-14 w-12 overflow-hidden rounded-lg border-2 bg-zinc-900 bg-cover bg-center', on ? 'border-white' : 'border-transparent')}
                           style={frames[Math.floor(FRAME_COUNT / 2)] ? { backgroundImage: `url(${frames[Math.floor(FRAME_COUNT / 2)]})`, filter: l.id === 'normal' ? undefined : `url(#${filterId}-${l.id})` } : undefined} />
-                        <span className={cn('text-[10px]', on ? 'font-semibold text-white' : 'text-zinc-400')}>{_copy(`copy.studio.look.${l.id}`, { defaultValue: l.name })}</span>
+                        <span className={cn('text-[11px]', on ? 'font-semibold text-white' : 'text-zinc-400')}>{_copy(`copy.studio.look.${l.id}`, { defaultValue: l.name })}</span>
                       </button>
                     );
                   })}
@@ -1169,7 +1169,7 @@ function HideOption({ active, onClick, icon, title, body, disabled }: { active?:
       )}
     >
       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-white">{icon}{title}</span>
-      {body && <span className="text-[10px] leading-tight text-zinc-400">{body}</span>}
+      {body && <span className="text-[11px] leading-tight text-zinc-400">{body}</span>}
     </button>
   );
 }

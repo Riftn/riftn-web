@@ -115,7 +115,7 @@ export function PresentationView({ sources, onClose }: { sources: RenderSources;
     };
     frame = requestAnimationFrame(draw); return () => cancelAnimationFrame(frame);
   }, [clips, tracks, settings, page.start, page.end, sources]);
-  const button = "min-h-10 rounded-lg border border-white/20 px-3 text-xs text-white/80 hover:bg-white/10 disabled:opacity-30";
+  const button = "min-h-10 rounded-lg border border-white/20 px-3 text-xs text-white/80 hover:bg-white/10 disabled:opacity-30 aria-pressed:border-white/60 aria-pressed:bg-white/15 aria-pressed:text-white";
   return createPortal(<div ref={root} role="dialog" aria-modal="true" aria-label={t("editor.present.title", { defaultValue: "Present pages" })} tabIndex={-1} className="fixed inset-0 z-[200] flex flex-col bg-black text-white outline-none">
     <div className="flex shrink-0 flex-wrap items-center gap-2 px-3 py-2"><span aria-live="polite" className="min-w-0 flex-1 truncate text-sm">{details?.title || t("editor.pages.page", { number: page.index + 1 })}</span><button type="button" className={button} aria-pressed={!controlsVisible} onClick={toggleControls}>{t(controlsVisible ? "editor.present.hideControls" : "editor.present.showControls", { defaultValue: controlsVisible ? "Hide controls" : "Show controls" })}</button><button type="button" className={button} onClick={fullScreen}>{t("editor.present.fullscreen", { defaultValue: "Fullscreen" })}</button><button type="button" className={button} onClick={onClose}>{t("editor.present.close", { defaultValue: "Close presentation" })}</button></div>
     <div hidden={!controlsVisible || notes}><PresentationStopwatch foreground={foreground} /></div>

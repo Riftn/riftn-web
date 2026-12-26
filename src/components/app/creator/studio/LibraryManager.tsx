@@ -5,6 +5,8 @@ import { loadCloudGenerationPage, updateLibrarySelection, type LibraryOperation 
 import { useGenerationStore, type GenerationJob } from '@/store/generationStore';
 import { libraryRequest } from '@/lib/creator/libraryRequest';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { Star } from 'lucide-react';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Server acknowledgements drive preferences; failed rows stay selected for retry. */
 export function LibraryManager({ wallet }: { wallet: string | null }) {
@@ -57,7 +59,7 @@ export function LibraryManager({ wallet }: { wallet: string | null }) {
     finally { if (request === version.current) { inFlight.current = false; setBusy(false); } }
   };
   if (!wallet) return null;
-  const button = 'min-h-11 rounded-lg border border-white/15 px-3 py-2 text-sm disabled:opacity-40';
+  const button = 'min-h-11 rounded-lg border border-white/15 px-3 py-2 text-sm disabled:opacity-40 aria-pressed:border-white/60 aria-pressed:bg-white/15 aria-pressed:text-white';
   return <>
     <button type="button" className="min-h-8 rounded-lg px-2 text-[13px] font-medium text-white/70 transition hover:bg-white/10 hover:text-white" onClick={() => setOpen(true)}>{t('multiPost.manage')}</button>
     <Dialog open={open} onOpenChange={setOpen}>
@@ -75,10 +77,13 @@ export function LibraryManager({ wallet }: { wallet: string | null }) {
             {t(operation === 'favorite' ? 'creator.libraryFavoriteAdd' : operation === 'unfavorite' ? 'creator.libraryFavoriteRemove' : operation === 'hide' ? 'editor.layers.hide' : 'copy.a76e13b98392')}
           </button>)}
         </div>
-        {error && <p role="alert">{t('common.somethingWentWrong')} <button type="button" disabled={busy} className="underline" onClick={() => void read()}>{t('common.retry')}</button></p>}
+        {error && (rows.length
+          ? <p role="alert">{t('common.somethingWentWrong')} <button type="button" disabled={busy} className="underline" onClick={() => void read()}>{t('common.retry')}</button></p>
+          : <LoadFailed onRetry={() => read()} busy={busy} />)}
         <ul className="divide-y divide-white/10">{rows.map(row => <li key={row.id}><label className="flex min-h-11 items-center gap-3 py-1">
           <input type="checkbox" disabled={busy || (!selected.includes(row.id) && selected.length >= 100)} checked={selected.includes(row.id)} onChange={event => setSelected(previous => event.target.checked ? [...previous, row.id] : previous.filter(id => id !== row.id))} />
-          <span className="min-w-0 truncate">{row.favorite ? '★ ' : ''}{row.prompt || row.modelName}</span>
+          {row.favorite && <Star className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden />}
+          <span className="min-w-0 truncate">{row.prompt || row.modelName}</span>
         </label></li>)}</ul>
         {busy && <PageRowsLoading rows={rows.length ? 1 : 5} bare oneLine noTail label={t('common.loading')} className="py-2" />}
         {nextOffset !== null && <button type="button" className={button} disabled={busy} onClick={() => void read(nextOffset)}>{t('common.loadMore')}</button>}

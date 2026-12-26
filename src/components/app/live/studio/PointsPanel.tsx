@@ -11,9 +11,10 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { getPointsBoard } from '@/lib/api/dehub/live-subathon';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 export function PointsPanel({ address }: { address: string | null | undefined }) {
   const { t } = useTranslation();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['points-board', address, 10],
     queryFn: () => getPointsBoard(address || '', 10),
     enabled: !!address,
@@ -25,6 +26,8 @@ export function PointsPanel({ address }: { address: string | null | undefined })
       <p className="mb-3 text-xs text-zinc-500">{t('liveStudio.points.intro')}</p>
       {isLoading ? (
         <PageRowsLoading rows={3} round oneLine picture="h-7 w-7" label={t('common.loading')} />
+      ) : isError && !data ? (
+        <LoadFailed onRetry={refetch} />
       ) : !data?.length ? (
         <p className="text-sm text-zinc-500">{t('liveStudio.points.empty')}</p>
       ) : (

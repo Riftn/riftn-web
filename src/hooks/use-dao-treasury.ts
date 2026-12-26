@@ -4,6 +4,7 @@ import { payDhb, readDhbBalance } from '@/lib/dhb-payment';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiCall } from '@/lib/api/dehub/core';
 import { invalidateSelfBadgeBalance } from '@/hooks/use-self-badge-balance';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export const DAO_TREASURY_QUERY_KEY = ['dao-treasury'] as const;
 
@@ -15,7 +16,7 @@ export function useDaoTreasury() {
     // live page has to revisit the chain. Manual Refresh remains beside the
     // total for people who do not want to wait for the next poll.
     staleTime: 10_000,
-    refetchInterval: 30_000,
+    refetchInterval: pollLoaded(30_000),
     refetchOnWindowFocus: true,
     retry: 1,
   });

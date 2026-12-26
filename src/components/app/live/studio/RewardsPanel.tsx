@@ -33,6 +33,7 @@ import { PointsIcon } from '../points/PointsIcon';
 import { PointsGivingSection } from './PointsGivingSection';
 
 import { formatCount } from '@/lib/format-count';
+import { pollLoaded } from '@/lib/poll-loaded';
 const draftId = () => Math.random().toString(36).slice(2, 10);
 
 export function RewardsPanel() {
@@ -59,7 +60,7 @@ export function RewardsPanel() {
     onError: (err) => toast.error((err as Error)?.message || t('livePoints.studio.saveFailed')),
   });
 
-  const queue = useQuery({ queryKey: ['my-live-redemptions'], queryFn: getMyRedemptions, refetchInterval: 10_000 });
+  const queue = useQuery({ queryKey: ['my-live-redemptions'], queryFn: getMyRedemptions, refetchInterval: pollLoaded(10_000) });
   const settle = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'done' | 'refund' }) => settleRedemption(id, action),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['my-live-redemptions'] }),

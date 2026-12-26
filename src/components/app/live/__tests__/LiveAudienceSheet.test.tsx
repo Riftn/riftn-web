@@ -39,7 +39,7 @@ describe('live audience profile navigation', () => {
     const onOpenChange = vi.fn();
     render(
       <MemoryRouter>
-        <LiveAudienceSheet open onOpenChange={onOpenChange} audience={audience} loading={false} />
+        <LiveAudienceSheet open onOpenChange={onOpenChange} audience={audience} />
       </MemoryRouter>,
     );
     const close = screen.getByRole('button', { name: 'Close' });
@@ -53,7 +53,7 @@ describe('live audience profile navigation', () => {
     render(
       <MemoryRouter>
         <LiveAudienceProfileContext.Provider value={(path) => actions.push(path)}>
-          <LiveAudienceSheet open onOpenChange={(open) => actions.push(String(open))} audience={audience} loading={false} />
+          <LiveAudienceSheet open onOpenChange={(open) => actions.push(String(open))} audience={audience} />
         </LiveAudienceProfileContext.Provider>
       </MemoryRouter>,
     );
@@ -67,7 +67,7 @@ describe('live audience profile navigation', () => {
     render(
       <MemoryRouter>
         <Location />
-        <LiveAudienceSheet open onOpenChange={vi.fn()} audience={audience} loading={false} />
+        <LiveAudienceSheet open onOpenChange={vi.fn()} audience={audience} />
       </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole('button', { name: /Wallet only/i }));

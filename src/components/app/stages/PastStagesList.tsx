@@ -57,6 +57,7 @@ import { toast } from 'sonner';
 import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
 import { profilePath } from '@/lib/profile-path';
 import { stageRoomStyle } from '@/lib/stage-room-colour';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 function timeAgo(ended?: string | null): string {
   if (!ended) return '';
@@ -110,7 +111,7 @@ export function PastStagesList({
   // Caller-supplied lists switch the fetch off entirely rather than fetching
   // and discarding: `enabled` keeps the global query from running at all on
   // the Hosting tab.
-  const { data: fetched = [], isLoading: isFetching } = useQuery({
+  const { data: fetched = [], isLoading: isFetching, isError, refetch } = useQuery({
     enabled: !spaces,
     queryKey: ['past-stages'],
     queryFn: () => fetchStageRecordings(),
@@ -208,6 +209,10 @@ export function PastStagesList({
         ))}
       </div>
     );
+  }
+
+  if (isError && !fetched.length) {
+    return <div data-page-bento className="bg-zinc-900 rounded-2xl"><LoadFailed onRetry={refetch} size="section" /></div>;
   }
 
   if (pastStages.length === 0) {

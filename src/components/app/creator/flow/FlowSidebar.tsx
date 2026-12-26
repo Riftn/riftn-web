@@ -118,7 +118,7 @@ export default function FlowSidebar({ syncStatus, lastSyncedAt, signedIn, onSign
                 <button type="button" onClick={() => switchFlow(f.id)} className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2 text-left">
                   {f.isPublic && <Globe size={11} className="shrink-0 text-white/60" />}
                   <span className={cn('truncate text-[13px]', active ? 'text-white' : 'text-white/70')}>{f.name}</span>
-                  <span className="ml-auto shrink-0 text-[10px] tabular-nums text-white/30">{f.nodes.length}</span>
+                  <span className="ml-auto shrink-0 text-[11px] tabular-nums text-white/55">{f.nodes.length}</span>
                 </button>
               )}
               <DropdownMenu>

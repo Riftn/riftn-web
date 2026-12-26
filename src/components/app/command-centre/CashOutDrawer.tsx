@@ -13,6 +13,8 @@ import {
   cashoutHistory, cashoutTone, startCashout, validCashoutAmount,
   type CashoutConfig, type CashoutNetwork, type CashoutOrder,
 } from '@/lib/cashout';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 interface CashOutDrawerProps {
   open: boolean;
@@ -36,6 +38,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
   const [handoff, setHandoff] = useState<string | null>(null);
   const [orders, setOrders] = useState<CashoutOrder[] | null>(null);
   const [loadingOrders, setLoadingOrders] = useState(false);
+  const [ordersFailed, setOrdersFailed] = useState(false);
 
   const statusLabel = (status: string) => ({
     started: _copy("copy.ecbc89cd37a0", { defaultValue: "Started" }),
@@ -53,8 +56,9 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
     setLoadingOrders(true);
     try {
       setOrders(await cashoutHistory());
+      setOrdersFailed(false);
     } catch {
-      setOrders([]);
+      setOrdersFailed(true);
     } finally {
       setLoadingOrders(false);
     }
@@ -158,8 +162,10 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingOrders ? 'animate-spin' : ''}`} />
               </button>
             </div>
-            {orders === null ? (
-              <Loader2 className="w-4 h-4 animate-spin text-white/40" />
+            {orders === null && ordersFailed ? (
+              <LoadFailed onRetry={loadOrders} busy={loadingOrders} />
+            ) : orders === null ? (
+              <PageRowsLoading rows={2} bare />
             ) : orders.length === 0 ? (
               <p className="text-xs text-white/40">{_copy("copy.222abf21e2c9", { defaultValue: "No cash-outs yet." })}</p>
             ) : orders.map((order) => (

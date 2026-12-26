@@ -23,6 +23,7 @@ import { CHAIN_ORDER } from '@/lib/market/chain-dot';
 import { chainPicked, newestFirst, onChains } from '@/lib/market/on-chains';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { AuthContext } from '@/contexts/AuthContext';
 import { NftArt, NftCard, formatPrice } from '@/components/app/nft-market/NftCard';
 import { NftSheet, errorText, type NftSheetTarget } from '@/components/app/nft-market/NftSheet';
@@ -36,6 +37,7 @@ import { EarnTab } from '@/components/app/earn/EarnNft';
 import { orderByPrice, useMarketBook } from '@/lib/market/useMarketBook';
 import { CHAIN_LABEL, EXPLORER, MARKET_CHAINS, OPENSEA_CHAINS, fillListings, walletAddress, fetchBestOffers, fetchCollections, fetchOpenSea, fetchOrders, fetchShowcase, fetchWalletNfts, listingPostTokenId, type MarketCollection, type MarketOrder, type OpenSeaListing, type ShowcaseNft } from '@/lib/market/market';
 import { currentPrice } from '@/lib/market/seaport';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 type Tab = 'rankings' | 'browse' | 'create' | 'earn' | 'sell' | 'mine' | 'activity';
 type ActivityKind = 'all' | 'sale' | 'listing' | 'offer';
@@ -178,7 +180,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
     getNextPageParam: (last, pages) => (last.hasMore ? pages.length * 24 : undefined),
     enabled: tab === 'browse',
     staleTime: 20_000,
-    refetchInterval: 45_000,
+    refetchInterval: pollLoaded(45_000),
   });
 
   const collections = useQuery({
@@ -644,6 +646,12 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                     </section>
                   ) : null}
 
+                  {browse.isError && !listings.length && !showcaseItems.length && !openSea.data?.length ? (
+                    <PageSection flush>
+                      <LoadFailed onRetry={() => Promise.all([browse.refetch(), showcase.refetch()])} size="section" icon="nfts" />
+                    </PageSection>
+                  ) : null}
+
                   {showExtras && !browse.isError && !listings.length && !showcaseItems.length && !openSea.data?.length ? (
                     <PageEmpty
                       icon="nfts"
@@ -666,7 +674,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                 {wallet.isLoading ? (
                   <PageTilesLoading onPage tiles={6} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4" tile="aspect-[4/5] rounded-xl" />
                 ) : wallet.isError ? (
-                  <PageEmpty icon="nfts" title={t('nftMarket.walletError', { defaultValue: 'Could not read your wallet' })} body={t('nftMarket.tryAgain', { defaultValue: 'Try again in a moment.' })} />
+                  <PageSection flush><LoadFailed onRetry={wallet.refetch} size="section" icon="nfts" /></PageSection>
                 ) : wallet.data?.items.length ? (
                   <>
                   <div className="flex flex-wrap items-center gap-2 pb-2.5">
@@ -720,6 +728,8 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
           {tab === 'mine' ? (
             !me ? signedOut : mine.isLoading ? (
               <PageSection flush><PageRowsLoading rows={4} bare className="gap-6 px-4 py-4" /></PageSection>
+            ) : mine.isLoadingError ? (
+              <PageSection flush><LoadFailed onRetry={mine.refetch} size="section" icon="stores" /></PageSection>
             ) : mine.data?.length ? (
               <PageSection flush>
                 {mine.data.map((o) => (
@@ -747,6 +757,8 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
           {tab === 'activity' ? (
             activity.isLoading ? (
               <PageSection flush><PageRowsLoading picture="h-11 w-11" className="gap-5 px-3 py-3" /></PageSection>
+            ) : activity.isLoadingError ? (
+              <PageSection flush><LoadFailed onRetry={activity.refetch} size="section" icon="stats" /></PageSection>
             ) : activityRows.length ? (
               <PageSection flush>
                 {activityRows.map(({ type, at, o }) => (

@@ -49,6 +49,7 @@ import { incomingBook, offerIdFrom, offerNotice, verifiedRows } from '@/lib/frac
 import { hiddenOfferIds, hideOfferForMe } from '@/lib/fraction-offer-hide';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface FractionMarketPanelProps {
   tokenId: string;
@@ -75,7 +76,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
   const listings = (fromOffer ? verifiedRows(asks) : asks.data) ?? [];
   const verified = verifiedRows(bids);
   const offers = (fromOffer ? verified : bids.data) ?? [];
-  const { data: trades = [], isLoading: loadingTrades } = useFractionTrades(tokenId);
+  const { data: trades = [], isLoading: loadingTrades, isError: tradesFailed, refetch: refetchTrades } = useFractionTrades(tokenId);
   // Who bought into this post: every paid or settled trade, newest first.
   const buys = trades;
   const { data: balance } = useFractionBalance(tokenId, chainId);
@@ -396,7 +397,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                           ) : canDecline ? (
                             <div className="flex items-center gap-2 mt-1 justify-end">
                               {holdsFractions ? (
-                                <span className="text-[10px] text-white/30">
+                                <span className="text-[11px] text-white/55">
                                   {t('fractions.needsYouHold', { needed: offer.quantity, held })}
                                 </span>
                               ) : null}
@@ -415,7 +416,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                             // Holding none of this post: an open offer is for
                             // the people who do. Say so, and let you hide it.
                             <div className="flex items-center gap-2 mt-1 justify-end">
-                              <span className="text-[10px] text-white/30 max-w-[11rem] text-right">
+                              <span className="text-[11px] text-white/55 max-w-[11rem] text-right">
                                 {t('fractions.openToHolders', { defaultValue: 'Open to anyone who holds fractions of this post' })}
                               </span>
                               <Button
@@ -464,6 +465,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
           <TabsContent value="buyers" className="p-4 mt-0">
             {loadingTrades ? (
               <PageRowsLoading rows={3} bare />
+            ) : tradesFailed && !buys.length ? (
+              <LoadFailed onRetry={refetchTrades} />
             ) : buys.length === 0 ? (
               <div className="text-center py-8">
                 <ThemedIcon icon="accounts" alt="" className="h-10 w-10 object-contain mx-auto mb-2" />
@@ -501,7 +504,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
           {t('fractions.fractionCount', { count: trade.quantity })}
           {soldByMe && <span className="text-white/40 text-[11px] font-normal ml-1">{t('fractions.fromYou', 'from you')}</span>}
         </p>
-        <p className="text-[10px] text-white/30 flex items-center gap-1">
+        <p className="text-[11px] text-white/55 flex items-center gap-1">
           <Clock className="w-3 h-3" />
           {when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
         </p>
@@ -515,7 +518,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
         ) : (
           <p className="text-white font-semibold text-sm">{t('fractions.freeBadge')}</p>
         )}
-        <p className={settled ? 'text-[10px] text-emerald-300/80' : trade.status === 'overdue' ? 'text-[10px] text-red-300/80' : 'text-[10px] text-amber-300/80'}>
+        <p className={settled ? 'text-[11px] text-emerald-300/80' : trade.status === 'overdue' ? 'text-[11px] text-red-300/80' : 'text-[11px] text-amber-300/80'}>
           {settled ? t('fractions.statusSettled') : trade.status === 'overdue' ? t('fractions.statusOverdue', 'Late') : t('fractions.statusInProgress', 'In progress')}
         </p>
       </div>

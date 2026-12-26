@@ -66,7 +66,7 @@ export function useStageChat(
   const isHost =
     !!walletAddress && !!hostWallet && walletAddress.toLowerCase() === hostWallet.toLowerCase();
 
-  const { data, isLoading } = useQuery<StageChatData>({
+  const { data, isLoading, isLoadingError: failed, refetch } = useQuery<StageChatData>({
     queryKey: [QUERY_KEY, spaceId],
     queryFn: async () => {
       if (!spaceId) return { messages: [], unavailable: false };
@@ -330,6 +330,8 @@ export function useStageChat(
     messages,
     isLoading: isLoading && !unavailable,
     unavailable,
+    failed,
+    refetch,
     isHost,
     sendMessage,
     editMessage,

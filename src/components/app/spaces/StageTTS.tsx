@@ -25,6 +25,7 @@ import { useCustomVoices } from '@/hooks/use-custom-voices';
 import { getBadgeName } from '@/lib/staking-badges';
 import { VoiceTrainingDrawer } from '@/components/app/shared/VoiceTrainingDrawer';
 import { VoiceKeyForm } from '@/components/app/assistant/VoiceKeyForm';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface VoiceOption {
   voice_id: string;
@@ -48,7 +49,8 @@ export function StageTTS() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [search, setSearch] = useSurfaceDraft("components/app/spaces/StageTTS.tsx:search", '');
   const [voices, setVoices] = useState<VoiceOption[]>([]);
-  const [isLoadingVoices, setIsLoadingVoices] = useState(false);
+  const [isLoadingVoices, setIsLoadingVoices] = useState(true);
+  const [voicesFailed, setVoicesFailed] = useState(false);
   const [previewingId, setPreviewingId] = useState<string | null>(null);
   const [voiceTrainingOpen, setVoiceTrainingOpen] = useState(false);
   const [showApiKeyPrompt, setShowApiKeyPrompt] = useState(false);
@@ -66,6 +68,7 @@ export function StageTTS() {
 
   const fetchVoices = useCallback(async (query: string) => {
     setIsLoadingVoices(true);
+    setVoicesFailed(false);
     try {
       const params = new URLSearchParams({ page_size: '30', provider: 'google', language: i18n.resolvedLanguage || i18n.language || 'en-US' });
       if (query.trim()) params.set('search', query.trim());
@@ -89,6 +92,7 @@ export function StageTTS() {
       }
     } catch (err) {
       console.error('Voice fetch error:', err);
+      setVoicesFailed(true);
     } finally {
       setIsLoadingVoices(false);
     }
@@ -289,6 +293,8 @@ export function StageTTS() {
                 </div>
               ))}
             </div>
+          ) : voices.length === 0 && voicesFailed ? (
+            <LoadFailed onRetry={() => fetchVoices(search)} />
           ) : voices.length === 0 ? (
             <p className="px-2.5 py-3 text-xs text-white/60">{t('stages.noVoicesFound')}</p>
           ) : voices.map((voice) => (
@@ -341,7 +347,7 @@ export function StageTTS() {
               onKeyDown={(e) => e.key === 'Enter' && handleGenerate()}
               disabled={isGenerating}
             />
-            <CharCount length={text.length} max={500} className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-white/60 pointer-events-none" />
+            <CharCount length={text.length} max={500} className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-white/60 pointer-events-none" />
           </div>
           {/* Mic / Speech-to-text */}
           <Button

@@ -15,6 +15,7 @@ import { buildImageUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { personHandle, someone } from '@/lib/person-name';
 import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 
 export function StitchAttribution({ tokenId, postPage = false, className, onNavigate }: {
@@ -65,7 +66,7 @@ function StitchesSheet({ tokenId, open, onOpenChange, onNavigate }: {
   tokenId: string | number; open: boolean; onOpenChange: (open: boolean) => void; onNavigate?: () => void;
 }) {
   const { t } = useTranslation();
-  const { data, isLoading, isError } = useStitchList(tokenId, open);
+  const { data, isLoading, isLoadingError, refetch } = useStitchList(tokenId, open);
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-[85vh] border-white/10 bg-zinc-950">
@@ -74,7 +75,7 @@ function StitchesSheet({ tokenId, open, onOpenChange, onNavigate }: {
         </DrawerHeader>
         <div className="overflow-y-auto px-4 pb-6">
           {isLoading && <PageTilesLoading tiles={6} tile="aspect-[9/16] rounded-xl" label={t('common.loading', 'Loading…')} className="grid grid-cols-3 gap-2 sm:grid-cols-4" />}
-          {isError && <p className="py-6 text-center text-sm text-white/60">{t('remixLinks.stitch.listFailed', 'Could not load stitches. Try again.')}</p>}
+          {isLoadingError && <LoadFailed onRetry={refetch} size="drawer" />}
           {data && !data.length && <p className="py-6 text-center text-sm text-white/60">{t('remixLinks.stitch.listEmpty', 'No stitches yet.')}</p>}
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {data?.map(({ link, post }) => {

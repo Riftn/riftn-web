@@ -34,6 +34,7 @@ import { mapToShortVideo } from '@/lib/short-video';
 import { MusicSearchShelves, useMusicSearchShelves } from '@/components/app/feeds/MusicSearchShelves';
 import { profilePath } from '@/lib/profile-path';
 import { impressionRef } from '@/hooks/use-view-tracking';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const ShortsViewer = lazy(() =>
   import('@/components/app/cards/ShortsViewer').then(m => ({ default: m.ShortsViewer })),
@@ -266,14 +267,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
 
   if (feed.isError && items.length === 0 && extraCount === 0) {
     return (
-      <AppState
-        icon="search"
-        kind="error"
-        size="section"
-        title={_copy("copy.96d7bff86b44", { defaultValue: "Search could not load" })}
-        description={_copy("copy.481859b689b0", { defaultValue: "Check your connection and try again." })}
-        primaryAction={{ label: _copy("copy.d8b8392e2c54", { defaultValue: "Try again" }), onClick: () => void feed.refetch() }}
-      />
+      <LoadFailed size="section" onRetry={feed.refetch} busy={feed.isFetching} />
     );
   }
 
@@ -314,7 +308,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
                 <span className="h-12 w-12 overflow-hidden rounded-avatar border border-white/20 bg-white/10">
                   {a.avatar && <img src={a.avatar} alt="" className="h-full w-full object-cover" loading="lazy" />}
                 </span>
-                <span className="w-full truncate text-center text-[10px] text-zinc-300">{a.handle}</span>
+                <span className="w-full truncate text-center text-[11px] text-zinc-300">{a.handle}</span>
               </button>
             ))}
           </div>
@@ -343,7 +337,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
             <button key={short.id} ref={impressionRef(short.id)} type="button" data-media-tile data-media-scrim {...tileIn(i)} {...postTileMenuProps(() => (items[i] ? videoMenuTarget(mapToVideoItem(items[i], i)) : null))} onClick={() => setViewerIndex(i)} className="relative aspect-[9/16] min-w-0 overflow-hidden rounded-lg bg-white/[0.06] text-left">
               {covered(short.contentRating) ? <MatureTileCover preview={short.thumbnail} /> : short.thumbnail && <RevealImg src={short.thumbnail} />}
               <span className="absolute inset-0 bg-gradient-to-b from-transparent from-55% to-black/75" />
-              <span className="absolute bottom-1.5 left-1.5 right-1.5 block truncate text-[10px] font-semibold text-white">@{short.creatorUsername || short.username}</span>
+              <span className="absolute bottom-1.5 left-1.5 right-1.5 block truncate text-[11px] font-semibold text-white">@{short.creatorUsername || short.username}</span>
             </button>
           ))}
         </div>
@@ -407,7 +401,7 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
                   </span>
                 ) : isText ? (
                   <span className="block h-full border border-white/[0.12] p-2 text-[11px] leading-snug text-zinc-200 line-clamp-6">
-                    <b className="block text-[10px] text-zinc-500">@{p.username}</b>
+                    <b className="block text-[11px] text-zinc-500">@{p.username}</b>
                     {p.title || p.caption}
                   </span>
                 ) : (

@@ -19,7 +19,7 @@ export const RoomChatText = walledRow(function RoomChatText({ text }: { text: st
           type="button"
           disabled={translation.isLoading}
           onClick={() => translation.isTranslated ? translation.handleShowOriginal() : void translation.handleTranslate()}
-          className="mt-1 inline-flex items-center gap-1 text-[10px] text-zinc-400 hover:text-white disabled:opacity-50"
+          className="mt-1 inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-white disabled:opacity-50"
           aria-label={translation.isTranslated ? t('common.showOriginal') : t('comments.translate')}
           aria-busy={translation.isLoading}
         >
@@ -27,7 +27,7 @@ export const RoomChatText = walledRow(function RoomChatText({ text }: { text: st
           {translation.isLoading ? t('common.translating') : translation.isTranslated ? t('common.showOriginal') : t('comments.translate')}
         </button>
       )}
-      {translation.error && <span role="status" className="ml-1 text-[10px] text-zinc-400">{translation.error}</span>}
+      {translation.error && <span role="status" className="ml-1 text-[11px] text-zinc-400">{translation.error}</span>}
     </div>
   );
 }, (props) => props.text, 'RoomChatText');

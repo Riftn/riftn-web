@@ -14,6 +14,7 @@ import { PackGrid, PackStrip, StickerPanel, useGifPacks } from '@/components/app
 import { SavedGifsPanel } from './SavedGifs';
 import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // GIPHY public beta key (intended for client-side use)
 const GIPHY_API_KEY = 'GlVGYHkr3WSBnllca54iNt0yFbjz7L65';
@@ -27,23 +28,26 @@ interface GiphyGif {
   title: string;
 }
 
-async function fetchTrendingGifs(): Promise<string[]> {
+/** Null when they could not load, which is not the same as none. */
+async function fetchTrendingGifs(): Promise<string[] | null> {
   try {
     const res = await fetch(`https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=20&rating=pg-13`);
+    if (!res.ok) return null;
     const data = await res.json();
     return (data.data || []).map((g: GiphyGif) => g.images.fixed_width.url);
   } catch {
-    return [];
+    return null;
   }
 }
 
-async function searchGifs(query: string): Promise<string[]> {
+async function searchGifs(query: string): Promise<string[] | null> {
   try {
     const res = await fetch(`https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(query)}&limit=20&rating=pg-13`);
+    if (!res.ok) return null;
     const data = await res.json();
     return (data.data || []).map((g: GiphyGif) => g.images.fixed_width.url);
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -90,16 +94,19 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
   const [gifSearchQuery, setGifSearchQuery] = useSurfaceDraft("components/app/chat/EmojiGifPicker.tsx:gifSearchQuery", '');
   const [gifs, setGifs] = useState<string[]>([]);
   const [loadingGifs, setLoadingGifs] = useState(false);
+  const [gifsFailed, setGifsFailed] = useState(false);
+  const showGifs = (results: string[] | null) => {
+    setGifs(results ?? []);
+    setGifsFailed(results === null);
+    setLoadingGifs(false);
+  };
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load trending GIFs when GIF tab opens
   useEffect(() => {
     if (open && activeTab === 'gif' && gifs.length === 0 && !gifSearchQuery) {
       setLoadingGifs(true);
-      fetchTrendingGifs().then(results => {
-        setGifs(results);
-        setLoadingGifs(false);
-      });
+      void fetchTrendingGifs().then(showGifs);
     }
   }, [open, activeTab]);
 
@@ -108,18 +115,12 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (!query.trim()) {
       setLoadingGifs(true);
-      fetchTrendingGifs().then(results => {
-        setGifs(results);
-        setLoadingGifs(false);
-      });
+      void fetchTrendingGifs().then(showGifs);
       return;
     }
     setLoadingGifs(true);
     debounceRef.current = setTimeout(() => {
-      searchGifs(query).then(results => {
-        setGifs(results);
-        setLoadingGifs(false);
-      });
+      void searchGifs(query).then(showGifs);
     }, 500);
   }, []);
 
@@ -232,6 +233,8 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
                 <div aria-hidden className="grid grid-cols-2 gap-2">
                   {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="theme-skeleton aspect-video rounded-lg" />)}
                 </div>
+              ) : gifsFailed ? (
+                <LoadFailed onRetry={() => debouncedSearch(gifSearchQuery)} />
               ) : gifs.length === 0 ? (
                 <AppState icon="search" title={t('emojiPicker.noGifs')} kind="search-empty" size="compact" />
               ) : (
@@ -255,7 +258,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
             </div>
             
             <div className="p-2 border-t border-white/10 text-center">
-              <span className="text-[10px] text-zinc-500">{t('emojiPicker.poweredByGiphy')}</span>
+              <span className="text-[11px] text-zinc-500">{t('emojiPicker.poweredByGiphy')}</span>
             </div>
             </>
             )}

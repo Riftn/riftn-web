@@ -25,6 +25,7 @@ import { useRewardNames } from './useRewardNames';
 import { GivePointsSheet } from './GivePointsSheet';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -32,11 +33,13 @@ interface Props {
   balance: PointsBalance;
   rewards: LiveReward[];
   loadingRewards?: boolean;
+  /** Set when the rewards could not load. */
+  retryRewards?: () => unknown;
   /** When the creator lets viewers give each other points. */
   giving?: PointsGiving;
 }
 
-export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, loadingRewards, giving }: Props) {
+export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, loadingRewards, retryRewards, giving }: Props) {
   const [giveOpen, setGiveOpen] = useState(false);
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
@@ -92,6 +95,8 @@ export function RewardsSheet({ open, onOpenChange, streamId, balance, rewards, l
             <div className="grid grid-cols-2 gap-2" aria-busy>
               {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[84px] rounded-xl" />)}
             </div>
+          ) : retryRewards ? (
+            <LoadFailed onRetry={retryRewards} />
           ) : rewards.length === 0 ? (
             <p className="py-4 text-center text-sm text-zinc-400">{t('livePoints.noRewards')}</p>
           ) : (

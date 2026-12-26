@@ -13,6 +13,7 @@ import { useBookmarkFolders } from '@/hooks/use-bookmark-folders';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { searchPlaylistSongs } from '@/lib/music-search';
 import { toast } from 'sonner';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Scope = 'all' | 'mine';
 
@@ -80,6 +81,8 @@ export function PlaylistSongPicker({ playlistId, open, onOpenChange }: {
         <div className="min-h-[200px] flex-1 overflow-y-auto -mx-1 px-1" data-testid="playlist-song-results">
           {results.isFetching && !items.length ? (
             <PageRowsLoading rows={4} className="p-2" />
+          ) : results.isLoadingError ? (
+            <LoadFailed onRetry={results.refetch} size="section" />
           ) : !items.length ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
               {t('bookmarks.playlist.noSongs', { defaultValue: 'No songs or music videos found.' })}

@@ -37,6 +37,7 @@ import {
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { patchFeatureRow } from '@/hooks/use-feature-requests';
 import { pingFeatureComments, watchFeatureComments } from '@/lib/feature-comment-live';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export interface FeatureRequestComment extends ThreadedComment {
   feature_request_id: string;
@@ -106,7 +107,7 @@ export function useFeatureRequestComments(featureRequestId: string | null, priva
     enabled: !!featureRequestId,
     staleTime: 10_000,
     // Safety net for missed pings and older app builds; paused in hidden tabs.
-    refetchInterval: 15_000,
+    refetchInterval: pollLoaded(15_000),
   });
 }
 

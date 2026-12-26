@@ -18,6 +18,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
 import { listFilters } from '@/lib/made-filters';
 import { useStoriesStore } from '@/store/storiesStore';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 type Sort = 'popular' | 'new';
 
@@ -76,7 +78,11 @@ export default function FiltersPage() {
             />
           </div>
         </PageSection>
-        {query.isSuccess && !items.length ? (
+        {query.isPending ? (
+          <PageTilesLoading tiles={6} className="grid grid-cols-2 gap-3 sm:grid-cols-3" tile="aspect-[3/4] rounded-xl" />
+        ) : query.isError && !items.length ? (
+          <LoadFailed icon="wand" size="section" onRetry={query.refetch} />
+        ) : !items.length ? (
           <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} />
         ) : (
           <PageSection as="div" className="grid grid-cols-2 gap-3 sm:grid-cols-3">

@@ -374,7 +374,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               label={t('referral.stats.pageViews')}
               value={loading ? null : stats ? formatAffiliateViews(stats.totalViews ?? 0, i18n.language) : "—"}
               wrapCount
-              hint={t('referral.stats.inLast30Days', { count: stats?.views30d ?? 0 })}
+              hint={stats ? t('referral.stats.inLast30Days', { count: stats.views30d ?? 0 }) : undefined}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}
@@ -383,7 +383,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
               wrapCount
               hint={stats?.uniqueVisitors
                 ? t('referral.stats.percentJoined', { pct: joinedPercent(stats.referrals, stats.uniqueVisitors) })
-                : t('referral.stats.noVisits')}
+                : stats ? t('referral.stats.noVisits') : undefined}
             />
             <StatCard
               icon={<Users className="w-4 h-4" />}

@@ -34,6 +34,7 @@ import { AppState } from '@/components/app/AppState';
 import { AdminRightsDialog } from './AdminRightsDialog';
 import { personName } from '@/lib/person-name';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export interface AdministratorsTabProps {
   community: Community;
@@ -220,7 +221,7 @@ function CandidateRow({
 export function AdministratorsTab({ community, membership }: AdministratorsTabProps) {
   const { t } = useTranslation();
   const abilities = useCommunityAbilities(community, membership);
-  const { data: members = [], isLoading } = useCommunityMembers(community.id);
+  const { data: members = [], isLoading, isError, refetch } = useCommunityMembers(community.id);
 
   const [search, setSearch] = useSurfaceDraft("components/app/communities/manage/AdministratorsTab.tsx:search", '', draftIdentity(community));
   const debouncedSearch = useDebouncedValue(search, 300);
@@ -298,6 +299,8 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
             <OwnerRow member={owner} identity={profiles.get(owner.wallet_address.toLowerCase())} />
           ) : isLoading ? (
             <PageRowsLoading rows={1} label={t('communities.manage.loading', { defaultValue: 'Loading…' })} className="px-3 py-3" />
+          ) : isError ? (
+            <LoadFailed onRetry={refetch} />
           ) : (
             <p className="text-center text-zinc-500 text-sm py-4">
               {t('communities.manage.noOwner', { defaultValue: 'No owner on record.' })}
@@ -314,7 +317,7 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
           {admins.length === 0 ? (
             isLoading ? (
               <PageRowsLoading rows={3} label={t('communities.manage.loading', { defaultValue: 'Loading…' })} className="px-3 py-3" />
-            ) : (
+            ) : isError && !members.length ? null : (
               <AppState
                 icon="accounts"
                 title={t('communities.manage.noAdminsTitle', { defaultValue: 'No administrators yet' })}

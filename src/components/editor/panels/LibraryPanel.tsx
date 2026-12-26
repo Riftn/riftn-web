@@ -124,7 +124,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
     return (
       <div className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] p-2 text-center">
         <Loader2 className="h-4 w-4 animate-spin text-white/60" />
-        <p className="text-[10px] font-medium text-white/70">{job.stage || _copy("copy.a92f0449a9f7", { defaultValue: "Working" })}</p>
+        <p className="text-[11px] font-medium text-white/70">{job.stage || _copy("copy.a92f0449a9f7", { defaultValue: "Working" })}</p>
         {/* Same guard as the studio feed: stopping the poll cannot cancel or
             refund a render that has already been paid for. */}
         <button
@@ -135,7 +135,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
               await askConfirm(_copy('creator.stopWaitingConfirm'), { action: _copy("copy.d4af24be4049", { defaultValue: "Stop waiting" }), danger: true });
             if (ok) onCancel();
           }}
-          className="rounded-lg border border-white/15 px-2 py-0.5 text-[9px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
+          className="rounded-lg border border-white/15 px-2 py-0.5 text-[11px] font-medium text-white/60 transition hover:bg-white/10 hover:text-white"
         >{_copy("copy.d4af24be4049", { defaultValue: "Stop waiting" })}</button>
       </div>
     );
@@ -145,16 +145,16 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
     return (
       <div className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/[0.02] p-2 text-center">
         <AlertCircle className="h-4 w-4 text-white/40" />
-        <p className="text-[10px] font-medium text-white/60">
+        <p className="text-[11px] font-medium text-white/60">
           {job.status === 'cancelled' ? _copy("copy.d353a99eb455", { defaultValue: "Cancelled" }) : _copy("copy.031a8f0f659d", { defaultValue: "Failed" })}
         </p>
-        {job.status !== 'cancelled' && <p className="line-clamp-2 max-w-full break-words text-[9px] leading-snug text-white/55">{jobErrorText(job.error, _copy('buyCoins.tokensUnit'))}</p>}
+        {job.status !== 'cancelled' && <p className="line-clamp-2 max-w-full break-words text-[11px] leading-snug text-white/55">{jobErrorText(job.error, _copy('buyCoins.tokensUnit'))}</p>}
         {/* Only the polling gave up; the paid render is probably ready. */}
         {job.ticket && onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="mt-0.5 rounded-lg border border-white/20 px-2 py-0.5 text-[9px] font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
+            className="mt-0.5 rounded-lg border border-white/20 px-2 py-0.5 text-[11px] font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
           >{_copy("copy.bf8a9eab9e7e", { defaultValue: "Reconnect" })}</button>
         )}
       </div>
@@ -206,7 +206,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
           href="/creator"
           title={_copy("copy.023e45b5489c", { defaultValue: "View \"{{value1}}\" on Creator", value1: job.prompt })}
           className={cn(
-            'absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/90 via-black/25 to-transparent p-2 text-[10px] font-semibold text-white transition',
+            'absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/90 via-black/25 to-transparent p-2 text-[11px] font-semibold text-white transition',
             'opacity-100 sm:opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
           )}
         >
@@ -218,7 +218,7 @@ function JobTile({ job, sending, onSend, onCancelImport, onCancel, onRetry }: Jo
           onClick={sending ? onCancelImport : onSend}
           title={sending ? _copy('common.cancel') : _copy("copy.62c1c73d0370", { defaultValue: "Add \"{{value1}}\" to the timeline", value1: job.prompt })}
           className={cn(
-            'absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/90 via-black/25 to-transparent p-2 text-[10px] font-semibold text-white transition',
+            'absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/90 via-black/25 to-transparent p-2 text-[11px] font-semibold text-white transition',
             sending ? 'opacity-100' : 'opacity-100 sm:opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
           )}
         >

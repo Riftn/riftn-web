@@ -36,7 +36,6 @@ import SlidersHorizontal from "@/components/ui/cut-icons/settings";
 import X from "@/components/ui/cut-icons/close";
 
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { EXPLORE_TABS } from '@/constants/app.constants';
 import {
   SearchFilterPanel,
@@ -105,6 +104,7 @@ import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 import { formatCount } from '@/lib/format-count';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
+import { LoadFailed } from '@/components/app/LoadFailed';
 // Brand-related search terms where @d should be pinned first
 const BRAND_QUERIES = ['d', 'de', 'deh', 'dehu', 'dehub'];
 
@@ -1013,17 +1013,7 @@ export default function ExplorePage() {
                 )}
                 {/* Error State */}
                 {!isDebouncingSearch && searchError && (
-                  <div className="text-center py-8">
-                    <p className="text-red-400">{t('explorePage.searchError')}</p>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-3 border-zinc-700 text-white hover:bg-zinc-800"
-                      onClick={() => window.location.reload()}
-                    >
-                      {t('explorePage.retry')}
-                    </Button>
-                  </div>
+                  <LoadFailed size="section" onRetry={retrySearch} />
                 )}
 
                 {/* People Results */}

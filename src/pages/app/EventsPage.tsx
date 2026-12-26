@@ -16,6 +16,7 @@ import { useLiveSpacesUnordered, useScheduledSpaces } from '@/contexts/StageCont
 import { buildTimeline, featuredEvent } from '@/lib/event-timeline';
 import { SEOHead } from '@/components/SEOHead';
 import { PageRowsLoading, IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Holds the ticket payment and its wallet code, so it comes after the page. */
 const EventDetailDrawer = lazyWithRetry(() =>
@@ -102,10 +103,7 @@ export default function EventsPage() {
             ))}
           </div>
         ) : isError ? (
-          <PageEmpty
-            title={t('events.loadFailed')}
-            action={<KitButton variant="quiet" onClick={() => refetch()}>{t('events.retry')}</KitButton>}
-          />
+          <PageSection><LoadFailed onRetry={refetch} size="section" icon="events" /></PageSection>
         ) : onUpcoming ? (
           <Upcoming events={events} planner={events.length > 0 ? (
             <EventPlanner key={isAuthenticated ? walletAddress ?? 'member' : 'guest'} events={events} language={i18n.language} />

@@ -6,6 +6,7 @@ import { useAdCampaigns } from '@/hooks/use-ads';
 import { choices, metricLabels, reasonLabel, showValue, week } from '@/lib/ads/feedback';
 import { useInbox } from '@/lib/ads/use-feedback';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface Props {
   campaign: string | null;
@@ -39,7 +40,7 @@ export function AdDashboard({ campaign, select, openInbox }: Props) {
           onClick={() => void inbox.refetch()}><RefreshCw size={16}/></button>
       </div>
     </div>
-    {inbox.isError && <p role="alert">{t('ads.loadFailed', { defaultValue: 'Something went wrong. Try again.' })}</p>}
+    {inbox.isError && <LoadFailed onRetry={inbox.refetch} busy={inbox.isFetching} />}
     {!result && !inbox.isError && <PageRowsLoading rows={4} bare />}
     {result && <>
       {openInbox ? <>

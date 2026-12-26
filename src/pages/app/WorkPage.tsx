@@ -12,6 +12,7 @@ import type { WorkJobType, WorkCurrency } from '@/features/work/types';
 import { SEOHead } from '@/components/SEOHead';
 import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 
 const TABS: Array<{ id: WorkJobType | 'all'; labelKey: string; icon: ThemeIconKey }> = [
@@ -30,7 +31,7 @@ export default function WorkPage() {
   const [sort, setSort] = useState<'newest' | 'highest_pay' | 'ending_soon'>('newest');
   const [search, setSearch] = useSurfaceDraft("pages/app/WorkPage.tsx:search", '');
 
-  const { data: jobs = [], isLoading } = useBrowseJobs({
+  const { data: jobs = [], isLoading, isError, refetch } = useBrowseJobs({
     job_type: tab,
     currency,
     sort,
@@ -112,6 +113,8 @@ export default function WorkPage() {
           <PageSection flush>
             <JobRows>{Array.from({ length: 6 }, (_, i) => <JobCardSkeleton key={i} />)}</JobRows>
           </PageSection>
+        ) : isError && !jobs.length ? (
+          <LoadFailed onRetry={refetch} size="section" />
         ) : jobs.length === 0 ? (
           <div className="space-y-3">
             <PageEmpty

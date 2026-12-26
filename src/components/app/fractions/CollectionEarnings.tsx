@@ -23,6 +23,7 @@ import { CHAIN_LABEL, fetchOrders, listingPostTokenId, type MarketOrder } from '
 import { orderNet, soldOrders } from '@/lib/market/nft-sales';
 import type { NftTarget } from './FractionsOverview';
 import { FractionThumb } from './FractionThumb';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Money keeps its exact amount: grouped, never shortened. */
 const money = (n: number, locale: string) => n.toLocaleString(locale, { maximumFractionDigits: 6 });
@@ -146,11 +147,7 @@ export function FractionEarnings() {
   // One missing part would make the total wrong, so it is all or nothing.
   if (all.some((q) => !q.data)) {
     return (
-      <PageEmpty
-        icon="fractions"
-        title={t('fractionEarnings.loadFailed', { defaultValue: "Couldn't load your fraction earnings" })}
-        action={<KitButton variant="quiet" onClick={() => all.forEach((q) => { if (!q.data) void q.refetch(); })}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
-      />
+      <LoadFailed onRetry={() => Promise.all(all.filter((q) => !q.data).map((q) => q.refetch()))} size="section" icon="fractions" />
     );
   }
 

@@ -216,7 +216,7 @@ function TranslatableChatMsg({ content, onHandle, onEditAt }: { content: string;
             </button>
           ) : null}
           {translateError && (
-            <span className="text-zinc-500 text-[10px]">{translateError}</span>
+            <span className="text-zinc-500 text-[11px]">{translateError}</span>
           )}
         </div>
       )}
@@ -458,7 +458,7 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
           )}
           {/* Over the picture the lines carry no clock (TikTok style);
               your own line still shows its sending state. */}
-          <span className={cn('text-[10px] text-zinc-600 mt-0.5 items-center gap-1.5', overlay && !msg.client_key ? 'hidden' : 'flex')}>
+          <span className={cn('text-[11px] text-zinc-400 mt-0.5 items-center gap-1.5', overlay && !msg.client_key ? 'hidden' : 'flex')}>
             {!overlay && formatMessageTime(new Date(msg.created_at))}
             {msg.client_key && (
               <SendStatus
@@ -860,7 +860,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // Tapping the count opens Who's here, the same sheet the phone live page
   // and the app open from their "N here" pill. Fetched only while open.
   const [audienceOpen, setAudienceOpen] = useState(false);
-  const { data: audience, isLoading: audienceLoading } = useLiveAudience(liveStreamId, {
+  const { data: audience } = useLiveAudience(liveStreamId, {
     open: audienceOpen,
     enabled: audienceOpen,
   });
@@ -1433,7 +1433,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         )}
         </div>
         {watching !== null && (
-          <LiveAudienceSheet open={audienceOpen} onOpenChange={setAudienceOpen} audience={audience} loading={audienceLoading} />
+          <LiveAudienceSheet open={audienceOpen} onOpenChange={setAudienceOpen} audience={audience} />
         )}
       </div>
 

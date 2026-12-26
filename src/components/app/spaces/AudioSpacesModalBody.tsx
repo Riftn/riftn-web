@@ -53,7 +53,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { useStage, useStageSpeaking } from '@/contexts/StageContext';
+import { useLiveSpacesFailed, useSpacesLoading, useStage, useStageSpeaking } from '@/contexts/StageContext';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useAuth } from '@/contexts/AuthContext';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { StageSoundboard } from './StageSoundboard';
@@ -97,6 +98,7 @@ import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 
 import { StageEntryControls } from './StageEntryControls';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type View = 'browse' | 'create' | 'live' | 'voice';
 
@@ -173,6 +175,9 @@ export function AudioSpacesModalBody() {
     timeLeft: playbackTimeLeft,
   } = useStagePlayback();
   const [transcriptStage, setTranscriptStage] = useState<AudioSpace | null>(null);
+
+  const listsLoading = useSpacesLoading();
+  const liveFailed = useLiveSpacesFailed();
 
   // Fetch past (ended) stages for browse view
   const { data: pastStages = [] } = useQuery({
@@ -481,7 +486,11 @@ export function AudioSpacesModalBody() {
            {view === 'browse' && !currentSpace && (
             <div className="space-y-4">
               <div className="space-y-2">
-                {liveSpaces.length === 0 ? (
+                {liveSpaces.length === 0 && listsLoading ? (
+                  <PageRowsLoading rows={3} />
+                ) : liveSpaces.length === 0 && liveFailed ? (
+                  <LoadFailed onRetry={refreshSpaces} size="drawer" />
+                ) : liveSpaces.length === 0 ? (
                   <div className="text-center py-8 text-white/50">
                     <BrandIcon src={stagesMicIcon} alt="" className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p className="text-white">{t('stages.noStages')}</p>
@@ -618,7 +627,7 @@ export function AudioSpacesModalBody() {
                             />
                           </div>
                           {playingStageId === space.id && playbackTimeLeft && (
-                            <span className="block text-[10px] text-white/50 tabular-nums text-right mt-0.5">{playbackTimeLeft}</span>
+                            <span className="block text-[11px] text-white/50 tabular-nums text-right mt-0.5">{playbackTimeLeft}</span>
                           )}
                         </div>
                         {/* Playback speed — persisted, shared with every other

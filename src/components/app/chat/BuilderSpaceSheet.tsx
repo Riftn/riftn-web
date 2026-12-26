@@ -18,6 +18,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { builderApi, type BuilderProjectSummary } from '@/lib/builder/api';
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from '@/lib/builder/arcade';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const BUSY = new Set(['queued', 'generating', 'publishing', 'updating']);
 
@@ -112,10 +113,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
         ) : builds.isLoading ? (
           <PageRowsLoading rows={4} label={t('builderSpace.loading', 'Loading your builds…')} className="mt-6" />
         ) : builds.isError ? (
-          <div className="mt-6 space-y-2">
-            <p className="text-sm text-muted-foreground">{t('builderSpace.loadError', "Couldn't load your builds.")}</p>
-            <Button size="sm" variant="secondary" onClick={() => void builds.refetch()}>{t('common.retry', 'Retry')}</Button>
-          </div>
+          <LoadFailed onRetry={builds.refetch} busy={builds.isFetching} className="mt-6" />
         ) : projects.length === 0 ? (
           <div data-builder-space-empty className="mt-6 space-y-1">
             <p className="text-sm font-medium">{t('builderSpace.emptyTitle', 'No builds yet')}</p>

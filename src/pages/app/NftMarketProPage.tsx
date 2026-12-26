@@ -167,7 +167,7 @@ export default function NftMarketProPage() {
             period={period}
             setPeriod={setPeriod}
             loading={rankings.isLoading || (rankings.isFetching && !rankings.data)}
-            error={rankings.isError}
+            onRetry={rankings.isError ? rankings.refetch : undefined}
             watching={watch.has}
             toggleWatch={watch.toggle}
             onOpen={open}

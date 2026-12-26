@@ -30,6 +30,7 @@ import {
 } from '@/lib/api/dehub/livechat';
 import { getAccountByUsername } from '@/lib/api/dehub/users';
 import { personName, someone } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export const myModerationKey = ['my-stream-moderation'] as const;
 
@@ -79,7 +80,7 @@ export function ModerationPanel() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: delegatedBansKey }),
     onError: () => toast.error(t('liveStudio.moderation.saveFailed')),
   });
-  const { data, isLoading, isError } = useQuery<MyStreamModeration>({
+  const { data, isLoading, isError, refetch } = useQuery<MyStreamModeration>({
     queryKey: myModerationKey,
     queryFn: getMyStreamModeration,
     staleTime: 15_000,
@@ -155,7 +156,7 @@ export function ModerationPanel() {
   if (isError || !data || !settings) {
     return (
       <PageSection title={t('liveStudio.moderation.title')}>
-        <p className="text-sm text-zinc-400">{t('liveStudio.moderation.loadFailed')}</p>
+        <LoadFailed onRetry={refetch} />
       </PageSection>
     );
   }
@@ -260,7 +261,7 @@ export function ModerationPanel() {
             <div className="space-y-2">
               <p className={SETTINGS_LABEL_CLASS}>{t('liveStudio.moderation.delegatedBans')}</p>
               {delegated.isError ? (
-                <p className="text-sm text-zinc-400">{t('liveStudio.moderation.loadFailed')}</p>
+                <LoadFailed onRetry={delegated.refetch} />
               ) : delegated.data?.bans.map(({ creator, banned }) => (
                 <div key={creator.address}>
                   <p className="text-sm text-zinc-400">{nameOf(creator)}</p>

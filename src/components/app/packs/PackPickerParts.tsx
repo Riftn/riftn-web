@@ -20,7 +20,7 @@ export function PackCover({ pack, className }: { pack: Pick<CreatorPack, 'cover_
   return pack.cover_url ? (
     <img src={pack.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" className={cn('object-contain', className)} />
   ) : (
-    <span className={cn('flex items-center justify-center text-[10px] font-semibold text-zinc-400', className)}>
+    <span className={cn('flex items-center justify-center text-[11px] font-semibold text-zinc-400', className)}>
       {pack.name.slice(0, 2).toUpperCase()}
     </span>
   );

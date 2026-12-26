@@ -50,6 +50,7 @@ import { SpendPowerDrawer } from '@/components/app/modals/SpendPowerDrawer';
 import type { SuperPowerInfo } from '@/lib/api/dehub/superpowers';
 import { TeamUpDrawer } from '@/components/app/TeamUpDrawer';
 import { LiveGiftBuyDrawer } from '@/components/app/live/LiveGiftBuyDrawer';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Chrome type, the brand's one accent. */
 const CHROME_TEXT = cn(
@@ -205,7 +206,7 @@ export default function SuperPowersPage() {
                       defaultValue: status.boostsLeft === 1 ? '{{count}} boost' : '{{count}} boosts',
                     })}
                   </span>
-                  <span className="mt-1.5 text-[10px] sm:text-[12px] tabular-nums text-zinc-500 leading-snug">
+                  <span className="mt-1.5 text-[11px] sm:text-[12px] tabular-nums text-zinc-500 leading-snug">
                     {refillsOn
                       ? t('superpowers.orbit.leftRefills', {
                           date: refillsOn,
@@ -318,7 +319,7 @@ export default function SuperPowersPage() {
             // A failed request is not the same as no badge. Telling a Megalodon
             // to go and stake because the API blipped is worse than saying
             // nothing, and the ring still renders from the public ladder.
-            <p className="text-white text-sm">{t('superpowers.loadFailed')}</p>
+            <LoadFailed onRetry={refetchStatus} />
           ) : !loadingStatus ? (
             // The server decided the tier that granted these boosts (own
             // holdings, in-app Tokens or a Team up). Show that one, so the card
@@ -333,7 +334,7 @@ export default function SuperPowersPage() {
         </section>
 
         {/* ── The ladder ─────────────────────────────────────────────── */}
-        <section data-kit-section={clean ? undefined : true} className={cn('flex flex-col gap-3', clean ? 'px-1 py-2' : 'bg-zinc-950 p-4 sm:p-6')}>
+        {(loadingLadder || ladderTiers.length > 0) && <section data-kit-section={clean ? undefined : true} className={cn('flex flex-col gap-3', clean ? 'px-1 py-2' : 'bg-zinc-950 p-4 sm:p-6')}>
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-sm font-semibold text-white/70">
               {t('superpowers.ladderHeading')}
@@ -372,11 +373,11 @@ export default function SuperPowersPage() {
                     {badge && (
                       <img src={badge} alt="" aria-hidden="true" className={cn('h-8 w-8 object-contain', above && 'grayscale brightness-50')} />
                     )}
-                    <span className="w-full text-pretty text-[10px] font-semibold">{label}</span>
+                    <span className="w-full text-pretty text-[11px] font-semibold">{label}</span>
                     <span className="text-[11px] tabular-nums">
                       {formatMinutes(cycleMinutes(tier.boostsPerCycle, tier.minutesPerBoost))}
                     </span>
-                    <span className="text-[9px] text-zinc-600 tabular-nums">
+                    <span className="text-[11px] text-zinc-500 tabular-nums">
                       {tier.boostsPerCycle} × {tier.minutesPerBoost}m
                     </span>
                   </div>
@@ -387,7 +388,7 @@ export default function SuperPowersPage() {
 
           {/* The honest sentence, once, where the numbers are. */}
           <p className="text-[12px] text-zinc-500 max-w-prose">{t('superpowers.shareOfVoice')}</p>
-        </section>
+        </section>}
       </PageBody>
 
       {/* Literal DrawerContent lives inside this component, so vaul's deferred
@@ -466,7 +467,7 @@ export default function SuperPowersPage() {
                     <div className="text-right shrink-0">
                       <p className="text-[12px] font-medium text-zinc-200 tabular-nums">{result}</p>
                       {!notificationPower && (
-                        <p className="text-[10px] text-zinc-500 mt-0.5">
+                        <p className="text-[11px] text-zinc-500 mt-0.5">
                           {booking.live
                             ? _copy("copy.b64ac05f17e6", { defaultValue: "Live" })
                             : booking.status === 'active'

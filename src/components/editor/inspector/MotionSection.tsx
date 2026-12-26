@@ -159,9 +159,9 @@ export function MotionSection({ clip }: { clip: Clip }) {
       {recording ? (
         <p className="rounded-md border border-red-400/20 bg-red-500/[0.06] px-2 py-1.5 text-[10px] leading-snug text-red-100/80">{t("editor.motion.recordHint")}</p>
       ) : !animated ? (
-        <p className="text-[10px] leading-snug text-white/45">{t("editor.motion.hint")}</p>
+        <p className="text-[11px] leading-snug text-white/45">{t("editor.motion.hint")}</p>
       ) : null}
-      {animated && !inside && <p className="text-[10px] leading-snug text-amber-200/70">{t("editor.motion.outside")}</p>}
+      {animated && !inside && <p className="text-[11px] leading-snug text-amber-200/70">{t("editor.motion.outside")}</p>}
 
       <div className="divide-y divide-white/5 rounded-lg border border-white/10 bg-white/[0.02]">
         {props.map((p) => {
@@ -225,7 +225,7 @@ export function MotionSection({ clip }: { clip: Clip }) {
                   className="h-6 w-full min-w-0 bg-transparent px-1.5 text-right text-[11px] tabular-nums text-white outline-none [appearance:textfield] disabled:opacity-40 [&::-webkit-inner-spin-button]:appearance-none"
                   aria-label={labels[p]}
                 />
-                <span className="text-[10px] text-white/40">{unit(p)}</span>
+                <span className="text-[11px] text-white/55">{unit(p)}</span>
               </label>
             </div>
           );
@@ -256,18 +256,18 @@ export function MotionSection({ clip }: { clip: Clip }) {
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-xs text-white/55">{t("editor.motion.curve")}</p>
             {curveAt !== null && curveTo !== null && (
-              <p className="text-[10px] tabular-nums text-sky-200/80">{t("editor.motion.segment", { from: fmt(curveAt), to: fmt(curveTo) })}</p>
+              <p className="text-[11px] tabular-nums text-sky-200/80">{t("editor.motion.segment", { from: fmt(curveAt), to: fmt(curveTo) })}</p>
             )}
           </div>
           {curveAt === null || curveTo === null ? (
-            <p className="text-[10px] leading-snug text-white/40">{t("editor.motion.noCurve")}</p>
+            <p className="text-[11px] leading-snug text-white/55">{t("editor.motion.noCurve")}</p>
           ) : (
             <>
               <CurveEditor
                 ease={ease}
                 onLive={(e) => patchClipLive(clip.id, { keyframes: setEaseAt(latestClip(clip.id) ?? clip, curveAt, e) })}
               />
-              <p className="text-[10px] leading-snug text-white/40">{t("editor.motion.curveHint")}</p>
+              <p className="text-[11px] leading-snug text-white/55">{t("editor.motion.curveHint")}</p>
             </>
           )}
           <div className="grid grid-cols-3 gap-1">
@@ -285,7 +285,7 @@ export function MotionSection({ clip }: { clip: Clip }) {
                 )}
               >
                 <EaseThumb ease={preset} />
-                <span className="line-clamp-2 min-w-0 text-[9px] leading-tight">{t(`editor.motion.ease.${preset}`)}</span>
+                <span className="line-clamp-2 min-w-0 text-[10px] leading-tight">{t(`editor.motion.ease.${preset}`)}</span>
               </button>
             ))}
           </div>
@@ -352,7 +352,7 @@ function KeyLane({ clip, prop, label, local, segment, onSeek }: {
 
   return (
     <div className="flex items-center gap-1.5">
-      <span className="w-14 shrink-0 truncate text-[10px] text-white/50">{label}</span>
+      <span className="w-14 shrink-0 truncate text-[11px] text-white/50">{label}</span>
       <div
         ref={ref}
         onPointerDown={(e) => onSeek(timeAt(e.clientX))}
@@ -470,7 +470,7 @@ function CurveEditor({ ease, onLive }: { ease: Ease; onLive: (e: Ease) => void }
         <circle cx={X(1)} cy={Y(1)} r={3} fill="white" />
       </svg>
       {b && (
-        <p className="text-center font-mono text-[10px] tabular-nums text-white/40">
+        <p className="text-center font-mono text-[11px] tabular-nums text-white/55">
           {b.map((n) => n.toFixed(2)).join(", ")}
         </p>
       )}

@@ -96,7 +96,7 @@ export function EngagementChart() {
             ].map(stat => (
               <div key={stat.label} className="text-center">
                 <div className="text-sm font-bold text-white">{stat.value.toLocaleString()}</div>
-                <div className="text-[10px] text-zinc-500">{stat.label}</div>
+                <div className="text-[11px] text-zinc-500">{stat.label}</div>
               </div>
             ))}
           </div>

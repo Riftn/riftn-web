@@ -46,6 +46,7 @@ import { useTvPlayer } from './use-tv-player';
 import { TVChat } from './TVChat';
 import { TVFilterBar } from './TVFilterBar';
 import { TvPairPanel } from './TvPairPanel';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /** Every channel of a filter: only one player is ever mounted. */
 const CHANNEL_LIMIT = 3000;
@@ -116,7 +117,7 @@ export function TVSurf() {
   // The starred list is read when the tab is opened, not on every star tap:
   // unstarring the channel on screen must not pull it out from under the viewer.
   const starredKey = filter === TV_FILTER_STARRED ? 'starred' : '';
-  const { data: channels = [], isLoading, error } = useQuery({
+  const { data: channels = [], isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['tv-surf-channels', filter, starredKey],
     queryFn: () => getTVChannelsByCountry(filter, CHANNEL_LIMIT, getStarredChannelIds()),
     staleTime: 5 * 60 * 1000,
@@ -346,7 +347,7 @@ export function TVSurf() {
         </div>
       )}
       {status === 'error' && (
-        <div data-keep-dark="" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/90 px-6 text-center">
+        <div data-keep-dark="" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black px-6 text-center">
           <p className="text-sm text-zinc-300">{t('tv.geoBlocked')}</p>
           <div className="flex items-center gap-2">
             <button type="button" onClick={retry} className="flex h-9 items-center gap-2 rounded-[10px] bg-white/10 px-3 text-sm font-semibold text-white transition-transform active:scale-[0.97]">
@@ -354,7 +355,7 @@ export function TVSurf() {
               {t('common.retry')}
             </button>
             {next && (
-              <button type="button" onClick={() => go(1)} className="flex h-9 items-center rounded-[10px] bg-white px-3 text-sm font-semibold text-[#111114] transition-transform active:scale-[0.97]" data-keep-white>
+              <button type="button" onClick={() => go(1)} className="flex h-9 items-center rounded-[10px] bg-white px-3 text-sm font-semibold text-black transition-transform active:scale-[0.97]">
                 {t('common.next')}
               </button>
             )}
@@ -432,14 +433,13 @@ export function TVSurf() {
     return (
       <div className="flex flex-col">
       <div className="px-3 pb-2 pt-[max(8px,env(safe-area-inset-top))] md:pt-3">{filterBar}</div>
-      <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 px-6 text-center">
+      {error ? <LoadFailed icon="live" size="page" onRetry={refetch} busy={isFetching} /> : <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3 px-6 text-center">
         <ThemedIcon icon="live" alt="" className="h-16 w-16 object-contain opacity-70" />
-        <h3 className="font-semibold text-white">{t(error ? 'tv.loadFailed' : 'tv.noChannelsAvailable')}</h3>
-        <p className="max-w-[280px] text-sm text-zinc-500">{t(error ? 'tv.loadFailedHint' : 'tv.tryDifferentCountry')}</p>
-        {!error && filter !== 'all' && (
+        <h3 className="font-semibold text-white">{t('tv.noChannelsAvailable')}</h3>
+        {filter !== 'all' && (
           <button type="button" onClick={() => setActiveFilter('all')} className="h-9 rounded-[10px] bg-white/10 px-3 text-sm font-semibold text-white">{t('tv.filterAll')}</button>
         )}
-      </div>
+      </div>}
       </div>
     );
   }
@@ -500,7 +500,7 @@ export function TVSurf() {
         </div>
         </div>
 
-        {channel && <div data-scene-pane className="mt-4"><TVChat channelId={channel.id} enabled={onScreen} listClassName="h-[30dvh]" className="border-0 bg-transparent p-0" /></div>}
+        {channel && <div data-scene-pane className="mt-4"><TVChat channelId={channel.id} enabled={onScreen} listClassName="h-[calc(100dvh-56.25vw-430px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[160px]" className="border-0 bg-transparent p-0" /></div>}
         </div>
       </div>
     );

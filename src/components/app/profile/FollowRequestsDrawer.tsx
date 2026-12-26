@@ -31,6 +31,7 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface FollowRequestsDrawerProps {
   open: boolean;
@@ -45,7 +46,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
   const [processingIds, setProcessingIds] = useState<Map<string, 'accept' | 'reject'>>(new Map());
   const [bulkProcessing, setBulkProcessing] = useState<'accept' | 'reject' | null>(null);
 
-  const { data: requests = [], isLoading } = useQuery({
+  const { data: requests = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['follow-requests'],
     queryFn: getFollowRequests,
     enabled: open,
@@ -185,6 +186,8 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
         <div className="overflow-y-auto max-h-[60vh] space-y-2">
           {isLoading ? (
             <PageRowsLoading rows={5} round className="py-3" />
+          ) : isError && !requests.length ? (
+            <LoadFailed onRetry={refetch} size="drawer" />
           ) : requests.length === 0 ? (
             <AppState
               icon="accounts"

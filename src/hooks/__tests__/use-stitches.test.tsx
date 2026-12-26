@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ reads: [] as Array<{ table: string; ids: number[] }> }));
 
+vi.mock('@/components/app/LoadFailed', () => ({ LoadFailed: () => null }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (_key: string, options: string | { defaultValue: string; count?: number; name?: string }) => typeof options === 'string'

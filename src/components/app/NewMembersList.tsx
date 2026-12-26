@@ -35,6 +35,7 @@ import { useFollowOverrides, toggleFollowFor } from '@/hooks/use-follow';
 import { useFollowStatuses } from '@/hooks/use-follow-status';
 import { useNewMembers, type NewMember } from '@/hooks/use-new-members';
 import { profilePath } from '@/lib/profile-path';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface NewMembersListProps {
   /** Extra classes on the scrolling container — the only per-surface difference. */
@@ -49,7 +50,7 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
   const followOverrides = useFollowOverrides();
   const queryClient = useQueryClient();
 
-  const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
+  const { data, isLoading, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useNewMembers(walletAddress);
 
   const members = useMemo(
@@ -108,13 +109,13 @@ export function NewMembersList({ listClassName }: NewMembersListProps) {
     );
   }
 
+  if (error && members.length === 0) return <LoadFailed onRetry={refetch} size="section" />;
+
   if (members.length === 0) {
     return (
       <AppState
         icon="subscriptions"
-        title={error ? _copy("copy.009f444f1657", { defaultValue: "Members could not load" }) : _copy("copy.7768be414be4", { defaultValue: "No members to show yet" })}
-        description={error ? _copy("copy.0f09e9f0e845", { defaultValue: "Try loading the member list again." }) : undefined}
-        kind={error ? 'error' : 'empty'}
+        title={_copy("copy.7768be414be4", { defaultValue: "No members to show yet" })}
         size="section"
       />
     );

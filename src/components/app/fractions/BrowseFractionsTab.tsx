@@ -19,13 +19,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { FractionListingCard } from './FractionListingCard';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort; search: string; chains: number[] }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<FractionListing | null>(null);
   const { walletAddress } = useAuth();
 
-  const { data: listings = [], isLoading } = useMarketListings(sort, search, chains);
+  const { data: listings = [], isLoading, isError, refetch } = useMarketListings(sort, search, chains);
   const { data: sellerStats = {} } = useSellerStatsBatch(listings.map(l => l.seller_address));
 
   const mine = walletAddress?.toLowerCase();
@@ -57,6 +58,8 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
 
       {isLoading ? (
         <PageRowsLoading rows={5} className="py-3" />
+      ) : isError && !listings.length ? (
+        <LoadFailed onRetry={refetch} size="section" />
       ) : listings.length === 0 ? (
         <div className="text-center py-16">
           <ThemedIcon icon="fractions" alt="" className="h-14 w-14 object-contain mx-auto mb-3" />

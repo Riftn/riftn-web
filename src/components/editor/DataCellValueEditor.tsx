@@ -20,7 +20,7 @@ export function DataCellValueEditor({ address, value, rows, columns, onNavigate,
       {([{ label: t("editor.dataCells.previousCell", { defaultValue: "Previous cell" }), destination: previous }, { label: t("editor.dataCells.nextCell", { defaultValue: "Next cell" }), destination: next }]).map(item => <button key={item.label} type="button" disabled={!item.destination} onClick={() => { if (item.destination) onNavigate(item.destination); }} className="min-h-9 rounded-md border border-white/20 px-2 text-xs text-white/65 disabled:opacity-35">{item.label}</button>)}
     </div>
     <label className="block space-y-1 text-xs text-white/65"><span>{t("editor.dataCells.editCell", { defaultValue: "Edit {{address}}", address })}</span><textarea value={value} rows={2} maxLength={200} spellCheck={false} onChange={event => onChange(event.target.value)} className="w-full resize-y rounded-md border border-white/20 bg-transparent p-2 text-xs text-white outline-none" /></label>
-    <p className="text-[10px] text-white/40">{t("editor.dataCells.valueHint", { defaultValue: "Formulas are not calculated." })} <CharCount length={value.length} max={200} /></p>
+    <p className="text-[11px] text-white/55">{t("editor.dataCells.valueHint", { defaultValue: "Formulas are not calculated." })} <CharCount length={value.length} max={200} /></p>
     {error && <p role="alert" className="text-xs text-amber-200">{error}</p>}
   </div>;
 }

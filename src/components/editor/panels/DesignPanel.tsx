@@ -72,7 +72,7 @@ function TemplateTile({ template, aspect = template.aspect, busy, disabled, onPi
         )}
       </span>
       <span className="px-0.5 text-[12px] font-medium leading-snug text-white/90">{title}</span>
-      <span className="mt-auto px-0.5 text-[10px] text-white/60">{aspect}{screens ? ` · ${screens.length} ${t("editor.pages.label").toLocaleLowerCase()}` : ""}{template.duration ? ` · ${t("editor.videoTemplates.duration", { seconds: template.duration })}` : ""}</span>
+      <span className="mt-auto px-0.5 text-[11px] text-white/60">{aspect}{screens ? ` · ${screens.length} ${t("editor.pages.label").toLocaleLowerCase()}` : ""}{template.duration ? ` · ${t("editor.videoTemplates.duration", { seconds: template.duration })}` : ""}</span>
     </button>
   );
 }
@@ -184,7 +184,7 @@ export function DesignPanel() {
               />
               <span className="text-center leading-tight">
                 <span className="block text-[12px] font-semibold text-white">{t(f.labelKey)}</span>
-                <span className="block text-[10px] text-white/40">{t(f.detailKey)}</span>
+                <span className="block text-[11px] text-white/55">{t(f.detailKey)}</span>
               </span>
             </button>
           );

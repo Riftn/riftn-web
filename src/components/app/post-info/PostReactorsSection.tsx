@@ -25,6 +25,7 @@ import { personName } from '@/lib/person-name';
 import { PhotoLikeBubbles } from "./PhotoLikeBubbles";
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const PREVIEW_COUNT = 5;
 const EMOJI = new Map(REACTION_LIST.map((meta) => [meta.key, meta.emoji]));
@@ -33,7 +34,7 @@ export function PostReactorsSection({ tokenId, photoUrl }: { tokenId: string | n
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
 
-  const { data, isLoading, isSuccess, isFetching } = useQuery({
+  const { data, isLoading, isLoadingError, refetch, isSuccess, isFetching } = useQuery({
     queryKey: ['post-info-reactors', String(tokenId)],
     queryFn: () => getPostLikers(tokenId, 0, PREVIEW_COUNT),
     staleTime: 1000 * 30,
@@ -66,6 +67,8 @@ export function PostReactorsSection({ tokenId, photoUrl }: { tokenId: string | n
 
       {isLoading ? (
         <PageRowsLoading rows={3} round />
+      ) : isLoadingError ? (
+        <LoadFailed onRetry={refetch} />
       ) : people.length === 0 && anonymousCount === 0 ? (
         <p className="text-sm text-white/60">{t('reactionInfo.empty')}</p>
       ) : (

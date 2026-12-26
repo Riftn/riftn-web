@@ -332,7 +332,7 @@ export function Inspector() {
                   : t("editor.captions.working", { percent: captionsProgress?.stage === "transcribing" ? Math.round((captionsProgress.done / Math.max(1, captionsProgress.total)) * 100) : 0 })
                 : t("editor.captions.action")}
             </Button>
-            {!captionsClipId && <p className="text-[10px] leading-snug text-white/40">{t("editor.captions.hint")}</p>}
+            {!captionsClipId && <p className="text-[11px] leading-snug text-white/55">{t("editor.captions.hint")}</p>}
           </div>
         )}
 

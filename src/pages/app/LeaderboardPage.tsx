@@ -9,7 +9,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
-import { PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { AppState } from '@/components/app/AppState';
 import { useState, useMemo, useCallback, useRef, useLayoutEffect, useEffect, type ReactElement, type ReactNode } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
@@ -73,6 +73,7 @@ import {
 import { formatAffiliateViews, formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { someone } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 // Same project URL and fallback as src/integrations/supabase/client.ts.
 const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL || 'https://aigxuutjaqsywioxjefr.supabase.co';
@@ -241,7 +242,7 @@ export default function LeaderboardPage() {
 
   // The key is shared with the sidebar widget and the home-feed carousel, so
   // whichever surface fetched first feeds the others.
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['leaderboard', apiSortMode, timePeriod, apiSortMode === 'likes' ? metric : null],
     queryFn: () => getLeaderboard(apiSortMode, timePeriod, metric),
     staleTime: apiSortMode === 'followers' ? 0 : timePeriod === 'all' || apiSortMode === 'likes' || apiSortMode === 'live' || apiSortMode === 'sentTips' || apiSortMode === 'receivedTips' ? 60_000 : 5 * 60_000,
@@ -266,7 +267,7 @@ export default function LeaderboardPage() {
   const {
     data: affiliateData,
     isLoading: affiliateLoading,
-    error: affiliateError,
+    isLoadingError: affiliateError, refetch: refetchAffiliates,
   } = useQuery({
     queryKey: ['leaderboard', isOgChallenge ? 'ogChallenge' : showLinkViews ? 'affiliateViews' : 'affiliates', timePeriod],
     queryFn: (): Promise<AffiliateLeaderboardEntry[]> =>
@@ -464,7 +465,8 @@ export default function LeaderboardPage() {
   // The two sources are mutually exclusive — one query is always disabled —
   // so the page's states just follow whichever is live.
   const listLoading = isAffiliates ? affiliateLoading : isLoading;
-  const listError = isAffiliates ? affiliateError : error;
+  // Only when nothing is on screen: a refresh that failed behind a loaded board keeps the board.
+  const listError = isAffiliates ? affiliateError : isLoadingError;
 
   const sortToggleLabel = sortDirection === 'desc' ? t('leaderboard.highestFirst') : t('leaderboard.lowestFirst');
 
@@ -610,8 +612,9 @@ export default function LeaderboardPage() {
           <button
             type="button"
             onClick={() => setSortDirection(d => d === 'desc' ? 'asc' : 'desc')}
-            data-on-scene
-            className={cn('flex items-center gap-1 px-1 py-1.5 text-xs text-zinc-400', FOCUS_RING)}
+            data-kit-chip
+            data-size="sm"
+            className={cn('flex w-fit items-center gap-1', FOCUS_RING)}
             aria-pressed={sortDirection === 'asc'}
           >
             {sortDirection === 'desc' ? <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" /> : <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -650,9 +653,7 @@ export default function LeaderboardPage() {
 
         {/* Error State */}
         {listError && (
-          <div role="alert">
-            <PageEmpty icon="trophy" title={t('leaderboard.failedToLoad')} />
-          </div>
+          <LoadFailed icon="trophy" size="section" onRetry={isAffiliates ? refetchAffiliates : refetch} />
         )}
 
         {/* Empty State */}

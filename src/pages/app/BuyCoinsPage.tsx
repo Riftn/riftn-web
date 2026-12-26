@@ -44,6 +44,7 @@ import { CryptoTokenBuy, useCryptoTopupState } from '@/components/app/wallet/Cry
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const MIN_DHB_PURCHASE_USD = 1;
 const PRESET_AMOUNTS = [MIN_DHB_PURCHASE_USD, 10, 25, 50, 100, 500];
 
@@ -159,6 +160,8 @@ function BuyCoinsCheckout() {
   const {
     data: purchasePages,
     isLoading: historyLoading,
+    isError: historyFailed,
+    refetch: refetchHistory,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -757,6 +760,8 @@ function BuyCoinsCheckout() {
 
           {historyLoading ? (
             <PageRowsLoading rows={5} bare noTail />
+          ) : historyFailed && !purchasePages ? (
+            <LoadFailed onRetry={refetchHistory} size="section" />
           ) : purchaseHistory.length === 0 ? (
             <AppState icon="command" title={_copy("copy.1daf8129262e", { defaultValue: "No purchases yet" })} size="section" />
           ) : (() => {

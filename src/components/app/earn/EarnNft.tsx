@@ -18,6 +18,7 @@ import {
 } from '@/lib/api/dehub/earn';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 type T = ReturnType<typeof useTranslation>['t'];
 
@@ -163,7 +164,7 @@ function useEligibility(items: EarnNft[], me: string, refreshKey?: unknown) {
     enabled: !!me && ids.length > 0,
     staleTime: 10_000,
     // You might like, join or buy while the card is on screen.
-    refetchInterval: 20_000,
+    refetchInterval: pollLoaded(20_000),
   });
 }
 

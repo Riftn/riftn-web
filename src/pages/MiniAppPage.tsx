@@ -28,6 +28,7 @@ import { onAccent } from '@/lib/scroller-colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMiniAppHost, type PaymentResult } from '@/lib/miniapp/host-bridge';
 import { payDhb } from '@/lib/dhb-payment';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { launchUrl, parseAppUrl, type LaunchSource, type MiniAppContext } from '@/lib/miniapp/protocol';
 import { useFarcasterHost } from '@/lib/miniapp/farcaster-host';
 import { addApp, fetchAddedApps, fetchAppBySlug, recordOpen, recordPayment, recordTestPayment, type MiniAppListing } from '@/lib/miniapp/registry';
@@ -416,17 +417,31 @@ export default function MiniAppPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const [listing, setListing] = useState<MiniAppListing | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let live = true;
     setListing(undefined);
-    fetchAppBySlug(slug).then((row) => {
-      if (live) setListing(row);
-    });
+    setFailed(false);
+    fetchAppBySlug(slug).then(
+      (row) => {
+        if (live) setListing(row);
+      },
+      () => {
+        if (live) setFailed(true);
+      },
+    );
     return () => {
       live = false;
     };
-  }, [slug]);
+  }, [slug, attempt]);
+
+  if (failed) return (
+    <div data-theme-page-surface className="relative z-[1] flex min-h-screen items-center justify-center bg-background px-6 text-foreground">
+      <LoadFailed size="page" onRetry={() => setAttempt((n) => n + 1)} />
+    </div>
+  );
 
   if (listing === undefined) {
     return (

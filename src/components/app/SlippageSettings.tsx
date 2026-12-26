@@ -84,14 +84,14 @@ export function SlippageSettings({ slippageBps, onSlippageChange }: SlippageSett
             <span className="text-xs text-zinc-500">%</span>
           </div>
           {slippageBps > 500 && (
-            <p className="text-[10px] text-amber-400/80 text-center">
+            <p className="text-[11px] text-amber-400/80 text-center">
               <AlertTriangle className="w-2.5 h-2.5 inline-block align-[-.1em] mr-1" />
               <span>{_copy("copy.c6631765f885", { defaultValue: "High slippage, you could lose money" })}</span>
               <AlertTriangle className="w-2.5 h-2.5 inline-block align-[-.1em] ml-1" />
             </p>
           )}
           {slippageBps < 50 && (
-            <p className="text-[10px] text-amber-400/80">{_copy("copy.d4cf65e66b62", { defaultValue: "Low slippage. Transaction may fail" })}</p>
+            <p className="text-[11px] text-amber-400/80">{_copy("copy.d4cf65e66b62", { defaultValue: "Low slippage. Transaction may fail" })}</p>
           )}
         </div>
       )}

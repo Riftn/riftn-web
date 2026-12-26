@@ -63,6 +63,7 @@ import '@/styles/chat-tabs.css';
 import { PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 
 import { formatCount as formatShortCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 type Range = '24h' | '3d' | '7d' | '30d' | '1y' | 'all' | 'custom';
 
 /** Sections whose numbers are kept per day and so can follow any custom range. */
@@ -1075,7 +1076,7 @@ export default function StatsPage() {
         ) : null}
         {(people || overview) && !community.data && (
           community.isLoading ? <Skeleton className="h-64" /> :
-            <button type="button" data-kit-button="quiet" onClick={() => community.refetch()}>{t('statsGrowth.retry')}</button>
+            <LoadFailed onRetry={community.refetch} size="section" />
         )}
         {overview && community.data && <GrowthOverview stats={community.data} />}
         {edge && <>
@@ -1307,7 +1308,7 @@ export default function StatsPage() {
                 ].map((item) => (
                   <div key={item.label} className="text-center">
                     <div className="text-base font-bold text-white tabular-nums">{item.value}</div>
-                    <div className="text-[10px] text-zinc-500 leading-tight mt-0.5">{item.label}</div>
+                    <div className="text-[11px] text-zinc-500 leading-tight mt-0.5">{item.label}</div>
                   </div>
                 ))}
               </div>

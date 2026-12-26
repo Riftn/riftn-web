@@ -29,6 +29,7 @@ import { ensureFreshToken, refreshTokenShared } from '@/lib/api/dehub/core';
 import { parseChatBadges, type ChatCreatorBadge } from '@/lib/live/chat-badges';
 import { parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
 import { personName } from '@/lib/person-name';
+import { lineWords } from '@/lib/group-gift';
 
 /** Shape of a livechat message used internally in the UI */
 export interface SupabaseLiveChatMessage {
@@ -507,7 +508,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   messagesRef.current = messages;
   const sweepRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** What each pending line asked for, so a failed one can go again as it was. */
-  const pendingSendsRef = useRef(new Map<string, [string, 'text' | 'image' | 'gif' | 'audio', string | undefined, string | undefined, string | undefined, number | undefined]>());
+  const pendingSendsRef = useRef(new Map<string, [string, 'text' | 'image' | 'gif' | 'audio' | 'gift', string | undefined, string | undefined, string | undefined, number | undefined]>());
 
   // ── Paging (pageSize only) ──
   /** Older lines exist on the server past the oldest one held. */
@@ -1049,7 +1050,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
   const send = useCallback(
     async (
       content: string,
-      type: 'text' | 'image' | 'gif' | 'audio' = 'text',
+      type: 'text' | 'image' | 'gif' | 'audio' | 'gift' = 'text',
       imageUrl?: string,
       replyToId?: string,
       audioUrl?: string,
@@ -1071,7 +1072,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         if (original) {
           replyToData = {
             id: original.id,
-            content: original.content || 'Media',
+            content: lineWords(original.content) || 'Media',
             sender_name: personName({ displayName: original.sender_display_name, username: original.sender_username }),
           };
         }
@@ -1208,8 +1209,11 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         scheduleOptimisticSweep();
       } catch (err: any) {
         // The line stays where it was sent, marked "Not sent" with Retry.
+        // A gift's Tokens go back instead, so its line has nothing to retry.
         setMessages((prev) => {
-          const next = prev.map((m) => (m.id === optimisticId ? { ...m, send_state: 'failed' as const } : m));
+          const next = type === 'gift'
+            ? prev.filter((m) => m.id !== optimisticId)
+            : prev.map((m) => (m.id === optimisticId ? { ...m, send_state: 'failed' as const } : m));
           if (roomId) cacheRoomMessages(roomId, next);
           return next;
         });

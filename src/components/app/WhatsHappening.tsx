@@ -37,6 +37,7 @@ import { useStage, useLiveSpaces } from '@/contexts/StageContext';
 import { useDeHubLive, DEFAULT_DEHUB_LIVE_QUERY_OPTIONS, mapApiLiveStreamToLocal } from '@/hooks/use-dehub-feed';
 import { useDiscoveryTab, type DiscoveryTab, type DiscoverySurface } from '@/hooks/use-discovery-tab';
 import { LiveRipple } from '@/components/app/LiveRipple';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Tab = DiscoveryTab;
 
@@ -90,7 +91,7 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
   useQuery({ queryKey: ['trending-tickers', '1w' as TickerPeriod], queryFn: () => getTopTickers(10, '1w'), staleTime: 120_000, refetchInterval: 120_000, enabled: tickersActive, placeholderData: (p: any) => p });
   useQuery({ queryKey: ['trending-tickers', '1m' as TickerPeriod], queryFn: () => getTopTickers(10, '1m'), staleTime: 120_000, refetchInterval: 120_000, enabled: tickersActive, placeholderData: (p: any) => p });
   useQuery({ queryKey: ['trending-tickers', '1y' as TickerPeriod], queryFn: () => getTopTickers(10, '1y'), staleTime: 120_000, refetchInterval: 120_000, enabled: tickersActive, placeholderData: (p: any) => p });
-  const { data: topTickers = [], isPending: tickersPending } = useQuery({
+  const { data: topTickers = [], isPending: tickersPending, isLoadingError: tickersFailed, refetch: refetchTickers } = useQuery({
     queryKey: ['trending-tickers', tickerPeriod],
     queryFn: () => getTopTickers(10, tickerPeriod),
     staleTime: 120_000,
@@ -366,6 +367,8 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
                 <div className="flex flex-col gap-1" aria-hidden="true">
                   {Array.from({ length: 5 }, (_, i) => <div key={i} className="h-9 rounded-xl bg-zinc-800/30" />)}
                 </div>
+              ) : tickersFailed ? (
+                <LoadFailed onRetry={refetchTickers} />
               ) : (
                 <EmptyState icon={Search} text={t('sidebar.noTickersYet')} />
               )}

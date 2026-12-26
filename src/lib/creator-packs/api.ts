@@ -149,11 +149,12 @@ export async function uploadPackImage(file: File, wallet: string, kind: PackKind
 // Reads
 
 export async function fetchPackBySlug(slug: string): Promise<CreatorPack | null> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('creator_packs' as never)
     .select(PACK_COLS)
     .eq('slug', slug.toLowerCase())
     .maybeSingle();
+  if (error) throw error;
   return (data as unknown as CreatorPack) ?? null;
 }
 

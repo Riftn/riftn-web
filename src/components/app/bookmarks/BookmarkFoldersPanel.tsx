@@ -54,6 +54,7 @@ import { PlaylistPlayButtons } from '@/components/app/bookmarks/PlaylistPlayButt
 
 import { formatCount } from '@/lib/format-count';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 type FolderSort = 'newest' | 'oldest' | 'channel';
 
 const SORT_LABELS: Record<FolderSort, string> = {
@@ -147,6 +148,8 @@ export function BookmarkFoldersPanel() {
   const {
     folders,
     isLoading,
+    isError,
+    refetch,
     createFolder,
     isCreating,
     updateFolder,
@@ -163,7 +166,7 @@ export function BookmarkFoldersPanel() {
 
   const openFolder = folders.find(f => f._id === openFolderId) ?? null;
 
-  const { data: items = [], isLoading: isLoadingItems } = useQuery({
+  const { data: items = [], isLoading: isLoadingItems, isError: itemsFailed, refetch: refetchItems } = useQuery({
     // Distinct from useFolderItems' key: same folder, different page size, and
     // one cache entry cannot hold both. Still under the ['folder-items'] prefix
     // so the existing invalidations reach it.
@@ -302,6 +305,8 @@ export function BookmarkFoldersPanel() {
               <Skeleton key={i} className="h-16 w-full rounded-xl bg-white/[0.06]" />
             ))}
           </div>
+        ) : isError && !folders.length ? (
+          <LoadFailed onRetry={refetch} size="section" />
         ) : folders.length === 0 ? (
           <AppState
             icon="bookmarks"
@@ -441,6 +446,8 @@ export function BookmarkFoldersPanel() {
             <Skeleton key={i} className="h-16 w-full rounded-xl bg-white/[0.06]" />
           ))}
         </div>
+      ) : itemsFailed && !items.length ? (
+        <LoadFailed onRetry={refetchItems} size="section" />
       ) : sortedItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <ThemedIcon icon="bookmarks" alt="" className="h-14 w-14 object-contain mb-3" />

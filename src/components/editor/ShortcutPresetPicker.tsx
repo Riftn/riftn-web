@@ -27,7 +27,7 @@ export function ShortcutPresetPicker() {
           ))}
         </ul>
       )}
-      <p className="text-[10px] text-white/45">{t("editor.shortcuts.presetHint")}</p>
+      <p className="text-[11px] text-white/45">{t("editor.shortcuts.presetHint")}</p>
     </section>
   );
 }

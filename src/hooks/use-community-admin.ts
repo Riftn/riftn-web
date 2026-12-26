@@ -750,6 +750,8 @@ export function useCommunityAdminLog(communityId: string | undefined, enabled: b
   return {
     data,
     isLoading: query.isLoading,
+    isError: query.isLoadingError,
+    refetch: query.refetch,
     hasOlder: !!query.hasNextPage,
     loadingOlder: query.isFetchingNextPage,
     loadOlder: query.fetchNextPage,

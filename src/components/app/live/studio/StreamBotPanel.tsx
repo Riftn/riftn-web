@@ -25,6 +25,7 @@ import {
   type StreamBotPersonality,
   type StreamBotSettings,
 } from '@/lib/api/dehub/livechat';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export const myStreamBotKey = ['my-stream-bot'] as const;
 
@@ -76,7 +77,7 @@ export function StreamBotPanel() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const aboutId = useId();
-  const { data, isLoading, isError } = useQuery({ queryKey: myStreamBotKey, queryFn: getMyStreamBot, staleTime: 15_000 });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: myStreamBotKey, queryFn: getMyStreamBot, staleTime: 15_000 });
   const [settings, setSettings] = useState<StreamBotSettings | null>(null);
   const [dirty, setDirty] = useState(false);
 
@@ -110,7 +111,7 @@ export function StreamBotPanel() {
   if (isError || !settings) {
     return (
       <PageSection title={t('liveStudio.bot.title')}>
-        <p className="text-sm text-zinc-400">{t('liveStudio.bot.loadFailed')}</p>
+        <LoadFailed onRetry={refetch} />
       </PageSection>
     );
   }

@@ -60,6 +60,7 @@ import { profilePath } from '@/lib/profile-path';
 import { stripBold } from '@/lib/bold-markup';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /**
  * One row of any of the chat tables. The columns are the same across all of
@@ -117,6 +118,8 @@ export interface RealtimeChatPanelProps {
   listClassName?: string;
   className?: string;
   maxLength?: number;
+  /** Set when the messages could not load. */
+  onRetry?: () => unknown;
   /** Rendered in place of the list. Use for "this surface is not available". */
   error?: string | null;
   /** Sits under the composer. */
@@ -222,6 +225,7 @@ export function RealtimeChatPanel({
   listClassName = 'h-56',
   className,
   maxLength = 500,
+  onRetry,
   error = null,
   footer,
   onClick,
@@ -407,7 +411,7 @@ export function RealtimeChatPanel({
         <Icon className="w-3.5 h-3.5 text-zinc-400" />
         <span className="text-xs font-semibold text-white">{title}</span>
         {subtitle && (
-          <span className="text-[10px] text-zinc-500 truncate">· {subtitle}</span>
+          <span className="text-[11px] text-zinc-500 truncate">· {subtitle}</span>
         )}
       </div>
 
@@ -420,17 +424,13 @@ export function RealtimeChatPanel({
             {...hold}
           >
             {error ? (
-              <div className="h-full flex flex-col items-center justify-center gap-1 text-center px-4">
-                <Icon className="w-5 h-5 text-zinc-700" />
-                <p className="text-[11px] text-zinc-500">{error}</p>
-              </div>
+              <p className="flex h-full items-center justify-center px-4 text-center text-[13px] text-zinc-400">{error}</p>
             ) : isLoading ? (
               <ChatLinesLoading size="room" style={{ '--px': '0px' } as CSSProperties} />
+            ) : onRetry ? (
+              <LoadFailed onRetry={onRetry} className="h-full" />
             ) : messages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center gap-1 text-center px-4">
-                <Icon className="w-5 h-5 text-zinc-700" />
-                <p className="text-[11px] text-zinc-500">{emptyHint}</p>
-              </div>
+              <p className="flex h-full items-center justify-center px-4 text-center text-[13px] text-zinc-400">{emptyHint}</p>
             ) : (
               messages.map((msg) => {
                 const avatarUrl = buildAvatarUrl(msg.wallet_address, msg.avatar_url);
@@ -442,7 +442,7 @@ export function RealtimeChatPanel({
                 return (
                   <div key={msg.id} className="group relative" data-chat-row data-rt-msg={msg.id} onDoubleClick={(e) => dblClickReact(e, msg.reactions, walletAddress, isAuthenticated && !isMine && ((emoji) => onReact(msg.id, emoji)))}>
                     {msg.reply_to && (
-                      <div className="flex items-center gap-1 text-[10px] text-zinc-500 ml-9 mb-0.5">
+                      <div className="flex items-center gap-1 text-[11px] text-zinc-500 ml-9 mb-0.5">
                         <CornerDownRight className="w-2.5 h-2.5" />
                         <span className="font-medium">{msg.reply_to.sender_name}</span>
                         <span className="truncate max-w-[200px]">{stripBold(msg.reply_to.content)}</span>
@@ -472,7 +472,7 @@ export function RealtimeChatPanel({
                             <NameBadge address={msg.wallet_address} badgeBalance={msg.badge_balance} username={msg.username} lookupId={msg.username || msg.wallet_address} />
                             <ChatPetBadge address={msg.wallet_address} fit />
                           </span>
-                          <span className="text-zinc-600 text-[10px]">{formatTimeAgo(msg.created_at)}</span>
+                          <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
                         {editingId === msg.id ? (
                           <div className="flex items-center gap-1 mt-0.5">
@@ -573,10 +573,10 @@ export function RealtimeChatPanel({
         <div className="flex items-center gap-1.5 mt-2 px-2 py-1 bg-zinc-800/70 rounded-lg">
           <Reply className="w-3.5 h-3.5 text-white flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-medium text-white">
+            <span className="text-[11px] font-medium text-white">
               {replyTo.display_name || replyTo.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}
             </span>
-            <p className="text-[10px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
+            <p className="text-[11px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
           <button onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3.5 h-3.5" />
@@ -589,7 +589,7 @@ export function RealtimeChatPanel({
         <div className="pt-2">
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2">
             <div className="relative">
-              <CharCount length={newMessage.length} max={maxLength} className="absolute top-1 right-0 text-[10px] text-zinc-400 z-10" />
+              <CharCount length={newMessage.length} max={maxLength} className="absolute top-1 right-0 text-[11px] text-zinc-400 z-10" />
               <ChatLinkTextarea
                 ref={textareaRef}
                 placeholder={placeholder}

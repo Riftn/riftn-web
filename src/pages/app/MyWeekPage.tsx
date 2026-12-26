@@ -23,6 +23,7 @@ import { changeOf } from '@/lib/chart-compare';
 import { monthRange } from '@/lib/earnings-insights';
 import { getMyActivity, type ActivityPost, type MyActivity } from '@/lib/api/dehub/post-stats';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Metric = 'views' | 'likes' | 'tips';
 const METRICS: Metric[] = ['views', 'likes', 'tips'];
@@ -214,11 +215,7 @@ export default function MyWeekPage() {
               <PageSection><PageRowsLoading /></PageSection>
             ) : isError || !data ? (
               <PageSection>
-                <PageEmpty
-                  icon="stats"
-                  title={t('earningsView.numbersFailed', { defaultValue: "Couldn't load your numbers" })}
-                  action={<KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
-                />
+                <LoadFailed onRetry={refetch} size="section" icon="stats" />
               </PageSection>
             ) : (
               <>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useGiftAnimations } from '@/hooks/use-gift-animations';
+import { MAX_CONCURRENT, useGiftAnimations, type IncomingGift } from '@/hooks/use-gift-animations';
 import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { coinFlightPlan } from '@/lib/live/coin-flight';
 import { warmGiftEngine } from '@/lib/live/gift-engine';
@@ -17,6 +17,16 @@ export function HostGiftEffects({ streamId, lift }: { streamId: string; lift: st
   const recent = useRef(new Set<string>());
   // The streamer's first gift should not wait for its drawings.
   useEffect(warmGiftEngine, []);
+  // A streamer sharing another window has this page put away: a gift waits for
+  // them to come back, or its card would be gone before they do.
+  const waiting = useRef<IncomingGift[]>([]);
+  useEffect(() => {
+    const back = () => {
+      if (!document.hidden) waiting.current.splice(0).forEach(enqueue);
+    };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [enqueue]);
   useStreamGifts(streamId, true, gift => {
     const hash = gift.transactionHash;
     if (hash) {
@@ -28,7 +38,8 @@ export function HostGiftEffects({ streamId, lift }: { streamId: string; lift: st
         if (!oldest.done) seen.delete(oldest.value);
       }
     }
-    enqueue(gift);
+    if (document.hidden) waiting.current = [...waiting.current, gift].slice(-MAX_CONCURRENT);
+    else enqueue(gift);
   });
   return (
     <>

@@ -37,6 +37,7 @@ import { EmojiImage, useCustomEmojis } from './EmojiText';
 import { AddCustomEmojiPanel } from './AddCustomEmojiPanel';
 import { isKidsBlockedEmoji } from '@/lib/emoji/kids-safe';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { AppState } from '@/components/app/AppState';
 
 type SectionKey = 'recent' | 'dehub' | 'custom' | EmojiGroup;
 
@@ -454,10 +455,7 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
               )}
             </>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-1 text-zinc-500">
-              <span className="text-3xl grayscale opacity-60">🔍</span>
-              <span className="text-sm">{t('emojiPicker.noEmoji')}</span>
-            </div>
+            <AppState icon="search" title={t('emojiPicker.noEmoji')} kind="search-empty" size="compact" className="h-full justify-center" />
           )
         ) : (
           sections.map((s) => (

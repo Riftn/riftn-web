@@ -11,6 +11,7 @@ import {
   type ProBoard, type ProPeriod, type Ranked,
 } from '@/lib/market/proMarket';
 import { LiveTape } from './LiveTape';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const CHAIN_NAME: Record<string, string> = { ethereum: 'Ethereum', base: 'Base', polygon: 'Polygon', solana: 'Solana', ronin: 'Ronin', bnb: 'BNB Chain', multiple: 'Multi-chain' };
 
@@ -29,7 +30,7 @@ export function Spark({ points, up, w = 84, h = 26 }: { points?: number[]; up: b
 interface RiftnRow { loading: boolean; image: string | null; floor: number | null; unit: string; listed: number; minted: number; sales: number }
 
 export function RankingsDesk({
-  rows, riftn, board, setBoard, period, setPeriod, loading, error, watching, toggleWatch, onOpen, showRiftn,
+  rows, riftn, board, setBoard, period, setPeriod, loading, onRetry, watching, toggleWatch, onOpen, showRiftn,
 }: {
   rows: Ranked[];
   riftn: RiftnRow;
@@ -38,7 +39,8 @@ export function RankingsDesk({
   period: ProPeriod;
   setPeriod: (p: ProPeriod) => void;
   loading: boolean;
-  error: boolean;
+  /** Set when the board could not load. */
+  onRetry?: () => unknown;
   watching: (r: Ranked) => boolean;
   toggleWatch: (r: Ranked) => void;
   onOpen: (slug: string) => void;
@@ -84,7 +86,7 @@ export function RankingsDesk({
         <div className="nft-pro-muted flex min-h-[60px] flex-wrap content-start gap-x-6 gap-y-1 px-3 pb-2 pt-3 text-[12px] font-semibold md:min-h-0">
           {ethVolume > 0 ? <span>{t('nftPro.statVolume', { defaultValue: '{{w}} volume', w: label })} <b className="nft-pro-ink tabular-nums">{priceText(ethVolume)} ETH</b></span> : null}
           {sales > 0 ? <span>{t('nftPro.statSales', { defaultValue: 'Sales' })} <b className="nft-pro-ink tabular-nums">{formatCount(sales)}</b></span> : null}
-          <span>{t('nftPro.statRiftnListed', { defaultValue: 'Riftn Posts for sale' })} <b className="nft-pro-ink tabular-nums">{formatCount(riftn.listed)}</b></span>
+          {riftn.listed > 0 ? <span>{t('nftPro.statRiftnListed', { defaultValue: 'Riftn Posts for sale' })} <b className="nft-pro-ink tabular-nums">{formatCount(riftn.listed)}</b></span> : null}
         </div>
 
         {/* Computers: the full table. */}
@@ -159,10 +161,9 @@ export function RankingsDesk({
         </div>
 
         {loading && !rows.length ? <RowSkeleton /> : null}
-        {!loading && !rows.length ? (
+        {!loading && !rows.length && onRetry ? <LoadFailed onRetry={onRetry} /> : !loading && !rows.length ? (
           <p className="nft-pro-muted px-3 py-10 text-center text-[13px]">
-            {error ? t('nftPro.loadError', { defaultValue: 'Market data is busy. Try again in a moment.' })
-              : board === 'saved' ? t('nftPro.watchEmpty', { defaultValue: 'Tap a star to keep a collection here.' })
+            {board === 'saved' ? t('nftPro.watchEmpty', { defaultValue: 'Tap a star to keep a collection here.' })
               : t('nftPro.noResults', { defaultValue: 'Nothing matches this yet.' })}
           </p>
         ) : null}

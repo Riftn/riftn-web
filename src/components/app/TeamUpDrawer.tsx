@@ -37,6 +37,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 // Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
@@ -503,6 +504,8 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
               </div>
               {teams.isLoading ? (
                 <PageRowsLoading rows={3} className="py-2" />
+              ) : teams.isLoadingError ? (
+                <LoadFailed onRetry={teams.refetch} />
               ) : (teams.data ?? []).length === 0 ? (
                 <div className="rounded-xl border border-white/10 px-4 py-7 text-center">
                   <Users className="w-6 h-6 text-zinc-600 mx-auto" aria-hidden="true" />

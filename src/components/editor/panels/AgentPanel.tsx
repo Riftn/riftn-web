@@ -283,7 +283,7 @@ export function AgentPanel() {
                     title={t(`editor.agent.recipe.${id}.prompt`)}
                     className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 text-left transition hover:bg-white/5">
                     <span className="block text-[11px] font-semibold text-white/85">{t(`editor.agent.recipe.${id}.label`)}</span>
-                    <span className="mt-0.5 line-clamp-2 block text-[10px] leading-snug text-white/50">{t(`editor.agent.recipe.${id}.prompt`)}</span>
+                    <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-white/50">{t(`editor.agent.recipe.${id}.prompt`)}</span>
                   </button>
                 ))}
               </div>
@@ -342,13 +342,13 @@ export function AgentPanel() {
         onSubmit={(e) => { e.preventDefault(); void send(draft); }}
       >
         {!highlights.reviewing && !assemblyState.sourceId && <fieldset className="mb-2 space-y-1 px-1" disabled={working}>
-          <legend className="text-[10px] text-white/50">{t('editor.highlights.title')}</legend>
+          <legend className="text-[11px] text-white/50">{t('editor.highlights.title')}</legend>
           <label className="flex items-center gap-2 text-[11px] text-white/75"><input type="checkbox" checked={useVisual} onChange={event => setVisualConsent(event.target.checked ? visualScope : null)} />{t('editor.highlights.visual')}</label>
-          {useVisual && <p className="text-[10px] leading-relaxed text-white/50">{t('editor.highlights.visualPrivacy')}</p>}
+          {useVisual && <p className="text-[11px] leading-relaxed text-white/50">{t('editor.highlights.visualPrivacy')}</p>}
         </fieldset>}
         {queue.length > 0 && (
           <div className="mb-2 space-y-1 px-1" aria-label={t('editor.agent.queued', { count: queue.length })}>
-            <p className="text-[10px] text-white/50">{t('editor.agent.queued', { count: queue.length })}</p>
+            <p className="text-[11px] text-white/50">{t('editor.agent.queued', { count: queue.length })}</p>
             {queue.map((q, i) => (
               <div key={`${i}-${q}`} className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2 py-1 text-[11px] text-white/70">
                 <span className="min-w-0 flex-1 truncate">{q}</span>
@@ -446,7 +446,7 @@ function ChatBubble({
         <p className="whitespace-pre-wrap">{entry.content}</p>
         {mine && onRestore && (
           <button type="button" onClick={onRestore} title={t('editor.agent.restoreHint')}
-            className="mt-1 flex items-center gap-1 text-[10px] font-medium text-black/55 hover:text-black">
+            className="mt-1 flex items-center gap-1 text-[11px] font-medium text-black/55 hover:text-black">
             <History className="h-3 w-3" /> {t('editor.agent.restore')}
           </button>
         )}
@@ -468,7 +468,7 @@ function ChatBubble({
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {r.applied > 0 && (
               <>
-                <span className="text-[10px] text-white/45">{t('editor.agent.changes', { count: r.applied })}</span>
+                <span className="text-[11px] text-white/45">{t('editor.agent.changes', { count: r.applied })}</span>
                 <button
                   type="button"
                   onClick={onUndo}

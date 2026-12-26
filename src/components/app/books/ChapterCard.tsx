@@ -36,7 +36,7 @@ export function ChapterCard({ item, onUnlock }: { item: FeedChapter; onUnlock?: 
           <p className="mt-0.5 line-clamp-2 text-[16px] font-semibold leading-snug text-white">{chapter.title}</p>
           <p className="mt-1 flex items-center gap-1.5 text-[12px] text-zinc-400">
             <Clock className="h-3.5 w-3.5" />
-            {tx('minReaders', { min: chapter.readMinutes, readers: formatCount(chapter.readers) })}
+            {tx('minReaders', { min: chapter.readMinutes, count: chapter.readers, readers: formatCount(chapter.readers) })}
           </p>
         </div>
       </button>

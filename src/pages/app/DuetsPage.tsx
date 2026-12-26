@@ -19,6 +19,8 @@ import { getTextPostShareImageUrl } from '@/lib/api/dehub/og-image';
 import { buildImageUrl } from '@/lib/media-url';
 import { listRemixes } from '@/lib/remix-links';
 import { duetsPath } from '@/lib/duet';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 
 const TILES = 'grid grid-cols-2 gap-3 sm:grid-cols-3';
 
@@ -27,9 +29,9 @@ export default function DuetsPage() {
   const navigate = useNavigate();
   const { postId = '' } = useParams();
   const valid = /^[1-9]\d{0,14}$/.test(postId);
-  const { data: source, isLoading } = useQuery({
+  const { data: source, isLoading, isError, refetch } = useQuery({
     queryKey: ['nft-info', postId], enabled: valid,
-    queryFn: () => getNFTInfo(postId).catch(() => null),
+    queryFn: () => getNFTInfo(postId).catch(error => { if (isMissing(error)) return null; throw error; }),
   });
   const duets = useInfiniteQuery({
     queryKey: ['remix-links', postId, 'duet'], enabled: valid, initialPageParam: 0,
@@ -47,11 +49,11 @@ export default function DuetsPage() {
         <SEOHead title={t('duet.notFoundTitle', 'Video not found | Riftn')} noindex noCanonical />
         <PageIsland back backFallback="/shorts" title={t('duet.pageHeading', 'Duets')} />
         <PageBody measure>
-          <PageEmpty
+          {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
             icon={<Columns2 className="h-10 w-10" aria-hidden="true" />}
             title={t('duet.notFound', 'This video is not available.')}
             action={<KitButton onClick={() => navigate('/shorts')}>{t('duet.browseShorts', 'Browse Shorts')}</KitButton>}
-          />
+          />}
         </PageBody>
       </div>
     );
@@ -89,6 +91,8 @@ export default function DuetsPage() {
             <div data-page-loading aria-hidden="true" className={TILES}>
               {Array.from({ length: 6 }, (_, i) => <div key={i} className="theme-skeleton aspect-[9/16] rounded-lg" />)}
             </div>
+          ) : duets.isError && !duets.data ? (
+            <LoadFailed onRetry={duets.refetch} />
           ) : items.length === 0 ? (
             <PageEmpty icon={<Columns2 className="h-10 w-10" aria-hidden="true" />} title={t('duet.empty', 'No duets yet.')} />
           ) : (

@@ -41,6 +41,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { Message } from './ChatMessage';
 import { VoiceRecorder } from './VoiceRecorder';
 import { NoteRecordButton } from './NoteRecordButton';
+import GiftIcon from '@/components/ui/cut-icons/gifts';
 import { voiceRecordingFile } from '@/lib/voice-recording';
 import { SmartReplyRail } from './SmartReplyRail';
 import { useSmartReplies, type SmartReplyTurn } from '@/hooks/use-smart-replies';
@@ -100,6 +101,8 @@ interface ChatInputProps {
   /** A voice note started or ended, so the chat can tell the other person. */
   onRecordingActivity?: (recording: boolean) => void;
   onTipClick?: () => void;
+  /** A gift for everyone in the room to share. */
+  onGiftClick?: () => void;
   /**
    * The clock beside the tip gem: send this message later. Handed what is
    * typed and a way to empty the box once it has been scheduled. Left out,
@@ -187,7 +190,7 @@ interface ChatInputProps {
   quickPhotos?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, sharedInKey, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onGiftClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, sharedInKey, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -1371,6 +1374,9 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
               {onTipClick && (
                 <TrayCell label={_copy('dm.trayTip', { defaultValue: 'Tip' })} onClick={() => { setTrayOpen(false); onTipClick(); }}><Gem /></TrayCell>
               )}
+              {onGiftClick && (
+                <TrayCell label={t('groupGift.short', { defaultValue: 'Gift' })} onClick={() => { setTrayOpen(false); onGiftClick(); }}><GiftIcon /></TrayCell>
+              )}
               {onPollClick && (
                 <TrayCell label={_copy('dm.trayPoll', { defaultValue: 'Poll' })} onClick={() => { setTrayOpen(false); onPollClick(); }}><BarChart3 /></TrayCell>
               )}
@@ -1453,6 +1459,21 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
               </TooltipTrigger>
               <TooltipContent>{_copy("copy.3dd188029374", { defaultValue: "Send a tip" })}</TooltipContent>
             </Tooltip>
+          )}
+
+          {onGiftClick && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              data-group-gift-open
+              className="h-8 w-8 text-white/70 hover:text-white hover:bg-zinc-700"
+              title={t('groupGift.titleChat', { defaultValue: 'Gift for the chat' })}
+              aria-label={t('groupGift.titleChat', { defaultValue: 'Gift for the chat' })}
+              onClick={onGiftClick}
+            >
+              <GiftIcon className="w-5 h-5" />
+            </Button>
           )}
 
           {onScheduleClick && (
@@ -1597,10 +1618,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
                 className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-sm hover:bg-white/10 transition-colors text-left"
               >
                 <Wand2 className="w-4 h-4 text-zinc-300" />
-                <div className="flex flex-col">
-                  <span>{_copy("copy.a91c19f54936", { defaultValue: "Enhance" })}</span>
-                  <span className="text-[10px] text-zinc-500">{_copy("copy.0563e717bbdb", { defaultValue: "Fix spelling & grammar" })}</span>
-                </div>
+                <span>{_copy("copy.0563e717bbdb", { defaultValue: "Fix spelling & grammar" })}</span>
               </button>
               <div className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-sm hover:bg-white/10 transition-colors">
                 <button
@@ -1614,10 +1632,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
                   className="flex items-center gap-2 min-w-0 flex-1 text-left disabled:opacity-50"
                 >
                   <Languages className="w-4 h-4 text-zinc-300 flex-shrink-0" />
-                  <span className="flex flex-col min-w-0">
-                    <span>{_copy('copy.8fe147696fbf', { defaultValue: 'Translate' })}</span>
-                    <span className="text-[10px] text-zinc-500 truncate">{SUPPORTED_LANGUAGES.find(l => l.code === translateTo)?.nativeName ?? translateTo}</span>
-                  </span>
+                  <span className="min-w-0 truncate">{_copy('copy.8fe147696fbf', { defaultValue: 'Translate' })}</span>
                 </button>
                 <select
                   aria-label={_copy('copy.a4fe65264ef7', { defaultValue: 'Language' })}
@@ -1636,10 +1651,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
                 className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-sm hover:bg-white/10 transition-colors text-left"
               >
                 <MessageCircleQuestion className="w-4 h-4 text-zinc-300" />
-                <div className="flex flex-col">
-                  <span>{_copy("copy.b8c209cdead6", { defaultValue: "Ask" })}</span>
-                  <span className="text-[10px] text-zinc-500">{_copy("copy.63e722c79bfc", { defaultValue: "Tag @assistant for help" })}</span>
-                </div>
+                <span>{_copy("dm.trayAsk", { defaultValue: "Ask @assistant" })}</span>
               </button>
             </PopoverContent>
           </Popover>

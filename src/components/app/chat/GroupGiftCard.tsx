@@ -50,6 +50,7 @@ export function GroupGiftCard({ id, communityId, walletAddress, canTake }: {
       const code = err?.errorCode;
       toast.error(code === 'GONE' ? t('groupGift.allTaken', { defaultValue: 'Every share is taken' })
         : code === 'ENDED' || code === 'NO_GIFT' ? t('groupGift.ended', { defaultValue: 'This gift has ended' })
+          : code === 'NEW_ACCOUNT' ? t('groupGift.newAccount', { defaultValue: 'Your account has to be a week old to take a gift here' })
           : t('groupGift.takeFailed', { defaultValue: "Couldn't get your share. Try again." }));
       void queryClient.invalidateQueries({ queryKey: groupGiftKey(id, walletAddress) });
     } finally {

@@ -349,8 +349,8 @@ export default function BookmarksPage() {
         <div data-page-bento data-kit-section className="bg-zinc-900 p-8 sm:p-12 flex flex-col items-center justify-center min-h-[400px]">
           <div className="text-center">
             <ThemedIcon icon="bookmarks" alt="" className="w-16 h-16 object-contain mx-auto mb-6 opacity-80" />
-            <h2 className="text-xl font-bold text-white mb-3">{t('bookmarks.failedToLoad')}</h2>
-            <KitButton variant="quiet" onClick={() => refetch()}>{t('bookmarks.tryAgain')}</KitButton>
+            <h2 className="text-xl font-bold text-white mb-3">{t('common.failedToLoad')}</h2>
+            <KitButton variant="quiet" onClick={() => refetch()}>{t('common.retry')}</KitButton>
           </div>
         </div>
       ) : bookmarks.length === 0 ? (

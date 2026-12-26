@@ -25,6 +25,7 @@ import { BankTopupDialog, useBankTopupPacks } from './BankTopup';
 import { CryptoTokenBuyDialog, useCryptoTopupEnabled } from './CryptoTokenBuy';
 import { personHandle as nameHandle, personName as nameOf, someone } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /**
  * App tokens in the wallet: DHB held on Riftn, not on a chain. The row opens
@@ -86,7 +87,8 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
 /** The DHB row at the top of the wallet list, plus its drawer. */
 export function AppTokensRow({ onSend }: { onSend: () => void }) {
   const { t } = useTranslation();
-  const { data, isLoading } = useAppTokens();
+  const { data, isLoading, isError, refetch } = useAppTokens();
+  const unknown = isError && !data;
   const label = tokensWord();
   // Not useAuth: the state gallery draws this without an AuthProvider.
   const auth = useContext(AuthContext);
@@ -118,7 +120,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
           <p className="text-xs text-zinc-500 truncate">{t('appTokens.rowHint')}</p>
         </div>
         <span className="text-sm font-medium text-white">
-          {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-zinc-500" /> : fmt(data?.balance ?? 0)}
+          {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-zinc-500" /> : unknown ? null : fmt(data?.balance ?? 0)}
         </span>
       </button>
 
@@ -128,12 +130,12 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
             <DrawerTitle className="text-white">{tokensWord()}</DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">
-            <div>
+            {unknown ? <LoadFailed onRetry={refetch} /> : <div>
               <p className="text-2xl font-bold text-white"><TokenAmount amount={fmt(data?.balance ?? 0)} coinClassName="h-6 w-6" /></p>
               {Number(data?.staked) > 0 && (
                 <p className="mt-2 text-sm text-zinc-400">{t('appTokens.stakedBalance', { amount: fmt(data?.staked ?? 0), defaultValue: '{{amount}} staked' })}</p>
               )}
-            </div>
+            </div>}
             {credits && (credits.balance > 0 || credits.received > 0) && (
               <div className="border-t border-white/10 pt-4">
                 <p className="font-medium text-white">{t('riftTipCredits.title', { defaultValue: 'Tip credits' })}</p>

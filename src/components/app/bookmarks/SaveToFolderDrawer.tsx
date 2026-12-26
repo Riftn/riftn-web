@@ -28,6 +28,7 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { useBookmarkFolders, useFolderContainment } from '@/hooks/use-bookmark-folders';
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface SaveToFolderDrawerProps {
   open: boolean;
@@ -46,6 +47,8 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
   const {
     folders,
     isLoading,
+    isError,
+    refetch,
     createFolderAsync,
     isCreating,
     addToFolderAsync,
@@ -177,6 +180,8 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 overscroll-contain">
           {showSpinner ? (
             <PageRowsLoading rows={4} bare oneLine noTail className="gap-0" rowClassName="min-h-14" />
+          ) : isError && !folders.length ? (
+            <LoadFailed onRetry={refetch} size="drawer" />
           ) : folders.length > 0 ? (
             <div className="-mx-2">
               {folders.map((folder) => {

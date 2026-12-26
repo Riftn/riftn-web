@@ -12,6 +12,7 @@ import {
 } from '@/lib/notification-mute';
 import { SETTINGS_HEADING_CLASS } from './SettingsRow';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /**
  * Settings > Notifications > Muted accounts: everyone muted with "Mute
@@ -23,7 +24,7 @@ export function MutedNotificationAccounts() {
   const { isAuthenticated, walletAddress } = useAuth();
   const queryClient = useQueryClient();
   const key = mutedAccountsKey(walletAddress);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: key,
     queryFn: listNotificationMutedAccounts,
     enabled: isAuthenticated && !!walletAddress,
@@ -55,7 +56,7 @@ export function MutedNotificationAccounts() {
       <p className="mb-3 text-sm text-zinc-500">
         {t('notifications.mutedAccountsHint', 'Their posts still show. Mute someone from the ⋯ on any notification.')}
       </p>
-      {!isLoading && items.length === 0 && (
+      {isError && !data ? <LoadFailed onRetry={refetch} /> : !isLoading && items.length === 0 && (
         <p className="text-sm text-zinc-500">{t('notifications.mutedAccountsEmpty', 'Nobody muted.')}</p>
       )}
       <ul className="space-y-2">

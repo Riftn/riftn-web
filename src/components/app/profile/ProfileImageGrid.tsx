@@ -56,7 +56,7 @@ export const ProfileImageGrid = memo(function ProfileImageGrid({ images }: Profi
                 }}
                 aria-label={post.mediaDescriptions?.[0] || post.description || post.caption || _copy('profileImage.view', { defaultValue: 'View photo' })}
                 className={cn(
-                  'group relative block min-w-0 overflow-hidden bg-card p-0 text-card-foreground active:opacity-80',
+                  'group relative block min-w-0 overflow-hidden bg-white/[0.06] p-0 text-card-foreground active:opacity-80',
                   'focus-visible:outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0',
                   'focus-visible:after:rounded-[inherit] focus-visible:after:border-2 focus-visible:after:border-white focus-visible:after:shadow-[inset_0_0_0_2px_black]',
                 )}

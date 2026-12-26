@@ -34,6 +34,7 @@ import {
 import type { Community, CommunityMember } from '@/hooks/use-communities';
 import { personName } from '@/lib/person-name';
 import { PersonName } from '@/components/app/person/PersonName';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // ─── Buckets ─────────────────────────────────────────────────────────────────
 
@@ -340,7 +341,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
   const abilities = useCommunityAbilities(community, membership);
   const canRead = abilities.can('restrict_members');
 
-  const { data: entries = [], isLoading, hasOlder, loadingOlder, loadOlder } = useCommunityAdminLog(community.id, canRead);
+  const { data: entries = [], isLoading, isError, refetch, hasOlder, loadingOlder, loadOlder } = useCommunityAdminLog(community.id, canRead);
   const [filter, setFilter] = useState<LogFilter>('all');
   const [visible, setVisible] = useState(INITIAL_VISIBLE);
 
@@ -426,6 +427,8 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
               </div>
             ))}
           </div>
+        ) : isError ? (
+          <LoadFailed onRetry={refetch} size="section" />
         ) : searching && !shown.length ? null : shown.length === 0 ? (
           <AppState
             icon={filter === 'all' ? 'command' : 'search'}

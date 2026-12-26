@@ -100,7 +100,7 @@ export const FractionThumb = memo(function FractionThumb({
         {isAudio ? (
           <Music className="w-5 h-5 text-white/60" />
         ) : (
-          <p className="font-serif text-[10px] leading-tight font-semibold text-white/85 line-clamp-3 break-words">{heading || body || '#' + tokenId}</p>
+          <p className="font-serif text-[11px] leading-tight font-semibold text-white/85 line-clamp-3 break-words">{heading || body || '#' + tokenId}</p>
         )}
       </div>
     );

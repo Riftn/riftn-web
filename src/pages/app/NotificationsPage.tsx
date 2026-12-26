@@ -123,6 +123,7 @@ import { getNotificationFilterLabel, type NotificationTypeFilter } from '@/lib/n
 import { orderNotificationTabKeys } from '@/lib/notification-tab-order';
 import { profilePath } from '@/lib/profile-path';
 import { personName, initialOf } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const InviteCodeClaimCard = lazy(() => import('@/components/app/affiliate/InviteCodeClaimCard').then(m => ({ default: m.InviteCodeClaimCard })));
 
@@ -2304,7 +2305,7 @@ export function FilteredNotificationsSection() {
     setMarkingNotificationId(notificationId);
     markAsRead.mutate(notificationId, { onSettled: () => setMarkingNotificationId(null) });
   }, [markAsRead.mutate]);
-  const { notifications, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useNotifications(undefined, undefined, {
+  const { notifications, isLoading, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useNotifications(undefined, undefined, {
     filtered: true,
     enabled: open,
     notifyOnNew: false,
@@ -2329,6 +2330,8 @@ export function FilteredNotificationsSection() {
       {open && (
         isLoading ? (
           <PageRowsLoading rows={3} className="px-4 pb-4" />
+        ) : isError && !notifications.length ? (
+          <LoadFailed onRetry={refetch} />
         ) : rows.length === 0 ? (
           <p className="px-4 pb-4 text-sm text-zinc-500">{t('notificationFilters.filteredEmpty')}</p>
         ) : (
@@ -2496,7 +2499,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   // and it keeps the list correct against an API that predates `types`.
   const activeApiTypes = useMemo(() => apiTypesForTab(activeTab), [activeTab]);
   const isRequestsTab = activeTab === 'features';
-  const { notifications: dehubNotifications, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, isPlaceholderData } =
+  const { notifications: dehubNotifications, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isPlaceholderData } =
     useNotifications(undefined, activeApiTypes, { enabled: isNotificationListActive && !isRequestsTab, notifyOnNew: false });
   const { data: unreadCount } = useUnreadNotificationCount();
   const markAllAsRead = useMarkAllNotificationsAsRead();
@@ -3108,6 +3111,8 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             <p data-notification-search-empty className="p-8 text-center text-sm text-zinc-500">
               {t('notifications.searchEmpty', { defaultValue: 'No notifications match' })}
             </p>
+          ) : notifications.length === 0 && isError && !isRequestsTab ? (
+            <LoadFailed onRetry={refetch} size="section" />
           ) : notifications.length === 0 ? (
             <div className="p-8 flex flex-col items-center justify-center text-center">
               <ThemedIcon icon="notifications" alt="" className="w-14 h-14 object-contain mb-4 opacity-70" />

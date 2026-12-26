@@ -36,6 +36,7 @@ import {
   type AdTargeting,
 } from '@/lib/ads/povr';
 import { getBadgeUrl } from '@/lib/staking-badges';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 /**
  * Named in the advertiser's own language, not in the target language: this is a
@@ -61,15 +62,16 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
 
   const { data: estimate, isFetching: estimating } = useAudienceEstimate(value);
 
-  const { data: communities = [] } = useQuery({
+  const { data: communities = [], isLoading: communitiesLoading, isLoadingError: communitiesFailed, refetch: refetchCommunities } = useQuery({
     queryKey: ['ads-communities-list'],
     staleTime: 300_000,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('communities' as never)
         .select('id, name, member_count' as never)
         .order('member_count' as never, { ascending: false })
         .limit(100);
+      if (error) throw error;
       return (data as unknown as Array<{ id: string; name: string; member_count: number | null }>) ?? [];
     },
   });
@@ -181,7 +183,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-medium text-foreground truncate">{tier.label}</span>
-                  <span className="block text-[10px] text-muted-foreground">
+                  <span className="block text-[11px] text-muted-foreground">
                     {/* Snapshots only discover ≥10k DHB wallets, so a count for
                         "No Badge" would drastically undersell it — it's the
                         whole remaining userbase + guests. */}
@@ -321,7 +323,8 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
               </button>
             );
           })}
-          {filteredCommunities.length === 0 && (
+          {communitiesFailed && <LoadFailed onRetry={refetchCommunities} />}
+          {filteredCommunities.length === 0 && !communitiesLoading && !communitiesFailed && (
             <span className="text-xs text-muted-foreground">{t('ads.noCommunitiesFound')}</span>
           )}
         </div>

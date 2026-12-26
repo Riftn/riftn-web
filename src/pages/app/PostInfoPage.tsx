@@ -73,7 +73,6 @@ import { TranscriptSection } from '@/components/app/post-info/TranscriptSection'
 import { PostReactorsSection } from '@/components/app/post-info/PostReactorsSection';
 import { PostEditHistoryLine } from '@/components/app/post-info/PostEditHistory';
 import { SEOHead } from '@/components/SEOHead';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import type { StatsPart, StatsRange } from '@/components/app/post-stats/PostStatsPanel';
 import { rangeForDays } from '@/components/app/post-stats/range';
@@ -95,6 +94,8 @@ import { resolveViewCount } from '@/lib/engagement';
 
 import { formatCount } from '@/lib/format-count';
 import { stripSoundtrackTag } from '@/lib/soundtrack';
+import { PostMissing } from '@/components/app/PostMissing';
+import { isMissing } from '@/lib/missing';
 // Chain configuration
 const PostStatsPanel = lazy(() => import('@/components/app/post-stats/PostStatsPanel'));
 
@@ -181,6 +182,7 @@ export default function PostInfoPage() {
     isFetchedAfterMount,
     isLoading, 
     error,
+    refetch,
     isPlaceholderData,
   } = useQuery({
     queryKey: fromOffer ? ['nft-info', postId, 'offer', walletAddress, entry] : ['nft-info', postId],
@@ -423,15 +425,8 @@ export default function PostInfoPage() {
     return (
       <div data-glass-page className="min-h-screen bg-black">
         <PageIsland back icon="posts" backFallback="/app" title={t('postInfo.title')} />
-        <div className="flex flex-col items-center justify-center p-8 text-center">
-          <ThemedIcon icon="posts" alt="" className="w-16 h-16 object-contain mb-4 opacity-75" />
-          <p className="text-white/60 mb-4">{(!fromOffer && error?.message) || t('postInfo.notFound')}</p>
-          <button
-            data-swipe-back onClick={() => navigate(-1)}
-            className="text-white hover:underline"
-          >
-            {t('postInfo.goBack')}
-          </button>
+        <div data-empty-panes className="p-3">
+          <PostMissing onRetry={error && !isMissing(error) ? refetch : undefined} />
         </div>
       </div>
     );

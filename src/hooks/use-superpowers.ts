@@ -47,6 +47,7 @@ import {
   type SuperPowerStatus,
 } from '@/lib/api/dehub/superpowers';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 /** How long a viewer keeps the boost they were dealt. See the note above. */
 const SLOT_ROTATION_MS = 5 * 60 * 1000;
@@ -250,7 +251,7 @@ export function useBoostQueue(enabled = true) {
     select: stillRunning,
     enabled,
     staleTime: 60 * 1000,
-    refetchInterval: enabled ? 60 * 1000 : false,
+    refetchInterval: pollLoaded(enabled ? 60 * 1000 : false),
     refetchOnWindowFocus: false,
     retry: false,
   });

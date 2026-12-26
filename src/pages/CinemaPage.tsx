@@ -3,7 +3,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Loader2 } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -35,6 +34,8 @@ import {
 } from '@/lib/cinema-locales';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import type { ObjectType } from '@/lib/api/justwatch';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const pageDescription = () =>
   _translateCopy("copy.9c1b6df8777f", { defaultValue: "Find out where to stream, rent or buy any film or series, with live prices for your country. Riftn Cinema covers every major service in 140+ countries." });
@@ -231,20 +232,17 @@ export default function CinemaPage() {
                 </Select>
               </div>
 
-              <p className="mt-3 text-xs text-zinc-600">{_copy("copy.cb945f30b273", { defaultValue: "Prices and availability are for " })}{current.country}{_copy("copy.5975ee0ebdc2", { defaultValue: ". Streaming rights differ by country, so the same film can cost more, less, or nothing elsewhere." })}</p>
-
               <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
                 <section aria-label={_copy("copy.e978b00de465", { defaultValue: "Search results" })}>
                   {search.isFetching && (
-                    <div className="flex items-center gap-2 text-sm text-zinc-500">
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{_copy("copy.c31723ab3302", { defaultValue: "Searching…" })}</div>
+                    <PageTilesLoading tiles={4} tile="aspect-[2/3] rounded-xl" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" />
                   )}
 
                   {/* An errored search is not an empty one. Saying "nothing
                       found" when the request failed reads as "that film does
                       not exist", which sends people away rather than back. */}
                   {!search.isFetching && search.isError && (
-                    <p className="text-sm text-zinc-400">{_copy("copy.f33b22750c05", { defaultValue: "Search is unavailable right now. Try again in a moment." })}</p>
+                    <LoadFailed onRetry={search.refetch} />
                   )}
 
                   {!search.isFetching &&
@@ -253,11 +251,6 @@ export default function CinemaPage() {
                     results.length === 0 && (
                       <p className="text-sm text-zinc-500">{_copy("copy.ae122d7771cb", { defaultValue: "Nothing found for “" })}{debouncedQuery}{_copy("copy.d08201697417", { defaultValue: "”. Check the spelling, or try the original-language title." })}</p>
                     )}
-
-                  {debouncedQuery.trim().length < 2 && !search.isError && (
-                    <p className="text-sm text-zinc-600">{_copy("copy.a9af8eced650", { defaultValue: "Start typing to search " })}{searchType === 'movie' ? _copy("copy.db944067d6c7", { defaultValue: "films" }) : _copy("copy.9cda38ea3a2b", { defaultValue: "series" })}.
-                    </p>
-                  )}
 
                   {results.length > 0 && (
                     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -311,7 +304,7 @@ export default function CinemaPage() {
                       />
                     </div>
                   ) : (
-                    <p className="text-sm text-zinc-500">{_copy("copy.835a3ae0e78e", { defaultValue: "Pick a title to see every way to watch it in " })}{current.country}.</p>
+                    <p className="hidden text-sm text-zinc-500 lg:block">{_copy("copy.835a3ae0e78e", { defaultValue: "Pick a title to see every way to watch it in " })}{current.country}.</p>
                   )}
                 </aside>
               </div>

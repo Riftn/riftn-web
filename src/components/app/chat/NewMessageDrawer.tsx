@@ -31,6 +31,7 @@ import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { personName, initialOf } from '@/lib/person-name';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 export interface NewMessageDrawerHandle {
   /** Call inside the tap that opens the drawer: raises the keyboard right away (iOS only allows that during a tap). */
@@ -158,7 +159,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
   const q = query.trim().replace(/^@/, '').toLowerCase();
   const savedLabel = t('dm.savedMessages', { defaultValue: 'Saved messages' });
   const showSaved = !!me && !!onSaved && (!q || [me, myUsername, myDisplayName, savedLabel].some(s => s?.toLowerCase().includes(q)));
-  const { data: searchResults, isLoading: searching } = useUserSearchForDM(query, open);
+  const { data: searchResults, isLoading: searching, isLoadingError: searchFailed, refetch: searchAgain } = useUserSearchForDM(query, open);
   const matches = useMemo(() => {
     if (!q) return [];
     const seen = new Set<string>();
@@ -320,6 +321,8 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
                 <div className="flex justify-center py-8 text-zinc-500">
                   {q.length < 2 ? <span className="text-xs">{t('messages.newDrawer.keepTyping', { defaultValue: 'Keep typing to search everyone' })}</span> : <Loader2 className="w-5 h-5 animate-spin" />}
                 </div>
+              ) : searchFailed ? (
+                <LoadFailed onRetry={searchAgain} size="drawer" />
               ) : (
                 <div className="flex flex-col items-center gap-2 py-10 text-center">
                   <ThemedIcon icon="accounts" alt="" className="h-14 w-14 object-contain" />

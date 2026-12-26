@@ -122,7 +122,7 @@ export function FileBadge({ file, size = 40, thumb = false }: { file: Pick<Drive
       ref={setBox}
       data-file-badge
       data-file-thumb={showThumb ? file.kind : undefined}
-      className={cn('relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg text-[10px] font-bold tracking-wide', BADGE_TONE[file.kind] || BADGE_TONE.other)}
+      className={cn('relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg text-[11px] font-bold tracking-wide', BADGE_TONE[file.kind] || BADGE_TONE.other)}
       style={{ width: size, height: size, background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}
     >
       {showThumb && file.kind === 'image' ? (
@@ -272,7 +272,7 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
               <span className="block text-[15px] font-semibold text-white">{m.label}</span>
               <span className="block text-[13px] text-zinc-400">{m.hint}</span>
             </span>
-            <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', mode === m.id ? 'border-transparent bg-white text-black' : 'border-white/30')} data-keep-white={mode === m.id ? '' : undefined}>
+            <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border', mode === m.id ? 'border-transparent bg-white text-black' : 'border-white/30')}>
               {mode === m.id ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
             </span>
           </button>
@@ -302,9 +302,9 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
                 key={r.id}
                 type="button"
                 onClick={() => setRole(r.id)}
+                aria-pressed={role === r.id}
                 data-selected={role === r.id ? 'true' : undefined}
                 className={cn('h-9 rounded-lg text-[13px] font-semibold transition-colors', role === r.id ? 'bg-white text-black' : 'text-zinc-300')}
-                data-keep-white={role === r.id ? '' : undefined}
               >
                 {r.label}
               </button>

@@ -28,7 +28,6 @@ import { useTranslation as useI18n } from 'react-i18next';
 import { useAutoRetryFeed } from '@/hooks/use-auto-retry-feed';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import RefreshCw from "@/components/ui/cut-icons/refresh";
 
 import Play from "@/components/ui/cut-icons/play";
 import ChevronRight from "@/components/ui/cut-icons/next";
@@ -75,6 +74,7 @@ import { storedVideoAspect } from '@/lib/video-aspect';
 import { orderByInterests, useFeedInterests } from '@/lib/feed-interests';
 import { postVideoSet } from '@/features/post/lib/video-set';
 import { X } from 'lucide-react';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 // ============================================================================
 // TYPES
@@ -767,16 +767,9 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
     selectUploadDate(DATE_FILTER_OPTIONS[0]);
   };
 
-  const EmptyState = () => (
-    <AppState
-      icon={isError ? 'notifications' : 'videos'}
-      title={isError ? _translateCopy("copy.7824c7c065f6", { defaultValue: "Videos could not load" }) : _translateCopy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })}
-      description={isError ? _translateCopy("copy.65998993506d", { defaultValue: "Try loading the video feed again." }) : undefined}
-      kind={isError ? 'error' : 'empty'}
-      size="page"
-      primaryAction={isError ? { get label() { return _translateCopy("copy.d8b8392e2c54", { defaultValue: "Try again" }); }, onClick: () => refetch(), icon: <RefreshCw /> } : undefined}
-    />
-  );
+  const EmptyState = () => isError
+    ? <LoadFailed icon="videos" size="page" onRetry={refetch} />
+    : <AppState icon="videos" title={_translateCopy("copy.7b1fd32345ce", { defaultValue: "No videos yet" })} size="page" />;
 
   // Filtered empty state (when filters return no results but API has data)
   const FilteredEmptyState = () => (

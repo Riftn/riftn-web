@@ -31,6 +31,7 @@ import '@/styles/chat-hold.css';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const PAGE_SIZE = 50;
 /** A DM line can't realistically carry more, and the lookup is one request per hundred. */
 const LOCAL_CAP = 300;
@@ -105,6 +106,8 @@ export function useChatReactors({ reactions, remoteMessageId }: ReactorsSource, 
       peopleCount: first?.peopleCount ?? reactorCount(reactions),
       canView: first?.canViewLikers !== false,
       isLoading: remoteQuery.isLoading,
+      failed: remoteQuery.isLoadingError,
+      retry: () => remoteQuery.refetch(),
       hasNextPage: !!remoteQuery.hasNextPage,
       isFetchingNextPage: remoteQuery.isFetchingNextPage,
       isFetchNextPageError: remoteQuery.isFetchNextPageError,
@@ -132,6 +135,8 @@ export function useChatReactors({ reactions, remoteMessageId }: ReactorsSource, 
     peopleCount: local.length,
     canView: true,
     isLoading: local.length > 0 && localQuery.isLoading,
+    failed: false,
+    retry: () => undefined,
     hasNextPage: false,
     isFetchingNextPage: false,
     isFetchNextPageError: false,
@@ -155,7 +160,7 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
   const [emoji, setEmoji] = useState<string | null>(initialEmoji);
   useEffect(() => { setEmoji(initialEmoji); }, [remoteMessageId, initialEmoji]);
 
-  const { rows, counts, peopleCount, canView, isLoading, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } =
+  const { rows, counts, peopleCount, canView, isLoading, failed, retry, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } =
     useChatReactors({ reactions, remoteMessageId }, emoji);
   const filters = Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
 
@@ -187,6 +192,8 @@ export function ChatReactorsList({ reactions, remoteMessageId, onNavigate, compa
       <div className={cn('flex-1 min-h-0 overflow-y-auto overscroll-contain', compact ? 'px-1 pb-1' : 'px-4 pb-6')}>
         {isLoading ? (
           <PageRowsLoading rows={3} round className="py-3" />
+        ) : failed ? (
+          <LoadFailed onRetry={retry} size="drawer" />
         ) : !canView ? (
           <AppState icon="lock" title={t('reactionInfo.privateTitle')} kind="restricted" size="drawer" />
         ) : rows.length === 0 ? (

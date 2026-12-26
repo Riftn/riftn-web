@@ -88,7 +88,7 @@ html[data-theme='system'] [data-kit-body] {
   padding-left: 0;
   padding-right: 0;
 }
-html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > * + * {
+html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > :where(:not(:first-child):is([data-kit-section], :not([class*='mt-']))) {
   margin-top: 0;
 }
 html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > :not([data-kit-section]):not([data-kit-flat-skip]) {

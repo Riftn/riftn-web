@@ -78,7 +78,7 @@ export function CaptionTranslation({ disabled, onBusyChange }: { disabled: boole
     <Button size="sm" variant="ghost" disabled={disabled || !count || !!progress} onClick={() => { void start(); }} className="h-8 w-full border border-white/10 text-[11px]">
       {t("editor.captions.translateCount", { defaultValue: "Translate {{count}} captions", count })}
     </Button>
-    {captions.some(clip => clip.locked) && <p className="text-[10px] text-white/50">{t("editor.captions.lockedTranslation", { defaultValue: "Unlock locked captions to include them." })}</p>}
+    {captions.some(clip => clip.locked) && <p className="text-[11px] text-white/50">{t("editor.captions.lockedTranslation", { defaultValue: "Unlock locked captions to include them." })}</p>}
     {progress && <div className="flex items-center justify-between gap-2">
       <span role="status" className="text-[11px] text-white/70">{progress.done} / {progress.total}</span>
       <Button size="sm" variant="ghost" onClick={cancel} className="h-7 text-[11px]">{t("common.cancel")}</Button>

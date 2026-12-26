@@ -28,6 +28,8 @@ import {
 import { personName } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/correspondence-chess';
 const DAY_CHOICES = [1, 2, 3, 5, 7];
@@ -414,7 +416,7 @@ function Lobby({ wallet }: { wallet: string }) {
   const [level, setLevel] = useState<ChessLevel>('normal');
   const [pickMode, setPickMode] = useState(searchParams.get('play') === 'computer');
   const [busy, setBusy] = useState(false);
-  const { data, isLoading } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: 30_000 });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['corr-chess-list', wallet], queryFn: chessList, refetchInterval: pollLoaded(30_000) });
 
   const send = async () => {
     setBusy(true);
@@ -452,9 +454,7 @@ function Lobby({ wallet }: { wallet: string }) {
     </section>
   ) : null;
 
-  const chip = (active: boolean) => active
-    ? 'rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black'
-    : 'rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-700';
+  const chip = (active: boolean) => ({ 'data-kit-chip': true, 'data-size': 'sm', 'data-active': active, 'aria-pressed': active });
 
   return (
     <div className="flex flex-col gap-6">
@@ -481,14 +481,14 @@ function Lobby({ wallet }: { wallet: string }) {
               value={opponent}
               onChange={(e) => setOpponent(e.target.value)}
               placeholder={t('games.chess.opponentPlaceholder', { defaultValue: '@username, or empty for anyone' })}
-              className="w-full rounded-lg bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
+              className="w-full rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
               autoCapitalize="none"
               autoCorrect="off"
             />
             <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.chess.daysLabel', { defaultValue: 'Days per move' })}</p>
             <div className="flex flex-wrap gap-1.5">
               {DAY_CHOICES.map((d) => (
-                <button key={d} type="button" className={chip(days === d)} onClick={() => setDays(d)}>
+                <button key={d} type="button" {...chip(days === d)} onClick={() => setDays(d)}>
                   {t('games.chess.dayChip', { defaultValue: '{{days}}d', days: d })}
                 </button>
               ))}
@@ -499,7 +499,7 @@ function Lobby({ wallet }: { wallet: string }) {
             <p className="mb-1.5 text-xs text-zinc-500">{t('games.chess.levelLabel', { defaultValue: 'Strength' })}</p>
             <div className="flex flex-wrap gap-1.5">
               {LEVELS.map((l) => (
-                <button key={l} type="button" className={chip(level === l)} onClick={() => setLevel(l)}>
+                <button key={l} type="button" {...chip(level === l)} onClick={() => setLevel(l)}>
                   {t(`games.chess.level.${l}`, { defaultValue: l === 'easy' ? 'Easy' : l === 'strong' ? 'Strong' : 'Normal' })}
                 </button>
               ))}
@@ -509,7 +509,7 @@ function Lobby({ wallet }: { wallet: string }) {
         <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.chess.colorLabel', { defaultValue: 'You play' })}</p>
         <div className="flex flex-wrap gap-1.5">
           {(['random', 'white', 'black'] as const).map((c) => (
-            <button key={c} type="button" className={chip(color === c)} onClick={() => setColor(c)}>
+            <button key={c} type="button" {...chip(color === c)} onClick={() => setColor(c)}>
               {t(`games.chess.color.${c}`, { defaultValue: c === 'random' ? 'Random' : c === 'white' ? 'White' : 'Black' })}
             </button>
           ))}
@@ -539,7 +539,7 @@ function Lobby({ wallet }: { wallet: string }) {
       {section(t('games.chess.waitingOnThem', { defaultValue: 'Waiting on them' }), theirMove)}
       {section(t('games.chess.openChallenges', { defaultValue: 'Open challenges' }), data?.open ?? [])}
       {section(t('games.chess.finished', { defaultValue: 'Finished' }), done)}
-      {!isLoading && !games.length && !(data?.open ?? []).length ? (
+      {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
         <p data-scene-pane className="text-center text-sm text-zinc-400">{t('games.chess.emptyComputer', { defaultValue: 'No games yet. Challenge a friend or play the computer above.' })}</p>
       ) : null}
     </div>

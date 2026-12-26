@@ -31,6 +31,8 @@ import {
 import { personName } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/gratitude';
 const OG_IMAGE = 'https://riftn.com/og/arcade-gratitude.jpg';
@@ -463,7 +465,7 @@ function Lobby({ wallet }: { wallet: string }) {
   const [level, setLevel] = useState<GratitudeLevel>('normal');
   const [turnSeconds, setTurnSeconds] = useState(300);
   const [busy, setBusy] = useState(false);
-  const { data, isLoading } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: 30_000 });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: pollLoaded(30_000) });
 
   const create = async () => {
     setBusy(true);
@@ -496,9 +498,7 @@ function Lobby({ wallet }: { wallet: string }) {
     [t('games.gratitude.openInvites', { defaultValue: 'Open invites' }), data?.open ?? []],
     [t('games.gratitude.finished', { defaultValue: 'Finished' }), games.filter((g) => !['active', 'pending'].includes(g.status)).slice(0, 15)],
   ];
-  const chip = (active: boolean) => (active
-    ? 'rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black'
-    : 'rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:bg-zinc-700');
+  const chip = (active: boolean) => ({ 'data-kit-chip': true, 'data-size': 'sm', 'data-active': active, 'aria-pressed': active });
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
@@ -525,14 +525,14 @@ function Lobby({ wallet }: { wallet: string }) {
                 value={opponent}
                 onChange={(e) => setOpponent(e.target.value)}
                 placeholder={t('games.gratitude.opponentPlaceholder', { defaultValue: '@username, or empty for anyone' })}
-                className="w-full rounded-xl bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
+                className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
                 autoCapitalize="none"
                 autoCorrect="off"
               />
               <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.gratitude.daysLabel', { defaultValue: 'Days per turn' })}</p>
               <div className="flex flex-wrap gap-2">
                 {DAY_CHOICES.map((d) => (
-                  <button key={d} type="button" className={chip(days === d)} onClick={() => setDays(d)}>
+                  <button key={d} type="button" {...chip(days === d)} onClick={() => setDays(d)}>
                     {t('games.gratitude.dayChip', { defaultValue: '{{days}}d', days: d })}
                   </button>
                 ))}
@@ -544,13 +544,13 @@ function Lobby({ wallet }: { wallet: string }) {
               <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.gratitude.levelLabel', { defaultValue: 'Level' })}</p>
               <div className="flex flex-wrap gap-2">
                 {LEVELS.map((l) => (
-                  <button key={l} type="button" className={chip(level === l)} onClick={() => setLevel(l)}>{labels.level(l)}</button>
+                  <button key={l} type="button" {...chip(level === l)} onClick={() => setLevel(l)}>{labels.level(l)}</button>
                 ))}
               </div>
               <p className="mb-1.5 mt-3 text-xs text-zinc-500">{t('games.gratitude.turnLabel', { defaultValue: 'Time per turn' })}</p>
               <div className="flex flex-wrap gap-2">
                 {TURN_CHOICES.map((sec) => (
-                  <button key={sec} type="button" className={chip(turnSeconds === sec)} onClick={() => setTurnSeconds(sec)}>{labels.turn(sec)}</button>
+                  <button key={sec} type="button" {...chip(turnSeconds === sec)} onClick={() => setTurnSeconds(sec)}>{labels.turn(sec)}</button>
                 ))}
               </div>
             </>
@@ -570,8 +570,8 @@ function Lobby({ wallet }: { wallet: string }) {
             {list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}
           </section>
         ) : null))}
-        {!isLoading && !games.length && !(data?.open ?? []).length ? (
-          <p className="text-center text-sm text-zinc-500">{t('games.gratitude.empty2', { defaultValue: 'No games yet' })}</p>
+        {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
+          <p data-scene-pane className="py-4 text-center text-sm text-zinc-500">{t('games.gratitude.empty2', { defaultValue: 'No games yet' })}</p>
         ) : null}
       </div>
       <div className="w-full md:w-72"><Rules /></div>

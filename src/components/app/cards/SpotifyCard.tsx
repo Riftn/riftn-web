@@ -200,7 +200,7 @@ export function SpotifyProgress({ active, compact = false, times = true, classNa
 
   return (
     <div className={cn('flex min-w-0 items-center gap-2', className)} data-spotify-progress>
-      {times && <span ref={nowRef} className={cn('w-8 shrink-0 tabular-nums text-white/60', compact ? 'text-[10px]' : 'text-[11px]')}>0:00</span>}
+      {times && <span ref={nowRef} className={cn('w-8 shrink-0 tabular-nums text-white/60', compact ? 'text-[11px]' : 'text-[11px]')}>0:00</span>}
       <span
         role="slider"
         tabIndex={active && duration ? 0 : -1}
@@ -237,7 +237,7 @@ export function SpotifyProgress({ active, compact = false, times = true, classNa
         <span className="spotify-track-rail" />
         <span ref={fillRef} className="spotify-track-fill" style={{ transform: 'scaleX(0)' }} />
       </span>
-      {times && <span className={cn('w-8 shrink-0 text-right tabular-nums text-white/60', compact ? 'text-[10px]' : 'text-[11px]')}>{duration ? formatTime(duration) : '–:––'}</span>}
+      {times && <span className={cn('w-8 shrink-0 text-right tabular-nums text-white/60', compact ? 'text-[11px]' : 'text-[11px]')}>{duration ? formatTime(duration) : '–:––'}</span>}
     </div>
   );
 }
@@ -420,7 +420,7 @@ export function SpotifyNowPlayingBar() {
           <div className="flex min-w-0 items-center gap-1.5">
             <SpotifyLogo className="h-3 w-3 shrink-0" />
             <p className="min-w-0 truncate text-[11px] leading-4 text-white/55">{current.subtitle}</p>
-            {isPreview && <span className="shrink-0 rounded-full border border-white/15 px-1.5 text-[9px] font-semibold leading-[14px] text-white/70">{t('spotify.preview', { defaultValue: 'Preview' })}</span>}
+            {isPreview && <span className="shrink-0 rounded-[5px] border border-white/15 px-1.5 text-[11px] font-semibold leading-[14px] text-white/70">{t('spotify.preview', { defaultValue: 'Preview' })}</span>}
           </div>
         </div>
         {popout && (

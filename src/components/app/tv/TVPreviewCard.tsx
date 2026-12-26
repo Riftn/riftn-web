@@ -480,7 +480,7 @@ export function TVPreviewCard({ channel }: TVPreviewCardProps) {
           <h3 className="font-semibold text-white truncate text-xs">{channel.name}</h3>
           <div className="flex items-center gap-1 mt-0.5">
             <span className="text-xs">{countryFlag}</span>
-            <span className="text-zinc-400 text-[10px]">{channel.country}</span>
+            <span className="text-zinc-400 text-[11px]">{channel.country}</span>
           </div>
         </div>
       </div>

@@ -271,7 +271,7 @@ export function Model3dPaywallModal({
                         <div className="flex items-center gap-2.5">
                           <div>
                             <p className="font-medium text-white text-xs">{option.name}</p>
-                            <p className="text-[10px] text-zinc-500">
+                            <p className="text-[11px] text-zinc-500">
                               {unavailable ? _copy("copy.a074b23fd5f3", { defaultValue: "Needs an attached image" }) : option.description}
                             </p>
                           </div>
@@ -280,7 +280,7 @@ export function Model3dPaywallModal({
                           <p className="text-xs font-medium text-white">
                             ${getModel3dCostUsd(optionModel).toFixed(2)}
                           </p>
-                          <p className="text-[10px] text-zinc-500">{formatDhb(optionCostDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} /></p>
+                          <p className="text-[11px] text-zinc-500">{formatDhb(optionCostDhb)} <DhbCoin label={t('buyCoins.tokensUnit')} /></p>
                         </div>
                       </button>
                     );
@@ -296,7 +296,7 @@ export function Model3dPaywallModal({
                   <div>
                     <span className="text-sm text-zinc-400">{_copy("copy.e28411a3404d", { defaultValue: "Texture" })}</span>
                     {textured && (
-                      <p className="text-[10px] text-zinc-500 mt-0.5">
+                      <p className="text-[11px] text-zinc-500 mt-0.5">
                         {_copy("copy.95f9beb1ff4c", { defaultValue: "${{value1}} untextured · ", value1: getModel3dCostUsd(model, 'none').toFixed(2) })}
                         {_copy("copy.8047751a8b35", { defaultValue: "${{value1}} standard · ", value1: getModel3dCostUsd(model, 'standard').toFixed(2) })}
                         {`$${getModel3dCostUsd(model, 'HD').toFixed(2)} HD`}
@@ -342,7 +342,7 @@ export function Model3dPaywallModal({
                       }`}
                     >
                       <p className="text-xs font-medium text-white">{preset.label}</p>
-                      <p className="text-[10px] text-zinc-500">{preset.detail}</p>
+                      <p className="text-[11px] text-zinc-500">{preset.detail}</p>
                     </button>
                   ))}
                 </div>
@@ -354,7 +354,7 @@ export function Model3dPaywallModal({
               <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
                 <div>
                   <p className="text-sm text-zinc-300 font-medium">{_copy("copy.ce8af5da9897", { defaultValue: "Quad topology" })}</p>
-                  <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.866238e68fdd", { defaultValue: "Cleaner edge loops for editing in Blender or Maya" })}</p>
+                  <p className="text-[11px] text-zinc-500 mt-0.5">{_copy("copy.866238e68fdd", { defaultValue: "Cleaner edge loops for editing in Blender or Maya" })}</p>
                 </div>
                 <input
                   type="checkbox"
@@ -372,7 +372,7 @@ export function Model3dPaywallModal({
                   <div>
                     <span className="text-sm text-zinc-400">{_copy("copy.2f343666aaa8", { defaultValue: "Format" })}</span>
                     {exportFormat !== 'glb' && (
-                      <p className="text-[10px] text-amber-400/80 mt-0.5">{_copy("copy.5d20f0147a48", { defaultValue: "Only GLB previews in the browser, others download only" })}</p>
+                      <p className="text-[11px] text-amber-400/80 mt-0.5">{_copy("copy.5d20f0147a48", { defaultValue: "Only GLB previews in the browser, others download only" })}</p>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-1.5 justify-end">
@@ -404,7 +404,7 @@ export function Model3dPaywallModal({
                     <p className="text-sm text-zinc-300 font-medium">
                       {_copy("copy.0802bcab258d", { defaultValue: "Seed " })}<span className="text-zinc-600 text-xs font-normal">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span>
                     </p>
-                    <p className="text-[10px] text-zinc-500 mt-0.5">{_copy("copy.a4b4492eeb15", { defaultValue: "Same seed and prompt, same model" })}</p>
+                    <p className="text-[11px] text-zinc-500 mt-0.5">{_copy("copy.a4b4492eeb15", { defaultValue: "Same seed and prompt, same model" })}</p>
                   </div>
                   <input
                     type="number"

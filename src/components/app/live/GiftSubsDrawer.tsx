@@ -38,6 +38,7 @@ import { toastTxError } from '@/lib/tx-error-toast';
 import { BASE_CHAIN_ID } from '@/lib/contracts';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { cn } from '@/lib/utils';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const COUNTS = [1, 5, 10, 20, 50, 100] as const;
 
@@ -96,7 +97,7 @@ interface PanelProps extends Omit<Props, 'onOpenChange'> {
 export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorName, streamId, inFlow = false, onBuyTokens }: PanelProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { plans, isLoading } = useCreatorPlans(creatorAddress, open);
+  const { plans, isLoading, isError, refetch } = useCreatorPlans(creatorAddress, open);
   const buyable = useMemo(() => plans.filter((p) => isPlanPublished(p) && p.isActive !== false), [plans]);
   const [planId, setPlanId] = useState<string | null>(null);
   const plan: SubscriptionPlan | undefined = buyable.find((p) => String(p.id || p._id) === planId) ?? buyable[0];
@@ -199,6 +200,8 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
         <div data-vaul-no-drag data-drawer-pull className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
           {isLoading ? (
             <PageTilesLoading tiles={3} className="grid gap-2" tile="h-11 rounded-xl" />
+          ) : isError && !plans.length ? (
+            <LoadFailed onRetry={refetch} />
           ) : !buyable.length ? (
             <p className="text-sm text-zinc-400">{t('liveHype.gift.noPlans', { name: creatorName || t('liveOverlay.someone') })}</p>
           ) : (

@@ -51,6 +51,7 @@ import {
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { tokenPayError } from '@/hooks/use-subscriptions';
 import { buyWithTokens } from '@/lib/token-purchase';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 const logger = createLogger('UsernameMarket');
 
@@ -74,7 +75,7 @@ export function useUsernameMarketConfig(enabled = true) {
     queryFn: getUsernameMarketConfig,
     enabled,
     staleTime: 30 * 1000,
-    refetchInterval: 30 * 1000,
+    refetchInterval: pollLoaded(30 * 1000),
     gcTime: 24 * 60 * 60 * 1000,
   });
 }
@@ -87,7 +88,7 @@ export function useBrowseUsernames(params: BrowseParams) {
     // flashing an empty state between every keystroke.
     placeholderData: keepPreviousData,
     staleTime: 30 * 1000,
-    refetchInterval: 30 * 1000,
+    refetchInterval: pollLoaded(30 * 1000),
   });
 }
 
@@ -98,7 +99,7 @@ export function useMyUsernameMarket() {
     queryFn: getMyUsernameMarket,
     enabled: isAuthenticated,
     staleTime: 30 * 1000,
-    refetchInterval: 30 * 1000,
+    refetchInterval: pollLoaded(30 * 1000),
   });
 }
 

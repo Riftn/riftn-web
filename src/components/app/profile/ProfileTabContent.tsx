@@ -102,6 +102,7 @@ import { storedPostAspect } from '@/lib/video-aspect';
 
 import { formatCount } from '@/lib/format-count';
 import { postVideoSet } from '@/features/post/lib/video-set';
+import { LoadFailed } from '@/components/app/LoadFailed';
 /** Empty-state copy when the channel toolbar's sort/search is what emptied the tab. */
 const NO_MATCHES_COPY = {
   get title() { return _translateCopy("copy.965b516df3ba", { defaultValue: "Nothing matches" }); },
@@ -1038,7 +1039,7 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: playlists = [], isLoading } = usePublicPlaylists(profileAddress);
+  const { data: playlists = [], isLoading, isError, refetch } = usePublicPlaylists(profileAddress);
   const linkedId = searchParams.get('playlist');
   const [localId, setLocalId] = useState<string | null>(null);
   const openId = linkedId || localId;
@@ -1072,6 +1073,8 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
       <PageRowsLoading rows={5} className="py-3" />
     );
   }
+
+  if (isError && !playlists.length) return <LoadFailed onRetry={refetch} size="section" />;
 
   if (playlists.length === 0 && !isOwnProfile) {
     return (
@@ -1362,7 +1365,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
 
 function PinnedTabPanel({ profileAddress }: { profileAddress: string }) {
   const { t: _copy } = _useCopy();
-  const { data, isLoading } = useUserPins(profileAddress);
+  const { data, isLoading, isError, refetch } = useUserPins(profileAddress);
   const pins = data?.items ?? [];
 
   if (isLoading) {
@@ -1370,6 +1373,8 @@ function PinnedTabPanel({ profileAddress }: { profileAddress: string }) {
       <PageRowsLoading rows={5} className="py-3" />
     );
   }
+
+  if (isError && !data) return <LoadFailed onRetry={refetch} size="section" />;
 
   if (pins.length === 0) {
     return (

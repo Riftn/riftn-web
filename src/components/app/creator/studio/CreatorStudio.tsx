@@ -1872,7 +1872,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
             <span className="flex items-baseline gap-2 whitespace-nowrap">
               <span className="font-exo text-[14px] font-black tracking-tight">{t(staging ? 'creator.preparing' : 'creator.create')}</span>
             </span>
-            <span aria-hidden className="mt-1 truncate text-[10px] font-semibold tabular-nums opacity-80">
+            <span aria-hidden className="mt-1 truncate text-[11px] font-semibold tabular-nums opacity-80">
               {priceLoading
                 ? t('common.loading')
                 : priceSub ? `${priceMain} · ${priceSub}` : priceMain}

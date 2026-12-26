@@ -34,6 +34,7 @@ import { PACK_KINDS, PACK_TIER_ORDER, packLimitsFor } from '@/lib/creator-packs/
 import { PackCover } from '@/components/app/packs/PackPickerParts';
 import { PackLocked, packErrorMessage } from '@/components/app/packs/PackGate';
 import { KitButton, PageBody, PageIsland, PageTabs, PageSection } from '@/components/app/page-kit/PageKit';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 function usePopularPacks(kind: PackKind) {
   return useQuery({
@@ -219,6 +220,8 @@ export default function PacksPage() {
           </h2>
           {owned.isLoading ? (
             <div className="grid sm:grid-cols-2 gap-2" aria-hidden="true"><Skeleton className="h-[62px] rounded-xl" /></div>
+          ) : owned.isLoadingError ? (
+            <LoadFailed onRetry={owned.refetch} />
           ) : (
             <div className="grid sm:grid-cols-2 gap-2">
               {mine.map((p) => <PackCard key={p.id} pack={p} />)}
@@ -286,12 +289,7 @@ export default function PacksPage() {
             ))}
           </div>
         ) : popular.isError ? (
-          <>
-            <p className="text-xs text-zinc-500">{t('creatorPacks.errors.generic')}</p>
-            <KitButton variant="quiet" disabled={popular.isFetching} onClick={() => void popular.refetch()}>
-              {t('common.retry')}
-            </KitButton>
-          </>
+          <LoadFailed onRetry={popular.refetch} busy={popular.isFetching} />
         ) : (
           <p className="text-xs text-zinc-500">{t('creatorPacks.noneYet')}</p>
         )}

@@ -492,7 +492,7 @@ export function FollowersListDrawer({
         setUsers([]);
         if (msg.includes('hidden')) setError(t('follow.errHidden'));
         else if (msg.includes('authentication required')) setError(t('follow.errPrivate'));
-        else setError(t('follow.errLoad'));
+        else setError(t('common.failedToLoad'));
       })
       .finally(() => { if (request === requestRef.current) setIsLoading(false); });
   }, [open, profileAddress, tab, fetchPage, stampOwn, t, reloadKey]);
@@ -520,7 +520,7 @@ export function FollowersListDrawer({
       if (request !== requestRef.current) return;
       setListMembers(stampOwn(out, 'lists'));
     })()
-      .catch(() => { if (request === requestRef.current) setError(t('follow.errLoad')); })
+      .catch(() => { if (request === requestRef.current) setError(t('common.failedToLoad')); })
       .finally(() => { if (request === requestRef.current) setIsLoading(false); });
     // memberKey stands in for the members array.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1290,9 +1290,8 @@ export function FollowersListDrawer({
           icon="accounts"
           kind="error"
           size="drawer"
-          title={t('follow.errorTitle')}
-          description={error}
-          primaryAction={{ label: t('follow.tryAgain'), onClick: () => setReloadKey(k => k + 1) }}
+          title={error}
+          primaryAction={{ label: t('common.retry'), onClick: () => setReloadKey(k => k + 1) }}
         />
       );
     }

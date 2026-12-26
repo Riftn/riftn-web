@@ -229,7 +229,7 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
                               }}
                             />
                           </div>
-                          <div className="flex justify-between text-[10px] text-zinc-500 mt-0.5">
+                          <div className="flex justify-between text-[11px] text-zinc-500 mt-0.5">
                             <span>{formatPrice(data.fiftyTwoWeekLow, data.currency)}</span>
                             <span>{formatPrice(data.fiftyTwoWeekHigh, data.currency)}</span>
                           </div>

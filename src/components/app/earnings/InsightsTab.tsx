@@ -17,7 +17,7 @@ import Live from '@/components/ui/cut-icons/live';
 import Music from '@/components/ui/cut-icons/music';
 import Trending from '@/components/ui/cut-icons/trending';
 import Video from '@/components/ui/cut-icons/video';
-import { KitButton, PageEmpty, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { Switch } from '@/components/ui/switch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -30,6 +30,7 @@ import { kindMultiples, timesText, type PostKind } from '@/lib/earnings-insights
 import { getEarningsInsights, setEarningsAlerts, type EarningsInsights, type InsightsPerson, type InsightsSwing } from '@/lib/api/dehub/earnings';
 import { cn } from '@/lib/utils';
 import { PostPicture, dayText, hourText, weekdayName } from './EarningsHighlights';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const SUB = 'text-[12px] leading-snug text-zinc-400';
 const TITLE = 'text-[14px] font-semibold leading-snug text-white';
@@ -263,11 +264,7 @@ export function InsightsTab({ tz }: { tz: string }) {
   if (isError || !data) {
     return (
       <PageSection>
-        <PageEmpty
-          icon="stats"
-          title={t('earningsInsights.loadFailed', "Couldn't load your insights")}
-          action={<KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', 'Retry')}</KitButton>}
-        />
+        <LoadFailed onRetry={refetch} size="section" icon="stats" />
       </PageSection>
     );
   }

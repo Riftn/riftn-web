@@ -58,6 +58,7 @@ import {
 import { StreamCheckoutDrawer } from './StreamCheckoutDrawer';
 import dehubCoin from '@/assets/dehub-coin.png';
 import type { ShopLink } from '@/lib/api/dehub';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface ShopBoardProps {
   /** The post's tokenId — what `stream_products` is keyed on. */
@@ -163,7 +164,7 @@ export function ShopBoard({
   const claimedListings = Math.max(0, listingCount ?? 0);
 
   // Only once the board is open — see the note at the top of the file.
-  const { sellable, isLoading } = useStreamProducts(tokenId ?? null, open && claimedListings > 0);
+  const { sellable, isLoading, failed, refetch } = useStreamProducts(tokenId ?? null, open && claimedListings > 0);
 
   // A board left open while the viewer scrolls to the next post would reopen on
   // somebody else's shop, since the card is recycled.
@@ -260,7 +261,8 @@ export function ShopBoard({
               {/* The count said there was something and nothing resolved — a
                   listing sold out, was de-listed, or came off the rail since
                   this post was published. Saying so beats an empty panel. */}
-              {!isLoading && sellable.length === 0 && linkRows.length === 0 && (
+              {failed && linkRows.length === 0 && <LoadFailed onRetry={refetch} />}
+              {!isLoading && !failed && sellable.length === 0 && linkRows.length === 0 && (
                 <p className="py-4 text-center text-xs text-white/40">
                   {t('live.nothingOnSale')}
                 </p>

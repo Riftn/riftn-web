@@ -43,6 +43,8 @@ import {
 import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const PAGE_URL = 'https://riftn.com/arcade/sillycoin';
 const OG_IMAGE = 'https://riftn.com/og/arcade-sillycoin.jpg';
@@ -195,7 +197,7 @@ function PlayerAvatar({ player }: { player: GamePlayer }) {
   );
 }
 
-function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: SillyState | undefined; onSignIn: () => void }) {
+function SillyGame({ wallet, data, retry, onSignIn }: { wallet: string | null; data: SillyState | undefined; /** Set once the game could not load. */ retry?: () => unknown; onSignIn: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const signedIn = !!wallet;
@@ -588,6 +590,8 @@ function SillyGame({ wallet, data, onSignIn }: { wallet: string | null; data: Si
                 </li>
               ))}
             </ol>
+          ) : !data ? (
+            retry ? <LoadFailed onRetry={retry} /> : <PageRowsLoading rows={5} round oneLine picture="h-7 w-7" />
           ) : (
             <p className="text-xs" style={{ color: SW.faint }}>{t('games.sillycoin.boardEmpty', { defaultValue: 'Nobody has mined yet.' })}</p>
           )}
@@ -601,7 +605,7 @@ export default function ArcadeSillyCoinPage() {
   const { t } = useTranslation();
   const { walletAddress, connect } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['sillycoin', wallet],
     queryFn: () => sillyState(!!wallet),
     staleTime: 15_000,
@@ -647,7 +651,7 @@ export default function ArcadeSillyCoinPage() {
         {isLoading && wallet ? (
           <GameLoading board="h-[560px]" />
         ) : (
-          <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} onSignIn={() => void connect()} />
+          <SillyGame key={wallet ?? 'guest'} wallet={wallet} data={data} retry={isError ? refetch : undefined} onSignIn={() => void connect()} />
         )}
 
         <p data-keep-dark className="mt-4 rounded-xl px-4 py-3 text-center text-xs leading-relaxed ring-1 ring-[#9d00ff]/40" style={{ background: SW.panel, color: SW.lilac }}>

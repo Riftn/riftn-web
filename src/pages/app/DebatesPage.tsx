@@ -33,6 +33,7 @@ import {
 } from '@/lib/debates';
 import { personHandle, someone } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 /** Two columns where the page is wide enough for them, one on phones. The form is the tall one, so it takes the second column. */
 const WIDE_PAIR = 'grid grid-cols-1 items-start gap-3 xl:grid-cols-2 xl:grid-rows-[auto_1fr] xl:[&>[data-debate-form]]:col-start-2 xl:[&>[data-debate-form]]:row-span-2 xl:[&>[data-debate-form]]:row-start-1';
@@ -276,7 +277,7 @@ export default function DebatesPage() {
   const query = useQuery({
     queryKey: ['debates', single ?? 'all'],
     queryFn: () => loadDebateBoard(single),
-    refetchInterval: 20_000,
+    refetchInterval: pollLoaded(20_000),
   });
   const board = query.data;
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['debates'] });

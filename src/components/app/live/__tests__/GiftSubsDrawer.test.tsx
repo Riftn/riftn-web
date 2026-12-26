@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   payTokens: vi.fn(), navigate: vi.fn(), tokenPay: { on: false, balance: null as number | null, short: false },
 }));
 
+vi.mock('@/components/app/LoadFailed', () => ({ LoadFailed: () => null }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => mocks.navigate }));
 vi.mock('@/hooks/use-token-checkout', () => ({ useTokenCheckout: () => mocks.tokenPay }));

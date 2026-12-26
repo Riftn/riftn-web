@@ -106,7 +106,7 @@ const StageCard = walledRow(function StageCard({ space, onClick, wide = false }:
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-zinc-500 text-[10px]">{t('stages.hostedBy')}</p>
+            <p className="text-zinc-500 text-[11px]">{t('stages.hostedBy')}</p>
             <BadgedName
               address={space.host_wallet_address}
               lookupId={space.host_username || space.host_wallet_address}

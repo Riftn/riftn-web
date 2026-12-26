@@ -1,4 +1,3 @@
-import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * New Post Page
  * =============
@@ -21,14 +20,14 @@ import { PostPageLoading } from '@/components/app/QuietPostLoading';
 import { SEOHead } from '@/components/SEOHead';
 import { resolveNewPost } from '@/lib/api/dehub';
 import SinglePostPage from './SinglePostPage';
+import { PostMissing } from '@/components/app/PostMissing';
 
 export default function NewPostPage() {
-  const { t: _copy } = _useCopy();
   const { n } = useParams<{ n: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['newpost-resolve', n],
     queryFn: () => resolveNewPost(n!),
     enabled: !!n && /^\d+$/.test(n),
@@ -48,14 +47,9 @@ export default function NewPostPage() {
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4 p-8 text-center">
+      <div data-empty-panes className="p-3">
         <SEOHead title={`${t('postInfo.notFound')} | Riftn`} description={t('postInfo.notFound')} noindex noCanonical />
-        <p className="text-white font-medium">{_copy("copy.fb44f57948b0", { defaultValue: "This post doesn't exist" })}</p>
-        <p className="text-white/50 text-sm">{_copy("copy.23b0c7979c69", { defaultValue: "The link may be wrong, or the post was deleted." })}</p>
-        <button
-          onClick={() => navigate('/app')}
-          className="mt-2 px-6 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl text-sm font-medium transition-colors"
-        >{_copy("copy.4027386e8d11", { defaultValue: "Go to feed" })}</button>
+        <PostMissing onRetry={isError ? refetch : undefined} onHome={() => navigate('/app')} />
       </div>
     );
   }

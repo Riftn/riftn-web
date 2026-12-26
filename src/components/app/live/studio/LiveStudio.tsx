@@ -58,6 +58,8 @@ import { StudioStage } from './StudioStage';
 import { WidgetSettings } from './WidgetSettings';
 import { VerticalCropPanel } from './VerticalCropPanel';
 import type { VerticalCrop } from '@/lib/live-overlay/vertical-crop';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 export const myOverlayKey = ['my-overlay'] as const;
 
@@ -71,13 +73,13 @@ export function LiveStudio() {
   // Go Live sends a creator here with ?recap=<streamId> when they end a stream.
   const [params] = useSearchParams();
   const justEnded = params.get('recap');
-  const { data, isLoading, isError } = useQuery<CreatorOverlay>({
+  const { data, isLoading, isError, refetch } = useQuery<CreatorOverlay>({
     queryKey: myOverlayKey,
     queryFn: getMyOverlay,
     staleTime: 15_000,
     // Keeps "OBS connected" honest while the page is open: an OBS page checks
     // in every minute and the server forgets it after ninety seconds.
-    refetchInterval: 30_000,
+    refetchInterval: pollLoaded(30_000),
   });
 
   const [widgets, setWidgets] = useState<OverlayWidget[]>([]);
@@ -250,7 +252,7 @@ export function LiveStudio() {
     );
   }
   if (isError || !data) {
-    return <p className="py-10 text-sm text-zinc-400">{t('liveStudio.loadFailed')}</p>;
+    return <LoadFailed size="section" onRetry={refetch} />;
   }
 
   const previewTabs = (

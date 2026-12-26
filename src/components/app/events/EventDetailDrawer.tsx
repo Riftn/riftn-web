@@ -268,7 +268,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
               {isPrivate && (
                 <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/60 backdrop-blur-sm">
                   <Lock className="w-3 h-3 text-zinc-300" />
-                  <span className="text-[10px] font-medium text-zinc-300">{t('events.private')}</span>
+                  <span className="text-[11px] font-medium text-zinc-300">{t('events.private')}</span>
                 </div>
               )}
             </div>

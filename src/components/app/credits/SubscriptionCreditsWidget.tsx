@@ -63,7 +63,7 @@ function UsageCard({ usage, onOpenWallet, onTopUp }: { usage: Usage; onOpenWalle
           </div>
           <div className="text-right tabular-nums">
             <span className="text-sm font-semibold text-white">{usage.tokens.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
-            <p className="text-[10px] text-zinc-500">≈ {usdFormat(usage.left)} USD</p>
+            <p className="text-[11px] text-zinc-500">≈ {usdFormat(usage.left)} USD</p>
           </div>
         </div>
         <UsageBar percent={usage.percentUsed} className="mt-2.5" />

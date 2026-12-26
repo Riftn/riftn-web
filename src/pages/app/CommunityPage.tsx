@@ -106,7 +106,7 @@ export default function CommunityPage() {
   const { t } = useTranslation();
 
   const { data: community, isLoading, isError, isFetching, refetch } = useCommunity(slug);
-  const { data: members = [], isLoading: membersLoading } = useCommunityMembers(community?.id);
+  const { data: members = [], isLoading: membersLoading, isLoadingError: membersFailed, refetch: refetchMembers } = useCommunityMembers(community?.id);
   const preferences = useChatPrefs();
   const membershipQuery = useIsCommunityMember(community?.id);
   const membership = membershipQuery.data;
@@ -417,6 +417,8 @@ export default function CommunityPage() {
                   <CommunityMembers
                     showPresence={tab === 'members' && kind === 'group'}
                     members={members}
+                    loading={membersLoading}
+                    onRetry={membersFailed ? refetchMembers : undefined}
                     community={community}
                     membership={membership}
                     onManage={() => setManageOpen(true)}

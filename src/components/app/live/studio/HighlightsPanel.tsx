@@ -19,6 +19,7 @@ import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { apiCall } from '@/lib/api/dehub/core';
 import { detectHighlights, dismissLiveClip, listLiveClips, type LiveClip } from '@/lib/api/live-clips';
 import { ClipEditorSheet } from '../ClipEditorSheet';
+import { pollLoaded } from '@/lib/poll-loaded';
 
 interface Props {
   address: string | null | undefined;
@@ -65,7 +66,7 @@ export function HighlightsPanel({ address }: Props) {
     queryFn: () => currentStream(address!),
     enabled: !!address,
     staleTime: 60_000,
-    refetchInterval: 60_000,
+    refetchInterval: pollLoaded(60_000),
   });
   const tokenId = target.data?.tokenId ?? null;
   const live = !!target.data?.live;
@@ -74,7 +75,7 @@ export function HighlightsPanel({ address }: Props) {
     queryKey: ['live-clips', tokenId],
     queryFn: () => listLiveClips(tokenId!, true),
     enabled: !!tokenId,
-    refetchInterval: 20_000,
+    refetchInterval: pollLoaded(20_000),
   });
 
   // On air: look for a spike every minute. Ended: one pass over the replay.

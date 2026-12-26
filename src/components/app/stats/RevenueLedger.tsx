@@ -38,6 +38,7 @@ import {
 import { cn } from '@/lib/utils';
 
 import { formatCount } from '@/lib/format-count';
+import { LoadFailed } from '@/components/app/LoadFailed';
 const PAGE = 25;
 
 function formatUsd(n: number): string {
@@ -132,7 +133,7 @@ export function RevenueLedger({
   const { t } = useTranslation();
   const tax = kind === 'tax';
   const endpoint = financeLedgerEndpoint(tax ? 'tax' : 'ledger');
-  const { data: ledger, isLoading, isError } = useFinanceLedger(open, tax ? 'tax' : 'ledger');
+  const { data: ledger, isLoading, isError, refetch } = useFinanceLedger(open, tax ? 'tax' : 'ledger');
   const [shown, setShown] = useState(PAGE);
 
   const start = tax ? null : rangeStart(windowDays);
@@ -201,9 +202,7 @@ export function RevenueLedger({
           )}
 
           {!isLoading && (isError || !ledger) && (
-            <p className="text-sm text-zinc-500 py-4 text-center">
-              {t('stats.ledger.error', 'The ledger could not be loaded right now.')}
-            </p>
+            <LoadFailed onRetry={refetch} />
           )}
 
           {ledger && view && (

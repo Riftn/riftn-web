@@ -8,6 +8,7 @@ import { isLiveSubscription, monthlySpend } from '@/lib/api/dehub';
 import { cn } from '@/lib/utils';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 const cardClass = "rounded-2xl p-5 max-h-[420px] overflow-y-auto bg-zinc-900 border border-zinc-800";
 const statBoxClass = "rounded-xl bg-zinc-800/50 p-3";
@@ -16,7 +17,7 @@ export function SubscriptionsSummary() {
   const { t: _copy } = _useCopy();
   const { isAuthenticated, walletAddress } = useAuth();
   const { t } = useTranslation();
-  const { subscriptions, isLoading: subsLoading } = useMySubscriptions();
+  const { subscriptions, isLoading: subsLoading, isError: subsFailed, refetch: refetchSubs } = useMySubscriptions();
   const { plans, isLoading: plansLoading } = useCreatorPlans(walletAddress || undefined);
   const { data: tokenPrices = {} } = useTokenPrices();
 
@@ -80,7 +81,7 @@ export function SubscriptionsSummary() {
             </div>
           </div>
 
-          {activeSubscriptions.length === 0 && subscriptions.length === 0 && (
+          {subsFailed && !subscriptions.length ? <LoadFailed onRetry={refetchSubs} /> : activeSubscriptions.length === 0 && subscriptions.length === 0 && (
             <div className="flex flex-col items-center justify-center py-4 mt-2">
               <ThemedIcon icon="subscriptions" alt="" className="h-14 w-14 object-contain mb-2" />
               <p className="text-zinc-500 text-sm">{t('commandCentre.noSubscriptionsYet')}</p>

@@ -14,6 +14,7 @@ import { useUserSkills, type UserSkill } from '@/hooks/use-user-skills';
 import { SkillCard } from './SkillCard';
 import { SkillCreateModal } from './SkillCreateModal';
 import { SkillDetailDrawer } from './SkillDetailDrawer';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type Filter = 'all' | 'featured' | 'mine';
 
@@ -31,7 +32,7 @@ export function SkillsLibrary() {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const navigate = useNavigate();
-  const { data: skills = [], isLoading } = useUserSkills();
+  const { data: skills = [], isLoading, isError, refetch } = useUserSkills();
   const [query, setQuery] = useSurfaceDraft("components/app/skills/SkillsLibrary.tsx:query", '');
   const [filter, setFilter] = useState<Filter>('all');
   const [createOpen, setCreateOpen] = useState(false);
@@ -121,6 +122,8 @@ export function SkillsLibrary() {
             <div key={i} className="aspect-[4/3] rounded-2xl theme-skeleton border border-white/5 animate-pulse" />
           ))}
         </div>
+      ) : isError && !skills.length ? (
+        <LoadFailed onRetry={refetch} size="section" />
       ) : filtered.length === 0 ? (
         <div className="p-10 text-center text-zinc-500 text-sm">
           {query ? t('skills.noSearchMatch') : filter === 'mine' ? t('skills.noneCreatedYet') : t('skills.noneYet')}

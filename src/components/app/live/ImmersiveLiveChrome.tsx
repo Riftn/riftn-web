@@ -246,7 +246,7 @@ export function ImmersiveLiveChrome({
 
 
   const [audienceOpen, setAudienceOpen] = useState(false);
-  const { data: audience, isLoading: audienceLoading } = useLiveAudience(streamId, {
+  const { data: audience } = useLiveAudience(streamId, {
     open: audienceOpen,
     enabled: !hidden || audienceOpen,
   });
@@ -521,7 +521,7 @@ export function ImmersiveLiveChrome({
         <LiveTimelineLine timeshift={timeshift} snap={timeshiftSnap} hidden={hidden} />
       ) : null}
 
-      <LiveAudienceSheet open={audienceOpen} onOpenChange={setAudienceOpen} audience={audience} loading={audienceLoading} />
+      <LiveAudienceSheet open={audienceOpen} onOpenChange={setAudienceOpen} audience={audience} />
     </>
   );
 }

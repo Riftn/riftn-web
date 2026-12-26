@@ -1582,7 +1582,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         type="button"
                         onClick={() => void act.current.jumpToMessage(msg.reply_to!.id)}
                         aria-label={t('communities.chat.jumpToReply', { defaultValue: 'Jump to replied message' })}
-                        className="flex max-w-full items-center gap-1 text-left text-[10px] text-zinc-500 hover:text-zinc-300 focus-visible:outline focus-visible:outline-2 mb-1"
+                        className="flex max-w-full items-center gap-1 text-left text-[11px] text-zinc-500 hover:text-zinc-300 focus-visible:outline focus-visible:outline-2 mb-1"
                       >
                         <CornerDownRight className="w-2.5 h-2.5" />
                         <span className="font-medium">{msg.reply_to.sender_name}</span>
@@ -1858,10 +1858,10 @@ export function CommunityChat({ communityId, community, membership, isMember, me
         <div className="flex items-center gap-1.5 mx-1 mb-1 px-2 py-1 bg-zinc-800/70 rounded-lg">
           <Reply className="w-3.5 h-3.5 text-white flex-shrink-0" />
           <div className="flex-1 min-w-0">
-            <span className="text-[10px] font-medium text-white">
+            <span className="text-[11px] font-medium text-white">
               {replyTo.display_name || replyTo.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}
             </span>
-            <p className="text-[10px] text-zinc-400 truncate">{lineWords(replyTo.content) || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
+            <p className="text-[11px] text-zinc-400 truncate">{lineWords(replyTo.content) || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
           {replyTo.message_type === 'text' && !!replyTo.content?.trim() && (
             <button type="button" className="text-xs font-medium text-white py-2 px-1" onClick={() => {
@@ -1958,7 +1958,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 textareaRef.current?.focus({ preventScroll: true });
               }}>
                 {/* The count only shows near the limit: an always-on "0/20000" was noise. */}
-                {newMessage.length > CHAT_LIMIT * 0.8 && <span className="pointer-events-none absolute top-1 right-0 text-[10px] text-zinc-400 z-10">{newMessage.length}/{CHAT_LIMIT}</span>}
+                {newMessage.length > CHAT_LIMIT * 0.8 && <span className="pointer-events-none absolute top-1 right-0 text-[11px] text-zinc-400 z-10">{newMessage.length}/{CHAT_LIMIT}</span>}
               <ChatLinkTextarea
                 ref={textareaRef}
                 placeholder={_copy("copy.8cbff9ea966c", { defaultValue: "Type here..." })}

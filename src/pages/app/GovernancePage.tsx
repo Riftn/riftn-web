@@ -18,7 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs, usePhonePill, PageSection } from '@/components/app/page-kit/PageKit';
 import { Loader2, CheckCircle2, RotateCcw } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import ShieldCheck from "@/components/ui/cut-icons/security";
@@ -67,6 +67,7 @@ import { ProposalOptions, isMultipleChoice } from '@/components/app/governance/P
 import { ProposalAnswersEditor } from '@/components/app/governance/ProposalAnswersEditor';
 import { z } from 'zod';
 import { personName, personHandle } from '@/lib/person-name';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 type PageTab = 'proposals' | 'passed' | 'rejected';
 
@@ -168,16 +169,16 @@ const GovernanceCard = walledRow(function GovernanceCard({
           {verdict && (
             <>
               <ProposalVerdictLabel verdict={verdict} />
-              <span className="text-zinc-500 text-[10px]">·</span>
+              <span className="text-zinc-500 text-[11px]">·</span>
             </>
           )}
           {timeLeft && (
             <>
-              <span className="text-white text-[10px] font-semibold">{timeLeft}</span>
-              <span className="text-zinc-500 text-[10px]">·</span>
+              <span className="text-white text-[11px] font-semibold">{timeLeft}</span>
+              <span className="text-zinc-500 text-[11px]">·</span>
             </>
           )}
-          <span className="text-zinc-500 text-[10px]">{formatTimeAgo(proposal.created_at, t)}</span>
+          <span className="text-zinc-500 text-[11px]">{formatTimeAgo(proposal.created_at, t)}</span>
         </div>
       </div>
 
@@ -201,7 +202,7 @@ const GovernanceCard = walledRow(function GovernanceCard({
           const againstPct = 100 - forPct;
           return (
             <div className="space-y-1">
-              <div className="flex justify-between text-[10px]">
+              <div className="flex justify-between text-[11px]">
                 <span className="text-emerald-400 font-medium">{forPct}% {t('governance.forLabel')}</span>
                 <span className="text-red-400 font-medium">{againstPct}% {t('governance.againstLabel')}</span>
               </div>
@@ -662,7 +663,7 @@ export default function GovernancePage() {
 
   const { data: proposalsData, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useGovernanceProposals(sort, search);
   const proposals = useMemo(() => proposalsData?.pages.flat() ?? [], [proposalsData]);
-  const { data: completedProposals, isLoading: isLoadingCompleted } = useCompletedProposals();
+  const { data: completedProposals, isLoading: isLoadingCompleted, isError: completedFailed, refetch: refetchCompleted } = useCompletedProposals();
   const { data: userVotes } = useGovernanceUserVotes();
   const voteMutation = useVoteGovernanceProposal();
 
@@ -800,11 +801,7 @@ export default function GovernancePage() {
           {isLoading ? (
             <GovernanceSkeletons />
           ) : isError ? (
-            <PageEmpty
-              icon="governance"
-              title={t('governance.loadFailed', "Couldn't load proposals")}
-              action={<KitButton onClick={() => refetch()}>{t('common.retry', 'Retry')}</KitButton>}
-            />
+            <PageSection><LoadFailed onRetry={refetch} size="section" icon="governance" /></PageSection>
           ) : proposals.length > 0 ? (
             <div className="space-y-3">
               {proposals.map((proposal) => (
@@ -848,6 +845,8 @@ export default function GovernancePage() {
         <>
           {isLoadingCompleted ? (
             <GovernanceSkeletons />
+          ) : completedFailed && !completedProposals ? (
+            <LoadFailed onRetry={refetchCompleted} size="section" />
           ) : passedProposals.length > 0 ? (
             <div className="space-y-3">
               {passedProposals.map((proposal) => (
@@ -876,6 +875,8 @@ export default function GovernancePage() {
         <>
           {isLoadingCompleted ? (
             <GovernanceSkeletons />
+          ) : completedFailed && !completedProposals ? (
+            <LoadFailed onRetry={refetchCompleted} size="section" />
           ) : rejectedProposals.length > 0 ? (
             <div className="space-y-3">
               {rejectedProposals.map((proposal) => (
