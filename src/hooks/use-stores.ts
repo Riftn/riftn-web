@@ -59,12 +59,45 @@ export function useCreateStore() {
 }
 
 // ── Listings ──────────────────────────────────────────────
+// Same public, named active stores as the store sitemap. Never use the seller
+// query or join products here: an empty shop is still a destination.
+export function usePublicShops() {
+  return useInfiniteQuery({
+    queryKey: ['public-active-shops'],
+    staleTime: 0,
+    gcTime: 0,
+    initialPageParam: '',
+    queryFn: async ({ pageParam, signal }) => {
+      let query = supabase.from('stores')
+        .select('id, name, avatar_url, is_active')
+        .eq('is_active', true)
+        .order('id')
+        .limit(25);
+      if (pageParam) query = query.gt('id', pageParam);
+      const { data, error } = await query.abortSignal(signal);
+      if (error) throw error;
+      const rows = data ?? [];
+      const shops = rows.slice(0, 24).flatMap(row => {
+        const name = row.name?.trim();
+        return row.is_active === true && row.id && name
+          ? [{ id: row.id, name, avatar_url: row.avatar_url }]
+          : [];
+      });
+      return { shops, next: rows.length > 24 ? rows[23].id : undefined };
+    },
+    getNextPageParam: page => page.next,
+  });
+}
+
 export function useBrowseListings(category?: string, sort?: string, search?: string) {
   const query = useInfiniteQuery({
-    queryKey: ['store-listings-browse', 'paged', category, sort, search],
+    queryKey: ['store-listings-browse', 'paged-active', category, sort, search],
     initialPageParam: 0,
     queryFn: async ({ pageParam, signal }) => {
-      let q = supabase.from('store_listings').select('*, stores(name, avatar_url, wallet_address)').eq('status', 'active');
+      let q = supabase.from('store_listings')
+        .select('*, stores!inner(name, avatar_url, wallet_address)')
+        .eq('status', 'active')
+        .eq('stores.is_active', true);
       if (category && category !== 'all') q = q.eq('category', category);
       if (search) q = q.ilike('title', `%${search}%`);
       if (sort === 'price_asc') q = q.order('price', { ascending: true });
@@ -85,12 +118,13 @@ export function useBrowseListings(category?: string, sort?: string, search?: str
 
 export function useStoreById(storeId: string | undefined) {
   return useQuery({
-    queryKey: ['store', storeId],
+    queryKey: ['store', storeId, 'active'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('stores')
         .select('*')
         .eq('id', storeId!)
+        .eq('is_active', true)
         .maybeSingle();
       if (error) throw error;
       return data;

@@ -3,8 +3,8 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Browse Tab
  * ===========
- * The shop front: one large picture, the newest products, then a row for each
- * store. Picking a category, a filter or a search shows one plain grid.
+ * The shop front: featured products, public shops and a product grid.
+ * Picking a category, a filter or a search shows one plain grid.
  */
 
 import { useState, useMemo } from 'react';
@@ -19,8 +19,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
 import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { useBrowseListings } from '@/hooks/use-stores';
-import { ShowShelf } from '@/components/app/page-kit/Showroom';
-import { shopRows, type ShopListing } from '@/lib/store-front';
+import { ShopLinks } from './ShopLinks';
+import { type ShopListing } from '@/lib/store-front';
 import { StoreFront } from './StoreFront';
 import { StoreListingCard } from './StoreListingCard';
 import { ListingDetailDrawer } from './ListingDetailDrawer';
@@ -91,7 +91,6 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
 
   // The large picture and the rows belong to the shop front, not to a search.
   const front = category === 'all' && !search.trim() && !hasActiveFilters;
-  const rows = useMemo(() => shopRows(listings as ShopListing[]), [listings]);
 
   const priceLabel = hasPriceFilter
     ? `$${minPrice || '0'}${maxPrice ? ` – $${maxPrice}` : '+'}`
@@ -230,6 +229,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
       {front && (isLoading
         ? <section className="show-hero" data-waiting aria-hidden="true" />
         : <StoreFront listings={listings} onOpen={setSelectedListing} onOpenStore={onOpenStore} />)}
+      {front && <ShopLinks />}
       {controls}
 
       {isLoading ? (
@@ -247,19 +247,6 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
       ) : filteredListings.length === 0 ? (
         // The large picture already says it when there is nothing at all.
         !front && <PageEmpty icon="stores" title={hasPriceFilter ? t('stores.emptyPriceRange') : t('stores.emptyNoListings')} />
-      ) : front && rows.shops.length > 0 ? (
-        <>
-          <ShowShelf title={t('stores.justDropped', { defaultValue: 'Just dropped' })}>{rows.fresh.map(card)}</ShowShelf>
-          {rows.shops.map((shop) => (
-            <ShowShelf key={shop.id} title={shop.name} to={`/stores/${shop.id}`}>{shop.listings.map(card)}</ShowShelf>
-          ))}
-          {rows.rest.length > 0 && (
-            <section>
-              <h2 className="show-head mb-2.5">{t('stores.moreToSee', { defaultValue: 'More to see' })}</h2>
-              <div className="store-grid">{rows.rest.map(card)}</div>
-            </section>
-          )}
-        </>
       ) : (
         <div className="store-grid">{filteredListings.map(card)}</div>
       )}
