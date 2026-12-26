@@ -96,6 +96,7 @@ import { SurfaceTransition } from "@/components/transitions/SurfaceTransition";
 import { MobileBottomNav, loadAppLayout } from "@/lib/bottom-nav-code";
 import { useIsTabletOrMobile } from "@/hooks/use-viewport-query";
 import { loadLayoutWithSidebar } from "@/lib/sidebar-code";
+import type { PAGES_ALONE } from "@/lib/home-code-route";
 import { wrapUpInApp } from "@/lib/year-wrap";
 import { ACCOUNT_BANNED_EVENT } from "@/lib/account-banned";
 
@@ -103,9 +104,15 @@ const AppLayout = lazyWithRetry(() =>
   loadAppLayout(
     loadLayoutWithSidebar,
     typeof window !== 'undefined' && !window.matchMedia?.('(min-width: 1024px)').matches,
-  ).then(({ AppLayout }) => ({ default: AppLayout })),
+  ).then(({ AppLayout, preloadCachedPage }) => {
+    loadPage = preloadCachedPage;
+    return { default: AppLayout };
+  }),
 );
+let loadPage: ((pathname: string) => Promise<unknown> | undefined) | undefined;
 export const preloadAppLayout = () => AppLayout.preload();
+/** The frame's own page for an address (PersistentPageCache); the frame has to be there first. */
+export const preloadAppPage = (pathname: string) => loadPage?.(pathname);
 
 // Update notices can load after the app paints; their watcher starts on mount.
 const NewVersionToast = lazyWithRetry(() =>
@@ -300,10 +307,10 @@ const JackpotPage = React.lazy(() => import("./pages/app/JackpotPage"));
 // Binary Metal: type text, hear it as a metal riff, download WAV or MP3 (engine in public/binary-metal).
 const BinaryMetalPage = React.lazy(() => import("./pages/app/BinaryMetalPage"));
 const MobilePreview = React.lazy(() => import("./pages/MobilePreview"));
-const GuidePage = React.lazy(() => import("./pages/GuidePage"));
+const GuidePage = lazyWithRetry(() => import("./pages/GuidePage"));
 const BestDecentralizedStreaming = React.lazy(() => import("./pages/BestDecentralizedStreaming"));
-const ComparePage = React.lazy(() => import("./pages/app/ComparePage"));
-const PromptLanding = React.lazy(() => import("./pages/PromptLanding"));
+const ComparePage = lazyWithRetry(() => import("./pages/app/ComparePage"));
+const PromptLanding = lazyWithRetry(() => import("./pages/PromptLanding"));
 const CompanyCareersPage = React.lazy(() => import("./pages/app/CompanyCareersPage"));
 const JobPage = React.lazy(() => import("./pages/app/JobPage"));
 const PostJobPage = React.lazy(() => import("./pages/app/PostJobPage"));
@@ -334,17 +341,31 @@ const MaboroshiPage = React.lazy(() => import("./pages/app/MaboroshiPage"));
 // must paint instantly; it renders outside WalletProviders (see App below) so
 // it never waits on the ~1.5 MB wallet chunk either.
 import ReferralLanding from "./pages/ReferralLanding";
-const PremiumPage = React.lazy(() => import("./pages/Premium"));
-const PricingPage = React.lazy(() => import("./pages/PricingPage"));
+const PremiumPage = lazyWithRetry(() => import("./pages/Premium"));
+const PricingPage = lazyWithRetry(() => import("./pages/PricingPage"));
 const YoutubeImportPage = lazyWithRetry(() => import("./pages/YoutubeImportPage"));
-const DePinPage = React.lazy(() => import("./pages/DePinPage"));
+const DePinPage = lazyWithRetry(() => import("./pages/DePinPage"));
 const CinemaPage = React.lazy(() => import("./pages/CinemaPage"));
-const RafflePage = React.lazy(() => import("./pages/RafflePage"));
-const ConnectPage = React.lazy(() => import("./pages/ConnectPage"));
+const RafflePage = lazyWithRetry(() => import("./pages/RafflePage"));
+const ConnectPage = lazyWithRetry(() => import("./pages/ConnectPage"));
 const ConnectChatGPTPage = React.lazy(() => import("./pages/ConnectChatGPTPage"));
 const ConnectClaudePage = React.lazy(() => import("./pages/ConnectClaudePage"));
 const AdvertisePage = lazyWithRetry(() => import('./pages/AdvertisePage'));
-const DownloadPage = React.lazy(() => import("./pages/DownloadPage"));
+const DownloadPage = lazyWithRetry(() => import("./pages/DownloadPage"));
+/** Opened by their own address these start with nothing but their own code (PAGES_ALONE). */
+const ALONE: Record<typeof PAGES_ALONE[number], { preload: () => Promise<unknown> }> = {
+  premium: PremiumPage,
+  pricing: PricingPage,
+  advertise: AdvertisePage,
+  download: DownloadPage,
+  compare: ComparePage,
+  guide: GuidePage,
+  raffle: RafflePage,
+  depin: DePinPage,
+  connect: ConnectPage,
+  feedbuilder: PromptLanding,
+};
+export const preloadPageAlone = (pathname: string) => ALONE[pathname.split('/')[1] as keyof typeof ALONE]?.preload();
 // The town hall square: a 3D place anyone can walk into, standalone because it owns the viewport.
 const SquarePage = React.lazy(() => import("./pages/square/SquarePage"));
 const FullScreenChatPage = lazyWithRetry(() => import("./pages/app/FullScreenChatPage"));

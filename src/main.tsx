@@ -31,7 +31,7 @@ import "./lib/toast-i18n-interceptor";
 // locales/en.json and other languages are merged lazily by loadLanguage()
 // (see src/i18n/index.ts). The old static import evaluated a 600-line
 // all-language map on the main thread at boot.
-import { opensWithoutHome } from "./lib/home-code-route";
+import { opensWithoutHome, standsAlone } from "./lib/home-code-route";
 import { preloadHomePage } from "./lib/home-page-code";
 import { preloadHomeRoute } from "./lib/preload-home-route";
 import { MobileBottomNav } from "./lib/bottom-nav-code";
@@ -122,6 +122,15 @@ const waitForPost = (preloadPostPage: typeof import('./App').preloadPostPage) =>
       new Promise<void>((resolve) => { setTimeout(resolve, POST_PAGE_WAIT_MS); }),
     ])
   : undefined;
+/**
+ * Explore, Build and the other pages of the frame are part of the first drawing
+ * too, for the same reason and with the same cap. Their code is asked for with
+ * the app's (src/build/page-list.ts).
+ */
+const waitForPage = (app: typeof import('./App')) => SAVE_DATA ? undefined : Promise.race([
+  Promise.resolve(app.preloadAppPage(location.pathname)).catch(() => undefined),
+  new Promise<void>((resolve) => { setTimeout(resolve, POST_PAGE_WAIT_MS); }),
+]);
 void import("./lib/first-touch").then((m) => m.captureLanding(landing)).catch(() => undefined);
 // Riftn desktop app: "Ask where to save" for downloads (off the boot path).
 if ((window as unknown as { __RIFTN_DESKTOP__?: unknown }).__RIFTN_DESKTOP__) {
@@ -236,7 +245,8 @@ function preloadRoute(app: typeof import('./App')) {
   if (globePlayer) return app.preloadArcadePlayer();
   if (document.documentElement.hasAttribute('data-boot-docs')) return app.preloadDocsSurface();
   if (/^\/chat\/?$/i.test(location.pathname)) return app.preloadFullScreenChat();
-  if (opensWithoutHome(location.pathname)) return app.preloadAppLayout();
+  if (standsAlone(location.pathname)) return SAVE_DATA ? undefined : app.preloadPageAlone(location.pathname);
+  if (opensWithoutHome(location.pathname)) return app.preloadAppLayout().then(() => waitForPage(app));
   return preloadHomeRoute(app.preloadAppLayout, preloadHomePage,
     !SAVE_DATA && '__preloadRouteCode' in window && /^\/(?:app\/?)?$/.test(location.pathname),
     stagedHome && !isPhoneWelcome() ? () => import('./components/app/AppSidebar') : undefined,
@@ -244,7 +254,10 @@ function preloadRoute(app: typeof import('./App')) {
 }
 if (!globePlayer && !santaPlayer && opensWithoutHome(location.pathname) && !SAVE_DATA) {
   // Fetched once this page has settled, so a tap on Home finds it ready.
-  const warmHome = () => { void preloadHomePage().catch(() => undefined); };
+  const warmHome = () => {
+    if (standsAlone(location.pathname)) void import('./App.tsx').then(app => app.preloadAppLayout()).catch(() => undefined);
+    void preloadHomePage().catch(() => undefined);
+  };
   const whenIdle = () => ('requestIdleCallback' in window
     ? window.requestIdleCallback(warmHome, { timeout: 8000 }) : setTimeout(warmHome, 4000));
   if (document.readyState === 'complete') setTimeout(whenIdle, 3000);

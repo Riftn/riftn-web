@@ -5,10 +5,11 @@
  * "All" is the same call with no time cutoff.
  */
 import { useQuery } from '@tanstack/react-query';
+import { getPeriodCutoff, type TopicPeriod } from '@/lib/topic-period';
 import { supabase } from '@/integrations/supabase/client';
 import { useTrendingTopic } from './use-superpowers';
 
-export type TopicPeriod = '1d' | '1w' | '1m' | '1y' | 'all';
+export type { TopicPeriod };
 
 export interface CategoryCount {
   name: string;
@@ -32,30 +33,6 @@ const TOP_LIMIT = 10;
  * re-ran a full-table count for each of them about once a minute per open tab.
  */
 const TRENDING_CACHE_MS = 30 * 60_000;
-
-function getPeriodCutoff(period: TopicPeriod): string {
-  const now = new Date();
-
-  switch (period) {
-    case '1d':
-      now.setDate(now.getDate() - 1);
-      break;
-    case '1w':
-      now.setDate(now.getDate() - 7);
-      break;
-    case '1m':
-      now.setMonth(now.getMonth() - 1);
-      break;
-    case '1y':
-      now.setFullYear(now.getFullYear() - 1);
-      break;
-    case 'all':
-      now.setFullYear(now.getFullYear() - 3);
-      break;
-  }
-
-  return now.toISOString();
-}
 
 function formatCategoryName(s: string): string {
   return s.toLowerCase();
@@ -95,9 +72,10 @@ function withTopTenPlaceholders(items: CategoryCount[]): CategoryCount[] {
  * is what the old "All" path did.
  */
 async function fetchCategoryCounts(period: TopicPeriod): Promise<CategoryCount[]> {
-  const { data, error } = await supabase.rpc('category_counts' as never, {
-    p_since: period === 'all' ? null : getPeriodCutoff(period),
-  } as never);
+  // A plain read (GET), so a visitor's browser sends it without asking first.
+  // Explore asks for the same two addresses before the app is there (src/build/page-list.ts).
+  const { data, error } = await supabase.rpc('category_counts' as never,
+    (period === 'all' ? {} : { p_since: getPeriodCutoff(period) }) as never, { get: true });
 
   if (error) throw error;
 

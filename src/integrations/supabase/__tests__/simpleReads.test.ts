@@ -35,11 +35,17 @@ describe('withSimpleAnonReads', () => {
     expect(next).toHaveBeenCalledWith(`${BASE}/rest/v1/posts`, init);
   });
 
+  it('sends a function that only reads the same way', async () => {
+    const { next, fetchFn } = setup();
+    await fetchFn(`${BASE}/rest/v1/rpc/fn?p_since=2026-12-18T00%3A00%3A00.000Z`, { headers: anonHeaders() });
+    expect(next.mock.calls[0][0]).toBe(`${BASE}/rest/v1/rpc/fn?p_since=2026-12-18T00%3A00%3A00.000Z&apikey=${KEY}`);
+  });
+
   it('leaves writes, rpc, functions and storage alone', async () => {
     const { next, fetchFn } = setup();
     const calls: [string, RequestInit][] = [
       [`${BASE}/rest/v1/posts`, { method: 'POST', body: '{}', headers: anonHeaders() }],
-      [`${BASE}/rest/v1/rpc/fn`, { headers: anonHeaders() }],
+      [`${BASE}/rest/v1/rpc/fn`, { method: 'POST', body: '{}', headers: anonHeaders() }],
       [`${BASE}/functions/v1/fn`, { headers: anonHeaders() }],
       [`${BASE}/storage/v1/object/x`, { headers: anonHeaders() }],
     ];

@@ -24,6 +24,11 @@ import { shortMenuTarget } from '@/lib/post-menu-targets';
 
 import { formatCount } from '@/lib/format-count';
 import { impressionRef } from '@/hooks/use-view-tracking';
+import { deviceWidth, fitImage, isMdUp } from '@/lib/media-url';
+
+/** How wide a tile is drawn, so a photo's upload (up to 2 MB) isn't fetched for it. */
+const tileWidth = (wide?: boolean) => (isMdUp() ? 360 : wide ? 390 : 200);
+
 function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));
   const h = Math.floor(s / 3600);
@@ -66,6 +71,7 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
           src={short.videoUrl}
           hlsSrc={short.hlsUrl}
           poster={short.thumbnail}
+          posterWidth={deviceWidth(tileWidth())}
           className="w-full h-full object-cover"
           disabled={viewerOpen || still}
           playbackGroup="shorts-grid"
@@ -74,8 +80,10 @@ export function ShortTile({ short, viewerOpen, onOpen, className, still }: TileP
         />
       ) : (
         <img
-          src={short.thumbnail}
+          src={fitImage(short.thumbnail, tileWidth())}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
       )}
@@ -161,6 +169,7 @@ export function WideShortTile({ short, viewerOpen, onOpen, className, still, her
             src={short.videoUrl}
             hlsSrc={short.hlsUrl}
             poster={short.thumbnail}
+            posterWidth={deviceWidth(tileWidth(true))}
             className="w-full h-full object-cover"
             disabled={viewerOpen}
             playbackGroup="shorts-grid"
@@ -168,7 +177,7 @@ export function WideShortTile({ short, viewerOpen, onOpen, className, still, her
             rootMargin="200px"
           />
         ) : (
-          <img src={short.thumbnail} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+          <img src={fitImage(short.thumbnail, tileWidth(true))} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
         )}
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />

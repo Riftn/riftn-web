@@ -403,6 +403,20 @@ export function isMdUp(): boolean {
   return mdMatches;
 }
 
+/**
+ * A picture at the size of the place it is shown in, `cssPx` wide: the
+ * ready-made copy for our CDN, the resizer for Supabase Storage. Anything else
+ * is returned untouched. Use it for a face, a cover or a tile whose address
+ * comes from an answer as it was uploaded.
+ */
+export function fitImage(url: string, cssPx: number): string;
+export function fitImage(url: string | null | undefined, cssPx: number): string | undefined;
+export function fitImage(url: string | null | undefined, cssPx: number): string | undefined {
+  if (!url) return undefined;
+  const width = deviceWidth(cssPx);
+  return storageImage(cdnImage(url, { width }), width);
+}
+
 /** A phone-wide window. False on the server, which has no window to measure. */
 function isPhoneWide(): boolean {
   return typeof window !== 'undefined' && !isMdUp();

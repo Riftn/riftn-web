@@ -6,6 +6,7 @@
  * then another, then the page.
  */
 import { createContext, useContext, useEffect, useReducer, type ComponentType, type ReactNode } from 'react';
+import type { PageStartWindow } from '@/boot/page-start';
 import { isPhoneWelcome, isWelcomeFocused } from '@/hooks/use-welcome-focus';
 
 type Kit = typeof import('./PageBones');
@@ -39,14 +40,28 @@ function useKit(): Kit | null | false {
   return kit ?? (failed ? false : null);
 }
 
-/** Holds the page's height while its shapes are fetched. */
-const Blank = () => <div data-page-bones-wait aria-hidden="true" className="invisible min-h-[100dvh] w-full" />;
+/**
+ * Holds the page's height while its shapes are fetched. A page opened by its
+ * address has them on screen already (src/boot/page-start.ts): that drawing
+ * moves in here, so the screen doesn't go empty in between.
+ */
+function Blank({ page, path }: { page?: string; path?: string }) {
+  const early = (window as PageStartWindow).__pageShape;
+  if (!early || (early.page !== page && early.path !== path)) return <div data-page-bones-wait aria-hidden="true" className="invisible min-h-[100dvh] w-full" />;
+  const takeOver = (host: HTMLElement | null) => {
+    if (!host || early.shape.parentNode === host) return;
+    // Moving it would play its fade again: it is on screen already.
+    early.shape.style.animation = 'none';
+    host.appendChild(early.shape);
+  };
+  return <div data-page-bones-wait aria-hidden="true" className="min-h-[100dvh] w-full" ref={takeOver} />;
+}
 
 /** A cached page's placeholder: its measured shapes, or `fallback` for a page with none. */
 export function withPageBones(page: string, Fallback: ComponentType): ComponentType {
   function BonesSkeleton() {
     const ready = useKit();
-    if (ready === null) return <Blank />;
+    if (ready === null) return <Blank page={page} />;
     return ready ? <ready.PageBones page={page} fallback={Fallback} /> : <Fallback />;
   }
   BonesSkeleton.displayName = `PageBones(${page})`;
@@ -56,7 +71,7 @@ export function withPageBones(page: string, Fallback: ComponentType): ComponentT
 /** The same for a page with its own route, found by its address. */
 export function RouteBones({ pathname, fallback: Fallback }: { pathname: string; fallback: ComponentType }): ReactNode {
   const ready = useKit();
-  if (ready === null) return <Blank />;
+  if (ready === null) return <Blank path={pathname} />;
   return ready ? <ready.RoutePageBones pathname={pathname} fallback={Fallback} /> : <Fallback />;
 }
 

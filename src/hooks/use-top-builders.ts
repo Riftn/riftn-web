@@ -20,7 +20,7 @@ export function useTopBuilderRows(enabled = true, since = 0) {
           if (!legacy) {
             const activity = supabase.rpc('builder_request_activity', {
               p_since: since ? new Date(since).toISOString() : null,
-            }).order('id').limit(limit);
+            }, { get: since > 0 }).order('id').limit(limit);
             const result = await (afterId === null ? activity : activity.gt('id', afterId));
             if (result.error?.code !== 'PGRST202') return result;
             legacy = true;

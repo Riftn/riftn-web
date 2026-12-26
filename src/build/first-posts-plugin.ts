@@ -28,15 +28,19 @@ export function firstPostsPlugin(root: string) {
   };
 }
 
-export async function bundleFirstPosts(root: string): Promise<string> {
+export const bundleFirstPosts = (root: string) =>
+  bundleBoot(root, "import { startFirstPosts } from './src/boot/first-posts'; startFirstPosts();", 'iife');
+
+/** Bundles code that runs before any file of the app is there. */
+export async function bundleBoot(root: string, contents: string, format: 'iife' | 'esm'): Promise<string> {
   const empty = Object.fromEntries(['.webp', '.png', '.jpg', '.svg', '.css', '.mp3', '.json'].map(type => [type, 'empty' as const]));
   const result = await build({
     absWorkingDir: root,
-    stdin: { contents: "import { startFirstPosts } from './src/boot/first-posts'; startFirstPosts();", resolveDir: root, loader: 'ts' },
+    stdin: { contents, resolveDir: root, loader: 'ts' },
     bundle: true,
     minify: true,
     write: false,
-    format: 'iife',
+    format,
     target: 'es2020',
     logLevel: 'silent',
     alias: { '@': path.join(root, 'src') },
@@ -55,6 +59,6 @@ export async function bundleFirstPosts(root: string): Promise<string> {
     }],
   });
   const code = result.outputFiles[0].text.trim();
-  if (/\brequire\(|import\.meta|<\/script/i.test(code)) throw new Error('[first-posts] the inline script needs a file of the app');
+  if (/\brequire\(|import\.meta|<\/script/i.test(code)) throw new Error('[first-posts] an early script needs a file of the app');
   return code;
 }

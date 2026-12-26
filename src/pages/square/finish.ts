@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { fading } from './fading';
 import { taken } from './files';
 
 /**
@@ -62,7 +63,7 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
       bool shifted = ((d1 < d2 ? e1 : e2) < 0.) != (m.a < half_); gl_FragColor = vec4(texture2D(from, u + over * (shifted ? .5 - min(d1, d2) / (d1 + d2) : 0.)).rgb, 1.);
     }`);
   const draw = (material: T.ShaderMaterial, to: T.WebGLRenderTarget | null) => { sheet.material = material; renderer.setRenderTarget(to); renderer.render(stage, eye); };
-  const size = new T.Vector2();
+  const size = new T.Vector2(), glow = fading(develop.uniforms.power as { value: number }, bloom ? GLOW : 0);
   return {
     picture,
     render(scene: T.Scene, camera: T.Camera, time: number) {
@@ -72,6 +73,7 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
         develop.uniforms.wide.value = size.x / size.y; smooth.uniforms.px.value.set(1 / size.x, 1 / size.y);
       }
       const { autoClear } = renderer; renderer.setRenderTarget(picture); renderer.clear(); renderer.render(scene, camera);
+      glow.step(time);
       if (develop.uniforms.power.value) {
         let from = picture; shrink.uniforms.first.value = 1;
         for (const step of steps) { shrink.uniforms.from.value = from.texture; shrink.uniforms.px.value.set(1 / from.width, 1 / from.height); draw(shrink, step); from = step; shrink.uniforms.first.value = 0; }
@@ -96,7 +98,7 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
         await taken(renderer); next(0.5 + 0.5 * at / all.length);
       }
     },
-    shine(yes: boolean) { develop.uniforms.power.value = yes && bloom ? GLOW : 0; },
+    shine: glow.set,
     dispose() { picture.dispose(); shown.dispose(); steps.forEach(step => step.dispose()); sheet.geometry.dispose(); for (const material of [shrink, spread, develop, smooth]) material.dispose(); },
   };
 }

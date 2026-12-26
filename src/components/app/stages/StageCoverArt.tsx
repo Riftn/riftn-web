@@ -11,6 +11,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { cn } from '@/lib/utils';
+import { fitImage, isMdUp } from '@/lib/media-url';
 import { GeneratedStageCover } from '@/components/app/stages/GeneratedStageCover';
 import type { StageCoverSource } from '@/lib/stage-cover';
 
@@ -34,7 +35,7 @@ export function StageCoverArt({
   const artwork = src ? (
     <div className={cn('relative w-full aspect-video overflow-hidden bg-black', frameClass)}>
       <img
-        src={src}
+        src={fitImage(src, isMdUp() ? 640 : 390)}
         alt={title ? _copy("copy.99ca327a47b5", { defaultValue: "Cover graphic for {{value1}}", value1: title }) : ''}
         loading="lazy"
         className="absolute inset-0 block h-full w-full object-cover object-center"

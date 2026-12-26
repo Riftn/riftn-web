@@ -8,6 +8,7 @@ import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
 import { looks, pace, type Way } from './pace';
+import { fading } from './fading';
 import { overheads } from './tags';
 import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
@@ -84,6 +85,18 @@ describe('keeping it smooth', () => {
     expect(end(way => card(way, 5)).mirror).toBe(false);
   });
   it('takes nothing away when that would not help', () => { expect(end(() => 27)).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); expect(end(() => 33.4, true)).toMatchObject({ ratio: 1.6, mirror: true, glow: true }); });
+  it('does not let the reflections come and go on a device that cannot quite carry them', () => {
+    const all = looks(1.25, false); let now = all[0], t = 0, back = 0; const step = pace(all, 0, way => { if (way.mirror && !now.mirror) back++; now = way; });
+    while (t < 1200) { const ms = now.mirror ? 34 : 17; step(ms); t += ms / 1000; }
+    expect(back).toBeLessThan(6);
+  });
+  it('fades the reflections in place of switching them', () => {
+    const wet = { value: 0 }, puddles = fading(wet, 1); expect(wet.value).toBe(1);
+    puddles.step(10); puddles.set(false); let most = 0;
+    for (let i = 1; i < 60; i++) { const was = wet.value; expect(puddles.step(10 + i / 60)).toBe(false); most = Math.max(most, was - wet.value); }
+    expect(wet.value).toBe(0); expect(most).toBeLessThan(0.05);
+    puddles.set(true); for (let i = 60; i < 120; i++) expect(puddles.step(10 + i / 60)).toBe(true); expect(wet.value).toBe(1);
+  });
   it('comes back after a busy moment', () => { expect(end((way, t) => t > 5 && t < 25 ? 34 : card(way, 0.7))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
 });
 

@@ -33,7 +33,7 @@ describe('fading a page in with its glass whole', () => {
   it('never fades a panel or anything around it, only what is on it', () => {
     const { root, animated } = page('<h1 id="title"></h1><div id="list"><div id="card" data-glass><p id="words"></p></div></div>');
     revealGlass(glassParts(root)!, 320);
-    const faded = animated.filter((a) => a.first.opacity === 0).map((a) => a.id).sort();
+    const faded = animated.filter((a) => a.first.opacity === 0.01).map((a) => a.id).sort();
     expect(faded).toEqual(['title', 'words']);
     expect(animated.find((a) => a.id === 'card')?.first).toMatchObject({ backdropFilter: 'blur(0px) saturate(1)' });
   });

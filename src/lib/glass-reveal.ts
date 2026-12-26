@@ -37,11 +37,14 @@ export function glassParts(root: HTMLElement): Parts | null {
   return look(root) === 'glass' && seen <= MOST ? parts : null;
 }
 
+/** As in skeleton.css `page-in`: what is first drawn at 0 never counts in the browser's page timing. */
+const CLEAR = { opacity: 0.01 };
+
 export function revealGlass({ glass, plain }: Parts, ms: number): void {
   const timing = { duration: ms, easing: 'ease-out' };
   for (const el of glass) {
     el.animate([{ backdropFilter: 'blur(0px) saturate(1)', backgroundColor: 'transparent', borderColor: 'transparent', boxShadow: 'none' }, {}], timing);
-    for (const child of el.children) child.animate([{ opacity: 0 }, {}], timing);
+    for (const child of el.children) child.animate([CLEAR, {}], timing);
   }
-  for (const el of plain) el.animate([{ opacity: 0 }, {}], timing);
+  for (const el of plain) el.animate([CLEAR, {}], timing);
 }

@@ -11,18 +11,13 @@
 import { useContext, useEffect, useLayoutEffect, useReducer, useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
-import { isCanvasTheme } from '@/lib/canvas-themes';
+import { SIZE_QUERIES, currentSize, entryFor, lookFor, type BonesLook, type BonesSize, type PageShapes } from '@/lib/page-bones-look';
 import { isFullScreenPlay, routeBonesKey } from '@/lib/page-bones-routes';
+import type { PageStartWindow } from '@/boot/page-start';
 import { PhonePillSkeleton } from './PageSkeletons';
 import '@/styles/skeleton.css';
 
-type Size = 'phone' | 'tablet' | 'desktop' | 'wide';
-type Look = Size | `scene-${Size}` | `immersive-${Size}`;
-/** [measured width, height, has phone pill, "x,y,w,h,radius,kind;…"] — x and w in tenths of a percent. */
-type Entry = [number, number, number, string];
-type PageShapes = Record<string, Entry>;
-
-const FILES: Record<Look, () => Promise<{ default: unknown }>> = {
+const FILES: Record<BonesLook, () => Promise<{ default: unknown }>> = {
   phone: () => import('@/data/page-bones/phone.json'),
   tablet: () => import('@/data/page-bones/tablet.json'),
   desktop: () => import('@/data/page-bones/desktop.json'),
@@ -36,32 +31,15 @@ const FILES: Record<Look, () => Promise<{ default: unknown }>> = {
   'immersive-desktop': () => import('@/data/page-bones/immersive-desktop.json'),
   'immersive-wide': () => import('@/data/page-bones/immersive-wide.json'),
 };
-const loaded = new Map<Look, PageShapes>();
+const loaded = new Map<BonesLook, PageShapes>();
 
-const SIZE_QUERIES: [Size, string][] = [
-  ['phone', '(max-width: 600px)'],
-  ['tablet', '(max-width: 1023px)'],
-  ['desktop', '(max-width: 1500px)'],
-];
-function currentSize(): Size {
-  if (typeof window === 'undefined') return 'desktop';
-  for (const [size, query] of SIZE_QUERIES) if (window.matchMedia(query).matches) return size;
-  return 'wide';
-}
 function subscribeSize(cb: () => void) {
   const lists = SIZE_QUERIES.map(([, query]) => window.matchMedia(query));
   lists.forEach((l) => l.addEventListener('change', cb));
   return () => lists.forEach((l) => l.removeEventListener('change', cb));
 }
 
-/**
- * Immersive lays its pages out its own way, and a theme with a picture behind
- * the page sets each section in a glass pane. Every other theme shares one layout.
- */
-const lookFor = (size: Size, theme: string | undefined): Look =>
-  theme === 'immersive' ? `immersive-${size}` : isCanvasTheme(theme) ? `scene-${size}` : size;
-
-export async function loadBones(look: Look = lookFor(currentSize(), document.documentElement.dataset.theme)): Promise<void> {
+export async function loadBones(look: BonesLook = lookFor(currentSize(), document.documentElement.dataset.theme)): Promise<void> {
   if (loaded.has(look)) return;
   loaded.set(look, (await FILES[look]()).default as PageShapes);
 }
@@ -81,8 +59,10 @@ function shapes(raw: string) {
  * while it gets ready. The second drawing carries on from the first: fading in
  * again made the screen blink.
  */
-let shown = { page: '', at: 0, until: 0 };
 const HANDOVER_MS = 500;
+/** A page opened by its address has its shape on screen before the app is there. */
+const drawnEarly = typeof window === 'undefined' ? undefined : (window as PageStartWindow).__pageShape;
+let shown = drawnEarly ? { page: drawnEarly.page, at: drawnEarly.at, until: drawnEarly.at + 10_000 } : { page: '', at: 0, until: 0 };
 function Shapes({ page, height, maxWidth, children }: { page: string; height: number; maxWidth?: number; children: ReactNode }) {
   const [at] = useState(() => {
     const now = performance.now();
@@ -96,14 +76,8 @@ function Shapes({ page, height, maxWidth, children }: { page: string; height: nu
   return <div data-page-bones={page} aria-hidden="true" className="page-bones" style={{ height, maxWidth, animationDelay }}>{children}</div>;
 }
 
-/**
- * Pages that are a sign-in prompt to a visitor and, to a member, depend on
- * what they have made so far: nothing measured once stands for them.
- */
-const VISITOR_ONLY = new Set<string>(['week', 'wrapup', 'live-studio', 'planned', 'command-centre']);
-
 export function PageBones({ page, fallback: Fallback }: { page: string | null; fallback: ComponentType }) {
-  const size = useSyncExternalStore(subscribeSize, currentSize, () => 'desktop' as Size);
+  const size = useSyncExternalStore(subscribeSize, currentSize, () => 'desktop' as BonesSize);
   const look = lookFor(size, useAppTheme().theme);
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const signedIn = !!useContext(AuthContext)?.isAuthenticated;
@@ -114,8 +88,7 @@ export function PageBones({ page, fallback: Fallback }: { page: string | null; f
   }, [data, look]);
   if (!page) return <Fallback />;
   if (!data) return null;
-  // A page only members can open has just the one shape.
-  const entry = signedIn && VISITOR_ONLY.has(page) ? undefined : (signedIn && data[`${page}@in`]) || data[page] || data[`${page}@in`];
+  const entry = entryFor(data, page, signedIn);
   if (!entry) return <Fallback />;
   const [width, height, pill, raw] = entry;
   // A page without the side panels centres its content on a screen wider than

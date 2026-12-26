@@ -239,7 +239,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
         stage.lamp.w = T.MathUtils.lerp(1, 0.16, free) * (1 + 0.18 * loud); stage.holo.tick(time, dt, pixels, free, loud);
       }
     },
-    draw(camera: T.PerspectiveCamera, time: number) { floor.reflect(renderer, scene, camera); film.render(scene, camera, time); },
+    draw(camera: T.PerspectiveCamera, time: number) { floor.reflect(renderer, scene, camera, time); film.render(scene, camera, time); },
     ready: (camera: T.PerspectiveCamera, next: (share: number) => void) => film.ready(scene, camera, next),
     /** The reflections and the glow, for as long as the device can keep up with them. */
     shine(mirror: boolean, glow: boolean) { floor.shine(mirror); film.shine(glow); },

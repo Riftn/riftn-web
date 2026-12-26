@@ -116,6 +116,14 @@
           // the other pages that stand alone start without it (the pattern is
           // src/lib/home-code-route.ts, written in at build).
           var homeCode = "__HOME_CODE__", noHome = "__NO_HOME_ROUTES__";
+          // Explore, Build and the other pages start with their own small file:
+          // it draws the page's shape, asks for its first answers and lists its
+          // code (src/build/page-code.ts), so Home carries none of it.
+          // /wallet is a member's handle; the wallet is only /app/wallet.
+          var pageCode = "__PAGE_CODE__", page = location.pathname.match(/^\/(app\/)?([a-z]+)\/?$/);
+          var pageList = page && pageCode.n && pageCode.n.indexOf(page[2]) >= 0 && (page[1] || page[2] !== 'wallet') &&
+            !(conn && conn.saveData) && import('/assets/page-' + page[2] + '-' + (window.matchMedia('(max-width: 600px)').matches ? 'phone' :
+              window.matchMedia('(max-width: 1023px)').matches ? 'tablet' : 'desktop') + '-' + pageCode.h + '.js').catch(function () {});
           var feedCode = "__HOME_FEED_CODE__";
           var withHome = Array.isArray(homeCode) && !(noHome.charAt(0) === '^' && new RegExp(noHome).test(location.pathname));
           // This full-screen player imports its own route and no feed shell.
@@ -126,6 +134,8 @@
             window.__preloadRouteCode = function () {
               var layout = document.documentElement.dataset.phoneWelcome === 'on' || !Array.isArray(sidebarCode)
                 ? appLayoutCode : appLayoutCode.concat(sidebarCode, Array.isArray(menuCode) && window.matchMedia('(min-width: 1024px)').matches ? menuCode : []);
+              if (pageList) pageList.then(function (list) { if (list) want(list.default); });
+              if (pageList && !page[1] && pageCode.a.indexOf(page[2]) >= 0) return;
               if (!withHome) return want(layout);
               // Read at dispatch, after the inline welcome script has run.
               // Match isWelcomeFocused in src/hooks/use-welcome-focus.ts.
