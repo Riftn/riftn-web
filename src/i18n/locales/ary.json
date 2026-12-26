@@ -2032,6 +2032,7 @@
     "zeroBalance": "رصيد صفر",
     "receiveTokens": "استقبال توكنز",
     "receiveDescription": "بعت توكنز لعنوان المحفظة ديالك (متاح على كل الشبكات المدعومة)",
+    "walletAddress": "عنوان المحفظة",
     "copyAddress": "نسخ العنوان",
     "openingCheckout": "كيتفتح الشيك أوت لـ {{symbol}}...",
     "checkoutUnavailable": "الشيك أوت ما متاحش لهاد التوكن",

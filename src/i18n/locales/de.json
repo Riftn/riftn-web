@@ -2072,6 +2072,7 @@
     "zeroBalance": "Nullsaldo",
     "receiveTokens": "Token empfangen",
     "receiveDescription": "Sende Token an deine Wallet-Adresse (verfügbar auf allen unterstützten Ketten)",
+    "walletAddress": "Wallet-Adresse",
     "copyAddress": "Adresse kopieren",
     "openingCheckout": "Kasse für {{symbol}} wird geöffnet...",
     "checkoutUnavailable": "Kasse für diesen Token nicht verfügbar",

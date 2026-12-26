@@ -2032,6 +2032,7 @@
     "zeroBalance": "Bilanc zero",
     "receiveTokens": "Merr Tokena",
     "receiveDescription": "Dërgoni tokena në adresën e portofolit tuaj (e disponueshme në të gjithë zinxhirët e mbështetur)",
+    "walletAddress": "Adresa e portofolit",
     "copyAddress": "Kopjo Adresën",
     "openingCheckout": "Po hapet arkëtimi për {{symbol}}...",
     "checkoutUnavailable": "Arkëtimi nuk është i disponueshëm për këtë token",

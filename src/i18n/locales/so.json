@@ -2032,6 +2032,7 @@
     "zeroBalance": "Miisaan eber",
     "receiveTokens": "Qaado Tokennada",
     "receiveDescription": "U dir tokennada cinwaanka jeebkaaga (waxaa laga heli karaa dhammaan silsiladaha la taageeray)",
+    "walletAddress": "Cinwaanka jeebka",
     "copyAddress": "Nuqul Cinwaanka",
     "openingCheckout": "Waxaa la furayaa bixinta {{symbol}}...",
     "checkoutUnavailable": "Bixintu uma diyaarsana tokenkan",

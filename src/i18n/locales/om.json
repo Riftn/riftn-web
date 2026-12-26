@@ -2030,6 +2030,7 @@
     "zeroBalance": "Baalaansii duwwaa",
     "receiveTokens": "Tookenii Fuudhu",
     "receiveDescription": "Tookenii gara teessoo baallama keessaniitti ergi (cheenii deeggaraman hundaa irratti argamaa)",
+    "walletAddress": "Teessoo boorsaa",
     "copyAddress": "Teessoo waraabi",
     "openingCheckout": "{{symbol}} tiif checkout banaa jira...",
     "checkoutUnavailable": "Tookenii kanaaf checkout hin jiru",

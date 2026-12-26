@@ -2034,6 +2034,7 @@
     "zeroBalance": "Ibhalansi engu-zero",
     "receiveTokens": "Yamukela Amathokheni",
     "receiveDescription": "Thumela amathokheni ekhelini lesikhwama sakho (litholakala kuzo zonke izinhlelo ezisekelwayo)",
+    "walletAddress": "Ikheli lesikhwama",
     "copyAddress": "Kopisha Ikheli",
     "openingCheckout": "Ivula ukukhokha kwe-{{symbol}}...",
     "checkoutUnavailable": "Ukukhokha akutholakali kuleli thokheni",

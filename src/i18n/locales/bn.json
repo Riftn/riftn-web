@@ -2054,6 +2054,7 @@
     "zeroBalance": "শূন্য ব্যালেন্স",
     "receiveTokens": "টোকেন গ্রহণ করুন",
     "receiveDescription": "আপনার ওয়ালেট ঠিকানায় টোকেন পাঠান (সমস্ত সমর্থিত চেইনে উপলব্ধ)",
+    "walletAddress": "ওয়ালেট ঠিকানা",
     "copyAddress": "ঠিকানা কপি করুন",
     "openingCheckout": "{{symbol}} এর জন্য চেকআউট খোলা হচ্ছে...",
     "checkoutUnavailable": "এই টোকেনের জন্য চেকআউট অনুপলব্ধ",

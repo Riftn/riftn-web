@@ -2034,6 +2034,7 @@
     "zeroBalance": "ශුන්‍ය ශේෂය",
     "receiveTokens": "ටෝකන ලබන්න",
     "receiveDescription": "ඔබේ මුදල් පසුම්බි ලිපිනයට ටෝකන යවන්න (සියලුම සහාය දක්වන දාමවල ලබා ගත හැක)",
+    "walletAddress": "පසුම්බි ලිපිනය",
     "copyAddress": "ලිපිනය පිටපත් කරන්න",
     "openingCheckout": "{{symbol}} සඳහා checkout විවෘත කරමින්...",
     "checkoutUnavailable": "මෙම ටෝකනය සඳහා checkout නැත",

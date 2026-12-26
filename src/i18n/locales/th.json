@@ -2081,6 +2081,7 @@
     "zeroBalance": "ยอดคงเหลือเป็นศูนย์",
     "receiveTokens": "รับโทเคน",
     "receiveDescription": "ส่งโทเคนมาที่ที่อยู่กระเป๋าเงินของคุณ (ใช้ได้กับทุกเชนที่รองรับ)",
+    "walletAddress": "ที่อยู่กระเป๋า",
     "copyAddress": "คัดลอกที่อยู่",
     "openingCheckout": "กำลังเปิดหน้าชำระเงินสำหรับ {{symbol}}...",
     "checkoutUnavailable": "โทเคนนี้ไม่รองรับการชำระเงิน",

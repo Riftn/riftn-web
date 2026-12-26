@@ -2033,6 +2033,7 @@
     "zeroBalance": "Balans nol",
     "receiveTokens": "Tokenlarni qabul qilish",
     "receiveDescription": "Tokenlarni hamyoningiz manziliga yuboring (barcha qo'llab-quvvatlanadigan zanjirlarda mavjud)",
+    "walletAddress": "Hamyon manzili",
     "copyAddress": "Manzilni nusxalash",
     "openingCheckout": "{{symbol}} uchun kassa ochilmoqda...",
     "checkoutUnavailable": "Ushbu token uchun to'lov amalga oshirilmayapti",

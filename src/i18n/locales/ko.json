@@ -2054,6 +2054,7 @@
     "zeroBalance": "잔액 없음",
     "receiveTokens": "토큰 받기",
     "receiveDescription": "지갑 주소로 토큰을 보내세요 (지원되는 모든 체인에서 사용 가능)",
+    "walletAddress": "지갑 주소",
     "copyAddress": "주소 복사",
     "openingCheckout": "{{symbol}} 결제 열는 중...",
     "checkoutUnavailable": "이 토큰은 결제를 사용할 수 없습니다",

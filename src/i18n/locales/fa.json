@@ -2053,6 +2053,7 @@
     "zeroBalance": "موجودی صفر",
     "receiveTokens": "دریافت توکن‌ها",
     "receiveDescription": "توکن‌ها را به آدرس کیف پول خود بفرستید (در تمام شبکه‌های پشتیبانی شده موجود است)",
+    "walletAddress": "آدرس کیف پول",
     "copyAddress": "کپی آدرس",
     "openingCheckout": "در حال باز کردن صندوق برای {{symbol}}...",
     "checkoutUnavailable": "صندوق برای این توکن موجود نیست",

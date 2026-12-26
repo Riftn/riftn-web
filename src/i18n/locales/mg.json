@@ -2056,6 +2056,7 @@
     "zeroBalance": "Vola aotra",
     "receiveTokens": "Mandray token",
     "receiveDescription": "Alefaso ny token amin'ny adiresy kitapom-bola (azo atao amin'ny tambajotra rehetra)",
+    "walletAddress": "Adiresin'ny poketra",
     "copyAddress": "Adikao ny adiresy",
     "openingCheckout": "Manokatra ny fanefana ho an'ny {{symbol}}...",
     "checkoutUnavailable": "Tsy misy fanefana ho an'ity token ity",

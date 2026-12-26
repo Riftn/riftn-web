@@ -2033,6 +2033,7 @@
     "zeroBalance": "शून्यशेषम्",
     "receiveTokens": "टोकनानि प्राप्नुयात्",
     "receiveDescription": "स्वकोषसङ्केताय टोकनानि प्रेषयतु (सर्वसमर्थितश्रृङ्खलासु उपलभ्यम्)",
+    "walletAddress": "कोशसङ्केतः",
     "copyAddress": "सङ्केतं प्रतिलिपीकुर्वन्तु",
     "openingCheckout": "{{symbol}} कृते चेकाउट् उद्घाट्यते...",
     "checkoutUnavailable": "अस्मिन् टोकने चेकाउट् अनुपलभ्यम्",

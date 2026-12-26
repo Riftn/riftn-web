@@ -2000,6 +2000,7 @@
     "zeroBalance": "Balance na zero",
     "receiveTokens": "Receive Tokens",
     "receiveDescription": "Send tokens to your wallet address (e dey available on all supported chains)",
+    "walletAddress": "Wallet address",
     "copyAddress": "Copy Address",
     "openingCheckout": "E dey open checkout for {{symbol}}...",
     "checkoutUnavailable": "Checkout no dey available for dis token",

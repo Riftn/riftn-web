@@ -4013,6 +4013,7 @@
     "zeroBalance": "رصيد صفري",
     "receiveTokens": "استلام العملات",
     "receiveDescription": "يعمل هذا العنوان على كل الشبكات المدعومة.",
+    "walletAddress": "عنوان المحفظة",
     "copyAddress": "نسخ العنوان",
     "openingCheckout": "جاري فتح الدفع لـ {{symbol}}...",
     "checkoutUnavailable": "الدفع غير متاح لهذه العملة",

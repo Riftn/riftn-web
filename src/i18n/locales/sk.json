@@ -2059,6 +2059,7 @@
     "zeroBalance": "Nulový zostatok",
     "receiveTokens": "Prijať tokeny",
     "receiveDescription": "Pošlite tokeny na adresu svojej peňaženky (dostupné na všetkých podporovaných sieťach)",
+    "walletAddress": "Adresa peňaženky",
     "copyAddress": "Kopírovať adresu",
     "openingCheckout": "Otvára sa pokladňa pre {{symbol}}...",
     "checkoutUnavailable": "Pokladňa nie je pre tento token dostupná",

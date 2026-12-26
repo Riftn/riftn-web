@@ -2033,6 +2033,7 @@
     "zeroBalance": "សមតុល្យសូន្យ",
     "receiveTokens": "ទទួលថូខឹន",
     "receiveDescription": "ផ្ញើថូខឹនទៅអាសយដ្ឋានកាបូបរបស់អ្នក (មាននៅលើខ្សែសង្វាក់ដែលគាំទ្រទាំងអស់)",
+    "walletAddress": "អាសយដ្ឋានកាបូប",
     "copyAddress": "ចម្លងអាសយដ្ឋាន",
     "openingCheckout": "កំពុងបើកការទូទាត់សម្រាប់ {{symbol}}...",
     "checkoutUnavailable": "ការទូទាត់មិនមានសម្រាប់ថូខឹននេះ",

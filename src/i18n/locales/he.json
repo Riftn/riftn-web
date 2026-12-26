@@ -2054,6 +2054,7 @@
     "zeroBalance": "יתרה אפסית",
     "receiveTokens": "קבל טוקנים",
     "receiveDescription": "שלח טוקנים לכתובת הארנק שלך (זמין בכל הרשתות הנתמכות)",
+    "walletAddress": "כתובת הארנק",
     "copyAddress": "העתק כתובת",
     "openingCheckout": "פותח קופה עבור {{symbol}}...",
     "checkoutUnavailable": "הקופה אינה זמינה לטוקן זה",

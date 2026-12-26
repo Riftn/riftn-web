@@ -2033,6 +2033,7 @@
     "zeroBalance": "ዜሮ ሚዛን",
     "receiveTokens": "ቶከኖችን ተቀበል",
     "receiveDescription": "ቶከኖችን ወደ ቦርሳ አድራሻህ ላክ (በሁሉም ተደጋፊ ሰንሰለቶች ላይ ይገኛል)",
+    "walletAddress": "የቦርሳ አድራሻ",
     "copyAddress": "አድራሻ ቅዳ",
     "openingCheckout": "ለ{{symbol}} ቼክአውት እየከፈተ...",
     "checkoutUnavailable": "ለዚህ ቶከን ቼክአውት የለም",

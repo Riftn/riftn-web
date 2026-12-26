@@ -2034,6 +2034,7 @@
     "zeroBalance": "Ch'usaq yupay",
     "receiveTokens": "Tokenkuna chaskiy",
     "receiveDescription": "Tokenkuna qullqi wasi churanaykiman apachiy (tukuy yanapasqa cadenakuna kaqpi kanmi)",
+    "walletAddress": "Qullqi wayaqa direccion",
     "copyAddress": "Churana copiay",
     "openingCheckout": "{{symbol}} kaqpaq checkout kichachkan...",
     "checkoutUnavailable": "Checkout mana kay tokenpaq kanchu",

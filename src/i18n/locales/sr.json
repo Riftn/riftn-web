@@ -2034,6 +2034,7 @@
     "zeroBalance": "Нулти салдо",
     "receiveTokens": "Прими токене",
     "receiveDescription": "Пошаљите токене на адресу вашег новчаника (доступно на свим мрежама)",
+    "walletAddress": "Адреса новчаника",
     "copyAddress": "Копирај адресу",
     "openingCheckout": "Отварање благајне за {{symbol}}...",
     "checkoutUnavailable": "Благајна није доступна за овај токен",

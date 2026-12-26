@@ -2034,6 +2034,7 @@
     "zeroBalance": "Тавозуни сифр",
     "receiveTokens": "Қабули токенҳо",
     "receiveDescription": "Токенҳоро ба суроғаи ҳамёни худ фиристед",
+    "walletAddress": "Суроғаи ҳамён",
     "copyAddress": "Нусхабардории суроға",
     "openingCheckout": "Кушодани пардохт барои {{symbol}}...",
     "checkoutUnavailable": "Пардохт барои ин токен дастнорас",

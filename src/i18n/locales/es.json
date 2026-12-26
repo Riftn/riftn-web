@@ -4009,6 +4009,7 @@
     "zeroBalance": "Saldo cero",
     "receiveTokens": "Recibir tokens",
     "receiveDescription": "Esta dirección funciona en todas las redes compatibles.",
+    "walletAddress": "Dirección de la cartera",
     "copyAddress": "Copiar dirección",
     "openingCheckout": "Abriendo pago para {{symbol}}...",
     "checkoutUnavailable": "Pago no disponible para este token",

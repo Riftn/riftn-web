@@ -2105,6 +2105,7 @@
     "zeroBalance": "सुन्ना बैलेंस",
     "receiveTokens": "टोकन पावा",
     "receiveDescription": "आपन वॉलेट पता में टोकन भेजा (सब सपोर्ट वाला चेन में मिलेला)",
+    "walletAddress": "वॉलेट पता",
     "copyAddress": "पता कॉपी करा",
     "openingCheckout": "{{symbol}} ले चेकआउट खुलत हे...",
     "checkoutUnavailable": "ई टोकन ले चेकआउट नखे",

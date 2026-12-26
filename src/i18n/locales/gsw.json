@@ -2032,6 +2032,7 @@
     "zeroBalance": "Null Guthabe",
     "receiveTokens": "Token empfange",
     "receiveDescription": "Schick Token a dini Wallet-Adrässe (verfüegbar uf allne unterstützte Chains)",
+    "walletAddress": "Wallet-Adrässe",
     "copyAddress": "Adrässe kopiere",
     "openingCheckout": "Checkout für {{symbol}} wird göffnet...",
     "checkoutUnavailable": "Checkout nid verfüegbar für dä Token",

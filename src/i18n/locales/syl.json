@@ -2097,6 +2097,7 @@
     "zeroBalance": "শূন্য ব্যালেন্স",
     "receiveTokens": "টোকেন নেও",
     "receiveDescription": "তোমার ওয়ালেটের ঠিকানায় টোকেন পাঠাও (সব সাপোর্ট করা চেইনে পাওয়া যায়)",
+    "walletAddress": "ওয়ালেট ঠিকানা",
     "copyAddress": "ঠিকানা কপি করো",
     "openingCheckout": "{{symbol}}-র চেকআউট খুলতাসে...",
     "checkoutUnavailable": "ই টোকেনের লাগি চেকআউট নাই",

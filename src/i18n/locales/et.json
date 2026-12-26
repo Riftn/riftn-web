@@ -2032,6 +2032,7 @@
     "zeroBalance": "Nulljääk",
     "receiveTokens": "Võta vastu žetoone",
     "receiveDescription": "Saada žetoone oma rahakoti aadressile (saadaval kõigis toetatud võrkudes)",
+    "walletAddress": "Rahakoti aadress",
     "copyAddress": "Kopeeri aadress",
     "openingCheckout": "Avatakse {{symbol}} kassa...",
     "checkoutUnavailable": "Kassa pole selle žetooni jaoks saadaval",

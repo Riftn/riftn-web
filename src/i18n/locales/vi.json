@@ -2081,6 +2081,7 @@
     "zeroBalance": "Số dư bằng 0",
     "receiveTokens": "Nhận token",
     "receiveDescription": "Gửi token đến địa chỉ ví của bạn (khả dụng trên tất cả các chain được hỗ trợ)",
+    "walletAddress": "Địa chỉ ví",
     "copyAddress": "Sao chép địa chỉ",
     "openingCheckout": "Đang mở trang thanh toán cho {{symbol}}...",
     "checkoutUnavailable": "Không hỗ trợ thanh toán cho token này",

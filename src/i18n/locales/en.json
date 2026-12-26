@@ -4009,6 +4009,7 @@
     "zeroBalance": "Zero balance",
     "receiveTokens": "Receive tokens",
     "receiveDescription": "This address works on every supported network.",
+    "walletAddress": "Wallet address",
     "copyAddress": "Copy address",
     "openingCheckout": "Opening checkout for {{symbol}}...",
     "checkoutUnavailable": "Checkout unavailable for this token",

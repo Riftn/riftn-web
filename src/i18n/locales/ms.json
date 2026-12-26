@@ -2213,6 +2213,7 @@
     "zeroBalance": "Baki sifar",
     "receiveTokens": "Terima Token",
     "receiveDescription": "Hantar token ke alamat dompet anda (tersedia di semua rantaian yang disokong)",
+    "walletAddress": "Alamat dompet",
     "copyAddress": "Salin Alamat",
     "openingCheckout": "Membuka checkout untuk {{symbol}}...",
     "checkoutUnavailable": "Checkout tidak tersedia untuk token ini",

@@ -2034,6 +2034,7 @@
     "zeroBalance": "ባዶ ስልቲ",
     "receiveTokens": "ቶከናት ተቐበል",
     "receiveDescription": "ናብ ኣድራሻ ዋሌትካ ቶከናት ስደድ (ኣብ ኩሎም ዝድገፉ ቼይናት ዝርከብ)",
+    "walletAddress": "ኣድራሻ ዋሌት",
     "copyAddress": "ኣድራሻ ቅዳሕ",
     "openingCheckout": "ንኽፍሊት {{symbol}} ይኽፈት ኣሎ...",
     "checkoutUnavailable": "ነዚ ቶከን ክፍሊት ኣይርከብን",

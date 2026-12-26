@@ -2031,6 +2031,7 @@
     "zeroBalance": "Ego efu",
     "receiveTokens": "Nata Token",
     "receiveDescription": "Zipu token na adreesị obere akpa gị (dị na ụdọ niile akwadoro)",
+    "walletAddress": "Adreesị obere akpa",
     "copyAddress": "Detuo Adreesị",
     "openingCheckout": "Ọ na-emepe ịkwụ ụgwọ maka {{symbol}}...",
     "checkoutUnavailable": "Ịkwụ ụgwọ adịghị maka token a",

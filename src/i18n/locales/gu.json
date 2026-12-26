@@ -2034,6 +2034,7 @@
     "zeroBalance": "શૂન્ય બેલેન્સ",
     "receiveTokens": "ટોકન્સ મેળવો",
     "receiveDescription": "તમારા વૉલેટ એડ્રેસ પર ટોકન્સ મોકલો (બધા સપોર્ટેડ નેટવર્ક્સ પર ઉપલબ્ધ)",
+    "walletAddress": "વૉલેટ સરનામું",
     "copyAddress": "એડ્રેસ કોપી કરો",
     "openingCheckout": "{{symbol}} ચેકઆઉટ ખોલી રહ્યા છે...",
     "checkoutUnavailable": "આ ટોકન માટે ચેકઆઉટ ઉપલબ્ધ નથી",

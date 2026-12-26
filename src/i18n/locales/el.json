@@ -2054,6 +2054,7 @@
     "zeroBalance": "Μηδενικό υπόλοιπο",
     "receiveTokens": "Λήψη Token",
     "receiveDescription": "Στείλτε token στη διεύθυνση πορτοφολιού σας (διαθέσιμο σε όλα τα υποστηριζόμενα chains)",
+    "walletAddress": "Διεύθυνση πορτοφολιού",
     "copyAddress": "Αντιγραφή Διεύθυνσης",
     "openingCheckout": "Άνοιγμα checkout για {{symbol}}...",
     "checkoutUnavailable": "Το checkout δεν είναι διαθέσιμο για αυτό το token",

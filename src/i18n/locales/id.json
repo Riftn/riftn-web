@@ -2070,6 +2070,7 @@
     "zeroBalance": "Saldo nol",
     "receiveTokens": "Terima token",
     "receiveDescription": "Kirim token ke alamat dompet Anda (tersedia di semua jaringan yang didukung)",
+    "walletAddress": "Alamat dompet",
     "copyAddress": "Salin alamat",
     "openingCheckout": "Membuka pembayaran untuk {{symbol}}...",
     "checkoutUnavailable": "Pembayaran tidak tersedia untuk token ini",

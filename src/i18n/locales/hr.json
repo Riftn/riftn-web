@@ -2032,6 +2032,7 @@
     "zeroBalance": "Nulti saldo",
     "receiveTokens": "Primi tokene",
     "receiveDescription": "Pošaljite tokene na adresu novčanika (dostupno na svim podržanim lancima)",
+    "walletAddress": "Adresa novčanika",
     "copyAddress": "Kopiraj adresu",
     "openingCheckout": "Otvaranje blagajne za {{symbol}}...",
     "checkoutUnavailable": "Blagajna nedostupna za ovaj token",

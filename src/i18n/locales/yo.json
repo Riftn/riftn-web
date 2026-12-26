@@ -2034,6 +2034,7 @@
     "zeroBalance": "Ìwọ̀ntúnwọ̀nsí òdo",
     "receiveTokens": "Gba Àwọn Tọ́kẹ̀nì",
     "receiveDescription": "Fi àwọn tọ́kẹ̀nì ránṣẹ́ sí àdírẹ́sì àpò owó rẹ (wà lórí gbogbo àwọn ẹ̀wọ̀n tí a ṣe àtìlẹ́yìn fún)",
+    "walletAddress": "Àdírẹ́sì àpamọ́wọ́",
     "copyAddress": "Dàkọ Àdírẹ́sì",
     "openingCheckout": "Ó ń ṣí ìsanwó fún {{symbol}}...",
     "checkoutUnavailable": "Ìsanwó kò sí fún tọ́kẹ̀nì yìí",

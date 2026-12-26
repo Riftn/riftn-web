@@ -1932,6 +1932,7 @@
     "zeroBalance": "Saldo zero",
     "receiveTokens": "Rebre tokens",
     "receiveDescription": "Envia tokens a la teva adreça de cartera (disponible a totes les cadenes compatibles)",
+    "walletAddress": "Adreça de la cartera",
     "copyAddress": "Copiar adreça",
     "openingCheckout": "Obrint pagament per {{symbol}}...",
     "checkoutUnavailable": "Pagament no disponible per a aquest token",

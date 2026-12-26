@@ -4198,6 +4198,7 @@
     "zeroBalance": "Nul saldo",
     "receiveTokens": "Tokens ontvangen",
     "receiveDescription": "Dit adres werkt op alle ondersteunde netwerken.",
+    "walletAddress": "Walletadres",
     "copyAddress": "Adres kopiëren",
     "openingCheckout": "Afrekenen openen voor {{symbol}}...",
     "checkoutUnavailable": "Afrekenen niet beschikbaar voor dit token",

@@ -1938,6 +1938,7 @@
     "zeroBalance": "صفر بیلنس",
     "receiveTokens": "ٹوکن وصول کرو",
     "receiveDescription": "اپنے والیٹ ایڈریس پہ ٹوکن بھیجو (سب سپورٹڈ چینز پہ دستیاب)",
+    "walletAddress": "والٹ ایڈریس",
     "copyAddress": "ایڈریس کاپی کرو",
     "openingCheckout": "{{symbol}} کے لئے چیک آؤٹ کھل رئی ہے...",
     "checkoutUnavailable": "اس ٹوکن کے لئے چیک آؤٹ نئیں",

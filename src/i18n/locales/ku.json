@@ -3086,6 +3086,7 @@
     "zeroBalance": "Bermayî sifir e",
     "receiveTokens": "Tokenan bistîne",
     "receiveDescription": "Tokenan bişîne navnîşana berîka xwe (li ser hemû zincîrên piştgirîkirî berdest e)",
+    "walletAddress": "Navnîşana berîkê",
     "copyAddress": "Navnîşanê kopî bike",
     "openingCheckout": "Dravdana {{symbol}} tê vekirin...",
     "checkoutUnavailable": "Dravdan ji bo vê tokenê ne berdest e",

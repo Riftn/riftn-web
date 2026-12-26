@@ -2034,6 +2034,7 @@
     "zeroBalance": "صفر بيلنس",
     "receiveTokens": "ٽوڪن وصول ڪريو",
     "receiveDescription": "پنهنجي والٽ ايڊريس تي ٽوڪن موڪليو (سڀني سپورٽ ٿيل نيٽورڪن تي دستياب)",
+    "walletAddress": "والٽ ائڊريس",
     "copyAddress": "ايڊريس ڪاپي ڪريو",
     "openingCheckout": "{{symbol}} چيڪ آئوٽ کولي رهيو آهي...",
     "checkoutUnavailable": "هن ٽوڪن لاءِ چيڪ آئوٽ دستياب ناهي",

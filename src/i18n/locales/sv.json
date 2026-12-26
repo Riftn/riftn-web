@@ -2052,6 +2052,7 @@
     "zeroBalance": "Nollsaldo",
     "receiveTokens": "Ta emot tokens",
     "receiveDescription": "Skicka tokens till din plånboksadress (tillgänglig på alla nätverk)",
+    "walletAddress": "Plånboksadress",
     "copyAddress": "Kopiera adress",
     "openingCheckout": "Öppnar kassa för {{symbol}}...",
     "checkoutUnavailable": "Kassan är inte tillgänglig för denna token",

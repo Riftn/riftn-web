@@ -2027,6 +2027,7 @@
     "zeroBalance": "Nulinis likutis",
     "receiveTokens": "Gauti žetonus",
     "receiveDescription": "Siųskite žetonus į savo piniginės adresą (prieinamas visuose palaikomuose tinkluose)",
+    "walletAddress": "Piniginės adresas",
     "copyAddress": "Kopijuoti adresą",
     "openingCheckout": "Atidaromas {{symbol}} apmokėjimas...",
     "checkoutUnavailable": "Apmokėjimas neprieinamas šiam žetonui",

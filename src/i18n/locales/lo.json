@@ -2032,6 +2032,7 @@
     "zeroBalance": "ຍອດເປັນສູນ",
     "receiveTokens": "ຮັບໂທເຄັນ",
     "receiveDescription": "ສົ່ງໂທເຄັນໄປທີ່ຢູ່ກະເປົາ (ໃຊ້ໄດ້ທຸກເຊນທີ່ຮອງຮັບ)",
+    "walletAddress": "ທີ່ຢູ່ກະເປົາ",
     "copyAddress": "ສຳເນົາທີ່ຢູ່",
     "openingCheckout": "ກຳລັງເປີດການຊຳລະສຳລັບ {{symbol}}...",
     "checkoutUnavailable": "ການຊຳລະບໍ່ພ້ອມສຳລັບໂທເຄັນນີ້",

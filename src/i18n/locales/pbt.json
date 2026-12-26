@@ -2034,6 +2034,7 @@
     "zeroBalance": "صفر بیلانس",
     "receiveTokens": "ټوکنونه ترلاسه کړئ",
     "receiveDescription": "خپلې والټ پتې ته ټوکنونه ولیږئ (ټولو ملاتړ شویو چینونو کې شتون لري)",
+    "walletAddress": "د کڅوړې پته",
     "copyAddress": "پته کاپي کړئ",
     "openingCheckout": "د {{symbol}} لپاره چیک اوټ خلاصیږي...",
     "checkoutUnavailable": "د دې ټوکن لپاره چیک اوټ شتون نلري",

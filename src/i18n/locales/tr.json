@@ -4009,6 +4009,7 @@
     "zeroBalance": "Sıfır bakiye",
     "receiveTokens": "Token al",
     "receiveDescription": "Bu adres desteklenen tüm ağlarda çalışır.",
+    "walletAddress": "Cüzdan adresi",
     "copyAddress": "Adresi kopyala",
     "openingCheckout": "{{symbol}} için ödeme açılıyor...",
     "checkoutUnavailable": "Bu token için ödeme mevcut değil",

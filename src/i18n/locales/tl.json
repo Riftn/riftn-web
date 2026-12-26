@@ -2087,6 +2087,7 @@
     "zeroBalance": "Zero na balanse",
     "receiveTokens": "Tumanggap ng mga Token",
     "receiveDescription": "Magpadala ng mga token sa iyong wallet address (available sa lahat ng suportadong chain)",
+    "walletAddress": "Address ng wallet",
     "copyAddress": "Kopyahin ang Address",
     "openingCheckout": "Binubuksan ang checkout para sa {{symbol}}...",
     "checkoutUnavailable": "Hindi available ang checkout para sa token na ito",

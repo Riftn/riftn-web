@@ -2034,6 +2034,7 @@
     "zeroBalance": "نۆل قالدۇق",
     "receiveTokens": "توكېن قوبۇل قىلىش",
     "receiveDescription": "توكېنلارنى ھەمياق ئادرېسىڭىزگە ئەۋەتىڭ",
+    "walletAddress": "ھەميان ئادرېسى",
     "copyAddress": "ئادرېسنى كۆچۈرۈش",
     "openingCheckout": "{{symbol}} ئۈچۈن تۆلەم ئېچىلىۋاتىدۇ...",
     "checkoutUnavailable": "بۇ توكېن ئۈچۈن تۆلەم ئىشلەتكىلى بولمايدۇ",

@@ -1940,6 +1940,7 @@
     "zeroBalance": "零余额",
     "receiveTokens": "接收代币",
     "receiveDescription": "向你的钱包地址发送代币（所有支持的链都行）",
+    "walletAddress": "钱包地址",
     "copyAddress": "复制地址",
     "openingCheckout": "打开 {{symbol}} 结账...",
     "checkoutUnavailable": "此代币结账不可用",

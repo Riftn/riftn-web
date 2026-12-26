@@ -2029,6 +2029,7 @@
     "zeroBalance": "Ma'aunin sifili",
     "receiveTokens": "Karɓi Alamun",
     "receiveDescription": "Aika alamun zuwa adireshin walatinka (akwai a kan duk sarƙoƙin da ake tallafawa)",
+    "walletAddress": "Adireshin walat",
     "copyAddress": "Kwafi Adireshi",
     "openingCheckout": "Ana buɗe biya don {{symbol}}...",
     "checkoutUnavailable": "Biyan kuɗi ba ya samuwa don wannan alama",

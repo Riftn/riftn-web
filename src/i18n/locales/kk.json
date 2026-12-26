@@ -2034,6 +2034,7 @@
     "zeroBalance": "Нөлдік баланс",
     "receiveTokens": "Токендерді алу",
     "receiveDescription": "Таңбашаларды әмиян мекенжайыңызға жіберіңіз (барлық қолдау көрсетілетін тізбектерде қол жетімді)",
+    "walletAddress": "Әмиян мекенжайы",
     "copyAddress": "Адрес",
     "openingCheckout": "{{symbol}} үшін тексеруді ашу...",
     "checkoutUnavailable": "Токенді қарау үшін жаңарту қажет.",

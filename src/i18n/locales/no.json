@@ -2032,6 +2032,7 @@
     "zeroBalance": "Null saldo",
     "receiveTokens": "Motta tokens",
     "receiveDescription": "Send tokens til lommebokadresse din (tilgjengelig på alle støttede kjeder)",
+    "walletAddress": "Lommebokadresse",
     "copyAddress": "Kopier adresse",
     "openingCheckout": "Åpner betaling for {{symbol}}...",
     "checkoutUnavailable": "Betaling ikke tilgjengelig for dette tokenet",

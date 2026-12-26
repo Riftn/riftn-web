@@ -2027,6 +2027,7 @@
     "zeroBalance": "Nulles atlikums",
     "receiveTokens": "Saņemt žetonus",
     "receiveDescription": "Sūtiet žetonus uz savu maka adresi (pieejams visos atbalstītajos tīklos)",
+    "walletAddress": "Maka adrese",
     "copyAddress": "Kopēt adresi",
     "openingCheckout": "Tiek atvērta {{symbol}} kase...",
     "checkoutUnavailable": "Kase nav pieejama šim žetonam",

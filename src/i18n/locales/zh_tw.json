@@ -2055,6 +2055,7 @@
     "zeroBalance": "零餘額",
     "receiveTokens": "接收代幣",
     "receiveDescription": "將代幣傳送到您的錢包地址（支持所有鏈）",
+    "walletAddress": "錢包地址",
     "copyAddress": "複製地址",
     "openingCheckout": "正在開啟 {{symbol}} 支付...",
     "checkoutUnavailable": "此代幣暫不支持支付",

@@ -2033,6 +2033,7 @@
     "zeroBalance": "शून्य शिल्लक",
     "receiveTokens": "टोकन्स प्राप्त करा",
     "receiveDescription": "तुमच्या वॉलेट पत्त्यावर टोकन्स पाठवा (सर्व समर्थित नेटवर्क्सवर उपलब्ध)",
+    "walletAddress": "वॉलेट पत्ता",
     "copyAddress": "पत्ता कॉपी करा",
     "openingCheckout": "{{symbol}} साठी चेकआउट उघडत आहे...",
     "checkoutUnavailable": "या टोकनसाठी चेकआउट उपलब्ध नाही",

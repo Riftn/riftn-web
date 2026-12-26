@@ -2034,6 +2034,7 @@
     "zeroBalance": "शून्य बैलेंस",
     "receiveTokens": "टोकन प्राप्त करीं",
     "receiveDescription": "रउआ बटुआ पता पर टोकन भेजीं (सभे समर्थित चेन पर काम करे)",
+    "walletAddress": "वॉलेट पता",
     "copyAddress": "पता कॉपी करीं",
     "openingCheckout": "{{symbol}} चेकआउट खोलात बा...",
     "checkoutUnavailable": "ई टोकन खातिर चेकआउट उपलब्ध नइखे",

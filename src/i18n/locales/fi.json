@@ -2032,6 +2032,7 @@
     "zeroBalance": "Nollasaldo",
     "receiveTokens": "Vastaanota tokeneita",
     "receiveDescription": "Lähetä tokeneita lompakko-osoitteeseesi (saatavilla kaikilla tuetuilla ketjuilla)",
+    "walletAddress": "Lompakon osoite",
     "copyAddress": "Kopioi osoite",
     "openingCheckout": "Avataan maksu {{symbol}}:lle...",
     "checkoutUnavailable": "Maksu ei ole saatavilla tälle tokenille",

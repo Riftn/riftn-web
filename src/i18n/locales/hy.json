@@ -2034,6 +2034,7 @@
     "zeroBalance": "Zerao hashvekshir",
     "receiveTokens": "Stanal taoutser",
     "receiveDescription": "Ougharkuhr taoutser dzer drami hascen (hasaneli e bolor hamatesli tsantsneroom)",
+    "walletAddress": "Դրամապանակի հասցե",
     "copyAddress": "Patcherel hasce",
     "openingCheckout": "Batsum e vcharouyme {{symbol}}-i hamar...",
     "checkoutUnavailable": "Vcharouyme hasaneli che ays taoutsi hamar",

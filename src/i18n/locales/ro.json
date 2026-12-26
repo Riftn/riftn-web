@@ -2051,6 +2051,7 @@
     "zeroBalance": "Sold zero",
     "receiveTokens": "Primește tokenuri",
     "receiveDescription": "Trimite tokenuri la adresa portofelului tău (disponibilă pe toate rețelele acceptate)",
+    "walletAddress": "Adresa portofelului",
     "copyAddress": "Copiază adresa",
     "openingCheckout": "Se deschide plata pentru {{symbol}}...",
     "checkoutUnavailable": "Plata nu este disponibilă pentru acest token",

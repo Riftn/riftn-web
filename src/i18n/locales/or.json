@@ -2034,6 +2034,7 @@
     "zeroBalance": "ଶୂନ୍ୟ ବ୍ୟାଲାନ୍ସ",
     "receiveTokens": "ଟୋକେନ ଗ୍ରହଣ କରନ୍ତୁ",
     "receiveDescription": "ଆପଣଙ୍କ ୱାଲେଟ ଆଡ୍ରେସକୁ ଟୋକେନ ପଠାନ୍ତୁ (ସମସ୍ତ ସମର୍ଥିତ ନେଟୱାର୍କରେ ଉପଲବ୍ଧ)",
+    "walletAddress": "ୱାଲେଟ ଠିକଣା",
     "copyAddress": "ଆଡ୍ରେସ କପି କରନ୍ତୁ",
     "openingCheckout": "{{symbol}} ଚେକଆଉଟ ଖୋଲୁଛି...",
     "checkoutUnavailable": "ଏହି ଟୋକେନ ପାଇଁ ଚେକଆଉଟ ଉପଲବ୍ଧ ନୁହେଁ",

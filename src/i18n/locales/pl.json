@@ -2052,6 +2052,7 @@
     "zeroBalance": "Saldo zerowe",
     "receiveTokens": "Odbierz tokeny",
     "receiveDescription": "Wyślij tokeny na swój adres portfela (dostępny na wszystkich obsługiwanych sieciach)",
+    "walletAddress": "Adres portfela",
     "copyAddress": "Kopiuj adres",
     "openingCheckout": "Otwieranie kasy dla {{symbol}}...",
     "checkoutUnavailable": "Kasa niedostępna dla tego tokena",

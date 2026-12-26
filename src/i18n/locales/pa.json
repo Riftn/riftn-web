@@ -2034,6 +2034,7 @@
     "zeroBalance": "ਸਿਫ਼ਰ ਬੈਲੰਸ",
     "receiveTokens": "ਟੋਕਨ ਪ੍ਰਾਪਤ ਕਰੋ",
     "receiveDescription": "ਆਪਣੇ ਵਾਲਿਟ ਐਡਰੈੱਸ ਤੇ ਟੋਕਨ ਭੇਜੋ (ਸਾਰੇ ਸਮਰਥਿਤ ਨੈੱਟਵਰਕਾਂ ਤੇ ਉਪਲਬਧ)",
+    "walletAddress": "ਵਾਲੇਟ ਪਤਾ",
     "copyAddress": "ਐਡਰੈੱਸ ਕਾਪੀ ਕਰੋ",
     "openingCheckout": "{{symbol}} ਲਈ ਚੈੱਕਆਊਟ ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ...",
     "checkoutUnavailable": "ਇਸ ਟੋਕਨ ਲਈ ਚੈੱਕਆਊਟ ਉਪਲਬਧ ਨਹੀਂ",

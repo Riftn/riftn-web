@@ -2034,6 +2034,7 @@
     "zeroBalance": "Нулев баланс",
     "receiveTokens": "Получи токени",
     "receiveDescription": "Изпратете токени на адреса на портфейла си (достъпен на всички мрежи)",
+    "walletAddress": "Адрес на портфейла",
     "copyAddress": "Копирай адреса",
     "openingCheckout": "Отваряне на касата за {{symbol}}...",
     "checkoutUnavailable": "Касата не е достъпна за този токен",

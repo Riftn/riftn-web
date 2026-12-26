@@ -2061,6 +2061,7 @@
     "zeroBalance": "शून्य शेष",
     "receiveTokens": "टोकन प्राप्त करें",
     "receiveDescription": "अपने वॉलेट पते पर टोकन भेजें (सभी समर्थित चेन पर उपलब्ध)",
+    "walletAddress": "वॉलेट पता",
     "copyAddress": "पता कॉपी करें",
     "openingCheckout": "{{symbol}} के लिए चेकआउट खोल रहे हैं...",
     "checkoutUnavailable": "इस टोकन के लिए चेकआउट उपलब्ध नहीं है",

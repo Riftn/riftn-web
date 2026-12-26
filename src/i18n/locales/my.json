@@ -2034,6 +2034,7 @@
     "zeroBalance": "လက်ကျန်သုည",
     "receiveTokens": "တိုကင်များလက်ခံရန်",
     "receiveDescription": "သင့်ပိုက်ဆံအိတ်လိပ်စာသို့ တိုကင်များပို့ပါ (ပံ့ပိုးထားသော chain များအားလုံးတွင်ရနိုင်)",
+    "walletAddress": "ပိုက်ဆံအိတ် လိပ်စာ",
     "copyAddress": "လိပ်စာကူးယူရန်",
     "openingCheckout": "{{symbol}} အတွက် checkout ဖွင့်နေသည်...",
     "checkoutUnavailable": "ဤတိုကင်အတွက် checkout မရနိုင်ပါ",

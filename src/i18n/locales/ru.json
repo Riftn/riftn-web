@@ -2070,6 +2070,7 @@
     "zeroBalance": "Нулевой баланс",
     "receiveTokens": "Получить токены",
     "receiveDescription": "Отправьте токены на адрес вашего кошелька (доступно во всех поддерживаемых сетях)",
+    "walletAddress": "Адрес кошелька",
     "copyAddress": "Скопировать адрес",
     "openingCheckout": "Открытие оплаты для {{symbol}}...",
     "checkoutUnavailable": "Оплата недоступна для этого токена",

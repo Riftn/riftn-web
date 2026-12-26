@@ -2053,6 +2053,7 @@
     "zeroBalance": "Salio la sifuri",
     "receiveTokens": "Pokea Tokeni",
     "receiveDescription": "Tuma tokeni kwa anwani yako ya pochi (inapatikana kwenye minyororo yote inayoungwa mkono)",
+    "walletAddress": "Anwani ya pochi",
     "copyAddress": "Nakili Anwani",
     "openingCheckout": "Inafungua malipo kwa {{symbol}}...",
     "checkoutUnavailable": "Malipo hayapatikani kwa tokeni hii",

@@ -2067,6 +2067,7 @@
     "zeroBalance": "Saldo zero",
     "receiveTokens": "Ricevi token",
     "receiveDescription": "Invia token al tuo indirizzo portafoglio (disponibile su tutte le catene supportate)",
+    "walletAddress": "Indirizzo del wallet",
     "copyAddress": "Copia indirizzo",
     "openingCheckout": "Apertura pagamento per {{symbol}}...",
     "checkoutUnavailable": "Pagamento non disponibile per questo token",

@@ -2053,6 +2053,7 @@
     "zeroBalance": "零餘額",
     "receiveTokens": "收取代幣",
     "receiveDescription": "將代幣傳送到你嘅錢包地址（適用於所有支援嘅鏈）",
+    "walletAddress": "錢包地址",
     "copyAddress": "複製地址",
     "openingCheckout": "開啟 {{symbol}} 結帳緊...",
     "checkoutUnavailable": "呢個代幣暫時冇結帳",

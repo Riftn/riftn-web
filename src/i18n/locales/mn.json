@@ -2034,6 +2034,7 @@
     "zeroBalance": "Тэг үлдэгдэл",
     "receiveTokens": "Токен хүлээн авах",
     "receiveDescription": "Хэтэвчний хаяг руу токен илгээх (бүх дэмжигдсэн сүлжээнд боломжтой)",
+    "walletAddress": "Түрийвчний хаяг",
     "copyAddress": "Хаяг хуулах",
     "openingCheckout": "{{symbol}}-ийн кассыг нээж байна...",
     "checkoutUnavailable": "Энэ токены касс боломжгүй",

@@ -2053,6 +2053,7 @@
     "zeroBalance": "صفر بیلنس",
     "receiveTokens": "ٹوکنز وصول کریں",
     "receiveDescription": "اپنے والٹ ایڈریس پر ٹوکنز بھیجیں (تمام معاون نیٹ ورکس پر دستیاب)",
+    "walletAddress": "والٹ ایڈریس",
     "copyAddress": "ایڈریس کاپی کریں",
     "openingCheckout": "{{symbol}} کے لیے چیک آؤٹ کھل رہا ہے...",
     "checkoutUnavailable": "اس ٹوکن کے لیے چیک آؤٹ دستیاب نہیں",

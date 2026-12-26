@@ -2037,6 +2037,7 @@
     "zeroBalance": "Nulbalans",
     "receiveTokens": "Ontvang tokens",
     "receiveDescription": "Stuur tokens na jou beursieadres (beskikbaar op alle ondersteunde kettings)",
+    "walletAddress": "Beursie-adres",
     "copyAddress": "Kopieer adres",
     "openingCheckout": "Maak betaalpunt oop vir {{symbol}}...",
     "checkoutUnavailable": "Betaalpunt nie beskikbaar vir hierdie token nie",

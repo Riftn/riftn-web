@@ -2033,6 +2033,7 @@
     "zeroBalance": "رصيد صفر",
     "receiveTokens": "استلم توكنات",
     "receiveDescription": "ابعت توكنات لعنوان محفظتك (متاحة على كل الشبكات المدعومة)",
+    "walletAddress": "عنوان المحفظة",
     "copyAddress": "انسخ العنوان",
     "openingCheckout": "بيفتح الشراء لـ {{symbol}}...",
     "checkoutUnavailable": "الشراء مش متاح للتوكن ده",

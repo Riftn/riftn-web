@@ -2073,6 +2073,7 @@
     "zeroBalance": "ব্যালেন্স শূন্য",
     "receiveTokens": "টোকেন নেও",
     "receiveDescription": "তোঁয়ার ওয়ালেট ঠিকানাত টোকেন পাডাও (সব সাপোর্ট গরা চেইনত চলে)",
+    "walletAddress": "ওয়ালেট ঠিকানা",
     "copyAddress": "ঠিকানা কপি গরো",
     "openingCheckout": "{{symbol}}-র লাই চেকআউট খোলা অইতাছে...",
     "checkoutUnavailable": "এই টোকেনর লাই চেকআউট নাই",

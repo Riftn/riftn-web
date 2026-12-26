@@ -2034,6 +2034,7 @@
     "zeroBalance": "Saldo Nol",
     "receiveTokens": "Nampa Token",
     "receiveDescription": "Kirim token menyang alamat dompetmu (kanggo kabeh jaringan sing disengkuyung)",
+    "walletAddress": "Alamat dompet",
     "copyAddress": "Kopi Alamat",
     "openingCheckout": "Mbukak checkout {{symbol}}...",
     "checkoutUnavailable": "Checkout ora kasedhiya kanggo token iki",

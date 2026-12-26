@@ -2032,6 +2032,7 @@
     "zeroBalance": "Nul saldo",
     "receiveTokens": "Modtag tokens",
     "receiveDescription": "Send tokens til din tegnebogsadresse (tilgængelig på alle netværk)",
+    "walletAddress": "Tegnebogsadresse",
     "copyAddress": "Kopier adresse",
     "openingCheckout": "Åbner kasse for {{symbol}}...",
     "checkoutUnavailable": "Kasse ikke tilgængelig for dette token",

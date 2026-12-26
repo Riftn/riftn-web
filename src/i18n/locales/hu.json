@@ -2034,6 +2034,7 @@
     "zeroBalance": "Nulla egyenleg",
     "receiveTokens": "Tokenek fogadása",
     "receiveDescription": "Küldjön tokeneket a pénztárca címére (minden hálózaton elérhető)",
+    "walletAddress": "Tárcacím",
     "copyAddress": "Cím másolása",
     "openingCheckout": "Pénztár megnyitása: {{symbol}}...",
     "checkoutUnavailable": "Pénztár nem érhető el ehhez a tokenhez",

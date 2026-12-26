@@ -2054,6 +2054,7 @@
     "zeroBalance": "残高ゼロ",
     "receiveTokens": "トークンを受取",
     "receiveDescription": "ウォレットアドレスにトークンを送信してください（すべてのサポートチェーンで利用可能）",
+    "walletAddress": "ウォレットアドレス",
     "copyAddress": "アドレスをコピー",
     "openingCheckout": "{{symbol}}の決済を開いています...",
     "checkoutUnavailable": "このトークンの決済は利用できません",

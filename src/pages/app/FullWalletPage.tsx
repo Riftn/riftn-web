@@ -351,7 +351,8 @@ export default function FullWalletPage() {
           {hasAddressChoice ? (
             <Popover open={copyMenuOpen} onOpenChange={setCopyMenuOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="shrink-0 text-zinc-400 hover:text-white" title={t('wallet.chooseAddressNetwork')}>
+                <Button variant="ghost" size="sm" className="h-auto min-h-10 max-w-[45%] whitespace-normal px-2 text-xs text-zinc-400 hover:text-white" title={t('wallet.chooseAddressNetwork')}>
+                  <span className="[overflow-wrap:anywhere]">{t('wallet.walletAddress')}</span>
                   {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                 </Button>
               </PopoverTrigger>
@@ -360,7 +361,8 @@ export default function FullWalletPage() {
               </PopoverContent>
             </Popover>
           ) : (
-            <Button variant="ghost" size="icon" className="shrink-0 text-zinc-400 hover:text-white" onClick={() => handleCopy()} title={walletAddress || ''}>
+            <Button variant="ghost" size="sm" className="h-auto min-h-10 max-w-[45%] whitespace-normal px-2 text-xs text-zinc-400 hover:text-white" onClick={() => handleCopy()} title={walletAddress || ''}>
+              <span className="[overflow-wrap:anywhere]">{t('wallet.walletAddress')}</span>
               {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
             </Button>
           )}

@@ -2030,6 +2030,7 @@
     "zeroBalance": "Nol balans",
     "receiveTokens": "Tokenleri almak",
     "receiveDescription": "Tokenleri gapjyk salgyňyza iberiň",
+    "walletAddress": "Gapjyk salgysy",
     "copyAddress": "Salgysy göçür",
     "openingCheckout": "{{symbol}} üçin töleg açylýar...",
     "checkoutUnavailable": "Bu token üçin töleg elýeterli däl",

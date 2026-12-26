@@ -2033,6 +2033,7 @@
     "zeroBalance": "صفر بیلنس",
     "receiveTokens": "ٹوکن وصول کرو",
     "receiveDescription": "اپݨے بٹوے ایڈریس تے ٹوکن گھلو (سب سپورٹ چیناں تے دستیاب)",
+    "walletAddress": "والٹ ایڈریس",
     "copyAddress": "ایڈریس نقل کرو",
     "openingCheckout": "{{symbol}} کیتے چیک آؤٹ کھل ریہا ہے...",
     "checkoutUnavailable": "ایہ ٹوکن کیتے چیک آؤٹ دستیاب کائنی",

@@ -2033,6 +2033,7 @@
     "zeroBalance": "Sıfır balans",
     "receiveTokens": "Tokenləri Qəbul Et",
     "receiveDescription": "Tokenləri cüzdan ünvanınıza göndərin (bütün dəstəklənən zəncirlərdə mövcuddur)",
+    "walletAddress": "Cüzdan ünvanı",
     "copyAddress": "Ünvanı Kopyala",
     "openingCheckout": "{{symbol}} üçün ödəmə açılır...",
     "checkoutUnavailable": "Bu token üçün ödəmə mövcud deyil",

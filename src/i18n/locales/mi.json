@@ -2032,6 +2032,7 @@
     "zeroBalance": "Toenga kore",
     "receiveTokens": "Whiwhi tōkena",
     "receiveDescription": "Tukuna tōkena ki tō wāhitau pūkoro moni (wātea i ngā whatunga katoa e tautokona ana)",
+    "walletAddress": "Wāhitau pūkoro",
     "copyAddress": "Tāruatia te wāhitau",
     "openingCheckout": "Whakatuwhera ana i te utu {{symbol}}...",
     "checkoutUnavailable": "Kāore te utu e wātea mō tēnei tōkena",

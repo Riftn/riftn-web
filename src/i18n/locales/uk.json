@@ -2411,6 +2411,7 @@
     "zeroBalance": "Нульовий баланс",
     "receiveTokens": "Отримати токени",
     "receiveDescription": "Надсилайте токени на адресу свого гаманця (доступно в усіх підтримуваних мережах)",
+    "walletAddress": "Адреса гаманця",
     "copyAddress": "Копіювати адресу",
     "openingCheckout": "Відкриваємо оплату для {{symbol}}...",
     "checkoutUnavailable": "Оплата недоступна для цього токена",
