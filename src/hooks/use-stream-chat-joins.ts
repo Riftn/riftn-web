@@ -100,8 +100,13 @@ function alreadyRecorded(history: StreamActivity[], event: StreamActivity): bool
  * this chat is open. Gifts ride here too: the app has always shown a tip as a
  * line in the chat, and the web chat showed only the joins around it.
  */
-export function useStreamChatJoins(streamId?: string, offline = false) {
-  const [state, setState] = useState<{ streamId?: string; joins: StreamActivity[] }>({ joins: [] });
+export function useStreamChatJoins(streamId?: string, offline = false): StreamActivity[] {
+  return useStreamChatMoments(streamId, offline).joins;
+}
+
+/** The same, with whether the recorded ones are in. */
+export function useStreamChatMoments(streamId?: string, offline = false): { joins: StreamActivity[]; loaded: boolean } {
+  const [state, setState] = useState<{ streamId?: string; joins: StreamActivity[]; loaded?: boolean }>({ joins: [] });
   useEffect(() => {
     setState({ streamId, joins: [] });
     if (!streamId) return;
@@ -111,7 +116,7 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
     let loaded = false;
     const push = (event: StreamActivity) => {
       if (!loaded) pending.push(event);
-      else setState((prev) => ({ streamId, joins: appendMoment(prev.joins, event) }));
+      else setState((prev) => ({ streamId, joins: appendMoment(prev.joins, event), loaded: true }));
     };
     const joins = offline ? null : watchStreamJoins(streamId, (user) => {
       push({
@@ -205,11 +210,13 @@ export function useStreamChatJoins(streamId?: string, offline = false) {
     loadChatMoments(streamId).then((history) => {
       if (cancelled) return;
       const fresh = pending.filter((event) => !alreadyRecorded(history, event));
-      setState({ streamId, joins: capMoments(fresh.reduce(appendMoment, history)) });
+      setState({ streamId, joins: capMoments(fresh.reduce(appendMoment, history)), loaded: true });
     }).catch(() => {
-      if (!cancelled) setState({ streamId, joins: capMoments(pending.reduce<StreamActivity[]>(appendMoment, [])) });
+      if (!cancelled) setState({ streamId, joins: capMoments(pending.reduce<StreamActivity[]>(appendMoment, [])), loaded: true });
     }).finally(() => { loaded = true; });
     return () => { cancelled = true; joins?.leave(); gifts?.leave(); giftSubs?.leave(); };
   }, [streamId, offline]);
-  return state.streamId === streamId ? state.joins : [];
+  return state.streamId === streamId ? { joins: state.joins, loaded: !streamId || !!state.loaded } : NOT_YET;
 }
+
+const NOT_YET = { joins: [] as StreamActivity[], loaded: false };

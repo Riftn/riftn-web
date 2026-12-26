@@ -53,7 +53,7 @@ import { useLayoutEffect, useEffect, useState, useRef, useCallback, useMemo, use
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useOpenedOnce } from '@/hooks/use-opened-once';
 import { isPrivateLiveShut } from '@/lib/api/dehub/private-live';
-import { initialPostSlug, takePrefetchedPost } from '@/lib/post-prefetch';
+import { initialPostSlug, takePrefetchedLive, takePrefetchedPost } from '@/lib/post-prefetch';
 import { loadPostData } from '@/lib/post-warm';
 import { Code } from "lucide-react";
 import { copyPostEmbedCode } from '@/lib/post-embed-code';
@@ -1294,7 +1294,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
       }
       // Resolve stream links directly, or fall back after an NFT lookup fails.
       // When neither knows it, the post's own answer says why.
-      const liveRes = await getLiveStream(id!).catch(error => { throw postFailure ?? error; });
+      const liveRes = (await takePrefetchedLive(id!)) ?? await getLiveStream(id!).catch(error => { throw postFailure ?? error; });
       const stream: any = (liveRes as any)?.result || liveRes;
       if (!stream) throw new Error('Post not found');
 

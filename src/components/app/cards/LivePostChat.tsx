@@ -84,7 +84,7 @@ import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { SupabaseLiveChatMessage } from '@/hooks/use-livechat';
-import { useStreamChatJoins } from '@/hooks/use-stream-chat-joins';
+import { useStreamChatMoments } from '@/hooks/use-stream-chat-joins';
 import type { StreamActivity } from '@/lib/api/dehub/livestream';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useTranslation as useI18n } from 'react-i18next';
@@ -536,6 +536,11 @@ const CHAT_SPARE_LINES = 40;
 /** Back at the newest line for this long, the older ones are let go again. */
 const CHAT_SETTLED_MS = 2000;
 
+/** What people said waits this long at most for who joined, tipped and liked. */
+const MOMENTS_WAIT_MS = 2000;
+/** A room this many people came into has more lines than fit over the picture, so the grey ones fill that place too. */
+const FULL_ROOM_VIEWS = 10;
+
 export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOffline: offlineProp = false, isHost = false, overlay: overlayProp = false, menuInDrawer = false }: LivePostChatProps) {
   // The desktop watch room asks for the flowing overlay through context, since
   // it only holds the chat as an opaque slot.
@@ -693,7 +698,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
     onMentionInsert: (_user, newText) => setNewMessage(newText),
   });
 
-  const { messages: chatMessages, isLoading, send, retrySend, discardSend, editMessage, deleteMessage, addReaction, removeReaction, isModerator, isBanned: bannedHere, mutedUntil, staff, isSuperModerator } = useLiveChatMessages(streamId);
+  const { messages: chatMessages, isLoading: messagesLoading, send, retrySend, discardSend, editMessage, deleteMessage, addReaction, removeReaction, isModerator, isBanned: bannedHere, mutedUntil, staff, isSuperModerator } = useLiveChatMessages(streamId);
   // The stream's creator and the moderators they appointed act on other people's lines.
   const canModerate = isHost || isModerator;
   // Platform moderators can only be timed out or banned by a super moderator.
@@ -711,7 +716,15 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   // Joins and gifts, as the app's chat has always drawn them: a row with the
   // viewer's face and name, then what they did. They used to be a bare grey
   // line with no avatar, and gifts were not in the chat at all.
-  const allMoments = useStreamChatJoins(liveStreamId, isOffline);
+  const { joins: allMoments, loaded: momentsLoaded } = useStreamChatMoments(liveStreamId, isOffline);
+  // They open together: whichever came second pushed the first ones away.
+  const [waitedForMoments, setWaitedForMoments] = useState(false);
+  const isLoading = messagesLoading || (!momentsLoaded && !waitedForMoments);
+  useEffect(() => {
+    if (messagesLoading || momentsLoaded) return;
+    const timer = setTimeout(() => setWaitedForMoments(true), MOMENTS_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [messagesLoading, momentsLoaded]);
   // After the stream, arrivals are noise around what people said: a replay
   // keeps the messages, gifts, follows and the reactions people sent.
   const moments = useMemo(
@@ -1507,7 +1520,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       >
         {!tailOnly && !isLoading && !(emptyRoom && isOffline) && <p className="py-1.5 px-1 text-xs text-zinc-300">{_copy("copy.4ff3e008d45e", { defaultValue: "Live started" })}</p>}
         {isLoading ? (
-          <div className="flex flex-col gap-1 py-1"><ChatLinesLoading size="live" count={overlay ? 5 : 12} /></div>
+          <div className="flex flex-col gap-1 py-1"><ChatLinesLoading size="live" count={overlay && !(Number(totalViews) >= FULL_ROOM_VIEWS) ? 5 : 12} /></div>
         ) : emptyRoom ? (
           <AppState
             icon="messages"

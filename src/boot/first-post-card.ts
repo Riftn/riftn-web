@@ -7,7 +7,7 @@
  * draws them in the same place.
  */
 import { BLOCKED_POST_IDS } from '@/constants/post.constants';
-import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth, extractAvatarPath } from '@/lib/media-url';
+import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth, extractAvatarPath, livePhonePicture } from '@/lib/media-url';
 import { replaceEmoticons } from '@/lib/emoji/tokens';
 import { hintedImageRatio } from '@/lib/image-size-hints';
 import { COMIC_WIDTH, comicFoil, comicRatio } from '@/lib/comic-look';
@@ -15,6 +15,8 @@ import { FEED_VIDEO_MIN_ASPECT, readFeedVideoShape } from '@/lib/feed-video-shap
 import { isHiddenCreatorName } from '@/lib/hidden-creators';
 import { homePostVisible } from '@/lib/home-post-visibility';
 import { compactPreview, linkCard, type LinkCard } from '@/lib/link-card';
+import { extractReplayUrl } from '@/lib/live-replay';
+import { hasStreamEnded, isStreamLive } from '@/lib/live-status';
 import { displayPostTitle } from '@/lib/post-caption';
 import { storedPostAspect } from '@/lib/video-aspect';
 
@@ -157,6 +159,33 @@ export function firstPostCard(row: FeedRow, whole = false, links: FirstLinks = {
   }
   card.openEnd = card.body === null || !!row.isQuotePost || (linked && !card.link) || (kind !== 'text' && !card.media);
   return card;
+}
+
+/** A live as its room opens on a phone: the picture its player starts from, under the streamer's name (LiveStreamCard, ImmersiveLiveChrome). */
+export interface FirstLive {
+  name: string;
+  avatar?: string;
+  picture: string;
+  /** The picture fills the screen, instead of standing whole on black. */
+  fills: boolean;
+  /** Only while it is on air. */
+  startedAt?: number;
+}
+
+/** Null for one that opens on another page first: private, or sold. */
+export function firstLive(row: FeedRow): FirstLive | null {
+  const card = row.postType === 'live' && isPlain(row) && firstPostCard(row);
+  const picture = card && buildImageUrl(row.tokenId, row.imageUrl);
+  if (!card || !card.name || !picture) return null;
+  const { storedAspect = 0 } = storedPostAspect(row);
+  const started = Date.parse(row.stream?.startedAt);
+  return {
+    name: card.name,
+    avatar: card.avatar,
+    picture: livePhonePicture(picture),
+    fills: (storedAspect > 0 && storedAspect < 1) || (hasStreamEnded(row.stream) && !extractReplayUrl(row.stream)),
+    startedAt: isStreamLive(row.stream) && started > 0 ? started : undefined,
+  };
 }
 
 /**

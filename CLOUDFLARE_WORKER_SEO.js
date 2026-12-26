@@ -8221,6 +8221,8 @@ export function openToAll(post) {
 /** What may still be drawn of older answers: the first posts that everybody could see. */
 const olderOf = (answers) => Object.fromEntries(Object.entries(answers).flatMap(([path, answer]) => {
   if (path.startsWith('nft_info/')) return openToAll(answer.result || answer) ? [[path, answer]] : [];
+  // By now it can be over.
+  if (path.startsWith('live/')) return [];
   if (!path.startsWith('feed?')) return [[path, answer]];
   return [[path, { ...answer, result: (answer.result || []).filter(openToAll).slice(0, FIRST_ANSWER_LAST_ROWS) }]];
 }));
@@ -8265,6 +8267,38 @@ const postAnswers = (ctx, id) => firstAnswers(ctx, `post:${id}`, [`nft_info/${id
   const answers = await answerOf(`nft_info/${id}`);
   const post = answers?.[`nft_info/${id}`];
   return post ? { ...answers, ...await firstLinks(ctx, [post.result || post]) } : answers;
+});
+
+/**
+ * A live has an address of its own, the id of its stream, and that is the one in
+ * the address bar while people watch. Its post has the readable one, which
+ * search engines and link cards get.
+ */
+const LIVE_LINK = /^\/(?:app\/)?(?:post|video)\/((?=\d*[a-f])[a-f\d]{24})\/?$/i;
+/** Without what happened in the room, which is hundreds of KB on a busy live. */
+const livePath = (id) => `live/${id}?activities=0`;
+
+async function liveAnswer(id) {
+  const answer = await publicAnswer(livePath(id));
+  if (!answer) return answer;
+  const { activities: _activities, ...live } = answer.result || answer;
+  return live;
+}
+
+const liveAnswers = (ctx, id) => firstAnswers(ctx, `live:${id}`, [livePath(id)], async () => {
+  const live = await liveAnswer(id);
+  if (!live) return live;
+  const post = live.tokenId && await answerOf(`nft_info/${live.tokenId}`).catch(() => undefined);
+  return { [livePath(id)]: live, ...post };
+});
+
+/** The number of a live's post: null when there is no such live or no post, undefined when there was no answer. */
+const livePostNumber = (ctx, id) => edgeHeldRead(ctx, `live-post:${id}`, async () => {
+  const live = await liveAnswer(id);
+  return live ? (/^[1-9]\d{0,14}$/.test(String(live.tokenId)) ? String(live.tokenId) : null) : live;
+}, {
+  freshSeconds: (found) => (found ? POST_ID_KEEP_SECONDS : NOT_THERE_SECONDS),
+  keepSeconds: (found) => (found ? POST_ID_KEEP_SECONDS : NOT_THERE_SECONDS),
 });
 
 const CODE_BY_NAME = /^\/assets\/by-name\/([\w-]{8})\/([\w~.-]+)$/;
@@ -9795,6 +9829,17 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   const userAgent = request.headers.get('User-Agent') || '';
   const forceApp = url.searchParams.get(APP_ESCAPE_PARAM) === '1';
   const isBot = !forceApp && isCrawlerUa(userAgent);
+  const liveLink = ['GET', 'HEAD'].includes(request.method) && pathname.match(LIVE_LINK);
+  if (liveLink && isBot) {
+    const number = await livePostNumber(ctx, liveLink[1].toLowerCase());
+    if (number) return redirect301(`${APP_URL}/app/post/${number}${url.search}`);
+  } else if (liveLink && !forceApp && request.headers.get('Accept')?.includes('text/html')) {
+    const first = request.method === 'GET' && liveAnswers(ctx, liveLink[1].toLowerCase());
+    const page = await guardNext();
+    page.headers.set('X-Robots-Tag', 'noindex, follow');
+    page.headers.append('Vary', 'User-Agent');
+    return withFirstAnswers(ctx, page, first);
+  }
   // The page itself only opens for its owner. A preview names nobody until that
   // person switches their link picture on, and never says what is in the year.
   const yearPage = pathname.match(YEAR_PAGE);

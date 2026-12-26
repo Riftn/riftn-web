@@ -1,19 +1,34 @@
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import '@/styles/quiet-post-loading.css';
 import { LiveBufferRing } from './live/LiveBufferRing';
-import { opensLiveRoom } from '@/lib/live-room-route';
+import { drawnLive, opensLiveRoom } from '@/lib/live-room-route';
 import { setPostFeedLook } from '@/lib/post-feed-look';
 import { useInAppShell } from './PageBonesLoader';
 import { useDrawnPost } from './feeds/FirstPostBones';
 
+/** A live that index.html drew stays up until its room is there. */
+function useDrawnLive(): Element | undefined {
+  const [room, setRoom] = useState(drawnLive);
+  // Its answer can come after the app.
+  useEffect(() => {
+    if (room) return;
+    const look = () => setRoom(drawnLive);
+    window.addEventListener('riftn:first-posts', look);
+    return () => window.removeEventListener('riftn:first-posts', look);
+  }, [room]);
+  return room;
+}
+
 export function LiveRoomLoading() {
   const { t } = useTranslation();
+  const room = useDrawnLive();
   return (
     <div data-post-loading data-startup-skeleton role="status" aria-label={t('common.loading', { defaultValue: 'Loading…' })}
       className="fixed inset-0 z-[100] grid place-items-center lg:relative lg:z-auto lg:min-h-[60dvh] lg:w-full"
       style={{ backgroundColor: '#000' }}>
-      <LiveBufferRing show />
+      {room && <div className="lg:hidden" ref={slot => { if (slot && !slot.firstChild) slot.append(room); }} />}
+      <LiveBufferRing show className={room && 'z-[102]'} />
     </div>
   );
 }
