@@ -6945,6 +6945,17 @@
     "coopInviteText": "Lucha a mi lado en {{title}} en Riftn"
   },
   "arcade": {
+    "play": "Jugar",
+    "allGames": "Todos los juegos",
+    "makeGame": "Crear un juego",
+    "walkTouch": "Desliza hacia arriba para caminar. Toca un edificio para ir a él.",
+    "walkMouse": "Desplázate para caminar. Haz clic en un edificio para ir a él.",
+    "startWalking": "Empezar a caminar",
+    "walkStreet": "Recorrer la calle",
+    "previousGame": "Juego anterior",
+    "nextGame": "Juego siguiente",
+    "playOnline": "Jugar en línea",
+    "moreWays": "Más formas de jugar",
     "studioSignInTitle": "Inicia sesión para crear juegos",
     "runOver": "Fin de la partida",
     "studioSignInBody": "Describe un juego con tus palabras y juégalo en minutos. Tus borradores son privados hasta que los publiques.",

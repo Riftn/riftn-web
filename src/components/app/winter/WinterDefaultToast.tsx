@@ -24,11 +24,11 @@ export function WinterDefaultToast() {
 
   useEffect(() => {
     const due = () => (themeChoice === 'winter' ? winterNoticeDue(isAuthenticated) : festiveInviteDue(themeChoice));
-    if (!ready || !due() || window.self !== window.top) return;
+    if (!ready || !due() || window.self !== window.top || 'ReactNativeWebView' in window) return;
     const timer = window.setInterval(() => {
       if (!due()) { window.clearInterval(timer); return; }
-      // Wait out the December intro, sign-in sheets and other dialogs.
-      if (document.hidden || document.querySelector('[role="dialog"], [role="alertdialog"], .riftn-xmas-intro')) return;
+      // Wait out the December intro, the Arcade street, sign-in sheets and other dialogs.
+      if (document.hidden || document.querySelector('[role="dialog"], [role="alertdialog"], .riftn-xmas-intro, [data-arcade-street]')) return;
       window.clearInterval(timer);
       markWinterNoticeSeen();
       if (themeChoice !== 'winter') {

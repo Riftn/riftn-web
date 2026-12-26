@@ -39,6 +39,7 @@ import {
   withPhonePill,
 } from './PageSkeletons';
 import { withPageBones } from './PageBonesLoader';
+import { withArcadeNight } from './arcade/ArcadeNight';
 import { MessagesPageSkeleton } from './chat/MessagesPageSkeleton';
 
 // Phones draw every page pill page's loading state as its real (empty) top
@@ -145,7 +146,7 @@ const CACHED_PAGES: CachedPageConfig[] = [
   { key: 'work', path: ['/app/work', '/work'], component: WorkPage, skeleton: withPageBones('work', GenericPageSkeleton) },
   { key: 'affiliate', path: ['/app/affiliate', '/affiliate'], component: AffiliatePage, skeleton: withPageBones('affiliate', GenericPageSkeletonDesktop) },
   { key: 'ads', path: ['/app/ads', '/ads'], component: AdsPage, skeleton: withPageBones('ads', GenericPageSkeleton) },
-  { key: 'arcade', path: ['/arcade', '/app/arcade'], component: ArcadePage, skeleton: withPageBones('arcade', GridSkeleton) },
+  { key: 'arcade', path: ['/arcade', '/app/arcade'], component: ArcadePage, skeleton: withArcadeNight(withPageBones('arcade', GridSkeleton)) },
   { key: 'profile', path: ['/app/profile', '/profile'], component: ProfilePage, skeleton: SeededProfileSkeleton },
 ];
 
