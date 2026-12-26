@@ -13,7 +13,8 @@ import Languages from "@/components/ui/cut-icons/language";
 
 import X from "@/components/ui/cut-icons/close";
 
-import { LANGUAGE_NAMES } from '@/hooks/use-image-translation';
+import { LANGUAGE_NAMES, type ImageTranslationPage } from '@/hooks/use-image-translation';
+import { Skeleton } from '@/components/ui/skeleton';
 import { AppState } from '@/components/app/AppState';
 import {
   Drawer,
@@ -33,8 +34,43 @@ interface ImageTranslationSheetProps {
     sourceLang: string;
     hasText: boolean;
   } | null;
+  /** A post with several pictures: each one with its own words, in the post's order. */
+  pages?: ImageTranslationPage[];
   /** Opened from the Moments viewer, which sits above every other layer. */
   aboveMoment?: boolean;
+}
+
+/** One picture of several: the picture, then its words. */
+function TranslatedPicture({ page, at }: { page: ImageTranslationPage; at: number }) {
+  const { t: _copy } = _useCopy();
+  const [showOriginal, setShowOriginal] = useState(false);
+  const { result } = page;
+  return (
+    <li data-translated-picture={page.loading ? 'loading' : result?.hasText ? 'text' : 'none'} aria-busy={page.loading}
+      className="flex gap-3 border-b border-white/10 py-4 first:pt-0 last:border-0 last:pb-0">
+      <img src={page.url} alt={String(at + 1)} loading="lazy" draggable={false} className="h-16 w-12 shrink-0 rounded-lg object-cover" />
+      <div className="min-w-0 flex-1">
+        {page.loading ? (
+          <div className="space-y-2 pt-1" role="status" aria-label={_copy("copy.698275f4f03b", { defaultValue: "Extracting and translating text..." })}>
+            <Skeleton className="h-3 w-11/12" />
+            <Skeleton className="h-3 w-3/4" />
+          </div>
+        ) : result?.hasText ? (
+          <>
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-white">{showOriginal ? result.extractedText : result.translatedText}</p>
+            {result.extractedText !== result.translatedText && (
+              <button type="button" onClick={(e) => { e.stopPropagation(); setShowOriginal(!showOriginal); }}
+                className="-ml-1 mt-1 min-h-9 px-1 text-xs font-medium text-zinc-400 hover:text-white">
+                {showOriginal ? _copy('chatHold.translate', { defaultValue: 'Translate' }) : _copy("copy.ba0d098ebfc0", { defaultValue: "Original text" })}
+              </button>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-zinc-400">{page.error ?? _copy("copy.3912eeeb7329", { defaultValue: "No text found in this image" })}</p>
+        )}
+      </div>
+    </li>
+  );
 }
 
 export function ImageTranslationSheet({
@@ -43,6 +79,7 @@ export function ImageTranslationSheet({
   isLoading,
   error,
   result,
+  pages,
   aboveMoment,
 }: ImageTranslationSheetProps) {
   const { t: _copy } = _useCopy();
@@ -69,6 +106,8 @@ export function ImageTranslationSheet({
         </DrawerHeader>
 
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+          {!!pages?.length && <ul>{pages.map((page, i) => <TranslatedPicture key={page.url + i} page={page} at={i} />)}</ul>}
+
           {/* Loading State */}
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-12 gap-3">

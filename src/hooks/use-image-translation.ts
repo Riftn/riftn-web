@@ -5,7 +5,7 @@
  * Includes client-side caching via sessionStorage.
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { cdnImageSource } from '@/lib/media-url';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -17,7 +17,18 @@ interface TranslationResult {
   hasText: boolean;
 }
 
+/** One picture of a post that has several. */
+export interface ImageTranslationPage {
+  url: string;
+  loading: boolean;
+  error: string | null;
+  result: TranslationResult | null;
+}
+
 interface UseImageTranslationReturn {
+  /** Set by `translateImages`: every picture of the post, in the post's order. */
+  pages: ImageTranslationPage[];
+  translateImages: (imageUrls: string[]) => Promise<void>;
   isLoading: boolean;
   error: string | null;
   result: TranslationResult | null;
@@ -71,7 +82,37 @@ function setSessionCache(key: string, value: TranslationResult): void {
   }
 }
 
+/** Reads and translates one picture, or hands back what this tab already has. */
+async function readImage(sourceUrl: string, lang: string): Promise<TranslationResult> {
+  const cacheKey = getCacheKey(sourceUrl, lang);
+  const cached = getFromSessionCache(cacheKey);
+  if (cached) return cached;
+
+  const { data, error: fnError } = await supabase.functions.invoke('translate-image', {
+    body: { imageUrl: sourceUrl, targetLang: lang },
+  });
+  if (fnError) {
+    throw new Error(fnError.message || _translateCopy("copy.037091068590", { defaultValue: "Translation failed" }));
+  }
+  if (data?.error) throw new Error(data.error);
+
+  const translationResult: TranslationResult = {
+    extractedText: data.extractedText || '',
+    translatedText: data.translatedText || '',
+    sourceLang: data.sourceLang || '',
+    hasText: data.hasText ?? false,
+  };
+  setSessionCache(cacheKey, translationResult);
+  return translationResult;
+}
+
+/** Pictures of one post read at the same time. */
+const AT_ONCE = 3;
+
 export function useImageTranslation(): UseImageTranslationReturn {
+  const [pages, setPages] = useState<ImageTranslationPage[]>([]);
+  // Closing the sheet moves this on: the pictures not read yet are left alone.
+  const round = useRef(0);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TranslationResult | null>(null);
@@ -87,9 +128,7 @@ export function useImageTranslation(): UseImageTranslationReturn {
     // error for every feed photo.
     const sourceUrl = cdnImageSource(imageUrl);
     
-    // Check client cache first
-    const cacheKey = getCacheKey(sourceUrl, userLang);
-    const cached = getFromSessionCache(cacheKey);
+    const cached = getFromSessionCache(getCacheKey(sourceUrl, userLang));
     if (cached) {
       setResult(cached);
       setError(null);
@@ -100,31 +139,9 @@ export function useImageTranslation(): UseImageTranslationReturn {
     setError(null);
 
     try {
-      const { data, error: fnError } = await supabase.functions.invoke('translate-image', {
-        body: { imageUrl: sourceUrl, targetLang: userLang },
-      });
-
-      if (fnError) {
-        throw new Error(fnError.message || _translateCopy("copy.037091068590", { defaultValue: "Translation failed" }));
-      }
-
-      if (data?.error) {
-        throw new Error(data.error);
-      }
-
-      const translationResult: TranslationResult = {
-        extractedText: data.extractedText || '',
-        translatedText: data.translatedText || '',
-        sourceLang: data.sourceLang || '',
-        hasText: data.hasText ?? false,
-      };
-
-      // Cache the result
-      setSessionCache(cacheKey, translationResult);
-      
+      const translationResult = await readImage(sourceUrl, userLang);
       setResult(translationResult);
       return translationResult;
-
     } catch {
       // The raw reply ("Edge Function returned a non-2xx status code") means nothing to a reader.
       setError(_translateCopy("copy.352e9cca701e", { defaultValue: "Couldn't translate image" }));
@@ -134,7 +151,31 @@ export function useImageTranslation(): UseImageTranslationReturn {
     }
   }, []);
 
+  const translateImages = useCallback(async (imageUrls: string[]) => {
+    const mine = ++round.current;
+    const lang = resolveUserLanguage();
+    setPages(imageUrls.map((url) => ({ url, loading: true, error: null, result: null })));
+    const settle = (at: number, page: Partial<ImageTranslationPage>) => {
+      if (mine !== round.current) return;
+      setPages((all) => all.map((one, i) => (i === at ? { ...one, ...page, loading: false } : one)));
+    };
+    let next = 0;
+    const reader = async () => {
+      while (next < imageUrls.length && mine === round.current) {
+        const at = next++;
+        try {
+          settle(at, { result: await readImage(cdnImageSource(imageUrls[at]), lang) });
+        } catch {
+          settle(at, { error: _translateCopy("copy.352e9cca701e", { defaultValue: "Failed to translate image" }) });
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: AT_ONCE }, reader));
+  }, []);
+
   const clearResult = useCallback(() => {
+    round.current += 1;
+    setPages([]);
     setResult(null);
     setError(null);
   }, []);
@@ -143,7 +184,9 @@ export function useImageTranslation(): UseImageTranslationReturn {
     isLoading,
     error,
     result,
+    pages,
     translateImage,
+    translateImages,
     clearResult,
   };
 }
