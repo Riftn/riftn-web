@@ -51,7 +51,8 @@ import { useLiveAudience } from '@/hooks/use-live-audience';
 import { LiveAudienceSheet, audienceAvatar, audienceName } from './LiveAudienceSheet';
 import { profilePath } from '@/lib/profile-path';
 import { formatReplayTime } from '@/lib/live-replay';
-import { LiveTag, LiveTimelineLine, useTimeshiftSnap, type LiveTimeshift } from './LiveTimeline';
+import { LiveTag, LiveTimelineLine, useTimeshiftSnap } from './LiveTimeline';
+import type { LiveTimeshift } from '@/lib/live/timeshift-control';
 
 const compact = (n: number) => {
   try {

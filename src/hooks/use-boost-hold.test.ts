@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BOOST_HOLD_MS, SAVED_BOOST_HOLD_MS, useBoostHold, useSteadyBoost } from './use-boost-hold';
+import { BOOST_HOLD_MS, SAVED_BOOST_HOLD_MS, useBoostHold, useLateBoost, useSteadyBoost } from './use-boost-hold';
 
 const start = (ready: boolean, waiting: boolean) =>
   renderHook(({ ready, waiting }) => useBoostHold(ready, waiting), { initialProps: { ready, waiting } });
@@ -92,5 +92,46 @@ describe('useSteadyBoost', () => {
     expect(result.current).toBeUndefined();
     rerender({ boosts: [b] });
     expect(result.current).toBe(b);
+  });
+});
+
+describe('useLateBoost', () => {
+  const open = (drawable: boolean, shown = false) => {
+    const ref = { current: shown };
+    const hook = renderHook(({ id = '1', drawable, round = 0 }: { id?: string; drawable: boolean; round?: number }) => useLateBoost(id, drawable, round, ref), { initialProps: { drawable } as { id?: string; drawable: boolean; round?: number } });
+    return { ...hook, ref };
+  };
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('goes on top when its card is there before the posts', () => {
+    const { result, rerender, ref } = open(false);
+    rerender({ drawable: true });
+    ref.current = true;
+    rerender({ drawable: true });
+    expect(result.current).toBe(false);
+  });
+
+  it('stays off the top when its card comes after the posts', () => {
+    const { result, rerender, ref } = open(false);
+    ref.current = true;
+    rerender({ drawable: false });
+    rerender({ drawable: true });
+    expect(result.current).toBe(true);
+  });
+
+  it('gets the top on the next refresh', () => {
+    const { result, rerender } = open(false, true);
+    rerender({ drawable: true });
+    expect(result.current).toBe(true);
+    rerender({ drawable: true, round: 1 });
+    expect(result.current).toBe(false);
+  });
+
+  it('gets the top while the page is out of sight', () => {
+    const { result, rerender } = open(false, true);
+    rerender({ drawable: true });
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(result.current).toBe(false);
   });
 });

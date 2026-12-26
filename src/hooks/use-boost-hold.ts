@@ -13,10 +13,11 @@ const BOOST_FRESH_MS = 60_000;
  * True while a feed that has its first posts should still show placeholders,
  * because the boosted post that goes on top of them is on its way. Happens at
  * most once per feed, and a slow or failed boost never holds it past the limit.
+ * The notification list waits the same way for what its first rows show.
  */
-export function useBoostHold(ready: boolean, waiting: boolean): boolean {
+export function useBoostHold(ready: boolean, waiting: boolean, atMost?: number): boolean {
   const [open, setOpen] = useState(false);
-  const limit = useRef(ready ? SAVED_BOOST_HOLD_MS : BOOST_HOLD_MS).current;
+  const limit = useRef(atMost ?? (ready ? SAVED_BOOST_HOLD_MS : BOOST_HOLD_MS)).current;
   const show = open || (ready && !waiting);
 
   useEffect(() => {
@@ -87,4 +88,36 @@ export function useSteadyBoost<T extends { tokenId: string | number }>(
   }, [waiting]);
 
   return top;
+}
+
+/**
+ * True once the top boost has missed its turn: the posts went on screen before
+ * its own card could be drawn. Put on top now it would push the whole feed
+ * down a screen while somebody is reading, so it takes its place further down
+ * like the boosts behind it, and the top again on the next refresh (`round`)
+ * or while the page is out of sight.
+ */
+export function useLateBoost(id: string | undefined, drawable: boolean, round: string | number, shown: MutableRefObject<boolean>): boolean {
+  const turn = useRef<{ key: string; settled?: 'top' | 'late' }>({ key: '' });
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  const key = `${round}:${id ?? ''}`;
+  if (turn.current.key !== key) turn.current = { key };
+  if (id && !turn.current.settled) {
+    if (drawable) turn.current.settled = 'top';
+    else if (shown.current) turn.current.settled = 'late';
+  }
+  const late = turn.current.settled === 'late';
+
+  useEffect(() => {
+    if (!late || !drawable) return;
+    const swap = () => {
+      if (document.visibilityState !== 'hidden') return;
+      turn.current.settled = 'top';
+      redraw();
+    };
+    document.addEventListener('visibilitychange', swap);
+    return () => document.removeEventListener('visibilitychange', swap);
+  }, [late, drawable]);
+
+  return late;
 }

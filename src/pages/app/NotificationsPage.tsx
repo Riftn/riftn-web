@@ -32,7 +32,8 @@ import { useCreatorTipPrefs } from '@/lib/creator-tip-prefs';
 import { NotificationCatchUp } from '@/components/app/notifications/NotificationCatchUp';
 import { notificationHasComment } from '@/lib/notification-comment';
 import { NotificationRequestCard } from '@/components/app/notifications/NotificationRequestCard';
-import { notificationHasRequestCard } from '@/lib/notification-request';
+import { notificationHasRequestCard, requestCardQueries } from '@/lib/notification-request';
+import { useBoostHold } from '@/hooks/use-boost-hold';
 import { useFollow } from '@/hooks/use-follow';
 import { useFollowStatus } from '@/hooks/use-follow-status';
 import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Handshake, Filter as FilterIcon } from "lucide-react";
@@ -468,6 +469,12 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
   { value: 'tips', icon: Gem },
   { value: 'livestreams', icon: Zap },
 ];
+
+/** About a tall phone's worth of rows. */
+const FIRST_ROWS = 12;
+/** The longest they wait for each other. */
+const ROWS_HOLD_MS = 2000;
+const NO_KEEPS: KeptNotification[] = [];
 
 // Map tab filter to notification types.
 //
@@ -2498,7 +2505,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   const requestHistory = useRequestNotificationHistory(isNotificationListActive && isRequestsTab, filterTypeMap.features!);
   const requestPages = requestHistory.data?.pages;
   const { data: customUnreadCount } = useCustomUnreadCount();
-  const { keeps, ready: keepsReady, save: saveKeep, finish: finishKeep, seen: seeReminder, seenAll: seeAllReminders } = useNotificationKeeps(isNotificationListActive);
+  const { keeps, ready: keepsReady, loading: keepsLoading, save: saveKeep, finish: finishKeep, seen: seeReminder, seenAll: seeAllReminders } = useNotificationKeeps(isNotificationListActive);
   const markCustomAsRead = useMarkCustomNotificationAsRead();
   const markAllCustomAsRead = useMarkAllCustomNotificationsAsRead();
   
@@ -2656,6 +2663,18 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   // Strictly newest first: unread rows keep their place in time and only
   // carry the unread dot (lifting them to the top read as a random order).
   const listRows = useNotificationRows(listedNotifications, enrichedAvatars);
+
+  // The first rows go on screen together, whole. The Build rows come from a
+  // second list and their comments from a third request, and each used to push
+  // the rows below it down as it landed.
+  const loadingCards = useQueries({
+    queries: requestCardQueries(
+      isNotificationListActive ? listRows.slice(0, FIRST_ROWS).filter(row => row.bundle.bundleType !== 'same-actor').map(row => row.bundle.primary) : [],
+      pageWalletAddress?.toLowerCase() ?? '',
+    ),
+    combine: results => results.some(result => result.isLoading),
+  });
+  const holdingRows = useBoostHold(isNotificationListActive && !loadingRows && listRows.length > 0, customLoading || keepsLoading || loadingCards, ROWS_HOLD_MS);
 
   const selectableIds = listRows.flatMap(row => row.bundle.allIds);
   const selectedIds = selection ? selectableIds.filter(id => selection.has(id)) : [];
@@ -3044,7 +3063,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
         {!selection && !search && activeTab === 'all' && isAuthenticated && pageWalletAddress && (
           <CreatorTipCard key={`tip-${pageWalletAddress}`} wallet={pageWalletAddress} />
         )}
-        <ForLaterSection keeps={forLater} inactive={selecting}>
+        <ForLaterSection keeps={holdingRows ? NO_KEEPS : forLater} inactive={selecting}>
           {(keep) => {
             const entry = forLaterRows.find(row => row.keep === keep);
             return entry?.bundle && (
@@ -3067,7 +3086,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
           // Everything is in For later: no empty box or "nothing yet" under it.
           hidden={forLater.length > 0 && listedNotifications.length === 0 && !loadingRows && !showLoadMore}
         >
-          {loadingRows || (notifications.length === 0 && !isRequestsTab && (customLoading || isPlaceholderData)) ? (
+          {loadingRows || holdingRows || (notifications.length === 0 && !isRequestsTab && (customLoading || isPlaceholderData)) ? (
             // Row skeletons that mirror the real list layout — a lone spinner
             // reads as "empty page" instead of "content on the way".
             <div className="pt-3">

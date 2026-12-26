@@ -941,6 +941,34 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       closeKeepingDraft();
     });
   };
+  const sheet = {
+    content: modalContent,
+    hasMedia: mediaRoom || undefined,
+    comic: (comicMode && mediaRoom) || undefined,
+    className: cn(
+      "max-h-[90dvh] overflow-y-auto overscroll-contain",
+      composeSheet && "post-compose-sheet",
+      // The article writer is its own page, so it takes the full sheet.
+      articleMode && "h-[92dvh] max-h-[92dvh] flex flex-col",
+      // Setting up a live: one height from the first frame, so toggles,
+      // the schedule and anything that loads late change what is inside
+      // the sheet, never the sheet.
+      !articleMode && state.liveMode && "h-[min(90dvh,46rem)]",
+      state.isCameraModalOpen && "invisible pointer-events-none"
+    ),
+  };
+  // Sending a post empties the form and closes the sheet in one go. While the
+  // sheet slides away it stays as it was: emptied, it first dropped to half
+  // its height in front of the reader.
+  const lastSheet = useRef<typeof sheet | null>(null);
+  if (isOpen) lastSheet.current = sheet;
+  const shownSheet = isOpen ? sheet : lastSheet.current ?? sheet;
+  useEffect(() => {
+    if (isOpen) return;
+    const timer = setTimeout(() => { lastSheet.current = null; }, 1000);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
   // A pull that is still moving down when let go closes in one motion.
   const flick = useSheetFlickClose(() => handleDrawerChange(false), canDismiss);
 
@@ -992,8 +1020,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           hideClose={!articleMode && !isBanned}
           ref={composerRef}
           data-post-modal
-          data-has-media={mediaRoom || undefined}
-          data-comic={(comicMode && mediaRoom) || undefined}
+          data-has-media={shownSheet.hasMedia}
+          data-comic={shownSheet.comic}
           data-no-navigate
           onPointerDown={flick.onPointerDown}
           onPointerMove={flick.onPointerMove}
@@ -1002,22 +1030,12 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           // takes that column rather than the whole viewport — see `column` in
           // ui/drawer.
           column
-          className={cn(
-            "max-h-[90dvh] overflow-y-auto overscroll-contain",
-            composeSheet && "post-compose-sheet",
-            // The article writer is its own page, so it takes the full sheet.
-            articleMode && "h-[92dvh] max-h-[92dvh] flex flex-col",
-            // Setting up a live: one height from the first frame, so toggles,
-            // the schedule and anything that loads late change what is inside
-            // the sheet, never the sheet.
-            !articleMode && state.liveMode && "h-[min(90dvh,46rem)]",
-            state.isCameraModalOpen && "invisible pointer-events-none"
-          )}
+          className={shownSheet.className}
         >
           <VisuallyHidden>
             <DrawerTitle>{isQuoting ? _copy("copy.6570c039b004", { defaultValue: "Quote post" }) : _copy("copy.2530702b87b0", { defaultValue: "Create a post" })}</DrawerTitle>
           </VisuallyHidden>
-          {modalContent}
+          {shownSheet.content}
         </DrawerContent>
       </Drawer>
       )}

@@ -55,7 +55,7 @@ export function useNotificationKeeps(enabled = true) {
   const queryClient = useQueryClient();
   const queryKey = useMemo(() => notificationKeepsKey(walletAddress), [walletAddress]);
 
-  const { data, isSuccess } = useQuery({
+  const { data, isSuccess, isLoading } = useQuery({
     queryKey,
     queryFn: () => readKeeps(walletAddress!),
     enabled: enabled && isAuthenticated && !!walletAddress,
@@ -133,7 +133,7 @@ export function useNotificationKeeps(enabled = true) {
     queryClient.setQueryData<KeptNotification[]>(queryKey, (keeps) => keeps?.map((keep) => ({ ...keep, alert: false })));
   }, [queryClient, queryKey]);
 
-  return { keeps: data, ready: isSuccess, save, finish, seen, seenAll };
+  return { keeps: data, ready: isSuccess, loading: isLoading, save, finish, seen, seenAll };
 }
 
 export type NotificationKeepActions = Pick<ReturnType<typeof useNotificationKeeps>, 'save' | 'finish'>;
