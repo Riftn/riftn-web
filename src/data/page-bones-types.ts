@@ -4,3 +4,5 @@ export type BonesLook = BonesSize | `scene-${BonesSize}` | `immersive-${BonesSiz
 /** [measured width, height, has phone pill, "x,y,w,h,radius,kind;…"] with x and w in tenths of a percent. */
 export type BonesEntry = [number, number, number, string];
 export type PageShapes = Record<string, BonesEntry>;
+/** Words that take the place of a grey bar, by the bar's number: [text, CSS `font` without the family, where it starts (`24px` or `center`), its top in px, CSS `letter-spacing`]. */
+export type BonesWords = Record<number, [string, string, string, number, string?]>;

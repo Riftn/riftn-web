@@ -4,10 +4,11 @@
  * puts this in a small file per page and screen size (src/build/page-code.ts),
  * so no other page carries it.
  */
+import { isCanvasTheme } from '@/lib/canvas-themes';
 import { getPeriodCutoff } from '@/lib/topic-period';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
 import { holdPagePosts, ownAnswer, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
-import { entryFor, lookFor, type BonesSize, type PageShapes } from '@/lib/page-bones-look';
+import { entryFor, lookFor, wordStyle, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
 
 export interface PageStart {
   /** The page's name in src/data/page-bones. */
@@ -23,13 +24,25 @@ export interface PageStart {
   posts?: 'cards' | 'wall';
   /** It opens over the whole screen for a member: on black, with more code and an answer only they get. */
   opens?: { look: string; files: string[]; fonts: string[]; mine: string };
+  /** Headings that stand there as words from the start, per look. */
+  words?: Record<string, BonesWords>;
   files: string[];
 }
 
 /** The shape on screen, so the app's own placeholder carries on from it (PageBonesLoader, PageBones). */
-export type PageStartWindow = Window & { __pageShape?: { page: string; path: string; at: number; shape: HTMLElement } };
+export type PageStartWindow = Window & { __pageShape?: { page: string; path: string; at: number; shape: HTMLElement; look: string; words: BonesWords } };
 
-function draw({ bones, size, shapes, opens }: PageStart, signedIn: boolean): void {
+/**
+ * The words are English, and stand where System and the themes with a picture
+ * behind the page have them. Light, Minimal and Scroller share System's shape
+ * but not its margins, and War sets its headings in its own type.
+ */
+function readsWords(theme: string | undefined): boolean {
+  const language = new URLSearchParams(location.search).get('hl') || localStorage.getItem('user-preferred-language') || navigator.language;
+  return /^en\b/i.test(language) && (theme === 'system' || (theme !== 'war' && isCanvasTheme(theme)));
+}
+
+function draw({ bones, size, shapes, opens, words: headings }: PageStart, signedIn: boolean): void {
   const root = document.getElementById('root');
   const boot = root?.querySelector('.bskel');
   // No grey boot page any more means the app has drawn already.
@@ -48,8 +61,11 @@ function draw({ bones, size, shapes, opens }: PageStart, signedIn: boolean): voi
   }
   // A link to one chat opens on that chat, not on the list.
   if (bones === 'messages' && location.search) return;
-  const entry = entryFor(shapes[lookFor(size, document.documentElement.dataset.theme)] ?? {}, bones, signedIn);
+  const { theme } = document.documentElement.dataset;
+  const look = lookFor(size, theme);
+  const entry = entryFor(shapes[look] ?? {}, bones, signedIn);
   if (!entry) return;
+  const words = (readsWords(theme) && entry === shapes[look]?.[bones] && headings?.[look]) || {};
   const [, height, pill, raw] = entry;
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
@@ -57,14 +73,17 @@ function draw({ bones, size, shapes, opens }: PageStart, signedIn: boolean): voi
   // The empty top bar is PhonePillSkeleton's (PageSkeletons). It has nothing to stick to yet.
   layer.innerHTML = `<div class="page-bones"${bones === 'messages' ? ' data-inbox-skeleton' : ''} style="height:${height}px">${pill
     ? '<div data-feed-nav-outer data-kit-pill-outer data-pill-skeleton class="relative z-50 px-2 pt-1 pb-2 sm:px-3"><div data-feed-nav data-kit-pill class="relative z-10 flex flex-col rounded-xl bg-zinc-900" style="overflow-x:clip;overflow-clip-margin:8px"><span data-nav-glass-backdrop></span><div class="relative z-20 flex min-h-9 items-center"></div></div></div>'
-    : ''}${raw.split(';').map((bone) => {
+    : ''}${raw.split(';').map((bone, i) => {
+    if (words[i]) return `<b style="${wordStyle(words[i])}">${words[i][0]}</b>`;
     const [x, y, w, h, r, kind] = bone.split(',');
     return `<i class="${kind}" style="left:${+x / 10}%;top:${y}px;width:${+w / 10}%;height:${h}px;border-radius:${r}px"></i>`;
   }).join('')}</div>`;
+  // What a browser first draws fully see-through is left out of its page timing for good.
+  if (Object.keys(words).length) (layer.firstElementChild as HTMLElement).style.animationName = 'page-in';
   // Immersive's grey page has a tab capsule at the top, which would shine through.
   for (const part of boot.children) (part as HTMLElement).style.visibility = 'hidden';
   root.appendChild(layer);
-  (window as PageStartWindow).__pageShape = { page: bones, path: location.pathname, at: performance.now(), shape: layer.firstElementChild as HTMLElement };
+  (window as PageStartWindow).__pageShape = { page: bones, path: location.pathname, at: performance.now(), shape: layer.firstElementChild as HTMLElement, look, words };
 }
 
 function ask(data: string[]): void {

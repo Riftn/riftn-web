@@ -9,6 +9,21 @@
  * (`/explore`, `/app/explore`, `/app/settings/privacy`). A page that is missing
  * here still works, it only loads in turn as before.
  */
+/** One line of text. */
+export interface PageWords {
+  text: string;
+  /** CSS `font` without the family: weight, size and line height as on the page. */
+  type: string;
+  /** How wide it is there: that is how its line is found among the measured ones. */
+  width: number;
+  /** CSS `letter-spacing`, when the page sets one. */
+  spacing?: string;
+  /** In the middle of the page. Otherwise it keeps its distance from the left edge. */
+  centred?: true;
+  /** The measured shapes are in whole pixels: how much lower the line really stands. */
+  nudge?: number;
+}
+
 interface Page {
   /** Where its code starts. */
   code: string;
@@ -23,6 +38,12 @@ interface Page {
   data?: string[];
   /** Its first answer is a list of posts: their first pictures are asked for the moment it is there. */
   posts?: 'cards' | 'wall';
+  /**
+   * Headings that are the same for everybody: these stand there as words from
+   * the start, not as a grey bar. A heading that is larger in some themes is
+   * listed once for each size.
+   */
+  words?: PageWords[];
   /** What a member sees on it the moment it opens, over the whole screen. */
   opens?: {
     /** On black, around their face (`img`), until the app draws the same. */
@@ -38,6 +59,7 @@ export const PAGE_CODE: Record<string, Page> = {
   // /<link>/2026wrapup. The digits keep it apart from a member called "wrapup".
   '2026wrapup': {
     code: 'pages/app/YourYearPage.tsx', bones: 'wrapup',
+    words: [{ text: 'Sign in to see your 2026', type: '600 15px/22.5px', width: 170, centred: true, nudge: 0.25 }],
     opens: {
       // StoryLoading, whose styles come with the app ([data-sv-loading] in stories.css).
       look: '<style>[data-early] img{position:absolute;left:calc(50% - 33px);top:calc(50% - 33px);width:66px;height:66px;clip-path:circle();object-fit:cover}'
@@ -56,7 +78,15 @@ export const PAGE_CODE: Record<string, Page> = {
   arcade: { code: 'pages/app/ArcadePage.tsx', data: ['square', 'games/arcade-listings'] },
   assistant: { code: 'pages/app/AssistantPage.tsx' },
   bookmarks: { code: 'pages/app/BookmarksPage.tsx' },
-  build: { code: 'pages/app/FeaturesPage.tsx', bones: 'features' },
+  build: {
+    code: 'pages/app/FeaturesPage.tsx', bones: 'features',
+    words: [
+      { text: 'Build', type: '700 30px/36px', width: 70, spacing: '-.6px' },
+      { text: 'Build', type: '700 20px/28px', width: 49, nudge: 0.5 },
+      { text: 'What should we build next?', type: '600 16px/24px', width: 209, nudge: -0.5 },
+      { text: 'Top builders', type: '600 15px/22.5px', width: 87, nudge: 1 },
+    ],
+  },
   buy: { code: 'pages/app/BuyCoinsPage.tsx' },
   careers: { code: 'pages/app/CareersPage.tsx' },
   communities: { code: 'pages/app/CommunitiesPage.tsx', data: ['rest/v1/communities?select=*&order=member_count.desc&limit=100'] },
