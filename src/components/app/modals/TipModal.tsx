@@ -182,6 +182,8 @@ function TipModalBody({
 
   // USDC/USDT: paid as is to the creator; the typed amount is in that token.
   const directToken = payWith?.direct ?? null;
+  // Chat borrows the pictures to pick a Token amount. Confirmation stays a message tip.
+  const chatPresets = !!chatMessageId && appTokens && !directToken;
   const directLogo = directToken?.symbol === 'USDT' ? usdtLogo : usdcLogo;
   const directBalance = directToken && payWith ? Number(payWith.balance) / 10 ** payWith.decimals : null;
   const changePayWith = (source: TipFundingSource | null) => {
@@ -554,11 +556,11 @@ function TipModalBody({
                   )}
                 </div>
               ) : undefined}
-              gifts={gifts ? {
+              gifts={gifts || chatPresets ? {
                 tiers: GIFT_LADDER,
                 nameOf: (tier) => t(tier.labelKey, tier.name),
                 amountOf: (tier) => (directToken ? Math.max(MIN_DIRECT_TIP, Math.round(tier.min * DHB_PRELISTING_USD * 100) / 100) : tier.min),
-                tierOf: (value) => tierFromAmount(directToken ? Math.round(value / DHB_PRELISTING_USD) : value),
+                tierOf: chatPresets ? () => null : (value) => tierFromAmount(directToken ? Math.round(value / DHB_PRELISTING_USD) : value),
                 priceOf: directToken ? (tier) => `${(Math.round(tier.min * DHB_PRELISTING_USD * 100) / 100).toLocaleString()} ${directToken.symbol}` : undefined,
                 plays: (tier) => liveGift
                   ? t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(tier.labelKey, tier.name) })
