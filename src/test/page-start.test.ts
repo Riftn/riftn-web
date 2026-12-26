@@ -101,6 +101,15 @@ describe('a page opened by its own address', () => {
     startPage(page());
     expect(asked()).toEqual([]);
   });
+
+  it('asks as usual for an address that only says who sent the visitor', () => {
+    for (const search of ['?ref=CODE', '?hl=tr', '?utm_source=x&fbclid=1']) {
+      document.head.innerHTML = '';
+      history.replaceState(null, '', `/explore${search}`);
+      startPage(page());
+      expect(asked()).toHaveLength(2);
+    }
+  });
 });
 
 describe('a tab that opens on a list of posts', () => {

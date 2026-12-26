@@ -261,6 +261,15 @@ describe('the page', () => {
   };
   const drawn = () => [...document.querySelectorAll('[data-first-post]')].map(el => el.getAttribute('data-first-post'));
 
+  it.each([['?ref=CODE', 1], ['?hl=tr&utm_source=x', 1], ['?post=7', 0], ['?ref=CODE&short=7', 0]])('draws them for %s: %i', async (search, posts) => {
+    page();
+    history.replaceState(null, '', `/app${search}`);
+    start([row({})]);
+    await new Promise(done => setTimeout(done, 20));
+    history.replaceState(null, '', '/');
+    expect(drawn()).toHaveLength(posts);
+  });
+
   it('draws the first posts of another page into its grey cards, up to a live', () => {
     page();
     delete document.documentElement.dataset.bootHome;
