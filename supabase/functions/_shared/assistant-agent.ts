@@ -1,3 +1,4 @@
+import { missingCards, rememberCard } from './assistant-context.ts';
 /**
  * Assistant agent loop.
  * =====================
@@ -22,7 +23,6 @@ import { OPENAI_CHAT_MODEL, openAiChat } from './openai-chat.ts';
 
 const DEHUB_API_BASE = (Deno.env.get('DEHUB_API_BASE') || 'https://api.dehub.io').replace(/\/$/, '');
 const SERVICE_SECRET = Deno.env.get('ASSISTANT_SERVICE_SECRET') || '';
-export const GATEWAY_URL = 'https://ai.gateway.lovable.dev/v1/chat/completions';
 
 /** The default tier — nearly all assistant traffic. */
 export const DEFAULT_MODEL = 'google/gemini-2.5-flash';
@@ -344,6 +344,7 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
     ...messages.map((m) => ({ role: m.role, content: m.content })),
   ];
 
+  const cards = new Set<string>();
   const trace: ToolTraceEntry[] = [];
   const deadline = Date.now() + timeoutMs;
   let rounds = 0;
@@ -391,7 +392,8 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
 
     const toolCalls = choice.tool_calls || [];
     if (!toolCalls.length) {
-      return { text: (choice.content || '').trim(), trace, rounds, model };
+      const text = (choice.content || '').trim();
+      return { text: text + missingCards(cards, text), trace, rounds, model };
     }
 
     // Echo the assistant turn back verbatim — the API requires the tool_calls
@@ -422,6 +424,7 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
         }
 
         const ok = !(output && typeof output === 'object' && 'error' in (output as any));
+        if (surface === 'assistant' && name !== 'web_search') rememberCard(cards, output);
         trace.push({ tool: name, args, ok, ms: Date.now() - started });
 
         return {
@@ -472,8 +475,9 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
       throw new Error('Provider truncated the final board reply');
     }
 
+    const text = (finalData?.choices?.[0]?.message?.content || '').trim();
     return {
-      text: (finalData?.choices?.[0]?.message?.content || '').trim(),
+      text: text + missingCards(cards, text),
       trace,
       rounds,
       model,

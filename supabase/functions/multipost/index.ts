@@ -14,7 +14,7 @@ import {
   bundleDiscount, bundlePriceUsd, creditsFor,
 } from '../_shared/social-pricing.ts';
 import { createSigner, farcasterConfigured, getSigner, getUsername, publishCast } from '../_shared/farcaster.ts';
-import { TEXT_LIMIT, withLinkWithin } from '../_shared/social-text.ts';
+import { crosspostText } from '../_shared/social-text.ts';
 import { ZERNIO_PLATFORMS, incompatibility, listZernioAccounts, platformExtras, zernio, type MediaItem, type ZAccount } from '../_shared/zernio.ts';
 
 const DHB_BASE = '0xD20ab1015f6a2De4a6FdDEbAB270113F689c2F7c';
@@ -290,7 +290,7 @@ Deno.serve(async (req) => {
         if (reason) { skipped.push({ accountId: account._id, platform: account.platform, reason }); continue; }
         const extras = await platformExtras(account.platform, account._id, content);
         if (extras.skip) { skipped.push({ accountId: account._id, platform: account.platform, reason: extras.skip }); continue; }
-        const text = withLinkWithin(content, link, TEXT_LIMIT[account.platform]);
+        const text = crosspostText(account.platform, content, link);
         targets.push({
           account,
           entry: { platform: account.platform, accountId: account._id, customContent: text, ...(extras.data ? { platformSpecificData: extras.data } : {}) },
