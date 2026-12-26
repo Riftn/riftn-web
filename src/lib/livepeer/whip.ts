@@ -135,6 +135,37 @@ export interface WhipHealth {
   limitation: string;
   /** Round trip to the ingest in ms, where the candidate pair reports one. */
   rttMs: number | null;
+  /** Frames a second handed to the encoder; 0 where the browser doesn't say. */
+  sourceFps: number;
+}
+
+/** Under about five frames a second a viewer watches a slideshow. */
+const STARVED_FPS = 5;
+/** Under this the encoder has given up on the picture to protect the voice. */
+const STARVED_KBPS = 150;
+
+/**
+ * Frames go into the encoder and none come out. Chrome does this when sound has
+ * taken the whole uplink, and reports the limitation as 'none' while it does.
+ */
+const pictureIsHeldBack = ({ fps, sourceFps }: Pick<WhipHealth, 'fps' | 'sourceFps'>) => fps < 1 && sourceFps >= 3;
+
+/**
+ * Whether viewers are getting a failing picture, rather than a merely soft one.
+ *
+ * A shared window or tab that stands still sends few frames and few bytes, and
+ * that is a perfect picture, even while the browser still calls the line slow.
+ * So a share is judged by whether the frames that go in come out again, or, when
+ * it does move, by the line or the device squeezing it to nothing.
+ */
+export function pictureIsStarved(
+  health: Pick<WhipHealth, 'fps' | 'videoKbps' | 'limitation' | 'sourceFps'>,
+  sharing: boolean,
+): boolean {
+  if (health.fps >= STARVED_FPS && health.videoKbps >= STARVED_KBPS) return false;
+  if (!sharing) return true;
+  if (health.fps < STARVED_FPS) return health.fps < Math.min(STARVED_FPS, health.sourceFps) / 2;
+  return health.limitation === 'bandwidth' || health.limitation === 'cpu';
 }
 
 export interface PublishOptions {
@@ -195,11 +226,14 @@ const FULL_AFTER_SAMPLES = 10;
  * sound ceiling when that should change, and null otherwise. Going back up
  * waits for half a minute of a healthy line, so it cannot flap.
  */
-export function createAudioYield(): (health: Pick<WhipHealth, 'videoKbps' | 'limitation'>) => number | null {
+export function createAudioYield(): (
+  health: Pick<WhipHealth, 'videoKbps' | 'limitation' | 'fps' | 'sourceFps'>,
+) => number | null {
   let lean = false;
   let streak = 0;
-  return ({ videoKbps, limitation }) => {
-    const squeezed = limitation === 'bandwidth';
+  return (health) => {
+    const { videoKbps } = health;
+    const squeezed = health.limitation === 'bandwidth' || pictureIsHeldBack(health);
     const turn = lean ? !squeezed || videoKbps >= STARVED_VIDEO_KBPS * 2 : squeezed && videoKbps < STARVED_VIDEO_KBPS;
     streak = turn ? streak + 1 : 0;
     if (streak < (lean ? FULL_AFTER_SAMPLES : LEAN_AFTER_SAMPLES)) return null;
@@ -430,7 +464,7 @@ export async function publishToWhip({
    * rather than reported as a spike.
    */
   let healthTimer: ReturnType<typeof setInterval> | undefined;
-  let previous: { at: number; videoBytes: number; audioBytes: number; frames: number } | null =
+  let previous: { at: number; videoBytes: number; audioBytes: number; frames: number; sourceFrames: number } | null =
     null;
 
   const audioYield = createAudioYield();
@@ -447,6 +481,7 @@ export async function publishToWhip({
     let videoBytes = 0;
     let audioBytes = 0;
     let frames = 0;
+    let sourceFrames = 0;
     let limitation = '';
     let rttMs: number | null = null;
 
@@ -464,6 +499,8 @@ export async function publishToWhip({
         } else if (entry.kind === 'audio') {
           audioBytes += bytes;
         }
+      } else if (entry.type === 'media-source' && entry.kind === 'video') {
+        sourceFrames += Number(entry.frames) || 0;
       } else if (entry.type === 'candidate-pair' && entry.state === 'succeeded') {
         const rtt = entry.currentRoundTripTime;
         if (typeof rtt === 'number') rttMs = Math.round(rtt * 1000);
@@ -472,7 +509,7 @@ export async function publishToWhip({
 
     const now = Date.now();
     const last = previous;
-    previous = { at: now, videoBytes, audioBytes, frames };
+    previous = { at: now, videoBytes, audioBytes, frames, sourceFrames };
     if (!last) return;
 
     const seconds = (now - last.at) / 1000;
@@ -484,6 +521,7 @@ export async function publishToWhip({
       fps: Math.round(((frames - last.frames) / seconds) * 10) / 10,
       limitation,
       rttMs,
+      sourceFps: Math.round(((sourceFrames - last.sourceFrames) / seconds) * 10) / 10,
     };
     const audioCeiling = audioYield(health);
     if (audioCeiling != null) void setAudioCeiling(transceivers.audio?.sender, audioCeiling);

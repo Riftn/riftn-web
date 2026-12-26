@@ -42,6 +42,7 @@ import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   publishToWhip,
+  pictureIsStarved,
   needsShareAudioSender,
   WhipHttpError,
   type WhipHealth,
@@ -173,17 +174,6 @@ const GLASS_PILL =
  */
 const CONSOLE_POLL_MS = 15_000;
 
-/*
- * When the outgoing picture counts as starved.
- *
- * Under about five frames a second a viewer is not watching a stream, they
- * are watching a slideshow; under ~150 kbit/s the encoder has given up on
- * the picture to protect the voice, which is what WebRTC does first. The
- * numbers are deliberately far below "not great" — this warning is for a
- * broadcast that is failing, not one that is merely soft.
- */
-const STARVED_FPS = 5;
-const STARVED_KBPS = 150;
 /** Consecutive bad samples before it is called (3s each — see whip.ts). */
 const STARVED_SAMPLES = 2;
 
@@ -723,8 +713,7 @@ export function GoLiveBroadcaster({
 
     // A camera the host deliberately switched off sends zero frames, which is
     // the same reading as a collapsed uplink and none of the same problem.
-    const bad =
-      videoOnRef.current && (sample.fps < STARVED_FPS || sample.videoKbps < STARVED_KBPS);
+    const bad = videoOnRef.current && pictureIsStarved(sample, !!screenStreamRef.current);
     badSamplesRef.current = bad ? badSamplesRef.current + 1 : 0;
 
     if (!bad) {
@@ -744,6 +733,7 @@ export function GoLiveBroadcaster({
         audioKbps: sample.audioKbps,
         limitation: sample.limitation,
         rttMs: sample.rttMs,
+        sourceFps: sample.sourceFps,
         visibility: document.visibilityState,
         ...(screenTrack && { pump: displayPacerStats() }),
         ...(screenTrack && {
