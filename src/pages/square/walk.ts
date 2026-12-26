@@ -2,8 +2,10 @@ import * as T from 'three';
 import { crowd, hangCrowd, loadCrowd } from './crowd';
 import { director, IDLE } from './director';
 import { breath, taken } from './files';
-import { ground, heading, nearest, settle, type Seat } from './ground';
+import { RUN, snowy, stamina, WALK } from './gait';
+import { ground, heading, nearest, out, settle, type Seat } from './ground';
 import { looks, pace } from './pace';
+import { winter } from './season';
 import { evening } from './sound';
 import { hangWorld, loadWorld, world, type Quality } from './world';
 import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
@@ -71,7 +73,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
-  await breath(); const sound = evening(); let company = 0, counted = 0;
+  await breath(); const sound = evening((x, z) => winter ? snowy(x, z, out(x, z), corners) : 0); let company = 0, counted = 0;
   place.hear((at, crackles, after) => sound?.shell(at.x, at.y, at.z, crackles, after));
 
   addEventListener('keydown', event => {
@@ -100,7 +102,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   canvas.addEventListener('webglcontextlost', () => report.failed(), on);
 
   const held = (...codes: string[]) => codes.some(code => keys.has(code)) ? 1 : 0;
-  const going = new T.Vector2();
+  const going = new T.Vector2(), legs = stamina(); let quick = WALK;
   /** The bench you are on. `there` once you have reached it, `kept` until you let go of what brought you, and `up` on the way back to the stones. */
   let seat: Seat | null = null, there = false, kept = false, up = false, leaning = 0, swing: number | null = null;
   const rise = () => { up = !!seat; seat = null; there = false; swing = null; leaning = 0; };
@@ -140,21 +142,23 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const step = (dt: number) => {
     let ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') - wish.y, side = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + wish.x;
     const push = Math.min(1, Math.hypot(ahead, side));
-    if (stage >= 0) { spot.move = 0; going.set(0, 0); return; }
+    if (stage >= 0) { spot.move = 0; going.set(0, 0); legs.rest(); return; }
     sit(dt, paused ? 0 : push);
-    if (seat) { spot.move = 0; return; }
+    if (seat) { spot.move = 0; legs.rest(); return; }
+    // Everybody walks. Whoever keeps going for a while breaks into a run.
+    const run = legs.step(paused ? 0 : push, dt);
     if (paused || push < 0.12) {
       // Nobody stops dead.
-      spot.move = 0; leaning = 0; going.multiplyScalar(Math.exp(-13 * dt));
+      spot.move = 0; leaning = 0; quick = WALK; going.multiplyScalar(Math.exp(-13 * dt));
       if (going.lengthSq() < 0.01) going.set(0, 0); else tread(dt);
       return;
     }
     const long = Math.hypot(ahead, side); ahead /= long; side /= long;
-    const run = held('ShiftLeft', 'ShiftRight') || Math.hypot(wish.x, wish.y) > 0.93, speed = (run ? 5.6 : 3.2) * Math.max(0.45, push);
+    const want = (run ? RUN : WALK) * Math.max(0.5, push); quick += (want - quick) * (1 - Math.exp(-(want > quick ? 2.4 : 7) * dt));
     // Ahead is away from the camera, which looks along -z when yaw is nought.
     const dx = -Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * side, dz = -Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * side;
-    const catching = 1 - Math.exp(-9 * dt); going.x += (dx * speed - going.x) * catching; going.y += (dz * speed - going.y) * catching;
-    leaning = tread(dt) > speed * dt * 0.6 && !up ? leaning + dt : 0; spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
+    const catching = 1 - Math.exp(-9 * dt); going.x += (dx * quick - going.x) * catching; going.y += (dz * quick - going.y) * catching;
+    leaning = tread(dt) > quick * dt * 0.6 && !up ? leaning + dt : 0; spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
     if (leaning > 0.2 && (seat = bench(dx, dz))) { kept = true; there = false; leaning = 0; }
   };
   let low = 0, glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1, live: number[] = [];
@@ -163,8 +167,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const fly = () => { left.copy(camera.position); way.copy(camera.quaternion); flight = calm ? 1 : 0; glide = 0; length = 0; };
   /** Keeps the camera out of the trees, which stand in a ring round the stones. */
   const clear = (at: T.Vector3, room: number) => {
-    const out = Math.hypot(at.x / ground.rx, (at.z - ground.z) / ground.rz) / room;
-    if (out > 1) { at.x /= out; at.z = ground.z + (at.z - ground.z) / out; }
+    const over = out(at.x, at.z) / room;
+    if (over > 1) { at.x /= over; at.z = ground.z + (at.z - ground.z) / over; }
   };
   const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1 }), clear, calm);
   const film = (dt: number) => {
@@ -234,12 +238,12 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.people, camera.position);
+    people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
     place.tick(clock, dt, camera, canvas.height);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
       if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
-      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, pace: stage < 0 ? people.people.get(me)?.speed ?? 0 : 0 }, dt, Date.now()); sound.show(place.show.into, place.show.which);
+      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, Date.now()); sound.show(place.show.into, place.show.which);
     }
     const { index, away } = nearest(spot.x, spot.z, corners);
     report.near(index, away);
@@ -318,7 +322,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },
     pause: (next: boolean) => { paused = next; if (next) keys.clear(); },
     /** One picture at a time, for tests that step the clock themselves. */
-    film: { frame, camera, renderer, scene, spot, look, seats: place.seats, people: people.people, hold: () => renderer.setAnimationLoop(null) },
+    film: { frame, camera, renderer, scene, spot, look, seats: place.seats, people: people.people, landed: people.landed, hold: () => renderer.setAnimationLoop(null) },
     get dead() { return dead; },
     dispose() {
       dead = true; stop.abort(); watch.disconnect(); renderer.setAnimationLoop(null);

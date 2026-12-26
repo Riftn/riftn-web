@@ -128,8 +128,7 @@ export function SmsNotificationsSetting() {
   const description = describe();
 
   function describe(): string | undefined {
-    if (loading) return undefined;
-    if (!status?.available) return t('settings.smsUnavailable');
+    if (loading || !status?.available) return undefined;
     if (!status.unlocked) {
       return t('settings.smsNotificationsLocked', {
         dhb: nf(status.minDepositDhb),
@@ -228,6 +227,9 @@ export function SmsNotificationsSetting() {
       statusKey={statusKey}
     />
   );
+
+  // Not offered here: no row, rather than a switch that can't be pressed.
+  if (status && !status.available) return null;
 
   return (
     <div data-setting-anchor="sms-notifications">

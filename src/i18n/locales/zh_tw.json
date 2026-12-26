@@ -1490,7 +1490,6 @@
       "rotateConfirm": "要生成新的推流金鑰嗎？所有使用舊金鑰的編碼器將停止工作，直到您貼上新金鑰。",
       "rotated": "已生成新推流金鑰",
       "rotateFailed": "無法生成新金鑰",
-      "unavailable": "您的帳戶目前無法從編碼器進行直播。",
       "serverCopied": "伺服器已複製",
       "keyCopied": "流金鑰已複製"
     },
@@ -21269,7 +21268,6 @@
     "disconnected": "GitHub 已斷開連線",
     "taken": "該 GitHub 賬戶已在另一個 Riftn 資料上。",
     "failed": "無法連線 GitHub。請重試。",
-    "unavailable": "GitHub 驗證即將推出。",
     "connect": "連線 GitHub",
     "disconnect": "斷開連線"
   },

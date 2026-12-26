@@ -1465,7 +1465,6 @@
       "rotateConfirm": "Fitowa da sabon mabudin watsawa? Duk encoder da ke amfani da tsohon zai daina aiki har sai kun danna sabon mabudin.",
       "rotated": "An fitar da sabon mabudin watsawa",
       "rotateFailed": "An kasa fitar da sabon mabudin",
-      "unavailable": "Watsawa daga encoder ba ta samuwa a asusunka a yanzu.",
       "serverCopied": "An kwafa Server",
       "keyCopied": "Stream key kwafe"
     },
@@ -21240,7 +21239,6 @@
     "disconnected": "GitHub ya katse",
     "taken": "Cewa asusun GitHub ya riga ya kasance a kan wani bayanin martaba na Riftn.",
     "failed": "Ba za a iya haɗa GitHub ba. sake gwadawa.",
-    "unavailable": "Tabbatar da GitHub yana zuwa ba da daɗewa ba.",
     "connect": "Haɗa GitHub",
     "disconnect": "Kashe haɗin kai"
   },

@@ -191,7 +191,7 @@ export function useRiftnRow(active: boolean) {
     const per = showcase.data?.collections ?? [];
     const cheapest = dehub.filter((c) => c.floor).sort((a, b) => b.listed - a.listed)[0];
     return {
-      loading: collections.isLoading,
+      loading: collections.isLoading || showcase.isLoading,
       image: showcase.data?.items?.[0]?.image ?? per[0]?.image ?? dehub[0]?.image ?? null,
       floor: cheapest?.floor ? Number(formatUnits(BigInt(cheapest.floor.amount), cheapest.floor.decimals)) : null,
       unit: unitText(cheapest?.floor?.symbol),
@@ -201,7 +201,7 @@ export function useRiftnRow(active: boolean) {
       chains: [...new Set([...dehub.map((c) => c.chainId), ...per.map((c) => c.chainId)])].filter(Boolean),
       busiestChain: [...dehub].sort((a, b) => b.listed - a.listed)[0]?.chainId ?? per[0]?.chainId ?? 56,
     };
-  }, [collections.data, collections.isLoading, showcase.data]);
+  }, [collections.data, collections.isLoading, showcase.data, showcase.isLoading]);
 }
 
 export interface Desk {

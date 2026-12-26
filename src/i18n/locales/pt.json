@@ -1505,7 +1505,6 @@
       "rotateConfirm": "Emitir uma nova chave de transmissão? Todos os codificadores que usam a antiga deixarão de funcionar até que cole a nova chave.",
       "rotated": "Nova chave de transmissão emitida",
       "rotateFailed": "Não foi possível emitir uma nova chave",
-      "unavailable": "A transmissão a partir de um codificador não está disponível na sua conta neste momento.",
       "serverCopied": "Servidor copiado",
       "keyCopied": "Chave de transmissão copiada"
     },
@@ -21291,7 +21290,6 @@
     "disconnected": "GitHub desconectado",
     "taken": "Essa conta do GitHub já está em outro perfil Riftn.",
     "failed": "Não foi possível conectar ao GitHub. Tente novamente.",
-    "unavailable": "A verificação do GitHub em breve.",
     "connect": "Conecte-se ao GitHub",
     "disconnect": "Desconectar"
   },

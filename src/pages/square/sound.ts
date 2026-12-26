@@ -1,9 +1,14 @@
 import type { Vector3 } from 'three';
+import type { Landed } from './gait';
 import { music } from './music';
 import { winter } from './season';
 
-/** What the ears need to know, every frame. right: which way that is, across the ground. crowd: how many people stand close. pace: metres a second under your own feet. */
-export type Heard = { eye: Vector3; right: [x: number, z: number]; crowd: number; pace: number };
+/** What the ears need to know, every frame. right: which way that is, across the ground. crowd: how many people stand close. landed: the feet that have just come down, `me` whose of them are yours, and `at` where you are. */
+export type Heard = { eye: Vector3; right: [x: number, z: number]; crowd: number; landed: Landed[]; me: number; at: { x: number; z: number } };
+/** public/square/steps.mp3: eight steps on snow at a walk, eight at a run, and the same on wet stone, half a second each. */
+const KINDS = 8, SLOT = 0.5;
+/** How far away you still hear somebody walk, and how many of them at once. */
+const EARSHOT = 9, STEPS = 8;
 
 type Session = { type: string };
 const session = () => (navigator as Navigator & { audioSession?: Session }).audioSession;
@@ -12,15 +17,16 @@ const apple = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(na
 /**
  * An evening in the square, worked out on the spot: wind in the trees,
  * crickets, people talking among themselves, your own steps, the bell in the
- * tower and the thud of fireworks. No recordings, so nothing to download, and
- * it stays well under whoever is speaking.
+ * tower and the thud of fireworks. Only the steps are recordings, in one small
+ * file. It stays well under whoever is speaking. `snowy` tells how much snow lies
+ * somewhere, from nought to one.
  */
-export function evening() {
+export function evening(snowy: (x: number, z: number) => number) {
   // An older iPhone would stop the music someone is playing in another app, and an evening breeze is not worth that.
   if (typeof AudioContext === 'undefined' || (apple() && !session())) return null;
   const air = new AudioContext(), rate = air.sampleRate, stop = new AbortController(), on = { signal: stop.signal };
   const all = air.createGain(), cap = air.createDynamicsCompressor(), room = air.createConvolver(), wet = air.createGain(); all.gain.value = 0; all.connect(cap).connect(air.destination); wet.gain.value = 0.5; room.connect(wet).connect(all);
-  let quiet = false, voice = false, ready = false, stride = 0, foot = 1, hour = -1;
+  let quiet = false, voice = false, ready = false, hour = -1;
   const level = () => { all.gain.setTargetAtTime(quiet || !ready ? 0 : voice ? 0.14 : 0.5, air.currentTime, 0.5); const at = session(); if (at) at.type = voice ? 'auto' : 'ambient'; };
   const wake = () => { if (document.hidden || quiet) void air.suspend(); else void air.resume().catch(() => undefined); };
   addEventListener('pointerdown', wake, on); addEventListener('keydown', wake, on); document.addEventListener('visibilitychange', wake, on);
@@ -71,6 +77,24 @@ export function evening() {
       tone.connect(fade); fade.connect(all); fade.connect(room); tone.start(at); tone.stop(at + long + 0.05);
     }
   };
+  let steps: AudioBuffer | null = null, starts = 0, others = 0, before = -1;
+  void fetch('/square/steps.mp3', { signal: stop.signal }).then(file => file.arrayBuffer()).then(file => air.decodeAudioData(file)).then(buffer => {
+    // Some browsers put a moment of silence in front of what they unpack.
+    starts = Math.max(0, buffer.getChannelData(0).findIndex(value => Math.abs(value) > 0.01) / buffer.sampleRate - 0.003); steps = buffer;
+  }).catch(() => undefined);
+  /** One foot on the ground. Snow and stone are mixed by how much of each is under it. */
+  const tread = ({ n, x, z, foot, run, last }: Landed, { me, at, right }: Heard) => {
+    const mine = n === me, away = mine ? 0 : Math.hypot(x - at.x, z - at.z); if (!steps || away > EARSHOT || !mine && others >= STEPS) return;
+    const snow = snowy(x, z), loud = (last ? 0.22 : run ? 0.5 : 0.38) * (0.85 + Math.random() * 0.3) * (mine ? 1 : 0.6 * (1 - away / EARSHOT) / (1 + (away / 2.5) ** 2)), side = air.createStereoPanner(), when = air.currentTime;
+    side.pan.value = mine ? -0.14 * foot : Math.max(-0.8, Math.min(0.8, ((x - at.x) * right[0] + (z - at.z) * right[1]) / 5)); side.connect(all); side.connect(gain(0.22)).connect(room);
+    for (const [ground, much] of [[0, snow], [2, 1 - snow]]) {
+      if (much < 0.12) continue;
+      let kind = Math.floor(Math.random() * KINDS); if (kind === before) kind = (kind + 1) % KINDS; before = kind;
+      const node = air.createBufferSource(); node.buffer = steps; node.playbackRate.value = 0.94 + Math.random() * 0.1 + (n % 7) * 0.012; node.connect(gain(loud * Math.sqrt(much))).connect(side);
+      if (!mine) { others++; node.onended = () => { others--; }; }
+      node.start(when, starts + ((ground + (run ? 1 : 0)) * KINDS + kind) * SLOT, SLOT * 0.92);
+    }
+  };
   const tune = music(air, all, room, hiss);
   let ear: Heard | null = null; const live = () => ready && !quiet && air.state === 'running';
   level(); wake();
@@ -87,16 +111,12 @@ export function evening() {
     },
     /** The tune of the light show, so many seconds in, or null while there is none. It keeps quiet when somebody speaks. */
     show(into: number | null, which: number) { tune.play(live() && !voice ? into : null, which); },
-    step(now: Heard, dt: number, clock: number) {
+    step(now: Heard, clock: number) {
       ear = now; const quarter = Math.floor(clock / 900_000); if (hour < 0) hour = quarter;
       if (quarter !== hour) { hour = quarter; if (live()) { const strikes = quarter % 4 ? 1 : (new Date(clock).getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }
       if (!live()) return;
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
-      stride += now.pace > 0.4 ? now.pace * dt : 0;
-      if (stride > (now.pace > 2 ? 1.15 : 0.72)) { stride = 0; foot = -foot; const at = air.currentTime, loud = now.pace > 2 ? 0.14 : 0.08;
-        // Snow gives way with a crunch, and once more as the foot comes off it.
-        if (winter) { for (const [after, long, much] of [[0, 0.13, 1], [0.05, 0.09, 0.7], [0.17, 0.1, 0.45]]) knock(at + after, long, loud * much * 0.9, [filter('bandpass', 1500 + Math.random() * 900 + foot * 120, 0.8), filter('highpass', 700)], [all]); knock(at, 0.09, loud * 3, [filter('lowpass', 160)], [all]); return; }
-        knock(at, 0.07, loud, [filter('bandpass', 1250 + Math.random() * 500 + foot * 90, 1.1)], [all]); knock(at, 0.1, loud * 6, [filter('lowpass', 130)], [all]); }
+      for (const one of now.landed) tread(one, now);
     },
     dispose() { stop.abort(); const at = session(); if (at) at.type = 'auto'; void air.close().catch(() => undefined); },
   };

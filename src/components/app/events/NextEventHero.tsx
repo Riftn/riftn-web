@@ -5,6 +5,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
 import { RollingCount } from '@/components/ui/rolling-count';
 import MapPin from '@/components/ui/cut-icons/location';
 import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
@@ -28,7 +29,9 @@ export function NextEventHero({ event, onOpen, onStarted }: {
   const { t, i18n } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const { data: rsvp } = useEventRsvp(event.id);
-  const { data: faces = [] } = useEventFaces(event.id);
+  const { data: faces = [], isPending: facesPending } = useEventFaces(event.id);
+  // Their circles stand there from the start, so the numbers beside them don't slide along when they land.
+  const seats = facesPending ? Math.min(5, (event.going_count || 0) + (event.interested_count || 0)) : 0;
   const toggle = useToggleRsvp();
   const ref = useRef<HTMLButtonElement>(null);
   const translation = useEventTranslation(event.title, null, ref);
@@ -82,6 +85,10 @@ export function NextEventHero({ event, onOpen, onStarted }: {
                   </ProfileFaceLink>
                 );
               })}
+            </span>
+          ) : seats ? (
+            <span className="flex shrink-0" aria-hidden>
+              {Array.from({ length: seats }, (_, i) => <Skeleton key={i} className={`h-7 w-7 rounded-avatar ${i ? '-ms-1' : ''}`} />)}
             </span>
           ) : null}
           <span className="text-[13px] tabular-nums opacity-80">

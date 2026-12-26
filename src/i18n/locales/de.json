@@ -1506,7 +1506,6 @@
       "rotateConfirm": "Neuen Stream-Schlüssel ausgeben? Jeder Encoder, der den alten verwendet, wird nicht mehr funktionieren, bis Sie den neuen Schlüssel eingefügt haben.",
       "rotated": "Neuer Stream-Schlüssel ausgegeben",
       "rotateFailed": "Neuer Schlüssel konnte nicht ausgegeben werden",
-      "unavailable": "Streaming von einem Encoder ist derzeit nicht für Ihr Konto verfügbar.",
       "serverCopied": "Server kopiert",
       "keyCopied": "Stream-Schlüssel kopiert"
     },
@@ -21300,7 +21299,6 @@
     "disconnected": "GitHub getrennt",
     "taken": "Dieses GitHub-Konto befindet sich bereits in einem anderen Riftn-Profil.",
     "failed": "GitHub konnte nicht verbunden werden. Versuchen Sie es erneut.",
-    "unavailable": "Die GitHub-Verifizierung kommt bald.",
     "connect": "GitHub verbinden",
     "disconnect": "Trennen"
   },

@@ -296,6 +296,12 @@ html[data-theme='war'] :is(.show-page .show-hero, :is(.show-page .show-body > :i
   }
 }
 
+/* The Live tab's rows (streams, stages, TV, categories) are such panes, so a
+   stream or a recording inside one needs no box of its own. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-live-row] :is([data-live-card-tile], [data-stage-card='past']) { border-color: transparent !important; background: none !important; box-shadow: none !important; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-live-row] [data-live-card-tile] { padding: 0; }
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-live-row] [data-stage-card='past'] [data-recording-details] { padding-inline: 0; }
+
 /* Scene themes: the picked filter chip on Fractions and Stores wears the theme's
    own chip colour like every other picked chip (it was white, and on Glass it
    could not be told from the chips beside it). */

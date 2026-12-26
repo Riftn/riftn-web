@@ -1,5 +1,6 @@
 import { tokenLabel } from '@/lib/token-label';
 import { walledRow } from '@/components/ErrorBoundary';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -20,14 +21,22 @@ const TYPE_ICON: Record<WorkJobType, ThemeIconKey> = {
   contract: 'command',
 };
 
+/** The rows share one pane: a line under each, and one between the two columns on wide screens. */
+const ROW = 'relative border-b border-white/10 px-4 py-4 sm:odd:border-r';
+
+/** The list itself. The pane hides the last row's line. */
+export function JobRows({ children }: { children: ReactNode }) {
+  return <div className="overflow-hidden rounded-[inherit]"><div className="-mb-px grid sm:grid-cols-2">{children}</div></div>;
+}
+
 export const JobCard = walledRow(function JobCard({ job }: { job: WorkJob }) {
   const { t } = useTranslation();
   const isBoosted = job.boost_expires_at && new Date(job.boost_expires_at) > new Date();
   const deadline = job.deadline ? new Date(job.deadline).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   const ended = !!job.deadline && Date.parse(job.deadline) <= Date.now();
   return (
-    <div data-kit-section data-kit-tile className="relative bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-5 hover:border-white/20 transition-colors">
-    {/* One link per card: its ::after covers the whole tile, Share sits above it. */}
+    <div className={`${ROW} transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]`}>
+    {/* One link per row: its ::after covers the whole row, Share sits above it. */}
     <Link to={bountyPath(job)} className="block after:absolute after:inset-0">
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex items-center gap-2 text-xs">
@@ -67,10 +76,10 @@ export const JobCard = walledRow(function JobCard({ job }: { job: WorkJob }) {
   );
 }, (props) => props.job, 'JobCard');
 
-/** A bounty that is still on its way, in the card's own shape. */
+/** A bounty that is still on its way, in the row's own shape. */
 export function JobCardSkeleton() {
   return (
-    <div data-kit-section data-kit-tile aria-hidden="true" className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-5">
+    <div aria-hidden="true" className={ROW}>
       <div className="mb-3 flex h-[46px] items-start justify-between gap-3">
         <div className="theme-skeleton h-4 w-24 rounded" />
         <div className="theme-skeleton h-6 w-20 rounded" />

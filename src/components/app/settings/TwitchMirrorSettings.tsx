@@ -53,14 +53,16 @@ export function TwitchMirrorSettings() {
     !data.available ? 'twitchMirror.unavailable' :
     live ? 'twitchMirror.live' :
     data.state === 'starting' ? 'twitchMirror.starting' : data.enabled ? 'twitchMirror.waiting' : 'twitchMirror.disabled';
-  const description = status.isPending ? t('common.loading') :
-    failed ? <span role="alert">{t('twitchMirror.failed')}</span> :
+  const description = failed ? <span role="alert">{t('twitchMirror.failed')}</span> :
     data?.connected ? <>
       <span className="block text-zinc-300">{data.displayName || data.login}</span>
       <span role="status" className="block">{state ? t(state) : null}</span>
       {data.lastError ? <span className="block">{data.lastError}</span> : null}
     </> :
-    data?.available ? null : t('twitchMirror.unavailable');
+    null;
+
+  // Nothing to connect yet and no way to: no row at all.
+  if (data && !data.connected && !data.available && !failed) return null;
 
   return (
     <div>

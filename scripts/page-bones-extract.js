@@ -22,7 +22,12 @@
   const W = R.width;
   const bones = [];
   let pill = false;
+  const PANES = '[data-page-bento], [data-kit-body], [data-kit-section], [data-scene-pane], [data-listening-desk], [data-chat-list-row], .show-body > *';
+  const panes = [];
   const alpha = (c) => {
+    // A mixed colour comes back as color(srgb r g b / a). Read as nothing, it left the glass panes out.
+    const mixed = /^(?:color|okl[a-z]+)\([^/)]+(?:\/ *([\d.]+))?\)/.exec(c || '');
+    if (mixed) return mixed[1] === undefined ? 1 : parseFloat(mixed[1]);
     const m = /rgba?\(([^)]+)\)/.exec(c || '');
     if (!m) return 0;
     const p = m[1].split(/[ ,/]+/).filter(Boolean);
@@ -101,7 +106,10 @@
     if (control) { push(r, radius, 's'); return; }
     let nextRadius = depthRadius;
     if (!contents && (bgA > 0.02 || borderA > 0.04) && r.height >= 16 && r.width >= 16 && r.width < W * 1.01) {
-      const panel = el.hasAttribute('data-page-bento') || el.hasAttribute('data-kit-pill') || el.hasAttribute('data-feed-nav');
+      // The outermost pane is the glass the page stands on; a box inside it is a quiet fill.
+      const pane = el.matches(PANES) && !panes.some((p) => p.contains(el));
+      if (pane) panes.push(el);
+      const panel = pane || el.hasAttribute('data-kit-pill') || el.hasAttribute('data-feed-nav');
       // A solid, bright fill (a white button, a badge) reads as a block; a
       // quiet fill or an outline reads as a panel.
       const solid = bgA > 0.6 && r.height <= 64 && r.width <= W * 0.7 && !panel && (() => {
@@ -157,6 +165,11 @@
     // A panel exactly on top of the one before adds nothing.
     if ((b[5] === 'p' || b[5] === 's') && merged.some((m) => (m[5] === 'p' || m[5] === 's') && Math.abs(m[0] - b[0]) <= 3 && Math.abs(m[1] - b[1]) <= 2 && Math.abs(m[2] - b[2]) <= 6 && Math.abs(m[3] - b[3]) <= 4)) continue;
     merged.push(b);
+  }
+  // On scenery a wide pane is glass, whichever element draws it (an empty page's card is not a section).
+  if (document.documentElement.dataset.theme === 'winter') {
+    const wide = (b) => b[5] === 's' && b[0] > 0 && b[2] >= 900 && b[3] >= 100;
+    for (const b of merged) if (wide(b) && !merged.some((o) => o[5] === 'p' && inside(b, o))) b[5] = 'p';
   }
   const height = Math.min(maxY + 80, merged.reduce((m, b) => Math.max(m, b[1] + b[3]), 0));
   return { w: Math.round(W), h: Math.round(height), pill, bones: merged };

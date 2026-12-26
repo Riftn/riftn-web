@@ -1,3 +1,4 @@
+import { ProfileGridLoading } from '@/components/app/profile/ProfileGridLoading';
 import { COVER_SIZES, COVER_WIDTHS, firstProfileSeed } from '@/boot/first-profile';
 import { cdnImageSrcSet } from '@/lib/media-url';
 /** Route fallbacks reserve space for the page chrome and its first content. */
@@ -384,20 +385,22 @@ export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | 
         </div>
       </div>
 
-      {/* Profile Tabs Bento — icon + count stacks */}
-      <div className="bg-black/50 backdrop-blur-[24px] border border-white/[0.12] rounded-2xl p-1.5">
-        <div className="flex gap-0.5 overflow-hidden">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="flex-1 flex flex-col items-center justify-center gap-0.5 h-11 min-w-14">
-              <Skeleton className={`w-[18px] h-[18px] rounded ${SK}`} />
-              <Skeleton className={`w-5 h-[10px] rounded ${SK}`} />
-            </div>
-          ))}
+      {/* The tab row in the real row's own glass, seat and size (ProfilePage). */}
+      <div data-feed-nav-outer className="-mx-2 sm:-mx-3 -mb-2 sm:-mb-3 px-2 sm:px-3 pt-1 pb-1">
+        <div data-page-bento data-feed-nav className="relative p-1 bg-zinc-900 rounded-xl">
+          <div data-nav-glass-backdrop aria-hidden />
+          <div className="relative z-20 flex overflow-hidden">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="flex h-11 min-w-14 flex-1 flex-col items-center justify-center gap-1">
+                <Skeleton className={`size-5 rounded ${SK}`} />
+                <Skeleton className={`h-2 w-4 rounded ${SK}`} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Content */}
-      <ContentLoader minHeight="38vh" />
+      <ProfileGridLoading toolbar />
     </div>
   );
 }

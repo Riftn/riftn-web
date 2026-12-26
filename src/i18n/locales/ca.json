@@ -1341,7 +1341,6 @@
       "rotateConfirm": "Vols emetre una nova clau de transmissió? Tots els codificadors que utilitzin l'antiga deixaran de funcionar fins que enganxis la nova clau.",
       "rotated": "Nova clau de transmissió emesa",
       "rotateFailed": "No s'ha pogut emetre una nova clau",
-      "unavailable": "La transmissió des d'un codificador no està disponible al teu compte ara mateix.",
       "serverCopied": "Servidor copiat",
       "keyCopied": "S'ha copiat la clau del flux"
     },
@@ -21103,7 +21102,6 @@
     "disconnected": "GitHub desconnectat",
     "taken": "Aquest compte de GitHub ja està en un altre perfil de Riftn.",
     "failed": "No s'ha pogut connectar a GitHub. Torna-ho a provar.",
-    "unavailable": "Aviat arribarà la verificació de GitHub.",
     "connect": "Connecta el GitHub",
     "disconnect": "Desconnecta"
   },

@@ -1506,7 +1506,6 @@
       "rotateConfirm": "Terbitkan kunci streaming baru? Setiap encoder yang menggunakan yang lama akan berhenti berfungsi sampai Anda menempelkan kunci baru di sana.",
       "rotated": "Kunci streaming baru diterbitkan",
       "rotateFailed": "Tidak dapat menerbitkan kunci baru",
-      "unavailable": "Streaming dari encoder tidak tersedia di akun Anda saat ini.",
       "serverCopied": "Server disalin",
       "keyCopied": "Kunci streaming disalin"
     },
@@ -21281,7 +21280,6 @@
     "disconnected": "GitHub terputus",
     "taken": "Akun GitHub itu sudah ada di profil Riftn lain.",
     "failed": "Tidak dapat menghubungkan GitHub. Coba lagi.",
-    "unavailable": "Verifikasi GitHub akan segera hadir.",
     "connect": "Hubungkan GitHub",
     "disconnect": "Putuskan"
   },

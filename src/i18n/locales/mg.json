@@ -1469,7 +1469,6 @@
       "rotateConfirm": "Mamoaka fanalahidin'ny fampitana vaovao? Ny encoder rehetra mampiasa ilay taloha dia hijanona tsy mandeha mandra-pandraisanao ilay fanalahidy vaovao.",
       "rotated": "Nisy fanalahidin'ny fampitana vaovao nivoaka",
       "rotateFailed": "Tsy nahafaka namoaka fanalahidy vaovao",
-      "unavailable": "Tsy azo atao amin'ny kaontinao amin'izao fotoana izao ny fampitana avy amin'ny encoder.",
       "serverCopied": "Nadika avy tamin'ny mpizara",
       "keyCopied": "KEY FITEHIRY Nadika"
     },
@@ -21253,7 +21252,6 @@
     "disconnected": "Nitsahatra ny GitHub",
     "taken": "Fa ny kaonty GitHub dia efa ao amin'ny profil Riftn hafa.",
     "failed": "Tsy afaka nampifandray ny GitHub. Andramo indray.",
-    "unavailable": "Ho avy tsy ho ela ny GitHub.",
     "connect": "Mampiasa GitHub",
     "disconnect": "Atsaharo"
   },

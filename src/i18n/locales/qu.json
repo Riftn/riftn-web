@@ -1469,7 +1469,6 @@
       "rotateConfirm": "Musuq kiyta kamachiyta munankichu? Kaykuna maywasiykikunamanta k'uyuchiyta ruwaqqa mana llamk'anqachu chay musuq kiyta churakuykama.",
       "rotated": "Musuq kiy kamachisqa",
       "rotateFailed": "Mana musuq kiyta kamachiyta atirqachu",
-      "unavailable": "Maywasiykikunamanta k'uyuchiyqa manam kunanqa kaqllachu kaqniykimpi.",
       "serverCopied": "Servidor copiasqa",
       "keyCopied": "Llave de corriente copiasqa"
     },
@@ -21261,7 +21260,6 @@
     "disconnected": "Kamaykuna GitHub q'illaykamaykuna.",
     "taken": "Kay GitHub q'illaykamanaqa Riftn q'illqaykampana q'illqamanta aswan.",
     "failed": "Mana ch'aspaq GitHub. Kunti chaspaq.",
-    "unavailable": "GitHub chiqanchayqa qayllallañam hamuchkan.",
     "connect": "Kamuykuna GitHubnin ch'antaspa.",
     "disconnect": "T’aqanakuy"
   },

@@ -1463,7 +1463,6 @@
       "rotateConfirm": "Vai izdot jaunu straumēšanas atslēgu? Katrs kodētājs, kas izmanto veco, pārtrauks darboties, kamēr neievietosiet jauno atslēgu.",
       "rotated": "Jauna straumēšanas atslēga izdota",
       "rotateFailed": "Neizdevās izdot jaunu atslēgu",
-      "unavailable": "Straumēšana no kodētāja pašlaik nav pieejama jūsu kontā.",
       "serverCopied": "Serveris nokopēts",
       "keyCopied": "Straumes atslēga nokopēta"
     },
@@ -21224,7 +21223,6 @@
     "disconnected": "GitHub atvienots",
     "taken": "Šis GitHub konts jau ir citā Riftn profilā.",
     "failed": "Nevarēja izveidot savienojumu ar GitHub. Mēģiniet vēlreiz.",
-    "unavailable": "Drīzumā gaidāma GitHub pārbaude.",
     "connect": "Sajaukties ar GitHub.",
     "disconnect": "Atvienot"
   },

@@ -2,6 +2,7 @@ import * as T from 'three';
 import { lawn, seated, type Seat } from './ground';
 import { coated, dyed, HOODED, quilted } from './coats';
 import { HATS, HUNG, hats, woolly } from './hats';
+import { cadence, gait, landing, matched, type Gait, type Landed } from './gait';
 import { festive, seasonal, winter } from './season';
 import { knitted, wraps } from './wraps';
 import type { Look, Pose } from './wire';
@@ -34,7 +35,9 @@ type Body = Shaped & { sex: 0 | 1; far: Shaped };
 type Pack = { joints: number; rows: number; tall: number; wide: number; spans: Record<Move, Span>[]; moves: [number, number]; bodies: Body[] };
 type Someone = {
   row: number; body: number; x: number; z: number; face: number; toX: number; toZ: number; toFace: number; move: number; speed: number;
-  now: Move; at: number; pace: number; was: Move; wasAt: number; ease: number; act: Move | null; until: number; roll: number; size: number; hidden: boolean;
+  /** How fast they make their way to where they are said to be. */
+  rate: number;
+  now: Move; at: number; pace: number; was: Move; wasAt: number; wasPace: number; ease: number; foot: number; stepped: number; act: Move | null; until: number; roll: number; size: number; hidden: boolean;
   /** Someone is speaking right in front of them. */
   watching: boolean;
   /** How far they stepped aside to give others room. Only a matter of looks: nobody else is told. */
@@ -304,6 +307,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   shade.frustumCulled = false; shade.renderOrder = 1; shade.count = 0; shade.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(shade);
   const patches = shade.instanceMatrix.array; for (let i = 0; i < MOST; i++) shade.setMatrixAt(i, new T.Matrix4());
 
+  const landed: Landed[] = [], goes = (move: Move): move is Gait => move === 'walk' || move === 'run';
   const people = new Map<number, Someone>(), free = Array.from({ length: MOST }, (_, i) => MOST - 1 - i);
   const color = new T.Color();
   const dress = (someone: Someone, n: number, look: Look) => {
@@ -366,11 +370,13 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   };
 
   /** Moves one person on: where they walk, who they look at, and what they do meanwhile. `met` is you, standing by them. */
-  const live = (someone: Someone, clock: number, dt: number, mine: boolean, met: Someone | null, festive: boolean) => {
-    const follow = 1 - Math.exp(-9 * dt), dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
-    const quick = away / Math.max(dt, 0.001) * follow, most = someone.seat ? 1.9 : 7, share = mine ? 1 : quick > most ? most * dt / away : follow;
+  const live = (n: number, someone: Someone, clock: number, dt: number, mine: boolean, met: Someone | null, festive: boolean) => {
+    const dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
+    const share = mine ? 1 : Math.min(1, (someone.seat ? Math.min(1.9, someone.rate) : someone.rate) * dt / Math.max(away, 1e-4));
     someone.x += dx * share; someone.z += dz * share;
-    someone.speed += (away * share / Math.max(dt, 0.001) - someone.speed) * (1 - Math.exp(-8 * dt));
+    const went = away * share / Math.max(dt, 0.001);
+    // You know at once when you stop. Being put somewhere else is not walking.
+    someone.speed += ((went > 9 ? 0 : went) - someone.speed) * (1 - Math.exp(-(mine ? 14 : 8) * dt));
     // Fireworks go up over the town hall, and most people who stand about turn to look, each in their own time.
     const idle = !mine && someone.speed < 0.35 && !someone.seat, heard = idle && someone.heed > clock ? people.get(someone.toward) : idle && met && someone.roll < (someone.watching ? 0.2 : 0.8) && Math.hypot(met.x - someone.x, met.z - someone.z) < 2.4 ? met : null, look = festive && idle && !heard && !someone.watching && someone.roll < 0.85;
     const face = someone.seat && away > 0.2 ? Math.atan2(dx, dz) : heard ? Math.atan2(heard.x - someone.x, heard.z - someone.z) : look ? Math.atan2(-someone.x, -60 - someone.z) + (someone.roll - 0.42) * 0.6 : someone.toFace;
@@ -378,11 +384,21 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     someone.face += left * (1 - Math.exp(-(idle ? 1.5 + someone.roll * 3 : 11) * dt));
 
     const spans = pack.spans[bodies[someone.body].sex], mood = hash(Math.floor(clock / 23 + someone.roll * 9) * 7919 + someone.row) * (mine ? 0.76 : 1);
-    const moving = someone.speed > 0.35, next: Move = moving ? (someone.speed > 2 ? 'run' : 'walk') : someone.act ?? (someone.seat && away < 0.2 ? mood < 0.6 ? 'sit' : 'lean' : someone.cup ? 'cup' : REST.find(([, upTo]) => mood < upTo)?.[0] ?? (mood < 0.92 ? (someone.watching || look ? 'film' : 'listen') : 'phone'));
+    const moving = someone.speed > 0.35, next: Move = moving ? gait(someone.speed, someone.move, someone.now === 'run') : someone.act ?? (someone.seat && away < 0.2 ? mood < 0.6 ? 'sit' : 'lean' : someone.cup ? 'cup' : REST.find(([, upTo]) => mood < upTo)?.[0] ?? (mood < 0.92 ? (someone.watching || look ? 'film' : 'listen') : 'phone'));
     if (moving) someone.act = null;
-    if (next !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.now = next; someone.at = next === someone.act ? 0 : next === 'walk' || next === 'run' ? 0 : someone.roll * 40; someone.ease = 0; }
-    someone.pace = moving ? Math.max(0.7, someone.speed / spans[next][3] / someone.size) : 0.92 + someone.roll * 0.16;
-    someone.at += dt * someone.pace; someone.wasAt += dt; someone.ease = Math.min(1, someone.ease + dt / (moving || someone.act || someone.was === 'walk' || someone.was === 'run' ? EASE : SETTLE));
+    const { sex } = bodies[someone.body], long = (move: Move) => spans[move][1] / spans[move][2], tells = Math.abs(someone.x - camera.x) + Math.abs(someone.z - camera.z) < 60 && !someone.hidden;
+    if (next !== someone.now) {
+      const legs = goes(someone.now) ? someone.now : null; someone.was = someone.now; someone.wasAt = someone.at; someone.wasPace = someone.pace; someone.now = next; someone.ease = 0;
+      someone.at = goes(next) ? legs ? matched(sex, legs, next, someone.at / long(legs)) * long(next) : 0.1 * long(next) : next === someone.act ? 0 : someone.roll * 40;
+      // The other foot closes up, unless one came down just now.
+      if (legs && !moving && tells && clock - someone.stepped > 0.2) landed.push({ n, x: someone.x, z: someone.z, face: someone.face, foot: someone.foot = -someone.foot, run: false, last: true });
+    }
+    someone.pace = goes(next) ? cadence(someone.speed / spans[next][3] / someone.size, next) : 0.92 + someone.roll * 0.16;
+    if (goes(next)) {
+      const foot = landing(sex, next, someone.at / long(next), (someone.at + dt * someone.pace) / long(next)), run = next === 'run', ahead = (run ? 0.18 : 0.27) * someone.size;
+      if (foot) { someone.foot = foot; someone.stepped = clock; if (tells) landed.push({ n, x: someone.x + someone.asideX + Math.sin(someone.face) * ahead + Math.cos(someone.face) * 0.075 * foot, z: someone.z + someone.asideZ + Math.cos(someone.face) * ahead - Math.sin(someone.face) * 0.075 * foot, face: someone.face, foot, run, last: false }); }
+    }
+    someone.at += dt * someone.pace; someone.wasAt += dt * someone.wasPace; someone.ease = Math.min(1, someone.ease + dt / (moving || someone.act || someone.was === 'walk' || someone.was === 'run' ? EASE : SETTLE));
     if (someone.act && someone.now === someone.act && someone.at > someone.until) someone.act = null;
 
     if ((someone.row + turn) % 4 === 0) attend(someone, clock, heard, look, moving || AWAY.includes(next));
@@ -400,6 +416,8 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
 
   return {
     people, notice,
+    /** The feet that came down since the last picture. */
+    landed,
     add(n: number, look: Look, [x, z, face, move]: Pose) {
       const known = people.get(n);
       if (known) { dress(known, n, look); return; }
@@ -407,7 +425,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       if (row === undefined) return;
       const roll = hash(n + 11), seat = move ? null : seated(seats, x, z, face); if (seat) ({ x, z, face } = seat);
       const someone: Someone = {
-        row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, now: 'stand', at: roll * 60, pace: 1, was: 'stand', wasAt: 0, ease: 1,
+        row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, rate: 1.9, now: 'stand', at: roll * 60, pace: 1, was: 'stand', wasAt: 0, wasPace: 1, ease: 1, foot: 1, stepped: 0,
         act: null, until: 0, roll, size: 0.93 + hash(n + 5) * 0.13, hidden: false, watching: false, asideX: 0, asideZ: 0, seat, toward: 0, heed: 0,
         distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0, hat: -1, cup: false, still: false,
       };
@@ -423,8 +441,10 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       const someone = people.get(n);
       if (!someone) return;
       if (seat) ({ x, z, face } = seat);
-      Object.assign(someone, { toX: x, toZ: z, toFace: face, move, seat, still: false });
-      if (!own && Math.hypot(x - someone.x, z - someone.z) > 14) Object.assign(someone, { x, z, face });
+      const away = Math.hypot(x - someone.x, z - someone.z);
+      // A place comes in every fifth of a second. They take a little longer to get there, so that they keep walking in between.
+      Object.assign(someone, { toX: x, toZ: z, toFace: face, move, seat, still: false, rate: Math.min(7, Math.max(seat ? 1.4 : 0.3, away / 0.28)) });
+      if (!own && away > 14) Object.assign(someone, { x, z, face });
     },
     /** A rough place, for someone too far away to be told exactly. */
     drift(n: number, x: number, z: number) {
@@ -434,7 +454,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       if (Math.hypot(x - wasX, z - wasZ) < 0.6) return;
       someone.seat = null;
       someone.toFace = Math.atan2(x - someone.x, z - someone.z);
-      someone.toX = x; someone.toZ = z; someone.move = 0; someone.still = false;
+      someone.toX = x; someone.toZ = z; someone.move = 0; someone.still = false; someone.rate = Math.min(6, Math.max(1.3, Math.hypot(x - someone.x, z - someone.z) / 2.1));
     },
     emote(n: number, emote: number) {
       const someone = people.get(n);
@@ -461,7 +481,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     step(clock: number, dt: number, eye: T.PerspectiveCamera, me: number) {
       eye.updateMatrixWorld(); camera.setFromMatrixPosition(eye.matrixWorld);
       frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
-      now = shared.time.value = clock; turn++; shade.count = 0; screens.clear(); drinks.clear(); warm?.clear();
+      now = shared.time.value = clock; turn++; landed.length = 0; shade.count = 0; screens.clear(); drinks.clear(); warm?.clear();
       if (Math.max(light.flash.value.r, light.flash.value.g, light.flash.value.b) > 0.02) burst = clock;
       const festive = clock - burst < 5;
       spread(dt, me);
@@ -470,7 +490,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       for (const [n, someone] of people) {
         const { sex } = bodies[someone.body], spans = pack.spans[sex], waits = (someone.row + turn) % (someone.still ? 8 : someone.distant ? 2 : 1) !== 0;
         someone.owed += dt;
-        if (!waits) { live(someone, clock, someone.owed, n === me, met, festive); someone.owed = 0; }
+        if (!waits) { live(n, someone, clock, someone.owed, n === me, met, festive); someone.owed = 0; }
         if (someone.hidden) continue;
         const x = someone.x + someone.asideX, z = someone.z + someone.asideZ;
         ball.center.set(x, 0.9, z);
@@ -483,7 +503,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
         if (!waits || someone.drawn !== turn - 1) {
           cells[o + 2] = someone.face; cells[o + 3] = someone.size;
           play(o + 4, spans[someone.now], someone.at + someone.owed * someone.pace, someone.pace);
-          if (smooth < 1) play(o + 8, spans[someone.was], someone.wasAt + someone.owed, 1);
+          if (smooth < 1) play(o + 8, spans[someone.was], someone.wasAt + someone.owed * someone.wasPace, someone.wasPace);
           cells[o + 36] = someone.round; cells[o + 37] = someone.up; cells[o + 38] = someone.heads; cells[o + 39] = sex;
           cells[o + 40] = 1 - smooth; cells[o + 41] = someone.body + high;
         }

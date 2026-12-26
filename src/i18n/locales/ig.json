@@ -1467,7 +1467,6 @@
       "rotateConfirm": "Nye igodo ntinye ọhụrụ? Ihe ndekọ ọ bụla na-eji nke ochie ga-akwụsị ịrụ ọrụ ruo mgbe ị detoro igodo ọhụrụ ahụ.",
       "rotated": "Igodo ntinye ọhụrụ enyere",
       "rotateFailed": "E nweghị ike inye igodo ọhụrụ",
-      "unavailable": "Ntinye site na ihe ndekọ adịghị maka akaụntụ gị ugbu a.",
       "serverCopied": "Edebata sava",
       "keyCopied": "Edebata kíìrìọ́ọ̀ltụ̀"
     },
@@ -21242,7 +21241,6 @@
     "disconnected": "E kewapụla GitHub",
     "taken": "Akaụntụ GitHub ahụ adịworị na profaịlụ Riftn ọzọ.",
     "failed": "Enweghị m ike ijikọ GitHub. Gbalịa ọzọ.",
-    "unavailable": "Nyocha GitHub na-abịa n 'oge na-adịghị anya.",
     "connect": "Jikọọ GitHub",
     "disconnect": "Kwụpụ"
   },

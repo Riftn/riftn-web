@@ -9,6 +9,7 @@ import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
 import { looks, pace, type Way } from './pace';
 import { fading } from './fading';
+import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
 import { overheads } from './tags';
 import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
@@ -219,17 +220,44 @@ describe('a voice as light', () => {
   });
 });
 
+describe('walking', () => {
+  const after = (seconds: number, push = 1, legs = stamina()) => { let run = false; for (let t = 0; t < seconds; t += 1 / 60) run = legs.step(push, 1 / 60); return run; };
+  it('is a walk, and only a run for whoever keeps going for more than 2.4 seconds', () => {
+    expect(HOLD).toBe(2.4); expect(after(2.3)).toBe(false); expect(after(2.5)).toBe(true); expect(after(10, 0.5)).toBe(false);
+  });
+  it('starts again from a walk after letting go, but not for changing keys', () => {
+    const legs = stamina(); after(3, 1, legs); after(GRACE / 2, 0, legs); expect(after(0.1, 1, legs)).toBe(true);
+    after(GRACE * 2, 0, legs); expect(after(0.1, 1, legs)).toBe(false); expect(after(2.5, 1, legs)).toBe(true); legs.rest(); expect(after(0.1, 1, legs)).toBe(false);
+  });
+  it('looks like what it is', () => {
+    expect(gait(1.9, 1, false)).toBe('walk'); expect(gait(2.6, 1, false)).toBe('walk'); expect(gait(4.6, 2, false)).toBe('run'); expect(gait(1.9, 2, false)).toBe('walk');
+    // Of people far away only their speed is known. They do not go back and forth between the two.
+    expect(gait(3, 0, false)).toBe('walk'); expect(gait(4, 0, false)).toBe('run'); expect(gait(3, 0, true)).toBe('run');
+    expect(cadence(1, 'walk')).toBe(1); expect(cadence(1.9, 'run')).toBeLessThan(1.4);
+  });
+  it('puts one foot down after the other, whatever the pace of the pictures', () => {
+    for (const sex of [0, 1] as const) for (const move of ['walk', 'run'] as const) for (const part of [0.01, 0.047, 0.13]) {
+      const feet: number[] = []; for (let at = 0; at < 6; at += part) { const foot = landing(sex, move, at, at + part); if (foot) feet.push(foot); }
+      expect(Math.abs(feet.length - 12)).toBeLessThanOrEqual(1); feet.slice(1).forEach((foot, i) => expect(foot).toBe(-feet[i]));
+    }
+    // Breaking into a run just as the left foot lands, the left foot lands.
+    for (const sex of [0, 1] as const) { const left = [0.31, 0.29][sex], next = matched(sex, 'walk', 'run', left); expect(landing(sex, 'run', next - 0.01, next + 0.01)).toBe(1); }
+  });
+  it('crunches along the edge and clicks where people have trodden the snow away', () => {
+    const corners = [{ x: 10, z: -15, s: 1 }], some = (x: number, z: number) => snowy(x, z, Math.hypot(x / 35, (z + 15) / 30), corners), many = (at: (i: number) => [number, number]) => Array.from({ length: 60 }, (_, i) => some(...at(i))).reduce((sum, value) => sum + value) / 60;
+    expect(many(i => [Math.sin(i) * 33, -15 + Math.cos(i) * 28])).toBeGreaterThan(0.85); expect(many(i => [0, -30 + i * 0.6])).toBeLessThan(0.6); expect(many(i => [10 + Math.sin(i) * 2, -15 + Math.cos(i) * 2])).toBeLessThan(0.6);
+  });
+});
+
 describe('the snow', () => {
   const light = { places: [], reaches: [], tints: [] } as unknown as Lights;
-  it('keeps a print for every step, left and right, and none of whoever stands or sits', () => {
+  it('keeps a print for every foot that comes down, and none of one that only closes up', () => {
     const { mesh, step } = tracks({ value: 1 }, light, 8), shape = mesh.geometry as unknown as { instanceCount: number; attributes: { print: { array: Float32Array } } };
-    const one = { x: 0, z: 0, asideX: 0, asideZ: 0, face: 0, speed: 1.4, hidden: false }, still = { ...one, speed: 0 }, seated = { ...one, seat: {} }, people = new Map([[1, one], [2, still], [3, seated]]);
-    for (let i = 0; i < 30; i++) { one.z = still.x = seated.x = i * 0.1; step(people, new Vector3()); }
-    expect(shape.instanceCount).toBe(4);
-    const sides = [0, 1, 2, 3].map(i => Math.sign(shape.attributes.print.array[i * 4])); expect(sides).toEqual([-1, 1, -1, 1]);
-    // The oldest makes way, and nobody who is put somewhere else leaves a trail across the square.
-    for (let i = 0; i < 90; i++) { one.z += 0.1; step(people, new Vector3()); } expect(shape.instanceCount).toBe(8);
-    const before = shape.attributes.print.array.slice(); one.x = 20; step(people, new Vector3()); expect(shape.attributes.print.array).toEqual(before);
+    const foot = (x: number, last = false) => ({ n: 1, x, z: 0, face: 0, foot: x % 2 ? -1 : 1, run: false, last });
+    step([foot(0), foot(1)], new Vector3()); step([foot(2), foot(3, true)], new Vector3()); step([foot(100)], new Vector3());
+    expect(shape.instanceCount).toBe(3); expect([0, 1, 2].map(i => shape.attributes.print.array[i * 4])).toEqual([0, 1, 2]);
+    // The oldest makes way.
+    for (let i = 3; i < 11; i++) step([foot(i)], new Vector3()); expect(shape.instanceCount).toBe(8); expect(shape.attributes.print.array[0]).toBe(8);
   });
   it('lies on a ledge from one end to the other, over its edge and no further', () => {
     const line = new DataView(new ArrayBuffer(20)); [-2, 5, -40, 2, 5, -40].forEach((v, i) => line.setInt16(i * 2, v * 400, true)); line.setInt8(13, 127); for (let i = 14; i < 20; i++) line.setUint8(i, 200);

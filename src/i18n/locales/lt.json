@@ -1463,7 +1463,6 @@
       "rotateConfirm": "Išleisti naują transliacijos raktą? Kiekviena koduotė, naudojanti senąjį, nustos veikti, kol neįklijuosite naujo rakto.",
       "rotated": "Naujas transliacijos raktas išleistas",
       "rotateFailed": "Nepavyko išleisti naujo rakto",
-      "unavailable": "Transliacija iš koduotės šiuo metu jūsų paskyroje negalima.",
       "serverCopied": "Serveris nukopijuotas",
       "keyCopied": "Srauto raktas nukopijuotas"
     },
@@ -21224,7 +21223,6 @@
     "disconnected": "„GitHub“ atjungtas",
     "taken": "Ta „GitHub“ paskyra jau yra kitame „Riftn“ profilyje.",
     "failed": "Nepavyko prisijungti prie „GitHub“. Bandykite dar kartą.",
-    "unavailable": "Netrukus bus patvirtintas „GitHub“.",
     "connect": "Prijungti GitHub",
     "disconnect": "Atjungti"
   },

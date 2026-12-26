@@ -44,7 +44,7 @@ export const LiveShortTile = memo(function LiveShortTile({ stream, disabled, onO
       data-live-short
       onClick={() => (onOpen ? onOpen() : navigate(`/app/post/${stream.id}`, { state: { fromFeed: true, liveRoom: true } }))}
       aria-label={t('liveStudio.vertical.watch', { name: stream.streamer })}
-      className="relative aspect-[9/16] overflow-hidden rounded-xl bg-zinc-900 text-left"
+      className="relative aspect-[9/16] overflow-hidden rounded-xl bg-[var(--skeleton-fill)] text-left"
     >
       {ready && src ? (
         <div className="absolute inset-0" style={crop ? verticalCropStyle(crop) : undefined}>

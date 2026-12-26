@@ -44,6 +44,9 @@ export async function loadBones(look: BonesLook = lookFor(currentSize(), documen
   loaded.set(look, (await FILES[look]()).default as PageShapes);
 }
 
+/** From this many square pixels on, a picture waits as softly as a card on scenery: as strongly as a line of text it is a slab. */
+const BIG_PICTURE = 8000;
+
 const parsed = new Map<string, (string | number)[][]>();
 function shapes(raw: string) {
   let list = parsed.get(raw);
@@ -98,7 +101,7 @@ export function PageBones({ page, fallback: Fallback }: { page: string | null; f
     <Shapes page={page} height={height} maxWidth={maxWidth}>
       {pill ? <PhonePillSkeleton /> : null}
       {shapes(raw).map(([x, y, w, h, r, kind], i) => (
-        <i key={i} className={kind as string}
+        <i key={i} className={kind === 'b' && BIG_PICTURE < ((w as number) / 1000) * width * (h as number) ? 'b m' : (kind as string)}
           style={{ left: `${(x as number) / 10}%`, top: y as number, width: `${(w as number) / 10}%`, height: h as number, borderRadius: r as number }} />
       ))}
     </Shapes>

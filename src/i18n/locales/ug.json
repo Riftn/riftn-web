@@ -1470,7 +1470,6 @@
       "rotateConfirm": "يېڭى stream key چىقىرىلسۇن؟ كونا stream key نى ئىشلىتىۋاتقان ھەر بىر كودلاشتۇرغۇچ پروگرامما يېڭى stream key نى چاپلىمىغۇچە ئىشلىمەيدۇ.",
       "rotated": "يېڭى ئېقىم ئاچقۇچ تارقىتىلدى",
       "rotateFailed": "يېڭى stream key چىقىرىش مۇمكىن بولمىدى",
-      "unavailable": "ھېسابىڭىزدا ھازىر كودلاشتۇرغۇچتىن تارقىتىش ئىقتىدارى تەمىنلەنمىدى.",
       "serverCopied": "خوجايىن كۆچۈرگەن",
       "keyCopied": "ئېقىم ئاچقۇچنىڭ كۆچۈرۈلگەن نۇسخىسى"
     },
@@ -21231,7 +21230,6 @@
     "disconnected": "GitHub toqtalashdi.",
     "taken": "بۇ GitHub ھېساباتى ئاللىقاچان باشقا Riftn پروفېلىدە بار.",
     "failed": "GitHubنى باغلاپ بولمىدى. قايتا سىناپ بېقىڭ.",
-    "unavailable": "GitHub tasdiqlash kelish kelayaq.",
     "connect": "GitHub نى باغلا",
     "disconnect": "قۇرالۇش"
   },

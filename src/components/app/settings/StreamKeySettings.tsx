@@ -121,21 +121,11 @@ export function StreamKeySettings() {
 
   const heading = t('settings.streamKey.section', 'Stream key');
   if (credentials === null) {
-    return <SettingsRow icon={<Radio />} title={heading} description={t('common.loading', 'Loading…')} />;
+    return <SettingsRow icon={<Radio />} title={heading} />;
   }
 
-  if (!credentials.server || !credentials.streamKey) {
-    return (
-      <SettingsRow
-        icon={<Radio />}
-        title={heading}
-        description={t(
-          'settings.streamKey.unavailable',
-          'Streaming from an encoder is not available on your account right now.',
-        )}
-      />
-    );
-  }
+  // Nothing to set up on this account: a row that only says so is in the way.
+  if (!credentials.server || !credentials.streamKey) return null;
 
   return (
     <SettingsFold

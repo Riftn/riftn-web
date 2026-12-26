@@ -225,12 +225,15 @@ export default function ExplorePage() {
   const feedInterests = useFeedInterests();
   const putInterestsFirst = useCallback((list: DeHubCategory[]) => orderByInterests(list, feedInterests), [feedInterests]);
   // Fetch categories for the carousel
-  const { data: exploreCategories = [] } = useQuery({
+  const { data: exploreCategories = [], isPending: categoriesPending } = useQuery({
     queryKey: ['dehub-categories'],
     queryFn: getCategories,
     select: putInterestsFirst,
     staleTime: 5 * 60 * 1000,
   });
+  // "For You" stands there from the start and the topics join it, so the row
+  // never drops in late and pushes the page down.
+  const showCategories = categoriesPending || exploreCategories.length > 0;
 
   const mobileViewport = useIsMobile();
   // Scroller's Explore is one endless wall of posts. With no topic picked the
@@ -1137,7 +1140,7 @@ export default function ExplorePage() {
               className="space-y-2"
             >
               {/* Keep browse topics (For You) distinct from the search type tabs (All). */}
-              {(phonePill || immersive) && !scrollerWall && exploreCategories.length > 0 && (
+              {(phonePill || immersive) && !scrollerWall && showCategories && (
                 <ExploreCategoryWords
                   categories={exploreCategories}
                   value={exploreCategoryId}
@@ -1149,7 +1152,7 @@ export default function ExplorePage() {
               )}
 
               {/* Category Carousel */}
-              {(scrollerWall || (!phonePill && !immersive)) && exploreCategories.length > 0 && (
+              {(scrollerWall || (!phonePill && !immersive)) && showCategories && (
                 <div data-page-bento={scrollerWall ? undefined : true} data-scroller-topics={scrollerWall || undefined} className={scrollerWall ? undefined : "bg-zinc-900 rounded-2xl p-1"}>
                   <div data-fade-edges>
                   <SwipeableCarousel className="flex gap-2 overflow-x-auto scrollbar-hide">

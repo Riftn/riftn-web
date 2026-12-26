@@ -2469,7 +2469,6 @@
       "rotateConfirm": "Mifteyeke nû ya weşanê derxînî? Her kodkera ku ya kevn bikar tîne dê nexebite heta ku tu mifteya nû têxî.",
       "rotated": "Mifteyeke nû ya weşanê hat derxistin",
       "rotateFailed": "Mifteyeke nû nehat derxistin",
-      "unavailable": "Weşana ji kodkerê niha ji bo hesabê te ne berdest e.",
       "serverCopied": "Server hat kopîkirin",
       "keyCopied": "Mifteya weşanê hat kopîkirin"
     },
@@ -24143,7 +24142,6 @@
     "disconnected": "GitHub dereng bûye.",
     "taken": "Evîfa GitHubê li ser profilek din ê Riftnê ye.",
     "failed": "Nekare GitHubê ve. Lêgerîn bikin.",
-    "unavailable": "GitHubê diyarkirina bi ser dibe.",
     "connect": "GitHub girê bide",
     "disconnect": "Hevqetandin"
   },

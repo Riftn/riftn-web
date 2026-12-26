@@ -42,18 +42,21 @@ export function GettingStartedSetting() {
       icon={<Compass />}
       anchor="getting-started"
       title={t('onboarding.checklist.title')}
-      description={
-        onboarding.progress
-          ? t('onboarding.checklist.progress', {
-              done: onboarding.settled,
-              total: onboarding.total,
-            })
-          : undefined
-      }
       action={
-        <Button className={SETTINGS_CONTROL_CLASS} onClick={handle}>
-          {t('onboarding.checklist.reopen')}
-        </Button>
+        <span className="flex items-center gap-3">
+          {/* Known a moment after the page: beside the button it moves nothing. */}
+          {onboarding.progress ? (
+            <span
+              className="text-sm tabular-nums text-zinc-400"
+              aria-label={t('onboarding.checklist.progress', { done: onboarding.settled, total: onboarding.total })}
+            >
+              {onboarding.settled}/{onboarding.total}
+            </span>
+          ) : null}
+          <Button className={SETTINGS_CONTROL_CLASS} onClick={handle}>
+            {t('onboarding.checklist.reopen')}
+          </Button>
+        </span>
       }
     />
   );

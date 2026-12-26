@@ -236,7 +236,7 @@ function CollageView({ posts, onImageClick, loaderRef, isFetchingNextPage, hasNe
               {...postTileMenuProps(() => imagePostMenuTarget(post))}
               onClick={() => onImageClick(post.id)}
               className={cn(
-                'relative aspect-square bg-zinc-800 rounded-xl overflow-hidden group cursor-pointer [contain:layout_paint]',
+                'relative aspect-square bg-[var(--skeleton-fill)] rounded-xl overflow-hidden group cursor-pointer [contain:layout_paint]',
                 isLargeTile && 'col-span-2 row-span-2'
               )}
             >

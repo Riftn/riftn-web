@@ -1489,7 +1489,6 @@
       "rotateConfirm": "要發佈新直播金鑰嗎？所有使用舊金鑰的編碼器將停止運作，直到你貼上新金鑰為止。",
       "rotated": "已發佈新直播金鑰",
       "rotateFailed": "無法發佈新金鑰",
-      "unavailable": "你的帳戶目前無法從編碼器進行直播。",
       "serverCopied": "伺服器複製咗",
       "keyCopied": "串流密鑰複製咗"
     },
@@ -21249,7 +21248,6 @@
     "disconnected": "GitHub 已斷開連接",
     "taken": "該 GitHub 帳戶已在另一個 Riftn 個人資料上。",
     "failed": "無法連接 GitHub。請再試一次。",
-    "unavailable": "GitHub 驗證功能即將推出。",
     "connect": "連接 GitHub",
     "disconnect": "斷開 GitHub"
   },

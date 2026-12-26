@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next';
 import History from "@/components/ui/cut-icons/history";
 
 import { useBrowseJobs, useRecentCompletedJobs } from '@/features/work/hooks/use-work';
-import { JobCard, JobCardSkeleton } from '@/features/work/components/JobCard';
+import { JobCard, JobCardSkeleton, JobRows } from '@/features/work/components/JobCard';
 import type { WorkJobType, WorkCurrency } from '@/features/work/types';
 import { SEOHead } from '@/components/SEOHead';
-import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
 
 
@@ -109,11 +109,11 @@ export default function WorkPage() {
       {/* List */}
       <PageBody className="max-w-6xl mx-auto">
         {waiting ? (
-          <div className="grid sm:grid-cols-2 gap-3">
-            {Array.from({ length: 6 }, (_, i) => <JobCardSkeleton key={i} />)}
-          </div>
+          <PageSection flush>
+            <JobRows>{Array.from({ length: 6 }, (_, i) => <JobCardSkeleton key={i} />)}</JobRows>
+          </PageSection>
         ) : jobs.length === 0 ? (
-          <div>
+          <div className="space-y-3">
             <PageEmpty
               icon="bounties"
               title={hasFilters ? t('work.emptyFiltered') : t('work.emptyNone')}
@@ -133,18 +133,15 @@ export default function WorkPage() {
             />
 
             {showCompletedFallback && completedJobs.length > 0 && (
-              <div>
-                <h2 className="text-white font-semibold text-sm mb-3 px-1">{t('work.recentlyCompleted')}</h2>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {completedJobs.map((j) => <JobCard key={j.id} job={j} />)}
-                </div>
-              </div>
+              <PageSection flush title={t('work.recentlyCompleted')}>
+                <JobRows>{completedJobs.map((j) => <JobCard key={j.id} job={j} />)}</JobRows>
+              </PageSection>
             )}
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 gap-3">
-            {jobs.map((j) => <JobCard key={j.id} job={j} />)}
-          </div>
+          <PageSection flush>
+            <JobRows>{jobs.map((j) => <JobCard key={j.id} job={j} />)}</JobRows>
+          </PageSection>
         )}
       </PageBody>
     </div>

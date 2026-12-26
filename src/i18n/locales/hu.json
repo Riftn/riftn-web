@@ -1470,7 +1470,6 @@
       "rotateConfirm": "Új stream kulcsot szeretnél kiadni? Minden enkóder, amely a régit használja, leáll, amíg be nem illeszted az újat.",
       "rotated": "Új stream kulcs kiadva",
       "rotateFailed": "Nem sikerült új kulcsot kiadni",
-      "unavailable": "Az enkóderből történő streamelés jelenleg nem elérhető a fiókodban.",
       "serverCopied": "Szerver másolva",
       "keyCopied": "Adatfolyamkulcs másolva"
     },
@@ -21249,7 +21248,6 @@
     "disconnected": "GitHub leválasztva",
     "taken": "Ez a GitHub-fiók már egy másik Riftn-profilban van.",
     "failed": "Nem sikerült csatlakozni a GitHubhoz. Próbálkozz újra.",
-    "unavailable": "Hamarosan jön a GitHub-hitelesítés.",
     "connect": "GitHub csatlakoztatása",
     "disconnect": "Leválasztás"
   },

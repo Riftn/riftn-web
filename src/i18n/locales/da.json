@@ -1468,7 +1468,6 @@
       "rotateConfirm": "Udsted en ny stream nøgle? Enhver encoder, der bruger den gamle, vil stoppe med at virke, indtil du indsætter den nye nøgle.",
       "rotated": "Ny stream nøgle udstedt",
       "rotateFailed": "Kunne ikke udstede en ny nøgle",
-      "unavailable": "Streaming fra en encoder er ikke tilgængelig på din konto lige nu.",
       "serverCopied": "Server kopieret",
       "keyCopied": "Streamnøgle kopieret"
     },
@@ -21247,7 +21246,6 @@
     "disconnected": "GitHub blev afbrudt",
     "taken": "Denne GitHub-konto er allerede på en anden Riftn-profil.",
     "failed": "Kunne ikke forbinde GitHub. Prøv igen.",
-    "unavailable": "GitHub-bekræftelse kommer snart.",
     "connect": "Forbind GitHub",
     "disconnect": "Afbryd forbindelsen"
   },
