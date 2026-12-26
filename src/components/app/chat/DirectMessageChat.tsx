@@ -1419,7 +1419,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                   {seenOnceLabel(quotedKind, !!(message.replyTo.destruct?.marker || message.replyTo.destruct?.openedAt))}
                 </span>
               ) : (
-                <span className="min-w-0 truncate">{localizeDmCallPreview(message.replyTo, tr) || message.replyTo.content || (message.replyTo.encMedia ? encryptedMediaLabel(message.replyTo.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "📎 Media" }))}</span>
+                <span className="min-w-0 truncate">{localizeDmCallPreview(message.replyTo, tr) || message.replyTo.content || (message.replyTo.encMedia ? encryptedMediaLabel(message.replyTo.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "Media" }))}</span>
               )}
             </button>
           </div>
@@ -1897,7 +1897,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
 
         {/* Forwarded label */}
         {message.isForwarded && !message.publicQuote && (
-          <div className={`text-xs text-zinc-500 mb-0.5 ${isOwnMessage ? 'text-right' : ''}`}>{_copy("copy.2345d3702d65", { defaultValue: "↪ Forwarded" })}</div>
+          <div className={`text-xs text-zinc-500 mb-0.5 ${isOwnMessage ? 'text-right' : ''}`}>{_copy("copy.2345d3702d65", { defaultValue: "Forwarded" })}</div>
         )}
 
         {cozyShowMeta && (
@@ -3014,7 +3014,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       content: isSeenOnce(replyTarget.destruct)
         ? seenOnceLabel(seenOnceKind(replyTarget), true)
         : localizeDmCallPreview(replyTarget, tr) || replyTarget.content
-        || (replyTarget.encMedia ? encryptedMediaLabel(replyTarget.encMedia, _copy) : replyTarget.msgType === 'voice' ? _copy("copy.e7d42aa1a046", { defaultValue: "🎤 Voice" }) : ''),
+        || (replyTarget.encMedia ? encryptedMediaLabel(replyTarget.encMedia, _copy) : replyTarget.msgType === 'voice' ? _copy("copy.e7d42aa1a046", { defaultValue: "Voice" }) : ''),
       timestamp: new Date(replyTarget.createdAt),
       type: replyTarget.msgType === 'gif' ? 'gif' as const : replyTarget.msgType === 'msg' ? 'text' as const : 'image' as const,
     };
@@ -4152,7 +4152,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           <Pin className="w-3.5 h-3.5 text-white/80 flex-shrink-0 fill-current" />
           <div className="flex flex-col min-w-0 flex-1">
             <span className="text-zinc-300 text-xs font-semibold leading-none mb-0.5">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned message" })}</span>
-            <span className="text-zinc-400 text-xs truncate">{localizeDmCallPreview(pinnedMessage, tr) || pinnedMessage.content || (pinnedMessage.encMedia ? encryptedMediaLabel(pinnedMessage.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "📎 Media" }))}</span>
+            <span className="text-zinc-400 text-xs truncate">{localizeDmCallPreview(pinnedMessage, tr) || pinnedMessage.content || (pinnedMessage.encMedia ? encryptedMediaLabel(pinnedMessage.encMedia, _copy) : _copy("copy.2bc85f36b3e4", { defaultValue: "Media" }))}</span>
           </div>
           <X
             onClick={(e) => { e.stopPropagation(); handleUnpinMessage(); }}

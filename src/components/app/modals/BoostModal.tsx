@@ -298,10 +298,8 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                     onClick={() => power.enabled && setChosen(power.key)}
                     disabled={!power.enabled}
                     className={cn(
-                      'flex items-start gap-3 rounded-xl border p-3 text-left transition-colors',
-                      isChosen
-                        ? 'border-white/30 bg-white/10'
-                        : 'border-white/10 bg-white/[0.02] hover:bg-white/5',
+                      'flex items-start gap-3 rounded-lg p-3 text-left transition-colors',
+                      isChosen ? 'bg-white/10' : 'hover:bg-white/5',
                       !power.enabled && 'opacity-50 cursor-not-allowed',
                     )}
                   >

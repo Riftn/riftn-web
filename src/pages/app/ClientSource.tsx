@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BuildActivity } from './BuildActivity';
 import { clients, useClientTree } from './useClientTree';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 export function ClientSource({ close }: { close: () => void }) {
   const { t } = useTranslation();
@@ -54,7 +55,7 @@ export function ClientSource({ close }: { close: () => void }) {
               <span className="shrink-0 text-xs text-zinc-400">{row.type === 'dir' ? '›' : Math.ceil(row.size / 1024) + ' KB'}</span>
             </button>))
           : view.text !== undefined ? <pre dir="ltr" className="overflow-auto p-4 text-xs leading-5">{view.text}</pre>
-          : <p role="status" className="p-4">{t('buildActivity.loadingSource')}</p>}
+          : <PageRowsLoading rows={6} bare oneLine label={t('buildActivity.loadingSource')} className="p-4" />}
       </div>
       </>}
     </section>

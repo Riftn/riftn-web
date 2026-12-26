@@ -45,7 +45,7 @@ export function QrPanel() {
       <button type="button" disabled={!content.trim()} onClick={() => { void copyContent(); }} className="min-h-9 rounded-lg border border-white/20 px-3 text-xs text-white/75 disabled:opacity-35">{t("editor.qr.copyContent", { defaultValue: "Copy QR content" })}</button>
       <button type="button" onClick={reset} className="min-h-9 rounded-lg border border-white/20 px-3 text-xs text-white/75">{t("editor.qr.resetDraft", { defaultValue: "Reset QR draft" })}</button>
       <button type="button" disabled={!preview.value || !content.trim() || foreground === background || (!!qr && !!selected?.locked)} onClick={apply} className="min-h-9 rounded-lg bg-white px-3 font-medium text-black disabled:opacity-35">{t(qr ? "editor.qr.update" : "editor.qr.insert", { defaultValue: qr ? "Update QR code" : "Insert QR code" })}</button>
-      {copyMessage && <span role="status" className="text-xs text-cyan-200">{copyMessage}</span>}
+      {copyMessage && <span role="status" className="text-xs text-white/80">{copyMessage}</span>}
       {error && <span role="alert" className="text-red-300">{error}</span>}
     </div>
   </div>;

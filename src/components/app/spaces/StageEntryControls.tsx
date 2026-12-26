@@ -12,6 +12,7 @@ import { personName } from '@/lib/person-name';
 import { formatCount } from '@/lib/format-count';
 import { supabase } from '@/integrations/supabase/client';
 import { KitButton } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 import { STAGE_TOPICS, type StageTopic } from '@/lib/stage-topics';
 
@@ -108,9 +109,9 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
         )}
       </button>
       {expanded && (
-        <section className="mt-2 space-y-3 rounded-xl border border-white/15 p-3 text-sm text-white">
+        <section className="mt-3 space-y-3 text-sm text-white">
           {lock.isError && <p role="alert">{stageRoomLabel(t, 'entryUnavailable')}</p>}
-          {lock.isLoading && <p role="status">{t('common.loading')}</p>}
+          {lock.isLoading && <PageRowsLoading rows={2} bare label={t('common.loading')} />}
           {lock.data && (
             <>
               <form className="space-y-2" onSubmit={(event) => {

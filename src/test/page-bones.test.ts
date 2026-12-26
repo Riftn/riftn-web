@@ -26,7 +26,7 @@ describe('page placeholders', () => {
   it('draws the lists that belong to one member in every look, on phones and tablets', () => {
     for (const look of ['phone', 'scene-phone', 'immersive-phone', 'tablet', 'scene-tablet', 'immersive-tablet'] as const) {
       const shapes = listShapes(look);
-      expect(Object.keys(shapes)).toEqual(look.endsWith('phone') ? ['messages', 'notifications', 'bookmarks'] : ['messages', 'notifications']);
+      expect(Object.keys(shapes)).toEqual(['messages', 'notifications', 'stage', ...(look.endsWith('phone') ? ['bookmarks'] : [])]);
       for (const [page, [, height, , raw]] of Object.entries(shapes)) for (const bone of raw.split(';')) {
         expect(bone, `${look} ${page}`).toMatch(/^(?:\d+(?:\.\d+)?,){5}[tbisp]$/);
         const [x, y, w, h] = bone.split(',').map(Number);

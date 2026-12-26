@@ -266,10 +266,10 @@ function ChainTopUpPanel({
         />
 
         {/* Quote */}
-        <div className="bg-gradient-to-r from-emerald-900/30 to-blue-900/30 rounded-xl p-4 border border-emerald-500/20">
+        <div className="border-t border-white/10 pt-4">
           {loadingPrice ? (
             <div className="flex items-center justify-center py-1.5">
-              <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
+              <Loader2 className="w-5 h-5 animate-spin text-zinc-400" />
               <span className="ml-2 text-zinc-400 text-sm">{t('ads.fetchingPrice')}</span>
             </div>
           ) : priceError || !dhbPrice ? (

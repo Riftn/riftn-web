@@ -1453,7 +1453,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
           <span className="block min-w-0 flex-1">
             <span className="mb-0.5 block text-[11px] font-medium leading-none text-zinc-300">{_copy("copy.2aa60e3c77ee", { defaultValue: "Pinned message" })}</span>
             <span className="block truncate text-xs text-white">
-              {pinnedMessage.content || (pinnedMessage.message_type === 'voice' ? _copy("copy.68981d194d79", { defaultValue: "🎤 Voice message" }) : _copy("copy.2bc85f36b3e4", { defaultValue: "📎 Media" }))}
+              {pinnedMessage.content || (pinnedMessage.message_type === 'voice' ? _copy("copy.68981d194d79", { defaultValue: "Voice message" }) : _copy("copy.2bc85f36b3e4", { defaultValue: "Media" }))}
             </span>
           </span>
           </button>

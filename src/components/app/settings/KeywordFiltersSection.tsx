@@ -179,11 +179,11 @@ export function KeywordFiltersSection() {
       {filters.length === 0 ? (
         <p className="py-3 text-sm text-zinc-500">{t('keywordFilters.empty')}</p>
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-1 divide-y divide-white/10">
           {filters.map((filter) => (
             <li
               key={filter.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
+              className="flex items-center justify-between gap-3 py-3"
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-white">{filter.phrase}</p>

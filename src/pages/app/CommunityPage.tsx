@@ -400,7 +400,7 @@ export default function CommunityPage() {
                   {!wide && <div className="-mx-3 -mt-4 mb-2">{infoCard}</div>}
                   <CommunityAbout community={community} canManageSettings={abilities.canManageSettings} />
                   {kind === 'group' && walletAddress && (isMember || abilities.isOwner) && !isPublicChatCommunity(community.id) && (
-                    <label className="mt-5 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5">
+                    <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between gap-3">
                       <span className="text-sm font-medium text-white">
                         {t('communities.muteChat')}
                       </span>

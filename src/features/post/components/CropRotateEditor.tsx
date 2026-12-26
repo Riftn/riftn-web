@@ -429,7 +429,7 @@ export function CropRotateEditor({
           <span className="text-white font-semibold">{_copy("copy.a252253dd718", { defaultValue: "Crop & rotate" })}</span>
           <button
             onClick={handleApply}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-all duration-300 hover:scale-105
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-colors duration-150
               bg-white/10 backdrop-blur-xl border border-white/20
               hover:bg-white/20 hover:border-white/40"
           >

@@ -217,8 +217,8 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
                         data-gift-pick
                         onClick={() => setPlanId(id)}
                         className={cn(
-                          'flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm',
-                          selected ? 'border-white bg-white text-zinc-900' : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10',
+                          'flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-left text-sm',
+                          selected ? 'bg-white text-zinc-900' : 'text-zinc-300 hover:bg-white/10',
                         )}
                       >
                         <span className="truncate font-medium">{p.name}</span>

@@ -2459,11 +2459,11 @@ function BlockedUsersSection() {
       ) : items.length === 0 ? (
         <p className="text-zinc-500 text-sm py-2">{_copy("copy.3aac05abe9c2", { defaultValue: "You haven't blocked anyone." })}</p>
       ) : (
-        <div className="space-y-2">
+        <div className="divide-y divide-white/10">
           {items.map((user) => (
             <div
               key={user.blockId || user.address}
-              className="flex items-center justify-between gap-3 rounded-xl border border-zinc-700/50 bg-zinc-800/50 p-3"
+              className="flex items-center justify-between gap-3 py-3"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <ProfileFaceLink person={user} name={personName(user)}>
@@ -3962,7 +3962,7 @@ function OwnershipList({ query, rows, empty, unavailable = false }: {
       <button type="button" className="underline" onClick={() => query.refetch()}>{t('common.retry')}</button>
     </p>
   );
-  if (!rows) return <p role="status">{t('common.loading')}</p>;
+  if (!rows) return <PageRowsLoading rows={2} bare oneLine label={t('common.loading')} className="mt-2 gap-3 py-1" />;
   if (!rows.length) return <>{empty}</>;
   return (
     <div className="mt-2 text-sm">

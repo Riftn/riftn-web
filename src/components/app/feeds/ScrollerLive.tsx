@@ -144,7 +144,7 @@ export function ScrollerLive({ onClose }: { onClose: () => void }) {
           </section>
         ))}
       </div>
-      {composer && <Suspense fallback={<span role="status">{t('common.loading')}</span>}>
+      {composer && <Suspense fallback={null}>
         <GoLiveModal isOpen onClose={() => setComposer(false)} />
       </Suspense>}
     </div>, document.body,

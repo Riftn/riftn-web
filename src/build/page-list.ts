@@ -6,8 +6,9 @@
  * and showed nothing until then. These are asked for together with the app.
  *
  * Keyed by the first part of the address, with or without `/app` in front
- * (`/explore`, `/app/explore`, `/app/settings/privacy`). A page that is missing
- * here still works, it only loads in turn as before.
+ * (`/explore`, `/app/explore`, `/app/settings/privacy`). One Stage or one
+ * community (`/stages/60`) is `<part>-one`. A page that is missing here still
+ * works, it only loads in turn as before.
  */
 /** One line of text. */
 export interface PageWords {
@@ -36,6 +37,8 @@ interface Page {
    * `{week}` is a week ago, as src/lib/topic-period.ts has it.
    */
   data?: string[];
+  /** The one row of the database it is about: `{id}` is the last part of the address. Handed over by src/lib/page-posts.ts. */
+  row?: string;
   /** Its first answer is a list of posts: their first pictures are asked for the moment it is there. */
   posts?: 'cards' | 'wall';
   /**
@@ -100,6 +103,7 @@ export const PAGE_CODE: Record<string, Page> = {
   },
   cinema: { code: 'pages/CinemaPage.tsx' },
   communities: { code: 'pages/app/CommunitiesPage.tsx', data: ['rest/v1/communities?select=*&order=member_count.desc&limit=100'] },
+  'communities-one': { code: 'pages/app/CommunityPage.tsx', bones: 'community', row: 'communities?select=*&slug=eq.{id}' },
   compare: { code: 'pages/app/ComparePage.tsx' },
   connect: { code: 'pages/ConnectPage.tsx' },
   converter: { code: 'pages/YoutubeImportPage.tsx' },
@@ -183,6 +187,7 @@ export const PAGE_CODE: Record<string, Page> = {
     ],
   },
   stages: { code: 'pages/app/StagesPage.tsx', data: ['square'] },
+  'stages-one': { code: 'pages/app/StageDeepLinkPage.tsx', bones: 'stage', row: 'audio_spaces?select=*&short_id=eq.{id}' },
   stake: { code: 'pages/app/StakingPage.tsx', data: ['app-tokens/config', 'app-tokens/staking/stats'] },
   stats: { code: 'pages/app/StatsPage.tsx', data: ['stats/users'] },
   stores: { code: 'pages/app/StoresPage.tsx' },

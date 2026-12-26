@@ -63,7 +63,7 @@ export function CoStreamBattleBar({ state, streamId, className }: { state: CoStr
       </div>
       {phase === 'result' && (
         <div className="mt-2 flex animate-in fade-in zoom-in-50 items-center justify-center gap-2 rounded-2xl border border-white/20 bg-black/60 px-4 py-2.5 text-sm font-semibold backdrop-blur-xl duration-500">
-          <Trophy className="h-5 w-5 animate-bounce text-amber-300" />
+          <Trophy className="h-5 w-5 text-amber-300" />
           {winner
             ? t('costream.battleWinner', { defaultValue: '{{name}} wins!', name: participantLabel(winner.username, winner.wallet) })
             : t('costream.battleDraw', { defaultValue: "It's a draw" })}

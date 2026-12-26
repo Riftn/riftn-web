@@ -21,7 +21,6 @@ import X from '@/components/ui/cut-icons/close';
 import Users from '@/components/ui/cut-icons/communities';
 import Megaphone from '@/components/ui/cut-icons/advertising';
 import Quote from '@/components/ui/cut-icons/quote';
-import Search from '@/components/ui/cut-icons/search';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { NameBadge } from '@/components/app/NameBadge';
@@ -31,6 +30,7 @@ import { rankNewMessageSuggestions } from '@/lib/new-message-suggestions';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { personName, initialOf } from '@/lib/person-name';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 export interface NewMessageDrawerHandle {
   /** Call inside the tap that opens the drawer: raises the keyboard right away (iOS only allows that during a tap). */
@@ -322,7 +322,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2 py-10 text-center">
-                  <Search className="w-8 h-8 text-zinc-600" />
+                  <ThemedIcon icon="accounts" alt="" className="h-14 w-14 object-contain" />
                   <p className="text-sm text-zinc-300">{t('messages.newDrawer.noOne', { defaultValue: 'No one found' })}</p>
                   <p className="text-xs text-zinc-500">{t('messages.newDrawer.tryUsername', { defaultValue: 'Try their exact @username' })}</p>
                 </div>

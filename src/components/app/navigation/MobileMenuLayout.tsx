@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeftRight, ChevronLeft, ChevronRight, Coins, Compass, House, Pencil, Plus, RotateCcw, Star } from 'lucide-react';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, Coins, Compass, House, Pencil, Plus, RotateCcw, Star, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
@@ -339,7 +339,7 @@ function FavoritesPage({ group, groups, columns, gridProps }: {
                           on ? 'bg-primary text-primary-foreground' : 'border border-white/20 text-zinc-100',
                         )}
                       >
-                        {on ? '✓' : '+'}
+                        {on ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                       </span>
                     </button>
                   );

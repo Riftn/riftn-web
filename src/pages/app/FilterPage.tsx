@@ -19,6 +19,7 @@ import { copyFilterLink } from '@/components/app/stories/MomentFilters';
 import { useAuth } from '@/contexts/AuthContext';
 import { CALL_FACE_FILTERS } from '@/lib/calls/call-background';
 import { formatCount } from '@/lib/format-count';
+import { askConfirm } from '@/lib/ask';
 import { deleteFilter, filterLink, getFilter, isFilterId, reportFilter, setPendingFilter } from '@/lib/made-filters';
 import { useStoriesStore } from '@/store/storiesStore';
 
@@ -79,6 +80,7 @@ export default function FilterPage() {
   };
 
   const remove = async () => {
+    if (!await askConfirm(t('madeFilters.deleteAsk', { defaultValue: 'Delete this filter?' }), { action: t('common.delete'), danger: true })) return;
     setBusy(true);
     try {
       await deleteFilter(filter.id);

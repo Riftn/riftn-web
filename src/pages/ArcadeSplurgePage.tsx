@@ -11,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SPLURGE_ITEM_LIMIT, useSplurge, type SplurgeMode } from '@/hooks/use-splurge';
 import { formatSplurgeAmount, splurgeCurrency } from '@/lib/splurge-currency';
 import { cn } from '@/lib/utils';
+import { PageRowsLoading, PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import './arcade-splurge.css';
 
 const PAGE_URL = 'https://riftn.com/arcade/splurge';
@@ -81,7 +82,7 @@ function Splurge({ address, signIn }: { address: string | null; signIn: () => vo
 
         <section className="splurge-history" aria-labelledby="splurge-log">
           <h2 id="splurge-log" className="text-sm font-semibold">{t('games.splurge.history')}</h2>
-          {historyLoading && <p role="status" className="splurge-caption mt-3">{t('games.splurge.loading')}</p>}
+          {historyLoading && <PageRowsLoading rows={3} bare label={t('games.splurge.loading')} className="mt-3" />}
           {historyError && (
             <div className="mt-3 space-y-3">
               <p role="alert" className="splurge-caption">{t('games.splurge.historyError')}</p>
@@ -138,7 +139,7 @@ export default function ArcadeSplurgePage() {
         <h1 data-on-scene="" className="mt-3 text-3xl font-semibold tracking-tight">{title}</h1>
         <p data-on-scene="" className="mb-5 mt-1 text-sm text-foreground">{t('games.splurge.intro')}</p>
         {isLoading ? (
-          <p role="status" className="text-sm text-muted-foreground">{t('games.splurge.loading')}</p>
+          <PageTilesLoading tiles={2} tile="h-56 rounded-2xl" onPage label={t('games.splurge.loading')} className="grid gap-3 sm:grid-cols-2" />
         ) : <Splurge key={address ?? 'guest'} address={address} signIn={() => void connect()} />}
       </div>
     </main>

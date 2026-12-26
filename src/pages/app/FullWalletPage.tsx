@@ -672,7 +672,7 @@ function GroupedTokenRow({ grouped, onClick, price }: { grouped: GroupedToken; o
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="text-sm font-medium text-white">{tokenLabel(grouped.symbol)}</span>
-            {grouped.isCustom && <span className="text-[10px] bg-violet-500/20 text-violet-400 px-1.5 py-0.5 rounded">{t('wallet.custom')}</span>}
+            {grouped.isCustom && <span className="text-[10px] bg-white/10 text-zinc-300 px-1.5 py-0.5 rounded">{t('wallet.custom')}</span>}
           </div>
           <span className="text-xs text-zinc-500 truncate block">{fmtPrice(price) || grouped.name}</span>
         </div>

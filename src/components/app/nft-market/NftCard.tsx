@@ -14,6 +14,7 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { fractionImageFor } from '@/lib/fraction-thumb';
 import { cdnImageSource } from '@/lib/media-url';
+import { Check } from 'lucide-react';
 
 export function formatPrice(amount: string, decimals: number): string {
   const n = Number(formatUnits(BigInt(amount), decimals));
@@ -130,10 +131,10 @@ export function NftCard({
         {selected !== undefined ? (
           <span
             aria-hidden="true"
-            className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold"
-            style={selected ? { background: '#fff', color: '#000' } : { background: 'rgba(0,0,0,0.55)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.85)', color: 'transparent' }}
+            className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full"
+            style={selected ? { background: '#fff', color: '#000' } : { background: 'rgba(0,0,0,0.55)', boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.85)' }}
           >
-            ✓
+            {selected && <Check className="h-3 w-3" strokeWidth={3.5} />}
           </span>
         ) : badge ? (
           <span className="absolute right-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold" style={BADGE}>{badge}</span>

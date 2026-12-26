@@ -3658,7 +3658,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                                 : "bg-white/10 text-white hover:bg-white/20"
                             )}
                           >
-                            {isUserFollowed ? `${t('follow.following')} ✓` : t('follow.follow')}
+                            {isUserFollowed ? t('follow.following') : t('follow.follow')}
                           </button>
                         );
                       })()}

@@ -229,7 +229,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-glass-menu data-profile-arrange className="flex max-h-[80vh] max-w-lg flex-col rounded-3xl p-4 text-white">
+      <DialogContent data-glass-menu data-profile-arrange className="flex max-h-[80vh] max-w-lg flex-col p-4 text-white">
         <DialogHeader className="text-left">
           <DialogTitle className="text-white">{title}</DialogTitle>
           <DialogDescription className="pa-hint">{hint}</DialogDescription>

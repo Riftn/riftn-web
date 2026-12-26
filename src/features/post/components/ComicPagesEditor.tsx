@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import type { MediaFile } from '../types';
 import { ALT_TEXT_MAX } from './AltTextEditor';
+import { ChevronUp, ChevronDown, X } from 'lucide-react';
 
 const CAPTION_MAX = 500;
 
@@ -79,9 +80,9 @@ export function ComicPagesEditor({ media, limit, onAddPages, onRemove, onMove, o
               />
             </div>
             <div className="flex shrink-0 flex-col items-center justify-between gap-1 text-white/60">
-              <button type="button" className="rounded-md px-1.5 text-sm hover:text-white disabled:opacity-30" disabled={i === 0} onClick={() => onMove(i, i - 1)} aria-label={t('comic.editor.up', { defaultValue: 'Move page up' })}>↑</button>
-              <button type="button" className="rounded-md px-1.5 text-sm hover:text-white" onClick={() => onRemove(i)} aria-label={t('comic.editor.remove', { defaultValue: 'Remove page' })}>✕</button>
-              <button type="button" className="rounded-md px-1.5 text-sm hover:text-white disabled:opacity-30" disabled={i === media.length - 1} onClick={() => onMove(i, i + 1)} aria-label={t('comic.editor.down', { defaultValue: 'Move page down' })}>↓</button>
+              <button type="button" className="rounded-md px-1.5 text-sm hover:text-white disabled:opacity-30" disabled={i === 0} onClick={() => onMove(i, i - 1)} aria-label={t('comic.editor.up', { defaultValue: 'Move page up' })}><ChevronUp className="h-4 w-4" /></button>
+              <button type="button" className="rounded-md px-1.5 text-sm hover:text-white" onClick={() => onRemove(i)} aria-label={t('comic.editor.remove', { defaultValue: 'Remove page' })}><X className="h-4 w-4" /></button>
+              <button type="button" className="rounded-md px-1.5 text-sm hover:text-white disabled:opacity-30" disabled={i === media.length - 1} onClick={() => onMove(i, i + 1)} aria-label={t('comic.editor.down', { defaultValue: 'Move page down' })}><ChevronDown className="h-4 w-4" /></button>
             </div>
           </li>
         ))}

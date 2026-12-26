@@ -244,7 +244,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
           </div>
         </>
       ) : shown.length === 0 ? (
-        <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-10 text-center" data-owned-empty={filter}>
+        <div className="px-4 py-10 text-center" data-owned-empty={filter}>
           <p className="text-sm text-zinc-300">
             {inHidden ? t('fractions.ownNoneHidden', { defaultValue: 'Nothing hidden' }) : t('fractions.ownNoneMatch', { defaultValue: 'None of your fractions here' })}
           </p>

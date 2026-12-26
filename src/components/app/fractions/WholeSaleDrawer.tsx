@@ -15,7 +15,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Gavel, Loader2, ShoppingCart, Timer, Send } from 'lucide-react';
-import Info from '@/components/ui/cut-icons/information';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -305,8 +304,7 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
             </p>
           )}
 
-          <div className="flex items-start gap-2 bg-white/5 border border-white/10 rounded-xl p-3">
-            <Info className="w-4 h-4 text-white/60 shrink-0 mt-0.5" />
+          <div>
             <p className="text-xs text-white/60">
               {t('wholeSale.howItWorks', 'Bids are held from your token balance. If someone outbids you, your tokens come back at once. The seller is paid only when you hold all 1,000 fractions.')}
             </p>

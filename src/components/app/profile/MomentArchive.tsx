@@ -10,6 +10,7 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useMatureContent } from '@/hooks/use-mature-content';
 import { getStoryArchive, momentStill, setArchiveCover, type StoryItem } from '@/lib/api/dehub/stories';
 import { KitButton } from '@/components/app/page-kit/PageKit';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /**
  * Moment archive on your own profile: a round bubble like a Moment ring with a
@@ -169,7 +170,7 @@ function ArchiveItems({ address, canSeeMature, picking, coverId, saving, onPick 
           </Link>
         );
       })}
-      {archive.isLoading && <span role="status" className="self-center">{t('common.loading')}</span>}
+      {archive.isLoading && <PageTilesLoading tiles={4} tile="h-[170px] w-24 shrink-0 rounded-xl" label={t('common.loading')} className="flex gap-2" />}
       {!items.length && archive.isSuccess && <span className="self-center">{t('nftMarket.noActivity')}</span>}
       {archive.isError || archive.hasNextPage ? (
         <button type="button" disabled={archive.isFetching} className="shrink-0 self-center rounded-lg px-3 py-2"

@@ -1,3 +1,4 @@
+import { PersonName } from '@/components/app/person/PersonName';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { tokenLabel } from '@/lib/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -780,24 +781,24 @@ function BuyCoinsCheckout() {
               >
                 {filtered.map((tx) => {
                   const dateStr = tx.createdAt ? format(new Date(tx.createdAt), 'dd MMM yyyy') : '';
-                  const shortAddr = tx.receiverAddress
-                    ? `${tx.receiverAddress.slice(0, 6)}...${tx.receiverAddress.slice(-4)}`
-                    : null;
                   const isClickable = tx.status === 'completed' && tx.txHash;
                   const explorerUrl = tx.txHash ? `https://basescan.org/tx/${tx.txHash}` : null;
                   const rowClass = `flex items-center py-2.5 first:pt-0 last:pb-0 ${isClickable ? "hover:bg-white/5 px-4 -mx-4 cursor-pointer transition-colors" : ''}`;
                   const content = (
                     <div className="min-w-0 flex-1">
                       <div className="text-sm text-zinc-300">
-                        {tx.status === 'completed' ? '✅' : tx.status === 'failed' ? '❌' : tx.status === 'expired' ? '⌛' : '⏳'}{' '}
                         ${tx.amount} · {tx.approxTokensToReceive ? <>~{Number(tx.approxTokensToReceive).toLocaleString()} <DhbCoin label={t('buyCoins.tokensUnit')} /></> : tokenLabel(tx.tokenSymbol)}
                         {tx.status === 'failed' && (tx as any).failureReason && (
                           <span className="text-xs text-red-400/70 ml-1 capitalize whitespace-nowrap">({(tx as any).failureReason})</span>
                         )}
+                        {/* A finished purchase says nothing; only one that isn't does. */}
+                        {tx.status !== 'completed' && !(tx.status === 'failed' && (tx as any).failureReason) && (
+                          <span className="ml-1 text-xs text-zinc-400">{t(tx.status === 'failed' ? 'creator.failed' : tx.status === 'expired' ? 'commandCentre.expired' : 'earnings.pending')}</span>
+                        )}
                       </div>
                       <div className="flex items-center justify-between">
-                        {shortAddr && (
-                          <span className="text-xs text-zinc-500 font-mono">{shortAddr}</span>
+                        {tx.receiverAddress && (
+                          <span className="min-w-0 truncate text-xs text-zinc-500"><PersonName address={tx.receiverAddress} /></span>
                         )}
                         <span className="text-zinc-500 text-xs whitespace-nowrap ml-auto">{dateStr}</span>
                       </div>

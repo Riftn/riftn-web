@@ -18,7 +18,7 @@ export default function ProfileChat({ ask, close }: { ask: ProfileAsk; close: ()
     <Dialog.Root open modal={false} onOpenChange={open => { if (!open) close(); }}>
       <Dialog.Portal>
         <Dialog.Content aria-describedby={undefined} onInteractOutside={event => event.preventDefault()}
-          className="fixed z-[10000] right-3 bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6 sm:right-6 w-[min(25rem,calc(100vw-1.5rem))] h-[min(34rem,75dvh)] flex flex-col rounded-3xl border border-white/15 bg-zinc-950 text-white shadow-2xl outline-none">
+          className="fixed z-[10000] right-3 bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6 sm:right-6 w-[min(25rem,calc(100vw-1.5rem))] h-[min(34rem,75dvh)] flex flex-col rounded-2xl border border-white/15 bg-zinc-950 text-white shadow-2xl outline-none">
           <header className="flex items-center justify-between px-4 py-3 border-b border-white/10">
             <Dialog.Title className="truncate text-sm font-semibold">{t('profileAskAi.row')} · {ask.handle}</Dialog.Title>
             <Dialog.Close className="p-2 rounded-full hover:bg-white/10" aria-label={t('common.close')}><X size={18} /></Dialog.Close>

@@ -16,7 +16,7 @@ import Repeat2 from "@/components/ui/cut-icons/repost";
 import { ProposalLinkEmbed } from '@/components/app/governance/ProposalLinkEmbed';
 import type { ProfileContentItem } from '@/hooks/use-profile-page';
 
-import { Loader2, Heart, ArrowUpRight, Pin, ListVideo, ChevronLeft, X } from "lucide-react";
+import { Loader2, Heart, ArrowUpRight, Pin, ListVideo, ChevronLeft, X, Check } from "lucide-react";
 import Info from "@/components/ui/cut-icons/information";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -1744,8 +1744,8 @@ const CommentCard = React.memo(walledRow(function CommentCard({ comment, parentP
                   else if (e.key === 'Escape') { setEditText(comment.content); setIsEditing(false); }
                 }}
               />
-              <button onClick={(e) => { e.stopPropagation(); handleEdit(); }} className="text-green-400 hover:text-green-300">✓</button>
-              <button onClick={(e) => { e.stopPropagation(); setEditText(comment.content); setIsEditing(false); }} className="text-zinc-400 hover:text-white">✕</button>
+              <button onClick={(e) => { e.stopPropagation(); handleEdit(); }} aria-label={t('common.save')} className="p-2 text-white"><Check className="h-4 w-4" /></button>
+              <button onClick={(e) => { e.stopPropagation(); setEditText(comment.content); setIsEditing(false); }} aria-label={t('common.cancel')} className="p-2 text-zinc-400 hover:text-white"><X className="h-4 w-4" /></button>
             </div>
           ) : (
             <p className="text-white/90 text-sm sm:text-base whitespace-pre-wrap break-words line-clamp-4">

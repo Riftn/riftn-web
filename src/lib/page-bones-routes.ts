@@ -21,6 +21,7 @@ const PATTERNS: [RegExp, string][] = [
   [/^\/creator\/gallery\/[^/]+$/, 'creator-gallery-item'],
   [/^\/arcade\/playcoins\/[^/]+$/, 'playcoin'],
   [/^\/communities\/[^/]+$/, 'community'],
+  [/^\/stages?\/[^/]+$/, 'stage'],
   [/^\/book\/[^/]+$/, 'book'],
   [/^\/packs\/[^/]+$/, 'pack'],
   [/^\/events\/[^/]+$/, 'events'],

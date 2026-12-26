@@ -11,6 +11,7 @@ import { addStoryComment, deleteStoryComment, getStoryComments, type StoryCommen
 import { localAge } from './story-utils';
 import { MomentComment } from './moment-icons';
 import { BoldText } from '@/lib/bold-markup';
+import { askConfirm } from '@/lib/ask';
 import { personName, initialOf } from '@/lib/person-name';
 
 /** Public comments under a moment: everyone who can see it can read them. */
@@ -75,6 +76,11 @@ export function StoryComments({ item, signedIn, onOpen, onClose, onSignIn, onCou
   };
 
   const remove = async (c: StoryComment) => {
+    if (!(await askConfirm(t('governance.discussion.deleteTitle', { defaultValue: 'Delete this comment?' }), {
+      action: t('common.delete'),
+      danger: true,
+      body: c.replies?.length ? t('governance.discussion.deleteDescription', { defaultValue: 'This removes the comment and its replies for everyone.' }) : undefined,
+    }))) return;
     // A top comment takes its replies with it.
     const gone = 1 + (c.parentId ? 0 : c.replies?.length ?? 0);
     setRows(list => (list ?? [])

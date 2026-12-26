@@ -13,6 +13,7 @@ import { useAdminDisputes, useAdminResolveDispute } from '@/features/work/hooks/
 import type { WorkCurrency, WorkJob } from '@/features/work/types';
 import { bountyPath } from '@/features/work/seo';
 import { WorkUser } from '@/features/work/components/WorkUser';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 type DisputeRow = {
   id: string;
@@ -63,7 +64,7 @@ export default function WorkDisputesPage() {
       </p>
 
       {isLoading ? (
-        <div className="text-white/60 text-sm">{t('work.loading')}</div>
+        <PageRowsLoading rows={4} bare label={t('work.loading')} />
       ) : disputes.length === 0 ? (
         <div className="text-white/60 text-sm">{t('work.noDisputes')}</div>
       ) : (disputes as DisputeRow[]).map(d => {

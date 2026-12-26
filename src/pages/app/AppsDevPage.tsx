@@ -793,7 +793,7 @@ export default function AppsDevPage() {
                   {result.ok ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
                   {result.ok ? t('miniApps.dev.passed') : t('miniApps.dev.failed', { count: result.errors.length })}
                   {result.source === 'farcaster' ? (
-                    <span className="ml-1 rounded-lg bg-violet-500/15 px-2 py-0.5 text-[11px] text-violet-300">
+                    <span className="ml-1 rounded-lg bg-white/10 px-2 py-0.5 text-[11px] text-zinc-300">
                       {t('miniApps.dev.farcasterImport')}
                     </span>
                   ) : null}

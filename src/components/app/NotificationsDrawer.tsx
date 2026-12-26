@@ -14,6 +14,7 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { prefetchNotificationsList } from '@/hooks/use-notifications';
 import { useDrawerPullClose } from '@/hooks/use-drawer-pull-close';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 // Same loader as the /app/notifications route. A plain lazy() remembers a
 // failed chunk, and with no boundary of its own the throw replaced the whole
@@ -91,7 +92,7 @@ export function NotificationsDrawer() {
   const beside = useImmersiveShellDesktop(useAppTheme().theme === 'scroller');
   const list = (
     <ErrorBoundary compact resetKey={String(open)} label={_copy("copy.788011833a5a", { defaultValue: "Notifications" })}>
-      <Suspense fallback={<div role="status" className="p-4">{_copy("copy.eae12e0d3bab", { defaultValue: "Loading notifications…" })}</div>}>
+      <Suspense fallback={<PageRowsLoading rows={8} round noTail className="p-4" />}>
         {/* The content keeps the list mounted through its exit. */}
         <NotificationsPage drawerOpen={open} />
       </Suspense>

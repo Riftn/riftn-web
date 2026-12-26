@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { getAgentWelcomeLog, getAgentWelcomes, setAgentWelcome, type AgentWelcome, type AgentWelcomeList } from '@/lib/api/dehub/agent-welcome';
 import { profilePath } from '@/lib/profile-path';
 import { someone } from '@/lib/person-name';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 const AGENT_WELCOMES_KEY = ['agent-welcomes'] as const;
 
@@ -74,7 +75,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
     <button type="button" className="text-sm underline" aria-expanded={showLog} onClick={() => setShowLog(!showLog)}>
       {t(showLog ? 'agents.welcome.hideLog' : 'agents.welcome.showLog')}</button>
     {showLog && <div className="space-y-1">
-      {log.isLoading && <p className="text-sm text-white/60">{t('common.loading', { defaultValue: 'Loading…' })}</p>}
+      {log.isLoading && <PageRowsLoading rows={3} bare noTail oneLine className="gap-3 py-1" />}
       {log.data?.length === 0 && <p className="text-sm text-white/60">{t('agents.welcome.empty')}</p>}
       <ul className="space-y-1">
         {log.data?.map(entry => <li key={`${entry.kind}-${entry.target.address}`} className="text-sm break-words">

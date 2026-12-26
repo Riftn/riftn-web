@@ -9,14 +9,10 @@ import type { Community } from '@/hooks/use-communities';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { formatHolderAmount, holderGateOf, isDehubToken, useCommunityHolders } from '@/hooks/use-holder-gate';
-import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
+import { PersonName } from '@/components/app/person/PersonName';
 import { cn } from '@/lib/utils';
 
 const PODIUM = ['text-amber-300', 'text-zinc-200', 'text-orange-300'];
-
-function shortWallet(w: string) {
-  return `${w.slice(0, 6)}…${w.slice(-4)}`;
-}
 
 export function TopHolders({ community, limit = 10 }: { community: Community; limit?: number }) {
   const { t } = useTranslation();
@@ -24,7 +20,6 @@ export function TopHolders({ community, limit = 10 }: { community: Community; li
   const gate = holderGateOf(community);
   const { data: holders, isLoading } = useCommunityHolders(community.id, !!gate);
   const eligible = (holders ?? []).filter(h => !gate || h.balance >= gate.min).slice(0, limit);
-  const profiles = useWalletProfiles(eligible.map(h => h.wallet_address));
 
   if (!gate) return null;
 
@@ -49,7 +44,7 @@ export function TopHolders({ community, limit = 10 }: { community: Community; li
                 className={cn('flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm', mine && 'bg-white/[0.06]')}
               >
                 <span className={cn('w-6 shrink-0 text-center text-xs font-semibold tabular-nums', PODIUM[i] ?? 'text-zinc-500')}>{i + 1}</span>
-                <span className="min-w-0 flex-1 truncate text-white">{profiles[h.wallet_address]?.displayName || profiles[h.wallet_address]?.username || shortWallet(h.wallet_address)}</span>
+                <span className="min-w-0 flex-1 truncate text-white"><PersonName address={h.wallet_address} /></span>
                 <span className="shrink-0 inline-flex items-center gap-1 tabular-nums text-xs text-zinc-400">
                   {isDehubToken(gate) && <img src={dehubCoin} alt="" className="w-3.5 h-3.5" />}
                   {formatHolderAmount(h.balance, gate.symbol)}

@@ -8,7 +8,7 @@ import phone from '@/data/page-bones/phone.json';
 import scene from '@/data/page-bones/scene-phone.json';
 import { PAGES_ALONE, opensWithoutHome, standsAlone } from '@/lib/home-code-route';
 import type { PageShapes } from '@/lib/page-bones-look';
-import { ownAnswer, takePagePosts } from '@/lib/page-posts';
+import { ownAnswer, takePagePosts, takePageRow } from '@/lib/page-posts';
 import { getPeriodCutoff } from '@/lib/topic-period';
 
 const page = (over: Partial<PageStart> = {}): PageStart => ({
@@ -207,14 +207,35 @@ describe('the list of pages', () => {
   });
 
   it('knows the shape of the pages it names one for', () => {
+    const known = [...Object.keys(phone), ...Object.keys(listShapes('phone'))];
     for (const [name, { bones }] of Object.entries(PAGE_CODE)) {
-      if (bones) expect(Object.keys(phone).some((key) => key.replace('@in', '') === bones), name).toBe(true);
+      if (bones) expect(known.some((key) => key.replace('@in', '') === bones), name).toBe(true);
     }
   });
 });
 
 it('starts a period of the trending topics on the hour', () => {
   expect(getPeriodCutoff('1w')).toBe('2026-12-18T23:00:00.000Z');
+});
+
+describe('the one row a page is about', () => {
+  const row = 'https://db.example/rest/v1/audio_spaces?select=*&short_id=eq.{id}&apikey=k';
+  beforeEach(() => vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [{ short_id: 60 }] }))));
+  afterEach(() => { vi.unstubAllGlobals(); window.history.replaceState(null, '', '/'); });
+
+  it('is asked for by the last part of the address', async () => {
+    window.history.replaceState(null, '', '/stages/60/');
+    startPage(page({ row }));
+    expect(vi.mocked(fetch).mock.calls[0][0]).toBe(row.replace('{id}', '60'));
+    await expect(takePageRow()).resolves.toEqual({ short_id: 60 });
+  });
+
+  it('is left to the app for a member, whose own sign-in may show more', () => {
+    window.history.replaceState(null, '', '/stages/60');
+    localStorage.setItem('sb-abc-auth-token', '{}');
+    startPage(page({ row }));
+    expect(fetch).not.toHaveBeenCalled();
+  });
 });
 
 describe('headings that are words from the start', () => {

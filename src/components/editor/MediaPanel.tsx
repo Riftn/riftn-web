@@ -26,6 +26,7 @@ import { AppState } from "@/components/app/AppState";
 import { RecordingPanel } from "@/components/editor/RecordingPanel";
 import { LinkImport } from "@/components/editor/LinkImport";
 import { replaceDesignMedia } from "@/lib/editor/replaceMedia";
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 function formatDuration(s?: number | null) {
   if (!s || !Number.isFinite(s)) return "—";
@@ -195,7 +196,7 @@ export function MediaPanel() {
           hydrated ? (
             <AppState icon="images" title={_copy("copy.7053c98887b7", { defaultValue: "No media yet" })} size="compact" />
           ) : (
-            <p className="px-2 py-6 text-center text-xs text-white/50">{_copy("copy.570eae1ae098", { defaultValue: "Loading your media…" })}</p>
+            <PageRowsLoading rows={4} noTail className="px-2 py-3" />
           )
         ) : (
           <ul className="space-y-1.5">

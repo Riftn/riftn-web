@@ -23,7 +23,6 @@ import { Label } from '@/components/ui/label';
 import { ShoppingBag, ImageIcon, PackageOpen } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Radio from "@/components/ui/cut-icons/live";
-import Store from "@/components/ui/cut-icons/store";
 
 import Plus from "@/components/ui/cut-icons/add";
 
@@ -36,6 +35,7 @@ import { formatDistanceToNow } from 'date-fns';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { cn } from '@/lib/utils';
 import { PersonName } from '@/components/app/person/PersonName';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 
 interface Props {
   tokenId: string | null;
@@ -83,7 +83,7 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
             <PageRowsLoading rows={3} className="py-3" />
           ) : !listings.length ? (
             <div className="text-center py-8 space-y-3">
-              <Store className="w-8 h-8 mx-auto text-zinc-600" />
+              <ThemedIcon icon="stores" alt="" className="h-14 w-14 object-contain mx-auto" />
               <p className="text-sm text-zinc-400">{t('live.noListingsYet')}</p>
             </div>
           ) : !available.length ? (
@@ -227,8 +227,8 @@ export function StreamShopManager({ tokenId }: Props) {
               <div
                 key={product.id}
                 className={cn(
-                  'flex items-center gap-2.5 p-2 rounded-lg border transition-colors',
-                  product.is_pinned ? 'border-white/30 bg-white/10' : 'border-white/10 bg-white/5',
+                  'flex items-center gap-2.5 rounded-lg p-2 transition-colors',
+                  product.is_pinned && 'bg-white/10',
                 )}
               >
                 <Thumb src={product.store_listings?.images?.[0]} className="w-10 h-10 rounded-lg" />

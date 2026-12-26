@@ -1175,7 +1175,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
       {audioPreview && (
         <div className="mb-2 relative inline-flex items-center gap-2 px-3 py-2 bg-zinc-800 rounded-lg">
           <div className="w-2 h-2 rounded-full bg-white" />
-          <span className="text-sm text-white">{_copy("copy.f5763184d69c", { defaultValue: "🎤 Voice message ({{value1}})", value1: formatDuration(audioPreview.duration) })}
+          <span className="text-sm text-white">{_copy("copy.f5763184d69c", { defaultValue: "Voice message ({{value1}})", value1: formatDuration(audioPreview.duration) })}
           </span>
           <button
             onClick={removeAudioPreview}

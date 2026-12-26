@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { getBountyEligibility, submitBountyClaim } from '@/lib/bounty-claim';
 import { formatCount } from '@/lib/format-count';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 export default function BountyClaimActions({ tokenId, open }: { tokenId: string; open: boolean }) {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ export default function BountyClaimActions({ tokenId, open }: { tokenId: string;
     retry: false,
   });
   if (!open) return null;
-  if (eligibility.isFetching) return <p role="status">{t('common.loading')}</p>;
+  if (eligibility.isFetching) return <PageRowsLoading rows={2} bare oneLine noTail label={t('common.loading')} className="gap-3 py-1" />;
   const auto = eligibility.data?.auto;
   if (auto) {
     return <div className="space-y-1 text-sm" role="status" onClick={e => e.stopPropagation()}>

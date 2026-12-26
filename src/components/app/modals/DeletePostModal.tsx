@@ -136,7 +136,7 @@ function DeletePostModalBody({
         <div className="px-4 pb-6 space-y-4">
           {whole ? (
             <div className="animate-in fade-in duration-200">
-              <label data-delete-fractions-too className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+              <label data-delete-fractions-too className="flex cursor-pointer items-start gap-3 py-1">
                 <DeleteTick className="mt-0.5" checked={alsoFractions} disabled={isDeleting} onCheckedChange={(v) => { setAlsoFractions(v === true); setSure(false); }} />
                 <span className="min-w-0">
                   <span className="block text-[14px] font-medium text-white">{_copy('fractions.delAlso', { defaultValue: 'Delete its 1,000 fractions too' })}</span>
@@ -144,7 +144,7 @@ function DeletePostModalBody({
                 </span>
               </label>
               {both ? (
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 px-[13px] pt-1 text-[14px] text-white animate-in fade-in slide-in-from-top-1 duration-200">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 pt-1 text-[14px] text-white animate-in fade-in slide-in-from-top-1 duration-200">
                   <DeleteTick checked={sure} disabled={isDeleting} onCheckedChange={(v) => setSure(v === true)} />
                   <span>{_copy('fractions.delSure', { defaultValue: 'I understand this can’t be undone' })}</span>
                 </label>

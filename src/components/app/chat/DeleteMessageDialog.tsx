@@ -122,7 +122,7 @@ export function DeleteMessageDialog({
         data-msg-delete-dialog={wholeChat ? 'chat' : 'message'}
         data-msg-menu
         data-msg-menu-surface
-        className="max-w-[340px] gap-0 rounded-[20px] p-1.5 shadow-none"
+        className="max-w-[340px] gap-0 rounded-2xl p-1.5 shadow-none"
       >
         <AlertDialogHeader className="space-y-1 px-3 pb-3 pt-3 text-left">
           <AlertDialogTitle className="text-[16px] font-semibold leading-snug" style={{ color: 'var(--stage-ink, #f4f4f5)' }}>{title}</AlertDialogTitle>

@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { GLASS_STYLES } from '@/constants/app.constants';
 import { apiCall } from '@/lib/api/dehub/core';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /** What the server says about the team in HQ. Only the owner gets an answer, and its wording comes along. Amounts are in cents. */
 interface TeamBrain {
@@ -53,7 +54,7 @@ export default function TeamBrainDrawer({ close }: { close: () => void }) {
         <div className="px-4 pb-6 space-y-6 max-h-[75vh] overflow-y-auto">
           {!data && (error
             ? <AppState kind="error" size="section" title={error.message} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
-            : <p className="text-sm text-zinc-300">{t('common.loading')}</p>)}
+            : <PageRowsLoading rows={4} bare label={t('common.loading')} />)}
           {data && (
             <>
               <div className="flex min-h-11 items-center justify-between gap-4">

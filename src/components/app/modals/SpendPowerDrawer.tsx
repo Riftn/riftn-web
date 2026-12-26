@@ -399,7 +399,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                       aria-pressed={picked}
                       className={cn(
                         'flex items-center gap-3 rounded-xl border p-2 text-left transition-colors',
-                        picked ? 'border-white/40 bg-white/10' : 'border-white/10 hover:bg-white/5',
+                        picked ? 'bg-white/10' : 'hover:bg-white/5',
                       )}
                     >
                       {thumb ? (
@@ -462,13 +462,13 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                     onClick={() => setPickedComment(picked ? null : comment.id)}
                     aria-pressed={picked}
                     className={cn(
-                      'flex items-start gap-3 rounded-xl border p-3 text-left transition-colors',
-                      picked ? 'border-white/40 bg-white/10' : 'border-white/10 hover:bg-white/5',
+                      'flex items-start gap-3 rounded-lg p-3 text-left transition-colors',
+                      picked ? 'bg-white/10' : 'hover:bg-white/5',
                     )}
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-white line-clamp-2">{comment.content}</p>
-                      <p className="text-[11px] text-zinc-500">
+                      <p className="text-xs text-zinc-500">
                         #{comment.tokenId} · {new Date(comment.createdAt).toLocaleDateString()}
                       </p>
                     </div>
@@ -500,8 +500,8 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                     onClick={() => setPickedStage(picked ? null : stage.id)}
                     aria-pressed={picked}
                     className={cn(
-                      'flex items-center gap-3 rounded-xl border p-3 text-left transition-colors',
-                      picked ? 'border-white/40 bg-white/10' : 'border-white/10 hover:bg-white/5',
+                      'flex items-center gap-3 rounded-lg p-3 text-left transition-colors',
+                      picked ? 'bg-white/10' : 'hover:bg-white/5',
                     )}
                   >
                     <div className="min-w-0 flex-1">

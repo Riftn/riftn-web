@@ -175,10 +175,8 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
                     disabled={full}
                     onClick={() => toggleListing(listing.id)}
                     className={cn(
-                      'w-full flex items-center gap-3 p-2.5 rounded-xl border transition-colors text-left',
-                      picked
-                        ? 'bg-white/15 border-white/25'
-                        : 'bg-white/[0.02] border-white/10 hover:bg-white/5',
+                      'w-full flex items-center gap-3 rounded-lg p-2.5 text-left transition-colors',
+                      picked ? 'bg-white/[0.12]' : 'hover:bg-white/5',
                       full && 'opacity-40 cursor-not-allowed',
                     )}
                   >
@@ -213,7 +211,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
               return (
                 <div
                   key={index}
-                  className="space-y-2 p-3 rounded-xl border border-white/10 bg-white/[0.02]"
+                  className="space-y-2 py-1"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-white/40">{_copy("copy.bdc42286f86c", { defaultValue: "Link " })}{index + 1}</span>

@@ -7,6 +7,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { KitButton } from '@/components/app/page-kit/PageKit';
+import { askConfirm } from '@/lib/ask';
 import { getStoryArchive, momentStill, type StoryItem } from '@/lib/api/dehub/stories';
 import { deleteHighlight, HIGHLIGHT_NAME_MAX, HIGHLIGHT_STORIES_MAX, saveHighlight, type StoryHighlight } from '@/lib/api/dehub/story-highlights';
 import { cn } from '@/lib/utils';
@@ -46,6 +47,9 @@ export default function HighlightEditor({ address, highlight, canSeeMature, onCl
     onSuccess: done,
     onError: () => toast.error(t('stories.highlightSaveFailed', { defaultValue: "Couldn't save it. Try again." })),
   });
+  const askRemove = async () => {
+    if (await askConfirm(t('stories.highlightDeleteAsk', { defaultValue: 'Delete this highlight?' }), { action: t('common.delete'), danger: true })) remove.mutate();
+  };
   const busy = save.isPending || remove.isPending;
   const toggle = (id: string) => setPicked(all => all.includes(id) ? all.filter(one => one !== id) : all.length < HIGHLIGHT_STORIES_MAX ? [...all, id] : all);
 
@@ -79,7 +83,7 @@ export default function HighlightEditor({ address, highlight, canSeeMature, onCl
         </div>
         <div className="flex gap-2 border-t border-white/10 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
           {highlight && (
-            <KitButton variant="quiet" className="text-red-400" disabled={busy} onClick={() => remove.mutate()}>
+            <KitButton variant="quiet" className="text-red-400" disabled={busy} onClick={() => void askRemove()}>
               {t('common.delete', { defaultValue: 'Delete' })}
             </KitButton>
           )}

@@ -1,7 +1,7 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useMemo } from 'react';
-import { Loader2 } from "lucide-react";
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import {
@@ -88,8 +88,7 @@ export function OfferPanel({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 rounded-xl border border-white/10 p-10 text-sm text-zinc-500">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{_copy("copy.483a5cce9324", { defaultValue: "Checking where you can watch it…" })}</div>
+      <PageRowsLoading rows={2} bare />
     );
   }
 

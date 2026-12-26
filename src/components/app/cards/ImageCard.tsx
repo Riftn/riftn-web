@@ -201,6 +201,7 @@ import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { AltTextBadge } from './AltTextBadge';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { noteProfileFeedOpen, useProfileFeedContext } from '@/lib/profile-feed-origin';
+import { GateSheetLoading } from './GateSheetLoading';
 const measuredAspectCache = createMediaAspectCache(
   () => localStorage.getItem('media-aspects-v1'), value => localStorage.setItem('media-aspects-v1', value),
 );
@@ -2147,7 +2148,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       {isSubGated && (
         <Drawer open={showSubDrawer} onOpenChange={setShowSubDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
-            <Suspense fallback={<div className="py-10 text-center text-white/60 text-sm">{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</div>}>
+            <Suspense fallback={<GateSheetLoading />}>
               <SubscriberGateDrawer
                 creatorAddress={post.creatorId || ""}
                 creatorName={post.username}

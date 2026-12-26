@@ -263,6 +263,7 @@ import { tabletPortraitTitleSize } from '@/lib/tablet-portrait-feed';
 import { noteProfileFeedOpen, useProfileFeedContext } from '@/lib/profile-feed-origin';
 import { useInMasonryColumn } from '@/components/app/feeds/masonry-context';
 import { profilePath } from '@/lib/profile-path';
+import { GateSheetLoading } from './GateSheetLoading';
 
 /**
  * How far a touch may travel and still count as a tap on the player. Matches the
@@ -4484,7 +4485,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       {isSubGated && (
         <Drawer open={showSubDrawer} onOpenChange={setShowSubDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
-            <Suspense fallback={<div className="py-10 text-center text-white/60 text-sm">{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</div>}>
+            <Suspense fallback={<GateSheetLoading />}>
               <SubscriberGateDrawer
                 creatorAddress={video.creatorId || ""}
                 creatorName={video.channel}

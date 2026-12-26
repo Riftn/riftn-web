@@ -3,7 +3,8 @@
  * tablet: the page's own top, then rows without anybody's faces or words.
  * What stands on them belongs to one member, so there is no page to measure
  * (src/data/page-bones/): each row here stands where the page puts its first
- * ones. All in pixels, `width` is the screen's.
+ * ones. A Stage is written here too: it looks the same in every theme. All in
+ * pixels, `width` is the screen's.
  */
 import type { BonesLook, BonesSize, PageShapes } from './page-bones-types';
 
@@ -78,6 +79,23 @@ function bookmarks(look: Look, width: number, bottom: number): Box[] {
   ];
 }
 
+/** The card of a Stage that is over, or still to come: its art, then who, when and what (StageDeepLinkPage). */
+function stage(width: number): Box[] {
+  const art = Math.round(((width - 34) * 9) / 16);
+  const top = 17 + art;
+  const wide = width - 82;
+  return [
+    [16, 16, width - 32, art + 467, 16, 's'], [17, 17, width - 34, art, 15, 'b'],
+    [41, top + 24, 67, 25, 8, 's'], [width - 133, top + 24, 92, 25, 8, 's'],
+    bar(41, top + 68, 110, 14), bar(41, top + 101, 236, 10),
+    bar(41, top + 133, wide * 0.97, 10), bar(41, top + 153, wide * 0.9, 10), bar(41, top + 173, wide * 0.42, 10),
+    ...[41, 164, 284].flatMap((x) => [icon(x, top + 206, 16), bar(x + 22, top + 209, 60, 10)]),
+    [41, top + 240, 28, 28, 7, 'b'], bar(77, top + 249, 120, 10),
+    [41, top + 288, 44, 44, 12, 'b'], bar(97, top + 306, wide - 152, 8), [width - 77, top + 292, 36, 36, 12, 's'],
+    [41, top + 348, wide, 44, 10, 's'], [41, top + 400, wide - 48, 40, 12, 's'], [width - 81, top + 400, 40, 40, 12, 's'],
+  ];
+}
+
 /** "x,y,w,h,radius,kind;…" with x and w in tenths of a percent, as the measured shapes are written. */
 function written(boxes: Box[], width: number, bottom: number): string {
   const share = (px: number) => Math.round((px / width) * 1000);
@@ -96,6 +114,7 @@ export function listShapes(look: BonesLook): PageShapes {
   return {
     messages: shape(messages(kind, width, bottom)),
     notifications: shape(notifications(kind, width, bottom)),
+    stage: [width, bottom, 0, written(stage(width), width, bottom)],
     // A tablet's bookmarks stand in columns, as many as the member chose.
     ...(size === 'phone' && { bookmarks: shape(bookmarks(kind, width, bottom)) }),
   };

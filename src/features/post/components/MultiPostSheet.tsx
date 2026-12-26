@@ -137,7 +137,7 @@ export function MultiPostSheetView({
                   type="button"
                   onClick={() => onConnect(platform)}
                   disabled={connecting !== null}
-                  className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 text-left text-sm transition-colors hover:bg-white/15 disabled:opacity-50"
+                  className="flex items-center gap-2 rounded-lg px-1 py-2.5 text-left text-sm transition-colors hover:bg-white/10 disabled:opacity-50"
                 >
                   <PlatformIcon platform={platform} />
                   <span className="min-w-0 flex-1 truncate">{PLATFORM_NAMES[platform]}</span>

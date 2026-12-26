@@ -62,7 +62,7 @@ export function PointsGivingSection() {
     <div className="mt-5" data-points-giving>
       <h4 className="mb-1 text-sm font-semibold text-white">{t('livePoints.give.studio.title')}</h4>
       <p className="mb-3 text-xs text-zinc-500">{t('livePoints.give.studio.intro')}</p>
-      <div className="space-y-3 rounded-xl border border-zinc-800 p-3">
+      <div className="space-y-3">
         <label className="flex items-center justify-between gap-3 text-sm text-white">
           <span>{t('livePoints.give.studio.switch')}</span>
           <Switch
@@ -101,9 +101,9 @@ export function PointsGivingSection() {
           ) : !gifts.data?.length ? (
             <p className="text-sm text-zinc-500">{t('livePoints.give.studio.logEmpty')}</p>
           ) : (
-            <ul className="space-y-2" data-points-gift-log>
+            <ul className="divide-y divide-white/10" data-points-gift-log>
               {gifts.data.slice(0, 20).map((g) => (
-                <li key={g.id} className="flex items-center gap-3 rounded-xl border border-zinc-800 p-2.5 text-sm">
+                <li key={g.id} className="flex items-center gap-3 py-2.5 text-sm">
                   <img
                     src={buildAvatarUrl(g.from.address, g.from.avatarImageUrl)}
                     alt=""

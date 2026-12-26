@@ -8,7 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Loader2, AlertCircle } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import Languages from "@/components/ui/cut-icons/language";
 
 import X from "@/components/ui/cut-icons/close";
@@ -119,9 +119,6 @@ export function ImageTranslationSheet({
           {/* Error State */}
           {error && !isLoading && (
             <div className="flex flex-col items-center justify-center py-8 gap-3">
-              <div className="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center">
-                <AlertCircle className="w-6 h-6 text-red-400" />
-              </div>
               <p className="text-red-400 text-sm text-center">{error}</p>
             </div>
           )}
@@ -134,20 +131,10 @@ export function ImageTranslationSheet({
           {/* Translation Result */}
           {result && result.hasText && !isLoading && !error && (
             <>
-              {/* Source Language Badge */}
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-1 rounded-lg bg-zinc-800 text-white text-xs">{_copy("copy.6991865c05c9", { defaultValue: "Translated from {{value1}}", value1: sourceLangName })}
-                </span>
-              </div>
+              <p className="text-xs text-zinc-400">{_copy("copy.6991865c05c9", { defaultValue: "Translated from {{value1}}", value1: sourceLangName })}</p>
 
               {/* Translated Text */}
-              <div className="space-y-2">
-                <div className="bg-zinc-800/50 rounded-xl p-4 border border-white/5">
-                  <p className="text-white text-sm leading-relaxed whitespace-pre-wrap">
-                    {result.translatedText}
-                  </p>
-                </div>
-              </div>
+              <p className="text-white text-[15px] leading-relaxed whitespace-pre-wrap">{result.translatedText}</p>
 
               {/* Original Text (Collapsible) */}
               <div className="space-y-2">
@@ -175,11 +162,7 @@ export function ImageTranslationSheet({
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden"
                     >
-                      <div className="bg-zinc-900 rounded-xl p-4 border border-white/5">
-                        <p className="text-zinc-400 text-sm leading-relaxed whitespace-pre-wrap">
-                          {result.extractedText}
-                        </p>
-                      </div>
+                      <p className="text-zinc-400 text-sm leading-relaxed whitespace-pre-wrap">{result.extractedText}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>

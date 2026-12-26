@@ -11,10 +11,10 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { PULL_REFRESH_THRESHOLD } from '@/lib/pill-pull-motion';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { lazy, Suspense, useContext, useState, useEffect, useRef, useCallback, useMemo, type CSSProperties, type MouseEvent as ReactMouseEvent } from 'react';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import CloseIcon from '@/components/ui/cut-icons/close';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Loader2 } from "lucide-react";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Ban from "@/components/ui/cut-icons/blocked";
@@ -175,7 +175,7 @@ export function ConversationItem({
     'User';
   const lastMessage = conversation.lastMessage;
   const lastMessagePreview = lastMessage?.undecryptable
-    ? `🔒 ${t('messages.encryptedPreview')}`
+    ? t('messages.encryptedPreview')
     : localizeDmCallPreview(lastMessage, t)
       || (lastMessage?.content && stripBold(previewLinks(lastMessage.content)))
       || _copy("copy.f42e0f66017d", { defaultValue: "No messages yet" });
@@ -296,8 +296,8 @@ export function ConversationItem({
             
             {conversation.lastMessage?.encMedia
               ? encryptedMediaLabel(conversation.lastMessage.encMedia, _copy) :
-             conversation.lastMessage?.type === 'image' ? _copy("copy.1b13ff986443", { defaultValue: "📷 Photo" }) :
-             conversation.lastMessage?.type === 'gif' ? _copy("copy.fd0ce9669a4e", { defaultValue: "🎞️ GIF" }) :
+             conversation.lastMessage?.type === 'image' ? _copy("copy.1b13ff986443", { defaultValue: "Photo" }) :
+             conversation.lastMessage?.type === 'gif' ? _copy("copy.fd0ce9669a4e", { defaultValue: "GIF" }) :
              lastMessagePreview}
           </p>
         )}
@@ -2074,8 +2074,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
             {/* Searching indicator */}
             {!searchDiscover && searchQuery.trim().length >= 2 && isSearchingUsers && (
-              <div className="flex items-center justify-center gap-2 py-4 text-zinc-500 text-sm">
-                <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.3084651a3386", { defaultValue: "Searching users..." })}</div>
+              <PageRowsLoading rows={3} round bare />
             )}
             </div>
           </div>

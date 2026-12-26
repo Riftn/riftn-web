@@ -249,7 +249,7 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
               <ShieldAlert className="h-3 w-3" /> {t('miniApps.badge.unreviewed')}
             </span>
           ) : app.badge === 'dev' ? (
-            <span className="flex items-center gap-1 rounded-lg bg-violet-500/15 px-2 py-0.5 text-[11px] font-medium text-violet-300">
+            <span className="flex items-center gap-1 rounded-lg bg-white/10 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
               <Wrench className="h-3 w-3" /> {t('miniApps.badge.dev')}
             </span>
           ) : null}

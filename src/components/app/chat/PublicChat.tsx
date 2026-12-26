@@ -1216,7 +1216,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
               <span data-chat-pinned-label className="block text-[11px] font-semibold leading-tight">{_copy('copy.2aa60e3c77ee', { defaultValue: 'Pinned message' })}</span>
               <span className="block truncate text-[13px] leading-snug opacity-80">
                 {pinnedMessage.userName ? <span className="font-semibold">{pinnedMessage.userName}: </span> : null}
-                {linkWords(pinnedMessage.content || '') || _copy('copy.2bc85f36b3e4', { defaultValue: '📎 Media' })}
+                {linkWords(pinnedMessage.content || '') || _copy('copy.2bc85f36b3e4', { defaultValue: 'Media' })}
               </span>
             </span>
           </button>
@@ -1379,7 +1379,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       {/* Input Area */}
       <div className={isSearchOpen ? 'hidden' : 'relative'}>
         {pendingShareId && (!sharedLiveUrl || !selectedRoomId) && (
-          <p role="status" className="px-4 py-2 text-sm text-zinc-400">{t('common.loading')}</p>
+          <p role="status" className="sr-only">{t('common.loading')}</p>
         )}
         {selectedRoomId === 'global' && isCommunityMuted(communityMute) ? (
           <CommunityMuteNotice mute={communityMute} className="m-3" />

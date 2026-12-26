@@ -70,7 +70,7 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
   return (
     <div className={`relative ${className}`}>
       {!isLoaded && !hasError && (
-        <div className="absolute inset-0 bg-sky-blue/10 animate-pulse rounded"></div>
+        <div className="absolute inset-0 theme-skeleton rounded"></div>
       )}
       {hasError ? (
         <div className="flex items-center justify-center bg-sky-blue/5 text-royal-blue/60 text-sm p-4 rounded">{_copy("copy.d4719771b47b", { defaultValue: "Image failed to load" })}</div>

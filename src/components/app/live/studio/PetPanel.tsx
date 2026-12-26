@@ -118,7 +118,7 @@ function PetChange({ pet, eggs, saving, onChange }: { pet: StreamPet; eggs: PetL
   const [look, setLook] = useState(eggs[0]);
   const title = t('streamPet.change.title', { defaultValue: 'Turn it into something new' });
   return (
-    <div data-stream-pet-change className="space-y-3 rounded-xl border border-zinc-800 p-3">
+    <div data-stream-pet-change className="space-y-3 border-t border-white/10 pt-4">
       <div>
         <h4 className="text-sm font-semibold text-white">{title}</h4>
         <p className="mt-0.5 text-xs text-zinc-500">{t('streamPet.change.hint', { defaultValue: 'You can do this once. It keeps its name, its food and its stage.' })}</p>
@@ -170,7 +170,7 @@ export function PetPanel() {
           <PetCard pet={pet} own />
           {pet.look === 'halo' && eggs.length > 0 && <PetChange pet={pet} eggs={eggs} saving={save.isPending} onChange={(look) => save.mutate({ look })} />}
 
-          <div className="space-y-3 rounded-xl border border-zinc-800 p-3">
+          <div className="space-y-3 border-t border-white/10 pt-4">
             <div className="flex flex-wrap items-end gap-2">
               <div className="min-w-0 flex-1">
                 <label htmlFor={nameId} className={SETTINGS_LABEL_CLASS}>

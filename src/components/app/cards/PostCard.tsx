@@ -115,6 +115,7 @@ import { StageCreatorRow } from '@/components/app/post-stage/StageCreatorRow';
 import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { noteProfileFeedOpen, useProfileFeedContext } from '@/lib/profile-feed-origin';
+import { GateSheetLoading } from './GateSheetLoading';
 
 /**
  * Lazy, and only mounted while open.
@@ -1087,7 +1088,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
       {isSubGated && (
         <Drawer open={showSubDrawer} onOpenChange={setShowSubDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6" data-no-navigate onClick={(e: React.MouseEvent) => e.stopPropagation()}>
-            <Suspense fallback={<div className="py-10 text-center text-white/60 text-sm">{_copy("copy.ba3bbbe10d8b", { defaultValue: "Loading…" })}</div>}>
+            <Suspense fallback={<GateSheetLoading />}>
               <SubscriberGateDrawer
                 creatorAddress={post.author.id}
                 creatorName={post.author.name || post.author.handle}

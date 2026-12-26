@@ -60,6 +60,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { VoiceKeyForm } from '@/components/app/assistant/VoiceKeyForm';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
@@ -243,142 +244,15 @@ const DEFAULT_TOOL_FOR_CATEGORY: Record<AiToolCategory, string> = {
   'speech-to-text': 'whisper',
 };
 
-function ImageGenerationLoader({ startTime }: { startTime: number }) {
+/** Holds the picture's place while it is made. No made-up progress: the makers report none. */
+function ImageGenerationLoader() {
   const { t: _copy } = _useCopy();
-  const [phase, setPhase] = useState<'spinner' | 'skeleton'>('spinner');
-  const [progress, setProgress] = useState(0);
-  
-  useEffect(() => {
-    // Switch to skeleton phase after 2 seconds
-    const phaseTimer = setTimeout(() => {
-      setPhase('skeleton');
-    }, 2000);
-    
-    return () => clearTimeout(phaseTimer);
-  }, []);
-  
-  // This page never unmounts (PersistentPageCache) — a generation stuck in
-  // skeleton phase would otherwise animate at 10Hz forever, even hidden.
-  const { pathname: skeletonPathname } = useLocation();
-  const isAssistantVisible = skeletonPathname === '/app/assistant';
-
-  useEffect(() => {
-    if (phase === 'skeleton' && isAssistantVisible) {
-      // Continuously animate - never stops until component unmounts
-      const interval = setInterval(() => {
-        setProgress(prev => {
-          // Keep cycling - when it reaches 100, slow down dramatically but never fully stop
-          // This creates an infinite growing effect
-          if (prev >= 95) {
-            // Very slow increment after 95% - gives illusion of "almost there"
-            return Math.min(99.5, prev + 0.05);
-          }
-          // Normal pace growth
-          const increment = Math.max(0.5, (100 - prev) / 30);
-          return prev + increment;
-        });
-      }, 100);
-      
-      return () => clearInterval(interval);
-    }
-  }, [phase, isAssistantVisible]);
-  
-  if (phase === 'spinner') {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="flex justify-start"
-      >
-        <div className="bg-white/10 rounded-2xl px-4 py-3 flex items-center gap-2">
-          <Loader2 className="w-4 h-4 animate-spin text-white/60" />
-          <span className="text-sm text-white/60">{_copy("copy.ed9620daafe8", { defaultValue: "Generating image..." })}</span>
-        </div>
-      </motion.div>
-    );
-  }
-  
-  // Calculate skeleton size - starts small, grows toward full available width
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
-  const isTablet = typeof window !== 'undefined' && window.innerWidth < 1024;
-  const maxSize = isMobile ? 320 : isTablet ? 650 : 800;
-  const minSize = 60;
-  const currentScale = progress / 100;
-  // Use easeOutQuint (power of 5) for very slow deceleration - keeps growing much longer
-  const easedScale = 1 - Math.pow(1 - currentScale, 5);
-  const size = Math.round(minSize + (maxSize - minSize) * easedScale);
-  
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex justify-start"
-    >
-      {/* Growing skeleton — metallic silver on matte black liquid glass */}
-      <motion.div
-        animate={{ width: size, height: size }}
-        transition={{ type: 'spring', stiffness: 100, damping: 20 }}
-        className="relative overflow-hidden rounded-2xl border border-white/10 backdrop-blur-[24px]"
-        style={{
-          background: 'linear-gradient(135deg, rgba(20,20,22,0.85) 0%, rgba(0,0,0,0.75) 100%)',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.4)',
-        }}
-      >
-        {/* Base matte black wash */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: 'radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.05) 0%, transparent 60%), radial-gradient(ellipse at 70% 70%, rgba(255,255,255,0.03) 0%, transparent 55%)',
-          }}
-        />
-
-        {/* Brushed metal sheen — slow drift */}
-        <motion.div
-          className="absolute inset-0"
-          animate={{ opacity: [0.15, 0.28, 0.15], scale: [1, 1.05, 1] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            background: 'linear-gradient(120deg, rgba(255,255,255,0.12) 0%, rgba(180,180,190,0.06) 30%, transparent 55%, rgba(220,220,230,0.08) 80%, rgba(255,255,255,0.04) 100%)',
-            filter: 'blur(14px)',
-          }}
-        />
-
-        {/* Secondary silver highlight — counter drift */}
-        <motion.div
-          className="absolute inset-0"
-          animate={{ opacity: [0.08, 0.2, 0.08], x: [0, 8, -4, 0], y: [0, -6, 4, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-          style={{
-            background: 'radial-gradient(ellipse at 65% 40%, rgba(255,255,255,0.18) 0%, transparent 55%)',
-            filter: 'blur(22px)',
-          }}
-        />
-
-        {/* Traveling chrome shimmer */}
-        <motion.div
-          className="absolute inset-0"
-          animate={{ x: ['-100%', '200%'] }}
-          transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-          style={{
-            background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 40%, rgba(255,255,255,0.22) 50%, rgba(255,255,255,0.06) 60%, transparent 100%)',
-            width: '60%',
-          }}
-        />
-
-        {/* Subtle progress indicator at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/5">
-          <motion.div
-            className="h-full"
-            style={{
-              background: 'linear-gradient(90deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.7) 50%, rgba(180,180,190,0.3) 100%)',
-            }}
-            animate={{ width: `${progress}%` }}
-            transition={{ ease: 'linear' }}
-          />
-        </div>
-      </motion.div>
-
-    </motion.div>
+    <div className="flex justify-start">
+      <div role="status" className="theme-skeleton shimmer-skeleton flex aspect-square w-[85%] max-w-[320px] items-end rounded-lg p-3">
+        <span className="text-sm text-white/70">{_copy("copy.ed9620daafe8", { defaultValue: "Generating image..." })}</span>
+      </div>
+    </div>
   );
 }
 
@@ -481,7 +355,6 @@ function AssistantPageForAccount() {
   }, []);
   const [isImageLoading, setIsImageLoading] = useState(false);
   const [isVideoLoading, setIsVideoLoading] = useState(false);
-  const [imageLoadStartTime, setImageLoadStartTime] = useState<number>(0);
   // Shared with the @assistant DM: one personality and chat model everywhere.
   const { style: selectedStyle, setStyle: setSelectedStyle, model: selectedChatModel, setModel: setSelectedChatModel } = useAssistantPrefs();
   const [selectedVideoModel, setSelectedVideoModel] = useState<VideoModelKey>('kling-2.6-pro');
@@ -958,7 +831,7 @@ function AssistantPageForAccount() {
       const errorCode = error?.errorCode || 'UNKNOWN';
       let msg = errorCode === 'RATE_LIMIT' ? t('assistant.errorRateLimit')
         : errorCode === 'TIMEOUT' ? t('assistant.errorTimeout')
-        : `❌ ${error?.message || t('assistant.errorGeneric')}`;
+        : `${error?.message || t('assistant.errorGeneric')}`;
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
@@ -1049,7 +922,7 @@ function AssistantPageForAccount() {
           setMessages(prev => [...prev, {
             id: (Date.now() + 2).toString(),
             role: 'assistant',
-            content: `❌ ${err?.message || _translateCopy("copy.90b7d951bb29", { defaultValue: "Voice chat error" })}`,
+            content: `${err?.message || _translateCopy("copy.90b7d951bb29", { defaultValue: "Voice chat error" })}`,
             isError: true,
           }]);
           setActiveTools([]);
@@ -1065,7 +938,7 @@ function AssistantPageForAccount() {
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: `❌ ${error?.message || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" })}`,
+        content: `${error?.message || _translateCopy("copy.27c2ccd962c2", { defaultValue: "Unknown error" })}`,
         isError: true,
       }]);
       setIsLoading(false);
@@ -1459,7 +1332,6 @@ function AssistantPageForAccount() {
 
     setImagePaywallOpen(false);
     setIsImageLoading(true);
-    setImageLoadStartTime(Date.now());
 
     try {
       const conversationHistory = messages
@@ -1576,9 +1448,9 @@ function AssistantPageForAccount() {
         } else if (data.imageUrl) {
           completedMessage.imageUrl = data.imageUrl;
         }
-        if (data.text) completedMessage.content = `📝 **Transcription:**\n\n${data.text}`;
+        if (data.text) completedMessage.content = data.text;
         if (!data.audioUrl && !data.imageUrl && !data.text) {
-          completedMessage.content = `✅ ${toolModel?.name || 'Tool'} completed successfully.`;
+          completedMessage.content = t('common.done');
         }
 
         setMessages(prev => prev.map(m => m.id !== messageId ? m : completedMessage));
@@ -1630,7 +1502,7 @@ function AssistantPageForAccount() {
         setMessages(prev => [...prev, {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: `❌ ${data.error}`
+          content: `${data.error}`
         }]);
         setIsAiToolProcessing(false);
         setPendingAiToolRequest(null);
@@ -1644,10 +1516,10 @@ function AssistantPageForAccount() {
           role: 'assistant',
           content: '',
           ...(data.audioUrl ? { audioUrl: data.audioUrl, lyricsPostId } : data.imageUrl ? { imageUrl: data.imageUrl } : {}),
-          ...(data.text && { content: `${_translateCopy("copy.0a66a5f0f8ba", { defaultValue: "📝 **Transcription:**" })}\n\n${data.text}` }),
+          ...(data.text && { content: data.text }),
         };
         if (!assistantMessage.audioUrl && !assistantMessage.imageUrl && !assistantMessage.content) {
-          assistantMessage.content = `✅ ${toolModel.name} completed.`;
+          assistantMessage.content = t('common.done');
         }
         setMessages(prev => [...prev, assistantMessage]);
         queueMessage(assistantMessage);
@@ -3009,26 +2881,17 @@ function AssistantPageForAccount() {
                               <button
                                 onClick={() => { if (message.videoUrl) void downloadVideo({ url: message.videoUrl, title: "dehub-video", username: user?.username, avatarUrl: buildAvatarUrl(user?.address || "", user?.avatarImageUrl || user?.avatarUrl, 1024) }); }}
                                 aria-label={t("postOptions.download")}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(59,130,246,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-blue-400/50 hover:from-blue-500/30 hover:via-blue-400/15 hover:to-transparent"
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Download className="w-5 h-5" />
+                                <MediaControlIcon icon={Download} size={20} />
                               </button>
                               {/* Post button */}
                               <button
                                 onClick={() => handlePostVideo(message.videoUrl!)}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(59,130,246,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-blue-400/50 hover:from-blue-500/30 hover:via-blue-400/15 hover:to-transparent"
+                                aria-label={t("comments.post")}
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Plus className="w-5 h-5" />
+                                <MediaControlIcon icon={Plus} size={20} />
                               </button>
                             </div>
                           </div>
@@ -3039,29 +2902,7 @@ function AssistantPageForAccount() {
                           <div className="bg-white/10 text-white rounded-2xl px-4 py-2.5">
                             <MarkdownText content={message.content} className="select-text [-webkit-touch-callout:default] text-sm" />
                           </div>
-                          {/* Video generation loader */}
-                          <div className="relative w-full aspect-video max-w-md rounded-lg overflow-hidden bg-gradient-to-br from-gray-900/80 to-gray-800/60">
-                            {/* Animated gradient background */}
-                            <motion.div 
-                              className="absolute inset-0"
-                              animate={{ 
-                                background: [
-                                  'linear-gradient(45deg, rgba(139,92,246,0.3) 0%, rgba(59,130,246,0.3) 50%, rgba(236,72,153,0.3) 100%)',
-                                  'linear-gradient(45deg, rgba(236,72,153,0.3) 0%, rgba(139,92,246,0.3) 50%, rgba(59,130,246,0.3) 100%)',
-                                  'linear-gradient(45deg, rgba(59,130,246,0.3) 0%, rgba(236,72,153,0.3) 50%, rgba(139,92,246,0.3) 100%)',
-                                ]
-                              }}
-                              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                            />
-                            {/* Progress bar at bottom */}
-                            <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
-                              <motion.div 
-                                className="h-full bg-gradient-to-r from-violet-500 via-cyan-400 to-pink-500"
-                                animate={{ width: ['0%', '100%'] }}
-                                transition={{ duration: 60, ease: 'linear' }}
-                              />
-                            </div>
-                          </div>
+                          <div className="theme-skeleton shimmer-skeleton aspect-video w-full max-w-md rounded-lg" />
                         </div>
                       ) : message.role === 'assistant' && message.imageUrl ? (
                         /* Image-only messages - no bubble wrapper */
@@ -3084,22 +2925,19 @@ function AssistantPageForAccount() {
                             <div className="absolute bottom-3 right-3 flex items-center gap-2">
                               {/* Attach to edit button */}
                               <button
+                                aria-label={t('comments.attachImage')}
                                 onClick={() => {
                                   setAttachedImage(message.imageUrl!);
                                   inputRef.current?.focus();
                                   toast.success(t('assistant.imageAttached'));
                                 }}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(168,85,247,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-purple-400/50 hover:from-purple-500/30 hover:via-purple-400/15 hover:to-transparent"
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Paperclip className="w-5 h-5" />
+                                <MediaControlIcon icon={Paperclip} size={20} />
                               </button>
                               {/* Copy button */}
                               <button
+                                aria-label={t('postOptions.copyImage')}
                                 onClick={async () => {
                                   try {
                                     const response = await fetch(message.imageUrl!);
@@ -3112,26 +2950,17 @@ function AssistantPageForAccount() {
                                     toast.error(t('assistant.imageCopyFailed'));
                                   }
                                 }}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(34,197,94,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-green-400/50 hover:from-green-500/30 hover:via-green-400/15 hover:to-transparent"
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Copy className="w-5 h-5" />
+                                <MediaControlIcon icon={Copy} size={20} />
                               </button>
                               {/* Post button */}
                               <button
                                 onClick={() => handlePostImage(message.imageUrl!)}
-                                className="flex items-center justify-center w-10 h-10 rounded-xl text-white transition-all duration-300 hover:scale-110 active:scale-95
-                                  bg-gradient-to-br from-white/25 via-white/15 to-white/5
-                                  backdrop-blur-xl border border-white/30
-                                  shadow-[0_8px_32px_rgba(0,0,0,0.4),inset_0_2px_0_rgba(255,255,255,0.3),0_0_0_1px_rgba(0,0,0,0.1)]
-                                  hover:shadow-[0_12px_40px_rgba(59,130,246,0.4),inset_0_2px_0_rgba(255,255,255,0.4)]
-                                  hover:border-blue-400/50 hover:from-blue-500/30 hover:via-blue-400/15 hover:to-transparent"
+                                aria-label={t("comments.post")}
+                                data-media-icon data-on-media className="flex h-10 w-10 items-center justify-center text-white"
                               >
-                                <Plus className="w-5 h-5" />
+                                <MediaControlIcon icon={Plus} size={20} />
                               </button>
                             </div>
                           </div>
@@ -3281,7 +3110,7 @@ function AssistantPageForAccount() {
                 </AnimatePresence>
               
                 {isImageLoading && (
-                  <ImageGenerationLoader startTime={imageLoadStartTime} />
+                  <ImageGenerationLoader />
                 )}
                 {isLoading && !isImageLoading && !streamingReply && (
                   <motion.div

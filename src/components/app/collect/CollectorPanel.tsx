@@ -1,3 +1,4 @@
+import { askConfirm } from '@/lib/ask';
 import { downloadMedia } from '@/lib/download-media';
 import { saveWithCare } from '@/lib/file-safety';
 import { useRef, useState } from 'react';
@@ -104,6 +105,7 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
   };
 
   const removeFile = async (file: UnlockableFile) => {
+    if (!await askConfirm(t('collect.removeFileAsk', { defaultValue: 'Remove this file?' }), { action: t('common.remove'), danger: true })) return;
     try {
       setData(await removeUnlockableFile(tokenId, file.id));
     } catch (e) {

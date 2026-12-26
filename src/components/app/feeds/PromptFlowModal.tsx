@@ -6,20 +6,15 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
-import { ArrowUp, Cpu, Atom, Film } from "lucide-react";
-import Sparkles from "@/components/ui/cut-icons/assistant";
-import Gamepad2 from "@/components/ui/cut-icons/arcade";
-import Trophy from "@/components/ui/cut-icons/leaderboard";
-import Music2 from "@/components/ui/cut-icons/music";
-import ImageIcon from "@/components/ui/cut-icons/images";
-import Radio from "@/components/ui/cut-icons/live";
+import { ArrowUp } from "lucide-react";
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import Check from "@/components/ui/cut-icons/check";
 
 import type { DeHubCategory } from '@/lib/api/dehub';
 import { cn } from '@/lib/utils';
 
 
-type Stage = 'input' | 'analysing' | 'tune';
+type Stage = 'input' | 'tune';
 
 interface CategoryWeight {
   id: string;
@@ -34,8 +29,6 @@ interface Props {
   initialPrompt?: string;
   onSave: (selectedCategoryIds: string[], prompt: string) => void;
 }
-
-const ORBIT_ICONS = [Sparkles, Cpu, Atom, Gamepad2, Trophy, Music2, Film, ImageIcon, Radio];
 
 // Synonym / related-term clusters. Each cluster: any matching input token
 // boosts every term in the cluster when scoring against category names.
@@ -134,10 +127,6 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
     }
   }, [open, initialPrompt, setPrompt]);
 
-  // Keep latest categories in a ref so deferred timers always score against fresh data.
-  const categoriesRef = useRef(categories);
-  useEffect(() => { categoriesRef.current = categories; }, [categories]);
-
   // Auto-submit when initialPrompt provided AND categories have loaded.
   const autoSubmittedRef = useRef(false);
   useEffect(() => {
@@ -161,13 +150,8 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
   const handleSubmit = (text?: string) => {
     const value = (text ?? prompt).trim();
     if (!value) return;
-    setStage('analysing');
-    // simulate analysis
-    setTimeout(() => {
-      const computed = scorePromptAgainstCategories(value, categoriesRef.current);
-      setWeights(computed);
-      setStage('tune');
-    }, 1400);
+    setWeights(scorePromptAgainstCategories(value, categories));
+    setStage('tune');
   };
 
   const handleWeightChange = (id: string, newWeight: number) => {
@@ -188,9 +172,6 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
     <>
       {stage === 'input' && (
         <div className="flex flex-col items-center gap-5 py-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
-            <Sparkles className="w-6 h-6 text-white" />
-          </div>
           <h2 className="text-lg font-semibold text-center">{t('prompt.modalQuestion', 'What do you want to see more of?')}</h2>
           <div className="relative w-full">
             <input
@@ -204,7 +185,7 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
             <button
               onClick={() => handleSubmit()}
               disabled={!prompt.trim()}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:scale-105 transition-transform"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
               aria-label={t('prompt.submit', 'Submit')}
             >
               <ArrowUp className="w-4 h-4" strokeWidth={3} />
@@ -214,65 +195,15 @@ export function PromptFlowModal({ open, onOpenChange, categories, initialPrompt 
         </div>
       )}
 
-      {stage === 'analysing' && (
-        <div className="flex flex-col items-center gap-6 py-10">
-          <div className="relative w-44 h-44">
-            <div className="absolute inset-0 rounded-full border border-white/10 animate-[spin_6s_linear_infinite]" />
-            <div
-              className="absolute inset-3 rounded-full border border-dashed border-white/15 animate-[spin_10s_linear_infinite]"
-              style={{ animationDirection: 'reverse' }}
-            />
-            <div className="absolute inset-6 rounded-full theme-skeleton blur-xl animate-pulse" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center animate-[pulse_2s_ease-in-out_infinite]">
-                <Sparkles className="w-6 h-6 animate-pulse" />
-              </div>
-            </div>
-            <div className="absolute inset-0 animate-[spin_8s_linear_infinite]">
-              {ORBIT_ICONS.slice(0, 6).map((Icon, i) => {
-                const angle = (i / 6) * Math.PI * 2 - Math.PI / 2;
-                const r = 72;
-                const x = Math.cos(angle) * r;
-                const y = Math.sin(angle) * r;
-                return (
-                  <div
-                    key={i}
-                    className="absolute top-1/2 left-1/2 w-10 h-10 -ml-5 -mt-5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center animate-[spin_8s_linear_infinite] backdrop-blur-sm"
-                    style={{
-                      transform: `translate(${x}px, ${y}px)`,
-                      animationDirection: 'reverse',
-                      animationDelay: `${-i * 0.2}s`,
-                    }}
-                  >
-                    <Icon
-                      className="w-4 h-4 text-white"
-                      style={{ animation: `pulse 1.6s ease-in-out ${i * 0.15}s infinite` }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          <p className="text-sm text-white/60 animate-pulse">{t('prompt.analysing', 'Analysing your interests…')}</p>
-        </div>
-      )}
-
       {stage === 'tune' && (
         <div className="flex flex-col gap-5 py-2">
-          <div className="text-center">
-            <h2 className="text-lg font-semibold">{t('prompt.timelineReady', 'Your timeline is ready')}</h2>
-            <p className="text-sm text-white/50">{t('prompt.dragToTune', 'Drag to fine-tune your mix.')}</p>
-          </div>
+          <h2 className="text-center text-lg font-semibold">{t('prompt.timelineReady', 'Your timeline is ready')}</h2>
 
           <div className="flex flex-col gap-4">
-            {weights.map((w, idx) => {
-              const Icon = ORBIT_ICONS[idx % ORBIT_ICONS.length];
+            {weights.length === 0 ? <PageRowsLoading rows={5} bare oneLine className="py-2" /> : weights.map((w) => {
               return (
                 <div key={w.id} className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0">
-                    <Icon className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="text-sm w-20 truncate">{w.name}</span>
+                  <span className="text-sm w-28 truncate">{w.name}</span>
                   <input
                     type="range"
                     min={0}

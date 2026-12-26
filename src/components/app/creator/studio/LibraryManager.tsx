@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { loadCloudGenerationPage, updateLibrarySelection, type LibraryOperation } from '@/lib/creator/cloudLibrary';
 import { useGenerationStore, type GenerationJob } from '@/store/generationStore';
 import { libraryRequest } from '@/lib/creator/libraryRequest';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /** Server acknowledgements drive preferences; failed rows stay selected for retry. */
 export function LibraryManager({ wallet }: { wallet: string | null }) {
@@ -75,11 +76,11 @@ export function LibraryManager({ wallet }: { wallet: string | null }) {
           </button>)}
         </div>
         {error && <p role="alert">{t('common.somethingWentWrong')} <button type="button" disabled={busy} className="underline" onClick={() => void read()}>{t('common.retry')}</button></p>}
-        <ul className="space-y-2">{rows.map(row => <li key={row.id}><label className="flex min-h-11 items-center gap-3 rounded-lg border border-white/10 p-2">
+        <ul className="divide-y divide-white/10">{rows.map(row => <li key={row.id}><label className="flex min-h-11 items-center gap-3 py-1">
           <input type="checkbox" disabled={busy || (!selected.includes(row.id) && selected.length >= 100)} checked={selected.includes(row.id)} onChange={event => setSelected(previous => event.target.checked ? [...previous, row.id] : previous.filter(id => id !== row.id))} />
           <span className="min-w-0 truncate">{row.favorite ? '★ ' : ''}{row.prompt || row.modelName}</span>
         </label></li>)}</ul>
-        {busy && <p role="status">{t('common.loading')}</p>}
+        {busy && <PageRowsLoading rows={rows.length ? 1 : 5} bare oneLine noTail label={t('common.loading')} className="py-2" />}
         {nextOffset !== null && <button type="button" className={button} disabled={busy} onClick={() => void read(nextOffset)}>{t('common.loadMore')}</button>}
       </DialogContent>
     </Dialog>

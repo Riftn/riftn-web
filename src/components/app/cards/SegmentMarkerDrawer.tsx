@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { AppState } from '@/components/app/AppState';
 import { useAuth } from '@/contexts/AuthContext';
+import { askConfirm } from '@/lib/ask';
 import { useSegmentActions, useVideoSegments } from '@/hooks/use-video-segments';
 import { SEGMENT_CATEGORIES, SEGMENT_LABELS, type SegmentCategory } from '@/lib/api/video-segments';
 
@@ -170,7 +171,9 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
                   </div>
                   {isMine ? (
                     <button
-                      onClick={() => remove.mutate(segment.id)}
+                      onClick={async () => {
+                        if (await askConfirm(_copy("copy.77f3aefe8b8b", { defaultValue: "Remove your mark" }), { action: _copy('common.remove'), danger: true })) remove.mutate(segment.id);
+                      }}
                       aria-label={_copy("copy.77f3aefe8b8b", { defaultValue: "Remove your mark" })}
                       className="p-2 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10"
                     >

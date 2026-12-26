@@ -213,7 +213,7 @@ function WhaleLocked({ whale }: { whale: WhaleChat }) {
   return (
     <div data-whale-locked className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-6 text-center">
       <WhaleDecoyChat />
-      <div className="relative flex flex-col items-center gap-3 rounded-3xl border border-white/[0.1] bg-black/60 px-8 py-7 backdrop-blur-md">
+      <div className="relative flex flex-col items-center gap-3 rounded-2xl border border-white/[0.1] bg-black/60 px-8 py-7 backdrop-blur-md">
         <FlukeIcon className="h-14 w-14 text-white" />
         <p className="text-lg font-bold text-white">{whale.community?.name}</p>
         <p className="text-sm text-zinc-400 tabular-nums">

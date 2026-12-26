@@ -88,7 +88,7 @@ function Writing({ player }: { player: GamePlayer | null | undefined }) {
       <Face player={player} size="h-7 w-7" />
       <div className="flex h-[38px] items-center gap-1 rounded-2xl px-3.5 ring-1 ring-white/[0.08]" style={{ background: 'rgba(255,255,255,0.06)' }}>
         {[0, 1, 2].map((i) => (
-          <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-300" style={{ animationDelay: `${i * 140}ms`, animationDuration: '900ms' }} />
+          <span key={i} className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" style={{ animationDelay: `${i * 140}ms`, animationDuration: '900ms' }} />
         ))}
       </div>
     </div>

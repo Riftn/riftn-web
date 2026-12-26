@@ -379,7 +379,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
           animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
           <motion.div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-emerald-400/25 bg-emerald-400/15 text-emerald-300"
             initial={reducedMotion ? false : { scale: 0.68 }} animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 290, damping: 17 }}>
+            transition={{ type: 'spring', stiffness: 290, damping: 34 }}>
             <Check className="h-8 w-8" aria-hidden="true" />
           </motion.div>
           <div role="status">

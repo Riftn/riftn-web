@@ -7,7 +7,7 @@
 import { isCanvasTheme } from '@/lib/canvas-themes';
 import { getPeriodCutoff } from '@/lib/topic-period';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
-import { holdPagePosts, ownAnswer, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
+import { holdPagePosts, holdPageRow, ownAnswer, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
 import { entryFor, lookFor, wordStyle, type BonesSize, type BonesWords, type PageShapes } from '@/lib/page-bones-look';
 
 export interface PageStart {
@@ -20,6 +20,8 @@ export interface PageStart {
   data: string[];
   /** The same from the database: public reads, `{week}` is a week ago. */
   reads: string[];
+  /** The one row the page is about, from the database as well. `{id}` is the last part of the address. */
+  row?: string;
   /** The first of `data` is a list of posts, shown as cards or as the wall of photos. */
   posts?: 'cards' | 'wall';
   /** It opens over the whole screen for a member: on black, with more code and an answer only they get. */
@@ -110,6 +112,12 @@ function askMine({ fonts, mine }: NonNullable<PageStart['opens']>): void {
   }).then((response) => (response.ok ? response.json() : null)).catch(() => null));
 }
 
+function askRow(url: string): void {
+  const id = location.pathname.split('/').filter(Boolean).pop()!;
+  holdPageRow(fetch(url.replace('{id}', () => id), { signal: AbortSignal.timeout?.(8000) })
+    .then((response) => (response.ok ? response.json() : null)).then((rows) => rows?.[0] ?? null).catch(() => null));
+}
+
 /** The first posts are read here too, so their pictures don't wait for the app. The app takes the answer over. */
 function askPosts(url: string, look: 'cards' | 'wall'): void {
   const answer = fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout?.(8000) })
@@ -149,7 +157,10 @@ export function startPage(page: PageStart): string[] {
         if (page.posts) askPosts(page.data[0], page.posts);
       }
       if (signedIn && page.opens) askMine(page.opens);
-      if (!Object.keys(localStorage).some((key) => /^sb-.+-auth-token$/.test(key))) ask(page.reads);
+      if (!Object.keys(localStorage).some((key) => /^sb-.+-auth-token$/.test(key))) {
+        ask(page.reads);
+        if (page.row) askRow(page.row);
+      }
     }
     if (document.getElementById('root')) draw(page, signedIn);
     else document.addEventListener('DOMContentLoaded', () => draw(page, signedIn), { once: true });

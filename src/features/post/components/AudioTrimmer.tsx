@@ -308,10 +308,10 @@ export function AudioTrimmer({
           <button
             onClick={handleApply}
             disabled={isLoading || isProcessing || selectionDuration > maxDuration}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-all duration-300 hover:scale-105
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white text-xs font-medium transition-colors duration-150
               bg-white/10 backdrop-blur-xl border border-white/20
               hover:bg-white/20 hover:border-white/40
-              disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+              disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isProcessing ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -454,9 +454,9 @@ export function AudioTrimmer({
             <button
               onClick={togglePlayPause}
               disabled={isLoading}
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-105
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center transition-colors duration-150
                 bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10
-                disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isPlaying ? (
                 <Pause className="w-6 h-6 text-white" />

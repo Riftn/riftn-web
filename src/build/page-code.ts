@@ -40,13 +40,14 @@ export async function pageStartFiles(root: string, filesOf: (sources: string[], 
     const data = (page.data ?? []).filter((url) => !url.startsWith('rest/')).map((url) => `https://api.dehub.io/api/${url}`);
     const reads = !database.url || !database.key ? [] : (page.data ?? []).filter((url) => url.startsWith('rest/'))
       .map((url) => `${database.url}/${url}${url.endsWith('?') ? '' : '&'}apikey=${database.key}`);
+    const row = page.row && database.url && database.key ? `${database.url}/rest/v1/${page.row}&apikey=${database.key}` : undefined;
     for (const size of ['phone', 'tablet', 'desktop']) {
       const own = size === 'desktop' ? {} : Object.fromEntries(LOOKS.map((look) => {
         const all = shapesOf(look + size);
         return [look + size, Object.fromEntries([bones, `${bones}@in`].filter((key) => all[key]).map((key) => [key, all[key]]))];
       }));
       const words = size === 'phone' && page.words ? Object.fromEntries(['', 'scene-'].map((look) => [look + size, wordsIn(shapesOf(look + size)[bones] as BonesEntry, page.words!)])) : undefined;
-      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, posts: page.posts, opens, words, files })})})();`]);
+      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, row, posts: page.posts, opens, words, files })})})();`]);
     }
   }
   const hash = createHash('sha256').update(JSON.stringify(sources)).digest('hex').slice(0, 8);
