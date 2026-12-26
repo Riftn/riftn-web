@@ -4,10 +4,10 @@ export const desks = [
   { name: 'Kai', role: 'Mobile', x: -3, z: 0 },
   { name: 'Juno', role: 'TV + Xbox', x: 3, z: -2 },
   { name: 'Atlas', role: 'All work', x: -2, z: -5 },
-  { name: 'Legal', role: 'Ship checks', x: 2, z: -7 },
+  { name: 'Alan', role: 'Legal', x: 2, z: -7 },
 ] as const;
 
-/** Legal keeps to his chair and speaks when spoken to. The five before him walk, chat, dance and go for lunch. */
+/** Alan, from Legal, keeps to his chair and speaks when spoken to. The five before him walk, chat, dance and go for lunch. */
 export const LEGAL = 5;
 /** How much further back the room goes than it goes forward. */
 export const annex = 2.4;

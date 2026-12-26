@@ -1,4 +1,5 @@
-import { API, DAILY_LIMITS, MCP_ORIGINS, ORIGIN, SCOPES, accountTools, callAccountTool, challenge, edge, hash, json, originOf, pkce, random, readJson, resourceOf, verifySession } from './account-mcp.js';
+import { AD_TOKENS_PER_DAY, ADS_SCOPE, mayBuyAds } from './account-mcp-ads.js';
+import { API, DAILY_LIMITS, MCP_ORIGINS, ORIGIN, SCOPES, accountTools, callAccountTool, challenge, edge, hash, json, originOf, pkce, random, readJson, resourceOf, toolsFor, verifySession } from './account-mcp.js';
 
 const HOUR = 3600000, DAY = 24 * HOUR;
 // A grant stays linked while it is used: each refresh pushes the deadline out.
@@ -82,6 +83,17 @@ export class AccountMcpAuth {
       const expires = current?.expires > Date.now() ? current.expires : Date.now() + DAY;
       await tx.put(key, { value: count + 1, expires });
       if (chargedKey) await tx.put(chargedKey, record(true, DAY));
+      return true;
+    });
+  }
+  // Counts Tokens moved into ads today. A negative amount gives back what was not charged.
+  async adTokens(wallet, tokens) {
+    return this.store.transaction(async tx => {
+      const key = `rate:day:ad-tokens:${wallet}`;
+      const current = await tx.get(key);
+      const total = Math.max(0, (live(current) || 0) + tokens);
+      if (tokens > 0 && total > AD_TOKENS_PER_DAY) return false;
+      await tx.put(key, { value: total, expires: current?.expires > Date.now() ? current.expires : Date.now() + DAY });
       return true;
     });
   }
@@ -305,10 +317,12 @@ export class AccountMcpAuth {
       if (!resourceOk(url.searchParams.get('resource'), resource)) return oauthError(`The resource must be ${resource}.`, 'invalid_target');
       const scopes = scopeList(url.searchParams.get('scope') || SCOPES.join(' '));
       if (!scopes.length || scopes.some(s => !SCOPES.includes(s))) return oauthError('Unsupported permission requested.', 'invalid_scope');
+      const allowed = mayBuyAds(redirect) ? scopes : scopes.filter(s => s !== ADS_SCOPE);
+      if (!allowed.length) return oauthError('This app cannot ask for that permission.', 'invalid_scope');
       const ip = await hash(clientIp(request));
       if (!await this.budget(`authorize:${ip}`, 30)) return oauthError('Please wait before connecting again.', 'temporarily_unavailable', 429);
       const pending = random();
-      await this.put(`pending:${pending}`, { client: url.searchParams.get('client_id'), clientName: client.name, redirect, scopes,
+      await this.put(`pending:${pending}`, { client: url.searchParams.get('client_id'), clientName: client.name, redirect, scopes: allowed,
         challenge: url.searchParams.get('code_challenge'), state: (url.searchParams.get('state') || '').slice(0, 2048), resource }, 10 * 60000);
       return new Response(null, { status: 302, headers: { Location: `${ORIGIN}/connect/chatgpt?authorization=${pending}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
     }
@@ -421,20 +435,21 @@ export class AccountMcpAuth {
       if (raw.length > (grant ? 5_700_000 : 65536)) return json({ error: 'Request is too large.' }, 413);
       let rpc;
       try { rpc = JSON.parse(raw); } catch { return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Invalid JSON' } }, 400); }
-      if (raw.length > 65536 && !(grant && rpc?.method === 'tools/call' && rpc.params?.name === 'dehub_create_post' && typeof rpc.params?.arguments?.image_data_url === 'string')) return json({ error: 'Large requests are only accepted for inline post images.' }, 413);
+      if (raw.length > 65536 && !(grant && rpc?.method === 'tools/call' && ['dehub_create_post','dehub_create_ad'].includes(rpc.params?.name) && typeof rpc.params?.arguments?.image_data_url === 'string')) return json({ error: 'Large requests are only accepted for inline post and ad images.' }, 413);
       if (!rpc || Array.isArray(rpc) || rpc.jsonrpc !== '2.0' || typeof rpc.method !== 'string') return json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid JSON-RPC request' } }, 400);
       if (rpc.method.startsWith('notifications/') && rpc.id === undefined) return new Response(null, { status: 202 });
       const reply = value => json({ jsonrpc: '2.0', id: rpc.id ?? null, result: value });
       if (rpc.method === 'initialize') return reply({ protocolVersion: ['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(rpc.params?.protocolVersion) ? rpc.params.protocolVersion : '2025-06-18', capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'dehub-mcp', title: 'Riftn', version: '3.0.0' },
-        instructions: 'Browse Riftn publicly. Link an account to manage its profile, posts, replies, reactions, reposts, relationships, bookmarks, notifications and Creator library. With the agents permission, list your agents with dehub_my_agents and pass as_agent to do the same things as one of them; you can never act as an account you do not own. Confirm the acting identity before writes. Writes have daily limits across your account and agents (see dehub_features). Discover models and quote before generating; obtain agreement to costs. Never publish a generated asset without a request to publish. Reuse request_id for retries. Read generation status only when needed; never poll repeatedly. Connections and personal keys renew while used, expire after 30 days unused, and can be removed on riftn.com/connect.' });
+        instructions: 'Browse Riftn publicly. Link an account to manage its profile, posts, replies, reactions, reposts, relationships, bookmarks, notifications and Creator library. With the agents permission, list your agents with dehub_my_agents and pass as_agent to do the same things as one of them; you can never act as an account you do not own. Confirm the acting identity before writes. Writes have daily limits across your account and agents (see dehub_features). Discover models and quote before generating; obtain agreement to costs. With the ads permission, quote an ad and get a clear yes to the Tokens before creating it. Never publish a generated asset without a request to publish. Reuse request_id for retries. Read generation status only when needed; never poll repeatedly. Connections and personal keys renew while used, expire after 30 days unused, and can be removed on riftn.com/connect.' });
       if (rpc.method === 'ping') return reply({});
-      if (rpc.method === 'tools/list') return reply({ tools: accountTools.map(t => t.descriptor) });
+      if (rpc.method === 'tools/list') return reply({ tools: toolsFor(grant?.scopes).map(t => t.descriptor) });
       if (['resources/list','resources/templates/list','prompts/list'].includes(rpc.method)) return reply({ [rpc.method === 'resources/templates/list' ? 'resourceTemplates' : rpc.method.split('/')[0]]: [] });
       if (rpc.method !== 'tools/call') return json({ jsonrpc: '2.0', id: rpc.id ?? null, error: { code: -32601, message: 'Method not found' } });
       if (!await this.budget(`tools:${grant?.wallet || await hash(clientIp(request))}`, grant ? 120 : 60)) return reply(fail('Rate limit reached. Please wait a minute.'));
       const ctx = { fetch: this.fetcher, token: grant?.token || '', wallet: grant?.wallet, scopes: grant?.scopes || [], origin,
         once: (kind, id, args, operation) => this.once(grant.wallet, kind, id, args, operation),
         spend: (kind, requestId) => this.spend(grant.wallet, kind, requestId),
+        adTokens: tokens => this.adTokens(grant.wallet, tokens),
         agent: name => this.agentSession(grant, name),
         drafts: (action, input) => this.drafts(grant.wallet, action, input),
         generate: args => this.generate(args, ctx), generationStatus: id => this.generationStatus(id, ctx) };

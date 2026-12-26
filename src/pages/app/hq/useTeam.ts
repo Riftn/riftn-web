@@ -89,8 +89,8 @@ type Team = {
   lead: (cue: Cue) => void;
 };
 
-/** How many of someone's lines come with the page as recordings. Legal's are read out by the server. */
-const onPage = (who: number, moment: Moment) => who === LEGAL ? 0 : lines[who][moment].length;
+/** How many of someone's lines come with the page as recordings. */
+const onPage = (who: number, moment: Moment) => lines[who][moment].length;
 
 /** The team talking: hellos, small talk while you walk around, and cheering a launch. */
 export function useTeam({ game, sound, near, desk, close, busy, known, alarm, crowd, people, embedded, elsewhere, plan, tv, lead }: Team) {
@@ -460,7 +460,7 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, cr
     return () => { over = true; clearInterval(timer); };
   }, [converse, embedded, game, tv, withYou]);
 
-  /** Everyone but Legal shouts over the music in turn: what went live first, then the dance. */
+  /** Everyone but Alan shouts over the music in turn: what went live first, then the dance. */
   const cheer = useCallback(async (channels: string[], occasion: string) => {
     const mine = ++partying.current;
     talking.current++;

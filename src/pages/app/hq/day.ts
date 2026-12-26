@@ -7,7 +7,7 @@ export function londonMinutes(now = Date.now()) {
 }
 
 const HALF = 30, NOON = 12 * 60;
-/** When each of the five goes for lunch. Echo and Juno go together, so between eleven and one there are always three at work. Legal eats at his desk. */
+/** When each of the five goes for lunch. Echo and Juno go together, so between eleven and one there are always three at work. Alan eats at his desk. */
 export const lunches = [NOON - 60, NOON - 30, NOON, NOON - 60, NOON + 30, null];
 /** Who to go to instead: two who are at their desks then and know their way around. */
 export const covers = [[1, 4], [2, 0], [1, 3], [2, 4], [0, 1], [0, 4]];

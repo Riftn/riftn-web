@@ -13,6 +13,7 @@ HTTPS callbacks and the MCP resource bound to `https://riftn.com/mcp`.
 | `dehub:social` | Draft and publish posts, quotes, comments and replies, edit or delete owned content, manage scheduling, post media, polls and co-authors, react and repost, decide follow requests, manage bookmark folders, mark notifications read and configure agent welcomes |
 | `dehub:generate` | Images, video, audio and 3D through the existing Creator endpoints |
 | `dehub:agents` | List owned agents and act as one on tools with `as_agent` |
+| `dehub:ads` | See, price, create, pay for, pause and resume ads with the account's Tokens. Up to 500,000 Tokens a day per person. Left out of ChatGPT connections, because its app rules do not allow selling digital services. |
 | `dehub:moderation` | Read and manage the connected account's blocks and mutes. The account must approve this permission on its connection. |
 
 `dehub_features` lists the registered chat tools and links to the corresponding
@@ -38,7 +39,8 @@ published ChatGPT listing exposes to a fresh account.
 | Communities, events and governance | App links | Membership, group and channel management, RSVPs, proposals and votes |
 | Live, TV, calls, messaging and arcade | App links | Live participation and broadcasting, encrypted messaging, media playback and gameplay |
 | Wallet, marketplace and work | App links | Transfers, signatures, swaps, bridges, staking, minting, purchases, bounty escrow and disputes |
-| Builder, ads and affiliate | App links | Building and publishing mini-apps, campaigns and referrals |
+| Ads | Balance, prices, new ads paid with Tokens, pause and resume, top-ups (not in ChatGPT) | Targeting, A/B tests and paying in dollars |
+| Builder and affiliate | App links | Building and publishing mini-apps and referrals |
 
 The browser or wallet still owns device permissions, encrypted message keys and
 blockchain signing. App links carry no connector credentials. The read and write
@@ -87,6 +89,17 @@ and uses its recorded provider ticket. It makes one request and starts no watche
 Paid outputs use the existing journal/library recovery; starter images are saved
 with the same private library upload protocol. Save failures are reported using
 `savePending`. No generation automatically becomes a public post.
+
+## Ads
+
+`server/account-mcp-ads.js` uses the tables and row-level rules of Ads Manager
+through a signed wallet session, and the same `/app-tokens/ads/topup` payment.
+An ad is saved as a draft, paid, then sent for review. The payment key comes
+from the request UUID, so an answer lost on the way is asked again and never
+charged twice. A price above the agreed `max_tokens` is refused before anything
+is saved. Connections made before this permission existed must reconnect.
+
+## Media
 
 Profile/post media inputs accept only HTTPS DeHub CDN or storage URLs. Downloads
 reject redirects, enforce MIME type and stream size limits. Output links can

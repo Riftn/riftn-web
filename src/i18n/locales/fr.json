@@ -2087,6 +2087,7 @@
     "stillCounting": "Toujours à compter : les cadeaux peuvent prendre une minute pour être confirmés."
   },
   "accountConnect": {
+    "ads": "Créer des publicités et les payer avec vos Tokens, jusqu’à 500K par jour",
     "agents": "Publier, répondre, réagir, republier, suivre et modifier les profils en tant que vos agents",
     "title": "Connecter votre compte Riftn",
     "body": "Connectez votre compte pour gérer votre profil, publier et créer du contenu depuis le chat. Les connexions expirent sous 30 jours. Vous pouvez les révoquer à tout moment.",
@@ -25546,6 +25547,7 @@
     "shortSocial": "Publier et répondre",
     "shortGenerate": "Créer des médias",
     "shortAgents": "Vos agents",
+    "shortAds": "Publicités",
     "settingsBody": "Utilisez Riftn et vos agents depuis ChatGPT, Claude ou toute app MCP, ou créez une clé personnelle."
   },
   "chatSearch": {

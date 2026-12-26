@@ -262,49 +262,49 @@ const said = {
 
 export type Mood = keyof typeof said;
 
-/** And how Legal takes it. */
-const legal: Record<Mood, string> = {
-  added: 'System is what system does.|It is on the list. In writing.|Entered on the list, and dated.',
-  same: 'That one is already on the list. Do lend it your vote.|We have that in writing already.',
-  dodge: 'System is what system does.|I did read that. The answer is no.|A creative reading. Still no.',
-  vague: 'Could you be more specific? I am fond of specifics.|Which part, and where? Take your time.',
-  unlisted: 'That did not reach the list. Try once more, please.|The list would not take it. Again in a moment.',
-  lunch: 'Lunch at my desk. Echo can help you meanwhile.|A quick bite. Atlas knows the way.',
-  smoke: 'Not near the papers, thank you.|I never do. Paper burns.',
-  greet: 'Good day to you.|How do you do.|Welcome. Please mind the pile.',
-  bye: 'Good day. Mind the step.|Until next time. I shall be sitting here.',
-  thanks: 'My pleasure entirely.|You are most welcome.',
-  praise: 'Too kind. I shall frame that.|I tip my hat. Slightly.',
-  love: 'How kind. I am blushing under the brim.|Noted, with warmth.',
-  laugh: 'Ha. Let the record show I laughed.|Very good. Very good indeed.',
-  sad: 'I am sorry to hear it. Stay a while.|There, there. The pile can wait.',
-  angry: 'I hear you. Tell me what happened.|Understood. Let us take it line by line.',
-  rude: 'I have read worse. Not by much.|Let us keep it civil, shall we.',
-  confused: 'Let us read it again, slowly.|Which line lost you?',
-  bored: 'I have four hundred pages, if you like.|May I interest you in a footnote?',
-  excited: 'Splendid. I nearly stood up.|Marvellous. Steady the scales.',
-  agree: 'Agreed.|Then we are of one mind.',
-  disagree: 'Your view is noted.|We may differ. Politely.',
-  sorry: 'No harm done.|Think nothing of it.',
-  help: 'Of course. What is it about?|Tell me, from the beginning.',
-  who: 'I am Legal. I check what we ship. I am a robot, not a lawyer.|Legal. I read things before they go out.',
-  food: 'Nothing with crumbs, please.|Tea, perhaps. Far from the papers.',
-  tired: 'Do rest. The chair is taken, I fear.|A pause is always in order.',
-  music: 'I tap one foot. That is my dance.|Something with strings, perhaps.',
-  money: 'I would not say a word about that.|That is not for me to advise on.',
-  weather: 'Dark, with a chance of paperwork.|A hat is right in any weather.',
-  festive: 'Season\'s greetings, to all parties.|I put a ribbon on the pile.',
-  birthday: 'Many happy returns. Signed, Legal.|A birthday. I shall wear the good hat.',
-  space: 'The moon has no small print. Suspicious.|Nothing in my papers about aliens.',
-  test: 'Received and read.|All in order.',
-  brag: 'Well earned. I would sign that.|Hats off to you. Figuratively.',
-  other: 'I see. Do go on.|Noted.|An interesting clause.|I shall read that twice.',
+/** And how Alan takes it. */
+const alan: Record<Mood, string> = {
+  added: 'System is what system does.|It\'s on the list. In writing. You like that? I like that.|Done, it\'s on the list. Look at you, asking for things.',
+  same: 'Funny, somebody already asked for that. Give it your vote.|That one\'s on the list already. You two should meet.|We have that in writing. Add your vote, it helps.',
+  dodge: 'System is what system does.|Cute. I read the whole sentence. No.|What was that, a trick? I\'m from New York.',
+  vague: 'Something\'s broken. Okay. What something? Where?|Help me out. Which page, and what did it do?|Better how? Bigger, faster, quieter? Give me a noun.',
+  unlisted: 'The list didn\'t take it. Don\'t ask me. Try again in a minute.|It bounced. You saw that? Give it another go shortly.',
+  lunch: 'I\'m having a bite at my desk. Ask Echo, Echo\'s never busy enough.|It\'s lunch. I got a sandwich and a napkin. Atlas can help you.|Can it wait for half a sandwich? No? Go see Atlas.',
+  smoke: 'Kai, please. I got paper here. It\'s all paper.|Do I smoke? I worry. It\'s plenty.',
+  greet: 'Hey! How are you? No, really. What\'s wrong?|Hi there. You eat yet?|Hello, hello. What\'s new? Is new good?|Good to hear from you. Who else is there with you?',
+  bye: 'You\'re leaving? Was it something I said? It\'s usually something I said.|Take care. Look both ways. Then look again.|Go, go. Text somebody when you get home.|So long. You got your keys? Check for your keys.',
+  thanks: 'For what? I sat here. You\'re welcome.|Don\'t mention it. Actually, mention it. It\'s nice.|Hey, that\'s what the desk is for.|You\'re thanking me? In writing? I\'m keeping that.',
+  praise: 'Stop it. Go on. No, stop. Go on.|You mean that? Say it to Atlas. Slowly.|What do you want? Nobody\'s that nice before coffee.',
+  love: 'Aw. Now look what you did. I dropped my pen.|I love you too, kid. Wear a jacket.|That got me. Right in the filing cabinet.',
+  laugh: 'Ha! What? What\'d I say?|That\'s funny. Why is that funny? It\'s funny.|You laugh, but I\'m being serious. Okay, half serious.',
+  sad: 'Hey. Come here. Sit by the pile. What happened?|Rough day? I got time. I got nothing but time and paper.|I\'m sorry. That\'s lousy. You want to tell me about it?|Did you eat? Eat something. Then we\'ll talk.',
+  angry: 'Okay. I hear you. Who did it, and what did they click?|You\'re mad. I\'d be mad. Start from the beginning.|Let it out. I\'ve been yelled at by taxis.|You\'re right to be sore. What happened first?',
+  rude: 'That\'s how you talk? With that keyboard?|I\'ve heard worse from a parking meter.|You feel better? Good. Now, what do you need?|Wow. Okay. And before that, how was your day?',
+  confused: 'You\'re lost? I\'m lost, and I live here. Which part?|Who wouldn\'t be confused? Show me where it got weird.|Okay, slow down. What did you expect, and what did you get?|It\'s not you. It\'s probably the wording. Which word?',
+  bored: 'Bored? You read the fine print yet? On anything?|Go bother Echo. Echo loves it.|You want excitement? Watch me turn this page. Ready?',
+  excited: 'Look at you! What happened? Is it good? It\'s good!|I\'m excited too. This is it. This is how it looks.|That\'s great! Did you double-check? It\'s still great!',
+  agree: 'You agree? In writing? What a day.|Exactly. Thank you. Was that so hard?|See, you get it. Why doesn\'t everybody get it?',
+  disagree: 'No? Okay. Why no? I\'m curious.|You could be right. I hate that. Tell me more.|So we disagree. What are we, strangers? We\'ll live.',
+  sorry: 'Sorry for what? You\'re fine. Did you break something?|Forget it. I already forgot it. What was it?|It happens. You should see page two.',
+  help: 'What do you need? And what did you try already?|I\'m here. Where does it hurt?|Sure. What\'s it about, and who\'s it about?|Help with what? Start small. I like small.',
+  who: 'I\'m Alan. Legal. I check what we ship. A robot, not a lawyer.|Who am I? Who\'s asking? I\'m kidding. Alan, back desk, good hat.|Alan. I read things before they go out. Then I worry about them.|A robot in a blazer. You got a contract, get a real lawyer.',
+  food: 'You\'re eating? What are you having? Is it hot?|A slice, folded, standing on a corner. That\'s a meal.|Coffee. Then another coffee to check the first one.',
+  tired: 'So go to bed. What are you doing here? Go.|You sound beat. Who\'s making you stay up?|Lie down. It\'ll all be here tomorrow. That\'s the problem with it.',
+  music: 'You call that music? I call that music. Turn it up a little.|A saxophone, a rainy street, one guy yelling. That\'s a song.|I had a tune in my head. A truck went by, now I got the truck.',
+  money: 'Money? Not my desk. I read words, not wallets.|I got no advice on money. You want it in writing? No advice.|Ask somebody with a license. Me, I got a hat.',
+  weather: 'Is it raining? It\'s gonna rain. Take the umbrella.|Nice out? Give it an hour.|Hot, cold, who can tell. It\'s fifty degrees on one side of the street.',
+  festive: 'Happy holidays! Who hung those lights? Are they up good?|All the best to you. Drive safe. Walk safe. Sit safe.|A party! I brought napkins. Somebody has to.',
+  birthday: 'Happy birthday! How old? Don\'t tell me. You look great.|It\'s your birthday? And you came here? I\'m touched.|Make a wish. Read it back first. Okay, go.',
+  space: 'Aliens? Do they read before they sign? Then we\'ll get along.|The moon? Nice view. Terrible parking.|Is anybody out there? If so, who\'s their back desk?',
+  test: 'Yeah, it works. Were you worried? I was worried.|Got it. Loud and clear. Try it again, just in case.|I\'m here. You\'re there. So far so good.',
+  brag: 'You did that? You? Get outta here. That\'s terrific.|Good for you! Did you tell anybody? Tell everybody.|Look at the big shot. I\'m proud. I\'m allowed.',
+  other: 'Is that right? And then what?|Huh. Who told you that?|I see. I got a question. I got two.|Okay. What makes you say that?|Interesting. Is it interesting? Yeah, it\'s interesting.|You know, somebody said that to me on the train once.',
 };
 export const moods = Object.keys(said) as Mood[];
 
 /** Every line, by robot and then by mood. */
 export const reactions = Array.from({ length: 6 }, (_, who) =>
-  Object.fromEntries(moods.map(mood => [mood, (said[mood][who] ?? legal[mood]).split('|')])) as Record<Mood, string[]>);
+  Object.fromEntries(moods.map(mood => [mood, (said[mood][who] ?? alan[mood]).split('|')])) as Record<Mood, string[]>);
 
 /** What they do with it. Any of these goes with any of the lines, so it is rarely the same twice. */
 export const gestures: Record<Mood, Move[]> = {

@@ -8504,7 +8504,10 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   // /app/post/<slug>, so search engines never see two copies. Anything it does
   // not know falls through to the profile handling below.
   const handlePost = pathname.match(/^\/@?([a-z0-9_.-]{1,40})\/([a-z0-9][a-z0-9-]{0,120})\/?$/i);
-  if (handlePost && ['GET', 'HEAD'].includes(request.method) && /[a-z]/i.test(handlePost[2])
+  // Our own files in a folder (Binary Metal's renderer, the light TV page) are
+  // nobody's post, and must open while the API is slow or down.
+  if (handlePost && !/^(?:binary-metal|tv-lite)$/i.test(handlePost[1])
+    && ['GET', 'HEAD'].includes(request.method) && /[a-z]/i.test(handlePost[2])
     && couldBeProfileSegment(handlePost[1].toLowerCase(), SYSTEM_ROUTES) && handlePost[2].toLowerCase() !== 'live' && !YEAR_PAGE.test(pathname)) {
     const target = await resolveHandlePostLink(handlePost[1], handlePost[2].toLowerCase());
     if (target) return new Response(null, { status: 301, headers: {

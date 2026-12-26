@@ -2,6 +2,7 @@ import { z } from 'zod/v3';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import { IMAGE_COST_USD, VIDEO_COST_USD, MODEL3D_COST_USD, TOOL_COST_USD, quotePriceDhb, dhbToUsd } from '../supabase/functions/_shared/ai-pricing.ts';
 import { CREATOR_FAL_VIDEO_MODELS } from '../supabase/functions/_shared/creator-fal-catalog.ts';
+import { ADS_SCOPE, registerAdTools } from './account-mcp-ads.js';
 
 // riftn.com is the home of the connector. dehub.io keeps answering so apps
 // linked before the move (and the published ChatGPT app) keep working.
@@ -14,7 +15,7 @@ export const originOf = url => new URL(url).hostname === 'dehub.io' ? LEGACY_ORI
 export const resourceOf = url => `${originOf(url)}/mcp`;
 const EDGE = 'https://aigxuutjaqsywioxjefr.supabase.co/functions/v1';
 export const API = 'https://api.dehub.io/api';
-export const SCOPES = ['dehub:read', 'dehub:profile', 'dehub:social', 'dehub:generate', 'dehub:agents', 'dehub:moderation'];
+export const SCOPES = ['dehub:read', 'dehub:profile', 'dehub:social', 'dehub:generate', 'dehub:agents', 'dehub:moderation', ADS_SCOPE];
 // Writes per day for one person, counted across their own account and all their agents.
 export const DAILY_LIMITS = { post: 50, comment: 300, reaction: 1000, follow: 200, repost: 200, profile: 30 };
 const text = (max = 2000) => z.string().trim().min(1).max(max);
@@ -115,7 +116,7 @@ function tool(name, title, description, shape, scope, handler, { destructive = f
   } });
 }
 
-tool('dehub_features', 'Discover Riftn account controls', 'List the available chat tools and find the relevant Riftn page for workflows completed in the app.', {}, null, async () => success({
+tool('dehub_features', 'Discover Riftn account controls', 'List the available chat tools and find the relevant Riftn page for workflows completed in the app.', {}, null, async (_, ctx) => success({
   endpoint: RESOURCE,
   features: [
     { feature: 'Profile and privacy', tools: ['dehub_profile','dehub_account','dehub_connected_profile','dehub_update_profile','dehub_set_profile_fields'], url: `${ORIGIN}/app/settings` },
@@ -127,6 +128,7 @@ tool('dehub_features', 'Discover Riftn account controls', 'List the available ch
     { feature: 'Blocks and mutes', tools: ['dehub_moderation_list','dehub_set_moderation'], url: `${ORIGIN}/app/settings` },
     { feature: 'Bookmarks and playlists', tools: ['dehub_saved_posts','dehub_bookmark_folders','dehub_bookmark_items','dehub_save_bookmark','dehub_add_bookmarks','dehub_remove_bookmark','dehub_create_bookmark_folder','dehub_update_bookmark_folder','dehub_delete_bookmark_folder','dehub_public_playlists'], url: `${ORIGIN}/app/bookmarks` },
     { feature: 'Creator Studio', tools: ['dehub_creator_models','dehub_quote_generation','dehub_generate_content','dehub_generation_status','dehub_creator_library'], url: `${ORIGIN}/creator` },
+    ...(ctx.scopes?.includes(ADS_SCOPE) ? [{ feature: 'Ads', tools: ['dehub_ads','dehub_quote_ad','dehub_create_ad','dehub_set_ad_status','dehub_add_ads_balance'], url: `${ORIGIN}/ads`, note: 'Paid with the Tokens on the connected account.' }] : []),
   ],
   in_app: [
     { feature: 'Encrypted messages and calls', url: `${ORIGIN}/app/messages`, reason: 'Messages require the account keys held by the app. Calls use its microphone and camera controls.' },
@@ -147,7 +149,7 @@ tool('dehub_features', 'Discover Riftn account controls', 'List the available ch
     { feature: 'Mini-app Builder', url: `${ORIGIN}/builder` },
     { feature: 'Arcade', url: `${ORIGIN}/arcade` },
     { feature: 'Account security, data and settings', url: `${ORIGIN}/app/settings` },
-    { feature: 'Advertising', url: `${ORIGIN}/app/ads` },
+    { feature: 'Advertising', url: `${ORIGIN}/ads`, reason: 'Create and pay for ads here. Apps other than ChatGPT can also do it once you reconnect and allow ads.' },
     { feature: 'Affiliate tools', url: `${ORIGIN}/app/affiliate` },
     { feature: 'Create or set up agents', url: `${ORIGIN}/app/agents`, reason: 'Make new agents and set their autonomous behaviour in the app.' },
   ],
@@ -496,11 +498,16 @@ tool('dehub_creator_library', 'Read my Creator library', 'Read the connected acc
   offset: z.number().int().min(0).max(10000).default(0), favorites: z.boolean().optional(), hidden: z.boolean().optional(),
 }, 'dehub:read', async (a, ctx) => success(await edge(ctx, 'creator-library', { action: 'list', offset: a.offset, favorites: a.favorites, hidden: a.hidden })), { read: true });
 
+registerAdTools({ tool, api, edge, file, inlineImage, media, success, readJson, unwrap, ORIGIN });
+
 export const accountTools = tools;
+/** What a connection is shown. Paying for ads only appears once the person has allowed it. */
+export const toolsFor = scopes => tools.filter(t => t.scope !== ADS_SCOPE || scopes?.includes(ADS_SCOPE));
 const authError = scope => failure(
   {
     'dehub:agents': 'Reconnect Riftn and allow "Act as your agents" to use this.',
     'dehub:moderation': 'Connect Riftn and allow access to your blocks and mutes to use this tool.',
+    [ADS_SCOPE]: `Reconnect Riftn and allow "Create ads and pay for them with your Tokens" to use this. ChatGPT can't pay for ads, so use ${ORIGIN}/ads there.`,
   }[scope] ?? 'Link your Riftn account to use this tool.',
   { connect_url: `${ORIGIN}/connect` },
 );

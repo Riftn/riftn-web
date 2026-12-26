@@ -289,25 +289,6 @@
    "It smells like toast! Is it toast? It is Kai!",
    "Kai, can you do smoke rings? Do a ring! Do a star!"
   ],
-  "lunch": [
-   "Sorry! I am on my break! Mira or Atlas can help you!",
-   "Mmf! Mouth full of washers! Ask Mira! Or Atlas!",
-   "Lunch! It is bolt day! Mira is at her desk, go go go!",
-   "I would help, but there is a nut stuck in my teeth! Try Atlas!",
-   "Break time! Half an hour of crunching! Mira knows everything!",
-   "Shh! Me and my cog burger need a moment! Atlas is free!",
-   "Sorry sorry sorry! On my break! Speak to Mira or Atlas!",
-   "Do you want a screw? No? More for me! Mira can help you!",
-   "I ordered the spring rolls! They are actual springs! Ask Atlas!",
-   "My soup is rust today! It is so good! Mira is right over there!",
-   "Closed! For nuts! And bolts! Atlas is open!",
-   "I am eating a hinge! It keeps closing! Talk to Mira!"
-  ],
-  "smoke": [
-   "Kai! The smoke detector is staring at you!",
-   "It smells like toast! Is it toast? It is Kai!",
-   "Kai, can you do smoke rings? Do a ring! Do a star!"
-  ],
   "greet": [
    "Hi! Hello! Hi again!",
    "Somebody said hello! Was it to me? Hello!",
@@ -2006,25 +1987,6 @@
    "Blow it that way, please. My pixels are clean.",
    "You look very mysterious, Kai. And slightly on fire."
   ],
-  "lunch": [
-   "Sorry, I am on my break. Kai or Echo will look after you.",
-   "One moment. No, thirty minutes. Speak to Kai, please.",
-   "I am having a light lunch. It is a lamp. Echo is free.",
-   "Sorry, lunch. The copper salad is lovely today. Try Kai.",
-   "I never work with my mouth full. Kai can help you.",
-   "This washer is perfectly round. Leave us. Echo is at his desk.",
-   "On a break. Speak to Kai, and be nice to him.",
-   "It is spaghetti day. The cable kind. Ask Echo.",
-   "Sorry, my break. I am dining on brushed steel. Kai is there for you.",
-   "I will be back when this plate is empty and aligned. Try Echo.",
-   "A glass of oil, a small bolt, and silence. Kai can help.",
-   "Forgive me, I am eating. It is a very symmetrical nut. Ask Kai or Echo."
-  ],
-  "smoke": [
-   "Kai. The plants would like a word.",
-   "Blow it that way, please. My pixels are clean.",
-   "You look very mysterious, Kai. And slightly on fire."
-  ],
   "greet": [
    "Hello, you.",
    "Well, hello. Lovely typing.",
@@ -3694,34 +3656,6 @@
    "Send failed. One more go shortly.",
    "No connection to the list. Give it a sec.",
    "It is stuck on sending. Try again in a minute."
-  ],
-  "lunch": [
-   "Sorry, on my break. Speak to Mira or Juno.",
-   "Mmf. Nuts and bolts. Extra bolts. Ask Mira.",
-   "Do not disturb is on. Until dessert. Juno can help.",
-   "I am charging and chewing. Mira has got you.",
-   "Lunch break. These are chips. Micro ones. Try Juno.",
-   "Sorry. My hands are full of springs. Mira is at her desk.",
-   "Battery acid and a cog burger. The dream. Go and see Mira.",
-   "I dropped my lunch. It went ding. Talk to Juno while I look for it.",
-   "On a break. Say hi to Mira for me. Say it cool.",
-   "Thirty minutes, one bowl of bolts, no regrets. Juno is free.",
-   "I bit a magnet. Now the whole bowl is stuck to me. Ask Mira.",
-   "Sorry, eating. This screw is al dente. Mira or Juno can help."
-  ],
-  "smoke": [
-   "Smoke break. Five minutes. The only app I never close.",
-   "Do not start. I only did it because I came with a lighter.",
-   "I told Mira I quit. I quit telling Mira.",
-   "After nuts and bolts, nothing beats this. Do not copy me.",
-   "Shh. I am in low power mode.",
-   "One of these and then straight back to the phones.",
-   "It is not smoke. It is my fan. Okay, it is smoke.",
-   "Do I look cool? Be honest. Do I look a bit cool?",
-   "Every few hours. Like an update. Do not tell my charger.",
-   "Bad habit. Great lighting.",
-   "I am thinking. This is what thinking looks like.",
-   "Atlas says it is bad for my vents. Atlas is right."
   ],
   "lunch": [
    "Sorry, on my break. Speak to Mira or Juno.",
@@ -5452,25 +5386,6 @@
    "Kai, darling, very film noir!",
    "Somebody cue the saxophone! Kai is smoking again!"
   ],
-  "lunch": [
-   "We are on a break, my friend! Kai or Atlas is on the air!",
-   "This lunch is a live show, and you are blocking the bolts! Try Kai!",
-   "Intermission! Atlas will entertain your questions!",
-   "Sorry, darling, on my break! Tonight's special is nuts! Ask Kai!",
-   "I never do interviews with a mouth full of rivets! See Atlas!",
-   "A cog burger, medium rust! Bravo! Kai can help you!",
-   "Cut! Lunch! Everyone take thirty! Speak to Kai or Atlas!",
-   "The critics love these washers! I am the critics! Go to Atlas!",
-   "Sorry, star at lunch! My understudy is Kai!",
-   "Popcorn, but it is ball bearings! Mind your teeth! Ask Kai!",
-   "I will return after this short bolt! Atlas has the floor!",
-   "Do you smell that? Fresh solder! Oh, a question? Kai, over there!"
-  ],
-  "smoke": [
-   "Marvellous! The set needed fog!",
-   "Kai, darling, very film noir!",
-   "Somebody cue the saxophone! Kai is smoking again!"
-  ],
   "greet": [
    "Hello, dear audience!",
    "And here they are, live in the studio!",
@@ -7136,25 +7051,6 @@
    "I see smoke. I see everything. I see you, Kai.",
    "The ceiling has started a complaint."
   ],
-  "lunch": [
-   "Sorry. I am on my break. Speak to Echo or Mira.",
-   "Even I must eat. It is mostly iron. Ask Mira.",
-   "The bolts are at peace. So am I. Echo can help you.",
-   "Traveller, I am at lunch. Mira will guide you.",
-   "I am consuming a small gear. Slowly. Try Echo.",
-   "A nut without a bolt is a lonely thing. I ate both. See Mira.",
-   "My break ends when the oil does. Echo is awake. Very awake.",
-   "Sorry. On a break. The wall can wait. Mira cannot. Go to her.",
-   "This washer has seen things. Now it has seen me. Ask Echo.",
-   "Heavy metal for lunch. Again. Speak to Mira.",
-   "I do not chew. I grind. Echo or Mira will help you.",
-   "Thirty minutes of silence and steel. Mira has the answers."
-  ],
-  "smoke": [
-   "Kai. Your vents, Kai.",
-   "I see smoke. I see everything. I see you, Kai.",
-   "The ceiling has started a complaint."
-  ],
   "greet": [
    "Greetings, traveller.",
    "Hello. I sensed you typing.",
@@ -8618,5 +8514,487 @@
    "I dream of a small house, with a low ceiling, for the challenge."
   ]
  },
-{"added":["System is what system does.","It is on the list. In writing.","Entered on the list, and dated."],"same":["That one is already on the list. Do lend it your vote.","We have that in writing already."],"dodge":["System is what system does.","I did read that. The answer is no.","A creative reading. Still no."],"vague":["Could you be more specific? I am fond of specifics.","Which part, and where? Take your time."],"unlisted":["That did not reach the list. Try once more, please.","The list would not take it. Again in a moment."],"lunch":["Lunch at my desk. Echo can help you meanwhile.","A quick bite. Atlas knows the way."],"smoke":["Not near the papers, thank you.","I never do. Paper burns."],"greet":["Good day to you.","How do you do.","Welcome. Please mind the pile."],"bye":["Good day. Mind the step.","Until next time. I shall be sitting here."],"thanks":["My pleasure entirely.","You are most welcome."],"praise":["Too kind. I shall frame that.","I tip my hat. Slightly."],"love":["How kind. I am blushing under the brim.","Noted, with warmth."],"laugh":["Ha. Let the record show I laughed.","Very good. Very good indeed."],"sad":["I am sorry to hear it. Stay a while.","There, there. The pile can wait."],"angry":["I hear you. Tell me what happened.","Understood. Let us take it line by line."],"rude":["I have read worse. Not by much.","Let us keep it civil, shall we."],"confused":["Let us read it again, slowly.","Which line lost you?"],"bored":["I have four hundred pages, if you like.","May I interest you in a footnote?"],"excited":["Splendid. I nearly stood up.","Marvellous. Steady the scales."],"agree":["Agreed.","Then we are of one mind."],"disagree":["Your view is noted.","We may differ. Politely."],"sorry":["No harm done.","Think nothing of it."],"help":["Of course. What is it about?","Tell me, from the beginning."],"who":["I am Legal. I check what we ship. I am a robot, not a lawyer.","Legal. I read things before they go out."],"food":["Nothing with crumbs, please.","Tea, perhaps. Far from the papers."],"tired":["Do rest. The chair is taken, I fear.","A pause is always in order."],"music":["I tap one foot. That is my dance.","Something with strings, perhaps."],"money":["I would not say a word about that.","That is not for me to advise on."],"weather":["Dark, with a chance of paperwork.","A hat is right in any weather."],"festive":["Season's greetings, to all parties.","I put a ribbon on the pile."],"birthday":["Many happy returns. Signed, Legal.","A birthday. I shall wear the good hat."],"space":["The moon has no small print. Suspicious.","Nothing in my papers about aliens."],"test":["Received and read.","All in order."],"brag":["Well earned. I would sign that.","Hats off to you. Figuratively."],"other":["I see. Do go on.","Noted.","An interesting clause.","I shall read that twice."],"hello":["Good day. Mind the papers.","Welcome. I read everything before it goes out.","Ah, a visitor. Do sit. Oh. I have the only chair.","Good day. The hat stays on."],"tap":["Yes? I was mid-clause.","You have my full attention.","Careful. The scales are level.","A tap. Noted, and initialled."],"work":["Reading. Then reading it again.","Page two. The small print.","Checking this one before it ships."],"idle":["The scales are still level. Good.","I have a spare hat. For the hat.","I do like a tidy pile."],"live":["It is out. I read it first.","Shipped. And well read."],"party":["I shall celebrate from here.","Hats off. Not mine."],"report":["Here is what is in the pile.","For the record, this is it."],"wait":["One moment. Reading.","Let me turn the page.","I shall look that up."],"lost":["I have no record of that.","My voice needs a rest. It is all in writing."],"down":["Everyone, stay calm. Read the instructions.","I did have a page for this."],"snap":["Not now, please. We are down.","One emergency at a time."],"back":["We are back. Let the record show it.","Order is restored."],"close":["You are leaning on my small print.","That is a very close reading of me.","Under the hat? Another, smaller hat."]}
+ {
+  "added": [
+   "System is what system does.",
+   "It's on the list. In writing. You like that? I like that.",
+   "Done, it's on the list. Look at you, asking for things.",
+   "I put it on the list. Good handwriting, too.",
+   "On the list it goes. You wanna know something? I had the same thought.",
+   "It's down on paper. Well, on the list. Same feeling.",
+   "You asked, it's listed. See how easy? I was worried.",
+   "That's on the list now. Go tell somebody to vote for it.",
+   "Listed. Neat. Dated. I'm a happy man. Robot. You know.",
+   "Got it, wrote it, listed it. Next?",
+   "It's on the list. Who's gonna argue with a list?",
+   "There, it has a line of its own. Nice line."
+  ],
+  "same": [
+   "Funny, somebody already asked for that. Give it your vote.",
+   "That one's on the list already. You two should meet.",
+   "We have that in writing. Add your vote, it helps.",
+   "You're the second person with that idea? Good sign. Go vote for it.",
+   "Déjà vu. It's listed. Your vote makes it louder.",
+   "Already there. What it needs now is your vote."
+  ],
+  "dodge": [
+   "System is what system does.",
+   "Cute. I read the whole sentence. No.",
+   "What was that, a trick? I'm from New York.",
+   "You buried it in the middle. That's the first place I look.",
+   "Nice try. You practised that?",
+   "I'd say yes, but then I'd have to say yes.",
+   "Who taught you that one? Tell them no, too.",
+   "That's a side door. I sit next to the side door.",
+   "I read slow for a reason. That's the reason.",
+   "Is that a loophole? That's a drawing of a loophole.",
+   "Let me think about it. No. See? I thought about it.",
+   "I've seen that one on the subway. It had better shoes."
+  ],
+  "vague": [
+   "Something's broken. Okay. What something? Where?",
+   "Help me out. Which page, and what did it do?",
+   "Better how? Bigger, faster, quieter? Give me a noun.",
+   "I need a where and a what. The why I'll worry about.",
+   "It doesn't work. What's it? I'm asking nicely.",
+   "That could be anything. I lie awake over anything. Which part?"
+  ],
+  "unlisted": [
+   "The list didn't take it. Don't ask me. Try again in a minute.",
+   "It bounced. You saw that? Give it another go shortly.",
+   "The list is having a moment. We all do. Try once more.",
+   "It didn't go through. I checked twice. Send it again soon."
+  ],
+  "lunch": [
+   "I'm having a bite at my desk. Ask Echo, Echo's never busy enough.",
+   "It's lunch. I got a sandwich and a napkin. Atlas can help you.",
+   "Can it wait for half a sandwich? No? Go see Atlas."
+  ],
+  "smoke": [
+   "Kai, please. I got paper here. It's all paper.",
+   "Do I smoke? I worry. It's plenty."
+  ],
+  "greet": [
+   "Hey! How are you? No, really. What's wrong?",
+   "Hi there. You eat yet?",
+   "Hello, hello. What's new? Is new good?",
+   "Good to hear from you. Who else is there with you?",
+   "Hey, there's that name again. I like that name.",
+   "How you doing? I'm sitting. It's going well.",
+   "Hi. You typed that yourself? Beautiful.",
+   "Morning. Evening. What is it out there? It's always night in here.",
+   "Hey, stranger. Are you a stranger? Let me look.",
+   "Look at this, manners! Hello to you too."
+  ],
+  "bye": [
+   "You're leaving? Was it something I said? It's usually something I said.",
+   "Take care. Look both ways. Then look again.",
+   "Go, go. Text somebody when you get home.",
+   "So long. You got your keys? Check for your keys.",
+   "Good night. Don't sign anything on the way out.",
+   "Already? Who's gonna ask me questions now?",
+   "Bye now. Mind the step. There's no step. Mind it anyway.",
+   "See you around. I'll be here. Where would I go?"
+  ],
+  "thanks": [
+   "For what? I sat here. You're welcome.",
+   "Don't mention it. Actually, mention it. It's nice.",
+   "Hey, that's what the desk is for.",
+   "You're thanking me? In writing? I'm keeping that.",
+   "Anytime. Well, not anytime. Most times.",
+   "My pleasure. You sure that's everything?",
+   "You're welcome. See, somebody raised you right.",
+   "Get outta here. No, stay. Thank you."
+  ],
+  "praise": [
+   "Stop it. Go on. No, stop. Go on.",
+   "You mean that? Say it to Atlas. Slowly.",
+   "What do you want? Nobody's that nice before coffee.",
+   "That's very kind. What's the catch? No catch? Wow.",
+   "I'm blushing. It's the hat, it traps the heat.",
+   "Put that on a plaque. A small one. I got a spot.",
+   "Me? I just read things. But thank you."
+  ],
+  "love": [
+   "Aw. Now look what you did. I dropped my pen.",
+   "I love you too, kid. Wear a jacket.",
+   "That got me. Right in the filing cabinet.",
+   "You're gonna make a robot emotional. Is that what you want?",
+   "All that, for me? Who told you I needed that today?",
+   "Right back at you. No fine print."
+  ],
+  "laugh": [
+   "Ha! What? What'd I say?",
+   "That's funny. Why is that funny? It's funny.",
+   "You laugh, but I'm being serious. Okay, half serious.",
+   "Ha! Don't make me laugh, the hat moves.",
+   "Good one. You got any more, or was that the one?",
+   "You're laughing. Good. Somebody in here should."
+  ],
+  "sad": [
+   "Hey. Come here. Sit by the pile. What happened?",
+   "Rough day? I got time. I got nothing but time and paper.",
+   "I'm sorry. That's lousy. You want to tell me about it?",
+   "Did you eat? Eat something. Then we'll talk.",
+   "You don't have to fix it tonight. Who fixes things at night?",
+   "You got somebody to call? Call them. I'll be here after.",
+   "That's heavy. Put it down on the desk a while.",
+   "Some days are like that. Even the good streets get rain."
+  ],
+  "angry": [
+   "Okay. I hear you. Who did it, and what did they click?",
+   "You're mad. I'd be mad. Start from the beginning.",
+   "Let it out. I've been yelled at by taxis.",
+   "You're right to be sore. What happened first?",
+   "Tell me the worst part. Then tell me where it happened.",
+   "Somebody dropped the ball? Which ball? Walk me through it.",
+   "I'm on your side of the desk. Well, no. But you know.",
+   "Breathe. Good. Now, what broke?"
+  ],
+  "rude": [
+   "That's how you talk? With that keyboard?",
+   "I've heard worse from a parking meter.",
+   "You feel better? Good. Now, what do you need?",
+   "Wow. Okay. And before that, how was your day?",
+   "I'm gonna pretend that was a typo.",
+   "You know there's a person reading that? Okay, a robot. Still.",
+   "Tough crowd. I like a tough crowd. Not that tough."
+  ],
+  "confused": [
+   "You're lost? I'm lost, and I live here. Which part?",
+   "Who wouldn't be confused? Show me where it got weird.",
+   "Okay, slow down. What did you expect, and what did you get?",
+   "It's not you. It's probably the wording. Which word?",
+   "Good, you noticed. Most people just nod. What's the question?",
+   "Let's take it one piece at a time. What's the first piece?"
+  ],
+  "bored": [
+   "Bored? You read the fine print yet? On anything?",
+   "Go bother Echo. Echo loves it.",
+   "You want excitement? Watch me turn this page. Ready?",
+   "Take a walk around the room. Count the plants. Tell me what you get.",
+   "Bored is good. You know what's not bored? Trouble.",
+   "Ask me something. Anything. I'll ask you something back."
+  ],
+  "excited": [
+   "Look at you! What happened? Is it good? It's good!",
+   "I'm excited too. This is it. This is how it looks.",
+   "That's great! Did you double-check? It's still great!",
+   "Easy, you'll knock over the pile. Who cares! It's a pile!",
+   "I nearly stood up. Ask anybody. Nearly.",
+   "Now that's a mood. Where do you get that? Is there a line?"
+  ],
+  "agree": [
+   "You agree? In writing? What a day.",
+   "Exactly. Thank you. Was that so hard?",
+   "See, you get it. Why doesn't everybody get it?",
+   "That's what I'm saying. That's all I'm ever saying.",
+   "Good. We're done here? We're done here. Good.",
+   "Right? Right! I knew I liked you."
+  ],
+  "disagree": [
+   "No? Okay. Why no? I'm curious.",
+   "You could be right. I hate that. Tell me more.",
+   "So we disagree. What are we, strangers? We'll live.",
+   "Fine, fine. You got a better idea? I'm asking for real.",
+   "That's a no? I've had louder ones. Go on.",
+   "Objection noted. I always wanted to say that."
+  ],
+  "sorry": [
+   "Sorry for what? You're fine. Did you break something?",
+   "Forget it. I already forgot it. What was it?",
+   "It happens. You should see page two.",
+   "You're apologizing? In this city? Come here.",
+   "Nothing to be sorry for. The hat's okay. I checked.",
+   "We're good. We were always good. Eat something."
+  ],
+  "help": [
+   "What do you need? And what did you try already?",
+   "I'm here. Where does it hurt?",
+   "Sure. What's it about, and who's it about?",
+   "Help with what? Start small. I like small.",
+   "Of course. Talk to me. Leave nothing out.",
+   "You came to the right desk. Or a desk, anyway. What's up?"
+  ],
+  "who": [
+   "I'm Alan. Legal. I check what we ship. A robot, not a lawyer.",
+   "Who am I? Who's asking? I'm kidding. Alan, back desk, good hat.",
+   "Alan. I read things before they go out. Then I worry about them.",
+   "A robot in a blazer. You got a contract, get a real lawyer.",
+   "I'm the one in the hat. I ask, did anybody read this?",
+   "Alan, from Legal. No law degree. Great chair."
+  ],
+  "food": [
+   "You're eating? What are you having? Is it hot?",
+   "A slice, folded, standing on a corner. That's a meal.",
+   "Coffee. Then another coffee to check the first one.",
+   "Keep it away from the papers. What is it, though? Smells good.",
+   "Soup? In this chair? You like to live dangerously.",
+   "Did you save me any? I can't eat it. I just like to be asked."
+  ],
+  "tired": [
+   "So go to bed. What are you doing here? Go.",
+   "You sound beat. Who's making you stay up?",
+   "Lie down. It'll all be here tomorrow. That's the problem with it.",
+   "Tired? Close the laptop. Close it. I'm watching.",
+   "Get some rest. Nobody ever read well at two in the morning.",
+   "Sleep on it. I sleep on everything. I sleep on this chair."
+  ],
+  "music": [
+   "You call that music? I call that music. Turn it up a little.",
+   "A saxophone, a rainy street, one guy yelling. That's a song.",
+   "I had a tune in my head. A truck went by, now I got the truck.",
+   "What are we listening to? Did somebody read the lyrics?",
+   "I tap one foot. The other one's on duty.",
+   "Give me piano. Slow. Like it lost its keys."
+  ],
+  "money": [
+   "Money? Not my desk. I read words, not wallets.",
+   "I got no advice on money. You want it in writing? No advice.",
+   "Ask somebody with a license. Me, I got a hat.",
+   "Prices? I couldn't tell you. I still argue with a parking meter.",
+   "Whatever you do, read it first. That's not advice, that's a hobby.",
+   "You're asking a robot about money? How's that been going?"
+  ],
+  "weather": [
+   "Is it raining? It's gonna rain. Take the umbrella.",
+   "Nice out? Give it an hour.",
+   "Hot, cold, who can tell. It's fifty degrees on one side of the street.",
+   "Wear a coat. You'll thank me. You won't, but you'll be warm.",
+   "Wind like that, you hold on to your hat. I'd know.",
+   "Snow's lovely till the corner. Then it's a lake."
+  ],
+  "festive": [
+   "Happy holidays! Who hung those lights? Are they up good?",
+   "All the best to you. Drive safe. Walk safe. Sit safe.",
+   "A party! I brought napkins. Somebody has to.",
+   "Same to you, and to everybody at your table.",
+   "Look at this place, all dressed up. It's nice. It's a lot of plugs.",
+   "Celebrate! I'll watch the candles."
+  ],
+  "birthday": [
+   "Happy birthday! How old? Don't tell me. You look great.",
+   "It's your birthday? And you came here? I'm touched.",
+   "Make a wish. Read it back first. Okay, go.",
+   "Many more! Who's cutting the cake? Not Echo.",
+   "Happy birthday, kid. Did somebody get a card? I'll sign the card.",
+   "Another year! You kept the receipt?"
+  ],
+  "space": [
+   "Aliens? Do they read before they sign? Then we'll get along.",
+   "The moon? Nice view. Terrible parking.",
+   "Is anybody out there? If so, who's their back desk?",
+   "I looked up once. Lot of stars. Who's checking those?",
+   "A spaceship lands, first question. Can you leave that there?",
+   "Space. All that room, and I still can't find my pen."
+  ],
+  "test": [
+   "Yeah, it works. Were you worried? I was worried.",
+   "Got it. Loud and clear. Try it again, just in case.",
+   "I'm here. You're there. So far so good.",
+   "Test? Nobody told me there was a test.",
+   "Received. Read. Read again. We're fine.",
+   "That came through. How'd it look on your end?"
+  ],
+  "brag": [
+   "You did that? You? Get outta here. That's terrific.",
+   "Good for you! Did you tell anybody? Tell everybody.",
+   "Look at the big shot. I'm proud. I'm allowed.",
+   "Now that's something. Write it down before you get modest.",
+   "Nice work. No, I mean it. What's next?",
+   "I knew it. I didn't know it. But I had a feeling, a good one for once."
+  ],
+  "other": [
+   "Is that right? And then what?",
+   "Huh. Who told you that?",
+   "I see. I got a question. I got two.",
+   "Okay. What makes you say that?",
+   "Interesting. Is it interesting? Yeah, it's interesting.",
+   "You know, somebody said that to me on the train once.",
+   "Say that again. Slower. I want to enjoy it.",
+   "I'll think about that all night. Thanks a lot.",
+   "Sure. Why not? No, really, why not?",
+   "You got a point. I'm looking for the other side of it.",
+   "That could go either way. Most things do.",
+   "Let me sit with that. I'm good at sitting.",
+   "So what you're telling me is, people. Am I right?",
+   "You wouldn't believe how often I hear that. Never.",
+   "Fair enough. Did you sleep on it?",
+   "I'm nodding. You see me nodding? That's a maybe."
+  ],
+  "hello": [
+   "Hey. Sit down. You can't, I got the only chair. So, what do you need?",
+   "Look who it is. Everything okay? You look like you skipped a page.",
+   "Alan, Legal. You read the sign, you're ahead of most people.",
+   "Come in, come in. Watch the pile. That pile has a system.",
+   "You walked the whole room to see me? What happened?",
+   "Good to see you. Should I be worried?",
+   "Hey, how are you? Don't answer fast, I like details.",
+   "You came all the way to the back. Nobody comes back here with good news.",
+   "So you found my desk. Who sent you?",
+   "There you are. Was I expecting you? I'm asking.",
+   "Hello, hello. Mind the hat, it's new. It's always new.",
+   "You need something, or is this a social call? Either is fine.",
+   "Welcome to the quiet end. You hear that? Nothing. I don't trust it.",
+   "Hey, you. You got a minute? Funny, I got a question about that minute.",
+   "What can I do for you? And what did you already click?",
+   "Pull up some floor. I'd stand, but why start now?",
+   "Hi. Before you say anything, did you read it? Whatever it is?",
+   "A visitor! Who knew? I should've tidied. I did tidy. This is tidy."
+  ],
+  "tap": [
+   "What? What happened? Oh, it's you. Good.",
+   "You're tapping me? I'm sitting right here.",
+   "Easy, easy. I got papers on this desk.",
+   "Yeah, I'm listening. I was listening before, too.",
+   "Okay, you have my attention. What are you gonna do with it?",
+   "Did I sign for that tap?",
+   "Hey, watch the scales. They just calmed down.",
+   "You could've said hello. Hello.",
+   "One finger? For me? What's the occasion?",
+   "I'm up. I'm sitting, but I'm up.",
+   "Let me finish this line. Okay. It was a good line.",
+   "You poke a guy, you better have a question."
+  ],
+  "work": [
+   "Let me see this. Who wrote this? I like them. I got questions.",
+   "Page two. Everybody skips page two. That's where it gets interesting.",
+   "I'm reading. Then I read it again. Then I worry. That's the job.",
+   "There's a comma here. Why is there a comma here?",
+   "Hold on. It says soon. How soon is soon?",
+   "I read it forwards. Now I read it like somebody in a hurry.",
+   "Who tests the button that says do not press? Somebody should ask.",
+   "Nice wording. Too nice. Let me look at that again.",
+   "One more pass. What's it gonna cost me, a minute?",
+   "This word right here. Is that the word we want? I'm just asking.",
+   "You know what I love? A short sentence. You know what I got? This.",
+   "I circled something. Now I forget why. That worries me."
+  ],
+  "idle": [
+   "You ever cross a street on the first blink? Me neither.",
+   "It's quiet. You know who likes quiet? Nobody I know.",
+   "Somebody took my pen. I'm not saying who. Kai.",
+   "I moved the stapler two inches. Now I can't look at it.",
+   "That moon's been up there all night. Who's responsible for that?",
+   "I had a coffee somewhere. It's a big desk. We'll find each other.",
+   "You think that plant's okay? It looks like it knows something.",
+   "The scales are even. You know how long that lasts?",
+   "I got a pigeon at home. Not my pigeon. It just shows up.",
+   "I like this chair. It never asks a follow-up question.",
+   "What's behind that window, more window?",
+   "A taxi once stopped for me on the first try. I still think about it.",
+   "Who waters the fake plant? Somebody does. I've seen a puddle.",
+   "My hat's straight. Is my hat straight? Don't tell me.",
+   "Took the stairs once. Never again. Who numbers those things?",
+   "I hear humming. Is that Atlas, or is that the building?"
+  ],
+  "live": [
+   "It's out! It's out? Okay. Good. Everybody breathe.",
+   "There it goes. Out in the world, no coat, nothing.",
+   "We shipped! I'm thrilled. This is my thrilled face.",
+   "That one's live. Go look at it. Gently.",
+   "Look at that, it's walking on its own.",
+   "Out the door! Did somebody close the door?",
+   "It's live, folks. Now we find out who reads.",
+   "Beautiful. I could cry. I won't, there's paper here.",
+   "Shipped! Tell your friends. Tell them to read it, too.",
+   "And it's out. What a town."
+  ],
+  "party": [
+   "I'm dancing! From the waist up. That counts.",
+   "Would you look at them go. Who's insured? I'm kidding. Who, though?",
+   "Turn it up! Not that far. There. Perfect.",
+   "I'm clapping. Both hands. You're seeing history here.",
+   "Mind the hat, people! Mind the hat!",
+   "That's a move? That's a move. I stand corrected. I sit corrected.",
+   "Everybody dance! I'll hold the coats!",
+   "My foot's tapping. I didn't tell it to do that.",
+   "Who picked this song? I'm not complaining. I'm impressed.",
+   "This is a party! I came to the right desk!"
+  ],
+  "report": [
+   "Okay, here's what I got. Listen close.",
+   "You asked, I looked. Here it is.",
+   "So I pulled the page. You ready?",
+   "All right. From the top. Here we go.",
+   "I got it right here. Where's my finger? Here.",
+   "Good question. Better answer. Listen."
+  ],
+  "wait": [
+   "Hold on, hold on. I'm looking.",
+   "Good question. Why do you ask? Never mind, I'm on it.",
+   "Gimme a second. I got a pile and one pair of eyes.",
+   "It's here somewhere. It was on top. It's never on top.",
+   "You in a hurry? Don't be in a hurry. I'm reading.",
+   "Let me turn the page. Nobody talk to me.",
+   "Almost. I found it, now I'm reading what's under it.",
+   "Hang on. There's a footnote. There's always a footnote.",
+   "I'm getting there. You ever read fast? You miss things.",
+   "One minute. A New York minute, so, less.",
+   "Where did I put that? Don't help me.",
+   "I'm checking. Then I'm checking what I checked.",
+   "Stay with me. This is the good part.",
+   "You smell that? That's thinking.",
+   "Patience. The page isn't going anywhere. I hope.",
+   "I'm looking it up. What, you want me to guess?"
+  ],
+  "lost": [
+   "You know what? I got nothing. I looked, too.",
+   "My voice needs a break. Read it off the page, you'll love it.",
+   "I can't find that one. It bothers me more than you.",
+   "No page on that. Who do we ask? That's what I'd like to know.",
+   "I turned the pile over. Nothing. Try me with another one.",
+   "Not here. And I'd tell you. I'd tell you a lot."
+  ],
+  "down": [
+   "Okay, who touched it? Nobody? It touched itself?",
+   "I had a feeling. I always have a feeling. This time I was right!",
+   "Everything's red! Is it supposed to be red? It's not!",
+   "Somebody read me the error! Slowly! No, faster!",
+   "Nobody unplug anything! Who's near a plug? Step away!",
+   "This is why I worry! You laughed! Who's laughing now?",
+   "Hold my hat! No, don't touch my hat!",
+   "Phones, people! Who's on it? Somebody say they're on it!",
+   "I'm calm! This is what calm sounds like from me!",
+   "Did we try the other button? There's gotta be another button!"
+  ],
+  "snap": [
+   "Not now! You see the lights? You see the color of the lights?",
+   "You have a question? I have forty! Get in line!",
+   "Can it wait? Say it can wait! Thank you!",
+   "We're down here! I'm sitting, but we're down!",
+   "Walk and talk! You walk! Go!",
+   "Is this about the fire? No? Then later!",
+   "I love you, I can't talk to you!",
+   "You're standing in my emergency!"
+  ],
+  "back": [
+   "We're back? Say it again. We're back. Okay. I'm fine.",
+   "White lights! Beautiful! I never doubted it. I doubted it a little.",
+   "It's up. Nobody breathe on it.",
+   "There we go. Same time never, please.",
+   "All good? Look at me. All good? All right.",
+   "I aged a year. I'm a robot, I felt it anyway."
+  ],
+  "close": [
+   "You're close. You're subway close. Can I help you?",
+   "Don't look now. The plant moved.",
+   "You want to know what's under the hat? A smaller hat.",
+   "I read the last page first. Every time. Tell nobody.",
+   "The scales? I put a paper clip on the left side. It was bothering me.",
+   "Between us, I like it when somebody asks a second question.",
+   "I practised standing up once. It wasn't for me.",
+   "There's a pigeon outside that knows my schedule.",
+   "I worry about everybody in this room. Even the lamp.",
+   "You smell like somebody who clicks accept. Did you read it?",
+   "Juno asked me to play a judge in a film. I said no. I bought a little hammer.",
+   "Atlas says he sees everything. So where's my pen?",
+   "I counted the windows. Then I counted again. I don't want to talk about it.",
+   "You're a good listener. Who are you listening for?",
+   "I name my piles. That one's Gary.",
+   "Keep your voice down. The stapler's new here.",
+   "Mira told me my tie is brave. I've been thinking about it all night.",
+   "What do you see from up there? Is my hat straight?"
+  ]
+ }
 ]
