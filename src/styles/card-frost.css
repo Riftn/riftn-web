@@ -58,6 +58,11 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
   background: var(--glass-highlight), color-mix(in srgb, var(--tint-mix) calc(var(--tint-card) * 100%), transparent);
   box-shadow: var(--glass-edge-flat);
 }
+/* A page's one long pane (PageBody) wears it too, in the tint of the page's
+   other cards. A page made of cards has no pane to frost. */
+[data-card-frost='pane'] { display: none; inset: 0; margin: 0 !important; --tint-card: max(var(--tint-bento), .5); }
+html[data-theme='winter'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) [data-kit-pane][data-frosted] > [data-card-frost='pane'] { display: block; }
+html[data-theme='winter'] [data-kit-body]:not(:has([data-kit-section], [data-page-bento])) [data-kit-pane][data-frosted]::before { display: none; }
 @keyframes card-frost {
   from { transform: translateY(-100svh); }
   to { transform: translateY(100%); }

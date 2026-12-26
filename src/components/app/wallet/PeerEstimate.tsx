@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { clearCreateReturn, createReturn } from '@/lib/create-return';
 import { useTranslation } from 'react-i18next';
 import { BuyIcon, BuyShortcuts, useBuyMethodName } from './BuyShortcuts';
 import { lastBuyMethod, rememberBuyMethod, type BuyMethod } from './buyMethods';
@@ -49,6 +51,8 @@ export function PeerEstimate({ onCrypto, usd, children, packs, startOnMethods = 
   const rates = usePackRates(localCurrency(), tokens);
   const checkout = usePackCheckout(tokens, from);
   const [choosing, setChoosing] = useState(startOnMethods);
+  const navigate = useNavigate();
+  const [creating] = useState(createReturn);
   const name = useBuyMethodName();
   const last = lastBuyMethod();
   function pick(method: BuyMethod) {
@@ -95,6 +99,8 @@ export function PeerEstimate({ onCrypto, usd, children, packs, startOnMethods = 
         status.data?.state === 'cancelled' ? t('packPay.cancelled') : t('packPay.pending')}</strong>
       {status.data?.state !== 'credited' && status.data?.state !== 'cancelled' &&
         <button className="pack-submit" type="button" disabled={status.isFetching} onClick={() => void status.refetch()}>{t('packPay.check')}</button>}
+      {creating && status.data?.state === 'credited' && <button className="pack-submit" type="button"
+        onClick={() => { clearCreateReturn(); navigate(creating, { replace: true }); }}>{t('topUp.back', { defaultValue: 'Go back and create' })}</button>}
       <button type="button" className="block min-h-11" onClick={checkout.dismiss}>{t('peerBuy.back')}</button>
     </div> : packs && !choosing && !rates.active ? packs({
       method: last && name(last),

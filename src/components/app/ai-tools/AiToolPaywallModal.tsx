@@ -9,15 +9,20 @@ import { Loader2, ChevronDown } from 'lucide-react';
 import { AiToolModel, AiToolCategory, getToolCostUsd, getToolCostDhb, getToolsByCategory, CATEGORY_LABELS } from '@/constants/ai-tools.constants';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { useJobQuote } from '@/hooks/use-ai-quote';
+import { useJobQuote, DHB_USD_PEG } from '@/hooks/use-ai-quote';
 import { payForJob, useSpendableDhb } from '@/lib/ai-payment';
+import { useTopUpAndCreate } from '@/components/app/credits/top-up';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 // Opens when Create is pressed without enough DHB: pay the same amount in another coin.
 const PayWithCoinSheet = lazy(() => import('@/components/app/credits/PayWithCoinSheet'));
+const TopUpAndCreate = lazy(() => import('@/components/app/credits/TopUpAndCreate'));
 
 interface AiToolPaywallModalProps {
+  /** What was asked for, shown beside the price when Tokens run short. */
+  prompt?: string;
+  picture?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   model: AiToolModel;
@@ -38,6 +43,8 @@ export function AiToolPaywallModal({
   onConfirm,
   isProcessing = false,
   category,
+  prompt,
+  picture,
 }: AiToolPaywallModalProps) {
   const { t: _copy } = _useCopy();
   const [dhbPrice, setDhbPrice] = useState<number | null>(null);
@@ -50,7 +57,7 @@ export function AiToolPaywallModal({
   // What the wallet actually holds on the two chains the treasury accepts —
   // the only balance there is now. The run is paid for by a transfer signed
   // here and verified on chain by fal-ai-tools.
-  const { walletDhb, isLoading: isWalletLoading } = useSpendableDhb();
+  const { walletDhb, inAppDhb, isLoading: isWalletLoading } = useSpendableDhb();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -91,6 +98,7 @@ export function AiToolPaywallModal({
   // so a wallet short of the price is sent to buy instead.
   const needsTokens = !isWalletLoading && costDhb > 0 && walletDhb < costDhb;
   const [coinPayOpen, setCoinPayOpen] = useState(false);
+  const topUp = useTopUpAndCreate({ open, short: needsTokens, cost: costDhb, held: inAppDhb });
 
   const formatDhb = (amount: number) => {
     if (amount >= 1000000) return `${(amount / 1000000).toFixed(2)}M`;
@@ -127,7 +135,7 @@ export function AiToolPaywallModal({
     // Locked shut while a transfer is in flight: it cannot be recalled once
     // signed, and a modal that unmounts mid-payment takes the hash with it.
     <>
-    <Dialog open={open} onOpenChange={(next) => { if (!isPaying) onOpenChange(next); }}>
+    <Dialog open={open && !topUp} onOpenChange={(next) => { if (!isPaying) onOpenChange(next); }}>
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
@@ -243,6 +251,29 @@ export function AiToolPaywallModal({
         </div>
       </DialogContent>
     </Dialog>
+      {topUp && (
+        <Suspense fallback={null}>
+          <TopUpAndCreate
+            open={topUp}
+            onClose={() => onOpenChange(false)}
+            cost={costDhb}
+            held={inAppDhb}
+            busy={isPaying}
+            onFunded={() => void handlePayAndExecute(true)}
+            job={{
+              kind: 'image',
+              name: model.name,
+              prompt,
+              picture,
+              models: categoryModels.filter(option => option.id !== selectedModelId).map(option => ({
+                id: option.id, name: option.name, note: option.description,
+                tokens: Math.ceil(getToolCostUsd(option) / DHB_USD_PEG),
+              })),
+              onModel: onModelChange,
+            }}
+          />
+        </Suspense>
+      )}
       {coinPayOpen && (
         <Suspense fallback={null}>
           <PayWithCoinSheet

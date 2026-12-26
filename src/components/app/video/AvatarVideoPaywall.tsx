@@ -1,15 +1,18 @@
 import { tokenLabel } from '@/lib/token-label';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { invokeAi } from '@/lib/ai-invoke';
-import { payForJob } from '@/lib/ai-payment';
+import { payForJob, useSpendableDhb } from '@/lib/ai-payment';
+import { useTopUpAndCreate } from '@/components/app/credits/top-up';
 import { avatarRequestKey, readAvatarFile, loadPreparedAvatar, savePreparedAvatar, clearPreparedAvatar, type AvatarQuote, type AvatarSubmission } from '@/lib/creator/avatar';
 import { admitAvatarPayment, resumeAvatarPayment, withAvatarAdmission } from '@/lib/creator/avatarPayment';
 import type { VideoPaywallModalProps } from './VideoPaywallModal';
+
+const TopUpAndCreate = lazy(() => import('@/components/app/credits/TopUpAndCreate'));
 
 export function AvatarVideoPaywall({ open, onOpenChange, onConfirm, avatarPrompt = '.', isGenerating }: VideoPaywallModalProps) {
   const { t } = useTranslation();
@@ -92,7 +95,10 @@ export function AvatarVideoPaywall({ open, onOpenChange, onConfirm, avatarPrompt
     try { const data = await readAvatarFile(file, kind); if (current(captured)) setInput(previous => ({ ...previous, clientJobId: undefined, txHash: undefined, [kind === 'image' ? 'imageDataUrl' : 'audioDataUrl']: data })); }
     catch { toast.error(t('creator.avatarRequirements')); }
   };
-  return <Drawer open={open} onOpenChange={next => { if (!busy) onOpenChange(next); }}>
+  const { walletDhb, inAppDhb, isLoading: balanceLoading } = useSpendableDhb();
+  const cost = quote?.priceDhb ?? 0;
+  const topUp = useTopUpAndCreate({ open, short: !pending && !balanceLoading && cost > 0 && walletDhb < cost, cost, held: inAppDhb });
+  return <><Drawer open={open && !topUp} onOpenChange={next => { if (!busy) onOpenChange(next); }}>
     <DrawerContent column glass className="max-h-[85dvh] overflow-y-auto p-4">
       <DrawerHeader><DrawerTitle>{t('creator.avatarTitle')}</DrawerTitle></DrawerHeader>
       <p className="mb-4 text-sm text-zinc-400">{t('creator.avatarRequirements')}</p>
@@ -103,5 +109,10 @@ export function AvatarVideoPaywall({ open, onOpenChange, onConfirm, avatarPrompt
       <Button disabled={busy || isGenerating || !input.imageDataUrl || !input.audioDataUrl || !input.rightsConfirmed || !walletAddress} onClick={() => void (pending ? resume() : quote ? pay() : prepare())}>{busy ? t('work.paying') : pending ? t('creatorFlow.resumeRun') : quote ? t('work.payAmount', { amount: `${quote.priceDhb} ${tokenLabel()}` }) : t('creator.avatarPrepare')}</Button>
       {pending && <Button variant="outline" disabled={busy} onClick={() => void newRun()}>{t('creatorFlow.newRun')}</Button>}
     </DrawerContent>
-  </Drawer>;
+  </Drawer>
+  {topUp && <Suspense fallback={null}>
+    <TopUpAndCreate open={topUp} onClose={() => onOpenChange(false)} cost={cost} held={inAppDhb} busy={busy} onFunded={() => void pay()}
+      job={{ kind: 'video', name: t('creator.avatarTitle'), detail: t('topUp.seconds', { defaultValue: '{{amount}} seconds', amount: quote?.durationSeconds ?? 0 }), picture: input.imageDataUrl }} />
+  </Suspense>}
+  </>;
 }

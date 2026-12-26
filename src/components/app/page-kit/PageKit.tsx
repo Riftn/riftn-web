@@ -1,6 +1,7 @@
 import { followSelection as watchStrip } from '@/lib/immersive-rail';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useImmersivePage } from '../navigation/ImmersiveSearch';
 /**
@@ -720,8 +721,9 @@ export function PageBody({
   return (
     <div data-feed-swallow-bounds className="w-full">
       <div {...bodyProps} ref={ref} data-kit-body className={cn('w-full pb-28 pt-3', measure && 'max-w-2xl', className)}>
-      <FeedSwallowMotion>
+      <FeedSwallowMotion data-kit-pane="">
       {children}
+      <CardFrost pane />
       </FeedSwallowMotion>
     </div>
     </div>

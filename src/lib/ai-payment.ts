@@ -211,12 +211,13 @@ export const CREDITS_PAYMENT = 'credits';
 /** Prices are DHB at the peg: one DHB is $0.001, so a job costs priceDhb × 1000 micro-dollars. */
 const USD_MICROS_PER_DHB = 1000;
 
-async function creditsCover(priceDhb: number, wallet: string): Promise<boolean> {
+/** The Studio balance in micro-dollars. 0 when it can't be read. */
+async function creditMicros(wallet: string): Promise<number> {
   try {
     const credits = await getSubscriptionCredits(wallet);
-    return !!credits && Math.round(credits.usd * 1_000_000) >= Math.ceil(priceDhb * USD_MICROS_PER_DHB);
+    return credits ? Math.round(credits.usd * 1_000_000) : 0;
   } catch {
-    return false;
+    return 0;
   }
 }
 
@@ -237,12 +238,12 @@ async function appTokenBalance(): Promise<number> {
 
 /**
  * Pay a job from the in-app balance. The token contract is paused, so for
- * most people this is the only balance they have: the tokens become Studio
- * credits at the paywall's price and the job pays with credits. False when the
- * balance can't cover it, so the caller tries the next way to pay.
+ * most people this is the only balance they have: what the Studio balance is
+ * missing moves over from the tokens, and the job pays with credits. False when
+ * the two together can't cover it, so the caller tries the next way to pay.
  */
-async function payWithAppTokens(priceDhb: number): Promise<boolean> {
-  const tokens = Math.ceil(priceDhb);
+async function payWithAppTokens(missingMicros: number): Promise<boolean> {
+  const tokens = Math.ceil(missingMicros / USD_MICROS_PER_DHB);
   if ((await appTokenBalance()) < tokens) return false;
   try {
     await apiCall('/api/subscription-credits/from-app-tokens', {
@@ -282,14 +283,18 @@ export function useSpendableDhb() {
       const receiptAccount = await getWalletAddress({ silent: true }).catch(() => null);
       const bankedDhb = largestJobReceipt(walletAddress, receiptAccount, banked.map(payment => ({ remainingDhb: payment.dhb })));
       const appDhb = await appTokenBalance();
-      return Math.max(onChain, creditsDhb, bankedDhb, appDhb);
+      // Studio balance and in-app tokens pay together (see payWithAppTokens).
+      const inApp = creditsDhb + appDhb;
+      return { spendable: Math.max(onChain, inApp, bankedDhb), inApp };
     },
     enabled: !!walletAddress && isAuthenticated,
     staleTime: 60_000,
   });
 
   return {
-    walletDhb: query.data ?? 0,
+    walletDhb: query.data?.spendable ?? 0,
+    /** Studio balance plus in-app tokens: what a top-up adds to. */
+    inAppDhb: query.data?.inApp ?? 0,
     isLoading: query.isLoading,
     refresh: query.refetch,
   };
@@ -325,10 +330,11 @@ export async function payForJob(
   // Subscription tokens pay first when they cover the job: no signature and
   // no transfer. The generation function debits the balance and refunds it if
   // the job fails. Anything short falls through to paying with DHB as before.
-  if (await creditsCover(priceDhb, payer)) return CREDITS_PAYMENT;
-  // Then the in-app balance: no signature, no transfer, works while the token
-  // contract is paused.
-  if (await payWithAppTokens(priceDhb)) return CREDITS_PAYMENT;
+  const missing = Math.ceil(priceDhb * USD_MICROS_PER_DHB) - await creditMicros(payer);
+  if (missing <= 0) return CREDITS_PAYMENT;
+  // Then the in-app balance fills the gap: no signature, no transfer, works
+  // while the token contract is paused.
+  if (await payWithAppTokens(missing)) return CREDITS_PAYMENT;
 
   // Money already sent for a job that never ran is spent before asking for
   // more. This is what stops a generation that failed after payment from

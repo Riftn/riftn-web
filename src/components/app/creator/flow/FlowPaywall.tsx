@@ -6,7 +6,7 @@
  * job. Nothing reaches a provider before the transfer confirms, and a node
  * that fails releases its share back onto the receipt.
  */
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -15,7 +15,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { formatDhb } from '@/hooks/use-ai-quote';
 import { useSpendableDhb } from '@/lib/ai-payment';
+import { useTopUpAndCreate } from '@/components/app/credits/top-up';
 import { payForPlan, type RunPlan } from '@/lib/creator/flow/runner';
+
+const TopUpAndCreate = lazy(() => import('@/components/app/credits/TopUpAndCreate'));
 
 interface Props {
   plan: RunPlan | null;
@@ -31,16 +34,19 @@ export default function FlowPaywall({ plan, open, onOpenChange, onConfirm }: Pro
   const [paying, setPaying] = useState(false);
   const [retryInterruptedFree, setRetryInterruptedFree] = useState(false);
   useEffect(() => { setRetryInterruptedFree(false); }, [plan]);
-  const { walletDhb, isLoading: walletLoading } = useSpendableDhb();
+  const { walletDhb, inAppDhb, isLoading: walletLoading } = useSpendableDhb();
 
   const total = plan?.resumeTxHash ? 0 : plan?.totalDhb ?? 0;
   const paid = plan?.items.filter((i) => i.priceDhb > 0) ?? [];
   const free = plan?.items.filter((i) => i.priceDhb === 0) ?? [];
   const needsTokens = !walletLoading && total > 0 && walletDhb < total;
 
-  async function confirm() {
+  // A run that still needs a tick has to show its own sheet first.
+  const topUp = useTopUpAndCreate({ open: open && !plan?.requiresFreeRetry, short: needsTokens, cost: total, held: inAppDhb });
+
+  async function confirm(funded = false) {
     if (!plan || plan.requiresFreeRetry && !retryInterruptedFree) return;
-    if (needsTokens) {
+    if (needsTokens && !funded) {
       onOpenChange(false);
       navigate('/app/buy');
       return;
@@ -64,7 +70,8 @@ export default function FlowPaywall({ plan, open, onOpenChange, onConfirm }: Pro
 
   return (
     // Locked while a transfer is in flight: closing mid-payment would drop the hash.
-    <Dialog open={open} onOpenChange={(next) => { if (!paying) onOpenChange(next); }}>
+    <>
+    <Dialog open={open && !topUp} onOpenChange={(next) => { if (!paying) onOpenChange(next); }}>
       <DialogContent className="max-w-md border border-white/10 bg-zinc-950/90 text-white shadow-2xl backdrop-blur-xl">
         <DialogHeader>
           <DialogTitle>{t('creatorFlow.runTitle', { count: plan?.items.length ?? 0 })}</DialogTitle>
@@ -115,7 +122,7 @@ export default function FlowPaywall({ plan, open, onOpenChange, onConfirm }: Pro
         </label>}
         <button
           type="button"
-          onClick={confirm}
+          onClick={() => void confirm()}
           disabled={paying || !plan || plan.requiresFreeRetry && !retryInterruptedFree}
           className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 text-[14px] font-semibold text-white backdrop-blur-xl transition hover:border-white/40 hover:bg-white/20 disabled:opacity-50"
         >
@@ -124,5 +131,19 @@ export default function FlowPaywall({ plan, open, onOpenChange, onConfirm }: Pro
         </button>
       </DialogContent>
     </Dialog>
+      {topUp && (
+        <Suspense fallback={null}>
+          <TopUpAndCreate
+            open={topUp}
+            onClose={() => onOpenChange(false)}
+            cost={total}
+            held={inAppDhb}
+            busy={paying}
+            onFunded={() => void confirm(true)}
+            job={{ kind: 'video', name: t('creatorFlow.runTitle', { count: plan?.items.length ?? 0 }) }}
+          />
+        </Suspense>
+      )}
+    </>
   );
 }

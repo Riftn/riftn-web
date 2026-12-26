@@ -2389,6 +2389,8 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
             onModelChange={setImageModel}
             onConfirm={runImage}
             quantity={batch}
+            prompt={prompt}
+            picture={reference?.url}
           />
         )}
 
@@ -2401,6 +2403,8 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
             selectedModelKey={videoModel}
             onModelChange={setVideoModel}
             onConfirm={runVideo} avatarPrompt={resolvedPrompt}
+            prompt={prompt}
+            picture={reference?.url}
             initialDuration={duration}
             initialResolution={resolution}
             hasExternalVideoReferences={!!currentClip}
@@ -2417,6 +2421,8 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
             onModelChange={setModel3dModel}
             onConfirm={run3d}
             hasReference={!!reference}
+            prompt={prompt}
+            picture={reference?.url}
           />
         )}
 
@@ -2429,6 +2435,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
           units={audioUnits}
           quantityLabel={audioQuantityLabel}
           onConfirm={runAudio}
+          prompt={prompt}
         />
 
         <VoiceDesignDrawer

@@ -10,12 +10,17 @@ import { ImageModel, ImageModelKey, IMAGE_MODELS, IMAGE_MODEL_OPTIONS, getImageC
 import { toast } from 'sonner';
 import { useJobQuote, formatDhb, DHB_USD_PEG } from '@/hooks/use-ai-quote';
 import { payForJob, useSpendableDhb } from '@/lib/ai-payment';
+import { useTopUpAndCreate } from '@/components/app/credits/top-up';
 import { useNavigate } from 'react-router-dom';
 
 // Opens when Create is pressed without enough DHB: pay the same amount in another coin.
 const PayWithCoinSheet = lazy(() => import('@/components/app/credits/PayWithCoinSheet'));
+const TopUpAndCreate = lazy(() => import('@/components/app/credits/TopUpAndCreate'));
 
 interface ImagePaywallModalProps {
+  /** What was asked for, shown beside the price when Tokens run short. */
+  prompt?: string;
+  picture?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   model: ImageModel;
@@ -40,6 +45,8 @@ export function ImagePaywallModal({
   onConfirm,
   isGenerating = false,
   quantity = 1,
+  prompt,
+  picture,
 }: ImagePaywallModalProps) {
   const { t: _copy } = _useCopy();
   const [modelSelectorOpen, setModelSelectorOpen] = useState(false);
@@ -57,12 +64,13 @@ export function ImagePaywallModal({
     open,
   );
   const costUsd = selectedModelKey.startsWith('venice-') ? quotedUsd : estimatedCostUsd;
-  const { walletDhb, isLoading: isWalletLoading } = useSpendableDhb();
+  const { walletDhb, inAppDhb, isLoading: isWalletLoading } = useSpendableDhb();
 
   // Someone without the DHB cannot pay at all, so the honest answer is to send
   // them to buy rather than offer a payment that is guaranteed to fail.
   const needsTokens = !isWalletLoading && costDhb > 0 && walletDhb < costDhb;
   const [coinPayOpen, setCoinPayOpen] = useState(false);
+  const topUp = useTopUpAndCreate({ open, short: needsTokens, cost: costDhb, held: inAppDhb });
 
   /**
    * One way to pay: sign a DHB transfer for the price and hand the hash on.
@@ -98,7 +106,7 @@ export function ImagePaywallModal({
     // signed, and a modal that unmounts mid-payment takes the hash with it —
     // which is money paid for a generation that then never starts.
     <>
-    <Dialog open={open} onOpenChange={(next) => { if (!isPaying) onOpenChange(next); }}>
+    <Dialog open={open && !topUp} onOpenChange={(next) => { if (!isPaying) onOpenChange(next); }}>
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
@@ -210,6 +218,29 @@ export function ImagePaywallModal({
         </div>
       </DialogContent>
     </Dialog>
+      {topUp && (
+        <Suspense fallback={null}>
+          <TopUpAndCreate
+            open={topUp}
+            onClose={() => onOpenChange(false)}
+            cost={costDhb}
+            held={inAppDhb}
+            busy={isPaying}
+            onFunded={() => void handlePayAndGenerate(true)}
+            job={{
+              kind: 'image',
+              name: model.name,
+              prompt,
+              picture,
+              models: IMAGE_MODEL_OPTIONS.filter(option => option.id !== selectedModelKey).map(option => ({
+                id: option.id, name: option.name, note: option.description,
+                tokens: Math.ceil(getImageCostUsd(IMAGE_MODELS[option.id as ImageModelKey]) * count / DHB_USD_PEG),
+              })),
+              onModel: id => onModelChange(id as ImageModelKey),
+            }}
+          />
+        </Suspense>
+      )}
       {coinPayOpen && (
         <Suspense fallback={null}>
           <PayWithCoinSheet

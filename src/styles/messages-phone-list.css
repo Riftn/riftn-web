@@ -76,6 +76,18 @@
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-scroll] [data-chat-list-row]:is([data-selected], [data-bulk-checked='true']) {
     background: var(--pb-line) !important;
   }
+  /* On a scene the whole list lies on one glass pane, like the rows of any other
+     page: words are never straight on the picture, and no row is a box. */
+  html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-msg-phone-b] [data-chat-list-body] {
+    margin-inline: 8px;
+    padding-block: 4px;
+    overflow: clip;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--tint-mix, rgb(10 22 40)) calc(max(var(--tint-bento, .46), .5) * 100%), transparent);
+    box-shadow: var(--glass-edge-flat);
+    backdrop-filter: var(--tint-glass-blur);
+  }
+  html[data-theme='war'] [data-msg-phone-b] [data-chat-list-body] { border-radius: 2px; }
   /* The line between chats starts where the text does (16 + 52 + 12). */
   [data-msg-phone-b] [data-chat-list-scroll] :is([data-chat-list-row], [data-chat-list-body] > button)::after {
     content: '';

@@ -79,7 +79,7 @@
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-follow-card] { border-radius: var(--dk-panel) !important; }
 
   /* the page body brings no side padding of its own where the kit already sets the column edge */
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) :is([data-explore-page], [data-cached-page='communities']) [data-kit-body] { padding-inline: 0 !important; }
+  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) :is([data-explore-page], [data-cached-page='communities']) :is([data-kit-body], [data-kit-pane]) { padding-inline: 0 !important; }
   /* full-bleed rows inside a box follow the box padding */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'],[data-theme='jungle'])) [data-side-panel-content] > .-mx-4 { margin-inline: calc(var(--dk-pad) * -1) !important; }
   /* Messages: header and chat cards on the same edges as every other page */

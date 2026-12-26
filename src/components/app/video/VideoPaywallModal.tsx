@@ -21,7 +21,8 @@ import dhbCoinImage from '@/assets/dehub-coin.png';
 import { useAuth } from '@/contexts/AuthContext';
 
 import { payForJob, useSpendableDhb } from '@/lib/ai-payment';
-import { useJobQuote, fetchJobQuote, type QuoteRequest } from '@/hooks/use-ai-quote';
+import { useTopUpAndCreate } from '@/components/app/credits/top-up';
+import { useJobQuote, fetchJobQuote, DHB_USD_PEG, type QuoteRequest } from '@/hooks/use-ai-quote';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AvatarVideoPaywall } from './AvatarVideoPaywall';
@@ -31,6 +32,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 // Opens when Create is pressed without enough DHB: pay the same amount in another coin.
 const PayWithCoinSheet = lazy(() => import('@/components/app/credits/PayWithCoinSheet'));
+const TopUpAndCreate = lazy(() => import('@/components/app/credits/TopUpAndCreate'));
 
 export interface VideoGenerationOptions {
   avatar?: import('@/lib/creator/avatar').AvatarSubmission;
@@ -46,6 +48,9 @@ export interface VideoGenerationOptions {
 
 export interface VideoPaywallModalProps {
   avatarPrompt?: string;
+  /** What was asked for, shown beside the price when Tokens run short. */
+  prompt?: string;
+  picture?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   model: VideoModel;
@@ -85,6 +90,9 @@ function StandardVideoPaywallModal({
   initialDuration,
   initialResolution,
   hasExternalVideoReferences = false,
+  avatarPrompt,
+  prompt = avatarPrompt,
+  picture,
 }: VideoPaywallModalProps) {
   const { t: _copy } = _useCopy();
   const [dhbPrice, setDhbPrice] = useState<number | null>(null);
@@ -128,7 +136,7 @@ const [modelSearch, setModelSearch] = useState('');
   // What the wallet actually holds on the two chains the treasury accepts.
   // That is the only balance there is now — the job is paid for by a transfer
   // signed here and verified on chain by generate-video.
-  const { walletDhb, isLoading: isWalletLoading } = useSpendableDhb();
+  const { walletDhb, inAppDhb, isLoading: isWalletLoading } = useSpendableDhb();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -223,6 +231,17 @@ const [modelSearch, setModelSearch] = useState('');
   // so a wallet short of the price is sent to buy instead.
   const needsTokens = !isWalletLoading && costDhb > 0 && walletDhb < costDhb;
   const [coinPayOpen, setCoinPayOpen] = useState(false);
+  const topUp = useTopUpAndCreate({ open, short: needsTokens, cost: costDhb, held: inAppDhb });
+
+  // Models that make the same kind of clip for less. Live-quoted ones have no price to list.
+  const smallerModels = !topUp || model.requiresVideoInput || model.id === 'pixverse-effects' ? [] : VIDEO_MODEL_OPTIONS
+    .filter(option => option.id !== selectedModelKey && option.provider !== 'venice' && !option.requiresVideoInput &&
+      option.id !== 'pixverse-effects' && option.id !== 'kling-avatar-v2' && option.supports.some(way => model.supports.includes(way)))
+    .map(option => {
+      const seconds = option.perSecondCostUsd ? snapVideoDuration(option, duration) : undefined;
+      return { id: option.id, name: option.name, note: seconds ? t('topUp.seconds', { defaultValue: '{{amount}} seconds', amount: seconds }) : option.duration,
+        tokens: Math.ceil(getVideoCostUsd(option, seconds) / DHB_USD_PEG) };
+    });
 
   const hasAdvancedFeatures = !model.requiresVideoInput && (model.supportsReferenceImages || model.supportsEndFrame || model.supportsAudioInput || model.supportsVideoInput || model.supportsSeed);
 
@@ -359,7 +378,7 @@ const [modelSearch, setModelSearch] = useState('');
     // be lost with the money already gone.
     <>
     <Drawer
-      open={open}
+      open={open && !topUp}
       onOpenChange={(next) => {
         if (!next && (isPaying || isUploading)) return;
         onOpenChange(next);
@@ -830,6 +849,27 @@ setModelSearch('');
         </div>
       </DrawerContent>
     </Drawer>
+      {topUp && (
+        <Suspense fallback={null}>
+          <TopUpAndCreate
+            open={topUp}
+            onClose={() => onOpenChange(false)}
+            cost={costDhb}
+            held={inAppDhb}
+            busy={isPaying}
+            onFunded={() => void handlePayAndGenerate(true)}
+            job={{
+              kind: 'video',
+              name: model.name,
+              detail: isPerSecond ? t('topUp.seconds', { defaultValue: '{{amount}} seconds', amount: duration }) : undefined,
+              prompt,
+              picture,
+              models: smallerModels,
+              onModel: id => onModelChange(id as VideoModelKey),
+            }}
+          />
+        </Suspense>
+      )}
       {coinPayOpen && (
         <Suspense fallback={null}>
           <PayWithCoinSheet

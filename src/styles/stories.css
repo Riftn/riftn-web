@@ -1571,7 +1571,6 @@ html:is([data-theme='light'], [data-system-tone='light']) :is([data-create-ask],
   border-radius: 999px;
   background: rgb(0 0 0 / 0.5);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 [data-sm-card][data-fill][data-kind='text'] {
   justify-content: center;

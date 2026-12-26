@@ -159,7 +159,6 @@ html[data-theme='hazy'] [data-profile-mixed-grid] {
   background: rgba(0, 0, 0, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(8px) saturate(1.4);
-  -webkit-backdrop-filter: blur(8px) saturate(1.4);
   transition: opacity 0.15s ease-out, background-color 0.15s ease-out;
 }
 [data-profile-mixed-grid] .pmg-grip-chip i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
@@ -199,7 +198,6 @@ html[data-theme='hazy'] [data-profile-mixed-grid] {
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 [data-profile-mixed-grid] .pmg-lock svg { width: 1.7em; height: 1.7em; }
 
@@ -350,7 +348,6 @@ html[data-theme='hazy'] [data-profile-mixed-grid] {
   background: rgba(10, 10, 14, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(14px) saturate(1.5);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
 }
 html:is([data-theme='light'], [data-system-tone='light']) [data-profile-mixed-grid] .pmg-acov-bar { color: #15141a; background: rgba(255, 255, 255, 0.8); border-color: rgba(13, 13, 18, 0.1); }
 html[data-theme='osaka'] [data-profile-mixed-grid] .pmg-acov-bar { background: rgba(17, 14, 28, 0.7); border-color: rgba(255, 111, 181, 0.4); }

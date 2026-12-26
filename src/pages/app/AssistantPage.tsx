@@ -3415,6 +3415,7 @@ function AssistantPageForAccount() {
               setPendingVideoRequest(prev => prev ? { ...prev, model: modelKey } : null);
             }}
             onConfirm={handleVideoGenerationConfirm} avatarPrompt={pendingVideoRequest.prompt}
+            picture={pendingVideoRequest.sourceImage}
             isGenerating={isVideoLoading}
           />
         </Suspense>
@@ -3435,6 +3436,8 @@ function AssistantPageForAccount() {
               setPendingImageRequest(prev => prev ? { ...prev, model: modelKey as ImageModelKey } : null);
             }}
             onConfirm={handleImageGenerationConfirm}
+            prompt={pendingImageRequest.prompt}
+            picture={pendingImageRequest.sourceImage}
             isGenerating={isImageLoading}
           />
         </Suspense>
@@ -3568,6 +3571,8 @@ function AssistantPageForAccount() {
               setPendingAiToolRequest(prev => prev ? { ...prev, tool: modelId } : null);
             }}
             onConfirm={handleAiToolConfirm}
+            prompt={pendingAiToolRequest.prompt}
+            picture={pendingAiToolRequest.sourceImage}
             isProcessing={isAiToolProcessing}
             category={aiToolCategory}
           />

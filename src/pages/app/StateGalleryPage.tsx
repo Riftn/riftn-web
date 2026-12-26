@@ -61,6 +61,7 @@ import { EarnNftRow, EarnTab } from '@/components/app/earn/EarnNft';
 import { CreateEarnNftForm } from '@/components/app/earn/CreateEarnNftForm';
 import type { EarnNft } from '@/lib/api/dehub/earn';
 import PayWithCoinSheet from '@/components/app/credits/PayWithCoinSheet';
+import TopUpAndCreate from '@/components/app/credits/TopUpAndCreate';
 import AgentFeeSheet from '@/components/app/agents/AgentFeeSheet';
 import AgentFeeRow from '@/components/app/agents/AgentFeeRow';
 import type { AgentFeeOverview } from '@/lib/agent-fees';
@@ -2419,6 +2420,7 @@ function AgentFeeGallery() {
 function CoinPayGallery() {
   const [open, setOpen] = useState(false);
   const [anyView, setAnyView] = useState<null | 'list' | 'send'>(null);
+  const [topUp, setTopUp] = useState(false);
   return (
     <section data-page-bento className="mb-5 rounded-3xl border border-white/10 bg-white/[0.04] p-4" data-coin-pay-gallery>
       <h2 className="mb-3 text-sm font-semibold">Not enough tokens</h2>
@@ -2436,6 +2438,7 @@ function CoinPayGallery() {
         }}
       />
       <div className="mt-3 flex gap-2">
+        <Button variant="glass" size="sm" data-open-top-up onClick={() => setTopUp(true)}>Top up and create</Button>
         <Button variant="glass" size="sm" data-open-any-coin="list" onClick={() => setAnyView('list')}>Any coin</Button>
         <Button variant="glass" size="sm" data-open-any-coin="send" onClick={() => setAnyView('send')}>Any coin: send</Button>
       </div>
@@ -2454,6 +2457,12 @@ function CoinPayGallery() {
           anyIntent: anyView === 'send' ? GALLERY_ANY_INTENT : undefined,
         }}
       />
+      <TopUpAndCreate preview open={topUp} onClose={() => setTopUp(false)} onFunded={() => setTopUp(false)} cost={1600} held={520}
+        job={{
+          kind: 'video', name: 'Veo 3.1 Fast', detail: '8 seconds', prompt: 'Snow falls as the tree lights up',
+          models: [{ id: 'kling', name: 'Kling 2.5 Turbo', note: '5 seconds', tokens: 467 }, { id: 'ltx', name: 'LTX', note: '5 seconds', tokens: 114 }],
+          onModel: () => setTopUp(false),
+        }} />
     </section>
   );
 }
