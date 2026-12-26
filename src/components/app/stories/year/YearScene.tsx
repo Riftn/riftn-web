@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { YearSlide } from './year';
 import { WORLDS } from './year-scenes';
-import { markBar, markDial, markPicture, markWord, monoReady, YearWorld, type Box } from './year-world';
+import { markBar, markDial, markPicture, markWord, monoReady, YearWorld, type Box, type Paint } from './year-world';
 import { yearTurn } from './year-turn';
 
 /** Smaller than this, letters filled with letters stop being readable, and the page keeps its own text. */
@@ -25,7 +25,7 @@ function picture(src: string): Picture | null {
 /** Reads where the page put its big things and paints them for the engine, `t` seconds after it opened. */
 function readMarks(root: HTMLElement, body: HTMLElement, t: number) {
   const home = root.getBoundingClientRect();
-  const draw: ((ctx: CanvasRenderingContext2D) => void)[] = [];
+  const draw: Paint[] = [];
   let foot = 0;
   let bars = 0;
   let faces = 0;
@@ -58,10 +58,11 @@ function readMarks(root: HTMLElement, body: HTMLElement, t: number) {
       const sway = Math.sin(t * 1.1 + side);
       const grow = whole ? 1.03 + 0.03 * Math.sin(t * 0.8) : 1;
       const at: Box = whole ? [box[0] - (box[2] * (grow - 1)) / 2, box[1], box[2] * grow, box[3]] : [box[0], box[1] + sway * box[3] * 0.012, box[2], box[3]];
-      draw.push(ctx => markPicture(ctx, img, at, whole ? 0 : side * (Number(el.dataset.tilt ?? 0) + sway * 0.012)));
+      draw.push((ctx, rough) => markPicture(ctx, rough ? null : img, at, whole ? 0 : side * (Number(el.dataset.tilt ?? 0) + sway * 0.012)));
     }
   });
-  return { foot, paint: (ctx: CanvasRenderingContext2D) => draw.forEach(d => d(ctx)) };
+  const paint: Paint = (ctx, rough) => draw.forEach(d => d(ctx, rough));
+  return { foot, paint };
 }
 
 /** The spot of a scene that belongs to something on the page, and how far down that thing it goes. */
@@ -76,6 +77,10 @@ const TURN = 1.3;
 const ORDER = Object.keys(WORLDS);
 /** Long enough for everything on a page to have come to rest. */
 const RESTED = 5;
+/** A picture that takes longer than this, in milliseconds, is late for the next. */
+const LATE = 45;
+/** How many dots a phone may draw per point of its screen. Fewer once it turns out to be too slow, for as long as the app is open. */
+let dots = 3;
 const between = (v: number, a: number, b: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 
 /** The living background of a page, and everything big on it, in characters. */
@@ -117,6 +122,9 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
     let rested = 0;
     let odd = false;
     let ghostly = 0;
+    let late = 0;
+    const others = Object.keys(WORLDS) as YearSlide['type'][];
+    let asking = true;
     const lay = (old: number, fresh: number, way = 1) => {
       if (ghost) Object.assign(ghost.style, { opacity: String(old), transform: `translateX(${-way * (1 - old) * 28}px)` });
       // Never moved: what is marked on it is measured where it stands.
@@ -131,7 +139,7 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
       if (gone || !width || !height) return;
       const wide = width >= 768 && width >= height;
       const k = Math.min(width, height * 0.62);
-      world.setup(page, width, height, width >= 768 && height > 520 ? 6 : 4.3, Math.min(window.devicePixelRatio || 1, width >= 768 ? 2 : 3));
+      world.setup(page, width, height, width >= 768 && height > 520 ? 6 : 4.3, Math.min(window.devicePixelRatio || 1, width >= 768 ? 2 : 3, dots));
       const held = HELD[page];
       const thing = held && body?.querySelector('[data-year-held]')?.getBoundingClientRect();
       world.hold = held && thing
@@ -149,7 +157,9 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
     const step = (now: number) => {
       frame = requestAnimationFrame(step);
       if (yearTurn.asleep) return;
-      if (now - last < (turn ? FRAME / 2 : FRAME) - 4) return;
+      const { busy } = world;
+      if (busy || now - last < (turn ? FRAME / 2 : FRAME) - 4) return;
+      if (!turn && asking) asking = world.check() || others.length > 0;
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const age = (now - began) / 1000;
@@ -172,6 +182,12 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
           lay(0, 1);
         }
       }
+      if (!turn) late = world.took > LATE ? late + 1 : 0;
+      if (late > 8 && dots > 1.5) {
+        dots = Math.min(dots, window.devicePixelRatio || 1) > 2 ? 2 : 1.5;
+        late = world.took = 0;
+        measure();
+      }
       // Half as often while pages turn, when only what has landed shows.
       odd = !odd;
       if (body && (!turn || odd)) world.mark(readMarks(root, body, age + rested));
@@ -185,6 +201,7 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
       if (!fixed) world.hold = { spot, at: [at[0] - lean[0] * 0.09, at[1] - lean[1] * 0.09] };
       world.draw(0.3 + now / EIGHT - near * 0.4, rested ? 1.15 : Math.min(1.15, age / 0.65), 1 + near * 1.6 + (fixed ? 0 : 0.05 * Math.sin(age * 0.6)), finger, since < 1 ? [tap![0], tap![1], Math.max(0.01, since)] : null,
         turn && { ...turn, zoom: steady ? 1 : 1 - 0.45 * turn.p ** 2 });
+      world.follow();
       world.hold = { spot, at };
     };
     const point = (e: PointerEvent) => {
@@ -231,7 +248,7 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
             const r = el.getBoundingClientRect();
             const img = r.width > 30 && picture(el.src);
             if (!img) return;
-            world.also(ctx => markPicture(ctx, img, [r.left - home.left, r.top - home.top, r.width, r.height], 0, 0));
+            world.also((ctx, rough) => markPicture(ctx, rough ? null : img, [r.left - home.left, r.top - home.top, r.width, r.height], 0, 0));
             el.style.visibility = 'hidden';
           });
           world.leave();
@@ -241,6 +258,8 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
           if (body) world.mark(readMarks(root, body, rested));
           world.aim(turn.way);
           lay(1, 0, turn.way);
+          // The tap is answered first. Its frame doesn't wait for two worlds to be drawn.
+          last = performance.now();
           return;
         }
         measure();
@@ -256,7 +275,6 @@ export function YearScene({ type }: { type: YearSlide['type'] }) {
     size.observe(root);
     void monoReady().then(() => { if (!gone) world.sheet(); });
     // The other scenes get ready one by one while the first page is being read.
-    const others = Object.keys(WORLDS) as YearSlide['type'][];
     const warm = window.setInterval(() => {
       const next = others.shift();
       if (next) world.warm(next);
