@@ -5,6 +5,8 @@
  * so no other page carries it.
  */
 import { getPeriodCutoff } from '@/lib/topic-period';
+import { buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
+import { holdPagePosts, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
 import { entryFor, lookFor, type BonesSize, type PageShapes } from '@/lib/page-bones-look';
 
 export interface PageStart {
@@ -17,6 +19,8 @@ export interface PageStart {
   data: string[];
   /** The same from the database: public reads, `{week}` is a week ago. */
   reads: string[];
+  /** The first of `data` is a list of posts, shown as cards or as the wall of photos. */
+  posts?: 'cards' | 'wall';
   files: string[];
 }
 
@@ -58,13 +62,43 @@ function ask(data: string[]): void {
   }
 }
 
+/** The first posts are read here too, so their pictures don't wait for the app. The app takes the answer over. */
+function askPosts(url: string, look: 'cards' | 'wall'): void {
+  const answer = fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout?.(8000) })
+    .then((response) => (response.ok ? response.json() : null)).catch(() => null);
+  holdPagePosts(url, answer);
+  void answer.then((posts) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rows: any[] = posts?.result ?? [];
+    const wide = window.matchMedia('(min-width: 768px)').matches;
+    const load = (src: string | undefined, widths: number[], sizes: string) => {
+      if (!src) return;
+      const photo = new Image();
+      photo.fetchPriority = 'high';
+      photo.sizes = sizes;
+      photo.srcset = cdnImageSrcSet(src, widths) ?? '';
+      photo.src = src;
+    };
+    if (look === 'cards') {
+      const first = rows.find((row) => row.imageUrl);
+      if (first) load(cdnImage(buildImageUrl(first.tokenId, first.imageUrl), { width: deviceWidth(wide ? 680 : 360) }), VIDEO_POSTER_WIDTHS, VIDEO_POSTER_SIZES);
+    } else if (!wide) {
+      // Every fourth photo of the wall is a large one, two of its three columns wide.
+      for (const row of [rows[0], rows[4]]) load(row && buildFeedImageUrls(row.imageUrls)?.[0], IMAGE_TILE_WIDTHS, '67vw');
+    }
+  });
+}
+
 export function startPage(page: PageStart): string[] {
   try {
     const signedIn = !!localStorage.getItem('dehub_token');
     // An address with a question in it (a tab, a search) opens on other answers.
     if (!location.search && localStorage.getItem('dhb_kids_mode') !== '1') {
       // A member's answers carry their token, so only a visitor's can be asked for ahead.
-      if (!signedIn) ask(page.data);
+      if (!signedIn) {
+        ask(page.posts ? page.data.slice(1) : page.data);
+        if (page.posts) askPosts(page.data[0], page.posts);
+      }
       if (!Object.keys(localStorage).some((key) => /^sb-.+-auth-token$/.test(key))) ask(page.reads);
     }
     if (document.getElementById('root')) draw(page, signedIn);

@@ -40,7 +40,7 @@ export async function pageStartFiles(root: string, filesOf: (source: string, alo
         const all = shapesOf(look + size);
         return [look + size, Object.fromEntries([bones, `${bones}@in`].filter((key) => all[key]).map((key) => [key, all[key]]))];
       }));
-      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, files })});`]);
+      sources.push([`${name}-${size}`, `${start}${JSON.stringify({ bones, size, shapes: own, data, reads, posts: page.posts, files })});`]);
     }
   }
   const hash = createHash('sha256').update(JSON.stringify(sources)).digest('hex').slice(0, 8);

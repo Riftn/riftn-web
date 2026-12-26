@@ -21,6 +21,8 @@ interface Page {
    * `{week}` is a week ago, as src/lib/topic-period.ts has it.
    */
   data?: string[];
+  /** Its first answer is a list of posts: their first pictures are asked for the moment it is there. */
+  posts?: 'cards' | 'wall';
 }
 
 export const PAGE_CODE: Record<string, Page> = {
@@ -53,6 +55,11 @@ export const PAGE_CODE: Record<string, Page> = {
   fractions: { code: 'pages/app/FractionsPage.tsx' },
   governance: { code: 'pages/app/GovernancePage.tsx' },
   guide: { code: 'pages/GuidePage.tsx' },
+  images: {
+    code: 'components/app/feeds/ImagesFeed.tsx',
+    data: ['feed?page=1&limit=12&sortBy=createdAt&sortOrder=desc&postType=feed-images&status=all'],
+    posts: 'wall',
+  },
   jobs: { code: 'pages/app/CareersPage.tsx', bones: 'careers' },
   leaderboard: { code: 'pages/app/LeaderboardPage.tsx', data: ['leaderboard?sort=holdings'] },
   messages: { code: 'pages/app/MessagesPage.tsx' },
@@ -70,11 +77,24 @@ export const PAGE_CODE: Record<string, Page> = {
   pricing: { code: 'pages/PricingPage.tsx' },
   raffle: { code: 'pages/RafflePage.tsx' },
   settings: { code: 'pages/app/SettingsPage.tsx' },
+  shorts: {
+    code: 'components/app/feeds/ShortsFeed.tsx',
+    data: [
+      'feed?page=1&limit=12&sortBy=createdAt&sortOrder=desc&postType=video&status=all',
+      'feed?page=1&limit=12&sortBy=createdAt&sortOrder=desc&postType=feed-images&status=all&search=soundtrack',
+      'live?page=1&unit=200&sortMode=recent',
+    ],
+  },
   stages: { code: 'pages/app/StagesPage.tsx', data: ['square'] },
   stats: { code: 'pages/app/StatsPage.tsx', data: ['stats/users'] },
   stores: { code: 'pages/app/StoresPage.tsx' },
   tv: { code: 'pages/app/TVPage.tsx' },
   usernames: { code: 'pages/app/UsernamesPage.tsx' },
+  videos: {
+    code: 'components/app/feeds/VideosFeed.tsx',
+    data: ['feed?page=1&limit=12&sortBy=createdAt&sortOrder=desc&postType=video&status=all', 'feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&postType=video&status=all'],
+    posts: 'cards',
+  },
   wallet: { code: 'pages/app/FullWalletPage.tsx' },
   work: { code: 'pages/app/WorkPage.tsx' },
 };

@@ -36,6 +36,7 @@ const DEHUB_API_BASE = API_ORIGIN;
 import { parseSoundtrackTag } from '@/lib/soundtrack';
 import { toStoryboard } from '@/lib/storyboard';
 import { storedPostAspect } from '@/lib/video-aspect';
+import { takePagePosts } from '@/lib/page-posts';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { duetOfPost } from '@/lib/duet';
 import { API_ORIGIN } from '@/lib/api/api-origin';
@@ -749,6 +750,8 @@ async function fetchUnifiedFeedFromAPI(
       'Accept': 'application/json',
     };
     if (token) headers['Authorization'] = `Bearer ${token}`;
+    const early = token ? null : await takePagePosts(url.toString());
+    if (early) return early as UnifiedFeedResponse;
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
