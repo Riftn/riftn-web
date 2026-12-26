@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -63,10 +64,10 @@ async function fetchText(url, headers = {}) {
   for (let attempt = 0; attempt < 7; attempt++) {
     try {
       const response = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
-      if (!response.ok) throw new Error(`Language source HTTP ${response.status}`);
+      if (!response.ok) throw Object.assign(new Error(`Language source HTTP ${response.status}`), { final: [401, 403, 404].includes(response.status) });
       return (await response.text()).replace(/\r\n/g, '\n');
     } catch (error) {
-      if (attempt === 6) throw error;
+      if (attempt === 6 || error.final) throw error;
       await new Promise(done => setTimeout(done, Math.min(60_000, 3000 * 2 ** attempt)));
     }
   }
@@ -96,13 +97,31 @@ async function mobileSourceFrom(fileUrl, headers = {}) {
   return { source, version: manifest.version, sourcePolicyText };
 }
 
+/** All files of one commit (or branch) in one download. Over a hundred separate ones often met a busy server. */
+function clonedMobileSource(ref) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'app-languages-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', timeout: 90_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+  try {
+    git('init', '-q');
+    git('config', 'gc.auto', '0');
+    git('remote', 'add', 'origin', 'https://github.com/Riftn/riftn-mobile.git');
+    git('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', ref);
+    const commit = git('rev-parse', 'FETCH_HEAD').trim();
+    git('checkout', '-q', commit, '--', 'i18n/locale-manifest.json', 'i18n/locales', 'scripts/locale-policy.json');
+    return { ...folderMobileSource(root), ref: commit };
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+}
+
 async function mobileSourceAt(ref) {
+  try { return clonedMobileSource(ref); } catch (error) {
+    console.warn(`mobile: one download did not work (${String(error.message).split('\n')[0]}), reading the files one by one`);
+  }
   return mobileSourceFrom(file => `https://raw.githubusercontent.com/Riftn/riftn-mobile/${ref}/${file}`);
 }
 
-// The app's code lives on Riftn Git now; GitHub's copy stopped at the move.
 // Every file is read from the one commit main points at. The repository is
-// private, so the build needs RIFTN_GIT_TOKEN (read access is enough).
+// private, so this needs RIFTN_GIT_TOKEN (read access is enough). A build
+// without one reads the public copy, which every app update is built from.
 async function riftnGitMobileSource(branch = 'main') {
   const api = 'https://git.riftn.com/api/v1/repos/Riftn/riftn-mobile';
   const token = process.env.RIFTN_GIT_TOKEN;
@@ -185,7 +204,8 @@ if (isWeb && !process.argv.includes('--metadata-only')) {
     // networks (mainland China without a VPN) cannot reach: the app stayed in
     // English. Also publish the app's current main, best effort.
     try {
-      const latest = process.env.APP_LOCALES_DIR ? folderMobileSource(process.env.APP_LOCALES_DIR) : await riftnGitMobileSource();
+      const latest = process.env.APP_LOCALES_DIR ? folderMobileSource(process.env.APP_LOCALES_DIR)
+        : process.env.RIFTN_GIT_TOKEN ? await riftnGitMobileSource() : clonedMobileSource('main');
       console.log(`mobile: latest language source ${latest.ref}`);
       // App updates rebuild their manifest on install, so they ask for the
       // version hashed from the copy itself, not the one committed in the
