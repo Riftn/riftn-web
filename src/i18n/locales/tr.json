@@ -416,7 +416,6 @@
         "rarity": "En yüksek sıra"
       },
       "status": {
-        "error": "Pazar yüklenemedi",
         "saved": "Henüz kayıtlı koleksiyon yok",
         "hidden": "Bu sayfada sonuç yok",
         "none": "Sonuç bulunamadı"

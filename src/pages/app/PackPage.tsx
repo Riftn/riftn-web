@@ -95,6 +95,7 @@ export default function PackPage() {
         <PageIsland className="max-w-2xl mx-auto" back onBack={() => navigate('/packs')} title={t('creatorPacks.title')} />
         <PageBody measure className="mx-auto">
           {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
+            icon="images"
             title={t('creatorPacks.notFound')}
             action={
               <Link to="/packs" data-kit-button="quiet">{t('creatorPacks.browse')}</Link>
@@ -407,7 +408,7 @@ export default function PackPage() {
           ))}
         </div>
       ) : (
-        <PageEmpty title={t('creatorPacks.packEmpty')} />
+        <PageEmpty icon="images" title={t('creatorPacks.packEmpty')} />
       )}
       </PageSection>
       </PageBody>

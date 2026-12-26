@@ -38,6 +38,7 @@ import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 
 import { formatCount } from '@/lib/format-count';
+import { asHeading } from '@/lib/heading';
 /**
  * Phones (below lg) draw every page's island as the home feed's top pill:
  * same glass capsule, same icon tabs, same sliding glass indicator. Only what
@@ -804,11 +805,12 @@ export function PageEmpty({
   action?: ReactNode;
   className?: string;
 }) {
+  const heading = typeof title === 'string' ? asHeading(title) : title;
   if (useImmersivePage()) {
     return (
       <div data-im-empty className={className}>
         <div>
-          <h2>{title}</h2>
+          <h2>{heading}</h2>
           {body && <p>{body}</p>}
         </div>
         {action}
@@ -826,7 +828,7 @@ export function PageEmpty({
           )}
         </span>
       ) : null}
-      <p className="text-[15px] font-semibold text-white">{title}</p>
+      <p className="text-[15px] font-semibold text-white">{heading}</p>
       {body ? <p className="mt-1.5 max-w-xs text-[13px] leading-relaxed text-zinc-500">{body}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
