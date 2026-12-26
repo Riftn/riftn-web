@@ -41,6 +41,42 @@ function known(value: unknown): TranscriptVisibility | null {
   return RANK[s] === undefined ? null : (s as TranscriptVisibility);
 }
 
+/** The part of an `nft_info` answer that says who may open the post. */
+export interface PostAccess {
+  isHidden?: boolean;
+  contentRating?: string | null;
+  visibility?: string | null;
+  streamInfo?: {
+    isPayPerView?: boolean;
+    isPrivateLive?: boolean;
+    isLockContent?: boolean;
+    lockContentAmount?: number | string | null;
+    lockAmount?: number | string | null;
+  } | null;
+  plansDetails?: unknown[] | null;
+  plans?: unknown[] | null;
+}
+
+/**
+ * What a post's own settings say about its transcript.
+ *
+ * Its words are exactly as reachable as the post. Hidden, blocked and
+ * followers-only posts go private, mature goes members-only, and a post that is
+ * paid for, held for or subscribed to sells its words along with its picture.
+ * The API marks those on `streamInfo` and `plansDetails`; there is no price on
+ * the post itself.
+ */
+export function visibilityForPost(post: PostAccess): TranscriptVisibility {
+  const rating = String(post.contentRating ?? '').toLowerCase();
+  if (post.isHidden === true || rating === 'blocked') return 'private';
+  if (post.visibility && post.visibility !== 'public') return 'private';
+  const access = post.streamInfo ?? {};
+  const heldFor = !!access.isLockContent && Number(access.lockAmount ?? access.lockContentAmount) > 0;
+  const forSubscribers = !!(post.plansDetails ?? post.plans)?.length;
+  if (access.isPayPerView || access.isPrivateLive || heldFor || forSubscribers) return 'private';
+  return rating === 'mature' ? 'members' : 'public';
+}
+
 export interface VisibilityDecision {
   /** What to write, or null to leave the column alone entirely. */
   visibility: TranscriptVisibility | null;

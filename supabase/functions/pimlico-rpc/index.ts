@@ -7,36 +7,51 @@
 // `/v2/{chainId}/rpc` shape, so both apps' per-chain rewrite keeps working and
 // the key never leaves the server.
 //
-// Only what a Safe smart account needs is passed through: the ERC-4337
-// bundler methods, Pimlico's own namespace (the gas price quote) and the
-// paymaster namespace, on the chains the apps actually set up. Sponsorship
-// calls are rate limited per IP, because those are the ones that cost money.
-import { corsHeaders, jsonResponse, rateLimitByIp } from "../_shared/auth.ts";
+// Only the calls the wallet library makes are passed through, on the chains
+// the apps set up. What we pay fees for is limited in policy.ts.
+import { callerIp, checkRateLimit, corsHeaders, jsonResponse, rateLimitByIp, serviceClient } from "../_shared/auth.ts";
+import { CHAINS, isAllowed, judgeSponsorship, SIGNING_METHOD } from "./policy.ts";
 
-// Base, BNB, Ethereum, Robinhood Chain, Arc — AA_CHAIN_CONFIGS on web,
-// libs/wallet-core/smart-account.ts on mobile.
-const CHAINS = new Set([8453, 56, 1, 4663, 5042, 137]);
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+const SPONSOR_LIMIT = { limit: 300, windowMs: HOUR };
+const SEND_LIMIT = { limit: 600, windowMs: HOUR };
+const SIGNED_PER_IP = { limit: 150, windowMs: DAY };
+const MAX_BODY = 400_000;
+const MAX_BATCH = 10;
 
-const BUNDLER_METHODS = new Set([
-  "eth_chainId",
-  "eth_supportedEntryPoints",
-  "eth_estimateUserOperationGas",
-  "eth_sendUserOperation",
-  "eth_getUserOperationByHash",
-  "eth_getUserOperationReceipt",
-]);
+type RpcCall = { id?: unknown; method?: unknown; params?: unknown };
 
-const SPONSOR_LIMIT = { limit: 300, windowMs: 60 * 60 * 1000 };
-
-type RpcCall = { id?: unknown; method?: unknown };
-
-function allowed(method: unknown): boolean {
-  return typeof method === "string" &&
-    (BUNDLER_METHODS.has(method) || method.startsWith("pimlico_") || method.startsWith("pm_"));
+function rpcError(id: unknown, message: string, code = -32601) {
+  return { jsonrpc: "2.0", id: id ?? null, error: { code, message } };
 }
 
-function rpcError(id: unknown, message: string) {
-  return { jsonrpc: "2.0", id: id ?? null, error: { code: -32601, message } };
+/** Both apps turn these words into "free transactions are paused, try again shortly". */
+const NOT_COVERED = "Insufficient balance for sponsorship";
+
+/** Null when Riftn pays for this operation, otherwise the answer to send back. */
+async function refuseSponsorship(req: Request, chainId: number, call: RpcCall): Promise<Response | null> {
+  const verdict = judgeSponsorship(chainId, call.params);
+  if (!verdict.ok) {
+    console.warn(`[pimlico-rpc] not sponsored on ${chainId}: ${verdict.reason}`);
+    return jsonResponse(rpcError(call.id, `${NOT_COVERED}: ${verdict.reason}`, -32000));
+  }
+  const { wallet, band } = verdict;
+  const db = serviceClient();
+  const allowances = [
+    { bucket: `ip:${callerIp(req)}`, action: "pimlico_signed", cfg: SIGNED_PER_IP },
+    { bucket: wallet, action: `pimlico_signed_${band.name}`, cfg: { limit: band.perWallet, windowMs: DAY } },
+    { bucket: "everyone", action: `pimlico_signed_${band.name}`, cfg: { limit: band.everyone, windowMs: DAY } },
+  ];
+  for (const { bucket, action, cfg } of allowances) {
+    const left = await checkRateLimit(db, bucket, action, cfg);
+    if (left.allowed) continue;
+    const line = `[pimlico-rpc] ${band.name} allowance used up for ${bucket === "everyone" ? "everyone" : "one caller"} on ${chainId}`;
+    if (bucket === "everyone") console.error(line);
+    else console.warn(line);
+    return jsonResponse(rpcError(call.id, `${NOT_COVERED}: daily limit reached`, -32000));
+  }
+  return null;
 }
 
 Deno.serve(async (req) => {
@@ -47,25 +62,39 @@ Deno.serve(async (req) => {
   if (!apiKey) return jsonResponse({ error: "Pimlico API key not configured" }, 500);
 
   const chainId = Number(new URL(req.url).pathname.match(/\/(\d+)\/rpc\/?$/)?.[1]);
-  if (!CHAINS.has(chainId)) return jsonResponse({ error: "Unsupported chain" }, 404);
+  if (!CHAINS[chainId]) return jsonResponse({ error: "Unsupported chain" }, 404);
 
   let body: RpcCall | RpcCall[];
   try {
-    body = await req.json();
+    const text = await req.text();
+    if (text.length > MAX_BODY) return jsonResponse(rpcError(null, "Request is too large"), 413);
+    body = JSON.parse(text);
   } catch {
     return jsonResponse(rpcError(null, "Invalid JSON"), 400);
   }
 
   const calls = Array.isArray(body) ? body : [body];
-  const refused = calls.find((call) => !allowed(call?.method));
-  if (refused) {
+  const refused = calls.find((call) => !isAllowed(call?.method));
+  if (!calls.length || refused) {
     console.warn(`[pimlico-rpc] refused ${String(refused?.method)} on ${chainId}`);
     return jsonResponse(rpcError(refused?.id, "Method not available"), 400);
+  }
+  const signing = calls.filter((call) => call.method === SIGNING_METHOD);
+  if (calls.length > MAX_BATCH || signing.length > 1) {
+    return jsonResponse(rpcError(calls[0]?.id, "Too many calls in one request"), 400);
   }
 
   if (calls.some((call) => String(call.method).startsWith("pm_"))) {
     const limited = await rateLimitByIp(req, "pimlico_sponsor", SPONSOR_LIMIT);
     if (limited) return limited;
+  }
+  if (calls.some((call) => call.method === "eth_sendUserOperation" || call.method === "eth_estimateUserOperationGas")) {
+    const limited = await rateLimitByIp(req, "pimlico_send", SEND_LIMIT);
+    if (limited) return limited;
+  }
+  if (signing.length) {
+    const answer = await refuseSponsorship(req, chainId, signing[0]);
+    if (answer) return answer;
   }
 
   const upstream = await fetch(`https://api.pimlico.io/v2/${chainId}/rpc?apikey=${apiKey}`, {

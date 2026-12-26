@@ -18,6 +18,7 @@ const corsHeaders = {
 };
 
 import { checkRateLimit, requireDeHubAuth, serviceClient } from '../_shared/auth.ts';
+import { freeAllowanceSpent } from '../_shared/free-allowance.ts';
 import { refuseForeignVoice } from '../_shared/voice-ownership.ts';
 import { isChirpVoice, synthesizeChirp } from '../_shared/chirp-tts.ts';
 import { prepareSpeechAudio, speechProviderFormat } from '../_shared/speech-audio.ts';
@@ -31,6 +32,9 @@ import { prepareSpeechAudio, speechProviderFormat } from '../_shared/speech-audi
  * a hand-rolled request billing the account for a whole novel.
  */
 const MAX_TEXT_CHARS = 5000;
+
+/** Per account and day, in runs of a thousand characters: that is what the provider bills. */
+const FREE_THOUSANDS_PER_DAY = 200;
 
 const ALLOWED_MODELS = new Set([
   'eleven_v4',
@@ -111,6 +115,9 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+
+    const spent = await freeAllowanceSpent(req, auth.wallet, 'elevenlabs-tts', FREE_THOUSANDS_PER_DAY, Math.ceil(text.length / 1000));
+    if (spent) return spent;
 
     if (isChirpVoice(voiceId)) {
       if (outputFormat === 'wav_24000' || outputFormat === 'pcm_44100') return new Response(JSON.stringify({ error: 'This voice supports MP3 export. Select an ElevenLabs voice for WAV.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

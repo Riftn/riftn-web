@@ -32,6 +32,9 @@
 
 import { jsonResponse, serviceClient } from './auth.ts';
 
+/** What the provider's voice ids look like. The id becomes part of its URL, so nothing else may pass. */
+const VOICE_ID = /^[A-Za-z0-9]{10,40}$/;
+
 /**
  * Refuse the request if any of `voiceIds` is registered to another wallet.
  *
@@ -48,6 +51,9 @@ export async function refuseForeignVoice(
 ): Promise<Response | null> {
   const wanted = [...new Set(voiceIds.filter((id): id is string => !!id))];
   if (wanted.length === 0) return null;
+  if (wanted.some((id) => typeof id !== 'string' || !VOICE_ID.test(id))) {
+    return jsonResponse({ error: 'That voice is not available to you.' }, 403);
+  }
 
   const { data, error } = await serviceClient()
     .from('custom_voices')

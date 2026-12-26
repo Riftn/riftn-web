@@ -31,6 +31,7 @@ Deno.serve(async (req) => {
     actionType: 'elevenlabs-sound-effects',
     rateLimit: { limit: 60, windowMs: 60 * 60 * 1000 },
     free: true,
+    freePerDay: 150,
   });
   if (!charged.ok) return charged.response;
 

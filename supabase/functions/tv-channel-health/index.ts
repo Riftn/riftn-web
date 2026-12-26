@@ -147,6 +147,8 @@ async function checkBatch(db: Db) {
       if (result.status === "ok") {
         patch.web_playable = result.web;
         patch.last_verified_at = now;
+        // Old reports must not add up to a switch-off while the stream works.
+        patch.broken_reports = 0;
       }
       const { error: updateError } = await db.from("tv_channels_verified").update(patch).eq("id", row.id);
       if (updateError) console.error("[tv-channel-health] update failed", row.id, updateError.message);
